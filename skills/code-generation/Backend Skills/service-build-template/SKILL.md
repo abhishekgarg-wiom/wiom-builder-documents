@@ -36,7 +36,7 @@ This skill defines the **mandatory structure** for building any WIOM microservic
 **Authority chain:** OS (LOCKED) → This template (structure) → Service-specific skill (content) → Code
 
 **Prerequisite skills (load ALL before generating any code):**
-architecture, config, database, domain, guards, services, events, event-publisher, routing-regisgtry, auth, headers, health-check, logging, aws-scheduling, testing, coding-standards, api-docs
+architecture, config, database, domain, guards, services, events, event-publisher, routing-registry, auth, headers, health-check, logging, aws-scheduling, testing, coding-standards, api-docs
 
 ---
 

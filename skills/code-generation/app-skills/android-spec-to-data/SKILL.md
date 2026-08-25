@@ -1,9 +1,9 @@
 ---
 name: android-spec-to-data
-description: Given an API spec-doc or surface contract, generates the complete data layer (DTOs, ApiService, Repository, error handling, Hilt DI) into a feature-scoped vertical slice. Maps DTOs to existing domain models if they exist, or flags fields for the domain-mapping skill. Use when a surface contract, API spec, endpoint list, or "here's the API" is provided.
+description: Given an API spec-doc, generates the complete data layer (DTOs, ApiService, Repository, error handling, Hilt DI) into a feature-scoped vertical slice. Maps DTOs to existing domain models if they exist, or flags fields for the domain-mapping skill. Use when an API spec, endpoint list, OpenAPI schema, or "here's the API" is provided.
 ---
 
-# Spec-to-Data — Surface Contract → Data Layer
+# Spec-to-Data — API Spec → Data Layer
 
 ---
 
@@ -21,7 +21,7 @@ An API spec document containing some or all of:
 | Invariants | Recommended | Business rules, state machine, guard conditions |
 | Label key registry | Recommended | Label keys returned by the server |
 
-**Accepted formats:** Surface Contract (like `sc-netbox-recovery_v2.md`), OpenAPI/Swagger YAML, structured markdown with JSON examples, or Postman collection export.
+**Accepted formats:** OpenAPI/Swagger YAML, structured markdown with JSON examples, or Postman collection export.
 
 ---
 

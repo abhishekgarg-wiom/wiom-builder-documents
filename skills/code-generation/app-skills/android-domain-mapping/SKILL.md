@@ -13,7 +13,7 @@ This skill runs AFTER:
 - `android-spec-to-presentation` has generated the presentation layer + domain model requirements
 - `android-spec-to-data` has generated the data layer + DTOs + mappers
 
-It reconciles what the **UI needs** (from visual spec) with what the **API provides** (from surface contract) and produces:
+It reconciles what the **UI needs** (from the Figma design) with what the **API provides** (from the API spec) and produces:
 1. Final domain models
 2. Complete DTO → Domain mappers
 3. Domain → UiState mappers (in ViewModel)

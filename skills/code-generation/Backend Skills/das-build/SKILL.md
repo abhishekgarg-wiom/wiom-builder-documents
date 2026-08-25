@@ -9,7 +9,7 @@ description: Build the Demand & Allocation Service (DAS) from OS v1.4. Maps stat
 **OS Authority:** Demand & Allocation OS v1.4 (LOCKED)
 **Cross-Service Requirements:** `docs/cross-service/DAS_CrossServiceRequirements.md`
 **Prerequisite Skills (load ALL before generating any code):**
-service-build-template, architecture, config, database, domain, guards, services, events, event-publisher, routing-regisgtry, auth, headers, health-check, logging, aws-scheduling, testing, coding-standards, api-docs
+service-build-template, architecture, config, database, domain, guards, services, events, event-publisher, routing-registry, auth, headers, health-check, logging, aws-scheduling, testing, coding-standards, api-docs
 
 ---
 

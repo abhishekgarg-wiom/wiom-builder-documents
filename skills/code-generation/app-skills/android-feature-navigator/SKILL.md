@@ -16,9 +16,9 @@ Read the user's message and classify it into one or more of these intents:
 | Intent | Signal words / artifacts | Route to |
 |--------|--------------------------|----------|
 | **New feature setup** | "create a feature", "new module", "set up feature X" | `android-feature-architecture` |
-| **Visual spec provided** | visual-spec doc, wireframes, screen layouts, "here's the design", ASCII layouts | `android-spec-to-presentation` |
-| **API spec / surface contract provided** | surface contract, API spec, endpoint list, JSON schemas, "here's the API" | `android-spec-to-data` |
-| **Both specs provided** | visual-spec AND surface contract in same session | `android-spec-to-presentation` THEN `android-spec-to-data` THEN `android-domain-mapping` |
+| **Design provided** | Figma node URL, wireframes, screen layouts, "here's the design" | `android-figma-analyst` THEN `android-spec-to-presentation` |
+| **API spec provided** | API spec, endpoint list, JSON schemas, OpenAPI, "here's the API" | `android-spec-to-data` |
+| **Design + API spec** | Figma design AND API spec in same session | `android-spec-to-presentation` THEN `android-spec-to-data` THEN `android-domain-mapping` |
 | **Wire presentation to data** | "connect the API", "map the models", "integrate", "wire up" | `android-domain-mapping` |
 | **Shared module extraction** | "feature X also needs this API", "home needs netbox data", cross-feature data sharing | `android-feature-architecture` §3 (shared module rules) |
 | **Architecture question** | "where should this go", "which module", "is this the right structure" | `android-feature-architecture` |
@@ -99,7 +99,7 @@ Once gates pass, read the target skill's SKILL.md and execute. The navigator doe
 5. android-pre-build-gate        → Verify before build
 ```
 
-### Flow B: Presentation first (visual spec only, API coming later)
+### Flow B: Presentation first (Figma design only, API coming later)
 ```
 1. android-feature-architecture  → Create directory structure
 2. android-spec-to-presentation  → Generate presentation/ + domain model stubs
@@ -107,7 +107,7 @@ Once gates pass, read the target skill's SKILL.md and execute. The navigator doe
 4. Feature is usable with mock data — API integration comes in Flow C
 ```
 
-### Flow C: API integration (surface contract arrives for existing feature)
+### Flow C: API integration (API spec arrives for existing feature)
 ```
 1. android-spec-to-data          → Generate data/ layer
 2. android-domain-mapping        → Map DTOs to existing domain models, flag gaps
@@ -160,14 +160,14 @@ grep -rn "import com.wiom.csp.feature\." "feature/$FEATURE/" --include="*.kt" | 
 | Skill | Location | When to use |
 |-------|----------|-------------|
 | `android-feature-architecture` | `docs/skills/android-feature-architecture/SKILL.md` | Feature setup, structure decisions, shared module extraction |
-| `android-spec-to-presentation` | `docs/skills/android-spec-to-presentation/SKILL.md` | Visual spec → presentation layer + domain model requirements |
-| `android-spec-to-data` | `docs/skills/android-spec-to-data/SKILL.md` | Surface contract → data layer + error model |
+| `android-spec-to-presentation` | `docs/skills/android-spec-to-presentation/SKILL.md` | Figma design → presentation layer + domain model requirements |
+| `android-spec-to-data` | `docs/skills/android-spec-to-data/SKILL.md` | API spec → data layer + error model |
 | `android-domain-mapping` | `docs/skills/android-domain-mapping/SKILL.md` | Bridge presentation ↔ data, generate mappers + report |
 | `android-creating-screens` | `docs/skills/android-creating-screens/SKILL.md` | Screen artifacts (legacy, use spec-to-presentation for new features) |
 | `android-integrating-apis` | `docs/skills/android-integrating-apis/SKILL.md` | API integration (legacy, use spec-to-data for new features) |
 | `android-generating-ui` | `docs/skills/android-generating-ui/SKILL.md` | Design tokens, composable patterns, UI rules |
 | `android-designing-architecture` | `docs/skills/android-designing-architecture/SKILL.md` | General architecture rules (Hilt, MVVM, Kotlin conventions) |
-| `android-rendering` | `docs/skills/android-rendering/SKILL.md` | Schema-driven rendering rules |
+| `android-schema-driven-rendering` | `docs/skills/android-schema-driven-rendering/SKILL.md` | Schema-driven rendering rules |
 | `android-debugging` | `docs/skills/android-debugging/SKILL.md` | Bug diagnosis + mock data governance |
 | `android-writing-tests` | `docs/skills/android-writing-tests/SKILL.md` | Unit test generation |
 | `android-pre-build-gate` | `docs/skills/android-pre-build-gate/SKILL.md` | Pre-build verification checks |

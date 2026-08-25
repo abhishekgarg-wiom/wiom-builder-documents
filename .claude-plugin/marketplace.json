@@ -1,0 +1,14 @@
+{
+  "name": "wiom",
+  "owner": {
+    "name": "Wiom Engineering"
+  },
+  "plugins": [
+    {
+      "name": "wiom-android",
+      "source": "./plugin",
+      "description": "Android + Figma build skills and repo-adaptive agents for Wiom app repos."
+    }
+  ],
+  "description": "Wiom's internal skill and agent library for Android, Figma design-to-code, and the Wiom design system."
+}

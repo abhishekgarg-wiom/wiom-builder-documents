@@ -1,5 +1,5 @@
 ---
-name: authorization
+name: auth
 description: This skill should be used when the user asks to integrate "csp-auth-service", "CheckPermission", "Permit.io", "auth SDK", "authorization", "service boundary enforcement", or "who can call what" into a Spring Boot service in the WIOM platform.
 version: 2.0.0
 ---

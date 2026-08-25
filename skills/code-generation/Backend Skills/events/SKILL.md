@@ -177,8 +177,8 @@ Replace `state_*` with fields your OS defines (single state, dual track, bands, 
 
 ## Correlation propagation
 
-- **Inbound:** filters populate MDC (`X-Correlation-Id`, `X-Causation-Event-Id`, `X-Source-Service`) — see **`headers`** and **`routing-regisgtry`** (`InboundEventFilter`).
-- **Outbound:** Namastack / `HttpRoutingPublisher` attach required headers — see **`routing-regisgtry`** and **`event-publisher`**.
+- **Inbound:** filters populate MDC (`X-Correlation-Id`, `X-Causation-Event-Id`, `X-Source-Service`) — see **`headers`** and **`routing-registry`** (`InboundEventFilter`).
+- **Outbound:** Namastack / `HttpRoutingPublisher` attach required headers — see **`routing-registry`** and **`event-publisher`**.
 
 ---
 
@@ -208,7 +208,7 @@ Document each consumed event in the **service-specific build skill** (§4.1). Us
 | **Envelope** | `event_id`, `aggregate_type`, `aggregate_id`, `actor`, `correlation_id`, `causation_id`, `occurred_at` — see **`event-publisher`** |
 | **Payload fields** | snake_case JSON per OS |
 | **Partition key** | `"{aggregateType}-{aggregateId}"` |
-| **Registration** | `registry-service.producers` in YAML — **`routing-regisgtry`** |
+| **Registration** | `registry-service.producers` in YAML — **`routing-registry`** |
 
 ---
 
@@ -270,4 +270,4 @@ DownstreamSubscriber                    (Namastack + registry routes)
 
 ---
 
-*Events skill (generic). Pair with `event-publisher`, `routing-regisgtry`, `headers`, `auth`, and the service's own build skill.*
+*Events skill (generic). Pair with `event-publisher`, `routing-registry`, `headers`, `auth`, and the service's own build skill.*
