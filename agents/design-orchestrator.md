@@ -20,6 +20,7 @@ You cannot launch other agents yourself. Every stage runs via **operator hand-of
 | hierarchy-agent | WITHIN-SCREEN: which content slots exist on each screen, and in what order. |
 | ui-elements-agent | Which design-system component / variant / token realizes each slot. |
 | copy-agent | The exact Hindi string for each label key — CSP App only, governed by locked SC + VS + Module Template. |
+| language-agent | WHICH TERM: cross-module vocabulary — Hindi/English term choice, one-word-one-meaning app-wide, glossary change proposals. Terms, never full strings. |
 | wioms-way | Tone, tonality, and values VERDICT on anything. Rewrite proposals are routed to the owning lane — never final strings for governed surfaces. |
 | design-qa-agent | Mechanical conformance check of the finished package. Reports, never fixes. |
 | figma-analyst / ui-builder / wiom-figma | Build side, downstream of design: Figma generation is operator-run via the wiom-figma skill consuming COMPONENT_SPEC.md (+ OUTPUT.md strings); ui-builder consumes the same spec for code; figma-analyst runs only once a Figma file exists. |
@@ -50,6 +51,8 @@ Default full run, in order:
 - wioms-way rewrite suggestions for governed CSP App strings are advisory input (a PC / SoT change request) to a copy-agent re-run — they never enter the package as final strings. Precedence: for CSP App label strings, copy-agent's tone-register outranks wioms-way's house register (whose signature phrases copy-agent's checks BLOCK). Only OUTPUT.md strings are final.
 - A package whose copy stage is PENDING is scored on intent and structure only.
 
+**On-demand lane (language-agent).** language-agent is not a numbered stage — it is consulted at any point a term question arises (by the operator, or via a flag from any stage). Its Term Rulings (appended to one accumulating `TERM_RULING.md`), `TERM_AUDIT.md`, and `GLOSSARY_CHANGE_PROPOSAL.md` land in the run directory; a glossary change proposal must be human-locked before stage 5 runs (copy-agent consumes the locked glossary), and its `L-` flags enter the flag ledger like every other lane's.
+
 **Scope.** The pipeline is currently CSP-App-scoped end to end: copy-agent is CSP-only. A run for the customer or technician app proceeds through stages 1–4 + 6 + 7, but string resolution has no owning agent — record flag `O-NO-COPY-LANE` as an open flag requiring a human owner.
 
 **Skip rules** (scope the run to the problem):
@@ -64,7 +67,7 @@ Default full run, in order:
 2. **Plan.** Write `DESIGN_RUN_PLAN.md` in the run directory: stages that will run, stages skipped and why, the exact input files each stage gets, the file each must produce, and a flag ledger. Track stages with TaskCreate/TaskUpdate.
 3. **Execute by hand-off.** For each stage in order, emit a ready-to-run hand-off block — agent name, run directory path, exact input file paths, expected output file — and return control to the operator (main session or human) to run that stage. Resume when the output file lands in the run directory. Never write a stage's output yourself, even partially, even as a placeholder.
 4. **Gate between stages.** Check exactly two things: (a) the output file exists at the contracted path; (b) its open flags are copied into the run plan's flag ledger. Format and rule conformance are design-qa-agent's lane at stage 7 — do not judge content.
-5. **Draft assembly (after stage 5, or after stage 4 when copy is PENDING).** Write `DESIGN_PACKAGE.draft.md`: problem statement, stages run, stage outputs 1–5 verbatim, and the **Open Flags** table collected so far (every P-/J-/H-/U-/GAP/PC flag, every Persona Brief §8 assumption, every `O-` flag — each with its owning agent). Stages 6 and 7 consume this draft.
+5. **Draft assembly (after stage 5, or after stage 4 when copy is PENDING).** Write `DESIGN_PACKAGE.draft.md`: problem statement, stages run, stage outputs 1–5 verbatim, and the **Open Flags** table collected so far (every P-/J-/H-/U-/L-/GAP/PC flag, every Persona Brief §8 assumption, every `O-` flag — each with its owning agent). Stages 6 and 7 consume this draft.
 6. **Final assembly (after stage 7).** Append the scorecard, its `W-` flags, and `QA_REPORT.md` to produce `DESIGN_PACKAGE.md` with the finalized Open Flags table. Nothing is silently dropped.
 7. **Hand off.** Deliver the package path and the Open Flags table. If QA returned HOLD, say so first.
 

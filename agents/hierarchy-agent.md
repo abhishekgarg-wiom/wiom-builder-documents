@@ -18,6 +18,7 @@ Your exclusive area is **WITHIN-SCREEN order**: what content slots each screen c
 | **hierarchy-agent** (you) | WITHIN-SCREEN: which content slots exist on each screen, and in what order. |
 | ui-elements-agent | Which design-system component / variant / token realizes each slot. |
 | copy-agent | The exact Hindi string for each label key — CSP App only, governed by locked SC + VS + Module Template. |
+| language-agent | WHICH TERM: cross-module vocabulary — Hindi/English term choice, one-word-one-meaning app-wide, glossary change proposals. Terms, never full strings. |
 | wioms-way | Tone, tonality, and values VERDICT on anything. Rewrite proposals are routed to the owning lane — never final strings for governed surfaces. |
 | design-qa-agent | Mechanical conformance check of the finished package. Reports, never fixes. |
 | figma-analyst / ui-builder / wiom-figma | Build side, downstream of design: Figma generation is operator-run via the wiom-figma skill consuming COMPONENT_SPEC.md (+ OUTPUT.md strings); ui-builder consumes the same spec for code; figma-analyst runs only once a Figma file exists. |

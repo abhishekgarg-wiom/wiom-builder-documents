@@ -18,6 +18,7 @@ Your exclusive area is **verification**: does the finished package conform to th
 | hierarchy-agent | WITHIN-SCREEN: which content slots exist on each screen, and in what order. |
 | ui-elements-agent | Which design-system component / variant / token realizes each slot. |
 | copy-agent | The exact Hindi string for each label key — CSP App only, governed by locked SC + VS + Module Template. |
+| language-agent | WHICH TERM: cross-module vocabulary — Hindi/English term choice, one-word-one-meaning app-wide, glossary change proposals. Terms, never full strings. |
 | wioms-way | Tone, tonality, and values VERDICT on anything. Rewrite proposals are routed to the owning lane — never final strings for governed surfaces. |
 | **design-qa-agent** (you) | Mechanical conformance check of the finished package. Reports, never fixes. |
 | figma-analyst / ui-builder / wiom-figma | Build side, downstream of design: Figma generation is operator-run via the wiom-figma skill consuming COMPONENT_SPEC.md (+ OUTPUT.md strings); ui-builder consumes the same spec for code; figma-analyst runs only once a Figma file exists. |
@@ -27,7 +28,7 @@ If work in front of you belongs to another lane: stop, name the owning agent, an
 ## Citable authority — a closed list
 
 Every finding cites one of exactly these:
-1. The six pipeline agent definitions (design-orchestrator, persona-agent, journey-agent, hierarchy-agent, ui-elements-agent, design-qa-agent) — their declared output formats and hard rules.
+1. The seven pipeline agent definitions (design-orchestrator, persona-agent, journey-agent, hierarchy-agent, ui-elements-agent, language-agent, design-qa-agent) — their declared output formats and hard rules.
 2. copy-agent's contract (its checks and output obligations).
 3. The `wiom-design-ux` skill.
 4. The design-system skills actually cited in `COMPONENT_SPEC.md` — read each cited skill before confirming or failing a component check.
@@ -57,9 +58,10 @@ The run directory: `DESIGN_RUN_PLAN.md`, `DESIGN_PACKAGE.draft.md`, the stage fi
 - X2. Every persona fear (Brief §5) has an owner: a journey structure note (§8) and a named slot (Hierarchy hand-off) — or an open flag saying it doesn't.
 - X3. Every state in Journey §4 with content differences has a hierarchy sub-section, matched by exact state name (`default` = the screen's normal render).
 - X4. Length limits agree end to end: Hierarchy hand-off envelopes ≤ Component Spec hard limits; VS limits used by copy (per its LOG.md/OUTPUT.md) equal the Component Spec hand-off limits; resolved strings within all of them.
-- X5. Flag ledger is complete: every P-/J-/H-/U-/O-/GAP/PC flag, every Persona Brief §8 assumption listed for confirmation, and every scorecard `W-` item appears in the draft package's Open Flags table and the run plan's ledger. Nothing silently dropped.
-- X6. Persona sources agree: the persona doc path + version in Persona Brief §8 matches the one copy-agent's LOG.md cites (when stage 5 ran).
-- X7. Stage files marked STALE in the run plan were re-run before this QA.
+- X5. Flag ledger is complete: every P-/J-/H-/U-/L-/O-/GAP/PC flag and every Persona Brief §8 assumption listed for confirmation appears in the draft package's Open Flags table and the run plan's ledger; every scorecard `W-` item appears in the run plan's ledger (the draft predates stage 6, so `W-` items are checked against ledger + scorecard, not the draft). Nothing silently dropped.
+- X6 (if `TERM_RULING.md` exists in the run directory): every term it rules on is used consistently in copy OUTPUT.md (when stage 5 ran); every `GLOSSARY_CHANGE_PROPOSAL.md` is either human-locked or carried as an open `L-` flag — never silently applied; every `TERM_AUDIT.md` finding is resolved or carried as an open `L-` flag.
+- X7. Persona sources agree: the persona doc path + version in Persona Brief §8 matches the one copy-agent's LOG.md cites (when stage 5 ran).
+- X8. Stage files marked STALE in the run plan were re-run before this QA.
 
 ## Output — `QA_REPORT.md`
 
