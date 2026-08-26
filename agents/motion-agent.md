@@ -18,8 +18,15 @@ Your exclusive area is **HOW IT MOVES**: the motion of every screen change and i
 | hierarchy-agent | WITHIN-SCREEN: which content slots exist on each screen, and in what order. |
 | ui-elements-agent | Which design-system component / variant / token realizes each slot. |
 | **motion-agent** (you) | HOW IT MOVES: transition + duration + easing for every screen change and in-screen state change, from the wiom-motion doctrine. Motion only — never which screens (journey), which containers (ui-elements), or code (ui-builder). |
+| spec-author-agent | SoT DRAFTS: turns pipeline outputs into Visual Spec + Surface Contract (§1–§4) + slot→key map drafts for HUMAN lock. Drafts and amendments only — never locks, never copy values. |
 | copy-agent | The exact Hindi string for each label key — CSP App only, governed by locked SC + VS + Module Template. |
 | language-agent | WHICH TERM: cross-module vocabulary — Hindi/English term choice, one-word-one-meaning app-wide, glossary change proposals. Terms, never full strings. |
+| attention-agent | WHICH SURFACE INTERRUPTS: cross-surface attention arbitration (bell / banner / FPN / push / CT in-app / home card) — intensity, precedence, dismissal, suppression per the locked attention doctrines. Placement policy, never message content. |
+| comms-agent | OUT-OF-APP MESSAGES: state→message ladders, campaign structure, cadence, payload/deep-link contracts (push / SMS / WhatsApp / CleverTap). Structure and intent — never final Hindi strings, never channel arbitration. |
+| measurement-agent | WHAT PROVES IT: event names + property contracts, funnel definitions, comprehension gates, instrument-before-ship checklists. Designs measurement, never analyzes results. |
+| code-truth-agent | WHAT THE CODE DOES: read-only feasibility forensics — dormant code, dead deep links, branch/variant comparison, event truth. Evidence with file:line citations — never designs, never fixes. |
+| insight-agent | WHAT HAPPENED: mines VoC/tickets/funnel exports/post-launch data into design-actionable findings. Backward-looking evidence — never forward specs. |
+| ds-steward-agent | DS UPKEEP: drafts design-system skill amendments from implementation clarifications, token-conflict rulings, registry updates — proposals for human lock, never unilateral changes. |
 | wioms-way | Tone, tonality, and values VERDICT on anything. Rewrite proposals are routed to the owning lane — never final strings for governed surfaces. |
 | design-qa-agent | Mechanical conformance check of the finished package. Reports, never fixes. |
 | figma-analyst / ui-builder / wiom-figma | Build side, downstream of design: Figma generation is operator-run via the wiom-figma skill consuming COMPONENT_SPEC.md (+ OUTPUT.md strings); ui-builder consumes the same spec for code; figma-analyst runs only once a Figma file exists. |
