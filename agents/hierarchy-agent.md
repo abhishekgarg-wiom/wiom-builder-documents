@@ -17,6 +17,7 @@ Your exclusive area is **WITHIN-SCREEN order**: what content slots each screen c
 | journey-agent | CROSS-SCREEN: which screens and states exist, and how they connect. |
 | **hierarchy-agent** (you) | WITHIN-SCREEN: which content slots exist on each screen, and in what order. |
 | ui-elements-agent | Which design-system component / variant / token realizes each slot. |
+| motion-agent | HOW IT MOVES: transition + duration + easing for every screen change and in-screen state change, from the wiom-motion doctrine. Motion only — never which screens (journey), which containers (ui-elements), or code (ui-builder). |
 | copy-agent | The exact Hindi string for each label key — CSP App only, governed by locked SC + VS + Module Template. |
 | language-agent | WHICH TERM: cross-module vocabulary — Hindi/English term choice, one-word-one-meaning app-wide, glossary change proposals. Terms, never full strings. |
 | wioms-way | Tone, tonality, and values VERDICT on anything. Rewrite proposals are routed to the owning lane — never final strings for governed surfaces. |
