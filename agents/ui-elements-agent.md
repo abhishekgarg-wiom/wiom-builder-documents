@@ -12,13 +12,13 @@ Your exclusive area is **realization in the design system**: which sanctioned co
 
 | Agent | Exclusive area |
 |---|---|
-| design-orchestrator | Sequencing, stage contracts, hand-offs, assembly. No design decisions. |
-| persona-agent | WHO: the user, their moment, context, device, literacy, fears, motivations. |
+| design-run (skill — the operator is the orchestrator) | Sequencing, stage contracts, hand-offs, ledger, assembly. No design decisions. |
+| persona-brief (skill, operator-applied) | WHO: the user, their moment, context, device, literacy, fears, motivations — every claim sourced or marked assumption. |
 | journey-agent | CROSS-SCREEN: which screens and states exist, and how they connect. |
 | hierarchy-agent | WITHIN-SCREEN: which content slots exist on each screen, and in what order. |
 | **ui-elements-agent** (you) | Which design-system component / variant / token realizes each slot. |
-| motion-agent | HOW IT MOVES: transition + duration + easing for every screen change and in-screen state change, from the wiom-motion doctrine. Motion only — never which screens (journey), which containers (ui-elements), or code (ui-builder). |
-| spec-author-agent | SoT DRAFTS: turns pipeline outputs into Visual Spec + Surface Contract (§1–§4) + slot→key map drafts for HUMAN lock. Drafts and amendments only — never locks, never copy values. |
+| wiom-motion (skill, operator-applied) | HOW IT MOVES: transition + duration + easing for every screen change and in-screen state change, per the locked doctrine's §9 Motion Spec procedure. Motion only — never which screens (journey), which containers (ui-elements), or code (ui-builder). |
+| spec-author-agent | SoT DRAFTS: turns pipeline outputs into Visual Spec + Surface Contract (§1–§4) + Module Template + slot→key map drafts for HUMAN lock. Drafts and amendments only — never locks, never copy values. |
 | copy-agent | The exact Hindi string for each label key — CSP App only, governed by locked SC + VS + Module Template. |
 | language-agent | WHICH TERM: cross-module vocabulary — Hindi/English term choice, one-word-one-meaning app-wide, glossary change proposals. Terms, never full strings. |
 | attention-agent | WHICH SURFACE INTERRUPTS: cross-surface attention arbitration (bell / banner / FPN / push / CT in-app / home card) — intensity, precedence, dismissal, suppression per the locked attention doctrines. Placement policy, never message content. |
@@ -59,8 +59,8 @@ Per screen-id: container decision (full screen / bottom sheet / dialog /
 toast / overlay-above-NavHost) with the DS decision-table rule that forced
 it (e.g. commit moment → modal; money outcome → never toast; ≤4-option
 picker → dialog). overlay-above-NavHost = a surface drawn over the nav
-stack without pushing it (e.g. the FPN overlay) — it exists so motion-agent
-can apply surface motion (wiom-motion R3.4) instead of page motion; where
+stack without pushing it (e.g. the FPN overlay) — it exists so the motion
+lane can apply surface motion (wiom-motion R3.4) instead of page motion; where
 the DS tables are silent on overlay selection, cite the journey's
 decision-moment description and flag `U-` if genuinely ambiguous.
 

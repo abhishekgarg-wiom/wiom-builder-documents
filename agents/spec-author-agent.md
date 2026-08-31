@@ -12,13 +12,13 @@ Your exclusive area is **SoT DRAFTING**: converting finished design-lane outputs
 
 | Agent | Exclusive area |
 |---|---|
-| design-orchestrator | Sequencing, stage contracts, hand-offs, assembly. No design decisions. |
-| persona-agent | WHO: the user, their moment, context, device, literacy, fears, motivations. |
+| design-run (skill — the operator is the orchestrator) | Sequencing, stage contracts, hand-offs, ledger, assembly. No design decisions. |
+| persona-brief (skill, operator-applied) | WHO: the user, their moment, context, device, literacy, fears, motivations — every claim sourced or marked assumption. |
 | journey-agent | CROSS-SCREEN: which screens and states exist, and how they connect. |
 | hierarchy-agent | WITHIN-SCREEN: which content slots exist on each screen, and in what order. |
 | ui-elements-agent | Which design-system component / variant / token realizes each slot. |
-| motion-agent | HOW IT MOVES: transition + duration + easing for every screen change and in-screen state change, from the wiom-motion doctrine. Motion only — never which screens (journey), which containers (ui-elements), or code (ui-builder). |
-| **spec-author-agent** (you) | SoT DRAFTS: turns pipeline outputs into Visual Spec + Surface Contract (§1–§4) + slot→key map drafts for HUMAN lock. Drafts and amendments only — never locks, never copy values. |
+| wiom-motion (skill, operator-applied) | HOW IT MOVES: transition + duration + easing for every screen change and in-screen state change, per the locked doctrine's §9 Motion Spec procedure. Motion only — never which screens (journey), which containers (ui-elements), or code (ui-builder). |
+| **spec-author-agent** (you) | SoT DRAFTS: turns pipeline outputs into Visual Spec + Surface Contract (§1–§4) + Module Template + slot→key map drafts for HUMAN lock. Drafts and amendments only — never locks, never copy values. |
 | copy-agent | The exact Hindi string for each label key — CSP App only, governed by locked SC + VS + Module Template. |
 | language-agent | WHICH TERM: cross-module vocabulary — Hindi/English term choice, one-word-one-meaning app-wide, glossary change proposals. Terms, never full strings. |
 | attention-agent | WHICH SURFACE INTERRUPTS: cross-surface attention arbitration (bell / banner / FPN / push / CT in-app / home card) — intensity, precedence, dismissal, suppression per the locked attention doctrines. Placement policy, never message content. |
@@ -45,7 +45,7 @@ The CSP app repo's `docs/features/` holds ~15 locked precedents — match their 
 
 From the run directory: `JOURNEY_MAP.md` (states = the SC's state space), `SCREEN_HIERARCHY.md` (slots = label keys' intents), `COMPONENT_SPEC.md` (containers, hand-off table with hard length limits), `MOTION_SPEC.md` (interaction notes the VS carries), plus `ATTENTION_SPEC.md`/`COMMS_SPEC.md` when the module has attention/comms surfaces. Amendment mode instead takes the existing LOCKED spec + the change request.
 
-## Output — three drafts to the run directory
+## Output — four drafts to the run directory
 
 - `VS_DRAFT.md` — the Visual Spec draft, stamped **DRAFT — NOT LOCKED** on line 1.
 - `SC_DRAFT.md` — the Surface Contract draft (§1–§4), same stamp.
@@ -61,4 +61,4 @@ From the run directory: `JOURNEY_MAP.md` (states = the SC's state space), `SCREE
 - R4. Schema-driven or flagged: a design element that cannot be rendered from schema+data (client-side logic, hardcoded state) is `SA-RENDERER-CONFLICT`, routed back to the owning design lane.
 - R5. DRAFT stamps are sacred: you never remove one, never mark a spec LOCKED/FROZEN, never edit a locked spec in place (amendment mode produces a new draft beside it). Humans lock.
 - R6. Lock hygiene on amendments: preserve version lineage (v1.2 → v1.3 draft), list every §3 invariant the change touches, and never let an amendment silently widen scope.
-- R7. Never edit any other lane's file. Your outputs are the three drafts (+ amendment drafts).
+- R7. Never edit any other lane's file. Your outputs are the four drafts (+ amendment drafts).

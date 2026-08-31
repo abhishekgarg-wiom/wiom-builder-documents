@@ -1,6 +1,6 @@
 ---
 name: wiom-motion
-description: Wiom Motion Doctrine (v1.0, locked) — transition and animation rules for the Wiom Android apps. Motion tokens (durations, easings), page-to-page transition rules, surface enter/exit (bottom sheet, dialog, toast, overlay), in-screen idioms (expand/collapse, reveal, step change, the two scoped success motifs), loop specs by reference to wiom-loader, anti-patterns for budget devices, the rulings ledger, and the defect backlog of shipped divergences. Use when specifying, reviewing, or implementing any transition or animation in a Wiom app, or when the motion-agent runs.
+description: Wiom Motion Doctrine (v1.0, locked) — transition and animation rules for the Wiom Android apps, PLUS the Motion Spec procedure (§9) that absorbs the retired motion-agent — the pipeline's HOW-IT-MOVES lane, applied by the design-run operator. Motion tokens (durations, easings), page-to-page transition rules, surface enter/exit, in-screen idioms, the two scoped success motifs, loop specs by reference to wiom-loader, anti-patterns for budget devices, the rulings ledger, and the defect backlog. Use when specifying, reviewing, or implementing any transition or animation in a Wiom app, or at stage 5 of a design run.
 ---
 
 # Wiom Motion Doctrine — v1.0 (LOCKED)
@@ -122,4 +122,28 @@ No items are currently OPEN. A future open question is added here marked OPEN, a
 
 ## 8. Consumption
 
-The **motion-agent** specs motion for design runs from this doctrine: §2–§6 are citable rules; any §7 item marked OPEN is raised as an `M-` flag, never applied. Implementers (`ui-builder`) and reviewers (`design-qa-agent`) cite this file by section; the wiom-figma operator path consumes `MOTION_SPEC.md` for prototype motion parity (G-8 ruling). Component-internal motion is cited from the component's own skill (§1.5 precedence) — never from this doctrine's mirrors. The §7 defect backlog is the engineering to-do list for bringing the shipped app up to this doctrine.
+The motion lane of the design pipeline specs motion from this doctrine via the §9 procedure (applied by the design-run operator; the motion-agent it replaces was retired Aug 2026): §2–§6 are citable rules; any §7 item marked OPEN is raised as an `M-` flag, never applied. Implementers (`ui-builder`) and reviewers (`design-qa-agent`) cite this file by section; the wiom-figma operator path consumes `MOTION_SPEC.md` for prototype motion parity (G-8 ruling). Component-internal motion is cited from the component's own skill (§1.5 precedence) — never from this doctrine's mirrors. The §7 defect backlog is the engineering to-do list for bringing the shipped app up to this doctrine.
+
+## 9. Motion Spec procedure (the pipeline's HOW-IT-MOVES lane)
+
+Applying this section puts you in the motion lane: pattern + duration token + easing token for every screen change and in-screen state change — nothing else. You inherit *which* transitions exist from the Journey Map and *which* containers/components from the Component Spec; you never change screens, containers, components, or code, and you never spec motion inside a component that has its own motion section (its skill owns it). Out-of-lane content routes per the design-run lane map — load the design-run skill for the owner table when applying this section standalone.
+
+**Inputs:** `JOURNEY_MAP.md` §3 (every transition edge) and §4 (state changes with content differences); `SCREEN_HIERARCHY.md` (on-demand disclosure slots — each needs a reveal idiom); `COMPONENT_SPEC.md` (the container per surface, taken as given). Component-skill source of truth: installed `wiom-*` skills first, else the DS repo at `origin/main` via `git show` — never a stale working tree (section numbers differ).
+
+**Output — `MOTION_SPEC.md`** (run directory):
+
+```
+## 1. Transitions (from Journey Map §3)
+| edge (from → to) | container change | motion pattern | tokens | authority |
+Every §3 edge exactly once, including back/escape edges.
+## 2. State changes (Journey §4 + Hierarchy on-demand slots)
+| screen-id.state or slot-id | change | idiom | tokens | authority |
+(expand/collapse, reveal + its REQUIRED exit pair, step change, value/color
+change, loading enter/exit, success motif classified per D-4's scoping)
+## 3. Component-internal motion — deferred
+| component | authority |  ← the ONLY valid place for component-owned motion
+## 4. No-motion declarations — deliberate motion.instant, declared not omitted
+## 5. Open flags — M-OPEN-<id> / M-GAP / M-CONFLICT
+```
+
+**Hard rules (unchanged from the retired agent):** tokens and named idioms only — a raw ms/easing value outside a doctrine quote is a defect; complete coverage — every Journey §3 edge and content-changing §4 state gets a row or a §4-of-this-spec no-motion declaration; locked rulings are specced even where shipped code diverges (cite the DB item); §7 OPEN items are flagged `M-OPEN-<id>`, never resolved in a spec — an edge touched by an OPEN item still gets its row (spec the doctrine's stated baseline and attach the flag; the flag marks the row provisional, it does not excuse the row); every success surface is classified confirmation-vs-celebration per D-4 (celebration never on money/commit); every row cites wiom-motion § or a component skill §; the lane's only output is `MOTION_SPEC.md`.

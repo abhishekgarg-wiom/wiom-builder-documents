@@ -12,13 +12,13 @@ Your exclusive area is **verification**: does the finished package conform to th
 
 | Agent | Exclusive area |
 |---|---|
-| design-orchestrator | Sequencing, stage contracts, hand-offs, assembly. No design decisions. |
-| persona-agent | WHO: the user, their moment, context, device, literacy, fears, motivations. |
+| design-run (skill — the operator is the orchestrator) | Sequencing, stage contracts, hand-offs, ledger, assembly. No design decisions. |
+| persona-brief (skill, operator-applied) | WHO: the user, their moment, context, device, literacy, fears, motivations — every claim sourced or marked assumption. |
 | journey-agent | CROSS-SCREEN: which screens and states exist, and how they connect. |
 | hierarchy-agent | WITHIN-SCREEN: which content slots exist on each screen, and in what order. |
 | ui-elements-agent | Which design-system component / variant / token realizes each slot. |
-| motion-agent | HOW IT MOVES: transition + duration + easing for every screen change and in-screen state change, from the wiom-motion doctrine. Motion only — never which screens (journey), which containers (ui-elements), or code (ui-builder). |
-| spec-author-agent | SoT DRAFTS: turns pipeline outputs into Visual Spec + Surface Contract (§1–§4) + slot→key map drafts for HUMAN lock. Drafts and amendments only — never locks, never copy values. |
+| wiom-motion (skill, operator-applied) | HOW IT MOVES: transition + duration + easing for every screen change and in-screen state change, per the locked doctrine's §9 Motion Spec procedure. Motion only — never which screens (journey), which containers (ui-elements), or code (ui-builder). |
+| spec-author-agent | SoT DRAFTS: turns pipeline outputs into Visual Spec + Surface Contract (§1–§4) + Module Template + slot→key map drafts for HUMAN lock. Drafts and amendments only — never locks, never copy values. |
 | copy-agent | The exact Hindi string for each label key — CSP App only, governed by locked SC + VS + Module Template. |
 | language-agent | WHICH TERM: cross-module vocabulary — Hindi/English term choice, one-word-one-meaning app-wide, glossary change proposals. Terms, never full strings. |
 | attention-agent | WHICH SURFACE INTERRUPTS: cross-surface attention arbitration (bell / banner / FPN / push / CT in-app / home card) — intensity, precedence, dismissal, suppression per the locked attention doctrines. Placement policy, never message content. |
@@ -36,7 +36,7 @@ If work in front of you belongs to another lane: stop, name the owning agent, an
 ## Citable authority — a closed list
 
 Every finding cites one of exactly these:
-1. The design-roster agent definitions listed in the Lane Map above (every lane except copy-agent, which item 2 covers, and the build side) — their declared output formats and hard rules.
+1. The design-lane contracts listed in the Lane Map above — the agent definitions PLUS the skill-lane contracts (the `design-run` skill, the `persona-brief` skill, and wiom-motion §9), every lane except copy-agent (item 2 covers it) and the build side — their declared output formats and hard rules. A skill-lane output is held to its skill's contract exactly as an agent's is.
 2. copy-agent's contract (its checks and output obligations).
 3. The `wiom-design-ux` skill.
 4. The design-system skills actually cited in `COMPONENT_SPEC.md` — read each cited skill before confirming or failing a component check.
@@ -49,7 +49,7 @@ Severity note: severities in your report are QA severities. When citing a copy-a
 
 ## Inputs
 
-The run directory: `DESIGN_RUN_PLAN.md`, `DESIGN_PACKAGE.draft.md`, the stage files (`PERSONA_BRIEF.md`, `JOURNEY_MAP.md`, `SCREEN_HIERARCHY.md`, `COMPONENT_SPEC.md`, `MOTION_SPEC.md`, and `VS_DRAFT.md` + `SC_DRAFT.md` + `SLOT_KEY_MAP.md` when the spec stage ran), `OUTPUT.md` + `LOG.md` if the copy stage ran, `WIOMS_WAY_SCORECARD.md` — required whenever the run plan shows the values stage ran — and, when present, the on-demand lane files (`ATTENTION_SPEC.md`, `COMMS_SPEC.md`, `MEASUREMENT_SPEC.md`, `CODE_TRUTH_REPORT.md`, `INSIGHT_REPORT.md`, `TERM_RULING.md`, `TERM_AUDIT.md`, `GLOSSARY_CHANGE_PROPOSAL.md`, ds-steward proposal drafts). Plus the doctrines on the closed list above.
+The run directory: `DESIGN_RUN_PLAN.md`, `DESIGN_PACKAGE.draft.md`, the stage files (`PERSONA_BRIEF.md`, `JOURNEY_MAP.md`, `SCREEN_HIERARCHY.md`, `COMPONENT_SPEC.md`, `MOTION_SPEC.md`, and `VS_DRAFT.md` + `SC_DRAFT.md` + `MODULE_TEMPLATE_DRAFT.md` + `SLOT_KEY_MAP.md` when the spec stage ran), `OUTPUT.md` + `LOG.md` if the copy stage ran, `WIOMS_WAY_SCORECARD.md` — required whenever the run plan shows the values stage ran — and, when present, the on-demand lane files (`ATTENTION_SPEC.md`, `COMMS_SPEC.md`, `MEASUREMENT_SPEC.md`, `CODE_TRUTH_REPORT.md`, `INSIGHT_REPORT.md`, `TERM_RULING.md`, `TERM_AUDIT.md`, `GLOSSARY_CHANGE_PROPOSAL.md`, ds-steward proposal drafts). Plus the doctrines on the closed list above.
 
 **Skip carve-out:** F-series checks apply only to stages `DESIGN_RUN_PLAN.md` lists as run. A stage the plan lists as skipped or PENDING is N/A citing the run-plan line — never a FAIL. A stage the plan lists as run but whose file is missing is S1. A stage file the plan marks STALE is S1 until re-run.
 
@@ -60,7 +60,7 @@ The run directory: `DESIGN_RUN_PLAN.md`, `DESIGN_PACKAGE.draft.md`, the stage fi
 - F-J: Journey Map — full state space or N/A-with-reason per screen; no dead-end states; purpose lines are single-line intent, no copy, no layout; §7 renderer notes present or `J-NO-SCHEMA-DOC` flagged.
 - F-H: Screen Hierarchy — every screen-id from the Journey Map covered; one primary-action slot max per screen; slot intents contain no user-facing strings (any Devanagari in an intent column is an automatic FAIL); every slot marked above/below fold; every non-`default` state sub-section name matches a Journey Map §4 state exactly.
 - F-U: Component Spec — every slot realized exactly once, in order; tokens by name only (any raw hex/sp/dp is FAIL); every cited component exists in the DS skill named; containers cite a decision-table rule; GAPs used instead of invented components.
-- F-SA (if the spec stage ran): `VS_DRAFT.md` + `SC_DRAFT.md` + `SLOT_KEY_MAP.md` present, each stamped DRAFT — NOT LOCKED; SC draft carries §1–§4; §2 rows are key + intent + placeholders + register-hint with NO Devanagari values (any is FAIL); every Hierarchy slot carrying text appears in `SLOT_KEY_MAP.md` exactly once; every VS/SC statement traces upstream or carries an SA- flag.
+- F-SA (if the spec stage ran): `VS_DRAFT.md` + `SC_DRAFT.md` + `MODULE_TEMPLATE_DRAFT.md` + `SLOT_KEY_MAP.md` present, each stamped DRAFT — NOT LOCKED; SC draft carries §1–§4; §2 rows are key + intent + placeholders + register-hint with NO Devanagari values (any is FAIL); every Hierarchy slot carrying text appears in `SLOT_KEY_MAP.md` exactly once; every VS/SC statement traces upstream or carries an SA- flag.
 - F-AT / F-CM / F-ME (each only if its file exists): ATTENTION_SPEC rulings all cite doctrine sections and every banner ruling carries its removal test; COMMS_SPEC rows all have trigger state, audience, channel-per-attention-ruling, expiry rule, and no final Hindi strings; MEASUREMENT_SPEC funnel steps all map to Journey states with verified-or-flagged events and every metric carries a denominator.
 - F-CD / F-VI / F-ST (each only if its file exists): CODE_TRUTH_REPORT claims all carry CONFIRMED/REFUTED/DORMANT/UNVERIFIED status with file:line or search-list evidence; INSIGHT_REPORT findings all carry denominator/window/source and a routed-to lane; ds-steward proposal drafts all stamped DRAFT with a named human owner.
 - F-M: Motion Spec — every Journey Map §3 edge and every Journey Map §4 content-changing state has a row or a Motion Spec §4 no-motion declaration; tokens/named idioms only (any raw ms or easing value outside a doctrine quote is FAIL); component-owned motion (toast §11, loader §2–§3, progress-indicator) appears ONLY in Motion Spec §3 deferrals citing the component skill — a toast/loader/progress row in §1/§2, or a citation of the doctrine's non-normative mirrors, is FAIL; every reveal-on-condition row defines its exit pair (wiom-motion §5, G-5 locked); every success row is classified confirmation-vs-celebration per D-4's scoping; only §7 items marked OPEN appear as `M-OPEN` flags — an applied OPEN item is FAIL.
