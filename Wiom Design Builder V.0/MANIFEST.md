@@ -1,0 +1,47 @@
+# Wiom Design Builder V.0 — bundle manifest
+
+**Assembled:** Aug 31 2026 · **Owner:** Ashish Agrawal (Solution Design)
+**What this is:** a versioned SNAPSHOT of the complete design-lane system — every agent, skill lane, doctrine, and governing document — in one folder.
+
+> **This folder is the SINGLE document home** (Ashish's ruling, Aug 31 2026). It lives in two places, same content:
+> - Shared: `github.com/wiom-tech/wiom-builder-documents` → `Wiom Design Builder V.0/` — the repo's old top-level agents/ · design-lane skills/ · context/ · builder-project-docs/ were removed in its favor; the team plugin (`plugin/`) symlinks agents from this folder.
+> - Local snapshot: `~/.claude/Wiom Design Builder V.0/`.
+>
+> ⚠️ **The RUNTIME is separate from the document home.** The pipeline executes from `~/.claude/agents/` and `~/.claude/skills/` — those are the live machine, not archive copies, and must not be deleted. To evolve the system: edit the runtime homes, mirror the change into this folder, PR the repo.
+
+## agents/ — 16 design-lane agents
+journey · hierarchy · ui-elements · spec-author · copy (v1.1, audience-scoped registers) · language · attention · comms · measurement · code-truth · insight · ds-steward · wioms-way · design-qa · figma-analyst · ui-builder. All lane-map carriers share the identical 18-row Lane Map; rule: one agent, one question — "stop, name the owning agent, hand off."
+
+## skills/ — the 3 skill lanes + 3 consuming skills
+- `design-run/` — THE PIPELINE (9 stages; the operator loading it IS the orchestrator). Start here to run anything.
+- `persona-brief/` — stage 1 (references/customer-personas.md = Ramesh/Sunil canon + CSP/Technician audience notes).
+- `wiom-motion/` — motion doctrine v1.0 LOCKED + §9 Motion Spec procedure (stage 5).
+- `wiom-design-ux/` — copy/UX doctrine home: **glossary.md** (Usage Rule 7: रिन्यूअल CSP/technician vs रिचार्ज customer), **customer-adoption-doctrine.md** (ten LOCKED Product Doctrines, four Access barriers, Journey Architecture v2.0, First Recharge = acquisition event).
+- `wiom-design-ui/`, `wiom-figma/` — build-side consumers (COMPONENT_SPEC → Figma/code).
+Architecture rule (locked): doctrine = skill · judgment = agent · verification = independent agent · procedure = skill.
+
+## doctrines/
+- `Unified_Attention_Framework_v1_5.md` — UAF, current consolidated copy.
+- `attention-framework/` — v1.3 base + v1.4/v1.5 amendments, scenarios/flows/states, implementation plan, belief-break mockups (from the app repo's docs).
+- `ESCALATION_POLICY_SPEC_v0.2_DRAFT.md` — D-0…D-6 LOCKED Aug 31 sitting (§14 = sitting record); ES0–ES5 vocabulary; §§1–13 numbers stay §0-gated until the data pull lands.
+- `escalation-doctrine-capture-aug31.txt` — full text capture of the Google Doc (ID `1QQqvljEHbsdiHul3mJ2t9bfSDaMZnGPiqGYyfMA1wyc`): Escalation Doctrine v1.1 LOCKED + Policy Spec v0.1 + **Technician Positioning & Interaction Principles v1.2 LOCKED**.
+- `design-philosophies-capture-aug31.txt` — full text capture of the Customer App Design Philosophy Google Doc (ID `112_IA9WEaSAAd2WXYOWG0X1nxT50qFv1B9jI62U6kaw`); source of customer-adoption-doctrine.md.
+- `escalation-plan-v0.2-ladder-capture.txt` — Plan artifact text (A0–A5 ladder + five curves; ladder since renamed ES0–ES5).
+- `DESIGN-STRATEGY.md` — customer-persona source (Ramesh 34 / Sunil 41 walkthroughs).
+- `csp-app-repo-docs/` — the attention doctrines that live in the CSP app repo, exported from **origin/main** on Aug 31 (local clones run stale): `Banner_System_Spec_v1_1_LOCKED.md` (canonical precedence/dismissal), `BACKEND_SUPPORT_NOTIFICATIONS.md` (bell contract §1, belief breaks §2, push §3, proof moments §4), `CT_INAPP_PLAN.md` (HOME-only allowlist, suppression contexts), `bell-FEATURE_STATUS.md`, `BACKEND_SUPPORT_NEEDED.md` (implementation contract §2). FPN has no doc — behavior reads from code/branches via code-truth-agent.
+Constitution v2.2 lives in the app repo (merged via PR #602 — read origin/main, local clones run stale).
+
+## documents/
+- `ESCALATION_S0_MEASUREMENT_BRIEF.md` — the §0 data pull as a Builder-Mode brief (D-4: Analytics/Customer Servicing, 60-day window, deadline Sep 14 2026).
+- `INSIGHT_RELIABILITY_VS_SPEED.md` — VoC evidence for the reliability-vs-install-speed doctrine thread (521 tickets, Aug 31 pull).
+- `wiom-design-lanes.html` — source of the "Wiom Design Lanes" webpage. **The published artifact is authoritative** — re-read it before editing: https://claude.ai/code/artifact/c7994dcd-7c5b-4510-a052-b2e3f5dfbb92
+- `builder-documents/` — the shared repo's `context/` (company context, user personas, terminology) and `builder-project-docs/` (escalation spec+brief mirrors, renewal backend brief, README). Since the Aug 31 consolidation these live ONLY here — the repo's old top-level copies were removed.
+
+## design-runs/
+- `renewal-success-share/` — the first full pipeline run, end-to-end exemplar (BUILD-READY — SHIP): plan with PC-gate + lock-sitting records, all stage outputs, locked SC v1.2/SLOT_KEY_MAP v1.2/VS v1.1/MT v1.1, copy OUTPUT.md 43/43, QA, glossary/SoT amendment drafts, backend brief.
+
+## Reviewed, deliberately NOT included
+- `~/.claude/skills/make-pages-interactive/` — generic web-page skill, not a design lane.
+- The Wiom Design System repo (`wiom-design-system`, 17 DS skills, owner Abhishek) — external dependency; read its origin/main, Downloads clone runs stale.
+- App repo clones/worktrees and one-off HTML artifacts in the workspace — working files, not system pieces.
+- `~/Downloads/Design Decision Principles — v2.html` — provenance unconfirmed; review before adopting into canon.

@@ -1,0 +1,698 @@
+﻿Escalation Doctrine v1
+Escalation Doctrine v1.1 — LOCKED
+Purpose
+The Escalation System exists to protect customer commitments.
+It does so by progressively applying system attention until a customer-impacting task reaches a timely deterministic outcome, or responsibility is transferred to another authority capable of resolving it.
+The Escalation System exists because communication alone cannot guarantee customer commitments. It governs when, why, and how the system intervenes, while preserving partner attention as a finite resource.
+The Escalation System is an attention and intervention system, not a notification or communication system.
+________________
+
+
+Objective
+The objective of the Escalation System is to maximize the fulfillment of customer commitments.
+Deterministic task outcomes are the mechanism through which this objective is achieved.
+Partner attention is a constrained resource that must be consumed responsibly while pursuing this objective.
+Measures of attention efficiency are diagnostic tools used to improve the policy. They are never objectives in themselves.
+________________
+
+
+Scope
+The Escalation System governs:
+* when intervention begins,
+* how intervention progresses,
+* when intervention should remain silent,
+* when intervention should stop,
+* and when responsibility transfers to another authority.
+The Escalation System does not own task execution, routing, enforcement, compensation, customer communication, or operational decision-making. It coordinates attention across these systems without assuming their responsibilities.
+________________
+
+
+Core Principles
+Principle 1 — Customer Commitments First
+Every intervention exists to increase the likelihood that a customer commitment is fulfilled.
+The system never intervenes simply to generate activity or improve operational metrics.
+Principle 2 — Attention is Scarce
+Partner attention is a finite system resource.
+Every unnecessary interruption reduces the effectiveness of future interventions.
+Attention must therefore be treated as an asset to be invested rather than a channel to be consumed.
+Principle 3 — Silence is a Decision
+Silence is an explicit system action.
+If intervention is unlikely to improve customer outcomes, the correct system behaviour is to remain silent.
+Principle 4 — Escalation Must Be Progressive
+Intervention should progress only when stronger intervention is expected to create greater customer value than maintaining the current level of intervention.
+Escalation is never justified merely because time has passed.
+Principle 5 — Every Escalation Must End
+Every escalation path must terminate in a real authority capable of changing the outcome.
+An escalation path without terminal authority is not escalation; it is repeated communication.
+________________
+
+
+Two Independent State Spaces
+Every customer-impacting task progresses through two independent but related state spaces.
+Task State
+Task State describes the operational lifecycle of work. It records what is happening to the task.
+Task State is governed by the Task System.
+Attention State
+Attention State describes the current level of system intervention being applied to obtain a deterministic outcome. It represents the system's intervention posture toward the task, independent of the task's operational state.
+Attention State is governed exclusively by the Escalation System.
+Task State and Attention State evolve independently. Changes in one do not imply changes in the other except through explicitly defined system rules.
+________________
+
+
+Attention State Space
+The Escalation System defines an ordered state space through which attention may progressively move.
+The doctrine defines the existence of this state space. It does not prescribe the number of states, the channels used, or the progression between them.
+New attention states are admitted only when evidence demonstrates that they improve customer commitment fulfillment sufficiently to justify their additional attention cost.
+Architecture defines the possible state space. Evidence determines which states exist in production.
+The doctrine defines the existence of the state space, not its occupancy. Production implementations may realize only the subset justified by evidence.
+________________
+
+
+Terminal Authority
+The purpose of escalation is not indefinite intervention.
+The purpose of escalation is to reach the point at which another authority is capable of changing the outcome.
+The identity of that authority is defined by policy, not doctrine.
+Every implementation of the Escalation System must define a truthful terminal authority before defining any escalation path.
+An implementation that cannot truthfully identify its terminal authority has not yet defined a complete escalation path.
+________________
+
+
+Authority Transfer
+The Escalation System attempts to influence behaviour.
+Authority Transfer marks the point at which influence ends and another system assumes responsibility for changing the outcome.
+Authority Transfer defines the boundary of the Escalation System.
+Before Authority Transfer, the system seeks cooperation. After Authority Transfer, another system exercises control according to its own doctrine and policies.
+Authority Transfer occurs through an explicit contract defined by policy between the Escalation System and the receiving system. It is never informal.
+________________
+
+
+Attention Capital
+Attention Capital is the finite capacity of a partner to respond effectively to system intervention.
+Every intervention consumes Attention Capital.
+Attention Capital is replenished only where intervention proves to have been both necessary and effective. Intervention that was effective but unnecessary consumes capital without replenishing it.
+Incorrect interventions reduce trust disproportionately and diminish the effectiveness of future escalation.
+Interventions operate within a bounded attention budget. When available capacity is exhausted, the system defers lower-value intervention or transfers authority. It does not continue intervening beyond the budget.
+Attention Capital is therefore managed as a renewable but exhaustible system resource.
+________________
+
+
+Escalation Eligibility
+Not every unresolved task deserves intervention.
+Escalation is appropriate only when the system has sufficient confidence that intervention can materially improve customer outcomes.
+Escalation is inappropriate where the system cannot reasonably determine the potential effectiveness of intervention.
+Where this confidence does not exist, silence remains the correct system behaviour.
+________________
+
+
+Bidirectional Responsibility
+Not every unresolved task is blocked by the partner.
+Customer commitments may be blocked by partners, Wiom, customers, or other operational dependencies.
+The Escalation System directs attention toward whichever party currently possesses the ability to unblock the commitment.
+A party must not be interrupted for a commitment they do not currently have the ability to unblock. Where responsibility lies inside Wiom, attention is directed inward.
+Where the system cannot reasonably determine which party holds responsibility, it does not direct attention at any party.
+Attention follows responsibility.
+________________
+
+
+Escalation Tests
+Every escalation policy and every new attention state must satisfy the following questions.
+1. Customer Value — What customer failure does this intervention prevent?
+2. Evidence — What evidence demonstrates that the current level of intervention is insufficient?
+3. Proportionality — Why is this the least costly intervention capable of achieving the outcome? A more expensive channel requires justification against the cheaper one it replaces.
+4. Completion — If this intervention is ignored, what real authority changes the outcome? If no authority exists beyond this intervention, the escalation path is incomplete.
+5. Precision — Who bears the cost if the system is wrong? The cost of unnecessary intervention must always be considered alongside the cost of insufficient intervention.
+________________
+
+
+Governance
+The Escalation System evolves through evidence rather than opinion.
+Accordingly,
+* doctrine defines enduring principles;
+* policy defines current implementation;
+* operational parameters evolve through experimentation;
+* no new attention state may be introduced without evidence;
+* no escalation path may exist without a truthful terminal authority;
+* doctrinal principles may not be violated by operational convenience.
+Amendment path. Operational parameters — channel costs, budgets, timings, task-class curves — change through the Escalation Policy Specification and do not constitute a doctrine change. Principles, state-space definitions, tests, and scope change only through doctrine amendment. A policy change that requires violating a principle is not a policy change; it is a doctrine amendment and must be raised as one.
+This separation ensures that the architecture remains stable while the policy continuously improves.
+________________
+
+
+Measures
+The Escalation System measures three distinct concerns.
+Outcome — whether customer commitments are being fulfilled.
+Stewardship — whether partner Attention Capital is being consumed responsibly.
+Policy Effectiveness — whether the current escalation policy is improving over time.
+These measures exist to evaluate the effectiveness of the policy. They do not redefine the objective of the system.
+________________
+
+
+Non-Scope
+The Escalation System does not determine task priority, task allocation, routing, operational execution, partner incentives, compensation, enforcement, customer communication strategy, or service-level policy.
+Those responsibilities belong to their respective systems.
+The Escalation System exists solely to govern how finite system attention is invested in protecting customer commitments until responsibility transfers to the appropriate authority.
+________________
+
+
+Closing Doctrine
+Customer commitments are protected not by constant communication, but by disciplined attention.
+The Escalation System treats every intervention as an investment of finite Attention Capital. It intervenes only where intervention is expected to improve customer outcomes, remains silent where silence is wiser, and relinquishes responsibility once authority transfers to another system capable of changing the outcome.
+In doing so, the Escalation System protects both the customer promise and the long-term credibility of the platform itself.
+
+
+
+
+Escalation Policy Specification v0
+________________
+
+
+Escalation Policy Specification v0.1
+Status: Draft — blocked on §0 Depends on: Escalation Doctrine v1.1 (locked)
+Purpose. This document specifies how the Escalation System operates today. Unlike the doctrine, it contains real values, owners, and interfaces, and is expected to change through experimentation. Nothing here may violate the doctrine; a change that requires violating a principle is a doctrine amendment, not a policy change.
+________________
+
+
+0. Pre-Work — Observed Reality
+This section is completed before §1. It is a data pull, not a decision.
+The terminal authority is not a question to be designed in a room. It is a fact about how Wiom operates today, currently unwritten. A workshop convened before this data exists will produce an aspirational answer, and an aspirational terminal authority is the specific failure the doctrine forbids.
+Answer three questions from the last 30–60 days of task data:
+Q1. What fraction of tasks expire unresolved, by task class? Owner: Analytics. Output: table by task class, with volume and rate.
+Q2. What actually happened to those tasks after expiry? Owner: Analytics + Customer Servicing. Output: distribution over — nothing; CSP self-corrected late; ops called; informal reassignment; customer complained; commitment failed outright.
+Q3. Where does resolution actually come from today? Owner: Customer Servicing. Output: for tasks that did resolve after expiry, the actual mechanism.
+Interpretation gate
+* If expiry is rare and mostly self-corrects → this is a two-rung system. Most of §§3–10 is over-build and should be deferred.
+* If expiry is common and resolves only on customer complaint → the escalation problem is downstream of a larger one, and a nudge ladder is the wrong instrument. Escalate that finding before continuing.
+* If expiry is common and resolves through informal ops intervention → that informal path is the terminal authority. Formalise it rather than inventing a new one.
+Only after Q1–Q3 are answered does §1 get written.
+________________
+
+
+1. Current Terminal Authority
+Nothing below this section may be written until this section is truthfully complete.
+This is the single field from which every downstream parameter derives. It is the canonical location for this decision; no other section restates it.
+Current terminal authority
+(To be completed from §0 findings. Must describe what happens today, not what should happen.)
+Owner
+(Named team and named accountable person.)
+Trigger
+(The exact event that transfers authority.)
+Basis
+(Which §0 finding supports this being the true terminal authority.)
+Failure behaviour
+(What happens if the receiving authority does nothing. If the honest answer is "nothing," write that.)
+Upgrade path
+(If today's terminal authority is weak, what would make it stronger, and what does that require.)
+________________
+
+
+2. Constraints
+What the Escalation System cannot do today, and why. Without this section, a temporary limitation silently becomes permanent design, and future readers cannot distinguish principled choices from expedient ones.
+For each constraint record: the constraint, its cause, what it blocks, and what would remove it.
+Categories to cover: channel availability, ops tooling, CSP device and connectivity reality, data freshness and detection latency, and any authority Wiom does not currently possess (e.g. whether reallocation is contractually or operationally possible).
+________________
+
+
+3. Task Classes
+Escalation policy is defined per task class, not globally.
+Task class
+	Customer commitment
+	In v0.1 scope
+	Install
+	Customer receives installation
+	
+
+	Complaint
+	Customer issue resolved
+	
+
+	Recovery
+	Internet restored
+	
+
+	Renewal
+	Service continuity maintained
+	
+
+	Not every class enters v0.1. Rollout order is set by §0 volume and failure data, not by convenience.
+________________
+
+
+4. Attention Curves
+For each in-scope task class, the current production curve.
+These are today's implementations, not architectural limits. Curves are added or extended only on evidence (Doctrine, Test 2).
+________________
+
+
+5. Attention States
+One specification per implemented state: purpose, entry condition, exit condition, maximum duration, allowed channels, owner.
+Only states justified by evidence appear here. The doctrine's state space permits more; production realises the subset that has earned admission.
+________________
+
+
+6. Channel Catalogue
+Channel
+	Attention cost
+	Purpose
+	Latency
+	Reliability
+	Owner
+	In-app
+	
+
+	
+
+	
+
+	
+
+	
+
+	Push
+	
+
+	
+
+	
+
+	
+
+	
+
+	WhatsApp
+	
+
+	
+
+	
+
+	
+
+	
+
+	Phone
+	
+
+	
+
+	
+
+	
+
+	
+
+	Every cost value requires a stated basis — see §7.
+________________
+
+
+7. Attention Capital Parameters
+This section owns numbers. The doctrine owns principles.
+Parameters: daily budget per partner, reserve budget, emergency borrowing rule, reset policy, replenishment rule, false-intervention penalty multiplier.
+Derivation requirement. Every number in §6 and §7 carries a one-line basis: what it was derived from, and what evidence would change it. A parameter without a basis is folklore within two quarters and becomes unarguable. This mirrors the four-anchor methodology used in Quality OS.
+________________
+
+
+8. Escalation Timing
+Per task class: initial waiting period, maximum silent duration, state transition timing, maximum total intervention duration.
+Same derivation requirement as §7.
+________________
+
+
+9. Escalation Eligibility Rules
+Operational rules: minimum confidence, data freshness window, ownership confidence, task validity, duplicate suppression.
+Freshness is a precondition, not a check — the system must not intervene on state it cannot confirm is current.
+________________
+
+
+10. Bidirectional Escalation
+Current implementation for each blocking party: partner blocked, Wiom blocked, customer blocked, owner unknown.
+Internal escalation may be explicitly deferred in v0.1. If deferred, state that plainly and record it in §14 — the doctrine forbids interrupting a party who cannot unblock, so a deferred internal path constrains what the partner-facing path may do.
+________________
+
+
+11. Authority Transfer Contract
+The interface between the Escalation System and the receiving authority. This is the most implementation-critical section.
+Specify: trigger, payload schema, receiver, acknowledgement requirement and window, retry behaviour, escalation on missing acknowledgement, completion acknowledgement.
+Payload fields to define: task ID, customer, current task state, current attention state, reason, severity, transfer timestamp, intervention history, deadline.
+The doctrine requires this contract be explicit. An informal handoff is not authority transfer.
+________________
+
+
+12. Operational Governance
+Who owns each parameter set — budgets, channel costs, attention curves, timing, task classes. Who approves changes. Who reviews experiments, and at what cadence.
+This is what prevents Product changing doctrine through a ticket.
+________________
+
+
+13. Metrics
+Operational instrumentation, mapped to the doctrine's three measures.
+Outcome: commitments fulfilled, commitment failures, deterministic outcome rate. Stewardship: attention spent, budget exhaustion frequency, false escalation rate. Policy effectiveness: recovery by attention state, recovery by channel, average interventions per task, authority transfer rate.
+Diagnostic metrics tune policy. They are never targets.
+________________
+
+
+14. Open Decisions
+All unresolved implementation decisions except the terminal authority, which lives in §1.
+Initial list: manual vs automated authority transfer; internal escalation scope; budget values; channel costs; emergency bypass policy; task-class rollout order.
+________________
+
+
+Next action: §0, Q1–Q3. Analytics owns the pull. Everything downstream is arithmetic once those three answers exist.
+
+
+Technician versus CSP
+Technician Positioning & Interaction Principles v1.2 — LOCKED
+The technician does the work. The CSP owns the promise. Everything in here exists to keep those two facts from collapsing into each other.
+________________
+
+
+Why read this
+If you build anything that touches a technician — a screen, a notification, a score, a chat thread — this document tells you what you are allowed to build and what will break the operating model. Read it and you will not have to ask permission for most features; you will be able to test them yourself.
+In 60 seconds
+* Wiom has one operating partner: the CSP. The technician is a resource the CSP chooses to use. Delegation changes execution, never accountability.
+* Wiom escalates only to the CSP. The technician never receives accountability communication from Wiom, because Wiom holds no authority over him — an escalation path to him cannot terminate anywhere real.
+* The boundary is pull vs push, not wording. Anything displayed inside a task the technician has open is execution information. Anything that independently claims his attention is intervention, and Wiom does not originate it.
+* Push to technicians is permitted only when the CSP originates it — either as work delivery (assignment, reassignment, cancellation) or as Delegated Automation (standing instructions the CSP configures and can see, modify, and switch off).
+* Wiom-generated performance analytics go to the CSP only. Never surfaced to the technician as Wiom's judgment of him.
+* Execution blockers route to the CSP in v1.2. Direct routing to Wiom Operations is deferred and is a known gap against the Escalation Doctrine's inward-attention rule.
+What to do
+1. Product & Engineering — run every technician-facing feature through §13 before building. Applies from this doc's lock date, no grandfathering of in-flight work.
+2. Dhruv (Systems Owner) — name an owner and date for the Execution Blocker Policy. It is the one open gap this document knowingly carries.
+3. Design — confirm the technician app contains no accountability surface (§6) and the CSP app carries the automation visibility and ceiling controls required by §5.
+________________
+
+
+This exists because we gave the technician an app and did not write down what the app is allowed to say to him. Everything Wiom needs to reach him is now one line of code away, and the only thing standing between that and a second operating partner is a rule nobody has written. This is not a comms guideline — it is the boundary that keeps the CSP OS primitive intact.
+________________
+
+
+Contents
+1. First Principle
+2. Accountability
+3. Role of the Technician
+4. Communication Model
+5. Delegated Automation & Work Delivery
+6. Technician App
+7. CSP App
+8. Customer Communication
+9. Execution Blockers
+10. What Wiom May Enable
+11. What Wiom Should Not Do
+12. Communication Matrix
+13. Design Principles
+________________
+
+
+1. First Principle
+Wiom has one operating partner: the CSP.
+The CSP accepts customer commitments from Wiom and remains accountable for fulfilling them.
+The technician is not Wiom's operating partner.
+The technician is a resource the CSP may choose to use while fulfilling those commitments.
+The CSP may:
+* perform the work himself,
+* delegate to one technician,
+* delegate to another technician,
+* replace technicians during execution.
+These are internal operating decisions of the CSP.
+Wiom's concern is the fulfilment of the customer commitment — not who physically performs the work.
+________________
+
+
+2. Accountability
+Customer commitments always belong to the CSP.
+Examples include:
+* installation completed
+* complaint resolved
+* internet restored
+* scheduled visit completed
+These commitments are never transferred to the technician.
+Delegation changes execution.
+It never changes accountability.
+________________
+
+
+3. Role of the Technician
+The technician exists to execute delegated work.
+The technician does not own:
+* customer commitments
+* customer relationship
+* commercial decisions
+* service promises
+* escalation outcomes
+* operational accountability to Wiom
+The technician owns execution only.
+________________
+
+
+4. Communication Model
+Communication serves three distinct purposes. These must never be mixed.
+A. Execution Information (Wiom → Technician)
+Purpose: help the technician execute work effectively.
+The governing principle is:
+The technician may receive any execution information while voluntarily engaging with a task.
+This is pull communication. Because the technician has already chosen to engage with the task, displaying execution information does not consume Attention Capital.
+Examples:
+* customer address
+* updated location
+* navigation
+* execution checklist
+* installation instructions
+* inventory required
+* customer unavailable
+* NetBox missing
+* route recalculated
+* current ETA
+* countdown to appointment
+* proof required
+* task completed by another technician
+These are facts about the task. They are not escalation.
+Pull vs Push Principle
+The distinction is determined by how attention is claimed, not by message wording.
+Pull — information displayed while the technician is actively working on a task. Allowed.
+Examples: countdown timer; ETA; customer waiting; route updated; execution checklist; customer location changed.
+Push — communication that independently claims the technician's attention.
+Examples: push notification; WhatsApp; phone call; badges; sounds.
+Wiom does not independently initiate these. The only exception is communication originating from the CSP, through Work Delivery or Delegated Automation (§5).
+B. Accountability (Wiom → CSP)
+Purpose: protect the customer commitment.
+Examples:
+* installation overdue
+* complaint unresolved
+* customer promise at risk
+* intervention required
+* authority transfer imminent
+All accountability communication from Wiom is directed to the CSP. The technician never becomes the recipient of accountability intervention.
+C. Work Management (CSP → Technician)
+Purpose: allow the CSP to manage delegated work.
+Examples:
+* Please reach immediately.
+* Customer is waiting.
+* Call the customer.
+* Carry another NetBox.
+* Upload installation proof.
+* I'm reassigning this task.
+* What is your ETA?
+* Have you completed the work?
+Wiom provides the communication infrastructure. The communication originates from the CSP.
+________________
+
+
+5. Delegated Automation & Work Delivery
+Two distinct mechanisms allow CSP-originated push to reach the technician. They are separated because they have different origination models and must not inherit each other's permissions.
+Work Delivery
+Work Delivery is the immediate delivery of a direct CSP act.
+When a CSP assigns work to a technician, Wiom delivers that assignment. Although delivery occurs through a push notification, the notification originates from the CSP's assignment decision. It is delegated work management, not Wiom intervention.
+Work Delivery covers:
+* assignment
+* reassignment
+* cancellation
+Work Delivery is not automation. It carries no standing configuration and requires no CSP setup — it is the direct consequence of an action the CSP has just taken.
+Delegated Automation
+Delegated Automation is the execution of standing instructions the CSP has configured in advance.
+Examples:
+* Notify technician 15 minutes before appointment.
+* Notify technician when customer confirms availability.
+* Remind technician to upload proof after installation.
+Architecturally, these remain CSP communications. Wiom is executing the CSP's standing instructions, not independently managing the technician.
+Accordingly:
+* the CSP owns the automation rules;
+* Wiom only executes those rules;
+* Wiom may never independently originate technician accountability communication through this mechanism;
+* every communication sent under delegated automation must be visible to the CSP;
+* the CSP must be able to modify, disable or remove any automation;
+* the CSP must have a visible ceiling, under his control, on automated communication volume per technician.
+The ceiling exists so that delegated automation cannot become a spam channel built by Wiom and disclaimed by attribution. Attention is scarce wherever it is spent; correct attribution does not make it free.
+________________
+
+
+6. Technician App
+The Technician App is an Execution Workspace.
+Its purpose is to help technicians execute delegated work.
+Accordingly it may contain:
+* task details
+* navigation
+* execution checklist
+* proof submission
+* inventory support
+* execution chat
+* customer logistics
+* execution history
+* task timers
+* execution status
+The Technician App is not an accountability workspace. Wiom does not supervise technicians through this application.
+________________
+
+
+7. CSP App
+The CSP App is the Accountability & Control Workspace.
+It exists to help the CSP fulfil customer commitments.
+Accordingly it may contain:
+* escalation
+* intervention
+* technician assignment
+* technician reassignment
+* technician communication
+* customer relationship
+* commitment monitoring
+* technician workload
+* technician status
+* technician performance analytics
+* delegated automation configuration, log, and ceiling controls
+Performance analytics generated by Wiom are surfaced only to the CSP. They are management tools for the accountable party. They are never surfaced to technicians as Wiom's evaluation of their performance.
+________________
+
+
+8. Customer Communication
+The customer relationship belongs to the CSP. Customer ↔ CSP communication is fully supported.
+Technician ↔ Customer
+Direct technician communication may be enabled where it materially improves execution.
+Its scope is limited to task execution logistics.
+Typical examples:
+* locating the address
+* confirming availability
+* arrival coordination
+* access instructions
+This communication begins when execution begins and terminates when the task completes.
+The technician does not independently manage:
+* customer commitments
+* commercial discussions
+* pricing
+* refunds
+* complaints
+* policy explanations
+Those remain with the CSP.
+________________
+
+
+9. Execution Blockers
+Technicians may encounter execution blockers.
+Examples:
+* NetBox unavailable
+* inventory mismatch
+* application issue
+* coverage issue
+* address validation failure
+The technician may report execution blockers through the execution workspace. This is execution reporting. It is not escalation.
+v1.2 position. Execution blockers are routed to the CSP. Direct routing to Wiom Operations is deferred until an Execution Blocker Policy is defined. Until then, the CSP remains responsible for resolving or escalating the blocker through existing operational processes.
+Known gap. Where a blocker is caused by Wiom, this routing generates no inward attention until the CSP notices and escalates manually. That is a knowingly accepted latency cost against the Escalation Doctrine's inward-attention rule, and the Execution Blocker Policy is the remedy.
+________________
+
+
+10. What Wiom May Enable
+Wiom may enable the CSP to better manage delegated work.
+Examples:
+* technician assignment
+* technician reassignment
+* technician chat
+* technician calling
+* technician workload
+* technician ETA
+* technician execution history
+* technician proof submission
+* technician status
+* technician performance visibility to the CSP
+* delegated automation
+These capabilities strengthen the CSP's ability to fulfil commitments. They never transfer accountability.
+________________
+
+
+11. What Wiom Should Not Do
+Wiom should not:
+* independently push technicians outside delegated work management;
+* hold technicians accountable for customer commitments;
+* escalate technicians for missed customer commitments;
+* build direct commercial relationships with technicians;
+* create technician incentive systems independent of the CSP;
+* surface Wiom-generated performance judgments directly to technicians;
+* bypass the CSP in managing delegated work;
+* allow customer commitments to become technician-owned.
+Doing so creates two operating partners and violates the CSP operating model.
+________________
+
+
+12. Communication Matrix
+Communication
+	Allowed
+	Purpose
+	Wiom → CSP
+	✓
+	Accountability, escalation, customer commitments
+	Wiom → Technician (pull)
+	✓
+	Execution information inside the execution workspace
+	Wiom-originated push → Technician
+	✗
+	Not permitted
+	CSP-originated push (Work Delivery)
+	✓
+	Assignment, reassignment, cancellation
+	CSP-originated push (Delegated Automation)
+	✓
+	CSP-configured standing instructions
+	CSP → Technician
+	✓
+	Manual work management
+	Technician → CSP
+	✓
+	Execution updates and blocker reporting
+	Customer → CSP
+	✓
+	Customer relationship
+	CSP → Customer
+	✓
+	Customer relationship
+	Technician ↔ Customer
+	✓
+	Task-execution logistics only
+	Wiom → Technician (performance management)
+	✗
+	Not permitted
+	Wiom → Technician (commercial decisions)
+	✗
+	Not permitted
+	________________
+
+
+13. Design Principles
+Every feature involving technicians must satisfy the following.
+1. Does this improve execution or transfer accountability? If it transfers accountability away from the CSP, it violates this doctrine.
+2. Is Wiom displaying information or independently claiming attention? Pull is execution support. Wiom-originated push is prohibited unless it delivers work the CSP has assigned.
+3. Who originated this communication? If it originates from the CSP, Wiom may deliver it. If it originates from Wiom, it must not become technician accountability.
+4. Does this strengthen the CSP's ability to manage delegated work? If yes, it is generally within scope. If it bypasses the CSP, it is generally out of scope.
+________________
+
+
+Closing Principle
+The technician is an executor, not an operating partner.
+Wiom communicates execution information to technicians while they voluntarily engage with their work. It directs accountability only to the CSP, the party responsible for fulfilling the customer commitment.
+Every push communication to the technician either originates from the CSP or delivers work delegated by the CSP. Wiom never independently assumes the role of the technician's manager.
+This separation preserves a single accountable operating partner while giving that partner powerful tools to manage delegated execution. It enables execution without diluting accountability — the foundational principle of the CSP operating model.
+________________
+
+
+Changes from v1.1
+* §5 split into Work Delivery and Delegated Automation. Assignment reclassified as Work Delivery — a direct CSP act, not a standing instruction.
+* §5 attention ceiling changed from advisory to binding; CSP-controlled and visible.
+* §7 adds automation log and ceiling controls to the CSP App.
+* §9 records the inward-attention gap explicitly as knowingly accepted.
+* §12 splits CSP-originated push into two rows matching the §5 split.
+Depends on: Escalation Doctrine v1.1 (locked) Open dependency: Execution Blocker Policy — owner and date to be named
