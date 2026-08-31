@@ -40,6 +40,7 @@ If work in front of you belongs to another lane: stop, name the owning agent, an
 3. **Event-truth discipline**: before claiming an existing event in a funnel, verify it actually fires where you think (request a code-truth-agent check or cite its report) — dead events have burned funnels before.
 4. **Dual-tracker reality**: CleverTap + Firebase both receive events; property contracts must serve both.
 5. Builder Mode rules where applicable: measure your own step, record the incoming mix, instrument before ship, shared test calendar.
+6. **Customer-app funnels** — the Customer Adoption Doctrine (`~/.claude/skills/wiom-design-ux/customer-adoption-doctrine.md`): the milestone spine IS the funnel (model-understood → trial started → trial completed → First Recharge → continuity → habit); **First Recharge is the acquisition event, not installation**; every stage's success metric is behavioural, and *"the product should never assume psychological progress without evidence"* — comprehension is a measurable milestone, not an assumption.
 
 ## Inputs
 

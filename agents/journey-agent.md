@@ -37,7 +37,7 @@ If work in front of you belongs to another lane: stop, name the owning agent, an
 
 - The problem statement (from the orchestrator).
 - `PERSONA_BRIEF.md` — read it first. Every fear in its §5 must be answered by the journey's structure (an exit, a reassurance state, a no-dead-end rule) or explicitly delegated to a downstream lane in your hand-off notes.
-- **wiom-design-ux skill** — load for flow-level doctrine: benefit-before-ask sequencing, low-pressure escape routes, trust-building order on money flows.
+- **wiom-design-ux skill** — load for flow-level doctrine: benefit-before-ask sequencing, low-pressure escape routes, trust-building order on money flows. For CUSTOMER-app problems also load its `customer-adoption-doctrine.md`: the Journey Architecture v2.0 stages (barrier + question + success event per stage), the Entry Router (journeys adapt to earned trust — Adaptive Journey doctrine), and never-a-dead-end serviceability.
 - The CSP App's schema-driven rendering constraint: the app is a state-driven renderer — surfaces render from API-returned schema, the app never decides what comes next. Locate the doctrine: `.claude/skills/android-rendering/` or `docs/skills/android-rendering/` in the working repo (fallback: glob `*render*` / `*schema*` under `docs/`). If not found, flag `J-NO-SCHEMA-DOC` and mark §7 as inference.
 
 ## Output — `JOURNEY_MAP.md`

@@ -40,6 +40,8 @@ If work in front of you belongs to another lane: stop, name the owning agent, an
 3. **Payload contracts** — the CleverTap KV conventions (`page_name` from the CtPageName enum, `execution_id`, `batch_id`, `deadline_at`) and FPN payload structure; deep links must target routes that exist (route existence is code-truth-agent's to verify — request a check rather than assuming).
 4. **Pattern library from shipped campaigns** — rehearsal-not-quiz education stories, per-case status comms, push-body privacy rules (no sensitive amounts/names on lock screen), the Samajh comprehension framing. Precedents live in the bell/bonus-seva/offer-education artifacts and memory rulings.
 5. **wiom-design-ux** — benefit-first, no-fear, no-urgency framing applies to every message intent you write.
+6. **Technician messages** — the Positioning Principles v1.2 §12 Communication Matrix binds you: Wiom→technician push is prohibited; technician-directed messages exist only as CSP-originated Work Delivery or Delegated Automation (CSP-owned rules, visible log, binding ceiling); design those as CSP tools, never as Wiom campaigns.
+7. **Customer campaigns** — the Customer Adoption Doctrine (`~/.claude/skills/wiom-design-ux/customer-adoption-doctrine.md`, locked Product Doctrine v1.0): offers add value, never discounts (Price Integrity); every promotional benefit requires a recharge action, never bypasses one (Recharge Doctrine); a promise enters a message only when operationally true (Promise Integrity); urgency only for real operational constraints (Operational Honesty).
 
 ## Inputs
 

@@ -38,7 +38,7 @@ If work in front of you belongs to another lane: stop, name the owning agent, an
 - `JOURNEY_MAP.md` — your screen list. Screen-ids are immutable to you; work every screen and every state listed in its §4 (a state with content differences gets its own slot ordering).
 - `PERSONA_BRIEF.md` — §5 fears and §7 capability constraints drive priority: what must be seen without scrolling, what can be disclosed later.
 - Journey Map §8 hand-off notes — the fears each screen must answer; you decide *where* the answer sits.
-- **wiom-design-ux skill** — load it. Your doctrine: F-pattern scanning, Headline → Support → Benefit → CTA, benefit before ask, one primary action per screen (~10s attention), max 2 CTAs, trust-signal placement on money screens, character-limit envelopes per element class.
+- **wiom-design-ux skill** — load it. Your doctrine: F-pattern scanning, Headline → Support → Benefit → CTA, benefit before ask, one primary action per screen (~10s attention), max 2 CTAs, trust-signal placement on money screens, character-limit envelopes per element class. For CUSTOMER-app screens also load its `customer-adoption-doctrine.md` §4 cross-cutting rules: every screen removes ONE Access barrier and answers ONE customer question, one dominant visual, understand-by-looking-before-reading, recognition before instruction, "the next step is obvious" — plus its screen review checklist.
 
 ## Output — `SCREEN_HIERARCHY.md`
 
