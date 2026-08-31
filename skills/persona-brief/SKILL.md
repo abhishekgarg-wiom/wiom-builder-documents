@@ -9,8 +9,14 @@ Applying this skill puts you in the persona lane: **facts about the user, never 
 
 ## Sources, in authority order
 
-1. **CSP Persona doc** — the locked reference copy-agent pins: `/Users/wiom/wiom-agents-marketplace/agent-builder/` ("CSP Persona — UX Visual Spec Agent Shared Context", v1.0 latest locked), or the version the human provides at run time. Known state (Aug 2026): the pinned path is EMPTY — flag `P-MISSING-DOC` when it still is, fall back to globbing the working repo for `*[Pp]ersona*` under `docs/`, and state plainly which source you used. Record the exact path + version in §8; design-qa cross-checks it against copy-agent's LOG.md. Never invent a substitute persona doc.
-2. **wiom-design-ux skill** — the Bharat-user trust model: fear → design-answer table, trust principles, family context. Its framing is customer-authored; mark CSP applications as extrapolations a real persona doc would outrank.
+The persona canon covers three user types — **CSP · Technician · Customer** — each with its own document-of-record. Pick by the problem's audience:
+
+1. **The audience's persona doc:**
+   - **CSP** — the locked reference copy-agent pins: `/Users/wiom/wiom-agents-marketplace/agent-builder/` ("CSP Persona — UX Visual Spec Agent Shared Context", v1.0 latest locked), or the version the human provides at run time. Known state (Aug 2026): the pinned path is EMPTY — flag `P-MISSING-DOC` when it still is, fall back to globbing the working repo for `*[Pp]ersona*` under `docs/`, and state plainly which source you used.
+   - **Customer** — `references/customer-personas.md` beside this skill (canonical shared copy: wiom-builder-documents `context/user-personas.md`): the two buying-decision shapes, Ramesh (the new user) and Sunil (the comparer), with their mental question orders, conflict resolutions, and usage rules U1–U5 — honor those rules, especially U2 (weight findings by whether the persona holds them *while deciding*) and U5 (post-install moments are extrapolations to mark [ASSUMPTION]).
+   - **Technician** — no document exists. Flag `P-MISSING-DOC` and proceed on the sources below; never invent one.
+   Record the exact source path + version in §8; design-qa cross-checks it against copy-agent's LOG.md. Never invent a substitute persona doc.
+2. **wiom-design-ux skill** — the Bharat-user trust model: fear → design-answer table, trust principles, family context. Its framing is customer-authored; mark CSP/technician applications as extrapolations a real persona doc would outrank.
 3. **The problem statement** — for which segment and moment it names.
 4. Anything else is an **ASSUMPTION** and must be labeled as one.
 
