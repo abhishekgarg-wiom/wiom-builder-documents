@@ -1,6 +1,6 @@
 # Escalation Policy Specification v0.2 — DRAFT
 
-**Status: DRAFT — supersedes the v0.1 scaffold. NOT LOCKED.** The v0.1 gate reads, verbatim: *"Nothing below this section may be written until this section is truthfully complete."* This draft pre-stages content below §1 as explicitly NON-LOCKABLE scaffolding (the same posture the Plan v0.2 artifact took); whether pre-staging is consistent with the gate's intent is itself the FIRST decision — **D-0** — for the doctrine owner.
+**Status: v0.2 — D-0…D-6 LOCKED by Ashish Agrawal at the Aug 31 2026 sitting (ledger in §14). Everything in §§1, 3–13 below the pre-staged vocabulary remains §0-gated NON-LOCKABLE scaffolding — pre-staging itself blessed under D-0.** The v0.1 gate reads, verbatim: *"Nothing below this section may be written until this section is truthfully complete."* This draft pre-stages content below §1 as explicitly NON-LOCKABLE scaffolding (the same posture the Plan v0.2 artifact took); whether pre-staging is consistent with the gate's intent is itself the FIRST decision — **D-0** — for the doctrine owner.
 Depends on: Escalation Doctrine v1.1 (LOCKED — the 5 principles, the two state spaces, terminal-authority requirement, attention capital, the 5 tests). Drafted Aug 31 2026 from a fresh doctrine capture + a shipped-mechanics audit of `wiom-csp-app-jul28` (all file:line anchors verified; CD-STALE note: re-verify before build).
 
 **What v0.2 adds over v0.1:** v0.1 was empty scaffolding blocked on §0. v0.2 (a) turns §0 into a runnable pull with named queries and owners, (b) pre-stages every §0-independent section so the spec completes within days of the data landing, (c) inventories the shipped time mechanics as the evidence base §7/§8 numbers must derive from, and (d) carries the Plan-v0.2 curves as a clearly-marked non-lockable annex. **The only decisions this draft asks Ashish to lock now are D-0…D-6 (§14) — all §0-independent, and D-0 governs whether the rest may be taken now or must wait for the §0/§1 sitting.**
@@ -63,17 +63,19 @@ Every number carries a derivation-basis column; *"a parameter without a basis is
 
 Renewal (verbatim in substance): expiry ≤48h → ES0→ES1 surface truth; ≥1 expiring today + CSP not in app by mid-morning → ES2 one grouped silent push; expired-yesterday + surfaced + no action → ES3 one audible, budget-capped; customer-paid-recharge-pending → ES4 overlay (3b-ND), 5-min timeout; timeout → ES5 transfer to ops-executed recharge. Install/Recovery/Complaint sketches are NOT reproduced here — they live in Plan v0.2 §§5.1/5.2/5.4 (artifact 15763651-d4fa-4e74-94cb-05ab821a5899), carried by reference so nothing is lost. **The doctrine's gate stands: these become §4/§8 content only after §0, and lock only at a sitting.**
 
-## 14. Decisions Ashish can lock NOW (all §0-independent)
+## 14. Sitting record — D-0…D-6 LOCKED (Ashish Agrawal, Aug 31 2026, via chat; operator recorded)
 
 | D | Decision | Recommendation |
 |---|---|---|
-| D-0 | Bless the pre-staging posture: content below §1 exists as non-lockable scaffolding; a strict reading of the gate's "written" moves D-1…D-6 to the §0/§1 sitting | Bless pre-staging (Plan v0.2 precedent) |
-| D-1 | Adopt **ES0–ES5** as the ARCHITECTURAL state-space vocabulary (possible states + rename, killing the UAF A1–A5 belief-break collision); per-class production occupancy stays evidence-gated per doctrine (*"Evidence determines which states exist in production"*) | Adopt + rename |
-| D-2 | Adopt the channel catalogue mapping (§6) as the spec's vocabulary | Adopt |
-| D-3 | Ratify the §2 constraint list — incl. AT-CONFLICT-1 as a named blocker on any renewal push | Ratify |
-| D-4 | Assign the §0 pull: owners (Analytics Q1; Analytics + Customer Servicing Q2; Customer Servicing Q3; Builder-Mode measurement stream as host), window (30 vs 60 days), deadline | Assign now — everything waits on it |
-| D-5 | Declare the §0 Q3 candidate-authority list (support dial-out, informal ops, ops-executed recharge, FPN→ops) as the test set | Declare |
-| D-6 | Post-deadline render consistency: OVERDUE state everywhere vs silent vanish (two behaviors ship today) — pick one as the ES1 standard | OVERDUE state (truth over tidiness); silent-vanish becomes a defect-backlog item |
+| D-0 | **LOCKED: pre-staging BLESSED** — scaffolding below §1 may exist as clearly-marked non-lockable draft; numbers and curves still wait for §0 | — |
+| D-1 | **LOCKED: ES0–ES5 ADOPTED** as the architectural vocabulary, renamed from A0–A5 (UAF belief-break collision killed); production occupancy per class stays evidence-gated; the Plan artifact's A-references now carry a rename note | — |
+| D-2 | **LOCKED: channel catalogue ADOPTED** (§6 mapping as drafted; WhatsApp/phone rows stay §0-gated) | — |
+| D-3 | **LOCKED: all seven §2 constraints RATIFIED**; AT-CONFLICT-1 is a tracked prerequisite for any renewal-class ES2+ step | — |
+| D-4 | **LOCKED: pull ASSIGNED** — Analytics (Q1), Analytics + Customer Servicing (Q2), Customer Servicing (Q3); **60-day window**; hosted as a Builder-Mode measurement brief; deadline **Sep 14 2026** (default two weeks — Ashish may tighten) | — |
+| D-5 | **LOCKED: all four Q3 candidates DECLARED** — support dial-out, informal ops action, ops-executed recharge (not built), FPN→install-ops; §0 tests each against 60 days of resolution data | — |
+| D-6 | **LOCKED: OVERDUE-state-everywhere is the ES1 standard** — a passed deadline stays visible as a state, never disappears. Defect backlog: **ESC-DB-1** — install P74 + slot countdowns silently vanish at zero (`TaskCard.kt:299-338`); engineering brings them to the OVERDUE-state standard | — |
+
+**Also recorded at the sitting:** the Access-Adoption frame is CONFIRMED operative (old category-teacher philosophy = history); the reliability-vs-speed margin thread is routed to insight-agent for VoC evidence first, decision owner Ashish.
 
 **Consumption once locked:** attention-agent enforces curves as citable policy; comms-agent turns curve steps into message ladders; measurement-agent owns §13 instrumentation + the §0 pull spec; design-qa cites the locked spec. **Audience scope (updated Aug 31 from the doctrine doc's technician tab):**
 - **CSP** — the subject of this spec.
