@@ -2,6 +2,7 @@
 
 **Assembled:** Aug 31 2026 · **Owner:** Ashish Agrawal (Solution Design)
 **What this is:** a versioned SNAPSHOT of the complete design-lane system — every agent, skill lane, doctrine, and governing document — in one folder.
+**To USE it:** hand Claude the prompt in [`RUN_PROMPT.md`](RUN_PROMPT.md) with this folder's path and a problem statement.
 
 > **This folder is the SINGLE document home** (Ashish's ruling, Aug 31 2026). It lives in two places, same content:
 > - Shared: `github.com/wiom-tech/wiom-builder-documents` → `Wiom Design Builder V.0/` — the repo's old top-level agents/ · design-lane skills/ · context/ · builder-project-docs/ were removed in its favor; the team plugin (`plugin/`) symlinks agents from this folder.
