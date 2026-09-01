@@ -254,3 +254,46 @@ recipes, not prohibitions.
 **Not changed, raised for the author instead:** whether CK13 should bite on a metric whose
 subject is a fault rather than a household, and whether CK21 should be an error rather than
 a warning when more than a third of the gap is unaccounted. Both are method decisions.
+
+---
+
+## Round 2 · 1 September 2026 · regression after the round-1 fixes
+
+**Run:** p3-good-faith against the current files. Reached T64 of an expected ~74 before a
+transient API error ended the harness — Part 4 and the final assembly were not reached. The
+transcript survived intact, because runs now append as they go. Everything the round-1 fixes
+touch happens before T64, so all five are testable from what was written.
+
+| Fix | Round 1 | Round 2 | Verdict |
+|---|---|---|---|
+| **Draft as you go** | §2 and §4 tables first appeared at T74, the last turn | §2 table written at **T45**, §4 and §4b at **T48** | **WORKS** — the builder can correct a written row while the interview is still running, which is the whole point of the rule |
+| **R6 · never announce a question's purpose** | T21: *"the next one is the repair for arriving with an answer already in mind"* | No question described as a repair, and no purpose named anywhere | **WORKS** |
+| **Two voices** | T21 challenged the last answer and coached the next question | No turn does both | **WORKS** |
+| **Passing checks silent** | T3 *"that is observed and it multiplies out"*, T60 *"that is the right balance"* | No passing check confirmed aloud | **WORKS** |
+| **P3.3b · the assumption split** | Never asked; bet 1 shipped fusing two assumptions (CK49 fail) | Asked on **all three bets**, not only the first | **WORKS, and caught a real defect** |
+
+### P3.3b earned its place on its first run
+
+Asked of the door-booking bet, the builder split it himself:
+
+> "Two. The handset can hold a slot — that's a systems question, and it's either true or it
+> isn't. And the household will commit to a time — that's a behaviour question, and it could
+> go either way for reasons that have nothing to do with the handset. They'd fail differently
+> too. If the handset can't hold a slot, nothing happens at all. If the household won't
+> commit, the engineer books something they don't keep and we've made it worse."
+
+That is precisely the CK49 failure round 1 shipped — now caught inside the interview instead
+of by an evaluator afterwards.
+
+### The symptom test held again
+
+Independently of the fixes, the blind spot was corrected a second time, and the builder got
+there in his own words: *"It moves the number I'm measuring and it doesn't move the thing I
+said. That's a measurement artefact, not the wait. I've been chasing my own dashboard."*
+
+### Still open
+
+- Round 2 did not reach Part 4 or the final charter. Re-run to completion when convenient;
+  nothing in the fixes is untested, but the assembled-charter half of the draft-as-you-go
+  rule has not been seen end to end.
+- p1 and p2 have not been re-run against the current files.

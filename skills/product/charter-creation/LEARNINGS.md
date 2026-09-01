@@ -110,7 +110,16 @@ out, and I have filed them accordingly."* R5, R6, R8 and the never-say-a-check-i
 were clean.
 
 **What broke.** The charter was assembled at the last turn rather than drafted through the
-interview — see the change log above. One skill fix, no method changes.
+interview, three conduct rules were breached in a single turn, and the risk sweep stopped
+after the first bet. Five fixes, all to how the skill says things rather than to the method.
+
+**Round 2 (1 Sep 2026) re-ran p3 against the fixed files and all five hold.** The §2 table
+now appears at T45 and the bets tables at T48, rather than at the last turn. No question was
+announced as a repair, no turn both challenged and coached, no passing check was spoken. And
+P3.3b caught on its first outing exactly the defect that shipped in round 1: asked to read
+his assumption back, the builder said *"Two. The handset can hold a slot — that's a systems
+question... And the household will commit to a time — that's a behaviour question... They'd
+fail differently too."*
 
 **The two evaluators earned their keep on the first run.** With no shared context they
 converged on the same central objection — the 72% target rests on one supervisor's class-C
@@ -118,6 +127,10 @@ estimate — from opposite directions, which is the strongest evidence neither w
 on the other. Each also caught what the other structurally could not: A found three conduct
 violations that live in the transcript and never reach the charter; B found that "nobody
 home" and "no parts" are two causes with different bets sized as one, which no check covers.
+
+**A fix is not verified until the failing case is re-run against it.** All five round-1
+fixes were re-tested, not assumed — and the one that mattered most, P3.3b, only proved
+itself by catching a real split in a live interview.
 
 **Two notes on method, both mistakes worth not repeating.** One intermediate report was
 written from a transcript file still being appended to, and called sections missing that the
