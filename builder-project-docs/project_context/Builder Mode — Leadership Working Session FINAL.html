@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Builder Mode — Wiom Leadership Working Session</title>
+<style>
+:root{
+  --ink:#15171c; --ink-2:#3c4249; --ink-3:#6b7480; --ink-4:#9aa3ad;
+  --paper:#faf8f5; --panel:#f2eee8; --panel-2:#e8e2d9; --line:#ded6ca;
+  --accent:#c2451e; --accent-soft:#fbe9e2;
+  --z1:#3b3196; --z1-soft:#ecebfa;
+  --z2:#0f6f66; --z2-soft:#e3f3f1;
+  --z3:#a35c07; --z3-soft:#fbeedb;
+  --ok:#2f6b3e;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#1a1815;font-family:var(--sans);color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
+
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#scaler{width:1280px;height:720px;transform-origin:center center;position:relative}
+
+.slide{position:absolute;inset:0;background:var(--paper);display:none;flex-direction:column;
+  padding:52px 64px 56px;overflow:hidden}
+.slide.on{display:flex}
+.slide::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--accent);opacity:.85}
+
+/* ---------- shared type ---------- */
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;font-weight:600}
+h1.t{font-size:44px;line-height:1.08;letter-spacing:-.022em;font-weight:680;color:var(--ink)}
+h2.t{font-size:34px;line-height:1.12;letter-spacing:-.02em;font-weight:660;color:var(--ink)}
+.lead{font-size:20px;line-height:1.42;color:var(--ink-2);margin-top:14px;max-width:1000px;font-weight:420}
+.lead strong{color:var(--ink);font-weight:640}
+.hr{height:1px;background:var(--line);margin:20px 0}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden}
+.bodyinner{width:100%}
+.foot{margin-top:16px}
+.foot{padding-top:16px;font-size:14.5px;line-height:1.4;color:var(--ink-2);border-top:1px solid var(--line)}
+.foot strong{color:var(--ink)}
+
+/* ---------- title ---------- */
+.slide.title{background:var(--ink);color:#f6f2ec;justify-content:center}
+.slide.title::after{background:var(--accent)}
+.slide.title .kicker{color:#e2a48c}
+.slide.title h1.t{font-size:76px;color:#fff;letter-spacing:-.03em}
+.slide.title .lead{color:#c9c2b8;font-size:22px;max-width:820px}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:40px}
+.tgrid .c{border-top:2px solid #4a463f;padding-top:12px}
+.tgrid .c h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#e2a48c;font-weight:600;margin-bottom:7px}
+.tgrid .c p{font-size:14.5px;line-height:1.45;color:#cdc6bc}
+.agenda{display:flex;gap:0;margin-top:34px;border-top:1px solid #3a3730}
+.agenda .a{flex:1;padding:14px 16px 0 0}
+.agenda .a b{display:block;font-size:13px;color:#fff;font-weight:620;margin-bottom:3px}
+.agenda .a span{font-size:12px;color:#8e877d;font-family:var(--mono)}
+
+/* ---------- columns ---------- */
+.cols{display:grid;gap:20px;margin-top:8px}
+.cols.n2{grid-template-columns:1fr 1fr}
+.cols.n3{grid-template-columns:repeat(3,1fr)}
+.cols.n4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:20px 20px 18px;display:flex;flex-direction:column}
+.card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-bottom:9px}
+.card h3{font-size:19px;line-height:1.2;letter-spacing:-.012em;font-weight:640;margin-bottom:9px}
+.card p{font-size:14.5px;line-height:1.48;color:var(--ink-2)}
+.card ul{margin-top:10px;list-style:none}
+.card ul li{font-size:14px;line-height:1.45;color:var(--ink-2);padding-left:15px;position:relative;margin-bottom:6px}
+.card ul li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.6}
+.card.z1{background:var(--z1-soft);border-color:#cfcbf0}.card.z1 .tag{color:var(--z1)}
+.card.z2{background:var(--z2-soft);border-color:#bfded9}.card.z2 .tag{color:var(--z2)}
+.card.z3{background:var(--z3-soft);border-color:#ecd6b2}.card.z3 .tag{color:var(--z3)}
+.card.dark{background:var(--ink);border-color:var(--ink)}
+.card.dark h3{color:#fff}.card.dark p,.card.dark ul li{color:#c9c2b8}.card.dark .tag{color:#e2a48c}
+.card.accent{background:var(--accent-soft);border-color:#f0cbbc}.card.accent .tag{color:var(--accent)}
+
+/* ---------- table ---------- */
+table.t{width:100%;border-collapse:collapse;font-size:14px;margin-top:18px}
+table.t.raw td:first-child{font-weight:400;color:var(--ink-2)}
+table.t th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:600;padding:0 12px 9px;border-bottom:1.5px solid var(--ink-4);vertical-align:bottom}
+table.t td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.42;color:var(--ink-2)}
+table.t td:first-child{color:var(--ink);font-weight:600}
+table.t tr:last-child td{border-bottom:none}
+table.t.compact td{padding:8px 12px;font-size:13.2px}
+table.t th.z1,table.t td.z1{background:var(--z1-soft)} table.t th.z1{color:var(--z1)}
+table.t th.z2,table.t td.z2{background:var(--z2-soft)} table.t th.z2{color:var(--z2)}
+table.t th.z3,table.t td.z3{background:var(--z3-soft)} table.t th.z3{color:var(--z3)}
+table.t td em{font-style:normal;color:var(--accent);font-weight:600}
+.lvl{display:inline-block;min-width:22px;text-align:center;font-family:var(--mono);font-weight:600;font-size:12.5px;
+  padding:2px 0;border-radius:2px;color:#fff}
+.l1{background:#dcd6cc;color:var(--ink-3)}.l2{background:#bdb4a6;color:#fff}.l3{background:#8d8375}
+.l4{background:#5c5449}.l5{background:var(--ink)}
+
+/* ---------- steps ---------- */
+.steps{display:flex;gap:0;margin-top:10px}
+.step{flex:1;padding:0 16px 0 0;position:relative;display:flex;flex-direction:column}
+.step:not(:last-child)::after{content:"";position:absolute;right:8px;top:16px;width:9px;height:9px;
+  border-top:1.5px solid var(--ink-4);border-right:1.5px solid var(--ink-4);transform:rotate(45deg)}
+.step .n{font-family:var(--mono);font-size:11px;color:#fff;background:var(--ink);width:22px;height:22px;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;margin-bottom:11px}
+.step h4{font-size:16px;line-height:1.2;font-weight:640;margin-bottom:7px;letter-spacing:-.01em}
+.step p{font-size:13.2px;line-height:1.45;color:var(--ink-2);flex:1}
+.step .meta{margin-top:10px;font-size:12.5px;color:var(--accent);font-weight:600;line-height:1.45;
+  border-top:1px solid var(--line);padding-top:9px}
+
+/* ---------- list sections ---------- */
+.secs{display:flex;flex-direction:column;gap:0}
+.sec{display:grid;grid-template-columns:230px 1fr;gap:26px;padding:14px 0;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:none}
+.sec .lab{font-size:16.5px;font-weight:640;letter-spacing:-.01em;line-height:1.25}
+.sec .lab span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--accent);font-weight:600;margin-bottom:5px}
+.sec .txt{font-size:14.5px;line-height:1.5;color:var(--ink-2)}
+.sec .txt ul{list-style:none}
+.sec .txt ul li{padding-left:15px;position:relative;margin-bottom:5px}
+.sec .txt ul li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.55}
+.sec .txt strong{color:var(--ink);font-weight:620}
+
+/* ---------- split ---------- */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.split h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;
+  color:var(--ink-3);padding-bottom:9px;border-bottom:1.5px solid var(--ink-4);margin-bottom:14px}
+.split ul{list-style:none}
+.split ul li{font-size:15px;line-height:1.46;color:var(--ink-2);padding-left:19px;position:relative;margin-bottom:9px}
+.split ul li::before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;border-radius:1px}
+.split .yes li::before{background:var(--ok)}
+.split .no li::before{background:var(--accent)}
+.split .neutral li::before{background:var(--ink-4)}
+.split ul li strong{color:var(--ink);font-weight:620}
+
+/* ---------- statement ---------- */
+.body>.stmt{margin-top:4px}
+.stmt{font-family:var(--serif);font-size:40px;line-height:1.2;letter-spacing:-.015em;color:var(--ink);max-width:1010px}
+.stmt em{font-style:italic;color:var(--accent)}
+.metric{display:flex;align-items:stretch;gap:0;margin-top:26px;border:1px solid var(--line);background:var(--panel);border-radius:3px;overflow:hidden}
+.metric .lbl{padding:16px 20px;font-size:14px;line-height:1.4;color:var(--ink-2);display:flex;align-items:center;
+  border-right:1px solid var(--line);flex:0 0 330px}
+.metric .lbl strong{color:var(--ink)}
+.metric .pts{display:flex;flex:1}
+.metric .pt{flex:1;padding:14px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.metric .pt:last-child{border-right:none}
+.metric .pt b{font-size:32px;line-height:1;font-weight:680;letter-spacing:-.02em}
+.metric .pt span{font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3);margin-top:6px;font-weight:600}
+.metric .pt.now b{color:var(--ink-4)} .metric .pt.mid b{color:var(--z2)} .metric .pt.far b{color:var(--accent)}
+
+/* ---------- callout / discuss ---------- */
+.callout{margin-top:20px;background:var(--ink);color:#e9e3da;padding:16px 20px;border-radius:3px;font-size:15px;line-height:1.45}
+.callout b{color:#fff}
+.discuss{margin-top:18px;background:var(--accent-soft);border-left:3px solid var(--accent);padding:12px 18px;border-radius:0 3px 3px 0}
+.discuss .h{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:5px}
+.discuss p{font-size:14.5px;line-height:1.44;color:var(--ink);font-weight:480}
+
+/* ---------- placeholder ---------- */
+.ph{border:2px dashed var(--ink-4);border-radius:4px;padding:22px;background:repeating-linear-gradient(45deg,transparent,transparent 9px,rgba(0,0,0,.018) 9px,rgba(0,0,0,.018) 18px)}
+.slots{display:grid;gap:14px}
+.slot{border:1px dashed var(--ink-4);border-radius:3px;padding:16px;background:#fff;min-height:96px}
+.slot .sn{font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-4);font-weight:600;margin-bottom:8px}
+.slot .sv{font-size:15px;color:var(--ink-4);font-style:italic}
+
+/* ---------- chrome ---------- */
+#bar{position:fixed;left:0;right:0;bottom:0;height:36px;background:rgba(20,18,15,.94);backdrop-filter:blur(8px);
+  display:flex;align-items:center;gap:14px;padding:0 14px;font-family:var(--mono);font-size:11px;color:#8e877d;z-index:60}
+#bar .grow{flex:1}
+#bar b{color:#fff;font-weight:600}
+#bar button{background:none;border:1px solid #45403a;color:#b8b0a5;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:2px;cursor:pointer}
+#bar button:hover{border-color:#7d766c;color:#fff}
+#bar button.act{background:var(--accent);border-color:var(--accent);color:#fff}
+#prog{position:fixed;left:0;bottom:36px;height:2px;background:var(--accent);z-index:60;transition:width .18s}
+#notes{position:fixed;left:0;right:0;bottom:36px;max-height:34vh;overflow:auto;background:#252119;color:#ddd5c9;
+  padding:16px 22px;font-size:13.5px;line-height:1.5;z-index:55;display:none;border-top:2px solid var(--accent)}
+#notes.on{display:block}
+#notes h5{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#e2a48c;margin-bottom:7px}
+#ov{position:fixed;inset:0;background:#141210;z-index:70;display:none;overflow:auto;padding:26px 26px 60px}
+#ov.on{display:block}
+#ovg{display:grid;grid-template-columns:repeat(5,1fr);gap:11px}
+.ovc{background:#241f1a;border:1px solid #38322b;border-radius:3px;padding:11px;cursor:pointer;min-height:74px}
+.ovc:hover{border-color:var(--accent)}
+.ovc.cur{border-color:var(--accent);background:#33291f}
+.ovc .i{font-family:var(--mono);font-size:9.5px;color:#7d766c;margin-bottom:5px}
+.ovc .ti{font-size:12px;line-height:1.3;color:#e6dfd4;font-weight:600}
+.ovc.apx .i{color:#5d574f}
+#help{position:fixed;inset:0;background:rgba(10,9,8,.93);z-index:80;display:none;align-items:center;justify-content:center}
+#help.on{display:flex}
+#help .box{background:var(--paper);max-width:640px;padding:32px 36px;border-radius:4px}
+#help h3{font-size:22px;margin-bottom:6px}
+#help p{font-size:14.5px;line-height:1.5;color:var(--ink-2);margin-bottom:16px}
+#help table{width:100%;font-size:13.5px;border-collapse:collapse}
+#help td{padding:6px 0;border-bottom:1px solid var(--line);color:var(--ink-2)}
+#help td:first-child{font-family:var(--mono);color:var(--ink);width:120px;font-size:12px}
+body.editing .slide{outline:2px solid var(--accent);outline-offset:-2px}
+body.editing [contenteditable="true"]:hover{background:rgba(194,69,30,.07)}
+body.editing [contenteditable="true"]:focus{background:rgba(194,69,30,.12);outline:1px solid var(--accent)}
+
+@media print{
+  body{overflow:visible;background:#fff}
+  #bar,#prog,#notes,#ov,#help{display:none!important}
+  #stage{position:static;display:block}
+  #scaler{transform:none!important;width:auto;height:auto}
+  .slide{display:flex!important;position:relative;width:1280px;height:720px;page-break-after:always;break-after:page}
+  @page{size:1280px 720px;margin:0}
+}
+</style>
+</head>
+<body>
+<div id="stage"><div id="scaler"><div id="deck"></div></div></div>
+<div id="prog"></div>
+<div id="notes"><h5>Presenter notes</h5><div id="notesbody"></div></div>
+<div id="ov"><div id="ovg"></div></div>
+<div id="help"><div class="box">
+  <h3>Editing and running this deck</h3>
+  <p><b>Edit the copy properly:</b> open this file in any text editor. Every word lives in the <code>SLIDES</code> array near the top of the script block. Change a string, save, refresh.</p>
+  <p><b>Edit in the browser:</b> press <code>E</code>, click any text, type. Then press <code>S</code> to export a new HTML file with your changes baked in.</p>
+  <table>
+    <tr><td>→ ↓ Space</td><td>Next slide</td></tr>
+    <tr><td>← ↑</td><td>Previous slide</td></tr>
+    <tr><td>O</td><td>Overview of all slides</td></tr>
+    <tr><td>N</td><td>Presenter notes</td></tr>
+    <tr><td>E</td><td>Edit mode on / off</td></tr>
+    <tr><td>S</td><td>Export edited copy</td></tr>
+    <tr><td>Cmd / Ctrl + P</td><td>Print to PDF</td></tr>
+    <tr><td>?</td><td>This help</td></tr>
+  </table>
+</div></div>
+<div id="bar">
+  <b id="cnt">1 / 30</b>
+  <span id="ttl"></span>
+  <span class="grow"></span>
+  <button onclick="toggleEdit()" id="bEdit">Edit</button>
+  <button onclick="exportDeck()">Export</button>
+  <button onclick="toggleNotes()" id="bNotes">Notes</button>
+  <button onclick="toggleOv()">Overview</button>
+  <button onclick="toggleHelp()">?</button>
+</div>
+<script>
+/* ============================================================================
+   BUILDER MODE — DECK CONTENT
+   ----------------------------------------------------------------------------
+   Every word in this presentation lives in the SLIDES array below.
+   To change the copy: edit the text between the quote marks, save, refresh.
+   To reorder slides: move a block. To drop one: delete it or set skip:true.
+   Square brackets like [DATE] are deliberate blanks — fill them in.
+   ========================================================================== */
+
+const SLIDES = [
+
+/* ===== ACT 0 — FRAME ===================================================== */
+
+{ type:"title", act:0, time:3,
+  kicker:"Wiom · Leadership working session · [DATE]",
+  title:"Builder&nbsp;Mode",
+  lead:"Building the machinery that lets one person own a Wiom problem from question to measured result.",
+  tgrid:[
+    {h:"What this is", p:"A discussion document. We want the holes found today, in this room."},
+    {h:"What we want", p:"Your input, your objections, and agreement on the plan and the first cohort."},
+    {h:"What we are not doing", p:"Locking the detail. The first version will be wrong. We plan to fix it in the open."}
+  ],
+  agenda:[
+    {b:"1 · The bet and the goal", s:"12 min"},
+    {b:"2 · The model", s:"23 min"},
+    {b:"3 · The machinery", s:"47 min"},
+    {b:"4 · Where it breaks", s:"12 min"},
+    {b:"5 · The plan and the ask", s:"27 min"}
+  ],
+  note:"Set the tone in the first minute: this is a working session, not an approval gate. Ask people to interrupt. Name the four discussion points you most want opinions on: the builder's 'does not' list, reviewer hours, the Phase 1 cut, and the three pilot problems."
+},
+
+{ type:"columns", act:0, time:5, n:3,
+  kicker:"The bet",
+  title:"Skills are no longer scarce",
+  lead:"An agent now holds more product, design, engineering and analytics skill than any one of us. That changes what a person is for.",
+  cols:[
+    {tag:"What used to be scarce", h:"Skill", p:"Getting anything built needed six people, each holding one part of the answer. Most of the calendar went on moving the problem between them."},
+    {tag:"What is scarce now", h:"Direction", p:"Pointing all that skill at the problem worth solving, in the order that matters, inside the boundaries we care about."},
+    {tag:"And this", h:"Ownership", p:"Someone who cares whether it worked, sees the number afterwards, and keeps going until the number moves.", cls:"dark"}
+  ],
+  foot:"We are not adopting a tool. We are changing who is allowed to own a problem.",
+  note:"Do not let this become an AI slide. The point is organisational, not technical. If someone challenges 'skills are abundant', concede the edges — deep systems work and true novelty still need our best people — and say the claim holds for the large middle of what we build."
+},
+
+{ type:"stmt", act:0, time:4,
+  kicker:"The objective",
+  title:"Ownership of impact",
+  stmt:"One person takes a Wiom problem from <em>question</em> to <em>measured result</em> — and owns it.",
+  cols2:[
+    {h:"What we are optimising for", ul:["Problems owned end to end, by one named person","More problems running at the same time","The loop closing — build, measure, iterate, again"]},
+    {h:"What we are not optimising for", ul:["Speed of any single change","Fewer people","Cost per feature"]}
+  ],
+  metric:{ lbl:"<strong>The number:</strong> problems in flight with one named owner, from question to measured result.",
+    pts:[{v:"0", l:"Today", cls:"now"},{v:"3", l:"By [DATE]", cls:"mid"},{v:"10", l:"By [DATE]", cls:"far"}]},
+  discuss:{h:"Discuss", p:"Is ownership of impact the right goal? Is the number right, and are the dates right?"},
+  note:"Speed and capacity will accrue, but they are second order and they take time. If we sell speed today we get judged on speed in six weeks, and we will lose that argument. The honest claim is that nobody at Wiom currently owns a problem end to end, and that is the thing we are changing."
+},
+
+/* ===== ACT 1 — THE MODEL ================================================= */
+
+{ type:"columns", act:1, time:4, n:3,
+  kicker:"The model",
+  title:"Three roles",
+  cols:[
+    {tag:"Role one", h:"The builder", p:"Takes one problem. Owns it from discovery to a measured result. Uses agents for the skills they do not personally hold.", ul:["One problem at a time","Fully dedicated for the run","Named owner of the outcome"], cls:"accent"},
+    {tag:"Role two", h:"The reviewer", p:"A senior expert in their field — product, design, engineering, data, finance, operations. Holds the quality bar and holds a veto.", ul:["Reviews, with a written reason and a clock","Coaches the builder","Sets the standard the ecosystem then enforces"]},
+    {tag:"Role three", h:"The enabler", p:"Builds and keeps the ecosystem the builders work inside. Named people and named agents — devops, the engineer who merges, whoever keeps the context true.", ul:["Context, tools, permissions, agent skills","Verification, merge and deploy","Today: the reviewers and their teams. Later: likely a standing team"]}
+  ],
+  foot:"No project manager. No handoff chain. One channel per problem, and that channel is the plan.",
+  note:"The enabler role came out of the review. Say plainly that it starts as the reviewers and their teams — devops, engineering managers who merge — and that we expect it to become a standing team once more than three builders are running. Expect the question: where do existing squads fit? Answer: unchanged. Builder Mode is a second path for problems that currently die in handoffs, not a replacement for how the roadmap gets delivered."
+},
+
+{ type:"split", act:1, time:6,
+  kicker:"The builder",
+  title:"What a builder owns — and what they do not",
+  lead:"The boundary is deliberate. Everything that carries irreversible risk to production stays with the people who hold that risk today.",
+  left:{h:"Owns", cls:"yes", ul:[
+    "<strong>Find and frame</strong> the problem — talk to users, kill it if it is not real",
+    "<strong>Write the charter</strong> and get it signed off",
+    "<strong>Design the solution</strong> and the experiments",
+    "<strong>Build it</strong> with agents, inside the rails",
+    "<strong>Instrument it</strong> — no shipping without measurement (e.g. CT, etc.)",
+    "<strong>Ship behind a flag</strong> and roll out by stages",
+    "<strong>Measure, iterate or kill</strong>",
+    "<strong>Tell everyone</strong> the change lands on — ops, CX, field, CSP teams",
+    "<strong>Write the context</strong> that outlives them"]},
+  right:{h:"Does not", cls:"no", ul:[
+    "<strong>Merge code</strong> — engineering and the EM merge",
+    "<strong>Deploy to production</strong> — engineering deploys",
+    "<strong>Touch core systems</strong> — billing, payments, KYC, network provisioning. Out of reach, not merely out of bounds",
+    "<strong>Widen scope</strong> without going back to review",
+    "<strong>Carry the pager</strong> — reliability stays with engineering",
+    "<strong>App health</strong> — crash rate, ANR — stays with engineering",
+    "<strong>System scalability</strong> — stays with engineering"]},
+  foot:"<strong>Traits we are selecting for:</strong> technical zeal · grit · hustle · builds <em>and</em> measures · aligns people fast.",
+  discuss:{h:"Discuss", p:"Is the &lsquo;does not&rsquo; list right? What does each line cost us in speed, and are we willing to pay it?"},
+  note:"The strongest objection here: if a builder cannot merge or deploy, they have not solved anything end to end — they have built a demo and handed engineering a ticket. The answer is slide 14: the last mile is a named prerequisite with agents built for it, and we measure engineer hours per shipped change from day one."
+},
+
+{ type:"table", act:1, time:4,
+  kicker:"Matching people to problems",
+  title:"Not every builder is the same",
+  lead:"Different problems need different builders. The zone decides who can own it, and how heavy the review is.",
+  head:[{t:"", w:"148px"},{t:"0 → 1  Invent", cls:"z1"},{t:"1 → 10  Grow", cls:"z2"},{t:"10 → 100  Scale", cls:"z3"}],
+  rows:[
+    ["What it is",{v:"Create something new under heavy fog.",cls:"z1"},{v:"Make a working thing stick and improve it.",cls:"z2"},{v:"Optimise and scale a proven flow.",cls:"z3"}],
+    ["The builder",{v:"<em>The inventor</em><br>Deep technical skill, relentless problem-finding, comfortable with no map.",cls:"z1"},{v:"<em>The product builder</em><br>Lives on retention numbers and iteration speed.",cls:"z2"},{v:"<em>The operator</em><br>Wins through coordination and funnel work, not invention.",cls:"z3"}],
+    ["Signature skills",{v:"Framing · architecture · working in ambiguity",cls:"z1"},{v:"Product sense · analytics · experiment loop",cls:"z2"},{v:"Coordination · communication · funnel analytics · domain",cls:"z3"}],
+    ["Screen out",{v:"Someone who needs a clear spec.",cls:"z1"},{v:"Someone who ships without instrumenting.",cls:"z2"},{v:"Someone who cannot align three parties.",cls:"z3"}]
+  ],
+  foot:"<strong>Before anyone asks:</strong> this matches people to problems. It is not a promotion ladder and it does not go into appraisals. The full twelve-skill grid sits in the appendix.",
+  note:"Say the appraisal line before someone else does. If the room wants to turn this into a competency framework later, that is a separate conversation with the people team — not something we decide inside a Builder Mode session."
+},
+
+{ type:"secs", act:1, time:4,
+  kicker:"The reviewer",
+  title:"Three jobs, not one",
+  secs:[
+    {k:"Job one", lab:"Hold the bar", txt:"Say yes, or veto with a written reason, a named condition to lift it, and inside the clock. A veto without a reason and a route forward is not a review, it is a blocker."},
+    {k:"Job two", lab:"Coach", txt:"The builder should need less help on problem two than on problem one. If they do not, the reviewer is doing the work rather than transferring it."},
+    {k:"Job three", lab:"Feed the ecosystem", txt:"Every correction a reviewer makes by hand should become context, a rule, a check or an agent. The reviewers <em>are</em> the enablers to begin with — they set the standard and then build the thing that enforces it. This is how the 80 per cent grows."}
+  ],
+  callout:"<b>The test:</b> if a reviewer gives the same correction twice, the ecosystem failed — not the builder.",
+  foot:"<strong>Who they are:</strong> a named expert per function, each with a named deputy. Reviewing is a booked block of hours in the calendar, not goodwill at the end of the day.",
+  note:"This is where the initiative most plausibly dies. Reviewers are the busiest people in the company. If we do not get committed hours in the room today, the loop stalls in week two and everyone blames the builders."
+},
+
+{ type:"columns", act:1, time:5, n:3,
+  kicker:"The bet, stated honestly",
+  title:"Agents cover 80 per cent. Review covers the rest.",
+  lead:"That is the whole thesis. It is also a guess, and we should treat it as one.",
+  cols:[
+    {tag:"How we test it", h:"Reviewers log every correction", p:"Type, severity, and one question: would this have reached a customer? Six weeks of that gives us a real number instead of a slogan."},
+    {tag:"If it comes back near 80", h:"We widen", p:"Builders run with light review. We open the next cohort and push more problems through the same rails."},
+    {tag:"If it comes back near 50", h:"We fix, then widen", p:"This is apprenticeship, not ownership — senior people are carrying the load. We fix context and tooling before adding a single builder.", cls:"accent"}
+  ],
+  discuss:{h:"Discuss", p:"What number would change your mind, in either direction? What else should reviewers be logging?"},
+  note:"Volunteering that the 80 per cent is a guess buys enormous credibility. The alternative is having it extracted from you under questioning, which costs the room's trust for the rest of the session."
+},
+
+/* ===== ACT 2 — THE MACHINERY ============================================ */
+
+{ type:"columns", act:2, time:3, n:3,
+  kicker:"What we build",
+  title:"Three things, built on live problems",
+  cols:[
+    {tag:"One", h:"The ecosystem", p:"The context, tools, permissions and agent skills a builder works inside.", ul:["What the agent knows about Wiom","What it is allowed to touch","What it can do on its own"]},
+    {tag:"Two", h:"The process", p:"How a problem starts, moves and ends. Who decides, and how fast.", ul:["The charter and its review","The build and review loop","The last mile and the handover"]},
+    {tag:"Three", h:"The verification layer", p:"What stops a change breaking something else.", ul:["Blast radius and lineage","Tests that would catch a real fault","Instrumentation and rollout checks"]}
+  ],
+  foot:"None of this will be right first time. We build it against live problems and fix it as we go — not in a room, ahead of time, guessing.",
+  note:"This is the slide that carries the Series B culture point. Governance built up front and in the abstract will be both slower and worse than governance built against three real problems."
+},
+
+{ type:"steps", act:2, time:4,
+  kicker:"The process",
+  title:"Six steps, each with an owner and a clock",
+  steps:[
+    {h:"Charter", p:"The builder writes what they will do and what done looks like.", meta:"Builder<br>Before anything starts"},
+    {h:"Charter review", p:"The reviewer group signs it off, changes it, or sends it back.", meta:"Reviewers<br>Within [X] working days"},
+    {h:"Build and review", p:"The loop. One channel, agents doing the work, reviewers on a clock.", meta:"Builder + reviewers<br>Turnaround [Y] hours"},
+    {h:"Verify", p:"Machine checks first, then a human on what the machine cannot judge.", meta:"Automatic for known test cases · every change<br>Manual verification by the builder"},
+    {h:"Release", p:"Merge, deploy, behind a flag, rolled out by stages.", meta:"Engineering<br>Within [Z] hours"},
+    {h:"Own", p:"Measure, iterate, document, hand over.", meta:"Builder<br>Until another builder takes it"}
+  ],
+  callout:"Missing a clock means the change <b>waits</b>. It never means the change ships.",
+  note:"Fill in X, Y and Z during the session if you can. A process with blank clocks is a process nobody is accountable to, and the room will notice."
+},
+
+{ type:"secs", act:2, time:6,
+  kicker:"Step one",
+  title:"The builder's charter",
+  lead:"The builder writes it. The reviewer group signs it off. No build starts without it.",
+  secs:[
+    {k:"1", lab:"Objective", txt:"The problem, who has it, what changes if we solve it, and the one metric that tells us we did."},
+    {k:"2", lab:"Definition of done", txt:"What &lsquo;solved&rsquo; means, in numbers a machine can check — and the point at which the builder moves to the next problem. <strong>Measurement is part of the deliverable, not a follow-up.</strong> We standardise what every charter must measure."},
+    {k:"3", lab:"Proposed roadmap", txt:"The solution, the experiments, the order they run in, and rough dates. This is a plan to be argued with, not a promise."},
+    {k:"4", lab:"Guardrails and kill list", txt:"What we will not touch, what we will not build, and the condition under which we stop and say so."},
+    {k:"5", lab:"Stakeholders", txt:"Everyone this change lands on — operations, CX, field, collections, CSP teams, analytics — and when the builder will tell them. Telling them is the builder's job, not someone else's."}
+  ],
+  foot:"<strong>The charter is a template, not a blank page.</strong> The template exists before builder one. Builders fill it in; they do not invent the format.",
+  discuss:{h:"Discuss", p:"What is the minimum bar for a charter? How long should the review take, and who must be in the room for it?"},
+  note:"The charter is the single highest-leverage control in the whole design. An agent turns a vague brief into confidently wrong work faster than a person would, and the output looks finished, which makes the error harder to catch later. Quality control starts before any code exists."
+},
+
+{ type:"split", act:2, time:6,
+  kicker:"Step two",
+  title:"Build and review, on a clock",
+  lead:"The loop is where the time goes. If review has no clock, the builder idles and the whole model looks slow.",
+  left:{h:"The loop", cls:"neutral", ul:[
+    "<strong>One channel per problem.</strong> Charter, decisions, questions, progress, all in one place.",
+    "<strong>The builder posts;</strong> reviewers respond in the channel.",
+    "<strong>The channel is the record.</strong> No separate status report, no project plan to maintain.",
+    "<strong>Reviews are cheap and frequent</strong> rather than rare and heavy."]},
+  right:{h:"The rules", cls:"no", ul:[
+    "<strong>Review turnaround:</strong> [X] working hours.",
+    "<strong>Veto:</strong> written reason, plus a named condition to lift it. [Y] hours to respond once the builder answers.",
+    "<strong>No response in the window</strong> escalates. It never auto-approves.",
+    "<strong>Reviewer hours are booked</strong> in the calendar. Every reviewer has a deputy.",
+    "<strong>Queue over the cap</strong> means builders stop taking new problems — not that review gets thinner."]},
+  discuss:{h:"Discuss", p:"What will the builder actually hand the reviewer, and how — a working app, a document, a pull request? What are X and Y? Who commits the hours, and who is each reviewer&rsquo;s deputy?"},
+  note:"The last rule matters most and is the easiest to drop under pressure. When the queue fills, the tempting move is to lighten review. That is exactly the move that produces the incident that kills the programme."
+},
+
+{ type:"table", act:2, time:6,
+  kicker:"Step two, continued",
+  title:"Review flexes by zone",
+  lead:"Every builder solution is customer-facing, so risk does not separate them. What separates them is which mistake is expensive, and when it gets locked in.",
+  compact:true,
+  head:[{t:"", w:"150px"},{t:"0 → 1  Invent", cls:"z1"},{t:"1 → 10  Grow", cls:"z2"},{t:"10 → 100  Scale", cls:"z3"}],
+  rows:[
+    ["Review protects",{v:"<em>The foundation</em>",cls:"z1"},{v:"<em>The strategy</em>",cls:"z2"},{v:"<em>The boundary</em>",cls:"z3"}],
+    ["The expensive mistake",{v:"Wrong architecture. Every later change pays rent on it.",cls:"z1"},{v:"Drift — a working thing pulling against strategy, principles or someone else&rsquo;s domain.",cls:"z2"},{v:"Scope creep and side effects nobody noticed.",cls:"z3"}],
+    ["Where the gate sits",{v:"System architecture, before code exists.",cls:"z1"},{v:"Solution proposal, before build.",cls:"z2"},{v:"Continuous, and mostly machine.",cls:"z3"}],
+    ["Builder",{v:"Senior",cls:"z1"},{v:"Mid, with a senior reviewer",cls:"z2"},{v:"Any builder who clears the bar",cls:"z3"}],
+    ["Reviewer",{v:"Senior — architecture and system design",cls:"z1"},{v:"Senior across product, design and engineering",cls:"z2"},{v:"Light. Scope and boundary only",cls:"z3"}],
+    ["Review asks",{v:"Is this the right foundation? What does it couple to? Does it survive ten times the load?",cls:"z1"},{v:"Does this fit our strategy, guidelines and principles? Are we inside our boundaries? Is the metric right and instrumented?",cls:"z2"},{v:"Are you still inside the scope you declared? Did verification pass?",cls:"z3"}],
+    ["After the gate",{v:"The builder runs free. Iteration on a sound foundation is cheap.",cls:"z1"},{v:"Build and iterate with light review.",cls:"z2"},{v:"Rapid experiments, high throughput.",cls:"z3"}]
+  ],
+  foot:"<strong>Read it two ways:</strong> human review weight falls left to right; machine verification rises left to right. Heavy human review at 10 → 100 buys nothing and kills the throughput that zone exists for.",
+  note:"If asked how we classify a problem into a zone: the charter proposes the zone, the reviewer group confirms it, and the zone sets both the builder seniority and the review weight. Getting the zone wrong is itself a reviewable mistake."
+},
+
+{ type:"secs", act:2, time:4,
+  kicker:"Step three",
+  title:"The last mile",
+  lead:"Builders do not merge and do not deploy. That makes the last mile a prerequisite we build, not a gap we live with.",
+  secs:[
+    {k:"Who", lab:"A named path", txt:"Who merges, who deploys, and the turnaround they commit to. Named people, not a rota nobody reads."},
+    {k:"What", lab:"Agents that do most of it", txt:"<ul><li>Pre-merge checks that run before a human looks</li><li>A change summary written for the reviewer, not for the log</li><li>Deploy checklist and feature flag set up automatically</li></ul>"},
+    {k:"Visibility", lab:"A queue the builder can see", txt:"Waiting should be visible and estimated, rather than mysterious. Most of the frustration in this model will come from not knowing how long something will sit."},
+    {k:"Safety", lab:"A revert path with a time target", txt:"Tested, not assumed. If we cannot revert inside the target, the change does not go out."}
+  ],
+  note:"Concede the objection before it is raised. Yes, engineering carries the last mile at the start. The plan is to automate it down, and we will show the number every fortnight."
+},
+
+{ type:"columns", act:2, time:5, n:3,
+  kicker:"Step four",
+  title:"Verification",
+  lead:"The hardest part of this, and the part that decides whether anything reaches a customer safely.",
+  cols:[
+    {tag:"Before the change", h:"Know what it touches", p:"", ul:["<strong>Blast radius and lineage</strong> — what downstream depends on this","<strong>Test strength</strong> — would our tests actually catch this fault, or only run green","<strong>Acceptance criteria</strong> written separately from the build","<strong>Automated test suite</strong> — runs before any code is merged"]},
+    {tag:"With the change", h:"Nothing else breaks", p:"", ul:["<strong>Data instrumentation check</strong> — no dashboard or report silently breaks","<strong>Clevertap check</strong> — in-app events follow the standard","<strong>Design and copy checks</strong> — tokens, components, brand","<strong>Regression testing</strong> — working functionality and user flows stay intact"]},
+    {tag:"Releasing", h:"Small, reversible steps", p:"", ul:["<strong>Feature flag</strong> on anything user-facing","<strong>Progressive rollout</strong> by traffic share","<strong>Revert path</strong> with a stated, tested time target"], cls:"accent"}
+  ],
+  foot:"<strong>The scoping rule:</strong> where verification does not exist yet, builders do not go. That single rule sets the boundary of the first cohort.",
+  note:"Marut's team will point out this is years of platform work. Correct — which is why the pilot starts narrow. Worth saying: if Builder Mode went nowhere, the tests, service map, flags and rollout tooling still pay for themselves."
+},
+
+{ type:"split", act:2, time:4,
+  kicker:"Step five",
+  title:"After launch: two different jobs",
+  lead:"Builders go back to their day job eventually. Splitting ownership honestly is what stops shipped work becoming an orphan.",
+  left:{h:"The solution — the builder", cls:"yes", ul:[
+    "The workflow and how it is meant to behave",
+    "Functional bugs and small fixes",
+    "The metric, and whether it is still moving",
+    "The next iteration",
+    "<strong>The context and documentation</strong> that lets someone else pick it up",
+    "Stays the named owner until another builder takes it"]},
+  right:{h:"The tech — engineering", cls:"neutral", ul:[
+    "Reliability and uptime",
+    "Infrastructure and cost of running it",
+    "Refactoring and technical debt",
+    "Security patching"]},
+  callout:"<b>The builder's last deliverable is the context that outlives them.</b> If it is not written down, the solution is not done.",
+  note:"This answers the CTO's fair question — who maintains a marketer's feature in six months. The split is solution versus technology. It is honest, and it means engineering must accept the technical side before anything goes live."
+},
+
+{ type:"secs", act:2, time:4,
+  kicker:"Step six",
+  title:"Guardrails live in the agent, not in a policy document",
+  lead:"A rule in a document is a preference. A rule in the agent's context and permissions is a control.",
+  secs:[
+    {k:"Data", lab:"What the agent may see", txt:"Masked or synthetic data only. No production credentials inside agent context. No customer records in prompts or logs. What our vendors retain, written down and agreed."},
+    {k:"Reach", lab:"What the agent may touch", txt:"Repositories tiered and enforced. Billing, payments, KYC and network provisioning are out of reach — not merely listed as out of bounds."},
+    {k:"Standards", lab:"How output must look", txt:"Coding standards, design tokens and components, brand and copy rules — all enforced by checks that block a merge."},
+    {k:"Vocabulary", lab:"What the agent knows", txt:"Our architecture, service map, terms and schemas supplied to every agent, so it stops guessing at what a CSP or a plan or an install actually is."}
+  ],
+  callout:"Every correction a reviewer finds themselves making twice becomes one of these.",
+  note:"This is also the compliance answer. If someone asks about DPDP or licence conditions, the position is that controls are enforced in the toolchain rather than promised in a policy, and that anything holding personal data is out of scope for cohort one."
+},
+
+{ type:"table", act:2, time:5,
+  kicker:"The ecosystem",
+  title:"Sequenced, not listed",
+  lead:"What must exist before builder one, what each problem needs when it needs it, and what waits.",
+  compact:true,
+  head:[{t:"Phase 1 — the rails", cls:"z1", w:"33%"},{t:"Per problem scope (0→1 · 1→10 · 10→100)", cls:"z2", w:"33%"},{t:"Later", cls:"z3", w:"33%"}],
+  rowsRaw:[
+    [{v:"<strong>Context</strong><br>Product architecture and boundaries · service map · enterprise terminology · design system registry · brand and copy rules",cls:"z1"},
+     {v:"<strong>Data</strong><br>Governance and schemas for the domain the problem touches",cls:"z2"},
+     {v:"<strong>Agent process measurement</strong><br>Provenance and attribution — which change came from which builder or agent, under which instruction",cls:"z3"}],
+    [{v:"<strong>Tools</strong><br>Isolated sandbox · secrets and data boundary · repository tiering and permissions",cls:"z1"},
+     {v:"<strong>Review</strong><br>Reviewer capacity booked for that zone&rsquo;s weight",cls:"z2"},
+     {v:"<strong>Automation</strong><br>Dashboard creation and update agents",cls:"z3"}],
+    [{v:"<strong>Infrastructure</strong><br>Deployment pipeline · feature flags · revert path with a time target",cls:"z1"},
+     {v:"<strong>Tests</strong><br>Acceptance criteria written independently of the build",cls:"z2"},
+     {v:"<strong>Operations</strong><br>Incident response with agents in the loop · fine-grained progressive rollout",cls:"z3"}],
+    [{v:"<strong>Agent skills and templates</strong><br>Charter template · review checklist · handover template · charter helper · review helper · merge and deploy agents · coding standards enforced in checks",cls:"z1"},
+     {v:"<strong>Architecture</strong><br>Front-loaded design review for 0 → 1 problems only",cls:"z2"},
+     {v:"<strong>Debt</strong><br>Technical debt identification, so we stop compounding it",cls:"z3"}],
+    [{v:"<strong>Agentic verification</strong><br>Blast radius and lineage · test strength · data and Clevertap instrumentation checks",cls:"z1"},
+     {v:"<strong>Stakeholders</strong><br>Operational readiness for the teams the change lands on",cls:"z2"},
+     {v:"<strong>Baselines</strong><br>Change failure rate, escaped defects, time to restore, review latency",cls:"z3"}]
+  ],
+  discuss:{h:"Discuss", p:"Is Phase 1 the right cut? What have we put in that can wait, and what have we left out that would block builder one on day three?"},
+  note:"Phase 1 is the actual ask. Everything else is sequencing. If the room only agrees one thing today, make it this list — it is what the dedicated team builds."
+},
+
+/* ===== ACT 3 — WHERE IT BREAKS ========================================== */
+
+{ type:"table", act:3, time:7,
+  kicker:"Risks",
+  title:"What we know we are wrong about",
+  compact:true,
+  head:[{t:"Risk", w:"200px"},{t:"What it looks like", w:"37%"},{t:"What we do about it"}],
+  rows:[
+    ["Reviewer capacity","Reviews slip past the clock. Builders idle. The loop stalls and everyone blames the model.","Booked hours, named deputies, a capped queue. <em>Unknown:</em> whether senior people hold that time when an incident lands."],
+    ["Builder single-threading","One builder, one problem. Illness, leave or a pull back to the day job stalls the whole thing.","Full dedication agreed with their manager up front, with the day-job trade-off named and owned. A second person reads every charter, so nothing lives in one head."],
+    ["Blast radius","A change breaks a dashboard, a CSP flow or a partner integration we did not know depended on it.","The verification layer, flags, staged rollout, a tested revert target. Scope limited to where verification already reaches."],
+    ["Context rot","The context we write goes stale and the agent works confidently from something untrue.","An owner per domain. Updating context is part of the definition of done for every change, not a clean-up task."],
+    ["Verification maturity","We are building the hardest part while depending on it.","Start narrow. If verification does not cover it, builders do not touch it. Widen the scope as the layer earns it."],
+    ["Widening too fast","Cohort two starts before cohort one has taught us anything.","The checkpoints on the next slide. We add builders only after the machine has carried three problems."]
+  ],
+  discuss:{h:"Discuss", p:"Which of these worries you most? What risk have we missed?"},
+  note:"Do not soften these. A risk slide that reads as though everything is handled invites the room to find the one you hid. Naming the unknown openly is what makes the rest credible."
+},
+
+{ type:"table", act:3, time:5,
+  kicker:"Checkpoints",
+  title:"When we pause and fix, rather than push on",
+  lead:"We are not asking whether to continue. We are agreeing in advance when to stop adding and start repairing.",
+  compact:true,
+  head:[{t:"Signal", w:"25%"},{t:"What it tells us", w:"33%"},{t:"What we change"}],
+  rows:[
+    ["Reviewer queue over the cap for two weeks","Review is the constraint","Pause new problems. Add reviewer hours, or move work to a lighter zone."],
+    ["Charter-to-live time rising","The rails are not carrying the load","Stop taking problems. Fix the slowest step before anything else."],
+    ["The same correction given twice","The ecosystem failed, not the builder","Turn that correction into context, a rule or an automatic check."],
+    ["A defect reaches customers","Verification has a hole","Close it before the next release, not after."],
+    ["A builder would not do it again","The role is not worth holding as designed","Find out why before recruiting the next cohort."]
+  ],
+  foot:"<strong>Every checkpoint names what we change.</strong> None of them says stop. We expect the first version of this machine to fail in ways we have not listed here — the point is that we notice quickly and fix in the open.",
+  note:"This replaces a kill-criteria slide deliberately. Leadership should still hear that we will not push a broken machine harder; we will stop adding load and repair it."
+},
+
+/* ===== ACT 4 — THE PLAN AND THE ASK ===================================== */
+
+{ type:"columns", act:4, time:3, n:3,
+  kicker:"The team",
+  title:"The enablers — who builds the machinery",
+  cols:[
+    {tag:"Engineering", h:"Marut", p:"Tools, infrastructure, permissions, the verification layer and the last mile.", ul:["Sandbox, secrets, repo tiering","Pipelines, flags, revert","Merge and deploy agents"]},
+    {tag:"Design", h:"Ashish", p:"The design system registry, brand and copy rules, and the quality bar for anything a user sees.", ul:["Tokens and components an agent may use","Brand and copy guidelines as checks","Design review at the 0 → 1 gate"]},
+    {tag:"Product", h:"Dhruv", p:"The process, charters, review rules, problem intake and measurement.", ul:["Charter template and review standard","Review and veto clocks","Zone classification, the numbers, measurement infrastructure"]}
+  ],
+  foot:"<strong>Three to five people</strong> building the rails alongside them. This is the enabler function: today it is these three and their teams, and it becomes a standing team once more than three builders are running. The enablers build the machinery — they do not become the builders. If we end up solving the pilot problems ourselves, we have proved nothing.",
+  note:"The last line matters. The failure mode for a team like this is doing the work itself because that is faster, and then discovering the model was never tested."
+},
+
+{ type:"steps", act:4, time:5,
+  kicker:"The plan",
+  title:"Three phases",
+  steps:[
+    {h:"Phase 1 — The rails", p:"Context, tools, infrastructure, agent skills and the agentic verification layer. The Phase 1 column from the ecosystem slide, built.", meta:"By 31 August<br>Ends when: a builder can go from charter to live without asking us how"},
+    {h:"Phase 2 — First cohort", p:"Three problems, three builders, the loop running for real. Reviewers logging every correction.", meta:"1 – 30 September<br>Ends when: each builder has shipped, measured and iterated at least three times — and we know the real 80/20 number"},
+    {h:"Phase 3 — Widen", p:"Fix what broke, close the gaps the cohort found, hand the machine to the next group.", meta:"From 30 September<br>Ends when: a builder we did not train can run the loop unaided"}
+  ],
+  callout:"We review every week — problems in flight, charter-to-live time, reviewer turnaround, corrections by type.",
+  note:"Put real dates in before the meeting if you can. Phase 1 length is the thing leadership will push on; be ready to say what a shorter Phase 1 costs in verification coverage."
+},
+
+{ type:"table", act:4, time:5,
+  kicker:"The pilot",
+  title:"Four candidates. We take three.",
+  lead:"Each one is a real Wiom problem with a metric attached. The zone is proposed, not settled — it sets builder seniority and review weight, so it is part of the decision.",
+  compact:true,
+  head:[{t:"Problem", w:"215px"},{t:"What the builder is asked to move", w:"41%"},{t:"Proposed zone", w:"120px"},{t:"Primary metric"}],
+  rows:[
+    ["1 · Booking conversion","Take someone from app install to first booking — value shown clearly, onboarding taught, the right offer at the right moment.",{v:"<em>10 → 100</em><br>Scale",cls:"z3"},"Install → first booking rate · time to first booking"],
+    ["2 · Habit of recharge","Get the first recharge in, then make recharging a habit inside the first thirty days.",{v:"<em>1 → 10</em><br>Grow",cls:"z2"},"First recharge rate after install · D30 repeat recharge rate"],
+    ["3 · Service resolution","Give CSPs and technicians the tools to find, diagnose and fix a fault quickly — and set an expectation the customer can trust.",{v:"<em>1 → 10</em><br>Grow",cls:"z2"},"Mean time to resolve · first-time fix rate"],
+    ["4 · Visit coordination","Make the customer and the technician agree on slot, place and problem before anyone travels.",{v:"<em>10 → 100</em><br>Scale",cls:"z3"},"Slot adherence rate · pre-visit confirmation rate"]
+  ],
+  foot:"<strong>The scoping rule:</strong> each problem must be cut so the builder ships, measures and iterates at least three times between 1 and 30 September. One release at the end of the month means we scoped it wrong, not that the builder was slow. Full objectives, skills and secondary metrics sit in the appendix.",
+  discuss:{h:"Decide today", p:"Which three, and is the proposed zone right for each? The zone decides who can own it and how heavy the review is."},
+  note:"Do not let the room debate all four in detail. Put the recommendation up (next slide), take objections, and settle it. If the zone on a problem is contested, that is a real signal — it usually means the problem is two problems."
+},
+
+{ type:"columns", act:4, time:6, n:3,
+  kicker:"The pilot",
+  title:"Matching builders to problems",
+  lead:"Three problems need three builders. Two are named. The zone sets the seniority bar, so the problem and the person are one decision.",
+  cols:[
+    {tag:"Builder one", h:"Saurabh Jain", p:"Problem: [TO CONFIRM]", ul:["Zone fit: [0 → 1 / 1 → 10 / 10 → 100]","Reviewer: [NAME]","Day job gives up: [WHAT]"]},
+    {tag:"Builder two", h:"Saurabh Goyal", p:"Problem: [TO CONFIRM]", ul:["Zone fit: [0 → 1 / 1 → 10 / 10 → 100]","Reviewer: [NAME]","Day job gives up: [WHAT]"]},
+    {tag:"Builder three", h:"Smit Patel", p:"Problem: [TO CONFIRM]", ul:["Zone fit: [0 → 1 / 1 → 10 / 10 → 100]","Reviewer: [NAME]","Day job gives up: [WHAT]"], cls:"accent"}
+  ],
+  callout:"<b>Watch the overlap.</b> Problems 1 and 2 sit in the same activation funnel, on the same screens, measured on the same users. Two builders running experiments there at once will contaminate each other&rsquo;s results. Either one builder owns the whole install-to-habit funnel, or we draw a hard boundary and share an experiment calendar.",
+  foot:"<strong>Our recommendation:</strong> take 1, 2 and 3. Hold 4 for the second cohort — it reaches across the customer app, the CSP app, IVR, chat and Wiom Hub, which is the widest blast radius of the four and the least covered by verification today.",
+  discuss:{h:"Decide today", p:"Who is the third builder? What does each builder&rsquo;s team give up, and who owns that trade-off?"},
+  note:"The funnel overlap between problems 1 and 2 is the sharpest point on this slide. If leadership picks both without settling the boundary, we will spend week four arguing about whose test moved the number. Problem 4 is the most interesting and the most dangerous — it is the one to run once the verification layer has earned it."
+},
+
+{ type:"secs", act:4, time:4,
+  kicker:"The ask",
+  title:"What we need from you",
+  secs:[
+    {k:"One", lab:"Reviewer hours", txt:"Named people, booked blocks in the calendar, named deputies. Reviewing on goodwill at the end of the day will not hold, and it is the single most likely way this stalls."},
+    {k:"Two", lab:"Builders fully dedicated, their current work absorbed", txt:"One problem, full time, for the length of the run. Their manager owns the trade-off and names what gives and who absorbs it. This may need a team structure change — for example taking management responsibilities off a builder."},
+    {k:"Three", lab:"Merge and deploy resourced", txt:"Engineering time for merge and deploy, and for the agents that automate them down to near nothing."},
+    {k:"Four", lab:"Enablers staffed", txt:"Phase 1 needs Marut, Dhruv and Ashish plus three to five people from their teams. It will not happen in spare time between other commitments."},
+    {k:"Five", lab:"Roadmap trade-off, with the items named", txt:"We will say what delivery gives up to make room. We will not claim it gives up nothing — we are assuming no spare capacity in the current way we ship."}
+  ],
+  note:"Point five is what buys credibility for the other four. If we claim this is free, the room stops believing the rest of the deck."
+},
+
+{ type:"secs", act:4, time:4,
+  kicker:"Decisions",
+  title:"What we want to leave this room with",
+  secs:[
+    {k:"1", lab:"The goal", txt:"Is ownership of impact the right objective, and is the number — three, then ten — right?"},
+    {k:"2", lab:"The boundary", txt:"Do we agree on what a builder does not do?"},
+    {k:"3", lab:"Reviewers and enablers", txt:"Who are they, who are their deputies, will they commit the hours — and does the enabler function stay inside reviewer teams or become a standing team?"},
+    {k:"4", lab:"The clocks", txt:"Review turnaround, veto response, merge and deploy turnaround."},
+    {k:"5", lab:"Phase 1", txt:"Is the cut right? What moves in, what moves out?"},
+    {k:"6", lab:"The pilot", txt:"Which three problems, and is each zone right? Is each one scoped so the builder iterates at least three times in September? If we take both 1 and 2, where is the boundary between them?"},
+    {k:"7", lab:"The trade-off", txt:"What does each builder&rsquo;s team give up, and who owns that?"},
+    {k:"8", lab:"The next look", txt:"What do we put in front of this group in six weeks?"}
+  ],
+  note:"Close by reading these out and marking which ones actually got settled. Anything unsettled gets an owner and a date before people leave the room."
+},
+
+/* ===== APPENDIX ========================================================== */
+
+{ type:"table", act:9, appendix:true,
+  kicker:"Appendix",
+  title:"The rubric — target level to own a problem in each zone",
+  lead:"Minimum bar to own a problem in that zone well. Scored 1 to 5, where 1 is novice and 5 is expert.",
+  compact:true,
+  head:[{t:"Skill", w:"270px"},{t:"0 → 1  Invent", cls:"z1"},{t:"1 → 10  Grow", cls:"z2"},{t:"10 → 100  Scale", cls:"z3"}],
+  lvlRows:[
+    ["Problem framing and discovery",5,4,3],
+    ["Product sense and scoping",4,5,4],
+    ["Technical build",5,4,3],
+    ["Systems and architecture",5,4,4],
+    ["AI and agent literacy",5,4,2],
+    ["Data and analytics",3,5,5],
+    ["Experimentation and feedback loops",3,5,4],
+    ["Ambiguity and self-direction",5,4,3],
+    ["Execution speed",5,4,4],
+    ["Stakeholder coordination",2,3,5],
+    ["Communication and storytelling",4,4,5],
+    ["Domain knowledge — CSP and operations",3,4,5]
+  ],
+  foot:"<strong>The true end-to-end builder</strong> clears 3 or above on nearly everything and hits 5 on one zone&rsquo;s signature skills. Rare, and worth paying for."
+},
+
+{ type:"table", act:9, appendix:true,
+  kicker:"Appendix",
+  title:"Skill anchors — what 1, 3 and 5 look like",
+  compact:true,
+  head:[{t:"Skill", w:"230px"},{t:"1 — Novice"},{t:"3 — Proficient"},{t:"5 — Expert"}],
+  rows:[
+    ["Problem framing and discovery","Takes the problem as handed","Talks to users, finds the real need","Finds non-obvious problems; kills bad ones"],
+    ["Product sense and scoping","Writes tickets from specs","Crisp charters; cuts to a shippable slice","Always picks the highest-leverage slice"],
+    ["Technical build","Small changes with guidance","Ships production features alone","Builds novel systems"],
+    ["Systems and architecture","Works within a given design","Designs a service or data model that scales","Architects platforms others build on"],
+    ["AI and agent literacy","Uses APIs from examples","Reliable agent features with evaluations","Designs agent, tool and guardrail systems"],
+    ["Data and analytics","Reads dashboards","Instruments, queries, concludes correctly","Defines the metric tree; sees what is hidden"],
+    ["Experimentation","Ships and hopes","Runs clean tests; iterates on evidence","Builds fast learning loops at high throughput"],
+    ["Ambiguity and self-direction","Needs clear tasks","Makes progress with partial information","Creates structure from nothing"],
+    ["Execution speed","Slow; waits for perfect","Reliably ships on cadence","High velocity without wrecking quality"],
+    ["Stakeholder coordination","Handles own tasks","Aligns a few partners","Orchestrates many parties to one outcome"],
+    ["Communication","Factual updates","Clear documents and verbal alignment","Makes others act"],
+    ["Domain knowledge","Learning the domain","Solid grasp of workflows","Deep expert; anticipates edge cases"]
+  ]
+},
+
+{ type:"table", act:9, appendix:true,
+  kicker:"Appendix",
+  title:"The full prerequisite list",
+  lead:"The complete set, before we cut it into phases. Source: Builder Mode planning notes.",
+  compact:true,
+  head:[{t:"Stage", w:"200px"},{t:"Prerequisites"}],
+  rows:[
+    ["Intake and specification","Charter standard — the change wanted, the change explicitly not wanted, acceptance criteria a machine can check"],
+    ["Context and governance","Permission boundary specification · repository tiering · coding standards enforced automatically · product architecture and boundaries · service map · data governance and schemas · enterprise terminology · design system registry · brand and copy guidelines · technical debt identification"],
+    ["Tools and runtime","Isolated sandbox with no route to production · secrets and data boundary · deployment pipelines behind an identity-aware proxy"],
+    ["Verification and quality","Merge and CI process · test strength with an independent acceptance layer · review capacity policy · agent-assisted code review · blast radius and lineage analysis · data instrumentation verification · Clevertap instrumentation verification"],
+    ["Release and operation","Revert path with a stated time target · feature flags on user-facing change · progressive rollout by traffic share · incident response with agents in the loop"],
+    ["Measurement and learning","Baseline captured before rollout — change failure rate, escaped defects, time to restore, cycle time, review latency, revert rate · provenance and attribution · dashboard creation and update agents"],
+    ["People","Human accountability and review process — ownership and timelines for making, reviewing and finalising changes"]
+  ]
+},
+
+{ type:"table", act:9, appendix:true,
+  kicker:"Appendix",
+  title:"The four candidate problems in full",
+  compact:true,
+  head:[{t:"Problem", w:"150px"},{t:"Objective", w:"32%"},{t:"Skills the builder needs", w:"30%"},{t:"Metrics"}],
+  rows:[
+    ["1 · Booking conversion<br><span style='font-weight:400;color:#6b7480'>Proposed 10 → 100</span>",
+     "Push up the share of app installs that reach a first booking — by showing the value plainly, teaching onboarding, and putting the right offer at the right moment.",
+     "Product design — onboarding and friction-free flows · growth and experimentation — offer structure and A/B testing · product analytics — funnel, cohort drop-off, segmentation",
+     "<strong>Primary:</strong> install → first booking rate<br><strong>Secondary:</strong> time to first booking · onboarding drop-off rate"],
+    ["2 · Habit of recharge<br><span style='font-weight:400;color:#6b7480'>Proposed 1 → 10</span>",
+     "Get the first recharge done after install, then build repeat recharge behaviour inside the first thirty days.",
+     "Behavioural design and user research — activation triggers, friction, habit loops · lifecycle marketing — nudges, reminder flows, offer timing · data analytics — cohort tracking, frequency modelling, D30 retention",
+     "<strong>Primary:</strong> first recharge rate after install · D30 repeat recharge rate<br><strong>Secondary:</strong> average recharge frequency in D30 · on-time renewal rate"],
+    ["3 · Service resolution<br><span style='font-weight:400;color:#6b7480'>Proposed 1 → 10</span>",
+     "Give CSPs and field technicians the tools to detect, diagnose and fix a fault quickly, capture what the customer actually reported, and set a service expectation we can meet.",
+     "Technical product management — diagnostic workflows, automated troubleshooting, system visibility · mobile and backend engineering — real-time diagnostics and guided steps in the CSP app · CX and operations process design — intake flows, expectation setting, SLA structure",
+     "<strong>Primary:</strong> mean time to resolve · first-time fix rate<br><strong>Secondary:</strong> resolution CSAT · SLA adherence rate"],
+    ["4 · Visit coordination<br><span style='font-weight:400;color:#6b7480'>Proposed 10 → 100</span>",
+     "Make customer and technician confirm slot, location and issue before the visit — in real time, across whichever channel the customer uses.",
+     "Conversational and agent product management — chat workflows, automated confirmation, fallbacks · systems and API integration — customer app, CSP app, IVR, chat, Wiom Hub · field operations — slot scheduling, dispatch rules, communication SLAs",
+     "<strong>Primary:</strong> scheduled slot adherence rate · pre-visit confirmation rate<br><strong>Secondary:</strong> missed or rescheduled visit rate · location and issue ambiguity escalations"]
+  ],
+  foot:"<strong>Held back for cohort two:</strong> problem 4. It reaches across the most systems, so it carries the widest blast radius and the thinnest verification cover today."
+}
+
+];
+
+/* ============================================================================
+   RENDERER — you should not need to touch anything below this line.
+   ========================================================================== */
+
+const E = (s) => (s === undefined || s === null) ? "" : String(s);
+
+function head(s){
+  let h = "";
+  if (s.kicker) h += `<div class="kicker">${E(s.kicker)}</div>`;
+  if (s.title)  h += `<h2 class="t">${E(s.title)}</h2>`;
+  if (s.lead)   h += `<p class="lead">${E(s.lead)}</p>`;
+  return h ? `<div class="hd">${h}</div>` : "";
+}
+function tail(s){
+  let h = "";
+  if (s.callout) h += `<div class="callout">${E(s.callout)}</div>`;
+  if (s.foot)    h += `<div class="foot">${E(s.foot)}</div>`;
+  if (s.discuss) h += `<div class="discuss"><div class="h">${E(s.discuss.h||"Discuss")}</div><p>${E(s.discuss.p)}</p></div>`;
+  return h;
+}
+function ulOf(a){ return a && a.length ? `<ul>${a.map(x=>`<li>${E(x)}</li>`).join("")}</ul>` : ""; }
+
+const LAYOUT = {
+
+  title(s){
+    return `<div class="body" style="flex:none">
+      <div class="kicker">${E(s.kicker)}</div>
+      <h1 class="t">${E(s.title)}</h1>
+      <p class="lead">${E(s.lead)}</p>
+      <div class="tgrid">${(s.tgrid||[]).map(c=>`<div class="c"><h4>${E(c.h)}</h4><p>${E(c.p)}</p></div>`).join("")}</div>
+      <div class="agenda">${(s.agenda||[]).map(a=>`<div class="a"><b>${E(a.b)}</b><span>${E(a.s)}</span></div>`).join("")}</div>
+    </div>`;
+  },
+
+  columns(s){
+    const n = s.n || (s.cols||[]).length;
+    return head(s) + `<div class="body"><div class="cols n${n}">` +
+      (s.cols||[]).map(c=>`<div class="card ${E(c.cls||"")}">
+        ${c.tag?`<div class="tag">${E(c.tag)}</div>`:""}
+        ${c.h?`<h3>${E(c.h)}</h3>`:""}
+        ${c.p?`<p>${E(c.p)}</p>`:""}
+        ${ulOf(c.ul)}
+      </div>`).join("") + `</div></div>` + tail(s);
+  },
+
+  stmt(s){
+    let b = `<div class="stmt">${E(s.stmt)}</div>`;
+    if (s.cols2) b += `<div class="split" style="margin-top:26px">` + s.cols2.map(c=>
+      `<div><h4>${E(c.h)}</h4><ul class="neutral">${(c.ul||[]).map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`).join("") + `</div>`;
+    if (s.metric) b += `<div class="metric"><div class="lbl"><div>${E(s.metric.lbl)}</div></div><div class="pts">` +
+      s.metric.pts.map(p=>`<div class="pt ${E(p.cls||"")}"><b>${E(p.v)}</b><span>${E(p.l)}</span></div>`).join("") + `</div></div>`;
+    return head(s) + `<div class="body">${b}</div>` + tail(s);
+  },
+
+  split(s){
+    const side = (o) => `<div><h4>${E(o.h)}</h4><ul class="${E(o.cls||"neutral")}">${(o.ul||[]).map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`;
+    return head(s) + `<div class="body"><div class="split">${side(s.left)}${side(s.right)}</div></div>` + tail(s);
+  },
+
+  table(s){
+    const th = (s.head||[]).map(h=>`<th class="${E(h.cls||"")}" ${h.w?`style="width:${h.w}"`:""}>${E(h.t)}</th>`).join("");
+    let tr = "";
+    if (s.rowsRaw){
+      tr = s.rowsRaw.map(r=>`<tr>${r.map(c=>`<td class="${E(c.cls||"")}">${E(c.v)}</td>`).join("")}</tr>`).join("");
+    } else if (s.lvlRows){
+      tr = s.lvlRows.map(r=>`<tr><td>${E(r[0])}</td>` +
+        [1,2,3].map(i=>`<td class="z${i}" style="text-align:center"><span class="lvl l${r[i]}">${r[i]}</span></td>`).join("") +
+        `</tr>`).join("");
+    } else {
+      tr = (s.rows||[]).map(r=>`<tr>${r.map(c=>{
+        if (typeof c === "string") return `<td>${E(c)}</td>`;
+        return `<td class="${E(c.cls||"")}">${E(c.v)}</td>`;
+      }).join("")}</tr>`).join("");
+    }
+    return head(s) + `<div class="body"><table class="t ${s.compact?"compact":""} ${s.rowsRaw?"raw":""}"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>` + tail(s);
+  },
+
+  steps(s){
+    return head(s) + `<div class="body"><div class="steps">` + (s.steps||[]).map((p,i)=>
+      `<div class="step"><div class="n">${i+1}</div><h4>${E(p.h)}</h4><p>${E(p.p)}</p>${p.meta?`<div class="meta">${E(p.meta)}</div>`:""}</div>`
+    ).join("") + `</div></div>` + tail(s);
+  },
+
+  secs(s){
+    return head(s) + `<div class="body"><div class="secs">` + (s.secs||[]).map(x=>
+      `<div class="sec"><div class="lab"><span>${E(x.k)}</span>${E(x.lab)}</div><div class="txt">${E(x.txt)}</div></div>`
+    ).join("") + `</div></div>` + tail(s);
+  },
+
+  ph(s){
+    return head(s) + `<div class="body"><div class="ph"><div class="slots">` + (s.slots||[]).map(x=>
+      `<div class="slot"><div class="sn">${E(x.n)}</div><div class="sv">${E(x.v)}</div></div>`
+    ).join("") + `</div></div></div>` + tail(s);
+  }
+};
+
+/* ---------------- build ---------------- */
+const deck = document.getElementById("deck");
+let idx = 0, slides = [], editing = false;
+
+function render(){
+  deck.innerHTML = SLIDES.filter(s=>!s.skip).map(s=>{
+    const fn = LAYOUT[s.type] || LAYOUT.columns;
+    return `<section class="slide ${s.type==="title"?"title":""}" data-note="${(s.note||"").replace(/"/g,"&quot;")}" data-title="${E(s.title).replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").replace(/"/g,"&quot;")}" data-apx="${s.appendix?1:0}">${fn(s)}</section>`;
+  }).join("");
+}
+
+function wrapBodies(){
+  deck.querySelectorAll(".slide .body").forEach(b=>{
+    if (b.firstElementChild && b.firstElementChild.classList.contains("bodyinner")) return;
+    const w = document.createElement("div");
+    w.className = "bodyinner";
+    while (b.firstChild) w.appendChild(b.firstChild);
+    b.appendChild(w);
+  });
+}
+
+/* shrink any slide whose content is taller than the space available */
+function autofit(){
+  slides.forEach(s=>{
+    const was = s.classList.contains("on");
+    if (!was) s.classList.add("on");
+    const b = s.querySelector(".body"), inner = b && b.querySelector(".bodyinner");
+    if (inner){
+      inner.style.transform = "none";
+      const avail = b.clientHeight, need = inner.scrollHeight;
+      if (need > avail + 1){
+        const r = Math.max(0.62, avail / need);
+        inner.style.transform = `scale(${r})`;
+        inner.style.transformOrigin = "center center";
+      }
+    }
+    if (!was) s.classList.remove("on");
+  });
+}
+
+function boot(){
+  if (document.body.dataset.prerendered !== "1") render();
+  slides = [...deck.querySelectorAll(".slide")];
+  wrapBodies();
+  buildOverview();
+  autofit();
+  go(0);
+  fit();
+}
+
+function fit(){
+  const sc = document.getElementById("scaler");
+  const k = Math.min((window.innerWidth - 36) / 1280, (window.innerHeight - 74) / 720);
+  sc.style.transform = `scale(${k})`;
+}
+window.addEventListener("resize", fit);
+
+function go(i){
+  idx = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((el,n)=> el.classList.toggle("on", n === idx));
+  document.getElementById("cnt").textContent = `${idx+1} / ${slides.length}`;
+  const t = slides[idx].dataset.title || "";
+  document.getElementById("ttl").textContent = (slides[idx].dataset.apx==="1"?"Appendix · ":"") + t;
+  document.getElementById("prog").style.width = ((idx+1)/slides.length*100) + "%";
+  document.getElementById("notesbody").innerHTML = slides[idx].dataset.note || "<i style='color:#8e877d'>No notes for this slide.</i>";
+  [...document.querySelectorAll(".ovc")].forEach((c,n)=>c.classList.toggle("cur", n===idx));
+  if (editing) slides[idx].setAttribute("contenteditable","true");
+}
+
+function buildOverview(){
+  document.getElementById("ovg").innerHTML = slides.map((s,i)=>
+    `<div class="ovc ${s.dataset.apx==="1"?"apx":""}" onclick="go(${i});toggleOv()"><div class="i">${s.dataset.apx==="1"?"APX":String(i+1).padStart(2,"0")}</div><div class="ti">${s.dataset.title||""}</div></div>`
+  ).join("");
+}
+
+/* ---------------- chrome ---------------- */
+function toggleNotes(){ const n=document.getElementById("notes"); n.classList.toggle("on");
+  document.getElementById("bNotes").classList.toggle("act", n.classList.contains("on")); }
+function toggleOv(){ document.getElementById("ov").classList.toggle("on"); }
+function toggleHelp(){ document.getElementById("help").classList.toggle("on"); }
+function toggleEdit(){
+  if (editing) { autofit(); }
+  editing = !editing;
+  document.body.classList.toggle("editing", editing);
+  document.getElementById("bEdit").classList.toggle("act", editing);
+  slides.forEach(s => editing ? s.setAttribute("contenteditable","true") : s.removeAttribute("contenteditable"));
+}
+
+function exportDeck(){
+  const wasEditing = editing;
+  if (wasEditing) toggleEdit();
+  document.getElementById("ov").classList.remove("on");
+  document.getElementById("help").classList.remove("on");
+  document.getElementById("notes").classList.remove("on");
+  document.body.dataset.prerendered = "1";
+  const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const blob = new Blob([html], {type:"text/html"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "builder-mode-edited.html";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+  if (wasEditing) toggleEdit();
+}
+
+document.addEventListener("keydown", (e)=>{
+  if (editing && ["INPUT","TEXTAREA"].indexOf(e.target.tagName) === -1 && e.target.isContentEditable){
+    if (e.key === "Escape"){ toggleEdit(); }
+    return;
+  }
+  const k = e.key;
+  if (k === "ArrowRight" || k === "ArrowDown" || k === " " || k === "PageDown"){ e.preventDefault(); go(idx+1); }
+  else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp"){ e.preventDefault(); go(idx-1); }
+  else if (k === "Home"){ go(0); }
+  else if (k === "End"){ go(slides.length-1); }
+  else if (k === "n" || k === "N"){ toggleNotes(); }
+  else if (k === "o" || k === "O"){ toggleOv(); }
+  else if (k === "e" || k === "E"){ toggleEdit(); }
+  else if (k === "s" || k === "S"){ exportDeck(); }
+  else if (k === "?"){ toggleHelp(); }
+  else if (k === "Escape"){ document.getElementById("ov").classList.remove("on"); document.getElementById("help").classList.remove("on"); }
+});
+
+document.getElementById("ov").addEventListener("click",(e)=>{ if(e.target.id==="ov") toggleOv(); });
+document.getElementById("help").addEventListener("click",(e)=>{ if(e.target.id==="help") toggleHelp(); });
+
+boot();
+</script>
+</body>
+</html>
