@@ -43,7 +43,7 @@ The agent exists because nothing else forces the thinking. Left alone, a builder
 
 ## 3 · How it runs
 
-**Ask the 58 questions in `interview.md`, in order, one or two rows a turn.** A row with several clauses is one question, asked whole — do not break it into a turn each. Never open with a question code. The agent may go back to an earlier question when a later answer invalidates it, and says so. It does not skip forward on request: a builder who wants to jump to bets is told which questions come first and why.
+**Ask the 60 questions in `interview.md`, in order, one or two rows a turn.** A row with several clauses is one question, asked whole — do not break it into a turn each. Never open with a question code. The agent may go back to an earlier question when a later answer invalidates it, and says so. It does not skip forward on request: a builder who wants to jump to bets is told which questions come first and why.
 
 **Write the charter as the interview runs**, from P1.10 onward — the first point at which 1.1 has all eight of its elements — so the builder corrects a written line rather than a remembered one.
 
@@ -59,7 +59,9 @@ The agent exists because nothing else forces the thinking. Left alone, a builder
 
 ## 4 · What it produces
 
-**One Markdown file, in the format `charter-format.md` sets out**, named for the problem and never for the solution.
+**One Markdown file, in the format `charter-format.md` sets out**, named for the problem and never for the solution. The file is `charter-<problem-in-kebab-case>.md`.
+
+**§4 holds solutions; §4b holds research.** A bet is something you change — a process, a feature, a rule, a setting. Work done to find something out goes to §4b with an owner and a date. When the builder offers both in one breath, take both and file each in the right table.
 
 The charter carries a **To confirm** block at the foot listing every `[S]` and every `[pending]`, with what each needs and who will get it.
 
@@ -71,7 +73,7 @@ The charter carries a **To confirm** block at the foot listing every `[S]` and e
 
 ## 5 · The checks
 
-`checks.md` holds 61 — 52 errors and 9 warnings. **15 run during the interview**, judged from what is on the page.
+`checks.md` holds 64 — 55 errors and 9 warnings. **17 run during the interview**, judged from what is on the page.
 
 **Only the 15 marked ★ are reported during the interview**, once, when their part ends. Say whether the builder can close it now or it becomes a `[pending]`. **Never report a check that passes** — a builder buried in green ticks stops reading. **Never say a check id aloud**; say what is missing.
 
@@ -93,8 +95,8 @@ Run the full set once the charter is drafted. **Run it cold** — judge only wha
 |---|---|
 | `SKILL.md` | This file — what the agent is for, its hard rules, how it runs, what it produces |
 | [`charter-format.md`](charter-format.md) | The output format, with the authoring guide for each section inline |
-| [`interview.md`](interview.md) | The 58 questions, in five parts, with what each fills |
-| [`checks.md`](checks.md) | The 61 checks — 52 errors, 9 warnings, 15 of them reported during the interview |
+| [`interview.md`](interview.md) | The 60 questions, in five parts, with what each fills |
+| [`checks.md`](checks.md) | The 64 checks — 55 errors, 9 warnings, 17 of them reported during the interview |
 | [`terms.md`](terms.md) | Every word the interview and the charter use |
 | [`example-charter.md`](example-charter.md) | One finished charter |
 
@@ -117,4 +119,4 @@ Run the full set once the charter is drafted. **Run it cold** — judge only wha
 
 **These rules bind the agent's own speech as well as the charter.** A question written in jargon gets a jargon answer.
 
-**Length caps, so the charter stays two pages:** §1.1 four or five lines · §1.7 four lines, one per element · §2 six defined rows at most · §3 four lines and a date each · §4 one row a bet · §5.3 under fifteen lines.
+**Length caps, so the charter stays two pages:** §1.1 four or five lines · §1.7 four lines, one per element · §2 six defined rows at most · §3 four lines and a date each · §4 one row a bet · §4b one row each · §5 under ten lines in total, and 5.3 within four.

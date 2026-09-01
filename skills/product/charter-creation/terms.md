@@ -2,7 +2,7 @@
 
 Every word the interview and the charter use, defined once.
 
-## The five measurement levels
+## The measurement levels
 
 | Level | What it is | In the charter |
 |---|---|---|
@@ -10,7 +10,7 @@ Every word the interview and the charter use, defined once.
 | **L1 · Operating signals** | The daily rails — queue depth, response time, error rate | Defined, optional |
 | **L2 · Stock and flow** | What a person or household does, counted. **The output metric sits here** | Defined |
 
-**A charter names one L2 output metric and one L2 guardrail.** L0 and L1 are prompted where the builder has them, not demanded. L3 and L4 belong to the company's scorecard, not to a charter.
+**A charter names one L2 output metric and one L2 guardrail.** L0 and L1 are prompted where the builder has them, not demanded. Levels above L2 belong to the company's scorecard, not to a charter.
 
 ## Metric roles
 
@@ -41,14 +41,16 @@ Every factual claim in the charter carries its class and its count. "Six househo
 **The push** — the moment that makes someone start looking for something better. Not the same as the problem.
 **The job** — what the customer was trying to get done that this blocks.
 **Candidate cause** — one of the three explanations offered in 1.7 before any is chosen.
-**Separating test** — the single thing you could find out that would say which candidate cause is the real one. It becomes bet #1.
+**Separating test** — the single thing you could find out that would say which candidate cause is the real one. It becomes R1 in §4b.
 **Symptom test** — if this cause vanished tomorrow, would the number move? A cause that fails it is a symptom.
 **Causal claim** — "we believe moving X moves Y, because Z." Z is the cause from 1.7.
 **Hypothesis** — the label a cause carries when fewer than about nine conversations sit behind it.
 **Baseline** — what the number is today, with the window it was read over.
 **Reading date** — the date on which the number gets read and a decision is taken.
 **Promise** — a target we expect to hit. **Stretch** — a target we expect to miss and learn from.
-**Bet** — one thing we will try, testing one assumption, with a date, an owner and a number that would say we were wrong.
+**Bet** — one thing we will change, testing one assumption, with a date, an owner and a number that would say we were wrong. A change to the product or the operation — never work done to find something out, which is §4b.
+**Zone** — which kind of problem this is: `0→1 Invent`, `1→10 Grow` or `10→100 Scale`. A label on the charter, written as one of those three exactly.
+**Stakeholder** — a person or team the change lands on when it ships, and when the builder tells them.
 **Assumption** — what has to be true for a bet to work, stated so it could turn out false.
 **Right if / wrong if** — the number, written before the test runs, that decides it.
 **Where it pushes** — which level of the system a bet acts on: a parameter, a buffer, a delay, an information flow, a rule, or the goal.
@@ -64,7 +66,7 @@ Every factual claim in the charter carries its class and its count. "Six househo
 
 ## Words the questions and the checks use
 
-**Metric ladder** — the five levels above, read as one chain: L0 says the machinery is honest, L1 that the rails are running, L2 that people behave differently. Not to be confused with the **abstraction ladder** in §1's guidance, which is about how broadly the problem is stated.
+**Metric ladder** — the levels above, read as one chain: L0 says the machinery is honest, L1 that the rails are running, L2 that people behave differently. Not to be confused with the **abstraction ladder** in §1's guidance, which is about how broadly the problem is stated.
 **M-id** — the label a metric carries in §2 — M1, M2, M3 — used everywhere else in the charter instead of repeating its name.
 **Grain** — the unit each row of the number counts: one household, one order, one visit.
 **Window** — the stretch of time a reading covers: a week, a month, a quarter.

@@ -11,6 +11,20 @@
 
 **Both are listed in a To confirm block at the foot of the charter**, as a three-column table: the item · what it needs · who will get it. Findings belong to the builder: the gap, the population, the counts, what customers said, and above all the cause. If those carry `[S]`, the agent says plainly that this is its charter and not the builder's.
 
+
+## Contents
+
+| Section | What it answers |
+|---|---|
+| [Header](#header) | Whose is this, what state and which zone |
+| [§1 · Objective](#1--objective) | Is this worth doing, and is it the right problem |
+| [§2 · Measurement](#2--measurement) | Which numbers tell us |
+| [§3 · Definition of done](#3--definition-of-done) | When is it solved, reframed or dropped |
+| [§4 · Bets](#4--bets) | What we will try |
+| [§4b · What we need to find out](#4b--what-we-need-to-find-out) | What we do not know yet |
+| [§5 · Boundaries](#5--boundaries) | What we leave alone, and who this lands on |
+| [Appendix A · Log](#appendix-a--log) | What changed, and what we learnt |
+
 ---
 
 ## Header
@@ -23,12 +37,17 @@ A charter is named for the problem, never for the solution. *Plan lapse in Kanpu
 
 **Dates.** Opened is the date the interview started. Last changed moves whenever any field or the log changes — not when the charter is merely re-read.
 
-**Fields — 4**
+**The zone.** Which kind of problem this is, in the builder's own judgement: `0→1 Invent` where something new is being made under fog, `1→10 Grow` where a working thing has to stick and improve, `10→100 Scale` where a proven flow is being optimised. The builder knows it and says it; the charter records it. Write it as one of those three exactly. It is a label on the document, not a statement about how the work will be reviewed.
+
+**The file is named for the problem too.** `charter-<problem-in-kebab-case>.md` — `charter-plan-lapse-kanpur.md`, not `charter-sms-redesign.md`. If the name would have to change when the answer changes, it is the wrong name.
+
+**Fields — 5**
 
 | | Field | Written from | Checked by |
 |---|---|---|---|
 |  | Charter name · *named for the problem, never the solution; proposed once 1.1 settles and confirmed by the builder* | *the agent* | — |
 |  | Builder | P1.1 | — |
+|  | Zone · *one of `0→1 Invent`, `1→10 Grow`, `10→100 Scale`* | P1.30 | CK71 |
 |  | Status · *Draft while any error is open, then Active; Solved, Reframed or Dropped when §3 fires* | *the agent* | — |
 |  | Opened · Last changed · *opened the day the interview starts; last changed whenever a field or the log changes* | *the agent* | CK19 |
 
@@ -90,7 +109,7 @@ A three-column table: the item · what it needs · who will get it. It lists eve
 
 **Evidence has four classes, and the class is written next to the claim.** **A** — the builder saw it happen. **B** — behavioural data. **C** — someone reported it. **D** — it seems obvious. A charter resting only on C and D says so in 1.1, and says what will be done about it. Counts matter as much as classes: "six households" is evidence, "customers say" is not.
 
-**1.7 is the part that is skipped.** Three candidate causes, not one. Size each against the gap. Say what makes one thing produce the other, rather than that they move together. Then the symptom test: if this cause vanished tomorrow, would the number move? A cause that fails it is a symptom wearing causal language. Where the evidence behind the chosen cause is thin — under about nine conversations — label it a hypothesis on the page and make the separating test a real bet in §4.
+**1.7 is the part that is skipped.** Three candidate causes, not one. Size each against the gap. Say what makes one thing produce the other, rather than that they move together. Then the symptom test: if this cause vanished tomorrow, would the number move? A cause that fails it is a symptom wearing causal language. Where the evidence behind the chosen cause is thin — under about nine conversations — label it a hypothesis on the page and make the separating test R1 in §4b.
 
 **Decomposition is how a misread number surfaces.** Break the gap into arithmetic parts and check they reconstruct the whole, with an explicit everything-else branch. Over about fifteen per cent sitting in everything-else and the split is not yet useful. Multiply the rate out against the population and ask whether the answer is possible: a monthly lapse rate that would empty the base inside a year means something narrower than its name says.
 
@@ -140,7 +159,7 @@ A three-column table: the item · what it needs · who will get it. It lists eve
 |  | how much of the gap each explains | P1.23, P1.25 | CK21, CK22 |
 |  | why the alternatives were set aside | P1.27 | CK24 |
 |  | the mechanism behind the chosen cause | P1.26 | CK23 |
-|  | the separating test | P1.28 | CK25 |
+|  | the separating test, carried to §4b as R1 | P1.28 | CK25 |
 |  | the confidence, the evidence class, and the hypothesis label where it applies | P1.29, P1.28 | CK26, CK18 |
 | **1.8** | the single L2 metric | P2.1 | CK13 |
 |  | the causal claim | P2.2 | CK14 |
@@ -179,13 +198,13 @@ A three-column table: the item · what it needs · who will get it. It lists eve
 | | Field | Written from | Checked by |
 |---|---|---|---|
 | **2.1** | ID | *the agent* | CK27 |
-| **2.3** | Metric | P2.1, P2.5 | CK13 |
-| **2.4** | Role | P2.5 | CK32, CK33, CK35 |
-| **2.5** | Definition — what it counts, numerator over denominator, source, and who can pull it | P2.3 | CK28, CK36, CK37, CK38 |
-| **2.6** | Baseline — value and window, or `[pending]` with a date | P2.8 | CK29, CK30 |
-| **2.8** | Target or limit, with its reasoning | P2.9 | CK31, CK35, CK40 |
-| **2.10** | Reading date | P2.10 | CK28, CK47 |
-| **2.12** | the one line the numbers cannot see | P2.12 | CK41 |
+| **2.2** | Metric | P2.1, P2.5 | CK13 |
+| **2.3** | Role | P2.5 | CK32, CK33, CK35 |
+| **2.4** | Definition — what it counts, numerator over denominator, source, and who can pull it | P2.3 | CK28, CK36, CK37, CK38 |
+| **2.5** | Baseline — value and window, or `[pending]` with a date | P2.8 | CK29, CK30 |
+| **2.6** | Target or limit, with its reasoning | P2.9 | CK31, CK35, CK40 |
+| **2.7** | Reading date | P2.10 | CK28, CK47 |
+| **2.8** | the one line the numbers cannot see | P2.12 | CK41 |
 
 ---
 
@@ -222,19 +241,19 @@ A three-column table: the item · what it needs · who will get it. It lists eve
 
 ---
 
-## §4 · Bets and releases
+## §4 · Bets
 
-*What will we try, what does each test, and how does it reach people?*
+*What will we try, and what does each one test?*
+
+**A bet is something you will do to the product or the operation.** A process change, a feature, a rule change, a parameter change. **Work you do to find something out is not a bet** — it goes in §4b. The distinction is what keeps this table a set of experiments rather than a to-do list.
 
 **One living table, and it changes as the work runs.** The first pass needs one or two real bets, not a plan. **The bets are the releases** — there is no separate release plan in a charter.
-
-**Bet #1 is the separating test from 1.7** — the single thing that would say which candidate cause is the real one. It gets a date and an owner like any other.
 
 **A bet states one assumption, positively, so it could turn out false.** "Households will give a second number at the counter" is an assumption. "Improve the renewal journey" is not.
 
 **Sweep the six risks once, on the first bet, out loud.** Value — will they choose it? Usability — can they work it out? Feasibility — can we build it with what we have? Operational — can the people who carry it out actually do it? Viability — does it work for the rest of the business? Measurement — can we read the number at all? Then open the bet on the shakiest. Sweeping five and taking the worst leaves one unexamined, and the killer is often the one nobody looked at. **Operational risk runs both ways:** the question that gets missed is whether the change takes work, or an earning, away from someone. That produces resistance three months later, and it is a bet to run rather than a note to file. **The sweep sharpens the assumption; it does not become a column.**
 
-**A test costs about a tenth of the build, or it is not a test.** Cheapest first: ask people · show them something fake · do it by hand for a few · build the smallest real thing.
+**A test costs about a tenth of the build, or it is not a test.** Cheapest first: show them something fake · do it by hand for a few · build the smallest real thing.
 
 **Right if / wrong if carries a number, written before the test runs.**
 
@@ -244,20 +263,44 @@ A three-column table: the item · what it needs · who will get it. It lists eve
 
 **Length: one row a bet, one short block beneath.**
 
-**Fields — 10**
+**Fields — 8**
 
 | | Field | Written from | Checked by |
 |---|---|---|---|
 | **4.1** | # | *the agent* | — |
-| **4.2** | Bet | P3.1, P3.7 | CK64, CK70 |
+| **4.2** | Bet — a solution to attempt, never research | P3.1, P3.7 | CK64, CK70, CK73 |
 | **4.3** | Assumption, stated positively | P3.2, P3.3 | CK48, CK49 |
-| **4.5** | Cheapest test | P3.5 | CK53 |
-| **4.6** | By — when we decide | P3.11 | CK54, CK60 |
-| **4.7** | Right if / wrong if, as a number written before the run | P3.6 | CK51 |
-| **4.9** | Owner — one name | P3.7 | CK50 |
-| **4.11** | whose behaviour changes — what they see, what they are rewarded for, when they find out | P3.4 | CK56 |
-| **4.17** | Bet #1 · the separating test from 1.7 | P1.28, P3.7, P3.11 | CK25 |
-| **4.18** | A bet for every number §2 could not yet read | P2.8, P3.1 | CK30, CK61 |
+| **4.4** | Cheapest test | P3.5 | CK53 |
+| **4.5** | By — when we decide | P3.11 | CK54, CK60 |
+| **4.6** | Right if / wrong if, as a number written before the run | P3.6 | CK51 |
+| **4.7** | Owner — one name | P3.7 | CK50 |
+| **4.8** | whose behaviour changes — what they see, what they are rewarded for, when they find out | P3.4 | CK56 |
+
+---
+
+## §4b · What we need to find out
+
+*What do we not know yet, who is getting it, and by when?*
+
+**This is the research, and it is not a bet.** Everything the charter needs but nobody has yet: the separating test from 1.7, a baseline that has never been read, a question §2 could not answer. It carries owners and dates like §4, because work with no owner and no date does not happen.
+
+**R1 is the separating test from 1.7** — the single thing that would say which candidate cause is the real one. It sits at the top because until it comes back, the charter is aimed by a hypothesis.
+
+**Every number §2 could not read appears here, dated.** A baseline nobody has read is not a shame; a baseline nobody has read and nobody is getting is.
+
+**Keep it short and keep it closing.** A row that has been open for two months is telling you something — either nobody owns it, or it was never needed.
+
+**Length: one row each.**
+
+**Fields — 5**
+
+| | Field | Written from | Checked by |
+|---|---|---|---|
+| **4b.1** | # — R1, R2 | *the agent* | — |
+| **4b.2** | Question — what we need to find out | P1.28, P2.8, P3.1 | CK25, CK30, CK61 |
+| **4b.3** | How — how it gets found out | P1.28, P2.8 | CK18 |
+| **4b.4** | By — when we have it | P1.28, P2.8 | CK25, CK30 |
+| **4b.5** | Owner — one name | P3.7 | CK25 |
 
 ---
 
@@ -275,9 +318,15 @@ A three-column table: the item · what it needs · who will get it. It lists eve
 
 **5.4 The case against.** The strongest argument this charter should not exist, in the builder's own words, first person, and which line of the charter it changed. **If it changed no line, it was not the strongest argument** — send them back once.
 
-**Length: under ten lines in total.**
+**5.5 Who this lands on.** Everyone the change reaches — operations, CX, field, collections, CSP teams, analytics — and when the builder tells them. Telling them is the builder's job, not someone else's. A person or a team per row, and a when. Not a broadcast list: the test is whether that person would be surprised to find this shipped.
 
-**Fields — 6**
+| Who | When they hear |
+|---|---|
+| *person or team* | *before the first bet · at rollout · …* |
+
+**Length: under ten lines in total, and 5.3 within four.** The stakeholder table sits outside that count.
+
+**Fields — 7**
 
 | | Field | Written from | Checked by |
 |---|---|---|---|
@@ -287,6 +336,7 @@ A three-column table: the item · what it needs · who will get it. It lists eve
 |  | 5.3 what could break with no error message, and who would notice | P4.5 | CK67 |
 | **5.4** | 5.4 the argument, first person | P5.1 | CK68 |
 |  | 5.4 which line of the charter it changed | P5.1 | CK68 |
+| **5.5** | 5.5 who this lands on — a person or team, and when they hear | P4.11 | CK72 |
 
 ---
 
@@ -308,6 +358,6 @@ A three-column table: the item · what it needs · who will get it. It lists eve
 
 ## What the charter does not contain
 
-Metric definitions, baselines or targets in §1 — they live in §2. The solution in §1 — it lives in §4. What the work will not touch in §1 — it lives in §5. Review process, approvers, sign-off or shipping rules anywhere — they are not part of a charter.
+Metric definitions, baselines or targets in §1 — they live in §2. The solution in §1 — it lives in §4. Research or anything else the builder has to go and find out in §4 — it lives in §4b. What the work will not touch in §1 — it lives in §5. Review process, approvers, sign-off or shipping rules anywhere — they are not part of a charter.
 
 **Nothing else.** A field that is not in the tables above does not go in the charter, however interesting. The charter is two pages; every line added is a line someone stops reading.

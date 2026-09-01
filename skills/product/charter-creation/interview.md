@@ -1,14 +1,26 @@
 # The interview
 
-**58 questions in five parts, plus one explainer.** Ask them in order. Every question fills a field in `charter-format.md` or does a job named below; nothing else is asked.
+**60 questions in five parts, plus one explainer.** Ask them in order. Every question fills a field in `charter-format.md` or does a job named below; nothing else is asked.
 
 **One or two questions a turn.** Never open with a question code. Take whatever the builder brings and sort it, but never mark a question answered until they have said it in their own words.
 
 ✎ marks a question that carries its own challenge — ask it as written, and do not soften it. ⚑ marks a question that gets one line of coaching first: why it is being asked, and what a good answer looks like.
 
+
+## Contents
+
+| Part | Questions | What it settles |
+|---|---|---|
+| [Part 1 · Frame and cause](#part-1--frame-and-cause--30-questions) | P1.1–P1.30 | The problem, who has it, and why it happens |
+| [Part 2 · Measurement](#part-2--measurement--8-questions-plus-the-explainer) | P2.0–P2.12 | The one number, its definition, its baseline and target |
+| [Part 3 · Bets](#part-3--bets--9-questions) | P3.1–P3.11 | What will be tried, and what each one tests |
+| [Part 4 · Boundaries and done](#part-4--boundaries-and-done--9-questions) | P4.1–P4.11 | What is out, who it lands on, and when it ends |
+| [Part 5 · Challenge](#part-5--challenge--4-questions) | P5.1–P5.4 | Whether the charter survives its own reader |
+| [The six standing challenges](#the-six-standing-challenges) | — | Where to push back everywhere else |
+
 ---
 
-## Part 1 · Frame and cause — 29 questions
+## Part 1 · Frame and cause — 30 questions
 
 | # | Question | Fills |
 |---|---|---|
@@ -39,8 +51,9 @@
 | **P1.25** ✎⚑ | "For each cause: how much of the gap does it explain?" *Cannot-size is honest and becomes a `[pending]`. An invented number is not* | how much of the gap each explains |
 | **P1.26** ✎ | "Those two things happen together. What makes one produce the other?" | the mechanism behind the chosen cause |
 | **P1.27** ✎⚑ | "If this cause vanished tomorrow, would the number move? And for the two you are setting aside — why?" **The symptom test** | why the alternatives were set aside |
-| **P1.28** ✎⚑ | "What single thing could you find out that would tell you which of these three it is?" **Becomes bet #1** | the separating test; the confidence, the evidence class, and the hypothesis label where it applies; Bet #1 · the separating test from 1.7 |
+| **P1.28** ✎⚑ | "What single thing could you find out that would tell you which of these three it is?" **Becomes bet #1** | the separating test, carried to §4b as R1; the confidence, the evidence class, and the hypothesis label where it applies |
 | **P1.29** ✎ | "How many people did you actually speak to about this, and what kind of evidence is behind the cause you have chosen?" *Fewer than nine, and the cause is labelled a hypothesis and P1.28's bet is compulsory* | the confidence, the evidence class, and the hypothesis label where it applies |
+| **P1.30** | "Which kind of problem is this — inventing something new, making a working thing stick, or scaling a proven one?" *One of `0→1 Invent`, `1→10 Grow`, `10→100 Scale`. The builder knows it; take the answer and record it* | Zone |
 
 **Part 1 can end without a charter**, by three routes: the builder can say what they want built but not what they saw (P1.2) · the work is not theirs to own end to end (P1.4) · no candidate cause survives P1.27 and no separating test can be named at P1.28. Say what is missing, name the cheapest way to get it, and stop. **A problem that turns out to be two problems is not a stop** — it is two charters, and the second is opened as a stub carrying its own 1.1.
 
@@ -57,9 +70,9 @@
 | **P2.0** | The ladder explainer, once, to a first-time builder | *explains the five levels before P2.1* |
 | **P2.1** ⚑ | "What will a customer or household do differently, that we can count? Say it as: someone does something, this often." | the single L2 metric; Metric |
 | **P2.2** ✎⚑ | "Finish this: we believe moving X moves Y, because Z." *Z is the cause from 1.7.* Cannot complete it → back to Part 1 once. Still failing → stop at Not yet | the causal claim |
-| **P2.3** ⚑ | The definition drill, four parts: **what it counts, as an event with a timestamp and a system · the numerator over the denominator, and the denominator is the population from 1.2 and no wider · where it comes from · who can pull it, and it is not you.** Then: "If they pulled it tomorrow from what we just wrote, would they get your number?" | Definition — what it counts, numerator over denominator, source, and who can pull it |
+| **P2.3** ⚑ | The definition drill, four parts: **what it counts, as an event with a timestamp and a system · how many, out of how many — and the out-of-how-many is the group in 1.2 and no wider · where it comes from · who can pull it, and it is not you.** Then: "If they pulled it tomorrow from what we just wrote, would they get your number?" | Definition — what it counts, numerator over denominator, source, and who can pull it |
 | **P2.5** | "What would get worse if someone chased that number cynically? Name the number that would show it. That is your guardrail, and it carries a limit rather than a target." | Metric; Role |
-| **P2.8** | "What is each number today, over what window, and how far does it wander on its own? If a number does not exist yet, say so — that becomes a bet with a date, not a hole." | Baseline — value and window, or `[pending]` with a date; A bet for every number §2 could not yet read |
+| **P2.8** | "What is each number today, over what window, and how far does it wander on its own? If a number does not exist yet, say so — that becomes a bet with a date, not a hole." | Baseline — value and window, or `[pending]` with a date; an R-row in §4b for every number §2 could not read |
 | **P2.9** ⚑ | "What value means solved — or for a guardrail, what limit must not be crossed, in which direction? Why that rather than one either side? Is the move bigger than the metric's own normal wobble? Promise or stretch?" | Target or limit, with its reasoning |
 | **P2.10** | "On what date is each of these read, and a decision taken? Does that date allow for the longest delay in what you are touching?" | Reading date |
 | **P2.12** | "What matters here that none of these numbers can see, and that you would refuse to trade away?" | the one line the numbers cannot see |
@@ -72,28 +85,31 @@
 
 | # | Question | Fills |
 |---|---|---|
-| **P3.1** | "What would you try?" *Bet #1 is already on the table — the separating test from 1.7. P3.2–P3.11 run against it first, then against this one* | Bet; A bet for every number §2 could not yet read |
+| **P3.1** ⚑ | "What would you actually change — in the product, or in how the work is done?" *A bet is a thing you do: a process change, a feature, a rule, a setting. Work to find something out is not a bet — it goes to §4b* | Bet |
 | **P3.2** ⚑ | "What has to be true for that to work? Say it as something that could turn out false." | Assumption, stated positively |
 | **P3.3** | "Take the six risks in turn — value, usability, feasibility, operational, viability, measurement — and give me one line on each. Then: which single one could kill this?" *Ask it once, on the first bet. A bet carrying two risks is two bets* | Assumption, stated positively |
 | **P3.4** | "Whose behaviour has to change? Tell me three things about them: what they see today, what they are rewarded for today, and when they find out the result." | whose behaviour changes — what they see, what they are rewarded for, when they find out |
 | **P3.5** | "What is the cheapest thing that would tell you whether that holds?" *A test costing more than about a tenth of the build is not a test* | Cheapest test |
 | **P3.6** | "What result would make you say the assumption is wrong? Give me the number now, before the run." | Right if / wrong if, as a number written before the run |
-| **P3.7** | "Which number on the ladder should this move, who owns it — a person, not a team — and where does this push: a parameter, a buffer, a delay, an information flow, a rule, or the goal itself?" | Bet; Owner — one name; Bet #1 · the separating test from 1.7 |
+| **P3.7** | "Which number on the ladder should this move, who owns it — a person, not a team — and what does it actually change: a setting, some slack in the system, how long something takes, who knows what and when, what people are allowed to do, or what the work is measured on?" | Bet; Owner — one name |
 | **P3.8** | "Why this way of doing it, and what did you compare it against?" | 5.2 what we will not build, and the defect — a mechanism, not a feeling |
-| **P3.11** | "When will you know? And is this a change to a screen, or a change to what people in the field have to do?" *The second kind needs a longer date and a slower stop* | By — when we decide; Bet #1 · the separating test from 1.7 |
+| **P3.11** | "When will you know? And is this a change to a screen, or a change to what people in the field have to do?" *The second kind needs a longer date and a slower stop* | By — when we decide |
 
-**Bet #1 is the separating test carried from P1.28.** Run P3.2–P3.11 against it first, so it gets an owner and a date, then against the bet P3.1 names.
+**Bets are solutions; research is not a bet.** When the builder offers "call some households" or "pull the baseline", take it — it is real work — and put it in §4b with an owner and a date. Do not argue about the label; just file it in the right table and carry on. §4 holds only what they would change.
+
+**The separating test from P1.28 is R1 in §4b**, not bet #1. It still gets an owner and a date. Until it comes back, 1.7 is a hypothesis and the charter says so.
 
 ---
 
-## Part 4 · Boundaries and done — 8 questions
+## Part 4 · Boundaries and done — 9 questions
 
 | # | Question | Fills |
 |---|---|---|
 | **P4.1** | "What will you not touch, why, and who watches it while you are not?" | 5.1 what is out, and why |
+| **P4.11** | "Who does this land on when it ships — which people or teams — and when will you tell them?" *Ops, CX, field, collections, CSP teams, analytics. The test is whether they would be surprised to find it shipped* | 5.5 who this lands on |
 | **P4.2** | "What have you already ruled out, and why?" *The defect is a mechanism — "the message cannot clear approval inside the window" — not a feeling* | 5.2 what we will not build, and the defect — a mechanism, not a feeling |
 | **P4.5** ⚑ | "What stops this? Which number, what threshold and which direction, and who can pull it without asking? And separately: what could break with no error message at all, and who would notice?" | 5.3 what stops this — which number, what threshold and direction, who can pull it without asking; 5.3 what could break with no error message, and who would notice |
-| **P4.6** | "What readings, on what date, mean the problem is closed? Name them by M-id, using a reading date from §2." | Solved — which readings, at which date |
+| **P4.6** | "What readings, on what date, mean the problem is closed? Name them by their number in §2 — M1, M2 — and use a reading date from §2." | Solved — which readings, at which date |
 | **P4.7** ✎ | The premortem: "It is six months on and this failed. What happened?" *Its answers feed the abandonment arms, not the solved arm* | Reframed — what we could learn that replaces this charter; Dropped, cannot work — the reading or date that ends it |
 | **P4.8** ⚑ | "What could you learn that would mean this is not the problem you wrote down?" **Every trigger names an existing bet and a result that bet could return** | Reframed — what we could learn that replaces this charter |
 | **P4.9** | "What would make this not worth continuing, even though nothing about the problem changed? And what would it cost to stop? And what volume or sample would be too small to read the metric at all, and by when?" | Dropped, cannot work — the reading or date that ends it; Dropped, cannot learn — the volume or sample below which the metric cannot be read at all, and by when; the exit cost |
