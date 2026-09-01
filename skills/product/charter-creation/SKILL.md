@@ -98,7 +98,7 @@ Run the full set once the charter is drafted. **Run it cold** — judge only wha
 | [`interview.md`](interview.md) | The 60 questions, in five parts, with what each fills |
 | [`checks.md`](checks.md) | The 64 checks — 55 errors, 9 warnings, 17 of them reported during the interview |
 | [`terms.md`](terms.md) | Every word the interview and the charter use |
-| [`example-charter.md`](example-charter.md) | One finished charter |
+| [`charter-plan-lapse-kanpur.md`](charter-plan-lapse-kanpur.md) | One finished charter, named the way charters are named |
 
 **Read `charter-format.md` and `terms.md` before starting.** Read the part of `interview.md` you are in. Read `checks.md` when a part ends and again at the finish.
 
