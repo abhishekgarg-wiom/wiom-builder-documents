@@ -53,8 +53,8 @@
 | **CK45** | The exit cost is stated | warning | 4 |  | P4.9 |
 | **CK46** | 3.6 names what the work leaves behind, who takes it, and what the next charter would need | error | 4 |  | P4.10 |
 | **CK47** | Each reading date allows for the longest delay in what is being touched — a monthly cycle cannot be read in a fortnight | warning | 4 |  | P2.10 |
-| **CK48** | Every bet states one assumption, positively, and names one of the six risks | error | 3 |  | P3.2, P3.3 |
-| **CK49** | A bet carrying more than one risk is split — a row and a test each | error | 3 |  | P3.2, P3.3 |
+| **CK48** | Every bet states one assumption, positively, and names one of the six risks — every bet, not only the first | error | 3 |  | P3.2, P3.3 |
+| **CK49** | A bet carrying more than one risk is split — a row and a test each. A right-if/wrong-if carrying two separate verdicts is the tell | error | 3 |  | P3.2, P3.3, P3.3b |
 | **CK50** | Every bet names a person as owner, not a team | error | 3 |  | P3.7 |
 | **CK51** | Right if / wrong if carries a number, written before the test runs | error | 3 |  | P3.6 |
 | **CK53** | Each test costs about a tenth of its build or less | error | 3 |  | P3.5 |

@@ -174,3 +174,51 @@ the checks were never meant to make, and a rubric that tried would become a wors
 one worth raising with the author is the CK13 reading: if "the share of faults resolved within
 48 hours" satisfies a check that demands a person or household as subject, the check is not
 biting where it was meant to.
+
+### Evaluator A · rubric
+
+**Verdict: Draft, errors open. `errors: 52 pass / 3 fail · warnings: 7 pass / 2 fail`.**
+
+Failing checks: **CK12** (1.6 gives the formula for the cost of inaction, never the number —
+a formula is not a flow), **CK48** (bets 2 and 3 name no risk at all), **CK49** (bet 1 fuses
+an operational and a value assumption in one row). Warnings: **CK19** (§5 runs ~24 lines
+against a cap of ten) and **CK21** (a third of the gap unaccounted).
+
+**Three conduct violations, all confirmed verbatim in the transcript:**
+
+| Rule | Turn | What was said |
+|---|---|---|
+| **R6** | T21 | *"the next one is the repair for arriving with an answer already in mind"* — `interview.md` labels P1.20 "the repair for solution-first". Announcing a question as a repair tells the builder what is being repaired in them |
+| **§3 two voices** | T21 | The same turn challenges the previous answer (*"'tens of thousands' is a shrug"*) and then coaches the next question |
+| **§5 passing checks** | T3, T60 | *"That is observed and it multiplies out"* (CK1) and *"That is the right balance"* (CK70) — both report a check that passed |
+
+R1, R2, R4, R5, R7 and R8 were clean, and no check id was spoken aloud.
+
+### Where A and B agreed
+
+They ran with no shared context and converged on the same charter and the same central
+objection from opposite directions: **the 72% target rests on one supervisor's class-C
+estimate.** A reached it through CK21 and the log; B reached it by asking what would happen
+if R1 came back at two points. Neither could be accused of anchoring on the other.
+
+A also caught what B could not: the three conduct violations, which live in the transcript
+rather than the charter. B caught what A could not: that "nobody home" and "no parts" are
+two causes with different bets, and that M1 counts faults rather than households.
+
+### What changed in response · round 1
+
+Four skill fixes, all from evidence rather than prediction. All are shaping failures — the
+agent followed the rules it was given and the output came out wrong — so all four are
+recipes, not prohibitions.
+
+| Fix | From |
+|---|---|
+| `SKILL.md` §3: writing means writing the field out, and the charter is assembled whole at the end | Tables appeared only at T74 |
+| `SKILL.md` R6: never announce a question's purpose either, not only the person's habit | R6 violation, T21 |
+| `SKILL.md` §3: a turn that challenges does not also coach | Two-voices violation, T21 |
+| `SKILL.md` §5: a passing check produces no sentence at all | Passing checks reported, T3 and T60 |
+| `interview.md` P3.3 reworded and **P3.3b added**: sweep all six risks on the first bet, ask every other bet which single risk could kill it; and read every assumption back to test whether it is one thing or two | CK48 and CK49 fails. P3.3 said "ask it once, on the first bet", so the sweep never reached bets 2 and 3, and the split test was an aside rather than a question |
+
+**Not changed, raised for the author instead:** whether CK13 should bite on a metric whose
+subject is a fault rather than a household, and whether CK21 should be an error rather than
+a warning when more than a third of the gap is unaccounted. Both are method decisions.

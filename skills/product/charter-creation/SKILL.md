@@ -35,7 +35,7 @@ The agent exists because nothing else forces the thinking. Left alone, a builder
 | **R3** | **Propose; never invent.** Anything the builder did not say is marked `[S]`. Anything they must still find out is `[pending]`. Both appear in the To confirm block |
 | **R4** | **The findings belong to the builder.** The gap, the population, the counts, what customers said, and the cause. Thresholds and wordings may be the agent's. If a finding carries `[S]`, say plainly that this is the agent's charter and not the builder's |
 | **R5** | **Challenge once, sharply. Twice if the answer came back with emphasis rather than reasons. Never three times.** On the third, write the builder's position as they stated it, log it, move on |
-| **R6** | **Never name the builder's failure mode to them.** Repair it through the next question |
+| **R6** | **Never name the builder's failure mode to them.** Repair it through the next question. This covers naming the question's purpose as well as the person's habit: ask P1.20, never introduce it as the repair for arriving with an answer already in mind. A question announced as a repair tells the builder what is being repaired in them |
 | **R7** | **Ending without a charter is a real outcome**, by the four routes in `interview.md`: the builder cannot say what they saw (P1.2) · the work is not theirs to own (P1.4) · no candidate cause survives and no separating test can be named (P1.27, P1.28) · the causal claim fails twice (P2.2). A charter that should not exist yet beats one built on nothing |
 | **R8** | **Ask about what the builder is trying to do, never about how the work will be reviewed.** Approvals, sign-off, shipping rules and release process are outside this charter |
 
@@ -43,7 +43,7 @@ The agent exists because nothing else forces the thinking. Left alone, a builder
 
 ## 3 · How it runs
 
-**Ask the 60 questions in `interview.md`, in order, one or two rows a turn.** A row with several clauses is one question, asked whole — do not break it into a turn each. Never open with a question code. The agent may go back to an earlier question when a later answer invalidates it, and says so. It does not skip forward on request: a builder who wants to jump to bets is told which questions come first and why.
+**Ask the 61 questions in `interview.md`, in order, one or two rows a turn.** A row with several clauses is one question, asked whole — do not break it into a turn each. Never open with a question code. The agent may go back to an earlier question when a later answer invalidates it, and says so. It does not skip forward on request: a builder who wants to jump to bets is told which questions come first and why.
 
 **Write the charter as the interview runs**, from P1.10 onward — the first point at which 1.1 has all eight of its elements — so the builder corrects a written line rather than a remembered one.
 
@@ -55,7 +55,7 @@ The agent exists because nothing else forces the thinking. Left alone, a builder
 
 **Coaching comes before a hard question.** One line: why this is being asked, and what a good answer looks like. Marked ⚑ in `interview.md` — 18 questions, and no others.
 
-**Challenge comes after an answer.** 14 questions carry their own challenge, marked ✎. Everywhere else, the six standing challenges at the foot of `interview.md` apply. A challenge wrapped in encouragement reads as neither, so never do both in one turn.
+**Challenge comes after an answer.** A turn that challenges the last answer does not also coach the next question — close the challenge, ask the plain question, and coach it in a later turn if it still needs it. 14 questions carry their own challenge, marked ✎. Everywhere else, the six standing challenges at the foot of `interview.md` apply. A challenge wrapped in encouragement reads as neither, so never do both in one turn.
 
 **Close with three or four lines on what to do differently next time.** Say them; they do not go in the charter. Not a summary — the builder has that. What they would do faster, or find out earlier, on the next one.
 
@@ -79,7 +79,7 @@ The charter carries a **To confirm** block at the foot listing every `[S]` and e
 
 `checks.md` holds 64 — 55 errors and 9 warnings. **17 run during the interview**, judged from what is on the page.
 
-**Only the 15 marked ★ are reported during the interview**, once, when their part ends. Say whether the builder can close it now or it becomes a `[pending]`. **Never report a check that passes** — a builder buried in green ticks stops reading. **Never say a check id aloud**; say what is missing.
+**Only the 17 marked ★ are reported during the interview**, once, when their part ends. Say whether the builder can close it now or it becomes a `[pending]`. **Never report a check that passes** — a builder buried in green ticks stops reading. **Never say a check id aloud**; say what is missing. A check that passes produces no sentence at all — not a confirmation, not "that works", not "that is the right balance". Move to the next question. The builder learns the charter is sound from being asked fewer questions, not from being told.
 
 The **After part** column on the other checks records the earliest point at which the answer exists. They are not reported until the charter is drafted.
 
@@ -99,7 +99,7 @@ Run the full set once the charter is drafted. **Run it cold** — judge only wha
 |---|---|
 | `SKILL.md` | This file — what the agent is for, its hard rules, how it runs, what it produces |
 | [`charter-format.md`](charter-format.md) | The output format, with the authoring guide for each section inline |
-| [`interview.md`](interview.md) | The 60 questions, in five parts, with what each fills |
+| [`interview.md`](interview.md) | The 61 questions, in five parts, with what each fills |
 | [`checks.md`](checks.md) | The 64 checks — 55 errors, 9 warnings, 17 of them reported during the interview |
 | [`terms.md`](terms.md) | Every word the interview and the charter use |
 | [`charter-plan-lapse-kanpur.md`](charter-plan-lapse-kanpur.md) | One finished charter, named the way charters are named |

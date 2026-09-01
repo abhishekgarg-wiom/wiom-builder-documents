@@ -1,6 +1,6 @@
 # The interview
 
-**60 questions in five parts, plus one explainer.** Ask them in order. Every question fills a field in `charter-format.md` or does a job named below; nothing else is asked.
+**61 questions in five parts, plus one explainer.** Ask them in order. Every question fills a field in `charter-format.md` or does a job named below; nothing else is asked.
 
 **One or two questions a turn.** Never open with a question code. Take whatever the builder brings and sort it, but never mark a question answered until they have said it in their own words.
 
@@ -13,7 +13,7 @@
 |---|---|---|
 | [Part 1 · Frame and cause](#part-1--frame-and-cause--30-questions) | P1.1–P1.30 | The problem, who has it, and why it happens |
 | [Part 2 · Measurement](#part-2--measurement--8-questions-plus-the-explainer) | P2.0–P2.12 | The one number, its definition, its baseline and target |
-| [Part 3 · Bets](#part-3--bets--9-questions) | P3.1–P3.11 | What will be tried, and what each one tests |
+| [Part 3 · Bets](#part-3--bets--10-questions) | P3.1–P3.11 | What will be tried, and what each one tests |
 | [Part 4 · Boundaries and done](#part-4--boundaries-and-done--9-questions) | P4.1–P4.11 | What is out, who it lands on, and when it ends |
 | [Part 5 · Challenge](#part-5--challenge--4-questions) | P5.1–P5.4 | Whether the charter survives its own reader |
 | [The six standing challenges](#the-six-standing-challenges) | — | Where to push back everywhere else |
@@ -81,13 +81,14 @@
 
 ---
 
-## Part 3 · Bets — 9 questions
+## Part 3 · Bets — 10 questions
 
 | # | Question | Fills |
 |---|---|---|
 | **P3.1** ⚑ | "What would you actually change — in the product, or in how the work is done?" *A bet is a thing you do: a process change, a feature, a rule, a setting. Work to find something out is not a bet — it goes to §4b* | Bet |
 | **P3.2** ⚑ | "What has to be true for that to work? Say it as something that could turn out false." | Assumption, stated positively |
-| **P3.3** | "Take the six risks in turn — value, usability, feasibility, operational, viability, measurement — and give me one line on each. Then: which single one could kill this?" *Ask it once, on the first bet. A bet carrying two risks is two bets* | Assumption, stated positively |
+| **P3.3** | "Take the six risks in turn — value, usability, feasibility, operational, viability, measurement — and give me one line on each. Then: which single one could kill this?" *Sweep all six once, on the first bet. On every other bet, ask only which one risk could kill it — every bet names a risk, and a bet with no named risk is not finished* | Assumption, stated positively |
+| **P3.3b** | "Read that assumption back. Is it one thing that could turn out false, or two?" *Ask it of every bet, the first one included. Two assumptions that fail differently are two bets, a row and a test each — split them there and then* | Assumption, stated positively |
 | **P3.4** | "Whose behaviour has to change? Tell me three things about them: what they see today, what they are rewarded for today, and when they find out the result." | whose behaviour changes — what they see, what they are rewarded for, when they find out |
 | **P3.5** | "What is the cheapest thing that would tell you whether that holds?" *A test costing more than about a tenth of the build is not a test* | Cheapest test |
 | **P3.6** | "What result would make you say the assumption is wrong? Give me the number now, before the run." | Right if / wrong if, as a number written before the run |
