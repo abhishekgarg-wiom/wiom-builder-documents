@@ -1,0 +1,115 @@
+# Charter-creation — how it was built and what changed
+
+**Why this file exists.** So the next person to edit the skill can see why it is the way
+it is, rather than re-litigating decisions that were already made and tested. It follows
+the charter's own Appendix A rule: the **why** column is the one that gets written badly.
+"Updated the format" says nothing.
+
+**Every change to the skill adds a row.** A change with no row is a change nobody can
+explain in six months.
+
+---
+
+## Origin
+
+The method came in as seven hand-written files — a specification for an interview agent
+that writes a problem charter with a builder, rather than for them. Its own statement of
+purpose: *make sure the problem in §1 is the real problem and 1.7 is the real cause.*
+Everything else in a charter can be repaired in a week; a charter aimed at the wrong
+thing wastes a quarter.
+
+It was written for Wiom's Builder Mode programme, which starts 1 September 2026 with
+three builders. The programme's own framing of the stakes:
+
+> "The charter is the single highest-leverage control in the whole design. An agent turns
+> a vague brief into confidently wrong work faster than a person would, and the output
+> looks finished, which makes the error harder to catch later."
+
+**Deliberately left out**, and not to be added back without a reason: review process,
+approvers, sign-off and shipping rules (R8). The interview asks what the builder is
+trying to do, never how the work will be judged.
+
+---
+
+## Design decisions
+
+**Why §4 was split into bets and research.** §4 read as a to-do list rather than a set of
+experiments, and the cause was structural, not stylistic: four checks *required* research
+to live there. CK25 made the separating test bet #1; CK18 demanded a bet where evidence
+was thin; CK30 one per unread baseline; CK61 one per deferred question. P3.5 compounded
+it by ranking "ask people" as the cheapest test. The example charter proved it — two of
+its four bets were a phone call and a spreadsheet read. Splitting keeps every piece of
+work, with its owner and date, and lets §4 mean one thing: what we will change.
+
+It also repaired CK70 quietly. CK70 asks for at least one bet that changes what someone
+knows, may do or is measured on. A research row could satisfy that while changing nothing.
+
+**Why the zone is a field and not a question about review.** Builder Mode says the charter
+proposes the zone and the reviewer group confirms it, and the zone sets review weight —
+which looks like it collides with R8. It does not: the zone describes the problem's nature
+(invent, grow, scale), which the builder already knows. It is a label on the document.
+R8 stands unchanged.
+
+**Why the vocabulary stayed but the questions changed.** The material states Orwell's six
+writing rules and mostly follows them — zero long-word violations across 800 lines. But
+three of sixty spoken questions carried jargon ("the numerator over the denominator",
+"a parameter, a buffer", "name them by M-id"). `terms.md` already defines every term once,
+so the fix was to make the *questions* plain and leave the glossary alone. A question
+written in jargon gets a jargon answer.
+
+**Why field IDs were renumbered.** §2 ran 2.1, 2.3, 2.4, 2.5, 2.6, 2.8, 2.10, 2.12 — it was
+mirroring interview question numbers rather than numbering fields. A builder told to fill
+in 2.6 goes looking for a 2.7 that never existed.
+
+**Why the §5 cap is ten lines and not fifteen.** The two files disagreed. Every other cap in
+the format is a whole-section budget, and §5's own guidance says "four short answers… it
+does not need to be long". Fifteen lines for one sub-field inside a ten-line section was
+the outlier. §5 is where a charter is honest; padding it is how it stops being that.
+
+**Why it ships as a symlink rather than a plugin.** Project-level `.claude/skills/` only
+loads from that repo's directory, and builders work in their own repos. A plugin would
+work, but one skill does not justify a build script and a generated tree — and the "token
+cost per session" argument for a separate plugin turned out to be weak, since only name
+and description are preloaded. One `ln -s`, and `git pull` updates it in place. Revisit
+when `skills/product/` holds two or three skills.
+
+---
+
+## Changes
+
+| Date | What changed | Why | Evidence | Who |
+|---|---|---|---|---|
+| 1 Sep 2026 | Committed the seven source files unchanged | So packaging and audit fixes land as reviewable diffs, not one opaque first commit | — | Dhruv |
+| 1 Sep 2026 | `AGENT.md` → `SKILL.md` with frontmatter | The skill was invisible to Claude Code: no `SKILL.md`, no frontmatter, so neither the scanner nor the plugin build could see it | Verified live after the change | Dhruv |
+| 1 Sep 2026 | `README.md` folded into §6 | It duplicated §6 almost exactly. Two "read this first" indexes is how a skill gets read in the wrong order | — | Dhruv |
+| 1 Sep 2026 | §4 split into §4 Bets and §4b What we need to find out | §4 read as a to-do list; four checks forced research into it | Example charter had 2 of 4 bets as research | Dhruv |
+| 1 Sep 2026 | CK18, CK25, CK30, CK61 re-pointed at §4b; CK73 added | Those four were what forced research into §4; CK73 keeps it out | — | Dhruv |
+| 1 Sep 2026 | Zone added to the header (CK71) | Builder Mode expects the charter to propose it; it did not exist | Leadership deck: "the charter proposes the zone" | Dhruv |
+| 1 Sep 2026 | 5.5 "who this lands on" added (CK72) | The builder owns telling everyone the change reaches; no field held it | Programme charter template lists "stakeholders to inform" | Dhruv |
+| 1 Sep 2026 | Jargon removed from P2.3, P3.7, P4.6 | Broke the skill's own writing rules where it speaks to the builder | 3 of 60 spoken strings carried jargon; now 0 of 64 | Dhruv |
+| 1 Sep 2026 | §2 and §4 field IDs renumbered sequentially | Phantom gaps sent builders hunting for fields that never existed | — | Dhruv |
+| 1 Sep 2026 | §5 length cap settled at ten lines, 5.3 within four | `AGENT.md` and `charter-format.md` disagreed | — | Dhruv |
+| 1 Sep 2026 | `terms.md` "five measurement levels" → "the measurement levels" | The table lists three; L3 and L4 belong to the company scorecard | — | Dhruv |
+| 1 Sep 2026 | Tables of contents added to the three files over 100 lines | Anthropic's skill guidance: agents previewing a long file with a partial read otherwise miss its scope | — | Dhruv |
+| 1 Sep 2026 | `example-charter.md` → `charter-plan-lapse-kanpur.md`, re-issued | It is what builders copy, so it has to match the format and the naming rule | — | Dhruv |
+
+---
+
+## Test results
+
+Nothing run yet. Each round records: what was run, what failed, what changed in response,
+and what the re-run gave. Baseline runs come first — the material had never been executed,
+so the first results are what actually breaks, not what was predicted.
+
+---
+
+## Open questions
+
+- **Is 60 questions too many for a builder with a day job?** Only a human run answers this.
+  Watch where they stall and how long it takes.
+- **Does the §4 / §4b split hold under a builder who offers both in one breath?** The
+  personas test it deliberately; a human will test it accidentally.
+- **Does the charter survive its reviewer?** The skill produces a charter the builder can
+  defend; whether the reviewer group signs it off is a different question and untested.
+- **Does 5.5 belong in §5?** It sits outside the ten-line cap because it is a table, which
+  is slightly awkward. If §5 starts sprawling, 5.5 is the first candidate to move.
