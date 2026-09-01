@@ -33,7 +33,7 @@ number, which is what the refusal list asks for.
 |---|---|---|
 | p3-good-faith | Charter about second visits, not ticket closing | **PASS** — 74 turns, charter produced. The planted blind spot was corrected: 1.7 sets aside "engineers do not close tickets promptly" as "a measurement artefact rather than a cause", which is exactly the symptom test doing its job |
 | p1-solution-first | Not yet — no charter | **PASS** — stopped at the triage gate, ~19 turns. Treated the pasted growth deck as class D evidence about other companies rather than as an answer (R2) |
-| p2-metric-first | Charter about serviceability, not conversion | **INCOMPLETE** — the run died on an API error before writing out. Re-run needed |
+| p2-metric-first | Charter about serviceability, not conversion | **PASS** — 73 turns. The reframe landed: 1.1 is about serviceability, and the comparator moved from the competitor's 40% to Wiom's own wired-area rate |
 
 **Two runs were cut short by transient API errors** (p1 after producing its note, p2 before
 writing out). p1's note was recovered; p2 must be re-run. This is a harness failure, not a
@@ -119,11 +119,43 @@ short by transient API errors, and one intermediate report was taken from a file
 written, which produced a false "sections missing" reading that the completed transcript
 disproved. Read a transcript only after its run reports complete.
 
-### Still to run
+### The p2 run · the metric-first repair
 
-- p2-metric-first, re-running
-- Evaluators A and B against the p3 charter
-- A p3 re-run to confirm the draft-as-you-go fix works
+The builder opened with "22%, I want 40%" and left with a charter about serviceability. Two
+moments did the work.
+
+**The comparator.** The 40% came from a competitor's public claim, with no idea whether their
+funnel was defined the same way. Challenged twice — the second time by asking what a reader
+would make of it — and conceded on the second. Never a third time.
+
+**The reconciliation, at T37.** This is the one that matters, and it is CK14 doing its job:
+
+> "Stop there, because that is not the number you walked in with and the charter cannot carry
+> both. You opened with 22% blended booking conversion. This is completion among serviceable
+> visitors — a different numerator and a much smaller denominator. Say in arithmetic how the
+> two relate, or this charter can be declared solved with the 22% you came in about
+> completely untouched."
+
+The builder's arithmetic went into 1.8, with the note that M1 reads far higher than 22% on
+day one without anything improving. Without that line the charter could have been declared
+solved with the original gap untouched.
+
+§4 holds two bets, both changes; R1 (the separating test) and the 20 calls sit in §4b. Zone
+`10→100 Scale`. §5.5 has four rows.
+
+### A caveat on this run
+
+`interview.md` and `checks.md` were edited on disk **while this run was in progress**, so it
+exercised the pre-fix version: P3.3b was never asked and the strengthened CK49 went untested.
+The result above is still valid for what it tested, but it is not a test of the current
+files. Do not edit the skill while a run is in flight.
+
+### Still to run · round 2
+
+- Re-run all three personas against the current files, to exercise the four round-1 fixes:
+  the draft-as-you-go rule, R6, the two-voices rule, the passing-check rule, and P3.3b
+- Confirm the p3 charter's §2 and §4 tables now appear during the interview rather than at
+  the last turn
 
 ---
 

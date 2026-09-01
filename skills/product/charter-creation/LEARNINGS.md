@@ -92,6 +92,8 @@ when `skills/product/` holds two or three skills.
 | 1 Sep 2026 | `terms.md` "five measurement levels" → "the measurement levels" | The table lists three; L3 and L4 belong to the company scorecard | — | Dhruv |
 | 1 Sep 2026 | Tables of contents added to the three files over 100 lines | Anthropic's skill guidance: agents previewing a long file with a partial read otherwise miss its scope | — | Dhruv |
 | 1 Sep 2026 | `example-charter.md` → `charter-plan-lapse-kanpur.md`, re-issued | It is what builders copy, so it has to match the format and the naming rule | — | Dhruv |
+| 1 Sep 2026 | R6 widened to cover naming a question's purpose; two-voices rule made concrete; a passing check now produces no sentence at all | Round 1 found all three in one transcript — T21 announced P1.20 as "the repair for arriving with an answer already in mind", the same turn challenged and coached, and T3/T60 reported passing checks | Round 1, Evaluator A | Dhruv |
+| 1 Sep 2026 | P3.3 reworded, P3.3b added | P3.3 said "ask it once, on the first bet", so bets 2 and 3 named no risk (CK48) and bet 1 shipped fusing two assumptions (CK49). The split test was an aside rather than a question | Round 1, Evaluator A | Dhruv |
 | 1 Sep 2026 | `SKILL.md` §3: "writing means writing the field out", and the whole charter is assembled at the end | Round 1 p3 run drafted §1 at T34 but wrote the §2 and §4 tables only at T74, saying "I have filed that" in between. The builder never corrected a written §2 row, which is the whole reason the draft-as-you-go rule exists | Round 1, p3 transcript | Dhruv |
 
 ---
@@ -110,10 +112,19 @@ were clean.
 **What broke.** The charter was assembled at the last turn rather than drafted through the
 interview — see the change log above. One skill fix, no method changes.
 
-**A note on how this was tested.** One intermediate report was written from a transcript
-file that was still being appended to, and reported sections as missing that the finished
-transcript contained. The conclusion happened to survive — the tables really were late —
-but the reasoning was wrong when it was made. Read a run only once it reports complete.
+**The two evaluators earned their keep on the first run.** With no shared context they
+converged on the same central objection — the 72% target rests on one supervisor's class-C
+estimate — from opposite directions, which is the strongest evidence neither was anchoring
+on the other. Each also caught what the other structurally could not: A found three conduct
+violations that live in the transcript and never reach the charter; B found that "nobody
+home" and "no parts" are two causes with different bets sized as one, which no check covers.
+
+**Two notes on method, both mistakes worth not repeating.** One intermediate report was
+written from a transcript file still being appended to, and called sections missing that the
+finished file contained — the conclusion survived, but the reasoning was wrong when it was
+made. And the skill files were edited while a persona run was in flight, so that run tested
+the pre-fix version. Read a run only once it reports complete, and never edit the skill
+while one is running.
 
 ---
 
