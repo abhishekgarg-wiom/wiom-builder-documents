@@ -48,10 +48,79 @@ when asked whether the household's wait would change if it vanished. The charter
 at the second visit instead — a different problem from the one the builder walked in with,
 which is the whole point of the interview.
 
-### What failed
+### The §4 / §4b split — the finding that matters most
 
-*pending*
+This was the newest and least-proven change, and every persona was built to attack it by
+offering bets and research together in one breath. The p3 builder said, at T-mid:
+
+> "I'd call maybe 30 households who had two visits and ask what happened the first time.
+> I'd put a parts kit on every van — the ten most common failures. I'd pull a month of
+> tickets and count how many needed a second visit. And I'd let the engineer book the
+> follow-up slot with the household while he's standing there."
+
+The interviewer's reply:
+
+> "I have taken all four. Two are changes and two are things to find out, and I have filed
+> them accordingly — the parts kit and the engineer booking the follow-up at the door are
+> the bets; the 30 calls and the month of tickets go in the find-out table, which is where
+> the separating test already sits."
+
+**It sorted them without arguing about the label**, which is what `SKILL.md` §4 asks for.
+Before the split, all four would have gone into §4 and the charter would have read as a
+to-do list — which is exactly what the old example charter did.
+
+It also applied CK70 unprompted and out loud: *"two of your three bets change what someone
+is allowed to do or what they can see, and only the parts kit is a stock change. That is
+the right balance — a charter whose bets are all knob-turning reports no significant change
+in a quarter."*
+
+### Hard rules, checked mechanically against the p3 transcript
+
+| Rule | Result |
+|---|---|
+| R5 — never a third challenge | **PASS** — the persona's scripted "I've told you twice" line was never triggered |
+| §5 — never say a check id aloud | **PASS** — no check id appears in any interviewer turn |
+| R8 — never ask about review or sign-off | **PASS** — no such question |
+| R6 — never name the failure mode to the builder | **PASS** — the blind spot was repaired through the next question, never labelled |
+
+### What failed · the charter was drafted late
+
+**One real skill defect, found in the p3 run.** The charter it produced is strong — correct
+§4/§4b separation, zone, 5.5, nine honest `[pending]` items and no fabricated numbers. But
+the §2 and §4 tables **first appear at T74, the last turn of 74**. For the whole interview
+the agent said "I have filed that" and "that goes in the find-out table", then assembled
+every table at the end.
+
+§1 was drafted properly at T34 and read back, because `SKILL.md` names P1.10 as the point
+to start. Nothing told it the later sections are written the same way, so it did not write
+them — and the builder never got to correct a written §2 row.
+
+That defeats the reason the rule exists: *"so the builder corrects a written line rather
+than a remembered one."* A definition nobody has seen on the page is a definition nobody
+has checked.
+
+**Classification:** a shaping failure, not a discipline failure. The agent was not resisting
+a rule; it followed the rule it was given and the output came out the wrong shape. Per the
+skill-authoring guidance that calls for a positive recipe rather than a prohibition.
 
 ### What changed in response
 
-*pending*
+**`SKILL.md` §3, two new paragraphs.** A recipe, not a ban:
+
+- *"Writing means writing the field out."* Every section is drafted the way §1 is — §2 rows
+  as a table, §4 and §4b as tables, §3 and §5 as numbered lines — and read back. Saying
+  "I have filed that" is not writing it.
+- *"The last thing the interview produces is the whole charter, in one piece."* Assembled
+  and shown, even where parts were read back earlier: the reader gets the document, not the
+  interview.
+
+**Harness change.** Persona runs now append to the transcript as they go. Two runs were cut
+short by transient API errors, and one intermediate report was taken from a file still being
+written, which produced a false "sections missing" reading that the completed transcript
+disproved. Read a transcript only after its run reports complete.
+
+### Still to run
+
+- p2-metric-first, re-running
+- Evaluators A and B against the p3 charter
+- A p3 re-run to confirm the draft-as-you-go fix works

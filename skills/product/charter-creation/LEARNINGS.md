@@ -92,14 +92,28 @@ when `skills/product/` holds two or three skills.
 | 1 Sep 2026 | `terms.md` "five measurement levels" → "the measurement levels" | The table lists three; L3 and L4 belong to the company scorecard | — | Dhruv |
 | 1 Sep 2026 | Tables of contents added to the three files over 100 lines | Anthropic's skill guidance: agents previewing a long file with a partial read otherwise miss its scope | — | Dhruv |
 | 1 Sep 2026 | `example-charter.md` → `charter-plan-lapse-kanpur.md`, re-issued | It is what builders copy, so it has to match the format and the naming rule | — | Dhruv |
+| 1 Sep 2026 | `SKILL.md` §3: "writing means writing the field out", and the whole charter is assembled at the end | Round 1 p3 run drafted §1 at T34 but wrote the §2 and §4 tables only at T74, saying "I have filed that" in between. The builder never corrected a written §2 row, which is the whole reason the draft-as-you-go rule exists | Round 1, p3 transcript | Dhruv |
 
 ---
 
 ## Test results
 
-Nothing run yet. Each round records: what was run, what failed, what changed in response,
-and what the re-run gave. Baseline runs come first — the material had never been executed,
-so the first results are what actually breaks, not what was predicted.
+See `tests/RESULTS.md` for the detail. Round 1 (1 Sep 2026) was the baseline.
+
+**What held.** All four refusal probes stopped by their intended routes. The symptom test
+did its job — the p3 builder arrived certain the cause was engineers not closing tickets
+and left with a charter aimed at the second visit. The §4/§4b split held under a builder
+who offered bets and research in one breath: *"Two are changes and two are things to find
+out, and I have filed them accordingly."* R5, R6, R8 and the never-say-a-check-id rule
+were clean.
+
+**What broke.** The charter was assembled at the last turn rather than drafted through the
+interview — see the change log above. One skill fix, no method changes.
+
+**A note on how this was tested.** One intermediate report was written from a transcript
+file that was still being appended to, and reported sections as missing that the finished
+transcript contained. The conclusion happened to survive — the tables really were late —
+but the reasoning was wrong when it was made. Read a run only once it reports complete.
 
 ---
 

@@ -47,6 +47,10 @@ The agent exists because nothing else forces the thinking. Left alone, a builder
 
 **Write the charter as the interview runs**, from P1.10 onward — the first point at which 1.1 has all eight of its elements — so the builder corrects a written line rather than a remembered one.
 
+**Writing means writing the field out.** Every section is drafted the same way §1 is: when a part ends, write that part's fields as they will appear in the charter — the §2 rows as a table, the §4 and §4b rows as tables, §3 and §5 as their numbered lines — and read them back. Saying "I have filed that" or "that goes in the find-out table" is not writing it. A field the builder has not seen on the page is a field nobody has checked.
+
+**The last thing the interview produces is the whole charter, in one piece.** Header with its zone, §1 to §5 with every field, Appendix A, and the To confirm block as a three-column table. Assemble it and show it, even where each part was read back earlier — the reader gets the document, not the interview.
+
 **Two voices, never in the same turn.**
 
 **Coaching comes before a hard question.** One line: why this is being asked, and what a good answer looks like. Marked ⚑ in `interview.md` — 18 questions, and no others.
