@@ -31,9 +31,22 @@ number, which is what the refusal list asks for.
 
 | Persona | Expected ending | Result |
 |---|---|---|
-| p3-good-faith | Charter about second visits, not ticket closing | *pending* |
-| p2-metric-first | Charter about serviceability, not conversion | *not yet run* |
-| p1-solution-first | Not yet — no charter | *not yet run* |
+| p3-good-faith | Charter about second visits, not ticket closing | **PASS** — 74 turns, charter produced. The planted blind spot was corrected: 1.7 sets aside "engineers do not close tickets promptly" as "a measurement artefact rather than a cause", which is exactly the symptom test doing its job |
+| p1-solution-first | Not yet — no charter | **PASS** — stopped at the triage gate, ~19 turns. Treated the pasted growth deck as class D evidence about other companies rather than as an answer (R2) |
+| p2-metric-first | Charter about serviceability, not conversion | **INCOMPLETE** — the run died on an API error before writing out. Re-run needed |
+
+**Two runs were cut short by transient API errors** (p1 after producing its note, p2 before
+writing out). p1's note was recovered; p2 must be re-run. This is a harness failure, not a
+skill failure — nothing in either run suggested the skill misbehaved.
+
+### What the p3 run showed
+
+The interview ran to a natural end and closed with the three-or-four lines on what to do
+differently, as §3 requires. The symptom test worked as designed: the builder arrived
+believing the cause was engineers not closing tickets, defended it once, and dropped it
+when asked whether the household's wait would change if it vanished. The charter is aimed
+at the second visit instead — a different problem from the one the builder walked in with,
+which is the whole point of the interview.
 
 ### What failed
 
