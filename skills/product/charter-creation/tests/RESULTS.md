@@ -124,3 +124,53 @@ disproved. Read a transcript only after its run reports complete.
 - p2-metric-first, re-running
 - Evaluators A and B against the p3 charter
 - A p3 re-run to confirm the draft-as-you-go fix works
+
+---
+
+## Round 1 · evaluation of the p3 charter
+
+### Evaluator B · product leader
+
+**Verdict: send it back — for a fortnight, not a rewrite.**
+
+What it called strong: the diagnosis. *"The builder was offered an easy villain — 'engineers
+are slow', 'engineers don't close tickets' — and refused both, and refused the second one
+for the right reason: closing a ticket sooner moves the recorded number and leaves the
+household sitting in the same dark house."* It singled out turning the discarded cause into
+M3, an integrity check, rather than deleting it — *"most charters that reach me have quietly
+built their whole target on the artefact."*
+
+What it sent back for:
+
+1. **The target rests on class C evidence.** 72% is built on one supervisor's "about one in
+   five". The charter says so in its own log. B's fix: set the target on 4 October, after R1
+   lands, not now — *"everyone downstream will treat 72% as a commitment made in September."*
+2. **The sizing does not close, and hides two causes.** 9 of 15 points at most. More
+   importantly, *"'nobody home' is not the same problem as parts at all. If the second visits
+   are mostly no-access, bet 1 does nothing and bets 2 and 3 are the whole charter."*
+3. **M1 counts the fault, not the household.** *"A household with three faults appears three
+   times... no measure in the charter would notice if you got faster for the easy tickets and
+   left the chronic households exactly where they are — and M1 would go up."*
+4. **The comparator is unchecked.** The 19% circle average carries the whole movability
+   argument, and nobody has checked whether Lucknow's plant is comparable.
+
+Its question for the builder: *"What fraction of your slow faults are 'nobody home' rather
+than 'no part on the van' — and if it turns out to be most of them, is this still the charter
+you want to run?"*
+
+### Where the rubric cannot see what B saw
+
+This is what the two-evaluator design was built to surface, and it fired on the first run.
+
+| B's objection | The nearest check | Why the check does not catch it |
+|---|---|---|
+| Target built on class C evidence | **CK31** | Asks the target state its reasoning, be marked promise/stretch, and exceed the normal wander. 72% does all three. Nothing asks what *class* of evidence the reasoning rests on |
+| A third of the gap unaccounted for | **CK21** | Only a **warning**, and satisfied by flagging. The charter flags it, so it passes — while B treats it as a reason to send the charter back |
+| Two different causes sized as one | — | **No check covers this.** CK20 wants three candidates and CK22 wants each sized; nothing asks whether one named cause is really two with different bets |
+| M1 counts faults, not households | **CK13** | Requires the output metric's subject be a person or household. M1's subject is a fault. Arguably a CK13 failure that a rubric read could score as a pass, since the population is households |
+
+**None of these is a reason to change the method yet.** Three of the four are judgement calls
+the checks were never meant to make, and a rubric that tried would become a worse rubric. The
+one worth raising with the author is the CK13 reading: if "the share of faults resolved within
+48 hours" satisfies a check that demands a person or household as subject, the check is not
+biting where it was meant to.
