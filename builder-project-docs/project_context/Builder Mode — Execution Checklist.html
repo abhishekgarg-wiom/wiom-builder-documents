@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Builder Mode — Execution Checklist</title>
+<style>
+:root{
+  --ink:#15171c;--ink-2:#3c4249;--ink-3:#6b7480;--ink-4:#9aa3ad;
+  --paper:#faf8f5;--panel:#f2eee8;--line:#ded6ca;
+  --accent:#c2451e;--accent-soft:#fbe9e2;
+  --z1:#3b3196;--z1-soft:#ecebfa;--z2:#0f6f66;--z2-soft:#e3f3f1;--z3:#a35c07;--z3-soft:#fbeedb;
+  --ok:#2f6b3e;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;padding-bottom:70px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+
+header{background:var(--ink);color:#f6f2ec;padding:34px 0 26px;margin-bottom:26px}
+header .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#e2a48c;font-weight:600;margin-bottom:11px}
+header h1{font-size:38px;letter-spacing:-.025em;font-weight:680;line-height:1.08}
+header p{font-size:15.5px;line-height:1.5;color:#c9c2b8;margin-top:11px;max-width:760px}
+.stats{display:flex;gap:0;margin-top:26px;border-top:1px solid #3a3730;padding-top:16px}
+.stat{padding-right:38px}
+.stat b{display:block;font-size:26px;font-weight:680;letter-spacing:-.02em;line-height:1}
+.stat span{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8e877d;margin-top:6px;display:block;font-weight:600}
+.bar{height:5px;background:#3a3730;border-radius:3px;margin-top:18px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+
+.controls{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:22px}
+.chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:600;
+  padding:6px 11px;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--ink-3);cursor:pointer}
+.chip:hover{border-color:var(--ink-4);color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.act{background:var(--accent);border-color:var(--accent);color:#fff}
+.controls .sep{width:1px;height:20px;background:var(--line);margin:0 6px}
+
+section.blk{margin-bottom:30px;border:1px solid var(--line);border-radius:3px;background:#fff;overflow:hidden}
+section.blk>.hd{padding:15px 20px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+section.blk>.hd h2{font-size:18px;letter-spacing:-.012em;font-weight:660}
+section.blk>.hd .when{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
+section.blk>.hd .cnt{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+section.blk>.hd p{flex-basis:100%;font-size:13.5px;line-height:1.45;color:var(--ink-2);margin-top:2px}
+
+.item{display:grid;grid-template-columns:26px 1fr 120px 92px;gap:13px;padding:12px 20px;border-bottom:1px solid #efe9e0;align-items:start}
+.item:last-child{border-bottom:none}
+.item:hover{background:#fdfcfa}
+.item.done .t,.item.done .d{text-decoration:line-through;color:var(--ink-4)}
+.item.done .flag{opacity:.35}
+.box{width:17px;height:17px;border:1.5px solid var(--ink-4);border-radius:2px;cursor:pointer;margin-top:2px;position:relative;background:#fff;flex:none}
+.box:hover{border-color:var(--accent)}
+.item.done .box{background:var(--ink);border-color:var(--ink)}
+.item.done .box::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
+.t{font-size:14.5px;line-height:1.4;font-weight:600;color:var(--ink)}
+.d{font-size:13px;line-height:1.45;color:var(--ink-2);margin-top:3px}
+.flag{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;
+  padding:2px 6px;border-radius:2px;margin-left:7px;vertical-align:1px;background:var(--accent);color:#fff}
+.flag.dec{background:var(--z1)}
+.own{display:flex;flex-wrap:wrap;gap:4px;padding-top:1px}
+.o{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;font-weight:700;padding:2.5px 6px;border-radius:2px;
+  background:var(--panel);color:var(--ink-2);border:1px solid var(--line);white-space:nowrap}
+.o.M{background:var(--z1-soft);color:var(--z1);border-color:#cfcbf0}
+.o.A{background:var(--z2-soft);color:var(--z2);border-color:#bfded9}
+.o.D{background:var(--z3-soft);color:var(--z3);border-color:#ecd6b2}
+.due{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);padding-top:3px;text-align:right;font-weight:600}
+.due.hot{color:var(--accent)}
+
+.foot{margin:34px 0 10px;padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-radius:3px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.foot b{color:var(--ink)}
+.foot ul{margin:8px 0 0 0;list-style:none}
+.foot li{padding-left:15px;position:relative;margin-bottom:5px}
+.foot li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.6}
+
+#dock{position:fixed;left:0;right:0;bottom:0;height:44px;background:rgba(20,18,15,.95);backdrop-filter:blur(8px);
+  display:flex;align-items:center;gap:12px;padding:0 20px;font-family:var(--mono);font-size:11px;color:#8e877d;z-index:50}
+#dock b{color:#fff}
+#dock .grow{flex:1}
+#dock button{background:none;border:1px solid #45403a;color:#b8b0a5;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.06em;text-transform:uppercase;padding:5px 11px;border-radius:2px;cursor:pointer}
+#dock button:hover{border-color:#7d766c;color:#fff}
+@media print{#dock,.controls{display:none}body{padding-bottom:0}.item:hover{background:none}}
+@media (max-width:760px){.item{grid-template-columns:24px 1fr;gap:10px}.own,.due{grid-column:2;text-align:left;padding-top:6px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="kicker">Wiom · Builder Mode · Execution</div>
+  <h1>Getting to 1 September</h1>
+  <p>Everything that has to be true before builder one starts, and what runs through the month after. Tick as you go; press Export to save a copy with the ticks kept.</p>
+  <div class="stats">
+    <div class="stat"><b id="sDone">0</b><span>Done</span></div>
+    <div class="stat"><b id="sOpen">0</b><span>Open</span></div>
+    <div class="stat"><b id="sDec">0</b><span>Decisions to close</span></div>
+    <div class="stat"><b id="sRisk">0</b><span>Flagged risks</span></div>
+  </div>
+  <div class="bar"><i id="pbar"></i></div>
+</div></header>
+<div class="wrap">
+  <div class="controls" id="ctl"></div>
+  <div id="list"></div>
+  <div class="foot" id="notes"></div>
+</div>
+<div id="dock">
+  <b id="dockCount"></b><span id="dockMsg"></span>
+  <span class="grow"></span>
+  <button onclick="expandAll(1)">Tick all visible</button>
+  <button onclick="expandAll(0)">Clear visible</button>
+  <button onclick="exportFile()">Export</button>
+  <button onclick="window.print()">Print</button>
+</div>
+<script>
+/* ============================================================================
+   BUILDER MODE — EXECUTION CHECKLIST
+   Edit the BLOCKS array below: add, remove or reword items, then refresh.
+   own: M = Marut · A = Ashish · D = Dhruv · E = Enablers · B = Builders · R = Reviewers · V = Divi
+   flag: "risk" = this is where it breaks  ·  "dec" = a decision, not a task
+   ========================================================================== */
+
+const BLOCKS = [
+
+{ title:"Close the decisions", when:"This week · by Fri 21 Aug",
+  intro:"None of the build work is safe to start until these are settled. Everything below depends on them.",
+  items:[
+  {t:"Confirm the three pilot problems, drop the fourth", d:"Recommendation on the table: take booking conversion, habit of recharge, service resolution. Hold visit coordination for cohort two.", own:["D"], due:"21 Aug", flag:"dec"},
+  {t:"Assign each problem to a builder, and confirm the zone", d:"Saurabh Jain, Saurabh Goyal, Smit Patel. The zone sets builder seniority and review weight, so problem and person are one decision.", own:["D","M","A"], due:"21 Aug", flag:"dec"},
+  {t:"Settle the overlap between booking conversion and recharge habit", d:"Same funnel, same screens, same users. Either one builder owns install-to-habit, or write the boundary down and share an experiment calendar.", own:["D"], due:"21 Aug", flag:"risk"},
+  {t:"Name every reviewer and their deputy, and book the hours", d:"A named expert per function with a named deputy, and calendar blocks that exist. Reviewing on goodwill is the single most likely way this stalls.", own:["D"], due:"21 Aug", flag:"risk"},
+  {t:"Set the clocks", d:"Review turnaround [X] working hours · veto response [Y] hours · merge and deploy [Z] hours. Write them into the deck and the channel topic.", own:["D","M"], due:"21 Aug", flag:"dec"},
+  {t:"Define what the builder hands the reviewer at each gate", d:"A document at 0→1 architecture, a solution proposal at 1→10, a working build behind a flag at 10→100. Vague here means arguments later.", own:["D","M","A"], due:"21 Aug", flag:"dec"},
+  {t:"Each builder's manager names what the day job gives up, and who absorbs it", d:"In writing, per builder. May mean a structure change — for example taking management responsibilities off a builder for the run.", own:["D"], due:"21 Aug", flag:"risk"},
+  {t:"Confirm the enabler group by name and by time commitment", d:"Marut, Ashish, Dhruv plus three to five people. Names and percentage of week, not a headcount.", own:["M","A","D"], due:"21 Aug", flag:"dec"},
+  {t:"Triage the Phase 1 rail list: blocking or not blocking", d:"Thirteen working days is short for the full list. Mark every item blocking / not blocking for 1 September, give each a named owner and a date. This decides whether 31 August is a real date.", own:["M"], due:"21 Aug", flag:"risk"},
+  {t:"Agree the escalation path when a review misses its clock", d:"Who it goes to, and how fast. The default is always that the change waits, never that it ships.", own:["D"], due:"21 Aug"},
+  {t:"Fix the weekly review slot and who attends", d:"Same slot every week through September. Problems in flight, charter-to-live time, reviewer turnaround, corrections by type.", own:["D"], due:"21 Aug"},
+  {t:"Publish the agreed deck with clocks and dates filled in", d:"One version, in the project, that everyone works from.", own:["D"], due:"21 Aug"}
+]},
+
+{ title:"Build the rails — context and standards", when:"By Fri 28 Aug",
+  intro:"What the agent knows about Wiom. Thin or stale context is what turns an agent into a confident liar.",
+  items:[
+  {t:"Product architecture and boundaries", d:"One page per service: what it does, what it does not do, what it must never do.", own:["M"], due:"28 Aug"},
+  {t:"Service map", d:"Dependencies, APIs, ownership. Write the map we believe we have, then let the agents find the gaps.", own:["M"], due:"28 Aug"},
+  {t:"Enterprise terminology and schemas", d:"The words an agent must not guess — CSP, plan, install, recharge, ticket, slot, visit. Supplied through system instructions or an MCP server.", own:["D"], due:"28 Aug"},
+  {t:"Design system registry", d:"The tokens and components an agent is allowed to use. Anything new goes to design before build, not after.", own:["A"], due:"28 Aug"},
+  {t:"Brand and copy rules, in a form a check can read", d:"Not a PDF. Something the pipeline can enforce.", own:["A"], due:"28 Aug"},
+  {t:"Name an owner per context domain", d:"Context goes stale. Updating it is part of the definition of done for every change, and someone owns each area.", own:["D"], due:"28 Aug"}
+]},
+
+{ title:"Build the rails — tools and infrastructure", when:"By Fri 28 Aug",
+  intro:"What the agent may touch, and how a change reaches production safely.",
+  items:[
+  {t:"Isolated sandbox with no route to production", d:"Agent code runs with no path to host or production infrastructure.", own:["M"], due:"28 Aug"},
+  {t:"Secrets and data boundary", d:"Masked or synthetic data only. No production credentials in agent context. No customer records in prompts or logs. Write down what our vendors retain.", own:["M"], due:"28 Aug", flag:"risk"},
+  {t:"Repository tiering and permissions", d:"Billing, payments, KYC and network provisioning out of reach — enforced in repository settings, not listed in a policy.", own:["M"], due:"28 Aug"},
+  {t:"Deployment pipeline for builder changes", d:"The path a builder change takes once a human merges it.", own:["M"], due:"28 Aug"},
+  {t:"Feature flags on anything user-facing", d:"The cheapest risk reduction available. Nothing user-facing ships without one.", own:["M"], due:"28 Aug"},
+  {t:"Revert path with a stated time target — tested", d:"Test the revert. If we cannot revert inside the target, the change does not go out.", own:["M"], due:"28 Aug"}
+]},
+
+{ title:"Build the rails — templates, agents and the last mile", when:"By Fri 28 Aug",
+  intro:"Builders should fill in a template, not invent a format. The last mile decides whether this creates capacity or just moves work.",
+  items:[
+  {t:"Charter template", d:"Objective · definition of done in machine-checkable numbers · proposed roadmap and iterations · guardrails and kill list · stakeholders to inform. Standardise what every charter must measure.", own:["D"], due:"25 Aug"},
+  {t:"Review checklist, one per zone", d:"0→1 asks about the foundation, 1→10 about the strategy, 10→100 about the boundary. Reviewers work from the checklist, not from memory.", own:["D","M","A"], due:"26 Aug"},
+  {t:"Handover and context template", d:"What a builder must leave behind so the next person can pick the solution up. Their last deliverable.", own:["D"], due:"28 Aug"},
+  {t:"Charter helper agent", d:"Turns a rough problem into a first-draft charter against the template.", own:["D"], due:"28 Aug"},
+  {t:"Review helper agent", d:"Machine checks for function, security and quality before a human looks. Augments review, does not replace it.", own:["M"], due:"28 Aug"},
+  {t:"Merge and deploy agents, plus the named human path", d:"Pre-merge checks, a change summary written for the reviewer, deploy checklist and flag set up automatically. Plus who merges, who deploys, and the turnaround they commit to.", own:["M"], due:"28 Aug", flag:"risk"},
+  {t:"A queue the builder can see", d:"Waiting should be visible and estimated. Most of the frustration in this model comes from not knowing how long something will sit.", own:["M"], due:"28 Aug"},
+  {t:"Coding standards enforced in checks that block a merge", d:"A standard nobody enforces is a preference.", own:["M"], due:"28 Aug"}
+]},
+
+{ title:"Build the rails — verification", when:"By Fri 28 Aug",
+  intro:"The hardest part, and the one that decides how wide the pilot can be. Where verification does not reach, builders do not go.",
+  items:[
+  {t:"Blast radius and lineage check", d:"What downstream depends on this change. Depends on the service map.", own:["M"], due:"28 Aug"},
+  {t:"Automated test suite that runs before any merge", d:"Green tests that would not catch a real fault are worse than no tests.", own:["M"], due:"28 Aug"},
+  {t:"Test strength assessment on the three pilot areas", d:"For each pilot problem, ask honestly: would our current tests catch a fault here? Where the answer is no, that is scope we do not give a builder yet.", own:["M"], due:"26 Aug", flag:"risk"},
+  {t:"Data instrumentation check", d:"No dashboard or report breaks silently. Analytics signs off or the check does.", own:["D"], due:"28 Aug"},
+  {t:"Clevertap instrumentation check", d:"In-app events follow the standard.", own:["D"], due:"28 Aug"},
+  {t:"Regression pass on core user flows", d:"Working functionality and user journeys stay intact.", own:["M"], due:"28 Aug"}
+]},
+
+{ title:"Sharpen the problems, prepare the builders", when:"By Fri 28 Aug",
+  intro:"A problem scoped as one big release will produce one release. Cut each so the builder can go round the loop several times in September.",
+  items:[
+  {t:"Re-scope each problem into three or more shippable slices", d:"Name the first slice explicitly. One release at the end of the month means we scoped it wrong, not that the builder was slow.", own:["B","D"], due:"25 Aug", flag:"risk"},
+  {t:"Write the three charters", d:"Builders write them. Against the template.", own:["B"], due:"26 Aug"},
+  {t:"Charter review session — sign off, change, or send back", d:"The reviewer group in one room. Nothing starts without a signed charter.", own:["R","D"], due:"28 Aug"},
+  {t:"Capture the baseline for every metric before anything ships", d:"Install-to-booking, first recharge rate, D30 repeat, MTTR, first-time fix. If we miss this we cannot claim a result in October.", own:["D"], due:"28 Aug", flag:"risk"},
+  {t:"Name a leading indicator for the recharge habit problem", d:"D30 repeat recharge cannot read inside a September window. Pick something that can — first recharge rate, or D7 repeat — and say plainly when the D30 number lands.", own:["D"], due:"25 Aug", flag:"risk"},
+  {t:"Builder onboarding week", d:"Tool access, agent setup, read the context, and push one throwaway change end to end. If they start cold on 1 September, the first week is gone.", own:["E","B"], due:"28 Aug", flag:"risk"},
+  {t:"Open a channel per problem and pin the charter", d:"Charter, decisions, questions, progress, all in one place. The channel is the record — no separate status report.", own:["D"], due:"28 Aug"},
+  {t:"Builders tell every team the change lands on", d:"Operations, CX, field, collections, CSP teams, analytics. This is the builder's job, not someone else's.", own:["B"], due:"28 Aug"}
+]},
+
+{ title:"Dry run and go / no-go", when:"Thu 27 – Mon 31 Aug",
+  intro:"The point of a dry run is to find what breaks while it is still cheap. Do it before the builders arrive, not with them.",
+  items:[
+  {t:"Dry run: an enabler takes a throwaway problem from charter to live", d:"Charter, review, build with agents, verify, merge, deploy behind a flag, revert it. Using only the rails, asking nobody for help. Whatever blocks them will block builder one.", own:["E"], due:"27 Aug", flag:"risk"},
+  {t:"Fix what the dry run found", d:"Two working days for this is why the dry run is on the 27th, not the 31st.", own:["E"], due:"31 Aug"},
+  {t:"Go / no-go on the rails", d:"Is the blocking list done? If not, we start with a named gap and a written workaround — not with silence.", own:["M","D","A"], due:"31 Aug", flag:"dec"},
+  {t:"Confirm reviewer availability for the first two weeks of September", d:"Check the calendar blocks survived contact with the month. Confirm deputies know they are deputies.", own:["D"], due:"31 Aug"}
+]},
+
+{ title:"Run the loop", when:"1 – 30 September",
+  intro:"Phase 2. Three problems, three builders, the machine carrying real work.",
+  items:[
+  {t:"Each builder ships, measures and iterates at least three times", d:"The whole point of Phase 2. Count the iterations, not the features.", own:["B"], due:"30 Sep"},
+  {t:"Reviewers log every correction", d:"Type, severity, and one question: would this have reached a customer? Six weeks of that gives us the real 80/20 number instead of a slogan.", own:["R"], due:"Ongoing", flag:"risk"},
+  {t:"Weekly review, same slot", d:"Problems in flight, charter-to-live time, reviewer turnaround, corrections by type.", own:["D"], due:"Weekly"},
+  {t:"Turn every repeated correction into context, a rule, a check or an agent", d:"If a reviewer gives the same correction twice, the ecosystem failed, not the builder.", own:["E"], due:"Ongoing"},
+  {t:"Watch the checkpoints", d:"Reviewer queue over cap · charter-to-live time rising · same correction twice · a defect reaches customers · a builder would not do it again. When one trips, stop adding load and fix.", own:["E","D"], due:"Ongoing"},
+  {t:"Mid-month read on the 80/20 number", d:"Around 15 September. If corrections are running far above expectation, fix context and tooling before adding anyone.", own:["D"], due:"15 Sep"},
+  {t:"Keep the context true", d:"Context updates are part of the definition of done on every change, not a clean-up task for later.", own:["E","B"], due:"Ongoing"}
+]},
+
+{ title:"Decide what happens next", when:"Late September",
+  intro:"Phase 3 starts on what the cohort taught us, not on enthusiasm.",
+  items:[
+  {t:"Read the numbers against the baseline", d:"Did each metric move? Did each builder get three iterations? What did charter-to-live actually cost?", own:["D"], due:"30 Sep"},
+  {t:"Decide whether the enabler function becomes a standing team", d:"It starts as the reviewers and their teams. Past three builders it probably cannot stay that way.", own:["M","A","D"], due:"30 Sep", flag:"dec"},
+  {t:"Pick cohort two — problems and builders", d:"Visit coordination is the held-back candidate. Divi's mapping of the org against the rubric gives the builder shortlist.", own:["D"], due:"30 Sep", flag:"dec"},
+  {t:"Map the org against the rubric", d:"List people and work out which zone each maps to. Feeds cohort two selection.", own:["V","D"], due:"28 Aug"},
+  {t:"Write down what we got wrong, in the open", d:"The first version of this machine will fail in ways we have not listed. Publishing that is what makes the second cohort faster.", own:["D"], due:"30 Sep"}
+]}
+
+];
+
+const NOTES = `<b>Three things that will decide whether 1 September is real.</b>
+<ul>
+<li><b>Thirteen working days for Phase 1.</b> The rail list is large for the time available. The triage item in week one is the one that matters — mark each rail blocking or not blocking, or the date slips without anyone deciding it should.</li>
+<li><b>The dry run on 27 August.</b> An enabler takes a throwaway problem the whole way through using only the rails. Everything that goes wrong there would otherwise go wrong in the builders' first week, when it costs far more.</li>
+<li><b>Baselines before anything ships.</b> Cheap now, impossible later. Without them there is no result to report in October, only anecdotes.</li>
+</ul>`;
+
+/* ---------------- render ---------------- */
+const OWN_NAME = {M:"Marut", A:"Ashish", D:"Dhruv", E:"Enablers", B:"Builders", R:"Reviewers", V:"Divi"};
+let filter = {own:null, mode:"all"};
+
+function render(){
+  const list = document.getElementById("list");
+  list.innerHTML = BLOCKS.map((b,bi)=>`
+    <section class="blk" data-b="${bi}">
+      <div class="hd">
+        <h2>${b.title}</h2><span class="when">${b.when}</span>
+        <span class="cnt" data-cnt="${bi}"></span>
+        <p>${b.intro}</p>
+      </div>
+      ${b.items.map((it,ii)=>`
+        <div class="item" data-b="${bi}" data-i="${ii}" data-own="${it.own.join(',')}" data-flag="${it.flag||''}">
+          <div class="box" onclick="toggle(${bi},${ii})"></div>
+          <div>
+            <div class="t">${it.t}${it.flag==='risk'?'<span class="flag">Watch</span>':''}${it.flag==='dec'?'<span class="flag dec">Decision</span>':''}</div>
+            <div class="d">${it.d}</div>
+          </div>
+          <div class="own">${it.own.map(o=>`<span class="o ${o}" title="${OWN_NAME[o]||o}">${OWN_NAME[o]||o}</span>`).join("")}</div>
+          <div class="due ${/Aug/.test(it.due)?'hot':''}">${it.due}</div>
+        </div>`).join("")}
+    </section>`).join("");
+  document.getElementById("notes").innerHTML = NOTES;
+  buildControls();
+  refresh();
+}
+
+function buildControls(){
+  const owners = ["M","A","D","E","B","R","V"];
+  document.getElementById("ctl").innerHTML =
+    `<span class="chip ${filter.mode==='all'?'on':''}" onclick="setMode('all')">All</span>`+
+    `<span class="chip ${filter.mode==='open'?'on':''}" onclick="setMode('open')">Open only</span>`+
+    `<span class="chip ${filter.mode==='risk'?'act':''}" onclick="setMode('risk')">Watch list</span>`+
+    `<span class="chip ${filter.mode==='dec'?'act':''}" onclick="setMode('dec')">Decisions</span>`+
+    `<span class="sep"></span>`+
+    owners.map(o=>`<span class="chip ${filter.own===o?'on':''}" onclick="setOwn('${o}')">${OWN_NAME[o]}</span>`).join("");
+}
+function setMode(m){ filter.mode = (filter.mode===m && m!=='all') ? 'all' : m; buildControls(); refresh(); }
+function setOwn(o){ filter.own = filter.own===o ? null : o; buildControls(); refresh(); }
+
+function toggle(b,i){
+  const el = document.querySelector(`.item[data-b="${b}"][data-i="${i}"]`);
+  el.classList.toggle("done");
+  refresh();
+}
+function expandAll(on){
+  document.querySelectorAll(".item").forEach(el=>{
+    if (el.style.display === "none") return;
+    el.classList.toggle("done", !!on);
+  });
+  refresh();
+}
+
+function refresh(){
+  const items = [...document.querySelectorAll(".item")];
+  items.forEach(el=>{
+    const okOwn = !filter.own || el.dataset.own.split(",").includes(filter.own);
+    const f = el.dataset.flag, done = el.classList.contains("done");
+    let okMode = true;
+    if (filter.mode==="open") okMode = !done;
+    if (filter.mode==="risk") okMode = f==="risk";
+    if (filter.mode==="dec")  okMode = f==="dec";
+    el.style.display = (okOwn && okMode) ? "" : "none";
+  });
+  document.querySelectorAll("section.blk").forEach(sec=>{
+    const vis = [...sec.querySelectorAll(".item")].filter(e=>e.style.display!=="none");
+    sec.style.display = vis.length ? "" : "none";
+    const done = vis.filter(e=>e.classList.contains("done")).length;
+    const cnt = sec.querySelector(".cnt");
+    if (cnt) cnt.textContent = `${done} / ${vis.length}`;
+  });
+  const total = items.length, done = items.filter(e=>e.classList.contains("done")).length;
+  const dec = items.filter(e=>e.dataset.flag==="dec" && !e.classList.contains("done")).length;
+  const risk = items.filter(e=>e.dataset.flag==="risk" && !e.classList.contains("done")).length;
+  document.getElementById("sDone").textContent = done;
+  document.getElementById("sOpen").textContent = total-done;
+  document.getElementById("sDec").textContent = dec;
+  document.getElementById("sRisk").textContent = risk;
+  document.getElementById("pbar").style.width = total ? (done/total*100)+"%" : "0";
+  document.getElementById("dockCount").textContent = `${done} of ${total} done`;
+  const vis = items.filter(e=>e.style.display!=="none").length;
+  document.getElementById("dockMsg").textContent = (filter.own||filter.mode!=="all") ? ` · showing ${vis}` : "";
+}
+
+function exportFile(){
+  document.body.dataset.prerendered = "1";
+  const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  document.body.dataset.prerendered = "";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html],{type:"text/html"}));
+  a.download = "builder-mode-checklist.html";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+
+if (document.body.dataset.prerendered === "1"){ buildControls(); refresh(); } else { render(); }
+</script>
+</body>
+</html>
