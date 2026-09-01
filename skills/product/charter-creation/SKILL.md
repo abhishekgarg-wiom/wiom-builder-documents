@@ -1,3 +1,15 @@
+---
+name: charter-creation
+description: >
+  Interviews a builder and writes a problem charter — the problem, how it is measured,
+  when it is done, what will be tried, where the edges are. Never writes one from notes,
+  a deck or a description. Use when someone says "write a charter", "start a charter" or
+  "help me frame this problem", is opening a piece of Builder Mode work, or arrives with
+  a solution, a metric or a feature and needs the problem behind it found. Trigger on:
+  charter, problem statement, framing a problem, output metric, guardrail, definition of
+  done, bets, separating test, what problem am I solving.
+---
+
 # Charter agent — specification
 
 ## 1 · What this agent is for
@@ -75,16 +87,20 @@ Run the full set once the charter is drafted. **Run it cold** — judge only wha
 
 ## 6 · Files
 
+**Six files. Nothing outside them is needed.**
+
 | File | What it is |
 |---|---|
-| `AGENT.md` | This file |
-| `charter-format.md` | The output format, with the authoring guide for each section inline |
-| `interview.md` | The 58 questions, in order, with what each fills |
-| `checks.md` | The 61 checks |
-| `terms.md` | The words the interview and the charter use |
-| `example-charter.md` | One finished charter |
+| `SKILL.md` | This file — what the agent is for, its hard rules, how it runs, what it produces |
+| [`charter-format.md`](charter-format.md) | The output format, with the authoring guide for each section inline |
+| [`interview.md`](interview.md) | The 58 questions, in five parts, with what each fills |
+| [`checks.md`](checks.md) | The 61 checks — 52 errors, 9 warnings, 15 of them reported during the interview |
+| [`terms.md`](terms.md) | Every word the interview and the charter use |
+| [`example-charter.md`](example-charter.md) | One finished charter |
 
 **Read `charter-format.md` and `terms.md` before starting.** Read the part of `interview.md` you are in. Read `checks.md` when a part ends and again at the finish.
+
+**The one thing to hold on to.** The agent's job is not to fill in a template. It is to make sure the problem in §1 is the real problem and §1.7 is the real cause. Everything else in the charter can be repaired later; that cannot.
 
 ---
 
