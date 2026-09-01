@@ -26,7 +26,7 @@ INCLUDE_ROOTS=("code-generation/app-skills" "design")
 # inside the generated tree and a rebuild would destroy them.
 if [[ -e "$P/agents" && ! -L "$P/agents" ]]; then
   echo "refusing to rebuild: $P/agents is a real directory, not a symlink." >&2
-  echo "Agent sources belong in $R/agents/ — move them there first." >&2
+  echo "Agent sources belong in $R/Wiom Design Builder V.0/agents/ — move them there first." >&2
   exit 1
 fi
 rm -rf "$P/skills" "$P/agents"
@@ -69,8 +69,8 @@ done < <(for root in "${INCLUDE_ROOTS[@]}"; do
           find "$R/skills/$root" -name SKILL.md -not -path "$P/*" 2>/dev/null
         done | sort)
 
-ln -sfn ../agents "$P/agents"
-a=$(find "$R/agents" -name '*.md' | wc -l | tr -d ' ')
+ln -sfn "../Wiom Design Builder V.0/agents" "$P/agents"
+a=$(find "$R/Wiom Design Builder V.0/agents" -name '*.md' | wc -l | tr -d ' ')
 
 echo "plugin/skills: $n skills linked${skipped:+ — excluded:$skipped}"
 echo "plugin/agents: $a agents"

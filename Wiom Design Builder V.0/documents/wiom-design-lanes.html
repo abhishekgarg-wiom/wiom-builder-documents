@@ -1,0 +1,1038 @@
+<meta charset="utf-8">
+<title>Wiom Design Lanes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Devanagari:wght@400;600&family=Spline+Sans+Mono:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --bg: #FBF9FA;
+    --surface: #FFFFFF;
+    --surface-2: #F5F0F3;
+    --ink: #241B27;
+    --ink-soft: #5C4E5E;
+    --ink-faint: #8B7D8D;
+    --line: #E5DCE2;
+    --line-strong: #CFC2CC;
+    --brand: #D9008D;
+    --brand-ink: #B00073;
+    --brand-tint: #FCE9F4;
+    --lock: #9A6A00;
+    --lock-tint: #F8EED8;
+    --ok: #1E7A4C;
+    --hold: #B3261E;
+    --card-shadow: 0 1px 2px rgba(36, 27, 39, 0.05), 0 4px 16px rgba(36, 27, 39, 0.05);
+  }
+  :root:not([data-theme="light"]) { }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #171119;
+      --surface: #211A24;
+      --surface-2: #2A2230;
+      --ink: #F2EAF0;
+      --ink-soft: #BFB0C0;
+      --ink-faint: #8D7E90;
+      --line: #372E3C;
+      --line-strong: #4C4152;
+      --brand: #F14FB4;
+      --brand-ink: #F87BC8;
+      --brand-tint: #3A1230;
+      --lock: #E0A62E;
+      --lock-tint: #3A2E12;
+      --ok: #5BC98C;
+      --hold: #F2726B;
+      --card-shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 20px rgba(0,0,0,0.25);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #171119;
+    --surface: #211A24;
+    --surface-2: #2A2230;
+    --ink: #F2EAF0;
+    --ink-soft: #BFB0C0;
+    --ink-faint: #8D7E90;
+    --line: #372E3C;
+    --line-strong: #4C4152;
+    --brand: #F14FB4;
+    --brand-ink: #F87BC8;
+    --brand-tint: #3A1230;
+    --lock: #E0A62E;
+    --lock-tint: #3A2E12;
+    --ok: #5BC98C;
+    --hold: #F2726B;
+    --card-shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 20px rgba(0,0,0,0.25);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.62;
+  }
+  .frame {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 24px 96px;
+    display: grid;
+    grid-template-columns: 216px minmax(0, 1fr);
+    gap: 48px;
+  }
+  @media (max-width: 1080px) {
+    .frame { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    nav.rail { position: static !important; display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 0 8px; border: 0 !important; max-height: none !important; }
+    nav.rail a { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px !important; }
+    nav.rail .rail-label { display: none; }
+  }
+
+  nav.rail {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    padding: 8px 0;
+    font-size: 13.5px;
+  }
+  nav.rail .rail-label {
+    font-family: "Spline Sans Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 18px 0 6px;
+  }
+  nav.rail a {
+    display: block;
+    color: var(--ink-soft);
+    text-decoration: none;
+    padding: 3px 10px;
+    border-left: 2px solid var(--line);
+  }
+  nav.rail a:hover { color: var(--brand-ink); border-left-color: var(--brand); }
+  nav.rail a:focus-visible, a:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  main { min-width: 0; }
+
+  header.hero { padding: 72px 0 40px; }
+  .kicker {
+    font-family: "Spline Sans Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--brand-ink);
+    margin: 0 0 14px;
+  }
+  h1 {
+    font-family: "Bricolage Grotesque", "Noto Sans", sans-serif;
+    font-weight: 800;
+    font-size: clamp(40px, 6vw, 64px);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    margin: 0 0 20px;
+    text-wrap: balance;
+  }
+  h1 .accent { color: var(--brand); }
+  .lede {
+    font-size: 18.5px;
+    color: var(--ink-soft);
+    max-width: 62ch;
+    margin: 0 0 28px;
+    text-wrap: pretty;
+  }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; }
+  .stat {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+  }
+  .stat b {
+    display: block;
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+
+  section { padding: 40px 0 8px; scroll-margin-top: 24px; }
+  h2 {
+    font-family: "Bricolage Grotesque", "Noto Sans", sans-serif;
+    font-weight: 700;
+    font-size: clamp(26px, 3.4vw, 34px);
+    letter-spacing: -0.01em;
+    line-height: 1.12;
+    margin: 0 0 8px;
+    text-wrap: balance;
+  }
+  .h2-row { display: flex; align-items: baseline; gap: 14px; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 24px; }
+  .h2-num {
+    font-family: "Spline Sans Mono", monospace;
+    font-size: 13px;
+    color: var(--brand-ink);
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  h3 {
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-weight: 700;
+    font-size: 19px;
+    margin: 30px 0 10px;
+  }
+  p { max-width: 68ch; margin: 0 0 16px; }
+  p.wide { max-width: none; }
+  .muted { color: var(--ink-soft); }
+
+  code, .mono {
+    font-family: "Spline Sans Mono", monospace;
+    font-size: 0.86em;
+  }
+  code {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 1px 6px;
+    white-space: nowrap;
+  }
+
+  /* principle cards */
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 8px 0 12px; }
+  .rule {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: var(--card-shadow);
+  }
+  .rule b { font-family: "Bricolage Grotesque", sans-serif; font-size: 16.5px; display: block; margin-bottom: 6px; }
+  .rule p { font-size: 14.5px; color: var(--ink-soft); margin: 0; }
+
+  /* diagram */
+  figure.diagram { margin: 20px 0 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 10px 8px; overflow-x: auto; }
+  figure.diagram svg { display: block; margin: 0 auto; max-width: 100%; height: auto; min-width: 640px; }
+  figcaption { font-size: 13.5px; color: var(--ink-soft); padding: 10px 14px 14px; max-width: 78ch; }
+  .sv-node { fill: var(--surface-2); stroke: var(--line-strong); }
+  .sv-node-brand { fill: var(--brand-tint); stroke: var(--brand); }
+  .sv-node-lock { fill: var(--lock-tint); stroke: var(--lock); }
+  .sv-side { fill: var(--surface); stroke: var(--line-strong); stroke-dasharray: none; }
+  .sv-t { font-family: "Noto Sans", sans-serif; font-size: 13px; font-weight: 600; fill: var(--ink); }
+  .sv-s { font-family: "Spline Sans Mono", monospace; font-size: 10.5px; fill: var(--ink-soft); }
+  .sv-n { font-family: "Spline Sans Mono", monospace; font-size: 11px; font-weight: 600; fill: var(--brand-ink); }
+  .sv-lk { font-family: "Spline Sans Mono", monospace; font-size: 10.5px; font-weight: 600; fill: var(--lock); }
+  .sv-edge { stroke: var(--ink-faint); stroke-width: 1.3; fill: none; }
+  .sv-edge-brand { stroke: var(--brand); stroke-width: 1.6; fill: none; }
+  .sv-edge-dash { stroke: var(--ink-faint); stroke-width: 1.3; stroke-dasharray: 4 4; fill: none; }
+  .sv-lab { font-family: "Spline Sans Mono", monospace; font-size: 10px; fill: var(--ink-faint); }
+
+  /* stage table + generic tables */
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); margin: 16px 0 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 640px; }
+  th {
+    text-align: left;
+    font-family: "Spline Sans Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 600;
+    padding: 12px 16px 8px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  td { padding: 10px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td .mono { color: var(--ink-soft); font-size: 12.5px; }
+
+  .chip {
+    display: inline-block;
+    font-family: "Spline Sans Mono", monospace;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 2px 9px;
+    white-space: nowrap;
+    border: 1px solid var(--line-strong);
+    color: var(--ink-soft);
+    background: var(--surface-2);
+  }
+  .chip.brand { color: var(--brand-ink); border-color: var(--brand); background: var(--brand-tint); }
+  .chip.lockc { color: var(--lock); border-color: var(--lock); background: var(--lock-tint); }
+  .chip.okc { color: var(--ok); border-color: var(--ok); background: transparent; }
+  .chip.holdc { color: var(--hold); border-color: var(--hold); background: transparent; }
+
+  /* agent catalog */
+  .group-label {
+    font-family: "Spline Sans Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 34px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .group-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--line-strong);
+    border-radius: 12px;
+    padding: 18px 20px 16px;
+    box-shadow: var(--card-shadow);
+  }
+  .card.lane-pipe { border-left-color: var(--brand); }
+  .card.lane-lockd { border-left-color: var(--lock); }
+  .card.lane-verd { border-left-color: var(--ink-faint); }
+  .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+  .card-head .name { font-family: "Spline Sans Mono", monospace; font-weight: 600; font-size: 14.5px; }
+  .card .owns { font-size: 14.5px; margin: 0 0 10px; }
+  .card .owns b { color: var(--brand-ink); font-weight: 700; }
+  .card dl { margin: 0; font-size: 13px; display: grid; grid-template-columns: 74px 1fr; row-gap: 5px; column-gap: 10px; }
+  .card dt {
+    font-family: "Spline Sans Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding-top: 2px;
+  }
+  .card dd { margin: 0; color: var(--ink-soft); }
+  .card dd .mono { font-size: 12px; }
+  .card .never { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 12.5px; color: var(--ink-faint); }
+  .card .never b { color: var(--hold); font-family: "Spline Sans Mono", monospace; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
+
+  /* worked run */
+  details.step {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin: 0 0 8px;
+    overflow: hidden;
+  }
+  details.step summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 12px 18px;
+    font-size: 14.5px;
+  }
+  details.step summary::-webkit-details-marker { display: none; }
+  details.step summary .n { font-family: "Spline Sans Mono", monospace; font-size: 12px; color: var(--brand-ink); min-width: 62px; }
+  details.step summary b { font-weight: 600; }
+  details.step summary .out { margin-left: auto; font-family: "Spline Sans Mono", monospace; font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; }
+  details.step[open] summary { border-bottom: 1px solid var(--line); background: var(--surface-2); }
+  details.step .body { padding: 14px 18px 14px 94px; font-size: 14px; color: var(--ink-soft); }
+  details.step .body p { margin: 0 0 8px; max-width: none; }
+  @media (max-width: 700px) {
+    details.step .body { padding-left: 18px; }
+    details.step summary .out { display: none; }
+  }
+
+  /* holes list */
+  ul.holes { list-style: none; padding: 0; margin: 8px 0; max-width: 78ch; }
+  ul.holes li { padding: 10px 0 10px 0; border-bottom: 1px dashed var(--line); font-size: 14.5px; color: var(--ink-soft); }
+  ul.holes li b { color: var(--ink); }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-faint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+  }
+  footer a { color: var(--brand-ink); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  a.inline { color: var(--brand-ink); }
+
+  .kid { display: none; }
+  body.eli10 .kid {
+    display: block;
+    background: var(--brand-tint);
+    border: 1px dashed var(--brand);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 6px 0 22px;
+    font-size: 15.5px;
+    line-height: 1.66;
+    color: var(--ink);
+    max-width: 78ch;
+  }
+  .kid .kk {
+    font-family: "Spline Sans Mono", monospace;
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--brand-ink); display: block; margin-bottom: 6px;
+  }
+  button.stat { font: inherit; cursor: pointer; transition: border-color .15s; }
+  .stat:hover { border-color: var(--brand); }
+  .stat:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .stat[aria-expanded="true"] { border-color: var(--brand); background: var(--brand-tint); }
+  .stat[aria-expanded="true"] b { color: var(--brand-ink); }
+  .stats-hint { font-family: "Spline Sans Mono", monospace; font-size: 11.5px; letter-spacing: .06em; color: var(--ink-faint); margin: 10px 2px 0; }
+  .stat-panels { margin-top: 4px; }
+  .stat-panel { display: none; background: var(--surface); border: 1px solid var(--brand); border-radius: 12px; padding: 20px 24px 16px; margin-top: 12px; box-shadow: var(--card-shadow); }
+  .stat-panel.open { display: block; }
+  .stat-panel h3 { margin: 0 0 10px; }
+  .stat-panel p { font-size: 14.5px; margin: 0 0 10px; max-width: 82ch; }
+  .stat-panel .panel-link a { color: var(--brand-ink); text-decoration: none; font-weight: 600; font-size: 14px; }
+  .stat-panel .panel-link a:hover { text-decoration: underline; }
+  .eli10-toggle {
+    position: fixed; right: 22px; bottom: 22px; z-index: 60;
+    background: var(--brand-ink); color: var(--brand-tint);
+    border: 0; border-radius: 999px; padding: 13px 22px;
+    font-family: "Bricolage Grotesque", "Noto Sans", sans-serif;
+    font-weight: 700; font-size: 14.5px; cursor: pointer;
+    box-shadow: 0 4px 18px rgba(36,27,39,.28);
+  }
+  .eli10-toggle:hover { filter: brightness(1.08); }
+  .eli10-toggle:focus-visible { outline: 3px solid var(--lock); outline-offset: 2px; }
+  @media (max-width: 700px) { .eli10-toggle { right: 14px; bottom: 14px; padding: 11px 18px; } }
+</style>
+
+<div class="frame">
+<nav class="rail" aria-label="Sections">
+  <div class="rail-label">Wiom Design Lanes</div>
+  <a href="#rule">The one rule</a>
+  <a href="#pipeline">The pipeline</a>
+  <a href="#ondemand">On-demand lanes</a>
+  <a href="#catalog">Agent catalog</a>
+  <a href="#flags">The flag ledger</a>
+  <a href="#doctrine">Doctrines &amp; locks</a>
+  <a href="#run">A worked run</a>
+  <a href="#holes">Declared holes</a>
+</nav>
+
+<main>
+<header class="hero">
+  <p class="kicker">Solution Design · Wiom · Aug 2026</p>
+  <h1>Nineteen lanes.<br>One owner <span class="accent">each.</span></h1>
+  <p class="lede">This is the reference for Wiom's design-lane system: sixteen agents and three operator-applied skills, each owning one exclusive area; the nine-stage pipeline a problem statement travels; the flags that carry open questions; and the human locks no lane may cross. Everything lives in <span class="mono">wiom-builder-documents</span> (agents/ + skills/) and ships with the plugin.</p>
+  <div class="stats" role="group" aria-label="System numbers — click to unpack">
+    <button class="stat" type="button" aria-expanded="false" aria-controls="sp-agents" data-panel="sp-agents"><b>16</b>agents</button>
+    <button class="stat" type="button" aria-expanded="false" aria-controls="sp-skills" data-panel="sp-skills"><b>3</b>skill lanes</button>
+    <button class="stat" type="button" aria-expanded="false" aria-controls="sp-stages" data-panel="sp-stages"><b>9</b>pipeline stages</button>
+    <button class="stat" type="button" aria-expanded="false" aria-controls="sp-ondemand" data-panel="sp-ondemand"><b>6</b>on-demand lanes</button>
+    <button class="stat" type="button" aria-expanded="false" aria-controls="sp-flags" data-panel="sp-flags"><b>16</b>flag prefixes</button>
+    <button class="stat" type="button" aria-expanded="false" aria-controls="sp-locks" data-panel="sp-locks"><b>4</b>human locks</button>
+  </div>
+  <p class="stats-hint">Click any number to unpack it.</p>
+  <div class="stat-panels">
+    <div class="stat-panel" id="sp-agents">
+      <h3>The 16 agents</h3>
+      <div class="kid"><span class="kk">For a 10-year-old</span>Sixteen helpers with their own room and their own judgment — like the taster who never cooks and the inspector who never tastes, their thinking must stay independent.</div>
+      <p><b>Pipeline judgment lanes (4):</b> <span class="mono">journey-agent</span> (which screens &amp; states exist), <span class="mono">hierarchy-agent</span> (what goes on each screen, in what order), <span class="mono">ui-elements-agent</span> (which design-system component and tokens), <span class="mono">spec-author-agent</span> (drafts the Visual Spec, Surface Contract, Module Template and slot→key map for human lock).</p>
+      <p><b>Governed copy (1):</b> <span class="mono">copy-agent</span> — the exact Hindi string for every label key; two registers selected by each key's audience label; 37 conformance checks.</p>
+      <p><b>On-demand specialists (7):</b> <span class="mono">language-agent</span> (which term), <span class="mono">attention-agent</span> (which surface may interrupt), <span class="mono">comms-agent</span> (message ladders), <span class="mono">measurement-agent</span> (what proves it worked), <span class="mono">code-truth-agent</span> (what the code actually does), <span class="mono">insight-agent</span> (what the data says happened), <span class="mono">ds-steward-agent</span> (keeps the design-system canon true).</p>
+      <p><b>Verdict lanes (2):</b> <span class="mono">wioms-way</span> (the 7-pillar values verdict), <span class="mono">design-qa-agent</span> (the mechanical SHIP/HOLD gate).</p>
+      <p><b>Build side (2):</b> <span class="mono">figma-analyst</span> (Figma-vs-code gap analysis), <span class="mono">ui-builder</span> (writes the Compose UI from locked specs).</p>
+      <p class="panel-link"><a href="#catalog">See every card in the agent catalog →</a></p>
+    </div>
+    <div class="stat-panel" id="sp-skills">
+      <h3>The 3 skill lanes</h3>
+      <div class="kid"><span class="kk">For a 10-year-old</span>Three jobs turned out to be recipes, not helpers — instructions whoever runs the kitchen follows themselves instead of calling someone.</div>
+      <p>Three lanes were deliberately converted from agents into operator-applied skills, on one principle: <b>doctrine = skill, judgment = agent, verification = independent agent, procedure = skill.</b></p>
+      <p><span class="mono">design-run</span> — the pipeline procedure itself: whoever loads it IS the orchestrator, launching the agent lanes and keeping the run plan and flag ledger (crash-proof — the run's memory lives in files, never in anyone's transcript).</p>
+      <p><span class="mono">persona-brief</span> — stage 1: the WHO brief, every claim tagged [SOURCE] or [ASSUMPTION], drawing on the three-audience persona canon (CSP · customer · technician).</p>
+      <p><span class="mono">wiom-motion §9</span> — stage 5: the Motion Spec procedure living inside the locked motion doctrine it enforces — tokens and idioms only, never an invented duration.</p>
+      <p class="panel-link"><a href="#rule">Why lanes are exclusive →</a></p>
+    </div>
+    <div class="stat-panel" id="sp-stages">
+      <h3>The 9 stages</h3>
+      <div class="kid"><span class="kk">For a 10-year-old</span>The assembly line: six preparing steps, then a parent's signature, then words, taste, and inspection.</div>
+      <p><b>1 Persona</b> → who this is for, in what moment. <b>2 Journey</b> → which screens and states exist. <b>3 Hierarchy</b> → what sits on each screen, in what order. <b>4 UI elements</b> → which components and tokens. <b>5 Motion</b> → how every change moves. <b>6 Spec drafts</b> → the whole design written down as contracts.</p>
+      <p><b>⏸ The human lock</b> — people review and lock the specs; nothing cooks without the signature.</p>
+      <p><b>7 Copy</b> → the exact Hindi strings, resolved under governance. <b>8 Values</b> → wioms-way scores the package against the 7 pillars. <b>9 QA</b> → every file checked against every rulebook: SHIP or HOLD.</p>
+      <p>Each stage consumes the previous stage's file and produces its own; re-running any stage marks everything downstream stale until re-run.</p>
+      <p class="panel-link"><a href="#pipeline">See the full pipeline diagram →</a></p>
+    </div>
+    <div class="stat-panel" id="sp-ondemand">
+      <h3>The 6 on-demand lanes</h3>
+      <div class="kid"><span class="kk">For a 10-year-old</span>Helpers you call only when the problem needs them — the way you only call the electrician when a light breaks.</div>
+      <p><b>The evidence duo (stage 0):</b> code-truth-agent and insight-agent ground the problem in what the code does and what the data says — before anyone designs anything.</p>
+      <p><b>attention-agent</b> joins when the design wants any interrupting surface (bell, banner, push, FPN). <b>comms-agent</b> joins when the journey sends out-of-app messages, consuming attention's rulings. <b>language-agent</b> joins for any term question — its glossary proposals must be human-locked before copy runs. <b>measurement-agent</b> is required before QA on any run that touches a funnel. <b>ds-steward-agent</b> works after runs, folding lessons back into the design-system canon as proposals.</p>
+      <p class="panel-link"><a href="#ondemand">When each lane attaches →</a></p>
+    </div>
+    <div class="stat-panel" id="sp-flags">
+      <h3>The 16 flag prefixes</h3>
+      <div class="kid"><span class="kk">For a 10-year-old</span>Sticky-note initials — every note is signed, every note gets counted at the end, and none may be quietly thrown away.</div>
+      <p>When any lane hits something it cannot decide, it raises a signed flag instead of guessing: <span class="mono">P-</span> persona · <span class="mono">J-</span> journey · <span class="mono">H-</span> hierarchy · <span class="mono">U-/GAP</span> UI elements · <span class="mono">M-/DB</span> motion · <span class="mono">SA-</span> spec author · <span class="mono">PC</span> copy's pending clarifications · <span class="mono">L-</span> language · <span class="mono">AT-</span> attention · <span class="mono">CM-</span> comms · <span class="mono">ME-</span> measurement · <span class="mono">CD-</span> code truth · <span class="mono">VI-</span> insight · <span class="mono">ST-</span> DS steward · <span class="mono">W-</span> the values scorecard · <span class="mono">O-</span> the run operator.</p>
+      <p>Every flag lands in the run's Open Flags ledger with its owning lane, and QA's X5 check fails the whole run if even one was silently dropped.</p>
+      <p class="panel-link"><a href="#flags">The full flag table →</a></p>
+    </div>
+    <div class="stat-panel" id="sp-locks">
+      <h3>The 4 human locks</h3>
+      <div class="kid"><span class="kk">For a 10-year-old</span>Four doors only a grown-up's signature can open. Helpers prepare everything up to each door — never through it.</div>
+      <p><b>The SoT lock</b> — the Visual Spec, Surface Contract, Module Template and slot→key map are drafted by the pipeline but locked only by people; copy cannot run before it.</p>
+      <p><b>The glossary lock</b> — a term becomes binding only when a human applies the glossary change (like the audience-scoped रिन्यूअल/रिचार्ज rule).</p>
+      <p><b>Doctrine locks</b> — motion tokens, attention rules, Constitution amendments: agents propose exact diffs, owners merge them, and every locked doctrine keeps a rulings ledger.</p>
+      <p><b>The PC gate</b> — the sitting where the human answers everything the lanes deliberately refused to guess, one question at a time; answers route back as re-runs, never as quiet edits.</p>
+      <p class="panel-link"><a href="#doctrine">The doctrines and their lock status →</a></p>
+    </div>
+  </div>
+  <div class="kid"><span class="kk">For a 10-year-old</span>Imagine a big kitchen where a team of helpers cooks one giant thali together. Each helper may answer only <b>one</b> question — one decides who we’re cooking for, one plans the order of dishes, one picks the pots, one writes the menu in Hindi. Ask a helper someone else’s question and they smile: “that’s my friend’s job — go ask them.” This page is the map of that kitchen.</div>
+</header>
+
+<section id="rule">
+  <div class="h2-row"><span class="h2-num">01</span><h2>The one rule: exclusive lanes</h2></div>
+  <div class="kid"><span class="kk">For a 10-year-old</span>If two helpers both put salt in the dal, the dal is ruined and nobody knows who did it. So every job has exactly one owner. And when a helper doesn’t know something, they never guess — they write it on a sticky note and pass it to the person who does know. The biggest decisions wait for a grown-up’s signature.</div>
+  <p>Every lane owns exactly one question, and no two lanes answer the same one — sixteen lanes are agents, three are skills the run operator applies in-flow (procedure, persona, motion). Every lane contract carries the identical 18-row lane map, and the same standing instruction: <em>if work in front of you belongs to another lane — stop, name the owning agent, and hand off. Never fill another lane's output "just to be helpful."</em></p>
+  <div class="rules">
+    <div class="rule"><b>One question, one owner</b><p>Persona owns WHO. Journey owns WHICH SCREENS. Hierarchy owns WHAT ORDER. A decision two lanes could claim is a defect in the system, not a judgment call.</p></div>
+    <div class="rule"><b>Flags, never guesses</b><p>A missing input, an ambiguity, a doctrine gap — each becomes a prefixed flag routed to its owner. Nothing is silently improvised, and QA verifies no flag is silently dropped.</p></div>
+    <div class="rule"><b>Humans lock</b><p>Agents draft; people decide. Surface Contracts, the glossary, motion rulings, DS amendments — all pass through a human lock that no agent may stamp.</p></div>
+    <div class="rule"><b>Doctrine over taste</b><p>Rulings cite written authority — a locked spec, a skill, a registry. Taste has exactly one lane (wioms-way), and even its rewrites are proposals routed back to the owning lane.</p></div>
+  </div>
+</section>
+
+<section id="pipeline">
+  <div class="h2-row"><span class="h2-num">02</span><h2>The pipeline: nine stages</h2></div>
+  <div class="kid"><span class="kk">For a 10-year-old</span>The cooking happens in order, like an assembly line: find out who is eating (1) → choose the dishes (2) → arrange the plate (3) → pick the pots (4) → carry it without spilling (5) → write the whole recipe down neatly (6). Then the special pause: a parent must <b>sign the recipe</b> before real cooking starts. After the signature — the words are written (7), a wise aunt tastes everything for warmth (8), and a strict inspector checks every step against the rulebooks (9).</div>
+  <p>A full design run moves top to bottom. The session that loads the design-run skill is both orchestrator and operator: it launches the agent lanes directly, applies the three skill lanes in-flow, and keeps the plan and flag ledger. Two stages are always operator-run, and the run pauses at the SoT lock.</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 900 1064" role="img" aria-label="The nine-stage design pipeline: persona, journey, hierarchy, UI elements, motion, spec drafts, a human SoT lock, copy, draft assembly, values, QA, final assembly — with on-demand lanes feeding in from the right: evidence lanes into intake, attention and comms into the design stages, language into the lock, measurement into QA, and ds-steward receiving flags after the run.">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="currentColor" opacity="0.75"></path>
+        </marker>
+      </defs>
+
+      <!-- spine edges -->
+      <g marker-end="url(#ah)" style="color: var(--ink-faint);">
+        <line class="sv-edge" x1="235" y1="118" x2="235" y2="136"></line>
+        <line class="sv-edge" x1="235" y1="204" x2="235" y2="222"></line>
+        <line class="sv-edge" x1="235" y1="290" x2="235" y2="308"></line>
+        <line class="sv-edge" x1="235" y1="376" x2="235" y2="394"></line>
+        <line class="sv-edge" x1="235" y1="462" x2="235" y2="480"></line>
+        <line class="sv-edge" x1="235" y1="548" x2="235" y2="568"></line>
+        <line class="sv-edge" x1="235" y1="616" x2="235" y2="640"></line>
+        <line class="sv-edge" x1="235" y1="704" x2="235" y2="728"></line>
+        <line class="sv-edge" x1="235" y1="778" x2="235" y2="802"></line>
+        <line class="sv-edge" x1="235" y1="866" x2="235" y2="890"></line>
+        <line class="sv-edge" x1="235" y1="954" x2="235" y2="978"></line>
+      </g>
+
+      <!-- stage nodes -->
+      <g>
+        <rect class="sv-node" x="95" y="54" width="280" height="64" rx="9"></rect>
+        <text class="sv-n" x="113" y="76">STAGE 1</text>
+        <text class="sv-t" x="113" y="93">Persona — persona-brief skill</text>
+        <text class="sv-s" x="113" y="109">PERSONA_BRIEF.md</text>
+
+        <rect class="sv-node" x="95" y="140" width="280" height="64" rx="9"></rect>
+        <text class="sv-n" x="113" y="162">STAGE 2</text>
+        <text class="sv-t" x="113" y="179">Journey — journey-agent</text>
+        <text class="sv-s" x="113" y="195">JOURNEY_MAP.md</text>
+
+        <rect class="sv-node" x="95" y="226" width="280" height="64" rx="9"></rect>
+        <text class="sv-n" x="113" y="248">STAGE 3</text>
+        <text class="sv-t" x="113" y="265">Hierarchy — hierarchy-agent</text>
+        <text class="sv-s" x="113" y="281">SCREEN_HIERARCHY.md</text>
+
+        <rect class="sv-node" x="95" y="312" width="280" height="64" rx="9"></rect>
+        <text class="sv-n" x="113" y="334">STAGE 4</text>
+        <text class="sv-t" x="113" y="351">UI elements — ui-elements-agent</text>
+        <text class="sv-s" x="113" y="367">COMPONENT_SPEC.md</text>
+
+        <rect class="sv-node" x="95" y="398" width="280" height="64" rx="9"></rect>
+        <text class="sv-n" x="113" y="420">STAGE 5</text>
+        <text class="sv-t" x="113" y="437">Motion — wiom-motion §9 skill</text>
+        <text class="sv-s" x="113" y="453">MOTION_SPEC.md</text>
+
+        <rect class="sv-node sv-node-brand" x="95" y="484" width="280" height="64" rx="9"></rect>
+        <text class="sv-n" x="113" y="506">STAGE 6</text>
+        <text class="sv-t" x="113" y="523">Spec drafts — spec-author-agent</text>
+        <text class="sv-s" x="113" y="539">VS · SC · MT · SLOT_KEY_MAP drafts</text>
+
+        <rect class="sv-node sv-node-lock" x="95" y="568" width="280" height="48" rx="24"></rect>
+        <text class="sv-lk" x="113" y="588">⏸ HUMAN LOCK</text>
+        <text class="sv-t" x="113" y="605">SoTs reviewed &amp; locked by people</text>
+
+        <rect class="sv-node" x="95" y="640" width="280" height="64" rx="9"></rect>
+        <text class="sv-n" x="113" y="662">STAGE 7</text>
+        <text class="sv-lk" x="357" y="662" text-anchor="end">operator-run</text>
+        <text class="sv-t" x="113" y="679">Copy — copy-agent</text>
+        <text class="sv-s" x="113" y="695">OUTPUT.md + LOG.md</text>
+
+        <rect class="sv-node" x="95" y="728" width="280" height="50" rx="9"></rect>
+        <text class="sv-t" x="113" y="749">Draft assembly — design-run skill</text>
+        <text class="sv-s" x="113" y="766">DESIGN_PACKAGE.draft.md</text>
+
+        <rect class="sv-node" x="95" y="802" width="280" height="64" rx="9"></rect>
+        <text class="sv-n" x="113" y="824">STAGE 8</text>
+        <text class="sv-lk" x="357" y="824" text-anchor="end">operator-run</text>
+        <text class="sv-t" x="113" y="841">Values — wioms-way</text>
+        <text class="sv-s" x="113" y="857">WIOMS_WAY_SCORECARD.md</text>
+
+        <rect class="sv-node" x="95" y="890" width="280" height="64" rx="9"></rect>
+        <text class="sv-n" x="113" y="912">STAGE 9</text>
+        <text class="sv-t" x="113" y="929">QA — design-qa-agent</text>
+        <text class="sv-s" x="113" y="945">QA_REPORT.md → SHIP / HOLD</text>
+
+        <rect class="sv-node sv-node-brand" x="95" y="978" width="280" height="50" rx="9"></rect>
+        <text class="sv-t" x="113" y="999">Final assembly — design-run skill</text>
+        <text class="sv-s" x="113" y="1016">DESIGN_PACKAGE.md</text>
+      </g>
+
+      <!-- intake -->
+      <g style="color: var(--ink-faint);">
+        <text class="sv-lab" x="235" y="24" text-anchor="middle">problem statement · run plan · flag ledger</text>
+        <line class="sv-edge" x1="235" y1="30" x2="235" y2="50" marker-end="url(#ah)"></line>
+      </g>
+
+      <!-- side lanes -->
+      <g>
+        <rect class="sv-side" x="560" y="54" width="290" height="66" rx="9"></rect>
+        <text class="sv-n" x="578" y="76">STAGE 0 · ON DEMAND</text>
+        <text class="sv-t" x="578" y="93">Evidence — code-truth · insight</text>
+        <text class="sv-s" x="578" y="109">CODE_TRUTH_REPORT · INSIGHT_REPORT</text>
+
+        <rect class="sv-side" x="560" y="240" width="290" height="64" rx="9"></rect>
+        <text class="sv-n" x="578" y="262">ON DEMAND</text>
+        <text class="sv-t" x="578" y="279">Attention — attention-agent</text>
+        <text class="sv-s" x="578" y="295">ATTENTION_SPEC.md</text>
+
+        <rect class="sv-side" x="560" y="340" width="290" height="64" rx="9"></rect>
+        <text class="sv-n" x="578" y="362">ON DEMAND</text>
+        <text class="sv-t" x="578" y="379">Comms — comms-agent</text>
+        <text class="sv-s" x="578" y="395">COMMS_SPEC.md</text>
+
+        <rect class="sv-side" x="560" y="480" width="290" height="64" rx="9"></rect>
+        <text class="sv-n" x="578" y="502">ON DEMAND</text>
+        <text class="sv-t" x="578" y="519">Terminology — language-agent</text>
+        <text class="sv-s" x="578" y="535">TERM_RULING · GLOSSARY proposal</text>
+
+        <rect class="sv-side" x="560" y="820" width="290" height="64" rx="9"></rect>
+        <text class="sv-n" x="578" y="842">ON DEMAND</text>
+        <text class="sv-t" x="578" y="859">Measurement — measurement-agent</text>
+        <text class="sv-s" x="578" y="875">MEASUREMENT_SPEC.md</text>
+
+        <rect class="sv-side" x="560" y="982" width="290" height="64" rx="9"></rect>
+        <text class="sv-n" x="578" y="1004">AFTER THE RUN</text>
+        <text class="sv-t" x="578" y="1021">DS stewardship — ds-steward-agent</text>
+        <text class="sv-s" x="578" y="1037">amendment / ruling / registry drafts</text>
+      </g>
+
+      <!-- side edges -->
+      <g style="color: var(--ink-faint);">
+        <path class="sv-edge" d="M560,87 C480,87 460,85 381,85" marker-end="url(#ah)"></path>
+        <text class="sv-lab" x="468" y="76" text-anchor="middle">grounds intake</text>
+
+        <path class="sv-edge" d="M560,272 C480,272 458,264 381,260" marker-end="url(#ah)"></path>
+        <text class="sv-lab" x="470" y="254" text-anchor="middle">rules attention slots</text>
+
+        <line class="sv-edge" x1="705" y1="340" x2="705" y2="310" marker-end="url(#ah)"></line>
+        <text class="sv-lab" x="714" y="328">consumes rulings</text>
+
+        <path class="sv-edge" d="M560,378 C470,378 450,480 381,506" marker-end="url(#ah)"></path>
+        <text class="sv-lab" x="447" y="428" text-anchor="middle">feeds spec drafts</text>
+
+        <path class="sv-edge" d="M560,512 C480,512 455,566 381,586" marker-end="url(#ah)"></path>
+        <text class="sv-lab" x="460" y="530" text-anchor="middle">glossary locks first</text>
+
+        <path class="sv-edge" d="M560,852 C480,852 450,896 381,910" marker-end="url(#ah)"></path>
+        <text class="sv-lab" x="455" y="848" text-anchor="middle">required before QA</text>
+
+        <path class="sv-edge-dash" d="M375,1003 C450,1003 480,1006 552,1010" marker-end="url(#ah)"></path>
+        <text class="sv-lab" x="462" y="994" text-anchor="middle">GAP / ST- flags route out</text>
+      </g>
+    </svg>
+    <figcaption>The spine is a full run. Skip rules scope it: a pure copy change runs stages 7–9 only (plus a stage-6 amendment draft if the specs change); a new screen inside an existing journey starts at stage 3; an "is this Wiom?" question goes straight to wioms-way. Re-running any stage marks everything downstream STALE until re-run.</figcaption>
+  </figure>
+
+  <h3>What each stage consumes and produces</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>#</th><th>Stage · agent</th><th>Consumes</th><th>Produces</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>Persona</b> · <span class="mono">persona-brief</span> <span class="chip">skill · in-flow</span></td><td>Problem statement, CSP Persona doc</td><td><span class="mono">PERSONA_BRIEF.md</span> — every claim sourced or marked assumption</td></tr>
+      <tr><td>2</td><td><b>Journey</b> · <span class="mono">journey-agent</span></td><td>Persona Brief</td><td><span class="mono">JOURNEY_MAP.md</span> — screens, flow graph, full state space, no dead ends</td></tr>
+      <tr><td>3</td><td><b>Hierarchy</b> · <span class="mono">hierarchy-agent</span></td><td>Journey Map + Persona Brief</td><td><span class="mono">SCREEN_HIERARCHY.md</span> — ordered content slots, intent only, never copy</td></tr>
+      <tr><td>4</td><td><b>UI elements</b> · <span class="mono">ui-elements-agent</span></td><td>Screen Hierarchy + Journey Map</td><td><span class="mono">COMPONENT_SPEC.md</span> — DS component/variant/token per slot, containers, GAPs</td></tr>
+      <tr><td>5</td><td><b>Motion</b> · <span class="mono">wiom-motion §9</span> <span class="chip">skill · in-flow</span></td><td>Journey Map + Hierarchy + Component Spec</td><td><span class="mono">MOTION_SPEC.md</span> — every edge and state change, doctrine tokens only</td></tr>
+      <tr><td>6</td><td><b>Spec drafts</b> · <span class="mono">spec-author-agent</span></td><td>All stage 2–5 outputs (+ attention/comms specs)</td><td><span class="mono">VS_DRAFT</span> + <span class="mono">SC_DRAFT</span> + <span class="mono">MODULE_TEMPLATE_DRAFT</span> + <span class="mono">SLOT_KEY_MAP</span></td></tr>
+      <tr><td>⏸</td><td colspan="3"><span class="chip lockc">HUMAN LOCK</span> &nbsp;People review and lock the three SoTs. The run plan reads <span class="mono">PAUSED AT STAGE 7</span> until they do.</td></tr>
+      <tr><td>7</td><td><b>Copy</b> · <span class="mono">copy-agent</span> <span class="chip lockc">operator-run</span></td><td>Locked SC + VS + Module Template</td><td><span class="mono">OUTPUT.md</span> + <span class="mono">LOG.md</span> — resolved Hindi strings, PCs, overrides</td></tr>
+      <tr><td>8</td><td><b>Values</b> · <span class="mono">wioms-way</span> <span class="chip lockc">operator-run</span></td><td>Draft package</td><td><span class="mono">WIOMS_WAY_SCORECARD.md</span> — 7-pillar verdict, W- flags routed to owners</td></tr>
+      <tr><td>9</td><td><b>QA</b> · <span class="mono">design-qa-agent</span></td><td>Draft package + all files + run plan</td><td><span class="mono">QA_REPORT.md</span> — <span class="chip okc">SHIP</span> or <span class="chip holdc">HOLD</span>, every finding citing written authority</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="ondemand">
+  <div class="h2-row"><span class="h2-num">03</span><h2>On-demand lanes</h2></div>
+  <div class="kid"><span class="kk">For a 10-year-old</span>Some helpers aren’t needed every day — the way you only call the electrician when a light breaks. The word-expert, the “which bell may ring” judge, the message-writer, the measurer, and the two detectives join only when a problem needs exactly them.</div>
+  <p>Six lanes are not numbered stages — they attach to a run when the problem calls for them, and their flags enter the same ledger as everyone else's.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Lane</th><th>Attaches when…</th><th>Position in the run</th></tr></thead>
+    <tbody>
+      <tr><td><span class="mono">code-truth-agent</span><br><span class="mono">insight-agent</span></td><td>The problem builds on existing code or on claims about what happened (funnels, VoC)</td><td>Stage 0 — evidence reports ground the intake and every later stage</td></tr>
+      <tr><td><span class="mono">attention-agent</span></td><td>The design wants any interrupting surface: bell, banner, FPN, push, CT in-app, home card</td><td>Before comms, and before hierarchy places any attention slot</td></tr>
+      <tr><td><span class="mono">comms-agent</span></td><td>The journey sends out-of-app messages</td><td>After attention rulings; its spec feeds stage 6</td></tr>
+      <tr><td><span class="mono">language-agent</span></td><td>A term question arises, at any point</td><td>Glossary change proposals must be human-locked before stage 7</td></tr>
+      <tr><td><span class="mono">measurement-agent</span></td><td>The run changes a funnel or claims a success metric</td><td><span class="mono">MEASUREMENT_SPEC.md</span> must exist before stage 9 QA</td></tr>
+      <tr><td><span class="mono">ds-steward-agent</span></td><td>A run leaves GAP flags or implementation clarifications behind</td><td>After the run — drafts DS amendments and rulings for human lock</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="catalog">
+  <div class="h2-row"><span class="h2-num">04</span><h2>Agent catalog</h2></div>
+  <div class="kid"><span class="kk">For a 10-year-old</span>These are the helpers’ trading cards — one each. Every card shows the one thing that helper does, what they take in, what they hand back, and the things they are never allowed to touch.</div>
+  <p>Nineteen agents in six groups. Each card states the lane, the contract, and the boundaries the agent may never cross.</p>
+
+  <div class="group-label">Orchestration</div>
+  <div class="cards">
+    <div class="card lane-pipe">
+      <div class="card-head"><span class="name">design-run</span><span class="chip brand">skill</span><span class="chip">O-</span></div>
+      <p class="owns">Owns <b>sequencing, hand-offs, assembly</b> — and makes zero design decisions.</p>
+      <dl>
+        <dt>In</dt><dd>A problem statement</dd>
+        <dt>Out</dt><dd><span class="mono">DESIGN_RUN_PLAN.md</span> · draft + final <span class="mono">DESIGN_PACKAGE.md</span></dd>
+        <dt>Method</dt><dd>The operator loads this skill and IS the orchestrator: launches agent lanes directly, applies skill lanes in-flow, keeps the plan + ledger. Gates only on "file exists + flags recorded".</dd>
+      </dl>
+      <div class="never"><b>Never</b> — authors persona facts, screens, slots, components, strings, verdicts, or findings; never simulates a specialist's output.</div>
+    </div>
+  </div>
+
+  <div class="group-label">Pipeline lanes · stages 1–6</div>
+  <div class="cards">
+    <div class="card lane-pipe">
+      <div class="card-head"><span class="name">persona-brief</span><span class="chip brand">skill</span><span class="chip">P-</span></div>
+      <p class="owns">Owns <b>WHO</b>: the user, their moment, device, literacy, fears, motivations.</p>
+      <dl>
+        <dt>In</dt><dd>Problem statement + the audience’s persona doc: CSP (pinned, still missing) · CUSTOMER (Ramesh &amp; Sunil canon, added Aug 31) · technician (none yet)</dd>
+        <dt>Out</dt><dd><span class="mono">PERSONA_BRIEF.md</span></dd>
+        <dt>Law</dt><dd>Every claim tagged [SOURCE] or [ASSUMPTION]; assumptions listed for human confirmation.</dd>
+      </dl>
+      <div class="never"><b>Never</b> — proposes screens, flows, copy, or components. Facts, not features.</div>
+    </div>
+    <div class="card lane-pipe">
+      <div class="card-head"><span class="name">journey-agent</span><span class="chip">J-</span></div>
+      <p class="owns">Owns <b>CROSS-SCREEN</b>: which screens and states exist, and how they connect.</p>
+      <dl>
+        <dt>In</dt><dd>Persona Brief + schema-driven rendering law</dd>
+        <dt>Out</dt><dd><span class="mono">JOURNEY_MAP.md</span></dd>
+        <dt>Law</dt><dd>Full state space or N/A-with-reason; no dead ends; screens must earn existence; attention-surface entry points need a ruling.</dd>
+      </dl>
+      <div class="never"><b>Never</b> — orders content within a screen, names a container, writes strings, specs motion.</div>
+    </div>
+    <div class="card lane-pipe">
+      <div class="card-head"><span class="name">hierarchy-agent</span><span class="chip">H-</span></div>
+      <p class="owns">Owns <b>WITHIN-SCREEN</b>: which content slots exist and in what order.</p>
+      <dl>
+        <dt>In</dt><dd>Journey Map + Persona Brief</dd>
+        <dt>Out</dt><dd><span class="mono">SCREEN_HIERARCHY.md</span></dd>
+        <dt>Law</dt><dd>F-pattern; Headline → Support → Benefit → CTA; one primary action; benefit before ask; fold budget on a 360×720 frame.</dd>
+      </dl>
+      <div class="never"><b>Never</b> — writes user-facing strings (slots carry intent), picks components, adds or removes screens.</div>
+    </div>
+    <div class="card lane-pipe">
+      <div class="card-head"><span class="name">ui-elements-agent</span><span class="chip">U- · GAP</span></div>
+      <p class="owns">Owns <b>REALIZATION</b>: which DS component, variant, and tokens give each slot its body — and each surface's container.</p>
+      <dl>
+        <dt>In</dt><dd>Screen Hierarchy + Journey Map</dd>
+        <dt>Out</dt><dd><span class="mono">COMPONENT_SPEC.md</span></dd>
+        <dt>Law</dt><dd>Loads the 17 design-system skills; tokens by name only; flag-don't-invent; containers per DS decision tables (incl. overlay-above-NavHost).</dd>
+      </dl>
+      <div class="never"><b>Never</b> — reorders slots, writes copy, writes code, invents a component (GAPs route to ds-steward).</div>
+    </div>
+    <div class="card lane-pipe">
+      <div class="card-head"><span class="name">wiom-motion §9</span><span class="chip brand">skill</span><span class="chip">M- · DB</span></div>
+      <p class="owns">Owns <b>HOW IT MOVES</b>: transition + duration + easing for every screen change and state change.</p>
+      <dl>
+        <dt>In</dt><dd>Journey Map + Hierarchy + Component Spec</dd>
+        <dt>Out</dt><dd><span class="mono">MOTION_SPEC.md</span></dd>
+        <dt>Law</dt><dd>wiom-motion doctrine v1.0 (locked) — tokens and idioms only; component-internal motion deferred to the component's own skill.</dd>
+      </dl>
+      <div class="never"><b>Never</b> — invents a duration or easing, resolves an OPEN doctrine item, changes screens or containers.</div>
+    </div>
+    <div class="card lane-pipe">
+      <div class="card-head"><span class="name">spec-author-agent</span><span class="chip">SA-</span></div>
+      <p class="owns">Owns <b>SoT DRAFTING</b>: Visual Spec + Surface Contract (§1–§4) + Module Template + slot→key map, drafted for human lock.</p>
+      <dl>
+        <dt>In</dt><dd>Stage 2–5 outputs (+ attention/comms specs)</dd>
+        <dt>Out</dt><dd>Four DRAFT-stamped files incl. <span class="mono">SLOT_KEY_MAP.md</span></dd>
+        <dt>Law</dt><dd>Keys, never values; mints keys (copy-agent explicitly does not); register-hints carry register class only; amendment mode for locked specs.</dd>
+      </dl>
+      <div class="never"><b>Never</b> — locks anything, writes a Devanagari value, invents a backend field.</div>
+    </div>
+  </div>
+
+  <div class="group-label">Governed copy · stage 7</div>
+  <div class="cards">
+    <div class="card lane-lockd">
+      <div class="card-head"><span class="name">copy-agent</span><span class="chip">PC</span><span class="chip lockc">operator-run</span></div>
+      <p class="owns">Owns <b>THE EXACT HINDI STRING</b> for each label key — CSP surfaces plus the comms-copy class (customer-read artifacts, partner messages), the register chosen by each key’s audience label.</p>
+      <dl>
+        <dt>In</dt><dd>Locked SC + VS + Module Template</dd>
+        <dt>Out</dt><dd><span class="mono">OUTPUT.md</span> + <span class="mono">LOG.md</span></dd>
+        <dt>Law</dt><dd>Two registers (CSP + CUSTOMER) selected by audience label · terminology lock · CSP English whitelist {NetBox, UPI, OTP} · comprehension tests per register · 37 conformance checks · a Ship Conditions section carrying the W-10 wioms-way pass · raises PCs instead of guessing.</dd>
+      </dl>
+      <div class="never"><b>Never</b> — invents keys, runs without locked SoTs, accepts a wioms-way rewrite as final. Its register outranks all others on CSP strings.</div>
+    </div>
+  </div>
+
+  <div class="group-label">On-demand lanes</div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-head"><span class="name">language-agent</span><span class="chip">L-</span></div>
+      <p class="owns">Owns <b>WHICH TERM</b>: app-wide vocabulary, one word = one meaning.</p>
+      <dl>
+        <dt>In</dt><dd>A term question, or a scope to audit</dd>
+        <dt>Out</dt><dd><span class="mono">TERM_RULING</span> · <span class="mono">TERM_AUDIT</span> · <span class="mono">GLOSSARY_CHANGE_PROPOSAL</span></dd>
+        <dt>Law</dt><dd>Glossary first; rulings bind copy-agent only once glossary-locked; it authors glossary skill-text diffs.</dd>
+      </dl>
+      <div class="never"><b>Never</b> — composes full strings, edits the glossary itself (humans lock).</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="name">attention-agent</span><span class="chip">AT-</span></div>
+      <p class="owns">Owns <b>WHICH SURFACE INTERRUPTS</b>: bell vs banner vs FPN vs push vs in-app vs card, with intensity, precedence, dismissal, suppression.</p>
+      <dl>
+        <dt>In</dt><dd>The event/message inventory</dd>
+        <dt>Out</dt><dd><span class="mono">ATTENTION_SPEC.md</span></dd>
+        <dt>Law</dt><dd>Rules only from the locked doctrines: UAF v1.5, Banner Spec v1.1, Escalation Doctrine v1.1, CT in-app plan. Every banner passes the removal test.</dd>
+      </dl>
+      <div class="never"><b>Never</b> — writes message content or cadence, escalates intensity without a cited doctrine condition.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="name">comms-agent</span><span class="chip">CM-</span></div>
+      <p class="owns">Owns <b>OUT-OF-APP MESSAGES</b>: the state→message ladder across push, SMS, WhatsApp, CleverTap.</p>
+      <dl>
+        <dt>In</dt><dd>Journey Map + Persona Brief + attention rulings</dd>
+        <dt>Out</dt><dd><span class="mono">COMMS_SPEC.md</span></dd>
+        <dt>Law</dt><dd>Every message has a trigger state, audience, expiry, deep-link contract; sequences declare stop conditions; lock-screen privacy.</dd>
+      </dl>
+      <div class="never"><b>Never</b> — picks a channel (attention's ruling), finalizes Hindi strings (flagged <span class="mono">CM-STRINGS</span> until a comms-copy lane exists).</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="name">measurement-agent</span><span class="chip">ME-</span></div>
+      <p class="owns">Owns <b>WHAT PROVES IT</b>: funnels, event contracts, comprehension gates, instrument-before-ship.</p>
+      <dl>
+        <dt>In</dt><dd>Journey Map + Comms Spec + success criteria</dd>
+        <dt>Out</dt><dd><span class="mono">MEASUREMENT_SPEC.md</span></dd>
+        <dt>Law</dt><dd>Registry naming conventions; every metric has a denominator; Samajh Funnel gates; events verified to actually fire.</dd>
+      </dl>
+      <div class="never"><b>Never</b> — analyzes results, implements tracking, bends the design to be measurable.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="name">code-truth-agent</span><span class="chip">CD-</span></div>
+      <p class="owns">Owns <b>WHAT THE CODE DOES</b>: read-only forensics before design builds on assumptions.</p>
+      <dl>
+        <dt>In</dt><dd>A feasibility question, branches to compare</dd>
+        <dt>Out</dt><dd><span class="mono">CODE_TRUTH_REPORT.md</span></dd>
+        <dt>Law</dt><dd>Every claim CONFIRMED / REFUTED / DORMANT / UNVERIFIED with file:line; absences list the searches run.</dd>
+      </dl>
+      <div class="never"><b>Never</b> — offers a design opinion, recommends a merge, fixes anything.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="name">insight-agent</span><span class="chip">VI-</span></div>
+      <p class="owns">Owns <b>WHAT HAPPENED</b>: VoC, tickets, funnel exports, post-launch numbers → design-actionable findings.</p>
+      <dl>
+        <dt>In</dt><dd>A question + the data sources</dd>
+        <dt>Out</dt><dd><span class="mono">INSIGHT_REPORT.md</span></dd>
+        <dt>Law</dt><dd>Directional classification; every number carries denominator, window, source; blind spots stated loudly.</dd>
+      </dl>
+      <div class="never"><b>Never</b> — designs the fix, defines new instrumentation, compiles personal data.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="name">ds-steward-agent</span><span class="chip">ST-</span></div>
+      <p class="owns">Owns <b>DS UPKEEP</b>: folding clarifications into skill text, token-conflict rulings, registry updates.</p>
+      <dl>
+        <dt>In</dt><dd>Implementation ambiguities, GAP flags, conflicts</dd>
+        <dt>Out</dt><dd>DRAFT-stamped amendment / ruling / registry proposals</dd>
+        <dt>Law</dt><dd>Both sides quoted verbatim; blast radius shown; every proposal names its human owner.</dd>
+      </dl>
+      <div class="never"><b>Never</b> — edits canon in place, touches the glossary (language-agent's channel).</div>
+    </div>
+  </div>
+
+  <div class="group-label">Verdict lanes</div>
+  <div class="cards">
+    <div class="card lane-verd">
+      <div class="card-head"><span class="name">wioms-way</span><span class="chip">W-</span><span class="chip lockc">operator-run</span></div>
+      <p class="owns">Owns <b>THE VALUES VERDICT</b>: the 7-pillar litmus — Hindi-first, warmth, trust-first, benefit-first, no-blame, positivity, family-centric.</p>
+      <dl>
+        <dt>In</dt><dd>Anything — in a run, the draft package</dd>
+        <dt>Out</dt><dd><span class="mono">WIOMS_WAY_SCORECARD.md</span></dd>
+        <dt>Law</dt><dd>Scores every pillar and supplies the rewrite — but rewrites are proposals routed to the owning lane, never final strings on governed surfaces.</dd>
+      </dl>
+      <div class="never"><b>Never</b> — overrides copy-agent's register on CSP strings, applies its own layout/token opinions (routed as W- flags).</div>
+    </div>
+    <div class="card lane-verd">
+      <div class="card-head"><span class="name">design-qa-agent</span><span class="chip">F- / X-</span></div>
+      <p class="owns">Owns <b>VERIFICATION</b>: mechanical conformance of the whole package, closed citation authority.</p>
+      <dl>
+        <dt>In</dt><dd>The full run directory</dd>
+        <dt>Out</dt><dd><span class="mono">QA_REPORT.md</span> — SHIP / HOLD</dd>
+        <dt>Law</dt><dd>Per-stage format checks (F-series) + cross-stage consistency (X-series); every finding cites the closed list; any open S1 → HOLD, no exceptions.</dd>
+      </dl>
+      <div class="never"><b>Never</b> — fixes anything, judges taste (routes it to wioms-way), cites a pillar as authority.</div>
+    </div>
+  </div>
+
+  <div class="group-label">Build side · downstream of design</div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-head"><span class="name">figma-analyst</span></div>
+      <p class="owns">Owns <b>FIGMA-VS-CODE GAP ANALYSIS</b> — read-only; produces an implementation checklist once a Figma file exists.</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="name">ui-builder</span></div>
+      <p class="owns">Owns <b>UI CODE</b> — builds components and screens from the Component Spec + copy OUTPUT, auto-discovering the repo's skills; Figma generation runs operator-side via the wiom-figma skill.</p>
+    </div>
+  </div>
+</section>
+
+<section id="flags">
+  <div class="h2-row"><span class="h2-num">05</span><h2>The flag ledger</h2></div>
+  <div class="kid"><span class="kk">For a 10-year-old</span>The sticky notes! When a helper is missing an ingredient or an answer, they don’t guess — they write a note signed with their initials (P-, J-, H-…) and pin it to the big board. At the end, the inspector counts every single note and checks that not one was quietly thrown away.</div>
+  <p>Ambiguity travels as a prefixed flag, owned by exactly one lane. The design-run operator collects every flag into the package's Open Flags table, and QA's X5 check fails the run if any flag was silently dropped.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Prefix</th><th>Raised by</th><th>Means</th></tr></thead>
+    <tbody>
+      <tr><td><span class="chip">P-</span></td><td>persona-brief lane (skill)</td><td>Missing persona doc, source conflict, segment ambiguity</td></tr>
+      <tr><td><span class="chip">J-</span></td><td>journey-agent</td><td>Unclear trigger, missing backend state, unruled entry surface, no schema doc</td></tr>
+      <tr><td><span class="chip">H-</span></td><td>hierarchy-agent</td><td>Screen overloaded (bounced to journey), fear with no owning slot</td></tr>
+      <tr><td><span class="chip">U- · GAP</span></td><td>ui-elements-agent</td><td>Doctrine conflict · missing component/variant/token/icon (GAPs route to ds-steward)</td></tr>
+      <tr><td><span class="chip">M- · DB</span></td><td>wiom-motion lane (skill) · doctrine backlog</td><td>Open doctrine item, missing motion token · shipped divergence in the defect backlog</td></tr>
+      <tr><td><span class="chip">SA-</span></td><td>spec-author-agent</td><td>Missing upstream decision, endpoint needed, renderer conflict</td></tr>
+      <tr><td><span class="chip">PC</span></td><td>copy-agent</td><td>Pending clarification — SC meaning unclear; never guessed</td></tr>
+      <tr><td><span class="chip">L-</span></td><td>language-agent</td><td>Glossary conflict, unvalidated term, comprehension concern</td></tr>
+      <tr><td><span class="chip">AT-</span></td><td>attention-agent</td><td>No doctrine covers the event, doctrines disagree, surface over budget</td></tr>
+      <tr><td><span class="chip">CM-</span></td><td>comms-agent</td><td>Strings need an owner, channel unruled, deep link unverified, matrix conflict</td></tr>
+      <tr><td><span class="chip">ME-</span></td><td>measurement-agent</td><td>Event truth unverified, cohort undefinable, calendar collision</td></tr>
+      <tr><td><span class="chip">CD-</span></td><td>code-truth-agent</td><td>Truth unverifiable, only stale copies available</td></tr>
+      <tr><td><span class="chip">VI-</span></td><td>insight-agent</td><td>Source needs access, metric rests on unverified event, sample too small</td></tr>
+      <tr><td><span class="chip">ST-</span></td><td>ds-steward-agent</td><td>Phantom doctrine cited, conflict awaiting a ruling</td></tr>
+      <tr><td><span class="chip">W-</span></td><td>wioms-way scorecard</td><td>Pillar concern routed to the owning lane for re-run</td></tr>
+      <tr><td><span class="chip">O-</span></td><td>design-run operator</td><td>Scope holes — e.g. <span class="mono">O-NO-COPY-LANE</span> on non-CSP runs</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="doctrine">
+  <div class="h2-row"><span class="h2-num">06</span><h2>Doctrines &amp; locks</h2></div>
+  <div class="kid"><span class="kk">For a 10-year-old</span>These are the rulebooks on the kitchen shelf. Helpers follow the books — they never scribble in them. Only the grown-up who owns a book may change it, and a helper can only suggest a change on a separate slip of paper.</div>
+  <p>Agents don't have opinions; they enforce written doctrine. These are the canonical sources, each with a human lock-holder.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Doctrine</th><th>Status</th><th>Enforced by</th></tr></thead>
+    <tbody>
+      <tr><td><b>Capability-not-affordance</b> — post-acceptance cancellation is never promoted, reminded, or benefit-framed</td><td><span class="chip okc">Constitution v2.2</span></td><td>hierarchy · copy · attention · comms · design-qa</td></tr>
+      <tr><td><b>Audience-scoped terminology</b> — CSP/technician say रिन्यूअल, customer surfaces say रिचार्ज (glossary Usage Rule 7)</td><td><span class="chip okc">Locked Aug 27</span></td><td>language-agent · copy-agent</td></tr>
+      <tr><td><b>Wiom Design System</b> — 17 skills: foundations, compose-layout rules, 15 components</td><td><span class="chip okc">V2 live</span></td><td>ui-elements-agent · ui-builder · design-qa</td></tr>
+      <tr><td><b>wiom-motion</b> — motion tokens, page/surface/idiom rules, rulings ledger, defect backlog DB-1…9</td><td><span class="chip okc">v1.0 locked</span></td><td>motion lane (wiom-motion §9) · design-qa</td></tr>
+      <tr><td><b>Unified Attention Framework</b> + backend contract — admission rules per surface</td><td><span class="chip okc">v1.5</span></td><td rowspan="3">attention-agent</td></tr>
+      <tr><td><b>Banner System Spec</b> — precedence ranking, banner-guard removal test</td><td><span class="chip okc">v1.1 locked</span></td></tr>
+      <tr><td><b>Escalation Doctrine</b> — A0–A5 intensity ladder (Policy Spec deliberately unlocked)</td><td><span class="chip okc">v1.1 locked</span></td></tr>
+      <tr><td><b>Copy governance</b> — surface patterns, tone register, terminology lock, conformance checks</td><td><span class="chip okc">Locked per module</span></td><td>copy-agent</td></tr>
+      <tr><td><b>Glossary</b> — 140+ English→Hindi terms with usage rules (in wiom-design-ux)</td><td><span class="chip lockc">Human-locked, evolving</span></td><td>language-agent · copy-agent</td></tr>
+      <tr><td><b>SC / VS format</b> — §1 response JSON · §2 key registry · §3 invariants · §4 assertions; ~15 locked precedents</td><td><span class="chip okc">Shipped convention</span></td><td>spec-author-agent · design-qa</td></tr>
+      <tr><td><b>Schema-driven rendering law</b> — the app renders schema+data; no client-side logic, no hardcoded states</td><td><span class="chip okc">Constitutional</span></td><td>journey · spec-author · code-truth</td></tr>
+      <tr><td><b>Event registry conventions</b> — 269 constants, rename annotations (no standalone naming spec yet)</td><td><span class="chip lockc">Convention-in-code</span></td><td>measurement-agent</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="run">
+  <div class="h2-row"><span class="h2-num">07</span><h2>A worked run</h2></div>
+  <div class="kid"><span class="kk">For a 10-year-old</span>This isn’t pretend — the kitchen really cooked its first full meal, start to finish. Tap each step to see what each helper actually did.</div>
+  <p class="muted">"A CSP partner must return a faulty NetBox" — how the problem travels the system. Expand any step. And this is no longer hypothetical: the pipeline’s first real run (a renewal success page + shareable रसीद) completed the full cycle — 43 Hindi strings resolved under both registers, verdicts <span class="chip okc">यह Wiom है</span> + <span class="chip okc">SHIP</span>.</p>
+
+  <details class="step"><summary><span class="n">STAGE 0</span><b>Evidence</b><span class="out">CODE_TRUTH_REPORT · INSIGHT_REPORT</span></summary>
+    <div class="body"><p>code-truth-agent confirms what the return flow already does in code — which pickup states exist, whether the return deep link is wired, which events actually fire. insight-agent mines tickets: why do returns stall today, where does the current funnel bleed. Both reports carry citations, zero opinions.</p></div>
+  </details>
+  <details class="step"><summary><span class="n">STAGE 1</span><b>Persona</b><span class="out">PERSONA_BRIEF.md</span></summary>
+    <div class="body"><p>Who is returning the box, and in what moment — the partner with a customer standing in front of them, fearing blame for a device fault and money stuck in limbo. Every fear on its own line; each must find an owner downstream.</p></div>
+  </details>
+  <details class="step"><summary><span class="n">STAGE 2</span><b>Journey</b><span class="out">JOURNEY_MAP.md</span></summary>
+    <div class="body"><p>The screens and states: entry from the task list, fault confirmation, pickup scheduling, handover, wallet settlement. Every state — loading, error, blocked, offline — reaches an exit; money-failure states reach a human. Renderer notes flag anything the server schema can't drive.</p></div>
+  </details>
+  <details class="step"><summary><span class="n">STAGE 3</span><b>Hierarchy</b><span class="out">SCREEN_HIERARCHY.md</span></summary>
+    <div class="body"><p>Per screen: ordered slots with intent — the reassurance slot ("money is safe, refund automatic") placed above the fold on the settlement screen, one primary action per screen. Intent in English, never copy.</p></div>
+  </details>
+  <details class="step"><summary><span class="n">STAGE 4</span><b>UI elements</b><span class="out">COMPONENT_SPEC.md</span></summary>
+    <div class="body"><p>Each slot maps to a DS component and tokens: the pickup slot picker is a bottom sheet (&gt;4 options), the fault confirmation a dialog (commit moment), settlement outcome never a toast. A missing "return receipt card" becomes a GAP routed to ds-steward.</p></div>
+  </details>
+  <details class="step"><summary><span class="n">STAGE 5</span><b>Motion</b><span class="out">MOTION_SPEC.md</span></summary>
+    <div class="body"><p>Every edge gets its token: page cross-fades at <span class="mono">motion.page</span>, the wizard steps use the directional slide idiom, settlement success uses the calm confirmation motif — celebration is banned on money surfaces.</p></div>
+  </details>
+  <details class="step"><summary><span class="n">STAGE 6</span><b>Spec drafts</b><span class="out">VS + SC + MT + SLOT_KEY_MAP</span></summary>
+    <div class="body"><p>spec-author converts stages 2–5 into the Visual Spec, Surface Contract (§1 response JSON grouped by CSP question, §2 label keys with intents — no Hindi values), Module Template, and the slot→key map. All four stamped DRAFT.</p></div>
+  </details>
+  <details class="step"><summary><span class="n">⏸ LOCK</span><b>Humans lock the SoTs</b><span class="out">run paused</span></summary>
+    <div class="body"><p>Ashish and the backend owner review the drafts, resolve SA- flags, and lock. Any glossary change (say, the term for "handover") must lock first via language-agent's proposal. The run plan reads PAUSED AT STAGE 7 until then.</p></div>
+  </details>
+  <details class="step"><summary><span class="n">STAGE 7</span><b>Copy</b><span class="out">OUTPUT.md + LOG.md</span></summary>
+    <div class="body"><p>The operator runs copy-agent interactively on the locked SoTs. Every label key resolves to its Hindi string under the full governance machinery; unclear meanings become PCs, never guesses.</p></div>
+  </details>
+  <details class="step"><summary><span class="n">STAGE 8</span><b>Values</b><span class="out">WIOMS_WAY_SCORECARD.md</span></summary>
+    <div class="body"><p>wioms-way scores the draft package against the 7 pillars. A "this settlement screen doesn't reassure enough" concern becomes a W- flag to hierarchy-agent; a string rewrite suggestion becomes a PC for a copy re-run — never a direct change.</p></div>
+  </details>
+  <details class="step"><summary><span class="n">STAGE 9</span><b>QA</b><span class="out">QA_REPORT.md</span></summary>
+    <div class="body"><p>design-qa runs every F- and X-check: screens match across files, every fear has an owning slot, every slot a component, every label key resolved or flagged, every flag in the ledger. Any open S1 → HOLD. Then the design-run operator assembles the final package, and the build side takes over: ui-builder implements from the Component Spec + OUTPUT.md.</p></div>
+  </details>
+</section>
+
+<section id="holes">
+  <div class="h2-row"><span class="h2-num">08</span><h2>Declared holes &amp; held candidates</h2></div>
+  <div class="kid"><span class="kk">For a 10-year-old</span>A good team says out loud what it doesn’t have yet instead of hiding it. This is our out-loud list.</div>
+  <p>The system prefers a declared hole to a silent one. These are on the record:</p>
+  <ul class="holes">
+    <li><b>Comms strings — CLOSED Aug 31:</b> copy-agent v1.1 now owns the comms-copy class (customer-read + partner-message surfaces) under a CUSTOMER register with the W-10 wioms-way pass before ship. The original hole for the record: <b>comms strings had no governed owner</b> — every push/SMS/WhatsApp string is flagged <span class="mono">CM-STRINGS</span> until a comms-copy lane exists (to be scoped by surface against copy-agent, with the same register machinery).</li>
+    <li><b>Non-CSP apps have no copy lane</b> — customer/technician-app runs raise <span class="mono">O-NO-COPY-LANE</span>.</li>
+    <li><b>The shared context files are empty</b> — builder-documents' <span class="mono">context/</span> (personas, company context, terminology) was 0 bytes; user-personas.md is now FILLED (customer personas Ramesh &amp; Sunil, Aug 31) — company context and terminology remain empty.</li>
+    <li><b>The charter skill doesn't exist yet</b> — Builder Mode gates everything on a signed charter; the promised outline is pending. charter-agent is held until it lands.</li>
+    <li><b>Held candidates</b> — accessibility-agent, figma-agent (the wiom-figma skill suffices), illustration-direction, and the story/proposal-page craft (a skill, not an agent). The comms-copy lane left this list Aug 31 — it landed inside copy-agent.</li>
+  </ul>
+  <footer>
+    <span>Agents: <a href="https://github.com/wiom-tech/wiom-builder-documents/tree/main/agents">wiom-builder-documents/agents</a></span>
+    <span>Design system: <a href="https://github.com/abhishekgarg-wiom/wiom-design-system">wiom-design-system</a></span>
+    <span>Built Aug 26–28, 2026 · roster v4.1 — copy-agent v1.1 (comms-copy class) · customer personas · explain-like-I’m-10 mode</span>
+  </footer>
+</section>
+</main>
+</div>
+<button class="eli10-toggle" type="button" aria-pressed="false"><span class="lbl">Explain like I’m 10</span></button>
+<script>
+(function () {
+  var btn = document.querySelector('.eli10-toggle');
+  function set(on) {
+    document.body.classList.toggle('eli10', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.querySelector('.lbl').textContent = on ? 'Back to full detail' : 'Explain like I\u2019m 10';
+    try { localStorage.setItem('lanes-eli10', on ? '1' : '0'); } catch (e) {}
+  }
+  var on = false;
+  try { on = localStorage.getItem('lanes-eli10') === '1'; } catch (e) {}
+  set(on);
+  btn.addEventListener('click', function () { set(!document.body.classList.contains('eli10')); });
+})();
+(function () {
+  var btns = document.querySelectorAll('.stat[data-panel]');
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var panel = document.getElementById(b.getAttribute('data-panel'));
+      var wasOpen = panel.classList.contains('open');
+      document.querySelectorAll('.stat-panel.open').forEach(function (x) { x.classList.remove('open'); });
+      btns.forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
+      if (!wasOpen) { panel.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
+    });
+  });
+})();
+</script>
