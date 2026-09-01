@@ -175,7 +175,9 @@ A three-column table: the item · what it needs · who will get it. It lists eve
 
 **A charter may open with no number**, and often should. Write what you know and how you know it, say plainly that the number does not exist yet, and make getting it the first bet. What is not allowed is a number nobody can pull, quoted as though it were real.
 
-**Exactly one output metric, and its subject is a person or a household.** Not a screen, not a ticket, not a step. "Households that recharge before expiry, weekly" is an output metric. "Reminder open rate" is not.
+**Exactly one output metric, and it counts an outcome rather than an activity.** Usually its subject is a person or a household — that is the form to reach for first, because it keeps the charter pointed at someone. "Households that recharge before expiry, weekly" is an output metric; "reminder open rate" is not.
+
+**Where the subject is not a person, the same test still applies:** is this the result someone gets, or the work we did? "Faults resolved within 48 hours" counts a result and is a fair output metric, even though its subject is a fault. "Visits completed" counts our activity and is not. **A metric whose subject is not a person carries one risk worth naming in §2:** it can improve while the people behind it do not, if the easy cases move and the hard ones do not. Say who could be left behind, and put a guardrail or an integrity check under it.
 
 **One guardrail.** What would get worse if someone chased the output metric cynically. It carries a limit with a direction, not a target. One row, and without it a team optimises one number while breaking another.
 

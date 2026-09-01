@@ -68,7 +68,7 @@
 | # | Question | Fills |
 |---|---|---|
 | **P2.0** | The ladder explainer, once, to a first-time builder | *explains the five levels before P2.1* |
-| **P2.1** ⚑ | "What will a customer or household do differently, that we can count? Say it as: someone does something, this often." | the single L2 metric; Metric |
+| **P2.1** ⚑ | "What will a customer or household do differently, that we can count? Say it as: someone does something, this often." *Where the answer is not about a person, take it if it counts an outcome someone gets rather than work we did — then ask who could be left behind if it improved, and put that under a guardrail* | the single L2 metric; Metric |
 | **P2.2** ✎⚑ | "Finish this: we believe moving X moves Y, because Z." *Z is the cause from 1.7.* Cannot complete it → back to Part 1 once. Still failing → stop at Not yet | the causal claim |
 | **P2.3** ⚑ | The definition drill, four parts: **what it counts, as an event with a timestamp and a system · how many, out of how many — and the out-of-how-many is the group in 1.2 and no wider · where it comes from · who can pull it, and it is not you.** Then: "If they pulled it tomorrow from what we just wrote, would they get your number?" | Definition — what it counts, numerator over denominator, source, and who can pull it |
 | **P2.5** | "What would get worse if someone chased that number cynically? Name the number that would show it. That is your guardrail, and it carries a limit rather than a target." | Metric; Role |

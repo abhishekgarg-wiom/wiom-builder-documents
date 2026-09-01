@@ -20,7 +20,7 @@
 | **CK10** | 1.4 names a job that would still be the job if the product vanished, or carries the sentence “this blocks [job] for [segment] by [mechanism]” instead | warning | 1 |  | P1.16 |
 | **CK11** | 1.5 names a person doing something differently, and by roughly how much — not a system state, a launch, or a capability | error | 1 |  | P1.18 |
 | **CK12** | 1.6 names one company objective, an insight that is a fact rather than a restatement, and a cost stated as a flow | error | 1 |  | P1.19, P1.6 |
-| **CK13** | Exactly one output metric, at L2, and its subject is a person or household | error | 2 | ★ | P2.1, P2.5 |
+| **CK13** | Exactly one output metric, at L2. Its subject is usually a person or household; where it is not, it still counts an outcome someone gets, never an activity, a step or a system state | error | 2 | ★ | P2.1, P2.5 |
 | **CK14** | The causal claim is present and its third clause is the diagnosis from 1.7 | error | 2 | ★ | P2.2 |
 | **CK15** | The reader's test — §1 still reads correctly with §4 deleted | error | 5 | ★ | P1.10, P1.20, P1.3, P1.8, P5.3 |
 | **CK16** | §1.1 to 1.8 carry no metric definition, no baseline, no target, no solution and no boundary. 1.1's own actual condition, gap and normal range are required and are not a baseline. 1.9 may name a bet, because a signal visible in two weeks usually comes from one | error | 5 |  | P1.10, P1.3, P1.8, P5.3 |

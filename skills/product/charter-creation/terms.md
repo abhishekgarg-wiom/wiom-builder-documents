@@ -8,13 +8,13 @@ Every word the interview and the charter use, defined once.
 |---|---|---|
 | **L0 · System integrity** | Whether the machinery is telling the truth — messages delivered, payments reconciled, a sync current | Defined |
 | **L1 · Operating signals** | The daily rails — queue depth, response time, error rate | Defined, optional |
-| **L2 · Stock and flow** | What a person or household does, counted. **The output metric sits here** | Defined |
+| **L2 · Stock and flow** | What a person or household does, or the outcome they get, counted. **The output metric sits here** | Defined |
 
 **A charter names one L2 output metric and one L2 guardrail.** L0 and L1 are prompted where the builder has them, not demanded. Levels above L2 belong to the company's scorecard, not to a charter.
 
 ## Metric roles
 
-**Output metric** — the one number this charter moves. Exactly one, at L2, and its subject is a person or a household.
+**Output metric** — the one number this charter moves. Exactly one, at L2. It counts an outcome, not an activity: usually what a person or household does, and where it is not, still the result someone gets rather than the work we did.
 **Guardrail** — what would get worse if someone chased the output metric cynically. Carries a limit, not a target.
 **Integrity check** — the number that says whether the output metric can be trusted at all. Sits under the output metric itself.
 **Operating signal** — a rail that could break and mislead you. Optional.

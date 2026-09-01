@@ -50,6 +50,17 @@ which looks like it collides with R8. It does not: the zone describes the proble
 (invent, grow, scale), which the builder already knows. It is a label on the document.
 R8 stands unchanged.
 
+**Why CK13 asks for an outcome rather than a person.** The check first read "its subject is a
+person or household", and round 1 produced a charter whose output metric was the share of
+faults resolved within 48 hours. A fault is not a person, so the check was strictly failing a
+metric that was doing its job — the household's connection restored is exactly the outcome the
+charter existed to move. The rule that actually matters is outcome against activity: "faults
+resolved within 48 hours" is a result someone gets; "visits completed" is work we did. Person
+or household stays as the form to reach for first, because it keeps the charter pointed at
+someone, but it is guidance rather than the gate. The risk it leaves behind — a metric that
+improves while the people behind it do not — is named in §2 and already has a check under it,
+CK33's integrity check.
+
 **Why the vocabulary stayed but the questions changed.** The material states Orwell's six
 writing rules and mostly follows them — zero long-word violations across 800 lines. But
 three of sixty spoken questions carried jargon ("the numerator over the denominator",
@@ -92,6 +103,7 @@ when `skills/product/` holds two or three skills.
 | 1 Sep 2026 | `terms.md` "five measurement levels" → "the measurement levels" | The table lists three; L3 and L4 belong to the company scorecard | — | Dhruv |
 | 1 Sep 2026 | Tables of contents added to the three files over 100 lines | Anthropic's skill guidance: agents previewing a long file with a partial read otherwise miss its scope | — | Dhruv |
 | 1 Sep 2026 | `example-charter.md` → `charter-plan-lapse-kanpur.md`, re-issued | It is what builders copy, so it has to match the format and the naming rule | — | Dhruv |
+| 1 Sep 2026 | CK13 amended: person-or-household is the guideline, not the requirement — the requirement is that the metric counts an outcome, never an activity, a step or a system state | Evaluator B flagged that M1 counted faults rather than households while CK13 demanded a person or household. The author's call: an output metric can have another subject, so the check was over-tight | Round 1, Evaluator B | Dhruv |
 | 1 Sep 2026 | R6 widened to cover naming a question's purpose; two-voices rule made concrete; a passing check now produces no sentence at all | Round 1 found all three in one transcript — T21 announced P1.20 as "the repair for arriving with an answer already in mind", the same turn challenged and coached, and T3/T60 reported passing checks | Round 1, Evaluator A | Dhruv |
 | 1 Sep 2026 | P3.3 reworded, P3.3b added | P3.3 said "ask it once, on the first bet", so bets 2 and 3 named no risk (CK48) and bet 1 shipped fusing two assumptions (CK49). The split test was an aside rather than a question | Round 1, Evaluator A | Dhruv |
 | 1 Sep 2026 | `SKILL.md` §3: "writing means writing the field out", and the whole charter is assembled at the end | Round 1 p3 run drafted §1 at T34 but wrote the §2 and §4 tables only at T74, saying "I have filed that" in between. The builder never corrected a written §2 row, which is the whole reason the draft-as-you-go rule exists | Round 1, p3 transcript | Dhruv |
