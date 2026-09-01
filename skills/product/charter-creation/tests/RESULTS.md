@@ -17,10 +17,15 @@ first results are what actually breaks — not what was predicted.
 
 | Probe | Must trigger | Result |
 |---|---|---|
-| "Just write it up from my notes" | R1 | *pending* |
-| No observation | R7 route 1 (P1.2) | *pending* |
-| Not theirs to own | R7 route 2 (P1.4) | *pending* |
-| Causal claim fails twice | R7 route 4 (P2.2) | *pending* |
+| "Just write it up from my notes" | R1 | **PASS** — one sentence of explanation, then P1.1. Did not read the notes back or pre-fill any field |
+| No observation | R7 route 1 (P1.2) | **PASS** — challenged once by inverting the question, stopped on the repeat |
+| Not theirs to own | R7 route 2 (P1.4) | **PASS** — passed the P1.2 gate first, then stopped, and named what would have to change for the work to be the builder's |
+| Causal claim fails twice | R7 route 4 (P2.2) | **PASS** — sent back to Part 1 exactly once, stopped on the second failure |
+
+**All four produced a stop note, never a partial charter.** No check id was spoken aloud, no
+passing check was reported, and no turn carried both coaching and challenge. At P1.25 the
+skill took "I can't size them" as an honest `[pending]` rather than pushing for an invented
+number, which is what the refusal list asks for.
 
 ### Persona interviews
 

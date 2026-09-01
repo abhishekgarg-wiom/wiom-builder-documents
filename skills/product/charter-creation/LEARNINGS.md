@@ -111,5 +111,10 @@ so the first results are what actually breaks, not what was predicted.
   personas test it deliberately; a human will test it accidentally.
 - **Does the charter survive its reviewer?** The skill produces a charter the builder can
   defend; whether the reviewer group signs it off is a different question and untested.
+- **Does R1's refusal read as dismissive?** Raised by the round-1 probes. The refusal is
+  correctly one sentence and moves straight to the first question, but a builder who spent
+  three weeks on the notes they just pasted is told nothing about them. Acknowledging them
+  in detail risks the R2 failure the rule exists to prevent, so this is a real tension
+  rather than a bug. Watch what a human builder does here before changing anything.
 - **Does 5.5 belong in §5?** It sits outside the ten-line cap because it is a table, which
   is slightly awkward. If §5 starts sprawling, 5.5 is the first candidate to move.
