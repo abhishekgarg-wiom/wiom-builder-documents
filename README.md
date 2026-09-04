@@ -60,6 +60,35 @@ Re-run `./scripts/build-plugin.sh` after adding or removing a skill under
 
 ---
 
+## The analytics diagnostic
+
+`/analytics:wiom-diagnose` — an exhaustive, repeatable growth + ops diagnostic. Give it a
+problem statement in plain English and it returns a stakeholder-ready `.md` report with
+every number traced to a source.
+
+```
+/plugin marketplace add wiom-tech/wiom-builder-documents
+/plugin install analytics@wiom
+```
+
+```
+/analytics:wiom-diagnose why is install conversion low
+/analytics:wiom-diagnose diagnose pre-install cancellation in tier-2 cities
+```
+
+It reads live data, so each user needs the **Wiom Analytics MCP** and the **Metabase MCP**
+(access to `database_id: 113`) connected in their own Claude Code — these are not bundled.
+Without them the command runs the method but cannot return numbers. See
+[`analytics/README.md`](analytics/README.md).
+
+Unlike `plugin/`, the `analytics/` tree is hand-maintained — edit
+`analytics/commands/wiom-diagnose.md` directly; nothing generates it. `build-plugin.sh` does
+not build it, but it **does validate** it: run the script after editing any plugin manifest or
+command and it checks that every `marketplace.json` entry resolves, that each `plugin.json`
+name matches its marketplace entry, and that every command carries loadable frontmatter.
+
+---
+
 ## What is in here
 
 | Folder | What it holds |
@@ -71,6 +100,8 @@ Re-run `./scripts/build-plugin.sh` after adding or removing a skill under
 | `agents/` | Repo-adaptive agents |
 | `builder-project-docs/` | Builder Mode programme documents |
 | `runbooks/` | Local setup guides for specific services |
+| `analytics/` | The analytics plugin (`/analytics:wiom-diagnose`) |
+| `plugin/` | Generated Android+Figma plugin — rebuild with `scripts/build-plugin.sh` |
 
 ## Contributing
 

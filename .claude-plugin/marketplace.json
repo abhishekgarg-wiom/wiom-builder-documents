@@ -3,12 +3,18 @@
   "owner": {
     "name": "Wiom Engineering"
   },
+  "description": "Wiom's internal skill and agent library for Android, Figma design-to-code, the Wiom design system, and analytics diagnostics.",
   "plugins": [
     {
       "name": "wiom-android",
       "source": "./plugin",
       "description": "Android + Figma build skills and repo-adaptive agents for Wiom app repos."
+    },
+    {
+      "name": "analytics",
+      "source": "./analytics",
+      "description": "WiOM growth + ops diagnostics. Provides /analytics:wiom-diagnose. Enable for ALL functions.",
+      "category": "analytics"
     }
-  ],
-  "description": "Wiom's internal skill and agent library for Android, Figma design-to-code, and the Wiom design system."
+  ]
 }

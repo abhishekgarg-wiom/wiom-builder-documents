@@ -1,0 +1,12 @@
+{
+  "name": "analytics",
+  "description": "WiOM growth + ops analytics. Ships the /analytics:wiom-diagnose command — an exhaustive, repeatable diagnostic for any problem statement: discovery-first, canonical-metric-driven (Wiom Analytics semantic layer -> Snowflake), raw-table & transcript-aware, ending in a shareable .md with every number traced to a source.",
+  "version": "0.1.0",
+  "author": {
+    "name": "WiOM Analytics Platform",
+    "email": "analytics@wiom.in"
+  },
+  "homepage": "https://github.com/wiom-tech/wiom-builder-documents",
+  "license": "UNLICENSED",
+  "keywords": ["wiom", "analytics", "diagnostic", "growth", "operations", "funnel", "snowflake"]
+}
