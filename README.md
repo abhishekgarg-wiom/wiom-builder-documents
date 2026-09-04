@@ -60,7 +60,7 @@ What that means concretely:
 
 | Area | State |
 |---|---|
-| Global context | Working draft, Aug 2026. Three of eight documents still marked WIP. |
+| Global context | Five documents current (Aug 2026). Three are stubs being rewritten — CSP model, customer model, how we build. |
 | Product skills | **Empty.** `charter-creation` is archived pending a rewrite; `charter-from-data` is a SPEC only. |
 | Android + Figma skills | In use. 33 skills, shipping via the plugin. |
 | Backend skills | 30 skills, but they **ship nowhere** — manual copy only. |
@@ -85,14 +85,15 @@ Eight documents. Read the ones a question touches before answering it.
 | `00 — Wiom-Company-Context` | What Wiom is and is not, its purpose, model truths, and the tests a recommendation must pass. |
 | `01 — Wiom-Market-Context` | How the market works and who is in it. |
 | `03 — Wiom-Strategic-Tradeoffs` | The choices already made, and what they cost. |
-| `04 — Wiom-CSP-Model-Principles` *(WIP)* | How the CSP side of the model works. |
-| `04 — Wiom-Customer-Model-Principles` *(WIP)* | How the customer side works. |
-| `06 — Wiom-How-We-Build` *(WIP)* | The nine working rules an answer must obey. Section 2, delivery practice, is unwritten. |
+| `04 — Wiom-CSP-Model-Principles` | **Being rewritten — currently a stub.** Will cover the CSP side of the model. |
+| `04 — Wiom-Customer-Model-Principles` | **Being rewritten — currently a stub.** Will cover the customer side. |
+| `06 — Wiom-How-We-Build` | **Being rewritten — currently a stub.** Will carry the working rules an answer must obey. |
 | `Wiom-Operational-Terminology` | Canonical business and product vocabulary. Outranks everything else. |
 | `Wiom-System-Terminology` | Canonical platform vocabulary. |
 
-Rule 8 is the one that bites most often: **only five figures may be stated as fact.** If an
-answer needs a number, ask where it lives rather than estimating it.
+Three of these are stubs pending a rewrite. Until they land, the superseded versions in
+`_archive/` are the only record of what they held — read them for reference, but do not
+treat them as current.
 
 ### `skills/` — the craft
 
