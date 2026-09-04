@@ -1,116 +1,172 @@
-# Wiom builder documents
+# Wiom Builder Documents
 
-Wiom's internal library of Claude Code skills and agents. Two ways to get things from it,
-depending on what you want.
+The context, skills and agents a builder needs to take a Wiom problem from question to
+measured result.
 
----
+## Introduction
 
-## The charter skill
+Builder Mode rests on one observation: **skill is no longer the scarce thing.** An agent
+holds more product, design, engineering and analytics skill than any one person. What is
+scarce now is direction — pointing that skill at the problem worth solving, in the right
+order, inside the boundaries we care about — and ownership, someone who cares whether it
+worked and keeps going until the number moves.
 
-**What it does.** Interviews you and writes a problem charter — what the problem is, how it
-is measured, when it is done, what will be tried, and where the edges are. It will not
-write one from your notes; the interview is the point.
+So one person takes a problem end to end: find and frame it, write the charter, design the
+solution, build it with agents, instrument it, ship behind a flag, measure, iterate or kill.
+No handoff chain and no project manager.
 
-**Install — one command.**
+That only works if the agents know what a builder knows. This repo is that knowledge, in
+three parts:
 
-```bash
-git clone https://github.com/wiom-tech/wiom-builder-documents.git ~/Claude/wiom-builder-documents
-ln -s ~/Claude/wiom-builder-documents/skills/product/charter-creation ~/.claude/skills/charter-creation
-```
+- **Context** — what Wiom is, how the market works, the rules an answer must obey, and the
+  vocabulary to use. Without it an agent reasons about a generic ISP and gets Wiom wrong.
+- **Skills** — the craft. How to frame a problem, build an Android screen, design a service,
+  read the design system, run a design pipeline.
+- **Agents** — specialists that carry a single question and hand off when it stops being theirs.
 
-If you already have the repo, you only need the second line.
+Three roles run the model. The **builder** owns one problem at a time. The **reviewer** — a
+senior expert per function — holds the bar and holds a veto, with a written reason and a
+clock. The **enabler** keeps this ecosystem true. The reviewers seed it: every correction a
+reviewer makes by hand should become context, a rule, a check or an agent. *If a reviewer
+gives the same correction twice, the ecosystem failed — not the builder.*
 
-**Use it.** Start Claude Code anywhere — your own repo, a scratch folder, wherever you
-work — and say *"help me write a charter"*, or type `/charter-creation`. It works from any
-directory, not just this one.
+## Who this is for
 
-**Update it.**
+**Builders**, mainly — the named owner of a problem, using agents for the skills they do not
+personally hold. Different problems need different builders: an *inventor* for 0→1 under
+heavy fog, a *product builder* for 1→10 who lives on retention numbers, an *operator* for
+10→100 who wins through coordination and funnel work. This is how problems are matched to
+people; it is not a promotion ladder.
 
-```bash
-cd ~/Claude/wiom-builder-documents && git pull
-```
+**Reviewers**, for the standard a charter or a change is held to, and as the place to put a
+correction so it never has to be given twice.
 
-That is the whole update. The symlink points into the repo, so a pull is live immediately —
-nothing to reinstall.
+**Enablers**, who keep the context true and the skills sharp as the rails get built.
 
-**Check it worked.** Start a session and look for `charter-creation` in your skills. If it
-is missing, confirm the symlink resolves:
+Working knowledge of Claude Code is assumed. A builder does **not** need to be an engineer —
+the point of the skills is that they carry the craft.
 
-```bash
-ls -l ~/.claude/skills/charter-creation
-```
+Note the boundary. A builder does not merge code, deploy to production, touch core systems
+(billing, payments, KYC, network provisioning), widen scope without going back to review, or
+carry the pager. Everything with irreversible production risk stays with the people who hold
+that risk today.
 
----
+## Current status
 
-## The Android and Figma skills
+**Work in progress.** The first version will be wrong; it gets fixed in the open, against
+live problems, rather than designed up front in a room.
 
-These ship as a plugin, because there are fifty of them.
+What that means concretely:
+
+| Area | State |
+|---|---|
+| Global context | Working draft, Aug 2026. Three of eight documents still marked WIP. |
+| Product skills | **Empty.** `charter-creation` is archived pending a rewrite; `charter-from-data` is a SPEC only. |
+| Android + Figma skills | In use. 33 skills, shipping via the plugin. |
+| Backend skills | 30 skills, but they **ship nowhere** — manual copy only. |
+| Design system | 17 skills, shipping via the plugin. |
+| Design Builder V.0 | A versioned snapshot with its own 16 agents and 9-stage pipeline. |
+| Analytics | `/analytics:wiom-diagnose` ships as its own plugin. Needs two MCP servers connected per user. |
+| Testing skills | Placeholder. Nothing in it yet. |
+| Delivery practice | Not written. Ownership, review and the route to production are an acknowledged gap. |
+
+The `80 per cent` claim — that agents cover 80% of the work and review covers the rest — is a
+guess, and is being treated as one. Reviewers log every correction so it can be replaced with
+a real number.
+
+## Index
+
+### `context/` — what an agent must know about Wiom
+
+Eight documents. Read the ones a question touches before answering it.
+
+| Document | Purpose |
+|---|---|
+| `00 — Wiom-Company-Context` | What Wiom is and is not, its purpose, model truths, and the tests a recommendation must pass. |
+| `01 — Wiom-Market-Context` | How the market works and who is in it. |
+| `03 — Wiom-Strategic-Tradeoffs` | The choices already made, and what they cost. |
+| `04 — Wiom-CSP-Model-Principles` *(WIP)* | How the CSP side of the model works. |
+| `04 — Wiom-Customer-Model-Principles` *(WIP)* | How the customer side works. |
+| `06 — Wiom-How-We-Build` *(WIP)* | The nine working rules an answer must obey. Section 2, delivery practice, is unwritten. |
+| `Wiom-Operational-Terminology` | Canonical business and product vocabulary. Outranks everything else. |
+| `Wiom-System-Terminology` | Canonical platform vocabulary. |
+
+Rule 8 is the one that bites most often: **only five figures may be stated as fact.** If an
+answer needs a number, ask where it lives rather than estimating it.
+
+### `skills/` — the craft
+
+| Path | Count | Purpose |
+|---|---|---|
+| `code-generation/app-skills/` | 33 | Android build skills (architecture, screens, testing, offline sync) and the vendored Figma skills. Ships in the plugin. |
+| `code-generation/Backend Skills/` | 30 | Service design, events, auth, database, deployment, PRD→YAML. **Ships nowhere yet.** |
+| `design/wiom-design-system/` | 17 | The Wiom design system — component skills plus Compose layout rules and foundations. Ships in the plugin. |
+| `product/` | 0 | Charter and product-craft skills. `_archive/` holds the retired `charter-creation` and the `charter-from-data` SPEC. |
+| `testing/` | 0 | Placeholder. |
+
+Note `skills/analytics/` is empty and unrelated to the `analytics/` plugin below.
+
+### `Wiom Design Builder V.0/` — the design lane
+
+A versioned snapshot of the complete design system: 16 agents, 6 skill lanes, and the
+doctrines. Its 9-stage `design-run` pipeline is the entry point. Hand Claude `RUN_PROMPT.md`
+with a problem statement.
+
+The runtime is separate from this document home — the pipeline executes from
+`~/.claude/agents/` and `~/.claude/skills/`. Edit the runtime, mirror the change here, then PR.
+
+### Everything else
+
+| Path | Purpose |
+|---|---|
+| `builder-project-docs/` | The Builder Mode programme itself — the leadership session deck and the execution checklist. Start here for why any of this exists. |
+| `analytics/` | The analytics plugin — `/analytics:wiom-diagnose`, a repeatable growth and ops diagnostic. Hand-maintained, not generated. |
+| `runbooks/` | Local setup guides for specific services. |
+| `plugin/` | **Generated.** A flat symlink tree of the 49 shipping skills. Never hand-edit; run `./scripts/build-plugin.sh`. |
+| `CLAUDE.md` | How Claude should work in this repo — the build script, the symlink trick, and which skills ship where. |
+
+## Install
+
+The Android, Figma and design-system skills ship as a plugin:
 
 ```
 /plugin marketplace add wiom-tech/wiom-builder-documents
 /plugin install wiom-android@wiom
 ```
 
-That gives you the `android-*` skill library, the vendored Figma skills, the Wiom design
-system, and two agents (`figma-analyst`, `ui-builder`) that adapt to whichever repo you
-run them in.
-
-Re-run `./scripts/build-plugin.sh` after adding or removing a skill under
-`skills/code-generation/app-skills/` or `skills/design/`.
-
----
-
-## The analytics diagnostic
-
-`/analytics:wiom-diagnose` — an exhaustive, repeatable growth + ops diagnostic. Give it a
-problem statement in plain English and it returns a stakeholder-ready `.md` report with
-every number traced to a source.
+The analytics diagnostic is a second plugin:
 
 ```
-/plugin marketplace add wiom-tech/wiom-builder-documents
 /plugin install analytics@wiom
-```
-
-```
-/analytics:wiom-diagnose why is install conversion low
-/analytics:wiom-diagnose diagnose pre-install cancellation in tier-2 cities
 ```
 
 It reads live data, so each user needs the **Wiom Analytics MCP** and the **Metabase MCP**
 (access to `database_id: 113`) connected in their own Claude Code — these are not bundled.
-Without them the command runs the method but cannot return numbers. See
+Without them the command runs the method but returns no numbers. See
 [`analytics/README.md`](analytics/README.md).
 
-Unlike `plugin/`, the `analytics/` tree is hand-maintained — edit
-`analytics/commands/wiom-diagnose.md` directly; nothing generates it. `build-plugin.sh` does
-not build it, but it **does validate** it: run the script after editing any plugin manifest or
-command and it checks that every `marketplace.json` entry resolves, that each `plugin.json`
-name matches its marketplace entry, and that every command carries loadable frontmatter.
+For everything else, clone and point at what you need:
 
----
+```bash
+git clone https://github.com/wiom-tech/wiom-builder-documents.git ~/Claude/wiom-builder-documents
+```
 
-## What is in here
-
-| Folder | What it holds |
-|---|---|
-| `skills/product/` | Charter creation. Product craft skills |
-| `skills/code-generation/app-skills/` | Android and Figma build skills |
-| `skills/code-generation/Backend Skills/` | Backend service skills |
-| `skills/design/` | The Wiom design system |
-| `agents/` | Repo-adaptive agents |
-| `builder-project-docs/` | Builder Mode programme documents |
-| `runbooks/` | Local setup guides for specific services |
-| `analytics/` | The analytics plugin (`/analytics:wiom-diagnose`) |
-| `plugin/` | Generated Android+Figma plugin — rebuild with `scripts/build-plugin.sh` |
+Re-run `./scripts/build-plugin.sh` after adding or removing a skill under
+`skills/code-generation/app-skills/` or `skills/design/`. It validates as it builds and exits
+non-zero on a broken skill. It does not build `analytics/` — that tree is hand-maintained —
+but it does validate its manifests and command frontmatter.
 
 ## Contributing
 
-`main` is protected. Branch, commit, and open a PR:
+`main` is protected. Branch, commit, open a PR:
 
 ```bash
 git checkout -b your-change
 git push -u origin your-change
 gh pr create --base main
 ```
+
+If you corrected an agent by hand, that correction belongs here — as context, a rule, a check
+or a skill. That is how the ecosystem grows.
 
 Internal use only.
