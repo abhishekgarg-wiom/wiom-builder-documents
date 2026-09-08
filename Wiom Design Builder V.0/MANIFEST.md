@@ -18,6 +18,7 @@ journey · hierarchy · ui-elements · spec-author · copy (v1.1, audience-scope
 - `persona-brief/` — stage 1 (references/customer-personas.md = Ramesh/Sunil canon + CSP/Technician audience notes).
 - `wiom-motion/` — motion doctrine v1.0 LOCKED + §9 Motion Spec procedure (stage 5).
 - `wiom-design-ux/` — copy/UX doctrine home: **glossary.md** (Usage Rule 7: रिन्यूअल CSP/technician vs रिचार्ज customer), **customer-adoption-doctrine.md** (ten LOCKED Product Doctrines, four Access barriers, Journey Architecture v2.0, First Recharge = acquisition event).
+  Also **workflow-funnel-doctrine.md** — v0.1 DRAFT (Sep 8 2026), NOT LOCKED: every workflow/funnel rule already in force across the system consolidated into one file (200 verified rows, §10 = 55 tensions for the sitting, §9 = empty table for Ashish's NEW rules, §13 = sitting record D-1…D-11). Nothing in it is new until §9 is filled and the sitting locks it.
 - `wiom-design-ui/`, `wiom-figma/` — build-side consumers (COMPONENT_SPEC → Figma/code).
 Architecture rule (locked): doctrine = skill · judgment = agent · verification = independent agent · procedure = skill.
 
