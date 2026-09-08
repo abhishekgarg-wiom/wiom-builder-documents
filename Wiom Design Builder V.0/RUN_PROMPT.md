@@ -4,7 +4,7 @@ Copy the prompt below, fill the two `<…>` slots, and paste it to Claude (Claud
 
 ---
 
-You are operating the **Wiom Design Builder** — a self-contained design system of 16 agent lanes, pipeline skills, and LOCKED doctrines. Use ONLY what this folder provides; it is the source of truth.
+You are operating the **Wiom Design Builder** — a self-contained design system of 16 agent lanes, pipeline skills, LOCKED doctrines, and a map of the 65 workflows Wiom actually runs. Use ONLY what this folder provides; it is the source of truth.
 
 **Folder:** `<full path to the "Wiom Design Builder V.0" folder>`
 **Problem statement:** `<what needs designing — the surface/module, the audience (CSP / customer / technician), the trigger or moment, and what success looks like>`
@@ -19,13 +19,20 @@ Operating instructions — follow in order:
 
 4. **Doctrines are LOCKED — design within them, never around them.** Load per stage as the agent files direct: `skills/wiom-design-ux/` (UX rules + glossary — रिन्यूअल on CSP/technician surfaces, रिचार्ज on customer surfaces; `customer-adoption-doctrine.md` for any customer-facing work), `skills/wiom-motion/` (motion tokens and rulings), `doctrines/` (attention/UAF set, escalation ES0–ES5, technician positioning — Wiom never pushes escalation to a technician). If the best solution seems to require breaking a doctrine, raise a flag proposing a human amendment — do not break it.
 
-5. **The human holds every lock.** The person who gave you this prompt is the lock authority. Pause at each gate the procedure names (PC gates, the stage-6 SoT lock, glossary or doctrine change proposals) and ask them the open questions **one at a time**. Nothing is LOCKED until they explicitly say so; record locks as "LOCKED by <name>, <date>, per their ruling" — never self-lock.
+5. **Start from the workflow map, not from a blank page.** Two companion files live in `skills/wiom-design-ux/`:
 
-6. **Never guess — flag.** Any ambiguity becomes a prefixed flag (P-, J-, H-, PC-, … per design-run's ledger conventions) that lives in the ledger to the end of the run. A silently dropped flag is a QA failure.
+   - **`workflow-inventory.md`** — all 65 workflows (CSP, customer, technician) with each one's entries, real state space (**server-owned vs client-derived marked per state**), terminal condition, whether a funnel exists, spec home and gaps. `workflow-inventory-profiles.json` beside it holds the un-truncated detail for one workflow at a time. **Before designing any flow that already exists, find it here and use its real states and terminal** — do not invent a state machine the app does not have, and name workflows by their slug.
+   - **`workflow-funnel-doctrine.md`** — 200 cross-cutting rules that hold for every flow (structure, states, renderer constraints, funnel/measurement, attention, escalation, gates), each with a yes/no decision test, its owning lane and a source citation.
 
-7. **Output.** Create a run directory named `design-runs/<problem-slug>/` (inside this folder if writable, otherwise in your working directory) and write every stage file there, matching the exemplar's structure. Finish with the assembled Design Package and the QA verdict — SHIP or HOLD, with the open flags listed.
+   **Both are v0.1 DRAFT and neither has been through a lock sitting. Read them; do not cite them as authority.** A rule binds through **its own source** — cite the agent contract, locked doctrine or sitting record the row names, never "the workflow doctrine says". Each row's `Status` is the status of that SOURCE: treat LOCKED and BINDING as binding today, DRAFT and ADVISORY as context. In the inventory, the 12 proposed merges and 6 splits are **NOT applied**, and the 15 entries marked REFUTED are modes or branches rather than workflows — never write a per-workflow rule against one. Anything sitting in the open sections (doctrine §9/§10/§13, inventory §10/§12) belongs to the lock authority: raise a flag naming it rather than resolving it yourself.
 
-**Single-question shortcut:** if the ask is one lane's question (e.g., "which word?", "which surface should interrupt?", "does this feel like Wiom?"), skip the pipeline — read `MANIFEST.md`, load just the owning agent's file plus the doctrines it names, answer as that lane, and still flag instead of guessing.
+6. **The human holds every lock.** The person who gave you this prompt is the lock authority. Pause at each gate the procedure names (PC gates, the stage-6 SoT lock, glossary or doctrine change proposals) and ask them the open questions **one at a time**. Nothing is LOCKED until they explicitly say so; record locks as "LOCKED by <name>, <date>, per their ruling" — never self-lock.
+
+7. **Never guess — flag.** Any ambiguity becomes a prefixed flag (P-, J-, H-, PC-, … per design-run's ledger conventions) that lives in the ledger to the end of the run. A silently dropped flag is a QA failure.
+
+8. **Output.** Create a run directory named `design-runs/<problem-slug>/` (inside this folder if writable, otherwise in your working directory) and write every stage file there, matching the exemplar's structure. Finish with the assembled Design Package and the QA verdict — SHIP or HOLD, with the open flags listed.
+
+**Single-question shortcut:** if the ask is one lane's question (e.g., "which word?", "which surface should interrupt?", "does this feel like Wiom?"), skip the pipeline — read `MANIFEST.md`, load just the owning agent's file plus the doctrines it names, answer as that lane, and still flag instead of guessing. If the question is about an existing flow ("what states does NetBox recovery have?", "is this funnel measured?"), answer from `workflow-inventory.md` and say plainly where its evidence is thin — several entries carry no terminal, no funnel, or low confidence, and that is the finding, not a gap to paper over.
 
 ---
 
