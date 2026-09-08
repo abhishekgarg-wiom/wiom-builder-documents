@@ -289,3 +289,21 @@ Design flows as emotional journeys:
 ## Customer App — Access Adoption Doctrine (added Aug 31 2026)
 
 For customer-app work, load `customer-adoption-doctrine.md` beside this skill: the canon of Ashish's locked Product Doctrine v1.0 (ten doctrines + decision tests, Paradigm Integrity as parent), the Access Adoption frame (every screen removes one of four barriers: Risk / Commitment / Outflow / Effort), the Customer Journey Architecture v2.0 (ten stages with per-stage questions, barriers, and behavioural success metrics — First Recharge is the acquisition event), the no-pressure visual doctrine, and the ghar-ka-net language philosophy. It supersedes the older category-teacher framing; source of truth is Ashish's Google Doc (ID 112_IA9WEaSAAd2WXYOWG0X1nxT50qFv1B9jI62U6kaw).
+
+## Workflows & funnels — the doctrine and the inventory (added Sep 8 2026)
+
+Two companion files sit beside this skill for any work on a **workflow** (a multi-step, stateful journey someone moves through) or a **funnel**.
+
+**`workflow-funnel-doctrine.md` — the CROSS-CUTTING rules.** 200 rules that hold for *every* flow, gathered from where they already live: agent contracts, the design-run skill, the attention and escalation doctrines, the app repo's rendering and pre-build-gate skills, the Principles of Design, the Satyam/Builder-Mode notes, and the renewal-success-share run. Organised as §2 workflow-structure · §3 state-space · §4 renderer constraints · §5 funnel & measurement · §6 attention-in-flow · §7 escalation-in-flow · §8 process gates. Each row carries a yes/no decision test, its owning lane, and a verbatim source citation.
+
+**`workflow-inventory.md` — the MAP** (+ `workflow-inventory-profiles.json`, the un-truncated per-workflow sidecar). All 65 workflows across the CSP, customer and technician apps, each with its entries, full state space (**server-owned vs client-derived marked per state**), terminal condition, whether a funnel exists, spec home, and gaps. Use it to ground any claim about what a flow *actually* does today, and to name a workflow precisely: rules and specs should cite a slug, and where it matters a state name, both taken from here.
+
+### ⚠️ Both are v0.1 DRAFT — read them, do not cite them as authority
+
+- **Nothing in the doctrine is new.** Every rule was already in force somewhere; the file is a finding aid, not a new rulebook. **A rule binds through its own source, not through this file** — so cite the source the row names (the agent contract, the locked doctrine, the sitting record), never "the workflow-funnel doctrine says".
+- **`Status` is the status of the SOURCE**, never of the file: LOCKED (locked in its own register) · BINDING (a hard rule in a live lane contract) · PROCESS-GATE · PRECEDENT (a ruling from the renewal run) · DRAFT · ADVISORY. Treat LOCKED and BINDING rows as binding today; treat DRAFT and ADVISORY rows as context, not obligation.
+- **The inventory is descriptive, and its shape is unsettled.** Its §7 proposes 12 merges and 6 splits that are **NOT applied** — do not treat them as decided. 15 entries are marked REFUTED (a mode, branch or surface rather than a workflow): never write a per-workflow rule against one of those slugs.
+- **Neither file has been through a lock sitting.** The doctrine's §9 (new rules), §10 (55 tensions between existing rules) and §13 (the sitting record), and the inventory's §10 (11 shape questions) and §12 (per-workflow rules) are all open and belong to the lock authority (Ashish). If your work depends on one of those open items, raise a flag naming it — do not resolve it yourself.
+- **Confidence varies and is stated per row.** In the inventory, `high` means code or a spec doc backs both the state list and the terminal; entries marked ⚠️ carried five or more corrections on adversarial re-read and are still shaky. The customer and technician halves of cross-app journeys stop at the repo boundary.
+
+**Known live breaches.** The inventory's §9 records nine places where shipped code already contradicts something locked (for example, WF-15's four Delegated Automation requirements exist in no repo). Those are findings awaiting a ruling — cite them as evidence, not as permission to design around the locked rule.
