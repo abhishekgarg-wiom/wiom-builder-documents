@@ -883,3 +883,23 @@ Transport only. No policy decisions. No content decisions.
 *Consolidates: v1.0 (original) → v1.3 (quiz, bell spec, no-duplication, CI exclusion) → v1.4 amendment (occurrence_number, Level 2a/2b, Level 3 matrix, notification table, SLA repeat) → comms head addendum (G1-G5, G7-G8, G10-G12).*
 *v1.5 activation: Level 3b-ND active for recharge-pending (customer paid, CSP must fulfill). All other Level 3 cells remain provisioned.*
 *22 sections. One system. Three lifetime classes. Five intensity levels. Backend decides, frontend renders, FCM delivers.*
+
+### §22.1 Lock register
+
+*Added 9 September 2026. This section exists because the framework was being cited as LOCKED across the design system while carrying no register entry to evidence it — §22 above is a statement of intent, not a lock record. The gap was found during the Workflow & Funnel Doctrine lock sitting and closed by ruling R-3.*
+
+| Item | Record |
+|---|---|
+| **What is locked** | Unified Attention Framework v1.5 in full — the intensity model, the admission rules, the surface contracts, quiet hours and the delivery-truth requirements — as the governing attention doctrine for Wiom. |
+| **Locked by** | Ashish Agrawal, Solution Design (the lock authority for design doctrine). |
+| **Date** | 9 September 2026, ruling R-3 of the Workflow & Funnel Doctrine sitting. |
+| **Why recorded here** | Roughly 56 rules in `skills/wiom-design-ux/workflow-funnel-doctrine.md` carry status LOCKED solely because they cite this file. Under that doctrine's D-10, a LOCKED row can block a ship — so the standing needed evidence in the file itself, not custom. |
+| **Consistency note** | The same objection was upheld at T-08 against the Technician Positioning doctrine, whose lock lives only in a Google-Doc capture; those rows are held at ADVISORY until an equivalent entry exists. This entry closes the equivalent gap here. |
+
+**What this entry does NOT lock.** The framework's own open items stay open and are not swept up by it:
+
+- **Belief-break event list** — §Open actions item 1 (line 23): *"Product: Lock belief-break event list (5 rule-based beliefs for v1). (Owner: Yash)"*. Still owned by Product.
+- **Conversation surface** — HUMAN_CONVERSATION's dedicated surface is explicitly *"TBD… deferred to v2"* (lines 103, 684); messages route via bell in v1.
+- **Provisioned-but-inactive Level 3 cells** — v1 activates exactly one (3b-ND, customer paid / recharge pending). Every other cell remains provisioned, and activating one is a product decision, not an inheritance (see AT-17d in the workflow doctrine).
+
+A rule citing one of those three carries the grade of its own evidence, not LOCKED.

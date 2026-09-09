@@ -6,7 +6,7 @@
 
 **Date:** 2026-09-08 · **Lock authority:** Ashish Agrawal (Solution Design)
 
-> **Read §7 (proposed reshaping), §8 (findings), §9 (doctrine breaches) and §10 (questions) before writing any rule.** The map's shape is not settled, and §10 holds the calls only the lock authority can make.
+> **Shape RULED 8 Sep 2026.** The eleven questions in §10 were answered and every proposal in §7 disposed of — see the SITTING RECORD at the end of this file. §9's doctrine breaches remain live findings. **The document itself is still unlocked** (D-11): it locks once every ruling is applied, citations re-verified, and the diff reviewed.
 
 ## §1 How this was built
 
@@ -37,7 +37,7 @@ The re-profile changed real conclusions — see §8 F12–F14. Any claim about c
 
 **65 workflows · 51 built · 38 with a reachable terminal · 24 instrumented · 15 refuted.**
 
-**Tiers.** **PRIMARY (27)** owns an entry, a surface and a reason to exist — deserves its own rules. **SUB-FLOW (26)** is reached only from inside a primary — a section, not a document. **OVERLAY (12)** has no journey of its own — rides a host, entered by system events.
+**Tiers.** **PRIMARY (27)** owns an entry, a surface and a reason to exist — deserves its own rules. **SUB-FLOW (25)** is reached only from inside a primary — a section, not a document. **OVERLAY (13)** has no journey of its own — rides a host, entered by system events.
 
 Legend — `(S)` server-owned · `(C)` client-derived · `(M)` mixed · `(?)` unknown · `†` terminal · **T** reachable terminal · **F** funnel instrumented · **REF** refuted (§6) · **↻** re-profiled against the cross-app repos.
 
@@ -50,7 +50,7 @@ Legend — `(S)` server-owned · `(C)` client-derived · `(M)` mixed · `(?)` un
 | `outage-flow` | OUTAGE / area incident response | PRI | CSP | core-task | ✗ | 7 | ✗ | ✗ | low | REF |
 | `restore-flow` | Restore — service ticket (customer fault) resoluti | PRI | CSP  | core-task | ✓ | 14 | ✗ | ✓ | high |  |
 | `shifting-flow` | SHIFTING — connection relocation request | PRI | mixe | core-task | ✓ | 9 | ✗ | ✗ | high |  |
-| `carry-fee-accrual` | Carry fee accrual on idle NetBoxes | PRI | CSP | money | ✓ | 14 | ✓ | ✓ | high |  |
+| `carry-fee-accrual` | Carry fee accrual on idle NetBoxes | OVE | CSP | money | ✓ | 14 | ✓ | ✓ | high |  |
 | `csp-wallet-withdrawal` | Wallet withdrawal to bank | PRI | CSP  | money | ✓ | 11 | ✓ | ✓ | high |  |
 | `device-loss-liability` | Device loss liability and recovery reward (W3 / W4 | PRI | CSP | money | ✓ | 10 | ✗ | ✓ | medi |  |
 | `earnings-cycle-payout` | Earnings cycle → net payable payout | PRI | CSP | money | ✓ | 20 | ✗ | ✗ | medi |  |
@@ -75,7 +75,7 @@ Legend — `(S)` server-owned · `(C)` client-derived · `(M)` mixed · `(?)` un
 | `netbox-swap` | NetBox swap — replace a faulty device at a live co | SUB | CSP | core-task | ✓ | 14 | ✓ | ✗ | high |  |
 | `bank-account-management` | Bank account add / replace / deactivate | SUB | CSP  | money | ✓ | 14 | ✗ | ✓ | high |  |
 | `bonus-qualification-window` | Bonus qualification window (half-monthly) | SUB | CSP | money | ✓ | 20 | ✓ | ✗ | high |  |
-| `exit-settlement` | Exit settlement — deposit release and final wallet | SUB | CSP | money | ✓ | 13 | ✓ | ✗ | medi |  |
+| `exit-settlement` | Exit settlement — deposit release and final wallet | PRI | CSP | money | ✓ | 13 | ✓ | ✗ | medi |  |
 | `installation-payout-credit` | Installation payout credit issuance | SUB | CSP | money | ✓ | 11 | ✓ | ✗ | medi |  |
 | `negative-balance-payoff` | Negative-balance liability payoff | SUB | CSP | money | ✓ | 12 | ✗ | ✗ | low | REF |
 | `netbox-order-payment` | NetBox order payment (wallet debit for device orde | SUB | CSP | money | ✗ | 10 | ✗ | ✗ | medi | REF |
@@ -112,6 +112,17 @@ Legend — `(S)` server-owned · `(C)` client-derived · `(M)` mixed · `(?)` un
 ## §3 PRIMARY workflows (27)
 
 *Each owns an entry, a surface and a reason to exist. Per-workflow rules attach here.*
+
+### `exit-settlement` — Exit settlement — deposit release and final wallet tail (W8)
+**Parent: `—` · CSP · built yes · confidence medium · funnel **none****
+
+"I am leaving — what do I get back, and when is my money actually finished?" — the one moment in a CSP's whole tenure when security-deposit money flows back to their bank, and the wallet closes on a final clean / still…
+
+**States (13).** `wallet.state = ACTIVE`(S) · `wallet.state = SETTLING`(S) · `wallet.state = CLOSED`(S†) · `exit_financial_status = CLEAN`(S†) · `exit_financial_status = RESIDUAL_DUE`(S†) · `exit_financial_status = WRITTEN_OFF`(S†) · `exit_financial_status = null`(S†) · `exit_financial_status = <unrecognise`(M†) · `deposit entry cash_status = PENDING_`(S) · `DepositEntryType.SETTLEMENT_RELEASE`(S†) · `WalletEntryType.EXIT_TRANCHE_1_PAYOU`(S) · `ExitStatusData.finalStatus (S6 only)`(S†) · `netbox_exit_settlement screen state`(C)
+**Terminal.** The workflow genuinely terminates — on the WALLET side. EXIT_COMPLETED flips wallet.state to CLOSED, the surface contract asserts CLOSED as the terminal read-only end state with no auto-dismiss, and…
+**Gaps.** THE ITEMISED MONEY SCREEN IS UNREACHABLE AND STATELESS. netbox_exit_settlement is registered (NetBoxNavGraph.kt:250) bu… · TWO DISCONNECTED EXIT-MONEY SURFACES. The Exit OS status screen (S0–S6, final_status) and the netbox W8 settlement scre… · GAP-W-02 IS LIVE: when the backend omits exit_financial_status, the CLOSED wallet shows no money verdict at all (Wallet… · PC-UX-01 IS AN UNRESOLVED S1 BLOCKER on the locked wallet spec: the label keys wallet.exit.clean / residualDue / writte…
+
+_Verified: 3 correction(s), 3 missed._
 
 ### `install-task-lifecycle` — Install task lifecycle (new connection, CSP-facing)
 **CSP · core-task · built yes · confidence high**
@@ -225,21 +236,6 @@ _Verified: 3 correction(s), 3 missed._
 
 > ⚠️ **8 corrections, 6 missed on adversarial re-read — profile still shaky.** NOT A WIZARD — there is no shifting nav route, screen stack or ViewModel. The whole family lives in the Home task drilldown: dispatch at feature/home/src/main/java/com/wiom/csp/feature/home…
 
-### `carry-fee-accrual` — Carry fee accrual on idle NetBoxes
-**CSP · money · built yes · confidence high**
-
-"Which of my boxes are costing me money every day, and how do I stop the bleed?" — the CSP sees a per-day charge on undeployed devices, opens the list of which ones, and returns or deploys them to end it.
-
-**Wire.** GET /netbox/carry-fee-detail → NetBoxCarryFeeApiResponse{cost_header{total_daily_carry_fee_display\|_paise, carry_fee_device_count}, devices[]{netbox_id, state, idle_days, daily_carry_fee_*, accumulated_carry_fee_*, carry_fee_capped, accen…
-**Entries.** **NetBox Home → "अभी ध्यान दें" carry-fee attention row** (Server sends attention_counts.carry_fee_active > 0 (or, on pre-V…) · **Home assurance strip → कमाई (earnings) chip → drilldow…** (CSP taps the earnings chip; the drilldown renders carry_fee_bloc…) · **Earnings drilldown carry-fee row → wallet ledger filte…** (Tap a carry-fee line item; routes to wallet_ledger?filter=penalty) · **NetBox inventory / device detail → per-device cost blo…** (Opening any device whose cost block is non-null; the state banne…) · **Server-driven unseen highlight on the carry-fee earnin…** (Server sets carry_fee_latest_entry.is_new_entry = true (entry.cr…)
-**States (14).** `device.state = IDLE`(S) · `device.state = CUSTODIED`(S) · `device.state = OVERDUE_FOR_RETURN`(S) · `device.state = RETRIEVAL_PENDING`(S) · `device.state = RETURNED`(S†) · `device.state = DEPLOYED`(S†) · `device.state = WRITTEN_OFF`(S†) · `carry_fee_capped = true (flag, not a`(S) · `auto_return_reason = MAX_CARRY_FEE \`(S) · `effectiveReason = autoReturnReason ?`(C) · `accent_type = NORMAL \| WARNING \| U`(S) · `carry_fee_latest_entry.is_new_entry `(S) · `carryFeeState = NONE \| ACCRUING \| `(C) · `CarryFeeDetailUiState = Loading \| S`(C)
-**Terminal.** There is NO money-side terminal. Accrual ends only at the DEVICE level — the box reaches RETURNED, DEPLOYED or WRITTEN_OFF, or carry_fee_capped flips true (accrual stops, liability stands). The charge itself is netted into the earnings cycle as a negative line and lands as a CARRY_FEE wallet-ledger…
-**Funnel.** instrumented — strip_chip_opened {chip: "earnings", module: home}, screen_viewed {screen: "netbox_carry_fee_detail", module: "netbox"}, screen_viewed {screen: "netbox_device_detail", module: "ne…
-**Spec home.** docs/features/netbox-module/NetBox_Visual_Spec_v2.2_FROZEN.md §1c Carry Fee Detail (lines 386-440) and §1a carry-fee strip (lines 227-231, 81-82) · docs/features/assuran… · **Escalation class.** none — carry fee maps to none of the four policy classes (Install / Complaint / Recovery / Renewal per ESCALA…
-**Cross-cutting rules touching it.** `No rule ID in /Users/wiom/.claude/skills/wiom-design-ux/workflow-funnel-doctrine.md names carry fee, carry-fee accrual or the NetBox carry-fee surface — grep for "carry fee", "carry-fee" returns zero hits. The rules below apply by class (money workflow), not by name.`, `WF-13 — money and irreversible actions gated by explicit confirmation (line 75)`, `FN-13 — every drop in a money funnel step attributable to exactly one design element (line 211)`, `FN-14/FN-18 — instrument only decision-bearing exits (line 214)`, `GT-10 — instrument-before-ship: every funnel leg defined in spec before the leg ships (line 359)`, `WF-09 — no dead ends: every state reaches at least one exit (line 91)`, `ES-11 — human help path always visible on money screens (line 304)`
-**Gaps.** The five-value carry-fee ladder in the discovery lead (NONE → ACCRUING → DUE_THIS_CYCLE → OVERDUE → WRITTEN_OFF) does not exist as a server state mac… · NO MONEY TERMINAL. Nothing in the client ever says a carry fee has been charged, settled or closed. A capped, unreturned device leaves the CSP with a… · OVERDUE_FOR_RETURN — the state the entire overdue scenario is built on — has no entry in stateLabelKey (RealNetBoxRepository.kt:416-431), so every de… · accent_type "CRITICAL" sent by the overdue fixture is not in the AccentType enum and silently degrades to NORMAL (RealNetBoxRepository.kt:458-463 vs… · Spec §1c.3 mandates a per-device वापस करें CTA on carry-fee rows (NetBox_Visual_Spec_v2.2_FROZEN.md:406-408, rule 21 at :82). The shipped row removed…
-
-> ⚠️ **6 corrections, 4 missed on adversarial re-read — profile still shaky.** INVENTED STATE. `CarryFeeDetailUiState` has exactly TWO members — Loading and Success — there is no Error variant: `feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/NetBoxUiState…
 
 ### `csp-wallet-withdrawal` — Wallet withdrawal to bank
 **CSP (Owner role only — Admin is blocked client-side and server-side) · money · built yes · confidence high**
@@ -552,7 +548,7 @@ Give the newly installed customer a short free plan so they experience the flexi
 
 > ⚠️ **REFUTED — not a distinct workflow.** FALSE — "Welcome Internet is created automatically on plan_activated". Nothing in the customer repo fires plan_activated. The only two occurrences in customer:backend/src and customer:andro…
 
-## §4 SUB-FLOWS (26)
+## §4 SUB-FLOWS (25)
 
 *Reached only from inside a primary; inherits the parent's rules unless a rule names it.*
 
@@ -611,16 +607,6 @@ The CSP finds out how much extra money this half-month has earned him, whether t
 
 _Verified: 3 correction(s), 2 missed._
 
-### `exit-settlement` — Exit settlement — deposit release and final wallet tail (W8)
-**Parent: `—` · CSP · built yes · confidence medium · funnel **none****
-
-"I am leaving — what do I get back, and when is my money actually finished?" — the one moment in a CSP's whole tenure when security-deposit money flows back to their bank, and the wallet closes on a final clean / still…
-
-**States (13).** `wallet.state = ACTIVE`(S) · `wallet.state = SETTLING`(S) · `wallet.state = CLOSED`(S†) · `exit_financial_status = CLEAN`(S†) · `exit_financial_status = RESIDUAL_DUE`(S†) · `exit_financial_status = WRITTEN_OFF`(S†) · `exit_financial_status = null`(S†) · `exit_financial_status = <unrecognise`(M†) · `deposit entry cash_status = PENDING_`(S) · `DepositEntryType.SETTLEMENT_RELEASE`(S†) · `WalletEntryType.EXIT_TRANCHE_1_PAYOU`(S) · `ExitStatusData.finalStatus (S6 only)`(S†) · `netbox_exit_settlement screen state`(C)
-**Terminal.** The workflow genuinely terminates — on the WALLET side. EXIT_COMPLETED flips wallet.state to CLOSED, the surface contract asserts CLOSED as the terminal read-only end state with no auto-dismiss, and…
-**Gaps.** THE ITEMISED MONEY SCREEN IS UNREACHABLE AND STATELESS. netbox_exit_settlement is registered (NetBoxNavGraph.kt:250) bu… · TWO DISCONNECTED EXIT-MONEY SURFACES. The Exit OS status screen (S0–S6, final_status) and the netbox W8 settlement scre… · GAP-W-02 IS LIVE: when the backend omits exit_financial_status, the CLOSED wallet shows no money verdict at all (Wallet… · PC-UX-01 IS AN UNRESOLVED S1 BLOCKER on the locked wallet spec: the label keys wallet.exit.clean / residualDue / writte…
-
-_Verified: 3 correction(s), 3 missed._
 
 ### `installation-payout-credit` — Installation payout credit issuance
 **Parent: `earnings-cycle-payout` · CSP · built yes · confidence medium · funnel **none****
@@ -842,9 +828,25 @@ The claimed workflow: a CSP's assignment decision reaching the technician's phon
 
 > ⚠️ **REFUTED — not a distinct workflow.** VERDICT UPHELD AND THE REASONING IS SOUND — this is a delivery mode, not a workflow. Confirmed independently: it owns no server state, every 'state'…
 
-## §5 OVERLAYS (12)
+## §5 OVERLAYS (13)
 
 *No journey of their own — they ride a host and are entered by system events, not intent.*
+
+### `carry-fee-accrual` — Carry fee accrual on idle NetBoxes
+**CSP · money · built yes · confidence high**
+
+"Which of my boxes are costing me money every day, and how do I stop the bleed?" — the CSP sees a per-day charge on undeployed devices, opens the list of which ones, and returns or deploys them to end it.
+
+**Wire.** GET /netbox/carry-fee-detail → NetBoxCarryFeeApiResponse{cost_header{total_daily_carry_fee_display\|_paise, carry_fee_device_count}, devices[]{netbox_id, state, idle_days, daily_carry_fee_*, accumulated_carry_fee_*, carry_fee_capped, accen…
+**Entries.** **NetBox Home → "अभी ध्यान दें" carry-fee attention row** (Server sends attention_counts.carry_fee_active > 0 (or, on pre-V…) · **Home assurance strip → कमाई (earnings) chip → drilldow…** (CSP taps the earnings chip; the drilldown renders carry_fee_bloc…) · **Earnings drilldown carry-fee row → wallet ledger filte…** (Tap a carry-fee line item; routes to wallet_ledger?filter=penalty) · **NetBox inventory / device detail → per-device cost blo…** (Opening any device whose cost block is non-null; the state banne…) · **Server-driven unseen highlight on the carry-fee earnin…** (Server sets carry_fee_latest_entry.is_new_entry = true (entry.cr…)
+**States (14).** `device.state = IDLE`(S) · `device.state = CUSTODIED`(S) · `device.state = OVERDUE_FOR_RETURN`(S) · `device.state = RETRIEVAL_PENDING`(S) · `device.state = RETURNED`(S†) · `device.state = DEPLOYED`(S†) · `device.state = WRITTEN_OFF`(S†) · `carry_fee_capped = true (flag, not a`(S) · `auto_return_reason = MAX_CARRY_FEE \`(S) · `effectiveReason = autoReturnReason ?`(C) · `accent_type = NORMAL \| WARNING \| U`(S) · `carry_fee_latest_entry.is_new_entry `(S) · `carryFeeState = NONE \| ACCRUING \| `(C) · `CarryFeeDetailUiState = Loading \| S`(C)
+**Terminal.** There is NO money-side terminal. Accrual ends only at the DEVICE level — the box reaches RETURNED, DEPLOYED or WRITTEN_OFF, or carry_fee_capped flips true (accrual stops, liability stands). The charge itself is netted into the earnings cycle as a negative line and lands as a CARRY_FEE wallet-ledger…
+**Funnel.** instrumented — strip_chip_opened {chip: "earnings", module: home}, screen_viewed {screen: "netbox_carry_fee_detail", module: "netbox"}, screen_viewed {screen: "netbox_device_detail", module: "ne…
+**Spec home.** docs/features/netbox-module/NetBox_Visual_Spec_v2.2_FROZEN.md §1c Carry Fee Detail (lines 386-440) and §1a carry-fee strip (lines 227-231, 81-82) · docs/features/assuran… · **Escalation class.** none — carry fee maps to none of the four policy classes (Install / Complaint / Recovery / Renewal per ESCALA…
+**Cross-cutting rules touching it.** `No rule ID in /Users/wiom/.claude/skills/wiom-design-ux/workflow-funnel-doctrine.md names carry fee, carry-fee accrual or the NetBox carry-fee surface — grep for "carry fee", "carry-fee" returns zero hits. The rules below apply by class (money workflow), not by name.`, `WF-13 — money and irreversible actions gated by explicit confirmation (line 75)`, `FN-13 — every drop in a money funnel step attributable to exactly one design element (line 211)`, `FN-14/FN-18 — instrument only decision-bearing exits (line 214)`, `GT-10 — instrument-before-ship: every funnel leg defined in spec before the leg ships (line 359)`, `WF-09 — no dead ends: every state reaches at least one exit (line 91)`, `ES-11 — human help path always visible on money screens (line 304)`
+**Gaps.** The five-value carry-fee ladder in the discovery lead (NONE → ACCRUING → DUE_THIS_CYCLE → OVERDUE → WRITTEN_OFF) does not exist as a server state mac… · NO MONEY TERMINAL. Nothing in the client ever says a carry fee has been charged, settled or closed. A capped, unreturned device leaves the CSP with a… · OVERDUE_FOR_RETURN — the state the entire overdue scenario is built on — has no entry in stateLabelKey (RealNetBoxRepository.kt:416-431), so every de… · accent_type "CRITICAL" sent by the overdue fixture is not in the AccentType enum and silently degrades to NORMAL (RealNetBoxRepository.kt:458-463 vs… · Spec §1c.3 mandates a per-device वापस करें CTA on carry-fee rows (NetBox_Visual_Spec_v2.2_FROZEN.md:406-408, rule 21 at :82). The shipped row removed…
+
+> ⚠️ **6 corrections, 4 missed on adversarial re-read — profile still shaky.** INVENTED STATE. `CarryFeeDetailUiState` has exactly TWO members — Loading and Success — there is no Error variant: `feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/NetBoxUiState…
 
 ### `liability-dispute` — Liability dispute / correction (W10)
 **Host: `device-loss-liability (loss feed) and reconciliation-settlement (settlement detail) — it rides whichever charge is being contested` · CSP · built yes · confidence medium · funnel **none****
@@ -1003,40 +1005,44 @@ A one-time, non-skippable full-screen interrupt that replaces an old CSP mental 
 Two of these deserve care. **`serviceability-waitlist` was refuted twice and the second refutation reversed the first** — with the customer app open, the code shows it *is* a branch, but there are **two** not-serviceable branches at different points with different owners (client-only pre-auth, server-owned post-payment) and different consequences (no record vs a 7-day auto-cancel-with-refund). **`outage-flow`** was refuted for citing a `task_family` enum value that did not exist — but a later verifier found `OUTAGE` *is* named in a KDoc comment on `TaskDetail.kt:12` listing the family domain. The refutation of the *enum* stands; the workflow's existence is genuinely unsettled.
 
 
-## §7 Proposed reshaping — **PROPOSED, NOT APPLIED** (12 merges, 6 splits)
+## §7 Reshaping — RULED at the Sep 8 sitting
 
-*The consolidation pass judged the list over-split in 12 places and under-split in 6. **None applied** — what counts as one workflow is the lock authority's call.*
+*Every proposal below was put to the lock authority and disposed of. **APPLIED** = carried out. **NOT APPLIED / REJECTED** = the proposal does not hold. **SUPERSEDED** = another ruling settled the question the proposal was trying to answer. Nothing here is still pending.*
 
-### 7.1 Over-split — proposed merges
+### 7.1 Proposed merges
 
-| Keep | Absorb | Reason |
+| Proposal (keep ← absorb) | Disposition | Why |
 |---|---|---|
-| `csp-wallet-withdrawal` | `wallet-add-funds`, `wallet-to-deposit-transfer` | Three amount → confirm → result money movements on the same wallet nav graph, gated by the same contract (GET /wallet/home → wallet.state + ctas[].blocked_reasons) and the same posture ladder. They differ only in direction and destination. One rule set with three modes; rename the surviving entry '… |
-| `sd-top-up` | `sd-onboarding-deposit` | Same rail (UPI → sd_balance), same success handoff, same floor logic (AT_MIN ₹2,000 / BELOW). The only difference is the trigger — CSP_REGISTERED first-instance vs later capacity unlock — and the onboarding entry has no payment call at all (the ₹20,000 CTA performs no payment and no service call)… |
-| `csp-exit-journey` | `platform-initiated-exit` | Literally the same S0–S6 machine and the same ExitStatusDto; exit_class ∈ {VOLUNTARY, B1_VIABILITY, B2_INTEGRITY} is a mode field that flips two behaviours (notice period, abortable). Verification could not independently evidence B2 (exists:false, confidence low). One exit workflow with three class… |
-| `csp-login-otp` | `id-password-login` | Sibling credential mode inside the same auth graph, ending in the identical AuthUiState.Verified → onAuthenticated pop. The entry point is commented out on LoginScreen, so no user can reach it (verification: exists false). A second credential mode of one login workflow. |
-| `netbox-stock-order` | `netbox-order-payment` | The order-payment summary is the parked payment step of the stock order — netbox_order_payment is declared in NetBoxRoutes but never registered in NetBoxNavGraph, and today the quantity sheet submits directly. It is a missing step inside one ordering workflow, not a workflow of its own. |
-| `renewal-recharge-habit` | `recharge-automation` | renewal_flow_type STANDARD_FLOW vs AUTO_RECHARGE_FLOW is a mode field on the same renewal task, same due event, same receipt moment. Automation changes who executes the collection (ISP portal vs CSP door-to-door), not the workflow. Note in the merged entry that the two modes currently have differen… |
-| `earnings-cycle-payout` | `installation-payout-credit` | An installation payout is a credit entry type inside the earnings cycle with no independent entry surface and no terminal of its own — it lands in the same cycle, the same ledger and the same payout. Absorb as a credit source; keep bonus-qualification-window separate only because it has its own gat… |
-| `reconciliation-settlement` | `negative-balance-payoff` | Negative balance is what the settlement waterfall leaves behind when wallet-first does not cover dues; paying it off runs the same top-up/settlement rails and reads the same sdWaterfall state (WALLET_FIRST | SD_TOUCHED | SD_AT_MIN). It is the residual mode of the settlement workflow. |
-| `es-escalation-ladder` | `threshold-attention-ladder`, `delegated-actor-bridging` | One attention curve, three entries. The shipped threshold ladder (NORMAL → URGENT → OVERDUE off timer_state/threshold_state) is exactly rungs ES0–ES1 with a different vocabulary; delegated-actor-bridging (G8) is the silent-push rung of the delegated-work curve and doctrine explicitly gives it 'no i… |
-| `quality-compliance-ladder` | `enforcement-standing-ladder` | Enforcement has no owned surface — it borrows the Home banner, the exposure drilldown's work-status card, the Earnings comp-state banner, the wallet posture ladder and, at the terminal, the B2 exit track. Its progression (capability reset → restricted → suspended → terminated) is the downstream con… |
-| `task-delegation` | `technician-work-delivery` | Work Delivery has no code of its own and no terminal of any kind; its origination point IS the assign-technician POST that task-delegation already owns. It is the delivery leg of the delegation act — the same event seen from the technician's side — and belongs in the delegation rules as the 'does t… |
-| `netbox-recovery` | `device-pickup-return` | Both ride the NETBOX_PICKUP/NBREC task family — same family enum in the threshold ladder and the same delegation and attention contracts; they differ in which custody hop is being closed. MEDIUM CONFIDENCE: this merge should be checked against the task-family enum before it is applied, since I judg… |
+| `csp-wallet-withdrawal` | **APPLIED** | Q6 — money grouped by intent; the three wallet movements are one intent. |
+| `sd-top-up` | **APPLIED** | Q6 — same intent (put money into the deposit); rail recorded as an attribute. |
+| `csp-exit-journey` | **APPLIED** | platform-initiated-exit was refuted as a mode field (exit_class) on the same S0–S6 machine. |
+| `csp-login-otp` | **APPLIED** | id-password-login was refuted as a sibling credential mode in the same auth graph. |
+| `netbox-stock-order` | **APPLIED** | netbox-order-payment was refuted as a parked surface, not a workflow. |
+| `renewal-recharge-habit` | **APPLIED** | recharge-automation is renewal_flow_type — a mode field on the same task. |
+| `earnings-cycle-payout` | **APPLIED** | installation payout is a credit entry type inside the cycle, with no entry or terminal of its own. |
+| `reconciliation-settlement` | **SUPERSEDED** | negative-balance-payoff was refuted as a mode of wallet-add-funds (same route, payoffPaise param) — so under Q6 it lands inside the wallet money entry, not here. |
+| `es-escalation-ladder` | **NOT APPLIED** | Q1 — one vocabulary with an explicit ES0–ES1 mapping instead. Both entries stay distinct: one is built, one is not, and merging would lose that. |
+| `quality-compliance-ladder` | **APPLIED & EXTENDED** | Q2 — enforcement merges in, AND capability-intervention joins them as one conduct machine. Wallet posture stays separate; work-status eligibility becomes a derived view. |
+| `task-delegation` | **APPLIED** | Q5 — one canonical delegation pattern; technician work delivery has no terminal of its own and its origination is the assign act this entry already owns. |
+| `netbox-recovery` | **REJECTED** | Checked against origin/main: NETBOX_PICKUP and NETBOX_RETURN are different task families with different routes, state machines and terminals. Three machines, not one. |
 
-### 7.2 Under-split — proposed splits
+### 7.2 Proposed splits
 
-| Entry | Split into | Reason |
+| Proposal | Disposition | Why |
 |---|---|---|
-| `work-status-growth` | `work-status-exposure-posture`, `capacity-request-naya-kaam` | 14 states because it is two questions bolted together. (a) An eligibility posture (AUTHORIZED / FROZEN_QUALITY / FROZEN_DEMAND / DEACTIVATED off GET /assurance/exposure) that is a standing display with, by its own profile, no terminal at all. (b) A bounded capacity request — connections_offered → d… |
-| `install-security-fee-payment` | `customer-netbox-fee-payment`, `csp-fee-collection-gate` | The audience field already confesses the split: the money is the customer's but every shipped surface is CSP-side. (a) The customer's paying journey in the Wiom customer app — not in this repo, entry from the customer's own notification, terminal = payment success. (b) The CSP/technician-side colle… |
-| `device-loss-liability` | `device-custody-writeoff`, `loss-charge-and-recovery-reward` | The profile says it outright: SPLIT, and on the money side MISSING. The device journey terminates cleanly at WRITTEN_OFF (server sends empty allowed_actions); the money journey — the loss charge on the wallet feed plus the WITHIN_SLA recovery reward — has no terminal reachable from these screens an… |
-| `technician-job-execution` | `csp-mirror-of-delegated-job`, `technician-app-execution` | Two terminals, one missing, because there are two journeys. The CSP mirror (assign → delegated states → mark-arrived → INSTALL_SUBMITTED → RESOLVED) is evidenced in this repo; the technician's own receive → navigate → checklist → proof → complete journey lives in wiom-tech/Expert-App and has no wir… |
-| `pathshala-agreement-onboarding` | `first-time-payg-consent-gate`, `agreement-ratecard-reference` | A one-time client-owned overlay on Home whose terminal is first_time_flow_completed = true (written only on a successful RateCardDownloader download), and a standing Settings destination that lists the agreement and rate card with no terminal at all. Different entries (forced gate vs user-initiated… |
-| `customer-acquisition-booking` | `acquisition-to-model-choice`, `booking-payment-and-confirmation` | The DISPUTED terminal is the seam. Everything up to model confirmation is a persuasion journey with a soft exit (and its own three-way entry router: New / Returning / Existing); identity → payment → BOOKING_SLOT_CONFIRMED is a transaction with a hard terminal that the build and the strategy doc dis… |
+| `work-status-growth` | **PARTLY SUPERSEDED** | Q2 — the eligibility half becomes a derived view rather than its own entry; the capacity-request (नया काम) half remains a workflow. |
+| `install-security-fee-payment` | **APPLIED** | Q3 — the doctrine governs all three audiences, so the customer's paying journey and the CSP's fee-collection gate are separately governable. |
+| `device-loss-liability` | **APPLIED** | Consistent with Q6 and Q10 — the device-custody half is a lifecycle posture, the charge-and-reward half is a money workflow. |
+| `technician-job-execution` | **APPLIED** | Q3 — the CSP mirror and the technician's own execution are two journeys in two apps, both now in scope. |
+| `pathshala-agreement-onboarding` | **APPLIED** | The consent gate has a real client terminal; the rate-card reference is not a workflow. |
+| `customer-acquisition-booking` | **SUPERSEDED** | Q7 resolved the disputed terminal that motivated the split — the journey runs to lead allocation as one flow. |
 
-**The one merge flagged as unsafe by its own author:** `netbox-recovery ← device-pickup-return` was judged from overlay host lists rather than profiles, and asks to be checked against code before being applied.
+### 7.3 Tier changes ruled
 
+| Workflow | Was | Now | Ruling |
+|---|---|---|---|
+| `exit-settlement` | SUB-FLOW | **PRIMARY** | Q8 — "recover my deposit" is its own partner intent (consistent with Q6); the exit journey references it. It is the only place deposit money returns to a bank. |
+| `carry-fee-accrual` | PRIMARY | **OVERLAY** | Q10 — a posture on the device lifecycle, not a journey: the partner never enters it and it has no terminal of its own. |
 
 ## §8 What the map shows
 
@@ -1136,3 +1142,69 @@ Two of these deserve care. **`serviceability-waitlist` was refuted twice and the
 |---|---|---|---|---|---|
 | WR-01 | | | | | |
 | WR-02 | | | | | |
+
+---
+
+## SITTING RECORD — Ashish Agrawal, 8 September 2026
+
+*Answered one question at a time in chat; recorded by the operator. **Status: rulings LOCKED; the documents are NOT yet locked** — per D-11 the operator applies every ruling below, re-verifies citations mechanically, and brings back the revised files with a diff for the lock decision. What becomes SoT is what Ashish then reads, not the pre-sitting text.*
+
+### Foundation
+
+| # | Ruling |
+|---|---|
+| **D-1** | **Definition ADOPTED as written.** A workflow/funnel rule governs (a) workflow structure, (b) funnel & measurement, (c) process gates a builder must pass. Copy, visual tokens, motion, component choice and terminology stay with their own doctrines. All three limbs stand; the 90 dropped candidates stay dropped. |
+
+### The map's shape (inventory §10)
+
+| # | Ruling |
+|---|---|
+| **Q1** | **One vocabulary, explicit mapping.** ES0–ES5 is the single policy vocabulary; shipped NORMAL/URGENT/OVERDUE (`timer_state`/`threshold_state`) is recorded as its realization of **ES0–ES1** in a mapping table. Both inventory entries stay distinct — one built, one not. The proposed merge of threshold-attention-ladder + delegated-actor-bridging into es-escalation-ladder is **NOT applied**. |
+| **Q2** | **One conduct machine; money separate; eligibility derived.** quality-compliance + enforcement-standing + capability-intervention collapse into ONE account-standing machine. wallet-posture stays its own (it answers "can I be paid?"). work-status eligibility becomes a derived view over conduct + demand. |
+| **Q3** | **All three audiences, fully.** Doctrine, inventory AND pipeline govern CSP, customer and technician surfaces. *Consequences recorded as declared gaps:* copy lanes and spec authority needed for the customer and technician apps; the customer app ships **no analytics at all**, so its funnel rules are unenforceable until instrumentation exists; `O-NO-COPY-LANE` becomes a gap to close, not a scope statement. |
+| **Q4** | **Rules only where a LOCKED doctrine already obliges the capability**; everything else parked in an appendix. In force: delegated-automation (WF-15's four requirements) and belief-break (UAF). Parked: upper ES rungs, technician work delivery, delegated-actor bridging, serviceability waitlist. |
+| **Q5** | **Delegation is one canonical pattern, referenced by each family.** It keeps its own entry (assignment, executor identity, accountability routing, the never-push rule); install, restore and NBREC reference it and record only their family-specific state names. |
+| **Q6** | **Money grouped by INTENT, with rail recorded as an attribute.** Both proposed money merges hold. Engineering can still slice by rail via each entry's wire identity. |
+| **Q7** | **Two distinct milestones.** `customer-acquisition-booking` terminates at **lead allocation**; **First Recharge remains THE acquisition event** per locked Product Doctrine 8. A workflow terminal and a business milestone are not the same thing. |
+| **Q8** | **exit-settlement promoted to a PRIMARY money workflow.** "Recover my deposit" is its own intent (consistent with Q6); the exit journey references it. |
+| **Q9** | **One escape-hatch rule set; entries stay per-family.** Every task family must offer a bounded, reason-coded way out that is never punitive by default. The absence of any escape on INSTALL and RESTORE (present only on NETBOX_PICKUP) now reads as a **breach**, not an omission. |
+| **Q10** | **carry-fee-accrual is a posture on the device lifecycle**, not a primary workflow — it is not entered by the partner and has no terminal of its own. Its rules attach to the device lifecycle and the earnings cycle. |
+| **—** | **Resolved by evidence, not ruled:** the flagged merge `netbox-recovery ← device-pickup-return` **does NOT hold**. Checked against `origin/main`: netbox-recovery is `task_family="NETBOX_PICKUP"` terminating on `DEVICE_RECOVERY_CONFIRMED` (asset-custody service); device-pickup-return is `NETBOX_RETURN` with its own route, 16 states and a disputed terminal; netbox-warehouse-return is keyed on `NetBoxDevice.stateRaw`, not a task family at all. Three machines, not one. |
+
+### Depth and standing policies
+
+| # | Ruling |
+|---|---|
+| **Q11** | **Rule all 24 substantive conflicts now** (done below). Three standing policies applied to the mechanical 31: **(a)** composite rows are split and each clause graded by its own source — no row carries a status stronger than its weakest cited clause (24 items); **(b)** clauses citing no source are struck from the rule and recorded as candidate NEW rules for adoption or rejection (2 items); **(c)** lane and naming alignment follows the Lane Map and the ES0–ES5 rename (5 items). |
+
+### Conflicts ruled
+
+| # | Ruling |
+|---|---|
+| **T-01** | **No celebration until the service works.** Payment and commit moments get the calm confirmation motif; celebration is earned when the customer's internet is live. The UX skill's Payment arc ("बेस्ट चोइस") is corrected. |
+| **T-02** | **Teach what you pay today; defer how recharge works.** Before payment the customer must understand what they pay now, what they receive, what is refundable and that there are no hidden charges. The recharge cycle is taught during Welcome Internet, before it matters. |
+| **T-03** | **Auto-save is the rule; today's loss is a defect.** Multi-step flows preserve progress across cold re-entry. The renewal run's EC-1 becomes a named defect — the install wizard's server-owned `completed_step` proves it is achievable. |
+| **T-13 / T-18 / T-33** | **Belief break is never a gate at app open.** It is mandatory but fires at the first moment the CSP is not mid-task, never blocking app open or interrupting work in progress. "Inline" means one continuous flow with no separate entry point — a dedicated screen is permitted, a second entry is not. |
+| **T-19** | **Never map an unknown state to a real one.** An unrecognised server state renders as an explicit, logged UNKNOWN with a safe action. The systemic silent fallbacks become defects in all three machines: restore→VERIFICATION_PENDING, netbox→PENDING_PICKUP, and especially install→DELEGATED_NOT_STARTED, which asserts something false about the partner's own work. |
+| **T-22** | **Flagging is a legitimate escape.** Renderer notes are required unless the run raises `J-NO-SCHEMA-DOC` naming what could not be determined. The rule text is aligned to the QA check, not the reverse — consistent with flag-don't-guess. |
+| **T-26** | **Property contracts serve every tracker that actually receives the event**, and the spec must say which ones were verified. Claiming Firebase coverage requires evidence. The customer app's total absence of analytics is a named gap, not a silent violation. |
+| **T-43** | **AT-CONFLICT-1 resolved: Constitution §5 governs what is admitted; the UAF gains the missing §8a row.** Treated as an omission in the register, not a disagreement. attention-agent drafts the row for lock; the renewal-class ES2+ block lifts once it lands. |
+| **T-44** | **Reconcile into one attention budget before ratifying any numbers.** The bounded-budget principle stands; the daily caps (2×2b / 4×2a, overlays counted, double deduction) are NOT ratified until reconciled with the Constitution's 2-push/week cap in a single scheme. |
+| **T-47** | **Reliability wins where reliability and install speed conflict** — recorded with its evidence limit: this rests on CSP-frontline evidence, which structurally under-represents install-wait pain, and is revisited if a customer-care export contradicts it. **Immediate consequence: scoring must stop penalising partners for doing reliability work** (BUG-56, accepted VoC). |
+| **T-49** | **wioms-way may write final wording on NON-GOVERNED surfaces only.** The T5 fence holds for governed CSP strings, where copy-agent's register outranks it. *Interaction with Q3:* as copy lanes are built for the customer and technician apps, those surfaces become governed and this authority recedes automatically. |
+| **T-50** | **A lost flag is always S1 → HOLD**, however it was lost. The renewal run's S2 grading of an ingestion gap is recorded as an error. The flag system's guarantee depends on this being absolute. |
+| **T-51** | **Enabler build prep may proceed under the §0 gate; curves stay provisional and default OFF.** Consistent with D-0's blessing of pre-staging: §0 gates *behaviour and parameter lock*, not preparation. |
+| **T-52** | **The render mechanism is settled BEFORE build starts**, as written — the stricter reading. The renewal run's decision to carry it as an open ship condition while building is recorded as a **deviation, not a precedent**. |
+| **T-53** | **The pre-build gate reports each check by its real kind** — seven blocking, one warning, two human attestations naming who attested. "Ten blocking checks, all passing" overstates what is verified and stops being used. Build-side owner confirms the classification. |
+
+### Enforcement and lock
+
+| # | Ruling |
+|---|---|
+| **D-10** | **QA check rows APPROVED, scoped to LOCKED and BINDING rows only.** X-WF … X-NEW enter `design-qa-agent.md`'s closed authority list and may HOLD a run for those rows. DRAFT and ADVISORY rows report as advisory findings and never block a ship. |
+| **D-11** | **Lock deferred by design.** The operator applies every ruling above, re-verifies all citations mechanically, and returns the revised documents with a diff. Ashish locks then — so what becomes the single source of truth is the text he has actually read. |
+
+### Still open after this sitting
+
+- **Ashish's own NEW rules** — doctrine §9 (cross-cutting) and inventory §12 (per-workflow). The sitting settled the base they land on; the rules themselves are still to come.
+- **Work items created by these rulings:** copy lanes + spec authority for the customer and technician apps (Q3) · customer-app instrumentation (Q3, T-26) · the reconciled attention budget (T-44) · the UAF §8a row (T-43) · the ES0–ES1 mapping table (Q1) · scoring that stops penalising reliability work (T-47) · defects: auto-save loss (T-03), unknown-state mapping in three machines (T-19), missing escapes on INSTALL and RESTORE (Q9).
