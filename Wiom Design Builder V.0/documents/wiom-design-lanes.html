@@ -486,6 +486,29 @@
   .tipbox b { color: var(--brand); font-family: "Spline Sans Mono", monospace; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; display: block; margin-bottom: 3px; }
   @media (prefers-reduced-motion: reduce) { .tipbox { transition: none; } }
   .legend { font-size: 12.5px; color: var(--ink-faint); margin: 10px 2px 0; }
+
+  /* ---- folder tree ---- */
+  .tree {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px 22px; margin: 18px 0 8px; overflow-x: auto;
+    box-shadow: var(--card-shadow);
+    font-family: "Spline Sans Mono", monospace; font-size: 13px; line-height: 1.85;
+    white-space: pre; color: var(--ink-soft);
+  }
+  .tree b { color: var(--ink); font-weight: 600; }
+  .tree .home { color: var(--brand-ink); font-weight: 700; }
+  .tree .cmt { color: var(--ink-faint); }
+  .tree .warn { color: var(--hold); }
+  .tree .gen { color: var(--lock); }
+  .homes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 18px 0 6px; }
+  .home-card { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--brand); border-radius: 12px; padding: 16px 18px; box-shadow: var(--card-shadow); }
+  .home-card.rt { border-left-color: var(--ok); }
+  .home-card.pl { border-left-color: var(--lock); }
+  .home-card h4 { font-family: "Bricolage Grotesque", sans-serif; font-size: 15.5px; margin: 0 0 4px; }
+  .home-card .p { font-family: "Spline Sans Mono", monospace; font-size: 11.5px; color: var(--brand-ink); display: block; margin-bottom: 8px; word-break: break-all; }
+  .home-card.rt .p { color: var(--ok); }
+  .home-card.pl .p { color: var(--lock); }
+  .home-card p { font-size: 13.5px; margin: 0; color: var(--ink-soft); }
   .legend b { color: var(--ink-soft); }
 
   /* ---- clickable cross-references + detail popover ---- */
@@ -552,13 +575,14 @@
   <a href="#inventory">The workflow inventory</a>
   <a href="#run">A worked run</a>
   <a href="#holes">Declared holes</a>
+  <a href="#where">Where everything lives</a>
 </nav>
 
 <main>
 <header class="hero">
   <p class="kicker">Solution Design · Wiom · Aug 2026</p>
   <h1>Nineteen lanes.<br>One owner <span class="accent">each.</span></h1>
-  <p class="lede">This is the reference for Wiom's design-lane system: sixteen agents and three operator-applied skills, each owning one exclusive area; the nine-stage pipeline a problem statement travels; the flags that carry open questions; and the human locks no lane may cross. Everything lives in <span class="mono">wiom-builder-documents</span> (agents/ + skills/) and ships with the plugin.</p>
+  <p class="lede">This is the reference for Wiom's design-lane system: sixteen agents and three operator-applied skills, each owning one exclusive area; the nine-stage pipeline a problem statement travels; the flags that carry open questions; and the human locks no lane may cross. Everything lives in one folder — <span class="mono">Wiom Design Builder V.0/</span> in <span class="mono">wiom-builder-documents</span> — and the build skills ship to engineers as a plugin. <a class="inline" href="#where">Where everything lives →</a></p>
   <div class="stats" role="group" aria-label="System numbers — click to unpack">
     <button class="stat" type="button" aria-expanded="false" aria-controls="sp-agents" data-panel="sp-agents"><b>16</b>agents</button>
     <button class="stat" type="button" aria-expanded="false" aria-controls="sp-skills" data-panel="sp-skills"><b>3</b>skill lanes</button>
@@ -1218,10 +1242,76 @@
     <li><b>Held candidates</b> — accessibility-agent, figma-agent (the wiom-figma skill suffices), illustration-direction, and the story/proposal-page craft (a skill, not an agent). The comms-copy lane left this list Aug 31 — it landed inside copy-agent.</li>
   </ul>
   <footer>
-    <span>Agents: <a href="https://github.com/wiom-tech/wiom-builder-documents/tree/main/agents">wiom-builder-documents/agents</a></span>
+    <span>Everything: <a href="https://github.com/wiom-tech/wiom-builder-documents/tree/main/Wiom%20Design%20Builder%20V.0">Wiom Design Builder V.0</a></span>
     <span>Design system: <a href="https://github.com/abhishekgarg-wiom/wiom-design-system">wiom-design-system</a></span>
     <span>Doctrine + inventory: <a href="https://github.com/wiom-tech/wiom-builder-documents">Wiom Design Builder V.0</a></span><span>Built Aug 26 – Sep 8, 2026 · roster v4.1 · <b>v5 adds the 200-rule Workflow &amp; Funnel Doctrine and the 65-workflow inventory</b> (both v0.1 DRAFT, awaiting the lock sitting) · every chip explains itself on hover; rule IDs and slugs are clickable · explain-like-I’m-10 mode</span>
   </footer>
+</section>
+
+<section id="where">
+  <div class="h2-row"><span class="h2-num">11</span><h2>Where everything lives</h2></div>
+  <div class="kid"><span class="kk">For a 10-year-old</span>Three shelves get mixed up all the time. One shelf holds the <b>recipe books</b> everyone reads. A second holds the <b>copies the cooks actually use</b> while cooking — if you fix a recipe on the first shelf, the cooks don’t see it until someone copies it across. And the third is a <b>box that gets packed automatically</b> to send to other kitchens; you never pack it by hand.</div>
+  <p>Every design document sits in one folder. The mistake worth avoiding is confusing the three <em>homes</em> below — they hold the same files for different reasons, and editing the wrong one means your change quietly does nothing.</p>
+
+  <div class="homes">
+    <div class="home-card">
+      <h4>1 · The document home</h4>
+      <span class="p">wiom-builder-documents / Wiom Design Builder V.0/</span>
+      <p>Every design document, versioned and shared. This is what you read, review and hand to someone. Changes arrive here by PR.</p>
+    </div>
+    <div class="home-card rt">
+      <h4>2 · The runtime</h4>
+      <span class="p">~/.claude/agents/ · ~/.claude/skills/</span>
+      <p><b>What actually executes.</b> Claude loads agents and skills only from these paths. The document home is a mirror — edit the runtime, then mirror it across, or the pipeline never sees your change.</p>
+    </div>
+    <div class="home-card pl">
+      <h4>3 · The plugin</h4>
+      <span class="p">plugin/ — generated</span>
+      <p>A flat symlink tree of the 49 shipping skills, built by <span class="mono">scripts/build-plugin.sh</span>. It is how engineers install the design system and Android skills. Never hand-edit it; rebuild it.</p>
+    </div>
+  </div>
+
+  <h3>The repo, in full</h3>
+  <div class="tree"><span class="home">wiom-tech/wiom-builder-documents</span>  <span class="cmt">— the shared repo</span>
+│
+├── <span class="home">Wiom Design Builder V.0/</span>            <span class="cmt">← THE SINGLE DESIGN-DOCUMENT HOME</span>
+│   ├── <b>MANIFEST.md</b>                       <span class="cmt">what everything in here is</span>
+│   ├── <b>RUN_PROMPT.md</b>                     <span class="cmt">the copy-paste prompt that runs the system</span>
+│   ├── <b>agents/</b>                           <span class="cmt">16 lane contracts, one question each</span>
+│   ├── <b>skills/</b>
+│   │   ├── design-run/                   <span class="cmt">the 9-stage pipeline procedure</span>
+│   │   ├── persona-brief/                <span class="cmt">stage 1 · WHO</span>
+│   │   ├── wiom-motion/                  <span class="cmt">stage 5 · motion doctrine v1.0 LOCKED</span>
+│   │   ├── wiom-design-ux/               <span class="cmt">glossary · adoption doctrine · workflow rules + inventory</span>
+│   │   ├── wiom-design-ui/               <span class="cmt">36 KB reference INTO the design system</span>
+│   │   ├── wiom-figma/                   <span class="cmt">Figma generation</span>
+│   │   └── <span class="warn">wiom-design-system/</span>           <span class="warn">17 skills · VENDORED — the DS team's canon, not ours to edit</span>
+│   ├── <b>doctrines/</b>                        <span class="cmt">UAF v1.5 · escalation · attention set · app-repo exports</span>
+│   ├── <b>documents/</b>                        <span class="cmt">briefs · insight reports · this page's source</span>
+│   └── <b>design-runs/</b>                      <span class="cmt">renewal-success-share — the worked exemplar</span>
+│
+├── skills/                              <span class="cmt">NON-design: code-generation · product · testing · analytics</span>
+├── <span class="gen">plugin/</span>                              <span class="gen">GENERATED symlink tree — never hand-edit</span>
+├── context/ · builder-project-docs/     <span class="cmt">Builder Mode programme material</span>
+└── scripts/build-plugin.sh              <span class="cmt">rebuilds plugin/ — run after adding or removing a skill</span></span></div>
+
+  <h3>Three rules that keep it honest</h3>
+  <div class="rules">
+    <div class="rule"><b>One folder for design</b><p>Agents, skills, doctrines, documents and the worked run all live under <span class="mono">Wiom Design Builder V.0/</span>. The repo’s own <span class="mono">skills/</span> holds only non-design craft — Android, backend, product, testing.</p></div>
+    <div class="rule"><b>Vendored canon stays visible</b><p>The design system sits inside the folder but belongs to the Design System team. It is never edited in place: <span class="mono">ds-steward-agent</span> drafts an amendment, its owner locks it. The folder’s README says so at the top.</p></div>
+    <div class="rule"><b>Code beats documents</b><p>Where a feature spec and the shipped code disagree, the code wins — several <span class="mono">FEATURE_STATUS.md</span> files overstate completeness. <span class="mono">code-truth-agent</span> settles it with file:line evidence.</p></div>
+  </div>
+
+  <h3>Where the truth about the apps lives</h3>
+  <p class="muted">The design documents describe intent. Three codebases hold what actually ships — and the workflow inventory’s <span class="mono">spec_home</span> field points into them:</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>App</th><th>Repo</th><th>What to read</th></tr></thead>
+    <tbody>
+      <tr><td><b>CSP</b></td><td><span class="mono">wiom-csp-app-apr09</span></td><td><span class="mono">docs/features/</span> — 19 folders (install-flow, restore-flow, recharge-batch-flow, netbox-module, wallet…), each with its Visual Spec, Surface Contract and label JSON</td></tr>
+      <tr><td><b>Customer</b></td><td><span class="mono">zerobase-customerapp</span></td><td><span class="mono">context/CUSTOMER_JOURNEY.md</span> + the module docs. Ships <b>no analytics at all</b> — its funnel rules are unenforceable until that changes</td></tr>
+      <tr><td><b>Technician</b></td><td><span class="mono">Technician-App</span></td><td><span class="mono">docs/</span> — feed spec, API status, scope. A partial fork of the CSP app; its docs overstate completeness</td></tr>
+    </tbody>
+  </table></div>
 </section>
 </main>
 </div>
