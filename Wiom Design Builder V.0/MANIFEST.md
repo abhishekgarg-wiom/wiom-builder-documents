@@ -41,8 +41,8 @@ Constitution v2.2 lives in the app repo (merged via PR #602 — read origin/main
 - `wiom-design-lanes.html` — source of the "Wiom Design Lanes" webpage, **synced Sep 8 2026 to the published v5.2** (570 KB). v5 added §07 the 200 workflow & funnel rules and §08 the 65-workflow inventory — both filterable and searchable, with every rule ID and workflow slug clickable and every chip explained on hover. **The published artifact remains authoritative** (it can be republished from another session) — always re-read it before editing, and rebuild rather than hand-editing: the page's data is a generated JSON block, produced by `build_artifact.py` + `build2.py` + `build3.py` from the inventory and doctrine. Artifact: https://claude.ai/code/artifact/c7994dcd-7c5b-4510-a052-b2e3f5dfbb92
 - `builder-documents/` — the shared repo's `context/` (company context, user personas, terminology) and `builder-project-docs/` (escalation spec+brief mirrors, renewal backend brief, README). Since the Aug 31 consolidation these live ONLY here — the repo's old top-level copies were removed.
 
-## design-runs/
-- `renewal-success-share/` — the first full pipeline run, end-to-end exemplar (BUILD-READY — SHIP): plan with PC-gate + lock-sitting records, all stage outputs, locked SC v1.2/SLOT_KEY_MAP v1.2/VS v1.1/MT v1.1, copy OUTPUT.md 43/43, QA, glossary/SoT amendment drafts, backend brief.
+## evidence/
+- `renewal-success-share/` — **an evidence extract, not a run.** The pipeline's first end-to-end execution was an experiment; 25 of its 30 files were deleted on Sep 10 2026 as uncited experiment output. Five remain because **53 doctrine rules cite this run and 29 cite it as their only evidence**, including `RD-12` (LOCKED) and `GT-20` (BINDING): `JOURNEY_MAP.md` (37 citations) · `DESIGN_RUN_PLAN.md` (23) · `MEASUREMENT_SPEC.md` (15) · `CODE_TRUTH_REPORT.md` (7) · `DESIGN_PACKAGE.md` (5). Read its README before deleting anything further.
 
 ## Reviewed, deliberately NOT included
 - `~/.claude/skills/make-pages-interactive/` — generic web-page skill, not a design lane.
