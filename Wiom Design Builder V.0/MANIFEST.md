@@ -20,7 +20,8 @@ journey · hierarchy · ui-elements · spec-author · copy (v1.1, audience-scope
 - `wiom-design-ux/` — copy/UX doctrine home: **glossary.md** (Usage Rule 7: रिन्यूअल CSP/technician vs रिचार्ज customer), **customer-adoption-doctrine.md** (ten LOCKED Product Doctrines, four Access barriers, Journey Architecture v2.0, First Recharge = acquisition event).
   Also **workflow-funnel-doctrine.md** — v0.1 DRAFT (Sep 8 2026), NOT LOCKED: every workflow/funnel rule already in force across the system consolidated into one file (200 verified rows, §10 = 55 tensions for the sitting, §9 = empty table for Ashish's NEW rules, §13 = sitting record D-1…D-11). Nothing in it is new until §9 is filled and the sitting locks it.
   And **workflow-inventory.md** (+ `workflow-inventory-profiles.json`, the full un-truncated sidecar) — v0.1 DRAFT: the MAP of all 65 workflows across the CSP, customer and technician apps, with each one's real states (server-owned vs client-derived marked per state), terminal, funnel, spec home and gaps. The doctrine holds the CROSS-CUTTING rules; per-workflow rules attach to a slug and a state here. §7 = 12 proposed merges + 6 splits (NOT applied), §9 = 9 live shipped-vs-locked-doctrine breaches, §10 = 11 shape questions for the lock authority, §12 = empty table for per-workflow rules.
-- `wiom-design-ui/`, `wiom-figma/` — build-side consumers (COMPONENT_SPEC → Figma/code).
+- `wiom-design-system/` — **the Wiom Design System, 17 skills** (foundations + 15 components + Compose layout rules). Moved in Sep 10 2026 so every design document lives in one folder. **Vendored canon, not ours to edit:** owned by the Design System team (`github.com/abhishekgarg-wiom/wiom-design-system`, Abhishek Garg); changes go through `ds-steward-agent` as amendment proposals for him to lock. It ships to engineers via the `wiom-android` plugin, whose build reads it from this path.
+- `wiom-design-ui/`, `wiom-figma/` — build-side consumers (COMPONENT_SPEC → Figma/code). `wiom-design-ui` is a 36 KB reference *into* the design system above, not a copy of it.
 Architecture rule (locked): doctrine = skill · judgment = agent · verification = independent agent · procedure = skill.
 
 ## doctrines/
@@ -45,6 +46,5 @@ Constitution v2.2 lives in the app repo (merged via PR #602 — read origin/main
 
 ## Reviewed, deliberately NOT included
 - `~/.claude/skills/make-pages-interactive/` — generic web-page skill, not a design lane.
-- The Wiom Design System repo (`wiom-design-system`, 17 DS skills, owner Abhishek) — external dependency; read its origin/main, Downloads clone runs stale.
 - App repo clones/worktrees and one-off HTML artifacts in the workspace — working files, not system pieces.
 - `~/Downloads/Design Decision Principles — v2.html` — provenance unconfirmed; review before adopting into canon.

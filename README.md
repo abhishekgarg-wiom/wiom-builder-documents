@@ -101,16 +101,20 @@ treat them as current.
 |---|---|---|
 | `code-generation/app-skills/` | 33 | Android build skills (architecture, screens, testing, offline sync) and the vendored Figma skills. Ships in the plugin. |
 | `code-generation/Backend Skills/` | 30 | Service design, events, auth, database, deployment, PRD→YAML. **Ships nowhere yet.** |
-| `design/wiom-design-system/` | 17 | The Wiom design system — component skills plus Compose layout rules and foundations. Ships in the plugin. |
 | `product/` | 0 | Charter and product-craft skills. `_archive/` holds the retired `charter-creation` and the `charter-from-data` SPEC. |
 | `testing/` | 0 | Placeholder. |
+
+The **Wiom Design System** (17 skills) used to sit here at `design/wiom-design-system/`. It moved
+into `Wiom Design Builder V.0/skills/wiom-design-system/` so that every design document lives in
+one folder; it still ships in the plugin. It remains the Design System team's canon — see the
+ownership note in that folder before editing it.
 
 Note `skills/analytics/` is empty and unrelated to the `analytics/` plugin below.
 
 ### `Wiom Design Builder V.0/` — the design lane
 
-A versioned snapshot of the complete design system: 16 agents, 6 skill lanes, and the
-doctrines. Its 9-stage `design-run` pipeline is the entry point. Hand Claude `RUN_PROMPT.md`
+A versioned snapshot of the complete design system: 16 agents, 6 skill lanes, the 17-skill
+Wiom Design System, and the doctrines. Its 9-stage `design-run` pipeline is the entry point. Hand Claude `RUN_PROMPT.md`
 with a problem statement.
 
 The runtime is separate from this document home — the pipeline executes from
@@ -153,7 +157,8 @@ git clone https://github.com/wiom-tech/wiom-builder-documents.git ~/Claude/wiom-
 ```
 
 Re-run `./scripts/build-plugin.sh` after adding or removing a skill under
-`skills/code-generation/app-skills/` or `skills/design/`. It validates as it builds and exits
+`skills/code-generation/app-skills/` or `Wiom Design Builder V.0/skills/wiom-design-system/`.
+It validates as it builds and exits
 non-zero on a broken skill. It does not build `analytics/` — that tree is hand-maintained —
 but it does validate its manifests and command frontmatter.
 

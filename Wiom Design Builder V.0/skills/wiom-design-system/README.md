@@ -1,5 +1,23 @@
 # Wiom Design System
 
+> ### ⚠️ Vendored canon — not a Design Builder document
+>
+> This folder sits inside `Wiom Design Builder V.0/` because every design document lives in one
+> place (Ashish's single-folder rule). **It is not Ashish's to change.** The Wiom Design System is
+> owned by the Design System team — canonical source `github.com/abhishekgarg-wiom/wiom-design-system`,
+> owner **Abhishek Garg**. This is a vendored copy that ships to engineers through the
+> `wiom-android` plugin.
+>
+> **To change anything here:** do not edit in place. `ds-steward-agent` drafts an amendment —
+> both sides quoted verbatim, blast radius shown, a named human owner — and Abhishek locks it in
+> the source repo. The worked precedent is `clarifications-from-android-v2-rebuild.md` beside this
+> file: six implementation ambiguities tracked from discovery → code resolution → skill-text
+> amendment.
+>
+> **The design lanes consume it, they do not own it.** `ui-elements-agent` reads these 17 skills to
+> pick a component and its tokens; `wiom-design-ui` beside this folder is a short reference *into*
+> it, not a copy of it.
+
 The official Wiom Design System for the Wiom Partner & Customer Android apps — distributed as **Claude Code skills** so any designer or developer with Claude Code can apply Wiom design rules consistently when generating, reviewing, or refactoring UI.
 
 This repo contains:

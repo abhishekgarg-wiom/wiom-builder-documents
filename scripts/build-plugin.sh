@@ -23,7 +23,11 @@ EXCLUDE="vs-sc-implementation figma-swiftui"
 # This plugin is scoped to Android + Figma work. Backend, product, testing and
 # analytics skills live in the same repo but belong in their own plugin — they
 # would only add token cost to every Android session.
-INCLUDE_ROOTS=("code-generation/app-skills" "design")
+#
+# Roots are relative to the REPO ROOT, not to skills/, because the design system
+# now lives inside "Wiom Design Builder V.0/skills/" (the single design-document
+# home) while the Android skills stay under skills/. One list, two trees.
+INCLUDE_ROOTS=("skills/code-generation/app-skills" "Wiom Design Builder V.0/skills/wiom-design-system")
 
 # plugin/ is fully generated and safe to wipe — but only ever wipe links, never
 # real files. If plugin/agents is not a symlink, someone has put source files
@@ -70,7 +74,7 @@ print(n or os.path.basename(os.path.dirname(p)))' "$f")"
   ln -sfn "$(python3 -c 'import os,sys;print(os.path.relpath(*sys.argv[1:3]))' "$d" "$P/skills")" "$P/skills/$name"
   n=$((n+1))
 done < <(for root in "${INCLUDE_ROOTS[@]}"; do
-          find "$R/skills/$root" -name SKILL.md -not -path "$P/*" 2>/dev/null
+          find "$R/$root" -name SKILL.md -not -path "$P/*" 2>/dev/null
         done | sort)
 
 ln -sfn "../Wiom Design Builder V.0/agents" "$P/agents"

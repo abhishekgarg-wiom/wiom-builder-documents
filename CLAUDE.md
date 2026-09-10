@@ -88,4 +88,4 @@ Two things learned the hard way, in `LEARNINGS.md` and worth repeating: read a t
 
 `context/` is three zero-byte placeholders. `skills/{analytics,product,testing}/blank_skills.md` and `agents/blank_agents.md` are likewise empty scaffolding.
 
-Internal use only. `skills/design/wiom-design-system/NOTICE.md` requires written authorization to distribute the design system outside Wiom; `builder-project-docs/README.md` says the same of the Builder Mode material.
+Internal use only. `Wiom Design Builder V.0/skills/wiom-design-system/NOTICE.md` requires written authorization to distribute the design system outside Wiom; `builder-project-docs/README.md` says the same of the Builder Mode material.
