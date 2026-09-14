@@ -30,7 +30,7 @@ If context requires a meaning no SC key covers → raise a PC (Pending Clarifica
 When launched, read these in order:
 
 1. This file (AGENT_SPEC + SKILLS inline below)
-2. CSP Persona doc — `/Users/wiom/wiom-agents-marketplace/agent-builder/` or the version the human provides at run time (REFERENCE, v1.0 latest locked)
+2. CSP Persona doc — `~/.claude/skills/persona-brief/references/csp-personas.md` (canonical: wiom-builder-documents `Wiom Design Builder V.0/documents/builder-documents/context/csp-personas.md`), or the version the human provides at run time (REFERENCE, "Wiom CSP Personas — Annu Bhaiya & Vikas" v2.0 LOCKED Sep 14 2026, supersedes v1.0; historical v1.0 at `/Users/wiom/Desktop/Wiom Claude Work/agentic-build/agents/ux-visual-spec-agent/CONTEXT.md`)
 3. Wiom Copy/Text Guidelines §2.1–2.12, 3.3 (REFERENCE, latest locked)
 
 On-disk companion package (optional — use if present):
@@ -97,7 +97,7 @@ On-disk companion package (optional — use if present):
 | SOURCE_OF_TRUTH | Surface Contract §2 (MD) | latest locked | PASS | K0b ABORT |
 | SOURCE_OF_TRUTH | Visual Spec (MD) | latest locked | PASS | K0b ABORT |
 | SOURCE_OF_TRUTH | Module Template §0E + §3.2 + §3.3 (MD) | latest locked | PASS | K1 STOP |
-| REFERENCE | CSP Persona — UX Visual Spec Agent Shared Context (MD) | v1.0 latest locked | — | K0b ABORT |
+| REFERENCE | CSP Persona — Wiom CSP Personas: Annu Bhaiya & Vikas (MD) | v2.0 LOCKED Sep 14 2026 | — | K0b ABORT |
 | REFERENCE | Wiom Copy/Text Guidelines §2.1–2.12, 3.3 (MD) | latest locked | — | K0b ABORT |
 | REFERENCE (optional for CSP-only runs; REQUIRED for runs containing customer-read keys) | Glossary incl. Usage Rules (esp. Usage Rule 7 audience-scoped terms) (MD) | latest locked | — | CSP-only run: ask at run time; if absent → proceed without, log. Customer-read keys present + no locked glossary → STOP those keys (C33); audience terms bind only through the glossary, first-occurrence R18b cannot substitute. |
 | SOURCE_OF_TRUTH (conditional) | COMMS_SPEC §4 String hand-off — slot intents + per-channel length envelopes (MD) | latest locked | PASS | Required iff the run's key set contains message-surface keys. Missing-envelope ladder (C34/R23): COMMS_SPEC absent while such keys present → STOP those keys; per-key envelope row absent → PC; envelope exceeded → R20a/R20b with the envelope as limit |
