@@ -19,12 +19,13 @@ Files are referenced by **filename**, never by number alone — numbers get renu
 | Deciding which problem to solve, or whether a fix is worth building | `10-Wiom-Systems-Thinking`, then the side file |
 | Judging whether something is already settled | `02-Wiom-Strategic-Tradeoffs`, plus the settled-questions section of the side file |
 | Writing a strategy or positioning argument | `00-Wiom-Company-Context`, `01-Wiom-Market-Context`, `02-Wiom-Strategic-Tradeoffs` |
+| Getting your bearings on how the system fits together | `03-Wiom-Platform-Overview`, then the side file |
 
 If no row fits, the question may not need this set at all. Answer it directly.
 
 ## Load order
 
-Terminology first — otherwise everything downstream is mis-said. Then `00-Wiom-Company-Context` for the limits, `02-Wiom-Strategic-Tradeoffs` for what is already settled, then the side-specific pair, then `10-Wiom-Systems-Thinking` last: it is scaffolding over the rest, and its section on limits assumes the company context is already known. `01-Wiom-Market-Context` is load-on-demand — it is the file most tasks can skip.
+Terminology first — otherwise everything downstream is mis-said. Then `00-Wiom-Company-Context` for the limits, `02-Wiom-Strategic-Tradeoffs` for what is already settled, then the side-specific pair, then `10-Wiom-Systems-Thinking` last: it is scaffolding over the rest, and its section on limits assumes the company context is already known. `01-Wiom-Market-Context` and `03-Wiom-Platform-Overview` are load-on-demand: the first for positioning questions, the second when you need the shape of the system before reasoning about a part of it.
 
 ## When two files disagree
 
@@ -53,6 +54,7 @@ Unnumbered files are cross-cutting and load first. The numbering is deliberately
 | `00-Wiom-Company-Context` | What Wiom is and is not, its purpose, model truths, the tests a recommendation must pass, and the figures that may be stated. |
 | `01-Wiom-Market-Context` | How the market works, who is in it, and why incumbents cannot simply copy this. |
 | `02-Wiom-Strategic-Tradeoffs` | The choices already made, and what each one costs. |
+| `03-Wiom-Platform-Overview` | The lay of the land: the apps, who uses them, and what the platform is responsible for. Orientation, never the authority on what exists. |
 | `Wiom-Operational-Terminology` | Canonical business and product vocabulary. Outranks every other file on any word. |
 | `Wiom-System-Terminology` | Canonical platform vocabulary. |
 

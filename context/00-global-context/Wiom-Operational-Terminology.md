@@ -161,6 +161,7 @@ Write the team or user in full. Use **team** when the acting party is the functi
 | **Wiom Net** | Public internet access carried by Netboxes. Every Netbox also emits a public signal, which anyone can buy for a small payment. | — | People who buy it are **Wiom Net customers**, distinct from home customers. Banned: public wifi, hotspot, free wifi. |
 | **Ping** | Device liveness signal. **First ping** is the canonical activation event — plan validity starts on first ping. | — | Banned: heartbeat, telemetry signal. |
 | **Uptime** | Share of hours with ping present. | — | Banned: availability, in device context. |
+| **Outage** | Loss of service affecting many connections in an area at once, rather than a fault on a single connection. | — | Use only for the multi-connection case; a single connection losing service is a **service task**. Either the platform detects it or the CSP reports it. The work of handling one has no canonical task name yet — do not invent one. Banned: downtime, mass outage, service interruption. |
 | **Speed** | Internet speed delivered to the customer. | — | Always state the tier or the measured figure — never "fast" or "slow" alone. Banned: bandwidth, throughput, in customer contexts. |
 | **Optical power** | Field diagnostic reading of signal strength at the Netbox. | — | Banned: signal strength, light levels. |
 | **PPPoE ID** | Connection identifier on the ISP side. | — | Banned: pppoe, ppoe, user id. |
