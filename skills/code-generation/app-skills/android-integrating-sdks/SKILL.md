@@ -5,6 +5,11 @@ description: Integrates third-party SDKs including payment SDKs (Juspay/Hyperche
 
 # Integrating SDKs
 
+> **Logging convention:** `log` in the examples below is
+> `private val log = WiomLog.forClass<TheClass>()`. `WiomLog` wraps Timber and is the only logger
+> feature code may use — never `android.util.Log`, never raw `Timber`.
+
+
 ## Core principles
 
 1. **Lifecycle-safe init** — SDK init in `Application.onCreate()` or `Initializer`, never in Activity/ViewModel
@@ -41,7 +46,7 @@ class AnalyticsTrackerImpl @Inject constructor(
                 }
             }
             firebaseAnalytics.logEvent(eventName, bundle)
-        }.onFailure { Timber.e(it, "Analytics track failed: $eventName") }
+        }.onFailure { log.e(it, "Analytics track failed: $eventName") }
     }
 }
 ```
@@ -57,7 +62,7 @@ Payment SDKs need Activity context — never init in ViewModel.
 override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     runCatching { HyperServices.prefetch(this, getPaymentPayload()) }
-        .onFailure { Timber.e(it, "Payment SDK prefetch failed") }
+        .onFailure { log.e(it, "Payment SDK prefetch failed") }
 }
 
 // Always map SDK callback → sealed class
@@ -104,7 +109,7 @@ class FirestoreRepository @Inject constructor(
         val sub = firestore.collection("chats").document(chatId).collection("messages")
             .orderBy("timestamp")
             .addSnapshotListener { snapshot, error ->
-                if (error != null) { Timber.e(error); close(error); return@addSnapshotListener }
+                if (error != null) { log.e(error); close(error); return@addSnapshotListener }
                 snapshot?.documents?.mapNotNull { it.toObject(ChatMessage::class.java) }?.let { trySend(it) }
             }
         awaitClose { sub.remove() }  // REQUIRED — prevents listener leak
@@ -157,7 +162,7 @@ abstract class AnalyticsModule {
 - [ ] SDK init in `Application.onCreate()` or `Initializer`
 - [ ] SDK wrapped behind project-owned interface
 - [ ] All SDK calls in `runCatching`
-- [ ] `Timber.e()` on SDK failures
+- [ ] `log.e()` on SDK failures
 - [ ] Secrets in `local.properties`, not source
 - [ ] Hilt module registers new SDK
 - [ ] Analytics events for SDK success + failure

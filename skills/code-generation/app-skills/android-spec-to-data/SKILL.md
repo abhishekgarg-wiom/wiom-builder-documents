@@ -1,15 +1,15 @@
 ---
 name: android-spec-to-data
-description: Given an API spec-doc, generates the complete data layer (DTOs, ApiService, Repository, error handling, Hilt DI) into a feature-scoped vertical slice. Maps DTOs to existing domain models if they exist, or flags fields for the domain-mapping skill. Use when an API spec, endpoint list, OpenAPI schema, or "here's the API" is provided.
+description: Given a PRD API section, endpoint list, or API spec, generates the complete data layer (DTOs, ApiService, Repository, error handling, Hilt DI) into a feature-scoped vertical slice. Maps DTOs to existing domain models if they exist, or flags fields for the domain-mapping skill. Use when a PRD, API spec, endpoint list, or "here's the API" is provided.
 ---
 
-# Spec-to-Data — API Spec → Data Layer
+# Spec-to-Data — PRD / API Spec → Data Layer
 
 ---
 
 ## 1. Input: What This Skill Expects
 
-An API spec document containing some or all of:
+An API definition — usually the API section of a PRD — containing some or all of:
 
 | Section | Required? | What it contains |
 |---------|-----------|-----------------|
@@ -21,7 +21,12 @@ An API spec document containing some or all of:
 | Invariants | Recommended | Business rules, state machine, guard conditions |
 | Label key registry | Recommended | Label keys returned by the server |
 
-**Accepted formats:** OpenAPI/Swagger YAML, structured markdown with JSON examples, or Postman collection export.
+**Accepted formats:** PRD API section, OpenAPI/Swagger YAML, structured markdown with JSON examples, a Postman collection export, or a captured response from the live endpoint.
+
+> **The wire is the source of truth, not the document.** Where a PRD and the actual API response
+> disagree, the response wins — build DTOs against the wire and flag the discrepancy. Every
+> `@SerialName` must match the real field name exactly; a mismatch fails silently as a null or zero
+> and is the hardest class of bug to find here. Pre-build gate Check 10 verifies this.
 
 ---
 

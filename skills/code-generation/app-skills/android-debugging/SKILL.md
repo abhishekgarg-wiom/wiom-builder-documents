@@ -5,6 +5,11 @@ description: Diagnoses and fixes Android bugs including crashes, ANRs, memory le
 
 # Debugging Android
 
+> **Logging convention:** `log` in the examples below is
+> `private val log = WiomLog.forClass<TheClass>()`. `WiomLog` wraps Timber and is the only logger
+> feature code may use — never `android.util.Log`, never raw `Timber`.
+
+
 ## Response format
 
 Always structure diagnosis as:
@@ -127,7 +132,7 @@ try { apiService.getData() } catch (e: Exception) { }
 
 // GOOD
 runCatching { apiService.getData() }
-    .onFailure { Timber.e(it); _uiState.update { s -> s.copy(error = it.message) } }
+    .onFailure { log.e(it); _uiState.update { s -> s.copy(error = it.message) } }
 ```
 
 ---
@@ -181,7 +186,7 @@ inside `remember(backStackEntry) { }`. No exceptions — applies to every screen
 
 | Tool | Use when |
 |------|---------|
-| `Timber.d/e` | General logging (strips in release) |
+| `log.d/log.e` | General logging (strips in release) |
 | LeakCanary | Memory leak detection |
 | Layout Inspector | Recomposition tracking |
 | `StrictMode` | Main-thread I/O detection |

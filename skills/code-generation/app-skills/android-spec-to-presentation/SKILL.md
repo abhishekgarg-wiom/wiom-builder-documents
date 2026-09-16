@@ -1,28 +1,46 @@
 ---
 name: android-spec-to-presentation
-description: Given a visual-spec document (wireframes, layouts, states, interactions, design tokens), generates the complete presentation layer AND clean domain models into a feature-scoped vertical slice. Use when a visual spec, screen design, wireframe, or UI spec is provided. Also use when the user says "build from this design", "implement this spec", "create screens from this".
+description: Given a Figma design (frame or link) and/or a PRD, generates the complete presentation layer AND clean domain models into a feature-scoped vertical slice. Use when a Figma design, PRD, screen design, wireframe, or UI spec is provided. Also use when the user says "build from this design", "implement this Figma", "create screens from this".
 ---
 
-# Spec-to-Presentation — Visual Spec → Presentation + Domain Layer
+# Spec-to-Presentation — Figma / PRD → Presentation + Domain Layer
+
+> **Design tokens and visual rules:** load `wiom-design-standards` alongside this skill.
+
 
 ---
 
 ## 1. Input: What This Skill Expects
 
-A visual-spec document containing some or all of:
+**Primary inputs: a Figma design and/or a PRD.** Older Visual Spec documents are no longer produced —
+if you are handed one, it still works, but expect Figma + PRD.
 
-| Section | Required? | What it contains |
-|---------|-----------|-----------------|
-| Screen list | YES | Names and purposes of each screen |
-| Layouts | YES | ASCII wireframes, component trees, or structured descriptions |
-| States | YES | Loading, error, success, empty, offline states per screen |
-| Design tokens | Recommended | WiomTextStyle, WiomColors, WiomSpacing assignments |
-| Interactions | YES | Tap targets, navigation, sheets, pull-to-refresh |
-| Navigation flow | YES | Screen → screen transitions, entry/exit points |
-| Data fields | Recommended | What data each screen renders (field names + types) |
-| Label keys | Recommended | WiomLabels keys for user-facing text |
+### If given a Figma link or frame
 
-If sections are missing, ask the user before proceeding. Do NOT invent designs.
+Load `figma-design-to-code` **before** calling `get_design_context` — it is a hard prerequisite
+stated by that skill. Extract screens, layout, states, and token usage from the design itself rather
+than asking the user to describe it.
+
+### If given a PRD
+
+Take the screen list, user flows, states, and business rules from it. A PRD usually has the
+*behaviour*; Figma has the *appearance*. You normally need both.
+
+### What must be established before generating
+
+| Input | Required? | Where it usually comes from |
+|-------|-----------|------------------------------|
+| Screen list | YES | PRD, or Figma page/frame names |
+| Layouts | YES | Figma frames |
+| States | YES | PRD (loading, error, empty, offline) — Figma often shows only the happy path |
+| Design tokens | Recommended | Figma variables → `WiomColors` / `WiomTextStyle` / `WiomSpacing` |
+| Interactions | YES | Figma prototype links + PRD |
+| Navigation flow | YES | PRD, or Figma prototype connections |
+| Data fields | Recommended | PRD; cross-check against the API section |
+| Label keys | Recommended | `WiomLabels` keys for static UI text |
+
+If any REQUIRED row cannot be established from the inputs, ask the user. **Do NOT invent designs or
+invent states that the PRD does not define.**
 
 ---
 
@@ -63,11 +81,12 @@ feature/{name}/
 
 ### Step 1: Extract Domain Model Requirements
 
-Read the visual spec and list every data field that the UI renders. These become domain model fields.
+Read the Figma design and PRD, and list every data field that the UI renders. These become domain
+model fields.
 
 **Key principle: Domain models are defined by what the UI needs, not what the API returns.**
 
-For each screen in the spec:
+For each screen:
 1. List every piece of data shown to the user (text, numbers, dates, states, badges)
 2. List every conditional render (if X show Y, accent colors, visibility flags)
 3. List every action the user can take (CTAs, toggles, selections)
@@ -76,7 +95,7 @@ Group into domain models by entity:
 
 ```kotlin
 // feature/{name}/domain/model/PickupCandidate.kt
-// Fields come from the visual spec, NOT from the API contract
+// Fields come from what the UI renders (Figma + PRD), NOT from the API response shape
 data class PickupCandidate(
     val id: String,                          // shown as ticket ID
     val deviceId: String,                    // shown in header

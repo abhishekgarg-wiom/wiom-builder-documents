@@ -56,12 +56,12 @@ Entirely new screen or UX pattern that the app's existing renderers cannot produ
 
 ```
 Is this surface rendering tasks, assurance chips, wallet, or queue?
-  YES → Use android-schema-driven-rendering skill. Do NOT create per-type screens.
+  YES → Use android-rendering skill. Do NOT create per-type screens.
   NO  ↓
 
 Does this surface display data that comes from an OS or could be amended?
   YES → It's likely Tier 2. Build it as a generic renderer using the schema-driven pattern.
-        Use android-schema-driven-rendering skill.
+        Use android-rendering skill.
   NO  ↓
 
 Is this a genuinely new interaction pattern that cannot be described as
@@ -77,19 +77,19 @@ Is this a static utility screen (settings, about, profile)?
 
 ### Surface → Skill routing table
 
-**For all new feature work, start with `android-feature-navigator` — it routes to the correct skill(s) and enforces feature-scoped vertical slice architecture.**
+**For all new feature work, read `android-architecture` first — it defines the feature-scoped vertical slice structure every generated file must land in. Skills are selected automatically by description; load the one matching your input below.**
 
 | Surface | Tier | Skill | Why |
 |---------|------|-------|-----|
-| **Any new feature** | 3 | `android-feature-navigator` → routes to architecture + spec skills | Always start here |
-| **Visual spec provided** | 3 | `android-feature-navigator` → `android-spec-to-presentation` | Generates presentation + domain |
-| **API spec / surface contract provided** | 3 | `android-feature-navigator` → `android-spec-to-data` | Generates data layer |
-| **Wiring presentation to data** | 3 | `android-feature-navigator` → `android-domain-mapping` | Bridges layers, mapping report |
-| Task queue | 2 | `android-schema-driven-rendering` | Tasks differ by schema, not by screen |
-| Task detail / action | 2 | `android-schema-driven-rendering` | Actions, labels, timer from schema |
-| Assurance strip | 2 | `android-schema-driven-rendering` | Chip count and content from API |
-| Wallet | 2 | `android-schema-driven-rendering` | Line items from schema |
-| Any new task type | 2 | `android-schema-driven-rendering` | Appears automatically via schema |
+| **Any new feature** | 3 | `android-architecture` | Structure first — read before any code |
+| **Figma design / PRD screens provided** | 3 | `android-spec-to-presentation` | Generates presentation + domain |
+| **PRD API section / endpoint list provided** | 3 | `android-spec-to-data` | Generates data layer |
+| **Wiring presentation to data** | 3 | `android-domain-mapping` | Bridges layers, mapping report |
+| Task queue | 2 | `android-rendering` | Tasks differ by schema, not by screen |
+| Task detail / action | 2 | `android-rendering` | Actions, labels, timer from schema |
+| Assurance strip | 2 | `android-rendering` | Chip count and content from API |
+| Wallet | 2 | `android-rendering` | Line items from schema |
+| Any new task type | 2 | `android-rendering` | Appears automatically via schema |
 | New state in existing type | 2 | No code needed | Schema handles it |
 | New wallet line item type | 2 | No code needed | API returns it, wallet renders it |
 | New assurance chip | 2 | No code needed | API returns it, strip renders it |
@@ -100,7 +100,7 @@ Is this a static utility screen (settings, about, profile)?
 
 ---
 
-## 5 Non-Negotiable Build Rules
+## 6 Non-Negotiable Build Rules
 
 These protect the amendment architecture. If any one is violated, the app drifts toward hardcoded workflows and every OS amendment becomes an app release.
 
@@ -111,8 +111,9 @@ These protect the amendment architecture. If any one is violated, the app drifts
 | 3 | **Generic task renderer, not per-type task screens** | `TaskCard` renders ANY task type from schema. Don't build `InstallScreen`, `RestoreScreen`, `NetboxScreen`. Each per-type screen is a Tier 3 cost for what should be Tier 2. |
 | 4 | **Assurance strip is data-driven** | Renders array of chips from API. Currently 4. If API returns 5, renders 5. Labels, values, drill-downs — all from API. Hardcoding chip count or layout = app release when a new metric is added. |
 | 5 | **Queue ordering is never local** | API returns system-determined order. App renders in received order. No `sort()`, `sortBy()`, `Comparator`. Queue ordering logic is server-side — governed by multiple OSes (D&A, Quality, Enforcement). Moving it client-side means the app must understand those OS rules. |
+| 6 | **No heavy client-side computation** | No `calculateSlaScore(task)`, no `tasks.filter { isEligible(it) }`, no scoring/ranking/eligibility logic. The server owns these decisions — computing them client-side means the app must replicate OS rules, and every rule change becomes an app release. |
 
-**Enforcement:** The `android-schema-driven-rendering` skill contains automated grep checks and test patterns for these rules. Run them on every PR.
+**Enforcement:** The `android-rendering` skill contains automated grep checks and test patterns for these rules. Run them on every PR. The `android-pre-build-gate` skill runs the executable version before every build.
 
 ---
 

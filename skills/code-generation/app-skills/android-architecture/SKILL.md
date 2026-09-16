@@ -5,11 +5,19 @@ description: Enforces MVVM + Clean Architecture with feature-scoped vertical sli
 
 # Architecture — Vertical Slices + Clean Architecture
 
+## Principle
+
+Every feature is a self-contained vertical slice. It owns its data, domain, and presentation layers.
+Only shared infrastructure (Retrofit, auth, theme, logging) lives in `core/`. **A feature can be
+deleted by removing one directory.**
+
+---
+
 ## 12 Non-Negotiable Rules
 
 Violating any rule below is a blocker — refuse to generate code that breaks these:
 
-1. **No hardcoded hex colors** — always use named color tokens (`PriCtaBg`, `BgSurface`, etc.)
+1. **No hardcoded hex colors** — always use named color tokens (`WiomColors.brandPrimary`, `WiomColors.bgScreen`, etc.)
 2. **No raw `.sp` font sizes** — always use `WiomTextStyle.*` constants
 3. **No raw `N.dp` spacing** — always use `WiomSpacing.*` constants (exception: 1.dp borders)
 4. **No `GlobalScope`** — always scope coroutines to `viewModelScope` or `lifecycleScope`
@@ -147,6 +155,8 @@ shared/{name}-api/
 | Repository | NO | YES — each feature wraps the shared API differently |
 | ViewModel | NO | YES — always feature-private |
 | UiState | NO | YES — always feature-private |
+| Error model | Shared if errors are common | Feature-specific errors stay in feature |
+| Mappers (DTO → Domain) | YES (for shared domain models) | Feature adds its own Domain → UiModel mappers |
 
 ### Extraction Process
 
@@ -324,6 +334,20 @@ Use cases are OPTIONAL. Only create them when:
 | Logic is reused by 2+ ViewModels within same feature | Logic used by only 1 ViewModel |
 | Complex validation spanning multiple domain models | Simple field validation |
 
+```kotlin
+// feature/{name}/domain/usecase/GetCandidateWithEnrichmentUseCase.kt
+class GetCandidateWithEnrichmentUseCase @Inject constructor(
+    private val candidateRepo: CandidateRepository,
+    private val customerRepo: CustomerRepository,  // second data source — this is what justifies it
+) {
+    suspend operator fun invoke(candidateId: String): Result<EnrichedCandidate> {
+        val candidate = candidateRepo.getCandidate(candidateId).getOrElse { return Result.failure(it) }
+        val customer = customerRepo.getCustomer(candidate.customerId).getOrNull()
+        return Result.success(EnrichedCandidate(candidate, customer))
+    }
+}
+```
+
 **If a use case just calls one repository method and returns the result, delete it.**
 
 ---
@@ -355,7 +379,12 @@ Card and drilldown MUST read from the same data object. Never create separate mo
 
 ## Analytics & Logging
 
-Feature code never imports an analytics or logging SDK directly. All analytics through `AnalyticsTracker`, all logging through `Timber` (or `WiomLog`).
+Feature code never imports an analytics or logging SDK directly. All analytics go through
+`AnalyticsTracker`; all logging goes through `WiomLog`.
+
+**Why:** the SDK is wired once. If we swap CleverTap for another provider, we change one Hilt
+binding — no feature code changes. If feature modules import CleverTap directly, every one of them
+becomes a migration task.
 
 ```kotlin
 // ❌ WRONG
@@ -368,6 +397,61 @@ class HomeViewModel @Inject constructor(
     fun onCardOpen() { analytics.track(Events.CARD_OPEN) }
 }
 ```
+
+### How the analytics stack is wired
+
+```
+AnalyticsTracker (interface)
+    ↑ @Binds
+CleverTapAnalyticsTracker (implementation)
+    ↑ @Inject
+CleverTapAPI (singleton, provided by AnalyticsModule)
+
+// To swap SDK: change one @Binds line in AnalyticsModule. Zero feature changes.
+```
+
+### Adding a new analytics provider
+
+1. Create `<Provider>AnalyticsTracker` implementing `AnalyticsTracker`
+2. Add `@Provides @Singleton fun provide<Provider>(...)` in `AnalyticsModule`
+3. Change `@Binds` in `AnalyticsModule` to point at the new implementation
+4. Init the SDK in `WiomCspApplication.onCreate()` — nowhere else
+
+Never init an analytics SDK in a Fragment, Activity, ViewModel, or Repository.
+
+### `identifyUser` — call once after login
+
+```kotlin
+// In AuthRepository, after the token is stored:
+analyticsTracker.identifyUser(
+    userId = response.user.id.toString(),
+    name  = fullName,
+    phone = response.user.phoneNumber,
+)
+```
+
+Every `AnalyticsTracker` implementation must handle `identifyUser`. If a provider doesn't support
+identity, implement it as `= Unit`.
+
+### Logging rule
+
+`WiomLog` is the logging abstraction — it wraps Timber. Never use `android.util.Log`, and never call
+Timber directly from feature code.
+
+```kotlin
+// ❌ WRONG
+Log.d("HomeViewModel", "task loaded")
+Timber.e(e, "error loading tasks")
+
+// ✅ CORRECT
+private val log = WiomLog.forClass<HomeViewModel>()
+log.d("task loaded")
+log.e(e, "error loading tasks")
+```
+
+`Timber.DebugTree` is planted only in debug builds (`WiomCspApplication`). Release builds are silent
+by default. If a production logging backend is added later, plant a custom `Timber.Tree` — no
+feature code changes needed.
 
 ---
 
@@ -392,6 +476,52 @@ class HomeViewModel @Inject constructor(
 | Repository | `<Name>Repository` | `RenewalRepository` |
 | API Service | `<Name>ApiService` | `PaymentApiService` |
 | Route | `<Name>Routes` | `RenewalRoutes` |
+
+---
+
+## Advanced Kotlin Patterns
+
+### Value Classes (`@JvmInline`)
+
+Zero runtime overhead. Use for type-safe domain identifiers — prevents accidental ID mix-ups.
+
+```kotlin
+@JvmInline value class UserId(val value: String)
+@JvmInline value class TaskId(val value: String)
+
+// Compiler rejects wrong ID type at call site
+fun getTask(taskId: TaskId, userId: UserId) { /* ... */ }
+```
+
+### `by lazy`
+
+Thread-safe one-time init. Use for expensive resources that may not always be needed.
+
+```kotlin
+private val heavyProcessor: DataProcessor by lazy { DataProcessor(config) }
+```
+
+### `reified` Type Parameters
+
+Access type `T` at runtime without reflection. Use in inline utilities.
+
+```kotlin
+inline fun <reified T : Activity> Context.startActivity(block: Intent.() -> Unit = {}) {
+    startActivity(Intent(this, T::class.java).apply(block))
+}
+```
+
+### `buildList` / `buildMap`
+
+Cleaner collection construction without mutable intermediaries.
+
+```kotlin
+val menuItems = buildList {
+    add(MenuItem.Home)
+    if (user.isAdmin) add(MenuItem.Admin)
+    addAll(user.features.map { MenuItem.Feature(it) })
+}
+```
 
 ---
 

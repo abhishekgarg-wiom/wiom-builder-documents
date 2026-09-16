@@ -142,7 +142,7 @@ android-feature-navigator (ALWAYS INJECTED)
 
 | Skill | Why No Change |
 |-------|---------------|
-| `android-schema-driven-rendering` (schema-driven) | Schema-driven rules are orthogonal to module layout. No conflicts. |
+| `android-rendering` (schema-driven) | Schema-driven rules are orthogonal to module layout. No conflicts. |
 | `android-generating-ui` | Design tokens and composable patterns are unchanged. No conflicts. |
 | `android-writing-tests` | Test patterns work regardless of module layout. No conflicts. |
 | `android-pre-build-gate` | Verification checks work regardless of layout. No conflicts. |

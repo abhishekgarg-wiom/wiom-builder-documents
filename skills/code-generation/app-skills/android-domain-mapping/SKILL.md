@@ -1,6 +1,6 @@
 ---
 name: android-domain-mapping
-description: Bridges the presentation and data layers. Given domain model requirements (from spec-to-presentation) and DTOs (from spec-to-data), generates final domain models, DTO-to-Domain mappers, Domain-to-UiState mappers, use cases if needed, and a mapping coverage report. Use when wiring presentation to data, when both specs have been implemented, or when the user says "connect", "map", "wire up", "integrate layers".
+description: Bridges the presentation and data layers. Given domain model requirements (from spec-to-presentation) and DTOs (from spec-to-data), generates final domain models, DTO-to-Domain mappers, Domain-to-UiState mappers, use cases if needed, and a mapping coverage report. Use when wiring presentation to data, when both layers have been generated, or when the user says "connect", "map", "wire up", "integrate layers".
 ---
 
 # Domain Mapping — Bridge Presentation ↔ Data
@@ -13,7 +13,8 @@ This skill runs AFTER:
 - `android-spec-to-presentation` has generated the presentation layer + domain model requirements
 - `android-spec-to-data` has generated the data layer + DTOs + mappers
 
-It reconciles what the **UI needs** (from the Figma design) with what the **API provides** (from the API spec) and produces:
+It reconciles what the **UI needs** (from the Figma design + PRD) with what the **API actually
+returns** (from the live response / PRD API section) and produces:
 1. Final domain models
 2. Complete DTO → Domain mappers
 3. Domain → UiState mappers (in ViewModel)
@@ -92,7 +93,7 @@ Update domain models in `feature/{name}/domain/model/` based on the mapping repo
 
 ```kotlin
 // feature/{name}/domain/model/PickupCandidate.kt
-// FINAL — reconciled from visual spec + API contract
+// FINAL — reconciled from the Figma/PRD UI needs + the actual API response
 data class PickupCandidate(
     // MAPPED
     val id: String,

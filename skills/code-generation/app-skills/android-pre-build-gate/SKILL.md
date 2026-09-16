@@ -24,7 +24,7 @@ This gate closes that gap. It's the agent's responsibility to run it, not the us
 
 ## The Gate (run ALL checks before building)
 
-### Check 1: Label keys exist in JSON (Rule 10)
+### Check 1: Label keys exist in JSON
 
 ```bash
 python3 -c "
@@ -48,7 +48,7 @@ else:
 "
 ```
 
-### Check 2: Parameterized labels use format() not get() (Rule 7)
+### Check 2: Parameterized labels use format() not get()
 
 ```bash
 python3 -c "
@@ -73,13 +73,13 @@ else:
 "
 ```
 
-### Check 3: No raw hex colors in screen files (Rule 2)
+### Check 3: No raw hex colors in screen files (android-rendering Rule 2)
 
 ```bash
 grep -rn 'Color(0x' feature/ --include="*Screen.kt" --include="*Content.kt" --include="*Sheet.kt" && echo "BLOCKED — raw hex colors found" || echo "CHECK 3 PASSED: No raw hex colors"
 ```
 
-### Check 4: Text input screens have imePadding (System UI skill)
+### Check 4: Text input screens have imePadding (android-system-ui)
 
 ```bash
 for f in $(grep -rl 'TextField\|TextInput\|KeyboardOptions' feature/ --include="*.kt"); do
@@ -88,13 +88,13 @@ done
 echo "CHECK 4 DONE"
 ```
 
-### Check 5: No per-type task screens (Rule 3)
+### Check 5: No per-type task screens (android-rendering Rule 3)
 
 ```bash
 find feature/ -name "*InstallScreen*" -o -name "*RestoreScreen*" -o -name "*NetboxScreen*" | grep . && echo "BLOCKED — per-type screens found" || echo "CHECK 5 PASSED"
 ```
 
-### Check 6: Mock mode covers all operations (Mock Data Skill Rule 1)
+### Check 6: Mock mode covers all operations (android-mock-data-governance Rule 1)
 
 ```bash
 # Every repository call in ViewModel should have a useMockData guard
@@ -108,7 +108,7 @@ done
 echo "CHECK 6 DONE"
 ```
 
-### Check 7: Repository flows have flowOn(Dispatchers.IO) (Rule 12)
+### Check 7: Repository flows have flowOn(Dispatchers.IO)
 
 ```bash
 # Every Flow-returning function in a repository must have flowOn
@@ -127,13 +127,13 @@ done
 [ "$violations" -eq 0 ] && echo "CHECK 7 PASSED: All repository flows have flowOn(Dispatchers.IO)"
 ```
 
-### Check 8: No Column + verticalScroll in screen files (Rule 14)
+### Check 8: No Column + verticalScroll in screen files
 
 ```bash
 grep -rl 'verticalScroll' feature/ --include="*Screen.kt" --include="*Content.kt" 2>/dev/null && echo "BLOCKED — verticalScroll found in screen file. Use LazyColumn for screens with multiple cards." || echo "CHECK 8 PASSED: No verticalScroll in screen files"
 ```
 
-### Check 9: No animateContentSize on list items (Rule 15)
+### Check 9: No animateContentSize on list items
 
 ```bash
 grep -rn 'animateContentSize' feature/ --include="*.kt" | grep -i 'Row\|Item\|Entry\|Card' && echo "BLOCKED — animateContentSize on list/row item causes layout thrashing" || echo "CHECK 9 PASSED: No animateContentSize on list items"
@@ -158,11 +158,55 @@ echo "CHECK 10 DONE — manual verification required"
 
 ---
 
+### Check 11: Skills structure is consistent
+
+Run only when this build's changes touched `docs/skills/` or `.claude/skills/`. Exits non-zero on
+failure and prints every problem.
+
+```bash
+tools/verify-skills.sh
+```
+
+Catches: a skill whose `name:` doesn't match its directory, skill frontmatter in a file that isn't
+`SKILL.md`, a skill referenced in docs but never registered in `.claude/skills/`, a dangling
+symlink, and a library version quoted in `android-general-libraries` that isn't in
+`gradle/libs.versions.toml`. Every one of these shipped undetected before 2026-09-14 — a skill that
+cannot load fails silently, which is exactly why it needs an automated check.
+
+---
+
+### Check 12: Token values live in exactly one place
+
+Run when this build's changes touched `WiomTokens.kt`, `colors.xml`, `docs/features/`, or any UI
+colour. Exits non-zero on failure and prints every problem.
+
+```bash
+tools/verify-tokens.sh            # gate mode
+tools/verify-tokens.sh --report   # also prints the full doc-vs-code drift
+```
+
+`WiomTokens.kt` is the single source of truth for every token value. This check enforces that
+nothing else defines one: no hex restated in the Component Registry, no doc quoting a hex that
+contradicts the token named beside it, no `colors.xml` drift, no new hardcoded colour literal outside
+`theme/`, and no doc naming a `WiomColors`/`WiomTextStyle` member that does not exist.
+
+Catches the 2026-09-15 finding: `statePositive` was corrected in code on 2026-04-15, the Component
+Registry kept publishing the old Material value for five months, as did three Visual Specs. The
+audit found 19 distinct stale values across 11 feature documents, not one.
+Separately, `Install_Flow_Visual_Spec_v2.2.0` named 13 `WiomColors` members that have never existed
+— zero Kotlin files use any of them, so every attempt to build from that spec produced code that
+would not compile. Both failure modes were invisible to every other check in this gate.
+
+Note Check 3 already blocks raw hex in screens; Check 12 covers the other direction — the documents
+and mirrors that tell you *which* hex to use.
+
+---
+
 ## Agent Workflow (mandatory)
 
 ```
 1. Write/modify code
-2. Run ALL 10 checks above
+2. Run ALL 12 checks above
 3. Fix every BLOCKED violation
 4. Re-run checks — all must PASS
 5. ONLY THEN: ./gradlew assembleDebug

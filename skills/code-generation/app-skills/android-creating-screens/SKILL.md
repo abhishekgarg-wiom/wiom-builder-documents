@@ -1,28 +1,36 @@
 ---
 name: android-creating-screens
-description: Generates a complete Android screen including UiState, ViewModel with Hilt, Compose UI (Screen + Content composables), navigation route, analytics events in Events.kt, and unit tests. For NEW features with a visual spec, use `android-spec-to-presentation` instead — it generates into feature-scoped vertical slices with clean domain models. This skill is retained for legacy modules and simple Tier 3 screens without a formal visual spec.
+description: Generates a complete Android screen including UiState, ViewModel with Hilt, Compose UI (Screen + Content composables), navigation route, analytics events in Events.kt, and unit tests. For NEW features with a Figma design or PRD, use `android-spec-to-presentation` instead — it generates into feature-scoped vertical slices with clean domain models. This skill is for legacy modules and simple Tier 3 screens with no design source (settings, about, profile).
 ---
 
 # Creating Screens
 
+> **Design tokens and visual rules:** load `wiom-design-standards` alongside this skill.
+
+
+> **Logging convention:** `log` in the examples below is
+> `private val log = WiomLog.forClass<TheClass>()`. `WiomLog` wraps Timber and is the only logger
+> feature code may use — never `android.util.Log`, never raw `Timber`.
+
+
 > ## ROUTING NOTICE (2026-04-17)
 >
-> **For new features with a visual spec:** Use `android-spec-to-presentation` instead. It generates presentation + domain layers into `feature/{name}/presentation/` and `feature/{name}/domain/` following the vertical slice architecture.
+> **For new features with a Figma design or PRD:** Use `android-spec-to-presentation` instead. It generates presentation + domain layers into `feature/{name}/presentation/` and `feature/{name}/domain/` following the vertical slice architecture.
 >
 > **Use THIS skill for:**
-> - Simple Tier 3 screens without a formal visual spec (settings, about, profile)
+> - Simple Tier 3 screens with no Figma design or PRD (settings, about, profile)
 > - Adding screens to existing legacy modules that use the horizontal layout
-> - Quick prototyping before a visual spec exists
+> - Quick prototyping before a design exists
 >
-> **Routing:** `android-feature-navigator` determines which skill to use.
+> **Routing:** see the Surface → Skill table in `docs/skills/ARCHITECTURE_CONTEXT.md`.
 
 > ## ⛔ TIER GATE — Read Before Proceeding
 >
 > **This skill is ONLY for Tier 3 screens** — genuinely new interaction patterns that cannot be rendered from schema. Examples: onboarding, auth, settings, capability intervention recovery.
 >
-> **Do NOT use this skill for:** task surfaces, assurance strip, wallet, queue, or any surface that renders data governed by an OS. These are Tier 2 — use `android-schema-driven-rendering` instead.
+> **Do NOT use this skill for:** task surfaces, assurance strip, wallet, queue, or any surface that renders data governed by an OS. These are Tier 2 — use `android-rendering` instead.
 >
-> **Quick test:** Can this surface be described as `schema[type][state]` → render? If yes → wrong skill. Use `android-schema-driven-rendering`.
+> **Quick test:** Can this surface be described as `schema[type][state]` → render? If yes → wrong skill. Use `android-rendering`.
 >
 > **If building a Tier 3 screen:** Build its dynamic parts as generic renderers where possible, so future amendments to that surface are Tier 2, not another Tier 3.
 >
@@ -42,7 +50,10 @@ Generate all 7 artifacts in order. Never skip any — a screen is incomplete wit
 - [ ] Route + NavGraph registration
 - [ ] `Events.kt` constants + unit tests
 
-For full code templates for each step, read [reference.md](reference.md).
+For full working examples, read real code in the repo rather than a template — it is always current:
+- ViewModel + UiState — `feature/wallet/.../viewmodel/WalletViewModel.kt`
+- Content composable — `feature/home/.../ui/drilldowns/install/InstallDrilldownContent.kt`
+- Unit tests — `feature/wallet/src/test/.../WalletViewModelTest.kt`
 
 ---
 
@@ -69,6 +80,8 @@ class <Name>ViewModel @Inject constructor(
     private val sessionManager: SessionManager,
 ) : ViewModel() {
 
+    private val log = WiomLog.forClass<<Name>ViewModel>()
+
     private val _uiState = MutableStateFlow(<Name>UiState())
     val uiState: StateFlow<<Name>UiState> = _uiState.asStateFlow()
 
@@ -83,7 +96,7 @@ class <Name>ViewModel @Inject constructor(
             repository.getData()
                 .onSuccess { data -> _uiState.update { it.copy(isLoading = false, data = data) } }
                 .onFailure { e ->
-                    Timber.e(e)
+                    log.e(e)
                     _uiState.update { it.copy(isLoading = false, error = e.message) }
                     analytics.track(Events.<NAME>_LOAD_FAILED)
                 }
@@ -135,7 +148,9 @@ fun <Name>Screen(navController: NavController, viewModel: <Name>ViewModel = hilt
 
 ## Step 4 — Content composable (stateless)
 
-Always handle all three states. See [reference.md](reference.md) for the full scaffold template.
+Always handle all three states. For a full working scaffold see
+`feature/home/.../ui/drilldowns/install/InstallDrilldownContent.kt`.
+Use `WiomColors` / `WiomSpacing` / `WiomTextStyle` tokens — never raw hex, `.sp`, or `.dp`.
 
 ```kotlin
 @Composable
@@ -172,6 +187,27 @@ object <Name>Screen : <Feature>Routes("<name>_screen")
 // In <Feature>NavGraph.kt — standard screen (own ViewModel)
 composable(<Feature>Routes.<Name>Screen.route) { <Name>Screen(navController) }
 ```
+
+### Route with arguments
+
+```kotlin
+object Detail : <Feature>Routes("<name>_detail/{itemId}") {
+    fun createRoute(itemId: String) = "<name>_detail/$itemId"
+    const val ARG_ITEM_ID = "itemId"
+}
+
+// NavGraph
+composable(
+    route = <Feature>Routes.Detail.route,
+    arguments = listOf(navArgument(<Feature>Routes.Detail.ARG_ITEM_ID) { type = NavType.StringType }),
+) { backStackEntry ->
+    val itemId = backStackEntry.arguments?.getString(<Feature>Routes.Detail.ARG_ITEM_ID) ?: return@composable
+    DetailScreen(navController, itemId)
+}
+```
+
+Prefer retrieving nav arguments from `SavedStateHandle` in the ViewModel rather than from the raw
+`backStackEntry` — see `android-architecture` § Process Death.
 
 ### Shared ViewModel scoped to a nested NavGraph
 
@@ -241,7 +277,8 @@ Rule: always minimum 3 events per screen — page load, primary CTA, failure.
 
 ## Step 7 — Unit tests
 
-Minimum 4 tests per screen. See [reference.md](reference.md) for the full test class template.
+Minimum 4 tests per screen. For a full working test class see
+`feature/wallet/src/test/.../WalletViewModelTest.kt`. Conventions are in `android-writing-tests`.
 
 ```
 `should show data when repository returns success`
@@ -287,7 +324,7 @@ class TasksViewModel @Inject constructor(
                 tasksRepository.refresh()   // network fetch → writes to Room → Flow emits
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                Timber.e(e, "Background refresh failed — showing cached data")
+                log.e(e, "Background refresh failed — showing cached data")
                 // Non-fatal: user already sees cached data
             } finally {
                 isRefreshing.value = false

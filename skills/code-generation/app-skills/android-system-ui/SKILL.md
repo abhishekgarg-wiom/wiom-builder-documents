@@ -57,7 +57,7 @@ Without it, system bar behavior is OEM-dependent and unpredictable.
 @Composable
 fun MyScreen() {
     Scaffold(
-        containerColor = WiomColors.BgScreen,
+        containerColor = WiomColors.bgScreen,
     ) { paddingValues ->
         // paddingValues contains: top = status bar height, bottom = nav bar height
         // MUST be applied — never ignore this parameter

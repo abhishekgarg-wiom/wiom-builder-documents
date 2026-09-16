@@ -1,23 +1,17 @@
 ---
 name: android-generating-ui
-description: Generates Jetpack Compose UI components, reusable composables, and screen layouts following the project design system tokens and patterns. Use when building reusable composables, UI components, UI-only work, or when the user says 'build a component', 'create a composable', 'design the UI for', or 'make a reusable widget'.
+description: Generates Jetpack Compose UI components, reusable composables, and screen layouts — composable structure, state handling, performance, side effects, analytics, and form-factor support. Load `wiom-design-standards` alongside for tokens and visual rules. Use when building reusable composables, UI components, UI-only work, or when the user says 'build a component', 'create a composable', 'design the UI for', or 'make a reusable widget'.
 ---
 
 # Generating UI
 
-## Token Assignment Rule (MANDATORY)
-
-Before assigning any typography, color, or spacing to a composable — LOOK IT UP, don't decide:
-
-1. Check Component Registry §1 (tokens) for the exact token name
-2. Check the drilldown visual hierarchy table (Assurance Strip spec §4) for the level:
-   - Section header → H1: `type.batchCount` (16sp/700), `text.primary`
-   - Primary value → V1: `type.body` (14sp/400), `text.primary`
-   - Context/threshold → V2: `type.bodySmall` (12sp/400), `text.secondary`
-   - Gap/hint → V3: `type.bodySmall` (12sp/400), `state.*` or `text.hint`
-3. NEVER invent a style. If no token fits, flag it as a spec gap — ask the user.
-
-**Why this exists:** Agent used `cardIdentity` (14sp/600) + `text.secondary` for section headers instead of the defined H1 token `batchCount` (16sp/700) + `text.primary`. The hierarchy table was clear but agent invented a style instead of looking it up.
+> **Design tokens and visual rules live in `wiom-design-standards` — load it alongside this skill.**
+> It owns the token assignment rule and visual hierarchy, every colour / typography / spacing /
+> radius token, icons, shadows, component appearance, brand guardrails, and accessibility.
+>
+> This skill owns *how* to build: composable structure, state handling, performance, side effects,
+> analytics, form factors. It deliberately restates no token names or values, so the two cannot
+> drift.
 
 ---
 
@@ -79,144 +73,6 @@ Only use fixed dimensions for values WITHOUT `~`: `48dp` header height, `260dp` 
 **Why this exists:** Agent hardcoded `height(72.dp)` for assurance chips where spec said `~72dp`. Connections chip has 3 lines (label + value + secondary) and text was cut off because the fixed height couldn't accommodate content with Devanagari +4dp line height headroom.
 
 ---
-
-## Design tokens
-
-> **Rule:** Never use raw hex colors, raw `.sp` sizes, or raw `N.dp` spacing in screen files.
-> Always use the named tokens below.
-
-### Colors — Use Named Tokens, Never Raw Hex
-
-```kotlin
-// ❌ NEVER
-Text(color = Color(0xFF161021))
-Box(color = Color(0xFFD9008D))
-
-// ✅ ALWAYS
-Text(color = PriText)
-Box(color = PriCtaBg)
-```
-
-**Text Colors**
-| Token | When to use |
-|-------|------------|
-| `PriText` | Primary body, headings |
-| `SecText` | Subtitles, metadata |
-| `HintText` | Placeholders, disabled text |
-| `PositiveText` | Success messages |
-| `NegativeText` | Error messages |
-| `WarningText` | Warning messages |
-| `OnDarkText` | Text on dark/colored backgrounds |
-
-**Background Colors**
-| Token | When to use |
-|-------|------------|
-| `BgSurface` | Screen background (`Scaffold containerColor`) |
-| `BgNeutralPri` | Cards, sheets |
-| `BgNeutralSec` | Secondary sections |
-| `BgBrandFocus` | Active/selected brand state |
-| `BgPositivePri` | Success light container |
-| `BgNegativePri` | Error light container |
-| `BgWarningPri` | Warning light container |
-
-**Action / CTA Colors**
-| Token | When to use |
-|-------|------------|
-| `PriCtaBg` | Primary button background |
-| `PriCtaFg` | Primary button text |
-| `SecCtaBg` | Secondary button background |
-| `SecCtaFg` | Secondary button text |
-| `LinkLabelFg` | Inline text links |
-
-**Border / Stroke Colors**
-| Token | When to use |
-|-------|------------|
-| `StrokeNeutralPri` | Default card border |
-| `StrokeNeutralSec` | Dividers |
-| `StrokeNeutralFocus` | Focused input border |
-| `StrokeBrandFocus` | Selected/active border |
-| `StrokeNegative` | Error border |
-
----
-
-### Typography — Always Use WiomTextStyle.*
-
-```kotlin
-// ❌ NEVER
-Text(fontSize = 16.sp, fontWeight = FontWeight.Bold)
-
-// ✅ ALWAYS
-Text(style = WiomTextStyle.B1_16_Bold)
-```
-
-| UI Element | Style |
-|------------|-------|
-| Screen / AppBar title | `WiomTextStyle.T2_24_Bold` |
-| Section heading | `WiomTextStyle.T3_20_Bold` |
-| Card title | `WiomTextStyle.L1_16_Bold` |
-| Button text | `WiomTextStyle.B1_16_Medium` |
-| Body paragraph | `WiomTextStyle.B1_16_Regular` |
-| Description / subtitle | `WiomTextStyle.B2_14_Regular` |
-| Small label / caption | `WiomTextStyle.B3_12_Regular` |
-| Tag / chip | `WiomTextStyle.L3_12_SemiBold` |
-| Placeholder text | `WiomTextStyle.B1_16_Regular` + `HintText` color |
-| Price / amount (large) | `WiomTextStyle.T3_20_Bold` |
-
-Full type scale (NotoSansDisplay):
-| Style | Weight | Size | Line height |
-|-------|--------|------|-------------|
-| T2_24_Bold | 700 | 24sp | 32sp |
-| T3_20_Bold | 700 | 20sp | 28sp |
-| L1_16_Bold | 700 | 16sp | 24sp |
-| B1_16_Medium | 500 | 16sp | 24sp |
-| B1_16_Regular | 400 | 16sp | 24sp |
-| B2_14_Regular | 400 | 14sp | 20sp |
-| L2_14_SemiBold | 600 | 14sp | 20sp |
-| B3_12_Regular | 400 | 12sp | 16sp |
-| L3_12_SemiBold | 600 | 12sp | 16sp |
-| B4_10_Regular | 400 | 10sp | 14sp |
-
----
-
-### Spacing — Always Use WiomSpacing.*
-
-```kotlin
-// ❌ NEVER
-Column(modifier = Modifier.padding(16.dp))
-
-// ✅ ALWAYS
-Column(modifier = Modifier.padding(WiomSpacing.spacing16))
-```
-
-| Constant | Value | Use For |
-|----------|-------|---------|
-| `WiomSpacing.spacing4` | 4dp | Icon-to-text gap |
-| `WiomSpacing.spacing8` | 8dp | Small internal gaps |
-| `WiomSpacing.spacing12` | 12dp | Inner card padding |
-| `WiomSpacing.spacing16` | 16dp | **Standard** — screen edges, card padding |
-| `WiomSpacing.spacing24` | 24dp | Section separators |
-| `WiomSpacing.spacing32` | 32dp | Major section breaks |
-| `WiomSpacing.spacing48` | 48dp | Touch targets, `IconButton` size |
-
-### Corner Radius (Use Only These Values)
-| Context | Value |
-|---------|-------|
-| Cards, primary buttons | `RoundedCornerShape(16.dp)` |
-| Input fields, inner cards | `RoundedCornerShape(12.dp)` |
-| Dialogs, bottom sheets | `RoundedCornerShape(24.dp)` |
-| Tags, chips | `RoundedCornerShape(8.dp)` |
-| Avatars | `CircleShape` |
-
-### Screen Layout Rules
-- Scaffold `containerColor` → always `BgSurface`
-- Screen horizontal padding → `WiomSpacing.spacing16`
-- Top app bar → always `WiomTopAppBar()`, never custom
-- Prefer `Arrangement.spacedBy()` over individual `Spacer()`
-
-### Shadows
-- `1dp-shadow`: `rgba(0,0,0,0.15)` offset(0,1) blur 3px
-- `4dp-shadow`: `rgba(0,0,0,0.15)` offset(0,4) blur 12px
-
 ---
 
 ## Shared components (always prefer these)
@@ -235,7 +91,7 @@ Column(modifier = Modifier.padding(WiomSpacing.spacing16))
 ```kotlin
 when {
     uiState.isLoading -> Box(Modifier.fillMaxSize(), Alignment.Center) {
-        CircularProgressIndicator(color = Color(0xFFD9008D))
+        CircularProgressIndicator(color = WiomColors.brandPrimary)
     }
     uiState.error != null -> /* error UI */
     else -> /* success UI */
@@ -312,19 +168,6 @@ repository.fetchData()
 - [ ] API success event tracked
 - [ ] API failure event tracked
 - [ ] All event names are `const val` from `Events.kt` — never raw strings
-
----
-
-## Chat components design tokens
-
-For chat UI specifically (from CA_Design-System Figma):
-- Chat primary bg: `#FFFFFF`
-- Chat secondary bg: `#F5F6F7`
-- Chat tertiary bg: `#EBEDF0`
-- Chat bubble border radius: `16.dp` (main card), `12.dp` (inner card)
-- Chat CTA: `252×44dp`, radius `12.dp`, bg `#EBEDF0`
-- Chat typing field: `360×72dp`, input radius `24.dp`
-- Message container width: `336dp` (within 360dp screen)
 
 ---
 
