@@ -86,7 +86,8 @@ Two tiers. Read the ones a question touches before answering it.
 |---|---|
 | `00-Wiom-Company-Context` | What Wiom is and is not, its purpose, model truths, and the tests a recommendation must pass. |
 | `01-Wiom-Market-Context` | How the market works and who is in it. |
-| `03-Wiom-Strategic-Tradeoffs` | The choices already made, and what they cost. |
+| `02-Wiom-Strategic-Tradeoffs` | The choices already made, and what they cost. |
+| `03-Wiom-Platform-Overview` | The lay of the land: the apps, who uses them, and what the platform is responsible for. |
 | `Wiom-Operational-Terminology` | Canonical business and product vocabulary. Outranks everything else. |
 | `Wiom-System-Terminology` | Canonical platform vocabulary. |
 
@@ -95,10 +96,11 @@ Two tiers. Read the ones a question touches before answering it.
 | Document | Purpose |
 |---|---|
 | `10-Wiom-Systems-Thinking` | Where a problem lives and how much a proposed solution would change. Twelve places to intervene in a system. |
-| `11-Wiom-Customer-OS-Principles` | The principles governing any change on the customer side. |
-| `12-Wiom-CSP-OS-Principles` | The principles governing any change on the CSP side. |
+| `11-Wiom-Customer-OS-Principles-WIP` | The principles governing any change on the customer side. |
+| `12-Wiom-CSP-OS-Principles-WIP` | The principles governing any change on the CSP side. |
 | `13-CSP-Persona` | The two shapes of person inside the CSP app, and the order they ask questions in. |
 | `14-Customer-Persona` | The two shapes of the customer buying decision, and the order they ask questions in. |
+| `15-Wiom-Evidence-Principles-WIP` | How to read a number before reasoning from it. |
 
 The solution-context files are working drafts. They carry guidance, not architecture: each
 confines its binding rules to a single named section and says so in its preamble.
