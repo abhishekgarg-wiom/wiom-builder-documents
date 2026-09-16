@@ -25,7 +25,7 @@ If no row fits, the question may not need this set at all. Answer it directly.
 
 ## Load order
 
-Terminology first — otherwise everything downstream is mis-said. Then `00-Wiom-Company-Context` for the limits, `02-Wiom-Strategic-Tradeoffs` for what is already settled, then the side-specific pair, then `10-Wiom-Systems-Thinking` last: it is scaffolding over the rest, and its section on limits assumes the company context is already known. `01-Wiom-Market-Context` is load-on-demand — it is the file most tasks can skip.
+Terminology first — otherwise everything downstream is mis-said. Then `00-Wiom-Company-Context` for the limits, `02-Wiom-Strategic-Tradeoffs` for what is already settled, then the side-specific pair, then `10-Wiom-Systems-Thinking` last: it is scaffolding over the rest, and its section on limits assumes the company context is already known. `01-Wiom-Market-Context` and `03-Wiom-Platform-Overview` are load-on-demand: the first for positioning questions, the second when you need the shape of the system before reasoning about a part of it.
 
 ## When two files disagree
 
