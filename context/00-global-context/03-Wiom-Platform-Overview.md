@@ -76,7 +76,9 @@ Responsibilities rather than systems, and illustrative rather than the complete 
 
 ## 6. How money moves
 
-The flows, not the mechanics. Customers pay Wiom: a booking fee to secure a booking, then recharges for the days they use. Wiom pays the CSP for work delivered, into a wallet the CSP withdraws from into their own bank account. Separately, the CSP buys bandwidth from their own upstream ISP — Wiom holds no relationship with that ISP and pays it nothing directly.
+The flows, not the mechanics. Customers pay Wiom: a booking fee to secure a booking, then recharges for the days they use. Wiom pays the CSP for work delivered, into a wallet the CSP withdraws from into their own bank account.
+
+**What counts as work delivered is worth spelling out**, because one part of it is easy to miss. It covers installing the connection and resolving service tasks — and it also covers the **ISP renewal**: the CSP buys the upstream bandwidth for a customer, from their own ISP, as and when that customer's connection needs it. That purchase is the CSP's to make and Wiom holds no relationship with that ISP, but it is not a cost the CSP carries unremunerated. It is part of the work Wiom is paying for.
 
 Deposits exist on both sides and are not the same instrument: a customer may hold a customer security deposit with Wiom, and a CSP holds a Security Deposit against the Netboxes in their custody.
 
