@@ -280,6 +280,8 @@ Contains: things requiring action, task-bound urgency, current work.
 
 **Rule:** Home feed is for doing. CSP can act on it as work right now → Home feed.
 
+**Rule (G13) — nothing execution-based rides ON TOP of Home.** No communication surface layered over the Home page — top banner, overlay, CT in-app, pop-up, or any interrupt — may carry execution-based content: no task lists, no "prioritise these" prompts for new connection, service, ISP recharge, or device pickup. The feed's queue IS the execution surface; a communication above Home that restates or re-prioritises task work duplicates the queue (§2 no-duplication) and claims attention the work already holds. Execution priority is expressed only by the queue's own deterministic ordering — never by a second voice above it. *(Added Sep 16 2026, Ashish Agrawal — v1.6 amendment.)*
+
 ### §5b. Bell = cross-surface attention inbox
 
 Routing layer for important attention whose truth lives elsewhere.
@@ -882,6 +884,8 @@ Transport only. No policy decisions. No content decisions.
 *Unified Attention Framework v1.5*
 *Consolidates: v1.0 (original) → v1.3 (quiz, bell spec, no-duplication, CI exclusion) → v1.4 amendment (occurrence_number, Level 2a/2b, Level 3 matrix, notification table, SLA repeat) → comms head addendum (G1-G5, G7-G8, G10-G12).*
 *v1.5 activation: Level 3b-ND active for recharge-pending (customer paid, CSP must fulfill). All other Level 3 cells remain provisioned.*
+
+*v1.6 amendment (Sep 16 2026, Ashish Agrawal): G13 added to §5a — no execution-based communication on any surface layered above Home; the feed's queue is the only execution voice.*
 *22 sections. One system. Three lifetime classes. Five intensity levels. Backend decides, frontend renders, FCM delivers.*
 
 ### §22.1 Lock register
