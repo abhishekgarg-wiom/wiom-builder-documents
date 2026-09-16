@@ -86,6 +86,10 @@ Two things learned the hard way, in `LEARNINGS.md` and worth repeating: read a t
 
 `builder-project-docs/project_context/` holds the Builder Mode programme documents. They are the source for what a charter must carry — the zone field and "who this lands on" exist because the programme expects them. Read these before changing anything in `skills/product/`.
 
-`context/` is three zero-byte placeholders. `skills/{analytics,product,testing}/blank_skills.md` and `agents/blank_agents.md` are likewise empty scaffolding.
+`context/` holds the grounding set an agent reads before reasoning about Wiom, in two tiers: `00-global-context/` for what is true about the company, market, settled tradeoffs and vocabulary, and `01-solution-context/` for how to decide what to build. `context/context-index.md` is the entry point — it carries the routing table, the load order and the precedence ladder.
+
+**Refer to those files by filename, never by number alone.** They have been renumbered before and will be again; a number in a note like this one goes stale silently. Before relying on any filename written here, check the directory — and when files are renamed, renumbered or added, update this section and `context/context-index.md` in the same change.
+
+`skills/{analytics,product,testing}/blank_skills.md` and `agents/blank_agents.md` are empty scaffolding.
 
 Internal use only. `Wiom Design Builder V.0/skills/wiom-design-system/NOTICE.md` requires written authorization to distribute the design system outside Wiom; `builder-project-docs/README.md` says the same of the Builder Mode material.

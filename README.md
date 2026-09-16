@@ -78,22 +78,30 @@ a real number.
 
 ### `context/` — what an agent must know about Wiom
 
-Eight documents. Read the ones a question touches before answering it.
+Two tiers. Read the ones a question touches before answering it.
+
+**`00-global-context/` — what Wiom is.**
 
 | Document | Purpose |
 |---|---|
-| `00 — Wiom-Company-Context` | What Wiom is and is not, its purpose, model truths, and the tests a recommendation must pass. |
-| `01 — Wiom-Market-Context` | How the market works and who is in it. |
-| `03 — Wiom-Strategic-Tradeoffs` | The choices already made, and what they cost. |
-| `04 — Wiom-CSP-Model-Principles` | **Being rewritten — currently a stub.** Will cover the CSP side of the model. |
-| `04 — Wiom-Customer-Model-Principles` | **Being rewritten — currently a stub.** Will cover the customer side. |
-| `06 — Wiom-How-We-Build` | **Being rewritten — currently a stub.** Will carry the working rules an answer must obey. |
+| `00-Wiom-Company-Context` | What Wiom is and is not, its purpose, model truths, and the tests a recommendation must pass. |
+| `01-Wiom-Market-Context` | How the market works and who is in it. |
+| `03-Wiom-Strategic-Tradeoffs` | The choices already made, and what they cost. |
 | `Wiom-Operational-Terminology` | Canonical business and product vocabulary. Outranks everything else. |
 | `Wiom-System-Terminology` | Canonical platform vocabulary. |
 
-Three of these are stubs pending a rewrite. Until they land, the superseded versions in
-`_archive/` are the only record of what they held — read them for reference, but do not
-treat them as current.
+**`01-solution-context/` — how to decide what to build.**
+
+| Document | Purpose |
+|---|---|
+| `10-Wiom-Systems-Thinking` | Where a problem lives and how much a proposed solution would change. Twelve places to intervene in a system. |
+| `11-Wiom-Customer-OS-Principles` | The principles governing any change on the customer side. |
+| `12-Wiom-CSP-OS-Principles` | The principles governing any change on the CSP side. |
+| `13-CSP-Persona` | The two shapes of person inside the CSP app, and the order they ask questions in. |
+| `14-Customer-Persona` | The two shapes of the customer buying decision, and the order they ask questions in. |
+
+The solution-context files are working drafts. They carry guidance, not architecture: each
+confines its binding rules to a single named section and says so in its preamble.
 
 ### `skills/` — the craft
 
