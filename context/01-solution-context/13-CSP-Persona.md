@@ -2,7 +2,7 @@
 
 **What this is.** The two shapes of person inside the CSP app, split by authority rather than by market segment: the owner-operator who runs his own field round, and the admin who runs operations on his behalf. What they already know, what they fear, how they read, and the order in which they ask questions.
 
-**Use it when.** Designing or reviewing anything a CSP will use or receive. Working out whether a proposed flow answers questions in the order they actually arise. Judging whether a change assumes literacy, patience or trust that this person does not have. **Not for** customer-side work — `14` holds those shapes — technician work, which is a separate app and a separate person, architecture or technical design, or vocabulary, which `Wiom-Operational-Terminology` governs and which outranks this file.
+**Use it when.** Designing or reviewing anything a CSP will use or receive. Working out whether a proposed flow answers questions in the order they actually arise. Judging whether a change assumes literacy, patience or trust that this person does not have. **Not for** customer-side work — `14-Customer-Persona` holds those shapes — technician work, which is a separate app and a separate person, architecture or technical design, or vocabulary, which `Wiom-Operational-Terminology` governs and which outranks this file.
 
 **Status.** Working draft, 14 September 2026. **Names and ages here are illustrative placeholders** — the shapes are the content, and any name may be swapped without changing anything that matters. Only section 6 binds. No copy, tone or interface rulings are held here; those live in the design lane.
 
@@ -20,7 +20,7 @@ Two shapes, one register. They differ in authority, not in how they read or what
 
 The CSP is the accountable business node. Economic authority, delegation and oversight sit with the owner; technicians execute only, on a separate app, with no money access.
 
-He runs a cash business in a small local territory. He collects recharge cash at doorsteps, renews the upstream ISP plan on a third-party portal using his own saved login, and claims what he has earned in the app. Earnings are his fuel, his connection count is his base, and his standing with neighbours is the asset he cannot replace.
+He runs a cash business in a small local territory, serving his own customers — which may include internet plans from providers other than Wiom. Cash at the doorstep is how that business has always worked, and it is not how Wiom collects: `00-Wiom-Company-Context` section 7 places payment with Wiom. He renews the upstream ISP plan on a third-party portal using his own saved login, and claims what he has earned in the app. Earnings are his fuel, his connection count is his base, and his standing with neighbours is the asset he cannot replace.
 
 Wiom does not rely on CSP discipline to carry the customer experience. The app exists to make the system easier than the workaround — if following the system is harder than bypassing it, the app has failed.
 
@@ -77,6 +77,7 @@ These bind. Everything above describes people; this is how to use the descriptio
 2. **Answer the money fear before he goes looking for it.** Every money surface should resolve the specific fear standing behind it, and must never claim something the system has not actually done.
 3. **Never show an affordance he cannot use.** Where authority differs, the control is absent rather than visible and disabled.
 4. **Treat repeated intervention as a finding.** If he has to be chased, reminded or corrected to make a flow work, the flow is the problem.
+5. **Never design a surface that assumes or eases his collecting Wiom payment.** Collection sits with Wiom. Where he is holding cash from his own business, the surface's job is proof and handover, not collection.
 5. **Say which shape a decision serves.** Owner and admin diverge on authority and accountability; where a proposal depends on the admin's texture, flag it as provisional.
 6. **Use the canonical term.** `Wiom-Operational-Terminology` outranks this file. The people here are the **CSP** and the **Admin** — the older house names for them are retired and must not be reintroduced.
 

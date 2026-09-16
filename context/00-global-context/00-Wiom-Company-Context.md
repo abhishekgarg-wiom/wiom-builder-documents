@@ -12,19 +12,19 @@
 
 Wiom makes home internet affordable and flexible for Indian households that existing providers underserve.
 
-Wiom owns no internet infrastructure and sells no bandwidth. It generates demand, owns the customer relationship, sets pricing, collects payment, provides the netbox, and contracts local businesses — **CSPs**, Connection Service Providers — to install and maintain the connection.
+Wiom owns no internet infrastructure and sells no bandwidth. It generates demand, owns the customer relationship, sets pricing, collects payment, provides the Netbox, and contracts local businesses — **CSPs**, Connection Service Providers — to install and maintain the connection.
 
 Four terms used throughout:
 
 - **Customer** — anyone who buys internet from Wiom: a home customer on their own connection, or a Wiom Net customer buying public access.
 - **CSP** — the local business that installs and maintains the physical connection at a customer's home. The wider market calls these local cable operators.
 - **Netbox** — the device Wiom owns, installed by the CSP in a customer's home. It delivers the connection and makes daily recharge possible.
-- **Wiom Net** — public internet access carried by those same netboxes. Every home netbox also emits a public signal, which anyone can use for a small payment; people who buy it are Wiom Net customers, as distinct from home customers. Home customers connect across any Wiom netbox as part of their plan.
+- **Wiom Net** — public internet access carried by those same Netboxes. Every home Netbox also emits a public signal, which anyone can use for a small payment; people who buy it are Wiom Net customers, as distinct from home customers. Home customers connect across any Wiom Netbox as part of their plan.
 
 **What Wiom is not.**
 
 - **Not an ISP.** Wiom provides no bandwidth. The CSP holds its own ISP relationship.
-- **Not an owner of internet infrastructure.** Wiring, cables and backhaul belong to the CSP. Wiom owns the netbox.
+- **Not an owner of internet infrastructure.** Wiring, cables and backhaul belong to the CSP. Wiom owns the Netbox.
 - **Not a franchise.** CSPs buy no territory rights.
 - **Not white-label.** The customer knows they are buying Wiom.
 - **Not lead generation.** Wiom owns the customer end to end, not just the introduction.
@@ -49,7 +49,7 @@ Wiom creates no supply. It right-sizes existing supply to Bharat — middle Indi
 
 **Product.** Pay-as-you-go is core — a customer recharges for the duration that suits them, down to a single day, with no default bundles and no hidden costs. Unlimited when needed, sachet when preferred; flexibility is the customer's right. Every service must work independently, and bundles are opt-in. Curation becomes default over time, and curation is not a bundle: content sells as separate, small, opt-in purchases.
 
-**Financial.** Low revenue per customer times high volume equals scalable profitability. Netboxes are capital expenditure, so return on capital matters: short payback, high usage density, no netbox left deployed without earning.
+**Financial.** Low revenue per customer times high volume equals scalable profitability. Netboxes are capital expenditure, so return on capital matters: short payback, high usage density, no Netbox left deployed without earning.
 
 **Operational.** Automate everything; no process is sacred unless it scales, and AI is the default. Build for self-service — the great majority of customer and CSP interactions must be completed without a person, with human touch reserved for exceptions.
 
@@ -69,7 +69,7 @@ Tests 1 and 3 are hard limits: a recommendation that fails either is outside the
 
 ## 6. What good looks like
 
-**The engine has to catch.** CSPs make money. The product matches customer cash flow. Netbox technology delivers instant provisioning, low downtime and accurate tracking. Every deployed netbox earns. Service exceeds category expectations. Quality is consistent, measurable and the same for every CSP. Matchmaking routes demand to the right supply. This is needed now, and it is also the engine that later makes the personalisation stage possible.
+**The engine has to catch.** CSPs make money. The product matches customer cash flow. Netbox technology delivers instant provisioning, low downtime and accurate tracking. Every deployed Netbox earns. Service exceeds category expectations. Quality is consistent, measurable and the same for every CSP. Matchmaking routes demand to the right supply. This is needed now, and it is also the engine that later makes the personalisation stage possible.
 
 **Then it has to accelerate.** Self-serve and zero-touch for everyone — the foundation of scale, not a feature. Scale is designed, not assumed: deeper density and wider territory, with every function able to answer how it goes ten times. Operations run on systems, not people. Economics compound, and growth is margin-accretive rather than burn-fuelled. Output per person rises. Quality control produces consistent outcomes.
 
@@ -86,7 +86,7 @@ A summary. The CSP and customer relationships each have far more to them than th
 | **Customer** | Payment for what they use | Unlimited, flexible home internet; no lock-in; low entry cost | Deal with anyone but Wiom for billing, plans or disputes |
 | **CSP** | ISP connection, last-mile wiring, installation, maintenance, uptime | Demand without marketing spend, a fixed earning per customer cycle that does not move with what that customer pays, no collection burden | Find customers, set pricing, collect payment, or own the customer |
 | **Backend ISP** | Bandwidth to the CSP on a 30-day cycle | Volume in markets they would not otherwise reach | Hold any commercial relationship with Wiom |
-| **Wiom** | Brand, demand, pricing, payments, netbox, platform, support | The customer relationship and the revenue | Own internet infrastructure or sell bandwidth |
+| **Wiom** | Brand, demand, pricing, payments, Netbox, platform, support | The customer relationship and the revenue | Own internet infrastructure or sell bandwidth |
 
 **CSPs are part of the system, not the objective of the system.** The objective is the customer. CSP needs bound the design; they do not set what it optimises for.
 
@@ -99,7 +99,9 @@ These are the only Wiom figures that may be stated as fact. Anything else — ra
 | **50 crore Indians by 2030** | The purpose. Home customers plus people using auxiliary services, together. |
 | **150 million first-time home internet customers** | The target segment: people whose home internet needs go unmet today. Count people, not households. |
 | **~350,000 last-mile operators in India** | The existing supply Wiom builds on. |
-| **₹23 a day** | Wiom's entry-price positioning. It is the smallest recharge, not what a customer pays to start — a customer's first plan runs about a month. |
+| **₹23 a day** | Wiom's entry-price positioning and the smallest recharge. The low entry price and the flexibility it buys are the message that travels. |
 | **~10% of Indian households have home Wi-Fi** | The gap. China, the USA and Brazil are all far ahead. |
 
-If a question needs a number that is not here, say which number you need and ask where it lives. Do not name a system or document as the source unless you know it exists.
+**Structural constants may also be stated.** The 30-day ISP cycle, at least two CSPs per locality, and a scale ambition of ten times rather than ten per cent. These describe how the model is built rather than how it is performing, and they do not go stale the way a rate does.
+
+If a question needs a number that is not here, say which number you need and ask where it lives. Metric values live in the analytics layer, and its own description of a metric is the authority on what that metric means. Commercial terms live with the people who set them. Do not name a system or document as the source unless you know it exists.

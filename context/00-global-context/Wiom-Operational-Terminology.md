@@ -18,6 +18,7 @@
 6. Before using any term in the collision register (section 9), apply its rule. Never resolve a collision by picking the more likely reading.
 7. Hindi terms in the product are proper nouns. Never translate them.
 8. This file describes Wiom, not the world. Standard industry terms keep their standard meaning unless listed here.
+9. **Identifiers are exempt.** This file governs prose — what you write and say. It does not govern the names of things in systems. Metric names, column names, table names, event names, API fields and repository paths are quoted **verbatim**, including banned and deprecated words: `partner_reported_active_customers` and `psf_per_active_customer` stay exactly as they are. Never rename an identifier to comply with this file, and never invent a compliant alias for one — a renamed identifier does not exist, and a query built on it will not run. Where an identifier's name conflicts with a canonical term, quote the identifier and use the canonical term in the sentence around it.
 
 **Table format.** Four columns throughout: Canonical term, Definition, Also called, Usage rule. *Deprecated* marks a word Wiom used and retired. *Banned* marks a word Wiom never used, usually drifted in from the industry.
 
@@ -54,7 +55,7 @@ Applies to every Wiom document — strategy, PRD, spec, service definition, doct
 
 | Canonical term | Definition | Also called | Usage rule |
 |---|---|---|---|
-| **Customer** | The household buying internet from Wiom. Archetyped as first-time Wi-Fi households in non-metro India. | Cx, Verma Parivar | **Cx** in tables and internal notes, **customer** in prose, **Verma Parivar** where the archetype is the point. Verma Parivar is a proper noun — never translate or pluralise. Banned: user, subscriber, end user, consumer. |
+| **Customer** | The person buying internet from Wiom. Archetyped as first-time Wi-Fi users in non-metro India. Count people, not households. | Cx, Verma Parivar | **Cx** in tables and internal notes, **customer** in prose, **Verma Parivar** where the archetype is the point. Verma Parivar is a proper noun — never translate or pluralise. Banned: user, subscriber, end user, consumer. |
 
 ### 3.3 Wiom internal
 
@@ -114,7 +115,7 @@ Write the team or user in full. Use **team** when the acting party is the functi
 | **PayG** | The pay-as-you-go plan structure: short-tenure recharges, 1/7/14/28-day. | — | Casing is **PayG**, always. Refers to **the plans**, not the offering. Use "Pay-as-you-Go Home Internet" only when naming the market category externally. Banned: PAYG, payg, prepaid, flexible plan, pay-as-you-go (as a Wiom product name). |
 | **Recharge** | A customer paying for a new plan of variable duration. | — | Banned: renewal, top-up, payment, subscription payment. |
 | **Plan** | The named product the customer buys. Distinct from the **ISP plan** the CSP buys upstream. | — | Never conflate the two — name whose plan it is. Banned: package, pack. |
-| **Legacy plan** | Pre-PayG pricing. | M+ (data layer only) | Write "legacy" in prose; **M+** only when quoting a column or query. Banned: old plan, monthly plan. |
+| **Legacy plan** | Pre-PayG pricing. | M+ (data layer only) | Write "legacy" in prose; **M+** only when quoting a column or query — the general case is rule 9 in section 1. Banned: old plan, monthly plan. |
 | **Customer entitlement** | The promise of N days of usable internet, created by a recharge. Distinct from the plan that produced it. | — | Never write bare "entitlement" — **CSP entitlement** (section 5.4) is a different thing. Distinct also from **entitlement extension**, the compensatory grant of extra days. Banned: plan, validity, subscription. |
 | **Grace period** | Post-expiry window before access ends, granted automatically. | — | Distinct from **entitlement extension**, which is compensation for a service failure. Banned: buffer, extension. |
 | **Entitlement extension** | Extra days granted to a customer as compensation for a service failure. | — | Not a grace period, which is automatic and not compensatory. Banned: extension, credit. |

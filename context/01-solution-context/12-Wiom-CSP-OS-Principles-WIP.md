@@ -2,7 +2,7 @@
 
 **What this is.** The principles that govern any change on the CSP side: how to decide, not what to build. An **operating system** here is the set of strategic choices made when designing systems for the people on our platform — the detail of each one is held elsewhere, and this file carries only the principles that govern them all.
 
-**Use it when.** Designing or reviewing anything a CSP touches — how work reaches them, what they are paid, how standards are enforced, what we say to them, how they leave. Judging whether a proposed change is sound before it is specified. **Not for** architecture or technical system design, questions `00` already answers about the model, tradeoffs `03` has already settled, where a problem lives in the system — `10` holds that — or vocabulary, which `Wiom-Operational-Terminology` governs and which outranks this file.
+**Use it when.** Designing or reviewing anything a CSP touches — how work reaches them, what they are paid, how standards are enforced, what we say to them, how they leave. Judging whether a proposed change is sound before it is specified. **Not for** architecture or technical system design, questions `00-Wiom-Company-Context` already answers about the model, tradeoffs `02-Wiom-Strategic-Tradeoffs` has already settled, where a problem lives in the system — `10-Wiom-Systems-Thinking` holds that — or vocabulary, which `Wiom-Operational-Terminology` governs and which outranks this file.
 
 **Status.** Working draft, 14 September 2026. Only section 11 binds; everything before it is a way of reasoning. Thresholds and commercial values are deliberately absent.
 
@@ -20,25 +20,26 @@ The codes exist so a decision can say which principle it turned on, and so two p
 
 ## 2. The gate
 
-Every CSP-side decision passes these, in order. If one fails, redesign the decision. Do not trade it against something else, and do not send it up for an exception.
+Every CSP-side decision passes these, in order. A test that fails is a signal to redesign rather than something to trade away. Where no redesign satisfies it, say so plainly and take the question to a person — do not settle it inside the answer.
 
 | | The test | If it fails |
 |---|---|---|
-| 1 | **The customer.** Does this keep the customer experience the same at scale? Customer outcomes are what we maximise; they are not balanced against what CSPs would prefer. | Reject |
-| 2 | **Taking part.** Is this still better than what the CSP could do instead? Measured against what they actually have — their own cable or ISP business — not against ideal work or a story about future upside. | Reject |
-| 3 | **Standing.** Does this avoid making the CSP feel small, blamed or disposable? This is a hard rule, not a matter of tone. | Reject |
+| 1 | **The customer, as volume grows.** Does the customer experience hold at or above its current standard as this scales? | Redesign |
+| 2 | **The customer, across CSPs.** Does the customer experience stay consistent whichever CSP is serving? Customer outcomes are what we maximise; they are not balanced against what CSPs would prefer. | Redesign |
+| 3 | **Taking part.** Is this still better than what the CSP could do instead? Measured against what they actually have — their own cable or ISP business — not against ideal work or a story about future upside. | Redesign |
+| 4 | **Standing.** Would a CSP be able to share every word, screen and consequence this produces with a peer without embarrassment? This covers mechanism and consequence, not only wording. | Redesign |
 
-A change that clears all three then meets the design aims: the right behaviour wins without anyone being persuaded, the belief is built into the mechanism rather than stated, commitment grows through use, friction stays low, and standing stays intact. Failing those is a rework, not a rejection.
+A change that clears all four then meets the design aims: the right behaviour wins without anyone being persuaded, the belief is built into the mechanism rather than stated, commitment grows through use, friction stays low, and standing stays intact. Falling short of those is a rework, not a redesign.
 
 ## 3. How the bar works
 
-**Met or missed.** There is nothing in between. A rule broken in one case out of a hundred is a rule that is broken.
+**Met or missed.** A gate test is not a score to maximise. A rule broken in one case out of a hundred is a rule that is broken, and "mostly holds" is the shape of an exception forming.
 
-**Judge by the week.** Never by a monthly average. A month that averages out while containing dead days and panic weeks has already failed the person living it.
+**Judge by the week.** A monthly average hides what the month was like to live through: dead days and panic weeks can average out to something that looks fine and was not.
 
-**Nothing above the bar.** Once a CSP can take part on fair terms, giving them more does not buy the right to give customers less. The bar is met or missed; there is nothing above it to win.
+**Nothing above the bar.** Once a CSP can take part on fair terms, giving them more does not buy the right to give customers less. There is no credit to bank against the customer tests.
 
-**No judgement calls.** If a case seems to need someone's discretion to come out right, the rule is wrong — not the enforcement. Fix the rule for everyone rather than granting the exception.
+**Discretion is a design signal.** If a case seems to need someone's judgement at run time to come out right, look first at the rule rather than the enforcement — usually the rule is wrong for everyone, and fixing it there is better than granting an exception here. This constrains what you design, not how you reason about it.
 
 ## 4. Which friction is allowed
 
@@ -60,7 +61,7 @@ The system creates all demand. CSPs do not sell, persuade, source or steer it, a
 ### The customer is Wiom's
 *P2*
 
-This follows from the structural boundary in `00` section 7 rather than restating it. What it means at design time: nothing may give a CSP the customer relationship, the pricing or the collection — and a CSP's base is measured in connections, never in customers.
+This follows from the structural boundary in `00-Wiom-Company-Context` section 7 rather than restating it. What it means at design time: nothing may give a CSP the customer relationship, the pricing or the collection — and a CSP's base is measured in connections, never in customers.
 
 ### Price is set centrally
 *P3*
@@ -70,7 +71,9 @@ Wiom sets every price, offer, bundle and waiver. A design must never require a C
 ### Risk follows control
 *P4*
 
-The system carries what the system controls: demand, pricing, payment, churn. A CSP carries only what they control — a correct install task, uptime, a quick response. A design that moves exposure onto a CSP for something they cannot influence has broken this, whatever the mechanism is called.
+The system carries what the system controls: demand, pricing, payment, churn. A CSP carries what they control — a correct install task, uptime, a quick response. A design that moves exposure onto a CSP for something they cannot influence has broken this, whatever the mechanism is called.
+
+The local infrastructure is the CSP's own domain to maintain, improve and repair, and an area where Wiom can help — with capital, tools, guidance or a better solution. Its present limits can be factored into a design, but they are not a standing excuse: the aim on both sides is to overcome them, not to build around them permanently.
 
 ### Value builds at the centre
 *P5*
@@ -80,7 +83,7 @@ Strategic value accrues to the platform. What a CSP builds is steady money with 
 ### Enforcement is impersonal
 *P6*
 
-Performance is read as a weekly pattern, never a single event. A breach of a locked principle stops immediately. No discretion, no shaming, no bargaining.
+Performance is read as a weekly pattern, never a single event. A breach of one of the eleven primitives in section 5 stops immediately. No discretion, no shaming, no bargaining.
 
 ### Advantage grows, nobody is trapped
 *P7*
@@ -100,7 +103,7 @@ A listening channel is compulsory in anything we build. What CSPs raise is poole
 ### Leaving is clean
 *P10*
 
-Exit carries no punishment. Someone who failed without bad faith can return; someone who broke a principle does not. No quiet fade, and nobody held in place.
+Exit carries no punishment. Someone who failed without bad faith can return; someone who broke one of the eleven primitives in section 5 does not. No quiet fade, and nobody held in place.
 
 ### Replaceable in principle, never casually
 *P11*
@@ -135,7 +138,7 @@ What the system must never do. Each is met or broken, and each has a known failu
 ### Enough work to be worth it
 *F4* — The system must never leave a CSP with idle capacity and too little work to stay afloat, judged against their fixed costs. *Breaks →* they switch off, stop believing, leave.
 
-*A tension worth naming:* `03` section 6 chooses several smaller CSPs per locality, always at least two, and more of them divides the work available to each. F4 is not freely satisfiable alongside that choice — it is a constraint the allocation design has to actively satisfy, not an outcome to assume.
+*A tension worth naming:* `02-Wiom-Strategic-Tradeoffs` section 6 chooses several smaller CSPs per locality, always at least two, and more of them divides the work available to each. F4 is not freely satisfiable alongside that choice — it is a constraint the allocation design has to actively satisfy, not an outcome to assume.
 
 **The feel.**
 
@@ -175,7 +178,7 @@ These come back repeatedly. All are closed. Reopening one is not a fresh debate 
 - **It is a bad quarter, can they share the pain.** No. The system takes its own hits.
 - **This one is good, can we make an exception.** No. If the case genuinely needs discretion, change the rule for everyone.
 - **One bad outage, cut their work now.** No. Nothing follows a single event; patterns are read weekly and consequences build visibly.
-- **They took cash from a customer — wait for the weekly review?** No. A principle breach stops immediately.
+- **They took cash from a customer — wait for the weekly review?** No. A breach of one of the eleven primitives in section 5 stops immediately.
 
 ## 9. Reading the drift
 
@@ -221,10 +224,10 @@ When the words drift, the model drifts — in product copy, dashboards, code, su
 
 These bind. Everything above is a way of reasoning; this is how to use it.
 
-1. **All three gate tests run every time.** "It passes two of the three" is the trade-off this file exists to prevent. A failed test is redesigned, never escalated for an exception.
+1. **All four gate tests run every time.** "It passes three of the four" is the trade-off this file exists to prevent. Redesign first; where no redesign satisfies a test, say so and take it to a person rather than settling it in the answer.
 2. **Cite the principle under pressure, not the whole set.** The eleven are not a tour.
 3. **Never cite this file, a section or a code to a CSP or to whoever asked.** Say what is true in plain terms.
-4. **Where a design would need someone's discretion to come out fair, report the rule as wrong.** That is the finding, not the exception.
+4. **Where a design would need someone's discretion at run time to come out fair, report the rule as wrong.** That is the finding, not the exception.
 5. **Use the canonical term, always.** `Wiom-Operational-Terminology` outranks this file and the material behind it — CSP, never partner; connections, never a CSP's customers; CSP payout, never commission; ISP renewal for the CSP's upstream purchase, never recharge.
 6. **State no thresholds or commercial values.** If an answer needs one, say which and ask where it lives.
 

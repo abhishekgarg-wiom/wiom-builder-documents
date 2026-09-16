@@ -2,7 +2,7 @@
 
 **What this is.** How to work out where a problem actually lives, and how much any proposed solution would change. Twelve places to intervene in a system, ordered by how deeply they act, and a way of reading Wiom's own behaviour through them. Scaffolding for analysis, not a procedure.
 
-**Use it when.** Deciding which problem to solve, or judging whether a solution on the table is worth building. Comparing several things that could be done and working out which would matter most. Sizing the likely impact of something before committing to it, or explaining why a previous fix did not hold. Working out why the system behaves as it does. **Not for** questions that already have a known answer, questions a settled tradeoff governs — `00-global-context/03` holds those — or factual lookups.
+**Use it when.** Deciding which problem to solve, or judging whether a solution on the table is worth building. Comparing several things that could be done and working out which would matter most. Sizing the likely impact of something before committing to it, or explaining why a previous fix did not hold. Working out why the system behaves as it does. **Not for** questions that already have a known answer, questions a settled tradeoff governs — `02-Wiom-Strategic-Tradeoffs` holds those — or factual lookups.
 
 **Status.** Working draft, 14 September 2026. The twelve points are adapted from Donella Meadows' 1999 essay *Leverage Points: Places to Intervene in a System*; she called her own ordering tentative, and section 3 says how much weight it will bear. Section 8 is an acknowledged gap, not an oversight.
 
@@ -152,7 +152,7 @@ Ordered as Meadows ordered them, weakest first.
 
 ## 5. The limits this operates inside
 
-Meadows ranks rules, goals and paradigms as the strongest places to intervene. Two of Wiom's five decision tests — cash-flow fit and the platform boundary — are hard limits rather than considerations, and `00` section 7 sets a third: the CSP does not own the customer, set pricing or collect payment.
+Meadows ranks rules, goals and paradigms as the strongest places to intervene. Two of Wiom's five decision tests — cash-flow fit and the platform boundary — are hard limits rather than considerations, and `00-Wiom-Company-Context` section 7 sets a third: the CSP does not own the customer, set pricing or collect payment.
 
 These are not omissions in the leverage analysis. **They are the paradigm Wiom has already chosen, and choosing the paradigm is the highest-leverage act available.** It has been performed. What follows operates inside the result.
 
@@ -166,7 +166,7 @@ A worked example of the hierarchy, and the shift it describes.
 
 **What push costs you.** Three things, all of them structural. Signal is corrupted, because you cannot tell whether people wanted the product or were persuaded into it. Dependency forms, because income that arrives through effort stops correlating with whether anything is working. And confidence in fit becomes unreliable, because growth supported by human push looks identical to growth that would have happened anyway.
 
-**Silence is data.** An absent signal is a reading, not a gap to be filled. A quiet locality, a customer who has not come back, a partner with no volume — each is telling you something, and covering it with outreach destroys the reading before anyone takes it. This only works if the reading is instrumented: interpreting silence has to be built in rather than handed to someone watching a dashboard, or it becomes the standing manual effort the shift was meant to remove.
+**Silence is data.** An absent signal is a reading, not a gap to be filled. A quiet locality, a customer who has not come back, a CSP with no volume — each is telling you something, and covering it with outreach destroys the reading before anyone takes it. This only works if the reading is instrumented: interpreting silence has to be built in rather than handed to someone watching a dashboard, or it becomes the standing manual effort the shift was meant to remove.
 
 **Read the slope, not the height.** The absolute number matters less than its direction and rate. Flat and low means the core experience is the problem. Rising from a low base means it is working and needs time. Falling from a high base usually means effort-driven volume burning off, which is expected rather than alarming. Falling from a low base is the one that needs attention now.
 
@@ -180,7 +180,7 @@ These bind. Everything above is a way of thinking; this is how to use it.
 2. **Take two or three points, never all twelve.** An answer that walks the whole list is a scoring exercise wearing the clothes of an analysis.
 3. **Escalate rather than recommend when the strongest lever crosses a hard limit.** Say what it would take, and take it to a person.
 4. **Use the structure, report the finding.** Never name this file, a section of it, or the framework to whoever asked — no "per section 6", no citing leverage points back at a reader. They asked about a problem, not about how you thought. Say what is happening to the system in Wiom's own terms, and leave the scaffolding out of the answer.
-5. **Say when a number is missing.** Leverage reasoning invites reconstruction — "a twelve per cent drop, so roughly this many customers". Do not. `00` section 8 holds the figures that may be stated; ask for anything else rather than deriving it.
+5. **Say when a number is missing.** Leverage reasoning invites reconstruction — "a twelve per cent drop, so roughly this many customers". Do not. `00-Wiom-Company-Context` section 8 holds the figures that may be stated; ask for anything else rather than deriving it.
 6. **If no lens fits, answer directly.** Declining to apply this is a correct use of it.
 
 ## 8. Delivery practice

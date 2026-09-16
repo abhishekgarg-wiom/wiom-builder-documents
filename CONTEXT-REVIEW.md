@@ -114,7 +114,7 @@ The new file should follow the house shape — a short preamble, coded principle
 - **The metric's own description outranks intuition about its name.** Read it before using it.
 - **A recharge gap is not churn** — restored from the archived working rules, where it was load-bearing and is now absent everywhere. The precise metric definition belongs to the analytics layer; ask for it rather than assuming one.
 
-FEEDBACK FOR CLAUDE - Agree with both points, ensure that rule 9 is clear and consider other places to give instructions so that identifiers are not overridden to stay true to terminology files and lead to issues in data or code retrieval. The terminology files are primarily for agent prose and document usage to ensure consistency. Also agree with creating an evidence principles -- but shouldnt that be part of the RCA agent instructions? instead of a separate file. Side note - I have update the filenames in global context to fix the numbering. Make appropriate updates across documents. 
+FEEDBACK FOR CLAUDE - Agree with both points, ensure that rule 9 is clear and consider other places to give instructions so that identifiers are not overridden to stay true to terminology files and lead to issues in data or code retrieval. The terminology files are primarily for agent prose and document usage to ensure consistency. Also agree with creating an evidence principles but add to the solution context folder, not the global context folder. Side note - I have update the filenames in global context to fix the numbering. Make appropriate updates across documents. 
 
 ### 1.3 Resolve redesign-versus-escalate, and the `00 §8` figure contradiction
 
@@ -138,7 +138,7 @@ So `00` §8 currently forbids figures that `00` §5 and §7 state.
 
 **Proposed — add to `00` §8:** *Structural constants may also be stated: the 30-day ISP cycle, at least two CSPs per locality, and a scale ambition of ten times rather than ten per cent. These describe how the model is built rather than how it is performing, and they do not go stale the way a rate does.*
 
-FEEDBACK FOR CLAUDE -- I think remove 12:23 entirely. Overall, one important consideration is that the solution context should provide guidance and not prescription, and it should not bound an agent's creativity. Make amendments accordingly in instructions including (IF NEEDED) in the solution context agent.
+FEEDBACK FOR CLAUDE -- I think remove 12:23 entirely. Overall, one important consideration is that the solution context should provide guidance and not prescription, and it should not bound an agent's creativity but still keep it aligned with our principles and strategy. Make amendments accordingly in the context files. 
 
 ---
 
@@ -166,6 +166,8 @@ The likely truth is that `13` describes observed reality while `00`/`12` describ
 
 **And add to `13` §6:** *Never design a surface that assumes or eases cash collection by a CSP. Where he is holding cash today, the surface's job is proof and handover, not collection.*
 
+FEEDBACK FOR CLAUDE -- Agree with the above. The cash collection type of activity described in the persona is not specific to how he operates with Wiom but in general (as he may also sell other internet plans from other ISPs or providers to his customers). 
+
 ### 2.2 `11` miscounts its own principles
 
 `11:17`: "The first is to walk all thirteen principles against a proposal". `11:189`, inside the binding section: "An answer that tours all thirteen is a scoring exercise wearing the clothes of an analysis."
@@ -174,11 +176,15 @@ The file contains four C-codes and eleven P-codes. Thirteen is neither. Since §
 
 **Proposed:** change both to "all eleven principles in section 5". A wrong count inside a binding section corrodes trust in every other count in the set.
 
+FEEDBACK FOR CLAUDE - Agree
+
 ### 2.3 `14` points at the wrong binding section
 
 `14:7` says "Only section 5 binds." Section 5 is a table of conflicts; the binding section is `## 6. Working with these shapes` at line 74. `14:15` repeats the error. `13:7` gets it right, which makes the inconsistency between two sibling files worse.
 
 **Proposed:** change both references in `14` to section 6.
+
+FEEDBACK FOR CLAUDE - Agree
 
 ### 2.4 `P1`–`P11` mean different things in `11` and `12`
 
@@ -189,6 +195,8 @@ Any artefact touching both sides produces an unresolvable reference.
 **Proposed:** prefix by side — `CX-P1`…`CX-P11` in `11`, `CSP-P1`…`CSP-P11` in `12` — and add one line to each code paragraph: *Codes are scoped to this file and carry the `CX-` prefix; CSP-side codes carry `CSP-` and are a different set.*
 
 Related: `11`'s `C1` collides with the governed `C1` in `Wiom-Operational-Terminology` §2, where C1 is a clause number, not an abbreviation. The two meanings are adjacent enough — both about single ownership of truth — that an agent will merge them silently. Renumber `11`'s axioms to `CX-A1`…`CX-A4`.
+
+FEEDBACK FOR CLAUDE - Agree with this, fix holistically and carefully to ensure it is precise and does not lead to drift. 
 
 ### 2.5 `11` §2 step 3 points at frameworks that do not exist
 
@@ -202,6 +210,8 @@ This is step 3 of a five-step binding filter, and it tells the agent to *derive 
 
 `10` §8 handles its own gap exactly this way, and is the model.
 
+FEEDBACK FOR CLAUDE -- In general, both 11 and 12 are guiding documents on how to develop solutions/ systems/ processes for customers and CSP. They should be self contained and clear and give direction on tradeoffs. If they refer to items that are unavailable or unclear, or do not serve the purpose of guidance to the agent, then omit them. REVIEW THESE CHANGES WITH ME FIRST. 
+
 ### 2.6 `12:83` "a locked principle" has three possible referents
 
 > Performance is read as a weekly pattern, never a single event. A breach of a locked principle stops immediately.
@@ -209,6 +219,8 @@ This is step 3 of a five-step binding filter, and it tells the agent to *derive 
 "Locked" could mean a principle in a LOCKED governance document — but `12` is itself a working draft, on which reading the rule never fires; or the Fundamental Principles behind FPV, which is a defined enforcement concept in the system terminology; or any of the eleven P-codes in §5. These trigger stoppage under very different conditions. `12:178` and `12:103` drop the qualifier entirely, widening it further.
 
 **Proposed:** name the governed concept explicitly, and align lines 103 and 178 to the same term.
+
+FEEDBACK FOR CLAUDE - Yes be explicit in all the rules about the governed concept. 
 
 ### 2.7 `12:27` gate test 1 admits two opposite readings
 
@@ -218,6 +230,8 @@ Reading one: the experience must not degrade as volume grows — a floor. Readin
 
 **Proposed:** split into two tests — *Does this hold the customer experience at or above its current standard as volume grows?* and *Does this keep the customer experience consistent across every CSP?* — each with its own reject.
 
+FEEDBACK FOR CLAUDE - Agree make the change. 
+
 ### 2.8 Terminology violations in the files that defer to terminology
 
 Ten lowercase `netbox` across `00` (seven), `01` (one) and `03` (one), against `Wiom-Operational-Terminology:159`: "Written `Netbox` — never `NetBox`, `net box` or `netbox`."
@@ -225,6 +239,9 @@ Ten lowercase `netbox` across `00` (seven), `01` (one) and `03` (one), against `
 And `10:169` uses "a partner with no volume" — a term retired at v0.2, in the file most often read for analysis framing, while `12:228` enforces "CSP, never partner" two files away.
 
 **Proposed:** capitalise all ten; change `10:169` to "a CSP with no volume".
+
+FEEDBACK FOR CLAUDE - Agree
+
 
 ### 2.9 `11` §4 uses "doctrine" and "parameter" against their governed definitions
 
@@ -234,29 +251,53 @@ The terminology file defines **Doctrine** as a governing document, countable, wi
 
 Related: "category", "harm", "trust signal" and "obligation" carry architectural weight in `11` — §9 keys its strongest escalation rule to whether a change "would alter what a category means" — but none is governed by either terminology file. Either close the list in `11` §4 (*The four categories are exactly: harm, trust signal, obligation, state*) or raise them for addition to the terminology governance vocabulary, which already governs Parameter, Invariant and Doctrine.
 
+FEEDBACK FOR CLAUDE - Agree and we should use the terminology consistently. For doc 11 - "category", "harm", "trust signal" and "obligation" - these may not be established terms yet but are just prose, determine if they need to be updated or can be kept as is. 
+
 ---
 
 ## 3. Worth doing
 
+
 **The `11` P3 seam.** P3 says walking away from a short recharge creates no refund obligation. True as stated, but the adjacent case is the one the model exists for: a customer who stopped because cash ran out. P3 gives an agent language to classify that as their own choice. Add: *Inability to pay is not the same as walking away: where cash flow rather than choice ended the tenure, that is a cash-flow-fit question for the plan design, not an obligation question for this customer.*
+
+FEEDBACK FOR CLAUDE -- Agree
 
 **The `11` P9 seam.** P9 forbids normalising chronic under-delivery. `03` §1 accepts, as a settled cost, that quality varies with infrastructure Wiom does not own. An agent asked about a persistently under-performing locality gets "never normalise it" and "an accepted cost" from two binding-adjacent files. Add to P9: *Where the local infrastructure cannot carry the plan sold, the failure is in what was sold there — correct the offer, the serviceability promise or the coverage, never quietly re-baseline the customer's expectation.*
 
+FEEDBACK FOR CLAUDE -- "Local infastructure" is in the domain of the CSP to maintain, improve, fix - and an area where we can also give them support (via capital, tools, guidance, solutions etc). So local infrastructure limitations can be factored in when thinking about the primitives, but there should be an aspiration from the CSP and Wiom to overcome them in the long term. Be clear about this so that it does not become a crutch to override the right long term decisions to be made. 
+
+
 **`12` P4 uptime attribution.** P4 says a CSP carries only what they control, and lists uptime. `03` §1 says quality varies with whoever built the local infrastructure. As written, P4 is stronger than the model can honour, and quality enforcement designs will attribute infrastructure limits to CSPs — breaking `12` S2 and gate test 3. Bound it: *uptime to the extent the local infrastructure permits; where the ceiling is the infrastructure rather than the CSP, that is a coverage and standards question, not a performance finding.*
+
+FEEDBACK FOR CLAUDE -- "Local infastructure" is in the domain of the CSP to maintain, improve, fix - and an area where we can also give them support (via capital, tools, guidance, solutions etc). So local infrastructure limitations can be factored in when thinking about the primitives, but there should be an aspiration from the CSP and Wiom to overcome them in the long term. Be clear about this so that it does not become a crutch to override the right long term decisions to be made. 
 
 **The ₹23 drift.** `00:102` qualifies it precisely: "the smallest recharge, not what a customer pays to start — a customer's first plan runs about a month." `14:17` drops the qualification and adds "the message that travels". An agent writing customer-facing copy from `14` alone will present ₹23 as the entry cost, which `00` says it is not — and which `14`'s own comparer persona is built to punish. Carry the qualification or drop the number.
 
+FEEDBACK FOR CLAUDE -- "a customer's first plan runs about a month" this is INCORRECT. Remove this line. Make both consistent - the recharge small recharge entry price and the flexibility that it offers are critical for positioning (for the "message that travels").
+
 **One citation convention.** In use across the set: `00-global-context/03`, bare `03`, `00` section 7, `` `Wiom-Operational-Terminology` ``, lowercase prose, bold, and unqualified "section 5" meaning a section of the current file. `` `03` `` is ambiguous between the file and a section. Recommend `` `NN` §N `` for other files, `§N` alone for self-reference, exact filename in backticks for the terminology files, and never the directory path — the directory is an organisational detail that will change.
+
+FEEDBACK FOR CLAUDE -- fix and make it clean and consistent and precise. ENSURE NO DRIFT. 
 
 **Restore "a pilot is not a policy."** It was in the archived working rules, nothing else in the set covers it, and agents reading code will find feature flags and experiments with no rule for how much authority to grant them.
 
+FEEDBACK FOR CLAUDE -- very much agree - its very important that we run pilots that help us refine, challenge our beliefs and policies!
+
 **Say where the numbers live.** Four files say "ask where it lives"; none says where. `13`'s whole premise is a CSP whose central question is "how much, when, and where will I see it?" — and an agent designing that screen may state no amount, no timing, no threshold. Add a pointer in `00` §8: the analytics layer for metrics, named human owners for commercial terms.
+
+FEEDBACK FOR CLAUDE -- agree with this.
 
 **The delivery-practice gap.** `10` §8 honestly says nothing here covers who owns an outcome, how work is reviewed, or how it ships — and forbids inferring it. For "write a PRD", the set's correct behaviour is therefore to decline. Either write that file, or say in the index that artefact shape comes from the skills library and is deliberately out of scope.
 
+FEEDBACK FOR CLAUDE - This is not in the scope of these context files as such. These files are an aid to the overall agentic delivery process that is being defined (does not need to be stated explicility, this is more an FYI for you)
+
 **Redundancy worth collapsing.** The customer-ownership boundary is stated three times (`00` §7, `03` §2, `12` P2); `12` P2 handles it correctly by pointing rather than restating, and `03` §2 should do the same. "Automation over headcount" appears in `03` §9, `00` §4 and `00` §5. `10:155` paraphrases `00` §5's test structure and will silently go stale if `00` is edited.
 
+FEEDBACK FOR CLAUDE - Go for it. Ensure no drift or made up content is introduced when doing so. 
+
 **One contradiction between the two highest-authority files.** `00` §8 says the 150 million target segment counts *people, not households*. `Wiom-Operational-Terminology` §3.2 says households. Fix the terminology entry.
+
+FEEDBACK - fix to households. 
 
 ---
 
@@ -268,17 +309,27 @@ Related: "category", "harm", "trust signal" and "obligation" carry architectural
 - `Wiom-System-Terminology` §5 CAEO names its own unresolved contradiction and leaves it. Honest, but CAEO appears in the analytics layer too, so it is worth a ruling.
 - `01` is the weakest file and says so. It earns its place for "why incumbents cannot copy this"; the index should mark it load-on-demand rather than leaving agents to load it by default.
 
+FEEDBACK FOR CLAUDE - Sure fix this.
+
 ---
 
 ## 5. Systemic patterns
 
 **Parallel files drift apart.** `11` and `12` were built from one template and then edited independently: identical code namespaces for different content, near-identical framing paragraphs, but divergent counts. `13` and `14` likewise, with one correct and one incorrect binding pointer. Any fix should be applied to the pair, not to one file.
 
+FEEDBACK FOR CLAUDE - ABSOLUTELY FIX THIS!
+
 **Authority is asserted but not wired.** Four files declare that the terminology file outranks them; three of the five global files violate its most repeated spelling rule; and the terms carrying the most architectural weight in `11` are governed by neither terminology file. The precedence claim is currently an intention rather than something an agent can enforce.
+
+FEEDBACK FOR CLAUDE -- this is because 11 is not fully implemented yet, so the terminology is currently prose till adopted. Fix the other spelling issues etc. 
 
 **Hand-maintained counts drift.** "thirteen", "Only section N binds", "the four that do not bend" — three of these are currently wrong. Where the exact number is not itself load-bearing, prefer "every principle in section 5" to a literal count.
 
+FEEDBACK FOR CLAUDE -- AGree with this clearer for an agent and reduces errors. 
+
 **Binding sections restate their own rules more softly above.** Every file separates reasoning from binding rules, which is good design. The failure is that the prose above often repeats a binding rule with a hedge attached — "should rarely", "generally" — so an agent reading top to bottom meets the weak form first. Where a rule appears twice, the non-binding statement should match the binding wording or be cut.
+
+FEEDBACK FOR CLAUDE -- agree with this, makes sense. ensure its precise. 
 
 ---
 

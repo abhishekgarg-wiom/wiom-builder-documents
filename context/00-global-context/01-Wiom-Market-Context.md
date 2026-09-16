@@ -34,7 +34,7 @@ Wiom is the **experiential layer** on infrastructure it does not own. Bandwidth 
 
 That position is what makes Wiom resilient to technology change, because it sits above the transport layer — the part of the system that moves data, whether by fibre, wireless or satellite. Wiom's view is that fibre to the home is currently the best answer for affordable unlimited internet at scale, and that wireless and satellite face physics and economics limits; that view is held in the source material, not settled fact. Either way the position does not depend on which technology wins.
 
-**Capital efficiency.** The only asset Wiom buys is the netbox — none of the infrastructure beneath it. That is why Wiom can serve households an incumbent cannot reach at a price they can afford.
+**Capital efficiency.** The only asset Wiom buys is the Netbox — none of the infrastructure beneath it. That is why Wiom can serve households an incumbent cannot reach at a price they can afford.
 
 ## 4. Why incumbents cannot simply copy this
 

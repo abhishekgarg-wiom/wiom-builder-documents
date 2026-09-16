@@ -1,4 +1,4 @@
-# 03 — Wiom Strategic Tradeoffs
+# 02 — Wiom Strategic Tradeoffs
 
 **What this is.** The choices Wiom has made, what each buys, and what it costs. Settled positions, not open questions.
 
@@ -10,7 +10,7 @@
 
 ## 1. Platform over infrastructure
 
-**Chosen.** Wiom owns no last-mile wiring and no bandwidth. It owns the netbox.
+**Chosen.** Wiom owns no last-mile wiring and no bandwidth. It owns the Netbox.
 
 **Buys.** Capital efficiency. Wiom enters a locality without laying anything, so growth is limited by demand and by finding CSPs rather than by construction. Changes in the technology that carries the data — fibre, wireless, satellite — are somebody else's problem to fund.
 

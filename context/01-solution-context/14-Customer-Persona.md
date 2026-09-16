@@ -2,9 +2,9 @@
 
 **What this is.** The two shapes of the buying decision a customer arrives with: the first-time buyer who has only ever bought connectivity as mobile recharge, and the comparer who is holding competitor quotes and checking every number. What they already know, what they want, what they fear, and the order in which they ask questions.
 
-**Use it when.** Designing or reviewing anything a customer will see or decide against. Working out whether a flow answers questions in the order they actually arise. Judging whether a change assumes trust the brand has not yet earned. **Not for** CSP-side work — `13` holds those shapes — architecture or technical design, or vocabulary, which `Wiom-Operational-Terminology` governs and which outranks this file.
+**Use it when.** Designing or reviewing anything a customer will see or decide against. Working out whether a flow answers questions in the order they actually arise. Judging whether a change assumes trust the brand has not yet earned. **Not for** CSP-side work — `13-CSP-Persona` holds those shapes — architecture or technical design, or vocabulary, which `Wiom-Operational-Terminology` governs and which outranks this file.
 
-**Status.** Working draft, 14 September 2026. **Names and ages here are illustrative placeholders** — the shapes are the content, and any name may be swapped without changing anything that matters. Only section 5 binds. No copy, tone or interface rulings are held here; those live in the design lane.
+**Status.** Working draft, 14 September 2026. **Names and ages here are illustrative placeholders** — the shapes are the content, and any name may be swapped without changing anything that matters. Only section 6 binds. No copy, tone or interface rulings are held here; those live in the design lane.
 
 ---
 
@@ -12,9 +12,9 @@
 
 These are not market segments. They are the two shapes of doubt that surfaced repeatedly in walkthrough review — two different people arriving at the same decision from opposite ends.
 
-They were built as reviewer shapes whose job was to generate doubt, which is exactly why the weighting rule in section 5 exists. A person paid to find problems is not the same as a person trying to get internet, and treating the two as equivalent is the most expensive mistake available here.
+They were built as reviewer shapes whose job was to generate doubt, which is exactly why the weighting rule in section 6 exists. A person paid to find problems is not the same as a person trying to get internet, and treating the two as equivalent is the most expensive mistake available here.
 
-**The product they are deciding about.** Home internet sold on a recharge model rather than a contract: pay for the number of days that suit you, from a single day upwards, with no lock-in and a small booking amount to start. **₹23 a day** is the entry-price positioning and the message that travels. The brand is unknown to both of them.
+**The product they are deciding about.** Home internet sold on a recharge model rather than a contract: pay for the number of days that suit you, from a single day upwards, with no lock-in and a small booking amount to start. **₹23 a day** is the entry-price positioning and the smallest recharge; the low entry price and the flexibility it buys are the message that travels. The brand is unknown to both of them.
 
 ## 2. The first-time buyer
 
@@ -79,7 +79,7 @@ These bind. Everything above describes people; this is how to use the descriptio
 2. **Weight a doubt by whether the person holds it while actually deciding.** This is the most expensive lesson in this file. The first-time buyer does not hold twenty doubts over a small daily amount; he would over a large monthly one. Calibrate scrutiny to what is at risk, and ask whether an answer deserves a line or a screen.
 3. **Prefer mechanisms to adjectives.** A claim that cannot be checked is worth less than a smaller claim that can. Anything quoted from outside should carry its source and date.
 4. **Treat the known blockers as already present.** The first-time buyer arrives with the wire, the drilling and the landlord unresolved. The comparer arrives wanting the technology and evening-performance questions answered properly. Neither is created by the flow; both are waiting in it.
-5. **State no figures beyond those `00` section 8 permits.** If an answer needs a number, say which number and ask where it lives.
+5. **State no figures beyond those `00-Wiom-Company-Context` section 8 permits.** If an answer needs a number, say which number and ask where it lives.
 6. **Mark extrapolation.** These are buying-decision shapes. For anything after installation — renewal, an outage, support — start here but say plainly where you have extended beyond what was observed.
 
 ---

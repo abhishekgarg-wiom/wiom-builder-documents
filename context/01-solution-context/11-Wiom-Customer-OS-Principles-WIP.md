@@ -2,7 +2,7 @@
 
 **What this is.** The principles that govern any change on the customer side: how to decide, not what to build. An **operating system** here is the set of strategic choices made when designing systems for the people on our platform — the detail of each one is held elsewhere, and this file carries only the principles that govern them all.
 
-**Use it when.** Designing or reviewing anything that touches a customer's money, state, service or the words we send them. Judging whether a proposed change is sound before it is specified. Working out which principle a decision actually turns on, or why a previous decision is being reopened. **Not for** architecture or technical system design, questions `00` already answers about the model, tradeoffs `03` has already settled, where a problem lives in the system — `10` holds that — or vocabulary, which `Wiom-Operational-Terminology` governs and which outranks this file.
+**Use it when.** Designing or reviewing anything that touches a customer's money, state, service or the words we send them. Judging whether a proposed change is sound before it is specified. Working out which principle a decision actually turns on, or why a previous decision is being reopened. **Not for** architecture or technical system design, questions `00-Wiom-Company-Context` already answers about the model, tradeoffs `02-Wiom-Strategic-Tradeoffs` has already settled, where a problem lives in the system — `10-Wiom-Systems-Thinking` holds that — or vocabulary, which `Wiom-Operational-Terminology` governs and which outranks this file.
 
 **Status.** Working draft, 14 September 2026. Only section 9 binds; everything before it is a way of reasoning. Thresholds are deliberately absent — they are parameters, and this file does not carry live values.
 
@@ -14,21 +14,20 @@ Customer decisions go wrong in a particular way: an operational problem gets sol
 
 So the first move on any customer question is to find which layer answers it. Most are answered by something already settled, and the ones that are not deserve the weight of a real decision.
 
-Two ways to use this badly. The first is to walk all thirteen principles against a proposal — that produces an answer that looks thorough and contains no judgement. Name the one or two the decision actually turns on. The second is to hand the framework to whoever asked: principle codes are for us, not for them. Reason with the structure, report the finding in plain terms.
+Two ways to use this badly. The first is to walk all eleven principles against a proposal — that produces an answer that looks thorough and contains no judgement. Name the one or two the decision actually turns on. The second is to hand the framework to whoever asked: principle codes are for us, not for them. Reason with the structure, report the finding in plain terms.
 
 The codes exist so a decision can say which principle it turned on, and so two people can check they are arguing about the same thing. They are labels, not scores, and nothing counts them.
 
 ## 2. The filter
 
-Five steps, in order. Stop at the first one that answers the question. Only something that survives all five is genuinely a new decision.
+Four steps, in order. Stop at the first one that answers the question. Only something that survives all four is genuinely a new decision.
 
 | Step | What it is | If it answers |
 |---|---|---|
 | 1 | **The four that do not bend** — section 3. Universal truths, product-agnostic. | The answer is architectural, not a new decision. Stop. |
 | 2 | **The principles** — sections 4 and 5. The working rules for daily ambiguity. | Apply it. Stop. |
-| 3 | **The standing frameworks** — identity, trust signals, harm, obligation, and the boundary between what we hold and what we say. | Derive the answer from it. Stop. |
-| 4 | **Precedent.** If this has been decided before, that decision governs. | Follow it. Stop. |
-| 5 | **A new decision.** | Record the situation, the options, the principle applied, the tradeoff accepted and the call. |
+| 3 | **Precedent.** If this has been decided before, that decision governs. | Follow it. Stop. |
+| 4 | **A new decision.** | Record the situation, the options, the principle applied, the tradeoff accepted and the call. |
 
 **The corruption pattern.** The most common failure is reframing a question about what the system believes as a question about how it operates — because the operational version is easier to win. When the two collide, what the system believes wins by default, and the burden of proof sits on the operational claim.
 
@@ -62,15 +61,15 @@ Whether something was ours, the customer's, external or unknown is settled by ev
 
 **Why opinion is banned.** Systems that run on opinion become political systems. They punish the wrong people, protect the wrong behaviours, and cannot be audited afterwards.
 
-## 4. What is doctrine and what is a parameter
+## 4. What is a commitment and what is a setting
 
 These two govern how everything below them is allowed to change, which is why they come first.
 
-**A category is doctrine.** A kind of truth — harm, a trust signal, an obligation, a state — is part of what the system believes. Adding one, removing one or changing what one means is an architecture change and needs that level of review.
+**A kind of truth is an architectural commitment.** What the system treats as a distinct kind of thing — a state it can be in, something it owes, something it holds against someone — is part of what the system believes. Adding one, removing one, or changing what one means is an architectural change and wants that level of review.
 
-**A threshold is a parameter.** How long, how many, how much, what share. These are tuned through ordinary review, and a decision should rarely fix one in place.
+**A threshold is a setting.** How long, how many, how much, what share. These are tuned through ordinary review. A decision names which threshold applies and where its value lives; it does not write the value in.
 
-**Evolve by parameter first.** Changing doctrine is the last resort, not the opening move. If a threshold debate keeps escalating, check whether a doctrine change is hiding inside it — or whether a parameter argument has been dressed up as an architectural one. Both happen.
+**Reach for the setting first.** Changing an architectural commitment is the last resort, not the opening move. If a threshold debate keeps escalating, check whether a change of commitment is hiding inside it — or whether a settings argument has been dressed up as an architectural one. Both happen.
 
 ## 5. The principles
 
@@ -131,7 +130,7 @@ Service starts and stops, connections change, Netboxes are swapped. Identity, tr
 
 Visibility across a boundary does not license action across it. Noticing that someone is struggling in one place does not make that struggle a fact in another.
 
-## 6. What we owe, and what counts against someone
+## 6. What we owe
 
 **Three kinds of obligation.** Every obligation is exactly one of these. There is no "other" — a genuinely new kind is an amendment, not a bucket.
 
@@ -141,11 +140,7 @@ Visibility across a boundary does not license action across it. Noticing that so
 | **Value preservation** | Value they already hold, carried across a change — plan migration, a long commitment | Customer credit |
 | **Restorative** | We caused verified harm | Entitlement extension, or restorative credit |
 
-**Trust signals.** Only three things are one: custody (a Netbox not returned, verified damage), cooperation (repeated verified refusal, deliberate evasion), and integrity (fraud, identity manipulation, abuse).
-
-Never a trust signal: complaints. Dissatisfaction. Not recharging. Low spend. Service quality problems. A survey score. Somebody's feeling about the interaction. Each of those is governed somewhere else, and treating any of them as a trust signal turns a customer's ordinary behaviour into a mark against them.
-
-**Check what we owed first.** Before recording custody or cooperation against anyone, establish that their inaction was not a response to something we owed and had not delivered. If we did not do our part first, their response is not a breach of trust.
+**Check what we owed first.** Before holding anything against a customer, establish that their inaction was not a response to something we owed and had not delivered. If we did not do our part first, their response is not a breach of trust.
 
 ## 7. Settled questions
 
@@ -186,10 +181,10 @@ Work backwards from what you can see. The symptom usually surfaces somewhere oth
 
 These bind. Everything above is a way of reasoning; this is how to use it.
 
-1. **Name the one or two principles the decision turns on.** An answer that tours all thirteen is a scoring exercise wearing the clothes of an analysis.
+1. **Name the one or two principles the decision actually turns on.** These are lenses, not a checklist: an answer that tours all eleven is a scoring exercise wearing the clothes of an analysis. Where a principle points one way and the right answer for the customer points another, say so and reason it through — that tension is the finding, not an error to hide.
 2. **Never cite this file, a section or a code to whoever asked.** They asked about a customer problem, not about how you reasoned. Say what is true in plain terms.
-3. **Escalate rather than decide when a change would alter what a category means.** Name what it would take and take it to a person.
-4. **State no thresholds.** If an answer needs a number, say which number you need and ask where it lives. `00` section 8 holds the figures that may be stated as fact.
+3. **Escalate rather than decide when a change would alter what the system treats as a kind of truth.** Changing what counts as a state, as something owed, or as something held against a customer is an architectural change. Name what it would take and take it to a person.
+4. **State no thresholds.** If an answer needs a number, say which number you need and ask where it lives. `00-Wiom-Company-Context` section 8 holds the figures that may be stated as fact.
 5. **Use the canonical term, always.** `Wiom-Operational-Terminology` outranks this file and every canon behind it. If a word here and a word there disagree, that file wins.
 6. **If none of this fits, answer directly.** Declining to apply the framework is a correct use of it.
 
