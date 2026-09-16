@@ -4,7 +4,7 @@
 
 **Use it when.** Deciding which problem to solve, or judging whether a solution on the table is worth building. Comparing several things that could be done and working out which would matter most. Sizing the likely impact of something before committing to it, or explaining why a previous fix did not hold. Working out why the system behaves as it does. **Not for** questions that already have a known answer, questions a settled tradeoff governs — `02-Wiom-Strategic-Tradeoffs` holds those — or factual lookups.
 
-**Status.** Working draft, 14 September 2026. The twelve points are adapted from Donella Meadows' 1999 essay *Leverage Points: Places to Intervene in a System*; she called her own ordering tentative, and section 3 says how much weight it will bear. Section 8 is an acknowledged gap, not an oversight.
+**Status.** Working draft, 14 September 2026. The twelve points are adapted from Donella Meadows' 1999 essay *Leverage Points: Places to Intervene in a System*; she called her own ordering tentative, and section 3 says how much weight it will bear.
 
 ---
 
@@ -182,12 +182,6 @@ These bind. Everything above is a way of thinking; this is how to use it.
 4. **Use the structure, report the finding.** Never name this file, a section of it, or the framework to whoever asked — no "per section 6", no citing leverage points back at a reader. They asked about a problem, not about how you thought. Say what is happening to the system in Wiom's own terms, and leave the scaffolding out of the answer.
 5. **Say when a number is missing.** Leverage reasoning invites reconstruction — "a twelve per cent drop, so roughly this many customers". Do not. `00-Wiom-Company-Context` section 8 holds the figures that may be stated; ask for anything else rather than deriving it.
 6. **If no lens fits, answer directly.** Declining to apply this is a correct use of it.
-
-## 8. Delivery practice
-
-Not written. There is no guidance here on who owns an outcome, how work is reviewed, what verification is required before something ships, or how it reaches production.
-
-If a question turns on any of that, say it is not documented and ask. Do not infer a process from how the business works, or from general engineering practice.
 
 ---
 
