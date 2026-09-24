@@ -37,6 +37,17 @@ some/file.md        publish one file
 
 A new file added inside an already-published folder goes live on the next deploy without any change to `publish.txt`. `_archive/` must stay excluded, because archived files are superseded drafts.
 
+## Deployment
+
+Railway project `wiom-context` → service `context-server`, in the `wiom-agents` workspace. These are set on the service itself, not in a config file: Dockerfile path `serve/Dockerfile`, healthcheck `/healthz`, and the `ACCESS_TOKEN` variable.
+
+**Automatic deploys** need the service connected to `wiom-tech/wiom-builder-documents` on `main`. That in turn needs Railway's GitHub app to have access to the `wiom-tech` org. Until it's connected, deploy by hand from an up-to-date `main`:
+
+```bash
+railway link --project wiom-context --service context-server --environment production
+railway up --ci
+```
+
 ## Rotating the token
 
 In Railway, set a new `ACCESS_TOKEN` on the service (`openssl rand -hex 24`), which triggers a redeploy, and send the new link to everyone who needs it. The old link stops working as soon as the redeploy finishes.
