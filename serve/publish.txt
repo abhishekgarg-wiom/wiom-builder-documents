@@ -1,0 +1,14 @@
+# Files published to the agent URL. Nothing outside this list is ever served.
+#
+#   folder/            publish everything under that folder
+#   folder/file.md     publish one file
+#   !name/  or !name   exclude that folder or file name wherever it appears
+#   !folder/sub/       exclude that path from the repo root
+#
+# Excludes always win over includes. Preview with: node serve/server.js --list
+# Changes go live when merged to main (Railway redeploys automatically).
+
+context/
+
+!_archive/
+!.DS_Store

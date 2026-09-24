@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A library of Claude Code **skills and agents**, not an application. There is no build, no test suite and no runtime — the deliverables are Markdown files that Claude loads, plus the shell script that packages them. "Does it work" means "does Claude find it and follow it", so the only real verification is running a skill and reading what an agent does with it.
 
+The one exception is `serve/`: a small Node server on Railway that publishes selected files to AI agents behind a secret URL. **`serve/publish.txt` decides what is public.** Preview any change with `node serve/server.js --list`. Merging to `main` redeploys it, and `_archive/` must stay excluded. See `serve/README.md`.
+
 ## Commands
 
 ```bash
