@@ -23,6 +23,8 @@ Rigor should improve decisions. It should not turn every problem into a data aud
 
 Read this file and the relevant agent instruction file. This file defines shared terms, permissions, and handoffs. The agent files define their methods. Where a real conflict remains, record it; do not silently choose the interpretation that permits the strongest conclusion.
 
+This contract governs only the six chain skills above. Two further skills live alongside this chain in `wiom-agents/` — `wiom-problem-diagnosis` and `wiom-prd-gen` — but are self-contained packaged skills with their own instructions; they do not read this file and are not bound by it. `wiom-problem-diagnosis` can precede or substitute for an RCA when a PM needs a problem proven before any investigation starts, and `wiom-prd-gen` can consume a Solution-stage output (or a `wiom-problem-diagnosis` output directly) to produce a PRD, but neither handoff is automatic or required. See the folder's `README.md` for how the two relate.
+
 ## Start with a short intake
 
 Read the request and enough supplied context to understand it. Ask early about missing domain knowledge that could change the investigation; do not inspect every available system before speaking to the requester.

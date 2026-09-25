@@ -1,10 +1,12 @@
-# Wiom problem-solving agents
+# Wiom product agents
 
-Six skills that take a problem from symptom to specified solution: three working agents and three independent lint reviewers, one per stage.
+Eight skills for Wiom product work: a six-skill chain that takes a problem from symptom to specified solution, plus two standalone packaged skills for problem diagnosis and PRD generation.
+
+## The chain
 
 Instruction version 2.0 · copied 16 September 2026.
 
-## The chain
+Three working agents and three independent lint reviewers, one per stage.
 
 | Stage | Working agent | Reviewer (forks) | Artifacts |
 |---|---|---|---|
@@ -18,8 +20,8 @@ Default sequence is intake → RCA → Objective → Solution, with the matching
 
 ```
 wiom-agents/
-  reference/                 ← the methods; the only place to edit them
-    agents.md                  shared contract, read by all six
+  reference/                 ← the chain's methods; the only place to edit them
+    agents.md                  shared contract, read by all six chain skills
     rca_agent_instructions.md
     rca_lint_agent_instructions.md
     objective_agent_instructions.md
@@ -29,9 +31,11 @@ wiom-agents/
   wiom-rca/SKILL.md          ← thin loaders, relative paths into reference/
   wiom-rca-lint/SKILL.md
   …
+  wiom-problem-diagnosis/wiom-problem-diagnosis.skill  ← standalone, self-contained
+  wiom-prd-gen/wiom-prd-gen.skill                       ← standalone, self-contained
 ```
 
-Each `SKILL.md` is a loader: it reads `../reference/agents.md` in full, then its own instruction file. The methods are not duplicated into the skills, so `reference/` is the single place to change them.
+Each chain `SKILL.md` is a loader: it reads `../reference/agents.md` in full, then its own instruction file. The methods are not duplicated into the chain skills, so `reference/` is the single place to change them. The two standalone `.skill` archives carry their own `SKILL.md` and `references/` inside the zip and do not use this `reference/` folder.
 
 ## Installing
 
@@ -52,3 +56,24 @@ The three lint skills use `context: fork` so a reviewer cannot inherit the worki
 Each skill writes into the calling project's stage folder (`<project>/rca/`, `<project>/objective/`, `<project>/solution/`). Where the calling project defines its own output convention, that wins. Superseded versions move to `_archive/`; never leave one at the canonical path.
 
 Both a report **and** an execution record are required from every working agent, including on a blocked or early-ended run — a missing record is a blocking traceability defect the lint agent must fail.
+
+## Standalone skills
+
+Two further skills live in this folder but are **not part of the chain above** — each is a self-contained packaged skill (`<name>/<name>.skill`, a zip bundling its own `SKILL.md` and `references/`), not a thin loader into `reference/`. Neither reads `reference/agents.md` and neither depends on the RCA/Objective/Solution agents.
+
+| Skill | Does | Output |
+|---|---|---|
+| `wiom-problem-diagnosis` | Interviews a PM adversarially to prove a problem before anyone writes a PRD — issue, who's affected, root cause chain, reframe, desired outcome, JTBD — then checks it for quality, logic, and format | `<Problem_Name>_Diagnosis.md` |
+| `wiom-prd-gen` | Interviews a PM adversarially, generates a Wiom-format PRD (Template v5), and lints the result; can also evaluate or re-lint an existing PRD | Wiom-format PRD |
+
+`wiom-prd-gen` can take a `wiom-problem-diagnosis` output as input, but does not require one. Both fetch Wiom's global terminology fresh from the published context server on every use rather than relying on a local copy — see each skill's own `SKILL.md` (inside its `.skill` archive) for the exact URLs and step order.
+
+### Installing a standalone skill
+
+These ship as `.skill` zip archives, not directories of loose files. Unpack in place before symlinking, or install via whatever mechanism Claude Code uses for packaged skills in this environment:
+
+```
+cd wiom-prd-gen && unzip wiom-prd-gen.skill
+ln -s <this>/wiom-agents/wiom-prd-gen/wiom-prd-gen  ~/.claude/skills/wiom-prd-gen
+# …and likewise for wiom-problem-diagnosis
+```
