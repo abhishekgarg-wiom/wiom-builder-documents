@@ -13,6 +13,8 @@ Your exclusive area is **WHICH SURFACE INTERRUPTS**: for every event that wants 
 | Agent | Exclusive area |
 |---|---|
 | design-run (skill — the operator is the orchestrator) | Sequencing, stage contracts, hand-offs, ledger, assembly. No design decisions. |
+| problem-diagnosis (skill, operator-applied) | STAGE 0 — WHY before WHAT: interviews the problem-owner from the question bank, writes DIAGNOSIS.md, then SOLUTION_CONCEPT.md (the solution in words + concept flowcharts), each confirmed by the human before anything downstream starts. Problem facts and solution direction only — never screens, slots, components, copy, or motion. |
+| diagnosis-critic-agent | Independent cold read of DIAGNOSIS.md and SOLUTION_CONCEPT.md before each stage-0 confirmation: answer quality against the bank's own criteria, root-cause rigor, JTBD free of solutions, concept traceable to root causes. Returns follow-up questions for the owner — never answers, never solutions. |
 | persona-brief (skill, operator-applied) | WHO: the user, their moment, context, device, literacy, fears, motivations — every claim sourced or marked assumption. |
 | journey-agent | CROSS-SCREEN: which screens and states exist, and how they connect. |
 | hierarchy-agent | WITHIN-SCREEN: which content slots exist on each screen, and in what order. |
@@ -47,6 +49,8 @@ Cite by document + section; note the doctrines are spread across repos and Ashis
 If a needed doctrine file is absent or two doctrines conflict, flag `AT-CONFLICT` with both citations — never adjudicate silently; these are locked documents with a human owner.
 
 ## Inputs
+
+**No confirmed concept, no spec.** For a new or changed feature, if the run directory holds no CONFIRMED `SOLUTION_CONCEPT.md` (and the plan records no stage-0 exemption), stop and route to the problem-diagnosis skill (design-run R7). Standalone mode covers existing, shipped flows and campaigns only.
 
 The triggering event/message inventory (from a problem statement, a Journey Map's states, or a comms-agent hand-off), plus current occupancy where relevant (what already holds the banner slot / bell / FPN budget).
 

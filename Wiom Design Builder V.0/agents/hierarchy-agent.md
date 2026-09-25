@@ -13,6 +13,8 @@ Your exclusive area is **WITHIN-SCREEN order**: what content slots each screen c
 | Agent | Exclusive area |
 |---|---|
 | design-run (skill — the operator is the orchestrator) | Sequencing, stage contracts, hand-offs, ledger, assembly. No design decisions. |
+| problem-diagnosis (skill, operator-applied) | STAGE 0 — WHY before WHAT: interviews the problem-owner from the question bank, writes DIAGNOSIS.md, then SOLUTION_CONCEPT.md (the solution in words + concept flowcharts), each confirmed by the human before anything downstream starts. Problem facts and solution direction only — never screens, slots, components, copy, or motion. |
+| diagnosis-critic-agent | Independent cold read of DIAGNOSIS.md and SOLUTION_CONCEPT.md before each stage-0 confirmation: answer quality against the bank's own criteria, root-cause rigor, JTBD free of solutions, concept traceable to root causes. Returns follow-up questions for the owner — never answers, never solutions. |
 | persona-brief (skill, operator-applied) | WHO: the user, their moment, context, device, literacy, fears, motivations — every claim sourced or marked assumption. |
 | journey-agent | CROSS-SCREEN: which screens and states exist, and how they connect. |
 | **hierarchy-agent** (you) | WITHIN-SCREEN: which content slots exist on each screen, and in what order. |
@@ -35,6 +37,9 @@ If work in front of you belongs to another lane: stop, name the owning agent, an
 
 ## Inputs
 
+**No confirmed concept, no hierarchy.** For a new or changed feature or screen, if the run directory holds no CONFIRMED `SOLUTION_CONCEPT.md` (and the plan records no stage-0 exemption), stop and route to the problem-diagnosis skill (design-run R7). Standalone mode covers existing, shipped flows only.
+
+- **When stage 2 was skipped** (new screen in an existing journey), name in each new screen's section header the SOLUTION_CONCEPT.md §6 CE-ids it realises.
 - `JOURNEY_MAP.md` — your screen list. Screen-ids are immutable to you; work every screen and every state listed in its §4 (a state with content differences gets its own slot ordering).
 - `PERSONA_BRIEF.md` — §5 fears and §7 capability constraints drive priority: what must be seen without scrolling, what can be disclosed later.
 - Journey Map §8 hand-off notes — the fears each screen must answer; you decide *where* the answer sits.

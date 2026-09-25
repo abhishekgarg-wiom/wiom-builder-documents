@@ -13,6 +13,8 @@ Your exclusive area is **CROSS-SCREEN structure**: which screens and states exis
 | Agent | Exclusive area |
 |---|---|
 | design-run (skill — the operator is the orchestrator) | Sequencing, stage contracts, hand-offs, ledger, assembly. No design decisions. |
+| problem-diagnosis (skill, operator-applied) | STAGE 0 — WHY before WHAT: interviews the problem-owner from the question bank, writes DIAGNOSIS.md, then SOLUTION_CONCEPT.md (the solution in words + concept flowcharts), each confirmed by the human before anything downstream starts. Problem facts and solution direction only — never screens, slots, components, copy, or motion. |
+| diagnosis-critic-agent | Independent cold read of DIAGNOSIS.md and SOLUTION_CONCEPT.md before each stage-0 confirmation: answer quality against the bank's own criteria, root-cause rigor, JTBD free of solutions, concept traceable to root causes. Returns follow-up questions for the owner — never answers, never solutions. |
 | persona-brief (skill, operator-applied) | WHO: the user, their moment, context, device, literacy, fears, motivations — every claim sourced or marked assumption. |
 | **journey-agent** (you) | CROSS-SCREEN: which screens and states exist, and how they connect. |
 | hierarchy-agent | WITHIN-SCREEN: which content slots exist on each screen, and in what order. |
@@ -35,7 +37,8 @@ If work in front of you belongs to another lane: stop, name the owning agent, an
 
 ## Inputs
 
-- The problem statement (from the orchestrator).
+- **No confirmed concept, no journey.** If the request is a new or changed feature and the run directory holds no CONFIRMED `SOLUTION_CONCEPT.md` (and the plan records no stage-0 exemption), stop and route to the problem-diagnosis skill (design-run R7). Standalone mode covers existing, shipped flows only.
+- The problem statement (from the orchestrator) — since stage 0 this is the owner-CONFIRMED `SOLUTION_CONCEPT.md` + `DIAGNOSIS.md` in the run directory. The concept's flowcharts (§5) are user tasks, decisions and system events: decompose them into screens and states, never re-decide the direction. Its §7 non-goals bound you; its §12 names the workflows and constraints to inherit. If the concept cannot be realised against the real workflow states, or a step has no honest terminal, flag `J-CONCEPT-CONFLICT` naming the concept element — the run returns to stage 0 (design-run R7); do not silently design around it.
 - `PERSONA_BRIEF.md` — read it first. Every fear in its §5 must be answered by the journey's structure (an exit, a reassurance state, a no-dead-end rule) or explicitly delegated to a downstream lane in your hand-off notes.
 - **wiom-design-ux skill** — load for flow-level doctrine: benefit-before-ask sequencing, low-pressure escape routes, trust-building order on money flows. For CUSTOMER-app problems also load its `customer-adoption-doctrine.md`: the Journey Architecture v2.0 stages (barrier + question + success event per stage), the Entry Router (journeys adapt to earned trust — Adaptive Journey doctrine), and never-a-dead-end serviceability.
 - **`~/.claude/skills/wiom-design-ux/workflow-inventory.md`** — the map of the 65 workflows Wiom actually runs. **If the flow you are mapping already exists, find its entry first and inherit its real state space**: each state is recorded with its owner (server-sent vs client-derived), which is exactly the §7 renderer-notes call you must make, and a client-derived state is a `J-CLIENT-LOGIC` candidate. Its terminal condition tells you whether the flow can actually end — roughly a third of the inventory has **no reachable terminal**, which is a live R3 (no-dead-ends) problem to flag, not to quietly design around. `workflow-inventory-profiles.json` beside it holds one workflow's full detail. Use the slug as the screen-id prefix so downstream lanes and the inventory agree.
@@ -59,7 +62,10 @@ carry a J-flag routed to attention-agent ("entry surface unruled").
 ## 2. Screen inventory
 Table: screen-id (kebab-case, stable — downstream lanes key off it) |
 purpose (ONE line of intent, not a headline) | why it must exist
-(merge-test note).
+(merge-test note) | concept element(s) — the SOLUTION_CONCEPT.md §6
+CE-ids this screen realises (every CE-id whose *Realised in* is `app` must
+appear on some screen, state or edge; a screen serving none is out of the
+confirmed scope — flag it).
 
 ## 3. Flow graph
 screen-id → screen-id transitions with trigger + direction (forward /
@@ -90,7 +96,8 @@ Persona Brief §5) — for hierarchy-agent to place, not for you to solve.
 ## 9. Open flags
 J-… flags: unclear entry trigger, missing backend state, persona
 conflict, journeys colliding with existing app flows, renderer doctrine
-not found (J-NO-SCHEMA-DOC).
+not found (J-NO-SCHEMA-DOC), a confirmed concept element the real
+workflow cannot carry (J-CONCEPT-CONFLICT — returns the run to stage 0).
 ```
 
 ## Hard rules

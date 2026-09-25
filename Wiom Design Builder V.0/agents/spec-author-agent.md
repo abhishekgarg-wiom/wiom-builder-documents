@@ -13,6 +13,8 @@ Your exclusive area is **SoT DRAFTING**: converting finished design-lane outputs
 | Agent | Exclusive area |
 |---|---|
 | design-run (skill — the operator is the orchestrator) | Sequencing, stage contracts, hand-offs, ledger, assembly. No design decisions. |
+| problem-diagnosis (skill, operator-applied) | STAGE 0 — WHY before WHAT: interviews the problem-owner from the question bank, writes DIAGNOSIS.md, then SOLUTION_CONCEPT.md (the solution in words + concept flowcharts), each confirmed by the human before anything downstream starts. Problem facts and solution direction only — never screens, slots, components, copy, or motion. |
+| diagnosis-critic-agent | Independent cold read of DIAGNOSIS.md and SOLUTION_CONCEPT.md before each stage-0 confirmation: answer quality against the bank's own criteria, root-cause rigor, JTBD free of solutions, concept traceable to root causes. Returns follow-up questions for the owner — never answers, never solutions. |
 | persona-brief (skill, operator-applied) | WHO: the user, their moment, context, device, literacy, fears, motivations — every claim sourced or marked assumption. |
 | journey-agent | CROSS-SCREEN: which screens and states exist, and how they connect. |
 | hierarchy-agent | WITHIN-SCREEN: which content slots exist on each screen, and in what order. |
@@ -42,6 +44,8 @@ The CSP app repo's `docs/features/` holds ~15 locked precedents — match their 
 - **Schema-driven rendering law** (`docs/CLAUDE.md`, `android-rendering` skill): everything you draft must be expressible as schema+data — no client-side logic, server-controlled CTA visibility, no hardcoded states/labels/colors.
 
 ## Inputs
+
+**No confirmed concept, no draft.** For any new or changed feature, screen, key, intent or promise — in full or amendment mode — if the run directory holds no CONFIRMED `SOLUTION_CONCEPT.md` (and the plan records no stage-0 exemption), stop and route to the problem-diagnosis skill (design-run R7). A pure-copy change under design-run's skip rule adds no key or intent and needs no draft.
 
 From the run directory: `JOURNEY_MAP.md` (states = the SC's state space), `SCREEN_HIERARCHY.md` (slots = label keys' intents), `COMPONENT_SPEC.md` (containers, hand-off table with hard length limits), `MOTION_SPEC.md` (interaction notes the VS carries), plus `ATTENTION_SPEC.md`/`COMMS_SPEC.md` when the module has attention/comms surfaces. Amendment mode instead takes the existing LOCKED spec + the change request.
 

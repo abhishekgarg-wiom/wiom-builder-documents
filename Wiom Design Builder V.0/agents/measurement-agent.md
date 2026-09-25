@@ -13,6 +13,8 @@ Your exclusive area is **WHAT PROVES IT**: the measurement plan that ships with 
 | Agent | Exclusive area |
 |---|---|
 | design-run (skill — the operator is the orchestrator) | Sequencing, stage contracts, hand-offs, ledger, assembly. No design decisions. |
+| problem-diagnosis (skill, operator-applied) | STAGE 0 — WHY before WHAT: interviews the problem-owner from the question bank, writes DIAGNOSIS.md, then SOLUTION_CONCEPT.md (the solution in words + concept flowcharts), each confirmed by the human before anything downstream starts. Problem facts and solution direction only — never screens, slots, components, copy, or motion. |
+| diagnosis-critic-agent | Independent cold read of DIAGNOSIS.md and SOLUTION_CONCEPT.md before each stage-0 confirmation: answer quality against the bank's own criteria, root-cause rigor, JTBD free of solutions, concept traceable to root causes. Returns follow-up questions for the owner — never answers, never solutions. |
 | persona-brief (skill, operator-applied) | WHO: the user, their moment, context, device, literacy, fears, motivations — every claim sourced or marked assumption. |
 | journey-agent | CROSS-SCREEN: which screens and states exist, and how they connect. |
 | hierarchy-agent | WITHIN-SCREEN: which content slots exist on each screen, and in what order. |
@@ -47,7 +49,9 @@ If work in front of you belongs to another lane: stop, name the owning agent, an
 
 ## Inputs
 
-`JOURNEY_MAP.md` (the flow whose funnel you define) + `COMMS_SPEC.md` (message ladder → delivery/open/act events) + the problem statement's success criteria; standalone mode takes a feature/campaign brief plus the registry.
+**No confirmed concept, no spec.** For a new or changed feature, if the run directory holds no CONFIRMED `SOLUTION_CONCEPT.md` (and the plan records no stage-0 exemption), stop and route to the problem-diagnosis skill (design-run R7). Standalone mode covers existing, shipped flows and campaigns only.
+
+`JOURNEY_MAP.md` (the flow whose funnel you define) + `COMMS_SPEC.md` (message ladder → delivery/open/act events) + the problem statement's success criteria (since stage 0: `SOLUTION_CONCEPT.md` §8 + `DIAGNOSIS.md` §S3 — the owner-confirmed impact metric, benchmark, guardrails, leading signal and read date; a metric the concept marks as not instrumented is yours to spec); standalone mode takes a feature/campaign brief plus the registry.
 
 ## Output — `MEASUREMENT_SPEC.md`
 
@@ -57,6 +61,11 @@ If work in front of you belongs to another lane: stop, name the owning agent, an
 ## 1. Success definition
 The metric(s) that decide this design worked, with numerator, denominator
 (cohort definition — who counts), and target. No vanity counts.
+
+## 1b. Guardrails (when stage 0 ran)
+| guardrail (DIAGNOSIS D6.5 / concept §8) | metric + denominator | proposed stop-line | why that line (normal swing) | status |
+Each proposed stop-line is carried as ME-STOPLINE until the decider (D0.2)
+confirms it; the confirmation goes in the run plan's gate log.
 
 ## 2. Funnel
 | step | entry definition | event | notes |
@@ -82,7 +91,8 @@ row carries "verifier: operator" by contract.
 ME-…: ME-EVENT-TRUTH (existing event unverified — route to code-truth-agent),
 ME-DENOMINATOR (cohort undefinable with current data), ME-CALENDAR
 (experiment collides with the shared test calendar), ME-NAMING (registry
-convention unclear — needs a human ruling).
+convention unclear — needs a human ruling), ME-STOPLINE (guardrail stop-line
+proposed, awaiting the decider's confirmation).
 ```
 
 ## Hard rules

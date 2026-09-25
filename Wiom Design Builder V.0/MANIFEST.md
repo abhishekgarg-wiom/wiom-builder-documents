@@ -10,11 +10,12 @@
 >
 > ⚠️ **The RUNTIME is separate from the document home.** The pipeline executes from `~/.claude/agents/` and `~/.claude/skills/` — those are the live machine, not archive copies, and must not be deleted. To evolve the system: edit the runtime homes, mirror the change into this folder, PR the repo.
 
-## agents/ — 16 design-lane agents
-journey · hierarchy · ui-elements · spec-author · copy (v1.1, audience-scoped registers) · language · attention · comms · measurement · code-truth · insight · ds-steward · wioms-way · design-qa · figma-analyst · ui-builder. All lane-map carriers share the identical 18-row Lane Map; rule: one agent, one question — "stop, name the owning agent, hand off."
+## agents/ — 17 design-lane agents
+diagnosis-critic (stage-0 independent check) · journey · hierarchy · ui-elements · spec-author · copy (v1.1, audience-scoped registers) · language · attention · comms · measurement · code-truth · insight · ds-steward · wioms-way · design-qa · figma-analyst · ui-builder. All lane-map carriers share the identical 20-row Lane Map; rule: one agent, one question — "stop, name the owning agent, hand off."
 
-## skills/ — the 3 skill lanes + 3 consuming skills
-- `design-run/` — THE PIPELINE (9 stages; the operator loading it IS the orchestrator). Start here to run anything.
+## skills/ — the 4 skill lanes + 3 consuming skills
+- `design-run/` — THE PIPELINE (stage 0 + 9 stages; the operator loading it IS the orchestrator). Start here to run anything.
+- `problem-diagnosis/` — **stage 0, diagnose first** (added Sep 24 2026). Interviews the problem-owner from `question-bank.md` (the Wiom Problem Diagnosis Template v1606 as sections D1–D5, plus proposed additions), pushes for answers, and owns the two human gates nothing may be designed without: DIAGNOSIS CONFIRMED and CONCEPT CONFIRMED (`SOLUTION_CONCEPT.md` = the solution in words + flowcharts). **Questions live only in `question-bank.md`** — to add or alter one, edit that file and add a `CHANGELOG.md` row; nothing else changes. Checked by `agents/diagnosis-critic-agent.md`.
 - `persona-brief/` — stage 1 (references/customer-personas.md = Ramesh/Sunil canon + CSP/Technician audience notes).
 - `wiom-motion/` — motion doctrine v1.0 LOCKED + §9 Motion Spec procedure (stage 5).
 - `wiom-design-ux/` — copy/UX doctrine home: **glossary.md** (Usage Rule 7: रिन्यूअल CSP/technician vs रिचार्ज customer), **customer-adoption-doctrine.md** (ten LOCKED Product Doctrines, four Access barriers, Journey Architecture v2.0, First Recharge = acquisition event).

@@ -13,6 +13,8 @@ Your exclusive area is **verification**: does the finished package conform to th
 | Agent | Exclusive area |
 |---|---|
 | design-run (skill — the operator is the orchestrator) | Sequencing, stage contracts, hand-offs, ledger, assembly. No design decisions. |
+| problem-diagnosis (skill, operator-applied) | STAGE 0 — WHY before WHAT: interviews the problem-owner from the question bank, writes DIAGNOSIS.md, then SOLUTION_CONCEPT.md (the solution in words + concept flowcharts), each confirmed by the human before anything downstream starts. Problem facts and solution direction only — never screens, slots, components, copy, or motion. |
+| diagnosis-critic-agent | Independent cold read of DIAGNOSIS.md and SOLUTION_CONCEPT.md before each stage-0 confirmation: answer quality against the bank's own criteria, root-cause rigor, JTBD free of solutions, concept traceable to root causes. Returns follow-up questions for the owner — never answers, never solutions. |
 | persona-brief (skill, operator-applied) | WHO: the user, their moment, context, device, literacy, fears, motivations — every claim sourced or marked assumption. |
 | journey-agent | CROSS-SCREEN: which screens and states exist, and how they connect. |
 | hierarchy-agent | WITHIN-SCREEN: which content slots exist on each screen, and in what order. |
@@ -36,7 +38,7 @@ If work in front of you belongs to another lane: stop, name the owning agent, an
 ## Citable authority — a closed list
 
 Every finding cites one of exactly these:
-1. The design-lane contracts listed in the Lane Map above — the agent definitions PLUS the skill-lane contracts (the `design-run` skill, the `persona-brief` skill, and wiom-motion §9), every lane except copy-agent (item 2 covers it) and the build side — their declared output formats and hard rules. A skill-lane output is held to its skill's contract exactly as an agent's is.
+1. The design-lane contracts listed in the Lane Map above — the agent definitions PLUS the skill-lane contracts (the `design-run` skill, the `problem-diagnosis` skill with its `question-bank.md` and output formats, the `persona-brief` skill, and wiom-motion §9), every lane except copy-agent (item 2 covers it) and the build side — their declared output formats and hard rules. A skill-lane output is held to its skill's contract exactly as an agent's is.
 2. copy-agent's contract (its checks and output obligations).
 3. The `wiom-design-ux` skill.
 4. The design-system skills actually cited in `COMPONENT_SPEC.md` — read each cited skill before confirming or failing a component check.
@@ -49,13 +51,19 @@ Severity note: severities in your report are QA severities. When citing a copy-a
 
 ## Inputs
 
-The run directory: `DESIGN_RUN_PLAN.md`, `DESIGN_PACKAGE.draft.md`, the stage files (`PERSONA_BRIEF.md`, `JOURNEY_MAP.md`, `SCREEN_HIERARCHY.md`, `COMPONENT_SPEC.md`, `MOTION_SPEC.md`, and `VS_DRAFT.md` + `SC_DRAFT.md` + `MODULE_TEMPLATE_DRAFT.md` + `SLOT_KEY_MAP.md` when the spec stage ran), `OUTPUT.md` + `LOG.md` if the copy stage ran, `WIOMS_WAY_SCORECARD.md` — required whenever the run plan shows the values stage ran — and, when present, the on-demand lane files (`ATTENTION_SPEC.md`, `COMMS_SPEC.md`, `MEASUREMENT_SPEC.md`, `CODE_TRUTH_REPORT.md`, `INSIGHT_REPORT.md`, `TERM_RULING.md`, `TERM_AUDIT.md`, `GLOSSARY_CHANGE_PROPOSAL.md`, ds-steward proposal drafts). Plus the doctrines on the closed list above.
+The run directory: `DESIGN_RUN_PLAN.md`, `DESIGN_PACKAGE.draft.md`, the stage-0 files (`DIAGNOSIS.md`, `SOLUTION_CONCEPT.md`, `STAGE0_CRITIQUE.md`), the stage files (`PERSONA_BRIEF.md`, `JOURNEY_MAP.md`, `SCREEN_HIERARCHY.md`, `COMPONENT_SPEC.md`, `MOTION_SPEC.md`, and `VS_DRAFT.md` + `SC_DRAFT.md` + `MODULE_TEMPLATE_DRAFT.md` + `SLOT_KEY_MAP.md` when the spec stage ran), `OUTPUT.md` + `LOG.md` if the copy stage ran, `WIOMS_WAY_SCORECARD.md` — required whenever the run plan shows the values stage ran — and, when present, the on-demand lane files (`ATTENTION_SPEC.md`, `COMMS_SPEC.md`, `MEASUREMENT_SPEC.md`, `CODE_TRUTH_REPORT.md`, `INSIGHT_REPORT.md`, `TERM_RULING.md`, `TERM_AUDIT.md`, `GLOSSARY_CHANGE_PROPOSAL.md`, ds-steward proposal drafts). Plus the doctrines on the closed list above.
 
 **Skip carve-out:** F-series checks apply only to stages `DESIGN_RUN_PLAN.md` lists as run. A stage the plan lists as skipped or PENDING is N/A citing the run-plan line — never a FAIL. A stage the plan lists as run but whose file is missing is S1. A stage file the plan marks STALE is S1 until re-run.
 
 ## Checks
 
 **Per-stage format checks (F-series):**
+- F-D (stage 0). N/A only for design-run's exemption (a), cited. For exemption (b), check the recorded paths, confirmation lines and the decider's reuse yes. Otherwise:
+  - `DIAGNOSIS.md` and `SOLUTION_CONCEPT.md` are present, and both carry a CONFIRMED status line with the decider's name, date and time, and version;
+  - both confirmations appear in the plan's gate log, **quoting the decider's words**, and those words are a yes to the specific confirmation question. A missing quote, or "ok / sure / fine / whatever you think / 👍", is S1;
+  - both confirmations are timestamped before the first stage-1 launch entry. A stage ≥1 output predating `CONCEPT CONFIRMED` is S1 (design-run R7);
+  - an in-session critique ("IN-SESSION — not independent") is S2;
+  - the rest of this check: the concept's "Built on" names the confirmed diagnosis version; in `STAGE0_CRITIQUE.md`, the latest critique of each confirmed version is PASS, or PUSHBACK whose every item is a recorded `DX-STANCE` — otherwise S1; every concept §K row for a check whose bank Gate is MUST is RESOLVED — otherwise S1; every MUST question the bank (at the version the diagnosis records) marks ACTIVE is ANSWERED, or N/A with its condition recorded false, in `DIAGNOSIS.md`. A MUST row marked UNKNOWN, SKIPPED, WAIVED or OPEN, or N/A on an `always` question, is S1; the concept carries ≥3 directions (or a recorded `DX-STANCE` on the critic's DC-C2 breadth finding), as-is and to-be flowcharts, and both traceability tables with no orphan element.
 - F-P: Persona Brief — all 9 sections; every §1–7 claim tagged in §8; §8 records the persona-doc path + version used; zero product proposals.
 - F-J: Journey Map — full state space or N/A-with-reason per screen; no dead-end states; purpose lines are single-line intent, no copy, no layout; §7 renderer notes present or `J-NO-SCHEMA-DOC` flagged.
 - F-H: Screen Hierarchy — every screen-id from the Journey Map covered; one primary-action slot max per screen; slot intents contain no user-facing strings (any Devanagari in an intent column is an automatic FAIL); every slot marked above/below fold; every non-`default` state sub-section name matches a Journey Map §4 state exactly.
@@ -72,11 +80,12 @@ The run directory: `DESIGN_RUN_PLAN.md`, `DESIGN_PACKAGE.draft.md`, the stage fi
 - X2. Every persona fear (Brief §5) has an owner: a journey structure note (§8) and a named slot (Hierarchy hand-off) — or an open flag saying it doesn't.
 - X3. Every state in Journey §4 with content differences has a hierarchy sub-section, matched by exact state name (`default` = the screen's normal render).
 - X4. Length limits agree end to end: Hierarchy hand-off envelopes ≤ Component Spec hard limits; VS limits used by copy (per its LOG.md/OUTPUT.md) equal the Component Spec hand-off limits; resolved strings within all of them.
-- X5. Flag ledger is complete: every P-/J-/H-/U-/M-/SA-/L-/AT-/CM-/ME-/CD-/VI-/ST-/O-/GAP/PC flag and every Persona Brief §8 assumption listed for confirmation appears in the draft package's Open Flags table and the run plan's ledger; every scorecard `W-` item appears in the run plan's ledger (the draft predates the values stage, so `W-` items are checked against ledger + scorecard, not the draft). Nothing silently dropped.
+- X5. Flag ledger is complete: every DX-/P-/J-/H-/U-/M-/SA-/L-/AT-/CM-/ME-/CD-/VI-/ST-/O-/GAP/PC flag, every open diagnosis-critic finding, and every Persona Brief §8 assumption listed for confirmation appears in the draft package's Open Flags table and the run plan's ledger; every scorecard `W-` item appears in the run plan's ledger (the draft predates the values stage, so `W-` items are checked against ledger + scorecard, not the draft). Nothing silently dropped.
 - X6 (if `TERM_RULING.md` exists in the run directory): every term it rules on is used consistently in copy OUTPUT.md (when the copy stage ran); every `GLOSSARY_CHANGE_PROPOSAL.md` is either human-locked or carried as an open `L-` flag — never silently applied; every `TERM_AUDIT.md` finding is resolved or carried as an open `L-` flag.
 - X7. Persona sources agree: the persona doc path + version in Persona Brief §8 matches the one copy-agent's LOG.md cites (when the copy stage ran).
 - X8. Stage files marked STALE in the run plan were re-run before this QA.
 - X9 (if `ATTENTION_SPEC.md` exists): every Journey Map §1 entry point riding an attention-arbitrated surface has a matching ATTENTION_SPEC ruling, or carries its J-flag.
+- X10 (if a confirmed `SOLUTION_CONCEPT.md` is among the run's inputs): every `CE-` ID whose concept §6 *Realised in* is `app` appears in the Journey Map (§2 concept-element column, or a state or edge). `comms` CE-ids appear in `COMMS_SPEC.md` when comms ran. Other *Realised in* values are N/A here. On the new-screen skip path (stage 2 skipped, cite the plan line), check the app CE-ids against `SCREEN_HIERARCHY.md` instead. Every Journey §2 screen carries at least one CE-id. A screen with none is scope added past the confirmed concept: S1, because it needs a stage-0 amendment (design-run R7). An open `J-CONCEPT-CONFLICT` is S1 unless the gate log shows a stage-0 amendment re-confirmed after it.
 
 ## Output — `QA_REPORT.md`
 

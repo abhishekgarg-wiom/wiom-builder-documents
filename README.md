@@ -65,7 +65,7 @@ What that means concretely:
 | Android + Figma skills | In use. 33 skills, shipping via the plugin. |
 | Backend skills | 30 skills, but they **ship nowhere** — manual copy only. |
 | Design system | 17 skills, shipping via the plugin. |
-| Design Builder V.0 | A versioned snapshot with its own 16 agents and 9-stage pipeline. |
+| Design Builder V.0 | A versioned snapshot with its own 17 agents and a diagnose-first stage 0 ahead of the 9-stage pipeline. |
 | Analytics | `/analytics:wiom-diagnose` ships as its own plugin. Needs two MCP servers connected per user. |
 | Testing skills | Placeholder. Nothing in it yet. |
 | Delivery practice | Not written. Ownership, review and the route to production are an acknowledged gap. |
@@ -123,9 +123,14 @@ Note `skills/analytics/` is empty and unrelated to the `analytics/` plugin below
 
 ### `Wiom Design Builder V.0/` — the design lane
 
-A versioned snapshot of the complete design system: 16 agents, 6 skill lanes, the 17-skill
-Wiom Design System, and the doctrines. Its 9-stage `design-run` pipeline is the entry point. Hand Claude `RUN_PROMPT.md`
+A versioned snapshot of the complete design system: 17 agents, 4 skill lanes plus the doctrine and build-side skills, the 17-skill
+Wiom Design System, and the doctrines. Its `design-run` pipeline is the entry point. Hand Claude `RUN_PROMPT.md`
 with a problem statement.
+
+Every run starts at **stage 0, diagnose first** (`skills/problem-diagnosis/`). Claude interviews the problem-owner from the
+Wiom Problem Diagnosis question bank and pushes for real answers. It writes the solution in words and flowcharts, and
+designs nothing until the owner has confirmed both the diagnosis and the concept. The questions live in one file,
+`skills/problem-diagnosis/question-bank.md`. To add or change a question, edit that file and add a row to its `CHANGELOG.md`.
 
 The runtime is separate from this document home — the pipeline executes from
 `~/.claude/agents/` and `~/.claude/skills/`. Edit the runtime, mirror the change here, then PR.
