@@ -1,5 +1,12 @@
 # Context index
 
+For a shared organisation-wide synthesis across teams and Agentic Wiom V1/V2/V3, start with
+[`organisation/WIOM_ORG_CONTEXT.md`](organisation/WIOM_ORG_CONTEXT.md). Its
+[source/conflict register](organisation/SOURCES_AND_DECISIONS.md) preserves source authority
+and flags the conflicting CSP primitive codes; its
+[setup checklist](organisation/GETTING_STARTED_CHECKLIST.md) separates known context from gaps.
+This navigation layer does not replace the precedence rules below or approve draft OS content.
+
 **What this set is.** Everything an agent needs to understand Wiom before proposing anything. You also have code and data; these files say what the code and data mean, what is already decided, and what must not be broken.
 
 **If in doubt, load the whole set.** It is small enough to read in one pass. Sampling is what produces confidently wrong answers.

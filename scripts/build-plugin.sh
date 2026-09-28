@@ -27,7 +27,7 @@ EXCLUDE="vs-sc-implementation figma-swiftui"
 # Roots are relative to the REPO ROOT, not to skills/, because the design system
 # now lives inside "Wiom Design Builder V.0/skills/" (the single design-document
 # home) while the Android skills stay under skills/. One list, two trees.
-INCLUDE_ROOTS=("skills/code-generation/app-skills" "Wiom Design Builder V.0/skills/wiom-design-system")
+INCLUDE_ROOTS=("skills/code-generation/app-skills" "Wiom Design Builder V.0/skills/wiom-design-system" "skills/wiom-mission")
 
 # plugin/ is fully generated and safe to wipe — but only ever wipe links, never
 # real files. If plugin/agents is not a symlink, someone has put source files

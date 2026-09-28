@@ -6,11 +6,21 @@
 
 **Status.** Working draft, 23 August 2026.
 
+**Purpose clarification, 25 September 2026:** the owner explicitly supplied the fair-world belief,
+information-sachet strategy, PayG rail and “Don't settle” attitude in the organisation-context review.
+This clarification does not change the status of unrelated draft sections or live parameters.
+
 ---
 
 ## 1. What Wiom is
 
-Wiom makes home internet affordable and flexible for Indian households that existing providers underserve.
+Wiom believes in a fair world: information is a tool for giving everyone a fair chance.
+Existing business models often expect people to adjust their lives and settle for the terms
+offered. Wiom challenges this: **models must be built to fit people's lives.** This is the
+belief behind the “Don't settle” attitude and the design of flexible access.
+Wiom is sachetising information. Internet is the entry point; PayG is the rail for adding
+many more information sachets. Today, Wiom makes home internet affordable and flexible
+for Indian households that existing providers underserve.
 
 Wiom owns no internet infrastructure and sells no bandwidth. It generates demand, owns the customer relationship, sets pricing, collects payment, provides the Netbox, and contracts local businesses — **CSPs**, Connection Service Providers — to install and maintain the connection.
 
@@ -31,6 +41,13 @@ Four terms used throughout:
 
 ## 2. Purpose and direction
 
+The belief comes first: a fair world, enabled by giving everyone a fair chance through
+information. The method is to make information accessible in affordable, chosen increments.
+The brand attitude is **“Don't settle.”** It should shape Wiom's ambition for customers and
+its own service standards. It does not justify pressuring customers to spend or denying
+their choice to pause. See the [organisation context](../organisation/WIOM_ORG_CONTEXT.md#1-purpose-and-vision)
+for explicitly labelled working implications for teams.
+
 **By 2030, 50 crore Indians** — 500 million. This is the common purpose, and customer, CSP and ecosystem all hear the same one. It is reached two ways together: home internet customers, and Wiom Net customers.
 
 The direction runs in three stages. **Access**, where Wiom is now — unlimited home internet without upfront fees or lock-ins. Then **curation** — affordable, relevant education, entertainment and opportunity. Then **personalisation** — matching the right offer to the right customer.
@@ -45,13 +62,31 @@ Wiom creates no supply. It right-sizes existing supply to Bharat — middle Indi
 
 ## 4. Model truths
 
+**PM-WANI, shared capacity and variable costs.** The owner identifies PM-WANI as a foundation
+on which Wiom operates. Wiom uses a shared-economy model: coordinate existing distributed
+infrastructure and execution capacity rather than replicate the entire network. Variable-cost
+participation helps capacity and expenditure follow use. This does not mean every cost is
+variable: Netboxes, platform investment and other fixed commitments still require sustainable
+utilisation and returns. This is the owner-stated business model, not a determination of current
+regulatory permissions; affected implementations use the approved current arrangements.
+
+**Transport independence.** Fibre is today's starting transport, not Wiom's identity. The
+information-access model can operate over other suitable transports as technology and economics
+evolve. Choose infrastructure for customer usefulness, affordability, reliability and reach;
+do not claim unbuilt integrations already exist.
+
+**Long-term customer value: affordability plus curated choice.** PayG enables more information
+sachets; curation helps people find relevant choices without bearing unnecessary search effort.
+Preserve opt-in choice and independent services. Curation is not compulsory bundling or authority
+to choose on the customer's behalf.
+
 **Platform.** Wiom connects supply to demand and does not own the internet infrastructure. Neutrality is sacred: every CSP faces the same standards and rules. Wiom scales through open protocols and universal APIs, never one-off integrations.
 
 **Product.** Pay-as-you-go is core — a customer recharges for the duration that suits them, down to a single day, with no default bundles and no hidden costs. Unlimited when needed, sachet when preferred; flexibility is the customer's right. Every service must work independently, and bundles are opt-in. Curation becomes default over time, and curation is not a bundle: content sells as separate, small, opt-in purchases.
 
 **Financial.** Low revenue per customer times high volume equals scalable profitability. Netboxes are capital expenditure, so return on capital matters: short payback, high usage density, no Netbox left deployed without earning.
 
-**Operational.** Automate everything; no process is sacred unless it scales, and AI is the default. Build for self-service — the great majority of customer and CSP interactions must be completed without a person, with human touch reserved for exceptions.
+**Operational.** AI agency is the default direction: agents own reasoning, execution and learning within delegated objectives and boundaries. Automation is a capability within this model, not the extent of the ambition. No process is sacred unless it scales. Build for self-service — the great majority of customer and CSP interactions must be completed without a person, with human touch reserved for exceptions.
 
 **Bharat.** Wiom builds for middle India. Simplicity, flexibility, language and pricing must all feel local.
 

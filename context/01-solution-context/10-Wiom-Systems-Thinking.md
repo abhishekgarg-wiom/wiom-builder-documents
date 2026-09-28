@@ -8,11 +8,28 @@
 
 ---
 
+## Contents
+
+- [Purpose](#1-what-this-file-is-for)
+- [Where to enter](#2-where-to-enter)
+- [Reading the order](#3-how-to-read-the-order)
+- [The twelve points](#4-the-twelve-points)
+- [Limits](#5-the-limits-this-operates-inside)
+- [Push to pull](#6-from-push-to-pull)
+- [Working rules](#7-working-the-framework)
+- [Prioritising system building](#8-prioritising-system-building)
+
+**Owner clarification, 26 September 2026:** Donella Meadows' 12 leverage points are an
+explicit Wiom reasoning framework. This guide is the toolkit's detailed adaptation;
+the shared organisation context names it and mission routing loads it when relevant.
+The original 1999 essay was located locally as `Leverage_Points.pdf`; an archived RESET
+text copy was also found. Neither is required at a private machine path to run this guide.
+
 ## 1. What this file is for
 
 Every proposal acts somewhere in a system, and most act lower down than whoever proposed them realises. A discount, a reminder and a rule change are not three sizes of the same intervention — they reach different depths, and they fail for different reasons. The twelve points below are a way of naming which depth a proposal is working at, and asking whether a better one was available.
 
-Two ways to use this badly. The first is to walk all twelve against a problem: that produces an answer that looks thorough and contains no thinking. Take the two or three that fit the mechanism and leave the rest. The second is to deliver the framework to whoever asked — naming leverage points at a reader is vocabulary standing in for analysis. Use the structure, report the finding.
+Two ways to use this badly. The first is to walk all twelve against a problem: that produces an answer that looks thorough and contains no thinking. Take the two or three that fit the mechanism and leave the rest. The second is to substitute framework vocabulary for analysis. Name the relevant point when it helps explain the mechanism or the user asks, and always explain what would actually change.
 
 Only section 7 binds. Everything else is a way of thinking, and one that has to be argued with is working correctly.
 
@@ -179,7 +196,7 @@ These bind. Everything above is a way of thinking; this is how to use it.
 1. **Reach for this when the question is what to do and how much it would change.** Which problem to solve, whether a proposed solution is worth building, why something behaves as it does, why a fix keeps not holding. Not on settled tradeoffs or lookups.
 2. **Take two or three points, never all twelve.** An answer that walks the whole list is a scoring exercise wearing the clothes of an analysis.
 3. **Escalate rather than recommend when the strongest lever crosses a hard limit.** Say what it would take, and take it to a person.
-4. **Use the structure, report the finding.** Never name this file, a section of it, or the framework to whoever asked — no "per section 6", no citing leverage points back at a reader. They asked about a problem, not about how you thought. Say what is happening to the system in Wiom's own terms, and leave the scaffolding out of the answer.
+4. **Name the framework when useful; explain the finding in plain language.** Record relevant leverage points in the mission reasoning. Explicit attribution is appropriate in toolkit guidance, prioritisation discussions and when requested. A label never replaces the causal explanation.
 5. **Say when a number is missing.** Leverage reasoning invites reconstruction — "a twelve per cent drop, so roughly this many customers". Do not. `00-Wiom-Company-Context` section 8 holds the figures that may be stated; ask for anything else rather than deriving it.
 6. **If no lens fits, answer directly.** Declining to apply this is a correct use of it.
 
@@ -190,3 +207,28 @@ These bind. Everything above is a way of thinking; this is how to use it.
 **When people have to keep intervening for something to work, read it as information about the system rather than about the people.** Repeated manual effort is the most reliable locator there is for a missing loop: it marks the exact place where the system is failing to correct itself, and someone is absorbing the difference by hand.
 
 That is a diagnosis, not a verdict. Some work genuinely needs judgement and is right to keep, and saying so is a legitimate finding. What is not legitimate is leaving the effort unexamined, or treating the people carrying it as the explanation.
+
+## 8. Prioritising system building
+
+This is Wiom application guidance, not a new claim about Meadows' original ranking.
+
+1. State the governing objective, observed problem, desired outcome, success measure and
+   boundary values. A local outcome achieved at the expense of the objective is a failure.
+2. Map the mechanism: actors, relevant stocks/flows, feedback, delays, information and rules.
+   Separate observed facts from assumptions. Use first principles to question inherited design.
+3. Select the relevant two or three leverage points. Compare how feasible interventions would
+   alter the mechanism, including a small repair where it is sufficient.
+4. Prioritise by expected contribution to the objective, evidence, reach, recurring effort
+   removed, cost, time, dependencies, reversibility and risk. Do not convert leverage numbers
+   into scores or assume a paradigm change is always preferable to a parameter correction.
+5. Record the selected intervention, why it should work, what could disprove it and what
+   neighbouring outcomes must not deteriorate. Independent review checks this reasoning.
+
+Example: reducing Cost per App Install may worsen Cost per Home Installed if it attracts
+less suitable demand. Inspect the goal (3), incentive/routing rules (5) and downstream
+information (6), as relevant. A cheaper acquisition parameter alone does not establish success.
+Changing the governing Wiom objective or boundaries requires the appropriate owner; diagnosing
+misaligned sub-goals does not confer that authority.
+
+V1 applies this within the accepted problem to choose a solution. V2 can extend it to diagnosis;
+V3 to portfolio prioritisation, as those decision rights are delegated. The method itself is shared.

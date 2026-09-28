@@ -16,6 +16,8 @@ The app never decides what comes after a state. It never owns business logic. It
 
 ---
 
+> **V1 source resolution:** `android-rendering` is not bundled in this library. Use the target repository's verified renderer/contracts; see `v1/governance/ARCHITECTURE.md`. Never substitute a historical draft API for the real wire contract.
+
 ## Three Tiers of Change
 
 Every change to the system falls into one of three tiers. The tier determines the speed of change and whether an app release is needed.
@@ -77,14 +79,14 @@ Is this a static utility screen (settings, about, profile)?
 
 ### Surface → Skill routing table
 
-**For all new feature work, read `android-architecture` first — it defines the feature-scoped vertical slice structure every generated file must land in. Skills are selected automatically by description; load the one matching your input below.**
+**For all new feature work, read `android-feature-architecture` first — it defines the feature-scoped vertical slice structure every generated file must land in. Skills are selected automatically by description; load the one matching your input below.**
 
 | Surface | Tier | Skill | Why |
 |---------|------|-------|-----|
-| **Any new feature** | 3 | `android-architecture` | Structure first — read before any code |
-| **Figma design / PRD screens provided** | 3 | `android-spec-to-presentation` | Generates presentation + domain |
-| **PRD API section / endpoint list provided** | 3 | `android-spec-to-data` | Generates data layer |
-| **Wiring presentation to data** | 3 | `android-domain-mapping` | Bridges layers, mapping report |
+| **Any new feature** | Classify first | `android-feature-architecture` | New feature does not imply new client interaction |
+| **Figma design / PRD screens provided** | Classify first | `android-spec-to-presentation` | Reuse renderers for Tier 2; generate presentation only where needed |
+| **PRD API section / endpoint list provided** | Classify first | `android-spec-to-data` | Contract changes may be backend/schema only |
+| **Wiring presentation to data** | Classify first | `android-domain-mapping` | Preserve backend-owned decisions |
 | Task queue | 2 | `android-rendering` | Tasks differ by schema, not by screen |
 | Task detail / action | 2 | `android-rendering` | Actions, labels, timer from schema |
 | Assurance strip | 2 | `android-rendering` | Chip count and content from API |

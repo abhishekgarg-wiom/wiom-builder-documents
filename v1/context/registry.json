@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "note": "Hashes establish local versions only. Load sources by INDEX.md, not every file. Original status remains authoritative.",
+  "sources": [
+    {
+      "id": "S01",
+      "path": "context/context-index.md"
+    },
+    {
+      "id": "S02",
+      "path": "context/00-global-context/Wiom-Operational-Terminology.md"
+    },
+    {
+      "id": "S03",
+      "path": "context/00-global-context/Wiom-System-Terminology.md"
+    },
+    {
+      "id": "S04",
+      "path": "context/00-global-context/00-Wiom-Company-Context.md"
+    },
+    {
+      "id": "S05",
+      "path": "context/00-global-context/02-Wiom-Strategic-Tradeoffs.md"
+    },
+    {
+      "id": "S06",
+      "path": "context/01-solution-context/11-Wiom-Customer-OS-Principles-WIP.md"
+    },
+    {
+      "id": "S07",
+      "path": "context/01-solution-context/12-Wiom-CSP-OS-Principles-WIP.md"
+    },
+    {
+      "id": "S08",
+      "path": "context/01-solution-context/13-CSP-Persona.md"
+    },
+    {
+      "id": "S09",
+      "path": "context/01-solution-context/14-Customer-Persona.md"
+    },
+    {
+      "id": "S10",
+      "path": "context/01-solution-context/15-Wiom-Evidence-Principles-WIP.md"
+    },
+    {
+      "id": "S11",
+      "path": "skills/code-generation/app-skills/ARCHITECTURE_CONTEXT.md"
+    },
+    {
+      "id": "S12",
+      "path": "skills/product/wiom-agents/reference/solution_agent_instructions.md"
+    },
+    {
+      "id": "S13",
+      "path": "Wiom Design Builder V.0/doctrines/Unified_Attention_Framework_v1_5.md"
+    },
+    {
+      "id": "S14",
+      "path": "Wiom Design Builder V.0/doctrines/ESCALATION_POLICY_SPEC_v0.2_DRAFT.md"
+    },
+    {
+      "id": "S15",
+      "path": "Wiom Design Builder V.0/doctrines/escalation-doctrine-capture-aug31.txt"
+    },
+    {
+      "id": "S16",
+      "path": "Wiom Design Builder V.0/doctrines/csp-app-repo-docs/Banner_System_Spec_v1_1_LOCKED.md"
+    },
+    {
+      "id": "S17",
+      "path": "Wiom Design Builder V.0/doctrines/csp-app-repo-docs/CT_INAPP_PLAN.md"
+    },
+    {
+      "id": "S18",
+      "path": "Wiom Design Builder V.0/skills/wiom-design-ux/customer-adoption-doctrine.md"
+    },
+    {
+      "id": "S19",
+      "path": "Wiom Design Builder V.0/skills/wiom-design-ux/workflow-inventory.md"
+    },
+    {
+      "id": "S20",
+      "path": "Wiom Design Builder V.0/skills/wiom-design-ux/workflow-inventory-profiles.json"
+    },
+    {
+      "id": "S21",
+      "path": "Wiom Design Builder V.0/skills/wiom-design-ux/workflow-funnel-doctrine.md"
+    },
+    {
+      "id": "S22",
+      "path": "Wiom Design Builder V.0/skills/wiom-design-ux/glossary.md"
+    },
+    {
+      "id": "S23",
+      "path": "Wiom Design Builder V.0/skills/persona-brief/references/technician-personas.md"
+    },
+    {
+      "id": "S24",
+      "path": "v1/IMPLEMENTATION.md"
+    },
+    {
+      "id": "S25",
+      "path": "v1/WORKFLOW.md"
+    },
+    {
+      "id": "S26",
+      "path": "v1/VERIFICATION.md"
+    },
+    {
+      "id": "S27",
+      "path": "v1/MAINTENANCE.md"
+    },
+    {
+      "id": "S28",
+      "path": "v1/context/SOURCES.md"
+    },
+    {
+      "id": "S29",
+      "path": "v1/context/INDEX.md"
+    },
+    {
+      "id": "S30",
+      "path": "v1/context/FOUNDATION.md"
+    },
+    {
+      "id": "S31",
+      "path": "v1/agents/verifier.md"
+    },
+    {
+      "id": "S32",
+      "path": "v1/governance/ARCHITECTURE.md"
+    },
+    {
+      "id": "S33",
+      "path": "v1/governance/BOUNDARIES.md"
+    },
+    {
+      "id": "S34",
+      "path": "v1/context/CSP-APP-PHILOSOPHY.md"
+    },
+    {
+      "id": "S35",
+      "path": "skills/wiom-mission/SKILL.md"
+    },
+    {
+      "id": "S36",
+      "path": "context/organisation/WIOM_ORG_CONTEXT.md"
+    },
+    {
+      "id": "S37",
+      "path": "context/organisation/SOURCES_AND_DECISIONS.md"
+    },
+    {
+      "id": "S38",
+      "path": "context/organisation/GETTING_STARTED_CHECKLIST.md"
+    },
+    {
+      "id": "S39",
+      "path": "context/00-global-context/01-Wiom-Market-Context.md"
+    },
+    {
+      "id": "S40",
+      "path": "context/00-global-context/03-Wiom-Platform-Overview.md"
+    },
+    {
+      "id": "S41",
+      "path": "context/01-solution-context/10-Wiom-Systems-Thinking.md"
+    },
+    {
+      "id": "S42",
+      "path": "v1/governance/CSP-EXECUTION.md"
+    }
+  ]
+}

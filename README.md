@@ -3,6 +3,14 @@
 The context, skills and agents a builder needs to take a Wiom problem from question to
 measured result.
 
+## Start a V1 mission
+
+Open [START_HERE.html](START_HERE.html), describe the problem and copy the prepared message into your coding agent with this folder open. Or follow [START_HERE.md](START_HERE.md). No agent selection or PRD required.
+
+V1 connects concept, detailed design, code and independent verification under one Mission Agent. Its [workflow](v1/WORKFLOW.md) supersedes the historical handoff procedure for V1 runs; original specialist assets remain available. [Source scope and unresolved decisions](v1/context/SOURCES.md) are explicit.
+
+The sections below describe the pre-V1 library and may contain historical counts/status. For V1 delivery and validation use [maintenance](v1/MAINTENANCE.md) and [results](v1/evaluations/RESULTS.md).
+
 ## Introduction
 
 Builder Mode rests on one observation: **skill is no longer the scarce thing.** An agent

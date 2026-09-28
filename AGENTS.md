@@ -1,0 +1,24 @@
+# Wiom mission workspace
+
+Shared company context for every team and version starts at
+`context/organisation/WIOM_ORG_CONTEXT.md`. Read its source/conflict register when a decision
+depends on authority; the CSP primitive codes have unresolved version differences.
+
+For a user asking to solve a Wiom product problem, read `skills/wiom-mission/SKILL.md`.
+For maintaining this library, read `CLAUDE.md` and `v1/MAINTENANCE.md`.
+
+V1 begins with a human-accepted problem. One Mission Agent owns continuous execution;
+specialists provide capabilities, not sequential human handoffs. The owner chooses the
+outcome and boundaries. Never promote a suggested intervention into an accepted diagnosis.
+
+`v1/WORKFLOW.md` is the orchestration contract for V1 missions. Its documented adapters
+replace V.0's process-only restrictions when operating in V1. They do not override product
+doctrine, design-system ownership, repository requirements or actual execution permissions.
+An explicitly requested V.0 run continues to use the original V.0 contract.
+
+This repository is a shared library, not an application. Do not fabricate deployed code,
+successful tests, live metrics, approval or measured outcomes. Product changes belong in
+the relevant code repositories. Local build handover folders are not proof of current code.
+
+Internal material stays internal. Do not publish this repo's sources, private conversations
+or artifacts without authorization. Keep raw conversation exports out of Git.
