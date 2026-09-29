@@ -86,7 +86,8 @@ a real number.
 
 ### `context/` — what an agent must know about Wiom
 
-Two tiers. Read the ones a question touches before answering it.
+Three tiers. Read the ones a question touches before answering it. `context/context-index.md`
+is the entry point for routing, load order and precedence.
 
 **`00-global-context/` — what Wiom is.**
 
@@ -112,6 +113,13 @@ Two tiers. Read the ones a question touches before answering it.
 
 The solution-context files are working drafts. They carry guidance, not architecture: each
 confines its binding rules to a single named section and says so in its preamble.
+
+**`02-workflow-context/` — how one workflow runs in code today.** Load-on-demand; each file is
+pinned, where recorded, to the commit SHAs it was read at.
+
+| Document | Purpose |
+|---|---|
+| `netbox-recovery` | **DRAFT.** Netbox recovery (NBREC): triggers, the CSP pickup task, Netbox custody, CSP payout and CSP Security Deposit deduction, and the customer SD refund, plus the legacy pickup path. |
 
 ### `skills/` — the craft
 

@@ -169,6 +169,10 @@
     {
       "id": "S42",
       "path": "v1/governance/CSP-EXECUTION.md"
+    },
+    {
+      "id": "S43",
+      "path": "context/02-workflow-context/netbox-recovery.md"
     }
   ]
 }
