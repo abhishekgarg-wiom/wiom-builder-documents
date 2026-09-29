@@ -1,5 +1,12 @@
 # Wiom mission workspace
 
+When the user selects the parallel `wiom-v1/` home, follow `wiom-v1/AGENTS.md`
+and its stage guides. Read `wiom-v1/GOVERNING_PRINCIPLE.md` on entry and resume;
+agent ownership within explicit guardrails wins over conflicting process instructions.
+Log reusable conflicts in `wiom-v1/CONFLICT_LOG.md`. Its explicit process adapters govern that run; shared domain authority
+and repository permissions remain unchanged. Existing entry points below remain the default
+for previously started missions unless the user chooses the new home.
+
 Shared company context for every team and version starts at
 `context/organisation/WIOM_ORG_CONTEXT.md`. Read its source/conflict register when a decision
 depends on authority; the CSP primitive codes have unresolved version differences.

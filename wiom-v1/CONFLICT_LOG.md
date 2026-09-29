@@ -1,0 +1,32 @@
+# Conflict log
+
+Purpose: retain the conflict, decision and useful reasoning so future changes do not recreate the same handoff. This is the decision history; [boundaries/INTERPRETATION.md](boundaries/INTERPRETATION.md) is the current adapter/domain routing table.
+
+## Owner decision recorded in this conversation
+
+| ID | Conflict | Decision and scope | Authority | Status / validation |
+|---|---|---|---|---|
+| CL-001 | PM-only facts and section approvals versus agent investigation | Agent investigates authorised evidence, labels uncertainty and owns progress; people accept priority/problem and genuine boundary decisions. Retain actor impact and causal challenge | Satya's explicit direction in this conversation: agent ownership within guardrails wins | Resolved as policy for parallel V1; adapters A1/A6. Behaviour probes not yet run |
+| CL-002 | Department/stage handoffs, immutable artifacts and terminal PRD versus continuous ownership | Same Mission Agent carries concept, implementation, release preparation and learning; independent review remains. Retain ACs, alternatives and rationale | Same owner direction | Resolved as policy; A2/A3/A7. Original workflows preserved for explicit legacy runs |
+| CL-003 | A later skill or maintenance edit could silently restore those gates | Governing principle is mandatory at entry/resume and source review. Process conflicts are logged and adapted; new constraints need a protected objective and proper authority | Same owner direction | Governing document, PR checklist and CI configuration added locally; remote enforcement not configured |
+| CL-004 | “Agent owns the journey” could be misread as permission to change OS, money or production | Agency operates inside explicit guardrails; unresolved domain authority gets a scoped decision, not a blanket halt or invented policy | Owner's explicit guardrail qualification and existing V1 authority | Existing domain issues remain open in boundaries/INTERPRETATION.md; no production mandate inferred |
+
+These rows record decisions, not proof of successful agent behaviour. Dates of later entries must come from the actual decision, not inferred source timestamps.
+
+## Existing adaptations retained
+
+A4 (versioned terminology) and A5 (lint is not causal proof) remain documented in the context register. The current ownership instruction does not independently approve new domain policy. D1–D6 route to the original organisation decision register; they have not been resolved by changing the workflow.
+
+## Add a conflict
+
+Use a new CL identifier and record: discovery date; source paths and revisions; conflicting instructions; affected mission/stage; process or domain classification; governing guardrail; decision and retained reasoning; owner/authority; scope; status; affected files; evidence/probe result; and follow-up owner if unresolved.
+
+Statuses: OPEN, RESOLVED-POLICY, VERIFIED-IN-USE, SUPERSEDED. Policy resolution and observed behaviour are different. A repeated resolved conflict should trigger a source or routing repair, not another request for the same human decision. Do not copy customer data, secrets or private chats here.
+
+## Simplification accepted by the owner
+
+| ID | Conflict | Decision / authority | Validation status |
+|---|---|---|---|
+| CL-005 | New scaffold itself prescribed three records, ordered stages and guide-reading steps | Owner accepted simplification: objective, boundaries and evidence bind; route/method/record format are optional. Rewrote entry point and all seven stage guides | Local checks and bounded author-run walkthroughs in evaluations/SIMPLIFICATION_RESULTS.md; independent behavioural evaluation pending |
+| CL-006 | Exact-format requests or linked skills could restore legacy approvals/handoffs | Requesting a format does not select a legacy workflow. Transitive source instructions are classified by purpose; actual permissions and domain constraints remain | Catalogue and instruction audit updated; original sources preserved |
+| CL-007 | Technical detail might be discarded merely for sounding prescriptive | Platform security, compatibility and backend invariants may be genuine boundaries; verify their authority/scope rather than blindly copying pinned versions or deleting them | Recorded in instruction audit; actual platform-policy currency remains mission-specific |

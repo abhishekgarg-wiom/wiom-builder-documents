@@ -1,0 +1,22 @@
+# Boundary index
+
+Use this directory to locate applicable rules; read their sources rather than treating the short descriptions as complete policy. These IDs are navigation IDs, not a replacement for original B01–B10 or OS primitives. No policy is newly ratified by inclusion.
+
+| ID / requirement | Applies when | Source / authority and status | Rationale | Verification | Amendment owner |
+|---|---|---|---|---|---|
+| WB-01 PayG and customer commitments | Commercial/customer experience changes | [B01](../../v1/governance/BOUNDARIES.md), company and settled tradeoff sources | Preserve model fit and customer rights | Compare proposed behaviour to applicable commitments | Company/customer policy owner; named owner unconfirmed |
+| WB-02 Governing objective and CSP viability | Any optimisation or delegated execution | [B02](../../v1/governance/BOUNDARIES.md), owner-stated objective hierarchy | Proxy gains cannot sacrifice the objective or shift uncontrollable risk | Objective/guardrail assessment with relevant evidence | Mission objective owner; domain amendments need their owner |
+| WB-03 Single state/money/entitlement truth | State and service changes | [B03](../../v1/governance/BOUNDARIES.md), scoped Customer OS rules; primitive conflicts open | Avoid conflicting truths | Inspect authoritative contracts, writers and state transitions | Relevant OS/state owner; confirm identity |
+| WB-04 CSP role and app purpose | CSP workflows/delegation | [CSP execution](../../v1/governance/CSP-EXECUTION.md), B04/05, persona and app philosophy | Preserve execution quality, competence and dignity; avoid duplicate jobs | Role/permission/owning-surface and adjacent-flow evidence | CSP OS/app owner; confirm identity |
+| WB-05 Attention | Notifications, reminders, queues and interruptions | [UAF](../../Wiom%20Design%20Builder%20V.0/doctrines/Unified_Attention_Framework_v1_5.md), scoped amendments | Protect higher-priority work and prevent duplicated attention | Shared priority, suppression and simultaneous-work checks | Attention doctrine owner; confirm identity |
+| WB-06 Escalation | Exception/help mechanisms | [Ratification capture](../../Wiom%20Design%20Builder%20V.0/doctrines/escalation-doctrine-capture-aug31.txt); draft timings are not policy | Routine execution works; necessary help remains reachable | Routine/exception paths, stale truth and resolving authority | Escalation/OS owner; parameters need confirmed authority |
+| WB-07 Backend authority and technical compatibility | App/backend/schema changes | [Architecture](../../v1/governance/ARCHITECTURE.md), actual target-repo contracts | Rendering must not invent business state; preserve safe operation | Contract/permission/compatibility evidence at actual revision | Relevant architecture/platform owner |
+| WB-08 Vocabulary, truthful brand expression and approved design constraints | User-facing language/visuals | [Terminology](../../context/00-global-context/Wiom-Operational-Terminology.md), [design-system ownership](../../Wiom%20Design%20Builder%20V.0/skills/wiom-design-system/NOTICE.md); voice examples require applicable approved canon | Consistent meaning, trust and brand | Applicable terminology/claim checks; qualitative review against approved examples | Brand/language/design-system owner; current voice authority requires confirmation |
+| WB-09 Honest evidence and independent verification | Claims of readiness or success | [Verification](../evaluations/VERIFICATION.md), evidence principles and owner-approved V1 mandate | Avoid fabricated certainty and self-certification | Inspect actual artifacts, revision, tests, reviewer and limits | Evidence/quality owner; authority changes need owner decision |
+| WB-10 Release permissions and affected-flow safety | Implementation/release | [Verification](../evaluations/VERIFICATION.md), actual mission mandate and repository permissions | Prevent unauthorised action and unsupported regression claims | Applicable tests, authorised rollout, stop/rollback and measurement evidence | Release/system owner within actual delegated scope |
+
+## Read together
+
+[Interpretation and domain conflicts](INTERPRETATION.md) · [Boundary review guidance](README.md) · [Source classifications](../foundation/SOURCE_MAP.md)
+
+Review action: confirm current source authority and named amendment owners, especially brand voice, primitive versions and escalation parameters. Lack of a confirmed name does not erase an established requirement; it limits the ability to amend it.
