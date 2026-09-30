@@ -4,6 +4,19 @@
 
 [Readiness progress and team asks](PILOT_READINESS.md) · [Start a mission](START.md) · [Review this proposal](REVIEW.md) · [Operating contract](AGENTS.md)
 
+## The four pillars
+
+| Pillar | What it supplies | Where to find it |
+|---|---|---|
+| Objective | What must improve, for whom and why | Shared direction in [foundation](foundation/README.md); accepted objective and desired outcome in the [mission](missions/README.md) |
+| Boundary conditions | What must remain true, and limits on authority | [Applicable rules](boundaries/INDEX.md), their authoritative sources, and mission-specific limits |
+| Context | Understanding of Wiom, people and the actual system | [Foundation](foundation/README.md), [system knowledge](systems/README.md), relevant code, runtime/data evidence and previous decisions |
+| Optional tools | Ways to investigate, design, implement and check | [Methods and specialist expertise](methods/README.md), plus tools actually available in the working environment |
+
+The arc connects these pillars; the mission carries their application; evaluations test the claims. Methods include reasoning techniques as well as software tools. Optional tool choice never makes an applicable domain rule optional.
+
+When a result falls short, use the existing [gap diagnosis and repair convention](evaluations/VERIFICATION.md#diagnose-and-repair-material-gaps). Do not assume every failure needs another rule or document.
+
 ## The architecture
 
 | Home | Purpose |

@@ -16,10 +16,10 @@ Use [shared Wiom context](../../foundation/README.md) and [relevant system knowl
 - Compare against the agreed baseline and denominator. Check exposure, instrumentation validity, confounders and adjacent harms. Distinguish correlation from supported causal inference.
 - Evaluate governing objective as well as intermediate outcomes. Never revise the original objective retrospectively to rescue a result. Inconclusive is a valid conclusion.
 - Recommend keep, change, roll back or investigate. Execute only within authority; use an actual follow-up owner/schedule if waiting is needed.
-- Record failed assumptions and repeated human work separately from necessary risk approvals. Propose focused knowledge/skill repairs with evidence; do not silently rewrite shared doctrine.
+- Diagnose material gaps using the [four-pillar cause-and-repair convention](../../evaluations/VERIFICATION.md#diagnose-and-repair-material-gaps). Distinguish infrastructure gaps, failure to apply available guidance and a disproved hypothesis. Record human work separately from necessary risk approvals; repair the mission and make shared changes only where justified and authorised.
 
 ## Minimum information for dependent decisions
-Mission evidence: observed result, uncertainty, decision, next observation and intervention lessons; Verification evidence: objective/guardrail assessment and evidence.
+Mission evidence: observed result, uncertainty, decision, next observation and intervention lessons, including supported causes, mission/shared repairs and actual recheck results for material gaps; Verification evidence: objective/guardrail assessment and evidence.
 
 ## Boundaries and credibility
 Success requires objective-level evidence, not shipping or a proxy alone. No promised future observation without a mechanism. Compare quality and human effort with a real baseline when evaluating V1.

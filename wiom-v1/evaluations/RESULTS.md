@@ -46,3 +46,9 @@ After moves: local link/required-file/source checks passed; all five starter tes
 - Package manifest now covers this package/core rather than all legacy families; mission creation no longer uses package drift as an admission gate.
 
 Current shared gaps and specific team requests: [PILOT_READINESS.md](../PILOT_READINESS.md). Legacy results above describe their original snapshots.
+
+## Four-pillar learning convention — 30 September 2026
+
+Added the explicit pillar map to the overview and linked it from the human starter. Existing reviewer prompt, verification guidance, optional templates and learn-stage contract now retain Expected → Observed → Evidence → Cause → Repair → Recheck for material gaps. One diagnostic convention lives in VERIFICATION.md; other entry points refer to it. Mission repair is separate from evidence-justified shared repair, with amendment authority preserved.
+
+Local structure/link/fingerprint checks and all 15 helper tests passed. This is documentation and template integration, not a new behavioural or independent-review evaluation. Generated record templates use library-relative source references rather than links that would break when copied into a mission folder.

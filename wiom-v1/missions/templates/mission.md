@@ -25,4 +25,5 @@ Applicable boundary/affected-flow assessment and limitations: not assessed.
 ## Next action and learning
 Current question, next action and specific dependent gaps: investigate available sources.
 Human interventions and reasons: none recorded.
+For material gaps use Expected → Observed → Evidence → Cause → Repair → Recheck (library guide: `wiom-v1/evaluations/VERIFICATION.md`). Retain causal uncertainty; separate mission repair from justified shared repair and its authority. No new record format is required.
 If release is in scope: authorisation, exposure, rollback, outcome data and real follow-up owner/mechanism remain to be established.

@@ -37,3 +37,7 @@ python3 wiom-v1/run.py new my-problem --request-file /path/to/request.txt
 This creates one editable record and source fingerprints in the ignored repository-root missions folder. It does not run the agent or claim readiness. Relevant domain sources can be added with `track`; see [mission guidance](missions/README.md).
 
 For review/setup progress, see [PILOT_READINESS.md](PILOT_READINESS.md). Release and measurement require separate actual authority, runtime access and a follow-up mechanism; verified implementation does not require production deployment.
+
+## Where the four pillars come from
+
+You provide the accepted problem/objective, endpoint and any special limits in the prompt above. The agent retrieves shared context and applicable boundaries and chooses available tools/methods. See the [four-pillar map](README.md#the-four-pillars). No extra human intake fields are required.
