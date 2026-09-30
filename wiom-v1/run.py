@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local records and provenance helper. Never a readiness or execution engine."""
+"""Optional mission records and source provenance; never an execution/readiness engine."""
 import argparse
 import hashlib
 import json
@@ -11,43 +11,57 @@ BASE = Path(__file__).resolve().parent
 ROOT = BASE.parent
 STAGES = ('01-observe', '02-prioritise', '03-define-problem',
           '04-conceptual-solution', '05-implement', '06-release', '07-measure-learn')
-SOURCE_ROOTS = ('context', 'v1', 'skills/product/wiom-agents',
-                'skills/code-generation', 'Wiom Design Builder V.0', 'analytics')
+CORE_SOURCES = (
+    'AGENTS.md', 'CLAUDE.md', 'wiom-v1/AGENTS.md', 'wiom-v1/arc/AUTHORITY.md',
+    'wiom-v1/foundation/README.md', 'wiom-v1/foundation/SOURCE_MAP.md',
+    'wiom-v1/boundaries/INDEX.md', 'wiom-v1/evaluations/VERIFICATION.md',
+    'context/organisation/WIOM_ORG_CONTEXT.md',
+    'context/organisation/SOURCES_AND_DECISIONS.md', 'context/context-index.md',
+    'context/00-global-context/00-Wiom-Company-Context.md',
+    'context/00-global-context/02-Wiom-Strategic-Tradeoffs.md',
+    'context/00-global-context/Wiom-Operational-Terminology.md',
+    'context/00-global-context/Wiom-System-Terminology.md',
+)
+
+
+def source_path(name):
+    path = (ROOT / name).resolve()
+    if not path.is_relative_to(ROOT.resolve()):
+        raise ValueError('Source must be inside the library; record external code revisions in the mission.')
+    if not path.is_file():
+        raise ValueError(f'Missing source: {name}')
+    return path
 
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def snapshot(names=None):
+    """Only declared dependencies, never every document in every skill family."""
+    return {str(source_path(name).relative_to(ROOT.resolve())): digest(source_path(name))
+            for name in sorted(set(CORE_SOURCES if names is None else names))}
+
+
 def source_files():
-    """Explicit dependency families; excludes archives, generated links and private runs."""
-    paths = set()
-    for name in SOURCE_ROOTS:
-        for path in (ROOT / name).rglob('*'):
-            relative = path.relative_to(ROOT)
-            if any(part in ('_archive', '__pycache__', 'node_modules', 'runs')
-                   for part in relative.parts):
-                continue
-            if path.is_file() and not path.is_symlink() and path.suffix in ('.md', '.txt', '.json', '.py'):
-                paths.add(path)
+    """CI checks the parallel package plus its core; missions lock only their dependencies."""
+    paths = {source_path(name) for name in CORE_SOURCES}
     paths.update(BASE.rglob('*.md'))
     paths.update(BASE.rglob('*.py'))
     paths.update((ROOT / '.github').rglob('*.yml'))
     paths.update((ROOT / '.github').rglob('*.md'))
-    paths.update(ROOT / name for name in ('AGENTS.md', 'CLAUDE.md'))
-    paths.update((BASE / 'evaluations').glob('test_*.py'))
     return sorted(paths)
 
 
-def snapshot():
+def package_snapshot():
     return {str(p.relative_to(ROOT)): digest(p) for p in source_files()}
 
 
 def refresh():
-    value = {'schema': 1, 'scope': 'Local source families; hashes are not approval or proof of reading',
-             'files': snapshot()}
+    value = {'schema': 2, 'scope': 'Parallel package and core sources; not semantic approval',
+             'files': package_snapshot()}
     (BASE / 'sources.json').write_text(json.dumps(value, indent=2) + '\n')
-    print(f'Recorded {len(value["files"])} sources. Review manifest diff; policy authority is unchanged.')
+    print(f'Recorded {len(value["files"])} package/core files; review the diff before committing.')
 
 
 def link_errors():
@@ -68,66 +82,100 @@ def drift(old, current):
 
 def check():
     errors = link_errors()
-    required = ['README.md', 'START.md', 'AGENTS.md', 'GOVERNING_PRINCIPLE.md',
-                'REVIEW.md', 'arc/AUTHORITY.md', 'boundaries/INDEX.md',
-                'foundation/SOURCE_MAP.md', 'missions/README.md',
-                'CONFLICT_LOG.md', 'evaluations/AGENCY_PROBES.md',
-                'SOURCES.md', 'boundaries/INTERPRETATION.md',
-                'foundation/README.md', 'systems/README.md',
-                'systems/REPOSITORIES.md', 'methods/README.md',
-                'boundaries/README.md', 'evaluations/VERIFICATION.md']
+    required = ['README.md', 'START.md', 'AGENTS.md', 'arc/AUTHORITY.md',
+                'boundaries/INDEX.md', 'foundation/SOURCE_MAP.md', 'missions/README.md',
+                'PILOT_READINESS.md', 'evaluations/AGENCY_PROBES.md',
+                'systems/REPOSITORIES.md', 'methods/README.md', 'evaluations/VERIFICATION.md']
     required += [f'arc/{stage}/README.md' for stage in STAGES]
-    required += [f'missions/templates/{name}.md' for name in ('mission', 'design', 'verification')]
-    for name in required:
-        if not (BASE / name).is_file():
-            errors.append(f'Missing {name}')
+    errors += [f'Missing {name}' for name in required if not (BASE / name).is_file()]
     try:
         stored = json.loads((BASE / 'sources.json').read_text())['files']
-        changed = drift(stored, snapshot())
-        errors += [f'Source changed since reviewed manifest: {name}' for name in changed]
+        if not isinstance(stored, dict):
+            raise ValueError('Manifest files must be a mapping.')
+        errors += [f'Package/core drift: {name}' for name in drift(stored, package_snapshot())]
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        errors.append(f'Invalid source manifest: {exc}')
+        errors.append(f'Invalid manifest or core source: {exc}')
     for error in errors:
         print(error)
     if not errors:
-        print('PASS: local structure, links and source fingerprints. No semantic/pilot/release approval.')
+        print('PASS: local package structure, links and fingerprints; not mission readiness.')
     return not errors
 
 
-def new_mission(name, parent=None):
+def new_mission(name, parent=None, request='', sources=()):
     if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', name):
         raise ValueError('Use a simple lowercase name, for example install-delay.')
+    locked = snapshot(list(CORE_SOURCES) + list(sources))
+    text = (BASE / 'missions' / 'templates' / 'mission.md').read_text().replace('{{name}}', name)
+    if request:
+        text += '\n## Original request (verbatim; targets/authority are not inferred)\n' + request + '\n'
     parent = Path(parent) if parent is not None else ROOT / 'missions'
     if parent.is_symlink():
         raise ValueError('Mission parent must not be a symlink.')
     parent.mkdir(parents=True, exist_ok=True)
     destination = parent / name
     destination.mkdir(exist_ok=False)
-    for filename in ('mission.md', 'design.md', 'verification.md'):
-        text = (BASE / 'missions' / 'templates' / filename).read_text().replace('{{name}}', name)
-        (destination / filename).write_text(text)
+    (destination / 'mission.md').write_text(text)
     (destination / 'context-lock.json').write_text(json.dumps(
-        {'schema': 1, 'files': snapshot(), 'note': 'Not proof of reading or currency'}, indent=2) + '\n')
-    print(f'Created {destination}. Read AGENTS.md; no agent was executed.')
+        {'schema': 2, 'files': locked, 'note': 'Relevant source fingerprints; not proof of reading'}, indent=2) + '\n')
+    print(f'Created {destination}. One editable record; no agent executed and no readiness claimed.')
     return destination
+
+
+def read_lock(folder):
+    data = json.loads((folder / 'context-lock.json').read_text())
+    if data.get('schema') not in (1, 2) or not isinstance(data.get('files'), dict):
+        raise ValueError('Unsupported or malformed context lock; original retained.')
+    if not all(isinstance(k, str) and isinstance(v, str) for k, v in data['files'].items()):
+        raise ValueError('Context lock must map source paths to hash strings.')
+    return data
 
 
 def status(folder):
     folder = Path(folder)
-    files = [folder / name for name in ('mission.md', 'design.md', 'verification.md', 'context-lock.json')]
-    if not all(p.is_file() for p in files):
-        raise ValueError('Expected the three mission records and context-lock.json.')
-    recorded = json.loads((folder / 'context-lock.json').read_text())['files']
-    changed = drift(recorded, snapshot())
-    for line in (folder / 'mission.md').read_text().splitlines():
-        if line.startswith(('Stage:', 'Status:', 'Requested endpoint:')):
-            print(line)
-    print(f'Source drift: {len(changed)} file(s). Revisit affected decisions; lock unchanged.')
-    print('Read GOVERNING_PRINCIPLE.md on resume. Log conflicts; review changed instructions before use.')
+    if folder.is_file():
+        records = [folder]
+        folder = folder.parent
+    else:
+        records = sorted(folder.glob('*.md')) if folder.is_dir() else []
+    if not records:
+        raise ValueError('Provide a mission folder with Markdown records, or one record file.')
+    print('Records: ' + ', '.join(p.name for p in records))
+    for record in records:
+        for line in record.read_text().splitlines():
+            if line.startswith(('Stage:', 'Status:', 'Requested endpoint:')):
+                print(line)
+    if not (folder / 'context-lock.json').exists():
+        print('No source lock: source drift not checked. Custom records are supported; no readiness inferred.')
+        return None
+    recorded = read_lock(folder)['files']
+    # Missing sources are findings; never silently remove them from the lock.
+    names = set(recorded) | set(CORE_SOURCES)
+    current = {}
+    for name in names:
+        try:
+            current.update(snapshot([name]))
+        except ValueError:
+            current[name] = None
+    changed = drift(recorded, current)
+    print(f'Relevant source drift: {len(changed)} file(s). Lock unchanged; assess only affected decisions.')
     for name in changed:
         print(f'  {name}')
-    print('Record contents are self-reported. No readiness or independent review inferred.')
+    print('Record claims are self-reported; no readiness or independent review inferred.')
     return changed
+
+
+def track_sources(folder, sources):
+    folder = Path(folder)
+    new = snapshot(sources)  # Validate all inputs before any write.
+    data = read_lock(folder)
+    conflicts = [name for name, value in new.items()
+                 if name in data['files'] and data['files'][name] != value]
+    if conflicts:
+        raise ValueError('Already tracked sources changed; assess impact rather than overwrite: ' + ', '.join(conflicts))
+    data['files'].update(new)
+    (folder / 'context-lock.json').write_text(json.dumps(data, indent=2) + '\n')
+    print('Added relevant sources; record why they apply and what was actually read in the mission.')
 
 
 def main():
@@ -135,8 +183,14 @@ def main():
     subs = parser.add_subparsers(dest='command', required=True)
     subs.add_parser('check')
     subs.add_parser('refresh-sources')
-    subs.add_parser('new').add_argument('name')
+    create = subs.add_parser('new')
+    create.add_argument('name')
+    create.add_argument('--request-file', type=Path)
+    create.add_argument('--source', action='append', default=[])
     subs.add_parser('status').add_argument('folder')
+    track = subs.add_parser('track')
+    track.add_argument('folder')
+    track.add_argument('--source', action='append', required=True)
     args = parser.parse_args()
     try:
         if args.command == 'check':
@@ -144,11 +198,12 @@ def main():
         if args.command == 'refresh-sources':
             refresh()
         elif args.command == 'new':
-            if not check():
-                return 1
-            new_mission(args.name)
+            request = args.request_file.read_text() if args.request_file else ''
+            new_mission(args.name, request=request, sources=args.source)
         elif args.command == 'status':
             status(args.folder)
+        elif args.command == 'track':
+            track_sources(args.folder, args.source)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(f'Cannot complete: {exc}')
         return 1

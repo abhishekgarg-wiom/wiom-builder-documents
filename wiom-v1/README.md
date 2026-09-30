@@ -2,7 +2,7 @@
 
 **An accepted problem, a clear objective, applicable boundaries and evidence of the result. The agent chooses how to get there.**
 
-[Start a mission](START.md) · [Review this proposal](REVIEW.md) · [Operating contract](AGENTS.md)
+[Readiness progress and team asks](PILOT_READINESS.md) · [Start a mission](START.md) · [Review this proposal](REVIEW.md) · [Operating contract](AGENTS.md)
 
 ## The architecture
 

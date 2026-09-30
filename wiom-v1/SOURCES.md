@@ -16,7 +16,7 @@ Built from the merged repository baseline `df0c678` and the owner-approved arc s
 
 ## One source of domain truth
 
-Original sources remain in place and linked, preserving their full reasoning. This parallel home owns its orchestration, adapters and templates; it does not maintain edited clones of shared doctrine. The [manifest](sources.json) fingerprints local Markdown, text, JSON and Python files in the declared source families, including this home's documents. A fingerprint shows bytes, not approval, freshness, reading or runtime truth.
+Original sources remain in place and linked, preserving their full reasoning. This parallel home owns its orchestration, adapters and templates; it does not maintain edited clones of shared doctrine. The [manifest](sources.json) fingerprints the parallel package plus its shared core for CI; per-mission locks contain the shared core plus explicitly relevant sources. A fingerprint shows bytes, not approval, freshness, reading or runtime truth.
 
 The existing [full context inventory](../architecture/DOCUMENT_MAP.md) identifies all active context files. [Conflicts](boundaries/INTERPRETATION.md) preserves unresolved decisions and explicitly distinguishes process adaptation from policy amendment.
 

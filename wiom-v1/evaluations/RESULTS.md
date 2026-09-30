@@ -34,3 +34,15 @@ Two bounded author-run synthetic walkthroughs and their artifacts are in [SIMPLI
 Moved the parallel home into foundation, systems, boundaries, arc, methods, missions and evaluations. Added START, reviewer guide, statement-classification source map, initial boundary index and explicit V1/V2/V3 authority. The seven arc contracts state minimum information and authority without requiring separate artifacts or a fixed procedure.
 
 After moves: local link/required-file/source checks passed; all five starter tests passed; existing V1 doctor passed; tracked whitespace checks passed. Old entry points and canonical source files were preserved. Guidance/templates under the new missions directory are tracked; actual mission records remain ignored. The boundary index deliberately leaves unconfirmed brand/OS/escalation authority visible for team review.
+
+## Pilot-readiness pass — 30 September 2026
+
+- Merged current main context routing (#59) without losing the parallel entry point. Existing V1 doctor now checks 43 sources.
+- 15 parallel-helper tests PASS; 31 existing V1 tests PASS; existing JavaScript starter checks PASS.
+- CLI smoke: short synthetic request consumed as literal data; one record created; relevant source added; custom record name resumed. Zero drift; 15 locked files (14 core + one relevant source). No agent execution or semantic approval inferred.
+- Previously authored fixture assertions PASS on rerun. Independent/fresh-agent evaluation still pending; no new behavioural independence claimed.
+- Read-only GitHub metadata/root-tree access verified for six candidate app/backend repos. A seventh metadata-visible candidate had no reported default branch/readable tree. No production revision or build verified.
+- Python/Node/Java/ADB version commands succeeded. No target app, live analytics query, independent reviewer or release environment verified.
+- Package manifest now covers this package/core rather than all legacy families; mission creation no longer uses package drift as an admission gate.
+
+Current shared gaps and specific team requests: [PILOT_READINESS.md](../PILOT_READINESS.md). Legacy results above describe their original snapshots.

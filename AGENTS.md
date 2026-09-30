@@ -1,7 +1,7 @@
 # Wiom mission workspace
 
 When the user selects the parallel `wiom-v1/` home, follow `wiom-v1/AGENTS.md`
-and its stage guides. Read `wiom-v1/GOVERNING_PRINCIPLE.md` on entry and resume;
+and its stage contracts. `wiom-v1/AGENTS.md` is its single process contract;
 agent ownership within explicit guardrails wins over conflicting process instructions.
 Log reusable conflicts in `wiom-v1/CONFLICT_LOG.md`. Its explicit process adapters govern that run; shared domain authority
 and repository permissions remain unchanged. Existing entry points below remain the default
@@ -11,7 +11,7 @@ Shared company context for every team and version starts at
 `context/organisation/WIOM_ORG_CONTEXT.md`. Read its source/conflict register when a decision
 depends on authority; the CSP primitive codes have unresolved version differences.
 
-For a user asking to solve a Wiom product problem, read `skills/wiom-mission/SKILL.md`.
+When the parallel home has not been selected, a Wiom product problem uses `skills/wiom-mission/SKILL.md`. Do not load that legacy orchestration as an additional contract for a parallel run.
 For maintaining this library, read `CLAUDE.md` and `v1/MAINTENANCE.md`.
 
 V1 begins with a human-accepted problem. One Mission Agent owns continuous execution;

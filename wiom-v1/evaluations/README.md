@@ -12,6 +12,8 @@ The parallel structure is populated. A real mission still needs real inputs and 
 
 Use [boundaries](../boundaries/README.md) and [verification](VERIFICATION.md). The detailed [organisation checklist](../../context/organisation/GETTING_STARTED_CHECKLIST.md) remains useful; [repository gaps](../../architecture/GAPS.md) records the earlier scaffold baseline, not current pilot certification.
 
+The current five-area status and specific team asks live in [PILOT_READINESS.md](../PILOT_READINESS.md). Use the [review handoff](REVIEW_HANDOFF.md) to establish independence.
+
 ## Current status
 
-Documents and local helper are implemented. Structural/helper checks are recorded in [validation results](RESULTS.md). External app/backend access, live metrics, production configuration, release authority and an actual pilot are not verified by this build. No domain conflicts have been silently resolved.
+Documents and local helper are implemented. Structural/helper checks are recorded in [validation results](RESULTS.md). Read-only metadata/tree access is now verified for candidate repositories; current repo authority, runnable app, live metrics, deployed configuration, release authority and actual pilot remain unverified. No domain conflicts have been silently resolved.

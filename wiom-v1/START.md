@@ -1,21 +1,39 @@
-# Start a Wiom mission
+# Start the V1 pilot
 
-Open the whole repository in your coding agent. Send this, in your own words:
+**For the human problem owner:** copy only the five-line prompt below. You do not need to read the whole repo or fill the agent’s records.
 
-> Follow wiom-v1/AGENTS.md. The problem is [what is happening, to whom]. The objective is [what must improve]. Known boundaries are [what must remain true]. Help me reach [concept / design / implementation / release]. Investigate available evidence and tell me only what you cannot resolve within your authority.
+**For the agent:** follow AGENTS.md, establish shared foundation, then load only the system rules/evidence and guidance relevant to the mission. A source index is a map, not proof that linked material was read.
 
-You do not need a completed brief or to choose agents. Unknown information can start as unknown. The agent finds what it can and asks for genuinely missing intent, access or boundary decisions.
+Copy the five lines below into your coding agent with this repository available. Ordinary language is enough; write “unknown” where needed. You do not have to produce a PRD or repeat Wiom's shared rules.
 
-**Pilot mode is V1:** a person chooses priority and accepts the problem. The agent owns the journey from there within its mandate. V2/V3 are future authority models, not enabled by selecting a stage folder.
+> Follow wiom-v1/AGENTS.md. This is a V1 pilot.
+> **Problem:** [What is happening, and to whom? Add an example or evidence link if available.]
+> **Objective:** [What should improve, and why does it matter?]
+> **Finish at:** [A conceptual solution / verified implementation / release and measurement.]
+> **Special limits, if any:** [Scope, deadline, budget or restrictions specific to this mission; otherwise “none additional”.]
 
-For an existing mission, provide its record/location. For existing-product work, provide or connect relevant code and evidence when available. A clone of this library does not grant app/backend/data access.
+Example, illustrative only:
 
-Optional helper from repository root:
+> Follow wiom-v1/AGENTS.md. This is a V1 pilot.
+> **Problem:** Some CSPs miss installation tasks. Investigate the existing flow; I have not chosen a solution.
+> **Objective:** Improve reliable installation completion without harming other service work.
+> **Finish at:** Verified implementation; do not deploy.
+> **Special limits, if any:** Use the existing CSP app and backend. Targets are not yet agreed.
+
+## Explanation for the human — not more fields to fill
+
+The agent retrieves global context and relevant system boundaries, inspects evidence and code, develops the mission record and proposes any missing target or tradeoff. Shared strategy, personas, brand, attention, OS and architecture rules are infrastructure—not repeated human input.
+
+Your explicit request can establish priority/problem acceptance. If evidence contradicts the problem, the agent challenges it with evidence rather than silently choosing another priority. Missing access or authority gets one specific question; unrelated work continues.
+
+## Optional starter
+
+The prompt above works without Python. If useful, the agent can run from repository root:
 
 ```sh
-python3 wiom-v1/run.py new my-problem
+python3 wiom-v1/run.py new my-problem --request-file /path/to/request.txt
 ```
 
-It creates records under the repository's ignored `missions/my-problem/`. It does not run an agent or certify anything. [Record formats](missions/README.md) are optional.
+This creates one editable record and source fingerprints in the ignored repository-root missions folder. It does not run the agent or claim readiness. Relevant domain sources can be added with `track`; see [mission guidance](missions/README.md).
 
-For team review rather than a mission, open [REVIEW.md](REVIEW.md).
+For review/setup progress, see [PILOT_READINESS.md](PILOT_READINESS.md). Release and measurement require separate actual authority, runtime access and a follow-up mechanism; verified implementation does not require production deployment.

@@ -1,46 +1,28 @@
 # Mission: {{name}}
 
-Optional template. Adapt, combine or omit sections that do not apply; preserve necessary intent, authority, evidence and continuity. No field completeness claim establishes readiness.
+Optional working record. Combine or change its structure; this is agent work, not a form for the user.
 
-Stage: 01-observe
-Requested endpoint: implementation (confirm from user request)
 Status: investigation; no readiness or success claimed
+Requested endpoint: establish from the request, never default to deployment
 
-## Problem and authority
-Problem / observation: unknown
-Priority owner and decision: unknown
-Accepted problem: not yet recorded; use explicit request/decision if already present
-Governing objective: unknown
-Desired outcome and why it serves the objective: unknown
-Customer job; executor job; material emotional/social needs and evidence: unknown
-Scope, non-goals and permitted operations: unknown
+## Direction and authority
+Accepted problem, governing objective, desired outcome and evidence: investigate.
+Priority/problem acceptance: establish from the request or existing decision.
+Scope, permitted actions, special limits: establish; production authority is not implied.
+Relevant global/system boundaries and any unresolved authority: agent retrieves and records.
+Baseline, proposed/agreed target, cohort and measurement window: unknown until evidenced/agreed.
 
-## Evidence and success
-Evidence versus hypotheses and rival causes: not investigated
-Baseline, target, cohort, denominator and window: unknown
-Objective measure versus intermediate measures: unknown
-Boundary values: rule/limit, source, owner, breach response: not assessed
-Adjacent flows that must not regress: not assessed
+## Investigation and decisions
+Actual sources read; code/contracts/revisions; current behaviour and adjacent effects: investigate.
+Evidence versus hypotheses, chosen mechanism, material alternatives and rationale: retain here.
+Context lock is optional provenance; hashes do not prove reading. Track additional sources when used.
 
-## Sources and system access
-Source lock: context-lock.json (fingerprints do not prove reading)
-Sources actually read, dates/revisions, role and limitations: none yet
-Code roots, owners, commits, contracts and deployment/configuration evidence: unverified
-Current IA, existing actions/messages/state owners: investigate
-Access gaps and dependent work: record here
+## Work and verification
+Changes/artifacts, tests, environment and results: none yet.
+Independent reviewer and reviewed revision: not established; no independent PASS claimed.
+Applicable boundary/affected-flow assessment and limitations: not assessed.
 
-## Decisions and tradeoffs
-For each: question, chosen option, rejected alternatives, why, evidence, owner/authority, date and consequences. Preserve meaningful rationale, not tool-call transcripts.
-
-## Progress and next action
-Current output, findings, dependencies and next action: investigate available evidence
-
-## Release and measurement
-Authorisation/owner, environment, scope, deployed revisions, exposure: none recorded
-Stop criteria, rollback and evidence: not established
-Follow-up owner or actual scheduled mechanism and due time: not established
-Outcome and uncertainty: not measured
-
-## Learning
-Human interventions, reason, recurring cause and proposed repair: none recorded
-Necessary risk approvals are separate from capability failures.
+## Next action and learning
+Current question, next action and specific dependent gaps: investigate available sources.
+Human interventions and reasons: none recorded.
+If release is in scope: authorisation, exposure, rollback, outcome data and real follow-up owner/mechanism remain to be established.

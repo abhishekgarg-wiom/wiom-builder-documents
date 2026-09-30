@@ -1,6 +1,6 @@
 # One accountable agent, an objective and guardrails
 
-For a mission selecting this home, the [governing principle](GOVERNING_PRINCIPLE.md) wins over conflicting process instructions. The agent chooses its route and owns progress through the requested endpoint. Explicit user instructions and actual environment/repository permissions still apply.
+For a mission selecting this home, this operating contract is the single source of process authority: the agent owns the journey within explicit guardrails, overriding conflicting legacy procedure. The agent chooses its route and owns progress through the requested endpoint. Explicit user instructions and actual environment/repository permissions still apply.
 
 ## Binding mandate
 
@@ -25,3 +25,11 @@ Conceptual design explains the mechanism; implementation design makes it work in
 Apply [conflict dispositions](boundaries/INTERPRETATION.md). Log reusable conflicts in [CONFLICT_LOG.md](CONFLICT_LOG.md); keep private details in the mission. Process-only conflicts yield to agency; unresolved domain conflicts require only the affected owner decision. Do not stop unrelated work.
 
 Finish at the user's requested endpoint with an honest account of what changed, why, what was verified and what remains uncertain. Existing independent-review and release authority limits remain; an unavailable reviewer means review pending, not a false PASS. An implementation-only request does not require release or outcome observation.
+
+## Practical use
+
+Accept the short request in [START.md](START.md); the user does not re-enter shared boundaries. Retrieve applicable global and system rules, name unresolved authority and record relevant sources as agent work. Reuse accepted intent and evidence. Do not send the user the whole template to fill.
+
+On resume, read the existing record and actual code changes; review changes only to sources the mission relies on. The optional helper tracks core plus explicitly selected sources. Add a domain source when it informs a material decision; hashes are neither approval nor proof of reading. Use existing approved review/runbook routes where available.
+
+A real guardrail names the protected objective/commitment, applicability, authority, compliance evidence and amendment owner. Resolve process-only conflicts using this contract. Where domain authority is genuinely unclear, request one scoped decision while continuing independent work. Log reusable conflicts without private mission data.

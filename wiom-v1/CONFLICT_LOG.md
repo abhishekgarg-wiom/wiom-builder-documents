@@ -30,3 +30,11 @@ Statuses: OPEN, RESOLVED-POLICY, VERIFIED-IN-USE, SUPERSEDED. Policy resolution 
 | CL-005 | New scaffold itself prescribed three records, ordered stages and guide-reading steps | Owner accepted simplification: objective, boundaries and evidence bind; route/method/record format are optional. Rewrote entry point and all seven stage guides | Local checks and bounded author-run walkthroughs in evaluations/SIMPLIFICATION_RESULTS.md; independent behavioural evaluation pending |
 | CL-006 | Exact-format requests or linked skills could restore legacy approvals/handoffs | Requesting a format does not select a legacy workflow. Transitive source instructions are classified by purpose; actual permissions and domain constraints remain | Catalogue and instruction audit updated; original sources preserved |
 | CL-007 | Technical detail might be discarded merely for sounding prescriptive | Platform security, compatibility and backend invariants may be genuine boundaries; verify their authority/scope rather than blindly copying pinned versions or deleting them | Recorded in instruction audit; actual platform-policy currency remains mission-specific |
+
+## Pilot-readiness cleanup
+
+| ID | Conflict | Disposition | Evidence |
+|---|---|---|---|
+| CL-008 | Flexible record policy versus helper requiring three files | Helper creates one record and accepts custom record names; optional design/verification templates remain | 15 helper tests and CLI resume smoke, 30 September 2026 |
+| CL-009 | Unrelated legacy changes could block new missions via whole-library hash gate | Package CI and mission dependencies separated; mission locks core + selected sources; no global admission check | Unrelated-drift, tracked-drift/deletion, track and CLI tests |
+| CL-010 | Repeated governing instructions and placeholder access map | Single process contract in AGENTS; old principle path redirects; actual read-only repo discovery recorded | Readiness tracker and systems/REPOSITORIES.md; runtime/authority still unverified |
