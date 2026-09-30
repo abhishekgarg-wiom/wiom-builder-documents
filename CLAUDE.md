@@ -36,7 +36,7 @@ A skill's identity is its frontmatter `name:`, not its directory. The build link
 | Root | Skills | How it reaches users |
 |---|---|---|
 | `code-generation/app-skills/` | 33 | `wiom-android` plugin |
-| `design/` | 17 | `wiom-android` plugin |
+| `code-generation/wiom-design-system/` | 17 | `wiom-android` plugin |
 | `code-generation/Backend Skills/` | 30 | **Nothing** — manual copy only |
 | `product/` | 1 | Symlink into `~/.claude/skills/` |
 
@@ -70,11 +70,11 @@ Keep `SKILL.md` under 500 lines and push detail into sibling files linked **one 
 
 The 12 `figma-*` skills are byte-identical copies of upstream, pinned to commit `22b2c566d98880ebdb5a8e48eb2c66c596a6d990`. **Do not hand-edit anything under `figma-*/`** — re-vendor instead. `FIGMA_SKILLS.md` records the pin.
 
-## Agents discover skills at runtime
+## Agents
 
-`agents/figma-analyst.md` and `agents/ui-builder.md` deliberately hardcode no skill names. Both open by listing `.claude/skills/` and `~/.claude/skills/`, then use a **Need / Load if present / If absent** table to degrade gracefully, so they work in any repo. Invoking a skill that was not seen in discovery fails the run. Read-only is enforced by omitting `Edit`/`Write` from `tools`, not by asking.
+The plugin ships the design-lane agents from `Wiom Design Builder V.0/agents/`. The two build-side agents (`figma-analyst`, `ui-builder`) were removed on Sep 30 2026 when development material left the design folder.
 
-Keep that pattern for new agents. Fields in use are `name`, `description`, `tools` — no `model`.
+For new agents, fields in use are `name`, `description`, `tools` — no `model`. Read-only is enforced by omitting `Edit`/`Write` from `tools`, not by asking.
 
 ## charter-creation
 
@@ -101,4 +101,4 @@ authoritative sources; it does not promote working drafts into approved policy.
 
 `skills/{analytics,product,testing}/blank_skills.md` and `agents/blank_agents.md` are empty scaffolding.
 
-Internal use only. `Wiom Design Builder V.0/skills/wiom-design-system/NOTICE.md` requires written authorization to distribute the design system outside Wiom; `builder-project-docs/README.md` says the same of the Builder Mode material.
+Internal use only. `skills/code-generation/wiom-design-system/NOTICE.md` requires written authorization to distribute the design system outside Wiom; `builder-project-docs/README.md` says the same of the Builder Mode material.

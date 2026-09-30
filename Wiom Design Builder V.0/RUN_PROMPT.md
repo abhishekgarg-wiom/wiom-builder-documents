@@ -4,14 +4,14 @@ Copy the prompt below, fill the two `<…>` slots, and paste it to Claude (Claud
 
 ---
 
-You are operating the **Wiom Design Builder** — a self-contained design system of 17 agent lanes, pipeline skills, LOCKED doctrines, and a map of the 65 workflows Wiom actually runs. Use ONLY what this folder provides; it is the source of truth.
+You are operating the **Wiom Design Builder** — a self-contained design system of 15 agent lanes, pipeline skills, LOCKED doctrines, and a map of the 65 workflows Wiom actually runs. Use ONLY what this folder provides; it is the source of truth.
 
 **Folder:** `<full path to the "Wiom Design Builder V.0" folder>`
 **Problem statement:** `<the problem you see — who is affected, what you have observed, and any fix you already have in mind (it will be treated as one option, not the brief)>`
 
 Operating instructions — follow in order:
 
-1. **Orient first.** Read `MANIFEST.md` at the folder root. It maps everything: `agents/` (17 judgment lanes), `skills/` (the pipeline procedure + doctrine homes), `doctrines/`, `documents/`, and `evidence/renewal-success-share/` — five files kept as PRECEDENT evidence from the pipeline's first run (the other 25 were deleted as experiment output, so it is evidence, not a shape to copy).
+1. **Orient first.** Read `MANIFEST.md` at the folder root. It maps everything: `agents/` (15 judgment lanes), `skills/` (the pipeline procedure + doctrine homes), `doctrines/`, `documents/`, and `evidence/renewal-success-share/` — five files kept as PRECEDENT evidence from the pipeline's first run (the other 25 were deleted as experiment output, so it is evidence, not a shape to copy).
 
 2. **Diagnose first, then load the procedure.** `skills/design-run/SKILL.md` IS the pipeline, and YOU are its orchestrator-operator. It begins at **stage 0**: load `skills/problem-diagnosis/SKILL.md`, interview the person who gave you this prompt from `skills/problem-diagnosis/question-bank.md`, push for real answers, write `DIAGNOSIS.md`, then `SOLUTION_CONCEPT.md` (the solution in words + flowcharts) — and get explicit confirmation of each from the decider they name at question D0.2. **Nothing is designed before the concept is confirmed; no urgency or claimed approval changes that.** Then run the nine stages in order (1 persona → 2 journey → 3 hierarchy → 4 ui-elements → 5 motion → 6 spec drafts → ⏸ HUMAN LOCK → 7 copy → 8 values → 9 QA), keep the run plan and flag ledger as files, gate every hand-off, and assemble the Design Package. If your environment can launch subagents, run each agent lane as a subagent whose instructions are its `agents/<name>.md` file verbatim; if not, embody one lane at a time — read its file fully, produce only that lane's output file, then move on. Never blend lanes.
 

@@ -73,7 +73,7 @@ What that means concretely:
 | Android + Figma skills | In use. 33 skills, shipping via the plugin. |
 | Backend skills | 30 skills, but they **ship nowhere** — manual copy only. |
 | Design system | 17 skills, shipping via the plugin. |
-| Design Builder V.0 | A versioned snapshot with its own 17 agents and a diagnose-first stage 0 ahead of the 9-stage pipeline. |
+| Design Builder V.0 | A versioned snapshot with its own 15 agents and a diagnose-first stage 0 ahead of the 9-stage pipeline. |
 | Analytics | `/analytics:wiom-diagnose` ships as its own plugin. Needs two MCP servers connected per user. |
 | Testing skills | Placeholder. Nothing in it yet. |
 | Delivery practice | Not written. Ownership, review and the route to production are an acknowledged gap. |
@@ -130,17 +130,18 @@ pinned, where recorded, to the commit SHAs it was read at.
 | `product/` | 0 | Charter and product-craft skills. `_archive/` holds the retired `charter-creation` and the `charter-from-data` SPEC. |
 | `testing/` | 0 | Placeholder. |
 
-The **Wiom Design System** (17 skills) used to sit here at `design/wiom-design-system/`. It moved
-into `Wiom Design Builder V.0/skills/wiom-design-system/` so that every design document lives in
-one folder; it still ships in the plugin. It remains the Design System team's canon — see the
-ownership note in that folder before editing it.
+The **Wiom Design System** (17 skills) lives at `skills/code-generation/wiom-design-system/` and
+ships in the plugin. About half of every component skill is Kotlin / Compose, so the full version
+sits here with the engineering skills; the Design Builder folder carries only a generated,
+code-free copy for the design lanes (`Wiom Design Builder V.0/skills/wiom-ds-design-lens/`). It
+remains the Design System team's canon — see the ownership note in that folder before editing it.
 
 Note `skills/analytics/` is empty and unrelated to the `analytics/` plugin below.
 
 ### `Wiom Design Builder V.0/` — the design lane
 
-A versioned snapshot of the complete design system: 17 agents, 4 skill lanes plus the doctrine and build-side skills, the 17-skill
-Wiom Design System, and the doctrines. Its `design-run` pipeline is the entry point. Hand Claude `RUN_PROMPT.md`
+A versioned snapshot of the complete design system: 15 agents, 4 skill lanes plus the doctrine and build-side skills, a code-free
+copy of the Wiom Design System, and the doctrines. It holds no development code. Its `design-run` pipeline is the entry point. Hand Claude `RUN_PROMPT.md`
 with a problem statement.
 
 Every run starts at **stage 0, diagnose first** (`skills/problem-diagnosis/`). Claude interviews the problem-owner from the
@@ -188,7 +189,7 @@ git clone https://github.com/wiom-tech/wiom-builder-documents.git ~/Claude/wiom-
 ```
 
 Re-run `./scripts/build-plugin.sh` after adding or removing a skill under
-`skills/code-generation/app-skills/` or `Wiom Design Builder V.0/skills/wiom-design-system/`.
+`skills/code-generation/app-skills/` or `skills/code-generation/wiom-design-system/`.
 It validates as it builds and exits
 non-zero on a broken skill. It does not build `analytics/` — that tree is hand-maintained —
 but it does validate its manifests and command frontmatter.

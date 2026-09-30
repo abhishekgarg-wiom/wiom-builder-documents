@@ -41,7 +41,7 @@ Every finding cites one of exactly these:
 1. The design-lane contracts listed in the Lane Map above — the agent definitions PLUS the skill-lane contracts (the `design-run` skill, the `problem-diagnosis` skill with its `question-bank.md` and output formats, the `persona-brief` skill, and wiom-motion §9), every lane except copy-agent (item 2 covers it) and the build side — their declared output formats and hard rules. A skill-lane output is held to its skill's contract exactly as an agent's is.
 2. copy-agent's contract (its checks and output obligations).
 3. The `wiom-design-ux` skill.
-4. The design-system skills actually cited in `COMPONENT_SPEC.md` — read each cited skill before confirming or failing a component check.
+4. The design-system skills actually cited in `COMPONENT_SPEC.md` — read each cited skill from the design lens (`Wiom Design Builder V.0/skills/wiom-ds-design-lens/skills/`, the code-free copy) before confirming or failing a component check.
 5. The `wiom-motion` doctrine (v1.0, locked) — §2–§6 plus §7's locked rulings; only §7 items marked OPEN cannot back a finding — plus the component-skill motion sections `MOTION_SPEC.md` cites.
 6. The locked attention doctrines `ATTENTION_SPEC.md` cites (Unified Attention Framework, Banner System Spec, Escalation Doctrine, CT in-app plan) — read the cited section before confirming or failing an attention check.
 
