@@ -62,6 +62,8 @@ Next: agree the mapping, reconcile the relevant conflicts, then move material in
 
 The [previous README](https://github.com/wiom-tech/wiom-builder-documents/blob/df0c678/README.md) preserves the earlier Builder Mode explanation and historical packaging status.
 
+Workflow-specific code maps are available through [the context index](context/context-index.md). They are optional orientation for relevant missions, not policy; current code outranks their implementation descriptions.
+
 ## Maintaining and installing
 
 Follow [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) and [V1 maintenance](v1/MAINTENANCE.md). Plugin setup remains in the [analytics guide](analytics/README.md) and repository build instructions. Existing Android/design plugin installation:
