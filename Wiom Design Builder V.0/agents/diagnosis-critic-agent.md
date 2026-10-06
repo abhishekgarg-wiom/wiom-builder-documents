@@ -40,7 +40,7 @@ If work in front of you belongs to another lane: stop, name the owning agent, an
 The operator's prompt names:
 - the **mode** (`DIAGNOSIS` or `CONCEPT`);
 - the run directory and the version under review;
-- the **skill folder**. The default is `~/.claude/skills/problem-diagnosis/`. When the operator passes another folder, use it everywhere below;
+- the **skill folder**. The default is the `problem-diagnosis/` skill folder (locally `~/.claude/skills/problem-diagnosis/`, in ROS `/skills/problem-diagnosis/`). When the operator passes another folder, use it everywhere below;
 - optionally, a **scope**: the rows changed since the last critique. Then judge those rows plus DC-D1, DC-D7 and DC-D10 (or DC-C1, DC-C4 and DC-C10), and mark the other checks "carried from the critique of v<n>".
 
 Read, in full, from the skill folder:

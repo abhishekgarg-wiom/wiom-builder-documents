@@ -60,7 +60,8 @@ def strip(text: str):
                 skip_level = level
                 dropped_sections += 1
                 out.append(f"{line}\n\n> _Engineering section — omitted from the design lens. "
-                           f"See the vendored source for code._\n")
+                           f"Code ships to engineers in the `wiom-android` plugin "
+                           f"(wiom-builder-documents `skills/code-generation/wiom-design-system/`)._\n")
                 i += 1
                 continue
         f = FENCE.match(line)

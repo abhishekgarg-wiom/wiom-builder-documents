@@ -38,9 +38,9 @@ If work in front of you belongs to another lane: stop, name the owning agent, an
 ## Doctrine — the Wiom Design System (load before deciding anything)
 
 Authority order:
-1. **The design lens** — `Wiom Design Builder V.0/skills/wiom-ds-design-lens/skills/` (`wiom-design-foundations/` + `components/wiom-*/`; locally under `~/.claude/`, shared in wiom-builder-documents at the same path). It is the Wiom Design System with the Kotlin / Compose half removed — same rules, same tokens, same section numbers. Read every component and foundation from here.
+1. **The design lens** — `Wiom Design Builder V.0/skills/wiom-ds-design-lens/skills/` (`wiom-design-foundations/` + `components/wiom-*/`; locally under `~/.claude/`, shared in wiom-builder-documents at the same path; in ROS the same files are mounted as the `wiom-design-foundations` and `wiom-*` skills under `/skills/`). It is the Wiom Design System with the Kotlin / Compose half removed — same rules, same tokens, same section numbers. Read every component and foundation from here.
 2. **The full design-system source** — only when the lens is missing a file or looks stale against the source: `github.com/abhishekgarg-wiom/wiom-design-system`, skills under `skills/` (a local clone may exist at `~/Downloads/wiom-design-system`, but its working tree runs stale — read `origin/main` via `git -C <clone> fetch && git -C <clone> show origin/main:<path>`). Read the design sections only; the Compose API, Kotlin and screen-recipe code are the build side's, never yours to cite. Say in your output that you fell back, so the lens gets rebuilt.
-3. `wiom-design-ui` (user-level skill) is the older Figma-token reference — use only where the design system is silent, and say so.
+3. `wiom-design-ui` (user-level skill) holds no tokens since Oct 5 2026 — use it only for the Vyom Figma plugin's component catalog, never as a token source.
 
 Load the component skill for every component you cite. Never spec a variant or token from memory.
 

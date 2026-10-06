@@ -81,7 +81,7 @@ New conditions may be added here. Keep them observable, so any operator would re
 5. **Remove** a question by setting it to PARKED (to trial the removal) or RETIRED, adding a line `*Retired <date> — <reason>*` under its heading, and listing its ID in *Retired questions* at the end. Never delete or move the block.
 6. **Check it.** Run `python3 bankcheck.py` in this folder, or ask Claude to. It checks IDs, gates, conditions, statuses and required fields, and exits non-zero on any problem.
 7. **Record it.** Bump the bank version at the top, update the Status line and the Contents ranges, and add a row to `CHANGELOG.md`: what changed, why, the evidence, who.
-8. **Mirror it**, or ask Claude to "mirror the problem-diagnosis change and open the PR". The change goes from the runtime `~/.claude/skills/problem-diagnosis/` to `~/.claude/Wiom Design Builder V.0/skills/problem-diagnosis/`, and then to a PR on `wiom-tech/wiom-builder-documents`.
+8. **Mirror it**, or ask Claude to "mirror the problem-diagnosis change and open the PR". The change goes (on the maintainer's machine) from the runtime `problem-diagnosis/` to `~/.claude/Wiom Design Builder V.0/skills/problem-diagnosis/`, then to a PR on `wiom-tech/wiom-builder-documents`, then to ROS.
 
 ---
 
@@ -133,7 +133,7 @@ New conditions may be added here. Keep them observable, so any operator would re
   - it names a screen but not the moment in the user's task;
   - "always" is asserted with no way of knowing;
   - a booking, install, service or pickup problem names only one person. Ask whose step in the customer → CSP → technician chain actually breaks. (IVR installs: completion was 91–98% once someone arrived, so the breaking step was arrival, not the install wizard.)
-- *Pre-fill:* the flow slug, its states and its versions from `~/.claude/skills/wiom-design-ux/workflow-inventory.md` — the owner confirms · *Feeds:* S1 [specific scenario] · design hand-off (workflow and state) · journey-agent · *Origin:* Template v1606 §1 · folds 2026-09-24 (proposed)
+- *Pre-fill:* the flow slug, its states and its versions from `wiom-design-ux/workflow-inventory.md` — the owner confirms · *Feeds:* S1 [specific scenario] · design hand-off (workflow and state) · journey-agent · *Origin:* Template v1606 §1 · folds 2026-09-24 (proposed)
 
 #### D1.3 — Trend · SHOULD · always · ACTIVE
 **Ask:** "Has it worsened, improved, or stayed the same over time?"

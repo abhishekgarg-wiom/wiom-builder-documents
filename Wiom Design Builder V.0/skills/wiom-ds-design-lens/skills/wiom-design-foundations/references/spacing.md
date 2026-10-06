@@ -184,7 +184,7 @@ Buttons have **no explicit touch target rule** — padding already handles it. W
 
 ### Implementation
 
-> _Engineering section — omitted from the design lens. See the vendored source for code._
+> _Engineering section — omitted from the design lens. Code ships to engineers in the `wiom-android` plugin (wiom-builder-documents `skills/code-generation/wiom-design-system/`)._
 
 ### Industry Compliance
 

@@ -1,6 +1,7 @@
 ---
 name: problem-diagnosis
-description: Diagnose-first gate for any Wiom design or solution — makes sure the problem is understood, and confirmed by its owner, before any solution is written or anything is designed. Stage 0 of the design-run pipeline. Use when someone brings a problem, a symptom, a metric that moved, a complaint, or a ready-made fix ("design a pop-up for…", "CSPs are confused about…", "drop-off went up at…", "solve this", "run the design pipeline on…"). Trigger on: problem diagnosis, diagnose, diagnose first, root cause, RCA, 5 whys, JTBD, job to be done, problem statement, reframe the problem, solution concept, before we design, question bank, diagnosis template.
+description: >-
+  Diagnose-first gate for any Wiom design or solution — makes sure the problem is understood, and confirmed by its owner, before any solution is written or anything is designed. Stage 0 of the design-run pipeline. Use when someone brings a problem, a symptom, a metric that moved, a complaint, or a ready-made fix ("design a pop-up for…", "CSPs are confused about…", "drop-off went up at…", "solve this", "run the design pipeline on…"). Trigger on: problem diagnosis, diagnose, diagnose first, root cause, RCA, 5 whys, JTBD, job to be done, problem statement, reframe the problem, solution concept, before we design, question bank, diagnosis template.
 ---
 
 # Problem Diagnosis — Stage 0, the diagnose-first gate
@@ -30,7 +31,7 @@ They change. Never work from memory of them.
 | [`bankcheck.py`](bankcheck.py) | Validates the bank after any edit: IDs, gates, conditions, statuses, required fields |
 | [`source/Wiom-Problem-Diagnosis-Template-v1606.md`](source/Wiom-Problem-Diagnosis-Template-v1606.md) | The organisation's template, verbatim. Sections D1–D5 of the bank come from it. It has no table of contents because it is kept exactly as issued |
 
-Independent checker: **diagnosis-critic-agent** (`~/.claude/agents/diagnosis-critic-agent.md`). When you launch it, pass the absolute path of this skill folder.
+Independent checker: **diagnosis-critic-agent** (the `diagnosis-critic-agent` subagent; locally `~/.claude/agents/diagnosis-critic-agent.md`). When you launch it, pass the absolute path of this skill folder.
 
 ## 3. The flow
 
