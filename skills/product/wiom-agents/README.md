@@ -1,6 +1,6 @@
 # Wiom product agents
 
-Eight skills for Wiom product work: a six-skill chain that takes a problem from symptom to specified solution, plus two standalone packaged skills for problem diagnosis and PRD generation.
+Nine skills for Wiom product work: a six-skill chain that takes a problem from symptom to specified solution, plus three standalone packaged skills for problem diagnosis, PRD generation and CleverTap event instrumentation.
 
 ## The chain
 
@@ -33,9 +33,10 @@ wiom-agents/
   …
   wiom-problem-diagnosis/wiom-problem-diagnosis.skill  ← standalone, self-contained
   wiom-prd-gen/wiom-prd-gen.skill                       ← standalone, self-contained
+  wiom-clevertap-instrumentation/wiom-clevertap-instrumentation.skill  ← standalone, self-contained
 ```
 
-Each chain `SKILL.md` is a loader: it reads `../reference/agents.md` in full, then its own instruction file. The methods are not duplicated into the chain skills, so `reference/` is the single place to change them. The two standalone `.skill` archives carry their own `SKILL.md` and `references/` inside the zip and do not use this `reference/` folder.
+Each chain `SKILL.md` is a loader: it reads `../reference/agents.md` in full, then its own instruction file. The methods are not duplicated into the chain skills, so `reference/` is the single place to change them. The three standalone `.skill` archives carry their own `SKILL.md` and `references/` inside the zip and do not use this `reference/` folder.
 
 ## Installing
 
@@ -59,14 +60,15 @@ Both a report **and** an execution record are required from every working agent,
 
 ## Standalone skills
 
-Two further skills live in this folder but are **not part of the chain above** — each is a self-contained packaged skill (`<name>/<name>.skill`, a zip bundling its own `SKILL.md` and `references/`), not a thin loader into `reference/`. Neither reads `reference/agents.md` and neither depends on the RCA/Objective/Solution agents.
+Three further skills live in this folder but are **not part of the chain above** — each is a self-contained packaged skill (`<name>/<name>.skill`, a zip bundling its own `SKILL.md` and `references/`), not a thin loader into `reference/`. None reads `reference/agents.md` and none depends on the RCA/Objective/Solution agents.
 
 | Skill | Does | Output |
 |---|---|---|
 | `wiom-problem-diagnosis` | Interviews a PM adversarially to prove a problem before anyone writes a PRD — issue, who's affected, root cause chain, reframe, desired outcome, JTBD — then checks it for quality, logic, and format | `<Problem_Name>_Diagnosis.md` |
 | `wiom-prd-gen` | Interviews a PM adversarially, generates a Wiom-format PRD (Template v5), and lints the result; can also evaluate or re-lint an existing PRD | Wiom-format PRD |
+| `wiom-clevertap-instrumentation` | CleverTap events for the CSP, Technician and Customer apps. **Audit:** inventory a version's events and user properties, diff against the previous release, reconcile with a CleverTap schema export, attribute every event to its sender, and grade triggered events Red / Yellow / Green against a numbered rulebook. **Instrument:** turn Figma / PRD / plain-English requirements into a requirements CSV for engineering, with a checker that grades each new definition; a quick check for single events. **Verify:** code check, unit tests, Maestro on an emulator, live data. Existing events are accepted as they are; the rules govern new definitions | Requirements CSV · master catalog · grade report |
 
-`wiom-prd-gen` can take a `wiom-problem-diagnosis` output as input, but does not require one. Both fetch Wiom's global terminology fresh from the published context server on every use rather than relying on a local copy — see each skill's own `SKILL.md` (inside its `.skill` archive) for the exact URLs and step order.
+`wiom-prd-gen` can take a `wiom-problem-diagnosis` output as input, but does not require one. `wiom-problem-diagnosis` and `wiom-prd-gen` fetch Wiom's global terminology fresh from the published context server on every use rather than relying on a local copy — see each skill's own `SKILL.md` (inside its `.skill` archive) for the exact URLs and step order.
 
 ### Installing a standalone skill
 
@@ -75,5 +77,5 @@ These ship as `.skill` zip archives, not directories of loose files. Unpack in p
 ```
 cd wiom-prd-gen && unzip wiom-prd-gen.skill
 ln -s <this>/wiom-agents/wiom-prd-gen/wiom-prd-gen  ~/.claude/skills/wiom-prd-gen
-# …and likewise for wiom-problem-diagnosis
+# …and likewise for wiom-problem-diagnosis and wiom-clevertap-instrumentation
 ```
