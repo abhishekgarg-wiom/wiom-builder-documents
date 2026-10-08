@@ -104,6 +104,13 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Effect:** money paid wrongly twice over: the debt is cleared without being collected, and the full payout lands. Corrections meant to claw back wrong payouts (ISS-RECHARGE-01, ISS-RECHARGE-02, ISS-RECHARGE-07) are silently forgiven by the CSP's next confirmation. The booking-to-install folder records the same defect for the install payout.
 - **Risk to a solution:** must not rely on correction balances to recover wrong ISP renewal or install payouts, or route more money through confirmations, until the credit uses the net amount.
 
+### ISS-RECHARGE-12 · Customer access starts blocked with no entitlement, because the first plan's confirmation arrives before the record exists · Critical
+- **Status:** confirmed in code (ordering); what the block does to the customer's internet is UNKNOWN · **Step:** 01
+- **Symptom:** A newly installed customer with a free or paid first plan reads CAEO_STATE_BLOCKED with no customer entitlement end.
+- **Cause:** the first plan is activated at the install's speed-test step; the customer backend publishes *recharge paid*, the bridge service forwards it and Customer Recharge Validator sends *recharge confirmed* for the customer's newest connection whatever its state. Customer Access Entitlement OS drops it when no record exists, and creates the record only at the first connection activation, after the Handshake, as CAEO_STATE_BLOCKED with no customer entitlement.
+- **Effect:** a corrupted record: Customer access contradicts the customer's plan until a later paid recharge. No proactive supply obligation can open (it needs a customer entitlement end after the window end) and no reactive one on a pause, so the CSP gets no ISP renewal task for a paying customer. The booking-to-install folder records the same defect as ISS-BOOKING-54.
+- **Risk to a solution:** must not rely on the first plan opening Customer access, or on CAEO_STATE_BLOCKED meaning the customer has no entitlement.
+
 ## High
 
 ### ISS-RECHARGE-10 · The ISP renewal window sweeps do not run by themselves · High
@@ -120,12 +127,6 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Effect:** proactive supply obligations stay open for customers who stopped paying, so TAS asks the CSP to renew the ISP plan of a lapsed customer.
 - **Risk to a solution:** must not use Customer access to decide whether the customer is paid up; the customer backend's plan dates are the only reliable source today.
 
-### ISS-RECHARGE-12 · The first plan can reach the CSP platform before the access record exists · High
-- **Status:** suspected (timing) · **Step:** 01
-- **Symptom:** A new connection's customer access record is created CAEO_STATE_BLOCKED with no customer entitlement end.
-- **Cause:** Customer Access Entitlement OS drops a recharge confirmed for a connection with no record. The record is created later by the connection's first activation, with no customer entitlement.
-- **Effect:** no proactive supply obligation (it needs a customer entitlement end after the window end), no reactive one on a pause, so the CSP gets no ISP renewal task for a paying customer until the customer's next recharge.
-- **Risk to a solution:** must not assume every live connection has a customer entitlement on the CSP platform.
 
 ### ISS-RECHARGE-13 · A recharge is applied to the customer's newest connection, in any state · High
 - **Status:** confirmed · **Step:** 04

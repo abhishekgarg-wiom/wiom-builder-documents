@@ -187,8 +187,8 @@ Plan rows, the ISP renewal window and the customer entitlement end have no statu
    outside callers (UNKNOWN), no proactive task, no pause and no block happens; the CSP gateway exposes the sweeps and
    the expiry poll with no token, a possible caller path. See [step 5](steps/05-expiry-grace-lapse.md).
 3. **One message joins the customer side to the CSP platform, and nothing reconciles them.** A recharge can be
-   dropped, applied to the wrong connection or arrive before the access record (likely for every install's first
-   plan); the customer backend still has the plan. See [step 4](steps/04-recharge-validated.md).
+   dropped, applied to the wrong connection or arrive before the access record (every install's first plan,
+   ISS-RECHARGE-12); the customer backend still has the plan. See [step 4](steps/04-recharge-validated.md).
 4. **The ISP renewal claim rests on the caller's word.** No proof, no ownership check, and the claim sets its own
    window; an older route pays on every call (ISS-RECHARGE-01, ISS-RECHARGE-02, ISS-RECHARGE-03, ISS-RECHARGE-07). See
    [step 7](steps/07-csp-isp-renewal.md).

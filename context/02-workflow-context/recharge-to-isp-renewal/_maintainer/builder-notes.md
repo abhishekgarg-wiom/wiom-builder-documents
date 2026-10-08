@@ -122,5 +122,4 @@ implementation stage. Code locations are in `sources.md`.
 - Whether a stored Customer status overwrite from any value is intended as a transition (the writer overwrites
   whatever is there; the "next cycle" rows in the lifecycle are inferred from that).
 - Whether the install's first ISP renewal payout is an ISP renewal payout or a separate install payout (owner question).
-- Whether the first recharge usually loses the race to the access record (step order says yes; logs settle it).
 - The late-claim re-pause chain (ISS-RECHARGE-51) is inferred from the code paths and needs the sweeps to run.

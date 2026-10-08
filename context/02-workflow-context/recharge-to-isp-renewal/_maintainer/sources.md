@@ -289,3 +289,7 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 - Payment history rows and projected periods: `CJ/service/impl/CustomerPlanHistoryService.java:55,109-210,424-460`; `CAPP/feature/renewal/.../ui/PaymentHistoryScreen.kt:279-287`.
 - Payment-success message with the new end: `CJ/service/handler/CustomerFunctions.java:236-256`; `CJ/util/WorkflowHelpers.java:44-49,98-102`; per-slice text `InternetPlanProcessor.java:882-898`.
 
+## Pass 3 (2026-10-08)
+
+- ISS-RECHARGE-12 ordering, confirmed: `CJ/service/impl/InternetPlanProcessor.java:334-345,1043-1047`; `CRV/application/impl/CustomerRechargeValidationServiceImpl.java:41-112`; `CRV/domain/service/CustomerRechargeGuards.java:94-103`; IEP:83-110,455-466; speed test before the one-time-password step `OS/csp-tas-service/src/main/java/io/wiom/csp/tas/install/domain/model/InstallStepName.java:6-13`; create-account on the speed test `BookingInstallationEventBridge.java:414-453`.
+

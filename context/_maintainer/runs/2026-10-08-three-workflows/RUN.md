@@ -48,7 +48,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 |---|---|---|---|---|---|
 | service-task-to-resolution | R1 fixed → R2 | Author a52850d64e6efbf62 (kept) | fix pass 2: all 8 leads fixed; ISS-44 (Medium), 45 (High) | (this commit) | 2.6M |
 | booking-to-install | FIXED (checker) → R1 | Author a4ea6ee0ffec022b4 (kept) | fix pass 1: main path rebuilt on live groups; 23 of 24 leads fixed, 1 partly; ISS-54 (Critical); ISS-17, 19 → High | (this commit) | 1.5M |
-| recharge-to-isp-renewal | R1 fixed → R2 (cross-folder note pass running) | Author a1208877676625f71 (kept) | fix pass 2: all 3 leads fixed + 5 CSP-app rows corrected; note pass: align access-ordering wording with ISS-BOOKING-54 | (this commit) | 2.3M |
+| recharge-to-isp-renewal | R2 (problems being written) | Author a1208877676625f71 (kept) | note pass done: ISS-RECHARGE-12 now matches ISS-BOOKING-54 (Critical, confirmed) | (this commit) | 2.4M |
 
 ## Event log
 

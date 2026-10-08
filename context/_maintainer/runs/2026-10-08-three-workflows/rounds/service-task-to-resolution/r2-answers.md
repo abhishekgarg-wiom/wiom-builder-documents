@@ -252,3 +252,225 @@ Guide; core (full); 01-actions (full); 02-lifecycles (sections listed above); st
 (grep: Technician, Bonus, Entitlement extension, Wiom Ops user); folder terminology (grep: swap, scheduler terms).
 
 ---
+
+## P2 · CSP scored on turnaround time it says it never had (customer unreachable)
+
+### Router used
+Row "A CSP's quality verdict, breach count or bonus moved by service tasks" (core §5): actor CSP owner, lifecycle
+Service task, steps 4 and 5. Added: step 3 (upstream: where contact with the customer happens), step 2 (where the
+deadline is set and the breach timer armed — needed to answer "when does the clock start"), step 7 (the
+reporter's entitlement-extension question; router row "The customer was promised extra days" points there).
+Measures and clocks in 02-lifecycles for the quality metrics.
+
+### Reporter's claims checked against the folder
+| Claim | Folder says | Verdict |
+|---|---|---|
+| Missed TAT "between being assigned to me and getting resolved" | The deadline runs from intake/classification plus the subtype's window; CLASSIFIED → ASSIGNED happens in the same request, so in practice assignment time (02-lifecycles Service task (new) → INTAKE … CLASSIFIED → ASSIGNED; Measures and clocks "Deadline"). 4 **working** hours (11:00–21:00 India time) for no-internet subtypes, 24 calendar hours for most others (prod config) | Broadly **true** |
+| "Nobody at the house would answer for the visit slot" | No visit slot exists in this workflow. The customer is never told who is coming or when (core §7.10; 01-actions Customer, create the record "Nothing says who will come or when"). Contact is the CSP's own phone call (masked only when the IVR flag is on — off in prod config except a test cohort — else the direct number) (01-actions CSP owner: call the customer; step 3 §3 Calls) | The "slot" is arranged informally by the CSP; the system knows nothing of it |
+| "Nobody has shown me which contact attempts were counted before the clock ran out" | **No contact attempt counts for anything.** No state, pause or exception exists for an unreachable customer; the clock is intake + window and stops only at resolution (02-lifecycles Service task table; Measures and clocks). Even TAS's first-response stamp never leaves TAS (step 3 §3) | **None were counted — there is nothing to count them into.** |
+| "My quality tier band dropped and my bonus is smaller" | A breach sends a TAT breach signal to Quality OS at the deadline (step 5 §3); resolution timeliness (share within turnaround time over resolved plus open-breached) and long-open (unresolved at 48 h) are two of the four metrics in the quality verdict, which sets bonus eligibility (02-lifecycles Measures and clocks; core §7.7). The CSP sees no earnings or quality impact on the task (01-actions CSP owner: open the restore task) | Mechanism **true**; the folder does not describe tier bands themselves (Operational Terminology: bonus tied to the quality tier band; band names not recorded, §10 item 7) |
+| "If an entitlement extension went out because of the delay, does that cost sit against me?" | No payout or charge per service task; money flows only through quality (core §7.7; step 4 §3). Customer compensation follows the **legacy record**, not the service task; the customer backend's plan-extension call is commented out (adds no days); the legacy system has its own extension path, prod use UNKNOWN (step 7 §3, §7). A CSP's Resolve does not move the legacy record, so compensation only fires on a Kapture-resolved record (step 4 §1) | **No direct cost against the CSP in the code read.** Indirect: a Kapture-resolved record brings a rating link, and the rating feeds the CSP's customer-rating metric (step 7 §3) |
+
+### Q1 · Where does it live?
+- **Step 3 (CSP works the task)**, actions *CSP app: call the customer* / *Technician's app: call the customer*
+  (01-actions CSP owner, Technician) — the contact that the system does not see.
+- **Step 5 §3 TAT breach signal** and **step 4 turnaround flag**, on the **Service task** (Support Resolution OS)
+  — the deadline set at step 2 and judged at step 4/5.
+- **Quality OS's resolution ledger** (step 4 §2, `QO->>QO: resolution ledger row`), feeding the quality verdict →
+  bonus eligibility (Compensation OS), outside this folder (core §8 Out row: quality-compliance-ladder,
+  bonus-qualification-window, earnings-cycle-payout).
+- Information side: *CSP app: open the restore task* shows no quality impact (01-actions CSP owner).
+
+### Q2 · Why does it happen?
+1. **One clock, no exceptions.** The deadline is fixed at classification; nothing pauses it. The only states are
+   ASSIGNED/ESCALATED → RESOLVED/UNRESOLVABLE (02-lifecycles Service task). There is no "waiting on customer"
+   concept, and the only verification-with-customer path (PENDING_VERIFICATION) has no caller (step 4 §2 branch
+   "Customer verification").
+2. **Customer availability is never established by the system.** The customer is not told who is coming or when
+   (core §7.10), so the CSP has to find the customer by phone. The system does not record those calls unless they
+   go through the IVR service (flag off in prod config); the customer's raw number reaches the apps anyway
+   (ISS-SERVICE-10), so direct calls leave no trace.
+3. **Breach is final at the deadline.** The breach signal goes once, at the deadline, if the task is still open
+   with a CSP executor (step 5 §3); an open-breached task already counts in the timeliness denominator
+   (02-lifecycles Measures and clocks), and past 48 hours it also counts as long-open.
+4. **Information flow to the CSP is absent.** No push for a breach (01-actions CSP owner: Pushes), no quality impact
+   on the card. The CSP learns of it only as a moved verdict/bonus.
+5. **The rule can't distinguish "slow CSP" from "unreachable customer"** — and the existing escape that could
+   (TAS's unresolved close with ten reasons → UNRESOLVABLE) exists only for three direct-close subtypes and no live
+   app sends it (step 4 §2 branches; 02-lifecycles Restore task → CANCELLED, direct close as unresolved).
+
+### Q3 · What can change, and what can't?
+- **CSP OS principles (12 §11 binds):** this turns on **P4 "Risk follows control"** — "A CSP carries what they
+  control — … a quick response. A design that moves exposure onto a CSP for something they cannot influence has
+  broken this". Customer availability is not in the CSP's control. And **P8 "They see their own work"** — the CSP
+  must see enough to correct themselves and trust the system is fair. Gate test 4 **Standing** / E1: a verdict
+  that moves with no visible cause fails.
+- **Customer OS principles (11 §9 binds):** **C4 "Attribution comes from evidence"** — "a person's judgement alone
+  cannot create attribution. Unknown defaults to treating the customer as blameless". So the CSP's word "the
+  customer didn't answer" cannot by itself stop the clock. **11 §6 "Check what we owed first"**: we never told the
+  customer who was coming or when; their non-answer may be a response to something we didn't do.
+- **Settled:** "Auto-confirm the slot if they do not reply. No." (11 §7); "One bad outage, cut their work now. No…
+  patterns are read weekly" (12 §8; P6). **Settled: "This one is good, can we make an exception. No."** (12 §8) —
+  so no case-by-case Ops waiver of breaches; if fairness needs discretion, the rule is wrong (12 §11.4).
+- **Hard limits:** company tests 1 and 3 untouched. Tradeoff 7 (neutral rules) — any fix applies to every CSP.
+  Tradeoff 9 — no manual review queue for disputed breaches.
+- **Architectural:** a new state or clock-pause condition on the service task is a change to "what counts as a
+  state" → escalate (11 §4, §9.3). The pause threshold is a setting (11 §4); state none here.
+
+### Q4 · What else moves if I change it?
+- **Quality OS:** turnaround flag and breach signal feed resolution timeliness and long-open (core §8 Out row) →
+  quality verdict → bonus eligibility in Compensation OS. Changing the clock changes every CSP's verdict inputs.
+  Cross-workflow, **unchecked**.
+- **The TAT breach timer** runs on the callback scheduler (on in prod) and fires once at the deadline (step 5 §3,
+  02-lifecycles Measures and clocks); a pause would need it re-armed. The escalation timers on the task scheduler
+  (off in prod config) would also need to honour a pause if ever turned on.
+- **Restore task** deadline is a copy (02-lifecycles Restore task (new) → PENDING_ACCEPTANCE "Copies the
+  deadline"); urgency timers and the 30-minute warning push key off it (Measures and clocks). They must follow.
+- **Customer side:** the customer-facing turnaround time on the legacy record is separate (4/24 h, Measures and
+  clocks) and drives the TAT breach message and compensation hours (step 7 §3). Pausing the service-task clock does
+  not move the legacy clock — the two records are unreconciled (core §7.1).
+- **Customer compensation:** follows legacy record creation-to-resolution hours (step 7 §3); not tied to the CSP.
+- **IVR service:** any design using system-logged calls depends on the IVR connection flag (off in prod config) and
+  on calling-code allocation (caller UNKNOWN, step 2 §7).
+
+### Q5 · What's already broken or unknown nearby?
+- **ISS-SERVICE-01** (resolution on the CSP's word; must not pay, reward or score on RESOLVED without a real gate,
+  step 4 §6) — any pause on the CSP's word repeats this.
+- **ISS-SERVICE-03** (Kapture closure scores on a caller-supplied time; must not extend the external-time path).
+- **ISS-SERVICE-10** (raw customer number reaches apps; must not assume masked calling hides numbers) — so call logs
+  cover only calls the CSP chooses to route through IVR.
+- **ISS-SERVICE-02** (timer routes accept any caller; must not depend on escalation timers being genuine).
+- **ISS-SERVICE-08** (gateway's restore reads trust a path CSP id).
+- Unknowns: live first-response/deadline settings; IVR cohort size (step 3 §7); restore urgency timers in prod
+  (step 3 §7); which compensation path runs in prod (step 7 §7).
+- **How the recommendation avoids them:** evidence for the pause comes only from system-originated contact (Wiom's
+  own message to the customer and its delivery/response), not from the CSP's assertion (-01) and not from any
+  caller-supplied time (-03); it does not depend on masked calling being the only channel (-10); it does not rely
+  on the task scheduler (-02), only on the callback scheduler that is on.
+
+### Q10 · Is this the right place to intervene?
+- The symptom shows at step 4/5 (the score), but the cause is **upstream, at step 2/3: nobody establishes when the
+  customer can be visited**, so the CSP carries the search. Fixing the score (waivers, disputes) treats the
+  symptom and needs discretion (12 §11.4 says that marks a wrong rule).
+- Better: **remove the CSP's need to find the customer** by having Wiom ask the customer when the task is created
+  (core §7.10's gap "the customer is never told who is coming, when"), and let the customer's own answer — or their
+  silence to Wiom's message — set the clock fairly.
+- Leverage (10 §2): "Everyone is following the rules and the outcome is still wrong" → **Rules** (what the clock
+  measures) and **Information flows** (customer told who/when; CSP sees what was scored).
+
+### Options
+| # | Option | Kind | What changes | Weakness |
+|---|---|---|---|---|
+| A | **Show the CSP what was scored** | Information | Each restore task shows its deadline, whether it was within turnaround time, and that it counts in the quality verdict; plus a breach push | Fair visibility, but the rule is still unfair (P4) |
+| B | **CSP-declared "customer unreachable" with call evidence** | Rule at step 3/4 | CSP marks unreachable; masked-call logs required; clock pauses | Evidence only from IVR (off in prod); CSP's word otherwise (ISS-SERVICE-01; C4); invites gaming |
+| C | **Wiom fixes the visit window with the customer (recommended)** | Different place (step 2/3) + rule | At task creation Wiom tells the customer who will come and asks for a window; the deadline counts against the customer's chosen window, and pauses while a Wiom message to the customer goes unanswered | New state/condition (architectural); needs a customer messaging path from Support Resolution OS |
+| D | **Remove TAT from quality for service tasks; score on reopens/ratings** | Removes a step (the breach signal) | Quality reads fix outcomes, not time | Throws away a real speed signal customers care about; reopens today are scored as new faults (02-lifecycles Measures and clocks) |
+| E | **Ops review of disputed breaches** | People | Manual waiver | Fails 12 §8 "make an exception — No", 12 §11.4, tradeoff 9 |
+
+### Recommendation: C, with A as its information half
+**Rules, states, information, money (conceptual):**
+1. **Wiom contacts the customer at service-task creation** (customer app chat/push — the existing message channel
+   of the customer side, 01-actions Customer: Messages): *"<CSP> will fix your internet. When can someone visit?"*
+   with a small set of windows, today included. This closes the core §7.10 gap and makes availability a fact Wiom
+   owns (C1 one owner).
+2. **The turnaround clock counts against the customer's chosen window**: if the customer picks a later window, the
+   deadline runs from that window's start (risk follows control, P4; the customer's choice carries its own
+   consequence, 11 P3 — they are not penalised either, they just get the time they chose).
+3. **"Waiting on the customer" condition**: while Wiom's message is unanswered, and after a second Wiom attempt, the
+   clock is paused and the task is shown to the CSP as *"Waiting for the customer to choose a time"*. Evidence is
+   Wiom's own sent/unanswered record — not the CSP's word (avoids ISS-SERVICE-01; satisfies C4: the customer is not
+   blamed; the CSP is not charged; the case is simply waiting). Pause has a cap (a setting, not set here); at the
+   cap, the case closes cleanly as unresolvable-for-now with the customer told, or goes to a named Wiom owner —
+   **a person decides which** (11 §7 "Write it off, we cannot reach them — No… exhaust the automated attempt, the
+   manual attempt and an alternative route first").
+4. **CSP contact attempts:** masked calls (where the IVR flag allows) are shown on the task timeline as evidence for
+   the CSP, but **do not by themselves pause the clock** — they are the CSP's attempts, not attribution.
+5. **The CSP sees, per task** (A): the deadline, the window the customer chose, any pause and why, and whether the
+   task counted as within turnaround time. Plain words, no ranks or bands (12 §10). A breach push replaces silence.
+6. **Money:** no change to how the quality verdict sets bonus eligibility; only the inputs become fair. Tell the CSP
+   plainly that customer compensation is not charged to them (true per code read: core §7.7, step 7 §3). Whether
+   compensation hours should exclude the customer's own waiting period is a customer-side question (11 C2/P2) for a
+   person — the two clocks are on different records.
+
+**Q7 · Total cost and shifted burden.** Build: a customer message and reply path tied to the service task (does not
+exist: Support Resolution OS sends nothing to the customer today); a pause condition on the service task and its
+copies (restore task deadline, breach timer, urgency timers); CSP app copy; one push. Significant — it's a new
+condition on the main lifecycle, so architectural review (11 §9.3). Running: automated. **Shifted burden:** from
+the CSP (chasing by phone, carrying the breach) to the system (asking the customer) and to the customer (one tap to
+pick a time — low, and it answers their own question "who is coming, when", 14 §4 Q4). Wiom Ops/CX: none if the cap
+rule closes cleanly; some if a person-owned queue is chosen at the cap.
+
+**Q8 · Outside the normal path, and who handles it.**
+- *Customer has no app / old app version below the chat gate* (01-actions Customer, report row) → message falls
+  back to SMS/IVR; if none reaches them, the pause is not evidenced — clock runs (customer blameless, C4), CSP
+  exposure remains; name it.
+- *Customer picks a window, then isn't home* → the CSP's at-door evidence (masked call at the window, location)
+  is the CSP's claim; a second Wiom message re-asks; no automatic pause on the CSP's word.
+- *Gaming:* a CSP who tells the customer to ignore Wiom's message to buy time → pause is capped and the customer's
+  silence is visible weekly (12 P6 pattern reading).
+- *Area outage* (core §8 outage-flow: no gate reads an outage) → many customers asked for windows for a fault no
+  visit fixes; out of scope, flag it.
+- *Reopens* get their own deadline (step 7 §3) → same rule applies per task.
+- *Platform-executor tasks* are excluded from timeliness already (Measures and clocks).
+
+### Known and assumed (Q9)
+- **Known:** no pause exists; contact attempts are not recorded outside IVR; breach and long-open feed the verdict;
+  no per-task money; compensation follows the legacy record.
+- **Assumed — the one that could overturn C:** *that customer unavailability is a material share of this CSP's
+  (and CSPs' generally) breaches.* If breaches are mostly tasks the CSP opened late or never touched, the clock is
+  fair and the right answer is A only (visibility), with no new state. The reporter's claim is one CSP's account
+  (evidence principles 15 §4.4: separate observation from explanation).
+- **Data queries:**
+  1. For this CSP's breached service tasks this cycle: intake time, restore-task first action time (TAS's
+     first-response stamp, step 3 §3), resolver, resolution time, and any IVR call logs per task (IVR service data).
+  2. Estate-wide: share of breached tasks where the first CSP action came within the first part of the window vs
+     late — "slow to start" vs "started, then stuck".
+  3. Breached tasks with ≥1 masked call before the deadline that went unanswered (IVR call disposition), among the
+     IVR cohort.
+  4. Customer chat/Kapture contacts during the open period of breached tasks (was the customer reachable by Wiom
+     while "unreachable" to the CSP?).
+  5. Legacy records with a compensation/apology for the same customer within the cycle, joined to the CSP (to
+     confirm no CSP charge in prod).
+  6. This CSP's resolution-timeliness and long-open inputs over the last cycles, weekly (12 P6; 15 §3 check the
+     denominator first — "at least N due" means a low-volume CSP can flip on three tasks).
+- **How we'd know it worked (Q6):** share of breaches on tasks with an unanswered Wiom availability message
+  (should go to near zero as paused); CSP disputes/support contacts about breaches fall; customer-reported "nobody
+  came" falls; median intake-to-visit time does not rise.
+
+### Questions for a person
+1. Is a "waiting on the customer" pause on the service-task clock acceptable as a new kind of state? (Architectural,
+   11 §9.3.)
+2. At the pause cap: close cleanly as unresolvable with the customer told, or hand to a named Wiom owner?
+3. Should compensation hours (legacy record) exclude a customer-chosen later window?
+4. What does the CSP see about the quality tier band? (Band names unrecorded, Operational Terminology §10 item 7.)
+
+### What the implementation stage must confirm in code
+- Quality OS's exact metric definitions and whether it reads the breach signal or recomputes; the live pass marks;
+  whether UNRESOLVABLE tasks are scored; whether TAS's ten unresolved-close reasons include customer-unreachable
+  (a possible precedent); the customer messaging path from Support Resolution OS; IVR call-log availability.
+
+### FACTS RELIED ON (P2)
+| Fact | Source |
+|---|---|
+| Deadline = classification + subtype window; 4 working hours (11:00–21:00) for no-internet, 24 h for most others | 02-lifecycles Measures and clocks "Deadline"; step 2 §3 |
+| CLASSIFIED → ASSIGNED in the same request; timers armed then | 02-lifecycles Service task; step 2 §2 |
+| No pause/waiting state; PENDING_VERIFICATION has no caller | 02-lifecycles Service task table; step 4 §2 branches |
+| TAT breach signal once at deadline, seven pairs, CSP executor; callback scheduler on in prod | step 5 §3; 02-lifecycles Measures and clocks |
+| Timeliness = within-TAT over resolved + open-breached; long-open at 48 h; 2 of 4 verdict metrics; verdict → bonus eligibility | 02-lifecycles Measures and clocks; core §7.7 |
+| Customer never told who is coming or when | core §7.10; 01-actions Customer create row |
+| Masked call only when IVR flag on (off in prod config) and code exists, else direct number | 01-actions CSP owner: call the customer; step 3 §3, §4 |
+| Raw customer number reaches apps | step 3 §6 ISS-SERVICE-10 |
+| First-response stamp never leaves TAS | step 3 §3 |
+| No breach push; no quality impact shown on the task | 01-actions CSP owner: Pushes, open the restore task |
+| No per-task payout or charge | core §7.7; step 4 §3 |
+| Compensation follows the legacy record; plan extension commented out; legacy extension path prod UNKNOWN | step 7 §3, §4, §7 |
+| CSP Resolve doesn't move the legacy record; rating only after legacy resolve; rating feeds customer-rating metric | step 4 §1; step 7 §3; 01-actions Customer rate row |
+| Unresolved close with ten reasons only for direct-close subtypes; no live app sends it | step 4 §2; 02-lifecycles Restore task |
+| Restore task copies the deadline; urgency/nudge/warning timers key off it | 02-lifecycles Restore task (new) row; Measures and clocks |
+| Platform-executor tasks excluded from timeliness and long-open | 02-lifecycles Measures and clocks |
+
+### Files read (P2)
+As P1, plus steps 02 and 05 (router), and step 07 for compensation; Operational Terminology rows Bonus, Entitlement
+extension, Turnaround time, TAT breach, §10 item 7.
+
+---

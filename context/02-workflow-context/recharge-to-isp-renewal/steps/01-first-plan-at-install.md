@@ -9,17 +9,16 @@ Workflow step 1 of 8 · Status: DRAFT · As of: 2026-10-08
 - **What feeds it:** the booking (its booking group and plan), the CSP's dominance choice, and the verification list.
 - **Exit, normal:** the customer has a first plan in the customer backend with extra internet days; the Renewal
   Validator has opened the first ISP renewal window and confirmed it, which credits the install payout. On the CSP
-  platform the access record is CAEO_STATE_BLOCKED with no customer entitlement end in the likely case (see the next
-  exit), or CAEO_STATE_ENABLED if the first recharge arrives after the Handshake. The connection now runs on two
+  platform the access record starts CAEO_STATE_BLOCKED with no customer entitlement end (see the next exit). The connection now runs on two
   clocks: the customer's plan end ([step 5](05-expiry-grace-lapse.md)) and the ISP renewal window end
   ([step 6](06-isp-renewal-task.md)).
 - **Exit, waiting on proof:** for a CSP on the verification list, Install verification: PENDING until a Wiom Hub
   reviewer accepts the photos. Until then there is no ISP renewal window and no install payout.
-- **Exit, first plan missing on the CSP platform (likely the usual case, `inferred` from step order):** the first plan
-  is requested at the speed-test step, before the Handshake creates the access record. Customer Recharge Validator
-  takes the connection in any state, and Customer Access Entitlement OS drops a recharge with no record. The record is
-  then created CAEO_STATE_BLOCKED with no customer entitlement and stays so until the customer's first paid recharge,
-  so no supply obligation can open for the first window. Logs settle how often the queue hops lose this race.
+- **Exit, Customer access starts blocked with no entitlement:** the first plan is activated at the speed-test step,
+  so its confirmation arrives before the Handshake creates the access record. Customer Recharge Validator takes the
+  connection in any state, and Customer Access Entitlement OS drops a confirmation with no record. The record is then
+  created CAEO_STATE_BLOCKED with no customer entitlement end and stays so until the customer's first paid recharge,
+  so no supply obligation can open for the first window (ISS-RECHARGE-12).
 - **Who owns the truth here:** the booking service picks the first plan; the customer backend owns the plan rows; the
   Renewal Validator owns the ISP renewal window; recharge automation owns the install proof; Compensation OS owns
   the payout.
@@ -52,11 +51,7 @@ sequenceDiagram
   BS->>MO: free-days message to the customer
   BR->>CRV: payment confirmed
   CRV->>CAEO: recharge confirmed, connection in any state
-  alt no access record yet, the order the steps run in
-    Note over CAEO: dropped
-  else the Handshake came first
-    CAEO->>CAEO: Customer access: CAEO_STATE_BLOCKED → CAEO_STATE_ENABLED
-  end
+  Note over CAEO: no access record yet, dropped
   Note over CLO: the customer's Handshake, Connection: PENDING_INSTALL → ACTIVE
   CLO->>CAEO: connection activated, first
   CAEO->>CAEO: Customer access: (new) → CAEO_STATE_BLOCKED, no customer entitlement
@@ -127,7 +122,6 @@ Business branches:
 - **Install verification off in TAS** → TAS seeds the Renewal Validator straight away; no proof is asked.
 - **Dominance CSP** → the first window is the pilot plan's 90 or 120 days, each 30-day month after the first becomes
   a prepaid month credit, and the install payout is the pilot rate.
-- **First plan reaches the CSP platform before the Handshake** → see the exit above.
 
 ## 3. Rules, timers and money
 
@@ -185,6 +179,9 @@ Business branches:
 
 ## 6. Design hazards
 
+- ISS-RECHARGE-12 · Customer access starts blocked with no entitlement, because the first plan's confirmation arrives
+  before the record exists · must not rely on the first plan opening Customer access, or on CAEO_STATE_BLOCKED meaning
+  the customer has no entitlement.
 - ISS-RECHARGE-33 · the customer backend's first-plan and reward-plan routes check no caller · must not grant days
   through them from a new interface.
 - ISS-RECHARGE-34 · a redelivered first-plan request makes a second plan and a second legacy release · must not replay
@@ -200,5 +197,4 @@ Business branches:
   deprecated queue handler, which still queues the plan (booking owners).
 - The live install verification switch, the base payout rate and whether automatic approval is on (Parameter Store).
 - Whether the legacy first-recharge release still pays anyone (legacy incentive service).
-- How often the first recharge confirmed loses the race to the access record, and so is dropped (event logs).
 - Which team reviews proofs, and how long proofs wait (Wiom Hub permissions; review data).
