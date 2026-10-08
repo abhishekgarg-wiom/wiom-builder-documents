@@ -194,7 +194,7 @@ stateDiagram-v2
 | AWAITING_VERIFICATION → IN_PROGRESS | Any Support Resolution OS escalation below tier 2 while the task awaits verification | TAS | Reached only when the system-check call failed (TAS logs and drops the error), since a working call resolves the service task in the same request | Re-arms the urgency timers; the CSP gets a "verification denied" push | 5 |
 | PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → COMPLETED | Support Resolution OS's service task resolved | TAS | The first live restore task for the service task, whatever its CSP | Copies the check result; records the resolver (a Wiom CX user for an agent closure, which leaves the card unread); emits restore task completed (Support Resolution OS skips it when already resolved); the CSP and every Technician of the CSP get a push | 4, 6 |
 | ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS → COMPLETED | A direct close as resolved: no live app sends it for a restore task; the CSP gateway passes any action name through | TAS | Subtype television camera, adapter or recharge expired | Emits restore task completed, then the resolution | 4 |
-| ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS → CANCELLED | A direct close as unresolved, with one of ten reasons; no live app sends it | TAS | As above | Service task: ASSIGNED, ESCALATED → UNRESOLVABLE | 4 |
+| ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS → CANCELLED | A direct close as unresolved, with one of ten reasons shared with Support Resolution OS: customer unreachable, customer not home, customer asked for another day, customer refused, connection inactive, infrastructure unavailable, maximum escalation reached, area not serviceable, Netbox not compatible, other; no live app sends it | TAS | As above | Service task: ASSIGNED, ESCALATED → UNRESOLVABLE | 4 |
 | PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED | Support Resolution OS's reassignment, platform takeover, tier 2 escalation, reclassification, or unresolvable quality signal | TAS | A reassignment creates a replacement only for a named CSP executor type, which Support Resolution OS never sends | Cancels all timers; no push to anyone | 4, 5 |
 
 **Stays in step by:** Support Resolution OS's events. It can disagree: it may be COMPLETED while the service task
@@ -521,7 +521,7 @@ its own deadline, and ignores the reopen flag, the lineage and those minutes, so
 
 **Resolution timeliness** (Quality OS): the share of a CSP's resolved service-issue and installation-defect tasks
 within turnaround time, over resolved tasks plus open tasks breached in the window; passes at 80% with at least 10
-due (code defaults). **Long-open** (Quality OS): tasks still unresolved 48 hours after opening; passes at 2 or fewer
+due (code defaults). **Long-open** (Quality OS): tasks still unresolved 48 hours after opening, on Quality OS's own wall clock from classification, whatever Support Resolution OS's deadline or breach signal says; passes at 2 or fewer
 (code defaults). **Customer rating** (Quality OS): the average of up to 500 customer ratings from the last 12
 months against the CSP's pass mark (env, UNKNOWN), counted from 25 ratings (code defaults); a customer's rating of a
 legacy record reaches it against the customer's current CSP and latest connection. These are three of the four

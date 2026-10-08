@@ -12,7 +12,7 @@ Workflow step 6 of 7 · Status: DRAFT · As of: 2026-10-08
 | Verified | Asset Custody OS's liveness check | Netbox swap: PROVISIONAL → COMMITTED | service task resolved (step 4's tail) |
 | Self-attested | CSP or Technician | Netbox swap: PROVISIONAL → COMMITTED | as above |
 | Automatic override | Asset Custody OS, at 20 minutes | Netbox swap: PROVISIONAL → COMMITTED | as above |
-| Remote swap failed or the connection ended | Asset Custody OS | Netbox swap: REQUESTED, PROVISIONAL → FAILED | back to step 3 |
+| Remote swap failed or the connection ended | Asset Custody OS | Netbox swap: REQUESTED, PROVISIONAL → FAILED | back to step 3, though the apps say Wiom ops has it |
 | Gate rejected or abandoned | Support Resolution OS, CSP | no swap record | back to step 3 |
 
 **Owners of the truth here.** Asset Custody OS owns the swap and both Netboxes' custody; Support Resolution OS owns
@@ -60,10 +60,12 @@ sequenceDiagram
             AC->>SR: swap committed
             Note over SR: Swap mirror: REQUESTED → COMMITTED; Service task: ASSIGNED → RESOLVED
             SR-->>APP: restore task completed (through TAS)
+            Note over APP: a screen that stopped at not verified never learns of the commit
         else remote swap failed
             Note over AC: Netbox swap: REQUESTED → FAILED
             AC->>SR: swap failed
-            Note over SR: Swap mirror: REQUESTED → FAILED; lock lifted
+            Note over SR: Swap mirror: REQUESTED → FAILED; logged only, nothing escalated
+            APP-->>ACT: "escalated to the Wiom ops team"
         end
     end
 ```
@@ -77,8 +79,10 @@ Actions:
    show "continue swap" instead of Resolve while Asset Custody OS reports the swap live. Asset
    Custody OS checks again, asks the remote router service to move the connection, and on success marks the swap
    PROVISIONAL.
-4. Asset Custody OS checks the connection's ping at 10 minutes and then every 5 minutes. The app counts down and
-   polls; on a miss it offers retry, and after three misses or 20 minutes, self-attestation.
+4. Asset Custody OS checks the connection's ping at 10 minutes and then every 5 minutes. The app counts down, then
+   polls until the first result; after a first miss it shows "Swap not verified" and stops checking, offering retry
+   and then self-attestation ([01-actions.md](../01-actions.md#csp-owner)). A later verification or the automatic
+   override never reaches that screen.
 5. On commit, the old Netbox goes to hand-back and the new one is deployed on the connection. Support Resolution OS
    resolves the service task as with a passed check; TAS completes the restore task.
 
@@ -89,7 +93,8 @@ Business branches:
 - **Self-attestation escape** → after three missed checks (the CSP can force them with retries) the CSP confirms
   the customer's internet works with no proof; the swap commits as a CSP override.
 - **Automatic override** → at 20 minutes a still-provisional swap commits with no check.
-- **Remote swap fails** → FAILED; the task returns to step 3.
+- **Remote swap fails** → FAILED; the task returns to step 3 with the same CSP, while both apps tell the CSP or
+  Technician the swap "has been escalated to the Wiom ops team". Nothing is escalated.
 - **Connection deactivation starts mid-swap** → Asset Custody OS fails the swap, then moves the old Netbox to
   CUSTOMER_RECOVERY_PENDING. After the provisional step the new Netbox serves the home while custody keeps it in the
   CSP's stock, and the pickup names the old Netbox the CSP holds (ISS-SERVICE-42).
@@ -138,6 +143,8 @@ Business branches:
 
 ## 6. Design hazards
 
+- ISS-SERVICE-46 · the apps tell the CSP and Technician a failed swap went to the Wiom ops team; nothing does ·
+  must not rely on the apps' account of who holds a failed swap, or promise a hand-off without building it.
 - ISS-SERVICE-05 · swap steps check no ownership, and self-attestation never compares the CSP · must not treat
   the override actor as accountable or rely on a swap being the task's CSP's.
 - ISS-SERVICE-04 · a late swap commit re-resolves a closed or unresolvable task and resends the quality signal ·

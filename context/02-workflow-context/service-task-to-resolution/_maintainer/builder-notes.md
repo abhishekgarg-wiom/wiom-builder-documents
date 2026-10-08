@@ -73,3 +73,14 @@ As of 2026-10-08. Detail that changes no design, for the implementation stage. C
 - Customer rating: a failed rating call shows nothing; a failed close after a saved rating shows nothing and the legacy record stays RESOLVED.
 - Technician's app Resolve: the celebration screen shows even when TAS refuses the action (the error is only logged); register ISS-SERVICE-19.
 - A restore task reaches AWAITING_VERIFICATION with the service task still open only when TAS's synchronous system-check call fails (the error is logged and dropped); any escalation below tier 2 then returns it to IN_PROGRESS.
+
+## Fix pass 3 sweep (2026-10-08): app copy, unreachable labels
+- Both apps carry unreachable restore banners (escalated, platform takeover, customer denied, reclassified, delegated) and unused push labels; TAS sends only seven states.
+- The CSP app's change-member comment says the state machine has no direct rename; it has one (self-loop), unused.
+- "Change" stays offered until a delegated state the server never sends.
+- The CSP app's restore timeline gets no row on completion (except a Wiom CX closure) or cancellation.
+- The connection-details "Not available yet — refreshing" line never refreshes.
+- Technician labels from several files merge into one map; duplicate keys depend on asset listing order.
+- The swap countdown uses Support Resolution OS's first-check setting; Asset Custody OS uses its own; both 10 minutes today.
+- Swap polling ignores network errors and continues indefinitely while the swap reads requested or provisional.
+- Swap resume hydration runs once at launch and only adds sessions; a not-verified session is never cleared.

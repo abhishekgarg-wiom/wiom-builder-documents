@@ -72,6 +72,12 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Effect:** Both Netboxes' custody records are wrong. The Netbox recovery workflow's pickup, loss charge, Security Deposit deduction and carry fee then act on the wrong Netbox; the Netbox at the home is never asked for.
 - **Risk to a solution:** Must not read Netbox custody as truth after any failed swap; a design touching swap failure must reverse the remote mapping or move custody to match.
 
+### ISS-SERVICE-46 · The apps tell the CSP and Technician a failed swap was escalated to Wiom ops; nothing is · Critical · confirmed · step 06-netbox-swap
+- **Symptom:** On a failed swap both apps show "Something went wrong / The swap could not be completed. It has been escalated to the Wiom ops team." with only a Close button. The same screen shows when the confirm call itself fails, even after a network timeout where the server went on with the swap.
+- **Cause:** The copy is a bundled label in both apps. On the server, Support Resolution OS's swap-failed handler clears the swap fields, logs "flagged for ops" and counts a metric; nothing else consumes the failure, no task, push or hand-off is created, and the restore task stays with the CSP. The drilldown then shows the ordinary Resolve state, with no word of the failure.
+- **Effect:** A CSP or Technician who believes the app stops working the case; the customer hears nothing; the case reaches nobody while the deadline runs and the CSP is scored on it.
+- **Risk to a solution:** Must not rely on the apps' account of who holds a failed swap; a design that promises an ops hand-off must build it, or change the copy.
+
 ## High
 
 ### ISS-SERVICE-43 · Resolve has no server-side swap lock · High · confirmed · step 06-netbox-swap
@@ -158,6 +164,30 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Effect:** Customers are promised days they do not get; which path runs in prod is UNKNOWN.
 - **Risk to a solution:** Must not count on today's compensation reaching the customer.
 
+### ISS-SERVICE-47 · The swap screens stop checking after the first miss · High · confirmed · step 06-netbox-swap
+- **Symptom:** After the first liveness miss both apps show "Swap not verified" for good. A verification at 15 minutes, or the automatic override at 20, never reaches the screen; a retry or self-attest on the committed swap is refused, and the app loops between "Done from my side" and "Couldn't swap the device right now".
+- **Cause:** The apps' polling loop ends on the first not-confirmed or no-data result and the not-verified screen never polls again. A refused retry silently swaps the button to self-attest; Asset Custody OS accepts self-attest only on a provisional swap with three missed checks. The apps' own self-attest timer counts 20 minutes from the first miss (about 30 minutes after the swap), always after the server's 20-minute override.
+- **Effect:** Technicians are pushed to self-attest swaps that already verified or committed, or give up on a task already resolved; commit reasons stop reflecting what the Technician did.
+- **Risk to a solution:** Must not read self-attest or override shares as Technician behaviour without this.
+
+### ISS-SERVICE-48 · The Technician's Resolve shows a money promise no code keeps · High · needs prod data · step 04-resolve-and-close
+- **Symptom:** On every Resolve tap, whatever the server answers, the Technician's app shows a hard-coded screen: the lottery is paused, a fixed monthly amount will be credited "on 1st June and 1st July", and "You'll get ₹20 for every task completed within the defined time".
+- **Cause:** The screen opens on tap, before the request returns; nothing in the platform code read computes a per-task Technician credit, and the gateway's Technician wallet credit route has no caller. The dates have passed.
+- **Effect:** Technicians are told each Resolve earns ₹20, which rewards fast Resolve taps (ISS-SERVICE-01) whether or not anything is paid.
+- **Risk to a solution:** Must establish whether any payment exists before designing Technician incentives.
+
+### ISS-SERVICE-49 · The swap success screen says the new Netbox is live and asks for a Resolve already done · High · confirmed · step 06-netbox-swap
+- **Symptom:** After any commit the app reaches, the success screen reads "NetBox swapped! The new NetBox is live. Now resolve the service ticket." with a button "Open service ticket", including after a self-attest with no proof.
+- **Cause:** Bundled copy; Support Resolution OS resolves the task itself on commit, and the CSP app's button goes to the home feed. In the Technician's app, going back lands on a stale drilldown whose Resolve is refused silently, followed by the celebration screen.
+- **Effect:** Actors believe an unverified Netbox works and repeat a close that already happened.
+- **Risk to a solution:** Note it when reading what Technicians believe after a swap.
+
+### ISS-SERVICE-50 · Every Kapture closure tells the CSP "Customer says internet is working" · High · confirmed · step 04-resolve-and-close
+- **Symptom:** When a Wiom CX user closes a record in Kapture, the CSP's card reads "Customer says internet is working" and the timeline says "The customer told Wiom their internet is working again".
+- **Cause:** TAS shows this line for any agent closure; the closure carries no reason. A TAS comment records that 2.5% of Kapture closures are a customer saying it works and 59% are "ping is up, customer not called"; the copy was kept on purpose.
+- **Effect:** CSPs stop work on faults no customer confirmed fixed. In the Technician's app the card prints the raw label key instead.
+- **Risk to a solution:** Must not treat this line as customer confirmation.
+
 ### ISS-SERVICE-45 · The duplicate check can divert a new record to a queue no CSP sees · High · needs prod data · step 02-service-task-created
 - **Symptom:** A record a Wiom CX user creates in, or moves to, the CSP queue lands in the duplicate queue with a system comment; no service task or restore task is created and the customer is not told.
 - **Cause:** The legacy system's duplicate check diverts it when another OPEN record of the customer, of the same type or both internet problems, has a live task in the older task service; the intake notice is skipped on that branch.
@@ -238,6 +268,18 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Effect:** New records get no legacy task, so the duplicate check (ISS-SERVICE-45) matches only older records whose tasks remain; reports on legacy tasks miss new work.
 - **Risk to a solution:** Must not revive this path as a second work queue without removing the first.
 
+### ISS-SERVICE-51 · The restore drilldown never refreshes · Medium · confirmed · step 03-csp-works-task
+- **Symptom:** After Resolve the CSP's screen stays "System is verifying" until reopened; failed actions leave the optimistic screen ("Executor assigned", "Team member assigned") in place.
+- **Cause:** The CSP app fetches the drilldown once on open and after a successful action; the resume refresh skips restore tasks; restore pushes arrive as CleverTap notifications that refresh nothing. The app shows "Executor assigned" before it sends the calls. The Technician's app also loads once.
+- **Effect:** The screen disagrees with TAS for as long as it stays open.
+- **Risk to a solution:** Note it.
+
+### ISS-SERVICE-52 · The Technician's Resolve request may be cancelled by its own navigation · Medium · suspected · step 04-resolve-and-close
+- **Symptom:** A Technician's Resolve may never reach TAS.
+- **Cause:** The app sends the request from the drilldown's scope and navigates to the celebration screen at once, popping the drilldown, which cancels its scope; timing is UNKNOWN.
+- **Effect:** Tasks the Technician believes resolved stay open.
+- **Risk to a solution:** Confirm before trusting Technician resolve counts.
+
 ### ISS-SERVICE-44 · Quality OS cannot tell a recurrence from a new fault · Medium · confirmed · step 07-reopen-and-after
 - **Symptom:** A reopened fault is scored as a fresh task, on its own deadline.
 - **Cause:** Quality OS receives the reopen flag, lineage and lineage-root minutes on the quality signal but stores and reads none of them; its reopen column is never set. Scoring reads only each task's turnaround flag, which Support Resolution OS computes against the task's own deadline.
@@ -281,3 +323,10 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Cause:** The CSP gateway's forward carries only the CSP, the connection and the rating.
 - **Effect:** Ratings cannot be joined to a resolution.
 - **Risk to a solution:** Note it.
+
+### ISS-SERVICE-53 · Smaller false or dead copy in the restore and swap screens · Low · confirmed · step 06-netbox-swap
+- **Symptom:** The restore drilldown's contact hint in closure states reads "Installation complete"; "Technician call coming soon" shows when a member has no phone; "Connecting call..." shows before the number is fetched and failures are silent; "The new NetBox isn't online yet, or the old one is still on" (the old one is never checked); a take-back is pushed to the CSP as a delegation-overdue event; the Technician's swap asks to "open the web portal" with no portal; neither app calls the swap abandon route; gate-rejection copy names the wrong Netbox for some reasons.
+- **Cause:** Shared or stale labels and unwired code.
+- **Effect:** Small confusions.
+- **Risk to a solution:** Note it.
+

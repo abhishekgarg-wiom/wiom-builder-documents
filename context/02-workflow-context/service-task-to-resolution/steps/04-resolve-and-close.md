@@ -79,7 +79,8 @@ Actions:
 Business branches:
 - **Kapture closure** → Kapture: resolve ([01-actions.md](../01-actions.md#wiom-cx-user)). The legacy record turns
   RESOLVED and the customer is told. The service task resolves at the agent's closing time only if the newer record
-  service sends the closure; the CSP's card then reads "Customer says internet is working".
+  service sends the closure; the CSP's card then reads "Customer says internet is working" for every agent closure,
+  though most are closed without asking the customer.
 - **Connection ended** → every open service task on the connection gets an unresolvable signal; its assignment
   closes and TAS cancels the restore task (the CSP's drilldown shows it as resolved).
 - **Direct-close subtypes** (television or camera, adapter, recharge expired) → TAS has a direct close with no
@@ -107,7 +108,8 @@ Business branches:
 - **Money.** No payout or charge per service task. Quality OS's resolution-timeliness, long-open and
   customer-rating metrics are three of four in the CSP's quality verdict, which sets bonus eligibility in Compensation
   OS ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)); the rating comes only after the legacy record
-  resolves ([step 7](07-reopen-and-after.md)). Customer compensation
+  resolves ([step 7](07-reopen-and-after.md)). The Technician's app tells the Technician each Resolve earns ₹20,
+  which nothing in the code read pays ([01-actions.md](../01-actions.md#technician)). Customer compensation
   follows the legacy record, not this step ([step 7](07-reopen-and-after.md)).
 
 ## 4. Levers

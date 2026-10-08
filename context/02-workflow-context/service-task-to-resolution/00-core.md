@@ -132,6 +132,7 @@ flowchart TD
 | Duplicate records or tasks for one customer | [Customer](01-actions.md#customer) | Legacy service record, Chat session, Service task | 1, 2 |
 | A problem raised never reached any CSP | [Wiom CX user](01-actions.md#wiom-cx-user) | Service task | 2, 1 |
 | The customer cannot reach whoever is coming, or numbers are exposed | [Customer](01-actions.md#customer) | Calling code, Restore task | 3, 1 |
+| A failed swap "escalated to Wiom ops" that nobody holds, or a swap that verified but still shows not verified | [Technician](01-actions.md#technician) | Netbox swap, Swap check result, Swap mirror | 6, 5 |
 | A Netbox swap stuck in progress, and the CSP cannot resolve | [CSP owner](01-actions.md#csp-owner) | Swap mirror, Netbox swap | 6 |
 | A swap committed but the new Netbox does not work, or self-attestation abuse | [CSP owner](01-actions.md#csp-owner) | Netbox swap, Swap check result | 6 |
 | The old Netbox after a swap: hand-back, loss or carry fee | [CSP owner](01-actions.md#csp-owner) | Netbox custody | 6 |
@@ -186,7 +187,10 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
    system and the IVR service check little or no identity (ISS-SERVICE-02, ISS-SERVICE-08, ISS-SERVICE-09).
 10. **Information gaps.** The customer is never told who is coming, when, or that the CSP resolved; the CSP is never
     told of an escalation, breach, reassignment or takeover, and sees a cancelled task as resolved; the
-    Wiom CX team's Kapture view shows none of the CSP-side state. [01-actions.md](01-actions.md) holds the detail.
+    Wiom CX team's Kapture view shows none of the CSP-side state. The apps also promise what no code does: a failed
+    swap "escalated to the Wiom ops team" (ISS-SERVICE-46), "Customer says internet is working" on every Kapture
+    closure, "The new NetBox is live" after an unchecked commit, ₹20 per resolved task to a Technician; and the swap
+    screens stop checking after the first miss. [01-actions.md](01-actions.md) holds the detail.
 
 ## 8. Hand-offs with other workflows
 
@@ -200,7 +204,7 @@ Only `netbox-recovery` has a folder; other rows name inventory slugs.
 | Shared | `netbox-recovery` (folder) | A committed swap sends the old Netbox to hand-back; a deactivation start fails a live swap and starts a pickup; a connection ending makes open service tasks unresolvable; both use the legacy system and Kapture | Netbox custody (Asset Custody OS); connection (Connection Lifecycle OS); legacy records | 4, 6 |
 | Shared | `task-delegation`, `threshold-attention-ladder`, `attention-ack` | Naming a member; urgent and overdue marks; unread counts | Restore task (TAS) | 3 |
 | Shared | `technician-work-delivery` | The Technician's feed and pushes for restore tasks | Restore task (TAS) | 3, 4 |
-| Out | `quality-compliance-ladder`, `bonus-qualification-window`, `earnings-cycle-payout` | Quality and breach signals feed resolution timeliness and long-open, part of the quality verdict that sets bonus eligibility | Resolution ledger (Quality OS); CSP entitlement (Compensation OS) | 4, 5 |
+| Out | `quality-compliance-ladder`, `bonus-qualification-window`, `earnings-cycle-payout` | The quality and breach signals feed resolution timeliness; long-open runs on Quality OS's own 48-hour clock from classification; the customer rating feeds the rating metric; all part of the quality verdict that sets bonus eligibility | Resolution ledger (Quality OS); CSP entitlement (Compensation OS) | 4, 5 |
 | In | `install-task-lifecycle`, `customer-acquisition-booking` | Installation defects as a class with a 24-hour deadline; no title maps to it today | Service task | 2 |
 | Out | `netbox-stock-order`, `carry-fee-accrual` | The new Netbox comes from the CSP's stock; its carry-fee state is left as it was | Netbox custody | 6 |
 | In | `csp-exit-journey`, `platform-initiated-exit` | An exiting CSP gets no new restore task (TAS keeps the exit list in memory) | Restore task (TAS) | 2 |

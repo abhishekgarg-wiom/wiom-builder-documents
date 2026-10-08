@@ -92,8 +92,8 @@ Business branches:
 - **What the CSP sees.** An unread bump only; no push for escalation, breach, reassignment, takeover or
   cancellation. After auto-reassignment the card line reads "Reassigned" ("given to someone else") though nobody
   else holds it, and the drilldown reads "Issue resolved".
-- **Money.** None directly. Breached tasks count against the CSP's resolution timeliness and long-open metrics in
-  Quality OS.
+- **Money.** None directly. Breached tasks count against the CSP's resolution timeliness in Quality OS; long-open
+  runs on Quality OS's own clock ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)).
 
 ## 4. Levers
 

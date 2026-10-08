@@ -46,7 +46,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 
 | Folder | State | Current or last agent (id) | Output | Last commit | Tokens so far |
 |---|---|---|---|---|---|
-| service-task-to-resolution | R2 FAILED → FIXING pass 3 (running) | Author a52850d64e6efbf62 (resumed) | r2: 1/1/4 (majors fell 3→1); fix message `prompts/fix3-service-task-to-resolution.md` incl. app-promise sweep | a543a8d | 3.0M |
+| service-task-to-resolution | R2 fixed → R3 | Author a52850d64e6efbf62 (kept) | fix pass 3: all 6 leads fixed; app-promise sweep added ISS-46 to 53 | (this commit) | 3.4M |
 | booking-to-install | FIXED (checker) → R1 | Author a4ea6ee0ffec022b4 (kept) | fix pass 1: main path rebuilt on live groups; 23 of 24 leads fixed, 1 partly; ISS-54 (Critical); ISS-17, 19 → High | (this commit) | 1.5M |
 | recharge-to-isp-renewal | R2 FAILED → FIXING pass 3 (running) | Author a1208877676625f71 (resumed) | r2: 1/3/3 (majors rose 1→3: one round without a fall); fix message `prompts/fix3-recharge-to-isp-renewal.md` incl. app sweep | 59a8198 | 2.9M |
 
@@ -57,6 +57,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
 | 2026-10-08 | Phase 1: all three scouts done; scout notes written. Owner term rulings Q1–Q4 recorded. |
+| 2026-10-08 | service fix pass 3 done: lint 0, scope clean; sweep found 7 more broken app promises (ISS-46 to 53). Round 3 next. |
 | 2026-10-08 | recharge round 2: 1 critical / 3 major / 3 minor — not passed (portal run marked SUCCESS with nothing renewed and paid, orchestrator confirmed). Majors rose 1→3; if round 3 also doesn't fall, stop rule ends this folder. Fix pass 3 sent with app sweep. |
 | 2026-10-08 | service round 2: 1 critical / 1 major / 4 minor — not passed (failed swap says 'escalated to the Wiom ops team' but nothing escalates; orchestrator confirmed). Majors fell 3→1, so continue. Fix pass 3 sent with a sweep of every app promise. |
 | 2026-10-08 | recharge fix pass 2 done: lint 0, scope clean. Small note pass sent (I11 wording). Round 2 problem author launched in parallel. |
