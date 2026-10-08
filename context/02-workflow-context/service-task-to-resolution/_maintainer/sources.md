@@ -187,3 +187,13 @@ directly.
 - Same-record guard counts REDIRECTED as live: `ComplaintServiceImpl.java:270-280`; `SRS/domain/model/TicketTitleChangeGuards.java:25-32`.
 - Change-member sequence: `wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/HomeViewModel.kt:2665-2673, 2780-2806`.
 - Connection: `CLJ/domain/service/ConnectionStateMachine.java:18-63`; custody reconfirm deactivates only with a connection `CLJ/application/impl/InboundEventProcessingServiceImpl.java:1506-1552`; deactivation-complete subscribed (`csp-os-yaml/services/csp-connection-lifecycle-service/src/main/resources/application.yml:121`) with no sender in the snapshot.
+
+## Fix pass 2 (2026-10-08)
+- Quality OS ignores reopen and lineage (ISS-SERVICE-44): `csp-os-yaml/services/csp-quality-service/src/main/java/io/wiom/csp/quality/application/impl/InboundEventProcessingServiceImpl.java:119-160`; `.../infrastructure/persistence/ComplaintResolutionLedgerEntity.java:75-76` (column never set); `.../domain/event/inbound/ComplaintResolutionSignal.java:28-30`; `SRS/domain/model/WithinTatGuard.java:21-33`.
+- Dormant verification path: `SRS/application/impl/ComplaintTaskServiceImpl.java:114-155`; `SRS/application/impl/VerificationServiceImpl.java:125-190` (telemetry stub, log-only prompt), `:197-275` (timeout resolves, customer unverified); `EventBridgeTaskScheduler.java:25-29`; defaults `SupportResolutionParameters.java:78-81`.
+- Duplicate check (ISS-SERVICE-45): `TSN/Controllers/v1/KaptureTicketController.cs:754-795, 1016-1060`; `TSN/Services/TicketService.cs:2592-2638` (open records; legacy task status 2 or 3 counts as not live).
+- Direct reopen default source: `tickets-service-net/i2e1-tickets/Tickets/Models/ReopenTicketRequest.cs:8`; `CustomerApp-KOTLIN/core/network/src/main/java/com/wiom/core/network/TicketApiService.kt:15-18`; window `TSN/Services/TicketService.cs:1388-1397`.
+- Repeat count in compensation: `CJ/service/impl/TicketService.java:96-125, 208-249`.
+- First response built at both ends: `TAS/application/impl/RestoreCandidateServiceImpl.java:210-222`; `TASR/application.yml:634`; `SRSR/application.yml:128`; `SRS/application/impl/InboundEventProcessingServiceImpl.java:465-498`.
+- Reassigned card line: `TAS/domain/model/ReasonCode.java:28`; `wiom-csp-app/app/src/main/assets/restore_labels_v1.0_hi_en.json:602-604`.
+- Customer turnaround time not restarted on reopen: `TSN/Utilities/Utils.cs:415-506`; `TSN/Services/TicketService.cs:1360-1470, 2855-2921`.

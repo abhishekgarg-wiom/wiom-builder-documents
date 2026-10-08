@@ -71,7 +71,7 @@ Business branches:
 - **CSP resolved, legacy record still OPEN** → no rating link and no "resolved" message; a new chat report finds the
   open record and shows it, so the customer cannot raise a new one ([step 1](01-problem-raised.md)).
 - **Reopen after 48 hours from chat** → refused with a message; the customer must raise a new problem.
-- **Direct reopen button** → no source sent, so no window; any age of record reopens.
+- **Direct reopen button** → sends no source; the legacy system's default source carries the same 48-hour window.
 - **Customer recharges** → an older recharge event closes open records of the type; other workflows.
 
 ## 3. Rules, timers and money
@@ -87,10 +87,13 @@ Business branches:
   of the quality verdict that sets bonus eligibility.
 - **Compensation.** On a service-type record resolving, the customer backend matches the hours from creation to
   resolution against the resolution buckets (database data) and sends an apology quoting extra internet hours, and
-  can issue a coupon. Its plan-extension call is commented out, so it adds no days. The legacy system has its own
+  can issue a coupon. It counts the customer's service-type records in the current plan cycle: one record picks the
+  single-record buckets, more than one the repeat buckets, and the count also decides whether another apology coupon
+  is given. Its plan-extension call is commented out, so it adds no days. The legacy system has its own
   extension path, for a single record in the plan cycle and under 29 days in total; which path runs in prod is
   UNKNOWN. Either follows the legacy record, not the service task.
-- **Quality.** The resolved task's ledger row stays; a reopen adds a new row with the reopen flag.
+- **Quality.** Each service task, reopens included, gets its own ledger row scored only on its own turnaround flag;
+  Quality OS ignores the reopen flag and lineage ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)).
 
 ## 4. Levers
 
@@ -112,7 +115,8 @@ Business branches:
   Quality OS, Support Resolution OS, the message orchestrator.
 - **Other workflows:** recharge (closes open records; entitlement extension belongs with customer access, which no
   service-task code calls). Full list: core §8.
-- **Precedents.** The Netbox recovery folder's legacy pickup record has the same reopen-in-Kapture path.
+- **Precedents.** The Netbox recovery folder's legacy pickup record has the same reopen-in-Kapture path. The customer backend's per-plan-cycle
+  count of service-type records is the only repeat-fault count in the code read.
 
 ## 6. Design hazards
 

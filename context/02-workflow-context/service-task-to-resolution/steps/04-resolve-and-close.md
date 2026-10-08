@@ -85,8 +85,11 @@ Business branches:
 - **Direct-close subtypes** (television or camera, adapter, recharge expired) → TAS has a direct close with no
   check, and an unresolved close with a reason; no live app sends either, so these subtypes resolve through Resolve
   like the rest. Quality OS excludes them from scoring.
-- **Customer verification** → the route that waits for the customer has no caller; a restore task sent down the
-  customer path sticks in AWAITING_VERIFICATION until an outside event.
+- **Customer verification** → the route that waits for the customer has no caller, and what sits behind it is not
+  a working loop: the telemetry step always records inconclusive, the customer prompt is only a log line, silence
+  resolves the task, and its timers need the task scheduler that also runs tier 0
+  ([02-lifecycles.md](../02-lifecycles.md#service-task)). A restore task sent down the customer path sticks in
+  AWAITING_VERIFICATION until an outside event.
 - **A swap is in progress** → the apps offer "continue swap" instead of Resolve, and the swap's commit closes the task;
   the server itself accepts a Resolve mid-swap → [step 6](06-netbox-swap.md).
 

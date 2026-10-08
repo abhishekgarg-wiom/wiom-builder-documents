@@ -106,7 +106,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-SERVICE-15 · The customer verification path is dead · High · confirmed · step 04-resolve-and-close
 - **Symptom:** No service task ever waits for the customer to confirm; a restore task that asks for customer verification sticks in AWAITING_VERIFICATION.
-- **Cause:** Nothing in the code read calls Support Resolution OS's task-resolution route (which sets PENDING_VERIFICATION) or its verification-response route. TAS calls two routes that do not exist (customer verification and complaint resolution under the complaint path) and swallows the error. Customer denial, its escalation and tier 2 are therefore unreachable.
+- **Cause:** Nothing in the code read calls Support Resolution OS's task-resolution route (which sets PENDING_VERIFICATION) or its verification-response route. TAS calls two routes that do not exist (customer verification and complaint resolution under the complaint path) and swallows the error. Customer denial, its escalation and tier 2 are therefore unreachable. The path behind it is not a working loop: the telemetry step is a stub that always records inconclusive, the customer prompt is a log line, the customer-verification timeout resolves the task as customer unverified, and both timers ride the task scheduler that also runs tier 0.
 - **Effect:** The customer is never asked whether the internet works; a restore task sent down the customer path leaves AWAITING_VERIFICATION only on an outside event.
 - **Risk to a solution:** A design that adds customer confirmation must build the caller and the route, not assume either exists.
 
@@ -158,6 +158,12 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Effect:** Customers are promised days they do not get; which path runs in prod is UNKNOWN.
 - **Risk to a solution:** Must not count on today's compensation reaching the customer.
 
+### ISS-SERVICE-45 · The duplicate check can divert a new record to a queue no CSP sees · High · needs prod data · step 02-service-task-created
+- **Symptom:** A record a Wiom CX user creates in, or moves to, the CSP queue lands in the duplicate queue with a system comment; no service task or restore task is created and the customer is not told.
+- **Cause:** The legacy system's duplicate check diverts it when another OPEN record of the customer, of the same type or both internet problems, has a live task in the older task service; the intake notice is skipped on that branch.
+- **Effect:** A fresh record for a fault the CSP already resolved (legacy record still OPEN) can reach nobody, if that older record still has a live legacy task. Whether it does is UNKNOWN: the older task service now creates no tasks (ISS-SERVICE-35).
+- **Risk to a solution:** Must not tell Wiom CX users to raise a fresh record for a recurrence without settling this.
+
 ## Medium
 
 ### ISS-SERVICE-24 · Swap commit leaves carry-fee state and audit unwritten · Medium · confirmed · step 06-netbox-swap
@@ -191,7 +197,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Risk to a solution:** Do not rely on the replacement fields.
 
 ### ISS-SERVICE-29 · Reopens reach Support Resolution OS for every record type and as call centre · Medium · confirmed · step 07-reopen-and-after
-- **Symptom:** Any reopened legacy record, of any type and assignee, opens a new service task; chat reopens are recorded as call-centre intake. The customer app's direct reopen sends no source, so the 48-hour window never applies to it.
+- **Symptom:** Any reopened legacy record, of any type and assignee, opens a new service task; chat reopens are recorded as call-centre intake. Kapture reopens have no age window; the customer app's direct reopen sends no source and gets the default source's 48-hour window.
 - **Cause:** The legacy system's reopen notifier has no eligibility gate and fixes the channel; the window check runs only for two named sources.
 - **Effect:** Old or non-CSP records can come back as restore tasks; channel reports are wrong.
 - **Risk to a solution:** Account for it when counting reopens.
@@ -229,8 +235,14 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 ### ISS-SERVICE-35 · The legacy partner-task path is a no-op · Medium · confirmed · step 02-service-task-created
 - **Symptom:** The legacy system still sends create, reopen, assign and resolve messages to the older task service.
 - **Cause:** The installation service returns success without creating anything, and its queue handlers are commented out.
-- **Effect:** Duplicate-record checks that look for a legacy task never match; any report on legacy tasks is empty.
+- **Effect:** New records get no legacy task, so the duplicate check (ISS-SERVICE-45) matches only older records whose tasks remain; reports on legacy tasks miss new work.
 - **Risk to a solution:** Must not revive this path as a second work queue without removing the first.
+
+### ISS-SERVICE-44 · Quality OS cannot tell a recurrence from a new fault · Medium · confirmed · step 07-reopen-and-after
+- **Symptom:** A reopened fault is scored as a fresh task, on its own deadline.
+- **Cause:** Quality OS receives the reopen flag, lineage and lineage-root minutes on the quality signal but stores and reads none of them; its reopen column is never set. Scoring reads only each task's turnaround flag, which Support Resolution OS computes against the task's own deadline.
+- **Effect:** A CSP that resolves without fixing scores within turnaround time on the first task and gets a fresh deadline on the reopen.
+- **Risk to a solution:** A quality rule on recurrences is a new Quality OS build, not a setting.
 
 ## Low
 

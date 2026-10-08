@@ -67,6 +67,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | reclassify to the platform | CSP, with evidence | Moves the case to the platform; no caller in the code read | `/reclassify`; `COMPLAINT_RECLASSIFIED_TO_PLATFORM` |
 | Kapture closure | Wiom CX user, through the newer record service | Resolves the service task at the agent's closing time | `KAPTURE_TICKET_CLOSED`; actor `CC_AGENT` |
 | title change | Wiom CX user, through the newer record service | Re-classifies, revives or creates a service task from a new title | `TICKET_TITLE_CHANGED` |
+| duplicate check, duplicate queue | Legacy system | Diverts a new record in the CSP queue when another open record of the customer has a live legacy task; no intake notice | `checkIfPartnerTicketAlreadyOpen`; queue `DPT` |
 | card retirement | Support Resolution OS | Asks TAS to close a card whose service task already ended; TAS does not subscribe | `SRS_CARD_RETIREMENT_REQUESTED` |
 | connection ended | Connection Lifecycle OS | Makes open service tasks unresolvable | `CL_CONNECTION_DEACTIVATED`; reason `CONNECTION_INACTIVE` |
 | deactivation started | Connection Lifecycle OS | Fails a live swap before custody moves | `CL_DEACTIVATION_INITIATED` |

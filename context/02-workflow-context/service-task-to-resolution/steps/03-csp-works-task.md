@@ -82,7 +82,8 @@ Business branches:
   checks no role. An Admin who resolves is recorded as "other".
 - **What first response means.** TAS counts the first action from PENDING_ACCEPTANCE (accept, name a member,
   Resolve), but never sends it out, so Support Resolution OS keeps the service task ASSIGNED and its first-response
-  timer counts as if nothing happened.
+  timer counts as if nothing happened. Both ends are built (TAS declares the event, Support Resolution OS subscribes,
+  stamps it and skips tier 0 on it); only TAS's outbox listener for it is missing.
 - **Urgency.** TAS marks URGENT at the deadline less the urgent buffer and OVERDUE at the deadline plus the grace
   (both env values, UNKNOWN), and never marks normal again. Nudges at 30 minutes (pending) and 15 minutes (working)
   change only the card line. Whether these timers fire in prod is UNKNOWN.

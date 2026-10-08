@@ -72,6 +72,8 @@ Business branches:
   platform branch.
 - **Reopen inside the window** → a new task linked to the earlier one; its own deadline; [step 7](07-reopen-and-after.md).
 - **Same record already live** → nothing new.
+- **Duplicate check in the legacy system** → a record a Wiom CX user puts in the CSP queue can be diverted to the
+  duplicate queue before any intake notice ([02-lifecycles.md](../02-lifecycles.md)); no service task.
 - **Title change with no task** → the newer record service creates one the same way, as call-centre intake.
 
 ## 3. Rules, timers and money

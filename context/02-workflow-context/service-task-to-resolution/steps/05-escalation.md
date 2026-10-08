@@ -90,7 +90,8 @@ Business branches:
 - **TAT breach signal.** Once per task, at the deadline, for seven class and subtype pairs with a CSP executor. It
   is the one escalation-related signal that runs in prod config.
 - **What the CSP sees.** An unread bump only; no push for escalation, breach, reassignment, takeover or
-  cancellation, and a cancelled task's drilldown reads "Issue resolved".
+  cancellation. After auto-reassignment the card line reads "Reassigned" ("given to someone else") though nobody
+  else holds it, and the drilldown reads "Issue resolved".
 - **Money.** None directly. Breached tasks count against the CSP's resolution timeliness and long-open metrics in
   Quality OS.
 

@@ -74,8 +74,8 @@ stateDiagram-v2
 | CLOSED, UNRESOLVABLE → RESOLVED | Asset Custody OS's swap committed, late | Support Resolution OS | No status guard (ISS-SERVICE-04) | A second resolved event and quality signal; the record stays RESOLVED | 6 |
 | RESOLVED → CLOSED | Delivery of the quality signal | Support Resolution OS | First delivery only | Quality OS writes the resolution ledger row (platform-executor tasks excluded) | 4 |
 | ASSIGNED, ESCALATED → UNRESOLVABLE | Delivery of an unresolvable quality signal | Support Resolution OS | Signal sent after Connection Lifecycle OS's connection deactivated, or TAS's unresolved close of a direct-close subtype with one of ten reasons | Assignment: OPEN → CLOSED_BY_ESCALATION; Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED | 4 |
-| ASSIGNED, ESCALATED → PENDING_VERIFICATION | The task-resolution route | Support Resolution OS | Nothing in the code read calls it | Arms the telemetry and customer-verification timers | none |
-| PENDING_VERIFICATION → RESOLVED | Customer confirms on the verification-response route, or the customer-verification timer | Support Resolution OS | Nothing calls the route; the timer needs the state above | Quality signal | none |
+| ASSIGNED, ESCALATED → PENDING_VERIFICATION | The task-resolution route | Support Resolution OS | Nothing in the code read calls it | Arms a telemetry timer and a customer-verification timer, both on the task scheduler that also runs tier 0 (off in prod config). The telemetry step is a stub that always records inconclusive; the customer prompt is a log line, so nothing reaches the customer | none |
+| PENDING_VERIFICATION → RESOLVED | Customer confirms on the verification-response route, or the customer-verification timer | Support Resolution OS | Nothing calls the route. With no answer the timer resolves the task, recorded as customer unverified: silence counts as resolved | Assignment: OPEN → RESOLVED; quality signal | none |
 | PENDING_VERIFICATION → ESCALATED | Customer denies on the verification-response route | Support Resolution OS | Nothing calls it; would reach tier 2, the only path to tier 2 | Tier 2 would cancel the restore task and create a platform assignment | none |
 | ASSIGNED, ESCALATED → RECLASSIFIED_TO_PLATFORM | The reclassify route, with evidence, inside the reclassification window | Support Resolution OS | Nothing in the code read calls it | Assignment: OPEN → DIAGNOSED_NOT_CSP; cancels the TAT breach timer | none |
 | RECLASSIFIED_TO_PLATFORM → ASSIGNED | Same request | Support Resolution OS | As above | Assignment: (new) → OPEN for the platform; Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED | none |
@@ -286,11 +286,18 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → OPEN | Customer app chat: create the record (through the booking service), or Wiom CX user creates in Kapture (webhook) | legacy system | The create route has no one-open-record check; Kapture records raised from the CSP side are ignored. IVR and CSP-side half-records go to the newer record service (not in the snapshot) | When assigned to the CSP queue: the intake notice to Support Resolution OS (Service task: (new) → INTAKE), a message with the turnaround time, a TAT breach check at 4 or 24 hours; the record is created in Kapture if it came from chat | 1, 2 |
+| (new) → OPEN | Customer app chat: create the record (through the booking service), or Wiom CX user creates in Kapture (webhook) | legacy system | The create route has no one-open-record check; Kapture records raised from the CSP side are ignored. IVR and CSP-side half-records go to the newer record service (not in the snapshot) | When assigned to the CSP queue: the intake notice to Support Resolution OS (Service task: (new) → INTAKE), unless the duplicate check diverts it (below); a message with the turnaround time, a TAT breach check at 4 or 24 hours; the record is created in Kapture if it came from chat | 1, 2 |
 | OPEN → RESOLVED | Wiom CX user resolves or disposes in Kapture (webhook), the agent status route, or the legacy resolve route | legacy system | The legacy resolve route has no caller in the code read; no path from Support Resolution OS | The customer gets a "resolved" message; the customer backend applies the resolution-bucket benefit for service-type records. Support Resolution OS is not told | 4 |
 | RESOLVED → CLOSED | Customer app: rate the resolution | legacy system | The rating saved first | Kapture is set completed | 7 |
 | OPEN → CLOSED | A customer recharge (an older recharge event), the call-centre queue's 2-hour auto-close, or an admin bulk close | legacy system | — | — | 7 |
-| RESOLVED, CLOSED → OPEN | Customer app chat: same issue (reopen), the direct reopen action, or Wiom CX user reopens in Kapture | legacy system | Not already OPEN; a 48-hour window from resolution applies only to the booking service's chat source and one internal source | Priority set high; Support Resolution OS gets an intake notice as call centre (Service task: (new) → INTAKE, a reopen when inside its own window); a customer message; Kapture reopened | 7 |
+| RESOLVED, CLOSED → OPEN | Customer app chat: same issue (reopen), the direct reopen action, or Wiom CX user reopens in Kapture | legacy system | Not already OPEN; a 48-hour window from resolution applies to the chat source and to the default source, which the customer app's direct reopen gets because it sends none; Kapture reopens have no window | Priority set high; Support Resolution OS gets an intake notice as call centre (Service task: (new) → INTAKE, a reopen when inside its own window); a customer message; Kapture reopened | 7 |
+
+**Duplicate check.** When a Wiom CX user creates a record in the CSP queue or moves one there, the legacy system
+first looks for another OPEN record of the customer of the same type (or both internet problems) whose legacy CSP
+task is still live in the older task service. If it finds one, it moves the new record to the duplicate queue and
+sends no intake notice: no service task and no restore task. The older task service now creates no tasks,
+so this fires only on older records whose tasks remain; whether a CSP-resolved record still has a
+live legacy task is UNKNOWN. The chat create route runs no such check.
 
 **Stays in step by:** nothing with the service task. The legacy system and Kapture sync each other by webhooks and
 updates; Support Resolution OS hears only creates and reopens from the legacy system, and closures and title
@@ -507,7 +514,8 @@ Prod config: 4 working hours for no internet and recharge done but no internet; 
 frequent disconnection, optical power out of range, television camera, adapter and recharge expired; 24 calendar
 hours for installation defects; any other subtype 4 working hours (code default). Working hours are 11:00 to 21:00
 India time, every day (code default). A reopen keeps its own deadline, but its resolution minutes count from the
-first task's intake.
+first task's intake. Quality OS reads neither: it scores each task only on its own turnaround flag, computed against
+its own deadline, and ignores the reopen flag, the lineage and those minutes, so a recurrence scores as a new fault.
 
 **Within turnaround time** (Support Resolution OS): resolved at or before the deadline. Quality OS takes it as given.
 
@@ -521,13 +529,15 @@ metrics in the CSP's quality verdict, which sets bonus eligibility in Compensati
 the three direct-close subtypes are excluded from the first two.
 
 **Customer-facing turnaround time** (legacy system): 4 hours for service-type records, 24 for others-type (code), shown to the
-customer and checked once for the TAT breach message. It is not the service task's deadline.
+customer and checked once for the TAT breach message. A reopen neither restarts it nor schedules a new check. It is
+not the service task's deadline.
 
 | Clock | Owner | Runs from | Moves | Value |
 |---|---|---|---|---|
 | First-response timer (tier 0) | Support Resolution OS | Classification | Service task: ASSIGNED → ESCALATED | First-response window, env; code default 4 hours; needs the task scheduler (off in prod config) |
 | Deadline timer (tier 1) | Support Resolution OS | Fires at the deadline | Service task: ASSIGNED, ESCALATED → ESCALATED | As the deadline; same scheduler |
 | Hand-off timer | Support Resolution OS | Each escalation | Service task: ESCALATED → ASSIGNED | Hand-off window, env; code default 2 hours; limit code default 3 |
+| Telemetry and customer-verification timers | Support Resolution OS | Service task: ASSIGNED, ESCALATED → PENDING_VERIFICATION | Service task: PENDING_VERIFICATION → RESOLVED on silence | Env (code defaults 24 and 48 hours); task scheduler; no caller reaches them |
 | TAT breach timer | Support Resolution OS | Classification, seven class and subtype pairs, CSP executor | No state; a breach signal to Quality OS | The deadline; callback scheduler on in prod config |
 | De-duplication window | Support Resolution OS | Earlier intake | Skips field intake only | Env; code default 24 hours |
 | Reopen window | Support Resolution OS | Earlier resolution | Links a reopen | 48 hours, prod config |
