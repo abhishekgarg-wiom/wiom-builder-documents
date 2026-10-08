@@ -54,7 +54,8 @@ def source_files():
 
 
 def package_snapshot():
-    return {str(p.relative_to(ROOT)): digest(p) for p in source_files()}
+    # The manifest is shared with Linux CI; Windows separators must not rewrite it.
+    return dict(sorted((p.relative_to(ROOT).as_posix(), digest(p)) for p in source_files()))
 
 
 def refresh():

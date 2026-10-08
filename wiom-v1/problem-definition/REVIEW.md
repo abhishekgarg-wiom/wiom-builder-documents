@@ -18,6 +18,22 @@ Unknowns may be recorded explicitly; do not fabricate completeness. Targets prop
 
 A short system-leverage assessment may identify mechanisms and candidate points, supporting evidence and uncertainty, or explain why not useful. Never turn a Meadows number into a grade. Problem importance, framing quality and potential intervention leverage are distinct.
 
+## Completion check before handoff
+
+Check the actual brief against every question above before presenting a completed draft or revised handoff. In the private review record, point each requirement to the passage that answers it, or to an explicit unresolved dependency. Judge meaning, not headings or field count. Repair omissions before delivery; do not hand the user fragments from several revisions to assemble.
+
+For success measures, a reader must be able to reconstruct:
+
+- The outcome that counts as success and its operational definition: unit, population, numerator/denominator or equivalent computation, material inclusions/exclusions and treatment of failures.
+- The baseline and its source/date/cohort, distinguishing historical context from a current comparable baseline; the observation/maturity window and comparison basis.
+- The target's status (agreed, proposed or unset), what decision/evidence would support a success claim, and relevant guardrails. Do not invent a target, universal threshold or experimental result.
+- The real data source if known, or a concrete proposed measurement route if it is not; name the missing event/definition/access and the role or known owner needed to resolve it. A proposed role is not an accepted assignment, and an unverified table/API is not an existing source.
+- Why each candidate leading indicator could predict the outcome, what its measurement actually captures, and the limits of that relationship. Activity, contact, useful interaction and final outcome must not silently become interchangeable.
+
+For each consequential unknown, state what is missing, how it can be resolved, who can resolve it (role acceptable when identity is unknown), and which decision it blocks. Unknown numeric values do not by themselves prevent a useful draft or exploration. For example, an unset target can remain explicit while the measure and route are defined; it prevents claiming target achievement, not writing the brief.
+
+Deliver one self-contained revision with a short readiness statement: what is supported now, what remains conditional, and submission/approval status. This is an author check within the existing workflow, not a new human approval gate or compulsory document template. A reviewer tests the same questions against the artifact, not the author's assurance that a check passed. Structural tooling can detect missing fields; it cannot certify causal reasoning or measurement usefulness.
+
 ## Review decision
 
 The reviewer checks: is this a worthwhile, evidenced problem within the mandate; can a designer act on the brief; are uncertainty, measures and boundaries honest and usable? Evaluate the reasoning, not field count or wording conformity. No compulsory solution or proven root cause is required when the uncertainty can responsibly be explored during conceptual design.

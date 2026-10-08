@@ -23,6 +23,10 @@ Read [agent mandate](AGENT.md), [output and review standard](REVIEW.md), [option
 
 Mukul anchors onboarding, review routing and collection of feedback. The application choice and team review location are operational setup, not prerequisites for writing a brief locally. This package has not yet passed a fresh-user application trial.
 
+## Enforcement limits
+
+The completion check is an instruction to the author, not a runtime validator. A file-reading application can still fail to follow it. For a managed application that must prevent omitted requirements, enforce a structured output contract at the application's handoff boundary: each review requirement must contain substantive content or an explicit unresolved dependency with a resolution route and blocked decision. Reject incomplete output before marking it ready; preserve the readable brief as the user-facing result. A schema can check presence, types and status consistency, but semantic review is still needed to catch wrong metrics, invented sources and unsupported causal claims. This package does not implement that host integration or guarantee error-free outputs.
+
 ## Validate before launch
 
-Mukul: use [VALIDATION.md](VALIDATION.md) for nine cases and the isolated designer replay. Confirm the supported application, permitted context/evidence access, private review location and an available approver. Then run one fresh-user trial with a real concern. Record findings using REVIEW.md; document completeness alone is not dependable team use.
+Mukul: use [VALIDATION.md](VALIDATION.md) for ten cases, including the isolated designer replay and two variants of the measurement-completeness regression. Confirm the supported application, permitted context/evidence access, private review location and an available approver. Then run one fresh-user trial with a real concern. Record findings using REVIEW.md; document completeness alone is not dependable team use.

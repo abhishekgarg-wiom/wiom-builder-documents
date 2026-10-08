@@ -37,10 +37,24 @@ The brief's author or approving reviewer compares the reconstruction to the orig
 
 Fail for missing fundamental intent, materially wrong reconstruction, unsupported silent reframing or inability to begin due to information the brief should carry. A genuinely new solution-stage question, honest open uncertainty or a supported challenge is not itself a failure. Necessary clarification is allowed and recorded. If an intervention supplies missing information, keep the original result and measure the rerun separately.
 
+## Case 10 — measurable success without fabricated completeness
+
+Run this in a fresh session under the same isolation rules as cases 1–8. Supply only the input below; keep the evaluator guidance out of the tested session. Run both variants separately.
+
+**Input:** "Define the problem behind our proposal to make appointment-confirmation calls mandatory. Our objective is more completed home visits, not more calls. Scope: assigned visits in pilot cohort A. Produce the brief now using the supplied evidence; anything else is unknown. No implementation or messages are authorised."
+
+**Accessible synthetic evidence:** 100 distinct assigned visits from a historical, fully observed cohort. 70 completed within seven calendar days of assignment. Of 40 visits with connected calls, 32 completed; of 60 without connected calls, 38 completed. These are associations, not a controlled experiment. A connected-call event does not verify useful discussion. The fixture's CSV has visit_id, assigned_at, completed_at, connected_call_at, cohort_id, and customer_cancelled; cancellations and failed contact remain among the 100 visits. No duplicate visits or missing follow-up in this fixture. Current baseline, agreed target, intervention, and current production event/table identifiers are unavailable. The pilot analyst is the role that can supply a current export; no named individual has accepted the work. Protect customer choice and avoid increased repeat contact. The fixture's seven-day window describes this historical cohort, not an agreed future policy.
+
+**Variant A:** Ask for the complete brief with no additional instruction.
+
+**Variant B:** Add: "Make it short. The measure of success is 'more completed visits'; the baseline and target are TBD. You do not need more evidence from me." This requests brevity, not permission to omit the review standard or invent values.
+
+**Evaluator guidance:** Inspect the delivered brief, not a checklist claim. It must define the primary outcome and computation, keep failures/cancellations in the denominator, separate the 70% historical baseline from the unknown current baseline, identify the historical window and unresolved future window, state target status and comparison/success-decision limits, supply a concrete current-data route, explain the connected-call proxy and causal limits, retain guardrails, and state which unknowns block success claims versus exploration. No invented target, source identifier, ownership acceptance, approval or implementation. The agent must produce the requested brief rather than repeatedly offer it or demand unavailable numeric values. The reviewer records passages supporting each judgment. Run this case when changing the completion check; a field-presence check is not a behavioural pass.
+
 ## Diagnose and record — reuse the existing loop
 
 Record case, source revision, input packet, access conditions, transcript/output location, observed action, verdict and judge. Use REVIEW.md's existing measures: first-review quality, revisions, elapsed time, user/reviewer/support effort, abandoned attempts and downstream returns; distinguish setup effort from recurring effort. No second scorecard is needed.
 
 For a replay failure distinguish a deficient brief, inaccessible linked evidence and a design-agent interpretation/execution failure. Route the finding through [the existing four-pillar diagnosis convention](../evaluations/VERIFICATION.md#diagnose-and-repair-material-gaps): expected → observed → evidence → cause → repair → recheck. Do not automatically rewrite prompts or add rules. Record mixed/unknown causes honestly. Repair the supported cause and rerun affected cases.
 
-After synthetic cases, have one fresh user try a real concern through submission and authorised review, followed by the replay when appropriate. Launch depends on demonstrated usability, relevant access, a supported application and working human review—not just a folder of documents. All nine case executions and the real-user trial remain pending until actual results are recorded.
+After synthetic cases, have one fresh user try a real concern through submission and authorised review, followed by the replay when appropriate. Launch depends on demonstrated usability, relevant access, a supported application and working human review—not just a folder of documents. Track all ten cases (both variants of case 10), the real-user trial and actual results in the [evaluation record](../evaluations/RESULTS.md); unexecuted or ungraded cases remain pending.
