@@ -95,9 +95,9 @@ Business branches:
 - **The customer picks a different date** from the CSP's. The choice is narrow: the date page offers the CSP's
   proposed date (or today, if that has passed) up to tomorrow (today plus planning days 0 plus buffer days 1,
   code default), and only the proposed date when it lies beyond that. The CSP can propose only today or tomorrow, so
-  a "tomorrow" proposal shows one date and a "today" proposal shows two. Whatever the customer accepts, TAS stores as
-  the confirmed date and anchors the install deadline on it; nothing compares it with the CSP's proposal or asks the
-  CSP.
+  a "tomorrow" proposal shows one date and a "today" proposal shows two. While the task waits for this confirmation,
+  TAS stores whatever the customer accepts as the confirmed date and anchors the install deadline on it; nothing
+  compares it with the CSP's proposal or asks the CSP.
 - **The CSP changes a confirmed date** (main or legacy path, before arrival, one change, to a day from tomorrow to 3
   days after the current date; the app offers the three days after the current date): the date and deadline move;
   no state changes. The customer gets a date-changed chat message with the new date (booking service setting, on by
@@ -118,8 +118,12 @@ Business branches:
 
 ## 3. Rules, timers and money
 
-- **TAS's confirmed date is the customer's.** Whichever date the customer last accepted, TAS stores it and anchors
-  the install deadline and badges on it; the booking service keeps its own copy, and a breach moves only the booking's.
+- **TAS takes the customer's date once.** TAS applies a slot confirmation only while the task has no confirmed date
+  (AWAITING_CUSTOMER_SLOT_CONFIRMATION, AWAITING_SLOT_PROPOSAL, AWAITING_CUSTOMER_SCHEDULE); later it logs the message
+  and keeps its own date. The booking service applies every accept with no status check, writes the new date and moves
+  Booking status back to CUSTOMER_SLOT_CONFIRMED, even from INSTALLATION_ROHIT_ASSIGNED. So a later re-pick leaves two
+  dates: the customer's and the booking's breach timers on the new one, TAS, the CSP and the Technician on the old one
+  (ISS-BOOKING-68). A breach also moves only the booking's date.
 - **No auto-confirm exists.** TAS's confirm timeout and nudge have no handler; the booking service's auto-confirm is a
   no-op; after the last IVR try the call record reads AUTOCONFIRMED while nothing is confirmed.
 - **The install deadline** runs from the end of the confirmed day, or from task creation before a date; if the
@@ -156,6 +160,8 @@ Business branches:
 
 ## 6. Design hazards
 
+- ISS-BOOKING-68 · after a date is confirmed on the task, a customer's re-pick changes the booking's date and status but
+  not TAS's · must not treat the booking's date or Booking status as the task's.
 - ISS-BOOKING-07 · IVR's acceptance webhook and Wiom Hub's callback update confirm a date with no proof · must not
   treat an IVR or callback confirmation as the customer's act.
 - ISS-BOOKING-03 · a slot proposal or accept writes over a cancelled or later booking status · must not read the

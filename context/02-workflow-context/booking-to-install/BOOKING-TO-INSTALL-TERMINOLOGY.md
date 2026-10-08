@@ -61,7 +61,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | installation confirmed, installation signal | TAS, at the Handshake | Activates the connection; deploys the Netbox | `CUSTOMER_INSTALLATION_CONFIRMED`, `CUSTOMER_INSTALLATION_SIGNAL` |
 | Netbox not bound | Connection Lifecycle OS | Sends the connection back to REQUESTED | `BINDING_FAILURE` |
 | install outcome | TAS to Quality OS | The install's final outcome for quality | `TAS_INSTALL_TERMINAL` |
-| install verification, install seed, install payout | TAS; Recharge automation; Renewal Validator; Compensation OS | The chain that pays the CSP for an install; for listed CSPs it waits on a photo of the CSP's ISP renewal ([step 7](steps/07-handshake-and-completion.md)) | `ES_INSTALL_VERIFICATION_REQUESTED`; gate reference `INSTALL:<task>`; `RECHARGE_CONFIRMED`; `BASE_PAYOUT_CREDIT` |
+| install verification, install seed, ISP renewal confirmed, install payout | TAS; Recharge automation; Renewal Validator; Compensation OS | The chain that pays the CSP for an install: the seed asks the Renewal Validator to open the first ISP renewal window, which it confirms; for listed CSPs it waits on a photo of the CSP's ISP renewal ([step 7](steps/07-handshake-and-completion.md)) | `ES_INSTALL_VERIFICATION_REQUESTED`; window reference `INSTALL:<task>`; `RECHARGE_CONFIRMED`; `BASE_PAYOUT_CREDIT` |
 | installed stage | Booking service | Announces "installed", sent even on a wrong code | `VERIFY_HAPPY_CODE_DONE` |
 | IVR answers | Customer | Press 1 to accept, 2 for another try, 9 for a callback | `CUSTOMER_HANDSHAKE_COMPLETED`; `YES`, `NO`, `RESCHEDULE` |
 | request trigger for the live groups | Booking service | Sends the connection request once the status reads CUSTOMER_SLOT_CONFIRMED and an address exists, once only | `triggerJGroupAllocationIfReady`, latch `g2_triggered_time` |
@@ -86,7 +86,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | Booking refund timer | Booking service | The stage that last armed a retired refund timer | `booking_state` |
 | Customer booking state | Booking service | What the customer is told | `lifecycle_state` |
 | ranked CSP list | Booking service, from Genie serviceability | The CSPs the connection request offers, from the promise call | `/get-promise`, `/predict` |
-| extra internet days | Booking service | The free first plan for the deposit group when no plan is set: 14 days (code default) | plan `15593` |
+| extra internet days | Booking service; customer backend | The free first plan given without a plan purchase: the deposit group's 14 days (code default) when no plan is set, and the ungrouped bookings' first activation plan for the location. Every other group's first plan is the plan it paid for | plan `15593` |
 | group E first plan | Booking service | 2 days, priced at the booking fee, when no plan is set | plan `15591` |
 | total paid | Booking service | Booking payment plus deposit plus first-plan amount, quoted at closure | — |
 | commission display | CSP gateway | The install payout amount the CSP app shows | `commission_display`; ₹750 fallback `payout_amount_paise` |
@@ -104,6 +104,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | `RECHARGE` in SLOT_CONFIRMED_RECHARGE_PENDING | Held until any qualifying payment, not only a first plan | date held for payment |
 | `CONNECTION_ACTIVE` (install task) | The CSP rated the customer; not the same as Connection: ACTIVE | Install task: CONNECTION_ACTIVE |
 | "booking confirmed" message | Sent when the CSP side gets the booking, not the canonical Confirm | booking sent to the CSP side |
+| `RECHARGE_CONFIRMED` (Renewal Validator) | The CSP's ISP renewal for the connection confirmed; here the first ISP renewal window at install. Not a customer recharge | ISP renewal confirmed |
 | `CUSTOMER_SLOT_CONFIRMED` (Booking status) | For the plan-at-booking and pay-at-install groups, written at payment before any date exists | CUSTOMER_SLOT_CONFIRMED, saying whether a date exists |
 | `NETBOX_CONFIGURED` | The first plan is active | first plan active |
 | `DEVICE_ALLOTED` | The customer account exists and the Netbox is mapped | account created |
@@ -120,5 +121,5 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | booking group | The variant a booking runs: who picks the install date, what the customer pays when, and the first plan. Each booking carries one; it can change before install | Wiom-Operational-Terminology.md | Proposed 2026-10-08 |
 | Handshake code | The 4-digit code the customer reads to the Technician to complete the install Handshake; the apps call it the happy code | Wiom-Operational-Terminology.md | Proposed 2026-10-08 (owner ruled the Handshake; the code's name is open) |
 | acceptance window | The time a CSP has to act on a new allocation before it moves to another CSP | Wiom-System-Terminology.md | Proposed 2026-10-08 |
-| Payment system, legacy task service, user registry | The older payment service the apps pay through (code not in the snapshot); the older installation task service, still sending booking messages; the customer account registry. None has a System Terminology entry | Wiom-System-Terminology.md | Proposed 2026-10-08 (legacy task service also named in `netbox-recovery`) |
+| Legacy payment service, legacy task service, user registry | The older payment service the apps pay through (code not in the snapshot); the older installation task service, still sending booking messages; the customer account registry. None has a System Terminology entry | Wiom-System-Terminology.md | Proposed 2026-10-08 (legacy task service also named in `netbox-recovery`) |
 | Recharge automation | Also runs the review of the CSP's ISP-renewal photo that releases the install payout | Wiom-System-Terminology.md | Proposed 2026-10-08 |

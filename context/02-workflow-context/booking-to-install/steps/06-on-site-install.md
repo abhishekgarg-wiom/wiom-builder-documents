@@ -14,7 +14,7 @@ Workflow step 6 of 8 · Status: DRAFT · As of: 2026-10-08
 
 **Feeds it:** the arrival; the booking's group and deposit amount; the Netbox in the CSP's stock.
 
-**Owners of the truth here.** TAS owns the setup steps and whether the install-day payment is in. The payment system
+**Owners of the truth here.** TAS owns the setup steps and whether the install-day payment is in. The legacy payment service
 holds the money; the booking service records it. Asset Custody OS owns the Netbox. The customer backend owns the
 first plan once created.
 
@@ -27,7 +27,7 @@ sequenceDiagram
     participant TAS
     participant CU as Customer
     participant CAPP as Customer app
-    participant PAY as Payment system
+    participant PAY as Legacy payment service
     participant BS as Booking service
     participant ACO as Asset Custody OS
     participant CB as Customer backend
@@ -104,7 +104,7 @@ Business branches:
 ## 3. Rules, timers and money
 
 - **The customer security deposit** amount is set on the booking at booking time (the app reads it from the polygon
-  service's deposit config for the location) and paid in the customer app through the payment system. The booking
+  service's deposit config for the location) and paid in the customer app through the legacy payment service. The booking
   service stores what was paid as the deposit. At account creation it is copied to the customer backend's customer
   record, where `netbox-recovery`'s refund order later reads it.
 - **What each person sees about the deposit.** The customer: the amount on the phone, 0 when missing. The
@@ -140,7 +140,7 @@ Business branches:
 - **Why it exists:** setup, money and the first plan must all be in before the customer confirms.
 - **Depends on it:** step 7; `recharge-to-isp-renewal` (first plan); `netbox-recovery` (deposit refund, the bound
   Netbox); `earnings` (install payout, step 7).
-- **Systems touched:** Technician's app, CSP app, customer app, payment system, booking service, TAS, Asset Custody OS,
+- **Systems touched:** Technician's app, CSP app, customer app, legacy payment service, booking service, TAS, Asset Custody OS,
   customer backend, user registry, message orchestrator.
 - **Other workflows:** `install-execution-wizard`, `install-security-fee-payment`.
 
@@ -165,4 +165,4 @@ Business branches:
 - Whether customers pay before the Technician arrives, and how often that payment is lost. Settles: payment records
   joined to TAS data.
 - The live deposit amounts by location. Settles: polygon deposit config.
-- Whether the payment system refunds a deposit taken from a zero-deposit booking. Settles: its code and records.
+- Whether the legacy payment service refunds a deposit taken from a zero-deposit booking. Settles: its code and records.

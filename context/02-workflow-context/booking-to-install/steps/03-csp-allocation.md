@@ -104,10 +104,14 @@ Business branches:
   shows its accept and decline screens whenever a task reads AWAITING_CSP_ACCEPTANCE. A separate CSP app remote flag
   (default off) adds a date screen after acceptance and blocks naming a Technician before acceptance on
   customer-dated bookings.
-- **The booking read at creation** decides the task's first state and its install-day payment posture. If the
-  booking service does not answer, TAS falls back to the default deposit and no date.
+- **The booking read at creation** decides the task's first state and its install-day payment posture, and stores
+  the address line. If the booking service does not answer, TAS falls back to the default deposit and no date.
+- **The install detail also reads the booking live,** on every open: the current address fields, map pin, landmark
+  and the customer's voice note on directions. So what the customer recorded reaches every CSP and Technician, on any
+  task. The Technician's app builds the address line from the stored copy and uses the live fields only when that is
+  empty, so a changed address can show a new pin under an old line.
 - **A decline is permanent** for that connection and CSP; the same-connection limit stops a re-offer.
-- **What the CSP is told.** The area, address and date; a payout line per connection only behind a remote flag
+- **What the CSP is told.** The area, address, landmark, voice note and date; a payout line per connection only behind a remote flag
   (default off), with a ₹750 fallback; nothing about the customer's group or what the customer pays.
 - **What the customer is told.** Nothing from the CSP side until a Technician is named; delay messages from the
   booking service's own clock, which cannot see CSP work.

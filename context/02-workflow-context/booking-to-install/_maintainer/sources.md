@@ -343,3 +343,15 @@ resources; `DA/` = `csp-os-yaml/services/csp-demand-allocation-service/src/main/
 - Auto-verify arming: `CreateSignalService.java:76-87, 133-141`; `QueueConsumerService.java:141`; `BookingService.java:2429`; `CreatePlanService.java:340-365`.
 - After-install chat: `CustomerApp-KOTLIN/app/.../AppViewModel.kt:335`; `ChatViewModel.kt:272, 516, 621, 705-712, 1143-1178, 2287-2400`; `booking-service-java/.../config/workflow/CustomerStateIntentWorkflowMapping.java:55, 76, 98`; `service/complaint/impl/ComplaintGateOrchestrationService.java`; `service/workflow/CustomerWorkflowRoutingService.java:173, 213-256`.
 - Welcome events: `customer-java/src/main/java/com/wiom/service/processor/CustomerEventT3Processor.java:81-87`; `CustomerEventT25Processor.java:57`; `CustomerEventT7Processor.java:115`; `ivr-service/.../CustomerInstallationUpdateListener.java:52`.
+
+## Fix pass 5 (2026-10-09)
+
+- Date split: `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/infrastructure/messaging/rabbit/consumer/BookingSlotConfirmedListener.java:38-45, 268-309`; `.../application/impl/InboundEventProcessingServiceImpl.java:672-677, 767-812`; `booking-service-java/src/main/java/com/wiom/service/impl/SlotConfirmationHandler.java:60-100, 210-236, 372-397`.
+- Refund Requests: `wiom-hub/src/containers/cx-module/refund-requests/RefundRequests.tsx:53-62, 196-200`; `RefundRequestsTable.tsx:35-77`; `RefundRequestsFilters.tsx:73`; `customer-java/src/main/java/com/wiom/service/impl/PlanRefundService.java:146-151, 255-268, 286-306, 339-388, 553-563, 605-617, 908-932`; `PlanAndBilling.tsx:207-232, 800-826`.
+- Live address read: `csp-tas-service/.../install/application/impl/InstallCandidateDetailQueryServiceImpl.java:55-104, 176, 218-230`; `CandidateWorkflowServiceImpl.java:365`; `Technician-App/core/network/.../HomeApiService.kt:94-145`.
+- First versus changed Technician message: `booking-service-java/.../BookingLifecycleService.java:429-474`.
+- Newest connection: `csp-connection-lifecycle-service/.../api/InternalConnectionQueryController.java:89-99`.
+- Correction debt: `CompensationEventProcessingServiceImpl.java:102-123, 177-178`.
+- Exit deactivation: `csp-connection-lifecycle-service/.../domain/service/ConnectionStateMachine.java:19-36`; `InboundEventProcessingServiceImpl.java:817`.
+- Welcome offer redemption: `booking-service-java/.../BookingService.java:850-852`; `WelcomeOfferRewardService.java:73-95`.
+- Extra internet days scope: `SdPaymentService.java:45-56, 177-180`; `CreatePlanService.java:94-124`.

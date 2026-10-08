@@ -89,7 +89,7 @@ sequenceDiagram
         RA->>TAS: Install task verification: PENDING → VERIFIED
         RA->>RV: install seed
     end
-    RV->>CO: recharge confirmed, install gate
+    RV->>CO: ISP renewal confirmed for the first ISP renewal window
     CO->>CO: install payout credited to the CSP
     CSP->>TAS: Technician's app: rate the customer
     TAS->>TAS: Install task: RATING_PENDING → CONNECTION_ACTIVE
@@ -110,7 +110,7 @@ Actions:
 5. TAS asks the Recharge automation service for the install verification. For a CSP not on its verification list it
    is skipped at once. For a listed CSP the payout waits until the CSP uploads a photo of its ISP renewal for
    this connection and a person accepts it; that check and its loop live in `recharge-to-isp-renewal`. Then the
-   Renewal Validator seeds the install gate and Compensation OS credits the install payout (hand-off to `earnings`).
+   Renewal Validator opens the first ISP renewal window and confirms it and Compensation OS credits the install payout (hand-off to `earnings`).
 6. The CSP or Technician rates the customer: Install task: RATING_PENDING → CONNECTION_ACTIVE.
 
 Business branches:
@@ -151,12 +151,15 @@ Business branches:
   closes at the CSP's rating; the payout follows the ISP-renewal verification. "Install complete" by system:
   [02-lifecycles.md](../02-lifecycles.md#measures-and-clocks).
 - **Install payout.** Compensation OS's base payout per install, ₹300 (code default; prod UNKNOWN), credited after the
-  Renewal Validator seeds the install gate. For a CSP on the verification list that waits on the CSP's own ISP plan
+  Renewal Validator opens the first ISP renewal window and confirms it. For a CSP on the verification list that waits on the CSP's own ISP plan
   renewal for the connection being photographed and accepted by a person: no timer releases it, and a rejected photo
   sends the CSP back to upload again. So the install payout is tied to the CSP's first ISP renewal, in
   `recharge-to-isp-renewal`. The CSP app shows the amount the CSP gateway
   sends. Correction debts are not deducted (ISS-BOOKING-16); the same handler books ISP renewal payouts.
-- **What the customer hears next.** A "Netbox ready" or connect message and welcome messages. The customer backend
+- **What the customer hears next.** A "Netbox ready" or connect message and welcome messages. For a booking with a
+  welcome offer, the booking service asks the customer offer service to redeem it, which grants the offer's free
+  days as a further plan through the customer backend; whether that plan's confirmation reaches Customer Access
+  Entitlement OS after the access record exists (and so opens access) is UNKNOWN. The customer backend
   schedules day-3, day-7 and day-25 events, but the day-3 and day-25 sends are commented out and day 7 only uploads
   usage data; nothing reaches the customer. The installed stage puts the customer on a staff list for an outbound
   welcome call, also on a wrong code. The chat then switches to the after-install view
@@ -193,8 +196,8 @@ Business branches:
   as a Handshake.
 - ISS-BOOKING-15 · an upstream cancel can close the install after the connection is active and the payout started ·
   must not read a cancelled install as unpaid or uninstalled.
-- ISS-BOOKING-16 · the install payout clears correction debt without deducting it · must not rely on install payouts
-  to recover debts.
+- ISS-BOOKING-16 · each payout credit forgives the CSP's correction debt and still pays in full · must not rely on
+  correction balances to recover wrong payouts.
 - ISS-BOOKING-10 · an unbound reading sends a working connection back to REQUESTED and later to DEACTIVATED · must
   not rely on Connection: ACTIVE following the Handshake.
 - ISS-BOOKING-54 · Customer access starts blocked with no entitlement end, because the first plan's confirmation

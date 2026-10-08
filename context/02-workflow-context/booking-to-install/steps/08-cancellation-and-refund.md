@@ -10,13 +10,13 @@ they refund and what they tell the other systems.
 
 | Exit | Booking status | Booking payment status | Connection | Install task | Next |
 |---|---|---|---|---|---|
-| Cancelled, refund asked | BOOKING_CANCELLED or UNSERVICEABLE_V2 | unchanged until the payment system answers, except the customer cancel | DEACTIVATED (before acceptance) or PENDING_DEACTIVATION (after) | CANCELLED_BY_CUSTOMER or CANCELLED_BY_UPSTREAM | refund by the payment system |
+| Cancelled, refund asked | BOOKING_CANCELLED or UNSERVICEABLE_V2 | unchanged until the legacy payment service answers, except the customer cancel | DEACTIVATED (before acceptance) or PENDING_DEACTIVATION (after) | CANCELLED_BY_CUSTOMER or CANCELLED_BY_UPSTREAM | refund by the legacy payment service |
 | Refund done | as above | COMPLETED_REFUND | as above | as above | end |
 | Install failed, tries left | unchanged | unchanged | REQUESTED | INSTALLATION_REPORTED_FAILED or CANCELLED_BY_UPSTREAM | step 3 (another CSP) |
 
 **Feeds it:** a customer's cancel, a CSP's failure report, and the timers of steps 1 to 5.
 
-**Owners of the truth here.** The booking service decides the refund and records it. The payment system (code not in
+**Owners of the truth here.** The booking service decides the refund and records it. The legacy payment service (code not in
 the snapshot) moves the money. Connection Lifecycle OS decides retry or closure after a failure.
 
 ## 2. Flow
@@ -30,7 +30,7 @@ sequenceDiagram
     participant CL as Connection Lifecycle OS
     participant DA as Demand Allocation OS
     participant BS as Booking service
-    participant PAY as Payment system
+    participant PAY as Legacy payment service
     alt customer cancels
         CU->>CAPP: Customer app: cancel the booking
         CAPP->>BS: cancel with a reason
@@ -70,9 +70,9 @@ Actions:
 2. The booking service cancels: Booking status: → BOOKING_CANCELLED (customer at a serviceable location, Wiom-side
    cancel) or → UNSERVICEABLE_V2 (every system path, and a customer at an unserviceable location). It clears the
    address, date, Wi-Fi name, group and marker.
-3. The booking service sends refund requests to the payment system and tells Connection Lifecycle OS, which ends or
+3. The booking service sends refund requests to the legacy payment service and tells Connection Lifecycle OS, which ends or
    parks the connection; TAS closes the install task.
-4. The payment system reports the booking-fee refund started and completed; the booking service records Booking
+4. The legacy payment service reports the booking-fee refund started and completed; the booking service records Booking
    payment status and sends a "refund completed" chat message.
 
 Business branches (the ten paths):
@@ -102,7 +102,7 @@ Business branches (the ten paths):
 - **What the customer is told.** Before cancelling, the app warns that the fee will not be refunded; before paying,
   the app promised it would be. After a customer cancel a chat message gives the refund amount. On request the chat
   answers "check refund status" from Booking payment status, so it says completed at once, then initiated when the
-  payment system starts the refund, then completed again; a second message arrives when the booking-fee refund
+  legacy payment service starts the refund, then completed again; a second message arrives when the booking-fee refund
   completes. A lifecycle closure message quotes the total
   paid, which can differ from what is refunded.
 - **What the CSP is told.** A final install stays on the CSP app's home feed as a greyed card for 7 days, then in the
@@ -131,9 +131,9 @@ Business branches (the ten paths):
 
 - **Feeds it:** every earlier step's timers and the CSP's failure reports.
 - **Why it exists:** the booking fee is refundable if internet is not installed.
-- **Depends on it:** the payment system's refunds; Connection Lifecycle OS and Demand Allocation OS's counts (a
+- **Depends on it:** the legacy payment service's refunds; Connection Lifecycle OS and Demand Allocation OS's counts (a
   PENDING_DEACTIVATION connection never finishes, so its allocation never releases); Quality OS's install outcomes.
-- **Systems touched:** customer app, CSP app, booking service, payment system, Connection Lifecycle OS, Demand
+- **Systems touched:** customer app, CSP app, booking service, legacy payment service, Connection Lifecycle OS, Demand
   Allocation OS, TAS, message orchestrator, Wiom Hub (read only), customer backend (plan refunds).
 - **Other workflows:** `install-decline-exit`; `netbox-recovery` refunds the deposit at a later exit, not here.
 
@@ -144,13 +144,13 @@ Business branches (the ten paths):
 - ISS-BOOKING-20 · an open route fires the cap closure and another writes any status · must not rely on either.
 - ISS-BOOKING-21 · deposit refunds are recorded but not sent, and never sent on an unserviceable cancel · must not
   read the stored deposit refund as paid.
-- ISS-BOOKING-22 · group H's refund targets a made-up transaction, and a plan refund can refund the booking-fee
-  transaction again · must not refund the booking fee from two systems.
+- ISS-BOOKING-22 · group H's refund targets a made-up transaction, and, once the first plan exists, a plan refund can
+  refund the booking-fee transaction again · must not refund the booking fee from two systems.
 - ISS-BOOKING-05 · anyone can send Connection Lifecycle OS a customer cancellation · must not treat it as the
   customer's act.
 
 ## 7. Unknowns
 
-- Whether the payment system refuses a second refund of the same transaction. Settles: its code and refund records.
+- Whether the legacy payment service refuses a second refund of the same transaction. Settles: its code and refund records.
 - How many cancels each path produces, and how many refunds complete. Settles: booking and payment data.
 - Who handles a customer who phones to cancel, since no Wiom Hub tool cancels a booking. Settles: Wiom CX team.

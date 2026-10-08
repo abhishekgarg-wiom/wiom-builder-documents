@@ -117,12 +117,12 @@ settings or traffic), suspected (reasoned from code, one link unread).
 - **Effect:** One install has two final records; quality and payout disagree.
 - **Risk to a solution:** Must not read Install task: CONNECTION_ACTIVE as the only completion, or a cancelled install as unpaid.
 
-### ISS-BOOKING-16 · The install payout clears the CSP's correction debt without deducting it · Critical
+### ISS-BOOKING-16 · Each payout credit forgives the CSP's correction debt and still pays in full · Critical
 - **Status:** confirmed · **Step:** 07-handshake-and-completion
-- **Symptom:** A CSP owing a correction gets the full install payout, and the debt disappears.
-- **Cause:** Compensation OS works out a net amount but books and announces the base amount, while still reducing the correction balance (`csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_service/application/impl/CompensationEventProcessingServiceImpl.java:103-127, 178, 1512-1523`).
-- **Effect:** Wiom overpays by the correction amount. The same handler books every recharge-confirmed payout, so ISP renewal payouts carry the same defect: the `recharge-to-isp-renewal` register should name this issue.
-- **Risk to a solution:** Must not rely on install payouts to recover CSP debts.
+- **Symptom:** A CSP with a negative correction balance receives the full install payout, and the debt shrinks by the same amount.
+- **Cause:** Compensation OS works out a net amount and moves the correction balance by that deduction (`csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_service/application/impl/CompensationEventProcessingServiceImpl.java:102-114`), but writes the ledger credit (`:123`) and the payout-credit event (`:177-178`) with the full base amount; the net amount is never used. Only this ISP-renewal-confirmed handler touches the balance; the recovery payout does not.
+- **Effect:** money paid wrongly twice over: the debt is cleared without being collected, and the full payout lands. The same handler books ISP renewal payouts; the recharge-to-isp-renewal folder records the same defect as ISS-RECHARGE-48.
+- **Risk to a solution:** must not rely on correction balances to recover wrong payouts, or route more money through confirmations, until the credit uses the net amount.
 
 ### ISS-BOOKING-18 · Several cancel paths each send a refund, with no already-cancelled guard · Critical
 - **Status:** confirmed in the booking service; whether the payment system refuses a second refund is UNKNOWN · **Step:** 08-cancellation-and-refund
@@ -149,7 +149,7 @@ settings or traffic), suspected (reasoned from code, one link unread).
 - **Status:** confirmed in code; refund limits in the payment system UNKNOWN · **Step:** 08-cancellation-and-refund
 - **Symptom:** A refund request for a transaction that does not exist; or the booking-fee transaction refunded by both the booking cancel and a customer plan refund.
 - **Cause:** For group H the deposit payment replaces the booking transaction with a made-up reference (`SdPaymentService.java:106-112`), which the cancel then refunds (`BookingService.java:1683-1708`). For the grouped bookings, the first plan carries the booking-fee transaction (`CreatePlanService.java:328-340`), and the customer backend's plan refund refunds a share of that transaction, checking only its own table (`customer-java/src/main/java/com/wiom/service/impl/PlanRefundService.java:601-616`).
-- **Effect:** Refunds miss or double.
+- **Effect:** Refunds miss or double. The double refund needs a plan record for the transaction, so it is possible only for a booking cancelled after first-plan activation (the speed test); Plan and Billing hides "Initiate refund" on the first bill, but only in the browser, and the raise-by-device path uses the active plan's transaction (`customer-java/src/main/java/com/wiom/service/impl/PlanRefundService.java:255-268, 553-563, 605-610`; `wiom-hub/src/containers/user-search/customer/customer-detail/PlanAndBilling.tsx:207-232, 800-826`).
 - **Risk to a solution:** Must not refund the booking fee from two systems, or key refunds on a transaction the booking service may have replaced.
 
 ### ISS-BOOKING-23 · Wiom Hub exposes the Handshake code, Wi-Fi password and customer address with weak access control · Critical
@@ -161,11 +161,11 @@ settings or traffic), suspected (reasoned from code, one link unread).
 - **Risk to a solution:** Must not show or send the happy code to anyone but the customer, or build on these open routes.
 
 ### ISS-BOOKING-54 · Customer access starts blocked with no entitlement, because the first plan's confirmation arrives before the record exists · Critical
-- **Status:** confirmed in code (ordering); what the block does to the customer's internet is UNKNOWN (the block-access trigger has no consumer in the snapshot) · **Step:** 07-handshake-and-completion (the plan is made at 06)
-- **Symptom:** A newly installed customer with a paid or free first plan reads CAEO_STATE_BLOCKED with no entitlement end.
-- **Cause:** The first plan is activated at the speed test; the customer backend publishes the recharge success (`customer-java/src/main/java/com/wiom/service/impl/InternetPlanProcessor.java:334-345, 1043-1047`), the bridge service forwards it and the Customer Recharge Validator sends *customer recharge confirmed* for the customer's first connection whatever its state (`csp-os-yaml/services/csp-crv-service/src/main/java/io/wiom/csp/customer_recharge_validator/application/impl/CustomerRechargeValidationServiceImpl.java:41-112`; `.../domain/service/CustomerRechargeGuards.java:94-103`). Customer Access Entitlement OS drops it when no record exists (`csp-os-yaml/services/csp-customer-access-service/src/main/java/io/wiom/csp/customer_access_entitlement/application/impl/InboundEventProcessingServiceImpl.java:455-466`), and creates the record only at the first connection activation, after the Handshake, in CAEO_STATE_BLOCKED (`:53-110`).
-- **Effect:** The access record contradicts the customer's plan until a later recharge; anything that acts on it can block a paying customer. The `recharge-to-isp-renewal` folder records the same timing (as inferred there); the owner of the Customer access lifecycle should carry this issue too.
-- **Risk to a solution:** Must not rely on the first plan opening Customer access, or on Customer access: CAEO_STATE_BLOCKED meaning the customer has no entitlement.
+- **Status:** confirmed in code (ordering); what the block does to the customer's internet is UNKNOWN · **Step:** 07-handshake-and-completion (the plan is made at 06)
+- **Symptom:** A newly installed customer with a free or paid first plan reads CAEO_STATE_BLOCKED with no customer entitlement end.
+- **Cause:** the first plan is activated at the install's speed-test step; the customer backend publishes *recharge paid* (`customer-java/src/main/java/com/wiom/service/impl/InternetPlanProcessor.java:334-345, 1043-1047`), the bridge service forwards it and Customer Recharge Validator sends *recharge confirmed* for the customer's newest connection whatever its state (Connection Lifecycle OS lists connections newest first and the validator takes the first: `csp-os-yaml/services/csp-connection-lifecycle-service/.../api/InternalConnectionQueryController.java:89-99`; `csp-os-yaml/services/csp-crv-service/.../domain/service/CustomerRechargeGuards.java:94-103`). Customer Access Entitlement OS drops it when no record exists (`csp-os-yaml/services/csp-customer-access-service/.../application/impl/InboundEventProcessingServiceImpl.java:455-466`), and creates the record only at the first connection activation, after the Handshake, as CAEO_STATE_BLOCKED with no customer entitlement (`:53-110`).
+- **Effect:** a corrupted record: Customer access contradicts the customer's plan until a later paid recharge. No proactive supply obligation can open (it needs a customer entitlement end after the window end) and no reactive one on a pause, so the CSP gets no ISP renewal task for a paying customer's first window. The recharge-to-isp-renewal folder records the same defect as ISS-RECHARGE-12.
+- **Risk to a solution:** must not rely on the first plan opening Customer access, or on CAEO_STATE_BLOCKED meaning the customer has no entitlement.
 
 ### ISS-BOOKING-58 · The customer app calls a pending payment failed and offers a retry, so a customer can pay twice · Critical
 - **Status:** suspected (app behaviour confirmed; whether the payment system refunds the first payment is UNKNOWN) · **Step:** 01-booking-fee-paid (also 06)
@@ -173,6 +173,13 @@ settings or traffic), suspected (reasoned from code, one link unread).
 - **Cause:** The pending screen goes to the failed screen when its 5-minute timer ends, whatever the payment's real state, and the failed screen's button retries (`CustomerApp-KOTLIN/feature/booking/src/main/java/com/wiom/feature/booking/navigation/BookingNavGraph.kt:4375-4379, 4450-4497`; deposit screens mirror it). No Wiom code refunds a payment that settles later; the booking service records the latest transaction and refunds only what it holds (`booking-service-java/src/main/java/com/wiom/service/impl/QueueConsumerService.java:388-447`; `BookingService.java:1683-1708`).
 - **Effect:** The customer can pay the booking fee or deposit twice, and a later cancel refunds only one.
 - **Risk to a solution:** Must not treat the app's "failed" as no payment, or add retries without a single payment record per purpose.
+
+### ISS-BOOKING-68 · A customer's re-picked date reaches the booking but not the install task, splitting the record · Critical
+- **Status:** confirmed · **Step:** 04-slot (also 05)
+- **Symptom:** The customer is told one install date; the CSP's card, the Technician's list and TAS's deadline hold another. The booking reads as if no Technician were named.
+- **Cause:** The booking service's slot accept has no status check: it writes the new date, moves Booking status back to CUSTOMER_SLOT_CONFIRMED (even from INSTALLATION_ROHIT_ASSIGNED) and sends *slot confirmed* (`booking-service-java/src/main/java/com/wiom/service/impl/SlotConfirmationHandler.java:60-100, 210-236, 372-397`). TAS applies that message only at AWAITING_CUSTOMER_SLOT_CONFIRMATION, ASSIGNED, AWAITING_SLOT_PROPOSAL or AWAITING_CUSTOMER_SCHEDULE; at AWAITING_TECHNICIAN_ASSIGNMENT or later it logs an "idempotent no-op" (`csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/infrastructure/messaging/rabbit/consumer/BookingSlotConfirmedListener.java:268-309`; `.../application/impl/InboundEventProcessingServiceImpl.java:767-812`). The chat offers the re-pick after a confirmed-date or no-arrival breach.
+- **Effect:** Two systems hold different install dates for one booking; the booking's breach timers and messages run on a date the Technician does not hold, and its status loses the Technician.
+- **Risk to a solution:** Must not treat the booking's date or status as the task's after a Technician is named; a re-pick must reach TAS or be refused.
 
 ## High
 

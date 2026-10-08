@@ -39,7 +39,7 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 | [Admin](01-actions.md#admin) (Manager, Manager Plus) | CSP app | None of its own: acts for the owner |
 | [Technician](01-actions.md#technician) | Technician's app | No per-install money record; the app shows fixed per-task copy |
 | [Wiom Ops user](01-actions.md#wiom-ops-user) | Wiom Hub (Booking Detail Search, Installation Journey, Booking Fee Config, Booking Refund Config, Attention Centre, message workflows, Supply Chain Tasks) | — |
-| [Wiom CX user](01-actions.md#wiom-cx-user) | Wiom Hub (Customer Detail, Refund Requests) | — |
+| [Customer records user](01-actions.md#customer-records-user) (Wiom Hub user, team UNKNOWN) | Wiom Hub (Customer Detail, Refund Requests) | — |
 
 ## 3. Systems and interfaces
 
@@ -50,9 +50,9 @@ flowchart LR
   CSP([CSP or Admin]) --> CSPAPP[CSP app]
   TECH([Technician]) --> TAPP[Technician's app]
   OPS([Wiom Ops user]) --> HUB[Wiom Hub]
-  CX([Wiom CX user]) --> HUB
+  CX([Customer records user]) --> HUB
 
-  CAPP -- "booking fee, deposit, install-day plan" --> PAY[Payment system]
+  CAPP -- "booking fee, deposit, install-day plan" --> PAY[Legacy payment service]
   PAY -- "payment landed, refund started and completed" --> BS[Booking service]
   CAPP -- "date, address, Wi-Fi name, cancel, rating" --> BS
   CAPP -- "chat replies" --> MO[Message orchestrator]
@@ -66,7 +66,7 @@ flowchart LR
   CL -- "zone lookup" --> CC[Capacity Coverage OS]
   CL -- "connection requested, retry" --> DA[Demand Allocation OS]
   DA -- "allocation assigned, acceptance timeout" --> TAS[TAS]
-  TAS -- "read the booking at task creation" --> BS
+  TAS -- "read the booking at task creation and on each detail open" --> BS
   TAS -- "accepted, declined, slot selected, Technician assigned" --> DA
   DA -- "allocation accepted" --> CL
   CL -- "deactivation started, retry" --> TAS
@@ -84,7 +84,7 @@ flowchart LR
   TAS -- "install outcome" --> QO[Quality OS]
   TAS -- "install verification" --> RA[Recharge automation]
   RA -- "install seed" --> RV[Renewal Validator]
-  RV -- "recharge confirmed, install gate" --> COMP[Compensation OS]
+  RV -- "ISP renewal confirmed, first ISP renewal window" --> COMP[Compensation OS]
   BS -- "account, first plan" --> CB[Customer backend]
   CB -- "first plan recharge success" --> BR[Bridge service]
   BR -- "recharge paid" --> CRV[Customer Recharge Validator]
@@ -154,11 +154,11 @@ Solid lines are the path every new booking takes; dashed lines are legacy groups
 | A new customer reads blocked, or has no entitlement, right after install | [Customer](01-actions.md#customer) | Customer access | 7, 6 |
 | A working customer was cancelled, refunded or ended | [Customer](01-actions.md#customer) | Connection, Booking status | 7, 8 |
 | Refund not received, wrong, or charged | [Customer](01-actions.md#customer) | Booking payment status | 8 |
-| A refund paid twice | [Wiom CX user](01-actions.md#wiom-cx-user) | Booking payment status | 8 |
+| A refund paid twice | [Customer records user](01-actions.md#customer-records-user) | Booking payment status | 8 |
 | CSP not paid for an install, or paid the wrong amount | [CSP owner](01-actions.md#csp-owner) | Install task verification, Install task | 7 |
 | Netbox shows at two homes, or the first plan doubled | [Technician](01-actions.md#technician) | Netbox custody | 6, 7 |
 | Wiom Hub status or labels don't match what happened | [Wiom Ops user](01-actions.md#wiom-ops-user) | Booking status, Booking payment status | 8, 1 |
-| A customer phones to cancel or reschedule and nobody can act | [Wiom CX user](01-actions.md#wiom-cx-user) | Cancel call request, Slot callback request | 8, 4 |
+| A customer phones to cancel or reschedule and nobody can act | [Customer records user](01-actions.md#customer-records-user) | Cancel call request, Slot callback request | 8, 4 |
 | Group or price behaves differently than expected | [Customer](01-actions.md#customer) | Booking status, Booking payment status | 1, 6 |
 | An Admin or the owner doing the install themself | [Admin](01-actions.md#admin) | Install task | 5, 6 |
 | Booking refund config or fees in Wiom Hub have no effect | [Wiom Ops user](01-actions.md#wiom-ops-user) | Booking refund timer | 1 |
@@ -193,8 +193,9 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 4. **Naming a Technician is the acceptance.** Outside the acceptance rollout (default off), a customer-dated task
    starts waiting for a Technician, and only the CSP's first act accepts it; the acceptance window runs at any hour
    until then. A decline is permanent for that connection. See [step 03](steps/03-csp-allocation.md).
-5. **The customer's date wins, inside a narrow window.** TAS stores whatever date the customer last accepted and
-   anchors the deadline on it; the CSP can move a confirmed date once. The date pages offer up to four days for a new
+5. **The customer's first date sets the task; a later re-pick splits the record.** TAS takes the customer's date
+   only while no date is confirmed on the task; once the task waits for a Technician or later, a re-picked date is
+   dropped by TAS while the booking service keeps it and resets its status. The CSP can move a confirmed date once. The date pages offer up to four days for a new
    booking, and only the CSP's day or tomorrow on the legacy path, both set by booking service settings. On the
    legacy path, nothing confirms an unanswered proposal. See [step 02](steps/02-address-and-request.md) and
    [step 04](steps/04-slot.md).
@@ -222,17 +223,18 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 
 ## 8. Hand-offs with other workflows
 
-No other workflow named below has a folder yet, except `netbox-recovery`; rows name inventory slugs.
+`netbox-recovery`, `recharge-to-isp-renewal` and `service-task-to-resolution` have folders; other rows name inventory slugs.
 
 | Direction | Other workflow | What crosses | Record and owner | Step |
 |---|---|---|---|---|
 | In | `customer-acquisition-booking` | The booking, its group (drawn by the customer app), fee, deposit amount, the pre-payment serviceability check and the ranked CSP list | Booking (booking service); ranked list (Genie serviceability) | 1, 2 |
+| In | `csp-exit-journey`, `platform-initiated-exit` | A CSP-wide deactivation ends the exiting CSP's open installs (Connection: REQUESTED, PENDING_INSTALL → PENDING_DEACTIVATION); the booking service is not told and the booking waits for the 14-day cap | Connection (Connection Lifecycle OS); Install task (TAS) | 8 |
 | In | `serviceability-waitlist` | Nothing: a paid booking outside every zone is not handed over | — | 2 |
 | Shared | `lead-allocation`, `install-slot-scheduling`, `install-task-lifecycle` | This workflow's allocation, date and install task, under their inventory names | Allocation (Demand Allocation OS); Install task (TAS) | 3, 4, 5 |
 | Shared | `install-execution-wizard`, `technician-job-execution` (install part), `fpn-overlay` | The on-site steps in both apps; the CSP app's full-page push | Install task (TAS) | 3, 5, 6, 7 |
 | Shared | `install-security-fee-payment` | The install-day payment: the customer security deposit, or the pay-at-install groups' first plan | Booking payment status (booking service); Install deposit (TAS) | 6 |
 | Shared | `install-decline-exit` | Decline, failure report, reroute and closure | Install task; Connection; Allocation | 3, 8 |
-| Out | `recharge-to-isp-renewal` | The first plan (paid at booking, paid on install day, or extra internet days, by group) activated at the speed test, and the after-install chat's plan-status answers, whose recharge confirmation reaches Customer Access Entitlement OS before the access record exists and is dropped; the Customer access record created blocked at the Handshake with no entitlement end (ISS-BOOKING-54); the Renewal Validator's install gate. The recharge-information screen stays in this workflow | Plan (customer backend); recharge gate (Renewal Validator); Customer access (Customer Access Entitlement OS) | 6, 7 |
+| Out | `recharge-to-isp-renewal` | The first plan (paid at booking, paid on install day, or extra internet days, by group) activated at the speed test, and the after-install chat's plan-status answers, whose recharge confirmation reaches Customer Access Entitlement OS before the access record exists and is dropped; the Customer access record created blocked at the Handshake with no entitlement end (ISS-BOOKING-54); the Renewal Validator's first ISP renewal window. The recharge-information screen stays in this workflow | Plan (customer backend); first ISP renewal window (Renewal Validator); Customer access (Customer Access Entitlement OS) | 6, 7 |
 | Out | `recharge-to-isp-renewal` | For CSPs on the verification list, the install payout waits for a photo of the CSP's ISP renewal for this connection and a person's acceptance; no timer releases it | Install verification and Proof review (recharge automation); Install task verification (TAS copy) | 7 |
 | Out | `earnings` (no slug confirmed) | The install payout after that verification; the unread rating and optical-power check. The correction-debt defect (ISS-BOOKING-16) is shared with ISP renewal payouts | Compensation OS entry; Install verification (TAS) | 7 |
 | Out | `netbox-recovery` | The bound and deployed Netbox; the deposit amount copied to the customer record, refunded at exit; a bind that cancels a pickup | Netbox custody (Asset Custody OS); customer record (customer backend) | 6, 7 |
@@ -242,7 +244,7 @@ No other workflow named below has a folder yet, except `netbox-recovery`; rows n
 
 ## 9. Unknowns, and where reality may differ
 
-Two older systems still run beside the new ones: the payment system (code not in the snapshot), which takes every
+Two older systems still run beside the new ones: the legacy payment service (code not in the snapshot), which takes every
 payment and refund, and the legacy task service, which still sends booking messages. Several key settings live in a
 parameter store the repos do not show.
 
@@ -250,7 +252,7 @@ parameter store the repos do not show.
 |---|---|---|
 | Live acceptance rollout mode, acceptance window, install deadline, install tries | When a CSP must act; when bookings move or end | TAS and Demand Allocation OS parameter stores |
 | The live groups' shares (code default sends every new booking to one pay-at-install family) and how many legacy bookings remain | Which money model and journey most customers run | Customer app remote config; booking data by group |
-| Whether the payment system refuses duplicate refunds and checks payment purpose | Whether the refund and payment-purpose hazards cost money | Payment system code and records |
+| Whether the legacy payment service refuses duplicate refunds and checks payment purpose | Whether the refund and payment-purpose hazards cost money | Legacy payment service code and records |
 | How many installs complete by the 24-hour auto-verify | How often the Handshake is skipped | Booking data |
 | Which CSPs are on the install verification list in prod | Whose install payout waits for an ISP-renewal photo | Recharge automation settings |
 | How many paid bookings never get a connection | The size of the silent-wait problem | Booking data joined to Connection Lifecycle OS |

@@ -73,6 +73,7 @@ stateDiagram-v2
   CUSTOMER_SLOT_CONFIRMED --> CX_CONFIRMED_BUT_SLOT_BREACHED : day ends, no Technician
   CUSTOMER_SLOT_CONFIRMED --> INSTALLATION_ROHIT_ASSIGNED : Technician assigned
   CX_CONFIRMED_BUT_SLOT_BREACHED --> INSTALLATION_ROHIT_ASSIGNED : Technician assigned
+  ROHIT_ASSIGNED_BUT_SLOT_BREACHED --> CUSTOMER_SLOT_CONFIRMED : customer re-picks, TAS keeps old date
   INSTALLATION_ROHIT_ASSIGNED --> ROHIT_ASSIGNED_BUT_SLOT_BREACHED : day ends, no arrival
   INSTALLATION_ROHIT_ASSIGNED --> INSTALLATION_ROHIT_ARRIVED : arrival or Aadhaar step
   ROHIT_ASSIGNED_BUT_SLOT_BREACHED --> INSTALLATION_ROHIT_ARRIVED : arrival or Aadhaar step
@@ -86,7 +87,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| NO_STATUS → VERIFIED | The payment system's booking-payment message after Customer app: pay the booking fee | booking service | Skipped for an older deposit booking held at SLOT_CONFIRMED_RECHARGE_PENDING and for a slot-first booking already at CUSTOMER_SLOT_AUTO_CONFIRMED or later. For other bookings no guard: a repeat message also writes VERIFIED over any later status (ISS-BOOKING-03) | Booking payment status: BOOKING_AMOUNT_PENDING → BOOKING_AMOUNT_VERIFIED; Customer booking state: (new) → PAID_NOT_CONFIRMED; Booking refund timer: (new) → BOOKING_FEE_PAID; arms the older 14-day refund entry; a group and plan from the payment's extra data overwrite the booking's. Plan-at-booking and pay-at-install groups go straight on to CUSTOMER_SLOT_CONFIRMED in the same handler | 1 |
+| NO_STATUS → VERIFIED | The legacy payment service's booking-payment message after Customer app: pay the booking fee | booking service | Skipped for an older deposit booking held at SLOT_CONFIRMED_RECHARGE_PENDING and for a slot-first booking already at CUSTOMER_SLOT_AUTO_CONFIRMED or later. For other bookings no guard: a repeat message also writes VERIFIED over any later status (ISS-BOOKING-03) | Booking payment status: BOOKING_AMOUNT_PENDING → BOOKING_AMOUNT_VERIFIED; Customer booking state: (new) → PAID_NOT_CONFIRMED; Booking refund timer: (new) → BOOKING_FEE_PAID; arms the older 14-day refund entry; a group and plan from the payment's extra data overwrite the booking's. Plan-at-booking and pay-at-install groups go straight on to CUSTOMER_SLOT_CONFIRMED in the same handler | 1 |
 | NO_STATUS → SLOT_CONFIRMED_RECHARGE_PENDING | Customer app: pick an install date, before paying | booking service | Legacy only: an older date-before-payment booking, or an older deposit booking with nothing paid. New bookings pick the date after paying | The date is stored but not sent to the CSP side | 1, 4 |
 | SLOT_CONFIRMED_RECHARGE_PENDING → CUSTOMER_SLOT_CONFIRMED | The booking-payment message (group G's first plan, older date-before-payment and deposit bookings); or the deposit-payment message (older deposit bookings) | booking service | A deposit payment releases only when the held date is today or later; otherwise it clears the date and the CSP proposes instead | Sends slot confirmed to TAS; with an address on file, the connection request (Connection: (new) → REQUESTED) | 1 |
 | NO_STATUS, UNVERIFIED, VERIFIED → ADDRESS_PENDING | Customer app: name the Wi-Fi, before the address | booking service | Any status below G2_TRIGGERED, including a cancelled one | — | 2 |
@@ -95,6 +96,7 @@ stateDiagram-v2
 | G2_TRIGGERED → ZERO_PARTNER_INTEREST | Two-day timer from G2_TRIGGERED | booking service | Not refunded, not slot-first, serviceable, status still G2_TRIGGERED | A delay message | 3 |
 | G2_TRIGGERED, ZERO_PARTNER_INTEREST → SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED | TAS's slot-proposal message after CSP app: propose a date | booking service | Not a slot-first booking already at CUSTOMER_SLOT_CONFIRMED or SLOT_CONFIRMED_RECHARGE_PENDING (for those the proposal is ignored: no chat card, no IVR call, no breach timer); booking fee paid or group G or H. No other status guard, so it also writes over later or cancelled statuses (ISS-BOOKING-03) | Slot confirmation call: (new) → ACTIVE; the proposed-date breach timer armed | 4 |
 | SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED → CUSTOMER_SLOT_CONFIRMED | Customer app: confirm the proposed date; IVR call: press 1; Wiom Hub: callback screen (hidden) | booking service | No status guard | Slot confirmed sent to TAS (Install task: AWAITING_CUSTOMER_SLOT_CONFIRMATION → SLOT_CONFIRMED_BY_CUSTOMER); Slot confirmation call: ACTIVE → COMPLETED; the confirmed-date breach timer armed | 4 |
+| CX_CONFIRMED_BUT_SLOT_BREACHED, INSTALLATION_ROHIT_ASSIGNED, ROHIT_ASSIGNED_BUT_SLOT_BREACHED → CUSTOMER_SLOT_CONFIRMED | Customer app: choose another date (offered in chat after a confirmed-date or no-arrival breach) | booking service | No status check | Stores the new date and re-arms the breach timer on it; the slot confirmation sent to TAS is dropped, because the task already has a confirmed date, so TAS, the CSP and the Technician keep the old date (ISS-BOOKING-68) | 4, 5 |
 | SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED → SLOT_CONFIRMED_RECHARGE_PENDING | The same confirm, for group G | booking service | Group G: the CSP hears of the date only after the first plan is paid | — | 4 |
 | SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED → SLOT_PROPOSED_DATE_BREACHED | Timer at the end of working hours on the proposed date | booking service | Not refunded, no Technician, status below CUSTOMER_SLOT_AUTO_CONFIRMED | Moves the stored date one day on; a breach message to the customer with that next day as the new date; Customer booking state: → BREACHED_SLOT_OFFERED_NOT_CONFIRMED | 4 |
 | CUSTOMER_SLOT_CONFIRMED → CX_CONFIRMED_BUT_SLOT_BREACHED | Timer at the end of working hours on the slot date | booking service | Not refunded; status below INSTALLATION_ROHIT_ASSIGNED; no cancel guard | A breach message to the customer with the original confirmed date (no new date); Customer booking state: → BREACHED_SLOT_CONFIRMED_NO_TECHNICIAN; for a slot-first booking, a later address save re-sends the connection request | 4 |
@@ -116,7 +118,7 @@ A second status field on the booking: what money has landed or gone back. A whol
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
 | COMPLETED_REFUND | Stored as −2. A refund completed, or a customer cancel wrote it before any refund | No | 8 |
-| INITIATED_REFUND | Stored as −1. The payment system started a refund of a transaction the booking holds | No | 8 |
+| INITIATED_REFUND | Stored as −1. The legacy payment service started a refund of a transaction the booking holds | No | 8 |
 | BOOKING_AMOUNT_PENDING | Stored as 0. Nothing paid | No | reached in other workflows |
 | BOOKING_AMOUNT_REQUESTED | Stored as 2. Nothing writes it | No | none |
 | BOOKING_AMOUNT_VERIFIED | Stored as 6. Booking payment landed: the booking fee, which for the plan-at-booking group (and group G and older date-before-payment bookings) includes the first plan | No | 1 |
@@ -130,14 +132,14 @@ A second status field on the booking: what money has landed or gone back. A whol
 | BOOKING_AMOUNT_VERIFIED → INSTALLATION_PAYMENT_RECEIVED | The deposit-payment or installation-payment message after Customer app: pay the deposit or install-day payment; or TAS's arrival message (plan-at-booking group, no money) | booking service | A deposit payment for a zero-deposit group is refused and nothing records it (ISS-BOOKING-11); the app's deposit key from a pay-at-install group is read as an installation payment. No guard otherwise; it also writes over a refund status (ISS-BOOKING-03) | The fee-paid message to TAS (Install task: FEE_COLLECTION_PENDING → INSTALLATION_IN_PROGRESS_POST_FEE); IVR calls cancelled; an older deposit booking held at SLOT_CONFIRMED_RECHARGE_PENDING is released | 6 |
 | INSTALLATION_PAYMENT_RECEIVED → INSTALLATION_PAYMENT_VERIFIED | Account creation at the speed-test step | booking service | — | Booking status: INSTALLATION_ROHIT_ARRIVED → DEVICE_ALLOTED | 6 |
 | BOOKING_AMOUNT_VERIFIED, INSTALLATION_PAYMENT_RECEIVED → COMPLETED_REFUND | Customer app: cancel the booking at a serviceable location | booking service | Written with the cancel, before any refund | — | 8 |
-| BOOKING_AMOUNT_VERIFIED, INSTALLATION_PAYMENT_RECEIVED, INSTALLATION_PAYMENT_VERIFIED, COMPLETED_REFUND → INITIATED_REFUND | The payment system's refund-started message for the booking-fee leg | booking service | The transaction must match the booking, re-booking or deposit transaction; no check on the current value, so a customer cancel's early COMPLETED_REFUND goes back to INITIATED_REFUND, then forward again on completion. The deposit and installation legs ask for a started key the booking service drops; the installation-payment transaction never matches | The chat's refund-status reply flips from "completed" to "initiated" for the same cancel | 8 |
-| INITIATED_REFUND, COMPLETED_REFUND → COMPLETED_REFUND | The payment system's refund-completed message | booking service | Transaction match as above | Refund date and amount stored; a "refund completed" chat message (a deposit refund's result overwrites the stored amount and sends a second message) | 8 |
+| BOOKING_AMOUNT_VERIFIED, INSTALLATION_PAYMENT_RECEIVED, INSTALLATION_PAYMENT_VERIFIED, COMPLETED_REFUND → INITIATED_REFUND | The legacy payment service's refund-started message for the booking-fee leg | booking service | The transaction must match the booking, re-booking or deposit transaction; no check on the current value, so a customer cancel's early COMPLETED_REFUND goes back to INITIATED_REFUND, then forward again on completion. The deposit and installation legs ask for a started key the booking service drops; the installation-payment transaction never matches | The chat's refund-status reply flips from "completed" to "initiated" for the same cancel | 8 |
+| INITIATED_REFUND, COMPLETED_REFUND → COMPLETED_REFUND | The legacy payment service's refund-completed message | booking service | Transaction match as above | Refund date and amount stored; a "refund completed" chat message (a deposit refund's result overwrites the stored amount and sends a second message) | 8 |
 | INITIATED_REFUND → COMPLETED_REFUND | The same message | booking service | As above | As above | 8 |
 | INITIATED_REFUND, COMPLETED_REFUND → BOOKING_AMOUNT_VERIFIED | A later booking-payment message | booking service | No guard (ISS-BOOKING-03) | — | 1 |
 | BOOKING_AMOUNT_VERIFIED → BOOKING_AMOUNT_PENDING | A repeat booking create for the same mobile number | booking service | No guard (ISS-BOOKING-02) | Booking status: → NO_STATUS | 1 |
 
 **Stays in step by:** nothing; it sits on the same record as Booking status and different handlers write the two.
-They can disagree: a cancelled booking keeps BOOKING_AMOUNT_VERIFIED until the payment system answers.
+They can disagree: a cancelled booking keeps BOOKING_AMOUNT_VERIFIED until the legacy payment service answers.
 
 ### Customer booking state · booking service
 
@@ -395,6 +397,7 @@ stateDiagram-v2
   PENDING_INSTALL --> REQUESTED : install failed, tries left, or Netbox not bound
   PENDING_INSTALL --> PENDING_DEACTIVATION : tries exhausted or customer cancels
   REQUESTED --> DEACTIVATED : customer cancels or request expires
+  REQUESTED --> PENDING_DEACTIVATION : CSP-wide deactivation at CSP exit
 ```
 
 | From → To | Trigger | System | Condition | Also moves | Step |
@@ -404,6 +407,7 @@ stateDiagram-v2
 | PENDING_INSTALL → ACTIVE | TAS's *installation confirmed* at the Handshake code (Install task: AWAITING_CUSTOMER_OTP → RATING_PENDING) | Connection Lifecycle OS | Install window check, skipped when TAS reports the deposit paid (a read error counts as paid); Asset Custody OS says the Netbox is bound | Allocation: ACCEPTED → ACTIVE; Customer access: (new) → CAEO_STATE_BLOCKED; Connection copy: (new) → ACTIVE; an install quality signal | 7 |
 | PENDING_INSTALL → REQUESTED | TAS's install failure while the try count is below the limit; or *installation confirmed* while the Netbox reads unbound | Connection Lifecycle OS | The count starts at 0 and the limit is checked before adding, so three failures retry and the fourth ends the connection (code default 3). The unbound branch counts any lookup error as unbound, adds one to the same count and does not check the limit (ISS-BOOKING-10) | Failure: clears the CSP; Allocation: ACCEPTED → UNASSIGNED and a reroute. Unbound: nothing else moves; the request expiry later moves Connection: REQUESTED → DEACTIVATED, and the booking service skips the refund because the Handshake is recorded | 3, 7 |
 | PENDING_INSTALL → PENDING_DEACTIVATION | TAS's install failure with tries exhausted; or the booking service's customer cancellation | Connection Lifecycle OS | — | Exhaustion: a closure to the booking service (Booking status: → UNSERVICEABLE_V2). Cancel: TAS cancels the install task (Install task: → CANCELLED_BY_CUSTOMER). Nothing later finishes the deactivation | 8 |
+| REQUESTED, PENDING_INSTALL → PENDING_DEACTIVATION | Exit OS's CSP-wide deactivation (an integrity exit start or the reallocation timeout) | Connection Lifecycle OS | Every such connection of the exiting CSP | Install task: → CANCELLED_BY_UPSTREAM; the booking service is told nothing, so the booking waits for the 14-day cap's cancel and refund; nothing later finishes the deactivation | 8 |
 | REQUESTED → DEACTIVATED | The booking service's customer cancellation; or request expiry (7 days from REQUESTED, code default) | Connection Lifecycle OS | — | Allocation: UNASSIGNED, ASSIGNED → RELEASED; expiry also sends the booking service a refund closure | 8 |
 
 ## Allocation
@@ -522,7 +526,7 @@ stateDiagram-v2
 | AWAITING_SLOT_PROPOSAL → SLOT_SELECTED | CSP app: propose a date | TAS | Refused while AWAITING_CUSTOMER_SCHEDULE; past dates are not refused | Allocation: ASSIGNED → ACCEPTED; Booking status: G2_TRIGGERED → SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED | 4 |
 | SLOT_SELECTED → AWAITING_CUSTOMER_SLOT_CONFIRMATION | The same command, at once | TAS | — | Confirm timeout and nudge timers armed; neither has a handler | 4 |
 | AWAITING_CUSTOMER_SLOT_CONFIRMATION → SLOT_CONFIRMED_BY_CUSTOMER | The booking service's *slot confirmed* | TAS | — | — | 4 |
-| AWAITING_SLOT_PROPOSAL, AWAITING_CUSTOMER_SCHEDULE → SLOT_CONFIRMED_BY_CUSTOMER | The booking service's *slot confirmed* for a customer-picked date that arrives after creation | TAS | For an enrolled CSP's task still at AWAITING_CSP_ACCEPTANCE, the date is only parked | — | 4 |
+| AWAITING_SLOT_PROPOSAL, AWAITING_CUSTOMER_SCHEDULE → SLOT_CONFIRMED_BY_CUSTOMER | The booking service's *slot confirmed* for a customer-picked date that arrives after creation | TAS | For an enrolled CSP's task still at AWAITING_CSP_ACCEPTANCE, the date is only parked ; from AWAITING_TECHNICIAN_ASSIGNMENT on, TAS logs the message and keeps its own date | — | 4 |
 | SLOT_CONFIRMED_BY_CUSTOMER → AWAITING_TECHNICIAN_ASSIGNMENT | At once | TAS | — | Install deadline clock anchored on the slot day | 4 |
 | AWAITING_CUSTOMER_SLOT_CONFIRMATION → SLOT_AUTO_CONFIRMED | Auto-confirm | TAS | Nothing calls it | — | none |
 | SLOT_AUTO_CONFIRMED → AWAITING_TECHNICIAN_ASSIGNMENT | At once | TAS | Unreachable | — | none |
@@ -616,7 +620,7 @@ connection's PPPoE ID or fixed network address and runs long enough. It is not p
 |---|---|---|---|---|---|
 | (new) → PENDING | Install task: AWAITING_CUSTOMER_OTP → RATING_PENDING | TAS | TAS's verification switch on (configuration default on; prod UNKNOWN). When off, no field is written and TAS asks the Renewal Validator for the install seed at once | A verification request to the Recharge automation service | 7 |
 | PENDING → SKIPPED | The Recharge automation service's status message | TAS | The CSP is not on the verification list (and the "verify all opted-out CSPs" switch is off, its code default) | The Recharge automation service seeds the Renewal Validator at once | 7 |
-| PENDING → VERIFIED | The same message, after Wiom Hub: confirm proof (in `recharge-to-isp-renewal`) | TAS | A person accepted the photo; no timer ends the wait | The Renewal Validator's install seed, then Compensation OS's install payout | 7 |
+| PENDING → VERIFIED | The same message, after Wiom Hub: confirm proof (in `recharge-to-isp-renewal`) | TAS | A person accepted the photo; no timer ends the wait | The Renewal Validator's first ISP renewal window, then Compensation OS's install payout | 7 |
 | PENDING → RELEASED_UNVERIFIED | Verification timeout | TAS | Nothing sends it: the timeout route is commented out and no timer is created | — | none |
 
 **Stays in step by:** the Recharge automation service's status messages. It can lag that record; it never moves on
@@ -717,7 +721,7 @@ stateDiagram-v2
 | TAS | Install task: CONNECTION_ACTIVE and Install task status: COMPLETED | The CSP or Technician rates the customer, after the Handshake code |
 | CSP app | Shows "installation complete" at RATING_PENDING | Handshake code passes |
 | Customer app | "Internet on" banner | Booking install marker reads VERIFY_HAPPY_CODE |
-| Compensation OS | Install payout credited | After install verification and the Renewal Validator's install seed |
+| Compensation OS | Install payout credited | After install verification and the Renewal Validator's first ISP renewal window |
 
 **Total paid** (booking service): booking payment plus deposit plus first-plan amount, quoted in closure messages; it
 can differ from what is refunded.

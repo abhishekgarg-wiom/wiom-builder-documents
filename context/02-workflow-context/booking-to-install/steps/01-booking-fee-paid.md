@@ -19,9 +19,9 @@ hold a date (Booking status: SLOT_CONFIRMED_RECHARGE_PENDING).
 | Zero-fee location | VERIFIED | BOOKING_AMOUNT_VERIFIED | none | step 2 |
 
 **Feeds it:** the booking and its group from booking creation; the fee for the location from the polygon service;
-the payment result from the payment system.
+the payment result from the legacy payment service.
 
-**Owners of the truth here.** The payment system (code not in the snapshot) owns the money. The booking service owns
+**Owners of the truth here.** The legacy payment service (code not in the snapshot) owns the money. The booking service owns
 the booking, its group and both status fields. The polygon service owns the fee for a location. The customer app
 owns the group draw.
 
@@ -31,7 +31,7 @@ owns the group draw.
 sequenceDiagram
     participant CU as Customer
     participant APP as Customer app
-    participant PAY as Payment system
+    participant PAY as Legacy payment service
     participant BS as Booking service
     participant MO as Message orchestrator
     participant TAS
@@ -62,7 +62,7 @@ sequenceDiagram
 Actions:
 1. The customer pays the booking fee in the customer app ([01-actions.md](../01-actions.md#customer)). The app
    names the payment's purpose, amount and group itself.
-2. The payment system tells the booking service. The booking service moves Booking status: NO_STATUS → VERIFIED and
+2. The legacy payment service tells the booking service. The booking service moves Booking status: NO_STATUS → VERIFIED and
    Booking payment status: BOOKING_AMOUNT_PENDING → BOOKING_AMOUNT_VERIFIED, arms two 14-day refund clocks, and
    writes Customer booking state: (new) → PAID_NOT_CONFIRMED.
 3. For the plan-at-booking and pay-at-install groups, the same handler moves Booking status: VERIFIED →
@@ -92,7 +92,7 @@ table. Group names and their code values are in the terminology file.
 | Deposit group | Yes | Booking fee | The customer, on a page after paying | Customer security deposit, in the customer app | The offer plan recorded at booking; 14 free extra internet days (code default) if none |
 | Plan-at-booking group | Yes | Booking fee with the first plan the customer picks | The customer, after paying | Nothing; TAS treats the install-day payment as made | The plan paid at booking |
 | Pay-at-install groups (two families, each split by whether the customer is new or existing) | Yes | Booking fee only | The customer, after paying | The first plan, as an installation payment | The plan paid on install day |
-| Legacy standard bookings | No: older bookings and older app builds | Booking fee | The CSP proposes; the customer confirms ([step 4](04-slot.md)) | Customer security deposit, if the booking carries one | Ungrouped: the customer backend's default for the location. One group gets 2 days priced at the booking fee if none set |
+| Legacy standard bookings | No: older bookings and older app builds | Booking fee | The CSP proposes; the customer confirms ([step 4](04-slot.md)) | Customer security deposit, if the booking carries one | Ungrouped: the first activation plan for the location, from the polygon service (extra internet days). One group gets 2 days priced at the booking fee if none set |
 | Group G | No | Nothing | The CSP proposes before any payment | The first plan after the date is agreed; then the customer security deposit on install day | The plan paid after the date |
 | Group H | No | Nothing | The CSP proposes | Deposit and first plan together | The plan in that payment |
 | Older deposit and date-before-payment bookings | No: the customer app folds these groups into the deposit and plan-at-booking groups for new bookings | As their live counterparts; the date-before-payment group picked the date before paying | The customer | As their live counterparts | As their live counterparts |
@@ -107,8 +107,8 @@ table. Group names and their code values are in the terminology file.
   starts them only when its first plan is paid. All three cancel and refund in
   [step 8](08-cancellation-and-refund.md).
 - **Payment conditions** for each transition: [02-lifecycles.md](../02-lifecycles.md#booking).
-- **Money.** The payment system holds the booking fee. A welcome offer chosen at booking is credited on this
-  payment.
+- **Money.** The legacy payment service holds the booking fee. A welcome offer chosen at booking is credited on this
+  payment and redeemed at the Handshake ([step 7](07-handshake-and-completion.md)).
 
 ## 4. Levers
 
@@ -127,7 +127,7 @@ table. Group names and their code values are in the terminology file.
 - **Why it exists:** the fee commits the customer before a CSP is asked.
 - **Depends on it:** step 2's date, address and request; the refund clocks of step 8; the first plan paid here or on
   install day.
-- **Systems touched:** customer app, payment system, booking service, polygon service, message orchestrator,
+- **Systems touched:** customer app, legacy payment service, booking service, polygon service, message orchestrator,
   customer offer service, TAS.
 - **Precedents.** Legacy groups G and H reached a CSP with no money paid; every live group pays first.
 
@@ -149,6 +149,6 @@ table. Group names and their code values are in the terminology file.
 ## 7. Unknowns
 
 - The live group weights in prod. Settles: the customer app's remote config.
-- What the payment system checks before it posts a payment (amount, purpose, duplicates). Settles: its code and
+- What the legacy payment service checks before it posts a payment (amount, purpose, duplicates). Settles: its code and
   logs.
 - How many older-group bookings are still open. Settles: booking data by group.

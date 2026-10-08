@@ -68,14 +68,17 @@ Business branches:
   only to the person named.
 - **The CSP changes the Technician**, at any point up to the final state, including mid-install; TAS keeps the state.
   The change sheet opens with the person tapping pre-selected, so "Send to team" without a choice makes that person
-  the doer ([01-actions.md](../01-actions.md#csp-owner)). The customer gets the new name and number.
+  the doer ([01-actions.md](../01-actions.md#csp-owner)). The customer gets a "Technician changed" message with the
+  new name and number.
 - **The date passes with no Technician** (Booking status: CUSTOMER_SLOT_CONFIRMED → CX_CONFIRMED_BUT_SLOT_BREACHED)
   or **with no arrival** (Booking status: INSTALLATION_ROHIT_ASSIGNED → ROHIT_ASSIGNED_BUT_SLOT_BREACHED): at 21:00
   the customer gets a breach message that repeats the original date; for no arrival it also carries the
   Technician's name and number, and the cancel popup is hidden. Nobody sets a new date or prompts for one. If the
-  customer asks in chat to choose another slot, the chat answers with a re-pick workflow; a date picked through the
-  slot page re-confirms to TAS, since the accept has no status check. No such path exists after a proposed-date
-  breach. The booking service tells the
+  customer asks in chat to choose another slot, the chat answers with a re-pick workflow. A date picked through the
+  slot page does not reach the task: TAS drops a slot confirmation once the task waits for a Technician or later,
+  while the booking service stores the new date and moves Booking status back to CUSTOMER_SLOT_CONFIRMED. The
+  customer then holds one date and the Technician another (ISS-BOOKING-68). No such path exists after a
+  proposed-date breach. The booking service tells the
   CSP nothing; on the CSP app the card turns red (below).
 - **The CSP reports it cannot be done** → [step 8](08-cancellation-and-refund.md); the connection reroutes to another
   CSP while tries remain.
@@ -119,6 +122,8 @@ Business branches:
 
 ## 6. Design hazards
 
+- ISS-BOOKING-68 · a re-pick after a breach moves the booking's date and resets its status while TAS keeps the old
+  date · must not tell the customer a date the Technician does not hold.
 - ISS-BOOKING-08 · TAS does not check that the named Technician belongs to the CSP, and the shared permission check
   passes any token · must not rely on the named Technician as proof of who did the work.
 - ISS-BOOKING-03 · the Technician-assigned and arrival messages write over a cancelled booking · must not read these
