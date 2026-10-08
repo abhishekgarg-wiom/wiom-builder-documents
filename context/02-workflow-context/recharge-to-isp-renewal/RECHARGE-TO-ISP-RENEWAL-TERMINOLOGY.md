@@ -142,6 +142,9 @@ canonical words.
 | `RENEWAL_CAPTURE_PAYMENT`, `renewal-payment`, `RENEWAL_*` timeline events, `RenewalRoutes`, `isp.renewal.request.queue` | A **customer recharge** | recharge |
 | `RECHARGE_CONFIRMED`, `RECHARGE_EXPIRED`, `RECHARGE_WINDOW_APPROACHING`, `SUPPLY_RECHARGE_NEEDED`, `es-recharge`, `RECHARGE_ISP` | A CSP's **ISP renewal** (or its task or window) | ISP renewal, ISP renewal task, ISP renewal window |
 | `ISP Recharge`, `Recharge Done`, `Recharge Proof`, `recharge_ticket_id` (CSP app and Technician's app labels) | The CSP's ISP renewal | ISP renewal |
+| `ISP Recharge History`, `ISP Recharge Date`, `ISP Expiry Date`, `Customer Recharge Time`, `Visible From` (Wiom Hub Plan & Billing panel) | The panel of a connection's ISP renewal tasks; the dates are the claim window, not an ISP renewal | ISP renewal history panel |
+| `Ticket Created Date`, `Blocked Payout Amount` (Wiom Hub CSP pending tab) | An ISP renewal task's creation date; TAS's shown payout | task creation date; shown payout |
+| `Recharge` (CSP app wallet filter), `Recharge earnings` | ISP renewal payouts | ISP renewal payouts |
 | `commission`, `incentive`, `fixed_incentive` | The ISP renewal payout (owner ruling); never the Bonus | ISP renewal payout |
 | `Recharge Validator` (the code's name for the Renewal Validator) | The Renewal Validator, supply side | Renewal Validator |
 | `Customer Recharge Validator` | Customer side; checks customer recharges | Customer Recharge Validator |

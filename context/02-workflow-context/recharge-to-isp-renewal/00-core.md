@@ -35,7 +35,7 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 | [Admin](01-actions.md#admin) (Manager Plus, Manager) | CSP app; pushes | None of its own: acts for the owner |
 | [Technician](01-actions.md#technician) | Technician's app, during the install | Nothing in this workflow; tells the customer about the extra internet days |
 | [Proof reviewer](01-actions.md#proof-reviewer) (Wiom Hub user, team UNKNOWN) | Wiom Hub ISP Verification (review queue, enable CSPs, dominance opt-in) | — |
-| [Customer records user](01-actions.md#customer-records-user) (Wiom Hub user, team UNKNOWN) | Wiom Hub customer detail, Refund Requests, CSP Customer Migration | — |
+| [Customer records user](01-actions.md#customer-records-user) (Wiom Hub user, team UNKNOWN) | Wiom Hub customer detail (plan and billing, network diagnostics, chat, coupons), a CSP's pending ISP renewal tab, Refund Requests, CSP Customer Migration | — |
 
 ## 3. Systems and interfaces
 
@@ -134,7 +134,7 @@ flowchart TD
 | The customer paid but the app said failed, or the customer paid twice | [Customer](01-actions.md#customer) | Timeline event | 2, 4 |
 | The customer paid, yet the banner still says net inactive | [Customer](01-actions.md#customer) | Customer access | 2, 5, 4 |
 | The customer recharged but has no service | [Customer](01-actions.md#customer) | Customer access, Connection | 4, 8 |
-| The plan's dates or days differ from what the bill, the Technician or the success screen said | [Technician](01-actions.md#technician) | Reward | 1, 2 |
+| The plan's dates or days differ from what the bill, the Technician or the success screen said; a new customer thinks the free days were a paid recharge | [Technician](01-actions.md#technician) | Reward | 1, 2 |
 | Reminders went out at the wrong time, or a lapse fired early | [Customer](01-actions.md#customer) | Timeline event, Customer status | 5 |
 | Autopay was stopped but still debits, or restart fails | [Customer](01-actions.md#customer) | Autopay mandate | 3 |
 | A recharge after the pickup started did not stop it, or the deposit refund vanished | [Customer](01-actions.md#customer) | Connection, Netbox custody, Customer security deposit order | 4, 2 |
@@ -149,6 +149,8 @@ flowchart TD
 | Install proof stuck "being verified" | [Proof reviewer](01-actions.md#proof-reviewer) | Install verification, Proof review | 1 |
 | No install payout, or no ISP renewal window after install | [Proof reviewer](01-actions.md#proof-reviewer) | Install verification, Dominance choice | 1, 8 |
 | A refunded recharge kept its days, or the refund never landed | [Customer records user](01-actions.md#customer-records-user) | Recharge refund request, Recharge refund payout | 2, 4 |
+| A refund or CSP deduction dispute: did the customer have service, did the CSP renew | [Customer records user](01-actions.md#customer-records-user) | ISP renewal task, Connection | 8, 7, 2 |
+| A Manager cannot see which ISP renewals were paid | [Admin](01-actions.md#admin) | ISP renewal payout claim | 8, 7 |
 | Two ISP renewal task lists disagree | [Customer records user](01-actions.md#customer-records-user) | Legacy ISP renewal task, ISP renewal task | 2, 6 |
 
 ## 6. Entities and their states
@@ -239,7 +241,7 @@ task row; the customer backend's ISP coverage flag guesses ISP renewal needs tha
 |---|---|---|
 | Who fires the customer backend's timeline events, and how late | Every reminder and the day-15 lapse check | Infrastructure owners; executor logs |
 | Who calls the window sweeps and the expiry poll in prod, directly or through the CSP gateway's open trigger routes | Whether proactive tasks, pauses and blocks happen at all | Infrastructure owners; Renewal Validator and Customer Recharge Validator logs |
-| What stops or restores a customer's internet | Whether lapses and pauses matter to the customer | Network and session service owners |
+| What stops or restores a customer's internet | Whether lapses and pauses matter to the customer. Daily data use per connection is already visible in Wiom Hub's network diagnostics, so whether service continued can be checked per case | Network and session service owners; the data-usage aggregator |
 | Which queue and topic carry captured payments, and whether both do | Double plans | Legacy payment service owners |
 | The base payout rate, grace window, install verification switch and automatic approval in prod | Payouts, blocks, who must send proof | Parameter Store |
 | Which CSPs are on the automation flow, and who sets it | Who can use portal automation | CSP gateway data |

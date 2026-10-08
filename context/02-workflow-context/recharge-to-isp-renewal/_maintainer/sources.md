@@ -302,3 +302,14 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 - Silent autopay stops: `CJ/service/impl/TaskExecutionService.java:105-140` (:133); `CJ/service/processor/AutopayPaymentProcessor.java:112-138,299`.
 - PayG move of expired or revoked mandates: `CJ/scheduler/ExpiredAutopayPaygMigrationJob.java`; `CJ/service/impl/PaygSettingMigrationService.java:191-272`.
 
+
+## Fix pass 4 (2026-10-08)
+
+- Hub ISP renewal history panel (ISS-57): `wiom-hub/src/containers/user-search/customer/customer-detail/PlanAndBilling.tsx:277-316,1096-1200`; plan status fields :503-565; `wiom-hub/src/api/csp-tas-service.ts:7-57`; claim window `TASR/application/impl/InboundEventProcessingServiceImpl.java:159-172`.
+- Hub customer detail tabs: `wiom-hub/src/containers/user-search/customer/customer-detail/CustomerDetails.tsx:16-23,80-98`; network diagnostics `NetworkDiagnostics.tsx:41-60,106-145`; usage source `wiom-hub/src/api/customer.ts:596-600`; coupons `CouponsAndExtensions.tsx:134,238` and `wiom-hub/src/api/customer.ts:632`; chat `CustomerChat.tsx`.
+- Hub CSP pending tab (ISS-59): `wiom-hub/src/containers/user-search-csp/partner/partner-detail/CspPendingTickets.tsx:95-104,166-167,317-345`; route `TASR/api/InternalRechargeQueryController.java:62-90`.
+- CSP app wallet: `CSPA/core/common/src/main/java/com/wiom/csp/core/common/composables/WiomDrawer.kt:92-97`; `CSPA/feature/wallet/.../ui/WalletLedgerScreen.kt:135-147`; `TransactionSecondaryLine.kt`; labels `CSPA/app/src/main/assets/wallet_labels_v1.2_hi_en.json` (`ledger.filter.payout`, `wallet.label.cycleBasePayout`); Manager permission `CSPA/core/data/.../RealTeamRepository.kt:161-169`; ledger split `OS/csp-payment-settlement-service/.../WalletLedgerQueryServiceImpl.java:203-268`.
+- Mock history screen: `CSPA/feature/recharge-automation/.../ui/manage/IspRechargeHistoryScreen.kt`; `IspRechargeNavGraph.kt:70-80`; `WiomDrawer.kt:126-129`.
+- Install messages (ISS-58): `CJ/service/impl/InternetPlanProcessor.java:620-633,882-899`; `BS/service/impl/CreatePlanService.java:192-202,276-306`; `BS/domain/enums/BookingGroupName.java:78,185`; chat workflow only on capture `CJ/service/handler/CustomerFunctions.java:215-256`; install bill `CAPP/feature/installation/.../strings/InstallationStrings.kt:326-328,506-510`.
+- Pre-expiry only for plans longer than 2 days: `InternetPlanProcessor.java:1094-1111`; expiry-eve :1134-1141.
+- Reward plans skip the chat message: `CJ/service/impl/InternetActivationService.java:87-109`.

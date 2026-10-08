@@ -61,8 +61,8 @@ sequenceDiagram
 Actions:
 
 1. **An outside timeline executor** (UNKNOWN) fires the customer backend's timeline events at their times.
-2. **The customer backend** runs a message workflow for each: two and one days before the end, four hours before, at
-   the end, and on days 1, 2, 5 and 8 after (PayG plans also on days 0, 11, 15, 16 and 19).
+2. **The customer backend** runs a message workflow for each, at the times in
+   [Measures and clocks](../02-lifecycles.md#measures-and-clocks) (PayG plans also on days 0, 11, 15, 16 and 19).
 3. **The message orchestrator** sends chat messages and pushes ([01-actions.md](../01-actions.md#customer)).
 4. **For plans of 28 days or more**, the customer backend runs the due chain and downgrades the stored status:
    Customer status: PAID, OVERDUE, OVERDUE_INTEREST → DUE_ON two days before, DUE_ON → OVERDUE at the end, then

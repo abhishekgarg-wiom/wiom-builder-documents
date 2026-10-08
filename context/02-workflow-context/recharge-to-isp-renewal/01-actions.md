@@ -22,6 +22,8 @@ flowchart LR
   P --> BL[Customer app: pick a plan and see the bill]
   BL --> PAY[Customer app: pay online or by scan-to-pay code]
   PAY -->|success screen| DONE([Plan queued])
+  DONE --> MR[Messages: read the recharge messages]
+  MI[Messages: read the install messages]
   PAY -->|failed screen| RT[Customer app: retry payment]
   RT --> PAY
   RW[Customer app: redeem a reward] --> DONE
@@ -37,7 +39,9 @@ flowchart LR
 | Messages: read reminders | Timeline event: ACTIVE at its fire time (pre-expiry, expiry-eve, expiry, post-expiry days 1, 2, 5, 8; PayG lapse days; due and overdue for long plans) | No state change | Chat messages and pushes written on the server; chat buttons open plans, coupons or rewards | The message text and buttons are not in any repo read (UNKNOWN). Pushes are dropped while the app is open. The plan-expiry analytics event never fires | 5 |
 | Customer app: open plans | The banner's recharge button (grace, Netbox collected with no UPI ID); a chat button the server marked active; a plan-page push link (live, grace, Netbox collected with no UPI ID) | No state change. Opens the free-trial carousel first when PayG migration is offered (opening it assigns a coupon) | Plans from the plan recommendation (customer profile service), with an offer picker showing free days when a recharge offer is live | Once the service has ended the plan buttons send a "recharge not available" message instead | 2 |
 | Customer app: pick a plan and see the bill | A plan picked | No state change | A bill with coupon or offer free days and a date range the app works out: from the current plan end if it is still ahead, else today | The created plan can differ: the app sends its own advance-pay flag, the offer strip adds free days the range leaves out, and a coupon chosen on My Coupons is not carried | 2 |
-| Customer app: pay online or by scan-to-pay code | Bill total above ₹0 | A transaction at the legacy payment service carrying the plan, coupons, offer and autopay opt-in off. On capture, the customer backend makes plan rows: Timeline event: ACTIVE → INACTIVE then (new) → ACTIVE; Customer security deposit order: CREATED, PROCESSING, FAILED, SUCCESSFUL, ROUTER_PICKED_BUT_NO_UPI → CLOSED; Legacy ISP renewal task: (new) → TODO; Reward: (new) → CREDITED when an offer rode on it; then *recharge paid* to the CSP platform (step 4) | Processing; success three seconds after the payment kit says charged; otherwise up to 30 seconds of checks; at the 30 seconds, pending (a five-minute timer, then failed) only if the payment kit said authorizing, else failed; success shows the amount and "Plan: N days". Later, a payment-success chat message with the new plan end and length (sent whether or not a plan was made), and a payment-success text per plan slice with its start date | Success is shown before the server confirms and before any plan exists; "failed" can follow a payment that later lands. A recharge lost in the customer backend or on the way to the CSP platform is never shown | 2 |
+| Customer app: pay online or by scan-to-pay code | Bill total above ₹0 | A transaction at the legacy payment service carrying the plan, coupons, offer and autopay opt-in off. On capture, the customer backend makes plan rows: Timeline event: ACTIVE → INACTIVE then (new) → ACTIVE; Customer security deposit order: CREATED, PROCESSING, FAILED, SUCCESSFUL, ROUTER_PICKED_BUT_NO_UPI → CLOSED; Legacy ISP renewal task: (new) → TODO; Reward: (new) → CREDITED when an offer rode on it; then *recharge paid* to the CSP platform (step 4) | Processing; success three seconds after the payment kit says charged; otherwise up to 30 seconds of checks; at the 30 seconds, pending (a five-minute timer, then failed) only if the payment kit said authorizing, else failed; success shows the amount and "Plan: N days"; then the recharge messages (next row) | Success is shown before the server confirms and before any plan exists; "failed" can follow a payment that later lands. A recharge lost in the customer backend or on the way to the CSP platform is never shown | 2 |
+| Messages: read the install messages | The first plan at install | No state change | A "Netbox configured" (or "Netbox ready") chat message from the booking service carrying the first plan's days, as free-plan days for the free-plan booking groups and no group, or as first-recharge days for every other group; and a payment-success text for ₹0 per plan slice with the plan's days and start date | Three tellers disagree: the Technician says "N days of net starting now", the text says a payment succeeded, and most groups' message counts first-recharge days. For grouped bookings the plan was activated against the booking's payment, so for them "paid" is closer to the truth | 1 |
+| Messages: read the recharge messages | A captured payment, an autopay debit, a reward or offer plan | No state change | For every plan slice, a payment-success text (or an autopay one) with the amount, the plan's days and the slice's start date. For a captured payment only, a payment-success chat message with the new plan end and length, and a free-days message when an offer added days. For autopay, a reminder two days before, a debit-success message and text, or failure texts and messages after each failed attempt | The chat message goes out after plan processing returns, even when no plan was made; reward and booking-offer plans get the text but not the chat message. A three-month plan sends three texts. Message wording is not in the repos read | 2, 3 |
 | Customer app: retry payment | The failed screen | A new transaction | The payment method screen again | Two payments can each make a plan | 2 |
 | Customer app: redeem a reward | My Rewards: Reward: CREDITED, manual type, not past its date | Reward: CREDITED → REDEEMED; a free plan, which runs the recharge path (step 4) | Chat, where the server confirms | The celebration's day count is read from chat text | 2 |
 | Customer app: view autopay | The Manage row (a mandate, plan not removed, opted in once) | No state change | Manage: "Autopay · Active" when the mandate copy reads ACTIVE and no cancel is queued. AutoPay screen: "Automatic payment date: …", the savings so far and a stop link; or a red "autopay service is stopped" (Unified Payments Interface autopay) banner when the mandate is REVOKED or a cancel is queued | The date is the plan end less 12 hours (or a stored next date, moved after failed attempts), not a scheduled debit: a customer on a plan shorter than 28 days, or whose notification failed three times, sees "Active" and a date for a debit that never runs. An EXPIRED mandate shows neither active nor stopped | 3 |
@@ -69,6 +73,7 @@ flowchart LR
   RUN -->|balance, plan or portal| FIX[CSP app: fix it and run again]
   RUN -->|system issue| WAIT([Told earnings will come later])
   CV[CSP app: view connections by group] --> HC
+  WL[CSP app: view recharge earnings in the wallet]
   PU[Push: read a new ISP renewal task] --> HC
 ```
 
@@ -83,13 +88,15 @@ flowchart LR
 | CSP app: fix it and run again | The low-balance screen ("Yes, I have recharged" the ISP wallet), the no-plan screen ("Yes, I have selected a plan and recharged"), or the customer-not-found screen ("Change portal") | Low balance and no plan: a new portal run on the same portal, as run automation. Change portal: back to the list to pick another portal | As run automation; after "Change portal", picking a portal reopens the still-failed row, which shows the same error | The no-plan tick says "and recharged", but it only starts another run. "Change portal" never leads to a new run. These ticks and the suspended retry are the only ways to run again after a failure | 7 |
 | CSP app: retry for a suspended subscriber | The suspended failure screen: "Recharge on this portal" or "Recharge on other portal" | This portal: as run automation, allowing an inactive subscriber. Other portal: back to the list | As above | — | 7 |
 | CSP app: collect the payout | The automation success screen's "Collect your share" | The same claim as above for that one connection | "₹X" and "₹Y total earnings till today"; on failure, the error message | "Total earnings till today" is the app session's sum of collected amounts, not the wallet. A CSP who closes the app before collecting leaves the ISP renewal unconfirmed; the connection is paused at window end | 7, 8 |
+| CSP app: view recharge earnings in the wallet | The drawer's wallet entry, shown to the Owner and Manager Plus only (a Manager cannot open it) | No state change | The wallet ledger's "Recharge" filter: one line per ISP renewal payout credit, by month, with the time, the connection's Netbox identifier and a masked phone; the earnings card shows the cycle's "Recharge earnings" | The only record in the CSP app of past ISP renewals, and only of paid ones: it shows no claimant, no refused or uncollected claim, nothing for a task closed as customer expired, and a bypass success that renewed nothing looks the same. The CSP app's ISP renewal history screen shows fixed sample rows and nothing navigates to it | 7, 8 |
 | CSP app: view connections by group | Always | No state change | Groups: active, pending setup, pending recharge (an open ISP renewal task), paused, pending deactivation, deactivated | The paused group gives no reason; nothing tells the CSP that a customer recharged (the bell items never arrive) | 6, 8 |
 | Push: read a new ISP renewal task | ISP renewal task: (new) → ACTION_REQUIRED; sent to the Owner, Manager Plus and Manager | No state change | A push that opens the ISP renewal list | The payout-credited push goes to the Owner and Manager Plus only | 6 |
 
 ## Admin
 
 Interfaces: the CSP app and pushes, as the CSP owner. Manager Plus and Manager get the new-task push; only Manager
-Plus gets the payout-credited push.
+Plus gets the payout-credited push and can open the wallet. A Manager can claim ISP renewals but cannot see what was
+paid.
 
 ```mermaid
 flowchart LR
@@ -145,13 +152,18 @@ flowchart LR
 
 ## Customer records user
 
-A Wiom Hub user; team UNKNOWN. Interfaces: Wiom Hub's customer detail (plan and billing), Refund Requests and CSP
-Customer Migration.
+A Wiom Hub user; team UNKNOWN. Interfaces: Wiom Hub's customer detail (Customer Info, Network Diagnostics, Plan &
+Billing, Customer Chat, Net Box Return Requests, Coupons & Extensions tabs), Refund Requests, a CSP's detail page
+(pending ISP renewal tab) and CSP Customer Migration.
 Two older pages for ISP renewal proof and tracking are removed in code.
 
 ```mermaid
 flowchart LR
+  ND[Wiom Hub: view network diagnostics] --> V
+  CH[Wiom Hub: view the customer's chat] --> V
   V[Wiom Hub: view plan and billing] --> R[Wiom Hub: refund a recharge]
+  V --> CO[Wiom Hub: give the customer a coupon]
+  PT[Wiom Hub: view a CSP's pending ISP renewals]
   R --> A[Wiom Hub: approve a refund request]
   R --> J[Wiom Hub: reject a refund request]
   V --> CP[Wiom Hub: change the base plan setting]
@@ -160,7 +172,11 @@ flowchart LR
 
 | Interface: action | Offered when | Triggers | What the actor sees next | Where that differs from the truth | Step |
 |---|---|---|---|---|---|
-| Wiom Hub: view plan and billing | A customer opened | No state change | The active plan and its dates, bills, transactions, refund status and the connection's ISP renewal tasks from TAS | The plan's computed status is one of four in the customer backend | 2 |
+| Wiom Hub: view plan and billing | A customer opened | No state change | Four panels. Plan & Status: the active-plan status, plan type, plan expiry date, last bill paid on, pending amount, PayG flags. Bills and Transactions: each payment with its status (success, received, failed, refund initiated, refunded) and a refund button. ISP renewal history (the panel's label uses the retired word; see the terminology file): the connection's ISP renewal tasks from TAS, with columns for a customer recharge time, an ISP renewal date, an ISP expiry date, a status and a "visible from" date | The plan status is the customer backend's active-plan computation, one of four. The ISP renewal history is not a history of ISP renewals: the customer recharge time is when TAS raised the task, the two dates are the claim window TAS fixed at creation whether or not anyone renewed, the status is the payout claim field (UNCLAIMED after a manual claim; SUCCESS can be the bypass that renewed nothing), "visible from" is the window start less three days worked out by the page, and the task's own state is not shown (ISS-RECHARGE-57) | 2, 6, 8 |
+| Wiom Hub: view network diagnostics | A customer opened who is not archived | No state change | Daily data use in megabytes for the customer's Netbox network over a chosen range (from the data-usage aggregator), the Netbox's latest status and ping delay (router outage detection), connected devices per band, and an on-demand speed test | The only service evidence in this workflow's interfaces: whether the customer used internet after a recharge or during a pause. Nothing else read joins it to plans, windows or access state | 2, 8 |
+| Wiom Hub: view the customer's chat | A customer opened | No state change | The chat messages and buttons the message orchestrator sent the customer | Shows what the customer was told, including reminders and payment-success messages | 2, 5 |
+| Wiom Hub: give the customer a coupon | The assign-coupon permission | A rupee discount coupon on the customer's account, usable on a later recharge | The coupon in the customer's list | It discounts a recharge; it does not add days | 2 |
+| Wiom Hub: view a CSP's pending ISP renewals | A CSP opened | No state change | The CSP's open ISP renewal tasks: customer, phone and Netbox, the task's creation date, an ageing, a "blocked payout amount" and a status | The amount is TAS's ₹300 constant, not money anyone holds; the ageing runs from the last attention time; tasks for ended connections stay; a "mark complete" action is removed in code | 6 |
 | Wiom Hub: change the base plan setting | The update-plan permission | A new plan setting on the customer's Netbox in the customer backend; what it changes for the next recharge is UNKNOWN | — | — | 2 |
 | Wiom Hub: refund a recharge | The refund-by-transaction permission; any of the customer's transactions, old plans included | Recharge refund request: (new) → PENDING | A preview of the refund dates and amount | — | 2 |
 | Wiom Hub: approve a refund request | Recharge refund request: PENDING | Recharge refund request: PENDING → APPROVED; Recharge refund payout: (new) → INITIATED | The request approved | The plan and the customer entitlement on the CSP platform are not ended by anything read | 2 |

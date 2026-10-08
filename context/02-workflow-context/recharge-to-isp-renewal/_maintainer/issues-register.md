@@ -118,6 +118,13 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Effect:** money paid for ISP renewals nobody did, and a recorded window that keeps the connection ACTIVE with no ISP plan behind it (a corrupted record). Finance cannot tell these payouts from real ones.
 - **Risk to a solution:** must not treat Portal run: SUCCESS or the payout claim's SUCCESS as proof that the ISP plan was renewed, and must not add automatic retries or auto-collect on top of today's run outcome.
 
+### ISS-RECHARGE-57 · Wiom Hub's ISP renewal history shows planned dates as done ISP renewals · Critical
+- **Status:** confirmed · **Step:** 06, 07, 08
+- **Symptom:** The customer detail's Plan & Billing tab lists the connection's ISP renewal tasks as "ISP Recharge History", with an "ISP Recharge Date", an "ISP Expiry Date", a "Customer Recharge Time" and a "Status" on every row.
+- **Cause:** the page reads TAS's task list and labels the task's creation time as the customer's recharge time, the claim window TAS fixed at creation as the ISP renewal and expiry dates, and the payout claim field as the status. The task's own state and reason are not shown. The claim window exists whether or not the CSP renewed or claimed; the manual claim never writes the payout claim field; SUCCESS can be the automation bypass that renewed nothing (ISS-RECHARGE-54).
+- **Effect:** every row looks like proof that the CSP renewed the ISP plan on those dates. A Wiom team settling a refund or a CSP deduction on it decides money on a record that proves nothing.
+- **Risk to a solution:** must not use this panel as evidence of an ISP renewal; any timeline or dispute design must replace or relabel it, not sit beside it.
+
 ## High
 
 ### ISS-RECHARGE-10 · The ISP renewal window sweeps do not run by themselves · High
@@ -255,6 +262,20 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Risk to a solution:** must not take the AutoPay display as the debit's truth; feed it from the debit outcome and the gateway's state.
 
 ## Medium
+
+### ISS-RECHARGE-58 · At install the customer is told of a payment and first-recharge days for a plan the Technician calls free · Medium
+- **Status:** confirmed · **Step:** 01
+- **Symptom:** A new customer gets a payment-success text for ₹0 and, in most booking groups, an activation message counting "first recharge days", while the Technician's brief says "N days of net starting now".
+- **Cause:** the first plan runs the same plan processor as a paid recharge, which sends the payment-success text per plan slice; the booking service sends the first-recharge-days message for every grouped booking except the free-plan groups; for grouped bookings the first plan is the booking's plan, activated against the booking's payment.
+- **Effect:** customers read the first plan as a paid recharge, and the three tellers disagree.
+- **Risk to a solution:** decide which story is true per booking group before changing any one teller.
+
+### ISS-RECHARGE-59 · Wiom Hub's CSP pending ISP renewal tab shows a "blocked payout" that is TAS's constant · Medium
+- **Status:** confirmed · **Step:** 06
+- **Symptom:** The CSP detail's pending tab shows "Blocked Payout Amount (₹)" and an ageing per open ISP renewal task.
+- **Cause:** the amount is TAS's fixed shown payout (₹300, code default), not anything Compensation OS holds; the ageing counts from the task's last attention time, not its creation; tasks for ended connections stay listed.
+- **Effect:** the Wiom Ops team overstates what a CSP is owed and misreads how long work has waited.
+- **Risk to a solution:** read payouts from Compensation OS, not from this tab.
 
 ### ISS-RECHARGE-21 · A paid recharge can be lost between the customer backend and the CSP platform · Medium
 - **Status:** confirmed · **Step:** 04

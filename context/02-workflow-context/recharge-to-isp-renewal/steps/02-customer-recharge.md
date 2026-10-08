@@ -81,7 +81,8 @@ Business branches:
   the deposit order closes, so a refund owed is lost (netbox-recovery step 7).
 - **App shows failed, payment lands later** → a retry makes a second transaction and a second plan.
 - **Reward redeemed** → Reward: CREDITED → REDEEMED and the customer offer service asks the customer backend for a free
-  plan, which runs actions 4 to 6. On a lapsed account the customer backend reads it as a first recharge.
+  plan, which runs actions 4, 5 and 7 (the payment-success text, not the chat message). On a lapsed account the
+  customer backend reads it as a first recharge.
 - **Older app versions** (no plan details on the payment) → the customer backend records analytics only and makes no
   plan; its own comment says the payment side does.
 - **Wiom Hub refund of a recharge** → Recharge refund request: (new) → PENDING, then approval asks the legacy payment

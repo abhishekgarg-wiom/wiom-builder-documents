@@ -42,13 +42,14 @@ sequenceDiagram
   T->>TA: Technician's app: play the PayG brief
   Note over TA: "N days of net starting now"
   TAS->>BS: speed test done, create the account
-  BS->>CB: activate the first plan, nothing to pay, first recharge
+  BS->>CB: activate the first plan, nothing to pay, first recharge, against the booking's payment for grouped bookings
   CB->>CB: plan rows from now, timeline events, Legacy ISP renewal task: (new) → RESOLVED
   CB->>BR: recharge paid, amount 0
   opt first plan of 30 days or less
     CB->>CB: legacy first-recharge release to the legacy incentive service
   end
-  BS->>MO: free-days message to the customer
+  CB->>C: payment-success text for ₹0, per plan slice
+  BS->>MO: Netbox configured message, free-plan days or first-recharge days by group
   BR->>CRV: payment confirmed
   CRV->>CAEO: recharge confirmed, connection in any state
   Note over CAEO: no access record yet, dropped
@@ -98,7 +99,9 @@ Actions:
    ([01-actions.md](../01-actions.md#technician)) and tells the customer about the extra internet days.
 2. **TAS** asks the booking service to create the account when the speed-test step is submitted.
 3. **The booking service** asks the customer backend for the first plan, picked by booking group (section 3), with
-   nothing to pay and the first-recharge flag set. It then sends the free-days message.
+   nothing to pay and the first-recharge flag set; for grouped bookings it names the booking's payment as the
+   transaction. It then sends the Netbox configured message with the plan's days, as free-plan days or as first-recharge
+   days by booking group ([01-actions.md](../01-actions.md#customer)).
 4. **The customer backend** makes the plan rows from now, schedules the timeline events, writes
    Legacy ISP renewal task: (new) → RESOLVED, and publishes *recharge paid* with amount 0. For a short first plan it
    also sends the legacy first-recharge release.
@@ -134,8 +137,11 @@ Business branches:
   | Any other group | the plan on the booking |
   | No group | the first activation plan for the location, from the polygon service |
 
-  The plan's length comes from the customer backend's plan catalogue, not the booking. These are the **extra internet
-  days** the customer is told about.
+  The plan's length comes from the customer backend's plan catalogue, not the booking. For the free-plan groups and
+  no group these are **extra internet days**; for every other group the first plan is the booking's plan, bought with
+  the booking payment, and the messages call its days first-recharge days. The customer backend also sends its
+  payment-success text for ₹0 on every first plan, so customers can read it as a paid recharge. The three tellers are in
+  [01-actions.md](../01-actions.md#customer).
 - **The plan's days start when the customer backend activates the plan**, at the speed-test step. No code reads a first
   ping.
 - **First window length** (Renewal Validator): the plan catalogue's standard 30 days; 90 or 120 days for a CSP whose
