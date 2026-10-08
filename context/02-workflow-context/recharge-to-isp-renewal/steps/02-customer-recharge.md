@@ -1,0 +1,140 @@
+# Step 2 · The customer recharges in the app
+
+Workflow step 2 of 8 · Status: DRAFT · As of: 2026-10-08
+
+## 1. Boundary
+
+- **Entry:** a customer with a plan, before or after its end, opens plans from the chat banner, a chat message or a
+  push link. Also entered by a reward redeemed into a free plan.
+- **What feeds it:** the reminders of [step 5](05-expiry-grace-lapse.md); plan recommendations; live renewal offers;
+  coupons.
+- **Exit, normal:** the customer backend has new plan rows queued after the current plan end (or from now after a
+  lapse), the timeline events moved to the new end, and *recharge paid* sent to the CSP platform
+  ([step 4](04-recharge-validated.md)).
+- **Exit, payment not captured:** no plan; the app shows failed or pending.
+- **Exit, captured but lost:** the customer backend fails while making the plan and acknowledges the message anyway;
+  nobody is told.
+- **Who owns the truth here:** the legacy payment service (not in the repos read) owns the payment; the customer
+  backend owns the plan rows; the customer offer service owns rewards.
+
+## 2. Flow
+
+```mermaid
+sequenceDiagram
+  participant C as Customer
+  participant CA as customer app
+  participant CPS as customer profile service
+  participant OFF as customer offer service
+  participant PAY as legacy payment service
+  participant CB as customer backend
+  participant LTS as legacy task service
+  participant BR as bridge service
+  C->>CA: Customer app: open plans
+  CA->>CPS: plan recommendation
+  CA->>OFF: live renewal offer
+  C->>CA: Customer app: pick a plan and see the bill
+  C->>CA: Customer app: pay online or by scan-to-pay code
+  CA->>PAY: create transaction, plan, coupon, offer, autopay opt-in off
+  alt payment kit says charged
+    Note over CA: success after three seconds, no server check
+  else otherwise
+    CA->>PAY: payment status, every few seconds
+    Note over CA: success, or pending then failed, or failed
+  end
+  PAY->>CB: payment captured
+  CB->>CB: plan starts at the current plan end, or now after a lapse
+  CB->>OFF: offer reward, when one rode on the payment
+  OFF->>OFF: Reward: (new) → CREDITED
+  CB->>CB: one plan row per 28-day slice, Timeline event: ACTIVE → INACTIVE then (new) → ACTIVE
+  CB->>CPS: close the deposit order
+  CB->>CB: Legacy ISP renewal task: (new) → TODO, payment-success text
+  CB->>LTS: close cash-collection and pickup records for the Netbox
+  CB->>BR: recharge paid
+  Note over BR: continues in step 4
+```
+
+Actions:
+
+1. **The customer** opens plans and picks one ([01-actions.md](../01-actions.md#customer)). The plan list comes from
+   the customer profile service's plan recommendation; a live renewal offer adds free days to some plans.
+2. **The customer** pays online through the payment kit or with a scan-to-pay code. **The customer app** creates the
+   transaction at the legacy payment service, with the plan, any coupon, any offer reward and the message key that
+   routes the captured payment to the customer backend.
+3. **The legacy payment service** sends *payment captured* to the customer backend's queue.
+4. **The customer backend** works out the start (the current plan end, or now), applies the wallet discount and any
+   migration coupon, and calls the customer offer service when an offer rode on the payment.
+5. **The customer backend** writes one plan row per slice, moves every timeline event to the new end, asks the customer
+   profile service to close the account's deposit order, writes a legacy ISP renewal task for the CSP, and sends the
+   payment-success text.
+6. **The customer backend** asks the legacy task service to close the Netbox's cash-collection and pickup records, and
+   publishes *recharge paid* once for the payment.
+
+Business branches:
+
+- **Recharge before the end** → the new plan queues behind the current one; the customer sees no change of status.
+- **Recharge after the end** → the plan starts now; the banner may still say net inactive until chat reloads.
+- **Recharge after the day-15 lapse check** → the CSP platform rescues the connection ([step 4](04-recharge-validated.md));
+  the deposit order closes, so a refund owed is lost (netbox-recovery step 7).
+- **App shows failed, payment lands later** → a retry makes a second transaction and a second plan.
+- **Reward redeemed** → Reward: CREDITED → REDEEMED and the customer offer service asks the customer backend for a free
+  plan, which runs actions 4 to 6. On a lapsed account the customer backend reads it as a first recharge.
+- **Older app versions** (no plan details on the payment) → the customer backend records analytics only and makes no
+  plan; its own comment says the payment side does.
+- **Wiom Hub refund of a recharge** → Recharge refund request: (new) → PENDING, then approval asks the legacy payment
+  service to refund ([01-actions.md](../01-actions.md#customer-records-user)). Nothing read ends the plan or the
+  customer entitlement on the CSP platform.
+
+## 3. Rules, timers and money
+
+- **Start of the new plan:** the latest end of any plan row, if still ahead; otherwise now. The app shows its own
+  dates and sends its own advance-pay flag, which the customer backend also reads.
+- **Slices:** plans of 28 days or more are cut into 28-day slices; each slice repeats the side effects (text,
+  analytics, legacy ISP reminder).
+- **Coupons:** plans under 28 days take only percentage coupons; plan-specific coupons apply to their plans; the app
+  suggests the biggest; a coupon and an offer cannot combine.
+- **The customer backend's ISP coverage flag:** on each payment it marks the plan as needing an ISP renewal for 30
+  days from the start, unless an earlier payment already covers it. Nothing on the CSP platform reads this flag; the
+  CSP's real ISP renewal work comes from [step 6](06-isp-renewal-task.md).
+- **Money:** the customer pays Wiom through the legacy payment service. No CSP money moves on a customer recharge in
+  the code read, except the legacy first-recharge release on a first, short plan. A reward plan costs the customer
+  nothing.
+- **No duplicate check:** a payment message delivered twice makes two plans.
+
+## 4. Levers
+
+| Setting or rule | Value and source | Who can change it | Effect |
+|---|---|---|---|
+| Plan list | the plan recommendation, by segment; customer profile service | Wiom Product team (UNKNOWN who edits it) | Which plans and prices the customer sees |
+| Renewal offers | live offers in the customer offer service | Wiom Hub offer engine (team UNKNOWN) | Free days on chosen plans |
+| Coupons | the customer backend's coupon rules | Engineering | Discounts per plan length |
+| Start rule | current plan end or now; customer backend code | Engineering | Whether early recharges stack |
+| Slice length | 28 days, code default | Engineering | Repeated side effects; legacy ISP renewal tasks per slice |
+| Pre-expiry and post-expiry message days | a database setting, defaults in code | Wiom Product team (UNKNOWN) | When reminders go out |
+
+## 5. Upstream, downstream and interfaces
+
+- **Fed by:** [step 5](05-expiry-grace-lapse.md) (reminders and the banner), [step 1](01-first-plan-at-install.md)
+  (the plan that is ending).
+- **Why it exists** (`inferred`): PayG pays for short plans one at a time.
+- **Feeds:** [step 4](04-recharge-validated.md) (*recharge paid*); [step 5](05-expiry-grace-lapse.md) (new lapse
+  clock); netbox-recovery (records closed, deposit order closed, rescue).
+- **Other workflows:** netbox-recovery reads the closed deposit order and the closed pickup records; the inventory
+  system also reads *recharge paid*.
+- **Precedents:** autopay ([step 3](03-autopay.md)) makes plans through a separate path that skips the record closes
+  and the offer call.
+
+## 6. Design hazards
+
+- ISS-RECHARGE-33 · the customer backend checks no caller on plan routes · must not build a new way to grant plans on
+  top of them.
+- ISS-RECHARGE-34 · one payment can make two plans · must not add consumers of *payment captured* or replay it.
+- ISS-RECHARGE-35 · a reward plan on a lapsed account counts as a first recharge and sends the legacy release · must not
+  drive money from the first-recharge flag.
+
+## 7. Unknowns
+
+- Which queue the legacy payment service delivers to in prod, and whether the message topic path also carries the
+  same payment (payment service owners).
+- Whether the legacy payment service dedupes a retry after a "failed" screen (payment logs).
+- The text of the success, reminder and offer messages (message templates, not readable).
+- What a Wiom Hub refund does to the plan (customer backend and payment service logs).

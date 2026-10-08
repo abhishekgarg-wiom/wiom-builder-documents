@@ -1,0 +1,136 @@
+# Step 5 · Plan expiry, grace and lapse
+
+Workflow step 5 of 8 · Status: DRAFT · As of: 2026-10-08
+
+## 1. Boundary
+
+- **Entry:** the customer's plan end draws near (Timeline event: ACTIVE for the pre-expiry messages).
+- **What feeds it:** the plan end from [step 2](02-customer-recharge.md) or [step 1](01-first-plan-at-install.md); the
+  expiry row from [step 4](04-recharge-validated.md).
+- **Exit, recharged:** the customer recharges at any point; the timeline restarts from the new end
+  ([step 2](02-customer-recharge.md)).
+- **Exit, lapsed:** the day-15 lapse check finds the computed status not paid and starts netbox recovery:
+  Connection: ACTIVE, PAUSED → PENDING_DEACTIVATION (netbox-recovery step 1).
+- **Exit on the CSP platform:** Customer access: CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED and Supply obligation: OPEN →
+  DISSOLVED, but only if the expiry poll runs and the grace window has passed when its event arrives.
+- **Who owns the truth here:** the customer backend owns the plan end, the messages and the lapse check. What actually
+  stops the customer's internet at expiry is not in the repos read (UNKNOWN).
+
+## 2. Flow
+
+```mermaid
+sequenceDiagram
+  participant EX as timeline executor
+  participant CB as customer backend
+  participant MO as message orchestrator
+  participant C as Customer
+  participant CA as customer app
+  participant POLL as expiry poll caller
+  participant CRV as Customer Recharge Validator
+  participant CAEO as Customer Access Entitlement OS
+  participant TAS as TAS
+  participant CLO as Connection Lifecycle OS
+  EX->>CB: pre-expiry, 2 and 1 days before
+  CB->>MO: reminder workflows
+  MO->>C: chat message, push
+  EX->>CB: expiry-eve, then expiry
+  CB->>MO: expiry workflows
+  Note over CA: banner still "Live" on the expiry day
+  EX->>CB: post-expiry, days 1, 2, 5 and 8
+  CB->>MO: post-expiry workflows
+  Note over CA: banner "Net inactive" with a recharge button
+  opt the expiry poll is called
+    POLL->>CRV: expiry poll
+    CRV->>CAEO: customer entitlement expired
+    alt grace window passed
+      CAEO->>CAEO: Customer access: CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED
+      CAEO->>TAS: supply renewal resolved, customer expired
+    else grace window not passed
+      Note over CAEO: returns, nothing sends it again
+    end
+  end
+  EX->>CB: day-15 lapse check
+  alt computed status not paid
+    CB->>CLO: lapse deactivation request, labelled a customer request
+    Note over CLO: Connection: ACTIVE, PAUSED → PENDING_DEACTIVATION, netbox-recovery
+  else paid, a queued plan counts
+    Note over CB: nothing happens
+  end
+```
+
+Actions:
+
+1. **An outside timeline executor** (UNKNOWN) fires the customer backend's timeline events at their times.
+2. **The customer backend** runs a message workflow for each: two and one days before the end, four hours before, at
+   the end, and on days 1, 2, 5 and 8 after (PayG plans also on days 0, 11, 15, 16 and 19).
+3. **The message orchestrator** sends chat messages and pushes ([01-actions.md](../01-actions.md#customer)).
+4. **For plans of 28 days or more**, the customer backend runs the due chain and downgrades the stored status:
+   Customer status: PAID, OVERDUE, OVERDUE_INTEREST → DUE_ON two days before, DUE_ON → OVERDUE at the end, then
+   OVERDUE, PAID → OVERDUE_INTEREST on day 7.
+5. **When called**, Customer Recharge Validator's expiry poll sends *customer entitlement expired* for each connection
+   whose newest expiry row has passed, and Customer Access Entitlement OS blocks access if the grace window is over.
+6. **At the day-15 lapse check**, the customer backend asks Connection Lifecycle OS to deactivate the connection and
+   raises a legacy pickup record, plus a deposit refund order when the customer has a deposit or migrated.
+   Netbox-recovery takes over.
+
+Business branches:
+
+- **Recharge before day 15** → the new plan; every timeline event moves; nothing lapses.
+- **Recharge after day 15** → the rescue of [step 4](04-recharge-validated.md).
+- **Autopay customer** → the day-24 event schedules the debit and the day-7 lapse event instead of the due reminder.
+- **Customer access blocked while an ISP renewal task is open** → the obligation dissolves and TAS resolves the task
+  with reason customer expired: the CSP no longer owes an ISP renewal for a customer who stopped paying.
+- **Expiry poll never called** (no caller in the snapshot) → the access record stays enabled and an open ISP renewal
+  task stays for a lapsed customer.
+
+## 3. Rules, timers and money
+
+- **Timeline:** set on every plan slice from the plan end; the full list is in
+  [the terminology file](../RECHARGE-TO-ISP-RENEWAL-TERMINOLOGY.md). The executor is outside the repos read.
+- **Status the customer sees:** the server status reads live through the expiry day and grace from the next day on,
+  with no end; the app has no countdown.
+- **Status the lapse check reads:** the customer backend's wallet-policy status, computed per read: paid until two
+  days before the latest end of any plan row (queued plans count), then due, overdue, overdue with interest from about
+  day 6, disconnected from about day 22.
+- **Status stored:** written only by the due chain; never set back to paid.
+- **Pickup grace days:** 15, code default; the day-15 lapse check runs 15 days after the end.
+- **Grace window on the CSP platform:** about 86 seconds as written; checked once.
+- **Internet:** the customer backend writes plan ends and tells the Netbox's session service only when a plan starts;
+  no call at expiry was found. Customer Access Entitlement OS's block signal has no subscriber.
+- **Money:** none moves here; netbox-recovery prices the lapse.
+
+## 4. Levers
+
+| Setting or rule | Value and source | Who can change it | Effect |
+|---|---|---|---|
+| Message days | database setting; defaults 2 and 1 before, 1, 2, 5, 8 after | Wiom Product team (UNKNOWN) | Reminder cadence |
+| Day-15 lapse check | 15 days, code default | Engineering | When a pickup starts |
+| Grace window | about 86 seconds as written; prod UNKNOWN | Engineering, by config | When the CSP platform blocks a lapsed customer |
+| Expiry poll caller | none in the repos read | Engineering | Whether the CSP platform learns of lapses |
+| Due chain | plans of 28 days or more only; code | Engineering | Stored status for PayG plans never moves |
+
+## 5. Upstream, downstream and interfaces
+
+- **Fed by:** [step 2](02-customer-recharge.md) and [step 3](03-autopay.md) (plan ends), [step 4](04-recharge-validated.md)
+  (expiry rows).
+- **Why it exists** (`inferred`): to win the recharge before the Netbox has to come back.
+- **Feeds:** [step 2](02-customer-recharge.md) (recharges), netbox-recovery (the lapse), [step 8](08-isp-renewal-outcome.md)
+  (an obligation dissolved for a lapsed customer).
+- **Other workflows:** netbox-recovery owns everything after the lapse deactivation request; the Wiom CX team
+  handles customers who call (not read here).
+- **Precedents:** the customer backend's four status computations each answer "is this customer paid"
+  differently; any new rule should name which one it uses.
+
+## 6. Design hazards
+
+- ISS-RECHARGE-33 · the timeline executor's route checks no caller, so a lapse check can be fired early · must not add
+  money or pickups to timeline events without a caller check.
+- ISS-RECHARGE-09 · the expiry poll route needs no token · must not rely on its cadence or its caller.
+
+## 7. Unknowns
+
+- Who fires the customer backend's timeline events, and how late (infrastructure owners).
+- Who, if anyone, calls the expiry poll and the Renewal Validator's sweeps in prod.
+- What stops a lapsed customer's internet, and when (network owners).
+- The prod grace window value (Parameter Store).
+- The reminder message texts (message templates).

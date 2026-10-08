@@ -1,0 +1,198 @@
+# Step 1 · First plan and first ISP renewal at install
+
+Workflow step 1 of 8 · Status: DRAFT · As of: 2026-10-08
+
+## 1. Boundary
+
+- **Entry:** an install task reaches its speed-test step (the customer's first plan) and then the customer's install
+  Handshake (Connection: PENDING_INSTALL → ACTIVE, owned by booking-to-install).
+- **What feeds it:** the booking (its booking group and plan), the CSP's dominance choice, and the verification list.
+- **Exit, normal:** the customer has a first plan in the customer backend with extra internet days; the CSP
+  platform has Customer access: CAEO_STATE_ENABLED with a customer entitlement end; the Renewal Validator has opened
+  the first ISP renewal window and confirmed it, which credits the install payout. The connection now runs on two
+  clocks: the customer's plan end ([step 5](05-expiry-grace-lapse.md)) and the ISP renewal window end
+  ([step 6](06-isp-renewal-task.md)).
+- **Exit, waiting on proof:** for a CSP on the verification list, Install verification: PENDING until a Wiom Hub
+  reviewer accepts the photos. Until then there is no ISP renewal window and no install payout.
+- **Exit, first plan missing on the CSP platform:** the first recharge confirmed reaches Customer Access Entitlement
+  OS before the access record exists and is dropped; the record is created as CAEO_STATE_BLOCKED with no customer
+  entitlement and stays so until the customer's next recharge.
+- **Who owns the truth here:** the booking service picks the first plan; the customer backend owns the plan rows; the
+  Renewal Validator owns the ISP renewal window; recharge automation owns the install proof; Compensation OS owns
+  the payout.
+
+## 2. Flow
+
+**The first plan**
+
+```mermaid
+sequenceDiagram
+  participant T as Technician
+  participant TA as Technician's app
+  participant TAS as TAS
+  participant BS as booking service
+  participant CB as customer backend
+  participant MO as message orchestrator
+  participant BR as bridge service
+  participant CRV as Customer Recharge Validator
+  participant CAEO as Customer Access Entitlement OS
+  participant CLO as Connection Lifecycle OS
+  T->>TA: Technician's app: play the PayG brief
+  Note over TA: "N days of net starting now"
+  TAS->>BS: speed test done, create the account
+  BS->>CB: activate the first plan, nothing to pay, first recharge
+  CB->>CB: plan rows from now, timeline events, Legacy ISP renewal task: (new) → RESOLVED
+  CB->>BR: recharge paid, amount 0
+  opt first plan shorter than 28 days
+    CB->>CB: legacy first-recharge release to the legacy incentive service
+  end
+  BS->>MO: free-days message to the customer
+  Note over CLO: the customer's Handshake, Connection: PENDING_INSTALL → ACTIVE
+  CLO->>CAEO: connection activated, first
+  CAEO->>CAEO: Customer access: (new) → CAEO_STATE_BLOCKED
+  BR->>CRV: payment confirmed
+  CRV->>CAEO: recharge confirmed
+  alt access record exists and the connection is ACTIVE
+    CAEO->>CAEO: Customer access: CAEO_STATE_BLOCKED → CAEO_STATE_ENABLED
+  else no record yet
+    Note over CAEO: dropped, the record later starts with no customer entitlement
+  end
+```
+
+**The first ISP renewal window**
+
+```mermaid
+sequenceDiagram
+  participant CSPA as CSP app
+  participant TAS as TAS
+  participant RA as recharge automation
+  participant HUB as Wiom Hub
+  participant RV as Renewal Validator
+  participant CLO as Connection Lifecycle OS
+  participant COMP as Compensation OS
+  alt install verification on in TAS
+    TAS->>RA: install verification requested, at the Handshake
+    RA->>RV: dominance choice of the CSP
+    alt CSP on the verification list
+      RA->>RA: Install verification: (new) → PENDING
+      CSPA->>RA: CSP app: send ISP renewal proof
+      RA->>RA: Proof review: (new) → PENDING, automatic photo reading
+      HUB->>RA: Wiom Hub: confirm proof
+      RA->>RA: Proof review: PENDING → ACCEPTED, Install verification: PENDING → VERIFIED
+      RA->>RV: install seed, window from activation to plus 89 or 29 days
+    else CSP not on the list
+      RA->>RA: Install verification: (new) → SKIPPED
+      RA->>RV: install seed, no window
+    end
+  else install verification off
+    TAS->>RV: install seed, direct
+  end
+  RV->>RV: first window, install plan code from the dominance choice
+  RV->>CLO: ISP renewal confirmed, install reference
+  Note over CLO: stores the window end on the ACTIVE connection
+  RV->>COMP: ISP renewal confirmed, install reference
+  COMP->>COMP: install payout credit, Prepaid month credit: (new) → PENDING for long windows
+```
+
+Actions:
+
+1. **The Technician** plays the PayG brief and the ISP renewal brief on the Technician's app
+   ([01-actions.md](../01-actions.md#technician)) and tells the customer about the extra internet days.
+2. **TAS** asks the booking service to create the account when the speed-test step is submitted.
+3. **The booking service** asks the customer backend for the first plan, picked by booking group (section 3), with
+   nothing to pay and the first-recharge flag set. It then sends the free-days message.
+4. **The customer backend** makes the plan rows from now, schedules the timeline events, writes
+   Legacy ISP renewal task: (new) → RESOLVED, and publishes *recharge paid* with amount 0. For a short first plan it
+   also sends the legacy first-recharge release.
+5. **Connection Lifecycle OS** makes Connection: PENDING_INSTALL → ACTIVE at the customer's Handshake, and Customer
+   Access Entitlement OS makes Customer access: (new) → CAEO_STATE_BLOCKED.
+6. **Customer Access Entitlement OS** turns the first recharge confirmed into Customer access:
+   CAEO_STATE_BLOCKED → CAEO_STATE_ENABLED ([step 4](04-recharge-validated.md) has the full path).
+7. **TAS** asks recharge automation for install verification at the Handshake. Recharge automation reads the CSP's
+   dominance choice and the verification list, and makes Install verification: (new) → PENDING or SKIPPED.
+8. **The CSP** sends photo proof of the ISP renewal ([01-actions.md](../01-actions.md#csp-owner)); **a Wiom Hub
+   user** confirms or faults it ([01-actions.md](../01-actions.md#proof-reviewer)).
+9. **Recharge automation** asks the Renewal Validator to seed the first window once the proof is accepted, or at once
+   when skipped.
+10. **The Renewal Validator** opens the first window and sends *ISP renewal confirmed* with the install reference.
+    **Connection Lifecycle OS** stores the window end; **Compensation OS** credits the install payout.
+
+Business branches:
+
+- **Proof faulted** → Proof review: PENDING → REJECTED; the CSP sees the reason and resends, which opens a new review.
+- **Proof passed to an admin** → it waits with no Wiom Hub page to act on it.
+- **Install verification off in TAS** → TAS seeds the Renewal Validator straight away; no proof is asked.
+- **Dominance CSP** → the first window is the pilot plan's 90 or 120 days, each 30-day month after the first becomes
+  a prepaid month credit, and the install payout is the pilot rate.
+- **First plan never made** (lookup failure, a grouped booking with no plan) → the booking still reads configured;
+  the customer starts with no customer entitlement.
+- **First plan reaches the CSP platform early** → see the exit above; no supply obligation can open for the
+  connection until the customer recharges.
+
+## 3. Rules, timers and money
+
+- **First plan by booking group** (booking service):
+
+  | Booking group | First plan |
+  |---|---|
+  | A free-plan booking group with no plan on the booking | the free 14-day plan |
+  | The 2-day booking group with no plan on the booking | the 2-day plan (priced at the booking fee on the booking side only) |
+  | Any other group | the plan on the booking |
+  | No group | the first activation plan for the location, from the polygon service |
+
+  The plan's length comes from the customer backend's plan catalogue, not the booking. These are the **extra internet
+  days** the customer is told about.
+- **Validity starts when the customer backend activates the plan**, at the speed-test step. No code reads a first ping.
+- **First window length** (Renewal Validator): the plan catalogue's standard 30 days; 90 or 120 days for a CSP whose
+  dominance choice carries a pilot plan; or, after an accepted proof, activation plus 89 days (dominance track) or 29
+  days (flagged standard), code default. A list of pilot CSPs in the Renewal Validator's prod config is read by no code.
+- **What the CSP must buy** (CSP app copy): a 1-month ISP renewal, or 3 months on the dominance track.
+- **Install payout:** Compensation OS's base payout credit on the install's *ISP renewal confirmed*, at the pilot plan's
+  rate when it overrides the standard one (₹750 for 90 days, ₹1,000 for 120 days), else the base rate (prod UNKNOWN).
+  It deducts any correction balance and skips a CSP in a settled posture. For coverage beyond one 30-day month,
+  Compensation OS adds one Prepaid month credit per later month, paid with the Bonus.
+- **Legacy first-recharge release:** the customer backend's message to a legacy incentive service for a first plan
+  shorter than 28 days; its consumer is not in the repos read.
+- **No timer** ends a proof review; the CSP app's "48 hours" has nothing behind it.
+
+## 4. Levers
+
+| Setting or rule | Value and source | Who can change it | Effect |
+|---|---|---|---|
+| First plan per booking group | booking service code | Engineering | Extra internet days per segment |
+| Install verification switch | on, code default; prod UNKNOWN | Engineering, by config | Proof before the first window, or none |
+| Verification list | Wiom Hub: enable a CSP for verification | Wiom Hub user | Which CSPs must send proof |
+| Dominance choice and plan code | Wiom Hub: enrol a CSP in dominance | Wiom Hub user | First window 90 or 120 days; install payout rate |
+| Validity after proof | 89 or 29 days, code default | Engineering | First window end |
+| Automatic approval | off, code default; prod UNKNOWN | Engineering, by config | Proofs accepted without a reviewer |
+| Base payout rate | prod UNKNOWN | Engineering, by config | Standard install payout |
+
+## 5. Upstream, downstream and interfaces
+
+- **Fed by:** booking-to-install (the booking, the install task, the Handshake).
+- **Why it exists** (`inferred`): to give the customer free days while the CSP proves it bought the ISP plan, and to
+  start both clocks.
+- **Feeds:** [step 4](04-recharge-validated.md) (the first recharge confirmed), [step 5](05-expiry-grace-lapse.md)
+  (the plan end), [step 6](06-isp-renewal-task.md) (the first window's end); earnings (install payout, prepaid
+  months).
+- **Other workflows:** booking-to-install owns the install task and shows the proof state on its card; earnings pays
+  the install payout into the wallet.
+- **Precedents:** the install proof is the only place this workflow asks for evidence of an ISP renewal; the later
+  ISP renewals in [step 7](07-csp-isp-renewal.md) ask for none.
+
+## 6. Design hazards
+
+- ISS-RECHARGE-33 · the customer backend's first-plan and reward-plan routes check no caller · must not grant days
+  through them from a new interface.
+- ISS-RECHARGE-34 · a redelivered first-plan request makes a second plan and a second legacy release · must not replay
+  activation.
+- ISS-RECHARGE-09 · the Renewal Validator's install seed route passes any token, so anyone inside the network can open a
+  window and trigger an install payout · must not treat an install payout as proof of an install.
+
+## 7. Unknowns
+
+- Who calls the booking service's plan route now that the account route no longer queues the plan (booking owners).
+- The live install verification switch, the base payout rate and whether automatic approval is on (Parameter Store).
+- Whether the legacy first-recharge release still pays anyone (legacy incentive service).
+- How often the first recharge confirmed beats the access record (event logs).
+- Which team reviews proofs, and how long proofs wait (Wiom Hub permissions; review data).

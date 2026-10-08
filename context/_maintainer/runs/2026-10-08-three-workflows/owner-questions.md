@@ -13,4 +13,9 @@ here with the date, then applied.
 | Q6 | service | What does "CVS" (the connection check behind Resolve) stand for? The code's address reads "connection validation service". | No — written in full as the code suggests, flagged | 2026-10-08 | |
 | Q7 | service | Which record service is live for service tasks: the legacy tickets service in the snapshot, or the newer ticket-service-java (not in the snapshot), or both? | No | 2026-10-08 | |
 | Q8 | service | "Calling code" (the IVR PIN a customer uses to reach the executor) is proposed as a term. Accept? | No | 2026-10-08 | |
+| Q9 | recharge | Is the payout on the install's first ISP renewal an "ISP renewal payout", or a separate "install payout"? | No | 2026-10-08 | |
+| Q10 | recharge | Which is the canonical "Grace period": the customer backend's open-ended grace (before the day-15 pickup) or Customer Access Entitlement OS's short grace window (about 86 seconds as configured)? | No | 2026-10-08 | |
+| Q11 | recharge | The terminology says plan validity starts on first ping; code starts it at activation and has no first-ping logic. Which governs the folder's wording? | No — folder states what code does | 2026-10-08 | |
+| Q12 | recharge | Proposed terms: ISP renewal window, supply obligation, install payout, install proof, dominance pilot, portal run. Rule on each. | No | 2026-10-08 | |
+| Q13 | recharge | Which teams own Wiom Hub's ISP proof review queue and its refund pages? (Written as "proof reviewer" and "customer records user" meanwhile.) | No | 2026-10-08 | |
 
