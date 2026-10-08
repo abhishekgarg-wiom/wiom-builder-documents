@@ -79,3 +79,10 @@ cd wiom-prd-gen && unzip wiom-prd-gen.skill
 ln -s <this>/wiom-agents/wiom-prd-gen/wiom-prd-gen  ~/.claude/skills/wiom-prd-gen
 # …and likewise for wiom-problem-diagnosis and wiom-clevertap-instrumentation
 ```
+
+## Planned: the solver agent
+
+`SOLVER-AGENT-SPEC.md` specifies an agent that takes a problem statement about a Wiom workflow and returns the
+conceptual design of a solution, using the workflow context folders (`context/02-workflow-context/`). **Not built
+yet.** The spec covers its method, output, guardrails, testing, and an open decision on how it relates to this chain
+and to the Design Builder's stage 0.

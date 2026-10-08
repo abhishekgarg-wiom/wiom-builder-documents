@@ -9,7 +9,7 @@ This navigation layer does not replace the precedence rules below or approve dra
 
 **What this set is.** Everything an agent needs to understand Wiom before proposing anything. You also have code and data; these files say what the code and data mean, what is already decided, and what must not be broken.
 
-**If in doubt, load the whole set.** The `00-` and `01-` tiers are small enough to read in one pass. Sampling is what produces confidently wrong answers. Workflow files in `02-workflow-context/` are the exception: they are long, and are loaded only when the question touches that workflow.
+**If in doubt, load the whole set.** The `00-` and `01-` tiers are small enough to read in one pass. Sampling is what produces confidently wrong answers. Workflow folders in `02-workflow-context/` are the exception: they are loaded only when the question touches that workflow, and then only in part. Read `USING-WORKFLOW-CONTEXT.md`, the folder's `00-core.md`, and the workflow steps its problem router points to.
 
 Files are referenced by **filename**, never by number alone — numbers get renumbered, and a stale number is a silent error.
 
@@ -27,7 +27,7 @@ Files are referenced by **filename**, never by number alone — numbers get renu
 | Judging whether something is already settled | `02-Wiom-Strategic-Tradeoffs`, plus the settled-questions section of the side file |
 | Writing a strategy or positioning argument | `00-Wiom-Company-Context`, `01-Wiom-Market-Context`, `02-Wiom-Strategic-Tradeoffs` |
 | Getting your bearings on how the system fits together | `03-Wiom-Platform-Overview`, then the side file |
-| Working on Netbox recovery — pickup after a connection ends, Netbox custody, the CSP recovery payout or the CSP Security Deposit deduction, the customer security deposit (customer SD) refund | `netbox-recovery`, **added to** whichever row above fits, and loaded last. The workflow crosses both sides, so a design question loads both side files (`11-Wiom-Customer-OS-Principles-WIP`, `12-Wiom-CSP-OS-Principles-WIP`) and both personas. A question only about what the code does can start from the file itself. |
+| Working on Netbox recovery — pickup after a connection ends, Netbox custody, the CSP recovery payout or the CSP Security Deposit deduction, the customer security deposit refund | `USING-WORKFLOW-CONTEXT`, then `netbox-recovery/00-core`, then only the workflow steps its problem router points to, **added to** whichever row above fits, and loaded last. The workflow crosses both sides, so a design question loads both side files (`11-Wiom-Customer-OS-Principles-WIP`, `12-Wiom-CSP-OS-Principles-WIP`) and both personas. |
 
 If no row fits, the question may not need this set at all. Answer it directly.
 
@@ -43,7 +43,7 @@ Terminology first — otherwise everything downstream is mis-said. Then `00-Wiom
 4. **Binding sections** — each solution-context file fences its binding rules in one numbered section and says so in its preamble. These govern method within the above.
 5. **Everything else** is a reasoning aid, and is meant to be argued with.
 
-**Workflow files sit outside this ladder for policy.** They describe what is implemented, not what should be, so they never settle a question of policy or principle. Rule 1 still applies to them: `Wiom-Operational-Terminology` wins on any word in a workflow file. On what the code does today, a workflow file outranks `03-Wiom-Platform-Overview`, and the code outranks both. Each workflow file records the commit SHAs it was read at, where they are known, and names the repos it could not pin; code that has moved on since wins. Their own **UNKNOWN** and **SPEC-ONLY** labels mean what they say. Do not fill an UNKNOWN from a spec or a default.
+**Workflow files sit outside this ladder for policy.** They describe what is implemented, not what should be, so they never settle a question of policy or principle. Rule 1 still applies to them: `Wiom-Operational-Terminology` wins on any word in a workflow file. On what the code does today, a workflow file outranks `03-Wiom-Platform-Overview`, and the code outranks both. Each workflow folder records the commit SHAs it was read at in `_maintainer/provenance.md` (not loaded by agents); code that has moved on since wins. Their labels (**UNKNOWN**, `inferred`, `code default`, `prod config`) mean what `USING-WORKFLOW-CONTEXT.md` says. Workflow folders never say what is fixed: that comes from the tiers above. Do not fill an UNKNOWN from a spec or a default.
 
 **Redesign first; escalate only where no redesign works within the hard limits.** These are sequential, not alternative.
 
@@ -53,9 +53,9 @@ Terminology first — otherwise everything downstream is mis-said. Then `00-Wiom
 
 `01-solution-context/` is how to decide what to build. It carries the thinking tools, the customer- and CSP-side principles, the personas, and how to read evidence.
 
-`02-workflow-context/` is how one end-to-end workflow actually runs in code today — triggers, states, money, rules, known gaps and open questions — read against pinned commits. One file per workflow. It goes stale as code ships, so check its **As of** date and SHAs before relying on it.
+`02-workflow-context/` is how one end-to-end workflow actually runs in code today, written for an agent choosing the conceptual design of a solution to a problem: actors, systems and interfaces, the journey with its business branches, the information each actor sees, rules, timers and money, design hazards, hand-offs to other workflows, and unknowns. One folder per workflow: `00-core.md` (always read; it has a systems map, a journey diagram and a problem router), `01-actions.md` (the front end: what each actor does on which interface, when, what it triggers, what they see), `02-lifecycles.md` (the back end: each entity's stored status fields, with states as exact code values, and their transitions), `<SLUG>-TERMINOLOGY.md` (that workflow's own words; read when a word is unclear) and `steps/` (one per workflow step, each led by a sequence diagram; read the ones the router points to). Defects below Critical live in the folder's `_maintainer/issues-register.md`, which agents don't load. `USING-WORKFLOW-CONTEXT.md` says how to use them. Made and verified with the `workflow-context` skill (`skills/product/workflow-context/`). A folder goes stale as code ships, so check its **As of** date before relying on it.
 
-In the `00-` tier, unnumbered files are cross-cutting and load first. Workflow files are unnumbered too, but they are named for their workflow and load after everything else. The numbering is deliberately non-contiguous; gaps do not indicate a missing file.
+In the `00-` tier, unnumbered files are cross-cutting and load first. Workflow folders are unnumbered too; they are named for their workflow and load after everything else. The numbering is deliberately non-contiguous; gaps do not indicate a missing file.
 
 ## The files
 
@@ -85,4 +85,5 @@ In the `00-` tier, unnumbered files are cross-cutting and load first. Workflow f
 
 | File | What it holds |
 |---|---|
-| `netbox-recovery` | **DRAFT, not locked.** Netbox recovery (NBREC) as implemented in code: the triggers (§3), the CSP pickup task, Netbox custody states, the ₹50 recovery payout, the ₹200 non-recovery deduction from the CSP Security Deposit, and the customer security deposit (customer SD) refund. Also covers the legacy pickup system that runs alongside it. Most amounts and timers are code defaults, and production values are unconfirmed. Read its "How to use this file" section, §15 (known gaps) and §17 (open questions) before reasoning from any number or timer, and §9.6 before any claim about timers firing in production. |
+| `USING-WORKFLOW-CONTEXT` | **DRAFT.** How a solving agent uses a workflow folder: what to load, what the labels mean, the questions to answer before recommending, reasoning beyond the code, and what to produce. Read it before any workflow folder. |
+| `netbox-recovery/` | **DRAFT, not locked.** Netbox recovery (NBREC): a recovery starting (customer return, R15 lapse, CSP exit), the CSP pickup task, field recovery and photo proof, reversal on recharge or cancel, the CSP recovery payout and ₹200 non-recovery deduction, the customer security deposit refund, and the Netbox after recovery, including the legacy pickup system alongside it. `00-core.md` with a systems map, a journey diagram and a problem router; `01-actions.md` (9 actors); `02-lifecycles.md` (15 lifecycles); `NETBOX-RECOVERY-TERMINOLOGY.md`; eight workflow steps, each with a sequence diagram and its Critical design hazards. Most amounts and timers are code defaults; production values are unconfirmed (core §7, §9). |

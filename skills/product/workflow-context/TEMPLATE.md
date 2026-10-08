@@ -1,0 +1,212 @@
+# Workflow context folder: format
+
+**Contents:** [Purpose](#purpose) · [The questions](#the-questions) · [What goes in](#what-goes-in) ·
+[Layout](#layout) · [Two views](#two-views) · [00-core.md](#00-coremd) · [01-actions.md](#01-actionsmd) ·
+[02-lifecycles.md](#02-lifecyclesmd) · [Workflow steps](#workflow-steps) · [Diagrams](#diagrams) ·
+[Terminology file](#terminology-file) · [_maintainer](#_maintainer) · [Checklist](#checklist)
+
+Read `WRITING-RULES.md` before you write a word. It sets the plain-writing, no-abbreviation and state rules, the
+reference formats, folder terms, labels, switch states and set phrasings every folder uses.
+
+## Purpose
+
+A workflow context folder tells an AI agent how one workflow works today: who acts, on which interface, what each
+actor sees, which records change state, and what rules and money drive the outcome. The agent uses it to choose the
+**conceptual design** of a solution; the implementation stage reads the code for everything else.
+
+## The questions
+
+The folder must let the agent answer four questions for any problem in the workflow: **Q1** where does it live,
+**Q2** why does it happen, **Q4** what else moves if I change it, **Q10** is this the right place to intervene.
+Their full wording, with the other six questions and where each is answered, has one home:
+`context/02-workflow-context/USING-WORKFLOW-CONTEXT.md`. Each section below is tagged with the questions it
+serves.
+
+## What goes in
+
+**Inclusion test:** a fact goes in only if it changes the agent's conceptual design. If the implementation stage
+can read it from code, leave it there.
+
+**One home per fact:** each fact lives in exactly one file. The core routes and summarises; it never repeats
+detail. Actions, lifecycles and steps link to each other instead of copying.
+
+| Put in the folder | Its home | Leave out |
+|---|---|---|
+| Actors, their interfaces, what they gain or lose | Core §2 | Layouts, copy, navigation |
+| What each actor can do on each interface, when, what it triggers, what they see next | `01-actions.md` | Push mechanics, links, routing |
+| Each stored status field: its states, transitions, triggers, conditions and knock-on moves | `02-lifecycles.md` | Field and table names other than the states themselves |
+| Systems and what passes between them | Core §3 diagram | API and event names |
+| Workflow steps and **business branches** | Core §4 diagram; steps | Exceptions, abuse, half-done states, failure handling, races |
+| Rules, timers, money with its source; levers | Steps | How a rule is coded; effort, cost |
+| Design hazards (trust or permission gaps, money paid wrongly or twice, corrupted records) | Steps | All other defects (`_maintainer/issues-register.md`) |
+| Unknowns that change a design | Core §9; steps | Production values, frequencies |
+
+**Sources:** code and config at pinned commits, from snapshots of deployed branches. Never specs, operating specs, product requirement
+documents or docs in repos. If code doesn't settle a fact, write `UNKNOWN`. **Never invent a state:** a state is a value the
+code stores in a status field (`WRITING-RULES.md`, "States").
+
+## Layout
+
+```
+context/02-workflow-context/<slug>/
+  00-core.md             always read: actors, systems map, journey, problem router, entity index
+  01-actions.md          front-end view: per actor, what they do on which interface and what it triggers
+  02-lifecycles.md       back-end view: per entity, each stored status field's states and transitions
+  <SLUG>-TERMINOLOGY.md  this workflow's own words and identifiers (TERMINOLOGY-TEMPLATE.md)
+  steps/NN-<step>.md     read per problem; 5–9 workflow steps, each joining actions to transitions in time
+  _maintainer/           never read by the solving agent; never published
+    issues-register.md   every known defect with severity (Critical/High/Medium/Low), for implementation
+    builder-notes.md     detail that changes no design, for implementation
+    sources.md           each claim, state, transition and diagram message → repo/path:line
+    provenance.md        refs read, runs, test record (orchestrator only)
+```
+
+No word budgets. The lint reports sizes for review and flags sentences repeated across files.
+
+Workflow steps follow the journey a case takes, not code modules. Name each the way an actor would.
+
+## Two views
+
+The folder describes the workflow twice, from two sides, joined by fixed references:
+- **Front end, `01-actions.md`:** what each actor does on each interface. Each action names the states in which it
+  is offered and the transitions it triggers.
+- **Back end, `02-lifecycles.md`:** what each record goes through. Each transition names its trigger (an action, a
+  timer or another system) and what else it moves.
+- **Steps** join the two in time: a step's sequence diagram shows the actions and transitions in order.
+
+References use the fixed forms in `WRITING-RULES.md` ("States"): `Lifecycle: STATE`, `Lifecycle: FROM → TO`,
+`Lifecycle: (new) → TO` and `Interface: action`. An **interface** is an app, screen, tool, chat or call an actor
+uses.
+
+## 00-core.md
+
+Header: title, `Status: DRAFT`, `As of: YYYY-MM-DD`, "Read with `../USING-WORKFLOW-CONTEXT.md`". Nine numbered
+sections, in this order:
+
+1. **Purpose and outcomes:** what the workflow is for; what working and failing look like for each actor. *(Q2)*
+2. **Actors:** `Actor | Interfaces | What they gain or lose`, each actor linking to its section in
+   `01-actions.md`. *(Q1, Q2)*
+3. **Systems and interfaces:** a mermaid diagram of actors, apps and backend systems and what passes between them.
+   No table: lifecycles say what each system owns, and actions and transitions say what passes. *(Q1, Q4)*
+4. **Journey:** a mermaid flowchart of the workflow steps with every business branch (where a case can leave the
+   main path, and where it rejoins or ends). No table: steps hold their own entry, exit and decision points.
+   *(Q1, Q10)*
+5. **Problem router:** `If the problem is about… | Actor section | Lifecycle | Read steps`. 10–20 rows, written as
+   the symptoms people report. *(Q1)*
+6. **Entities and their states:** an index: `Entity | Status fields (owning system) | Steps`, linking to
+   `02-lifecycles.md`. No states or meanings here. *(Q1, Q4)*
+7. **What drives behaviour:** the 8–12 rules, timers, money flows and information gaps that explain most of what
+   happens, each linking to its home. *(Q2)*
+8. **Hand-offs with other workflows:** `Direction (in / out / shared) | Other workflow (inventory slug) | What
+   crosses | Record and owner | Step`. Say when the other workflow has no folder yet. This table's shape is fixed:
+   the interdependence context will join folders on it. *(Q4)*
+9. **Unknowns, and where reality may differ:** `Unknown | What it would change | Who or what settles it`, including
+   production settings that may turn behaviour off and systems that run side by side. *(Q2)*
+
+## 01-actions.md
+
+Header as the core. One `## <Actor>` section per actor, in core §2's order. Each section has:
+1. A line naming the actor's interfaces (apps, Wiom Hub, a call, a counter).
+2. A mermaid `flowchart LR` of the actor's path: one node per action, labelled `Interface: action`, with decision
+   diamonds and end nodes.
+3. A table, one row per action:
+
+   `Interface: action | Offered when | Triggers | What the actor sees next | Where that differs from the truth | Step`
+
+   - **Offered when:** the states in which the interface offers it (`Lifecycle: STATE`), or "always".
+   - **Triggers:** the transitions it causes (`Lifecycle: FROM → TO`), or "no state change" and what it does
+     instead (a call, a message).
+   - **What the actor sees next / where that differs:** information flow at the moments that matter, including
+     what they are never told. *(Q1, Q2)*
+
+## 02-lifecycles.md
+
+Header as the core. One `## <Entity>` section per business entity (Netbox, pickup task, connection…). Within it,
+one `### <Lifecycle> · <owning system>` per stored status field that this workflow moves, or whose value a step
+depends on. The lifecycle name is the one references use (`Netbox custody`, `Pickup task`, `Photo check`).
+
+The entity's **main** lifecycle has, in order:
+1. **States table:** `State | Meaning | End state? | Steps`. List **every value the code defines** for the field;
+   mark values this workflow never reaches "reached in other workflows". The Meaning column glosses a code word
+   that misleads.
+2. A mermaid `stateDiagram-v2` of the transitions this workflow makes or reacts to.
+3. **Transitions table:** `From → To | Trigger | System | Condition | Also moves | Step`.
+   - **Trigger:** an action (`Interface: action`), a timer, or another system's event.
+   - **Condition:** what must hold, including reasons and flags (these are not states).
+   - **Also moves:** other transitions it causes (`Lifecycle: FROM → TO`) and money it writes.
+   - A transition no code ever makes: say so in Condition ("nothing calls it").
+
+A **secondary** lifecycle (another system's copy of the same entity, or a second status field on the record) has
+the states table, the transitions table, and one line, **"Stays in step by:"**, naming the event that updates it and
+whether it can disagree with the main one. A diagram is optional.
+
+A record with **no stored status field** has no lifecycle. It appears only in "Also moves" (for example "Compensation
+OS writes a ₹50 payout entry").
+
+End the file with **Measures and clocks**: counts or values computed from states (say what they count) and the
+timers that move states, each with its source. *(Q1, Q2, Q4)*
+
+## Workflow steps
+
+`steps/NN-<step>.md`. Header: title and step number. Seven headings, in this order, named exactly so:
+
+1. `## 1. Boundary`: entry and exit states (`Lifecycle: STATE`); what feeds the step; which system owns the truth
+   here. *(Q1)*
+2. `## 2. Flow`: a mermaid **sequence diagram** (see [Diagrams](#diagrams)), then the normal path as numbered
+   actions (each naming who acts), then each **business branch**: what triggers it and where it leads. Use the
+   reference forms; don't restate a transition's condition (it lives in `02-lifecycles.md`) or an action's
+   information flow (it lives in `01-actions.md`). *(Q1, Q2)*
+3. `## 3. Rules, timers and money`. *(Q2, Q4)*
+4. `## 4. Levers`: `Setting or rule | Value and source | Who can change it | Effect`. *(Q10)*
+5. `## 5. Upstream, downstream and interfaces`: what feeds this step, why it exists, what depends on it, which
+   other systems or workflows it touches, and precedents elsewhere. *(Q4, Q10)*
+6. `## 6. Design hazards`: one line each: what is broken, and what a design must not rely on, extend or expose
+   (`ISS-<PFX>-NN`, the id in the issues register). Only trust or permission gaps, money paid wrongly or twice, and
+   corrupted records. Write "none" if none. *(Q2, Q4)*
+7. `## 7. Unknowns`: what code doesn't settle here that would change a design. *(Q2)*
+
+## Diagrams
+
+All diagrams are mermaid, and every message, state and branch in them is a claim checked against code.
+- **Core §3, systems and interfaces:** `flowchart LR`. Actors on the left, apps, then backend systems; one node per
+  system; edges labelled with what passes ("deactivation request", "recovery confirmed", "₹50 payout").
+- **Core §4, journey:** `flowchart TD`. One node per workflow step, plus the branch points and outcomes, so a reader
+  sees every way a case leaves, rejoins or ends. Nodes are steps and outcomes, never invented states.
+- **Actions, per actor:** `flowchart LR` of the actor's actions.
+- **Lifecycles, per main lifecycle:** `stateDiagram-v2`. Node names are the exact state values; edge labels are
+  the trigger.
+- **Step §2, sequence:** `sequenceDiagram`. Participants are actors, apps and backend systems. Show the normal path
+  and each business branch (`alt` / `opt` blocks), with `Note over` lines for state changes and what an actor sees
+  at key moments. Keep each to about 25 messages; split by branch if it grows past that.
+
+## Terminology file
+
+`<SLUG>-TERMINOLOGY.md`, from `TERMINOLOGY-TEMPLATE.md`. Every word the folder uses that the global terminology
+files and `WRITING-RULES.md` don't define is here, once, with its code identifier. States are not here: they live
+in `02-lifecycles.md`, under their exact code values.
+
+## _maintainer
+
+- **`issues-register.md`:** every known defect. Each entry starts `### ISS-<PFX>-NN · <title> · <severity>`
+  (the lint reads the severity from the heading, or from a `Severity:` line under it). Then: status (confirmed /
+  needs prod data / suspected), step, and Symptom / Cause / Effect / Risk. Ids are kept for life. `<PFX>` is the
+  workflow's acronym in the System Terminology file (NBREC) or, if it has none, the slug's first word in capitals
+  (RESTORE). Critical entries are the source of the steps' design hazards.
+- **`builder-notes.md`:** detail that changes no design, for implementation.
+- **`sources.md`:** each claim, state value, transition and diagram message → `repo/path:line`, grouped by file.
+  Each lifecycle names the status field's definition.
+- **`provenance.md`:** only the orchestrator writes it. One section per run: date and mode; the code refs read
+  (repo, branch, sha); the agents and their passes; the checker's and each test round's lead counts and result;
+  the orchestrator's spot-checks; proposed terms and questions for the owner; tokens used.
+
+## Checklist
+
+Run `scripts/lint-folder.sh <folder>`. It must report 0 errors. Then by hand:
+- [ ] Every state is a value the code stores; every value of each field is listed; no reason, flag or derived
+      condition is drawn as a state.
+- [ ] Every action names when it is offered and what it triggers; every transition names its trigger.
+- [ ] Each step has a sequence diagram; the core has the systems map and the journey with every branch.
+- [ ] The router covers the symptoms people report, every actor section, every lifecycle and every step file.
+- [ ] Every design hazard is Critical in the register; no other defect is in the folder.
+- [ ] No fact has two homes; review every `DUPLICATE:` line.
+- [ ] Plain writing: review the `PASSIVE:`, `LONGWORD:` and `ABSOLUTE:` lines.
