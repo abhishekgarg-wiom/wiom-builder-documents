@@ -48,7 +48,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 |---|---|---|---|---|---|
 | service-task-to-resolution | R1 fixed → R2 | Author a52850d64e6efbf62 (kept) | fix pass 2: all 8 leads fixed; ISS-44 (Medium), 45 (High) | (this commit) | 2.6M |
 | booking-to-install | FIXING pass 1 (running) | Author a4ea6ee0ffec022b4 (resumed) | checker: 1 critical / 8 major / 15 minor; fix message `prompts/fix1-booking-to-install.md` | 555f487 | 0.9M |
-| recharge-to-isp-renewal | FIXED (checker) → R1 | Author a1208877676625f71 (kept) | fix pass 1: all major fixed; 24 of 25 leads fixed, 1 partly; ISS-48 (Critical), 49–53 | (this commit) | 1.4M |
+| recharge-to-isp-renewal | R1 FAILED → FIXING pass 2 (running) | Author a1208877676625f71 (resumed) | r1: 1/1/1 (`rounds/recharge-to-isp-renewal/r1-grade.md`); fix message `prompts/fix2-recharge-to-isp-renewal.md` | fa22123 | 2.0M |
 
 ## Event log
 
@@ -57,6 +57,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
 | 2026-10-08 | Phase 1: all three scouts done; scout notes written. Owner term rulings Q1–Q4 recorded. |
+| 2026-10-08 | recharge round 1: 1 critical / 1 major / 1 minor — not passed (the CSP's mark-done dialog can't be dismissed and its only button claims; orchestrator confirmed). Fix pass 2 sent, with a re-read of every CSP app action row. Service round 2 solver running. |
 | 2026-10-08 | service fix pass 2 done: lint 0, scope clean. Round 2 next. |
 | 2026-10-08 | service round 1: 0 critical / 3 major / 5 minor — not passed (reopen not in the quality ledger; dormant verification path overstated; duplicate-partner-ticket diversion missing). Fix pass 2 sent. Recharge round 1 grader launched. |
 | 2026-10-08 | booking checker: 1/8/15; critical: main path is legacy — only I3, J3, J4, J5 groups are assigned to new bookings (orchestrator confirmed in the customer app); 20 of 23 Critical issues real as written; ISS-17, 19 → High. Fix pass 1 sent. |
