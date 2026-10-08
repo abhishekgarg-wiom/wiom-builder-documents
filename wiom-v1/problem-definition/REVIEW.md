@@ -20,6 +20,10 @@ A short system-leverage assessment may identify mechanisms and candidate points,
 
 ## Completion check before handoff
 
+First assess the reasoning: does the brief explain the problem independently of a preferred solution, connect it to the governing outcome, and justify the chosen focus against material alternatives? Has it preserved valid prior work and adapted to the actual starting point? Where decomposition helps, are subproblems observable gaps with affected people/processes, consequences and evidence, distinct from causes and interventions? Where it does not help, do not require artificial subdivisions. Assess qualitative evidence on its merits; no universal funnel, numeric sizing quota or problem count applies.
+
+Check that priority follows the relevant value, severity, feasibility, dependencies and confidence, not just the largest number. Explain overlaps and population differences before comparing losses. Material scope changes remain proposals until accepted. Inspect calculations and contradictions across the summary, evidence, scope and readiness; observational differences cannot establish causal headroom. These tests extend the existing review questions, not a separate approval process.
+
 Check the actual brief against every question above before presenting a completed draft or revised handoff. In the private review record, point each requirement to the passage that answers it, or to an explicit unresolved dependency. Judge meaning, not headings or field count. Repair omissions before delivery; do not hand the user fragments from several revisions to assemble.
 
 For success measures, a reader must be able to reconstruct:

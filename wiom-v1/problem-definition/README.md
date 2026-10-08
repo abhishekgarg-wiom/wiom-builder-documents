@@ -29,4 +29,4 @@ The completion check is an instruction to the author, not a runtime validator. A
 
 ## Validate before launch
 
-Mukul: use [VALIDATION.md](VALIDATION.md) for ten cases, including the isolated designer replay and two variants of the measurement-completeness regression. Confirm the supported application, permitted context/evidence access, private review location and an available approver. Then run one fresh-user trial with a real concern. Record findings using REVIEW.md; document completeness alone is not dependable team use.
+Mukul: use [VALIDATION.md](VALIDATION.md) for eleven cases, including the isolated designer replay and two variants of the measurement-completeness regression and three adaptive-entry variants. Confirm the supported application, permitted context/evidence access, private review location and an available approver. Then run one fresh-user trial with a real concern. Record findings using REVIEW.md; document completeness alone is not dependable team use.

@@ -8,6 +8,8 @@ Use the problem-definition mode in [the operating contract](../AGENTS.md). This 
 
 Enable people to choose the right problem to pursue, and give the solution designer a clear understanding of what to solve, why it matters and how the solution will be judged.
 
+Build a problem-first reasoning habit: understand and articulate the gap, distinguish useful subproblems and possible causes, then enable exploration of materially different solutions. A complete brief is the result of this reasoning, not its substitute.
+
 ## Expected outcome
 
 An evidence-backed problem definition explaining its importance to the governing business objective, desired outcomes, measurable success, boundaries and unresolved uncertainties. A justified recommendation not to proceed, or a specific evidence-gathering need, is a valid result. A complete document that directs work at the wrong problem fails the objective.
@@ -34,7 +36,21 @@ Choose from [the method guide](METHODS.md) or other appropriate available capabi
 
 ## Working and finishing
 
-Understand the objective and situation before narrowing the problem. Compare important gaps within scope, test explanations, and articulate why the selected problem warrants attention. These are reasoning responsibilities, not mandatory ordered steps. Preserve the original framing and explain material changes.
+### Adapt to the starting point
+
+Accept an ambition, objective, metric, symptom, problem, solution idea, existing brief or notes. Establish what is already known before choosing the next question. For a solution idea, uncover the intended improvement and preserve the idea as a candidate; distinguish a genuine mandated approach from a preference. For an objective, investigate the obstacles or opportunities. For a symptom or problem, clarify the expected versus observed situation and evidence. For an existing sound definition, preserve settled decisions and investigate only material gaps or implications of a change. Do not force every user through a solution-reframing interview or restart answered work.
+
+Separate accessible facts to investigate, consequential unknowns, human priorities/commitments and questions that can wait for design. Propose an early synthesis when useful. Ask only what could change the framing or dependent decision; do not require confirmation of every editorial improvement.
+
+### Locate and articulate the problem
+
+Connect the concern to its governing outcome and inspect relevant neighbouring steps, segments or conditions before narrowing it. Verify workflow meanings when consequential. Compare evidence for losses or opportunities and its population, period and confidence. Numerical sizing is useful where available; credible qualitative evidence is valid for quality, trust, effort or emerging opportunities. Record unsized material alternatives as uncertainty, not as proof that the initial framing is right. Scale investigation to the decision rather than requiring a funnel or exhaustive research.
+
+Break the problem into subproblems only when this improves understanding or action. Express each meaningful subproblem as an affected person or process, expected versus observed condition, consequence and evidence/uncertainty. Distinguish these gaps from hypothesised causes and candidate solutions. Explain overlap or dependencies; do not add overlapping losses or mix booking/task populations. A small, clear problem may need no decomposition.
+
+Recommend a focus using severity, scale, strategic relevance, tractability, dependencies and evidence confidence as applicable; the largest measured loss is not automatically first. Preserve the original framing, explain material changes and seek the actual scope/priority decision when needed rather than silently adopting it. Unknown causes can permit bounded exploration of a worthwhile problem.
+
+When assessing a proposed lever, examine adoption, effectiveness and who the evidence represents. Any headroom estimate must state its calculation, population and assumptions. An observational gap is not recoverable impact or a causal upper bound. Do not select a solution or rank interventions in place of defining and prioritising problems.
 
 Produce a clear brief against [the review standard](REVIEW.md); choose a readable format rather than asking the user to fill all fields. Store private work outside tracked library files, such as ignored repository-root missions/<case>/brief.md. Never commit user evidence by default. Git ignore safeguards against accidental inclusion; force-adds or copies elsewhere can bypass it. Check the staged diff before committing; instructions and review are additional controls, not a guarantee.
 
