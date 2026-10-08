@@ -9,7 +9,6 @@ what to change, in which file, why, and the evidence.
 |---|---|---|---|---|
 | G1 | Wiom-System-Terminology.md | Name the system behind the CSP app's `isp/api/v1|v2/*` calls (renewal trigger, pending claims, portal exists) | No route or controller for them in csp-os-yaml `main`; the backend is unknown (repo scout, 2026-10-08) | phase 0 |
 | G2 | Wiom-Operational-Terminology.md | Rule on undefined terms used across these workflows: "Welcome Internet" (is it the Welcome offer?), "Happy Code", "candidate", "commission", the two G1 checks vs the inventory's two serviceability checks, the Confirm stage vs slot confirmed | Scoping report, 2026-10-08 | phase 0 |
-
 | G3 | Wiom-Operational-Terminology.md | "First ping" row says plan validity starts on first ping; code starts the plan when the activation call runs, and no first-ping logic was found | recharge scout (CJ `InternetActivationService.java:252-256`) | phase 1 |
 | G4 | Wiom-Operational-Terminology.md | Two different "grace" periods exist in code (customer-java's pickup grace before day 15; Customer Access's 1-day grace window); the Grace period row describes one | recharge scout | phase 1 |
 | G5 | Wiom-System-Terminology.md | No owner named for service tasks moved to the "PLATFORM" executor (Wiom Ops team or Wiom CX team?) | service scout (`EscalationServiceImpl.java:369`) | phase 1 |

@@ -30,6 +30,7 @@ The ledger for this run, and the single source of truth for resuming it. Plan:
 | Fetch | Allowed: `git fetch` updates remote-tracking refs only. |
 | Testing | Full skill: checker, then test rounds until a pass, at most 4 per folder. |
 | Issue prefixes | `ISS-SERVICE-NN`, `ISS-BOOKING-NN`, `ISS-RECHARGE-NN` |
+| Terms | The CSP's earning for an ISP renewal: **ISP renewal payout**. Free days at install: **extra internet days** (keep apart from "entitlement extension", the service-failure compensation). The happy code: **Handshake** (customer to Technician). Who works PLATFORM-executor service tasks: UNKNOWN. |
 
 ## Paths
 
