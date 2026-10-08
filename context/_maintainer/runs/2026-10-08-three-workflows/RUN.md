@@ -37,7 +37,7 @@ The ledger for this run, and the single source of truth for resuming it. Plan:
 - Run folder: `context/_maintainer/runs/2026-10-08-three-workflows/` (`leads/`, `rounds/<slug>/`, `scout-<slug>.md`,
   `prior-problems-<slug>.txt`, `owner-questions.md`, `updates-for-other-context.md`, `skill-improvements.md`)
 - Snapshot: `~/Claude/.workflow-context-runs/2026-10-08/src/` (from `repos.txt`)
-- Draft PR: (not yet opened)
+- Draft PR: https://github.com/wiom-tech/wiom-builder-documents/pull/68
 
 ## State
 
@@ -45,15 +45,17 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 
 | Folder | State | Current or last agent (id) | Output | Last commit | Tokens so far |
 |---|---|---|---|---|---|
-| service-task-to-resolution | PENDING | — | — | — | 0 |
-| booking-to-install | PENDING | — | — | — | 0 |
-| recharge-to-isp-renewal | PENDING | — | — | — | 0 |
+| service-task-to-resolution | PENDING (scout running) | Explore a83e3bb1df8084492 | scout report → `scout-service-task-to-resolution.md` | — | 0 |
+| booking-to-install | PENDING (scout running) | Explore af72619f4ae0d57d1 | scout report → `scout-booking-to-install.md` | — | 0 |
+| recharge-to-isp-renewal | PENDING (scout running) | Explore aa302b5c015629d8d | scout report → `scout-recharge-to-isp-renewal.md` | — | 0 |
 
 ## Event log
 
 | When | Event |
 |---|---|
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
+| 2026-10-08 | Draft PR #68 opened. |
+| 2026-10-08 | Phase 1: three Explore scouts launched (read-only; reports come back to the orchestrator, who writes the scout files). |
 | 2026-10-08 | Phase 0: fetched and snapshotted 22 repos (all `files=N`); shas pinned in `repos.txt` (csp-os-yaml main@15ca74fcf, CSP app development@7c2a78e3f, CustomerApp main@57883948b, booking-service-java main@0d7b57e63). |
 
 ## Next action
