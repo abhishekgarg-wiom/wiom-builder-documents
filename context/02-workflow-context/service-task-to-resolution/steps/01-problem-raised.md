@@ -14,7 +14,7 @@ helpline, or a Wiom CX user takes it on a call and logs it in Kapture.
 | Plan expired | Booking service | none; the session is deleted | recharge (other workflow) |
 | An open record found | Booking service | none; the customer is shown the open record | waits on that record (steps 3, 4) |
 | Fixed by self-help, or the session runs out | Customer | none | ends |
-| A helpline call | IVR service, newer record service | a half-record in a service not in the snapshot | UNKNOWN |
+| A helpline call | IVR service, Kapture, legacy system | Legacy service record: (new) → OPEN through the Kapture webhook | step 2 only in the CSP queue |
 
 **Owners of the truth here.** The booking service owns the chat session; the legacy system owns the record and
 mirrors it in Kapture. Support Resolution OS knows nothing until step 2.
@@ -86,8 +86,9 @@ Business branches:
 - **Fixed by self-help** → no record.
 - **Wiom CX user logs it in Kapture** → Kapture: create an internet-problem record, then Kapture: move to the CSP
   queue ([01-actions.md](../01-actions.md#wiom-cx-user)); the intake notice goes out on the move → step 2.
-- **Helpline call** → the IVR service sends a half-record to the newer record service; what reaches Support
-  Resolution OS from there is UNKNOWN.
+- **Helpline call** → the IVR service raises a Kapture half-record (through the newer record service) with a title
+  and queue from its per-queue data; the legacy system's Kapture webhook turns it into a legacy record like any
+  other, and it reaches step 2 only in the CSP queue ([01-actions.md](../01-actions.md#customer)).
 - **Outage hand-off** → none. Router outage detection finds multi-connection outages and sends customers a
   WhatsApp notice, but no gate reads it; a customer inside a known outage still raises a record.
 
@@ -144,7 +145,7 @@ Business branches:
 
 - Which route serves the ping gate in prod (no snapshot repo defines it)? Settles: the deployed router outage
   detection branch.
-- What the helpline's internet-down call creates, and whether it reaches Support Resolution OS. Settles: the newer
-  record service's code.
+- The helpline half-record's title, folder and queue per call queue, and what the newer record service does with
+  it on the way to Kapture. Settles: the IVR service's queue data and the newer record service's code.
 - The message wording and buttons for each gate. Settles: the message orchestrator's workflow table.
 - Which chat intent model runs in prod. Settles: the classifier's secret settings.

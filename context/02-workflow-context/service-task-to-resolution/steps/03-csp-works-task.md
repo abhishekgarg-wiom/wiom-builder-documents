@@ -88,7 +88,9 @@ Business branches:
   (both env values, UNKNOWN), and never marks normal again. Nudges at 30 minutes (pending) and 15 minutes (working)
   change only the card line. Whether these timers fire in prod is UNKNOWN.
 - **Not live in the apps.** Start work, diagnose, escalate and the customer check exist in TAS but no live app
-  sends them.
+  sends them. Diagnose is allowed only from IN_PROGRESS (which no live app reaches) and takes a Netbox and one of
+  four Netbox fault codes (malfunction, power failure, physical damage, firmware); TAS stores them and emits an event
+  nothing consumes. It has no wiring or installation fault and moves nothing in Support Resolution OS.
 - **Calls.** Masked only when the IVR flag is on and a calling code exists; otherwise the direct number.
 - **Money.** None. No per-task payout exists; only the quality verdict, through bonus eligibility, depends on this
   work ([step 4](04-resolve-and-close.md)).

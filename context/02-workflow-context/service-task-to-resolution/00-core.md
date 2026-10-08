@@ -55,7 +55,8 @@ flowchart LR
   LEG -- "records and status" --> KAP
   KAP -. "closure, title change, UNKNOWN path" .-> NEW[Newer record service]
   PHONE -- "internet down, calling code" --> IVR[IVR service]
-  IVR -- "half-record" --> NEW
+  IVR -- "half-record for Kapture" --> NEW
+  NEW -. "half-record, UNKNOWN path" .-> KAP
   LEG -- "intake notice for new and reopened records" --> SR[Support Resolution OS]
   NEW -- "Kapture closure, title change" --> SR
   LEG -- "customer messages" --> MSG[Message orchestrator]
@@ -213,8 +214,9 @@ Only `netbox-recovery` has a folder; other rows name inventory slugs.
 ## 9. Unknowns, and where reality may differ
 
 Two record services run side by side: the legacy system (in the snapshot) and a newer record service (not in the
-snapshot) that carries Kapture closures, title changes and helpline half-records. Which one each path really uses
-decides whether the CSP side ever hears of a closure by a Wiom CX user.
+snapshot) that carries Kapture closures and title changes, and passes helpline half-records on to Kapture, where the
+legacy system's webhook picks them up like any other record. Which one each path really uses decides whether the CSP
+side ever hears of a closure by a Wiom CX user.
 
 | Unknown | What it would change | Who or what settles it |
 |---|---|---|

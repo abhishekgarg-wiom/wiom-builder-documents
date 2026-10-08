@@ -112,7 +112,10 @@ Business branches:
 - **Lock.** Only the apps keep Resolve away during a swap; the live Resolve path does not read the swap mirror, so a
   Resolve mid-swap is accepted and the later commit re-resolves the task.
 - **Custody.** Moves only at commit: the old Netbox to RETRIEVAL_PENDING (its hand-back clock starts), the new one
-  to DEPLOYED. The carry-fee flags on the new Netbox are cleared by hand; its carry-fee state is left as it was.
+  to DEPLOYED. The carry-fee flags on the new Netbox are cleared by hand; its carry-fee state is left as it was. Carry fee
+  runs only on IDLE (and CUSTODIED) Netboxes, so it never charges while deployed, but the stale state can keep the
+  Netbox on the CSP's carry-fee summary and, when it next turns IDLE, skips a fresh grace period and resumes where it
+  was.
 - **Money.** No charge or payout for the swap itself. The old Netbox's hand-back carries the Netbox recovery
   folder's loss and write-off rules if it never reaches the warehouse.
 

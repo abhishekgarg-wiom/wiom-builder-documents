@@ -209,3 +209,9 @@ directly.
 - ISS-SERVICE-53: `install_labels_v1.4_hi_en.json:50-57` (contact hint); `home_labels_hi_en.json:426-433`; `netbox_swap_labels_hi_en.json:234-249`; recall push `csp-os-yaml/services/csp-notification-service/src/main/java/io/wiom/csp/notification/translate/EventTranslator.java:191-201`; abandon with no caller (search of both apps).
 - Unresolved-close reasons: `TAS/domain/model/UnresolvedReasonCode.java` (read); `SRS/domain/model/UnresolvableReason.java`.
 - Long-open clock: `csp-os-yaml/services/csp-quality-service/src/main/java/io/wiom/csp/quality/infrastructure/persistence/ComplaintResolutionLedgerRepository.java:97-110` (read).
+
+## Fix pass 4 (2026-10-08)
+- Helpline half-record is a Kapture record: `ivr-service/src/main/java/com/wiom/customer/inbound/domain/entity/CallFlowQueueConfig.java:23-54` (half-record title, folder, queue); `ivr-service/src/main/java/com/wiom/customer/inbound/application/service/impl/CustomerIvrCallServiceImpl.java:87-114`; `ivr-service/src/main/java/com/wiom/partner/applications/service/KaptureHalfTicketPolicy.java:14-23`; legacy webhook create and queue rules `TSN/Controllers/v1/KaptureTicketController.cs:247-491, 754-795`; `TSN/Utilities/KaptureTicketManagementUtil.cs:10-51`.
+- Carry fee on the swapped-in Netbox: `ACS/application/impl/CarryFeeAccrualServiceImpl.java:76-81` (IDLE, CUSTODIED only); `ACS/application/impl/CarryFeeLifecycleServiceImpl.java:49` (open skipped when already set); `ACS/application/impl/CarryFeeSummaryServiceImpl.java` (report).
+- Diagnose: `TAS/domain/model/DiagnosisFaultCode.java:4-7`; `TAS/domain/service/AllowedActionsResolver.java` (IN_PROGRESS); `RestoreCandidateServiceImpl.java:687-714`.
+- Improper installation title: `SRSR/db/migration/V19__create_ticket_type_registry.sql:24-26` (comment); `SRS/application/KaptureProblemMapper.java:38-57` (absent); `TicketTitleSyncServiceImpl.java:179-183` (not carried).

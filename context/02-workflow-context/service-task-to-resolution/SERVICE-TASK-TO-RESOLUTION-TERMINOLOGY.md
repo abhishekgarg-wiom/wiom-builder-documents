@@ -100,7 +100,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | resolution ledger | Quality OS | One row per service task, from the quality signal | `complaint_resolution_ledger` |
 | reopen lineage | Support Resolution OS | Links a reopen to its first task and its parent | `lineage_id`, `reopen_of_complaint_id` |
 | Kapture status | Legacy system | Kapture's own status codes, mirrored on the legacy record | `sub_status`; codes `OP`, `RS`, `CO`, `CL`, `NE`, `US`, `ROC`, `IP` |
-| newer record service | Not in the snapshot | A second record service that sends title changes and Kapture closures to Support Resolution OS and receives IVR half-records | — |
+| newer record service | Not in the snapshot | A second record service that sends title changes and Kapture closures to Support Resolution OS and passes IVR half-records on to Kapture | — |
 
 ## 4. Words that clash
 

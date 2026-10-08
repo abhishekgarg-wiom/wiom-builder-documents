@@ -82,7 +82,9 @@ Business branches:
   still routes to its CSP.
 - **Class from title.** Fixed title texts (the internet-issue dispositions) and a database list for the three
   direct-close subtypes map to a problem; anything else becomes "other", the request class (while shadow mode is
-  on, prod config).
+  on, prod config). No title reaches the installation-defect class: Kapture's "Others | Improper installation" (named
+  in a code comment as already handled) is not in the map, so such a task is redirected, and a retitle of a live task
+  to it changes nothing.
 - **Executor.** Service issue and installation defect go to the CSP; system anomaly goes to the platform.
 - **De-duplication.** Only field intake (a connection identifier sent) is checked against the window; call-centre
   intake, which is every legacy notice, is not.
