@@ -47,7 +47,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 |---|---|---|---|---|---|
 | service-task-to-resolution | SCOUTED | Explore a83e3bb1df8084492 (done) | `scout-service-task-to-resolution.md` | — | 0.34M |
 | booking-to-install | SCOUTED | Explore af72619f4ae0d57d1 (done) | `scout-booking-to-install.md` | — | 0.28M |
-| recharge-to-isp-renewal | PENDING (scout running) | Explore aa302b5c015629d8d | scout report → `scout-recharge-to-isp-renewal.md` | — | 0 |
+| recharge-to-isp-renewal | SCOUTED | Explore aa302b5c015629d8d (done) | `scout-recharge-to-isp-renewal.md` | — | 0.36M |
 
 ## Event log
 
@@ -55,9 +55,10 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 |---|---|
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
+| 2026-10-08 | Phase 1: all three scouts done; scout notes written. |
 | 2026-10-08 | Phase 1: three Explore scouts launched (read-only; reports come back to the orchestrator, who writes the scout files). |
 | 2026-10-08 | Phase 0: fetched and snapshotted 22 repos (all `files=N`); shas pinned in `repos.txt` (csp-os-yaml main@15ca74fcf, CSP app development@7c2a78e3f, CustomerApp main@57883948b, booking-service-java main@0d7b57e63). |
 
 ## Next action
 
-Phase 1: launch three Explore scouts (one per folder), write `scout-<slug>.md`, and ask the owner any blocking terminology questions before authors start.
+Phase 1: ask the owner the terminology questions in `owner-questions.md` (Q1–Q4), record answers, then launch the three authors (phase 2).
