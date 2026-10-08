@@ -57,6 +57,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
 | 2026-10-08 | Phase 1: all three scouts done; scout notes written. Owner term rulings Q1–Q4 recorded. |
+| 2026-10-09 | Phase 5 cross-folder check launched early (prompt `prompts/cross-folder-check.md`), alongside booking round 4. |
 | 2026-10-09 | booking fix pass 4 done (lint 0, scope clean). Round 4 solver launched. |
 | 2026-10-09 | booking round 3: 0 critical / 3 major / 9 minor — not passed (quality scoring condition; invented Wi-Fi password writer; post-install customer app). Round 4 (last) after fix pass 4. |
 | 2026-10-09 | booking fix pass 3 done (lint 0, scope clean). Round 3 next. |
