@@ -14,6 +14,9 @@ what to change, in which file, why, and the evidence.
 | G5 | Wiom-System-Terminology.md | No owner named for service tasks moved to the "PLATFORM" executor (Wiom Ops team or Wiom CX team?) | service scout (`EscalationServiceImpl.java:369`) | phase 1 |
 | G6 | Wiom-System-Terminology.md | Name `payment-old-service` (customer recharge payments, `api/AddOnPayment/CreateTransaction`) and `ticket-service-java` (calls Support Resolution OS events); neither is in the platform map's snapshot | recharge and service scouts | phase 1 |
 
+| G7 | Wiom-System-Terminology.md | Lists the chat intent classifier as dormant; the booking service calls it for every customer chat message today | service author | phase 2 |
+| G8 | Wiom-System-Terminology.md | Name "CVS" (the connection check Support Resolution OS calls on Resolve) | service author | phase 2 |
+
 ## Solution context (`context/01-solution-context/`)
 
 | # | File | Change | Why / evidence | Found |

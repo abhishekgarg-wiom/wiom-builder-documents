@@ -1,0 +1,150 @@
+# Step 1 · Problem raised
+
+Workflow step 1 of 7 · Status: DRAFT · As of: 2026-10-08
+
+## 1. Boundary
+
+**Entry.** A customer has no internet, slow internet or drops. They type it in the customer app's chat, call the
+helpline, or a Wiom CX user takes it on a call and logs it in Kapture.
+
+| Exit | Who acts | Record | Next |
+|---|---|---|---|
+| A record in the CSP queue | Customer in chat, or Wiom CX user | Legacy service record: (new) → OPEN | step 2 |
+| A recently resolved record reopened | Customer in chat ("same issue") | Legacy service record: RESOLVED, CLOSED → OPEN | step 7 |
+| Plan expired | Booking service | none; the session is deleted | recharge (other workflow) |
+| An open record found | Booking service | none; the customer is shown the open record | waits on that record (steps 3, 4) |
+| Fixed by self-help, or the session runs out | Customer | none | ends |
+| A helpline call | IVR service, newer record service | a half-record in a service not in the snapshot | UNKNOWN |
+
+**Owners of the truth here.** The booking service owns the chat session; the legacy system owns the record and
+mirrors it in Kapture. Support Resolution OS knows nothing until step 2.
+
+## 2. Flow
+
+```mermaid
+sequenceDiagram
+    participant CU as Customer
+    participant APP as Customer app chat
+    participant BK as Booking service
+    participant CL as Chat intent classifier
+    participant LG as Legacy system
+    participant PG as Ping service
+    participant KP as Kapture
+    participant SR as Support Resolution OS
+    CU->>APP: types the problem
+    APP->>BK: chat text
+    BK->>CL: classify
+    CL-->>BK: internet problem
+    BK->>BK: Chat session: (new) → A
+    alt plan expired
+        BK->>CU: recharge prompt; session deleted
+    else plan active
+        BK->>LG: newest open record for the account
+        alt open internet record
+            LG-->>BK: record and its turnaround time
+            BK->>CU: open-record message; session deleted
+            BK->>LG: calling-code trigger
+            LG->>CU: calling code (if codes are shown) and a contact card
+        else none open
+            BK->>LG: record resolved in the last 2 days
+            alt resolved within 48 hours
+                BK->>CU: same issue? (step 7)
+            else none
+                BK->>PG: last ping of the Netbox
+                alt pinged within 10 minutes
+                    BK->>CU: what is the problem?
+                else no ping or error
+                    BK->>CU: is your Netbox on?
+                end
+                CU->>APP: create the record
+                APP->>BK: create, with the problem
+                BK->>LG: new record, CSP queue, chat source
+                Note over LG: Legacy service record: (new) → OPEN
+                LG->>KP: create the record
+                LG->>SR: intake notice (step 2)
+                LG->>CU: record created, with a 4- or 24-hour turnaround time
+            end
+        end
+    end
+```
+
+Actions:
+1. The customer takes Customer app chat: report an internet problem ([01-actions.md](../01-actions.md#customer)).
+   The booking service asks the chat intent classifier, then runs the plan-active, open-record, recently-resolved
+   and ping gates in one request.
+2. On the ping gate the customer gets either the problem choice or the Netbox question, and self-help steps.
+3. The customer takes Customer app chat: create the record. The booking service sends the legacy system a record
+   typed by the problem (supply down to the service type, frequent disconnection to the others type), in the CSP
+   queue, and deletes the session.
+4. The legacy system writes the record, creates it in Kapture, sends the intake notice to Support Resolution OS,
+   schedules a one-time TAT breach message, and messages the customer.
+
+Business branches:
+- **Plan expired** → a recharge prompt; no record. The customer's recharge belongs to other workflows.
+- **Open record found** → the customer sees it, with the CSP's contact; no new record.
+- **Resolved in the last 48 hours** → "same issue?" → [step 7](07-reopen-and-after.md).
+- **Fixed by self-help** → no record.
+- **Wiom CX user logs it in Kapture** → Kapture: create an internet-problem record, then Kapture: move to the CSP
+  queue ([01-actions.md](../01-actions.md#wiom-cx-user)); the intake notice goes out on the move → step 2.
+- **Helpline call** → the IVR service sends a half-record to the newer record service; what reaches Support
+  Resolution OS from there is UNKNOWN.
+- **Outage hand-off** → none. Router outage detection finds multi-connection outages and sends customers a
+  WhatsApp notice, but no gate reads it; a customer inside a known outage still raises a record.
+
+## 3. Rules, timers and money
+
+- **Who gets the chat flow.** The internet-problem intent, a customer state of active, active with a pickup
+  raised, or inactive after expiry, and an app at or above the chat version gate.
+- **Gate order.** Plan active, then open record, then recently resolved, then ping, then problem choice. The flow
+  stops at the first gate that sends a message.
+- **Open record.** The legacy system returns the newest record that is open, or resolved within 2 days; the gate
+  counts it only for the service or others type and one of two internet subtypes.
+- **Ping.** The Netbox's last ping within the ping recency (10 minutes, prod config). Any error counts as no ping.
+- **Record type.** Supply down is the service type; frequent disconnection is the others type. Both go to the CSP
+  queue. Only the CSP queue sends an intake notice.
+- **Customer turnaround time.** 4 hours (service type) or 24 hours (others type), shown at creation; the legacy
+  system sends one TAT breach message if the record is still OPEN then. It is not the service task's deadline.
+- **Session.** 60 minutes after the last update (prod config); free text, a gate stop or a created record deletes
+  it.
+- **Money.** None moves in this step.
+
+## 4. Levers
+
+| Setting or rule | Value and source | Who can change it | Effect |
+|---|---|---|---|
+| Chat version gate | 3042 (code default) | Deploy setting, booking service | Which apps get the flow |
+| Recently-resolved window | 48 hours (prod config) | Deploy setting, booking service | Whether "same issue?" is offered |
+| Ping recency | 10 minutes (prod config); ping mode actual in prod, forced to pass in the test environment | Deploy setting, booking service | Which customers get the Netbox question |
+| Chat session life | 60 minutes (prod config) | Deploy setting, booking service | When an idle flow expires |
+| Gate messages and buttons | Rows in the message orchestrator's workflow table (UNKNOWN in code) | Data change | What the customer is told and offered |
+| Customer turnaround time | 4 or 24 hours (code) | Code change, legacy system | What the customer is promised |
+| Problem to record type | Supply down to the service type; frequent disconnection to the others type (code) | Code change, booking service | Which subtype and deadline the service task gets |
+
+## 5. Upstream, downstream and interfaces
+
+- **Feeds it:** the customer's problem; the customer state from the booking service.
+- **Why it exists** (`inferred`): to filter out expired plans, duplicates and problems self-help can fix before a
+  CSP is sent.
+- **Depends on it:** step 2 (the intake notice), step 7 (the same-issue reopen).
+- **Systems touched:** customer app, booking service, chat intent classifier, message orchestrator (renders
+  messages), legacy system, Kapture, router outage detection (ping), IVR service, Support Resolution OS.
+- **Other workflows:** recharge (expired plan); Outage (none today); the Netbox recovery folder's legacy pickup
+  records share the legacy system. Full list: core §8.
+- **Precedents.** The chat's same-issue reopen and the open-record check are the only duplicate guards on the
+  customer side.
+
+## 6. Design hazards
+
+- ISS-SERVICE-09 · the legacy system's open-record fetch, calling-code trigger, resolve route and Kapture webhook,
+  and the IVR service, take no identity · must not add actions there without an identity check.
+- ISS-SERVICE-10 · the contact card gives the customer the CSP Admin's or owner's real number · must not assume
+  numbers stay hidden.
+
+## 7. Unknowns
+
+- Which route serves the ping gate in prod (no snapshot repo defines it)? Settles: the deployed router outage
+  detection branch.
+- What the helpline's internet-down call creates, and whether it reaches Support Resolution OS. Settles: the newer
+  record service's code.
+- The message wording and buttons for each gate. Settles: the message orchestrator's workflow table.
+- Which chat intent model runs in prod. Settles: the classifier's secret settings.

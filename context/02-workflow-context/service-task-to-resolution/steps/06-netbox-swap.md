@@ -1,0 +1,149 @@
+# Step 6 · Netbox swap
+
+Workflow step 6 of 7 · Status: DRAFT · As of: 2026-10-08
+
+## 1. Boundary
+
+**Entry.** The CSP or a Technician decides the customer's Netbox is faulty and opens the swap from the restore task
+(the swap flag on). The new Netbox is in the CSP's stock: Netbox custody: CUSTODIED or IDLE.
+
+| Exit | Who acts | Netbox swap (Asset Custody OS) | Next |
+|---|---|---|---|
+| Verified | Asset Custody OS's liveness check | Netbox swap: PROVISIONAL → COMMITTED | service task resolved (step 4's tail) |
+| Self-attested | CSP or Technician | Netbox swap: PROVISIONAL → COMMITTED | as above |
+| Automatic override | Asset Custody OS, at 20 minutes | Netbox swap: PROVISIONAL → COMMITTED | as above |
+| Remote swap failed or the connection ended | Asset Custody OS | Netbox swap: REQUESTED, PROVISIONAL → FAILED | back to step 3 |
+| Gate rejected or abandoned | Support Resolution OS, CSP | no swap record | back to step 3 |
+
+**Owners of the truth here.** Asset Custody OS owns the swap and both Netboxes' custody; Support Resolution OS owns
+the gate, the lock and the service task; the remote router service moves the connection to the new Netbox.
+
+## 2. Flow
+
+```mermaid
+sequenceDiagram
+    participant ACT as CSP or Technician
+    participant APP as CSP app or Technician's app
+    participant SR as Support Resolution OS
+    participant AC as Asset Custody OS
+    participant RM as Remote router service
+    participant CHK as Connection check service
+    ACT->>APP: reason, new Netbox, "I have swapped it"
+    APP->>SR: gate check, through the CSP gateway
+    SR->>SR: saves the diagnosis and "device replaced" first
+    SR->>AC: eligibility (same CSP, old Netbox deployed here, new one in stock)
+    alt rejected
+        SR-->>APP: rejection screen
+    else passed
+        ACT->>APP: confirm the swap
+        APP->>SR: confirm
+        Note over SR: Swap mirror: (new) → REQUESTED; Resolve now refused
+        SR->>AC: swap request
+        AC->>RM: replace the Netbox on the connection
+        alt remote swap succeeded
+            Note over AC: Netbox swap: REQUESTED → PROVISIONAL
+            loop every 5 minutes from 10 minutes, or the CSP retries
+                AC->>CHK: did the connection ping?
+                CHK-->>AC: yes, no or no data
+            end
+            alt yes
+                Note over AC: Netbox swap: PROVISIONAL → COMMITTED, verified
+            else three misses, CSP self-attests
+                ACT->>APP: self-attest
+                APP->>SR: self-confirm
+                SR->>AC: self-attest, with the caller's CSP
+                Note over AC: Netbox swap: PROVISIONAL → COMMITTED, CSP override
+            else 20 minutes pass
+                Note over AC: Netbox swap: PROVISIONAL → COMMITTED, automatic override
+            end
+            Note over AC: Netbox custody: DEPLOYED → RETRIEVAL_PENDING (old); Netbox custody: IDLE → DEPLOYED (new)
+            AC->>SR: swap committed
+            Note over SR: Swap mirror: REQUESTED → COMMITTED; Service task: ASSIGNED → RESOLVED
+            SR-->>APP: restore task completed (through TAS)
+        else remote swap failed
+            Note over AC: Netbox swap: REQUESTED → FAILED
+            AC->>SR: swap failed
+            Note over SR: Swap mirror: REQUESTED → FAILED; lock lifted
+        end
+    end
+```
+
+Actions:
+1. The CSP or Technician picks a fault reason (hardware, software or connectivity), scans or picks the new Netbox
+   and confirms the physical swap in the app ([01-actions.md](../01-actions.md#csp-owner)).
+2. Support Resolution OS saves the diagnosis and the device pair, checks the task is open and the reason is a
+   Netbox fault, and asks Asset Custody OS whether the swap is allowed.
+3. On confirm, Support Resolution OS locks the task against a normal Resolve and sends the swap request. Asset
+   Custody OS checks again, asks the remote router service to move the connection, and on success marks the swap
+   PROVISIONAL.
+4. Asset Custody OS checks the connection's ping at 10 minutes and then every 5 minutes. The app counts down and
+   polls; on a miss it offers retry, and after three misses or 20 minutes, self-attestation.
+5. On commit, the old Netbox goes to hand-back and the new one is deployed on the connection. Support Resolution OS
+   resolves the service task as with a passed check; TAS completes the restore task.
+
+Business branches:
+- **Gate rejected** (task not open, not a Netbox fault, the Netbox in another swap, not deployed here, the new one
+  not in stock, another CSP's) → a rejection screen; the CSP can resolve normally.
+- **Self-attestation escape** → after three missed checks (the CSP can force them with retries) the CSP confirms
+  the customer's internet works with no proof; the swap commits as a CSP override.
+- **Automatic override** → at 20 minutes a still-provisional swap commits with no check.
+- **Remote swap fails** → FAILED; the lock lifts, and the task returns to step 3.
+- **Connection deactivation starts mid-swap** → Asset Custody OS fails the swap before moving custody; the remote
+  mapping is not reversed.
+- **Asset Custody OS refuses the request** → no record and no failure is sent; the lock stays on, so the CSP can
+  neither resolve nor restart the swap.
+
+## 3. Rules, timers and money
+
+- **Who can swap.** Any caller with a task identifier: the gate's CSP header is checked only for eligibility, and
+  the later steps check no ownership.
+- **Eligibility.** No other live swap on either Netbox or the task; the old Netbox DEPLOYED on this connection; the
+  new one CUSTODIED or IDLE; all on the same CSP.
+- **Liveness check.** Asks whether the connection pinged, not the new Netbox.
+- **Lock.** While the swap mirror reads REQUESTED, Support Resolution OS refuses a normal Resolve.
+- **Custody.** Moves only at commit: the old Netbox to RETRIEVAL_PENDING (its hand-back clock starts), the new one
+  to DEPLOYED. The carry-fee flags on the new Netbox are cleared by hand; its carry-fee state is left as it was.
+- **Money.** No charge or payout for the swap itself. The old Netbox's hand-back carries the Netbox recovery
+  folder's loss and write-off rules if it never reaches the warehouse.
+
+## 4. Levers
+
+| Setting or rule | Value and source | Who can change it | Effect |
+|---|---|---|---|
+| Swap flag | Remote flag in the apps; prod UNKNOWN | Remote config | Whether CSPs can swap at all |
+| First check, cadence | 10 and 5 minutes (prod config) | Deploy setting, Asset Custody OS | When a swap can verify |
+| Retries before self-attest | 3 (prod config) | Deploy setting | When the escape opens |
+| Exhaust cap | 20 minutes (prod config) | Deploy setting | When the automatic override commits |
+| Callback scheduler | On (prod config) | Deploy setting | Whether checks and the override fire |
+| Swap resolves the task | Rule in Support Resolution OS | Code change | Whether a swap is itself a resolution |
+| Ownership checks on swap steps | None (rule) | Code change | Who can drive a swap |
+
+## 5. Upstream, downstream and interfaces
+
+- **Feeds it:** step 3 (a faulty Netbox diagnosed on site).
+- **Why it exists** (`inferred`): to replace a faulty Netbox and keep custody right in the same visit.
+- **Depends on it:** step 4 (resolution), the Netbox recovery folder's hand-back of the old Netbox, Quality OS
+  (records the connection's new Netbox type).
+- **Systems touched:** CSP app, Technician's app, CSP gateway, Support Resolution OS, Asset Custody OS, the remote
+  router service, the connection check service, TAS, Quality OS.
+- **Other workflows:** netbox-recovery (the old Netbox's hand-back, carry fee), netbox stock (the new Netbox came
+  from the CSP's stock). Full list: core §8.
+- **Precedents.** The Netbox recovery folder's custody scan moves custody on a scan; this swap moves it on a ping
+  or the CSP's word.
+
+## 6. Design hazards
+
+- ISS-SERVICE-05 · swap steps check no ownership, and self-attestation never compares the CSP · must not treat
+  the override actor as accountable or rely on a swap being the task's CSP's.
+- ISS-SERVICE-04 · a late swap commit re-resolves a closed or unresolvable task and resends the quality signal ·
+  must not rely on the service task's status or resolution time after a swap.
+- ISS-SERVICE-06 · the gate check writes "device replaced" on any task before checking · must not read the
+  resolution type as proof of a swap.
+- ISS-SERVICE-07 · the self-attested and automatic commits are recorded as system verified · must not weight
+  them as checked.
+
+## 7. Unknowns
+
+- The swap flag's prod value. Settles: the apps' remote config.
+- How often the automatic override commits against a verified commit. Settles: commit reasons on swap records.
+- Whether the remote router service reverses a mapping on its own after a failure. Settles: that service's code.

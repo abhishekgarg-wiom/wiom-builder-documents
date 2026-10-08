@@ -1,0 +1,128 @@
+# Step 7 · Reopen, rating and after close
+
+Workflow step 7 of 7 · Status: DRAFT · As of: 2026-10-08
+
+## 1. Boundary
+
+**Entry.** Service task: RESOLVED or CLOSED (step 4); or Legacy service record: RESOLVED after a Kapture
+closure; and the customer's internet is, or is not, back.
+
+| Exit | Who acts | Record | Next |
+|---|---|---|---|
+| Rated and closed | Customer | Legacy service record: RESOLVED → CLOSED | ends |
+| Reopened by the customer in chat | Customer | Legacy service record: RESOLVED, CLOSED → OPEN; Service task: (new) → INTAKE | step 2 |
+| Reopened by a Wiom CX user | Wiom CX user | as above | step 2 |
+| Nothing happens | — | the legacy record stays OPEN or RESOLVED; the service task stays CLOSED | ends |
+
+**Owners of the truth here.** The legacy system owns reopen and close of what the customer sees; Support Resolution
+OS creates a new service task for each reopen and links it; the customer backend owns the compensation message.
+
+## 2. Flow
+
+```mermaid
+sequenceDiagram
+    participant CU as Customer
+    participant APP as Customer app
+    participant BK as Booking service
+    participant LG as Legacy system
+    participant CB as Customer backend
+    participant SR as Support Resolution OS
+    participant QO as Quality OS
+    opt Wiom CX user resolved the record
+        LG->>CU: resolved message, rating link
+        LG->>CB: record resolved
+        CB->>CU: apology push, quoting extra internet hours (service type)
+    end
+    alt customer rates
+        CU->>APP: stars and a reason
+        APP->>CB: rating
+        CB->>QO: rating, through the CSP gateway (CSP and connection only)
+        APP->>LG: close
+        Note over LG: Legacy service record: RESOLVED → CLOSED
+    else same issue within 48 hours
+        CU->>APP: report an internet problem
+        APP->>BK: chat text
+        BK->>CU: same issue?
+        CU->>APP: same issue
+        APP->>BK: reopen
+        Note over BK: Chat session: C_ASK_SAME → TICKET_CREATE
+        BK->>LG: reopen, chat source
+        Note over LG: Legacy service record: RESOLVED → OPEN, priority high
+        LG->>SR: intake notice, as call centre
+        Note over SR: Service task: (new) → INTAKE, a reopen when inside 48 hours of the last resolution
+        LG->>CU: reopened, with the calling code
+    else Wiom CX user reopens in Kapture
+        LG->>LG: Legacy service record: CLOSED → OPEN
+        LG->>SR: intake notice, as call centre
+    end
+```
+
+Actions:
+1. When the legacy record resolves (a Kapture closure), the customer gets a "resolved" message with a rating link,
+   and, for a service-type record, an apology push from the customer backend quoting extra internet hours.
+2. The customer can take Customer app: rate the resolution ([01-actions.md](../01-actions.md#customer)); the
+   legacy record closes after the rating saves.
+3. If the internet is still down, the customer reports it again in chat: the recently-resolved gate offers "same
+   issue?", and a yes reopens the legacy record. A message button can also reopen it directly.
+4. The legacy system sends Support Resolution OS an intake notice for every reopen; Support Resolution OS creates a
+   new service task, linked to the earlier one when inside the reopen window, and step 2 runs again.
+
+Business branches:
+- **CSP resolved, legacy record still OPEN** → no rating link and no "resolved" message; a new chat report finds the
+  open record and shows it, so the customer cannot raise a new one ([step 1](01-problem-raised.md)).
+- **Reopen after 48 hours from chat** → refused with a message; the customer must raise a new problem.
+- **Direct reopen button** → no source sent, so no window; any age of record reopens.
+- **Rating fails or the close fails** → nothing shown; the legacy record stays RESOLVED.
+- **Customer recharges** → an older recharge event closes open records of the type; other workflows.
+
+## 3. Rules, timers and money
+
+- **Reopen window.** 48 hours from the legacy record's resolution for chat and internal sources (code); Support
+  Resolution OS's own reopen window is 48 hours from the last service task's resolution (prod config), and only
+  then links the new task.
+- **A reopen is a new service task.** It gets its own deadline and executor; its resolution minutes count from the
+  first task's intake. The old task's state does not move.
+- **Every reopen reaches Support Resolution OS**, whatever the record's type or queue, as call-centre intake.
+- **Rating.** Required: a star and a reason; it is forwarded to Quality OS without the record or task.
+- **Compensation.** On a service-type record resolving, the customer backend matches the hours from creation to
+  resolution against the resolution buckets (database data) and sends an apology quoting extra internet hours, and
+  can issue a coupon. Its plan-extension call is commented out, so it adds no days. The legacy system has its own
+  extension path, for a single record in the plan cycle and under 29 days in total; which path runs in prod is
+  UNKNOWN. Either follows the legacy record, not the service task.
+- **Quality.** The resolved task's ledger row stays; a reopen adds a new row with the reopen flag.
+
+## 4. Levers
+
+| Setting or rule | Value and source | Who can change it | Effect |
+|---|---|---|---|
+| Legacy reopen window | 48 hours (code), chat and internal sources only | Code change, legacy system | Which reopens are allowed |
+| Support Resolution OS reopen window | 48 hours (prod config) | Deploy setting | Which new tasks are linked as reopens |
+| Resolution buckets | Database data (UNKNOWN) | Data change | Hours promised to the customer |
+| Plan extension | Commented out in the customer backend (removed in code) | Code change | Whether promised days are given |
+| Rating closes the record | Rule in the customer app | App release | The only customer-driven close |
+
+## 5. Upstream, downstream and interfaces
+
+- **Feeds it:** step 4.
+- **Why it exists** (`inferred`): lets a customer whose problem came back reach the CSP again, and closes the loop
+  on what the customer sees.
+- **Depends on it:** step 2 (reopens), Quality OS (ratings, reopen rows).
+- **Systems touched:** customer app, booking service, legacy system, Kapture, customer backend, CSP gateway,
+  Quality OS, Support Resolution OS, the message orchestrator.
+- **Other workflows:** recharge (closes open records; entitlement extension belongs with customer access, which no
+  service-task code calls). Full list: core §8.
+- **Precedents.** The Netbox recovery folder's legacy pickup record has the same reopen-in-Kapture path.
+
+## 6. Design hazards
+
+- ISS-SERVICE-09 · the booking service's reopen route reopens any record for any account, and the legacy routes
+  take no identity · must not treat a reopen as the customer's act.
+- ISS-SERVICE-01 · a false resolution comes back as a reopen with a new deadline, after the first was scored on
+  time · must not count reopens as new faults without the lineage.
+
+## 7. Unknowns
+
+- Which compensation path runs in prod, and the bucket values. Settles: the customer backend's and the legacy
+  system's data.
+- Does the legacy rating service change the record? Settles: that service's code (not in the snapshot).
+- How often the legacy record stays OPEN after a CSP resolve. Settles: legacy records joined to service tasks.

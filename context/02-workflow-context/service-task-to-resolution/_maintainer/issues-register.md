@@ -1,0 +1,259 @@
+# Service Task to Resolution · Issues register
+
+**Status:** DRAFT · **As of:** 2026-10-08. Every known defect, for the implementation stage. Ids are kept for life and never reused. Critical entries are the source of the workflow steps' design hazards (§6 of each step file); no other defect appears in the folder. Code references for each entry are in `sources.md` under "issues-register.md".
+
+Fields: severity · status · home workflow step. Severity: Critical (trust or permission gap, money paid wrongly or twice, corrupted record), High (flow breaks, stalls or misleads), Medium (real defect, narrow reach or a workaround), Low (minor gap). Status: confirmed (read in code), needs prod data (code settles it only with a production value), suspected.
+
+## Critical
+
+### ISS-SERVICE-01 · Resolve closes the service task on the CSP's word · Critical · confirmed · step 04-resolve-and-close
+- **Symptom:** A CSP or Technician taps Resolve and the service task closes as resolved, whatever the connection check finds.
+- **Cause:** Support Resolution OS runs the connection check only for the no-internet and recharge-done-no-internet subtypes, and for every other subtype records "not run" (a "trust-based close" in a code comment). For any verdict, including a fail or no answer, it calls the same finaliser that writes RESOLVED. TAS lets Resolve start from PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN or IN_PROGRESS, so a CSP can accept and resolve in one tap without ever starting work.
+- **Effect:** The quality signal carries "within turnaround time" for faults nobody fixed. Quality OS scores resolution timeliness on that flag, and the bonus tier depends on the composite quality verdict. The customer may still have no internet; nothing reopens the task.
+- **Risk to a solution:** Must not treat RESOLVED or the quality signal as proof of a fix. A design that pays or rewards on resolution must add a real gate (the connection check result, or a customer confirmation) first.
+
+### ISS-SERVICE-02 · Support Resolution OS checks no caller · Critical · confirmed · step 02-service-task-created
+- **Symptom:** Any caller that can reach Support Resolution OS can create service tasks, change their titles, close them, trigger the system check, or drive Netbox swap steps.
+- **Cause:** Its web security permits every request. The shared permission check has its Permit.io call removed in code and decodes the bearer token without checking the signature, so any token with a readable payload passes. Intake, title change and Kapture closure routes are listed as public on purpose ("no auth infrastructure" in the producer). The internal timer routes check a token only when one is configured.
+- **Effect:** A forged closure resolves a task and scores the CSP; a forged intake opens work for any connection; a forged timer call escalates or hands off a task.
+- **Risk to a solution:** Must not count a named permission on these routes as access control, or add money- or score-moving actions behind them without an identity check. Whether the network keeps outside callers away is UNKNOWN.
+
+### ISS-SERVICE-03 · Kapture closure scores the turnaround time on a caller-supplied time · Critical · confirmed · step 04-resolve-and-close
+- **Symptom:** When a Kapture closure arrives, the service task is resolved "at" the closing time in the message, not when Support Resolution OS hears it.
+- **Cause:** The closure route is public (ISS-SERVICE-02) and passes the caller's closing time straight into the finaliser, which computes "within turnaround time" from it.
+- **Effect:** Any caller can mark a late task as on time, or an on-time task as late, and the quality signal carries it.
+- **Risk to a solution:** Must not extend the external-time path to any other closure or to money. Take the closing time only from an authenticated source.
+
+### ISS-SERVICE-04 · A late Netbox swap commit re-resolves a closed task and sends the quality signal again · Critical · confirmed · step 06-netbox-swap
+- **Symptom:** A service task already CLOSED or UNRESOLVABLE goes back to RESOLVED when a swap commit arrives, and stays there.
+- **Cause:** Support Resolution OS's swap-committed handler has no status guard; it calls the finaliser, which rewrites the status, resolution time and turnaround flag and emits the resolved event and the quality signal again. The terminal gate skips the second close because the "signal sent" flag is already set.
+- **Effect:** Quality OS receives a second signal for the same task (it upserts one ledger row, so the second overwrites the first); the task record is left RESOLVED for ever, with a new resolution time.
+- **Risk to a solution:** Must not rely on the service task's status or resolution time after any swap. Any new consumer of the resolved event must be idempotent per service task.
+
+### ISS-SERVICE-05 · Netbox swap steps check no ownership · Critical · confirmed · step 06-netbox-swap
+- **Symptom:** A caller can read, retry, self-attest or start a swap on any service task by its task identifier.
+- **Cause:** Support Resolution OS reads the CSP header only for the eligibility check; status, retry and self-confirm resolve the swap from the task identifier alone, and confirm-physical takes the CSP from the service task, not the caller. Asset Custody OS stores the self-attesting caller's CSP but never compares it with the swap's CSP. Confirm-physical does not re-check that the task is still actionable, and the device pair stays on the record after a commit, so a second confirm can start a second swap on a resolved task.
+- **Effect:** One CSP can commit a swap on another CSP's task (moving custody of both Netboxes and resolving the task).
+- **Risk to a solution:** Must not treat the swap's override actor as the task's CSP, or build on self-attestation as accountability.
+
+### ISS-SERVICE-06 · The swap gate check writes "device replaced" on any service task before checking anything · Critical · confirmed · step 06-netbox-swap
+- **Symptom:** A rejected or misdirected gate check leaves the service task marked as resolved by device replacement, with a device pair on it.
+- **Cause:** Support Resolution OS saves the diagnosis, the resolution type and both Netbox identifiers first, then runs the actionable-state and fault-type checks. It does this for any task, closed ones included. Only a swap failure clears the fields; an abandon clears the pair but not the resolution type.
+- **Effect:** Closed service tasks can carry a false "device replaced" resolution; reports reading that field are wrong.
+- **Risk to a solution:** Must not read the resolution type as proof that a swap happened; use the swap record's committed state.
+
+### ISS-SERVICE-07 · Closes with no check are recorded as "system verified" · Critical · confirmed · step 04-resolve-and-close
+- **Symptom:** The direct close of the three CSP-category subtypes, the Kapture closure, the swap commit (including the CSP's self-attestation and the automatic override) and the restore-task-completed path all store the verification method "system verified" and the customer outcome "not required".
+- **Cause:** The shared verification-method enum has no value for "closed with no check"; the code reuses "system verified" (comments name this as a stop-gap).
+- **Effect:** Quality OS and any report cannot tell a passed connection check from the CSP's word or an agent's closure.
+- **Risk to a solution:** Must not use the verification method to weight or trust a resolution.
+
+### ISS-SERVICE-08 · TAS checks the CSP but not the named Technician, and the CSP gateway trusts path CSP ids on reads · Critical · confirmed · step 03-csp-works-task
+- **Symptom:** Any member of a CSP can accept, assign, recall or resolve any of that CSP's restore tasks, including one named to another Technician. Reads keyed on a CSP id in the path return that CSP's restore tasks to any caller.
+- **Cause:** TAS compares the path CSP id (which the CSP gateway fills from the verified token for actions) with the task's CSP, and never compares the acting member with the named Technician; the install module has such a check, restore does not. TAS's own permission check passes any readable token. The CSP gateway lists the restore and service-resolution paths as public; its candidate, queue and timeline reads pass the path CSP id or no token check at all.
+- **Effect:** A Technician can resolve (and earn the quality credit for) work named to someone else; customer names, addresses and phone numbers of other CSPs' restore tasks are readable through the timeline and candidate reads.
+- **Risk to a solution:** Must not rely on naming a Technician to limit who acts, or on the path CSP id for reads.
+
+### ISS-SERVICE-09 · Legacy-side routes on the customer path take no identity · Critical · confirmed · step 01-problem-raised
+- **Symptom:** The legacy system's resolve route, the Kapture webhook and status route, the open-ticket fetch and the calling-code trigger accept any caller. The booking service's reopen route reopens any ticket identifier for any account. The IVR service has no authentication on any route, including calling-code allocation and resolution.
+- **Cause:** No authentication attribute on those controller actions; the booking reopen never compares the ticket with the account; the IVR service has no security layer, only an open cross-origin filter.
+- **Effect:** A caller can resolve or reopen a customer's legacy record (a reopen opens a new service task for the CSP), read customers' open records, or connect calls through calling codes.
+- **Risk to a solution:** Must not add actions to these routes without an identity check, or treat a legacy status change as the customer's act.
+
+### ISS-SERVICE-10 · The customer's raw phone number reaches the CSP and Technician apps as a "masked" field · Critical · confirmed · step 03-csp-works-task
+- **Symptom:** The drilldown's masked-phone field carries the customer's real number; the app masks it only on screen. When the IVR flag is off or no calling code exists, the call button dials the real number.
+- **Cause:** The CSP gateway fills the masked field with the raw mobile number ("app masks on render"); both apps fall back to the direct number. The customer app's open-ticket card gives the customer the CSP Admin's or owner's real number.
+- **Effect:** Masked calling hides no number from a CSP that reads the response; customers and CSPs can contact each other outside the platform.
+- **Risk to a solution:** Must not assume masked calling protects either party's number today.
+
+## High
+
+### ISS-SERVICE-11 · Prod config turns off the escalation and verification timers · High · needs prod data · step 05-escalation
+- **Symptom:** No first-response escalation, hand-off, deadline escalation, platform takeover, verification timeout or swap timeout happens in prod unless something overrides the setting.
+- **Cause:** Support Resolution OS's task scheduler is off in prod config (`AWS_SCHEDULER_ENABLED: false`); every escalation, hand-off, verification and swap-timeout timer goes through it and returns without scheduling. The separate callback scheduler is on, so only the TAT breach signal fires. The parameter store imported in prod can override the value: UNKNOWN.
+- **Effect:** The escalation ladder (step 05) may not run at all; a task can sit ASSIGNED for ever with only the TAT breach signal and TAS's urgency marks.
+- **Risk to a solution:** Must confirm the live setting before designing on the ladder.
+
+### ISS-SERVICE-12 · Auto-reassignment names no new executor and orphans the case · High · confirmed · step 05-escalation
+- **Symptom:** After a first-response miss, the CSP's restore task is cancelled, no other CSP gets one, and the service task goes back to ASSIGNED with no open assignment.
+- **Cause:** Support Resolution OS marks the only assignment REASSIGNED and emits the reassignment with a null new executor and no executor type; TAS cancels the old restore task and creates a replacement only when the executor type is CSP. The hand-off timer then sets the service task ASSIGNED under the same executor without creating an assignment.
+- **Effect:** Nobody works the case; the CSP's card reads cancelled, and the drilldown shows it as resolved (ISS-SERVICE-18). Only a Kapture closure, a connection deactivation or the customer can end it.
+- **Risk to a solution:** Must not treat auto-reassignment as a hand-off to another CSP.
+
+### ISS-SERVICE-13 · A platform executor has no work surface · High · confirmed · step 05-escalation
+- **Symptom:** Service tasks classed system anomaly, taken over after the hand-off limit, or reclassified to the platform get an assignment that no app or tool shows.
+- **Cause:** The executor identifier is the zone (or a fixed placeholder for system anomalies); TAS refuses to create a restore task when the executor is not a CSP; Wiom Hub has no service-task page.
+- **Effect:** The case waits until a Kapture closure, a deactivation or a reopen. Who works platform tasks is UNKNOWN (owner ruling).
+- **Risk to a solution:** Must not route work to the platform executor expecting someone to act.
+
+### ISS-SERVICE-14 · First response never reaches Support Resolution OS · High · confirmed · step 03-csp-works-task
+- **Symptom:** A CSP that accepts within the first-response window is still escalated as a first-response miss.
+- **Cause:** TAS publishes the first-response event in memory but its event sender has no listener for it, so it never enters the outbox. Support Resolution OS stamps first response only from that event, and the service task stays ASSIGNED whatever TAS does.
+- **Effect:** When timers run, every task not resolved within the first-response window escalates and is auto-reassigned (ISS-SERVICE-12); Quality OS never gets the first-response signal.
+- **Risk to a solution:** Must not rely on first-response data in Support Resolution OS or Quality OS.
+
+### ISS-SERVICE-15 · The customer verification path is dead · High · confirmed · step 04-resolve-and-close
+- **Symptom:** No service task ever waits for the customer to confirm; a restore task that asks for customer verification sticks in AWAITING_VERIFICATION.
+- **Cause:** Nothing in the code read calls Support Resolution OS's task-resolution route (which sets PENDING_VERIFICATION) or its verification-response route. TAS calls two routes that do not exist (customer verification and complaint resolution under the complaint path) and swallows the error. Customer denial, its escalation and tier 2 are therefore unreachable.
+- **Effect:** The customer is never asked whether the internet works; a restore task sent down the customer path leaves AWAITING_VERIFICATION only on an outside event.
+- **Risk to a solution:** A design that adds customer confirmation must build the caller and the route, not assume either exists.
+
+### ISS-SERVICE-16 · Nothing tells the legacy record or the customer when the CSP resolves · High · needs prod data · step 04-resolve-and-close
+- **Symptom:** After the CSP resolves, the legacy service record stays OPEN; the customer gets no "resolved" message and no rating prompt from that event.
+- **Cause:** Support Resolution OS calls only Connection Lifecycle OS and Asset Custody OS; nothing in the code read sends a resolution to the legacy system. Its resolve route has no caller in the code read. The "resolved" message and the rating link come from the legacy system's own resolve paths (Kapture). The newer ticket service, which may carry this, is not in the snapshot.
+- **Effect:** The customer side and the CSP side can disagree for good: the CSP's card is complete while the customer's record is open, and the open-ticket check keeps showing it.
+- **Risk to a solution:** Must not assume the customer hears about a CSP resolution.
+
+### ISS-SERVICE-17 · A Kapture closure reaches Support Resolution OS only through a service not in the snapshot · High · needs prod data · step 04-resolve-and-close
+- **Symptom:** When a Wiom CX user resolves in Kapture, the legacy record turns RESOLVED but the CSP's restore task may stay open.
+- **Cause:** The legacy system's Kapture webhook marks the record RESOLVED and does not call Support Resolution OS. The closure and title-change routes in Support Resolution OS name the newer ticket service as their sender; its code is not in the snapshot. A code comment measures about 5,500 such closures a month that never reached Support Resolution OS before that sync.
+- **Effect:** CSPs and Technicians can be sent to faults already closed.
+- **Risk to a solution:** Must establish which ticket service is live before relying on closure sync.
+
+### ISS-SERVICE-18 · The CSP and Technician apps show a cancelled restore task as resolved · High · confirmed · step 05-escalation
+- **Symptom:** After a platform takeover, reassignment, reclassification or unresolvable close, the drilldown banner reads "Issue resolved / Connection is back online". Any unknown state shows "Verification in progress".
+- **Cause:** Both apps map CANCELLED to their resolved display state and every unknown value to verification pending. The card line, from the server template, can say "Platform takeover" at the same time.
+- **Effect:** CSPs believe the customer is fixed; nobody follows up.
+- **Risk to a solution:** Must not rely on the drilldown banner to tell a CSP a case was taken away.
+
+### ISS-SERVICE-19 · One tap accepts and resolves, and the Technician sees success on failure · High · confirmed · step 03-csp-works-task
+- **Symptom:** A solo CSP's first action on a new restore task is "Resolved", which accepts and claims resolution together. The Technician's app shows its celebration screen even when TAS rejects the resolve.
+- **Cause:** The CSP app chains accept and the system-check trigger for a pending task with no team; the Technician app navigates on tap and only logs a failure.
+- **Effect:** Resolution without a visit is the easiest path (feeds ISS-SERVICE-01); Technicians think a refused resolve went through.
+- **Risk to a solution:** Must account for this when reading resolution times as visit times.
+
+### ISS-SERVICE-20 · Escalation, breach and cancellation are invisible to the CSP · High · confirmed · step 05-escalation
+- **Symptom:** The CSP gets no push when a task is escalated, breaches its deadline (beyond a 30-minute warning), is reassigned, taken over or cancelled.
+- **Cause:** The CSP notification service subscribes to none of those events; TAS turns a first-response miss and escalations into an unread-count bump only; the CSP gateway sends a null escalation tier, and the app's escalation badge has no caller.
+- **Effect:** The ladder changes nothing the CSP can see, so it cannot drive behaviour.
+- **Risk to a solution:** Must add the information flow if a design relies on escalation pressure.
+
+### ISS-SERVICE-21 · Every provisional swap commits within about 20 minutes, verified or not · High · confirmed · step 06-netbox-swap
+- **Symptom:** A swap commits (and resolves the task) even when the liveness check never confirms the new Netbox.
+- **Cause:** Asset Custody OS arms an automatic override at the exhaust cap (20 minutes, prod config) that commits without a check; the CSP's self-attestation unlocks after three misses, which a CSP can reach sooner by tapping retry. A failure after the provisional step does not reverse the router mapping at the remote service.
+- **Effect:** Custody moves (the old Netbox goes to RETRIEVAL_PENDING, the new one to DEPLOYED) on no evidence; the old Netbox's hand-back clock and loss risk start for the CSP.
+- **Risk to a solution:** Must not treat a committed swap as a working connection.
+
+### ISS-SERVICE-22 · Intake routes work on the customer's latest connection in any state · High · confirmed · step 02-service-task-created
+- **Symptom:** A customer whose connection is PENDING_DEACTIVATION or DEACTIVATED can still open a service task, and it goes to that connection's CSP.
+- **Cause:** Connection Lifecycle OS returns the newest connection whatever its state; Support Resolution OS checks only that a CSP is named. The customer-access state is hard-coded as enabled (ISS-SERVICE-25).
+- **Effect:** CSPs get restore tasks for ended connections; a deactivated connection's task later ends UNRESOLVABLE only if the deactivation event comes after it.
+- **Risk to a solution:** Must not assume intake filters dead connections.
+
+### ISS-SERVICE-23 · The customer is told of compensation that customer-java never applies · High · confirmed · step 07-reopen-and-after
+- **Symptom:** After a service-type record resolves, the customer gets an apology push quoting extra internet hours, but the plan is not extended by that path.
+- **Cause:** customer-java's plan-extension call is commented out; it still sends the "extend plan" template. The legacy system's own benefit path does extend, for a single record in the plan cycle and when the total stays under 29 days. Bucket values are database data.
+- **Effect:** Customers are promised days they do not get; which path runs in prod is UNKNOWN.
+- **Risk to a solution:** Must not count on today's compensation reaching the customer.
+
+## Medium
+
+### ISS-SERVICE-24 · Swap commit leaves carry-fee state and audit unwritten · Medium · confirmed · step 06-netbox-swap
+- **Symptom:** The new Netbox keeps its earlier carry-fee state value after it is deployed; neither Netbox gets a custody audit row or custody-changed event.
+- **Cause:** The swap commit clears the carry-fee flags by hand and skips the shared carry-fee close and the audit write that the older swap handler runs.
+- **Effect:** Carry-fee reports and audit trails disagree with custody for swapped Netboxes.
+- **Risk to a solution:** Account for it when reading carry fee after a swap.
+
+### ISS-SERVICE-25 · Customer access is hard-coded as enabled at intake · Medium · confirmed · step 02-service-task-created
+- **Symptom:** A blocked customer's request is never redirected; the supply-blocked reclass to the platform never fires.
+- **Cause:** Support Resolution OS sets the access state to enabled in code and only logs the access-state events it receives.
+- **Effect:** Restore tasks reach CSPs for customers whose plan has lapsed (the chat gate catches only expired plans).
+- **Risk to a solution:** Must not rely on intake to filter blocked customers.
+
+### ISS-SERVICE-26 · Unrecognised titles are redirected and nobody is told · Medium · confirmed · step 02-service-task-created
+- **Symptom:** A record whose title maps to no known problem becomes REDIRECTED with no executor; cash-collection and pickup records sent to the same route do too.
+- **Cause:** The title mapper returns "other" for any unknown title while shadow mode is on (prod config true); "other" is the request class, which redirects. The redirected event has no consumer in config.
+- **Effect:** Internet problems with new Kapture wording reach no CSP unless the title is later changed.
+- **Risk to a solution:** Check the title map when adding a new intake wording.
+
+### ISS-SERVICE-27 · The Assignment stays OPEN after most closes · Medium · confirmed · step 04-resolve-and-close
+- **Symptom:** After a system-check resolve, a Kapture closure or a swap commit, the service task is CLOSED but its assignment still reads OPEN.
+- **Cause:** The shared finaliser does not close assignments; the restore-task-completed handler that would has already skipped the terminal task.
+- **Effect:** Counts of open assignments overstate live work.
+- **Risk to a solution:** Read the service task's status, not the assignment's.
+
+### ISS-SERVICE-28 · Direct resolve can lose the replacement record · Medium · suspected · step 04-resolve-and-close
+- **Symptom:** For an adapter close with a replacement recorded, the service task may close without the replacement flag.
+- **Cause:** TAS emits "restore task completed" before "resolution submitted" on the same partition; Support Resolution OS closes the task on the first and skips the second as terminal.
+- **Effect:** Replacement data is lost; the close is labelled system verified.
+- **Risk to a solution:** Do not rely on the replacement fields.
+
+### ISS-SERVICE-29 · Reopens reach Support Resolution OS for every record type and as call centre · Medium · confirmed · step 07-reopen-and-after
+- **Symptom:** Any reopened legacy record, of any type and assignee, opens a new service task; chat reopens are recorded as call-centre intake. The customer app's direct reopen sends no source, so the 48-hour window never applies to it.
+- **Cause:** The legacy system's reopen notifier has no eligibility gate and fixes the channel; the window check runs only for two named sources.
+- **Effect:** Old or non-CSP records can come back as restore tasks; channel reports are wrong.
+- **Risk to a solution:** Account for it when counting reopens.
+
+### ISS-SERVICE-30 · The open-ticket gate misses open records · Medium · confirmed · step 01-problem-raised
+- **Symptom:** A customer with an open record can create a second one in chat.
+- **Cause:** The legacy fetch returns only the newest qualifying record (a newer resolved one hides an older open one), and the gate matches only two subtypes or titles, so open records from IVR or the Wiom CX team with other titles pass. The legacy create route has no one-open-record check.
+- **Effect:** Duplicate records; call-centre intake skips Support Resolution OS's de-duplication, so duplicate service tasks follow.
+- **Risk to a solution:** Must not assume one open service task per connection.
+
+### ISS-SERVICE-31 · The single-Netbox ping in chat depends on an endpoint not in any snapshot · Medium · needs prod data · step 01-problem-raised
+- **Symptom:** The booking service's ping gate calls a device-data route that no snapshot repo defines; on any error the customer is asked whether the Netbox is on.
+- **Cause:** The router outage detection snapshot exposes no such route; the deployed branch may differ.
+- **Effect:** If the route is missing in prod, every chat complaint takes the "Netbox off" path first.
+- **Risk to a solution:** Confirm the live route before designing on the ping gate.
+
+### ISS-SERVICE-32 · The CSP app's restore code is half wired · Medium · confirmed · step 03-csp-works-task
+- **Symptom:** No start, diagnose or escalate action in the live CSP app; recall lands ACCEPTED while the app shows work in progress; proof steps do nothing.
+- **Cause:** The view model holding those actions is never injected; the diagnose sheet's submit is empty; the app's proof-step ids never match its handler; the app's optimistic state after recall differs from TAS's.
+- **Effect:** CSPs cannot record a diagnosis or ask for help; the screen state can disagree with TAS until refresh.
+- **Risk to a solution:** Must not assume these actions are live.
+
+### ISS-SERVICE-33 · Quality OS counts reclassified tasks as failures · Medium · confirmed · step 04-resolve-and-close
+- **Symptom:** A task reclassified to the platform after being resolved still counts in the CSP's resolution-timeliness denominator as a non-pass.
+- **Cause:** The reclassification handler clears the turnaround flag but does not set the exclusion; the denominator query does not filter on outcome.
+- **Effect:** CSP quality scores drop for work moved off them (only when reclassification fires; no caller in the code read).
+- **Risk to a solution:** Note it when using the quality ledger.
+
+### ISS-SERVICE-34 · Deactivation paths that skip PENDING_DEACTIVATION leave a swap running · Medium · confirmed · step 06-netbox-swap
+- **Symptom:** A swap in flight is not failed when a connection is deactivated by a warehouse return or a custody reconfirm.
+- **Cause:** Asset Custody OS fails swaps only on the deactivation-started event; those paths emit only the deactivated event.
+- **Effect:** A swap can commit on a dead connection, and then re-resolve its task (ISS-SERVICE-04).
+- **Risk to a solution:** Note it.
+
+### ISS-SERVICE-35 · The legacy partner-task path is a no-op · Medium · confirmed · step 02-service-task-created
+- **Symptom:** The legacy system still sends create, reopen, assign and resolve messages to the older task service.
+- **Cause:** The installation service returns success without creating anything, and its queue handlers are commented out.
+- **Effect:** Duplicate-record checks that look for a legacy task never match; any report on legacy tasks is empty.
+- **Risk to a solution:** Must not revive this path as a second work queue without removing the first.
+
+## Low
+
+### ISS-SERVICE-36 · Reaching the maximum escalation count does nothing · Low · confirmed · step 05-escalation
+- **Symptom:** A deadline timer at the maximum count logs and returns; the task keeps its status and no end state is set.
+- **Cause:** No branch for the cap.
+- **Effect:** No terminal outcome for a task escalated the maximum number of times.
+- **Risk to a solution:** Note it.
+
+### ISS-SERVICE-37 · Restore urgency never returns to normal, and the deadline warning can fire on a finished task · Low · confirmed · step 03-csp-works-task
+- **Symptom:** A restore task marked URGENT or OVERDUE stays so; a 30-minute deadline warning push can arrive after completion.
+- **Cause:** TAS never writes NORMAL after a crossing; the notification service cancels its warning only on denial or recall and does not check the task at firing.
+- **Effect:** Misleading marks and pushes.
+- **Risk to a solution:** Note it.
+
+### ISS-SERVICE-38 · Intake channel is inferred from the payload shape · Low · confirmed · step 02-service-task-created
+- **Symptom:** Records from the customer app arrive as call-centre intake; the customer-app channel value is never written.
+- **Cause:** Support Resolution OS sets call centre when only a customer identifier is sent and field when a connection identifier is sent; the legacy system sends only the customer.
+- **Effect:** Call-centre intake also skips de-duplication; channel reports are wrong.
+- **Risk to a solution:** Note it.
+
+### ISS-SERVICE-39 · Chat session steps are partly unwritten · Low · confirmed · step 01-problem-raised
+- **Symptom:** Four troubleshooting steps and KILLED are never written; COMPLETED and the created record are never saved because the session is deleted first; the troubleshooting outcome and the Netbox-on answer are never recorded.
+- **Cause:** No callers for those writes; the creation service deletes the session before the callback records completion.
+- **Effect:** No record of what the customer tried before a record was created.
+- **Risk to a solution:** Note it.
+
+### ISS-SERVICE-40 · The reassignment and reallocation events have no sender · Low · confirmed · step 05-escalation
+- **Symptom:** Support Resolution OS's handler that moves a task to a new CSP on reallocation never runs; TAS's restore module ignores reallocation anyway.
+- **Cause:** No code in the snapshot emits the reallocation event.
+- **Effect:** A CSP reassignment leaves service tasks with the old CSP.
+- **Risk to a solution:** Note it when designing on CSP reassignment.
+
+### ISS-SERVICE-41 · A rating is not linked to its service task · Low · confirmed · step 07-reopen-and-after
+- **Symptom:** The customer's rating reaches Quality OS without the record or task it rates.
+- **Cause:** The CSP gateway's forward carries only the CSP, the connection and the rating.
+- **Effect:** Ratings cannot be joined to a resolution.
+- **Risk to a solution:** Note it.

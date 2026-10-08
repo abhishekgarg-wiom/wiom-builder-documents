@@ -46,7 +46,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 
 | Folder | State | Current or last agent (id) | Output | Last commit | Tokens so far |
 |---|---|---|---|---|---|
-| service-task-to-resolution | AUTHORING (running) | Author a52850d64e6efbf62 | `context/02-workflow-context/service-task-to-resolution/`; prompt `prompts/author-service-task-to-resolution.md` | — | 0.34M |
+| service-task-to-resolution | AUTHORED | Author a52850d64e6efbf62 (done; resume by SendMessage in this session, else fresh) | folder written: 7 steps, 15 lifecycles, 38 actions, 10 Critical issues; lint 0 | (this commit) | 0.92M |
 | booking-to-install | AUTHORING (running) | Author a4ea6ee0ffec022b4 | `context/02-workflow-context/booking-to-install/`; prompt `prompts/author-booking-to-install.md` | — | 0.28M |
 | recharge-to-isp-renewal | AUTHORING (running) | Author a1208877676625f71 | `context/02-workflow-context/recharge-to-isp-renewal/`; prompt `prompts/author-recharge-to-isp-renewal.md` | — | 0.36M |
 
@@ -57,6 +57,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
 | 2026-10-08 | Phase 1: all three scouts done; scout notes written. Owner term rulings Q1–Q4 recorded. |
+| 2026-10-08 | service-task-to-resolution authored: lint 0, scope clean; spot-checked the Service task states (match `ComplaintStatus.java`) and RESOLVED → CLOSED (`TerminalStateGate`). Some TAS facts came from the author's helper agents: checker to cover. |
 | 2026-10-08 | Phase 2: three Opus authors launched in parallel (baseline git status was clean). |
 | 2026-10-08 | Phase 1: three Explore scouts launched (read-only; reports come back to the orchestrator, who writes the scout files). |
 | 2026-10-08 | Phase 0: fetched and snapshotted 22 repos (all `files=N`); shas pinned in `repos.txt` (csp-os-yaml main@15ca74fcf, CSP app development@7c2a78e3f, CustomerApp main@57883948b, booking-service-java main@0d7b57e63). |

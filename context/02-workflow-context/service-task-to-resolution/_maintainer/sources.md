@@ -1,0 +1,178 @@
+# Service Task to Resolution · Evidence sources
+
+As of 2026-10-08. Read-only snapshot `~/Claude/.workflow-context-runs/2026-10-08/src/` at: csp-os-yaml@15ca74fcf;
+booking-service-java@0d7b57e63; CustomerApp-KOTLIN@57883948b; wiom-csp-app@7c2a78e3f (development);
+customer-java@609ac097e; ivr-service@22187a196; message-orchestrator-service@630c1cad1;
+msg-intent-classifier@bb3ae6247; router-outage-detection@e3c124982; tickets-service-net@abd00372c;
+Technician-App@da3d45530; wiom-hub@3b7a4ec84; csp-attention-framework-service@f6a317ffa; installation@ddc5a2170.
+
+Path prefixes (all relative to `src/`):
+- `SRS` = `csp-os-yaml/services/csp-support-resolution-service/src/main/java/io/wiom/csp/support_resolution/`; `SRSR` = its `src/main/resources/`
+- `TAS` = `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/restore/`; `TASR` = `csp-os-yaml/services/csp-tas-service/src/main/resources/`
+- `ACS` = `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/`; `ACSR` = its resources
+- `CLJ` = `csp-os-yaml/services/csp-connection-lifecycle-service/src/main/java/io/wiom/csp/connection_lifecycle/`
+- `GW` = `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/`
+- `Q` = `csp-os-yaml/services/csp-quality-service/src/main/java/io/wiom/csp/quality/`
+- `NS` = `csp-os-yaml/services/csp-notification-service/src/main/`
+- `AUTH` = `csp-os-yaml/services/shared-libs/csp-auth-service/src/main/java/com/wiom/infra/security/`
+- `ENUMS` = `csp-os-yaml/services/shared-libs/csp-event-contracts/src/main/java/com/wiom/event/contracts/enums/`
+- `TSN` = `tickets-service-net/i2e1-tickets/Tickets/`
+- `BSJ` = `booking-service-java/src/main/java/com/wiom/`; `BSR` = `booking-service-java/src/main/resources/`
+- `APP` = `CustomerApp-KOTLIN/`; `CSPA` = `wiom-csp-app/`; `TECH` = `Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/restore/`
+- `IVR` = `ivr-service/src/main/java/com/wiom/`
+- `CJ` = `customer-java/src/main/java/com/wiom/`
+
+Facts marked "(report)" were read by a research agent in this run and spot-checked where noted; the rest were read
+directly.
+
+## 02-lifecycles.md
+
+### Service task · Support Resolution OS
+- Status field: `SRS/infrastructure/persistence/ComplaintEntity.java:37-38` (`status`, string). Values: `SRS/domain/model/ComplaintStatus.java:3-14`. Default INTAKE: `SRSR/db/migration/V1__create_complaints_table.sql:7`.
+- (new) → INTAKE → CLASSIFIED/REDIRECTED → ASSIGNED: `SRS/application/impl/ComplaintServiceImpl.java:148-375` (intake), `:399-546` (classify and raise task); request class redirect `:329-339`; CAEO hard-coded enabled `:325-326`; CAEO redirect and supply override unreachable `:341-362`.
+- Latest connection, any state: `SRS/infrastructure/client/ConnectionLifecycleClient.java:108-133`; `CLJ/infrastructure/persistence/ConnectionRepository.java:24-25` (report).
+- Minimal (customer only) path = call centre, full path = field: `ComplaintServiceImpl.java:156-195`, `:795-806`.
+- De-duplication skipped for call centre: `ComplaintServiceImpl.java:213-225`; window `:851-871`.
+- Reopen lineage: `ComplaintServiceImpl.java:227-249`, `:879-894`; live-task-per-record guard `:270-280`.
+- Title to problem type: `SRS/application/KaptureProblemMapper.java:38-93`; registry seeds `SRSR/db/migration/V19__create_ticket_type_registry.sql:27-30`; class maps `ComplaintServiceImpl.java:69-143`.
+- Executor and platform sentinel: `ComplaintServiceImpl.java:450-473`; assignment created `:475-500`.
+- Timers armed: tier 0 `:536-537`, tier 1 `:539-543`, breach `:502-514`; breach pairs `SRS/infrastructure/config/SupportResolutionParameters.java:136-146`.
+- ASSIGNED → ESCALATED (tier 0) and auto-reassign: `SRS/application/impl/EscalationServiceImpl.java:98-176`, `:415-450`; tier 1/2 `:183-273`; hand-off `:280-346`; platform task `:352-409`; active statuses `:483-487`; max count no-op `:195-200`.
+- Reassignment event has no executor type: `SRS/domain/event/outbound/TaskAutoReassignedEvent.java:6-11`; TAS creates a replacement only for executor type CSP: `TAS/application/impl/InboundEventProcessingServiceImpl.java:231-267`.
+- → RESOLVED by system check: `SRS/application/impl/VerificationServiceImpl.java:336-431` (in-scope subtypes `:57-60`, not run `:403-421`, verdict maps `:512-529`); finaliser `SRS/application/impl/ResolutionFinalizer.java:68-180` (no assignment close).
+- → RESOLVED by restore task completed: `SRS/application/impl/InboundEventProcessingServiceImpl.java:312-457`.
+- → RESOLVED by direct close: `InboundEventProcessingServiceImpl.java:642-789`; unresolved `:797-868`; subtypes `:81-85`.
+- → RESOLVED by Kapture closure: `SRS/application/impl/KaptureClosureSyncServiceImpl.java:107-185` (closing time from the caller `:169-178`).
+- → RESOLVED by swap commit, no guard: `SRS/application/impl/DeviceSwapServiceImpl.java:268-297`.
+- RESOLVED → CLOSED and → UNRESOLVABLE on delivery: `SRS/infrastructure/messaging/TerminalStateGate.java:27-51`; called from `SRS/infrastructure/messaging/RoutingOutboxHandler.java:57-60`.
+- Connection deactivated → unresolvable intent: `InboundEventProcessingServiceImpl.java:91-222`.
+- PENDING_VERIFICATION: set only in `SRS/application/impl/ComplaintTaskServiceImpl.java:80-162`; route `SRS/api/TaskController.java:37-47`; no caller (repository-wide search for the route). Verification response `SRS/api/ComplaintController.java:67-78`; `ComplaintServiceImpl.java:593-784`.
+- RECLASSIFIED_TO_PLATFORM: `ComplaintTaskServiceImpl.java:168-287`; route `TaskController.java:62-73`; no caller.
+- Title change: `SRS/application/impl/TicketTitleSyncServiceImpl.java:107-287`; guards `SRS/domain/model/TicketTitleChangeGuards.java:25-63`.
+- Shifting branch: `ComplaintServiceImpl.java:988-1139`; shifting unresolvable `EscalationServiceImpl.java:251-266`.
+- Prod config: `SRSR/application-prod.yml:15` (reopen 48 hours), `:19` (task scheduler off), `:23` (callback scheduler on), `:37-54` (per-subtype deadlines), `:58` (shadow mode).
+- Task scheduler gate: `SRS/infrastructure/config/EventBridgeTaskScheduler.java:25-61`; callback scheduler gate `SRS/infrastructure/config/EventBridgeCallbackScheduler.java:50-55`.
+- Parameter defaults: `SupportResolutionParameters.java:26-123`.
+
+### Assignment · Support Resolution OS
+- Field: `SRS/infrastructure/persistence/ComplaintTaskEntity.java:38-39`; values `SRS/domain/model/TaskStatus.java:3-9`; default OPEN `SRSR/db/migration/V2__create_complaint_tasks_table.sql:8`.
+- Writes: OPEN `ComplaintServiceImpl.java:486`, `EscalationServiceImpl.java:372`, `ComplaintTaskServiceImpl.java:250`; REASSIGNED `EscalationServiceImpl.java:433`; CLOSED_BY_ESCALATION `EscalationServiceImpl.java:226`, `InboundEventProcessingServiceImpl.java:161,820`; RESOLVED `InboundEventProcessingServiceImpl.java:408,741`, `VerificationServiceImpl.java:269`; DIAGNOSED_NOT_CSP `ComplaintTaskServiceImpl.java:220`.
+
+### Swap mirror · Support Resolution OS
+- Field: `ComplaintEntity.java:121-122`. Writes: REQUESTED `DeviceSwapServiceImpl.java:159`; COMMITTED `:284`; FAILED `:313`. PROVISIONAL read only: `DeviceSwapServiceImpl.java:83`, `ComplaintTaskServiceImpl.java:102-109`.
+
+### Restore task · TAS (report, spot-checked)
+- Field: `TAS/infrastructure/persistence/ExecutionCandidateEntity.java:39`; values `TAS/domain/model/CandidateState.java:4-14`; database check `TASR/db/migration/V008__create_restore_execution_candidates_table.sql:38`.
+- Transitions: `TAS/domain/service/RestoreCandidateStateMachine.java:101-141`; actions `TAS/application/impl/RestoreCandidateServiceImpl.java:139-251`; CSP match `:716-725`; no member check (no read of the acting member in restore).
+- Creation: `RestoreCandidateServiceImpl.java:58-135`; executor must be CSP; exit list in memory `TAS/infrastructure/adapter/InMemoryExitStateAdapter.java:12-22`.
+- Completion on service task resolved: `TAS/application/impl/InboundEventProcessingServiceImpl.java:116-159`; `RestoreCandidateServiceImpl.java:286-351`.
+- Cancellations: `InboundEventProcessingServiceImpl.java:82-91, 209-227, 231-267, 271-297`; `RestoreCandidateServiceImpl.java:255-282`.
+- Return to IN_PROGRESS on tier 1 while verifying: `RestoreCandidateServiceImpl.java:355-393`.
+- System check call: `TAS/infrastructure/adapter/HttpSrOsAdapter.java:37-43` (read directly); missing routes `:21-34`, `:46-52`.
+- Direct close: `RestoreCandidateServiceImpl.java:161-172, 852-902`; no live app sends it (search of both apps for the action name: shifting only).
+- First response never dispatched: `RestoreCandidateServiceImpl.java:210-231`; `TAS/infrastructure/messaging/EventSender.java:19-89` (no listener).
+- Subscriptions: `TASR/application.yml:638-673`.
+
+### Restore urgency, System check result, Customer check result · TAS (report)
+- `threshold_state` `ExecutionCandidateEntity.java:73`; values `TAS/domain/model/ThresholdState.java:4-6`; check `V008…sql:41`; writes `RestoreCandidateServiceImpl.java:464,498` only.
+- `system_verification_result` `:116`; values `TAS/domain/model/VerificationResult.java:4-9`; check widened `TASR/db/migration/V071…sql:10-11`; coercion `InboundEventProcessingServiceImpl.java:30-31,126-134`.
+- `customer_verification_result` `:119`; check `TASR/db/migration/V040__restore_v1_2_schema_changes.sql:19-20`.
+- Timer values: `TAS/infrastructure/config/EsRestoreParameters.java:26-29`; `TASR/application.yml:543-546, 680-683`.
+
+### Legacy service record · legacy system (report, spot-checked)
+- Status values: `TSN/Models/Ticket.cs:97-102` (read). Types `:131-139`; subtypes `:141-156`; assignees `:111-129`.
+- Create via API: `TSN/Controllers/v1/TicketController.cs:36-123`; booking body `BSJ/client/ticket/dto/CreateTicketRequest.java:26-68`.
+- Create via Kapture webhook: `TSN/Controllers/v1/KaptureTicketController.cs:247-491`.
+- Intake notice: `TSN/Utilities/Utils.cs:376-386, 533-609`; eligibility `:543-555` (read); reopen notice `:615-656`.
+- Resolve via Kapture: `KaptureTicketController.cs:579-663` (no notice to Support Resolution OS).
+- Close on rating: `TicketController.cs:892-939`; `TSN/Services/TicketService.cs:2212-2286`.
+- Reopen: `TicketService.cs:1360-1518`; window `:1388-1399`; sources `TSN/Constants/Constants.cs:532-541`.
+- Kapture codes: `TSN/Models/KaptureTicket.cs:708-746` (read).
+- Turnaround and breach message: `Utils.cs:414-529`; `TSN/Services/KaptureBootstrapImplementations/TicketType3Or4TatBreachHandler.cs:47-86`.
+
+### Chat session · booking service (report)
+- Steps: `BSJ/domain/enums/ComplaintFlowStep.java:7-22`; record `BSJ/domain/model/complaint/ComplaintFlowSession.java:25-57`; life `BSR/application.yml:292`, `BSR/application-prod.yml:165`.
+- Gates: `BSJ/service/complaint/impl/ComplaintGateOrchestrationService.java:77-302`; entry `BSJ/service/enhancedchat/WorkflowDispatchService.java:164-181`; version gate `BSR/version-gates.yml:7`.
+- Create and reopen: `BSJ/service/complaint/impl/ComplaintCallbackService.java:67-158`; `ComplaintTicketCreationService.java:37-93` (session deleted on success `:61, :91`).
+- Ping: `BSJ/service/complaint/impl/ComplaintPingService.java:25-65`; `BSJ/client/routeroutage/RouterOutageDetectionClient.java:16-31`; prod mode `BSR/application-prod.yml:164`.
+
+### Calling code · IVR service (report)
+- Field: `IVR/userconnection/domain/entity/PinRegistryEntity.java:21-70`; values written `IVR/.../PinRegistryServiceImpl.java:151,165,251`; database check in migration V27.
+- Resolve and fall-back chain: `PinRegistryServiceImpl.java:397-457`; prod flag `ivr-service/src/main/resources/application-prod.yml:43`.
+
+### Netbox swap, Swap check result · Asset Custody OS (report)
+- `ACSR/db/migration/V19__create_device_swap_table.sql:21-56`; `V20…:5-7`.
+- `ACS/domain/model/SwapState.java:8-13`; `ACS/domain/service/DeviceSwapStateMachine.java:24-41`; `ACS/domain/model/VlResult.java:7-18`; `ACS/domain/model/SwapCommitReason.java:7-11`.
+- Saga: `ACS/application/impl/DeviceSwapSagaServiceImpl.java:63-437` (guards `:84-108`; provisional `:143-159`; checks `:168-222`; self-attest `:239-257`; auto-confirm `:226-235`; commit `:349-418`; fail `:420-437`).
+- Liveness check: `ACS/infrastructure/client/ValidationLayerClient.java:22-87`.
+- Prod timers: `ACSR/application-prod.yml:19, 28-37`.
+- Fail on deactivation start: `ACS/application/impl/InboundEventProcessingServiceImpl.java:50-81`.
+
+### Netbox custody, Connection
+- `ACS/domain/model/CustodyStatus.java:3-17`; `ACS/domain/service/NetboxCustodyStateMachine.java:45-62` (report).
+- `CLJ/domain/model/ConnectionState.java:3-13`; deactivated emit sites `CLJ/application/impl/InboundEventProcessingServiceImpl.java:891-1566` (report).
+
+### Measures and clocks
+- Working clock: `SRS/domain/model/ClockBasis.java`; `SupportResolutionParameters.java:121-123`.
+- Within turnaround time: `SRS/domain/model/WithinTatGuard.java:25-34`.
+- Quality: `Q/application/impl/InboundEventProcessingServiceImpl.java:85-173, 221-257, 688-731`; metrics `Q/application/impl/DailyMetricSnapshotServiceImpl.java:373-433`; thresholds `csp-os-yaml/services/csp-quality-service/src/main/resources/application.yml:195-249` (report).
+
+## 01-actions.md
+- Customer app chat actions: `APP/feature/chat/src/main/java/com/wiom/feature/chat/viewmodel/ChatViewModel.kt:2187-2476`; rating `APP/feature/renewal/.../viewmodel/RatingViewModel.kt:22-40` (report).
+- Open-record message and contact card: `TSN/Services/IvrPinService.cs:50-128`; `TSN/Utilities/PartnerUtils.cs:63-86` (report).
+- CSP app restore display: `CSPA/feature/home/src/main/java/com/wiom/csp/feature/home/ui/drilldowns/restore/RestoreModels.kt:6-50`; live actions `CSPA/feature/home/.../viewmodel/HomeViewModel.kt:2644-3073`; drilldown `CSPA/feature/home/.../ui/TaskDrilldownScreen.kt:1127-1846`; labels `CSPA/app/src/main/assets/restore_labels_v1.0_hi_en.json` (report).
+- Gateway restore facade: `GW/restore/service/RestoreFacadeService.java:52-309`; public paths `csp-os-yaml/services/csp-gateway-service/src/main/resources/public-endpoints.yml:84-90`; raw number `GW/home/service/HomeFacadeService.java:404-409` (report).
+- Technician's app: `TECH/RestoreDrilldownViewModel.kt:77-204`; `TECH/RestoreState.kt:3-38`; celebration `Technician-App/app/src/main/java/com/wiom/technician/navigation/TechnicianNavHost.kt:456-465` (report).
+- Pushes: `NS/resources/application.yml:77-136`; translator in the notification service (report).
+- Kapture panel fields: `TSN/Helpers/KaptureTicketHelper.cs:59-215` (report).
+
+## steps/
+- Step 1: as Chat session and Legacy service record above; chat intent `BSJ/client/intentclassifier/IntentClassifierClient.java:17`; outage notices `router-outage-detection/src/main/java/in/wiom/rod/` (report).
+- Step 2: as Service task above; push on creation `NS/resources/application.yml:77` (report).
+- Step 3: as Restore task above; calls `CSPA/.../HomeViewModel.kt:1140-1190` (report).
+- Step 4: system check and finaliser above; Quality OS ledger above; compensation `CJ/service/impl/TicketService.java:86-164` (extension commented out `:147-151`).
+- Step 5: escalation above; no CSP push for escalation events `NS/resources/application.yml:77-136`.
+- Step 6: gate check `SRS/application/impl/DeviceSwapServiceImpl.java:89-128`; confirm `:134-182`; proxies `:221-242`; controller `SRS/api/NetboxSwapController.java:23-94`; apps `CSPA/feature/netbox/.../swap/NetBoxSwapViewModel.kt` (report).
+- Step 7: reopen and rating above.
+
+## issues-register.md
+- ISS-SERVICE-01: `VerificationServiceImpl.java:363-426`; `RestoreCandidateStateMachine.java:55-76`.
+- ISS-SERVICE-02: `SRS/infrastructure/config/SecurityConfig.java:12-17`; `AUTH/PermissionAspect.java:36-91`; `SRSR/public-endpoints.yml`; `SRS/infrastructure/config/InternalTaskAuthenticationFilter.java:16-36`.
+- ISS-SERVICE-03: `KaptureClosureSyncServiceImpl.java:169-178`; `ResolutionFinalizer.java:96-123`.
+- ISS-SERVICE-04: `DeviceSwapServiceImpl.java:268-297`; `TerminalStateGate.java:28-33`.
+- ISS-SERVICE-05: `DeviceSwapServiceImpl.java:134-182, 221-242, 348-358`; `DeviceSwapSagaServiceImpl.java:239-257, 401-404` (report).
+- ISS-SERVICE-06: `DeviceSwapServiceImpl.java:89-128, 248-264`.
+- ISS-SERVICE-07: `InboundEventProcessingServiceImpl.java:700-707` (comment), `ResolutionFinalizer.java:101-104`, `KaptureClosureSyncServiceImpl.java:161-163`.
+- ISS-SERVICE-08: TAS as above; gateway public paths and timeline route `csp-os-yaml/services/csp-gateway-service/src/main/resources/application.yml:37-42` (report).
+- ISS-SERVICE-09: `TSN/Controllers/v1/TicketController.cs:1189-1274`; `KaptureTicketController.cs:247-286`; `BSJ/service/complaint/impl/ComplaintCallbackService.java:98-136`; `IVR/common/infra/config/CustomCorsFilter.java:23-47` (report).
+- ISS-SERVICE-10: `GW/home/service/HomeFacadeService.java:404-409`; `TSN/Utilities/PartnerUtils.cs:63-86` (report).
+- ISS-SERVICE-11: `SRSR/application-prod.yml:19`; `EventBridgeTaskScheduler.java:25-29`.
+- ISS-SERVICE-12: `EscalationServiceImpl.java:415-450, 331-345`; `TAS/application/impl/InboundEventProcessingServiceImpl.java:231-267` (read).
+- ISS-SERVICE-13: `EscalationServiceImpl.java:352-409`; TAS executor guard `RestoreCandidateServiceImpl.java:58-64` (report); no Wiom Hub page (report: search of `wiom-hub/src`).
+- ISS-SERVICE-14: `EventSender.java:19-89`; `SRS/application/impl/InboundEventProcessingServiceImpl.java:465-499`; `EscalationServiceImpl.java:108-119`.
+- ISS-SERVICE-15: `HttpSrOsAdapter.java:21-52`; `ComplaintController.java:29-78`; `TaskController.java:37-47`.
+- ISS-SERVICE-16, -17: Support Resolution OS clients `SRS/infrastructure/client/` (two clients only); `KaptureTicketController.cs:579-663`; producer named in `SRSR/public-endpoints.yml` comments; measured closures in `KaptureClosureSyncServiceImpl.java:37-42`.
+- ISS-SERVICE-18: `RestoreModels.kt:36, 49`; `TECH/RestoreState.kt:26, 38` (report).
+- ISS-SERVICE-19: `HomeViewModel.kt:3028-3073`; `TECH/RestoreDrilldownViewModel.kt:174-191` (report).
+- ISS-SERVICE-20: `NS/resources/application.yml:77-136`; `RestoreFacadeService.java:221` (report).
+- ISS-SERVICE-21: `DeviceSwapSagaServiceImpl.java:151-155, 226-235, 420-437`; `ACSR/application-prod.yml:30-34` (report).
+- ISS-SERVICE-22: `ConnectionLifecycleClient.java:108-133`; `ComplaintServiceImpl.java:164-179`.
+- ISS-SERVICE-23: `CJ/service/impl/TicketService.java:141-151, 251-266`; `tickets-service-net/i2e1-tickets/i2e1-core/services/CoreTicketService.cs:130-178` (report).
+- ISS-SERVICE-24: `DeviceSwapSagaServiceImpl.java:379-395`; `ACS/application/impl/CarryFeeLifecycleServiceImpl.java:140-170` (report).
+- ISS-SERVICE-25: `ComplaintServiceImpl.java:325-362`; `InboundEventProcessingServiceImpl.java:286-306`.
+- ISS-SERVICE-26: `KaptureProblemMapper.java:66-93`; `SRSR/application-prod.yml:58`.
+- ISS-SERVICE-27: `ResolutionFinalizer.java:68-180`; `InboundEventProcessingServiceImpl.java:338-343`.
+- ISS-SERVICE-28: `RestoreCandidateServiceImpl.java:852-902`; `SRS/application/impl/InboundEventProcessingServiceImpl.java:338-343, 661-666` (report).
+- ISS-SERVICE-29: `Utils.cs:615-656`; `TicketService.cs:1388-1399` (report).
+- ISS-SERVICE-30: `TicketService.cs:251-300`; `ComplaintGateOrchestrationService.java:349-364` (report).
+- ISS-SERVICE-31: `RouterOutageDetectionClient.java:16-31` (report: no route in the snapshot).
+- ISS-SERVICE-32: `TaskDrilldownScreen.kt:156-157, 1388-1392`; `HomeViewModel.kt:2715, 2900-2908, 2979-2983` (report).
+- ISS-SERVICE-33: `Q/application/impl/InboundEventProcessingServiceImpl.java:221-257`; `Q/infrastructure/persistence/ComplaintResolutionLedgerRepository.java:59-90` (report).
+- ISS-SERVICE-34: `CLJ/application/impl/InboundEventProcessingServiceImpl.java:1428-1566`; `ACS/application/impl/InboundEventProcessingServiceImpl.java:50-60` (report).
+- ISS-SERVICE-35: `installation/I2E1-WEB/Tasks/Controllers/v1/TicketController.cs:48-52, 133-137`; `installation/I2E1-WEB/Tasks/Utilities/TaskListener.cs:50-110` (report).
+- ISS-SERVICE-36: `EscalationServiceImpl.java:195-200`.
+- ISS-SERVICE-37: `RestoreCandidateServiceImpl.java:464, 498`; notification warning scheduler in the notification service (report).
+- ISS-SERVICE-38: `ComplaintServiceImpl.java:164-195`; `Utils.cs:563-597` (report).
+- ISS-SERVICE-39: `ComplaintFlowSessionService.java:120-136`; `ComplaintTicketCreationService.java:61, 91` (report).
+- ISS-SERVICE-40: `InboundEventProcessingServiceImpl.java:228-280`; no sender found (report).
+- ISS-SERVICE-41: `GW/qualityrating/service/QualityRatingForwardService.java:45-104` (report).
