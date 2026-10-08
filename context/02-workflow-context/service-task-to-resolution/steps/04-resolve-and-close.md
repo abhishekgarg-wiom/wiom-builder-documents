@@ -87,7 +87,8 @@ Business branches:
   like the rest. Quality OS excludes them from scoring.
 - **Customer verification** → the route that waits for the customer has no caller; a restore task sent down the
   customer path sticks in AWAITING_VERIFICATION until an outside event.
-- **A swap is in progress** → Support Resolution OS refuses a normal Resolve; the swap closes the task → [step 6](06-netbox-swap.md).
+- **A swap is in progress** → the apps offer "continue swap" instead of Resolve, and the swap's commit closes the task;
+  the server itself accepts a Resolve mid-swap → [step 6](06-netbox-swap.md).
 
 ## 3. Rules, timers and money
 
@@ -100,8 +101,10 @@ Business branches:
 - **Labels.** Every close here is recorded with the verification method "system verified" and the customer outcome
   "not required", checked or not.
 - **Close on delivery.** CLOSED (or UNRESOLVABLE) follows only when the quality signal is delivered.
-- **Money.** No payout or charge per service task. Quality OS's resolution-timeliness and long-open metrics are two
-  of four in the CSP's quality verdict, which sets bonus eligibility in Compensation OS. Customer compensation
+- **Money.** No payout or charge per service task. Quality OS's resolution-timeliness, long-open and
+  customer-rating metrics are three of four in the CSP's quality verdict, which sets bonus eligibility in Compensation
+  OS ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)); the rating comes only after the legacy record
+  resolves ([step 7](07-reopen-and-after.md)). Customer compensation
   follows the legacy record, not this step ([step 7](07-reopen-and-after.md)).
 
 ## 4. Levers
@@ -140,7 +143,7 @@ Business branches:
 
 ## 7. Unknowns
 
-- Is the newer record service live, and does it send every Kapture closure? Settles: its code and logs.
-- Does anything tell the legacy record when a CSP resolves? Settles: the newer record service's code.
+- Whether the newer record service carries every Kapture closure, and whether anything tells the legacy record of a
+  CSP resolve: [core §9](../00-core.md).
 - What the connection check service checks and how often it answers. Settles: that service's code and its logs.
 - How many closes are CSP Resolves against Kapture closures. Settles: the resolver field on restore tasks.

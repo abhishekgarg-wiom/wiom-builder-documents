@@ -14,7 +14,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-SERVICE-02 · Support Resolution OS checks no caller · Critical · confirmed · step 02-service-task-created
 - **Symptom:** Any caller that can reach Support Resolution OS can create service tasks, change their titles, close them, trigger the system check, or drive Netbox swap steps.
-- **Cause:** Its web security permits every request. The shared permission check has its Permit.io call removed in code and decodes the bearer token without checking the signature, so any token with a readable payload passes. Intake, title change and Kapture closure routes are listed as public on purpose ("no auth infrastructure" in the producer). The internal timer routes check a token only when one is configured.
+- **Cause:** Its web security permits every request. The shared permission check has its Permit.io call removed in code and decodes the bearer token without checking the signature, so any token with a readable payload passes. Intake, title change and Kapture closure routes are listed as public on purpose ("no auth infrastructure" in the producer). The internal timer routes check a token only when one is configured. The same shared check guards TAS's verification callback route, which completes a restore task on a posted pass.
 - **Effect:** A forged closure resolves a task and scores the CSP; a forged intake opens work for any connection; a forged timer call escalates or hands off a task.
 - **Risk to a solution:** Must not count a named permission on these routes as access control, or add money- or score-moving actions behind them without an identity check. Whether the network keeps outside callers away is UNKNOWN.
 
@@ -32,8 +32,8 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-SERVICE-05 · Netbox swap steps check no ownership · Critical · confirmed · step 06-netbox-swap
 - **Symptom:** A caller can read, retry, self-attest or start a swap on any service task by its task identifier.
-- **Cause:** Support Resolution OS reads the CSP header only for the eligibility check; status, retry and self-confirm resolve the swap from the task identifier alone, and confirm-physical takes the CSP from the service task, not the caller. Asset Custody OS stores the self-attesting caller's CSP but never compares it with the swap's CSP. Confirm-physical does not re-check that the task is still actionable, and the device pair stays on the record after a commit, so a second confirm can start a second swap on a resolved task.
-- **Effect:** One CSP can commit a swap on another CSP's task (moving custody of both Netboxes and resolving the task).
+- **Cause:** Support Resolution OS reads the CSP header only for the eligibility check; status, retry and self-confirm resolve the swap from the task identifier alone, and confirm-physical takes the CSP from the service task, not the caller. Asset Custody OS stores the self-attesting caller's CSP but never compares it with the swap's CSP. Confirm-physical needs only the device pair the gate check saved, and the gate check saves it before its own checks, so a direct confirm after a rejected gate check (task closed, not a Netbox fault) still sends the swap request; only Asset Custody OS's Netbox and CSP guards remain. The pair stays on the record after a commit; a second confirm then flips the swap mirror to REQUESTED on a resolved task, and Asset Custody OS refuses it (the old Netbox is no longer deployed there) without sending a failure.
+- **Effect:** One CSP can commit a swap on another CSP's task (moving custody of both Netboxes and resolving the task); a swap can reach a closed or unresolvable task and re-resolve it (ISS-SERVICE-04).
 - **Risk to a solution:** Must not treat the swap's override actor as the task's CSP, or build on self-attestation as accountability.
 
 ### ISS-SERVICE-06 · The swap gate check writes "device replaced" on any service task before checking anything · Critical · confirmed · step 06-netbox-swap
@@ -51,7 +51,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 ### ISS-SERVICE-08 · TAS checks the CSP but not the named Technician, and the CSP gateway trusts path CSP ids on reads · Critical · confirmed · step 03-csp-works-task
 - **Symptom:** Any member of a CSP can accept, assign, recall or resolve any of that CSP's restore tasks, including one named to another Technician. Reads keyed on a CSP id in the path return that CSP's restore tasks to any caller.
 - **Cause:** TAS compares the path CSP id (which the CSP gateway fills from the verified token for actions) with the task's CSP, and never compares the acting member with the named Technician; the install module has such a check, restore does not. TAS's own permission check passes any readable token. The CSP gateway lists the restore and service-resolution paths as public; its candidate, queue and timeline reads pass the path CSP id or no token check at all.
-- **Effect:** A Technician can resolve (and earn the quality credit for) work named to someone else; customer names, addresses and phone numbers of other CSPs' restore tasks are readable through the timeline and candidate reads.
+- **Effect:** A Technician can resolve work named to someone else and become its recorded resolver (the quality credit is the CSP's); customer names, addresses and phone numbers of other CSPs' restore tasks are readable through the timeline and candidate reads.
 - **Risk to a solution:** Must not rely on naming a Technician to limit who acts, or on the path CSP id for reads.
 
 ### ISS-SERVICE-09 · Legacy-side routes on the customer path take no identity · Critical · confirmed · step 01-problem-raised
@@ -66,7 +66,19 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Effect:** Masked calling hides no number from a CSP that reads the response; customers and CSPs can contact each other outside the platform.
 - **Risk to a solution:** Must not assume masked calling protects either party's number today.
 
+### ISS-SERVICE-42 · A swap failed after the provisional step leaves custody contradicting the network · Critical · confirmed · step 06-netbox-swap
+- **Symptom:** After a deactivation start fails a provisional swap, the new Netbox serves the customer's home while custody shows it CUSTODIED or IDLE in the CSP's stock, and the pickup is raised for the old Netbox, which the CSP already holds.
+- **Cause:** At the provisional step the remote router service has already moved the connection to the new Netbox. Asset Custody OS's swap failure only marks the swap FAILED and emits the failure: no remote reversal, no custody move. The same deactivation handler then moves the old Netbox (still DEPLOYED on the connection in custody) to CUSTOMER_RECOVERY_PENDING.
+- **Effect:** Both Netboxes' custody records are wrong. The Netbox recovery workflow's pickup, loss charge, Security Deposit deduction and carry fee then act on the wrong Netbox; the Netbox at the home is never asked for.
+- **Risk to a solution:** Must not read Netbox custody as truth after any failed swap; a design touching swap failure must reverse the remote mapping or move custody to match.
+
 ## High
+
+### ISS-SERVICE-43 · Resolve has no server-side swap lock · High · confirmed · step 06-netbox-swap
+- **Symptom:** A Resolve during a live swap is accepted; the later swap commit then re-resolves the task (ISS-SERVICE-04).
+- **Cause:** The only server check of the swap mirror sits on the task-resolution route that nothing calls. The live Resolve path (TAS's system check, then Support Resolution OS's verification route) never reads the swap state. The lock that exists is in the apps: they replace Resolve with "continue swap" while the task is in the in-progress swap list, which drops any swap Asset Custody OS does not return as live.
+- **Effect:** After an Asset Custody OS refusal (no swap record) the apps show Resolve again and the server accepts it; any caller that skips the app can resolve mid-swap.
+- **Risk to a solution:** Must not rely on the server to keep Resolve and a swap from both resolving the task.
 
 ### ISS-SERVICE-11 · Prod config turns off the escalation and verification timers · High · needs prod data · step 05-escalation
 - **Symptom:** No first-response escalation, hand-off, deadline escalation, platform takeover, verification timeout or swap timeout happens in prod unless something overrides the setting.
@@ -83,7 +95,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 ### ISS-SERVICE-13 · A platform executor has no work surface · High · confirmed · step 05-escalation
 - **Symptom:** Service tasks classed system anomaly, taken over after the hand-off limit, or reclassified to the platform get an assignment that no app or tool shows.
 - **Cause:** The executor identifier is the zone (or a fixed placeholder for system anomalies); TAS refuses to create a restore task when the executor is not a CSP; Wiom Hub has no service-task page.
-- **Effect:** The case waits until a Kapture closure, a deactivation or a reopen. Who works platform tasks is UNKNOWN (owner ruling).
+- **Effect:** The case waits until a Kapture closure, a deactivation or a reopen. Who works platform tasks is UNKNOWN (owner ruling). With the code-default hand-off limit (3) a hand-off never reaches the limit: each tier's hand-off fires once, only tiers 0 and 1 are armed, and the count reaches 3 only on the last hand-off, which sets ASSIGNED. Takeover needs a live limit of 2 or less.
 - **Risk to a solution:** Must not route work to the platform executor expecting someone to act.
 
 ### ISS-SERVICE-14 · First response never reaches Support Resolution OS · High · confirmed · step 03-csp-works-task
@@ -130,7 +142,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-SERVICE-21 · Every provisional swap commits within about 20 minutes, verified or not · High · confirmed · step 06-netbox-swap
 - **Symptom:** A swap commits (and resolves the task) even when the liveness check never confirms the new Netbox.
-- **Cause:** Asset Custody OS arms an automatic override at the exhaust cap (20 minutes, prod config) that commits without a check; the CSP's self-attestation unlocks after three misses, which a CSP can reach sooner by tapping retry. A failure after the provisional step does not reverse the router mapping at the remote service.
+- **Cause:** Asset Custody OS arms an automatic override at the exhaust cap (20 minutes, prod config) that commits without a check; the CSP's self-attestation unlocks after three misses, which a CSP can reach sooner by tapping retry. A failure after the provisional step is ISS-SERVICE-42.
 - **Effect:** Custody moves (the old Netbox goes to RETRIEVAL_PENDING, the new one to DEPLOYED) on no evidence; the old Netbox's hand-back clock and loss risk start for the CSP.
 - **Risk to a solution:** Must not treat a committed swap as a working connection.
 

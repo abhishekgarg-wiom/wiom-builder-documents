@@ -72,7 +72,6 @@ Business branches:
   open record and shows it, so the customer cannot raise a new one ([step 1](01-problem-raised.md)).
 - **Reopen after 48 hours from chat** → refused with a message; the customer must raise a new problem.
 - **Direct reopen button** → no source sent, so no window; any age of record reopens.
-- **Rating fails or the close fails** → nothing shown; the legacy record stays RESOLVED.
 - **Customer recharges** → an older recharge event closes open records of the type; other workflows.
 
 ## 3. Rules, timers and money
@@ -83,7 +82,9 @@ Business branches:
 - **A reopen is a new service task.** It gets its own deadline and executor; its resolution minutes count from the
   first task's intake. The old task's state does not move.
 - **Every reopen reaches Support Resolution OS**, whatever the record's type or queue, as call-centre intake.
-- **Rating.** Required: a star and a reason; it is forwarded to Quality OS without the record or task.
+- **Rating.** Required: a star and a reason. The customer backend forwards it to Quality OS without the record or
+  task, against the customer's current CSP and latest connection; it counts in the CSP's customer-rating metric, part
+  of the quality verdict that sets bonus eligibility.
 - **Compensation.** On a service-type record resolving, the customer backend matches the hours from creation to
   resolution against the resolution buckets (database data) and sends an apology quoting extra internet hours, and
   can issue a coupon. Its plan-extension call is commented out, so it adds no days. The legacy system has its own
@@ -96,7 +97,7 @@ Business branches:
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | Legacy reopen window | 48 hours (code), chat and internal sources only | Code change, legacy system | Which reopens are allowed |
-| Support Resolution OS reopen window | 48 hours (prod config) | Deploy setting | Which new tasks are linked as reopens |
+| Support Resolution OS reopen window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | Which new tasks are linked as reopens |
 | Resolution buckets | Database data (UNKNOWN) | Data change | Hours promised to the customer |
 | Plan extension | Commented out in the customer backend (removed in code) | Code change | Whether promised days are given |
 | Rating closes the record | Rule in the customer app | App release | The only customer-driven close |

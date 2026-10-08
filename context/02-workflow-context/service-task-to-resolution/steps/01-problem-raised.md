@@ -28,7 +28,7 @@ sequenceDiagram
     participant BK as Booking service
     participant CL as Chat intent classifier
     participant LG as Legacy system
-    participant PG as Ping service
+    participant PG as Router outage detection
     participant KP as Kapture
     participant SR as Support Resolution OS
     CU->>APP: types the problem
@@ -113,9 +113,9 @@ Business branches:
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | Chat version gate | 3042 (code default) | Deploy setting, booking service | Which apps get the flow |
-| Recently-resolved window | 48 hours (prod config) | Deploy setting, booking service | Whether "same issue?" is offered |
-| Ping recency | 10 minutes (prod config); ping mode actual in prod, forced to pass in the test environment | Deploy setting, booking service | Which customers get the Netbox question |
-| Chat session life | 60 minutes (prod config) | Deploy setting, booking service | When an idle flow expires |
+| Recently-resolved window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, booking service | Whether "same issue?" is offered |
+| Ping recency | [clocks](../02-lifecycles.md#measures-and-clocks); ping mode actual in prod, forced to pass in the test environment | Deploy setting, booking service | Which customers get the Netbox question |
+| Chat session life | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, booking service | When an idle flow expires |
 | Gate messages and buttons | Rows in the message orchestrator's workflow table (UNKNOWN in code) | Data change | What the customer is told and offered |
 | Customer turnaround time | 4 or 24 hours (code) | Code change, legacy system | What the customer is promised |
 | Problem to record type | Supply down to the service type; frequent disconnection to the others type (code) | Code change, booking service | Which subtype and deadline the service task gets |

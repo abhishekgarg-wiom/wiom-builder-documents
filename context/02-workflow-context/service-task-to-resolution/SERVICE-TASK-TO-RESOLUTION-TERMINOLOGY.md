@@ -18,7 +18,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | first-response stamp | When the CSP first acted, as Support Resolution OS records it | `first_response_at` |
 | hand-off window, hand-off limit | Time from an escalation to the hand-off check; reassignments allowed before the platform takes over | `ESCALATION_HANDOFF_WINDOW`; `MAX_AUTO_REASSIGNMENT_ATTEMPTS` (`P_SR_MAX_HANDOFF_COUNT`) |
 | maximum escalation count | Escalations after which a deadline timer does nothing | `MAX_ESCALATION_COUNT` |
-| tier 0, tier 1, tier 2 | Escalation tiers: a first-response miss; the deadline reached; the platform taking over (reached only through a customer denial) | `escalation_tier` |
+| tier 0, tier 1, tier 2 | Escalation tiers: a first-response miss; the deadline reached; a tier that hands the case to the platform (reached only through a customer denial) | `escalation_tier` |
 | de-duplication window | Time within which a field intake for the same connection, class and subtype returns the earlier task | `INTAKE_DEDUP_WINDOW` |
 | reopen window | Time after a resolution within which a new intake for the same connection, class and subtype is a reopen | `REOPEN_LINEAGE_WINDOW` (`P_SR_REOPEN_WINDOW`) |
 | reclassification window | Time after assignment within which a CSP may move a case to the platform | `RECLASSIFICATION_WINDOW` |
@@ -40,7 +40,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | IVR connection flag | Shows calling codes only when on, or for CSPs in a test cohort | `IVR_USER_CONNECTION_ENABLED`; `ivr_csp_cohort` |
 | masked number flag | The customer app's switch for masked calls to the executor | `MASKED_NUMBER_ENABLED` |
 | swap flag | Shows the Netbox swap entry in the CSP and Technician apps | `netbox_swap_enabled` |
-| resolution timeliness, long-open | The two Quality OS metrics fed by service tasks, with their pass marks | `QU_M03_TAT_PASS_THRESHOLD`; `QU_M3_BREACH_HOURS`, `QU_M3_BREACH_THRESHOLD`; domains `SERVICE_RESOLUTION`, `COMPLAINT_EXPERIENCE` |
+| resolution timeliness, long-open, customer rating | The three Quality OS metrics fed by service tasks and their ratings, with their pass marks | `QU_M03_TAT_PASS_THRESHOLD`; `QU_M3_BREACH_HOURS`, `QU_M3_BREACH_THRESHOLD`; `QU_M4_RATING_CAP`, `QU_M4_MAX_AGE_MONTHS`, `QU_M4_MIN_RATINGS`, `CE_RATING_THRESHOLD`; domains `SERVICE_RESOLUTION`, `COMPLAINT_EXPERIENCE` |
 | resolution bucket | The customer backend's table from resolution hours to extra internet hours and an apology coupon | `t_ticket_resolution_bucket`, `extra_internet_in_hours` |
 
 ## 2. Business branches and actions
@@ -63,7 +63,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | direct-close subtypes | — | Television or camera, adapter, recharge expired | `TV_CAMERA`, `ADAPTER`, `RECHARGE_EXPIRED` |
 | first-response miss | Support Resolution OS | Tier 0 escalation | `FIRST_RESPONSE_MISSED` |
 | auto-reassignment | Support Resolution OS | Takes the case off the executor with no new one named | `TASK_AUTO_REASSIGNED` |
-| platform takeover | Support Resolution OS | At the hand-off limit, the platform becomes the executor | `PLATFORM_TAKEOVER_INITIATED` |
+| platform takeover | Support Resolution OS | At the hand-off limit, the platform becomes the executor (tier 2 would do the same, but nothing reaches it) | `PLATFORM_TAKEOVER_INITIATED` |
 | reclassify to the platform | CSP, with evidence | Moves the case to the platform; no caller in the code read | `/reclassify`; `COMPLAINT_RECLASSIFIED_TO_PLATFORM` |
 | Kapture closure | Wiom CX user, through the newer record service | Resolves the service task at the agent's closing time | `KAPTURE_TICKET_CLOSED`; actor `CC_AGENT` |
 | title change | Wiom CX user, through the newer record service | Re-classifies, revives or creates a service task from a new title | `TICKET_TITLE_CHANGED` |

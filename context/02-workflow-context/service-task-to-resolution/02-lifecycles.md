@@ -56,7 +56,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → INTAKE | The legacy system's new-record or reopen notice (a record assigned to the CSP queue), or the newer record service's title change when no service task exists for the record | Support Resolution OS | The customer's latest connection in any state names a CSP (Connection Lifecycle OS). Skipped and the earlier task returned when: a live task already exists for the same record; or, for field intake only, a live task for the same connection, class and subtype opened inside the de-duplication window. A resolved or closed task for the same connection, class and subtype inside the reopen window makes this one a reopen, linked to the earlier task | — | 2, 7 |
+| (new) → INTAKE | The legacy system's new-record or reopen notice (a record assigned to the CSP queue), or the newer record service's title change when no service task exists for the record | Support Resolution OS | The customer's latest connection in any state names a CSP (Connection Lifecycle OS). Skipped and the earlier task returned when: a task not yet RESOLVED, CLOSED or UNRESOLVABLE (REDIRECTED counts as live) exists for the same record, so a reopen of a redirected record creates nothing; or, for field intake only, a live task for the same connection, class and subtype opened inside the de-duplication window. A resolved or closed task for the same connection, class and subtype inside the reopen window makes this one a reopen, linked to the earlier task | — | 2, 7 |
 | INTAKE → CLASSIFIED | Same request | Support Resolution OS | The title (or the problem type sent) maps to a service-issue, installation-defect or system-anomaly class | Sets the deadline from intake (see Measures and clocks) | 2 |
 | INTAKE → REDIRECTED | Same request | Support Resolution OS | The title maps to the request class: plan change, name update, "other", or any unknown title while shadow mode is on (prod config) | No executor, no restore task; nobody is told | 2 |
 | REDIRECTED → CLASSIFIED | The newer record service's title change | Support Resolution OS | The new title maps to a problem; the deadline still counts from the first intake | Then CLASSIFIED → ASSIGNED as below | 2 |
@@ -65,7 +65,7 @@ stateDiagram-v2
 | ASSIGNED → ESCALATED | Deadline timer, at the deadline | Support Resolution OS | Escalation count below the maximum (code default 3); task scheduler as above | Tier 1; TAS bumps the restore task's unread count, or moves Restore task: AWAITING_VERIFICATION → IN_PROGRESS; arms the hand-off timer | 5 |
 | ESCALATED → ESCALATED | Deadline timer, at the deadline | Support Resolution OS | As above, while still escalated from tier 0 | Tier 1, as above | 5 |
 | ESCALATED → ASSIGNED | Hand-off timer, at escalation plus the hand-off window | Support Resolution OS | Below the hand-off limit (code default 3): the same executor, with no open assignment left | Assignment: REASSIGNED → REASSIGNED (count up); TAS gets another reassignment with no executor | 5 |
-| ESCALATED → ASSIGNED | Hand-off timer | Support Resolution OS | At the hand-off limit: the executor becomes the platform (the zone as placeholder) | Platform takeover: Assignment: (new) → OPEN for the platform; Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED (if one is still live); TAS creates nothing for the platform | 5 |
+| ESCALATED → ASSIGNED | Hand-off timer | Support Resolution OS | At the hand-off limit: the executor becomes the platform (the zone as placeholder). Each tier's hand-off fires once and only tiers 0 and 1 are armed, so with the code-default limit (3) the count reaches 3 only on the last hand-off, which takes the row above; takeover needs a live limit of 2 or less | Platform takeover: Assignment: (new) → OPEN for the platform; Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED (if one is still live); TAS creates nothing for the platform | 5 |
 | ASSIGNED, ESCALATED → RESOLVED | The system check, from TAS's Resolve | Support Resolution OS | Not already RESOLVED, CLOSED, UNRESOLVABLE or REDIRECTED. Runs the connection check only for the no-internet subtypes; any result resolves (ISS-SERVICE-01) | Turnaround flag from resolution time against the deadline; Restore task: AWAITING_VERIFICATION → COMPLETED with the check result; Assignment stays OPEN; the quality signal goes out | 4 |
 | ASSIGNED, ESCALATED → RESOLVED | TAS's restore task completed | Support Resolution OS | Not already terminal (it usually is, from the system check) | Assignment: OPEN → RESOLVED; quality signal | 4 |
 | ASSIGNED, ESCALATED → RESOLVED | TAS's direct close of a television-camera, adapter or recharge-expired task | Support Resolution OS | One of those three subtypes; not already terminal | Assignment: OPEN → RESOLVED; quality signal, which Quality OS excludes from scoring | 4 |
@@ -111,26 +111,28 @@ with no open assignment.
 
 ### Swap mirror · Support Resolution OS
 
-Support Resolution OS's copy of the Netbox swap state, kept on the service task. It locks the CSP out of a normal
-Resolve while a swap is under way.
+Support Resolution OS's copy of the Netbox swap state, kept on the service task. Only the task-resolution route,
+which nothing calls, reads it to refuse a Resolve; the live Resolve path never reads it. The apps keep their own lock:
+they show "continue swap" instead of Resolve while Asset Custody OS reports the swap live.
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
-| REQUESTED | A swap started; Resolve is refused | No | 6 |
+| REQUESTED | A swap started | No | 6 |
 | PROVISIONAL | Read as "in progress" but never written here | No | none |
 | COMMITTED | The swap committed; the task was resolved | Yes | 6 |
-| FAILED | The swap failed; the task stays open and the lock lifts | No | 6 |
+| FAILED | The swap failed; the task stays open | No | 6 |
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → REQUESTED | CSP app or Technician's app: confirm the Netbox is swapped | Support Resolution OS | A gate-checked device pair on the task; no actionable-state check here (ISS-SERVICE-05) | Asset Custody OS starts the swap: Netbox swap: (new) → REQUESTED | 6 |
-| FAILED → REQUESTED | A new gate check and confirm | Support Resolution OS | As above | As above | 6 |
+| (new) → REQUESTED | CSP app or Technician's app: confirm the swap | Support Resolution OS | A device pair saved by a gate check, passed or not; no actionable-state check here (ISS-SERVICE-05) | Asset Custody OS starts the swap: Netbox swap: (new) → REQUESTED | 6 |
+| FAILED, COMMITTED → REQUESTED | A new confirm | Support Resolution OS | As above; after a commit the pair is still on the task, and Asset Custody OS refuses the request without sending a failure, so the mirror stays REQUESTED | As above | 6 |
 | REQUESTED → COMMITTED | Asset Custody OS's swap committed | Support Resolution OS | — | Service task: ASSIGNED, ESCALATED → RESOLVED | 6 |
 | REQUESTED → FAILED | Asset Custody OS's swap failed | Support Resolution OS | — | Clears the device pair and the resolution type | 6 |
 
 **Stays in step by:** Asset Custody OS's committed and failed events. It skips PROVISIONAL, and it can disagree:
-a guard refusal at Asset Custody OS sends no failure, so the mirror stays REQUESTED and the CSP stays locked out of
-Resolve (a swap-timeout timer only logs, and needs the task scheduler).
+a guard refusal at Asset Custody OS sends no failure, so the mirror stays REQUESTED (a swap-timeout timer only logs,
+and needs the task scheduler). Confirm then returns the stuck request, so the swap cannot restart; the apps, which
+read Asset Custody OS, offer Resolve again.
 
 ## Restore task
 
@@ -157,7 +159,7 @@ stateDiagram-v2
   PENDING_ACCEPTANCE --> ASSIGNED_TECHNICIAN : send to a team member
   ACCEPTED --> ASSIGNED_TECHNICIAN : send to a team member
   IN_PROGRESS --> ASSIGNED_TECHNICIAN : send to a team member
-  ASSIGNED_TECHNICIAN --> ASSIGNED_TECHNICIAN : change member
+  ASSIGNED_TECHNICIAN --> ASSIGNED_TECHNICIAN : direct rename, no live caller
   ACCEPTED --> IN_PROGRESS : start work, no live caller
   ASSIGNED_TECHNICIAN --> IN_PROGRESS : start work, no live caller
   ASSIGNED_TECHNICIAN --> ACCEPTED : take back
@@ -166,7 +168,7 @@ stateDiagram-v2
   ACCEPTED --> AWAITING_VERIFICATION : Resolve
   ASSIGNED_TECHNICIAN --> AWAITING_VERIFICATION : Resolve
   IN_PROGRESS --> AWAITING_VERIFICATION : Resolve
-  AWAITING_VERIFICATION --> IN_PROGRESS : deadline escalation
+  AWAITING_VERIFICATION --> IN_PROGRESS : escalation after a failed check call
   AWAITING_VERIFICATION --> COMPLETED : service task resolved
   ACCEPTED --> COMPLETED : direct close or service task resolved
   ASSIGNED_TECHNICIAN --> COMPLETED : direct close or service task resolved
@@ -184,12 +186,12 @@ stateDiagram-v2
 | (new) → PENDING_ACCEPTANCE | Support Resolution OS's task created | TAS | The executor is a CSP; the CSP is not exiting (an in-memory list, lost on restart); no live restore task for the same service task and CSP | Copies the deadline; arms the 30-minute nudge, urgent and overdue timers; the CSP owner and Admins get a push | 2 |
 | PENDING_ACCEPTANCE → ACCEPTED | CSP app: send to team, picking self | TAS | The path CSP id (from the token) matches the task's CSP; no member check | The first-response stamp, which never leaves TAS; the CSP gets an "accepted" push; the 15-minute nudge | 3 |
 | PENDING_ACCEPTANCE, ACCEPTED, IN_PROGRESS → ASSIGNED_TECHNICIAN | CSP app: send to team, picking a member (the app accepts first, then names the member) | TAS | As above | Names the Technician; the Technician and the CSP get pushes; the IVR service can repoint the calling code to the Technician (wiring UNKNOWN) | 3 |
-| ASSIGNED_TECHNICIAN → ASSIGNED_TECHNICIAN | CSP app: change the member (the app takes it back first) | TAS | As above | As above | 3 |
+| ASSIGNED_TECHNICIAN → ASSIGNED_TECHNICIAN | A direct rename | TAS | No live app sends it: the CSP app takes the task back, then names the new member | As above | none |
 | ACCEPTED, ASSIGNED_TECHNICIAN → IN_PROGRESS | A start-work action | TAS | No live app sends it | — | none |
 | ASSIGNED_TECHNICIAN, IN_PROGRESS → ACCEPTED | CSP app: change the member or Resolve on a task named to a member | TAS | As above | Clears the Technician; the CSP gets a push, the Technician none; the calling code points back to the CSP owner | 3 |
 | PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS → AWAITING_VERIFICATION | CSP app or Technician's app: Resolve | TAS | As above | System check result: NOT_RUN → PENDING; records the resolver (owner, Technician or other); calls Support Resolution OS's system check in the same request, which resolves the service task | 4 |
 | IN_PROGRESS → AWAITING_VERIFICATION | A customer-check action | TAS | No live app reaches it; the route TAS then calls does not exist, so the task waits for an outside event | Customer check result: NOT_RUN → PENDING | none |
-| AWAITING_VERIFICATION → IN_PROGRESS | Support Resolution OS's tier 1 escalation while the task awaits verification | TAS | — | Re-arms the urgency timers; the CSP gets a "verification denied" push | 5 |
+| AWAITING_VERIFICATION → IN_PROGRESS | Any Support Resolution OS escalation below tier 2 while the task awaits verification | TAS | Reached only when the system-check call failed (TAS logs and drops the error), since a working call resolves the service task in the same request | Re-arms the urgency timers; the CSP gets a "verification denied" push | 5 |
 | PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → COMPLETED | Support Resolution OS's service task resolved | TAS | The first live restore task for the service task, whatever its CSP | Copies the check result; records the resolver (a Wiom CX user for an agent closure, which leaves the card unread); emits restore task completed (Support Resolution OS skips it when already resolved); the CSP and every Technician of the CSP get a push | 4, 6 |
 | ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS → COMPLETED | A direct close as resolved: no live app sends it for a restore task; the CSP gateway passes any action name through | TAS | Subtype television camera, adapter or recharge expired | Emits restore task completed, then the resolution | 4 |
 | ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS → CANCELLED | A direct close as unresolved, with one of ten reasons; no live app sends it | TAS | As above | Service task: ASSIGNED, ESCALATED → UNRESOLVABLE | 4 |
@@ -470,7 +472,8 @@ stateDiagram-v2
 ### Connection · Connection Lifecycle OS
 
 The same lifecycle as in the Netbox recovery folder. Intake reads the customer's latest connection in any state;
-this workflow reacts to two moves and makes none.
+this workflow reacts to two moves and makes none. The rescue moves (PENDING_DEACTIVATION back to ACTIVE or PAUSED)
+are in the Netbox recovery folder.
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
@@ -489,12 +492,13 @@ stateDiagram-v2
   ACTIVE --> DEACTIVATED : deactivated
   PAUSED --> DEACTIVATED : deactivated
   REQUESTED --> DEACTIVATED : deactivated
+  PENDING_INSTALL --> DEACTIVATED : custody reconfirm
 ```
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | ACTIVE, PAUSED → PENDING_DEACTIVATION | A deactivation start (netbox-recovery, step 1) | Connection Lifecycle OS | — | Netbox custody: DEPLOYED → CUSTOMER_RECOVERY_PENDING, failing any live swap (Netbox swap: REQUESTED, PROVISIONAL → FAILED); service tasks do not move | 6 |
-| PENDING_DEACTIVATION, ACTIVE, PAUSED, REQUESTED → DEACTIVATED | A deactivation completing, a warehouse return, a custody reconfirm, an expired request or a cancel (other workflows) | Connection Lifecycle OS | — | Every open service task on the connection: Service task: ASSIGNED, ESCALATED → UNRESOLVABLE (through the unresolvable signal); Assignment: OPEN → CLOSED_BY_ESCALATION. The paths that skip PENDING_DEACTIVATION fail no swap | 4 |
+| PENDING_DEACTIVATION, ACTIVE, PAUSED, PENDING_INSTALL, REQUESTED → DEACTIVATED | A warehouse return; a custody reconfirm that names the connection (most name none: the link is cleared when recovery starts); an expired request or a cancel (from REQUESTED); a deactivation-complete event, which nothing in the snapshot sends (other workflows) | Connection Lifecycle OS | From ACTIVE, PAUSED or PENDING_INSTALL the move passes through PENDING_DEACTIVATION in one request | Every open service task on the connection: Service task: ASSIGNED, ESCALATED → UNRESOLVABLE (through the unresolvable signal); Assignment: OPEN → CLOSED_BY_ESCALATION. The paths that skip PENDING_DEACTIVATION fail no swap | 4 |
 
 ## Measures and clocks
 
@@ -510,8 +514,11 @@ first task's intake.
 **Resolution timeliness** (Quality OS): the share of a CSP's resolved service-issue and installation-defect tasks
 within turnaround time, over resolved tasks plus open tasks breached in the window; passes at 80% with at least 10
 due (code defaults). **Long-open** (Quality OS): tasks still unresolved 48 hours after opening; passes at 2 or fewer
-(code defaults). Both are two of four metrics in the CSP's quality verdict, which sets bonus eligibility in
-Compensation OS. Platform-executor tasks and the three direct-close subtypes are excluded.
+(code defaults). **Customer rating** (Quality OS): the average of up to 500 customer ratings from the last 12
+months against the CSP's pass mark (env, UNKNOWN), counted from 25 ratings (code defaults); a customer's rating of a
+legacy record reaches it against the customer's current CSP and latest connection. These are three of the four
+metrics in the CSP's quality verdict, which sets bonus eligibility in Compensation OS. Platform-executor tasks and
+the three direct-close subtypes are excluded from the first two.
 
 **Customer-facing turnaround time** (legacy system): 4 hours for service-type records, 24 for others-type (code), shown to the
 customer and checked once for the TAT breach message. It is not the service task's deadline.

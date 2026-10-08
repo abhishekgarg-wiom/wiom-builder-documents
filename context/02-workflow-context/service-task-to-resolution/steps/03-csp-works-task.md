@@ -96,8 +96,8 @@ Business branches:
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| Urgent buffer, overdue grace | Env (UNKNOWN); code defaults 1 hour and 0 | Deploy setting, TAS | When the card turns urgent or overdue |
-| Nudges | 30 and 15 minutes (prod config) | Deploy setting, TAS | Card reminders |
+| Urgent buffer, overdue grace | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, TAS | When the card turns urgent or overdue |
+| Nudges | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, TAS | Card reminders |
 | Restore timer target | Set only in the test environment; prod UNKNOWN | Deploy setting, TAS | Whether urgency timers fire at all |
 | IVR connection flag | Off (prod config) | Deploy setting, IVR service | Whether codes and masked calls work |
 | One-tap accept and resolve | Rule in the CSP app | App release | The easiest path is to resolve without a visit |

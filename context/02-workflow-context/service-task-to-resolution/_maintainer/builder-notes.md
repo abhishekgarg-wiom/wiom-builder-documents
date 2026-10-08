@@ -68,3 +68,8 @@ As of 2026-10-08. Detail that changes no design, for the implementation stage. C
 - Log records with values: `verification_logs` (`cvs_verdict` YES, NO, UNAVAILABLE; method incl. `TELEMETRY_INCONCLUSIVE`, `CVS_SHIFTING`), `escalation_logs`.
 - IVR status fields outside this workflow: partner call log, inbound call log, user-connection call log, outbound call log, campaign, device call log.
 - Legacy installation task statuses (DELETED −2 … CANCELLED 3) exist only on the disabled path.
+
+## Moved out in fix pass 1 (2026-10-08): failure handling
+- Customer rating: a failed rating call shows nothing; a failed close after a saved rating shows nothing and the legacy record stays RESOLVED.
+- Technician's app Resolve: the celebration screen shows even when TAS refuses the action (the error is only logged); register ISS-SERVICE-19.
+- A restore task reaches AWAITING_VERIFICATION with the service task still open only when TAS's synchronous system-check call fails (the error is logged and dropped); any escalation below tier 2 then returns it to IN_PROGRESS.

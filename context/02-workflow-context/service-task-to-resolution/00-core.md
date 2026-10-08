@@ -29,7 +29,7 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 | Actor | Interfaces | What they gain or lose |
 |---|---|---|
 | [Customer](01-actions.md#customer) | Customer app chat and rating screen; helpline call; IVR call with a calling code; messages | Internet back; an apology and, by one path only, extra internet days; loses time when the case reaches nobody |
-| [CSP owner](01-actions.md#csp-owner) | CSP app (home feed card, restore drilldown, team sheet, Netbox swap screens); pushes; calls | No payout per task; its quality verdict, and so bonus eligibility, counts resolutions within turnaround time and long-open tasks |
+| [CSP owner](01-actions.md#csp-owner) | CSP app (home feed card, restore drilldown, team sheet, Netbox swap screens); pushes; calls | No payout per task; its quality verdict, and so bonus eligibility, counts resolutions within turnaround time, long-open tasks and customer ratings |
 | [Admin](01-actions.md#admin) (manager, manager plus) | CSP app, as the owner | None of its own: acts for the owner |
 | [Technician](01-actions.md#technician) | Technician's app (feed, restore drilldown, swap screens); pushes; calls | Nothing recorded; a celebration screen on Resolve |
 | [Wiom CX user](01-actions.md#wiom-cx-user) | Kapture; calls | — |
@@ -107,8 +107,7 @@ flowchart TD
   S3 --> S4
   S3 -.->|timers, if they run| S5[5 Escalation and takeover]
   S5 -->|reassigned, card cancelled| ORPH([Nobody works it])
-  S5 -->|hand-off limit| PLAT
-  S5 -->|deadline while verifying| S3
+  S5 -.->|hand-off limit, only if set to 2 or less| PLAT
   ORPH -.->|Kapture closure or connection ended| S4
   PLAT -.->|Kapture closure or connection ended| S4
   S4 -->|connection ended| UNR([Unresolvable])
@@ -170,13 +169,14 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
    TAT breach signal and TAS's card marks are certain. See [step 5](steps/05-escalation.md).
 4. **When it runs, the ladder takes work away and gives it to nobody.** First response never reaches Support
    Resolution OS, so tier 0 fires on any unresolved task; auto-reassignment cancels the CSP's card and names no
-   one; the platform executor has no surface. See [step 5](steps/05-escalation.md).
+   one; the platform executor has no surface, and with the code-default hand-off limit no hand-off reaches it. See [step 5](steps/05-escalation.md).
 5. **Routing trusts the newest connection.** Intake takes the customer's latest connection in any state and treats
    access as enabled; only the chat's plan-expired gate filters. See [step 2](steps/02-service-task-created.md).
 6. **Titles decide everything.** The Kapture or chat title sets class, subtype, deadline and executor; an unknown
    title is redirected and nobody is told. See [step 2](steps/02-service-task-created.md).
 7. **Money flows only through quality.** No payout or charge per task. The turnaround flag and breach signal feed two
-   of four quality metrics, which set bonus eligibility. Customer compensation follows the legacy record and is
+   of four quality metrics, and the customer's rating of the legacy record feeds a third; the verdict sets bonus
+   eligibility. A CSP's Resolve produces no rating link, so only Kapture-resolved records are rated. Customer compensation follows the legacy record and is
    announced but not applied by the customer backend. See [step 4](steps/04-resolve-and-close.md),
    [step 7](steps/07-reopen-and-after.md).
 8. **A swap is a resolution.** A committed swap resolves the task; it commits on a ping, on the CSP's
@@ -219,10 +219,8 @@ decides whether the CSP side ever hears of a closure by a Wiom CX user.
 | Who works a platform-executor task (owner ruling: UNKNOWN) | Whether takeover is a hand-off or a dead end | The owner |
 | Is the newer record service live, and does it send every Kapture closure and title change? | Whether CSPs are sent to closed faults | Its code, routing and logs |
 | Does anything tell the legacy record or the customer when a CSP resolves? | Whether the customer can rate or reopen after a CSP close | The newer record service's code |
-| Do TAS's urgency timers fire in prod, with what buffer and grace? | Whether the CSP sees urgency at all | TAS prod settings |
-| Are calling codes allocated for restore tasks, and do member changes repoint them? | Whether masked calling works | IVR service callers and registry data |
-| Which route serves the chat's ping gate in prod? | Whether every chat takes the "Netbox off" path | The deployed router outage detection branch |
-| What the connection check service checks, and how often it answers | How much of Resolve is checked at all | That service's code and logs |
-| Which compensation path runs, and the bucket values | What the customer actually gets after a fault | The customer backend's and the legacy system's data |
 | Can outside callers reach Support Resolution OS, TAS, the legacy system and the IVR service? | How far every trust gap reaches | Network policy |
-| The swap flag's prod value | Whether swaps happen | The apps' remote config |
+
+Step-level unknowns live in each step's §7: the ping route ([step 1](steps/01-problem-raised.md)); urgency timers
+and calling codes ([step 3](steps/03-csp-works-task.md)); the connection check ([step 4](steps/04-resolve-and-close.md));
+the swap flag ([step 6](steps/06-netbox-swap.md)); compensation ([step 7](steps/07-reopen-and-after.md)).

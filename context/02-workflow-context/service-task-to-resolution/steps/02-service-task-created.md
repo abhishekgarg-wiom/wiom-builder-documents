@@ -97,10 +97,10 @@ Business branches:
 |---|---|---|---|
 | Title map | Fixed texts in code plus a database list of three | Code or data change | Which titles reach a CSP |
 | Shadow mode | On (prod config) | Deploy setting, Support Resolution OS | Unknown titles redirected instead of refused |
-| Per-subtype deadline | 4 working or 24 calendar hours (prod config) | Deploy setting | The deadline, escalation timing, the turnaround flag |
-| First-response window | Env; code default 4 hours | Deploy setting | When tier 0 fires |
-| De-duplication window | Env; code default 24 hours | Deploy setting | Field intake only |
-| Reopen window | 48 hours (prod config) | Deploy setting | Which intakes become reopens |
+| Per-subtype deadline | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | The deadline, escalation timing, the turnaround flag |
+| First-response window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | When tier 0 fires |
+| De-duplication window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | Field intake only |
+| Reopen window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | Which intakes become reopens |
 | Task scheduler | Off (prod config); the parameter store may override | Deploy setting | Whether any escalation timer exists |
 | Class to executor | Code | Code change | Which cases reach a CSP |
 
@@ -125,8 +125,6 @@ Business branches:
 
 ## 7. Unknowns
 
-- Is the newer record service live, and does it also send intake notices? Settles: its code and routing.
-- Who allocates calling codes for restore tasks in prod? Settles: the IVR service's callers and routing
-  registrations.
-- The live first-response window, de-duplication window and scheduler setting. Settles: Parameter Store.
+- Whether the newer record service also sends intake notices, and the live windows and scheduler setting: [core §9](../00-core.md).
+- Who allocates calling codes for restore tasks in prod: [step 3](03-csp-works-task.md).
 - How often titles fall through to "other". Settles: Support Resolution OS's logs.
