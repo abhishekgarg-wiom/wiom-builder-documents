@@ -48,7 +48,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 |---|---|---|---|---|---|
 | service-task-to-resolution | **PASSED** (R3); leads fixed; provenance written; waiting for phase 5 | Author a52850d64e6efbf62 (kept for phase 5 leads) | 53 issues (12 Critical); provenance in `_maintainer/provenance.md` | (this commit) | 5.8M |
 | booking-to-install | R1 fixed → R2 | Author a4ea6ee0ffec022b4 (kept) | fix pass 2: all 11 leads fixed; app sweep added ISS-55 to 63 (58 Critical: pending payment shown failed, customer can pay twice) | (this commit) | 2.4M |
-| recharge-to-isp-renewal | R2 fixed → R3 | Author a1208877676625f71 (kept) | fix pass 3: all leads fixed; ISS-54 (Critical), 55, 56; app sweep | (this commit) | 3.3M |
+| recharge-to-isp-renewal | **STOPPED, not passed** (stop rule after R3) → final fix pass 4 (running) | Author a1208877676625f71 (resumed) | r1 1/1/1, r2 1/3/3, r3 1/3/4; fix message `prompts/fix4-recharge-to-isp-renewal.md` incl. wider sweep | f24f0a6 | 4.4M |
 
 ## Event log
 
@@ -57,6 +57,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
 | 2026-10-08 | Phase 1: all three scouts done; scout notes written. Owner term rulings Q1–Q4 recorded. |
+| 2026-10-08 | recharge round 3: 1 critical / 3 major / 4 minor — not passed (Wiom Hub 'ISP Recharge History' shows unproven ISP renewals as done; wallet, install messages and usage tab missing). Majors 1→3→3: stop rule ends testing; **not passed**. Fix pass 4 sent with a sweep of every screen showing this workflow's records. Owner may choose a 4th round (rubric max is 4). |
 | 2026-10-08 | service fix pass 4 done (lint 0); provenance written. Waits for the cross-folder check. |
 | 2026-10-08 | **service round 3 PASSED**: 0 critical / 1 major / 3 minor (helpline half-record path). Fix pass 4 sent for its leads. Rounds: r1 0/3/5, r2 1/1/4, r3 0/1/3. |
 | 2026-10-08 | booking fix pass 2 done: lint 0, scope clean; sweep found many broken app promises. Round 2 next. |

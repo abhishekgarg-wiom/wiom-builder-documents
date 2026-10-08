@@ -24,4 +24,5 @@ here with the date, then applied.
 | Q17 | booking | Is the canonical "Confirm" the customer's slot date confirmation? A "booking confirmed" message fires earlier, when the request goes to the CSP side. | No | 2026-10-08 | |
 | Q18 | booking | Is "full-page push" the right expansion of FPN? | No | 2026-10-08 | |
 | Q19 | booking | For zero-deposit booking groups (other than J2), how is the booking payment split between the booking fee and the first plan? Code doesn't settle it. | No | 2026-10-08 | |
+| Q20 | recharge | recharge-to-isp-renewal stopped without a pass under the stop rule (major leads 1 → 3 → 3; each round found screens nobody had read). After its final fix pass, run a fourth round (the rubric's maximum), or accept it as not passed with its leads fixed? | No — raised at the end | 2026-10-08 | |
 
