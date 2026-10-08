@@ -36,8 +36,33 @@ the field.
    condition, the trigger and what else moves.
 4. **Respect each step's design hazards.** A design must not rely on, extend or expose them.
 5. **If a word is unclear,** look it up in the folder's `<SLUG>-TERMINOLOGY.md`, then the global terminology files.
-6. **Don't guess to fill a gap.** If your files don't answer something, read one more step. If none does, record
-   it as an assumption, a data query, or a question for the implementation stage.
+6. **Don't guess to fill a gap.** If your files don't answer something, read one more step and say which gap it is
+   for. If none does, record it as an assumption, a data query, or a question for the implementation stage.
+
+## Which folder, and problems that cross folders
+
+| Folder | Covers | Hands off to |
+|---|---|---|
+| `booking-to-install/` | From the booking fee payment to the install completing or failing, or a cancel and refund | the first plan → `recharge-to-isp-renewal`; the customer security deposit and the Netbox → `netbox-recovery`; problems after install → `service-task-to-resolution` |
+| `recharge-to-isp-renewal/` | The first plan, every customer recharge, and the CSP's ISP renewal for the connection | a lapse (pickup) and a rescue → `netbox-recovery`; a connection paused for a missed ISP renewal → `service-task-to-resolution` |
+| `service-task-to-resolution/` | A customer's internet problem from intake to resolution, including escalation and a Netbox swap | a swapped-out Netbox → `netbox-recovery`; an expired plan → `recharge-to-isp-renewal` |
+| `netbox-recovery/` | Getting the Netbox back after a connection ends, the CSP's money for it, the customer security deposit refund | a recharge during a pickup (rescue) ↔ `recharge-to-isp-renewal` |
+
+`context/context-index.md` says each folder's status. A folder that did not pass its test is still the best map, but
+check a fine point against the code at the next stage before a design rests on it.
+
+When a problem crosses folders:
+1. Start in the folder where the symptom shows; read its core's hand-offs table (§8).
+2. Open the other folder's core, then only the part the hand-off names. Both folders use the same lifecycle names and
+   state values for a shared record (Connection, Netbox custody, Customer access), so a reference in one resolves in
+   the other.
+3. Say which effects you checked across folders and which you didn't; the interdependence context isn't built yet.
+
+**Two habits that test solvers needed:**
+- **Check the problem's own claims** against the folder before designing; reporters are often wrong about how the
+  system works.
+- **Read what each actor is told**, not only what the server does. The actions files' "Where that differs from the
+  truth" column holds the gaps between an app's message and the record behind it; most real problems start there.
 
 ## The questions
 
