@@ -47,7 +47,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | Folder | State | Current or last agent (id) | Output | Last commit | Tokens so far |
 |---|---|---|---|---|---|
 | service-task-to-resolution | **PASSED** (R3); leads fixed; provenance written; waiting for phase 5 | Author a52850d64e6efbf62 (kept for phase 5 leads) | 53 issues (12 Critical); provenance in `_maintainer/provenance.md` | (this commit) | 5.8M |
-| booking-to-install | R3 FAILED → FIXING pass 4 (running) → R4 (last) | Author a4ea6ee0ffec022b4 (resumed) | r3: 0/3/9 (majors 3→2→3: one round without a fall, round 4 allowed); fix message `prompts/fix4-booking-to-install.md` | 341915f | 4.3M |
+| booking-to-install | R3 fixed → R4 (last; solver running) | Author a4ea6ee0ffec022b4 (kept) | fix pass 4: all 12 leads fixed; ISS-66, 67 | (this commit) | 4.6M |
 | recharge-to-isp-renewal | **STOPPED, not passed** (stop rule after R3); leads fixed; provenance written; waiting for phase 5 and owner Q20 | Author a1208877676625f71 (kept) | 59 issues (16 Critical) | (this commit) | 6.8M |
 
 ## Event log
@@ -57,6 +57,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
 | 2026-10-08 | Phase 1: all three scouts done; scout notes written. Owner term rulings Q1–Q4 recorded. |
+| 2026-10-09 | booking fix pass 4 done (lint 0, scope clean). Round 4 solver launched. |
 | 2026-10-09 | booking round 3: 0 critical / 3 major / 9 minor — not passed (quality scoring condition; invented Wi-Fi password writer; post-install customer app). Round 4 (last) after fix pass 4. |
 | 2026-10-09 | booking fix pass 3 done (lint 0, scope clean). Round 3 next. |
 | 2026-10-09 | booking round 2: 1 critical / 2 major / 7 minor — not passed (the payout 'install proof' is ISP renewal proof, documented in the recharge folder; install verification rules; refund status shown in chat). Majors fell 3→2: continue to round 3. Fix pass 3 sent. |

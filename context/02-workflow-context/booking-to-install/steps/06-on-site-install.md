@@ -31,6 +31,7 @@ sequenceDiagram
     participant BS as Booking service
     participant ACO as Asset Custody OS
     participant CB as Customer backend
+    participant RS as Netbox remote service
     TECH->>TAPP: Technician's app: take the selfie, then capture Aadhaar
     TAS->>TAS: Install task: ARRIVED_AT_SITE → INSTALLATION_IN_PROGRESS_PRE_FEE
     TAS->>TAS: Install task: INSTALLATION_IN_PROGRESS_PRE_FEE → FEE_COLLECTION_PENDING
@@ -51,8 +52,10 @@ sequenceDiagram
     BS->>CB: activate the first plan, no charge
     BS->>BS: Booking status: DEVICE_ALLOTED → NETBOX_CONFIGURED
     BS->>CAPP: Netbox ready message
+    BS->>RS: push the customer's network name and password, no acknowledgement
     CU->>CAPP: Customer app: name the Wi-Fi and set the password
-    Note over BS: the Handshake code is made; once the Netbox is linked, the 24-hour auto-verify starts (step 7)
+    BS->>RS: push name and password again, once the Netbox is linked
+    Note over BS: the Handshake code is made; the 24-hour auto-verify may start (step 7)
     TECH->>CU: Technician's app: show the recharge information
 ```
 
@@ -64,15 +67,19 @@ Actions:
    ([01-actions.md](../01-actions.md#customer)). The Technician collects no cash. The booking service records Booking
    payment status: BOOKING_AMOUNT_VERIFIED → INSTALLATION_PAYMENT_RECEIVED and tells TAS, which moves Install task:
    FEE_COLLECTION_PENDING → INSTALLATION_IN_PROGRESS_POST_FEE.
-3. The Technician sets up the Netbox: ISP account, Netbox and PPPoE ID, Wi-Fi password, optical power; the bind links
-   the Netbox to the connection. Then photos and the speed test: Install task: INSTALLATION_IN_PROGRESS_POST_FEE →
+3. The Technician sets up the Netbox: ISP account, Netbox and PPPoE ID, optical power; the bind links the Netbox to
+   the connection. The Technician sets no Wi-Fi name or password: TAS accepts a password field on this step but only
+   checks its length and keeps nothing, and the app joins the Netbox as an open network. Then photos and the speed test: Install task: INSTALLATION_IN_PROGRESS_POST_FEE →
    AWAITING_CUSTOMER_OTP.
 4. TAS asks the booking service to create the account. The booking service moves Booking status:
    INSTALLATION_ROHIT_ARRIVED → DEVICE_ALLOTED, then asks the customer backend for the first plan and moves
    DEVICE_ALLOTED → NETBOX_CONFIGURED. The first plan is the hand-off to `recharge-to-isp-renewal`.
-5. The customer names the Wi-Fi and sets the password; the booking service makes the Handshake code. The password
-   reaches the Netbox only once account creation has linked it (Booking install marker: BOOKING_CREATE_ACCOUNT →
-   BOOKING_CREATE_SIGNAL).
+5. The customer names the Wi-Fi and sets the password; the booking service makes the Handshake code. The customer's
+   name and password are the only Wi-Fi credentials. The booking service pushes them towards the Netbox, through a
+   remote service outside the snapshot, when the password is saved after account creation has linked the Netbox
+   (Booking install marker: BOOKING_CREATE_ACCOUNT → BOOKING_CREATE_SIGNAL), and again at first-plan activation. No
+   push is acknowledged, and the "Netbox ready" message goes out before the activation push and whatever its result
+  .
 6. The Technician shows the customer the recharge information (Technician's app only) → [step 7](07-handshake-and-completion.md).
 
 Business branches:

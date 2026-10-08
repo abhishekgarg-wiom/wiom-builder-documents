@@ -35,7 +35,7 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 | Actor | Interfaces | What they gain or lose |
 |---|---|---|
 | [Customer](01-actions.md#customer) | Customer app (payment, install-date page, chat, address, cancel, bill, Wi-Fi, rating); chat messages; IVR calls (legacy groups) | Gains internet and a first plan (free extra internet days for the deposit group); pays the booking fee (with the first plan for one group), then the deposit or the first plan on install day, by group; gets money back on cancel, less a charge on some paths, and loses the deposit on others |
-| [CSP owner](01-actions.md#csp-owner) | CSP app (full-page push, home feed, bell inbox, install detail, on-site steps, masked calls) | Gains a connection and the install payout; loses the booking, and gains a refusal record, on a decline or timeout |
+| [CSP owner](01-actions.md#csp-owner) | CSP app (full-page push, home feed, bell inbox, install detail, on-site steps, masked calls) | Gains a connection and the install payout; loses the booking on a decline or timeout. A decline adds a permanent refusal for that connection; a timeout adds none and does not count in Quality OS |
 | [Admin](01-actions.md#admin) (Manager, Manager Plus) | CSP app | None of its own: acts for the owner |
 | [Technician](01-actions.md#technician) | Technician's app | No per-install money record; the app shows fixed per-task copy |
 | [Wiom Ops user](01-actions.md#wiom-ops-user) | Wiom Hub (Booking Detail Search, Installation Journey, Booking Fee Config, Booking Refund Config, Attention Centre, message workflows, Supply Chain Tasks) | — |
@@ -93,7 +93,8 @@ flowchart LR
   BS -- "installed stage" --> IVR
   BS -- "refund requests" --> PAY
   TAS -- "new booking, reminders" --> ATT[Attention framework]
-  ATT -- "feed, pushes" --> CSPAPP
+  ATT -- "pushes, bell inbox" --> CSPAPP
+  GW -- "home feed, from TAS" --> CSPAPP
   HUB -- "booking search" --> BS
   HUB -- "installation journey" --> GW
   HUB -- "fee tables" --> POLY
@@ -231,12 +232,13 @@ No other workflow named below has a folder yet, except `netbox-recovery`; rows n
 | Shared | `install-execution-wizard`, `technician-job-execution` (install part), `fpn-overlay` | The on-site steps in both apps; the CSP app's full-page push | Install task (TAS) | 3, 5, 6, 7 |
 | Shared | `install-security-fee-payment` | The install-day payment: the customer security deposit, or the pay-at-install groups' first plan | Booking payment status (booking service); Install deposit (TAS) | 6 |
 | Shared | `install-decline-exit` | Decline, failure report, reroute and closure | Install task; Connection; Allocation | 3, 8 |
-| Out | `recharge-to-isp-renewal` | The first plan (paid at booking, paid on install day, or extra internet days, by group) activated at the speed test, whose recharge confirmation reaches Customer Access Entitlement OS before the access record exists and is dropped; the Customer access record created blocked at the Handshake with no entitlement end (ISS-BOOKING-54); the Renewal Validator's install gate. The recharge-information screen stays in this workflow | Plan (customer backend); recharge gate (Renewal Validator); Customer access (Customer Access Entitlement OS) | 6, 7 |
+| Out | `recharge-to-isp-renewal` | The first plan (paid at booking, paid on install day, or extra internet days, by group) activated at the speed test, and the after-install chat's plan-status answers, whose recharge confirmation reaches Customer Access Entitlement OS before the access record exists and is dropped; the Customer access record created blocked at the Handshake with no entitlement end (ISS-BOOKING-54); the Renewal Validator's install gate. The recharge-information screen stays in this workflow | Plan (customer backend); recharge gate (Renewal Validator); Customer access (Customer Access Entitlement OS) | 6, 7 |
 | Out | `recharge-to-isp-renewal` | For CSPs on the verification list, the install payout waits for a photo of the CSP's ISP renewal for this connection and a person's acceptance; no timer releases it | Install verification and Proof review (recharge automation); Install task verification (TAS copy) | 7 |
 | Out | `earnings` (no slug confirmed) | The install payout after that verification; the unread rating and optical-power check. The correction-debt defect (ISS-BOOKING-16) is shared with ISP renewal payouts | Compensation OS entry; Install verification (TAS) | 7 |
 | Out | `netbox-recovery` | The bound and deployed Netbox; the deposit amount copied to the customer record, refunded at exit; a bind that cancels a pickup | Netbox custody (Asset Custody OS); customer record (customer backend) | 6, 7 |
 | Out | Quality (no slug) | The install's final outcome and on-time flag, sent at the Handshake | Install outcome (Quality OS) | 7, 8 |
-| Out | Welcome journey (no slug) | Timed nudges at days 3, 7 and 25; the IVR welcome call | Customer backend timers; IVR | 7 |
+| Out | `service-task-to-resolution` | After install, "net not working" in chat starts the service-request intake, which raises a request in the tickets service; the chat's after-install view and its no-reply trap | Service request (tickets service) | 7 |
+| Out | Welcome journey (no slug) | Day-3, 7 and 25 events that send nothing today; a staff welcome-call list | Customer backend timers; IVR | 7 |
 
 ## 9. Unknowns, and where reality may differ
 

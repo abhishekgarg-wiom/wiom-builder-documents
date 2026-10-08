@@ -332,3 +332,14 @@ resources; `DA/` = `csp-os-yaml/services/csp-demand-allocation-service/src/main/
 - Call-request cancel button: `CustomerApp-KOTLIN/feature/chat/src/main/java/com/wiom/feature/chat/ui/CallRequestScreen.kt:136-167`; `ChatNavGraph.kt:1233-1241`.
 - Breach re-pick: `BookingStateIntentWorkflowMapping.java:216-239, 258-264`; `ChatViewModel.kt:1984-1988`; `SlotController.java:58-90`.
 - CSP proposal ignored on live bookings: `SlotService.java:798-865`.
+
+## Fix pass 4 (2026-10-09)
+
+- Quality OS counting: `csp-os-yaml/services/csp-quality-service/src/main/java/io/wiom/csp/quality/domain/service/InstallAttributionService.java:33-58`; `application/impl/InboundEventProcessingServiceImpl.java:620-645`; `src/main/resources/db/migration/V41__ref_install_attributable_reasons.sql:23-33`; timeout exit row `csp-demand-allocation-service/.../domain/model/CspExitType.java:34`; upstream cancel excluded `csp-quality-service/.../domain/model/InstallTerminalState.java:30-35`.
+- Feed source: `csp-gateway-service/src/main/java/in/wiom/gateway/feed/service/HomeFeedService.java:115-122, 354-382`; `csp-gateway-service/src/main/resources/application.yml:352-360`.
+- Task-cancelled senders and flag: `CandidateWorkflowServiceImpl.java:1840, 2016, 2300-2320, 2490`; `BookingInstallationEventBridge.java:340-357`; `csp-connection-lifecycle-service/.../InternalConnectionQueryController.java:62`.
+- Push overlays: `wiom-csp-app/app/src/main/java/com/wiom/csp/MainActivity.kt:799-869`; countdown `home_labels_hi_en.json:1786-1792`.
+- Wi-Fi credentials: `booking-service-java/src/main/java/com/wiom/service/impl/CreateSignalService.java:64-149`; `AccountService.java:89-127`; `CreatePlanService.java:66-83, 246, 307`; TAS `StepSubmissionServiceImpl.java:278-309`; `Technician-App/.../config/WifiHelper.kt:288-303`; speed test on the Netbox `Technician-App/.../config/SshSpeedTestRunner.kt:9`.
+- Auto-verify arming: `CreateSignalService.java:76-87, 133-141`; `QueueConsumerService.java:141`; `BookingService.java:2429`; `CreatePlanService.java:340-365`.
+- After-install chat: `CustomerApp-KOTLIN/app/.../AppViewModel.kt:335`; `ChatViewModel.kt:272, 516, 621, 705-712, 1143-1178, 2287-2400`; `booking-service-java/.../config/workflow/CustomerStateIntentWorkflowMapping.java:55, 76, 98`; `service/complaint/impl/ComplaintGateOrchestrationService.java`; `service/workflow/CustomerWorkflowRoutingService.java:173, 213-256`.
+- Welcome events: `customer-java/src/main/java/com/wiom/service/processor/CustomerEventT3Processor.java:81-87`; `CustomerEventT25Processor.java:57`; `CustomerEventT7Processor.java:115`; `ivr-service/.../CustomerInstallationUpdateListener.java:52`.

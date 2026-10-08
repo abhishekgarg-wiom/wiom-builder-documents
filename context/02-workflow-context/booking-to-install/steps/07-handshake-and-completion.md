@@ -156,8 +156,11 @@ Business branches:
   sends the CSP back to upload again. So the install payout is tied to the CSP's first ISP renewal, in
   `recharge-to-isp-renewal`. The CSP app shows the amount the CSP gateway
   sends. Correction debts are not deducted (ISS-BOOKING-16); the same handler books ISP renewal payouts.
-- **What the customer hears next.** A "Netbox ready" or connect message, welcome messages, timed nudges from the
-  customer backend at days 3, 7 and 25, and an IVR welcome call.
+- **What the customer hears next.** A "Netbox ready" or connect message and welcome messages. The customer backend
+  schedules day-3, day-7 and day-25 events, but the day-3 and day-25 sends are commented out and day 7 only uploads
+  usage data; nothing reaches the customer. The installed stage puts the customer on a staff list for an outbound
+  welcome call, also on a wrong code. The chat then switches to the after-install view
+  ([01-actions.md](../01-actions.md#customer)).
 - **Conditions** for each move: [02-lifecycles.md](../02-lifecycles.md#install-task).
 
 ## 4. Levers
