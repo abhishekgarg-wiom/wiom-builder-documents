@@ -46,7 +46,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 
 | Folder | State | Current or last agent (id) | Output | Last commit | Tokens so far |
 |---|---|---|---|---|---|
-| service-task-to-resolution | FIXED (checker) → R1 | Author a52850d64e6efbf62 (kept) | fix pass 1: 11 fixed, 1 partly; ISS-SERVICE-42 (Critical), 43 (High) | (this commit) | 1.6M |
+| service-task-to-resolution | R1 FAILED → FIXING pass 2 (running) | Author a52850d64e6efbf62 (resumed) | r1: 0/3/5 (`rounds/service-task-to-resolution/r1-grade.md`); fix message `prompts/fix2-service-task-to-resolution.md` | 44b6f34 | 2.3M |
 | booking-to-install | FIXING pass 1 (running) | Author a4ea6ee0ffec022b4 (resumed) | checker: 1 critical / 8 major / 15 minor; fix message `prompts/fix1-booking-to-install.md` | 555f487 | 0.9M |
 | recharge-to-isp-renewal | FIXED (checker) → R1 | Author a1208877676625f71 (kept) | fix pass 1: all major fixed; 24 of 25 leads fixed, 1 partly; ISS-48 (Critical), 49–53 | (this commit) | 1.4M |
 
@@ -57,6 +57,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
 | 2026-10-08 | Phase 1: all three scouts done; scout notes written. Owner term rulings Q1–Q4 recorded. |
+| 2026-10-08 | service round 1: 0 critical / 3 major / 5 minor — not passed (reopen not in the quality ledger; dormant verification path overstated; duplicate-partner-ticket diversion missing). Fix pass 2 sent. Recharge round 1 grader launched. |
 | 2026-10-08 | booking checker: 1/8/15; critical: main path is legacy — only I3, J3, J4, J5 groups are assigned to new bookings (orchestrator confirmed in the customer app); 20 of 23 Critical issues real as written; ISS-17, 19 → High. Fix pass 1 sent. |
 | 2026-10-08 | recharge fix pass 1 done: lint 0, scope clean. Round 1 next. |
 | 2026-10-08 | recharge checker: 1/6/18; all 12 Critical confirmed; new Critical: correction balance forgiven, not deducted (orchestrator confirmed in code; shared with booking ISS-16, logged I10). Fix pass 1 sent. Service round 1: problems written, solver running. |
