@@ -35,6 +35,7 @@ Hand-offs and shared records between the four workflow folders (netbox-recovery 
 | I5 | booking-to-install → recharge-to-isp-renewal | The first plan is created through the ordinary recharge path (`firstRecharge=true`); its days depend on the booking group | Plan (customer-java); Renewal Validator install seed | booking and recharge scouts |
 | I6 | recharge-to-isp-renewal ↔ netbox-recovery | Every plan creation runs `closeSecurityDeposit`; netbox-recovery documents Customer status and Customer access lifecycles that recharge also moves | Customer status (`wgStatus`); Customer access | recharge scout |
 | I7 | service-task-to-resolution ↔ recharge-to-isp-renewal | Gate A sends customers without an active plan to recharge; RECHARGE_EXPIRED subtypes; blocked-by-supply borders on service tasks | Plan; Customer access | service and recharge scouts |
+| I9 | service-task-to-resolution ↔ netbox-recovery | The Connection lifecycle's transition triggers differ between the two folders (deactivation complete; custody reconfirm): one folder is wrong. Settle in the cross-folder check (phase 5). | Connection | service checker |
 | I8 | Shifting (no folder) shares the service task pipeline (task family SHIFTING) | — | Service task; TAS candidate | service scout |
 
 ## Platform map (`/Users/dmw/Claude/wiom-platform-map/`)
