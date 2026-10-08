@@ -10,4 +10,5 @@ For `skills/product/workflow-context/`. Blocking bugs are fixed at once and mark
 | S4 | SKILL.md (step 3) | Many local clones lag GitHub (10 of 19 here). Scouting should compare local and remote heads (`git ls-remote`) and decide on `--fetch` with the owner up front. | Repo scout | open |
 | S5 | SKILL.md | Parallel runs: several folders at once need one shared snapshot, one run folder with a ledger, and evidence kept in the repo (not session scratch). Describe the parallel pattern and the resume protocol. | This run's design | open |
 | S6 | prompts/author.md | An author delegated reading to its own helper agents and wrote some facts "from their reports". Say helpers may find code, but the author must open the cited code itself before writing a claim, and mark anything unverified in its reply. | service author reply, phase 2 | open |
+| S7 | USING-WORKFLOW-CONTEXT.md, prompts/solver.md | Test solvers still read every step file instead of following the router (service round 1 read all 7). Either the router rows are too broad or the guide should say "read only the router's steps first; open another only for a named gap". | service r1 solver | open |
 
