@@ -474,3 +474,238 @@ As P1, plus steps 02 and 05 (router), and step 07 for compensation; Operational 
 extension, Turnaround time, TAT breach, §10 item 7.
 
 ---
+
+## P3 · Wiom Ops user: "swap failed, handed to Wiom" tasks pile up with no holder
+
+### Router used
+Row "Cases stuck with nobody working them after escalation or takeover" (core §5): actor Platform executor,
+lifecycles Service task and Assignment, steps 5 and 2. Second row "A Netbox swap stuck in progress, and the CSP
+cannot resolve": Swap mirror, Netbox swap, step 6. Upstream of step 5: step 3 (and its "CSP never hears of an
+escalation" row: Restore task, Restore urgency). Read 2, 3, 5, 6; step 4 for the outside closures that end these
+cases.
+
+**Actor note.** "Wiom Ops user" (Operational Terminology: manages CSPs and on-ground operations) is **not an actor
+in this folder**. The nearest are the Wiom CX user (Kapture) and the Platform executor (team UNKNOWN, owner ruling
+2026-10-08; core §2, 01-actions Platform executor). Wiom Hub has no service-task page (01-actions Wiom CX user).
+So "no record on my side" is literally true: there is no Wiom-side surface for these tasks.
+
+### Reporter's claims checked against the folder
+| Claim | Folder says | Verdict |
+|---|---|---|
+| "The CSP app told the customer the swap had failed" | The CSP app sends nothing to the customer; only the legacy system and customer backend message customers (01-actions Customer: Messages; core §3 map). No swap push or message exists (01-actions CSP owner: Pushes) | **Not the system.** If the customer heard it, a CSP/Technician said it in person or by phone |
+| "…and the task was being handed over to us" | A failed swap does **not** hand anything over: Netbox swap → FAILED, Swap mirror → FAILED, "the task stays open", back to step 3 **with the same CSP** (step 6 §1 exits; 02-lifecycles Swap mirror). The only "handover" wording in the apps is the card line "Platform takeover" or "Reassigned" ("given to someone else") on a **cancelled** restore task, shown while the drilldown banner reads "Issue resolved / Connection is back online", "though no other holder exists" (01-actions CSP owner: open the restore task; step 5 §3) | **False as a system fact; plausible as what the CSP read.** The CSP likely relayed a card line that misstates who holds the case |
+| "No record on my side that it was ever handed over" | Platform takeover creates an Assignment for the platform but no restore task and no Wiom Hub page; the service task reads ASSIGNED "as if someone holds it" (01-actions Platform executor). Kapture shows nothing of the service task (01-actions Wiom CX panel note) | **True** for every path |
+| "Sits open with nobody acting on it" | Several paths end exactly here (Q2) | **True** |
+| "A growing pile every week" | No folder data | To test (queries) |
+
+### Q1 · Where does it live?
+Three places, which the data must separate (Q9):
+1. **Step 6 → step 3 hand-back after a failed swap.** Netbox swap: REQUESTED → FAILED (remote swap fails, or
+   deactivation started) and Swap mirror: REQUESTED → FAILED; the service task stays ASSIGNED to the CSP and the
+   restore task stays live (step 6 §1; 02-lifecycles Swap mirror REQUESTED → FAILED "Clears the device pair").
+   Nobody is told (no swap push). Variant: **Asset Custody refusal** → no record, mirror stuck REQUESTED, swap
+   cannot restart; the apps offer Resolve again (step 6 §2 branch; 02-lifecycles Swap mirror "Stays in step by").
+2. **Step 5 tier 0 → auto-reassignment** (only if the task scheduler is on): Service task: ASSIGNED → ESCALATED;
+   Assignment: OPEN → REASSIGNED; Restore task → CANCELLED with no replacement; then ESCALATED → ASSIGNED to the
+   same executor with no open assignment (02-lifecycles Service task, Assignment). Actor: CSP owner sees
+   "Reassigned"/"Platform takeover" + "Issue resolved".
+3. **Step 5 platform takeover** (only with a live hand-off limit ≤ 2) or **step 2 system-anomaly intake**:
+   Assignment (new) → OPEN for the platform; no restore task; no surface. Actor: Platform executor.
+Records: Service task, Assignment (Support Resolution OS); Restore task (TAS); Swap mirror; Legacy service record
+(stays OPEN — what Wiom Ops/CX actually see as "open").
+
+### Q2 · Why does it happen?
+1. **A swap failure is silent and keeps the task with the CSP.** No push, no card change for a swap (01-actions CSP
+   owner: Pushes). The CSP, having told the customer "Wiom will take over" (or believing it), stops; the system
+   still thinks the CSP holds it.
+2. **Tier 0 fires on every unresolved task if the scheduler runs** — because TAS never sends first response
+   (step 3 §3, "only TAS's outbox listener for it is missing"; core §7.4). A failed swap means the task is still
+   unresolved at the first-response window, so it escalates, the CSP's card is cancelled, and **"auto-reassignment
+   names no executor"** (step 5 §3). The ladder then hands the case back to the same CSP with no open assignment
+   and no card (code-default limit 3) — or to the platform, with no surface (limit ≤ 2).
+3. **The app mislabels the outcome**: a cancelled task shows "Issue resolved" with "Platform takeover"/"Reassigned"
+   on the card (01-actions CSP owner) — so the CSP, told the task has been "given to someone else", rightly stops,
+   and tells the customer it went to Wiom.
+4. **Nobody on the Wiom side has a surface**: Platform executor has none; Wiom Hub has no service-task page;
+   Kapture shows none of the CSP-side state (01-actions Platform executor, Wiom CX user).
+5. **The only exits are outside events**: Kapture closure (via the newer record service, UNKNOWN), connection
+   deactivated, or a reopen (core §4 diagram: ORPH/PLAT -.-> S4). Hence "a pile".
+6. **The deactivation-mid-swap variant** (step 6 §2 branch): swap FAILED, old Netbox → CUSTOMER_RECOVERY_PENDING,
+   but "service tasks do not move" at deactivation start (02-lifecycles Connection ACTIVE, PAUSED →
+   PENDING_DEACTIVATION) and DEACTIVATED is often not reached through the connection (02-lifecycles Connection
+   row: most custody reconfirms "name none") — so the task can stay ASSIGNED indefinitely.
+7. Whether reason 2/3 runs at all depends on **whether the task scheduler is on in prod** (core §9 first unknown;
+   step 5 §1 "if nothing overrides that, this step does not happen"). If it is off, reason 1 and 6 explain the pile
+   alone and the "handed over" story is the CSP's assumption after a silent failure.
+
+### Q3 · What can change, and what can't?
+- **CSP OS (12 §11 binds):** turns on **S1 "Never left looking small"** (the CSP told the customer something
+  false because the app said so) and **E3 "Less to keep track of"**; gate test 4 Standing. P8: the CSP sees its
+  own work — including that a task is still theirs.
+- **Customer OS (11 §9 binds):** **C3 "States say what is true now"** — "ASSIGNED as if someone holds it" and
+  "Issue resolved" on a cancelled task both fail it; **C1 one fact, one owner** — who holds the case must have one
+  owner. Settled: "Extend the case… indefinite cases become holding pens" (11 §7) and "This case needs something
+  outside the toolkit — escalate for a toolkit review, or close it cleanly as unresolvable".
+- **Systems thinking (10 "the one that governs"):** Ops "quietly picking them up" is repeated manual effort = a
+  missing loop; the fix is the loop, not staffing (tradeoff 9, automation over headcount; company context §4
+  Operational).
+- **Can't decide here:** who works a platform task (owner ruling UNKNOWN, core §9) — a person decides.
+
+### Q4 · What else moves if I change it?
+- **Escalation ladder** (Support Resolution OS): changing reassignment/takeover changes the Assignment lifecycle and
+  TAS's cancellation behaviour (02-lifecycles Assignment; Restore task → CANCELLED row).
+- **Quality OS:** breach signal is sent only "if still open with a CSP executor" (step 5 §3); platform-executor tasks
+  are excluded from timeliness and long-open (Measures and clocks). Keeping a task with the CSP keeps it in the
+  CSP's quality; moving it to the platform removes it. Cross-workflow (quality-compliance-ladder), unchecked.
+- **TAS cards and pushes** shared with task-delegation, threshold-attention-ladder, attention-ack (core §8 Shared
+  row) — card-line wording changes touch them. Unchecked.
+- **Swap failure** handling touches netbox-recovery for the deactivation variant (core §8). Unchecked.
+- **Legacy record / Kapture:** no link today; a Wiom-side list would need to read Support Resolution OS, not Kapture.
+
+### Q5 · What's already broken or unknown nearby?
+- Hazards: **ISS-SERVICE-02** (timer routes accept any caller; must not depend on escalation timers being genuine,
+  step 5 §6); **ISS-SERVICE-42** (custody wrong after a failed post-provisional swap; must not read custody as
+  truth, step 6 §6); **ISS-SERVICE-05** (swap steps check no ownership); **ISS-SERVICE-04** (late commit re-resolves
+  closed tasks — a "stuck" task can suddenly resolve).
+- Unknowns: task scheduler on/off and live limits (core §9); who works platform tasks (core §9); whether the newer
+  record service carries Kapture closures (core §9); swap flag prod value (step 6 §7); whether the remote router
+  service reverses a mapping after failure (step 6 §7).
+- **How the recommendation avoids them:** it doesn't rely on the ladder's timers being genuine (it removes the
+  no-holder outcome rather than building on it, -02); it reads the swap's FAILED state from Asset Custody's event,
+  not custody (-42); it lists by "has a live holder", derived from service task + restore task + assignment, and
+  re-evaluates on every event so a late commit (-04) simply drops the task from the list.
+
+### Q10 · Is this the right place to intervene?
+- The pile shows on the Wiom side, but it **starts at two upstream points**: the silent swap failure (step 6) and
+  the ladder that cancels the CSP's work and names nobody (step 5), both made worse by the missing first-response
+  event (step 3). Giving Ops a queue alone (intervening where it shows) would make Ops the permanent catch-basin
+  for a loop that keeps feeding it (11 §8 "Caseload is climbing — something upstream is producing them").
+- **Removing a step** works: tier 0's auto-reassignment-to-nobody does nothing useful (it "names no executor; the
+  only effect is cancelling the CSP's restore task", step 5 §3). Removing it — and wiring first response — ends one
+  source of the pile.
+- Leverage (10 §2): "nobody reacts to something plainly visible" → **Information flows** (CSP told the truth;
+  Ops sees holderless tasks); "Everyone follows the rules and the outcome is still wrong" → **Rules** (no case may
+  be left without a holder); **Balancing loops** (a check that catches holderless cases).
+
+### Options
+| # | Option | Kind | What changes | Weakness |
+|---|---|---|---|---|
+| A | **Ops queue for holderless tasks** | Different place (Wiom side) | A Wiom-side list of open service tasks with no live restore task or a platform executor | Ops absorbs the pile manually; upstream keeps producing it (10 "governs"; tradeoff 9) |
+| B | **Tell the truth on swap failure** | Information at step 6 | On Netbox swap FAILED (or a stuck REQUESTED), the CSP/Technician sees and is pushed *"Swap did not go through — this task is still yours"*; nothing implies a handover | Fixes path 1 only |
+| C | **Remove "reassign to nobody"** | Removes a step (step 5) | Tier 0 no longer cancels the CSP's card unless a new holder with a surface is named; wire TAS's first-response event (both ends built, step 3 §3); fix the card line so a cancelled task never reads "resolved" | Only matters if the scheduler is on |
+| D | **One live holder, always (recommended)** | Rule + loop, combining B, C and a thin A | Invariant: every open service task has exactly one live holder who can see it | Needs a person to name the platform holder |
+
+### Recommendation: D — "every open case has one holder who can see it"
+1. **Rule (the invariant):** an open service task (ASSIGNED/ESCALATED) must always have exactly one live holder
+   with a work surface — the CSP (a live restore task) or a named Wiom team (a Wiom-side task list). Any transition
+   that would leave it with neither is not allowed. (C1, C3.)
+2. **At swap failure (step 6):** the task stays with the CSP — as today — but the CSP and Technician are **told**
+   so, by screen and push: *"The swap did not go through. This task is still with you. Resolve it or start a new
+   swap."* The stuck-REQUESTED case (Asset Custody refusal) says the same. No app text may suggest Wiom has taken
+   it. (S1, B.)
+3. **At tier 0 (step 5), if the scheduler runs:** the auto-reassignment that names nobody is **removed** — the
+   escalation can mark the task and notify the CSP, but must not cancel the card unless a new holder exists; TAS's
+   first-response event is wired so tier 0 fires only on real non-response (C).
+4. **Platform takeover / system anomaly:** allowed only once a named Wiom team has a surface; until the owner names
+   it, takeover is switched off (hand-off limit kept above the reachable count, as at code default) and
+   system-anomaly tasks go to that team's list. **Who** is a person's decision (core §9).
+5. **Balancing loop / Wiom-side visibility (thin A):** a Wiom Ops list shows only cases that break the invariant
+   (should be ~zero) plus platform-held cases — so Ops sees exceptions, not a backlog. For the existing pile: each
+   case gets a one-time decision by rule, not by person — **if the restore task is live, it is the CSP's** (tell
+   them); **if cancelled with the service task ASSIGNED, restore it to the CSP with a fresh deadline and tell the
+   CSP and the customer**; deactivated connections close as unresolvable (step 4).
+6. **Customer:** the customer is told who holds their case when it changes hands (core §7.10 gap), so a CSP's
+   verbal "Wiom will take it" is never the only message.
+
+**Q7 · Total cost and shifted burden.** Build: swap-failure push and copy (small); removing reassign-to-nobody and
+wiring first response (small-to-moderate; both ends exist, step 3 §3); card-line fix (small); a Wiom-side exception
+list reading Support Resolution OS (moderate; Wiom Hub has no service-task page); a one-time sweep of the existing
+pile (rule-driven). Running: automated; Ops handles only true exceptions. **Shifted burden:** back to the CSP for
+cases they were wrongly told were taken away — they will see more open tasks and quality exposure on them (fair:
+the fault is theirs to fix, P4), so the restored tasks need a fresh deadline rather than a back-dated breach, or
+the CSP is charged for the app's mislabel. Ops stops "quietly picking up" cases.
+
+**Q8 · Outside the normal path, and who handles it.**
+- *Customer gave up and churned / connection deactivated* → unresolvable via Connection Lifecycle OS where
+  DEACTIVATED is reached; where it isn't (custody reconfirm names no connection), the exception list shows it and a
+  rule closes it.
+- *CSP did fix it but never tapped Resolve* (told it was Wiom's) → restored task; CSP resolves; customer confirms or
+  reopens.
+- *Deactivation mid-swap* (ISS-SERVICE-42) → task stays with CSP until DEACTIVATED; Ops list flags the custody
+  mismatch for netbox-recovery, not this workflow.
+- *Late swap commit* re-resolves (ISS-SERVICE-04) → drops from the list automatically.
+- *Customer reopens* → new linked task (step 7) — must not double-list.
+- *CSP exiting* (core §8: exiting CSP gets no restore task; in-memory list) → intake creates no card: another
+  holderless source; the invariant catches it — a person decides the holder.
+
+### Known and assumed (Q9)
+- **Known:** swap failure doesn't hand over; no swap push; the card mislabels cancelled tasks; the platform has no
+  surface; tier 0 fires on any unresolved task when the scheduler runs.
+- **Assumed — the one that could overturn D's emphasis:** *which source dominates the pile.* If the task scheduler
+  is **off** in prod, paths 2–3 contribute nothing, and the pile is silent swap failures (path 1) plus
+  deactivation-mid-swap (path 6): then B is most of the fix and the ladder changes are hygiene. If it is **on**,
+  tier-0 cancellation is likely the main source and C is the core. The design (D) holds either way; the order of
+  work changes.
+- **Data queries:**
+  1. Parameter Store: `AWS_SCHEDULER_ENABLED` for Support Resolution OS in prod; live first-response window (`P_SR_RESPONSE_WINDOW`), hand-off window and
+     hand-off limit (identifiers from the folder terminology; the limit's key is not named there).
+  2. Open service tasks (ASSIGNED/ESCALATED) older than their deadline, by: restore task state (live / CANCELLED /
+     none), executor (CSP / platform), escalation tier, swap mirror state (FAILED / REQUESTED / none), weekly — the
+     size and composition of the pile (15 E3 mix before behaviour).
+  3. Of those: Netbox swap records with FAILED, and failure cause (remote swap fail vs deactivation started); swap
+     mirrors stuck REQUESTED with no Asset Custody record.
+  4. Assignments in REASSIGNED with no OPEN assignment; platform assignments OPEN.
+  5. Legacy records still OPEN for these customers, and Kapture/helpline contacts since the swap.
+  6. Connection state for these tasks (PENDING_DEACTIVATION with no DEACTIVATED).
+- **How we'd know it worked (Q6):** count of open service tasks with no live holder → near zero and stays there;
+  time-to-resolution for tasks with a failed swap falls; customer re-contacts on these cases fall; Ops manual pickups
+  fall.
+
+### Questions for a person
+1. Which Wiom team holds platform tasks (core §9, owner ruling UNKNOWN), and what surface do they get?
+2. For the existing pile: fresh deadline for the CSP, or move to that Wiom team? (Must not back-date breaches the
+   app's mislabel caused.)
+3. Should the customer be told on every holder change? (New customer message from Support Resolution OS.)
+
+### What the implementation stage must confirm in code
+- The swap-failure screen text in both apps (the folder does not record what it says — it may itself say
+  "handed over"); scheduler setting; first-response outbox wiring; card-line mapping for CANCELLED; whether TAS can
+  re-create a restore task for an existing service task (TAS refuses a live duplicate, 02-lifecycles Restore task
+  (new) row).
+
+### FACTS RELIED ON (P3)
+| Fact | Source |
+|---|---|
+| Failed swap → task stays open, back to step 3 with the CSP | step 6 §1; 02-lifecycles Swap mirror REQUESTED → FAILED |
+| Asset Custody refusal → mirror stuck REQUESTED, swap can't restart, apps offer Resolve | step 6 §2 branch; 02-lifecycles Swap mirror |
+| No push for escalation, breach, reassignment, takeover, cancellation or swap | 01-actions CSP owner: Pushes; step 5 §3 |
+| Cancelled task shows "Issue resolved" with card line "Platform takeover"/"Reassigned" though nobody else holds it | 01-actions CSP owner: open the restore task; step 5 §3 |
+| CSP app sends nothing to the customer | 01-actions Customer: Messages; core §3 |
+| Tier 0 fires on any task not resolved in the window (first response never reaches SR) | step 3 §3; step 5 §3; core §7.4 |
+| Auto-reassignment names no executor, cancels the card | step 5 §3; 02-lifecycles Assignment, Restore task |
+| With code-default limit 3 no takeover; takeover needs ≤ 2 | step 5 §3; 02-lifecycles Service task ESCALATED → ASSIGNED |
+| Task scheduler off in prod config; Parameter Store may override | step 5 §1, §4; core §9 |
+| Platform executor: no interface; TAS creates no restore task; service task reads ASSIGNED | 01-actions Platform executor; step 2 §1 |
+| Wiom Hub has no service-task page; Kapture shows no CSP-side state | 01-actions Wiom CX user |
+| Deactivation start fails a live swap; service tasks don't move until DEACTIVATED; most reconfirms name no connection | 02-lifecycles Connection; Netbox custody; step 6 §2 |
+| Exits only via Kapture closure, deactivation or reopen | core §4 journey |
+| Breach signal only with a CSP executor; platform tasks excluded from timeliness/long-open | step 5 §3; 02-lifecycles Measures and clocks |
+| Exiting CSP gets no restore task (in-memory list) | core §8; 02-lifecycles Restore task (new) row |
+
+### Files read (P3)
+As P1 and P2; for P3 specifically steps 02, 03, 05, 06 (and 04 for exits); 01-actions Platform executor and Wiom CX
+user; Operational Terminology row "Wiom Ops user".
+
+---
+
+## All files read (whole run)
+- `context/02-workflow-context/USING-WORKFLOW-CONTEXT.md`
+- `service-task-to-resolution/00-core.md` (full), `01-actions.md` (full), `02-lifecycles.md` (all sections except
+  Chat session and Calling code), `steps/02`–`07` (full; step 01 not opened — no router row for these problems
+  pointed at it and no gap needed it), `SERVICE-TASK-TO-RESOLUTION-TERMINOLOGY.md` (grep only)
+- `00-global-context/00-Wiom-Company-Context.md`, `02-Wiom-Strategic-Tradeoffs.md`, `Wiom-Operational-Terminology.md`
+  (grep only)
+- `01-solution-context/10-Wiom-Systems-Thinking.md`, `11-Wiom-Customer-OS-Principles-WIP.md`,
+  `12-Wiom-CSP-OS-Principles-WIP.md`, `13-CSP-Persona.md`, `14-Customer-Persona.md`, `15-Wiom-Evidence-Principles-WIP.md`
+- `03-interdependence-context/README.md` (not built)
+- Never opened: the folder's `_maintainer/`, any code, any other repo.
