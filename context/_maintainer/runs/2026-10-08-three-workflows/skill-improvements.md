@@ -1,0 +1,11 @@
+# Skill improvements found during the run
+
+For `skills/product/workflow-context/`. Blocking bugs are fixed at once and marked so; the rest are applied in phase 6.
+
+| # | File | Improvement | Why / evidence | Status |
+|---|---|---|---|---|
+| S1 | SKILL.md (step 2.4) | The CSP app's production build runs from `master`; `development` is ahead. Make the branch a per-run choice the owner makes, and record it in provenance. | Repo scout found `release-build.yml` triggers on `master`; owner chose `development` for this run | open |
+| S2 | SKILL.md (step 1), TEMPLATE.md | A folder can span several inventory slugs (these three each cover 4–10). Say so; the folder's core lists the slugs it covers, and its slug can be a journey name rather than an inventory slug. | Owner named journey-level folders | open |
+| S3 | SKILL.md (step 2.6) | The issue prefix rule ("the slug's first word") gives SERVICE, BOOKING, RECHARGE here; fine, but say the prefix must be unique across folders. | Run setup | open |
+| S4 | SKILL.md (step 3) | Many local clones lag GitHub (10 of 19 here). Scouting should compare local and remote heads (`git ls-remote`) and decide on `--fetch` with the owner up front. | Repo scout | open |
+| S5 | SKILL.md | Parallel runs: several folders at once need one shared snapshot, one run folder with a ledger, and evidence kept in the repo (not session scratch). Describe the parallel pattern and the resume protocol. | This run's design | open |

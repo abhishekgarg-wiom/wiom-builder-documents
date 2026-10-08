@@ -1,0 +1,24 @@
+# name|path|sha — pinned 2026-10-08 after `snapshot.sh --fetch`; deployed branch in the trailing comment
+csp-os-yaml|/Users/dmw/Claude/csp-os-yaml|15ca74fcf
+booking-service-java|/Users/dmw/Claude/booking-service-java|0d7b57e63
+CustomerApp-KOTLIN|/Users/dmw/Claude/CustomerApp-KOTLIN|57883948b
+wiom-csp-app|/Users/dmw/Claude/wiom-csp-app-apr09|7c2a78e3f
+customer-java|/Users/dmw/Claude/.wiom-map-repos/customer-java|609ac097e
+payments-service|/Users/dmw/Claude/.wiom-map-repos/payments-service|6fdd43387
+polygon|/Users/dmw/Claude/.wiom-map-repos/polygon|fafe8370f
+partner-slot|/Users/dmw/Claude/.wiom-map-repos/partner-slot|c525cef31
+customer-profile-service|/Users/dmw/Claude/.wiom-map-repos/customer-profile-service|a4643b840
+customer-offer-service|/Users/dmw/Claude/.wiom-map-repos/customer-offer-service|e8a302731
+ivr-service|/Users/dmw/Claude/.wiom-map-repos/ivr-service|22187a196
+message-orchestrator-service|/Users/dmw/Claude/.wiom-map-repos/message-orchestrator-service|630c1cad1
+msg-intent-classifier|/Users/dmw/Claude/.wiom-map-repos/msg-intent-classifier|bb3ae6247
+router-outage-detection|/Users/dmw/Claude/.wiom-map-repos/router-outage-detection|e3c124982
+tickets-service-net|/Users/dmw/Claude/.wiom-map-repos/tickets-service-net|abd00372c
+Technician-App|/Users/dmw/Claude/.wiom-map-repos/Technician-App|da3d45530
+wiom-hub|/Users/dmw/Claude/.wiom-map-repos/wiom-hub|3b7a4ec84
+csp-attention-framework-service|/Users/dmw/Claude/.wiom-map-repos/csp-attention-framework-service|f6a317ffa
+inventory-service|/Users/dmw/Claude/.wiom-map-repos/inventory-service|bc0b020c9
+genie-serviceability|/Users/dmw/Claude/.wiom-map-repos/genie-serviceability|577eac05f
+installation|/Users/dmw/Claude/.wiom-map-repos/installation|ddc5a2170
+data-usage-aggregator|/Users/dmw/Claude/.wiom-map-repos/data-usage-aggregator|cab4a51cb
+# branches: all origin/main except wiom-csp-app = origin/development (owner ruling)
