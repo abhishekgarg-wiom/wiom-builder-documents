@@ -60,3 +60,9 @@ Added a direct file-reading-agent starter, four-pillar mandate, output/review st
 Local package/link/fingerprint checks passed; all 15 helper tests passed; legacy doctor passed for 43 sources; diff whitespace checks passed. Author inspection confirmed the reminder fixture distinguishes observed equipment notes from a proven cause and does not select an intervention. This is an authored example and instruction review, not an actual agent investigation.
 
 Behavioural changes make AP1/AP2/AP5 and the new package cases relevant: accessible facts must be investigated, per-field approvals remain unnecessary, and the explicit owner-authorised submission gate must be recognised on resume. Fresh-agent runs, independent evaluation and real-user application testing have NOT been performed; no behavioural PASS is claimed. Supported application and private review location still need operational agreement.
+
+## Consolidated verification fixes — 8 October 2026
+
+Named all four pillars with optionality explicit; clarified persona/decision routing and Git ignore limits. Added a ninth designer-usefulness case and synthetic input packets/operator instructions for all cases. Designer replay excludes original conversation and evaluator answers; author or approver judges fidelity. New questions and evidence-based challenges are permitted. Failures route through the existing diagnosis convention and REVIEW.md metrics; no parallel scoring or mandatory user process added.
+
+Documentation and local checks only: no fresh-agent case, human-graded replay or real-user trial performed in this update. These are handed to Mukul for execution and evidence recording. Package completion does not establish dependable operation.

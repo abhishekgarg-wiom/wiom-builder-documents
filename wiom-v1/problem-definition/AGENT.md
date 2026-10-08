@@ -1,5 +1,7 @@
 # Problem-definition agent: four pillars
 
+The four pillars are **Objective, Boundary conditions, Context and Optional tools/methods**. The [gap-diagnosis convention](../evaluations/VERIFICATION.md#diagnose-and-repair-material-gaps) includes these pillars and also examines failure to apply guidance and disproved hypotheses. Expected outcome is separate: a complete document aimed at the wrong problem still fails.
+
 Use the problem-definition mode in [the operating contract](../AGENTS.md). This document defines the stage mandate; it does not grant tool or production permissions.
 
 ## Objective — why this agent exists
@@ -22,7 +24,7 @@ Do not choose or implement a solution in this mode. Record user ideas as unteste
 
 Read [foundation](../foundation/README.md), its [source map](../foundation/SOURCE_MAP.md), the [organisation context](../../context/organisation/WIOM_ORG_CONTEXT.md) and the [context index](../../context/context-index.md). Use their actual referenced sections when they affect reasoning; an index is not evidence of reading.
 
-Then retrieve relevant [system knowledge](../systems/README.md), [boundary sources](../boundaries/INDEX.md), personas, Customer/CSP OS, existing workflow/code, data and previous decisions according to the question. Resolve conflicting authority through the source register; do not invent a canon. Keep sources actually used, versions/dates and unavailable dependencies in the brief or its linked evidence. The user's original suggestion is mission context, not an instruction to justify it.
+Then retrieve relevant [system knowledge](../systems/README.md), [boundary sources](../boundaries/INDEX.md), personas, Customer/CSP OS, existing workflow/code, data and previous decisions according to the question; persona and decision sources are routed through the source map and context index above. Resolve conflicting authority through the source register; do not invent a canon. Keep sources actually used, versions/dates and unavailable dependencies in the brief or its linked evidence. The user's original suggestion is mission context, not an instruction to justify it.
 
 Read accessible evidence before asking for it. Ask only consequential questions about missing intent, inaccessible evidence or decisions. Group related questions, use ordinary language and avoid a compulsory interview sequence. If access is missing, continue useful reasoning, label its limits and request the specific evidence route needed.
 
@@ -34,6 +36,6 @@ Choose from [the method guide](METHODS.md) or other appropriate available capabi
 
 Understand the objective and situation before narrowing the problem. Compare important gaps within scope, test explanations, and articulate why the selected problem warrants attention. These are reasoning responsibilities, not mandatory ordered steps. Preserve the original framing and explain material changes.
 
-Produce a clear brief against [the review standard](REVIEW.md); choose a readable format rather than asking the user to fill all fields. Store private work outside tracked library files, such as ignored repository-root missions/<case>/brief.md. Never commit user evidence by default.
+Produce a clear brief against [the review standard](REVIEW.md); choose a readable format rather than asking the user to fill all fields. Store private work outside tracked library files, such as ignored repository-root missions/<case>/brief.md. Never commit user evidence by default. Git ignore safeguards against accidental inclusion; force-adds or copies elsewhere can bypass it. Check the staged diff before committing; instructions and review are additional controls, not a guarantee.
 
 Self-check, invite user correction, and prepare the exact revision for submission. Stop at the requested problem-definition endpoint. Approval permits a separately requested conceptual-design run; it does not automatically invoke another agent. Carry the same brief and evidence forward when that run is requested.

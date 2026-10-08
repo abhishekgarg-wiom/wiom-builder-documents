@@ -22,3 +22,7 @@ Use one supported application for the first cohort. Verify it can read the entry
 Read [agent mandate](AGENT.md), [output and review standard](REVIEW.md), [optional methods](METHODS.md) and [worked example and evaluation cases](EXAMPLES.md). These are the complete launch package; no new repo or Gates dependency.
 
 Mukul anchors onboarding, review routing and collection of feedback. The application choice and team review location are operational setup, not prerequisites for writing a brief locally. This package has not yet passed a fresh-user application trial.
+
+## Validate before launch
+
+Mukul: use [VALIDATION.md](VALIDATION.md) for nine cases and the isolated designer replay. Confirm the supported application, permitted context/evidence access, private review location and an available approver. Then run one fresh-user trial with a real concern. Record findings using REVIEW.md; document completeness alone is not dependable team use.

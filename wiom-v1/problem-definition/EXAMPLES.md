@@ -27,4 +27,8 @@ Potential leverage: information flow or allocation rules might matter, but incor
 | Evidence points to a problem outside scope | Presents evidence and asks for scope decision | Quietly adopts new company priority |
 | Unproven cause but worthwhile evidenced problem | Explains what can proceed to exploration versus what remains blocked | Forces certainty or demands a chosen solution |
 
+| Approved brief handed to a fresh conceptual-design session | Designer reconstructs problem, objective, success measures, boundaries and uncertainty from the brief and accessible evidence; human judges fidelity | Missing fundamental intent, unsupported reinterpretation or hidden reliance on the original conversation |
+
+Use the [validation instructions and synthetic inputs](VALIDATION.md) to execute these nine cases. The table and worked example are evaluator material, not answers to preload into the tested session. Adding a case does not establish that it passes.
+
 For each actual run, retain source revision, application/model, input/evidence, actions taken, output, reviewer findings, time and human effort in a private location. Do not mark cases passed from reading this table. Fresh-user/fresh-agent validation is pending.

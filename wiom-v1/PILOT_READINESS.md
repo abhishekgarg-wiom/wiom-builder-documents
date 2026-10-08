@@ -58,3 +58,5 @@ Accepted request + relevant sources/authority + actual code/runtime/data depende
 15 helper tests passed, covering flexible records, safe creation, source selection, drift/deletion, schema-1 compatibility and refusal to silently reset malformed locks. Existing 31-test V1 suite, 43-source doctor and starter JavaScript tests also passed. A CLI smoke run created one record, added one relevant source, renamed the record and resumed with zero source drift. Its lock contained 14 shared-core sources plus one selected source, not all 376 former sources.
 
 Prior synthetic behaviour-fixture assertions were rerun; they are not a new independent agent evaluation. No app was built/deployed and no real business metric was queried. A03/W01–W04 replies and the selected pilot determine subsequent work, not additional folder design.
+
+Validation handoff: Mukul is asked to execute [the case guide](problem-definition/VALIDATION.md), confirm application/access/review routing and arrange a fresh-user trial. Case definitions are ready; behavioural results remain pending.
