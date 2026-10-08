@@ -36,6 +36,7 @@ Hand-offs and shared records between the four workflow folders (netbox-recovery 
 | I6 | recharge-to-isp-renewal ↔ netbox-recovery | Every plan creation runs `closeSecurityDeposit`; netbox-recovery documents Customer status and Customer access lifecycles that recharge also moves | Customer status (`wgStatus`); Customer access | recharge scout |
 | I7 | service-task-to-resolution ↔ recharge-to-isp-renewal | Gate A sends customers without an active plan to recharge; RECHARGE_EXPIRED subtypes; blocked-by-supply borders on service tasks | Plan; Customer access | service and recharge scouts |
 | I9 | service-task-to-resolution ↔ netbox-recovery | The Connection lifecycle's transition triggers differ between the two folders (deactivation complete; custody reconfirm): one folder is wrong. Settle in the cross-folder check (phase 5). | Connection | service checker |
+| I10 | recharge-to-isp-renewal ↔ booking-to-install (and earnings) | One Compensation OS defect seen from two folders: each base payout is credited in full and the CSP's negative correction balance is moved toward zero without being deducted (`CompensationEventProcessingServiceImpl.java:100-121,177`; orchestrator confirmed). booking has it as ISS-BOOKING-16; recharge to add. Interdependence context should hold it once. | Entitlement ledger; correction balance (Compensation OS) | recharge checker |
 | I8 | Shifting (no folder) shares the service task pipeline (task family SHIFTING) | — | Service task; TAS candidate | service scout |
 
 ## Platform map (`/Users/dmw/Claude/wiom-platform-map/`)
