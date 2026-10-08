@@ -30,7 +30,7 @@ the field.
      and what else moves with it);
    - **2–3 workflow steps**, plus the step upstream of the one where the problem shows. Start each with its
      sequence diagram.
-   Say which parts you read.
+   Read only those first; don't read every step. Say which parts you read.
 3. **States are exact code values** (CUSTOMER_RECOVERY_PENDING, PROOF_SUBMITTED), written with their lifecycle
    (`Netbox custody: LOST`). Follow a reference (`Lifecycle: FROM → TO`, `Interface: action`) to its row for the
    condition, the trigger and what else moves.

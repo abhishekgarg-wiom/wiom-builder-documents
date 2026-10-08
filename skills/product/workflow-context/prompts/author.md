@@ -41,6 +41,16 @@ All paths below are absolute.
 - Read each client app at information-flow level: what each actor sees or hears and when, what they can do in
   each state, and where that differs from what the server knows. Don't infer what an app shows from what the
   server sends; read the app.
+- **Check every promise an app makes.** For each action row, open the screen code: every button's handler, whether
+  a dialog can be dismissed, which success and status screens still exist, when a screen stops polling. Read the
+  apps' label files (strings, label JSON) and Wiom Hub's screens for each message an actor sees about this
+  workflow, and check each one against what the server does ("escalated", "refund done", "renewed"). A promise the
+  server doesn't keep is a fact for `01-actions.md`, and a defect. In testing, nearly every failing lead was here.
+- **Follow what new cases do today.** Where an A/B experiment or remote config picks the path, the main path is the
+  one new cases are assigned now (read the assignment code and its defaults); older paths are marked branches; the
+  production split is an unknown.
+- **Open the code yourself.** Helper agents may find files for you, but open each cited line before you write a
+  claim on it. List in your reply anything you wrote without reading the code.
 - **Inclusion test:** a fact goes in only if it changes the conceptual design. Exceptions, failure handling, abuse,
   half-done states, effort and cost, and field-level detail stay out (detail you find goes to
   `_maintainer/builder-notes.md`). Business branches (normal ways a case leaves the main path) stay in.
@@ -64,7 +74,9 @@ All paths below are absolute.
   failing leads when this format was first tested.
 - **Diagrams are claims:** every message, state and branch must match the code.
 - **Defects:** every defect goes to `_maintainer/issues-register.md` with a severity. Only Critical ones (trust or
-  permission gaps, money paid wrongly or twice, corrupted records) appear in the folder, as design hazards.
+  permission gaps, money paid wrongly or twice, corrupted records) appear in the folder, as design hazards. A
+  Critical defect another folder owns, which bites in this workflow, is cited by that folder's id
+  (`ISS-BOOKING-09`) without a copy in this register.
 - Keep `_maintainer/sources.md` current: each claim, state value, transition and diagram message you write or
   change → `repo/path:line`. For each lifecycle, cite where the status field and its values are defined.
 
@@ -85,6 +97,8 @@ You may create or edit ONLY these, inside `{{FOLDER}}`: `00-core.md`, `01-action
 other file anywhere: not the skill, not any PLAN or SPEC file, not `context-index.md`, not
 `_maintainer/provenance.md`. Plans, logs and records belong to me. If something outside your scope needs
 changing, say so in your reply.
+
+Leave no helper agents running when you reply.
 
 ## Reply with
 What you wrote or changed (brief, per file), word counts, the final lint line, the facts you were least sure of,

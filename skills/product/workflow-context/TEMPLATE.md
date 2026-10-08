@@ -92,7 +92,9 @@ sections, in this order:
    main path, and where it rejoins or ends). No table: steps hold their own entry, exit and decision points.
    *(Q1, Q10)*
 5. **Problem router:** `If the problem is about… | Actor section | Lifecycle | Read steps`. 10–20 rows, written as
-   the symptoms people report. *(Q1)*
+   the symptoms people report, naming 2–3 steps each. Include a row per actor for "what can I see of my own past
+   work" and a row per main record for "where is its history"; a problem with no row makes a solver read every
+   step. *(Q1)*
 6. **Entities and their states:** an index: `Entity | Status fields (owning system) | Steps`, linking to
    `02-lifecycles.md`. No states or meanings here. *(Q1, Q4)*
 7. **What drives behaviour:** the 8–12 rules, timers, money flows and information gaps that explain most of what
@@ -161,7 +163,8 @@ timers that move states, each with its source. *(Q1, Q2, Q4)*
 5. `## 5. Upstream, downstream and interfaces`: what feeds this step, why it exists, what depends on it, which
    other systems or workflows it touches, and precedents elsewhere. *(Q4, Q10)*
 6. `## 6. Design hazards`: one line each: what is broken, and what a design must not rely on, extend or expose
-   (`ISS-<PFX>-NN`, the id in the issues register). Only trust or permission gaps, money paid wrongly or twice, and
+   (`ISS-<PFX>-NN`, the id in the issues register, or another folder's Critical id where its defect bites here).
+   Only trust or permission gaps, money paid wrongly or twice, and
    corrupted records. Write "none" if none. *(Q2, Q4)*
 7. `## 7. Unknowns`: what code doesn't settle here that would change a design. *(Q2)*
 
@@ -191,12 +194,12 @@ in `02-lifecycles.md`, under their exact code values.
   (the lint reads the severity from the heading, or from a `Severity:` line under it). Then: status (confirmed /
   needs prod data / suspected), step, and Symptom / Cause / Effect / Risk. Ids are kept for life. `<PFX>` is the
   workflow's acronym in the System Terminology file (NBREC) or, if it has none, the slug's first word in capitals
-  (RESTORE). Critical entries are the source of the steps' design hazards.
+  (RESTORE); it must be unique across folders. Critical entries are the source of the steps' design hazards.
 - **`builder-notes.md`:** detail that changes no design, for implementation.
 - **`sources.md`:** each claim, state value, transition and diagram message → `repo/path:line`, grouped by file.
   Each lifecycle names the status field's definition.
-- **`provenance.md`:** only the orchestrator writes it. One section per run: date and mode; the code refs read
-  (repo, branch, sha); the agents and their passes; the checker's and each test round's lead counts and result;
+- **`provenance.md`:** only the orchestrator writes it. One section per run: date and mode; the inventory slugs the
+  folder covers; the code refs read (repo, branch, sha, and why that branch where the owner chose it); the agents and their passes; the checker's and each test round's lead counts and result;
   the orchestrator's spot-checks; proposed terms and questions for the owner; tokens used.
 
 ## Checklist

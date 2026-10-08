@@ -49,8 +49,9 @@ skill and log decisions the owner never made.
 | Solver | Opus | One per test round, for all three problems |
 | Grader | Opus | One per test round |
 
-**Cost (observed on netbox-recovery):** a new folder takes 5 launches with one test round, up to 14 at the
-four-round cap. Expect about 6–9M tokens: author 1–1.5M for the first write, checker about 0.5M, and per test round
+**Cost (observed on netbox-recovery and the 2026-10-08 run):** a new folder takes 5 launches with one test round,
+up to 14 at the four-round cap. Expect about 6–9M tokens (5.8M with three rounds, 6.8M and 8.7M for two folders that
+stopped without a pass): author 1–1.5M for the first write, checker about 0.5M, and per test round
 about 1–1.5M (problem author 0.1M, solver 0.25M, grader 0.35M, the author's fix pass 0.3–0.8M). A resumed author's
 pass costs more as its context grows. Tell the user the cost before you start, and run only when they asked for
 this work or invoked this skill.
@@ -65,7 +66,9 @@ this work or invoked this skill.
 
 ### 1. Pick the workflow and the mode
 Take the slug from `Wiom Design Builder V.0/skills/wiom-design-ux/workflow-inventory.md` (§2). Full profiles are in
-`workflow-inventory-profiles.json`: a list under `profiles`, each with a `slug`. Prefer PRIMARY workflows. Then pick
+`workflow-inventory-profiles.json`: a list under `profiles`, each with a `slug`. Prefer PRIMARY workflows. A folder
+may cover a whole journey that spans several inventory slugs (`booking-to-install` covers ten): then its slug is the
+journey's name, and its provenance lists the inventory slugs it covers. Then pick
 the mode (see [Modes](#modes)): **generate** if no folder exists, **restructure** if one exists in an older layout
 (the lint reports `LAYOUT:` lines for old files), **refresh** if one exists and code has moved.
 
@@ -81,21 +84,30 @@ the mode (see [Modes](#modes)): **generate** if no folder exists, **restructure*
    (`csp-os-yaml`, `booking-service-java`, `CustomerApp-KOTLIN`, `wiom-csp-app-apr09`): never stash, reset, check
    out or merge in them. Where two checkouts look alike, use the one REFS.txt names. A repo the profile names but
    the map doesn't have: say so and ask.
-4. **Name each repo's deployed branch.** Usually `origin/main`; the CSP app ships from `origin/development`.
-   REFS.txt may record a developer's feature branch (it does for `csp-os-yaml`): that is not what is deployed. When
-   unsure, read the repo's deploy config (`.github/workflows`, deployment files) for the branch that deploys; if it
-   still isn't clear, ask the owner. Record the sha of `origin/<branch>` now.
+4. **Name each repo's deployed branch.** Usually `origin/main`. The CSP app's production build runs from `master`
+   (`release-build.yml`) while `development` is ahead of it: which one to read is the owner's choice for each run;
+   ask, and record the answer in provenance. REFS.txt may record a developer's feature branch (it does for
+   `csp-os-yaml`): that is not what is deployed. When unsure, read the repo's deploy config (`.github/workflows`,
+   deployment files) for the branch that deploys; if it still isn't clear, ask the owner. Compare each local
+   `origin/<branch>` with GitHub (`git ls-remote origin <branch>`): local clones often lag (10 of 19 did on
+   2026-10-08). Ask the owner up front whether to fetch, then record the sha of `origin/<branch>`.
 5. **Search the code** with seed terms to confirm which repos hold the workflow, and sketch the likely workflow
    steps for the author.
-6. **Pick the issue id prefix:** the workflow's acronym in the System Terminology file (NBREC), or else the slug's
-   first word in capitals (RESTORE).
+6. **Find which path new cases take today.** A/B experiment arms and remote config can send every new case down
+   one path while older paths stay in the code (on 2026-10-08 only four booking groups were assigned to new
+   bookings; the author's first draft followed a legacy one). Read where the apps assign experiments and remote
+   config, and the code defaults. The folder's main path follows what new cases do; older paths are marked
+   branches; the production split goes to the core's unknowns.
+7. **Pick the issue id prefix:** the workflow's acronym in the System Terminology file (NBREC), or else the slug's
+   first word in capitals (RESTORE). It must differ from every other folder's prefix (`grep -h '^### ISS-'
+   context/02-workflow-context/*/_maintainer/issues-register.md`).
 
 ### 3. Snapshot the code
 ```bash
 <skill>/scripts/snapshot.sh <scratch>/src <scratch>/repos.txt     # lines: name|/absolute/path|<sha or origin/branch>
 ```
-Pin the shas you recorded in step 2 so the snapshot matches what you scouted. Add `--fetch` only if you want the
-latest remote state; it moves `origin/<branch>` but never touches a working tree. Every repo line must print
+Pin the shas you recorded in step 2 so the snapshot matches what you scouted. Add `--fetch` only if the owner
+agreed to fetch in step 2.4; it moves `origin/<branch>` but never touches a working tree. Every repo line must print
 `files=N`; any `FAIL` stops the run until fixed. Keep the printed shas for the author's prompt and `provenance.md`.
 
 ### 4. Author writes
@@ -175,6 +187,25 @@ Every path is absolute. `<skill>` is this folder; `<scratch>` is the run's scrat
 
 **Generate:** steps 0–9 as written.
 
+**Several folders at once:** run them in one branch and one run folder, kept in the repo so the run survives an
+interrupted session: `context/_maintainer/runs/<date>-<name>/` (not published). It holds:
+- `RUN.md`: the ledger. A resume protocol at the top; the owner's rulings; paths; a state table per folder (scouted,
+  authored, checked, fixed, each round, passed or stopped, recorded); a dated event log; and one **Next action**
+  line, updated after every event.
+- `repos.txt`: one snapshot shared by every folder, pinned by sha.
+- `scout-<slug>.md`, `prompts/` (every filled prompt, saved as a file so an agent gets a short pointer prompt),
+  `leads/`, `rounds/<slug>/`, `prior-problems-<slug>.txt`.
+- Running logs: `owner-questions.md` (batched, marked blocking or not), `updates-for-other-context.md` (changes owed
+  to global, solution and interdependence context), `skill-improvements.md`.
+
+Each folder moves through steps 4–8 on its own (pipelined, not in lockstep), with at most about six agents at once.
+Commit after every agent step and push after each phase; open a draft PR early. Resume protocol: read `RUN.md`;
+check `git log` and `git status`; confirm the snapshot prints `files=N` for every repo, else rebuild it from
+`repos.txt`; relaunch any step with no output file as a fresh agent (agent ids don't survive a new session; see
+`author-fix.md` for a fresh author); continue from **Next action**. After every folder is fixed, one Opus checker
+compares their hand-off tables (core §8) and shared lifecycles; its leads go to each folder's author. Example:
+`context/_maintainer/runs/2026-10-08-three-workflows/`.
+
 **Restructure** (a folder in an older layout): steps 0–3, then `author.md` with the restructure mode line,
 `{{OLD_FILES}}` listing the old files and `{{EXTRA_SCOPE}}` allowing their removal. Then a checker (it may read the
 folder's previous commit to find facts that lost their home), fixes, and at least one test round, because the
@@ -206,6 +237,18 @@ information moves.
   reset or check out a developer's tree.
 
 ## Lessons
+From the three-folder run, 2026-10-08 to 09 (one passed, two stopped without a pass).
+- Server behaviour held up in every round. Almost every failing lead was what an app shows, offers or promises (a
+  dialog with no way out, a label saying a case was escalated when nothing escalates, a Wiom Hub screen showing
+  unproven work as done) or a seam with another workflow. Authors and checkers now read label files and screen
+  code and check each promise against the server.
+- A first draft followed a legacy path because experiments and remote config weren't read. Scout which path new
+  cases take before the author starts.
+- Authors that delegated reading to helper agents wrote facts they had not seen. The author opens the code itself.
+- Shared defects across folders (a correction balance forgiven; a first plan's confirmation dropped before the
+  access record exists) were found twice, once in each folder. The cross-folder check aligns them; a folder cites
+  another folder's Critical id where it bites.
+
 From netbox-recovery, 2026-10-01 to 07.
 - One author plus independent checking beats many small agents: a 353-agent run cost ten times more and drifted.
   A separate evidence base caused 47% of defects; the author reads code directly.

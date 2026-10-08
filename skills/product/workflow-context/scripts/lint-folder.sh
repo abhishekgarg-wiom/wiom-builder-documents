@@ -10,7 +10,8 @@
 # Conventions the checks rely on (TEMPLATE.md):
 #   02-lifecycles.md headings are `### <Lifecycle> · <owning system>`; a states table starts `| State |`, a
 #   transitions table `| From → To |`. Issues-register entries are `### ISS-<PFX>-NN · <title>` with the severity
-#   in the heading or on a `Severity:` line below it. Every `## ` section of 01-actions.md is an actor.
+#   in the heading or on a `Severity:` line below it. Every `## ` section of 01-actions.md is an actor. An issue id
+#   with another folder's prefix must be Critical in that sibling folder's register.
 #
 # Output: one tagged line per finding.
 #   Errors (exit 1 if any):  LAYOUT: CODEREF: TERM: ABBREV: IDENT: STATE: SWITCH: HEADING: DIAGRAM: HAZARD: DUPLICATE: LINK: LABEL:
@@ -253,11 +254,14 @@ if os.path.exists(lifec):
                 for v in (a, b):
                     if v != '[*]' and v not in all_states: out('STATE', lifec, 0, f'diagram in "{title}": {v} is not in any states table')
 
-# ---------- HAZARD: every id in the folder exists in the register and is Critical
-sev = {}
-if os.path.exists(register):
+# ---------- HAZARD: every id in the folder exists in a register and is Critical. An id with this folder's prefix
+# must be in this folder's register; an id with another prefix must be in a sibling folder's register (a hazard
+# another workflow owns, cited where it bites here).
+def read_register(path):
+    sev = {}
+    if not os.path.exists(path): return sev
     cur_id = None
-    for l in open(register, encoding='utf-8'):
+    for l in open(path, encoding='utf-8'):
         m = re.match(r'^#{2,4} (ISS-[A-Z0-9]+-\d+)\b(.*)', l)
         if m:
             cur_id = m.group(1)
@@ -268,12 +272,23 @@ if os.path.exists(register):
         m2 = re.match(r'^\| (ISS-[A-Z0-9]+-\d+) \|(.*)', l)
         if m2 and m2.group(1) not in sev:
             s = re.search(r'\b(Critical|High|Medium|Low)\b', m2.group(2)); sev[m2.group(1)] = s.group(1) if s else 'Low'
+    return sev
+pfx = lambda iid: iid.rsplit('-', 1)[0]
+sev = read_register(register)
+own_pfx = {pfx(k) for k in sev}
+sibling_sev = {}
+for reg in glob.glob(os.path.join(os.path.dirname(folder), '*', '_maintainer', 'issues-register.md')):
+    if os.path.realpath(reg) != os.path.realpath(register):
+        sibling_sev.update(read_register(reg))
 for f in files:
     for i, l in enumerate(open(f, encoding='utf-8'), 1):
         for m in re.finditer(r'ISS-[A-Z0-9]+-\d+', l):
             iid = m.group(0)
-            if iid not in sev: out('HAZARD', f, i, f'{iid} not in _maintainer/issues-register.md')
-            elif sev[iid] != 'Critical': out('HAZARD', f, i, f'{iid} is {sev[iid]} in the register; only Critical issues belong in the folder')
+            if pfx(iid) in own_pfx or not own_pfx:
+                if iid not in sev: out('HAZARD', f, i, f'{iid} not in _maintainer/issues-register.md')
+                elif sev[iid] != 'Critical': out('HAZARD', f, i, f'{iid} is {sev[iid]} in the register; only Critical issues belong in the folder')
+            elif iid not in sibling_sev: out('HAZARD', f, i, f'{iid} is not in any sibling folder\'s issues register')
+            elif sibling_sev[iid] != 'Critical': out('HAZARD', f, i, f'{iid} is {sibling_sev[iid]} in its folder\'s register; only Critical issues belong in a folder')
 
 # ---------- DUPLICATE: the same sentence (12+ words) in two files
 seen = {}

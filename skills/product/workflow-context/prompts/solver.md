@@ -10,8 +10,8 @@ Read first, and follow: `{{CTX}}/02-workflow-context/USING-WORKFLOW-CONTEXT.md`.
 ## What you may read: ONLY these
 - that guide;
 - `{{FOLDER}}/00-core.md`, `{{FOLDER}}/01-actions.md`, `{{FOLDER}}/02-lifecycles.md` and the workflow step files
-  in `{{FOLDER}}/steps/`, as the router directs (record which parts you read); the folder's terminology file when a
-  word is unclear;
+  in `{{FOLDER}}/steps/`, as the router directs (record which parts you read): read the router's steps first, and
+  open another step only for a gap you name; the folder's terminology file when a word is unclear;
 - the global files the guide's map names, under `{{CTX}}/00-global-context/` and `{{CTX}}/01-solution-context/`
   (not `_archive`);
 - the interdependence context under `{{CTX}}/03-interdependence-context/`, if it has been built.
