@@ -51,7 +51,13 @@ implementation stage. Code locations are in `sources.md`.
 - Education: "All 50 Mbps customers · Update to the 100 Mbps plan · Earn ₹300 on each recharge"; card banner "Update
   to 100 Mbps - 30 days plan and earn Rs.300".
 - Confirm: "Did you recharge {count} connections? This action cannot be undone." Calculated: "₹ {amount} commission
-  will be transferred in some time." Released: "Recharge Successful · You earned ₹{amount}".
+  will be transferred in some time." on a dialog that cannot be dismissed; its only button ("Recharge Now" or "Check
+  Other Tasks") sends the claim. The "Recharge Successful · You earned ₹{amount}" labels are unused: on success the app
+  shows nothing, reloads the list after two seconds and goes home when nothing is pending. Failure: "Something went
+  wrong · Could not release commission. Please try again."
+- Automation success: "Recharges: {count}", "Total share: ₹{amount}", "Collect your share"; collect leads to "₹X" and
+  "₹Y total earnings till today" (the app session's sum). Technical-issue screen promises the recharge will be done and
+  earnings credited once resolved; nothing retries.
 - Automation errors: insufficient wallet balance, customer not found, subscriber inactive, plan selection required,
   system issue, unknown. Low balance sheet: "{count} customer recharges are stuck on this ISP".
 - Install proof copy: "₹{amount} ready to claim", "Add photo of 3-month ISP renewal" (dominance) or "1-month"

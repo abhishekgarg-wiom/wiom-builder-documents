@@ -28,6 +28,7 @@ sequenceDiagram
   participant PAY as legacy payment service
   participant CB as customer backend
   participant LTS as legacy task service
+  participant MO as message orchestrator
   participant BR as bridge service
   C->>CA: Customer app: open plans
   CA->>CPS: plan recommendation
@@ -47,7 +48,8 @@ sequenceDiagram
   OFF->>OFF: Reward: (new) → CREDITED
   CB->>CB: one plan row per 28-day slice, Timeline event: ACTIVE → INACTIVE then (new) → ACTIVE
   CB->>CPS: close the deposit order
-  CB->>CB: Legacy ISP renewal task: (new) → TODO, payment-success text
+  CB->>CB: Legacy ISP renewal task: (new) → TODO, payment-success text per slice
+  CB->>MO: payment-success message with the new plan end
   CB->>LTS: close cash-collection and pickup records for the Netbox
   CB->>BR: recharge paid
   Note over BR: continues in step 4
@@ -66,7 +68,9 @@ Actions:
 5. **The customer backend** writes one plan row per slice, moves every timeline event to the new end, asks the customer
    profile service to close the account's deposit order, writes a legacy ISP renewal task for the CSP, and sends the
    payment-success text.
-6. **The customer backend** asks the legacy task service to close the Netbox's cash-collection and pickup records, and
+6. **The customer backend** also triggers a payment-success chat message carrying the new plan end and length, after
+   plan processing returns whether or not a plan was made.
+7. **The customer backend** asks the legacy task service to close the Netbox's cash-collection and pickup records, and
    publishes *recharge paid* once for the payment.
 
 Business branches:
@@ -136,5 +140,6 @@ Business branches:
 - Which queue the legacy payment service delivers to in prod, and whether the message topic path also carries the
   same payment (payment service owners).
 - Whether the legacy payment service dedupes a retry after a "failed" screen (payment logs).
-- The text of the success, reminder and offer messages (message templates, not readable).
+- The wording of the success, reminder and offer messages (message templates, not readable); the success message is
+  handed the new plan end.
 - What a Wiom Hub refund does to the plan (customer backend and payment service logs).

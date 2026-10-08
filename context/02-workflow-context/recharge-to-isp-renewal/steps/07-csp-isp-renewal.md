@@ -35,8 +35,8 @@ sequenceDiagram
   CSP->>CSPA: CSP app: mark ISP renewals done
   CSPA->>GW: amount for the selected connections
   GW->>TAS: ₹300 each, code default
-  Note over CSPA: "₹X commission will be transferred in some time"
-  CSP->>CSPA: CSP app: claim the ISP renewal payout
+  Note over CSPA: dialog with no way out but one button, "₹X commission will be transferred in some time"
+  CSP->>CSPA: CSP app: tap the payout dialog's only button, "Recharge Now" or "Check Other Tasks"
   CSPA->>GW: claim, for each connection the CSP, task reference and claim window
   GW->>RV: batch claim
   RV->>RV: for each connection, fields, reference unused, connection ACTIVE or PAUSED, no window after the claimed start
@@ -44,7 +44,7 @@ sequenceDiagram
     RV->>RV: new ISP renewal window per connection, the CSP named in the claim
     Note over RV: ISP renewal confirmed, step 8
     RV-->>CSPA: results
-    Note over CSPA: "Recharge Successful · You earned ₹X"
+    Note over CSPA: nothing shown, the list reloads after two seconds
   else any connection fails
     RV-->>CSPA: error, nothing saved
     Note over CSPA: "Could not release commission"
@@ -93,10 +93,11 @@ Actions, manual claim flow:
 1. **The CSP** renews the ISP plan on its ISP's portal, outside any Wiom interface.
 2. **The CSP** opens the ISP renewal list, selects connections and marks them done
    ([01-actions.md](../01-actions.md#csp-owner)). **TAS** returns ₹300 per connection.
-3. **The CSP** claims. **The CSP app** sends, per connection, the CSP from its own session, the task as the reference and
+3. **The CSP** taps the only button on the payout dialog that follows, which sends the claim; the dialog cannot be
+   closed any other way. **The CSP app** sends, per connection, the CSP from its own session, the task as the reference and
    the task's claim window as the window.
 4. **The Renewal Validator** checks each connection and, if all pass, saves a window per connection and sends *ISP
-   renewal confirmed*.
+   renewal confirmed*. The CSP app shows nothing on success and reloads the list.
 
 Actions, automation flow:
 

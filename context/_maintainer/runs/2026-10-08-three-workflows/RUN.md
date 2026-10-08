@@ -48,7 +48,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 |---|---|---|---|---|---|
 | service-task-to-resolution | R1 fixed → R2 | Author a52850d64e6efbf62 (kept) | fix pass 2: all 8 leads fixed; ISS-44 (Medium), 45 (High) | (this commit) | 2.6M |
 | booking-to-install | FIXED (checker) → R1 | Author a4ea6ee0ffec022b4 (kept) | fix pass 1: main path rebuilt on live groups; 23 of 24 leads fixed, 1 partly; ISS-54 (Critical); ISS-17, 19 → High | (this commit) | 1.5M |
-| recharge-to-isp-renewal | R1 FAILED → FIXING pass 2 (running) | Author a1208877676625f71 (resumed) | r1: 1/1/1 (`rounds/recharge-to-isp-renewal/r1-grade.md`); fix message `prompts/fix2-recharge-to-isp-renewal.md` | fa22123 | 2.0M |
+| recharge-to-isp-renewal | R1 fixed → R2 (cross-folder note pass running) | Author a1208877676625f71 (kept) | fix pass 2: all 3 leads fixed + 5 CSP-app rows corrected; note pass: align access-ordering wording with ISS-BOOKING-54 | (this commit) | 2.3M |
 
 ## Event log
 
@@ -57,6 +57,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
 | 2026-10-08 | Phase 1: all three scouts done; scout notes written. Owner term rulings Q1–Q4 recorded. |
+| 2026-10-08 | recharge fix pass 2 done: lint 0, scope clean. Small note pass sent (I11 wording). Round 2 problem author launched in parallel. |
 | 2026-10-08 | booking fix pass 1 done: lint 0, scope clean; main path restructured. Round 1 next. Pending for recharge author: ISS-BOOKING-54 confirms the access-ordering fact (I11). |
 | 2026-10-08 | recharge round 1: 1 critical / 1 major / 1 minor — not passed (the CSP's mark-done dialog can't be dismissed and its only button claims; orchestrator confirmed). Fix pass 2 sent, with a re-read of every CSP app action row. Service round 2 solver running. |
 | 2026-10-08 | service fix pass 2 done: lint 0, scope clean. Round 2 next. |

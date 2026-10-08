@@ -10,9 +10,9 @@ customer recharged.
 ## Customer
 
 Interfaces: the customer app (chat home with its status banner, plans, bill, payment, My Rewards, My Coupons,
-AutoPay, payment history), chat messages, pushes and text messages. Outside payment history (past bill
-periods) and the bill (the new plan's dates), the app shows **no current plan, expiry date, days left or grace
-countdown**; the only plan state it draws is the chat banner.
+AutoPay, payment history), chat messages, pushes and text messages. Payment history shows the bill period of
+every recharge, queued plans included, and the bill shows the new plan's dates; beyond those the app shows **no
+current plan end, days left or grace countdown**, and the only live plan state it draws is the chat banner.
 
 ```mermaid
 flowchart LR
@@ -35,12 +35,12 @@ flowchart LR
 | Messages: read reminders | Timeline event: ACTIVE at its fire time (pre-expiry, expiry-eve, expiry, post-expiry days 1, 2, 5, 8; PayG lapse days; due and overdue for long plans) | No state change | Chat messages and pushes written on the server; chat buttons open plans, coupons or rewards | The message text and buttons are not in any repo read (UNKNOWN). Pushes are dropped while the app is open. The plan-expiry analytics event never fires | 5 |
 | Customer app: open plans | The banner's recharge button (grace, Netbox collected with no UPI ID); a chat button the server marked active; a plan-page push link (live, grace, Netbox collected with no UPI ID) | No state change. Opens the free-trial carousel first when PayG migration is offered (opening it assigns a coupon) | Plans from the plan recommendation (customer profile service), with an offer picker showing free days when a recharge offer is live | Once the service has ended the plan buttons send a "recharge not available" message instead | 2 |
 | Customer app: pick a plan and see the bill | A plan picked | No state change | A bill with coupon or offer free days and a date range the app works out: from the current plan end if it is still ahead, else today | The created plan can differ: the app sends its own advance-pay flag, the offer strip adds free days the range leaves out, and a coupon chosen on My Coupons is not carried | 2 |
-| Customer app: pay online or by scan-to-pay code | Bill total above ₹0 | A transaction at the legacy payment service carrying the plan, coupons, offer and autopay opt-in off. On capture, the customer backend makes plan rows: Timeline event: ACTIVE → INACTIVE then (new) → ACTIVE; Customer security deposit order: CREATED, PROCESSING, FAILED, SUCCESSFUL, ROUTER_PICKED_BUT_NO_UPI → CLOSED; Legacy ISP renewal task: (new) → TODO; Reward: (new) → CREDITED when an offer rode on it; then *recharge paid* to the CSP platform (step 4) | Processing; success three seconds after the payment kit says charged; otherwise up to 30 seconds of checks; at the 30 seconds, pending (a five-minute timer, then failed) only if the payment kit said authorizing, else failed; success shows the amount and "Plan: N days" | Success is shown before the server confirms and before any plan exists; "failed" can follow a payment that later lands. A recharge lost in the customer backend or on the way to the CSP platform is never shown | 2 |
+| Customer app: pay online or by scan-to-pay code | Bill total above ₹0 | A transaction at the legacy payment service carrying the plan, coupons, offer and autopay opt-in off. On capture, the customer backend makes plan rows: Timeline event: ACTIVE → INACTIVE then (new) → ACTIVE; Customer security deposit order: CREATED, PROCESSING, FAILED, SUCCESSFUL, ROUTER_PICKED_BUT_NO_UPI → CLOSED; Legacy ISP renewal task: (new) → TODO; Reward: (new) → CREDITED when an offer rode on it; then *recharge paid* to the CSP platform (step 4) | Processing; success three seconds after the payment kit says charged; otherwise up to 30 seconds of checks; at the 30 seconds, pending (a five-minute timer, then failed) only if the payment kit said authorizing, else failed; success shows the amount and "Plan: N days". Later, a payment-success chat message with the new plan end and length (sent whether or not a plan was made), and a payment-success text per plan slice with its start date | Success is shown before the server confirms and before any plan exists; "failed" can follow a payment that later lands. A recharge lost in the customer backend or on the way to the CSP platform is never shown | 2 |
 | Customer app: retry payment | The failed screen | A new transaction | The payment method screen again | Two payments can each make a plan | 2 |
 | Customer app: redeem a reward | My Rewards: Reward: CREDITED, manual type, not past its date | Reward: CREDITED → REDEEMED; a free plan, which runs the recharge path (step 4) | Chat, where the server confirms | The celebration's day count is read from chat text | 2 |
 | Customer app: stop autopay | The AutoPay row (a mandate, plan not removed, opted in once) and Autopay mandate: ACTIVE, not already cancelling | Autopay mandate: ACTIVE → REVOKED | "Auto-Pay has been stopped" | Shown even when the customer backend answered with a failure, so debits can continue | 3 |
 | Customer app: restart autopay | The app's "cancel scheduled" display | Nothing: no route answers it | An error | — | 3 |
-| Customer app: view payment history | Always | No state change | Bill periods and receipts | A missing payment status shows as pending; refunded rows are hidden | 2 |
+| Customer app: view payment history | Always | No state change | One row per recharge with its bill period (start to end, queued future plans included) and a receipt | For a recharge payment in the last 15 days that made no plan, the customer backend builds a projected bill period from the latest plan and the paid plan, so a lost recharge also shows dates. A missing payment status shows as pending; refunded rows are hidden | 2 |
 
 The customer cannot set up autopay in this app: the payment always sends the opt-in off.
 
@@ -55,14 +55,16 @@ flowchart LR
   PR[CSP app: send ISP renewal proof] --> RV([Proof reviewed])
   HC[CSP app: open the ISP renewal list] --> F{Flow}
   F -->|manual claim flow| MD[CSP app: mark ISP renewals done]
-  MD --> CL[CSP app: claim the ISP renewal payout]
-  CL --> PAID([Payout credited])
+  MD --> CL[CSP app: tap the payout dialog's only button]
+  CL -->|success, nothing shown| PAID([Payout credited])
+  CL -->|any connection refused| ERRB([Could not release commission])
   F -->|automation flow| LG[CSP app: save an ISP portal login]
   LG --> RUN[CSP app: run automation on a connection]
   RUN -->|success| COL[CSP app: collect the payout]
   COL --> PAID
   RUN -->|subscriber suspended| SUS[CSP app: retry for a suspended subscriber]
-  RUN -->|other failure| FIX([Fix balance, login or plan, then run again])
+  RUN -->|balance, plan or portal| FIX[CSP app: fix it and run again]
+  RUN -->|system issue| WAIT([Told earnings will come later])
   CV[CSP app: view connections by group] --> HC
   PU[Push: read a new ISP renewal task] --> HC
 ```
@@ -71,12 +73,13 @@ flowchart LR
 |---|---|---|---|---|---|
 | CSP app: send ISP renewal proof | The install task card while Install verification: PENDING | Proof review: (new) → PENDING, or PENDING → SUPERSEDED for a resend | "₹750 (or ₹300) ready to claim · Add photo of 3-month (or 1-month) ISP renewal", then "Proof is being verified · Result within 48 hours"; on a fault, the reason and "Resend Photo"; on acceptance, "₹ has been added to your wallet" | No 48-hour limit exists; a proof passed to an admin waits with no page to act on it. The install payout is credited by Compensation OS on the first ISP renewal confirmed, not by this screen | 1 |
 | CSP app: open the ISP renewal list | ISP renewal task: ACTION_REQUIRED for the CSP; from the home feed batch card, the Connections "pending recharge" group or the batch call to action | No state change (attention is acknowledged) | First time, an education screen ("update 50 Mbps customers to the 100 Mbps plan, earn ₹300 on each"); then one row per connection: customer name, phone, Netbox identifier, speed, PPPoE ID, fixed internet address or hardware address, "pending since" | The card's two-working-hour countdown moves nothing; badges never change; tasks for ended connections stay; the batch card never archives | 6 |
-| CSP app: mark ISP renewals done | Manual claim flow; one or more rows selected; "Did you recharge N connections? This action cannot be undone" confirmed | No state change; TAS works out the amount (₹300 per connection, code default) | "₹X commission will be transferred in some time", with a claim button and the count still pending | Nothing asks for proof of the ISP renewal; the amount is TAS's constant, not what Compensation OS will pay | 7 |
-| CSP app: claim the ISP renewal payout | After marking done | The Renewal Validator records a new ISP renewal window per connection (the claim window) and sends *ISP renewal confirmed*: Connection: PAUSED → ACTIVE, or the window extended on an ACTIVE one; Supply obligation: OPEN → RESOLVED; ISP renewal task: ACTION_REQUIRED → RESOLVED; Compensation OS credits the ISP renewal payout; ISP renewal payout claim: UNCLAIMED, IN_PROGRESS, FAILED, SUCCESS → DISBURSED | "Recharge Successful · You earned ₹X" | One failing connection fails the whole batch with "Could not release commission". The claim names the CSP and window from the app, unchecked (ISS-RECHARGE-01, ISS-RECHARGE-02) | 7, 8 |
+| CSP app: mark ISP renewals done | Manual claim flow; one or more rows selected; "Did you recharge N connections? This action cannot be undone" confirmed | No state change; TAS works out the amount (₹300 per connection, code default) | A dialog that cannot be dismissed: "Great! ₹X commission will be transferred in some time", the count still pending, and one button, "Recharge Now" (rows still pending) or "Check Other Tasks" (none) | Nothing asks for proof of the ISP renewal; the amount is TAS's constant, not what Compensation OS will pay. The dialog promises money before anything is sent | 7 |
+| CSP app: tap the payout dialog's only button | The dialog after marking done; it is the dialog's only exit, so every CSP who marks done sends the claim | The Renewal Validator records a new ISP renewal window per connection (the claim window) and sends *ISP renewal confirmed*: Connection: PAUSED → ACTIVE, or the window extended on an ACTIVE one; Supply obligation: OPEN → RESOLVED; ISP renewal task: ACTION_REQUIRED → RESOLVED; Compensation OS credits the ISP renewal payout; ISP renewal payout claim: UNCLAIMED, IN_PROGRESS, FAILED, SUCCESS → DISBURSED | On success, nothing: the dialog closes, the list reloads after two seconds, and the app goes home when no rows are pending. On failure, "Something went wrong · Could not release commission. Please try again." | The button is labelled "Recharge Now" or "Check Other Tasks", not claim, so a CSP can send the claim before renewing on the portal; the promise dialog is the last thing a CSP who claimed successfully sees. One failing connection fails the whole batch. The claim names the CSP and window from the app, unchecked (ISS-RECHARGE-01, ISS-RECHARGE-02) | 7, 8 |
 | CSP app: save an ISP portal login | Automation flow; a connection with no saved portal, or the CSP asks to change portal | No state change; recharge automation checks the login and saves it | The portal attached to the connection, "ISP: Portal N" | — | 7 |
-| CSP app: run automation on a connection | Automation flow; ISP renewal payout claim: UNCLAIMED or FAILED, whatever the task's state; a portal chosen | ISP renewal payout claim: UNCLAIMED, FAILED → IN_PROGRESS; Portal run: (new) → PROCESSING | "Recharging on portal…" for up to two minutes of checks; on success, confetti and "Take Commission"; on failure, a screen by reason: low wallet balance (with how many customer recharges are stuck on that ISP), customer not found, subscriber suspended, plan choice needed, or system issue (also shown when the two minutes run out) | The success screen means the portal renewed the ISP plan; nothing is confirmed until the CSP collects | 7 |
-| CSP app: retry for a suspended subscriber | The suspended failure screen | As run automation, allowing an inactive subscriber | As above | — | 7 |
-| CSP app: collect the payout | The automation success screen | The same claim as above for that one connection | The earned amount and the session total | A CSP who closes the app here leaves the ISP renewal unconfirmed; the connection is paused at window end | 7, 8 |
+| CSP app: run automation on a connection | Automation flow; ISP renewal payout claim: UNCLAIMED or FAILED, whatever the task's state; a portal chosen | ISP renewal payout claim: UNCLAIMED, FAILED → IN_PROGRESS; Portal run: (new) → PROCESSING | "Recharging on portal…" for up to two minutes of checks; on success, confetti, the count and "Total share: ₹X", and "Collect your share"; on failure, a screen by reason: low ISP wallet balance (with how many customer recharges are stuck on that ISP), customer not found on this portal, subscriber suspended, no plan selected on the portal, or a technical issue (also shown when the two minutes run out) | The success screen means the portal renewed the ISP plan; nothing is confirmed until the CSP collects. The technical-issue screen says "once the issue is resolved, the recharge will be done and your earnings will be credited", but nothing retries the run | 7 |
+| CSP app: fix it and run again | The low-balance screen ("Yes, I have recharged" the ISP wallet), the no-plan screen ("Yes, I have selected a plan and recharged"), or the customer-not-found screen ("Change portal") | Low balance and no plan: a new portal run on the same portal, as run automation. Change portal: back to the list to pick another portal | As run automation | The no-plan tick says "and recharged", but it only starts another run | 7 |
+| CSP app: retry for a suspended subscriber | The suspended failure screen: "Recharge on this portal" or "Recharge on other portal" | This portal: as run automation, allowing an inactive subscriber. Other portal: back to the list | As above | — | 7 |
+| CSP app: collect the payout | The automation success screen's "Collect your share" | The same claim as above for that one connection | "₹X" and "₹Y total earnings till today"; on failure, the error message | "Total earnings till today" is the app session's sum of collected amounts, not the wallet. A CSP who closes the app before collecting leaves the ISP renewal unconfirmed; the connection is paused at window end | 7, 8 |
 | CSP app: view connections by group | Always | No state change | Groups: active, pending setup, pending recharge (an open ISP renewal task), paused, pending deactivation, deactivated | The paused group gives no reason; nothing tells the CSP that a customer recharged (the bell items never arrive) | 6, 8 |
 | Push: read a new ISP renewal task | ISP renewal task: (new) → ACTION_REQUIRED; sent to the Owner, Manager Plus and Manager | No state change | A push that opens the ISP renewal list | The payout-credited push goes to the Owner and Manager Plus only | 6 |
 
@@ -89,14 +92,14 @@ Plus gets the payout-credited push.
 flowchart LR
   PU[Push: read a new ISP renewal task] --> HC[CSP app: open the ISP renewal list]
   HC --> MD[CSP app: mark ISP renewals done]
-  MD --> CL[CSP app: claim the ISP renewal payout]
+  MD --> CL[CSP app: tap the payout dialog's only button]
   HC --> RUN[CSP app: run automation on a connection]
   RUN --> COL[CSP app: collect the payout]
 ```
 
 | Interface: action | Offered when | Triggers | What the actor sees next | Where that differs from the truth | Step |
 |---|---|---|---|---|---|
-| CSP app: open the ISP renewal list, mark done, claim, run automation, collect | As for the CSP owner; no role check was found on these screens (inferred) | As for the CSP owner | As for the CSP owner | The payout is credited to the CSP named in the claim, never to the Admin who made it | 6, 7 |
+| CSP app: open the ISP renewal list, mark done, tap the payout dialog's button, run automation, collect | As for the CSP owner; no role check was found on these screens (inferred) | As for the CSP owner | As for the CSP owner | The payout is credited to the CSP named in the claim, never to the Admin who made it | 6, 7 |
 
 ## Technician
 

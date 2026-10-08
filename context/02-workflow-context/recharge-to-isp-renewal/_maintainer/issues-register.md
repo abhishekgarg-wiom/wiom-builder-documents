@@ -187,7 +187,7 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Status:** confirmed · **Step:** 02
 - **Symptom:** The customer paid; no plan exists; nobody is told.
 - **Cause:** the recharge handler catches the error and returns nothing; both consumers acknowledge every message; no retry, no dead-letter queue.
-- **Effect:** the paid customer lapses and can be sent to the day-15 lapse check.
+- **Effect:** the paid customer lapses and can be sent to the day-15 lapse check. Payment history still shows a projected bill period for such a payment for 15 days, and when plan processing returns without a plan (plan not found) the payment-success message with a new end still goes out, so neither is evidence that days were added.
 - **Risk to a solution:** must not assume a captured payment has a plan.
 
 ### ISS-RECHARGE-37 · Install activation can report success with no plan · High

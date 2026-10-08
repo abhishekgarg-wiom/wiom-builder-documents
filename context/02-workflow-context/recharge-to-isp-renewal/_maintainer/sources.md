@@ -281,3 +281,11 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 - Review queue tabs: `wiom-hub/src/containers/isp-verification/ReviewQueue.tsx:18-21,112-135`.
 - Run on a closed task (ISS-52): `TASR/application/impl/RenewalTriggerServiceImpl.java:43-66`.
 - Intake config files (ISS-34): `CJR/application-prod.yml:152-157,205-222`; `CJR/application.yml:258-260`.
+
+## Fix pass 2 (2026-10-08)
+
+- Payout dialog and silent success: `CSPA/feature/recharge/src/main/java/com/wiom/csp/feature/recharge/ui/RechargeCustomerListScreen.kt:88-104,280-297,405-480` (`onDismissRequest` no-op, button → claim); labels `recharge.commission.*`, `recharge.released.*` (unused), `recharge.error.*` in `CSPA/app/src/main/assets/recharge_labels_v1.0_hi_en.json`.
+- Automation screens: `CSPA/feature/recharge-automation/.../ui/agentic/RechargeAutomationInProgressScreen.kt:124-140,289-370,385-404`; commission screen `RechargeAutomationCommissionScreen.kt:80-110`; labels `recharge.agentic.progress.*`, `recharge.agentic.commission.totalEarnings`.
+- Payment history rows and projected periods: `CJ/service/impl/CustomerPlanHistoryService.java:55,109-210,424-460`; `CAPP/feature/renewal/.../ui/PaymentHistoryScreen.kt:279-287`.
+- Payment-success message with the new end: `CJ/service/handler/CustomerFunctions.java:236-256`; `CJ/util/WorkflowHelpers.java:44-49,98-102`; per-slice text `InternetPlanProcessor.java:882-898`.
+
