@@ -48,4 +48,4 @@ ACTION_REQUIRED → RESOLVED on supply renewal resolved; correction balance cred
 **Owner questions for this folder:** Q1 (answered: ISP renewal payout), Q2 (answered: extra internet days), Q9–Q13,
 Q20 in the run's `owner-questions.md`.
 
-**Still open:** the cross-folder check (phase 5).
+**Cross-folder check (2026-10-09):** 0 critical / 2 major / 3 minor for this folder; all fixed; not re-tested.

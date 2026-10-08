@@ -13,7 +13,6 @@ what to change, in which file, why, and the evidence.
 | G4 | Wiom-Operational-Terminology.md | Two different "grace" periods exist in code (customer-java's pickup grace before day 15; Customer Access's 1-day grace window); the Grace period row describes one | recharge scout | phase 1 |
 | G5 | Wiom-System-Terminology.md | No owner named for service tasks moved to the "PLATFORM" executor (Wiom Ops team or Wiom CX team?) | service scout (`EscalationServiceImpl.java:369`) | phase 1 |
 | G6 | Wiom-System-Terminology.md | Name `payment-old-service` (customer recharge payments, `api/AddOnPayment/CreateTransaction`) and `ticket-service-java` (calls Support Resolution OS events); neither is in the platform map's snapshot | recharge and service scouts | phase 1 |
-
 | G7 | Wiom-System-Terminology.md | Lists the chat intent classifier as dormant; the booking service calls it for every customer chat message today | service author | phase 2 |
 | G8 | Wiom-System-Terminology.md | Name "CVS" (the connection check Support Resolution OS calls on Resolve) | service author | phase 2 |
 

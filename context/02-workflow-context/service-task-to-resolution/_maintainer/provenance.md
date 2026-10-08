@@ -36,10 +36,11 @@ Opus checker; three test rounds, each a Sonnet problem author, an Opus solver an
 CLOSED only on first delivery of the quality signal (`TerminalStateGate`); the failed-swap message in both apps'
 label files vs `DeviceSwapServiceImpl.java:320` (log only).
 
-**Register:** 53 issues, 12 Critical.
+**Register:** 54 issues, 12 Critical (ISS-54 from the cross-folder pass).
 
 **Proposed terms and owner questions:** see `context/_maintainer/runs/2026-10-08-three-workflows/owner-questions.md`
 (Q3, Q5–Q8 for this folder): who works PLATFORM-executor tasks (UNKNOWN by ruling); "restore task" for TAS's copy only;
 the expansion of "CVS"; which record service is live; "calling code".
 
-**Still open:** the cross-folder check (phase 5) against netbox-recovery and the other two folders.
+**Cross-folder check (2026-10-09):** 0 critical / 3 major / 3 minor for this folder; all fixed (ISS-54; §8 names the
+new folders); not re-tested.

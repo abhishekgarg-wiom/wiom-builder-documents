@@ -46,14 +46,17 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 
 | Folder | State | Current or last agent (id) | Output | Last commit | Tokens so far |
 |---|---|---|---|---|---|
-| service-task-to-resolution | **PASSED** (R3); CROSS-CHECKED (leads fixed) | Author a52850d64e6efbf62 (done) | 54 issues; cross-folder pass: 6 leads fixed, ISS-54 | (this commit) | 6.5M |
-| booking-to-install | **STOPPED, not passed** (4 rounds); CROSS-CHECKED (leads fixed); provenance written | Author a4ea6ee0ffec022b4 (done) | 68 issues (24 Critical); ISS-68 | (this commit) | 8.7M |
-| recharge-to-isp-renewal | **STOPPED, not passed**; CROSS-CHECKED (leads fixed); waiting for owner Q20 | Author a1208877676625f71 (done) | 59 issues (16 Critical); cross-folder pass: R1–R5 fixed | (this commit) | 7.7M |
+| service-task-to-resolution | **PASSED** (R3); CROSS-CHECKED (leads fixed); RECORDED | Author a52850d64e6efbf62 (done) | 54 issues; cross-folder pass: 6 leads fixed, ISS-54 | (this commit) | 6.5M |
+| booking-to-install | **STOPPED, not passed** (4 rounds); CROSS-CHECKED (leads fixed); RECORDED | Author a4ea6ee0ffec022b4 (done) | 68 issues (24 Critical); ISS-68 | (this commit) | 8.7M |
+| recharge-to-isp-renewal | **STOPPED, not passed**; CROSS-CHECKED (leads fixed); RECORDED; waiting for owner Q20 | Author a1208877676625f71 (done) | 59 issues (16 Critical); cross-folder pass: R1–R5 fixed | (this commit) | 7.7M |
+| netbox-recovery (existing) | CROSS-CHECKED (leads fixed by a fresh author against the 2026-10-08 snapshot) | fresh author (done) | provenance entry "Cross-folder pass, 2026-10-09" | d3be78e | — |
 
 ## Event log
 
 | When | Event |
 |---|---|
+| 2026-10-09 | Phase 6: skill improvements S1–S11 applied (SKILL.md: CSP app branch per run, journey folders, unique prefix, ls-remote and fetch, experiments and remote config, several folders at once; author and checker prompts: app-promise check, open the code yourself; solver and guide: router first; TEMPLATE: router rows, cited sibling ids; lint accepts a sibling folder's Critical ids, tested). Run logs folded into `context/_maintainer/NEXT-STEPS.md`. Provenance open lines closed. |
+| 2026-10-09 | netbox-recovery cross-folder pass done (lint 0), commit d3be78e. |
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
 | 2026-10-08 | Phase 1: all three scouts done; scout notes written. Owner term rulings Q1–Q4 recorded. |
@@ -96,4 +99,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 
 ## Next action
 
-Phase 2: wait for the three authors. On each reply: scope check against a clean baseline (only its folder changed), lint 0, spot-check one state list and one transition, commit the folder, update this table. If interrupted, relaunch an author with its prompt file; it continues from the files it already saved.
+Run done. Waiting on the owner: review and merge PR #68; answer `owner-questions.md` Q5–Q20 (Q20: a fourth test
+round for recharge-to-isp-renewal, or accept it as not passed). Everything still owed is in
+`context/_maintainer/NEXT-STEPS.md`. If the owner asks for Q20's round: `python3 fill_prompt.py problem-author
+recharge-to-isp-renewal 4 "<mix>"`, then solver and grader, as in rounds 1–3.
