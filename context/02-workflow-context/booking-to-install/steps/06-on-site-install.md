@@ -52,7 +52,7 @@ sequenceDiagram
     BS->>BS: Booking status: DEVICE_ALLOTED → NETBOX_CONFIGURED
     BS->>CAPP: Netbox ready message
     CU->>CAPP: Customer app: name the Wi-Fi and set the password
-    Note over BS: the Handshake code is made; for bookings not slot-first, the 24-hour auto-verify starts
+    Note over BS: the Handshake code is made; once the Netbox is linked, the 24-hour auto-verify starts (step 7)
     TECH->>CU: Technician's app: show the recharge information
 ```
 
@@ -70,22 +70,29 @@ Actions:
 4. TAS asks the booking service to create the account. The booking service moves Booking status:
    INSTALLATION_ROHIT_ARRIVED → DEVICE_ALLOTED, then asks the customer backend for the first plan and moves
    DEVICE_ALLOTED → NETBOX_CONFIGURED. The first plan is the hand-off to `recharge-to-isp-renewal`.
-5. The customer names the Wi-Fi and sets the password; the booking service makes the Handshake code.
+5. The customer names the Wi-Fi and sets the password; the booking service makes the Handshake code. The password
+   reaches the Netbox only once account creation has linked it (Booking install marker: BOOKING_CREATE_ACCOUNT →
+   BOOKING_CREATE_SIGNAL).
 6. The Technician shows the customer the recharge information (Technician's app only) → [step 7](07-handshake-and-completion.md).
 
 Business branches:
-- **Nothing to pay on install day.** The no-install-day-payment groups are marked paid at arrival with no money; TAS
-  stamps the date-before-payment group paid at task creation. The Aadhaar step then moves straight to
-  INSTALLATION_IN_PROGRESS_POST_FEE.
-- **The install-day payment groups** pay an installation payment; the CSP app labels it a recharge. **Group H** pays
-  deposit and first plan together.
+- **What is paid on install day depends on the group** ([step 1](01-booking-fee-paid.md)). The deposit group (and
+  the legacy standard bookings and group G) pay the customer security deposit. The pay-at-install groups pay their
+  first plan as an installation payment; the CSP app labels it a recharge. Group H pays deposit and first plan
+  together.
+- **Nothing to pay on install day: the plan-at-booking group.** TAS stamps Install deposit: NOT_APPLICABLE → PAID at
+  task creation for it (and for older date-before-payment bookings), and the booking service marks its payment
+  received at arrival with no money. The Aadhaar step then moves straight to INSTALLATION_IN_PROGRESS_POST_FEE. A
+  third zero-deposit group with no live bookings gets the booking service's mark but not TAS's stamp, so its install
+  would wait at FEE_COLLECTION_PENDING.
 - **Paid before the CSP acted.** The fee-paid message finds no connection waiting for install and is dropped; the
   Technician waits on a paid customer.
 - **The customer does not pay.** The CSP can still report it cannot be done, until the payment lands
-  ([step 8](08-cancellation-and-refund.md)); otherwise the install deadline (slot day plus 72 hours, code default)
+  ([step 8](08-cancellation-and-refund.md)); otherwise the install deadline
   cancels the task, because the connection-info step cannot come before payment.
 - **The Netbox was under recovery at another home.** The bind cancels its pickup task (`netbox-recovery`).
-- **A slot-first customer has not named the Wi-Fi.** The chat asks after the deposit; the Handshake code waits for it.
+- **The customer has not named the Wi-Fi.** For the live groups the chat asks on install day; the Handshake code
+  waits for it.
 
 ## 3. Rules, timers and money
 
@@ -94,11 +101,13 @@ Business branches:
   service stores what was paid as the deposit. At account creation it is copied to the customer backend's customer
   record, where `netbox-recovery`'s refund order later reads it.
 - **What each person sees about the deposit.** The customer: the amount on the phone, 0 when missing. The
-  Technician's app: a fixed ₹300. The CSP app: no amount. Nobody sees the booking's recorded amount.
+  Technician's app: a fixed ₹300 on the pay-as-you-go screen before arrival; the server's deposit amount (₹300
+  fallback) after the identity step; a fixed "₹300 security fee" card once payment is detected. The CSP app: no
+  amount. Nobody sees the booking's recorded amount.
 - **No payment, no setup.** TAS refuses the setup steps until Install deposit reads PAID; decline and failure reports
   are refused from then on.
-- **First plan by group** ([step 1](01-booking-fee-paid.md)): activation passes the group's plan and the booking's
-  payment transaction, at no charge; the deposit slot-first groups get 14 extra internet days (code default).
+- **First plan by group** ([step 1](01-booking-fee-paid.md)): activation passes the plan on the booking and a
+  payment transaction, at no charge (the money, where any, was paid at booking or on install day).
 - **Account creation needs the install-day payment recorded** (Booking payment status: INSTALLATION_PAYMENT_RECEIVED
   exactly).
 - **Badges.** Two hours after arrival with the deposit unpaid, Install badge: NORMAL → URGENT (code default).
@@ -111,7 +120,7 @@ Business branches:
 | Deposit amount per location | polygon deposit config | Engineering (no Wiom Hub screen) | What the customer pays on install day |
 | Which groups pay what on install day | booking group rules (code) | Product and engineering | Deposit, installation payment, or nothing |
 | Payment before setup | TAS step rule | Engineering | Whether a Technician can set up an unpaid home |
-| Extra internet days | 14 days, plan in code | Product and engineering | The free first plan for the deposit slot-first groups |
+| Extra internet days | 14 days, plan in code | Product and engineering | The free first plan for the deposit group when no plan is set |
 | Recharge information screen | shown in the Technician's app; removed in code in the CSP app | App release | Whether the customer is taught to recharge at install |
 
 ## 5. Upstream, downstream and interfaces
@@ -128,8 +137,8 @@ Business branches:
 
 - ISS-BOOKING-09 · a Netbox already deployed at one home can be installed at a second without ending the first ·
   must not treat a DEPLOYED Netbox as tied to one connection.
-- ISS-BOOKING-10 · a bind Asset Custody OS silently ignores later sends a working, paid customer back to REQUESTED and
-  a refund · must not rely on a bind having landed.
+- ISS-BOOKING-10 · a bind Asset Custody OS silently ignores later sends a working, paid customer's connection back to
+  REQUESTED and then DEACTIVATED, with no refund · must not rely on a bind having landed.
 - ISS-BOOKING-11 · a deposit payment from a zero-deposit group is taken and recorded nowhere · must not assume every
   captured payment is on the booking.
 - ISS-BOOKING-12 · first-plan activation has no stable key, so a retry can make a second plan · must not retry it

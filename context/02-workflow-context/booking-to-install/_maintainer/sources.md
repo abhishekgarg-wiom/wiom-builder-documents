@@ -260,3 +260,48 @@ resources; `DA/` = `csp-os-yaml/services/csp-demand-allocation-service/src/main/
   `csp-attention-framework-service/main.py:462-922`; payments-service not wired (no caller of its routes in
   `BS/` or `CAPP/`; prod routing keys absent `payments-service/src/main/resources/application-prod.properties`).
 - Legacy task service still sends booking keys: `installation/I2E1-WEB/Tasks/Constants/Constants.cs:23-36, 468`.
+
+## Fix pass 1 (2026-10-08): new and corrected facts
+
+- Live groups and the fold (step 01 table, core §1, §4, §7): `CustomerApp-KOTLIN/core/data/src/main/java/com/wiom/core/data/ab/Experiments.kt:36-194`
+  (arms, money axis `isZeroSdFlow` :150-166, pay-at-install :170-186, J5 deferred location :188-194), `:355-447`
+  (default arm J5N, `allowedVariantKeys`, retired-arm fold in `canonicalBookingFlowKey`);
+  `CustomerApp-KOTLIN/core/data/src/main/java/com/wiom/core/data/config/RemoteConfigManager.kt:118-130` (split key and code default).
+- I3 plan recorded at booking, J3 picks its plan, J4/J5 pick none: `CustomerApp-KOTLIN/feature/booking/src/main/java/com/wiom/feature/booking/navigation/SduiBookingActions.kt:95-106, 248-264`.
+- J4/J5 first plan as installation payment: `CustomerApp-KOTLIN/feature/installation/src/main/java/com/wiom/feature/installation/viewmodel/InstallationViewModel.kt:113-148`;
+  booking service waits for it `booking-service-java/src/main/java/com/wiom/service/impl/BookingService.java:2262-2289`.
+- Payment writes CUSTOMER_SLOT_CONFIRMED with no date for G and J2–J5: `booking-service-java/src/main/java/com/wiom/service/impl/QueueConsumerService.java:482-534`;
+  `BookingGroupName.java` (`shouldDeferCspPublishUntilRecharge`); J3–J5 excluded from the park `SlotConfirmationHandler.java:113-119`;
+  request trigger checks status and address, not date `AddressService.java:1120-1176`; trigger callers `QueueConsumerService.java:532, 556`,
+  `SlotConfirmationHandler.java:252`, `AddressService.java:114, 343, 978`.
+- TAS stamps J2 and J3 paid at creation: `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/domain/model/CustomerScheduledGroups.java`;
+  `CandidateWorkflowServiceImpl.java:238-256, 383-388`; TAS reads the booking at creation `:200-266`.
+- Group G pays a deposit on install day: `Experiments.kt:150-166` (only J arms are zero-deposit); `BookingService.java:2225-2239`.
+- TAS stores the customer's date as confirmed: `.../tas/install/infrastructure/messaging/rabbit/consumer/BookingSlotConfirmedListener.java:178-221`;
+  `.../tas/install/application/impl/InboundEventProcessingServiceImpl.java:645-726`; `CandidateWorkflowServiceImpl.java:1162-1221`.
+- CSP date change on any confirmed date: `CandidateWorkflowServiceImpl.java:894-972, 1044-1050`; app window
+  `wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/drilldowns/install/booking/DatePickerSheet.kt:66-72`;
+  what TAS sends `.../tas/install/infrastructure/messaging/BookingInstallationEventBridge.java:255-301`.
+- Handshake lock after three wrong codes: `.../tas/install/domain/service/InstallationGuards.java:150-158`; resend never called
+  `wiom-csp-app/core/network/.../InstallationApiService.kt:333-334`, `Technician-App/core/network/.../InstallationApiService.kt:176-177`;
+  deadline exempt after connection info `CandidateWorkflowServiceImpl.java:2878-2885`.
+- Request-expiry refund skipped after a Handshake: `booking-service-java/src/main/java/com/wiom/service/impl/ConnectionDeactivatedService.java:60-75, 116-122`;
+  `booking-service-java/src/main/java/com/wiom/domain/enums/InstallationCompletionIntegrationPoints.java`.
+- Fourth failure ends the connection; unbound adds a try: `.../connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:336-375, 452-491`.
+- Customer cancel refused once ACTIVE: `.../connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:1024-1076`.
+- Password signal needs the Netbox linked; auto-verify rule: `booking-service-java/src/main/java/com/wiom/service/impl/CreateSignalService.java:55-150`;
+  `CreatePlanService.java:339-362`.
+- Repeat rating re-sends the code: `RatingService.java:62-110`.
+- First plan's confirmation dropped at Customer access: `customer-java/src/main/java/com/wiom/service/impl/InternetPlanProcessor.java:334-345, 1038-1050`;
+  `csp-os-yaml/services/csp-bridge-service/src/main/resources/application.yml:52-56`;
+  `csp-os-yaml/services/csp-crv-service/src/main/java/io/wiom/csp/customer_recharge_validator/application/impl/CustomerRechargeValidationServiceImpl.java:41-112`;
+  `.../domain/service/CustomerRechargeGuards.java:90-103`;
+  `csp-os-yaml/services/csp-customer-access-service/src/main/java/io/wiom/csp/customer_access_entitlement/application/impl/InboundEventProcessingServiceImpl.java:53-110, 448-466`.
+- Quality outcome at the Handshake: `.../tas/install/application/impl/OtpServiceImpl.java:186-217`.
+- Technician list is every active member: `csp-os-yaml/services/csp-gateway-service/.../HomeFacadeService.java:211-225`.
+- CSP app booking flag: `wiom-csp-app/core/data/.../featureflags/BookingDecisionFlag.kt:34-43`; `TaskDrilldownScreen.kt:504-510, 896`; countdown on the card only `TaskCard.kt:411-441`.
+- Technician app accept call does nothing: `Technician-App/feature/home/.../install/InstallDrilldownViewModel.kt:129-134`; ₹300 screens
+  `Technician-App/feature/installation/.../InstallationScreen.kt:5-11, 39-43`, `PaygSystemInfoScreen.kt:66`, `PaymentChecklistScreen.kt:98-103, 170-176, 300`.
+- Customer app payment screens: `CustomerApp-KOTLIN/feature/booking/.../ui/PaymentProcessingScreen.kt:51-89`; `BookingViewModel.kt:2614-2740`; `PaymentPendingScreen.kt:63-66`.
+- Group H gets no booking-payment clocks: `SdPaymentService.java:73-200`; `QueueConsumerService.java:306-347`; `BookingLifecycleService.java:79-140`.
+- Install payout handler books every recharge-confirmed payout: `CO/application/impl/CompensationEventProcessingServiceImpl.java:100-112, 158-176`.

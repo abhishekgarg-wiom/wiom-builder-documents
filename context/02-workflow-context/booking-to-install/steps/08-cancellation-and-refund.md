@@ -48,7 +48,7 @@ sequenceDiagram
             CL->>DA: retry
             DA->>DA: Allocation: ACCEPTED → UNASSIGNED, reroute (step 3)
             TAS->>BS: task cancelled, further attempts expected
-        else third failure
+        else tries already at the limit (the fourth failure, code default)
             CL->>CL: Connection: PENDING_INSTALL → PENDING_DEACTIVATION
             CL->>BS: closure, attempts exhausted
             BS->>BS: Booking status: INSTALLATION_ROHIT_ASSIGNED → UNSERVICEABLE_V2
@@ -81,13 +81,13 @@ Business branches (the ten paths):
 | Customer cancel, serviceable | Customer app: cancel the booking | BOOKING_CANCELLED | Booking fee and installation payment in full, deposit if paid; payment status written refunded at once | REQUESTED → DEACTIVATED, or PENDING_INSTALL → PENDING_DEACTIVATION |
 | Customer cancel, unserviceable | The same, at an unserviceable location | UNSERVICEABLE_V2 | Booking fee and installation payment; **no deposit** | as above |
 | Wiom-side cancel | A cancel route or cancel message; no Wiom Hub screen sends it | BOOKING_CANCELLED | Booking fee less a ₹15 charge (code default) unless 3 days past the preferred date; installation payment in full; deposit only on a full refund | as above |
-| Day-5 auto-close | No address within 5 days ([step 2](02-address-and-request.md)) | UNSERVICEABLE_V2 | Full | as above |
-| 14-day cap, older 14-day refund entry | 14 days after the first payment | UNSERVICEABLE_V2 | Full: booking payment, installation payment, deposit | as above |
+| Day-5 auto-close | No address within 5 days of the booking payment ([step 2](02-address-and-request.md)); never for group H | UNSERVICEABLE_V2 | Full | as above |
+| 14-day cap, older 14-day refund entry | 14 days after the booking payment; never for group H. The cap stops an install under way: its system cancellation ends the install task | UNSERVICEABLE_V2 | Full: booking payment, installation payment, deposit | as above |
 | No CSP findable | Routing failure limit while REQUESTED ([step 3](03-csp-allocation.md)) | UNSERVICEABLE_V2 | Full | stays REQUESTED |
-| Install tries exhausted | Third install failure | UNSERVICEABLE_V2 | Full | PENDING_INSTALL → PENDING_DEACTIVATION |
-| Request expiry | 7 days at REQUESTED, including after an unbound Handshake ([step 7](07-handshake-and-completion.md)) | UNSERVICEABLE_V2 | Full | REQUESTED → DEACTIVATED |
+| Install tries exhausted | A failure when the try count is already at the limit: the fourth failure (code default); an unbound reading also counts | UNSERVICEABLE_V2 | Full | PENDING_INSTALL → PENDING_DEACTIVATION |
+| Request expiry | 7 days at REQUESTED | UNSERVICEABLE_V2 | Full, unless the Handshake is recorded: after an unbound Handshake ([step 7](07-handshake-and-completion.md)) the booking service skips the cancel and refund | REQUESTED → DEACTIVATED |
 | Task cancelled, final | A task-cancelled message without the further-attempts flag | UNSERVICEABLE_V2 | Full | unchanged |
-| Install deadline | Slot day plus 72 hours, connection-info step not done ([step 5](05-technician-and-arrival.md)) | unchanged while tries remain | none; a reroute | PENDING_INSTALL → REQUESTED |
+| Install deadline | Passes with the connection-info step not done ([step 5](05-technician-and-arrival.md)) | unchanged while tries remain | none; a reroute | PENDING_INSTALL → REQUESTED |
 
 - **Cancel on site** has no sender in any app; if sent, it would leave the connection and allocation as they were.
 - **A customer asks for a call** instead of cancelling: Cancel call request: (new) → REQUESTED; nobody works it.
@@ -104,8 +104,9 @@ Business branches (the ten paths):
   paid, which can differ from what is refunded.
 - **What the CSP is told.** A cancelled install leaves the CSP app's list; the Technician's app may still show it as
   a new task.
-- **Refund records.** Only the booking-fee leg reports back in a form the booking service reads; deposit and
-  installation refunds are never confirmed on the booking. Customer booking state is moved only by lifecycle paths,
+- **Refund records.** The customer cancel writes Booking payment status: COMPLETED_REFUND at once, before any
+  refund exists, so the field does not mean money returned. Only the booking-fee leg reports back in a form the
+  booking service reads; deposit and installation refunds are never confirmed on the booking. Customer booking state is moved only by lifecycle paths,
   never by a customer or Wiom-side cancel, and never reaches CANCELLED_REFUNDED.
 - **After a failure** Connection Lifecycle OS clears the CSP and Demand Allocation OS reroutes with a cooldown; the
   customer is not told a CSP dropped out.
@@ -118,7 +119,7 @@ Business branches (the ten paths):
 | Service charge on a partial refund | ₹15 (code default) | Engineering | What a Wiom-side cancel keeps |
 | Full-refund rule | unserviceable, 3 days past the preferred date, or forced (code) | Engineering | Who gets money back |
 | Deposit on a partial or unserviceable refund | not refunded (code) | Engineering | Whether the customer loses the deposit |
-| Install tries | 3 (code default) | Engineering | How many CSPs can fail before the booking ends |
+| Install tries | retries allowed before the connection ends: [02-lifecycles.md](../02-lifecycles.md#measures-and-clocks) | Engineering | How many CSPs can fail before the booking ends |
 | 14-day cap; day-5 auto-close; request expiry | 14 days; 5 days; 7 days (code default) | Engineering | When an unfinished booking is ended |
 
 ## 5. Upstream, downstream and interfaces
@@ -133,12 +134,8 @@ Business branches (the ten paths):
 
 ## 6. Design hazards
 
-- ISS-BOOKING-17 · the customer cancel writes "refund completed" before any refund · must not read Booking payment
-  status: COMPLETED_REFUND as money returned.
 - ISS-BOOKING-18 · several cancel paths each send a refund with no already-cancelled guard · must not add a cancel or
   refund path without one shared refund record.
-- ISS-BOOKING-19 · the 14-day cap can cancel and refund an install under way · must not treat a cap closure as proof
-  no install is happening.
 - ISS-BOOKING-20 · an open route fires the cap closure and another writes any status · must not rely on either.
 - ISS-BOOKING-21 · deposit refunds are recorded but not sent, and never sent on an unserviceable cancel · must not
   read the stored deposit refund as paid.

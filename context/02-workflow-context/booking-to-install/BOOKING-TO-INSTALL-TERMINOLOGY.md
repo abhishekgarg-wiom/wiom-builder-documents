@@ -13,7 +13,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 |---|---|---|
 | acceptance window | Time a CSP has to act on an allocation before it moves to another CSP (Demand Allocation OS); 2 hours, code default | `P41`, `CL_SYSTEM_ACCEPTANCE_TIMEOUT`, cancel reason `TIMEOUT_P41` |
 | acceptance rollout | Per-CSP switch in TAS that adds an explicit accept step before any work; modes off, pilot, all (default off) | `OFF`, `PILOT`, `ALL`; CSP app remote flag `booking_decision` |
-| install deadline | TAS clock: end of the slot day plus 72 hours (code default); fails the install if the connection-info step is not done | `P74` (Clock A), cancel reason `TIMEOUT_P74`; a second clock, Clock B, is off by default |
+| install deadline | TAS clock from the end of the confirmed day; fails the install if the connection-info step is not done | `P74` (Clock A), cancel reason `TIMEOUT_P74`; a second clock, Clock B, is off by default |
 | install tries | Install failures Connection Lifecycle OS allows before it ends the connection; 3, code default | `P78` |
 | request expiry | Connection Lifecycle OS ends a connection still REQUESTED after 7 days (code default) and sends the booking service a refund closure | `P75`, `CL_DEACTIVATION_P75` |
 | decline cooldown, same-connection limit, routing failure limit, held retry | Demand Allocation OS routing rules after a decline or timeout | `P51`, `P195`, `P50`, `P191` |
@@ -29,17 +29,17 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | install badges | TAS reminders that raise Install badge to URGENT | `SLOT_PROPOSAL_URGENT`, `TECHNICIAN_ASSIGNMENT_URGENT`, `ARRIVED_AT_SITE_URGENT`, `HAPPY_CODE_SUBMIT_URGENT` |
 | CSP date change limit | One CSP date change per install, to a day from tomorrow to 3 days after the current date | `cspRescheduleMax` |
 | IVR slot-call tries | Calls the booking service places to confirm a proposed date; 4 in prod config | `HANDSHAKE_ATTEMPTS_MAX` |
-| install incentive rule | Rating of 4 or more and optical power from −25 to −8 dBm; evaluated, read by nothing | `ES_INSTALL_INCENTIVE_EVALUATED` |
+| rating and optical-power check | TAS check at the customer rating: rating of 4 or more and optical power from −25 to −8 dBm; evaluated, read by nothing | `ES_INSTALL_INCENTIVE_EVALUATED` |
 | retired refund timers | Configurable refund timers per stage, set in Wiom Hub's Booking Refund Config; their handler does nothing | `handleConfigurableRefunds` |
 
 ## 2. Business branches and actions
 
 | Plain name | Who acts | Meaning | Identifier |
 |---|---|---|---|
-| booking payment | Customer | The payment that lands as the booking fee; for group G and the zero-deposit slot-first groups it is also the first plan | payment key `bookingPayment`, queue key `BOOKING_CAPTURE_PAYMENT` |
+| booking payment | Customer | The payment at booking; what it holds depends on the group ([step 1](steps/01-booking-fee-paid.md)) | payment key `bookingPayment`, queue key `BOOKING_CAPTURE_PAYMENT` |
 | deposit payment | Customer | Customer security deposit paid in the customer app | `securityDepositPayment` |
 | deposit and first plan payment | Customer, group H | One payment for both | `bookingWithSDPayment` |
-| installation payment | Customer | Install-day payment for the install-day payment groups | `installationPayment` |
+| installation payment | Customer | The pay-at-install groups' first plan, paid on install day; the app forces this key for those groups | `installationPayment` |
 | fee-paid message | Booking service | Tells TAS the install-day payment landed | `SUCCESSFULL_PAYMENT_EVENT`, trigger `FEE_PAID` |
 | connection request | Booking service | Asks Connection Lifecycle OS for a connection, with the ranked CSP list | `CONNECTION_REQUEST`, ranked list `rankOrderPartners` |
 | customer cancellation | Booking service | Tells Connection Lifecycle OS the booking was cancelled; its source decides whether TAS records a customer or a system cancel | `USER_CANCELLATION`, `USER_INITIATED`, `SYSTEM_INITIATED` |
@@ -64,7 +64,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | install verification, install seed, install payout | TAS; Recharge automation; Renewal Validator; Compensation OS | The chain that pays the CSP for an install | `ES_INSTALL_VERIFICATION_REQUESTED`; gate reference `INSTALL:<task>`; `RECHARGE_CONFIRMED`; `BASE_PAYOUT_CREDIT` |
 | installed stage | Booking service | Announces "installed", sent even on a wrong code | `VERIFY_HAPPY_CODE_DONE` |
 | IVR answers | Customer | Press 1 to accept, 2 for another try, 9 for a callback | `CUSTOMER_HANDSHAKE_COMPLETED`; `YES`, `NO`, `RESCHEDULE` |
-| allocation trigger for slot-first groups | Booking service | Sends the connection request once date, payment and address are all present | `triggerJGroupAllocationIfReady` |
+| request trigger for the live groups | Booking service | Sends the connection request once the status reads CUSTOMER_SLOT_CONFIRMED and an address exists, once only | `triggerJGroupAllocationIfReady`, latch `g2_triggered_time` |
 | pre-paid flag | TAS | Remembers a payment that landed before the identity step | `prePaidBypass` |
 | Booking Refund Config, Booking Fee Config | Wiom Ops user | Wiom Hub screens | — |
 
@@ -72,21 +72,21 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 
 | Plain name | Owner | Meaning | Identifier |
 |---|---|---|---|
-| booking group | Booking service | The variant a booking runs; sets who picks the date, what is paid when, and the first plan. Families below | `group_name`; values `E`, `F`, `G`, `H`, `I`, `I1`, `I3`, `J1`, `J2`, `J3`, `J4`, `J4N`, `J4R`, `J5`, `J5N`, `J5R` |
-| standard bookings | Booking service | No group, or groups E and F: booking fee, then the CSP proposes the date | no group, `E`, `F` |
-| group G, group H | Booking service | No booking fee; the CSP proposes the date before any payment. G pays the first plan after agreeing the date; H pays deposit and first plan together | `G`, `H` |
-| deposit slot-first groups | Booking service | The customer picks the date; a customer security deposit is paid on install day in the app; the first plan is free extra internet days | `I`, `I1`, `I3` |
-| zero-deposit slot-first groups | Booking service | The customer picks the date; no customer security deposit; the booking payment counts as the first plan | `J1` to `J5R` |
-| date-before-payment group | Booking service | The zero-deposit slot-first group that picks its date before paying | `J2` |
-| no-install-day-payment groups | Booking service | Zero-deposit slot-first groups marked paid at arrival with no money | `J1`, `J2`, `J3` |
-| install-day payment groups | Booking service | Zero-deposit slot-first groups that pay an installation payment on install day | `J4`, `J4N`, `J4R`, `J5`, `J5N`, `J5R` |
+| booking group | Booking service; drawn by the customer app | The variant a booking runs. What each group pays and when, and its first plan: [step 1](steps/01-booking-fee-paid.md) | `group_name`; app split key `BOOKING_FLOW_SPLIT_I3J4J5` (code default `{"I3":0,"J4":0,"J5":100}`) |
+| deposit group | Booking service | Live group that pays a customer security deposit on install day | `I3`; older bookings `I`, `I1` (the app folds these into `I3` for new bookings) |
+| plan-at-booking group | Booking service | Live group whose booking payment includes the first plan; no deposit | `J3`; older bookings `J2` (folded into `J3`), the date-before-payment group |
+| pay-at-install groups | Booking service | Live groups: booking fee at booking, first plan as an installation payment on install day, no deposit. Two families, each split by whether the customer is new or existing; the second family also asks for the location later, before payment | `J4N`, `J4R` (family `J4`); `J5N`, `J5R` (family `J5`); app default `J5N` |
+| legacy standard bookings | Booking service | Older bookings: booking fee, then the CSP proposes the date | no group, `C`, `D`, `E`, `F` |
+| group G, group H | Booking service | Older bookings with no booking fee; the CSP proposes the date | `G`, `H` |
+| zero-deposit groups | Booking service | Groups that never pay a customer security deposit; the booking service refuses a deposit payment from them | `J1` to `J5R` (`J1` has no live bookings) |
+| slot-first groups | Booking service | Groups where the customer picks the date; some booking service rules still use this set | `I`, `I1`, `I3`, `J1` to `J5R` |
 | Handshake code | Booking service | The 4-digit code the customer reads to the Technician; the apps call it the happy code | `otp`, flag `is_verify_happy_code` |
 | install task | TAS | The CSP's install work for one allocation | execution candidate |
 | Booking install marker | Booking service | The last install signal on the booking | `integration_point` |
 | Booking refund timer | Booking service | The stage that last armed a retired refund timer | `booking_state` |
 | Customer booking state | Booking service | What the customer is told | `lifecycle_state` |
 | ranked CSP list | Booking service, from Genie serviceability | The CSPs the connection request offers, from the promise call | `/get-promise`, `/predict` |
-| extra internet days | Booking service | The free first plan for the deposit slot-first groups: 14 days (code default) | plan `15593` |
+| extra internet days | Booking service | The free first plan for the deposit group when no plan is set: 14 days (code default) | plan `15593` |
 | group E first plan | Booking service | 2 days, priced at the booking fee, when no plan is set | plan `15591` |
 | total paid | Booking service | Booking payment plus deposit plus first-plan amount, quoted at closure | — |
 | commission display | CSP gateway | The install payout amount the CSP app shows | `commission_display`; ₹750 fallback `payout_amount_paise` |
@@ -104,6 +104,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | `RECHARGE` in SLOT_CONFIRMED_RECHARGE_PENDING | Held until any qualifying payment, not only a first plan | date held for payment |
 | `CONNECTION_ACTIVE` (install task) | The CSP rated the customer; not the same as Connection: ACTIVE | Install task: CONNECTION_ACTIVE |
 | "booking confirmed" message | Sent when the CSP side gets the booking, not the canonical Confirm | booking sent to the CSP side |
+| `CUSTOMER_SLOT_CONFIRMED` (Booking status) | For the plan-at-booking and pay-at-install groups, written at payment before any date exists | CUSTOMER_SLOT_CONFIRMED, saying whether a date exists |
 | `NETBOX_CONFIGURED` | The first plan is active | first plan active |
 | `DEVICE_ALLOTED` | The customer account exists and the Netbox is mapped | account created |
 | "lottery" in CSP and Technician app copy | The retired Technician bonus | (do not use) |

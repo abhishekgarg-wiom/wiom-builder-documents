@@ -5,7 +5,7 @@ Workflow step 5 of 8 · Status: DRAFT · As of: 2026-10-08
 ## 1. Boundary
 
 **Entry.** Install task: AWAITING_TECHNICIAN_ASSIGNMENT with an agreed date; Booking status:
-CUSTOMER_SLOT_CONFIRMED ([step 4](04-slot.md)).
+CUSTOMER_SLOT_CONFIRMED ([step 3](03-csp-allocation.md); [step 4](04-slot.md) on the legacy path).
 
 | Exit | Install task (TAS) | Booking status | Next |
 |---|---|---|---|
@@ -14,7 +14,7 @@ CUSTOMER_SLOT_CONFIRMED ([step 4](04-slot.md)).
 | Install deadline passes | CANCELLED_BY_UPSTREAM | unchanged | step 8, then step 3 |
 | Customer cancels | CANCELLED_BY_CUSTOMER | BOOKING_CANCELLED | step 8 |
 
-**Feeds it:** the task and date from step 4; the CSP's install-skilled members.
+**Feeds it:** the task and the customer's date from steps 2 and 3 (or step 4 on the legacy path); the CSP's active members.
 
 **Owners of the truth here.** TAS owns who is named and the arrival. The booking service keeps its own status copy,
 fed by TAS's messages.
@@ -72,14 +72,15 @@ Business branches:
   customer gets a breach message and a new promised date; the CSP is told nothing by the booking service.
 - **The CSP reports it cannot be done** → [step 8](08-cancellation-and-refund.md); the connection reroutes to another
   CSP while tries remain.
-- **The install deadline passes** (slot day plus 72 hours, code default) before the connection-info step → TAS
+- **The install deadline passes** before the connection-info step → TAS
   cancels and reports a failure → step 8.
 
 ## 3. Rules, timers and money
 
 - **Accepting by assigning.** For CSPs outside the acceptance rollout, naming a Technician is what accepts a
   customer-dated booking: Allocation: ASSIGNED → ACCEPTED and Connection: REQUESTED → PENDING_INSTALL happen here.
-- **Who can be named.** Any member the CSP app lists; TAS does not check that the member belongs to the CSP.
+- **Who can be named.** Any active member of the CSP (the CSP gateway returns them all); TAS does not check that the
+  member belongs to the CSP.
 - **Badges.** One hour without a Technician raises Install badge: NORMAL → URGENT on the CSP's card (code default).
 - **Calling.** Masked through IVR when the app's flag is on (default on) and a calling code exists; otherwise the
   CSP gateway hands over the real number.
@@ -93,12 +94,12 @@ Business branches:
 |---|---|---|---|
 | Assignment badge timer | 1 hour (code default) | Engineering | When the CSP's card turns urgent |
 | Masked calling | CSP and Technician app remote flag, default on | Engineering | Whether numbers are hidden |
-| Install deadline | 72 hours after the slot day (code default; prod UNKNOWN) | Engineering | When a stalled install is taken away |
+| Install deadline | [02-lifecycles.md](../02-lifecycles.md#measures-and-clocks) | Engineering | When a stalled install is taken away |
 | Breach timers | end of working hours, 21:00 India time (code default) | Engineering | When the customer hears of a missed day |
 
 ## 5. Upstream, downstream and interfaces
 
-- **Feeds it:** step 4's agreed date.
+- **Feeds it:** the customer's date from step 2 (or the legacy date agreed in step 4).
 - **Why it exists:** one named person is accountable on the day.
 - **Depends on it:** step 6's on-site work; Quality OS's on-time outcome; the arrival message that marks some
   zero-deposit bookings paid ([step 6](06-on-site-install.md)).

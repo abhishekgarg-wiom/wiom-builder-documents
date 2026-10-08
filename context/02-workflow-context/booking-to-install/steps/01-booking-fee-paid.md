@@ -5,21 +5,25 @@ Workflow step 1 of 8 · Status: DRAFT · As of: 2026-10-08
 ## 1. Boundary
 
 **Entry.** The customer has a booking (Booking status: NO_STATUS, Booking payment status: BOOKING_AMOUNT_PENDING),
-made in `customer-acquisition-booking`. A slot-first customer may already hold a date (Booking status:
-SLOT_CONFIRMED_RECHARGE_PENDING). Groups G and H have no booking fee and enter at
-[step 2](02-address-and-request.md).
+made in `customer-acquisition-booking`, with a booking group the customer app assigned. Every new booking today
+gets one of the live groups below and pays before choosing a date. Older bookings keep a legacy group: group G and
+group H pay nothing first and enter at [step 2](02-address-and-request.md); an older date-before-payment booking may
+hold a date (Booking status: SLOT_CONFIRMED_RECHARGE_PENDING).
 
 | Exit | Booking status | Booking payment status | Customer booking state | Next |
 |---|---|---|---|---|
-| Fee landed, no date held | VERIFIED | BOOKING_AMOUNT_VERIFIED | PAID_NOT_CONFIRMED | step 2 |
-| Fee landed, held date released | CUSTOMER_SLOT_CONFIRMED | BOOKING_AMOUNT_VERIFIED | PAID_NOT_CONFIRMED | step 2 (the request goes once the address is in) |
+| Deposit group paid | VERIFIED | BOOKING_AMOUNT_VERIFIED | PAID_NOT_CONFIRMED | step 2 (date page) |
+| Plan-at-booking or pay-at-install group paid | CUSTOMER_SLOT_CONFIRMED, with no date yet | BOOKING_AMOUNT_VERIFIED | PAID_NOT_CONFIRMED | step 2 (date page) |
+| Legacy standard booking paid | VERIFIED | BOOKING_AMOUNT_VERIFIED | PAID_NOT_CONFIRMED | step 2 (address) |
+| Legacy held date released | CUSTOMER_SLOT_CONFIRMED | BOOKING_AMOUNT_VERIFIED | PAID_NOT_CONFIRMED | step 2 (address) |
 | Zero-fee location | VERIFIED | BOOKING_AMOUNT_VERIFIED | none | step 2 |
 
 **Feeds it:** the booking and its group from booking creation; the fee for the location from the polygon service;
 the payment result from the payment system.
 
 **Owners of the truth here.** The payment system (code not in the snapshot) owns the money. The booking service owns
-the booking, its group and both status fields. The polygon service owns the fee for a location.
+the booking, its group and both status fields. The polygon service owns the fee for a location. The customer app
+owns the group draw.
 
 ## 2. Flow
 
@@ -33,22 +37,23 @@ sequenceDiagram
     participant TAS
     CU->>APP: Customer app: pay the booking fee
     APP->>PAY: create transaction with the payment key, amount, group and the booking queue
-    loop every 5 seconds, about three and a half minutes
-        APP->>PAY: payment result?
-    end
-    Note over APP: on success the app marks the booking paid on the phone
+    PAY-->>APP: payment result (the app asks every 5 seconds)
     PAY->>BS: booking-payment message
     BS->>BS: Booking status: NO_STATUS → VERIFIED
     BS->>BS: Booking payment status: BOOKING_AMOUNT_PENDING → BOOKING_AMOUNT_VERIFIED
     Note over BS: group and plan from the message overwrite the booking's; 14-day refund entry armed
     BS->>BS: Customer booking state: (new) → PAID_NOT_CONFIRMED, reminders and day-5 auto-close armed
-    alt a date was held for this payment
-        BS->>BS: Booking status: SLOT_CONFIRMED_RECHARGE_PENDING → CUSTOMER_SLOT_CONFIRMED
-        BS->>TAS: slot confirmed (held and retried until the install task exists)
-        BS->>MO: booking confirmed message, address request
-    else deposit slot-first group, no date yet
+    alt plan-at-booking and pay-at-install groups
+        BS->>BS: Booking status: VERIFIED → CUSTOMER_SLOT_CONFIRMED, though no date exists yet
+        BS->>TAS: slot confirmed with no date (TAS drops it)
         APP->>CU: install-date page (step 2)
-    else other bookings
+    else deposit group
+        APP->>CU: install-date page (step 2)
+    else legacy: a date was held for this payment
+        BS->>BS: Booking status: SLOT_CONFIRMED_RECHARGE_PENDING → CUSTOMER_SLOT_CONFIRMED
+        BS->>TAS: slot confirmed
+        BS->>MO: booking confirmed message, address request
+    else legacy standard bookings
         BS->>MO: next chat prompt
     end
     MO->>APP: chat messages
@@ -60,13 +65,17 @@ Actions:
 2. The payment system tells the booking service. The booking service moves Booking status: NO_STATUS → VERIFIED and
    Booking payment status: BOOKING_AMOUNT_PENDING → BOOKING_AMOUNT_VERIFIED, arms two 14-day refund clocks, and
    writes Customer booking state: (new) → PAID_NOT_CONFIRMED.
-3. The booking service sends the chat's next prompt: the date page, the address request, or the slot release.
+3. For the plan-at-booking and pay-at-install groups, the same handler moves Booking status: VERIFIED →
+   CUSTOMER_SLOT_CONFIRMED at once, whether or not a date exists. For these groups the value does not mean a date is
+   agreed.
+4. The customer app opens the install-date page → [step 2](02-address-and-request.md).
 
 Business branches:
-- **A held date is released.** For the date-before-payment group, and for a deposit slot-first customer who picked
-  a date before paying, the payment moves Booking status: SLOT_CONFIRMED_RECHARGE_PENDING → CUSTOMER_SLOT_CONFIRMED
-  and sends the date to TAS → [step 2](02-address-and-request.md) sends the connection request once the address is
-  in.
+- **Legacy: a held date is released.** For an older date-before-payment booking, and for group G's first-plan
+  payment after the date, the payment moves Booking status: SLOT_CONFIRMED_RECHARGE_PENDING → CUSTOMER_SLOT_CONFIRMED
+  and sends the date to TAS → step 2 sends the connection request once the address is in.
+- **Legacy standard booking.** Booking status stays VERIFIED; the chat asks for the address → step 2; the CSP
+  proposes the date later ([step 4](04-slot.md)).
 - **Zero-fee location.** Booking creation itself writes BOOKING_AMOUNT_VERIFIED with no payment, no refund clock
   and no Customer booking state → step 2.
 - **The payment carries another group.** The booking takes it, unless that group is zero-deposit and a deposit was
@@ -75,55 +84,61 @@ Business branches:
 
 ## 3. Rules, timers and money
 
-**Booking groups.** The group decides who picks the date, when the CSP side hears of the booking, what the customer
-pays when, and the first plan. One home: this table.
+**Booking groups.** The group decides what is paid when, who picks the date, and the first plan. One home: this
+table. Group names and their code values are in the terminology file.
 
-| Group family | Booking fee | Who picks the date | When the CSP side hears | Install-day payment | First plan at install |
+| Group | New bookings today? | Paid at booking | Who picks the date | Paid on install day | First plan at install |
 |---|---|---|---|---|---|
-| Standard bookings | Yes, by location | The CSP proposes; the customer confirms | When the address is saved (Booking status: G2_TRIGGERED) | Customer security deposit, if the booking carries one | Ungrouped: the customer backend's default for the location. Group E: 2 days priced at the booking fee if none set. Group F: the plan on the booking |
-| Group G | None | The CSP proposes before any payment | When the address is saved; the agreed date only after the first plan is paid | — | The plan paid after the date |
-| Group H | None | The CSP proposes | When the address is saved | Deposit and first plan together | The plan in that payment |
-| Deposit slot-first groups | Yes | The customer, on a page after payment | Once date, payment and address are all in | Customer security deposit, in the customer app | Extra internet days: 14 days free (code default), if none set |
-| Zero-deposit slot-first groups | The booking payment, which the code treats as the first plan for the date-before-payment group | The customer: before paying (date-before-payment group) or after | Once date, payment and address are all in | None for the no-install-day-payment groups; an installation payment for the install-day payment groups | The plan on the booking |
+| Deposit group | Yes | Booking fee | The customer, on a page after paying | Customer security deposit, in the customer app | The offer plan recorded at booking; 14 free extra internet days (code default) if none |
+| Plan-at-booking group | Yes | Booking fee with the first plan the customer picks | The customer, after paying | Nothing; TAS treats the install-day payment as made | The plan paid at booking |
+| Pay-at-install groups (two families, each split by whether the customer is new or existing) | Yes | Booking fee only | The customer, after paying | The first plan, as an installation payment | The plan paid on install day |
+| Legacy standard bookings | No: older bookings and older app builds | Booking fee | The CSP proposes; the customer confirms ([step 4](04-slot.md)) | Customer security deposit, if the booking carries one | Ungrouped: the customer backend's default for the location. One group gets 2 days priced at the booking fee if none set |
+| Group G | No | Nothing | The CSP proposes before any payment | The first plan after the date is agreed; then the customer security deposit on install day | The plan paid after the date |
+| Group H | No | Nothing | The CSP proposes | Deposit and first plan together | The plan in that payment |
+| Older deposit and date-before-payment bookings | No: the customer app folds these groups into the deposit and plan-at-booking groups for new bookings | As their live counterparts; the date-before-payment group picked the date before paying | The customer | As their live counterparts | As their live counterparts |
 
+- **The live groups' shares** come from the customer app's remote-config weights (prod UNKNOWN). The code default
+  sends every new booking to the second pay-at-install family; the app's default group is that family's
+  new-customer half.
 - **The fee for a location** comes from the polygon service: a per-region fee if one is set, else the base fee for
   the location's category, else ₹10 (code default).
-- **Two 14-day refund clocks start here**: the 14-day cap and the older 14-day refund entry. Both cancel and refund
-  in [step 8](08-cancellation-and-refund.md).
-- **The day-5 auto-close starts here** and cancels with a full refund unless the address arrives ([step 2](02-address-and-request.md)).
+- **Two 14-day refund clocks and the day-5 auto-close start here,** at the booking-payment message. Group H never
+  sends one (its only payment goes through the deposit handler), so none of the three protects an H booking; group G
+  starts them only when its first plan is paid. All three cancel and refund in
+  [step 8](08-cancellation-and-refund.md).
 - **Payment conditions** for each transition: [02-lifecycles.md](../02-lifecycles.md#booking).
-- **Money.** The booking fee is held by the payment system. A welcome offer chosen at booking is credited on this
+- **Money.** The payment system holds the booking fee. A welcome offer chosen at booking is credited on this
   payment.
 
 ## 4. Levers
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
+| Live group weights | customer app remote config; code default: all new bookings to the second pay-at-install family | Engineering (remote config) | Which journey and money model new bookings run |
 | Booking fee per location | polygon tables; per-region fees win; ₹10 fallback (code default) | Wiom Ops user (base fee, Wiom Hub); per-region fees: engineering (no screen) | The price of entry |
-| Booking group per customer | set at booking by the customer app's draw (remote config) and by the payment's extra data | Product and engineering | The whole journey and money model |
-| Install-date page for deposit slot-first groups | remote flag, default on | Engineering | Whether the date comes before the address |
+| Group from the payment's extra data | applied by the booking service | Engineering | A payment can switch a booking's group |
 | 14-day cap; day-5 auto-close; reminders | 14 days; 5 days; 6 working hours (code default) | Engineering (booking service settings) | When an unfinished booking is cancelled and refunded |
 | Retired refund timers per stage | Wiom Hub Booking Refund Config | Wiom Ops user | None today: their handler does nothing |
 
 ## 5. Upstream, downstream and interfaces
 
-- **Feeds it:** booking creation in `customer-acquisition-booking`, including the pre-payment serviceability check
-  and the ranked CSP list from Genie serviceability's promise.
+- **Feeds it:** booking creation in `customer-acquisition-booking`, including the pre-payment serviceability check,
+  the group draw and the ranked CSP list from Genie serviceability's promise.
 - **Why it exists:** the fee commits the customer before a CSP is asked.
-- **Depends on it:** step 2's address and request; the refund clocks of step 8; the first plan chosen here or later.
+- **Depends on it:** step 2's date, address and request; the refund clocks of step 8; the first plan paid here or on
+  install day.
 - **Systems touched:** customer app, payment system, booking service, polygon service, message orchestrator,
-  customer offer service, TAS (held dates).
-- **Precedents.** Group G and H bookings reach a CSP with no money paid; the slot-first groups hold the CSP back
-  until money lands.
+  customer offer service, TAS.
+- **Precedents.** Legacy groups G and H reached a CSP with no money paid; every live group pays first.
 
 ## 6. Design hazards
 
 - ISS-BOOKING-01 · a capture-installation-payment message overwrites the whole booking with a blank record · must
   not reuse that handler or replace the booking row from a payment.
-- ISS-BOOKING-02 · a field-officer lead, a booking create or a re-lookup for the same mobile number overwrites a live
-  booking · must not treat the mobile number as a safe key for a new booking.
-- ISS-BOOKING-03 · a repeat payment message writes VERIFIED over any later status of a standard booking · must not
-  read Booking status as moving only forward.
+- ISS-BOOKING-02 · a field-officer booking, a booking create or a re-lookup for the same mobile number overwrites a
+  live booking · must not treat the mobile number as a safe key for a new booking.
+- ISS-BOOKING-03 · a repeat payment message writes over later booking statuses · must not read Booking status as
+  moving only forward.
 - ISS-BOOKING-04 · the payment's purpose, amount and group come from the app · must not trust them for price, group
   or deposit.
 - ISS-BOOKING-23 · Wiom Hub keeps the Handshake code and Wi-Fi password in the browser · must not show the booking
@@ -131,9 +146,7 @@ pays when, and the first plan. One home: this table.
 
 ## 7. Unknowns
 
+- The live group weights in prod. Settles: the customer app's remote config.
 - What the payment system checks before it posts a payment (amount, purpose, duplicates). Settles: its code and
   logs.
-- How the zero-deposit slot-first groups other than the date-before-payment group split the booking payment between
-  fee and first plan. Settles: product owner; payment records.
-- Which groups are live, and in what share. Settles: the app's remote config and booking data.
-- Whether any booking still runs the zero-deposit group the code marks as parked. Settles: booking data.
+- How many older-group bookings are still open. Settles: booking data by group.

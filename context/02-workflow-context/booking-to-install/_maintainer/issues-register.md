@@ -28,7 +28,7 @@ settings or traffic), suspected (reasoned from code, one link unread).
 
 ### ISS-BOOKING-03 · Booking events carry no progress or cancel guard, so they revive cancelled bookings and roll progress back · Critical
 - **Status:** confirmed · **Step:** 01-booking-fee-paid (also 04, 05, 07)
-- **Symptom:** A cancelled booking shows a slot, a Technician or a rating; an installed booking reads VERIFIED again.
+- **Symptom:** A cancelled booking shows a slot, a Technician or a rating; an installed booking reads VERIFIED again. For group G and the plan-at-booking and pay-at-install groups, a repeat booking payment also writes CUSTOMER_SLOT_CONFIRMED and BOOKING_AMOUNT_VERIFIED over later values (`QueueConsumerService.java:482-497`).
 - **Cause:** None of these writers checks for a cancelled status or forward progress: a booking payment on an ungrouped booking writes VERIFIED (`QueueConsumerService.java:376-386`); a slot proposal writes SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED (`SlotService.java:844`); slot accept writes CUSTOMER_SLOT_CONFIRMED (`SlotConfirmationHandler.java:201`); slot assign writes INSTALLATION_ROHIT_ASSIGNED when the integration point is empty, as after a cancel (`SlotService.java:84-85, 160`); arrival writes INSTALLATION_ROHIT_ARRIVED (`BookingService.java:2146-2148`); the breach timers write CX_CONFIRMED_BUT_SLOT_BREACHED, SLOT_PROPOSED_DATE_BREACHED and ROHIT_ASSIGNED_BUT_SLOT_BREACHED (`PartnerDelayedService.java:124, 187, 232`); the customer rating writes PARTNER_RATED (`RatingService.java:71`); deposit and installation payments write INSTALLATION_PAYMENT_RECEIVED over a refund status (`SdPaymentService.java:98`, `QueueConsumerService.java:640`).
 - **Effect:** A refunded customer can be sent a Technician; a CSP can be told to install a cancelled booking; a redelivered payment message pushes a mid-install booking back to the post-payment chat.
 - **Risk to a solution:** Must not read the booking status as monotonic or as proof that a booking is live. Any new writer needs a forward-only, not-cancelled guard.
@@ -75,33 +75,33 @@ settings or traffic), suspected (reasoned from code, one link unread).
 - **Effect:** Custody, pickups and loss charges follow the wrong connection.
 - **Risk to a solution:** Must not treat a DEPLOYED Netbox as bound to exactly one connection.
 
-### ISS-BOOKING-10 · A failed Netbox bind sends an installed, paid customer back to waiting, and seven days later cancels and refunds them · Critical
+### ISS-BOOKING-10 · A failed Netbox bind sends a working, paid customer's connection back to waiting, and seven days later ends it · Critical
 - **Status:** confirmed · **Step:** 07-handshake-and-completion (starts at 06)
-- **Symptom:** The customer has internet and has paid, yet the connection reads REQUESTED and the booking is later cancelled with a full refund.
-- **Cause:** Asset Custody OS rejects a bind for a Netbox in an unexpected state silently (`.../asset_custody/application/impl/InboundEventProcessingServiceImpl.java:492-501`). At installation confirmed, Connection Lifecycle OS asks whether the Netbox is bound; any error counts as unbound (`.../connection_lifecycle/infrastructure/adapter/HttpAcsBindingAdapter.java:40-66`) and the connection goes back to REQUESTED (`.../connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:342-375`). Demand Allocation OS and TAS ignore that move (`.../demand_allocation/application/impl/InboundEventProcessingServiceImpl.java:482-489`; `.../tas/install/application/impl/InboundEventProcessingServiceImpl.java:402-405`). The request-expiry timer then deactivates the connection and sends the booking service a refund closure (`.../connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:938-982`).
-- **Effect:** Wiom refunds the booking fee, deposit and first plan of a working customer; the install is recorded as never done.
-- **Risk to a solution:** Must not rely on Connection: ACTIVE following a happy code, or on the request-expiry closure meaning no install happened.
+- **Symptom:** The customer has internet and has paid, yet the connection reads REQUESTED, and a week later DEACTIVATED with its allocation released.
+- **Cause:** Asset Custody OS rejects a bind for a Netbox in an unexpected state silently (`.../asset_custody/application/impl/InboundEventProcessingServiceImpl.java:492-501`). At installation confirmed, Connection Lifecycle OS asks whether the Netbox is bound; any error counts as unbound (`.../connection_lifecycle/infrastructure/adapter/HttpAcsBindingAdapter.java:40-66`) and the connection goes back to REQUESTED, adding one install try without checking the limit (`.../connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:342-375`). Demand Allocation OS and TAS ignore that move (`.../demand_allocation/application/impl/InboundEventProcessingServiceImpl.java:482-489`; `.../tas/install/application/impl/InboundEventProcessingServiceImpl.java:402-405`). The request-expiry timer then deactivates the connection (`.../connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:938-982`). The booking service skips its cancel and refund because the Handshake is recorded (`booking-service-java/src/main/java/com/wiom/service/impl/ConnectionDeactivatedService.java:64-75, 118-122`).
+- **Effect:** A working customer whose connection record reads DEACTIVATED: Connection Lifecycle OS, Demand Allocation OS and Customer Access Entitlement OS treat it as ended; no refund and no reinstall signal. (Corrected 2026-10-08 fix pass: the earlier text said the customer was refunded.)
+- **Risk to a solution:** Must not rely on Connection: ACTIVE following a Handshake, or on Connection: DEACTIVATED meaning no customer is served.
 
 ### ISS-BOOKING-11 · Deposit payments from the zero-deposit groups are taken and never refunded · Critical
 - **Status:** confirmed in the booking service; whether the payment system refunds on its own is UNKNOWN · **Step:** 06-on-site-install
 - **Symptom:** A customer in a zero-deposit group pays a deposit; the booking shows nothing paid.
 - **Cause:** The booking service rejects a deposit payment for the zero-deposit slot-first groups and leaves the payment record in the payment system "for reconciliation", with no refund and no message (`booking-service-java/src/main/java/com/wiom/service/impl/SdPaymentService.java:84-96`). Nothing in the snapshot reconciles it.
-- **Effect:** Money taken and held with no owner.
+- **Effect:** Money taken and held with no owner. Reach is narrow on the live groups: the plan-at-booking group is never asked for a deposit, and the app's deposit key from a pay-at-install group is read as an installation payment.
 - **Risk to a solution:** Must not assume every captured payment is recorded on the booking.
 
-### ISS-BOOKING-12 · First-plan activation is not idempotent, so a retry can create a second plan · Critical
-- **Status:** suspected (retry paths read; frequency needs prod data) · **Step:** 06-on-site-install
+### ISS-BOOKING-12 · First-plan activation has no duplicate check, so a second run creates a second plan · Critical
+- **Status:** suspected (no duplicate check confirmed; whether plan creation runs twice in prod needs prod data) · **Step:** 06-on-site-install
 - **Symptom:** A customer gets two first plans from one install.
-- **Cause:** The customer backend mints a new transaction reference per call when none is passed and has no check on the reference (`customer-java/src/main/java/com/wiom/service/impl/InternetActivationService.java:167-168`). The booking service passes none for ungrouped bookings (`booking-service-java/src/main/java/com/wiom/service/impl/CreatePlanService.java:325-337`), and plan creation can run from both the create-plan message and the plan route.
+- **Cause:** The customer backend has no check on the transaction reference, and mints a new one per call when none is passed (`customer-java/src/main/java/com/wiom/service/impl/InternetActivationService.java:152-298`). Ungrouped bookings pass none; grouped bookings pass the booking transaction, which the customer backend does not check either (`booking-service-java/src/main/java/com/wiom/service/impl/CreatePlanService.java:325-337`). Plan creation can run from the create-plan message and from the plan route.
 - **Effect:** Free days granted twice; revenue counts can double.
-- **Risk to a solution:** Must not retry plan creation without a stable key.
+- **Risk to a solution:** Must not run plan creation more than once without a stable key checked by the customer backend.
 
-### ISS-BOOKING-13 · The happy code can be guessed, and a Technician can complete an install without the customer · Critical
+### ISS-BOOKING-13 · The Handshake code never changes and the booking service's check has no try limit · Critical
 - **Status:** confirmed · **Step:** 07-handshake-and-completion
-- **Symptom:** An install completes with no customer present.
-- **Cause:** The code is 4 digits, made once and never changed, and a cancel does not clear it (`booking-service-java/src/main/java/com/wiom/service/impl/CreateSignalService.java:81, 196`; `BookingService.java:2519-2534`). TAS allows 3 tries per issue (code default), but a resend resets the count without a new code (`csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/application/impl/OtpServiceImpl.java:79, 103-104, 305-306`). The booking service's check has no try limit at all and takes the code in the address of a read request (`booking-service-java/src/main/java/com/wiom/controller/BookingController.java:193`; `bookingV2/BookingV2Controller.java:32`). TAS writes the code to logs (`.../tas/install/infrastructure/adapter/I2e1BookingHappyCodeOtpAdapter.java:51, 54`).
-- **Effect:** The Handshake from customer to Technician proves nothing; connection activation, Netbox deployment and the CSP's install payout follow.
-- **Risk to a solution:** Must not treat a passed happy code as the customer's confirmation until tries are capped across both systems and the code rotates.
+- **Symptom:** An install can complete with no customer present.
+- **Cause:** The code is 4 digits, made once and never changed, and a cancel does not clear it (`booking-service-java/src/main/java/com/wiom/service/impl/CreateSignalService.java:81, 196`; `BookingService.java:2519-2534`). The booking service's own check has no try limit and takes the code in the address of a read request (`booking-service-java/src/main/java/com/wiom/controller/BookingController.java:193`; `bookingV2/BookingV2Controller.java:32`); any caller who reaches it can try all codes. Through the apps, TAS stops after 3 wrong codes (code default) and only a resend, which no app sends, resets the count without a new code (`csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/application/impl/OtpServiceImpl.java:79, 103-104, 305-306`). A repeat customer rating re-sends the code for every group but the deposit group (`booking-service-java/src/main/java/com/wiom/service/impl/RatingService.java:80-103`). TAS writes the code to logs (`.../tas/install/infrastructure/adapter/I2e1BookingHappyCodeOtpAdapter.java:51, 54`).
+- **Effect:** The Handshake from customer to Technician does not prove the customer was there; connection activation, Netbox deployment and the CSP's install payout follow it.
+- **Risk to a solution:** Must not treat a passed Handshake code as the customer's confirmation until the booking-side check is limited and the code rotates.
 
 ### ISS-BOOKING-14 · After the 24-hour auto-verify, the booking service accepts any happy code · Critical
 - **Status:** confirmed · **Step:** 07-handshake-and-completion
@@ -110,10 +110,10 @@ settings or traffic), suspected (reasoned from code, one link unread).
 - **Effect:** The booking reads installed with no act by the customer or Technician, and any code then moves TAS to RATING_PENDING, activates the connection and starts the payout chain.
 - **Risk to a solution:** Must not treat the booking's happy-code flag, or TAS's success, as a Handshake.
 
-### ISS-BOOKING-15 · An install can be cancelled after the connection is active and the payout has started · Critical
+### ISS-BOOKING-15 · An upstream cancel can close an install after the connection is active and the payout has started · Critical
 - **Status:** confirmed · **Step:** 07-handshake-and-completion
-- **Symptom:** A working connection whose install reads cancelled on site, cancelled by the customer or cancelled upstream.
-- **Cause:** TAS activates the connection and starts the payout chain at the happy code but leaves the install task non-final in RATING_PENDING, from which on-site cancel, customer cancel and upstream cancel are still allowed (`csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/domain/service/InstallationStateMachine.java:191-192, 358-359`). Quality OS then overwrites the on-time outcome (`csp-os-yaml/services/csp-quality-service/src/main/java/io/wiom/csp/quality/application/impl/InboundEventProcessingServiceImpl.java:581-601`).
+- **Symptom:** A working connection whose install task reads CANCELLED_BY_UPSTREAM.
+- **Cause:** TAS activates the connection and starts the payout chain at the Handshake but leaves the install task non-final in RATING_PENDING, with no timer, and an upstream cancel (reallocation, enforcement, exit, system deactivation) is allowed from there (`csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/domain/service/InstallationStateMachine.java:191-192, 358-377`). A customer cancel cannot reach it: Connection Lifecycle OS refuses a cancellation once the connection is ACTIVE (`.../connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:1024-1076`); no app sends the on-site cancel. Quality OS then overwrites the on-time outcome (`csp-os-yaml/services/csp-quality-service/src/main/java/io/wiom/csp/quality/application/impl/InboundEventProcessingServiceImpl.java:581-601`).
 - **Effect:** One install has two final records; quality and payout disagree.
 - **Risk to a solution:** Must not read Install task: CONNECTION_ACTIVE as the only completion, or a cancelled install as unpaid.
 
@@ -121,15 +121,8 @@ settings or traffic), suspected (reasoned from code, one link unread).
 - **Status:** confirmed · **Step:** 07-handshake-and-completion
 - **Symptom:** A CSP owing a correction gets the full install payout, and the debt disappears.
 - **Cause:** Compensation OS works out a net amount but books and announces the base amount, while still reducing the correction balance (`csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_service/application/impl/CompensationEventProcessingServiceImpl.java:103-127, 178, 1512-1523`).
-- **Effect:** Wiom overpays by the correction amount.
+- **Effect:** Wiom overpays by the correction amount. The same handler books every recharge-confirmed payout, so ISP renewal payouts carry the same defect: the `recharge-to-isp-renewal` register should name this issue.
 - **Risk to a solution:** Must not rely on install payouts to recover CSP debts.
-
-### ISS-BOOKING-17 · A customer cancel records the refund as completed before any refund exists · Critical
-- **Status:** confirmed · **Step:** 08-cancellation-and-refund
-- **Symptom:** Booking payment status reads COMPLETED_REFUND at the moment of cancel.
-- **Cause:** The customer cancel writes it with the cancel (`booking-service-java/src/main/java/com/wiom/service/impl/CancelBookingService.java:239-243`).
-- **Effect:** Wiom Hub and every check that reads refund status see a refund done; a failed refund is never noticed. The payment system's later results overwrite it only when a transaction matches.
-- **Risk to a solution:** Must not read Booking payment status: COMPLETED_REFUND as money returned.
 
 ### ISS-BOOKING-18 · Several cancel paths each send a refund, with no already-cancelled guard · Critical
 - **Status:** confirmed in the booking service; whether the payment system refuses a second refund is UNKNOWN · **Step:** 08-cancellation-and-refund
@@ -137,13 +130,6 @@ settings or traffic), suspected (reasoned from code, one link unread).
 - **Cause:** The shared cancel has no guard on the current status and leaves the payment status as it was (`BookingService.java:1605-1821`). The 14-day refund entry and the 14-day cap closure both fire and most cancels leave them armed (`RefundService.java:63-66, 198-283`; `BookingLifecycleService.java:702-749`); the connection-deactivated handler checks only a negative payment status (`ConnectionDeactivatedService.java:111-115`); a customer cancel and a Wiom-side cancel can both run. The installation payment is refunded in full on every run (`BookingService.java:1733-1750`).
 - **Effect:** Refunds paid twice if the payment system does not stop them.
 - **Risk to a solution:** Must not add a cancel or refund path without one shared idempotent refund record.
-
-### ISS-BOOKING-19 · The 14-day cap can cancel and fully refund an install that is under way · Critical
-- **Status:** confirmed · **Step:** 08-cancellation-and-refund
-- **Symptom:** A customer whose Technician has arrived, or whose Netbox is being set up, gets a cancel and a full refund.
-- **Cause:** The cap closure checks only that the booking status is below NETBOX_CONFIGURED (`BookingLifecycleService.java:702-723`). Its "install under way" deferral reads Booking lifecycle: WORK_UNDER_WAY, which nothing writes (`BookingLifecycleService.java:725-733`). The older 14-day refund entry defers only on its own check (`RefundService.java:261-277`).
-- **Effect:** Booking fee, deposit and first plan refunded on a booking whose install then completes or is stranded.
-- **Risk to a solution:** Must not treat a cap closure as proof that no install is in progress.
 
 ### ISS-BOOKING-20 · An open route can fire the cap closure, and a status route writes any value · Critical
 - **Status:** confirmed; network reach UNKNOWN · **Step:** 08-cancellation-and-refund
@@ -166,14 +152,36 @@ settings or traffic), suspected (reasoned from code, one link unread).
 - **Effect:** Refunds miss or double.
 - **Risk to a solution:** Must not refund the booking fee from two systems, or key refunds on a transaction the booking service may have replaced.
 
-### ISS-BOOKING-23 · Wiom Hub exposes the happy code, Wi-Fi password and customer address with weak access control · Critical
+### ISS-BOOKING-23 · Wiom Hub exposes the Handshake code, Wi-Fi password and customer address with weak access control · Critical
 - **Status:** confirmed · **Step:** 07-handshake-and-completion (also 01)
 - **Symptom:** Any signed-in Wiom Hub user can open any screen by its address; the booking search keeps the happy code and Wi-Fi password in the browser; anyone can look up a name and address by mobile number.
 - **Cause:** Wiom Hub mounts every route for any signed-in user (`wiom-hub/src/routes/RouteGuards.tsx:5-14`; `wiom-hub/src/containers/dashboard/Dashboard.tsx:408`). The booking fetch returns the code and password (`booking-service-java/src/main/java/com/wiom/dto/FetchBookingResponse.java:228, 234`), and the Hub stores the whole response in session storage (`wiom-hub/src/containers/user-search/booking-search/BookingSearch.tsx:102-105`). The Installation Journey screen calls a CSP gateway route that needs no sign-in (`wiom-hub/src/api/csp-gateway-service.ts:585-649`); TAS's candidates-by-executor route is open too (`csp-os-yaml/services/csp-gateway-service/src/main/resources/application.yml:51-63`).
 - **Effect:** Anyone with the code can complete the Handshake; customer data leaks.
 - **Risk to a solution:** Must not show or send the happy code to anyone but the customer, or build on these open routes.
 
+### ISS-BOOKING-54 · Customer access starts blocked with no entitlement, because the first plan's confirmation arrives before the record exists · Critical
+- **Status:** confirmed in code (ordering); what the block does to the customer's internet is UNKNOWN (the block-access trigger has no consumer in the snapshot) · **Step:** 07-handshake-and-completion (the plan is made at 06)
+- **Symptom:** A newly installed customer with a paid or free first plan reads CAEO_STATE_BLOCKED with no entitlement end.
+- **Cause:** The first plan is activated at the speed test; the customer backend publishes the recharge success (`customer-java/src/main/java/com/wiom/service/impl/InternetPlanProcessor.java:334-345, 1043-1047`), the bridge service forwards it and the Customer Recharge Validator sends *customer recharge confirmed* for the customer's first connection whatever its state (`csp-os-yaml/services/csp-crv-service/src/main/java/io/wiom/csp/customer_recharge_validator/application/impl/CustomerRechargeValidationServiceImpl.java:41-112`; `.../domain/service/CustomerRechargeGuards.java:94-103`). Customer Access Entitlement OS drops it when no record exists (`csp-os-yaml/services/csp-customer-access-service/src/main/java/io/wiom/csp/customer_access_entitlement/application/impl/InboundEventProcessingServiceImpl.java:455-466`), and creates the record only at the first connection activation, after the Handshake, in CAEO_STATE_BLOCKED (`:53-110`).
+- **Effect:** The access record contradicts the customer's plan until a later recharge; anything that acts on it can block a paying customer. The `recharge-to-isp-renewal` folder records the same timing (as inferred there); the owner of the Customer access lifecycle should carry this issue too.
+- **Risk to a solution:** Must not rely on the first plan opening Customer access, or on Customer access: CAEO_STATE_BLOCKED meaning the customer has no entitlement.
+
 ## High
+
+### ISS-BOOKING-17 · A customer cancel records the refund as completed before any refund exists · High
+- **Status:** confirmed · **Step:** 08-cancellation-and-refund
+- **Symptom:** Booking payment status reads COMPLETED_REFUND at the moment of cancel.
+- **Cause:** The customer cancel writes it with the cancel (`booking-service-java/src/main/java/com/wiom/service/impl/CancelBookingService.java:239-243`).
+- **Effect:** Wiom Hub and every check that reads refund status see a refund done; a failed refund is never noticed. The payment system's later results overwrite it only when a transaction matches.
+- **Severity note:** moved from Critical to High in the 2026-10-08 fix pass: the refund requests are still sent; the field misleads.
+- **Risk to a solution:** Must not read Booking payment status: COMPLETED_REFUND as money returned.
+
+### ISS-BOOKING-19 · The 14-day cap can cancel an install that is under way · High
+- **Status:** confirmed · **Step:** 08-cancellation-and-refund
+- **Symptom:** A customer whose Technician has arrived, or whose Netbox is being set up, gets a cancel and a full refund, and the install stops.
+- **Cause:** The cap closure checks only that the booking status is below NETBOX_CONFIGURED (`BookingLifecycleService.java:702-723`). Its "install under way" deferral reads Customer booking state: WORK_UNDER_WAY, which nothing writes (`BookingLifecycleService.java:725-733`). The cancel sends a system cancellation, so Connection Lifecycle OS moves the connection to PENDING_DEACTIVATION and TAS cancels the install task (`BookingService.java:1605-1846`; `.../connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:1024-1072`).
+- **Effect:** A working install is killed; the refund matches the cancelled booking.
+- **Severity note:** moved from Critical to High in the 2026-10-08 fix pass.
 
 ### ISS-BOOKING-24 · The first-payment step can overwrite a confirmed booking, and the day-5 auto-close then cancels it · High
 - **Status:** confirmed · **Step:** 02-address-and-request
@@ -245,6 +253,13 @@ settings or traffic), suspected (reasoned from code, one link unread).
 - **Status:** suspected (frequency needs prod data) · **Step:** 01-booking-fee-paid
 - **Cause:** Every booking write reads the whole row and writes it all back; queue consumers run in parallel (`BookingRepository.java:40-158`; `MBookingDao.java:59-100`).
 - **Effect:** A payment, slot or naming update can vanish.
+
+### ISS-BOOKING-53 · No app can resend the Handshake code, so three wrong codes leave the install stuck · High
+- **Status:** confirmed · **Step:** 07-handshake-and-completion
+- **Symptom:** After three wrong codes the Technician cannot finish; the connection stays PENDING_INSTALL, the Netbox is not deployed and no payout starts.
+- **Cause:** TAS refuses every code once the count reaches the limit until a resend (`csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/domain/service/InstallationGuards.java:152-158`; `OtpServiceImpl.java:103-104, 270-316`). Both apps declare the resend and never call it, and show no count (`wiom-csp-app/core/network/src/main/java/com/wiom/csp/core/network/service/InstallationApiService.kt:322-336`; `Technician-App/core/network/src/main/java/com/wiom/technician/core/network/service/InstallationApiService.kt:165-179`). The install deadline no longer applies once the connection-info step is done (`CandidateWorkflowServiceImpl.java:2878-2885`).
+- **Effect:** A finished install stuck with no path forward; the booking side may still auto-verify and tell the customer internet is on.
+- **Severity note:** raised from Low in the 2026-10-08 fix pass.
 
 ## Medium
 
@@ -320,7 +335,3 @@ settings or traffic), suspected (reasoned from code, one link unread).
 ### ISS-BOOKING-52 · The "no active interest" status is never produced · Low
 - **Status:** confirmed · **Step:** 03-csp-allocation
 - **Cause:** Its timer requires the status to already be NO_ACTIVE_INTEREST (`PartnerDelayedService.java:284-295`).
-
-### ISS-BOOKING-53 · The CSP app hides happy-code tries and has no resend · Low
-- **Status:** confirmed · **Step:** 07-handshake-and-completion
-- **Cause:** Issue and resend are declared, never called; remaining tries are not shown (`wiom-csp-app/.../InstallationApiService.kt:322-336`; `InstallationViewModelNew.kt:3247-3256`).
