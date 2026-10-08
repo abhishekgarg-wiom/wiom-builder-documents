@@ -18,4 +18,10 @@ here with the date, then applied.
 | Q11 | recharge | The terminology says plan validity starts on first ping; code starts it at activation and has no first-ping logic. Which governs the folder's wording? | No — folder states what code does | 2026-10-08 | |
 | Q12 | recharge | Proposed terms: ISP renewal window, supply obligation, install payout, install proof, dominance pilot, portal run. Rule on each. | No | 2026-10-08 | |
 | Q13 | recharge | Which teams own Wiom Hub's ISP proof review queue and its refund pages? (Written as "proof reviewer" and "customer records user" meanwhile.) | No | 2026-10-08 | |
+| Q14 | booking | Is the code's "G2" (address check plus connection request) the second canonical G1 check? | No | 2026-10-08 | |
+| Q15 | booking | The 4-digit install code: the folder proposes "Handshake code" (the code behind the install Handshake). Accept? | No | 2026-10-08 | |
+| Q16 | booking | Add "booking group" and the group family names (E, F, G, H, I, J…) as terms? They change the journey and the money model. | No | 2026-10-08 | |
+| Q17 | booking | Is the canonical "Confirm" the customer's slot date confirmation? A "booking confirmed" message fires earlier, when the request goes to the CSP side. | No | 2026-10-08 | |
+| Q18 | booking | Is "full-page push" the right expansion of FPN? | No | 2026-10-08 | |
+| Q19 | booking | For zero-deposit booking groups (other than J2), how is the booking payment split between the booking fee and the first plan? Code doesn't settle it. | No | 2026-10-08 | |
 

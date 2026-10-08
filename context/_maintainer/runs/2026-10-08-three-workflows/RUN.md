@@ -47,7 +47,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | Folder | State | Current or last agent (id) | Output | Last commit | Tokens so far |
 |---|---|---|---|---|---|
 | service-task-to-resolution | FIXING pass 1 (running) | Author a52850d64e6efbf62 (resumed) | checker: 1 critical / 3 major / 8 minor (`leads/service-task-to-resolution-checker.md`); fix message `prompts/fix1-service-task-to-resolution.md` | 060a1d3 | 1.30M |
-| booking-to-install | AUTHORING (running) | Author a4ea6ee0ffec022b4 | `context/02-workflow-context/booking-to-install/`; prompt `prompts/author-booking-to-install.md` | — | 0.28M |
+| booking-to-install | CHECKING (running) | Author a4ea6ee0ffec022b4 (done; kept for fixes); checker running | folder: 8 steps, 20 lifecycles, 48 actions, 23 Critical issues; leads → `leads/booking-to-install-checker.md` | (this commit) | 0.55M |
 | recharge-to-isp-renewal | CHECKING (running) | Author a1208877676625f71 (done; kept for fixes); checker running | folder: 8 steps, 20 lifecycles, 35 actions, 12 Critical issues; leads → `leads/recharge-to-isp-renewal-checker.md` | (this commit) | 0.72M |
 
 ## Event log
@@ -57,6 +57,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
 | 2026-10-08 | Phase 1: all three scouts done; scout notes written. Owner term rulings Q1–Q4 recorded. |
+| 2026-10-08 | booking-to-install authored: lint 0, scope clean; Install task's 24 states match `CandidateState.java`; FEE_COLLECTION_PENDING → INSTALLATION_IN_PROGRESS_POST_FEE on FEE_PAID matches `InstallationStateMachine.java:339`. 23 Critical issues: checker to test each. Checker launched. |
 | 2026-10-08 | service checker: 1/3/8; all 10 Critical issues confirmed; new Critical: failed swap after PROVISIONAL corrupts custody. Connection triggers differ from netbox-recovery (logged I9). Fix pass 1 sent to the author. |
 | 2026-10-08 | recharge-to-isp-renewal authored: lint 0, scope clean; spot-checked the ISP renewal task states (match the TAS migration constraint) and ACTION_REQUIRED → RESOLVED (`recharge/.../InboundEventProcessingServiceImpl.java`, supply renewal resolved). Checker launched. |
 | 2026-10-08 | service-task-to-resolution: checker launched (prompt `prompts/checker-service-task-to-resolution.md`). Folders now move independently (pipelined). |
