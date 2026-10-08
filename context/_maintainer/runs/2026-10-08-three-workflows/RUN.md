@@ -46,7 +46,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 
 | Folder | State | Current or last agent (id) | Output | Last commit | Tokens so far |
 |---|---|---|---|---|---|
-| service-task-to-resolution | AUTHORED | Author a52850d64e6efbf62 (done; resume by SendMessage in this session, else fresh) | folder written: 7 steps, 15 lifecycles, 38 actions, 10 Critical issues; lint 0 | (this commit) | 0.92M |
+| service-task-to-resolution | CHECKING (running) | Checker (see event log); author a52850d64e6efbf62 kept for fixes | leads → `leads/service-task-to-resolution-checker.md` | 060a1d3 | 0.92M |
 | booking-to-install | AUTHORING (running) | Author a4ea6ee0ffec022b4 | `context/02-workflow-context/booking-to-install/`; prompt `prompts/author-booking-to-install.md` | — | 0.28M |
 | recharge-to-isp-renewal | AUTHORING (running) | Author a1208877676625f71 | `context/02-workflow-context/recharge-to-isp-renewal/`; prompt `prompts/author-recharge-to-isp-renewal.md` | — | 0.36M |
 
@@ -57,6 +57,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
 | 2026-10-08 | Phase 1: all three scouts done; scout notes written. Owner term rulings Q1–Q4 recorded. |
+| 2026-10-08 | service-task-to-resolution: checker launched (prompt `prompts/checker-service-task-to-resolution.md`). Folders now move independently (pipelined). |
 | 2026-10-08 | service-task-to-resolution authored: lint 0, scope clean; spot-checked the Service task states (match `ComplaintStatus.java`) and RESOLVED → CLOSED (`TerminalStateGate`). Some TAS facts came from the author's helper agents: checker to cover. |
 | 2026-10-08 | Phase 2: three Opus authors launched in parallel (baseline git status was clean). |
 | 2026-10-08 | Phase 1: three Explore scouts launched (read-only; reports come back to the orchestrator, who writes the scout files). |
