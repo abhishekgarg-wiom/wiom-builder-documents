@@ -499,14 +499,14 @@ A second status field on the task. It follows the automation path; the manual cl
 | CLAIMED | Defined; nothing writes it | No | none |
 | DISBURSED | A connection payout credit arrived for the connection | No | 8 |
 | FAILED | The portal run failed or needs action | No | 7 |
-| SUCCESS | The portal run renewed the ISP plan | No | 7 |
+| SUCCESS | The portal run reported success (which includes the bypass that renewed nothing) | No | 7 |
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → UNCLAIMED | ISP renewal task: (new) → ACTION_REQUIRED | TAS | — | — | 6 |
-| UNCLAIMED, FAILED → IN_PROGRESS | CSP app: run automation on a connection | TAS | Not CLAIMED, DISBURSED, IN_PROGRESS or SUCCESS; the task's own state is not checked, so a RESOLVED or CANCELLED task can run; reverts to the earlier value if Customer Access Entitlement OS cannot give the customer entitlement end. No check that the task is the caller's (ISS-RECHARGE-06) | Portal run: (new) → PROCESSING | 7 |
+| UNCLAIMED, FAILED → IN_PROGRESS | CSP app: run automation on a connection (from UNCLAIMED); CSP app: fix it and run again or retry for a suspended subscriber (from FAILED) | TAS | Not CLAIMED, DISBURSED, IN_PROGRESS or SUCCESS; the task's own state is not checked, so a RESOLVED or CANCELLED task can run; reverts to the earlier value if Customer Access Entitlement OS cannot give the customer entitlement end. No check that the task is the caller's (ISS-RECHARGE-06) | Portal run: (new) → PROCESSING | 7 |
 | IN_PROGRESS → SUCCESS | Recharge automation's result | TAS | Run success or processed. The result overwrites any value except SUCCESS | Nothing is confirmed | 7 |
-| IN_PROGRESS → FAILED | The same | TAS | Any other run result | The CSP app shows the error from the run's sub-status | 7 |
+| IN_PROGRESS → FAILED | The same | TAS | Any other run result | The CSP app shows a screen by reason; most reasons land on the technical-issue screen, from which the CSP cannot run again (01-actions.md, CSP owner) | 7 |
 | UNCLAIMED, IN_PROGRESS, FAILED, SUCCESS → DISBURSED | Compensation OS's *payout credit issued* for the connection | TAS | Credit type connection payout; matches an open task, else a resolved one, by connection only (the install payout matches too) | — | 8 |
 
 ### ISP renewal task badge · TAS
@@ -539,8 +539,8 @@ failed and about 25 more) is a reason, not a state.
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
 | PROCESSING | Running | No | 7 |
-| SUCCESS | The ISP plan was renewed, or did not need renewing | Yes | 7 |
-| FAILED | Failed; may be retried | Yes | 7 |
+| SUCCESS | Reported as done: the ISP plan was renewed; or its portal expiry already reached the customer entitlement end (no renewal needed); or, on a portal that matches no known family, nothing was renewed ("renewal skipped due to error") | Yes | 7 |
+| FAILED | Failed | Yes | 7 |
 | PARTNER_ACTION_REQUIRED | The CSP must act (balance, login, portal details) | Yes | 7 |
 | SYSTEM_ACTION_REQUIRED | Wiom must act (page changed, browser or network error) | Yes | 7 |
 | IN_PROGRESS | Defined; no executor writes it | No | none |
@@ -560,7 +560,7 @@ stateDiagram-v2
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → PROCESSING | TAS's run request (ISP renewal payout claim: UNCLAIMED, FAILED → IN_PROGRESS) | recharge automation | The portal login is found by the portal id alone (ISS-RECHARGE-06) | Links the connection to that portal if it has none yet | 7 |
-| PROCESSING → SUCCESS | The portal script finishes | recharge automation | — | Result to TAS: ISP renewal payout claim: IN_PROGRESS → SUCCESS | 7 |
+| PROCESSING → SUCCESS | The portal script finishes, or every portal family fails or discovery throws | recharge automation | The last case is a bypass that renews nothing (ISS-RECHARGE-54) | Result to TAS: ISP renewal payout claim: IN_PROGRESS → SUCCESS | 7 |
 | PROCESSING → FAILED | The same | recharge automation | — | ISP renewal payout claim: IN_PROGRESS → FAILED | 7 |
 | PROCESSING → PARTNER_ACTION_REQUIRED | The same | recharge automation | — | ISP renewal payout claim: IN_PROGRESS → FAILED | 7 |
 | PROCESSING → SYSTEM_ACTION_REQUIRED | The same | recharge automation | — | ISP renewal payout claim: IN_PROGRESS → FAILED | 7 |

@@ -47,8 +47,8 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | Folder | State | Current or last agent (id) | Output | Last commit | Tokens so far |
 |---|---|---|---|---|---|
 | service-task-to-resolution | R2 fixed → R3 | Author a52850d64e6efbf62 (kept) | fix pass 3: all 6 leads fixed; app-promise sweep added ISS-46 to 53 | (this commit) | 3.4M |
-| booking-to-install | FIXED (checker) → R1 | Author a4ea6ee0ffec022b4 (kept) | fix pass 1: main path rebuilt on live groups; 23 of 24 leads fixed, 1 partly; ISS-54 (Critical); ISS-17, 19 → High | (this commit) | 1.5M |
-| recharge-to-isp-renewal | R2 FAILED → FIXING pass 3 (running) | Author a1208877676625f71 (resumed) | r2: 1/3/3 (majors rose 1→3: one round without a fall); fix message `prompts/fix3-recharge-to-isp-renewal.md` incl. app sweep | 59a8198 | 2.9M |
+| booking-to-install | R1 FAILED → FIXING pass 2 (running) | Author a4ea6ee0ffec022b4 (resumed) | r1: 2/3/6 (all app-side); fix message `prompts/fix2-booking-to-install.md` incl. app sweep | b9fbc49 | 2.0M |
+| recharge-to-isp-renewal | R2 fixed → R3 | Author a1208877676625f71 (kept) | fix pass 3: all leads fixed; ISS-54 (Critical), 55, 56; app sweep | (this commit) | 3.3M |
 
 ## Event log
 
@@ -57,6 +57,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
 | 2026-10-08 | Phase 1: all three scouts done; scout notes written. Owner term rulings Q1–Q4 recorded. |
+| 2026-10-08 | booking round 1: 2 critical / 3 major / 6 minor — not passed; all app-side (date picker range; red = gateway OVERDUE, orchestrator confirmed). Fix pass 2 sent with app sweep. Recharge fix pass 3 done (lint 0); round 3 started. Service round 3 problems being written. |
 | 2026-10-08 | service fix pass 3 done: lint 0, scope clean; sweep found 7 more broken app promises (ISS-46 to 53). Round 3 next. |
 | 2026-10-08 | recharge round 2: 1 critical / 3 major / 3 minor — not passed (portal run marked SUCCESS with nothing renewed and paid, orchestrator confirmed). Majors rose 1→3; if round 3 also doesn't fall, stop rule ends this folder. Fix pass 3 sent with app sweep. |
 | 2026-10-08 | service round 2: 1 critical / 1 major / 4 minor — not passed (failed swap says 'escalated to the Wiom ops team' but nothing escalates; orchestrator confirmed). Majors fell 3→1, so continue. Fix pass 3 sent with a sweep of every app promise. |

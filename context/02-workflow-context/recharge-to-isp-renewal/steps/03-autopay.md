@@ -37,6 +37,8 @@ sequenceDiagram
       CB->>CB: plan rows from the current end, end rounded to 11:30
       CB->>BR: recharge paid
     end
+  else notification failed three times, or a debit already in progress
+    Note over CB: nothing happens, nothing is sent
   else debit failed
     CB->>CB: retry after a day, up to three times, while still unpaid
     CB->>C: failure text and messages
@@ -77,6 +79,10 @@ Business branches:
   sets the next autopay date to 12 hours before each new end.
 - **Retries:** a notification failure after an hour, up to three; a debit failure after a day, up to three, while
   the computed status is not paid.
+- **Silent stops:** after the third notification failure the customer backend only logs it: no debit, no message.
+  The debit step also does nothing, and sends nothing, when an autopay payment from the last five days is still in
+  progress, or when the mandate is no longer ACTIVE at debit time. The AutoPay screen keeps showing its date
+  ([01-actions.md](../01-actions.md#customer)).
 - **Plan ends** for autopay payments round to 11:30, which can shorten a plan by up to about 12 hours.
 - **What an autopay plan skips** compared with a manual recharge: the legacy record close, the queued-cancel revoke and
   the offer call.
@@ -97,8 +103,10 @@ Business branches:
 - **Fed by:** a mandate made outside the current app; [step 2](02-customer-recharge.md) (a payment with the opt-in).
 - **Why it exists** (`inferred`): to keep monthly customers from lapsing.
 - **Feeds:** [step 4](04-recharge-validated.md) through *recharge paid*; [step 5](05-expiry-grace-lapse.md) on failure.
-- **Other workflows:** netbox-recovery revokes the mandate when the Netbox is collected; PayG migration runs a daily
-  job for expired autopay customers.
+- **Other workflows:** netbox-recovery revokes the mandate when the Netbox is collected; a daily job (on by code
+  default; prod UNKNOWN) moves every customer whose mandate is expired or revoked, and none active, to the PayG plan
+  setting on their Netbox, telling the customer nothing; so a gateway revoke silently turns the customer into a PayG
+  customer.
 - **Precedents:** the manual recharge path of [step 2](02-customer-recharge.md) does the side effects this path skips.
 
 ## 6. Design hazards

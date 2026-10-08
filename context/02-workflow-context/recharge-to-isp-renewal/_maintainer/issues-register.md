@@ -111,6 +111,13 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Effect:** a corrupted record: Customer access contradicts the customer's plan until a later paid recharge. No proactive supply obligation can open (it needs a customer entitlement end after the window end) and no reactive one on a pause, so the CSP gets no ISP renewal task for a paying customer. The booking-to-install folder records the same defect as ISS-BOOKING-54.
 - **Risk to a solution:** must not rely on the first plan opening Customer access, or on CAEO_STATE_BLOCKED meaning the customer has no entitlement.
 
+### ISS-RECHARGE-54 · A portal run that renewed nothing is recorded as a success and paid · Critical
+- **Status:** confirmed · **Step:** 07
+- **Symptom:** On a CSP's saved ISP portal whose address matches no known portal family, the run reports success, the app offers "Collect your share", and the collect confirms an ISP renewal and pays the ISP renewal payout although no ISP plan was renewed.
+- **Cause:** recharge automation tries each known portal family in turn; if every family fails, or the discovery throws, it records the run as SUCCESS with the sub-status "renewal skipped due to error", which its own comments describe as a bypass in which the partner still gets commission. TAS maps any success to the payout claim's SUCCESS. The portal mapping is saved only on a real renewal, so the same portal bypasses on every run.
+- **Effect:** money paid for ISP renewals nobody did, and a recorded window that keeps the connection ACTIVE with no ISP plan behind it (a corrupted record). Finance cannot tell these payouts from real ones.
+- **Risk to a solution:** must not treat Portal run: SUCCESS or the payout claim's SUCCESS as proof that the ISP plan was renewed, and must not add automatic retries or auto-collect on top of today's run outcome.
+
 ## High
 
 ### ISS-RECHARGE-10 · The ISP renewal window sweeps do not run by themselves · High
@@ -232,6 +239,20 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Cause:** TAS fixes the claim window when the task is created: from the old window end for a proactive task, from the task's creation time for a reactive one (no window end on the event). The claim sends that window back and the Renewal Validator takes its start as "now". A claim after the window's end writes a past window; Connection Lifecycle OS resumes and stores it, then the expired sweep finds it not yet sent and pauses again.
 - **Effect:** short or already-ended windows; a second reactive task and a second payout on its claim.
 - **Risk to a solution:** must not measure ISP plan cover by stored windows or pay per claim without fixing where the window starts.
+
+### ISS-RECHARGE-55 · Most failed portal runs cannot be retried from the app, and the app says Wiom will finish them · High
+- **Status:** confirmed · **Step:** 07
+- **Symptom:** A CSP whose run failed with a login, account, portal-registration, multiple-records or missing-expiry reason sees "Recharge is not possible right now due to a technical issue · Please wait, once the issue is resolved, the recharge will be done and your earnings will be credited", with only an acknowledgement button.
+- **Cause:** the app maps only customer not found, subscriber inactive, low wallet balance and plan choice needed to their own screens; every other reason lands on the technical-issue screen. Opening a FAILED row only shows the error again; "Change portal" returns to the same error; a new run starts only from the low-balance or no-plan ticks or the suspended retry. Nothing on the server retries a failed run, and the automation flow has no manual claim.
+- **Effect:** the CSP waits for a fix that never comes, the window runs out, the connection pauses, and the ISP renewal payout is lost even if the CSP renews by hand. A wrong saved login can never be corrected from the app.
+- **Risk to a solution:** must account for failed runs having no CSP path out; a Wiom-side retry on an unmapped portal turns into ISS-RECHARGE-54.
+
+### ISS-RECHARGE-56 · The AutoPay screen shows "Active" and a payment date whether or not a debit will run · High
+- **Status:** confirmed · **Step:** 03
+- **Symptom:** A customer whose debit never runs (a plan shorter than 28 days, a notification that failed three times, a debit already in progress) sees "Autopay · Active" and "Automatic payment date: …".
+- **Cause:** the app reads the customer backend's mandate copy; the date is the plan end less 12 hours or a stored next date, adjusted after failed attempts, not a scheduled debit. An EXPIRED mandate shows neither active nor stopped. After the customer stops autopay the app shows its own "cancel scheduled" state with a restart button that has no route.
+- **Effect:** the customer does not recharge by hand and lapses, untold.
+- **Risk to a solution:** must not take the AutoPay display as the debit's truth; feed it from the debit outcome and the gateway's state.
 
 ## Medium
 

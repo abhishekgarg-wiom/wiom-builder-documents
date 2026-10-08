@@ -111,15 +111,22 @@ Actions, automation flow:
 
 Business branches:
 
-- **Low ISP wallet balance, customer not found, plan choice needed, login failed** → Portal run:
-  PROCESSING → PARTNER_ACTION_REQUIRED; ISP renewal payout claim: IN_PROGRESS → FAILED. The CSP fixes it and runs again.
+- **Low ISP wallet balance or no plan selected** → Portal run: PROCESSING → PARTNER_ACTION_REQUIRED; ISP renewal payout
+  claim: IN_PROGRESS → FAILED. The CSP tops up or picks a plan on the portal and ticks, which starts a new run.
 - **Subscriber suspended on the portal** → the CSP can retry, allowing an inactive subscriber.
-- **Page changed, browser or network error** → Portal run: PROCESSING → SYSTEM_ACTION_REQUIRED; the CSP sees a system
-  issue.
+- **Customer not found on the portal** → "Change portal" returns to the list, but the failed row only shows the error
+  again.
+- **Any other reason** (wrong login, locked or deactivated account, unregistered or wrong portal address, several
+  matching records, no expiry found, page changed, browser or network error, timeout) → the technical-issue screen,
+  which promises Wiom will finish the ISP renewal and credit the earnings. Nothing does, and the CSP cannot run again
+  or claim by hand on the automation flow; the window runs out.
+- **Portal matches no known family** → recharge automation tries each family; if all fail, it records the run as a
+  success without renewing anything, and the CSP's collect is paid.
 - **Portal success, no collect** → the ISP plan is renewed but the window is not; the connection pauses at window end.
 - **A portal run on a closed task** → TAS checks only the payout claim field, so a run can start on a task already
   resolved or cancelled.
-- **ISP plan did not need renewing** → the run reports success; the CSP can collect.
+- **ISP plan did not need renewing** (the portal's expiry already reaches the customer entitlement end TAS sends) →
+  the run reports success without paying the ISP; the CSP can collect.
 - **Older release route** (TAS's commission release, still open on the CSP gateway; the current app does not call
   it) → confirmations go straight to Connection Lifecycle OS and Compensation OS, with no Renewal Validator check.
 - **Claim on a task whose connection ended** → refused, the batch fails.
@@ -166,6 +173,8 @@ Business branches:
 - ISS-RECHARGE-02 · the claim sets its own window and "now" · must not read the window as the ISP plan's validity or
   rely on the guard against repeats.
 - ISS-RECHARGE-03 · TAS's older release route pays on every call · must not extend it or the source-field trust.
+- ISS-RECHARGE-54 · a portal run that renewed nothing can be recorded as a success and paid · must not treat a
+  successful run as proof of an ISP renewal, or add retries or auto-collect on top of it.
 - ISS-RECHARGE-06 · automation runs any task on any CSP's saved portal · must not widen automation before ownership
   checks.
 - ISS-RECHARGE-07 · the manual claim pays on the CSP's word · must not pay more on claim counts without proof.

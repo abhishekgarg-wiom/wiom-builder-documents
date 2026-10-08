@@ -293,3 +293,12 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 
 - ISS-RECHARGE-12 ordering, confirmed: `CJ/service/impl/InternetPlanProcessor.java:334-345,1043-1047`; `CRV/application/impl/CustomerRechargeValidationServiceImpl.java:41-112`; `CRV/domain/service/CustomerRechargeGuards.java:94-103`; IEP:83-110,455-466; speed test before the one-time-password step `OS/csp-tas-service/src/main/java/io/wiom/csp/tas/install/domain/model/InstallStepName.java:6-13`; create-account on the speed test `BookingInstallationEventBridge.java:414-453`.
 
+## Fix pass 3 (2026-10-08)
+
+- Bypass success (ISS-54): `RA/service/RenewalOrchestrationService.java:114-260` (scenarios 3 and 4, mapping saved only on a real renewal); `RA/model/enums/ExecutionSubStatus.java` (renewal skipped due to error); `RA/service/PortalConfigResolverService.java` (`hasPortalMapping`); TAS mapping `TASR/application/impl/RenewalCallbackServiceImpl.java:51-58`.
+- Not-needed check against the customer entitlement end: `RA/service/execution/RenewalExecutionEngine.java:193-245`; `TASR/application/impl/RenewalTriggerServiceImpl.java:72-81`.
+- Failure screens and reruns (ISS-55): `CSPA/feature/recharge-automation/src/main/java/com/wiom/csp/feature/rechargeautomation/ui/agentic/RechargeAutomationInProgressScreen.kt:146-197,289-370`; `.../domain/model/RechargeAutomationModels.kt:112-126`; `.../ui/agentic/RechargeAutomationConnectionListScreen.kt:305-322`; mock-only balances `CSPA/core/data/src/main/java/com/wiom/csp/core/data/repository/RechargeAgenticSessionState.kt:46-52,81,177-191`.
+- AutoPay display (ISS-56): `CAPP/feature/renewal/src/main/java/com/wiom/feature/renewal/viewmodel/AutoPayViewModel.kt:21-73`; `ui/AutoPayScreen.kt:207-363`; `ui/ManageScreen.kt:190-195`; date `CJ/service/impl/CustomerServiceV2.java:197-201,725-750`.
+- Silent autopay stops: `CJ/service/impl/TaskExecutionService.java:105-140` (:133); `CJ/service/processor/AutopayPaymentProcessor.java:112-138,299`.
+- PayG move of expired or revoked mandates: `CJ/scheduler/ExpiredAutopayPaygMigrationJob.java`; `CJ/service/impl/PaygSettingMigrationService.java:191-272`.
+
