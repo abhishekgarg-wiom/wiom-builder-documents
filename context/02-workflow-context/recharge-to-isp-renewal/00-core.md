@@ -60,7 +60,7 @@ flowchart LR
   EXEC[Timeline executor, UNKNOWN] -. "fire timeline events" .-> CB
   TAS[TAS] -- "create account at the speed test" --> BS[Booking service]
   BS -- "first plan" --> CB
-  CB -- "close cash and pickup records" --> LTS[Legacy task service]
+  CB -- "close cash and pickup records, as retained" --> LEG[Legacy system]
   CB -- "lapse deactivation request" --> CLO[Connection Lifecycle OS]
   CB -- "recharge paid" --> BR[Bridge service]
   CB -- "recharge paid" --> INV[Inventory system]
@@ -215,8 +215,7 @@ Plan rows, the ISP renewal window and the customer entitlement end have no statu
 
 ## 8. Hand-offs with other workflows
 
-netbox-recovery has a folder; booking-to-install and service-task-to-resolution are being written; the others have
-none yet.
+netbox-recovery, booking-to-install and service-task-to-resolution have folders; the others have none yet.
 
 | Direction | Other workflow | What crosses | Record and owner | Step |
 |---|---|---|---|---|
@@ -225,6 +224,8 @@ none yet.
 | Out | netbox-recovery (`netbox-recovery`) | The day-15 lapse check starts a pickup; a recharge rescues it; every plan closes the deposit order; a recharge closes the legacy pickup records | Connection; Netbox custody; Customer security deposit order; legacy pickup record | 2, 4, 5 |
 | Out | `installation-payout-credit`, `bonus-qualification-window`, `earnings-cycle-payout`, `csp-wallet-withdrawal` | The install payout, each ISP renewal payout credit, prepaid month credits, and their count towards the Bonus | Payout entries and Prepaid month credit (Compensation OS); wallet (Payment Settlement OS) | 1, 8 |
 | Shared | service-task-to-resolution (`restore-flow`) | A connection paused for a missed ISP renewal looks like a supply fault to a customer who calls | Connection; Customer access | 8 |
+| In | service-task-to-resolution (`restore-flow`) | The chat's plan-expired gate sends a customer who raises a problem to recharge; a recharge-expired service task is closed directly and kept out of CSP scoring | Service task (Support Resolution OS) | 2, 5 |
+| In | netbox-recovery (`netbox-recovery`) | A rescue that lands PAUSED moves Customer access to CAEO_STATE_BLOCKED_BY_SUPPLY and opens a reactive supply obligation, which is ISP renewal work for the CSP | Customer access; Supply obligation (Customer Access Entitlement OS) | 4, 6 |
 | In | `csp-exit-journey`, `platform-initiated-exit`, `enforcement-standing-ladder` | Nothing: exit and enforcement are meant to stop new ISP renewal tasks, but their subscriptions are never registered, so exiting and suspended CSPs still get tasks; open ones stay | ISP renewal task (TAS) | 6 |
 | Shared | `threshold-attention-ladder`, `bell-inbox`, `attention-ack` | The badge ladder never moves for this family; bell items never arrive; card acknowledgements | ISP renewal task badge (TAS) | 6 |
 | Shared | `pathshala-agreement-onboarding`; PayG plan migration (no slug) | PayG consent; migration coupons and the free-trial carousel; migrated customers' messages | Plan rows and coupons (customer backend) | 2 |

@@ -107,8 +107,9 @@ Actions:
    also sends the legacy first-recharge release.
 5. **Connection Lifecycle OS** makes Connection: PENDING_INSTALL → ACTIVE at the customer's Handshake, and Customer
    Access Entitlement OS makes Customer access: (new) → CAEO_STATE_BLOCKED.
-6. **Customer Access Entitlement OS** turns the first recharge confirmed into Customer access:
-   CAEO_STATE_BLOCKED → CAEO_STATE_ENABLED ([step 4](04-recharge-validated.md) has the full path).
+6. **Customer Access Entitlement OS** drops the first plan's recharge confirmed, which arrives before the record
+   exists, so the record stays CAEO_STATE_BLOCKED with no customer entitlement end until the customer's first paid
+   recharge enables it ([step 4](04-recharge-validated.md)).
 7. **TAS** asks recharge automation for install verification at the Handshake. Recharge automation reads the CSP's
    dominance choice and the verification list, and makes Install verification: (new) → PENDING or SKIPPED.
 8. **The CSP** sends photo proof of the ISP renewal ([01-actions.md](../01-actions.md#csp-owner)); **a Wiom Hub

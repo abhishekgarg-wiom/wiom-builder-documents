@@ -69,7 +69,7 @@ canonical words.
 | legacy ISP reminder | Customer backend | Sent per plan slice; nothing subscribes | `renewal.capture.payment.success` |
 | legacy first-recharge release | Customer backend | Asks the legacy incentive service to pay the CSP on a first plan of 30 days or less | `CALCULATE_AND_RELEASE_COMMISSION` |
 | ISP integration commit | Customer backend | Removed in code | `COMMIT_RECHARGE` |
-| legacy record close on recharge | Customer backend | Asks the legacy task service to close cash-collection and pickup records | `CUSTOMER_RECHARGED_V2` |
+| legacy record close on recharge | Customer backend | Asks the legacy system (the tickets service) to close open cash-collection and pickup records, pickups as retained | `CUSTOMER_RECHARGED_V2` |
 | first plan request | Booking service | Asks the customer backend to activate the first plan at install | `BOOKING_CREATE_ACCOUNT`, `BOOKING_CREATE_PLAN`, `ActivateInternet` |
 | free-days message | Booking service | Tells the new customer the first plan's days | `FREE_PLAN_DAYS`, `FIRST_RECHARGE_DAYS` |
 | reward plan | Customer offer service | Asks the customer backend for a free plan | `ActivateRewardPlan` |

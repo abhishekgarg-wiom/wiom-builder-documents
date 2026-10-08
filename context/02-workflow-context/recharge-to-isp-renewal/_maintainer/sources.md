@@ -313,3 +313,9 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 - Install messages (ISS-58): `CJ/service/impl/InternetPlanProcessor.java:620-633,882-899`; `BS/service/impl/CreatePlanService.java:192-202,276-306`; `BS/domain/enums/BookingGroupName.java:78,185`; chat workflow only on capture `CJ/service/handler/CustomerFunctions.java:215-256`; install bill `CAPP/feature/installation/.../strings/InstallationStrings.kt:326-328,506-510`.
 - Pre-expiry only for plans longer than 2 days: `InternetPlanProcessor.java:1094-1111`; expiry-eve :1134-1141.
 - Reward plans skip the chat message: `CJ/service/impl/InternetActivationService.java:87-109`.
+
+## Cross-folder pass (2026-10-09)
+
+- Recharge closes legacy records in the tickets service (the legacy system), pickups as retained: `CJ/service/impl/TaskExecutionService.java:521-535`; `tickets-service-net/i2e1-tickets/Tickets/StartUpClass/BootsStrapServices.cs:255-287`.
+- Bulk route on CLOSED: IEP:813-890.
+- Paused rescue opens reactive obligation: IEP:369-409.

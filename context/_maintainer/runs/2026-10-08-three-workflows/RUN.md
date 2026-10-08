@@ -48,7 +48,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 |---|---|---|---|---|---|
 | service-task-to-resolution | **PASSED** (R3); CROSS-CHECKED (leads fixed) | Author a52850d64e6efbf62 (done) | 54 issues; cross-folder pass: 6 leads fixed, ISS-54 | (this commit) | 6.5M |
 | booking-to-install | R3 fixed → R4 (last; solver running) | Author a4ea6ee0ffec022b4 (kept) | fix pass 4: all 12 leads fixed; ISS-66, 67 | (this commit) | 4.6M |
-| recharge-to-isp-renewal | **STOPPED, not passed** (stop rule after R3); leads fixed; provenance written; waiting for phase 5 and owner Q20 | Author a1208877676625f71 (kept) | 59 issues (16 Critical) | (this commit) | 6.8M |
+| recharge-to-isp-renewal | **STOPPED, not passed**; CROSS-CHECKED (leads fixed); waiting for owner Q20 | Author a1208877676625f71 (done) | 59 issues (16 Critical); cross-folder pass: R1–R5 fixed | (this commit) | 7.7M |
 
 ## Event log
 
@@ -57,6 +57,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
 | 2026-10-08 | Phase 1: all three scouts done; scout notes written. Owner term rulings Q1–Q4 recorded. |
+| 2026-10-09 | recharge cross-folder pass done (lint 0): R1–R5 fixed. |
 | 2026-10-09 | service cross-folder pass done (lint 0): ISS-SERVICE-54; §8 names the new folders. |
 | 2026-10-09 | Cross-folder check: 0 critical / 10 major / 18 minor (netbox 2/6, service 3/3, booking 3/6, recharge 2/3). I9 resolved: no contradiction (netbox omits two cases). Fix passes sent: service, recharge (own authors), netbox (fresh author). Booking's go with its round 4 fixes. |
 | 2026-10-09 | Phase 5 cross-folder check launched early (prompt `prompts/cross-folder-check.md`), alongside booking round 4. |

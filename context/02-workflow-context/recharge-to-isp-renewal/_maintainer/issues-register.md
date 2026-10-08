@@ -343,7 +343,7 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 ### ISS-RECHARGE-40 · Legacy ISP renewal tasks pile up unresolved · Medium
 - **Status:** confirmed · **Step:** 02
 - **Symptom:** Every plan slice writes a legacy ISP renewal task in Legacy ISP renewal task: TODO, whether or not the ISP plan needs renewing.
-- **Cause:** the customer backend creates it regardless of its own ISP coverage flag; its task type text differs from the one the legacy task service resolves; nothing in the customer backend resolves it.
+- **Cause:** the customer backend creates it regardless of its own ISP coverage flag; its task type text differs from the one the legacy system resolves; nothing in the customer backend resolves it.
 - **Effect:** two ISP renewal task systems run side by side and disagree; the legacy one only grows.
 - **Risk to a solution:** must not read the legacy task as ISP renewal work.
 

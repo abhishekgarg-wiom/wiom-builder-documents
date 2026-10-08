@@ -27,7 +27,7 @@ sequenceDiagram
   participant OFF as customer offer service
   participant PAY as legacy payment service
   participant CB as customer backend
-  participant LTS as legacy task service
+  participant LEG as legacy system
   participant MO as message orchestrator
   participant BR as bridge service
   C->>CA: Customer app: open plans
@@ -50,7 +50,7 @@ sequenceDiagram
   CB->>CPS: close the deposit order
   CB->>CB: Legacy ISP renewal task: (new) → TODO, payment-success text per slice
   CB->>MO: payment-success message with the new plan end
-  CB->>LTS: close cash-collection and pickup records for the Netbox
+  CB->>LEG: close cash-collection and pickup records for the Netbox, pickups as retained
   CB->>BR: recharge paid
   Note over BR: continues in step 4
 ```
@@ -70,7 +70,8 @@ Actions:
    payment-success text.
 6. **The customer backend** also triggers a payment-success chat message carrying the new plan end and length, after
    plan processing returns whether or not a plan was made.
-7. **The customer backend** asks the legacy task service to close the Netbox's cash-collection and pickup records, and
+7. **The customer backend** asks the legacy system (the tickets service) to close the Netbox's open cash-collection and pickup records
+   (pickups with resolution retained, which releases no refund), and
    publishes *recharge paid* once for the payment.
 
 Business branches:
