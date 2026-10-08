@@ -48,7 +48,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 |---|---|---|---|---|---|
 | service-task-to-resolution | FIXED (checker) → R1 | Author a52850d64e6efbf62 (kept) | fix pass 1: 11 fixed, 1 partly; ISS-SERVICE-42 (Critical), 43 (High) | (this commit) | 1.6M |
 | booking-to-install | CHECKING (running) | Author a4ea6ee0ffec022b4 (done; kept for fixes); checker running | folder: 8 steps, 20 lifecycles, 48 actions, 23 Critical issues; leads → `leads/booking-to-install-checker.md` | (this commit) | 0.55M |
-| recharge-to-isp-renewal | FIXING pass 1 (running) | Author a1208877676625f71 (resumed) | checker: 1 critical / 6 major / 18 minor; fix message `prompts/fix1-recharge-to-isp-renewal.md` | f2c51df | 1.07M |
+| recharge-to-isp-renewal | FIXED (checker) → R1 | Author a1208877676625f71 (kept) | fix pass 1: all major fixed; 24 of 25 leads fixed, 1 partly; ISS-48 (Critical), 49–53 | (this commit) | 1.4M |
 
 ## Event log
 
@@ -57,6 +57,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
 | 2026-10-08 | Phase 1: all three scouts done; scout notes written. Owner term rulings Q1–Q4 recorded. |
+| 2026-10-08 | recharge fix pass 1 done: lint 0, scope clean. Round 1 next. |
 | 2026-10-08 | recharge checker: 1/6/18; all 12 Critical confirmed; new Critical: correction balance forgiven, not deducted (orchestrator confirmed in code; shared with booking ISS-16, logged I10). Fix pass 1 sent. Service round 1: problems written, solver running. |
 | 2026-10-08 | service fix pass 1 done: lint 0, scope clean. Its Connection trigger fix (deactivation-complete has no sender; custody reconfirm only when it names the connection) agrees with netbox-recovery. Test round 1 next. |
 | 2026-10-08 | booking-to-install authored: lint 0, scope clean; Install task's 24 states match `CandidateState.java`; FEE_COLLECTION_PENDING → INSTALLATION_IN_PROGRESS_POST_FEE on FEE_PAID matches `InstallationStateMachine.java:339`. 23 Critical issues: checker to test each. Checker launched. |

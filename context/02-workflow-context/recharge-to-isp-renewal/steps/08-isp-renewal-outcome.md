@@ -48,7 +48,7 @@ sequenceDiagram
     CAEO->>TAS: supply renewal resolved
     TAS->>TAS: ISP renewal task: ACTION_REQUIRED → RESOLVED
     RV->>COMP: ISP renewal confirmed
-    COMP->>COMP: ISP renewal payout credit, rate less correction balance
+    COMP->>COMP: ISP renewal payout credit, full rate
     COMP->>TAS: payout credit issued
     TAS->>TAS: ISP renewal payout claim → DISBURSED
     COMP->>NOT: payout push to the Owner and Manager Plus
@@ -88,14 +88,19 @@ Business branches:
 - **Proactive success** (claimed before the end) → the connection never pauses; the expiry for the old window is
   discarded as stale.
 - **Late success** (claimed after the pause) → resume; the customer was without supply, as far as the platform knows,
-  from window end to claim.
-- **Customer lapsed meanwhile** → the obligation dissolves; the CSP's payout still stands because it follows the claim,
-  not the task.
+  from window end to claim. When the claim comes after the task's claim window ended, the window it writes is already
+  over: the next expired sweep pauses the connection again and a new reactive task follows (`inferred` from the code
+  paths; needs the sweeps to run).
+- **Customer lapsed meanwhile** → on the proactive path the obligation dissolves when the expiry reaches an enabled
+  record. On the reactive path (connection paused) the expiry changes nothing, so the task stays open until the CSP
+  claims; the resume then dissolves the obligation as customer expired, and the payout still stands because it follows
+  the claim.
 - **No customer entitlement left at the pause** → no reactive task; the CSP is not asked; the connection waits
   paused for the customer's next recharge, which raises one ([step 4](04-recharge-validated.md)).
 - **Lapse while paused** → the day-15 lapse check deactivates a PAUSED connection too; a later recharge rescues it to
   ACTIVE or PAUSED by the window ([step 4](04-recharge-validated.md)).
-- **Payout refused** → Compensation OS skips a CSP in a settled posture.
+- **Payout refused** → for a CSP in a settled posture Compensation OS fails the event with an error; the window and the
+  resume already stand.
 - **Bulk obligation route** → forces records to blocked by supply and raises reactive tasks with no expiry at all.
 
 ## 3. Rules, timers and money
@@ -106,8 +111,9 @@ Business branches:
 - **Resume and resolve:** a confirmation on a PAUSED connection resumes it whatever the customer entitlement; Customer
   access then follows the customer entitlement.
 - **ISP renewal payout:** Compensation OS writes a base payout credit per *ISP renewal confirmed*: the event's rate if
-  it carries one (pilot installs), else the base rate (prod UNKNOWN; TAS shows ₹300), less any negative correction
-  balance; none for a settled CSP; deduped only by the event's id. Each credit also counts towards the CSP's Bonus for
+  it carries one (pilot installs), else the base rate (prod UNKNOWN; TAS shows ₹300). It credits the full amount even when the CSP owes a correction
+  debt, and clears that debt by as much (ISS-RECHARGE-48); it refuses a settled CSP with an error; it dedupes only by
+  the event's id. Each credit also counts towards the CSP's Bonus for
   the cycle (earnings).
 - **What the customer gets while paused:** UNKNOWN; nothing read cuts or restores service on Customer access.
 
@@ -133,6 +139,8 @@ Business branches:
 
 ## 6. Design hazards
 
+- ISS-RECHARGE-48 · every payout credit pays in full and clears the CSP's correction debt by as much · must not rely on
+  corrections to recover wrong payouts.
 - ISS-RECHARGE-01 · the confirmation can name any CSP for any connection, and the payout follows that name · must not
   route more money on the confirmation without an ownership check.
 - ISS-RECHARGE-03 · confirmations from TAS's older release route reach Connection Lifecycle OS and Compensation OS
@@ -145,4 +153,4 @@ Business branches:
 
 - Whether connections really pause in prod, given the sweep caller is UNKNOWN (Connection Lifecycle OS data).
 - What a pause does to the customer's internet (network owners).
-- The base payout rate and correction balances in prod (Compensation OS data).
+- The base payout rate in prod, and how much correction debt confirmations have cleared (Compensation OS data).

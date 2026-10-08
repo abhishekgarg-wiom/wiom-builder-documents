@@ -66,6 +66,8 @@ flowchart LR
   CB -- "recharge paid" --> INV[Inventory system]
   BR -- "payment confirmed" --> CRV[Customer Recharge Validator]
   POLL[Expiry poll caller, UNKNOWN] -. "expiry poll" .-> CRV
+  GW -. "sweep triggers, no token" .-> RV
+  GW -. "expiry poll trigger, no token" .-> CRV
   CRV -- "recharge confirmed, entitlement expired" --> CAEO[Customer Access Entitlement OS]
   CLO -- "activated, paused, rescued, deactivated" --> CAEO
   CAEO -- "rescue intent" --> CLO
@@ -137,7 +139,7 @@ flowchart TD
 | Autopay was stopped but still debits, or restart fails | [Customer](01-actions.md#customer) | Autopay mandate | 3 |
 | A recharge after the pickup started did not stop it, or the deposit refund vanished | [Customer](01-actions.md#customer) | Connection, Netbox custody, Customer security deposit order | 4, 2 |
 | The CSP got no ISP renewal task though the window is ending | [CSP owner](01-actions.md#csp-owner) | Supply obligation, ISP renewal task | 6, 4, 1 |
-| The CSP is asked to renew for a customer who stopped paying | [CSP owner](01-actions.md#csp-owner) | Customer access, Supply obligation | 5, 6 |
+| The CSP is asked to renew for a customer who stopped paying | [CSP owner](01-actions.md#csp-owner) | Customer access, Supply obligation | 5, 8, 6 |
 | Open ISP renewal cards for connections that ended | [CSP owner](01-actions.md#csp-owner) | ISP renewal task | 6, 8 |
 | "Could not release commission" on a claim | [CSP owner](01-actions.md#csp-owner) | ISP renewal task, Connection | 7 |
 | Automation renewed on the portal but the connection still paused, or no payout | [CSP owner](01-actions.md#csp-owner) | Portal run, ISP renewal payout claim | 7, 8 |
@@ -182,18 +184,20 @@ Plan rows, the ISP renewal window and the customer entitlement end have no statu
    customer entitlement outlasts the window. See [step 6](steps/06-isp-renewal-task.md).
 2. **Clocks may not tick.** The window sweeps' scheduler is removed in code, the expiry poll has no caller, the grace
    check runs once, the timeline executor is outside the repos, and TAS's ISP renewal timers are never set. Without
-   outside callers (UNKNOWN), no proactive task, no pause and no block happens. See [step 5](steps/05-expiry-grace-lapse.md).
+   outside callers (UNKNOWN), no proactive task, no pause and no block happens; the CSP gateway exposes the sweeps and
+   the expiry poll with no token, a possible caller path. See [step 5](steps/05-expiry-grace-lapse.md).
 3. **One message joins the customer side to the CSP platform, and nothing reconciles them.** A recharge can be
-   dropped, applied to the wrong connection or arrive before the access record; the customer backend still has the
-   plan. See [step 4](steps/04-recharge-validated.md).
+   dropped, applied to the wrong connection or arrive before the access record (likely for every install's first
+   plan); the customer backend still has the plan. See [step 4](steps/04-recharge-validated.md).
 4. **The ISP renewal claim rests on the caller's word.** No proof, no ownership check, and the claim sets its own
    window; an older route pays on every call (ISS-RECHARGE-01, ISS-RECHARGE-02, ISS-RECHARGE-03, ISS-RECHARGE-07). See
    [step 7](steps/07-csp-isp-renewal.md).
 5. **The install proof is the only evidence step.** It gates the first window and the install payout, and has no
    timer. See [step 1](steps/01-first-plan-at-install.md).
-6. **Money.** The customer pays Wiom through the legacy payment service. The CSP earns the install payout (₹300
-   standard, ₹750 or ₹1,000 in the pilot) and an ISP renewal payout per confirmation; the CSP app shows ₹300 whatever
-   Compensation OS pays, and each confirmation counts towards the Bonus. The CSP pays its ISP from its own portal
+6. **Money.** The customer pays Wiom through the legacy payment service. The CSP earns the install payout (the base
+   rate, prod UNKNOWN; ₹750 or ₹1,000 in the pilot) and an ISP renewal payout per confirmation at the base rate; the
+   CSP app shows ₹300 whatever Compensation OS pays, and each confirmation counts towards the Bonus. Every credit is
+   paid in full and clears any correction debt by as much (ISS-RECHARGE-48). The CSP pays its ISP from its own portal
    wallet. See [step 8](steps/08-isp-renewal-outcome.md).
 7. **Nothing read switches internet.** The customer backend writes plan ends; Customer Access Entitlement OS's block
    and enable signals have no subscriber; a paused connection has no known effect on service. See
@@ -219,7 +223,7 @@ none yet.
 | Out | netbox-recovery (`netbox-recovery`) | The day-15 lapse check starts a pickup; a recharge rescues it; every plan closes the deposit order; a recharge closes the legacy pickup records | Connection; Netbox custody; Customer security deposit order; legacy pickup record | 2, 4, 5 |
 | Out | `installation-payout-credit`, `bonus-qualification-window`, `earnings-cycle-payout`, `csp-wallet-withdrawal` | The install payout, each ISP renewal payout credit, prepaid month credits, and their count towards the Bonus | Payout entries and Prepaid month credit (Compensation OS); wallet (Payment Settlement OS) | 1, 8 |
 | Shared | service-task-to-resolution (`restore-flow`) | A connection paused for a missed ISP renewal looks like a supply fault to a customer who calls | Connection; Customer access | 8 |
-| In | `csp-exit-journey`, `platform-initiated-exit`, `enforcement-standing-ladder` | Exit or suspension stops new ISP renewal tasks; open ones stay | ISP renewal task (TAS) | 6 |
+| In | `csp-exit-journey`, `platform-initiated-exit`, `enforcement-standing-ladder` | Nothing: exit and enforcement are meant to stop new ISP renewal tasks, but their subscriptions are never registered, so exiting and suspended CSPs still get tasks; open ones stay | ISP renewal task (TAS) | 6 |
 | Shared | `threshold-attention-ladder`, `bell-inbox`, `attention-ack` | The badge ladder never moves for this family; bell items never arrive; card acknowledgements | ISP renewal task badge (TAS) | 6 |
 | Shared | `pathshala-agreement-onboarding`; PayG plan migration (no slug) | PayG consent; migration coupons and the free-trial carousel; migrated customers' messages | Plan rows and coupons (customer backend) | 2 |
 | Shared | Wiom Net (no slug) | The day-18 coupon event on long plans | Coupon (customer backend) | 2 |
@@ -234,7 +238,7 @@ task row; the customer backend's ISP coverage flag guesses ISP renewal needs tha
 | Unknown | What it would change | Who or what settles it |
 |---|---|---|
 | Who fires the customer backend's timeline events, and how late | Every reminder and the day-15 lapse check | Infrastructure owners; executor logs |
-| Who calls the window sweeps and the expiry poll in prod | Whether proactive tasks, pauses and blocks happen at all | Infrastructure owners; Renewal Validator and Customer Recharge Validator logs |
+| Who calls the window sweeps and the expiry poll in prod, directly or through the CSP gateway's open trigger routes | Whether proactive tasks, pauses and blocks happen at all | Infrastructure owners; Renewal Validator and Customer Recharge Validator logs |
 | What stops or restores a customer's internet | Whether lapses and pauses matter to the customer | Network and session service owners |
 | Which queue and topic carry captured payments, and whether both do | Double plans | Legacy payment service owners |
 | The base payout rate, grace window, install verification switch and automatic approval in prod | Payouts, blocks, who must send proof | Parameter Store |

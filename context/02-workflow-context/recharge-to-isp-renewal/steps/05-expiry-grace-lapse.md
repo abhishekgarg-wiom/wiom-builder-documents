@@ -78,8 +78,10 @@ Business branches:
 - **Recharge before day 15** → the new plan; every timeline event moves; nothing lapses.
 - **Recharge after day 15** → the rescue of [step 4](04-recharge-validated.md).
 - **Autopay customer** → the day-24 event schedules the debit and the day-7 lapse event instead of the due reminder.
-- **Customer access blocked while an ISP renewal task is open** → the obligation dissolves and TAS resolves the task
-  with reason customer expired: the CSP no longer owes an ISP renewal for a customer who stopped paying.
+- **Customer access blocked while a proactive ISP renewal task is open** → the obligation dissolves and TAS resolves
+  the task with reason customer expired: the CSP no longer owes an ISP renewal for a customer who stopped paying.
+- **Connection paused for a missed ISP renewal (a reactive task open)** → the expiry changes nothing, because the record
+  is blocked by supply, not enabled; the task stays open for the lapsed customer ([step 8](08-isp-renewal-outcome.md)).
 - **Expiry poll never called** (no caller in the snapshot) → the access record stays enabled and an open ISP renewal
   task stays for a lapsed customer.
 
@@ -106,7 +108,7 @@ Business branches:
 | Message days | database setting; defaults 2 and 1 before, 1, 2, 5, 8 after | Wiom Product team (UNKNOWN) | Reminder cadence |
 | Day-15 lapse check | 15 days, code default | Engineering | When a pickup starts |
 | Grace window | about 86 seconds as written; prod UNKNOWN | Engineering, by config | When the CSP platform blocks a lapsed customer |
-| Expiry poll caller | none in the repos read | Engineering | Whether the CSP platform learns of lapses |
+| Expiry poll caller | none in the repos read; the CSP gateway exposes the trigger with no token | Engineering | Whether the CSP platform learns of lapses |
 | Due chain | plans of 28 days or more only; code | Engineering | Stored status for PayG plans never moves |
 
 ## 5. Upstream, downstream and interfaces

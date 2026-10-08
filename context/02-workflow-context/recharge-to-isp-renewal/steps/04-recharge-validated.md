@@ -14,8 +14,8 @@ Workflow step 4 of 8 · Status: DRAFT · As of: 2026-10-08
   CAEO_STATE_BLOCKED_BY_SUPPLY and an ISP renewal task opens for the CSP ([step 6](06-isp-renewal-task.md)).
 - **Exit, rescued:** the connection was pending deactivation after the day-15 lapse check; the rescue intent hands the
   case to netbox-recovery step 5.
-- **Exit, lost:** dropped by the bridge service, applied to the wrong connection, or arriving before the access record
-  exists. The customer backend still has the plan; nothing compares the two sides.
+- **Exit, lost:** applied to the wrong connection, or arriving before the access record exists (or lost in transit;
+  see the issues register). The customer backend still has the plan; nothing compares the two sides.
 - **Who owns the truth here:** Customer Recharge Validator owns the check, Customer Access Entitlement OS the customer
   entitlement and access state, Connection Lifecycle OS the connection.
 
@@ -83,8 +83,6 @@ Business branches:
 - **Recharge on a paused connection** → access blocked by supply and a reactive supply obligation: the CSP must renew
   the ISP plan before the customer gets service.
 - **Customer with a newer booked or ended connection** → the recharge goes to that one and is ignored.
-- **Bridge service gets an error from the validator** → a client error drops the recharge; a server error is retried a
-  few times, then dropped.
 
 ## 3. Rules, timers and money
 
@@ -95,8 +93,8 @@ Business branches:
   overwrites, never stacks, and ignores an older end.
 - **Deduplication:** by event id (new on every delivery) and by connection and payment reference (a repeat fails
   with a server error).
-- **Live connection check:** for a blocked record, Customer Access Entitlement OS asks Connection Lifecycle OS; if it
-  cannot, the recharge is rolled back and later lost.
+- **Live connection check:** for a blocked record, Customer Access Entitlement OS asks Connection Lifecycle OS whether
+  the connection is ACTIVE or PAUSED.
 - **Money:** none moves here.
 
 ## 4. Levers

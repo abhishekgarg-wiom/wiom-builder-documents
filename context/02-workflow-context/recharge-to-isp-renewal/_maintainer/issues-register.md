@@ -30,7 +30,7 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 ### ISS-RECHARGE-03 · TAS's older release route pays an ISP renewal payout on every call · Critical
 - **Status:** confirmed · **Step:** 07
 - **Symptom:** A call to the CSP gateway's older release route confirms ISP renewals straight to Connection Lifecycle OS and Compensation OS, skipping the Renewal Validator.
-- **Cause:** the CSP gateway lists the whole older ISP renewal path as public ("authorization deferred") and only checks that a bearer header exists. TAS's release asks the legacy ISP integration service to release, then posts an ISP renewal confirmation for each line to both services with a fresh random event id, a fixed 30-day period and the Renewal Validator written as the source. It checks no ISP renewal task, no owner and no duplicate. Connection Lifecycle OS and Compensation OS trust the source field and dedupe only on event id.
+- **Cause:** the CSP gateway's token check runs only for its declarative routes, not its own controllers; its web filter rejects only a token that fails to parse, and the older ISP renewal controllers check only that a bearer header exists. So any valid token of any CSP reaches them. TAS's release asks the legacy ISP integration service to release, then posts an ISP renewal confirmation for each line to both services with a fresh random event id, a fixed 30-day period and the Renewal Validator written as the source. It checks no ISP renewal task, no owner and no duplicate. Connection Lifecycle OS and Compensation OS trust the source field and dedupe only on event id.
 - **Effect:** each call credits a new ISP renewal payout per line and can resume a paused connection. The current CSP app does not call this route, but nothing blocks it.
 - **Risk to a solution:** must not extend this route or the "source" field check. Any confirmation path must dedupe on the ISP renewal itself, not on a caller-made event id.
 
@@ -44,15 +44,15 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 ### ISS-RECHARGE-05 · The ISP renewal task list, with customer names and phone numbers, is open to any token holder · Critical
 - **Status:** confirmed (route); needs prod data (token) · **Step:** 06
 - **Symptom:** The CSP gateway serves any CSP's open ISP renewal tasks for a CSP id in the path.
-- **Cause:** the older ISP renewal path is public on the CSP gateway and the newer one forwards any bearer token; TAS reads the path CSP id and its permission check is a no-op. TAS's internal ISP renewal query route also falls back to a shared secret committed in the service's default config, if prod sets none (UNKNOWN).
+- **Cause:** the CSP gateway's controllers for both ISP renewal paths check only for a bearer header (its token check does not run for them) and forward the path CSP id; TAS reads the path CSP id and its permission check is a no-op. TAS's internal ISP renewal query route also falls back to a shared secret committed in the service's default config, if prod sets none (UNKNOWN).
 - **Effect:** customer names, phone numbers, Netbox identifiers and connection identifiers of any CSP can be read.
 - **Risk to a solution:** must not add more customer data to the ISP renewal task feed, or expose it on a new interface, before the route checks the caller's CSP.
 
 ### ISS-RECHARGE-06 · Automation can run any ISP renewal task on any CSP's saved ISP portal · Critical
 - **Status:** confirmed · **Step:** 07
 - **Symptom:** The automation trigger accepts a task id and a portal id from the caller.
-- **Cause:** TAS does not check that the task belongs to the CSP in the path. Recharge automation resolves the ISP portal login by portal id alone, never checking that the portal belongs to the task's CSP, and then links the connection to that portal.
-- **Effect:** one CSP's request can spend another CSP's ISP portal wallet balance on a connection it does not hold, and the wrong portal stays linked to the connection for later runs.
+- **Cause:** TAS does not check that the task belongs to the CSP in the path. Recharge automation resolves the ISP portal login by portal id alone, never checking that the portal belongs to the task's CSP, and links the connection to that portal when it has no portal yet.
+- **Effect:** one CSP's request can spend another CSP's ISP portal wallet balance on a connection it does not hold, and, on a connection's first run, the wrong portal stays linked to it.
 - **Risk to a solution:** must not widen automation (more portals, auto-trigger, bulk runs) until the portal and the task are both checked against the caller's CSP.
 
 ### ISS-RECHARGE-07 · The manual ISP renewal claim pays on the CSP's word · Critical
@@ -72,8 +72,8 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 ### ISS-RECHARGE-09 · Named permission checks pass any token on every CSP platform service in this workflow · Critical
 - **Status:** confirmed · **Step:** 04, 06, 07, 08
 - **Symptom:** Routes in TAS, Customer Recharge Validator, Customer Access Entitlement OS, Connection Lifecycle OS, the Renewal Validator and Compensation OS accept any bearer token whose payload parses.
-- **Cause:** the shared permission check has its Permit.io call removed in code and never verifies the token's signature; the services' own security settings permit all requests. Connection Lifecycle OS's only check on an ISP renewal confirmation or expiry is a caller-supplied source field. The Renewal Validator's sweep routes, its bulk window import and Customer Recharge Validator's expiry poll need no token at all.
-- **Effect:** any caller inside the network can pause or resume connections, write ISP renewal windows, and confirm or expire customer entitlements.
+- **Cause:** the shared permission check has its Permit.io call removed in code and never verifies the token's signature; the services' own security settings permit all requests. Connection Lifecycle OS's only check on an ISP renewal confirmation or expiry is a caller-supplied source field. The Renewal Validator's sweep routes, its bulk window import and Customer Recharge Validator's expiry poll need no token at all; the CSP gateway also exposes the two sweeps and the expiry poll to the internet with no token, calling them with its own service token.
+- **Effect:** any caller inside the network can pause or resume connections, write ISP renewal windows, and confirm or expire customer entitlements; anyone on the internet can fire the sweeps and the expiry poll through the CSP gateway.
 - **Risk to a solution:** must not count a named permission as access control. The CSP gateway's token parse is the only identity step, and ISS-RECHARGE-01 and ISS-RECHARGE-03 show it does not bind the caller to the CSP.
 
 ### ISS-RECHARGE-33 · The customer backend checks no caller on plan, mandate and timeline routes · Critical
@@ -86,7 +86,7 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 ### ISS-RECHARGE-34 · One payment can create two plans · Critical
 - **Status:** confirmed in code; needs prod data (which intake paths are live, redelivery rate) · **Step:** 02, 03
 - **Symptom:** A redelivered or doubly published recharge message creates a second plan; at install it also sends a second legacy first-recharge release.
-- **Cause:** the duplicate-payment check always answers "not a duplicate"; every plan save inserts a new row keyed by the current time; two intake paths (a queue and a message topic) route the same message key and are both live in prod config. An autopay debit whose source text contains "wg" is treated as an online payment, not refunded as autopay.
+- **Cause:** the duplicate-payment check always answers "not a duplicate"; every plan save inserts a new row keyed by the current time; two intake paths route the same message key: a message-topic consumer set in the prod config file, and a queue listener set in the base config file that also applies in prod (its prod queue name is in a secrets store). An autopay debit whose source text contains "wg" is treated as an online payment, not refunded as autopay.
 - **Effect:** free days for the customer, extra legacy ISP renewal tasks for the CSP, and a possible second legacy payout release.
 - **Risk to a solution:** must not add more consumers of the recharge message, or replay it, until plan creation dedupes on the payment.
 
@@ -96,6 +96,13 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Cause:** the reward-plan route never sets the first-recharge time, so it defaults to now, and the plan also starts now; the customer backend reads equal dates as a first recharge.
 - **Effect:** the legacy earnings release pays (or tries to pay) the CSP an install-type amount for a free plan.
 - **Risk to a solution:** must not use the first-recharge flag to drive money until it is set from the real install.
+
+### ISS-RECHARGE-48 · Each payout credit forgives the CSP's correction debt and still pays in full · Critical
+- **Status:** confirmed · **Step:** 01, 08
+- **Symptom:** A CSP with a negative correction balance receives the full install payout or ISP renewal payout, and the debt shrinks by the same amount.
+- **Cause:** Compensation OS works out a net amount (base less the debt it covers) and moves the correction balance up by that deduction, but writes the ledger credit and the payout-credit event with the full base amount; the net amount is never used.
+- **Effect:** money paid wrongly twice over: the debt is cleared without being collected, and the full payout lands. Corrections meant to claw back wrong payouts (ISS-RECHARGE-01, ISS-RECHARGE-02, ISS-RECHARGE-07) are silently forgiven by the CSP's next confirmation. The booking-to-install folder records the same defect for the install payout.
+- **Risk to a solution:** must not rely on correction balances to recover wrong ISP renewal or install payouts, or route more money through confirmations, until the credit uses the net amount.
 
 ## High
 
@@ -158,8 +165,8 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 ### ISS-RECHARGE-18 · The customer app shows success before the server confirms, and failure while payment may still land · High
 - **Status:** confirmed · **Step:** 02
 - **Symptom:** The app shows success three seconds after the payment kit reports charged, without asking the server; it shows failure after a 30-second processing wait or a 5-minute pending timer, or when the kit returns incomplete.
-- **Cause:** the processing, pending and payment-kit screens decide on their own timers; "retry payment" creates a new transaction.
-- **Effect:** a customer told "failed" can pay again and receive two plans; a customer told "success" may have no plan. The chat banner is not refreshed after payment, so it can still say net inactive.
+- **Cause:** the processing, pending and payment-kit screens decide on their own timers; "retry payment" creates a new transaction. The success screen's return to chat reloads the status, which can still read grace if the plan is not made yet.
+- **Effect:** a customer told "failed" can pay again and receive two plans; a customer told "success" may have no plan. The banner can still say net inactive right after paying.
 - **Risk to a solution:** must not take the app's outcome screens as the recharge outcome.
 
 ### ISS-RECHARGE-19 · Stopping autopay can report success when nothing stopped · High
@@ -204,6 +211,27 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Effect:** lapses stay rescuable with no time limit, and any recharge-chain loss (ISS-RECHARGE-13, ISS-RECHARGE-21) leaves a pickup running for a paying customer.
 - **Risk to a solution:** must not widen rescue rules on the stored reason.
 
+### ISS-RECHARGE-49 · Exit and enforcement never stop new ISP renewal tasks · High
+- **Status:** confirmed in code · **Step:** 06
+- **Symptom:** A CSP that started exit, or is suspended or terminated by enforcement, still gets new ISP renewal tasks.
+- **Cause:** TAS's ISP renewal handlers fill the allocation cache and its suppression flag only from allocation, reassignment, enforcement and exit events subscribed in the unregistered config block (ISS-RECHARGE-15); the registered exit and enforcement subscriptions go to the install handlers, which do not touch this cache. So the cache is empty, the CSP is always the one on the event, and the suppression check always passes.
+- **Effect:** exiting and suspended CSPs are asked for ISP renewals, and can claim and be paid for them.
+- **Risk to a solution:** must not rely on exit or enforcement to stop ISP renewal asks or payouts.
+
+### ISS-RECHARGE-50 · A reactive supply obligation never dissolves when the customer lapses · High
+- **Status:** confirmed in code · **Step:** 05, 08
+- **Symptom:** For a paused connection, the ISP renewal task stays open after the customer's days end.
+- **Cause:** Customer Access Entitlement OS's customer-expiry handler acts only on CAEO_STATE_ENABLED; a reactive obligation always sits beside CAEO_STATE_BLOCKED_BY_SUPPLY. A deactivation also leaves it open.
+- **Effect:** the CSP is asked, forever or until it claims, to renew the ISP plan for a customer who stopped paying; a claim is paid, and only then does the resume dissolve the obligation as customer expired.
+- **Risk to a solution:** must not read "the customer stopped paying" as "the CSP is no longer asked" on the reactive path.
+
+### ISS-RECHARGE-51 · A late claim writes a window already over, so the connection pauses again · High
+- **Status:** inferred from code (needs the sweeps to run) · **Step:** 07, 08
+- **Symptom:** A connection resumed by a late ISP renewal claim is paused again at the next expired sweep, and a new task follows.
+- **Cause:** TAS fixes the claim window when the task is created: from the old window end for a proactive task, from the task's creation time for a reactive one (no window end on the event). The claim sends that window back and the Renewal Validator takes its start as "now". A claim after the window's end writes a past window; Connection Lifecycle OS resumes and stores it, then the expired sweep finds it not yet sent and pauses again.
+- **Effect:** short or already-ended windows; a second reactive task and a second payout on its claim.
+- **Risk to a solution:** must not measure ISP plan cover by stored windows or pay per claim without fixing where the window starts.
+
 ## Medium
 
 ### ISS-RECHARGE-21 · A paid recharge can be lost between the customer backend and the CSP platform · Medium
@@ -230,7 +258,7 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 ### ISS-RECHARGE-24 · The CSP is told ₹300 whatever Compensation OS pays · Medium
 - **Status:** confirmed · **Step:** 07
 - **Symptom:** The app shows "You earned ₹300" from TAS's fixed amount.
-- **Cause:** TAS's amount is its own code default; Compensation OS pays its base rate (prod UNKNOWN) less any correction balance.
+- **Cause:** TAS's amount is its own code default; Compensation OS pays its base rate (prod UNKNOWN), or the pilot rate on installs.
 - **Effect:** the CSP's expected and actual ISP renewal payout can differ, untold.
 - **Risk to a solution:** show the amount Compensation OS will credit, not a constant.
 
@@ -310,6 +338,20 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Cause:** the cancel-all step's exclusion list compares exact names, but this event's name carries a date suffix.
 - **Effect:** analytics and any message keyed on it miss expiries.
 - **Risk to a solution:** note it before building on analytics expiry events.
+
+### ISS-RECHARGE-52 · A portal run can start on a closed ISP renewal task · Medium
+- **Status:** confirmed · **Step:** 07
+- **Symptom:** The automation trigger runs on a RESOLVED or CANCELLED task, for example one resolved because the customer expired.
+- **Cause:** TAS's trigger checks only the payout claim field, not the task state.
+- **Effect:** the CSP spends its ISP wallet on a connection the platform no longer asks about.
+- **Risk to a solution:** check the task state before any run.
+
+### ISS-RECHARGE-53 · A payout for a settled CSP fails as an error after the window is already saved · Low
+- **Status:** confirmed · **Step:** 08
+- **Symptom:** Compensation OS throws on a settled CSP instead of skipping.
+- **Cause:** the settled-posture guard throws before the event is marked processed; the Renewal Validator has already saved the window and Connection Lifecycle OS still resumes.
+- **Effect:** retries by the routing layer and an error, not a quiet refusal.
+- **Risk to a solution:** treat a refused payout after a confirmation as an error to handle.
 
 ## Low
 

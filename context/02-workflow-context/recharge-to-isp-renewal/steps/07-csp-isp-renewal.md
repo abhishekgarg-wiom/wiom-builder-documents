@@ -113,9 +113,11 @@ Business branches:
 - **Low ISP wallet balance, customer not found, plan choice needed, login failed** → Portal run:
   PROCESSING → PARTNER_ACTION_REQUIRED; ISP renewal payout claim: IN_PROGRESS → FAILED. The CSP fixes it and runs again.
 - **Subscriber suspended on the portal** → the CSP can retry, allowing an inactive subscriber.
-- **Page changed, browser or network error** → Portal run: PROCESSING → SYSTEM_ACTION_REQUIRED; nobody is alerted
-  from the code read.
+- **Page changed, browser or network error** → Portal run: PROCESSING → SYSTEM_ACTION_REQUIRED; the CSP sees a system
+  issue.
 - **Portal success, no collect** → the ISP plan is renewed but the window is not; the connection pauses at window end.
+- **A portal run on a closed task** → TAS checks only the payout claim field, so a run can start on a task already
+  resolved or cancelled.
 - **ISP plan did not need renewing** → the run reports success; the CSP can collect.
 - **Older release route** (TAS's commission release, still open on the CSP gateway; the current app does not call
   it) → confirmations go straight to Connection Lifecycle OS and Compensation OS, with no Renewal Validator check.
@@ -126,13 +128,15 @@ Business branches:
 - **What the Renewal Validator checks:** fields present and the start before the end; the reference not used before
   for the connection; the connection exists and is ACTIVE or PAUSED; no window for the connection ends after the
   claimed start. It does not check the CSP, the task, the caller or any proof. It takes the claimed start as "now".
-- **The new window:** the claim window from the task (old end plus 1 to plus 29 days), or the start plus 29 days when
-  no end is sent. The Renewal Validator records the period as 30 days.
+- **The new window:** the claim window TAS fixed when it made the task: the old window end plus 1 to plus 29 days for
+  a proactive task, the task's creation time plus 1 to plus 29 days for a reactive one (code default); the start plus
+  29 days when no end is sent. It does not run from the claim: a claim after the claim window's end writes a window
+  already over, which the next expired sweep pauses again (step 8). The Renewal Validator records the period as 30
+  days.
 - **The batch** is one transaction: one failure refuses all.
 - **Automation:** one connection at a time; the app polls for 2 minutes; the portal login is found by portal id alone.
 - **Money:** the CSP pays its ISP from its own ISP portal wallet; Wiom pays the CSP the ISP renewal payout in
-  [step 8](08-isp-renewal-outcome.md). The CSP is told ₹300; Compensation OS pays its base rate less any correction
-  balance.
+  [step 8](08-isp-renewal-outcome.md). The CSP is told ₹300; Compensation OS pays its base rate (prod UNKNOWN).
 
 ## 4. Levers
 

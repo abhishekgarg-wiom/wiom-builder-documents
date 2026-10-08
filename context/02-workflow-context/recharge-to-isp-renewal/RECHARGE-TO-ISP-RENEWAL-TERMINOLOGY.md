@@ -42,12 +42,12 @@ canonical words.
 | grace window | Customer Access Entitlement OS's wait after the customer entitlement end before blocking | `GRACE_WINDOW` |
 | window approaching lead | How long before the ISP renewal window end the Renewal Validator warns | `RV_RECHARGE_PROACTIVE_WINDOW` |
 | default window length | The Renewal Validator's window when none is sent: a 30-day period, and an end 29 days after the start | `RV_RECHARGE_WINDOW_DAYS`, `RV_DEFAULT_WINDOW_END_DAYS` |
-| claim window | TAS's window for a new ISP renewal: old window end plus 1 to plus 29 days | `ES_RECHARGE_OBLIGATION_WINDOW_START_OFFSET_DAYS`, `ES_RECHARGE_OBLIGATION_WINDOW_END_OFFSET_DAYS` |
+| claim window | TAS's window for a new ISP renewal, fixed when the task is made: old window end (proactive) or creation time (reactive) plus 1 to plus 29 days | `ES_RECHARGE_OBLIGATION_WINDOW_START_OFFSET_DAYS`, `ES_RECHARGE_OBLIGATION_WINDOW_END_OFFSET_DAYS` |
 | claim countdown | Two working hours from task creation, shown on the card | `claimDeadlineWorkingHours`, `deadline_at` |
 | shown ISP renewal payout | The amount TAS tells the CSP per ISP renewal | `ES_RECHARGE_BASE_PAYOUT_PAISE` |
 | base payout rate | What Compensation OS credits per ISP renewal confirmed, when the event carries no rate | `BASE_PAYOUT_RATE_PAISE` |
 | install plan codes | The first window's plan: standard (30 days), 90-day and 120-day pilot plans, with their payout rates | `STANDARD`, `BOOST_90`, `BOOST_120` |
-| install proof payouts and validity | ₹750 dominance track, ₹300 flagged standard; first window activation plus 89 or 29 days | `VERIFICATION_PAYOUT_DOMINANCE`, `VERIFICATION_PAYOUT_BAU_FLAGGED`, `VERIFICATION_PLAN_VALIDITY_DAYS` |
+| install proof payout and window | Amount shown on the install card: the dominance plan's rate from the Renewal Validator, else ₹300 (the dominance setting is never read); first window activation plus 89 or 29 days | `VERIFICATION_PAYOUT_BAU_FLAGGED`, `VERIFICATION_PAYOUT_DOMINANCE` (unread), `VERIFICATION_PLAN_VALIDITY_DAYS` |
 | install verification switch | TAS's switch between asking for install proof and seeding the Renewal Validator directly | `ES_INSTALL_VERIFICATION_ENABLED` |
 | verify all opted-out CSPs | Also asks proof from CSPs off the verification list | `VERIFICATION_VERIFY_ALL_OPT_OUT` |
 | automatic approval | Accepts a top-confidence photo reading for listed CSPs | `VERIFICATION_AUTONOMOUS_ENABLED`, `VERIFICATION_AUTONOMOUS_CSP_IDS` |
@@ -67,7 +67,7 @@ canonical words.
 | autopay result | Payment service | The debit's outcome | `CUSTOMER_AUTOPAY_EVENTS`, `AUTOPAY_EXECUTION_SUCCESS`, `AUTOPAY_NOTIFICATION_FAILURE` |
 | recharge paid | Customer backend | Sent once per payment after the plan is made, install and reward plans included | `successful.customer.recharge` |
 | legacy ISP reminder | Customer backend | Sent per plan slice; nothing subscribes | `renewal.capture.payment.success` |
-| legacy first-recharge release | Customer backend | Asks the legacy incentive service to pay the CSP on a first, short plan | `CALCULATE_AND_RELEASE_COMMISSION` |
+| legacy first-recharge release | Customer backend | Asks the legacy incentive service to pay the CSP on a first plan of 30 days or less | `CALCULATE_AND_RELEASE_COMMISSION` |
 | ISP integration commit | Customer backend | Removed in code | `COMMIT_RECHARGE` |
 | legacy record close on recharge | Customer backend | Asks the legacy task service to close cash-collection and pickup records | `CUSTOMER_RECHARGED_V2` |
 | first plan request | Booking service | Asks the customer backend to activate the first plan at install | `BOOKING_CREATE_ACCOUNT`, `BOOKING_CREATE_PLAN`, `ActivateInternet` |
@@ -161,7 +161,7 @@ canonical words.
 |---|---|---|---|
 | ISP renewal window | The period an ISP renewal covers for one connection, as the Renewal Validator records it | Wiom-System-Terminology.md | proposed |
 | supply obligation | Customer Access Entitlement OS's record that an ISP renewal is owed for a connection whose customer still has days | Wiom-System-Terminology.md | proposed |
-| install payout | The CSP's payout for an install, paid on the install's first ISP renewal confirmation (₹300 standard, ₹750 or more in the pilot) | Wiom-Operational-Terminology.md | proposed; owner to rule whether it is a kind of ISP renewal payout |
+| install payout | The CSP's payout for an install, paid on the install's first ISP renewal confirmation (the base rate, prod UNKNOWN; ₹750 or more in the pilot) | Wiom-Operational-Terminology.md | proposed; owner to rule whether it is a kind of ISP renewal payout |
 | install proof (install verification) | The CSP's photo proof that it bought the first ISP plan for a new connection, and its review | Wiom-System-Terminology.md | proposed |
 | dominance pilot | The install pilot that gives opted-in CSPs a 90- or 120-day first ISP plan and a higher install payout | Wiom-Operational-Terminology.md | proposed |
 | portal run | Recharge automation renewing an ISP plan on the CSP's ISP portal with the CSP's saved login | Wiom-System-Terminology.md | proposed |

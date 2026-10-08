@@ -12,7 +12,7 @@ Workflow step 6 of 8 · Status: DRAFT · As of: 2026-10-08
 - **Exit, task raised:** Supply obligation: (new) → OPEN and ISP renewal task: (new) → ACTION_REQUIRED; the CSP gets a
   push, a home feed batch card and a "pending recharge" group in Connections.
 - **Exit, no task:** no sweep ran; the customer entitlement ends before the window does; the connection is pending
-  deactivation; the CSP is exiting or suspended; or the access record never got a customer entitlement.
+  deactivation; or the access record never got a customer entitlement. An exiting or suspended CSP still gets tasks.
 - **Who owns the truth here:** the Renewal Validator owns the window; Customer Access Entitlement OS owns the
   obligation; TAS owns the task.
 
@@ -35,7 +35,7 @@ sequenceDiagram
     CAEO->>CAEO: Supply obligation: (new) → OPEN, proactive
     CAEO->>TAS: supply renewal needed
     Note over AF: registered under another name, receives nothing
-    alt a task already open for the obligation, or the CSP suppressed
+    alt a task already open for the obligation
       Note over TAS: no new task
     else
       TAS->>TAS: ISP renewal task: (new) → ACTION_REQUIRED
@@ -52,12 +52,13 @@ sequenceDiagram
 
 Actions:
 
-1. **An outside caller** (UNKNOWN; the scheduler is removed in code) runs the Renewal Validator's window sweeps.
+1. **An outside caller** (UNKNOWN; the scheduler is removed in code) runs the Renewal Validator's window sweeps, on the
+   Renewal Validator or through the CSP gateway, which exposes both sweeps with no token.
 2. **The Renewal Validator** marks each window ending within 48 hours and sends *ISP renewal window approaching*.
 3. **Customer Access Entitlement OS** opens a proactive supply obligation when its conditions hold
    (Supply obligation: (new) → OPEN in [02-lifecycles.md](../02-lifecycles.md#supply-obligation)) and sends *supply
    renewal needed*.
-4. **TAS** makes ISP renewal task: (new) → ACTION_REQUIRED for the CSP in its allocation cache, with the claim window
+4. **TAS** makes ISP renewal task: (new) → ACTION_REQUIRED for the CSP named on the event, with the claim window
    and countdown, and announces it.
 5. **The CSP notification service** pushes the new task to the CSP's Owner, Manager Plus and Manager.
 6. **The CSP gateway** shows the CSP's open tasks as one batch card on the home feed and as the "pending recharge"
@@ -72,7 +73,8 @@ Business branches:
   proactive task.
 - **Customer's days end first** → no proactive task; after the window expires and the connection pauses, no reactive
   task either. The customer's next recharge on the paused connection raises one ([step 4](04-recharge-validated.md)).
-- **CSP exiting or suspended** → TAS refuses the task.
+- **CSP exiting or suspended** → TAS still makes the task: its suppression check reads a cache that nothing fills (the
+  exit and enforcement subscriptions it needs are never registered).
 - **Customer migration from Wiom Hub** → tasks inserted directly, in any state.
 - **Connection ends with a task open** → the task stays open; nothing closes it.
 
@@ -82,9 +84,11 @@ Business branches:
 - **Proactive conditions:** the connection copy is not pending deactivation or deactivated; the customer entitlement
   end is after the window end; no open obligation for the connection.
 - **One task per obligation:** a repeat *supply renewal needed* for the same obligation is dropped.
-- **Which CSP:** the one TAS cached from the last allocation, else the one on the event.
-- **Claim window on the task:** old window end plus 1 day to plus 29 days, code default. The CSP app sends it back as
-  the new window when the CSP claims.
+- **Which CSP:** the one on the event (Customer Access Entitlement OS's live lookup); TAS's allocation cache is always
+  empty.
+- **Claim window on the task:** fixed at creation: the obligation's window end plus 1 day to plus 29 days for a
+  proactive task; the creation time plus 1 to plus 29 days for a reactive one (code default). The CSP app sends it back
+  as the new window when the CSP claims ([step 7](07-csp-isp-renewal.md)).
 - **Countdown:** two working hours from creation, advisory. Urgent and overdue timers are never scheduled.
 - **Shown payout:** ₹300 per ISP renewal (TAS's code default), on the education screen and when the CSP marks done.
 - **Batch banner:** the attention framework's home feed banner speaks for ISP renewal batches of 5 or more, code
@@ -107,7 +111,7 @@ Business branches:
   [step 4](04-recharge-validated.md) (customer entitlement ends, re-sent warnings).
 - **Why it exists** (`inferred`): to ask the CSP to renew the ISP plan only where the customer is still paying.
 - **Feeds:** [step 7](07-csp-isp-renewal.md).
-- **Other workflows:** CSP exit and enforcement suppress new tasks; the attention framework's banner; earnings
+- **Other workflows:** CSP exit and enforcement are meant to stop new tasks but do not; the attention framework's banner; earnings
   (the payout shown).
 - **Precedents:** install, restore and pickup tasks in TAS use the same card, batch and badge model; their timers run
   (where the scheduler is on), this family's never do.

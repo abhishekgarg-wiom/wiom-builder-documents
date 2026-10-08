@@ -6,7 +6,7 @@ Workflow step 2 of 8 · Status: DRAFT · As of: 2026-10-08
 
 - **Entry:** a customer with a plan, before or after its end, opens plans from the chat banner, a chat message or a
   push link. Also entered by a reward redeemed into a free plan.
-- **What feeds it:** the reminders of [step 5](05-expiry-grace-lapse.md); plan recommendations; live renewal offers;
+- **What feeds it:** the reminders of [step 5](05-expiry-grace-lapse.md); plan recommendations; live recharge offers;
   coupons.
 - **Exit, normal:** the customer backend has new plan rows queued after the current plan end (or from now after a
   lapse), the timeline events moved to the new end, and *recharge paid* sent to the CSP platform
@@ -31,7 +31,7 @@ sequenceDiagram
   participant BR as bridge service
   C->>CA: Customer app: open plans
   CA->>CPS: plan recommendation
-  CA->>OFF: live renewal offer
+  CA->>OFF: live recharge offer
   C->>CA: Customer app: pick a plan and see the bill
   C->>CA: Customer app: pay online or by scan-to-pay code
   CA->>PAY: create transaction, plan, coupon, offer, autopay opt-in off
@@ -56,7 +56,7 @@ sequenceDiagram
 Actions:
 
 1. **The customer** opens plans and picks one ([01-actions.md](../01-actions.md#customer)). The plan list comes from
-   the customer profile service's plan recommendation; a live renewal offer adds free days to some plans.
+   the customer profile service's plan recommendation; a live recharge offer adds free days to some plans.
 2. **The customer** pays online through the payment kit or with a scan-to-pay code. **The customer app** creates the
    transaction at the legacy payment service, with the plan, any coupon, any offer reward and the message key that
    routes the captured payment to the customer backend.
@@ -96,7 +96,7 @@ Business branches:
   days from the start, unless an earlier payment already covers it. Nothing on the CSP platform reads this flag; the
   CSP's real ISP renewal work comes from [step 6](06-isp-renewal-task.md).
 - **Money:** the customer pays Wiom through the legacy payment service. No CSP money moves on a customer recharge in
-  the code read, except the legacy first-recharge release on a first, short plan. A reward plan costs the customer
+  the code read, except the legacy first-recharge release on a first plan of 30 days or less. A reward plan costs the customer
   nothing.
 - **No duplicate check:** a payment message delivered twice makes two plans.
 
@@ -105,7 +105,7 @@ Business branches:
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | Plan list | the plan recommendation, by segment; customer profile service | Wiom Product team (UNKNOWN who edits it) | Which plans and prices the customer sees |
-| Renewal offers | live offers in the customer offer service | Wiom Hub offer engine (team UNKNOWN) | Free days on chosen plans |
+| Recharge offers | live offers in the customer offer service | Wiom Hub offer engine (team UNKNOWN) | Free days on chosen plans |
 | Coupons | the customer backend's coupon rules | Engineering | Discounts per plan length |
 | Start rule | current plan end or now; customer backend code | Engineering | Whether early recharges stack |
 | Slice length | 28 days, code default | Engineering | Repeated side effects; legacy ISP renewal tasks per slice |

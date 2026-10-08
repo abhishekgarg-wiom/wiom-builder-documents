@@ -260,3 +260,24 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 | 45 | `InternetPlanProcessor.java:609-611,631`; `EventSchedulerService.java:47-51,107` |
 | 46 | `RenewalPreExpiryEventProcessor.java:99`; `InternetPlanProcessor.java:317-320,593-598` |
 | 47 | IEP:337-361,911-921 |
+| 48–53 | see "Fix pass 1" above |
+
+## Fix pass 1 (2026-10-08)
+
+- Correction debt forgiven (ISS-48): `COMP/application/impl/CompensationEventProcessingServiceImpl.java:100-121,177`; `updateCorrectionBalance` :1511-1524.
+- Settled CSP throws (ISS-53): `CompensationEventProcessingServiceImpl.java:91-94`; `COMP/domain/service/CompensationGuards.java:20-23`.
+- Suppression and allocation cache never fed (ISS-49): `TASR/application/impl/InboundEventProcessingServiceImpl.java:89-95,340-396`; `OS/csp-tas-service/src/main/resources/application.yml:224-275` (registered, install handlers) vs :738-768 (unregistered); `OS/csp-tas-service/src/main/java/io/wiom/csp/tas/install/api/InboundEventController.java:115-128`; `TASR/api/InboundEventController.java:70-90`.
+- Expiry acts only on enabled records (ISS-50): IEP:630-643.
+- First plan before the Handshake: `OS/csp-tas-service/src/main/java/io/wiom/csp/tas/install/domain/model/InstallStepName.java:6-13`; `BookingInstallationEventBridge.java:414-453`; `BS/service/impl/CreateAccountService.java:61-63,164-196`; `QueueConsumerService.java:132-139`; `CRV/domain/service/CustomerRechargeGuards.java:94-103`; IEP:461-463.
+- Claim window fixed at creation, past windows re-paused (ISS-51): `TASR/application/impl/InboundEventProcessingServiceImpl.java:160-173`; `RV/application/impl/RechargeValidationServiceImpl.java:49-55,80-85`; `RV/infrastructure/persistence/RechargeGateRepository.java:30-37`; CLI:552-560,614-660.
+- Gateway sweep and poll triggers open: `GW/java/in/wiom/gateway/recharge/controller/RechargeConfirmController.java:55-71`; `CrvPaymentConfirmedController.java:29-33`; `GW/java/in/wiom/gateway/infra/security/UserAuthContextWebFilter.java` (filter: no bearer header passes); `GW/resources/application.yml:305-330`.
+- Install card amount: `RA/verification/application/VerificationPayoutService.java:31-50`; first window start `RV/application/impl/RechargeValidationServiceImpl.java:192-198`.
+- Portal mapping only when none: `RA/service/CredentialResolutionService.java:138-162`.
+- Rescue landing ACTIVE on the copy: IEP:337-341.
+- Legacy release cutoff (30 days): `CJ/service/impl/InternetPlanProcessor.java:639-641,967`; `CJ/model/PDOPlan.java:57-58`.
+- Refund sync on list only: `CJ/service/impl/PlanRefundService.java:443-444,740-748`.
+- Banner mapping incl. refund in process: `CAPP/feature/chat/src/main/java/com/wiom/feature/chat/viewmodel/ChatViewModel.kt:705-712`; server refund-order statuses `CJ/service/impl/CustomerServiceV2.java:1104-1140`.
+- Payment timeout rule: `CAPP/feature/renewal/.../ui/RenewalPaymentProcessingScreen.kt:49-80`; automation timeout screen `CSPA/feature/recharge-automation/.../ui/agentic/RechargeAutomationInProgressScreen.kt:188-198`.
+- Review queue tabs: `wiom-hub/src/containers/isp-verification/ReviewQueue.tsx:18-21,112-135`.
+- Run on a closed task (ISS-52): `TASR/application/impl/RenewalTriggerServiceImpl.java:43-66`.
+- Intake config files (ISS-34): `CJR/application-prod.yml:152-157,205-222`; `CJR/application.yml:258-260`.

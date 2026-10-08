@@ -89,6 +89,25 @@ implementation stage. Code locations are in `sources.md`.
 - Customer backend config commits default credentials (booking service key, CSP lifecycle token, a third-party token,
   an analytics passcode); see ISS-RECHARGE-33.
 
+## Failure handling moved out of the steps (fix pass 1)
+
+- Bridge service: a client error from Customer Recharge Validator drops the recharge; a server error gets the stream's
+  default retries, then the message is lost; no dead-letter queue (ISS-RECHARGE-21).
+- Customer Access Entitlement OS: when Connection Lifecycle OS cannot be read during a recharge on a blocked record,
+  the handler throws "no CSP id" and rolls the whole recharge back; after the outbox's retries it is lost.
+- Portal run system errors (page changed, browser, network) alert nobody in the code read.
+- First plan never made at install (user lookup failure, plan not found, a grouped booking with no plan id): the
+  booking still reads configured and the customer starts with no customer entitlement (ISS-RECHARGE-37).
+
+## Gateway routes for the sweeps and the expiry poll
+
+- The CSP gateway's controllers for the two window sweeps and the expiry poll check nothing and call the validators
+  with the gateway's own service token. Their comments say a user token is required, but the gateway's token check is
+  a filter for its declarative routes only, and its web filter lets a request with no bearer header through.
+- The gateway's `public-endpoints.yml` is never loaded; the list it reads is in its `application.yml` and has no ISP
+  renewal paths. The ISP renewal controllers are open to any validly signed token because the token check does not run
+  for controllers, not because of that file.
+
 ## Least-sure facts
 
 - Whether the Renewal Validator's window sweeps and the expiry poll have an outside caller in prod (nothing in the
@@ -97,3 +116,5 @@ implementation stage. Code locations are in `sources.md`.
 - Whether a stored Customer status overwrite from any value is intended as a transition (the writer overwrites
   whatever is there; the "next cycle" rows in the lifecycle are inferred from that).
 - Whether the install's first ISP renewal payout is an ISP renewal payout or a separate install payout (owner question).
+- Whether the first recharge usually loses the race to the access record (step order says yes; logs settle it).
+- The late-claim re-pause chain (ISS-RECHARGE-51) is inferred from the code paths and needs the sweeps to run.

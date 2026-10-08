@@ -141,9 +141,9 @@ A second status field on the request: whether the money went back.
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → INITIATED | Recharge refund request: PENDING → APPROVED | customer backend | — | — | 2 |
-| INITIATED → SUCCESS | Any read of the request, which asks the legacy payment service | customer backend | The payment record reads refunded | The bank reference is stored | 2 |
+| INITIATED → SUCCESS | Wiom Hub's refund request list, which asks the legacy payment service for each initiated row | customer backend | The payment record reads refunded | The bank reference is stored | 2 |
 
-**Stays in step by:** reads only; nothing polls, so an unread request stays INITIATED after the money moved.
+**Stays in step by:** the list read only (reading one request does not sync); nothing polls, so a request nobody lists stays INITIATED after the money moved.
 
 ## Reward
 
@@ -232,7 +232,7 @@ stateDiagram-v2
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → CAEO_STATE_BLOCKED | Connection Lifecycle OS's *connection activated*, any source (Connection: PENDING_INSTALL → ACTIVE at install) | Customer Access Entitlement OS | No record for the connection yet. The record starts with no customer entitlement end | Connection copy: (new) → ACTIVE; a block-access signal nobody receives. A recharge confirmed that arrived earlier was dropped | 1 |
-| CAEO_STATE_BLOCKED → CAEO_STATE_ENABLED | Customer Recharge Validator's *recharge confirmed* | Customer Access Entitlement OS | Connection Lifecycle OS, asked live, says ACTIVE (or cannot be read, "fail-open"); the recharge's end is not older than the stored one | Stores the new customer entitlement end; Supply obligation: OPEN → RESOLVED (supply restored); *customer entitlement refreshed* to the Renewal Validator | 4 |
+| CAEO_STATE_BLOCKED → CAEO_STATE_ENABLED | Customer Recharge Validator's *recharge confirmed* | Customer Access Entitlement OS | Connection Lifecycle OS, asked live, says ACTIVE (if it cannot be read, the handler fails and the recharge is rolled back); the recharge's end is not older than the stored one | Stores the new customer entitlement end; Supply obligation: OPEN → RESOLVED (supply restored); *customer entitlement refreshed* to the Renewal Validator | 4 |
 | CAEO_STATE_BLOCKED → CAEO_STATE_ENABLED | Any *connection activated*, including a rescue landing ACTIVE | Customer Access Entitlement OS | Customer entitlement end in the future and no open obligation whose window has passed; otherwise it stays CAEO_STATE_BLOCKED | Supply obligation: OPEN → RESOLVED (supply restored) | 4, 8 |
 | CAEO_STATE_BLOCKED_BY_SUPPLY → CAEO_STATE_ENABLED | *Connection activated* (Connection: PAUSED → ACTIVE after an ISP renewal, or a rescue landing ACTIVE) | Customer Access Entitlement OS | Customer entitlement end in the future. A rescue checks no customer entitlement | Connection copy: PAUSED → ACTIVE; Supply obligation: OPEN → RESOLVED (supply restored) | 8 |
 | CAEO_STATE_BLOCKED_BY_SUPPLY → CAEO_STATE_ENABLED | *Recharge confirmed* | Customer Access Entitlement OS | Connection Lifecycle OS, asked live, says ACTIVE | Supply obligation: OPEN → RESOLVED (supply restored) | 4 |
@@ -240,7 +240,7 @@ stateDiagram-v2
 | CAEO_STATE_ENABLED, CAEO_STATE_BLOCKED → CAEO_STATE_BLOCKED_BY_SUPPLY | Connection Lifecycle OS's *connection paused* (Connection: ACTIVE → PAUSED, the ISP renewal window expired), or *rescued* landing PAUSED | Customer Access Entitlement OS | Not CLOSED | Records the earlier state and the supply loss start; Connection copy: ACTIVE, PENDING_DEACTIVATION → PAUSED; if the customer entitlement end is in the future, Supply obligation: (new) → OPEN (reactive), or an open one turns reactive | 8 |
 | CAEO_STATE_BLOCKED → CAEO_STATE_BLOCKED_BY_SUPPLY | *Recharge confirmed* | Customer Access Entitlement OS | Connection Lifecycle OS, asked live, says PAUSED | Stores the new customer entitlement end; Supply obligation: (new) → OPEN (reactive), or the open one turns reactive | 4 |
 | CAEO_STATE_ENABLED, CAEO_STATE_BLOCKED, CLOSED → CAEO_STATE_BLOCKED_BY_SUPPLY | The internal bulk obligation route | Customer Access Entitlement OS | Connection Lifecycle OS says PAUSED, customer entitlement in the future, no open obligation. Skips the state machine, writes no earlier state, sends no access change (ISS-RECHARGE-08) | Connection copy set to PAUSED; Supply obligation: (new) → OPEN (reactive) | 8 |
-| CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED | Customer Recharge Validator's *customer entitlement expired* | Customer Access Entitlement OS | The stored end plus the grace window has passed when the event arrives. If not, the handler returns and nothing re-sends it. The event comes only from the expiry poll, which nothing schedules | Supply obligation: OPEN → DISSOLVED (customer expired); a block-access signal nobody receives | 5 |
+| CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED | Customer Recharge Validator's *customer entitlement expired* | Customer Access Entitlement OS | Only from CAEO_STATE_ENABLED: an expiry on a blocked or blocked-by-supply record changes nothing, so a reactive obligation is never dissolved this way. The stored end plus the grace window has passed when the event arrives. If not, the handler returns and nothing re-sends it. The event comes only from the expiry poll, which nothing schedules | Supply obligation: OPEN → DISSOLVED (customer expired); a block-access signal nobody receives | 5 |
 | CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED | *Payment reversed* | Customer Access Entitlement OS | The stored payment reference matches. Nothing calls the reversal route | Clears the customer entitlement end | none |
 | CAEO_STATE_ENABLED, CAEO_STATE_BLOCKED, CAEO_STATE_BLOCKED_BY_SUPPLY → CLOSED | Connection Lifecycle OS's *connection deactivated* | Customer Access Entitlement OS | — | Connection copy: ACTIVE, PAUSED, PENDING_DEACTIVATION → DEACTIVATED. An open supply obligation is left OPEN | reached in other workflows |
 
@@ -268,6 +268,7 @@ with no check; these are the values the code writes.
 |---|---|---|---|---|---|
 | (new) → ACTIVE | First *connection activated* | Customer Access Entitlement OS | — | Customer access: (new) → CAEO_STATE_BLOCKED | 1 |
 | PAUSED → ACTIVE | *Connection activated* (resume) or *rescued* landing ACTIVE | Customer Access Entitlement OS | — | Customer access as above | 8 |
+| PENDING_DEACTIVATION → ACTIVE | *Rescued* landing ACTIVE | Customer Access Entitlement OS | — | Customer access as above | 4 |
 | ACTIVE, PENDING_DEACTIVATION → PAUSED | *Connection paused*, or *rescued* landing PAUSED | Customer Access Entitlement OS | — | Customer access as above | 8 |
 | ACTIVE, PAUSED → PENDING_DEACTIVATION | *Deactivation started* (the day-15 lapse check, netbox-recovery) | Customer Access Entitlement OS | — | Supply obligations stop opening for the connection | 5 |
 | ACTIVE, PAUSED, PENDING_DEACTIVATION → DEACTIVATED | *Connection deactivated* | Customer Access Entitlement OS | — | Customer access: CAEO_STATE_ENABLED, CAEO_STATE_BLOCKED, CAEO_STATE_BLOCKED_BY_SUPPLY → CLOSED | reached in other workflows |
@@ -302,9 +303,9 @@ stateDiagram-v2
 | (new) → OPEN | The Renewal Validator's *ISP renewal window approaching* (reason proactive) | Customer Access Entitlement OS | Connection copy not PENDING_DEACTIVATION or DEACTIVATED; the customer entitlement end is after the window end; no OPEN obligation. Stores the window end | *Supply renewal needed* to TAS: ISP renewal task: (new) → ACTION_REQUIRED | 6 |
 | (new) → OPEN | Customer access moves to CAEO_STATE_BLOCKED_BY_SUPPLY (connection paused, rescue landing paused, recharge while paused, bulk route) (reason reactive) | Customer Access Entitlement OS | Customer entitlement end in the future. If one is OPEN already, it turns reactive and *supply renewal needed* is sent again | *Supply renewal needed* to TAS (a repeat is dropped there) | 8 |
 | OPEN → RESOLVED | Customer access returns to CAEO_STATE_ENABLED (supply restored), or *connection activated* with source ISP renewal (proactive ISP renewal confirmed) | Customer Access Entitlement OS | — | *Supply renewal resolved* to TAS: ISP renewal task: ACTION_REQUIRED → RESOLVED | 8 |
-| OPEN → DISSOLVED | Customer access: CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED (entitlement expired) or CAEO_STATE_BLOCKED_BY_SUPPLY → CAEO_STATE_BLOCKED (customer expired) | Customer Access Entitlement OS | — | *Supply renewal resolved* with reason customer expired: ISP renewal task: ACTION_REQUIRED → RESOLVED | 5, 8 |
+| OPEN → DISSOLVED | Customer access: CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED (entitlement expired) or CAEO_STATE_BLOCKED_BY_SUPPLY → CAEO_STATE_BLOCKED (customer expired) | Customer Access Entitlement OS | The first is a proactive obligation only. A reactive obligation sits beside CAEO_STATE_BLOCKED_BY_SUPPLY, which the expiry does not move, so it dissolves only when an ISP renewal resumes the connection after the customer's days have ended | *Supply renewal resolved* with reason customer expired: ISP renewal task: ACTION_REQUIRED → RESOLVED | 5, 8 |
 
-Nothing moves an OPEN obligation when the connection ends.
+Nothing moves an OPEN obligation when the connection ends, and nothing moves a reactive one when the customer lapses: the CSP keeps being asked.
 
 ## Connection
 
@@ -388,7 +389,7 @@ stateDiagram-v2
 
 The check that the CSP bought the first ISP plan for a new connection. It decides when the Renewal Validator opens
 the first ISP renewal window and when the install payout is credited. The track (dominance or flagged standard) and
-the payout (₹750 or ₹300, code default) are set when it is created.
+a payout amount for display are set when it is created: the pilot plan's rate from the Renewal Validator (₹750 or ₹1,000) on the dominance track, else ₹300 (code default). The money itself is Compensation OS's credit on the install's confirmation (step 1).
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
@@ -481,7 +482,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → ACTION_REQUIRED | Customer Access Entitlement OS's *supply renewal needed* (Supply obligation: (new) → OPEN) | TAS | No open task for the same obligation (a repeat is dropped); the CSP, taken from TAS's allocation cache or else the event, is not suppressed (exit started, or suspended or terminated by enforcement) | ISP renewal payout claim: (new) → UNCLAIMED; ISP renewal task badge: (new) → NORMAL; a two-working-hour countdown; the claim window (old window end plus 1 to plus 29 days, code default); a new-task push to the Owner, Manager Plus and Manager | 6 |
+| (new) → ACTION_REQUIRED | Customer Access Entitlement OS's *supply renewal needed* (Supply obligation: (new) → OPEN) | TAS | No open task for the same obligation (a repeat is dropped); the CSP is the one on the event. TAS's allocation cache and its exit or enforcement suppression are fed only by subscriptions nothing registers, so the cache is empty and no CSP is ever suppressed | ISP renewal payout claim: (new) → UNCLAIMED; ISP renewal task badge: (new) → NORMAL; a two-working-hour countdown; the claim window, fixed now: the obligation's window end plus 1 to plus 29 days for a proactive task, or the task's creation time plus 1 to plus 29 days for a reactive one (code default); a new-task push to the Owner, Manager Plus and Manager | 6 |
 | (new) → ACTION_REQUIRED | Wiom Hub's CSP customer migration (TAS's migration route) | TAS | Inserts tasks as given, in any state | — | 6 |
 | ACTION_REQUIRED → RESOLVED | *Supply renewal resolved* (Supply obligation: OPEN → RESOLVED or DISSOLVED) | TAS | — | The reason is supply restored or customer expired; the CSP app drops the card | 8 |
 | ACTION_REQUIRED → RESOLVED | *Connection activated* (fallback) | TAS | The handler exists, but nothing delivers the event to it | — | none |
@@ -503,7 +504,7 @@ A second status field on the task. It follows the automation path; the manual cl
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → UNCLAIMED | ISP renewal task: (new) → ACTION_REQUIRED | TAS | — | — | 6 |
-| UNCLAIMED, FAILED → IN_PROGRESS | CSP app: run automation on a connection | TAS | Not CLAIMED, DISBURSED, IN_PROGRESS or SUCCESS; reverts to the earlier value if Customer Access Entitlement OS cannot give the customer entitlement end. No check that the task is the caller's (ISS-RECHARGE-06) | Portal run: (new) → PROCESSING | 7 |
+| UNCLAIMED, FAILED → IN_PROGRESS | CSP app: run automation on a connection | TAS | Not CLAIMED, DISBURSED, IN_PROGRESS or SUCCESS; the task's own state is not checked, so a RESOLVED or CANCELLED task can run; reverts to the earlier value if Customer Access Entitlement OS cannot give the customer entitlement end. No check that the task is the caller's (ISS-RECHARGE-06) | Portal run: (new) → PROCESSING | 7 |
 | IN_PROGRESS → SUCCESS | Recharge automation's result | TAS | Run success or processed. The result overwrites any value except SUCCESS | Nothing is confirmed | 7 |
 | IN_PROGRESS → FAILED | The same | TAS | Any other run result | The CSP app shows the error from the run's sub-status | 7 |
 | UNCLAIMED, IN_PROGRESS, FAILED, SUCCESS → DISBURSED | Compensation OS's *payout credit issued* for the connection | TAS | Credit type connection payout; matches an open task, else a resolved one, by connection only (the install payout matches too) | — | 8 |
@@ -558,7 +559,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → PROCESSING | TAS's run request (ISP renewal payout claim: UNCLAIMED, FAILED → IN_PROGRESS) | recharge automation | The portal login is found by the portal id alone (ISS-RECHARGE-06) | Links the connection to that portal | 7 |
+| (new) → PROCESSING | TAS's run request (ISP renewal payout claim: UNCLAIMED, FAILED → IN_PROGRESS) | recharge automation | The portal login is found by the portal id alone (ISS-RECHARGE-06) | Links the connection to that portal if it has none yet | 7 |
 | PROCESSING → SUCCESS | The portal script finishes | recharge automation | — | Result to TAS: ISP renewal payout claim: IN_PROGRESS → SUCCESS | 7 |
 | PROCESSING → FAILED | The same | recharge automation | — | ISP renewal payout claim: IN_PROGRESS → FAILED | 7 |
 | PROCESSING → PARTNER_ACTION_REQUIRED | The same | recharge automation | — | ISP renewal payout claim: IN_PROGRESS → FAILED | 7 |
@@ -615,14 +616,14 @@ stateDiagram-v2
 **Records with no status field:**
 - **Plan rows** (customer backend): one row per plan slice of up to 28 days, with start and end. The customer's
   plan end is the latest end of any row, queued plans included. A recharge starts at the current plan end, or now
-  if it has passed. Validity starts at activation; no first-ping logic exists.
+  if it has passed. The plan's days start at activation; no first-ping logic exists.
 - **ISP renewal window** (Renewal Validator): one row per confirmation per connection, with window start and end, the
   CSP named, a reference (install or task) and two flags (approaching sent, expired sent). Connection Lifecycle OS
   keeps the latest end.
 - **Customer entitlement end** (Customer Access Entitlement OS): overwritten by each recharge confirmed, never
   stacked there; stacking happens in the customer backend.
 - **ISP renewal payout entry** (Compensation OS): a base payout credit per *ISP renewal confirmed*, at the event's
-  rate or the base rate, less any correction balance. The count of these in a bonus cycle drives the Bonus
+  rate or the base rate. The credit is the full amount even when the CSP has a correction debt, which it reduces by the same amount (a defect). The count of these in a bonus cycle drives the Bonus
   (earnings).
 
 **Clocks:**
@@ -635,6 +636,6 @@ stateDiagram-v2
 | Grace window | Customer Access Entitlement OS | Customer entitlement end | Customer access: CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED, checked once when the expiry arrives | About 86 seconds as written (a bare number read as milliseconds); prod UNKNOWN |
 | Window approaching | Renewal Validator | ISP renewal window end | Supply obligation: (new) → OPEN, if a sweep runs | 48 hours before the end, code default |
 | Window expired | Renewal Validator | ISP renewal window end | Connection: ACTIVE → PAUSED, if a sweep runs | At the end |
-| First window | Renewal Validator | Activation | The first expiry | 30 days standard; 90 or 120 for the pilot; or activation plus 89 or 29 days after a proof review, code default |
-| Claim window | TAS | Old window end | The window a manual claim sends back | Plus 1 to plus 29 days, code default |
+| First window | Renewal Validator | The seed: activation after an accepted proof; otherwise when the Renewal Validator processes the seed | The first expiry | 30 days standard; 90 or 120 for the pilot; or activation plus 89 or 29 days after a proof review, code default |
+| Claim window | TAS | Old window end (proactive) or task creation (reactive), fixed at creation | The window a claim sends back; a claim after its end writes a window already over | Plus 1 to plus 29 days, code default |
 | Claim countdown | TAS | Task creation | Nothing; shown on the card | 2 working hours, code default |
