@@ -45,8 +45,8 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 
 | Folder | State | Current or last agent (id) | Output | Last commit | Tokens so far |
 |---|---|---|---|---|---|
-| service-task-to-resolution | PENDING (scout running) | Explore a83e3bb1df8084492 | scout report → `scout-service-task-to-resolution.md` | — | 0 |
-| booking-to-install | PENDING (scout running) | Explore af72619f4ae0d57d1 | scout report → `scout-booking-to-install.md` | — | 0 |
+| service-task-to-resolution | SCOUTED | Explore a83e3bb1df8084492 (done) | `scout-service-task-to-resolution.md` | — | 0.34M |
+| booking-to-install | SCOUTED | Explore af72619f4ae0d57d1 (done) | `scout-booking-to-install.md` | — | 0.28M |
 | recharge-to-isp-renewal | PENDING (scout running) | Explore aa302b5c015629d8d | scout report → `scout-recharge-to-isp-renewal.md` | — | 0 |
 
 ## Event log
