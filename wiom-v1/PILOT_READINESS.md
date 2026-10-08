@@ -1,5 +1,7 @@
 # V1 pilot readiness — working tracker
 
+**8 October rollout update:** [problem-definition package](problem-definition/README.md) now supplies the dedicated entry point, mandate, optional methods, review standard and synthetic evaluation cases. Operational setup still needs a supported application, agreed private review location and real-user trial, anchored by Mukul. The historical tracker below describes the broader implementation pilot; full build/release wiring does not block evidence-bounded problem-definition work.
+
 Updated 30 September 2026. This is the single current setup tracker; existing source/conflict registers retain history. No pilot has yet been selected through the starter. “Ready” is scoped to the item, not a claim that the overall agent is production-ready.
 
 ## Progress across the five areas

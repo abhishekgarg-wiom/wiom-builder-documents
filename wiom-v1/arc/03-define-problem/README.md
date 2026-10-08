@@ -1,5 +1,7 @@
 # Define the problem
 
+For the standalone rollout, use the [problem-definition package](../../problem-definition/README.md) and its explicit approval rule. Its minimum output/review standard governs that mode; general accepted-problem guidance below does not waive this approval.
+
 **Question:** What problem is supported by evidence, and what would resolving it achieve?
 
 Skills combined: **Product + business + analytics**. One Mission Agent keeps responsibility.

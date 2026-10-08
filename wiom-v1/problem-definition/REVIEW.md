@@ -1,0 +1,35 @@
+# Problem-definition output and approval
+
+These questions define minimum decision-useful information, not a fixed interview or compulsory document layout.
+
+| Question | Evidence the brief should establish |
+|---|---|
+| Who is struggling to do what? | Person, situation, job to be done; grounded emotional/social needs when consequential |
+| What is happening? | Expected versus observed experience/behaviour, examples, scale and baseline where known |
+| Why does it matter? | Governing business objective, not merely a local metric or proposed feature |
+| Why this problem? | Importance relative to other observed gaps within scope, cost of inaction and what challenged the initial framing |
+| What explains it? | Supported causes, rival explanations, evidence against them and remaining uncertainty |
+| What outcome is sought? | Desired change in experience/system performance, distinguished from objective and deliverable |
+| How will success be judged? | Outcome/lagging metric, candidate leading indicators with causal rationale, baseline, target status, window and data source/measurement route |
+| What must remain true? | Scope, applicable sourced boundaries and protection of neighbouring outcomes |
+| What is unresolved? | Consequential unknowns, proposed investigation, whether each blocks proceeding and why |
+
+Unknowns may be recorded explicitly; do not fabricate completeness. Targets proposed by the agent are labelled proposals until agreed. Improving a leading indicator alone does not establish objective-level success. Explain when no reliable leading indicator is yet supported. Numeric boundaries need authority; qualitative boundaries can still be binding.
+
+A short system-leverage assessment may identify mechanisms and candidate points, supporting evidence and uncertainty, or explain why not useful. Never turn a Meadows number into a grade. Problem importance, framing quality and potential intervention leverage are distinct.
+
+## Review decision
+
+The reviewer checks: is this a worthwhile, evidenced problem within the mandate; can a designer act on the brief; are uncertainty, measures and boundaries honest and usable? Evaluate the reasoning, not field count or wording conformity. No compulsory solution or proven root cause is required when the uncertainty can responsibly be explored during conceptual design.
+
+Use DRAFT → SUBMITTED → APPROVED or NEEDS REVISION; NOT PROCEEDING is also valid. Submission is an explicit user action. One of Dhruv, Manas or Satya approves the exact submitted revision. Record case/title, revision identifier or immutable snapshot link, submitter/date, reviewer/date, decision, rationale and material open conditions. Do not include a prefilled approval.
+
+Review can be a manual comment referencing the snapshot in the agreed private location. No automated queue is claimed. If the reviewer or sharing route is unavailable, mark review pending. Permission to prepare does not imply permission to send.
+
+Approved material remains preserved. A material change to the problem, objective, success criteria or boundaries creates a new revision requiring approval before design relies on it. Minor editorial changes retain traceability. Approval accepts exploration; it does not certify later implementation or release.
+
+## Improve the agent
+
+Record first-review quality, revisions, elapsed time, user/reviewer/support effort, abandoned attempts and whether conceptual design returns the brief for missing information. Compare similar cases against the same standard; adoption alone is not success. Separate one-time setup from recurring effort.
+
+Use the existing [gap diagnosis convention](../evaluations/VERIFICATION.md#diagnose-and-repair-material-gaps): expected → observed → evidence → cause → repair → recheck. Diagnose objective, boundary, context, tool/method or application failures before adding instructions. Reviewer disagreement is evidence to investigate, not automatic proof that a prompt needs changing.

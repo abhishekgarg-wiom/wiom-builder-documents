@@ -1,5 +1,7 @@
 # Start the V1 pilot
 
+**Starting from a concern or proposed solution? Use the [problem-definition starter](problem-definition/README.md).** It ends with a user-reviewed brief and named human approval before conceptual design. The existing accepted-problem mission route remains below.
+
 **For the human problem owner:** copy only the five-line prompt below. You do not need to read the whole repo or fill the agent’s records.
 
 **For the agent:** follow AGENTS.md, establish shared foundation, then load only the system rules/evidence and guidance relevant to the mission. A source index is a map, not proof that linked material was read.

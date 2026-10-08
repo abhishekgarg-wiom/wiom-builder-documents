@@ -1,5 +1,7 @@
 # Wiom mission workspace
 
+For the explicitly selected problem-definition entry point, use `wiom-v1/AGENTS.md` and `wiom-v1/problem-definition/AGENT.md`. This is a bounded intake mode with explicit approval before conceptual design, not an already accepted implementation mission.
+
 When the user selects the parallel `wiom-v1/` home, follow `wiom-v1/AGENTS.md`
 and its stage contracts. `wiom-v1/AGENTS.md` is its single process contract;
 agent ownership within explicit guardrails wins over conflicting process instructions.

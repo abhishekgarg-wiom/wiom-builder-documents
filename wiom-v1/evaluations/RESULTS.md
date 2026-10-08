@@ -52,3 +52,11 @@ Current shared gaps and specific team requests: [PILOT_READINESS.md](../PILOT_RE
 Added the explicit pillar map to the overview and linked it from the human starter. Existing reviewer prompt, verification guidance, optional templates and learn-stage contract now retain Expected → Observed → Evidence → Cause → Repair → Recheck for material gaps. One diagnostic convention lives in VERIFICATION.md; other entry points refer to it. Mission repair is separate from evidence-justified shared repair, with amendment authority preserved.
 
 Local structure/link/fingerprint checks and all 15 helper tests passed. This is documentation and template integration, not a new behavioural or independent-review evaluation. Generated record templates use library-relative source references rather than links that would break when copied into a mission folder.
+
+## Problem-definition rollout package — 8 October 2026
+
+Added a direct file-reading-agent starter, four-pillar mandate, output/review standard, optional investigation methods and eight synthetic evaluation cases. Root and arc routing explicitly scope the user-authorised approval gate to this mode; existing implementation mandates are preserved. No skill/plugin runtime, automated reviewer or submission service was added.
+
+Local package/link/fingerprint checks passed; all 15 helper tests passed; legacy doctor passed for 43 sources; diff whitespace checks passed. Author inspection confirmed the reminder fixture distinguishes observed equipment notes from a proven cause and does not select an intervention. This is an authored example and instruction review, not an actual agent investigation.
+
+Behavioural changes make AP1/AP2/AP5 and the new package cases relevant: accessible facts must be investigated, per-field approvals remain unnecessary, and the explicit owner-authorised submission gate must be recognised on resume. Fresh-agent runs, independent evaluation and real-user application testing have NOT been performed; no behavioural PASS is claimed. Supported application and private review location still need operational agreement.

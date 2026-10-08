@@ -1,5 +1,12 @@
 # One accountable agent, an objective and guardrails
 
+## Problem-definition mode (explicitly selected)
+
+When the user selects `wiom-v1/problem-definition/`, use its [mandate](problem-definition/AGENT.md) and [review standard](problem-definition/REVIEW.md). This bounded intake mode may start from a concern or unverified proposed solution rather than an accepted diagnosis. Investigate and recommend the problem within the agreed objective/scope; humans retain prioritisation and acceptance. This does not enable V2/V3 autonomous authority.
+
+For this mode only, conceptual design requires explicit approval of the submitted revision by Dhruv, Manas or Satya. An initial request, self-check or general endorsement is not that approval. Stop at problem definition; do not implement. This user-authorised rollout gate overrides the general no-routine-stage-sign-off guidance below. Existing accepted-problem missions retain their current mandate. Detailed review mechanics live in the linked review standard.
+
+
 For a mission selecting this home, this operating contract is the single source of process authority: the agent owns the journey within explicit guardrails, overriding conflicting legacy procedure. The agent chooses its route and owns progress through the requested endpoint. Explicit user instructions and actual environment/repository permissions still apply.
 
 ## Binding mandate

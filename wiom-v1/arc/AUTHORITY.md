@@ -1,5 +1,7 @@
 # Authority across V1, V2 and V3
 
+**Problem-definition rollout exception:** the [new intake mode](../problem-definition/README.md) accepts concerns/ideas, investigates within the human mandate, and requires explicit approval by Dhruv, Manas or Satya before conceptual design. It grants no autonomous portfolio prioritisation. The existing accepted-problem route below remains available.
+
 This is a roadmap of delegation, not three enabled runtime modes. The current pilot uses V1. People retain setting strategic objectives and boundaries in every version. Actual release, financial, policy and tool permissions remain separately scoped.
 
 | Arc question | V1: accepted problem | V2: prioritised symptom (future) | V3: strategic mandate (future) |

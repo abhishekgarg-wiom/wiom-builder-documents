@@ -1,5 +1,7 @@
 # Wiom V1 — the agent owns the journey
 
+**Starting from a concern or proposed solution? Use the [problem-definition starter](problem-definition/README.md).** It ends with a user-reviewed brief and named human approval before conceptual design. The existing accepted-problem mission route remains below.
+
 **An accepted problem, a clear objective, applicable boundaries and evidence of the result. The agent chooses how to get there.**
 
 [Readiness progress and team asks](PILOT_READINESS.md) · [Start a mission](START.md) · [Review this proposal](REVIEW.md) · [Operating contract](AGENTS.md)
