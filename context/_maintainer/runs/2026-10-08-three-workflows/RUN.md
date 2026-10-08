@@ -46,9 +46,9 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 
 | Folder | State | Current or last agent (id) | Output | Last commit | Tokens so far |
 |---|---|---|---|---|---|
-| service-task-to-resolution | SCOUTED | Explore a83e3bb1df8084492 (done) | `scout-service-task-to-resolution.md` | — | 0.34M |
-| booking-to-install | SCOUTED | Explore af72619f4ae0d57d1 (done) | `scout-booking-to-install.md` | — | 0.28M |
-| recharge-to-isp-renewal | SCOUTED | Explore aa302b5c015629d8d (done) | `scout-recharge-to-isp-renewal.md` | — | 0.36M |
+| service-task-to-resolution | AUTHORING (running) | Author a52850d64e6efbf62 | `context/02-workflow-context/service-task-to-resolution/`; prompt `prompts/author-service-task-to-resolution.md` | — | 0.34M |
+| booking-to-install | AUTHORING (running) | Author a4ea6ee0ffec022b4 | `context/02-workflow-context/booking-to-install/`; prompt `prompts/author-booking-to-install.md` | — | 0.28M |
+| recharge-to-isp-renewal | AUTHORING (running) | Author a1208877676625f71 | `context/02-workflow-context/recharge-to-isp-renewal/`; prompt `prompts/author-recharge-to-isp-renewal.md` | — | 0.36M |
 
 ## Event log
 
@@ -56,10 +56,11 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 |---|---|
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
-| 2026-10-08 | Phase 1: all three scouts done; scout notes written. |
+| 2026-10-08 | Phase 1: all three scouts done; scout notes written. Owner term rulings Q1–Q4 recorded. |
+| 2026-10-08 | Phase 2: three Opus authors launched in parallel (baseline git status was clean). |
 | 2026-10-08 | Phase 1: three Explore scouts launched (read-only; reports come back to the orchestrator, who writes the scout files). |
 | 2026-10-08 | Phase 0: fetched and snapshotted 22 repos (all `files=N`); shas pinned in `repos.txt` (csp-os-yaml main@15ca74fcf, CSP app development@7c2a78e3f, CustomerApp main@57883948b, booking-service-java main@0d7b57e63). |
 
 ## Next action
 
-Phase 1: ask the owner the terminology questions in `owner-questions.md` (Q1–Q4), record answers, then launch the three authors (phase 2).
+Phase 2: wait for the three authors. On each reply: scope check against a clean baseline (only its folder changed), lint 0, spot-check one state list and one transition, commit the folder, update this table. If interrupted, relaunch an author with its prompt file; it continues from the files it already saved.
