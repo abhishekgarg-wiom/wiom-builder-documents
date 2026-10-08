@@ -464,3 +464,255 @@ As P1, plus step `07` (router) and step `06` (upstream). Global: CO, TR, CsP (§
 EV, `13-CSP-Persona.md`.
 
 ---
+## P3 · Wiom Ops user: paid bookings with a passed date that nobody moves
+
+### Route taken
+Router row "Older bookings: a proposed date nobody confirmed; IVR calls; callbacks" → Customer actor section, Slot
+confirmation call, Slot callback request and Install task lifecycles, step 4 (core §5). Also the row "Technician late,
+or the day passed with no one" → step 5 (read for P1). Upstream step: **step 3** (the task is created without a date
+there, which is what sends a booking down the proposal path). I also read **step 2** for one gap: a *live* booking
+whose address came before its date gets a task with no date (s3 §2 branches), and I needed to know whether such a
+booking can end up with a CSP-proposed date the customer is never asked about, and what happens to a paid booking
+whose connection request was refused. Actor sections read: Wiom Ops user (what the list can show, and what Ops can
+do), Customer, CSP owner. Lifecycles: Booking status, Customer booking state, Booking install marker, Slot
+confirmation call, Slot callback request, Install task, Measures and clocks.
+
+### Checking the reporter's claims against the folder
+| Claim | What the folder says | Verdict |
+|---|---|---|
+| "Nobody was ever asked to confirm the date" | On the legacy path the customer **is** asked: a chat card and up to 4 IVR calls naming the day (s4 §2; lc, Slot confirmation call). But: (a) when the proposed day ends unconfirmed, the booking service **moves its own stored date one day on** and tells the customer that new date — **nobody is asked to confirm that date** and TAS never hears of it (lc, Booking status: SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED → SLOT_PROPOSED_DATE_BREACHED; s4 §3 "a breach moves only the booking's"); (b) the CSP is "never told about calls, callbacks or breaches" (s4 §3); (c) on the main path the customer picks the date and no one asks the CSP (core §7.4-5) | **Partly true.** The date on Ops' list is very likely the booking service's own copy, which can be a date nobody agreed to |
+| "The booking still looks alive" | Several stalled or even ended bookings read as alive: breach statuses are not final (lc, Booking status); Wiom Hub shows many statuses "as a bare number or under one label", a refunded booking "still reads Booking Fee Paid" (actions, Wiom Ops user: search a booking); late slot messages write over cancelled statuses (ISS-BOOKING-03, s4 §6) | True, and the label cannot be trusted to sort them |
+| "Nothing has moved it toward a Technician visit" | TAS does move it, but out of view: an unanswered proposal waits until the install deadline (72 hours from task creation, code default), then the task is cancelled, an install failure is counted and the connection reroutes; the booking's status does not change (s4 §1, §3; s8 §2 path "Install deadline"; lc, Measures and clocks). The 14-day cap ends the booking with a full refund (s8 §2) | Things move on the CSP side; the booking service's view, which Ops reads, does not show it |
+| "I can reassign or escalate once I know why" | "**No Wiom Hub screen cancels a booking, reassigns its CSP or changes its date**"; the callback and date-change screen is out of the menu with its route commented out (actions, Wiom Ops user) | **False for Wiom Hub today.** Ops can see but not act |
+
+### Q1 · Where does this problem live?
+The weekly list mixes several stalls that look identical from Wiom Hub. Where each lives:
+| Segment | Where it stops | Records (exact states) | Step |
+|---|---|---|---|
+| S0 · No connection at all | Request refused (outside every zone) or lost (sent once, failure only logged); customer told "confirmed", picked a date, date passes | Connection: none; Customer booking state: AWAITING_CSP_ACTION; Booking status: CUSTOMER_SLOT_CONFIRMED → CX_CONFIRMED_BUT_SLOT_BREACHED | 2 (s2 §2, §3) |
+| S1 · Connection, no CSP acting | Offers lapse at the acceptance window and reroute; "no CSP findable" ends it | Connection: REQUESTED; Allocation: ASSIGNED ↔ UNASSIGNED; Install task: CANCELLED_BY_UPSTREAM, DECLINED | 3 |
+| S2 · Live booking, address before date | Task created with no date (AWAITING_SLOT_PROPOSAL); the customer never picks, or a CSP proposes (*inferred*: the booking service skips a proposal for "a customer-picked slot-first booking", lc, Booking status G2_TRIGGERED → SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED condition, so the customer may never see it) | Booking status: CUSTOMER_SLOT_CONFIRMED with no date (s1 §2); Install task: AWAITING_SLOT_PROPOSAL or AWAITING_CUSTOMER_SLOT_CONFIRMATION | 2, 3, 4 |
+| S3 · Legacy proposal unanswered | Customer did not answer chat or IVR, or pressed 9 | Booking status: SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED → SLOT_PROPOSED_DATE_BREACHED; Slot confirmation call: AUTOCONFIRMED (nothing confirmed) or CALLBACK; Slot callback request: SCHEDULED (nobody works it); Install task: AWAITING_CUSTOMER_SLOT_CONFIRMATION | 4 |
+| S4 · Date agreed, no Technician named | CSP never names a Technician (naming is the acceptance) | Booking status: CX_CONFIRMED_BUT_SLOT_BREACHED; Install task: AWAITING_TECHNICIAN_ASSIGNMENT; Allocation: ASSIGNED | 3, 5 |
+| S5 · Ended, but reads alive | Cancelled or refunded, then rewritten by a late slot message, or mislabelled in Hub | Booking status rewritten over BOOKING_CANCELLED / UNSERVICEABLE_V2 (ISS-BOOKING-03); payment status refunded, Hub label "Booking Fee Paid" | 4, 8 |
+
+"Goes quiet right after a date is proposed" fits **S3** and **S2** best; "nobody ever asked to confirm it" fits S3's
+moved date and S2. Actors: Wiom Ops user (`Wiom Hub: search a booking`, read only); Customer (`Customer app: confirm
+the proposed date`, `IVR call: answer the date call`); CSP owner (`CSP app: propose a date`). Upstream: step 3 creates
+the task with no date (s3 §1 row 2).
+
+### Q2 · Why does it happen?
+1. **Nothing ends an unanswered proposal.** "No auto-confirm exists. TAS's confirm timeout and nudge have no handler;
+   the booking service's auto-confirm is a no-op; after the last IVR try the call record reads AUTOCONFIRMED while
+   nothing is confirmed" (s4 §3; lc, Slot confirmation call; Install task SLOT_SELECTED → AWAITING_CUSTOMER_SLOT_CONFIRMATION
+   "Confirm timeout and nudge timers armed; neither has a handler"). The task just waits for the 72-hour install
+   deadline (lc, Measures and clocks).
+2. **Two copies of the date drift apart.** TAS owns the confirmed date; the booking service keeps its own copy and
+   "a breach moves only the booking's" (s4 §3). TAS also re-dates a past or late date to tomorrow "without telling
+   anyone", at most twice (s4 §2 branches). Ops reads the booking service's copy (actions, Wiom Ops user: search a
+   booking "date and whether it is confirmed").
+3. **The people who could act are not told, or cannot act.** The CSP sees "waiting for the customer" and is never told
+   of calls, callbacks or breaches (s4 §3; actions, CSP owner: propose a date). The customer's press 9 creates a
+   callback request nobody works (lc, Slot callback request). Ops can read but not cancel, reassign or re-date (actions,
+   Wiom Ops user).
+4. **The date window gives the customer little real choice.** "Choose another date" offers at most the proposed day
+   and tomorrow (s4 §2 branches, §4); the CSP app proposes only today or tomorrow (actions, CSP owner). A customer who
+   cannot make either day has no way to say so except not answering.
+5. **Main path (S4):** naming a Technician is the acceptance and nothing tells the CSP that (core §7.4; actions, CSP
+   owner: assign); the acceptance window runs at any hour (s3 §3); after the date passes the customer gets a message
+   repeating the old date and "Nobody sets a new date" (s5 §2).
+6. **S0:** after payment nobody checks serviceability, the request is sent once, and a refusal "reaches nobody"; the
+   14-day cap is the only backstop (core §7.2-3; s2 §3).
+7. **Each unanswered cycle costs the booking an install try** (*inferred* from: the deadline "also sends an install
+   failure to Connection Lifecycle OS (as for INSTALLATION_REPORTED_FAILED)", lc, Install task → CANCELLED_BY_UPSTREAM;
+   the fourth failure ends the booking, lc, Measures and clocks). So a customer who never answers can burn CSPs and
+   tries until the booking ends, with no person ever involved.
+8. **Why the list grows instead of clearing:** every booking stays on it from its passed date until the 14-day cap,
+   tries exhausted, or request expiry (s8 §2). The cap does not protect group H at all, and group G only after its
+   first plan (s1 §3). Whether the list actually grows week on week is a data question (EV E2: check the denominator).
+
+### Q4 · What else moves if I change it?
+- **TAS:** the confirmed date anchors the install deadline and the badges (s4 §3; lc, Install badge); Quality OS's
+  on-time outcome depends on the date (s4 §5 "Depends on it").
+- **Booking service:** breach timers and messages (lc, Booking status; Customer booking state), IVR calls (lc, Slot
+  confirmation call), the zero-action window, the 14-day cap.
+- **Demand Allocation OS / Connection Lifecycle OS:** reroutes, install tries and closures when the deadline fires
+  (s8 §2). Install tries are shared with real CSP failures.
+- **CSP app:** card colours (red after the slot day, amber never turns red, actions, CSP owner: read the home-feed
+  card); the "Change date" link; the propose action.
+- **Wiom Hub:** booking search labels.
+- **Other workflows (unchecked):** `install-slot-scheduling`, `lead-allocation`, `install-task-lifecycle` share the
+  date, allocation and task (core §8); `serviceability-waitlist` would own S0 bookings but receives nothing today
+  (core §8; s2 §5).
+
+### Q10 · Is this the right place to intervene?
+The symptom shows in Ops' list (step 4/5 states) but the cause sits upstream: **step 3 creates a task with no date**,
+which is the only reason a CSP proposes at all; and for S0, step 2 sends a request that silently fails. Live bookings
+already show the stronger design: the customer picks a date before allocation (s1 §1; core §7.1). **Removing the need
+for the step** — no more CSP-proposed dates; every booking gets its date from the customer — deletes S3 and most of
+S2 rather than improving them. ST lenses: **balancing loops** (an unanswered proposal has no loop that pulls it back:
+the timeout has no handler) and **information flows** (the CSP and Ops cannot see what the customer saw). ST §7 "the
+one that governs": Ops' weekly manual list is the locator for that missing loop; answering it with more manual
+reassignment (which Hub cannot do anyway) would staff the gap instead of closing it.
+
+### Q3 · What can change, and what can't?
+- **Hard limits** (CO §5): cash-flow fit — a paid customer waiting days past a date nobody agreed is money held for
+  nothing; platform test: intact (Wiom owns the customer's date; the CSP does not own the customer). No limit crossed.
+- **Settled positions:** automation over headcount (TR §9) and low per-customer cost (TR §5) rule out "Ops works the
+  list" as the answer; neutral rules (TR §7): one lapse rule for every CSP; the customer is the objective (TR "The one
+  that governs").
+- **Customer principles** (CuP §9.1, the two that carry it): **C1 One fact, one owner** — the date has two owners today
+  (TAS and the booking service) and they disagree; **P4 Cooperation matters more than completion** — a customer who
+  accepted a date and saw nobody must not end up worse off (e.g. losing install tries or waiting for the cap). C3
+  (AUTOCONFIRMED is a state that does not say what is true) supports it.
+- **CSP principles:** **P4 Risk follows control** (CsP §5) — an unanswered customer proposal turning into an install
+  failure counted against the CSP's connection moves risk onto the CSP for something the CSP cannot control
+  (*inferred* effect; check Quality OS treatment). CsP §11.4: a stall that needs Ops to reassign by hand means the rule
+  is wrong. Gate tests (CsP §2): the recommendation must keep the customer experience consistent across CSPs (test 2)
+  and must not leave the CSP standing in front of a customer on a date the CSP was never told about (test 4).
+- Changing which system owns the date is a change to a kind of truth → **escalate** (CuP §9.3).
+
+### Q5 · What's already broken or unknown nearby?
+- s4 §6: ISS-BOOKING-07 (IVR acceptance webhook and the Hub callback update confirm a date with no proof — must not
+  treat them as the customer's act), ISS-BOOKING-03 (slot messages write over cancelled statuses — must not read date
+  statuses as live).
+- s3 §6: ISS-BOOKING-06 (manual allocation accept/decline ignore the caller), ISS-BOOKING-08 (TAS checks almost nothing
+  about the caller). s2 §6: ISS-BOOKING-05 (anyone can send a connection request or cancellation). s5 §6:
+  ISS-BOOKING-03 again.
+- Actions, Wiom Ops user: ISS-BOOKING-23 (Hub mounts every route for any signed-in user).
+- Unknowns: how many legacy bookings still run the proposal path; what the IVR says and how many answer; how often
+  proposals end at the deadline (s4 §7); acceptance window and rollout in prod (s3 §7); how many paid bookings never
+  get a connection (core §9; s2 §7).
+
+### Options
+| # | Option | Where | Kind |
+|---|---|---|---|
+| A | **Retire CSP-proposed dates; the customer always picks, and re-picks when a date lapses.** An install task with no date waits for the customer's date (the live date page, sent as a chat prompt) instead of offering the CSP "propose a date". When any date passes with no Technician named or no confirmation, the customer is asked to pick again (not told a silent +1 day), and TAS's date is the one date both sides read | Steps 2-4 | **Removes** step 4's legacy path and merges it into step 2's customer pick |
+| B | **Give an unanswered proposal a handler.** TAS's existing confirm timeout acts: the task returns to AWAITING_SLOT_PROPOSAL for the same CSP, or reroutes, and the booking service stops moving its own date | Step 4 | Repairs the balancing loop, keeps the legacy path |
+| C | **Don't allocate before a date exists.** The connection request waits for the date as well as the address (today it waits for status and address only, s2 §3) | Steps 2-3 (**different place**, upstream) | Prevents S2; does nothing for S0, S3 already in flight |
+| D | **A stall reason on every open booking, for Ops and for the customer.** Hub shows each paid booking's real position from the owners' own facts: connection exists or not (Connection Lifecycle OS), CSP offer state (Demand Allocation OS), task state and TAS's date (TAS), call and callback states (booking service) — sorted into S0–S5 | Wiom Hub (**different place**: the Ops view) | Information flow, read only. Gives Ops the pattern this week; acts on nothing |
+| E | **Restore the Hub callback/date screen and staff the callback queue** | Wiom Hub, Ops | Manual; leans on ISS-BOOKING-07 (a Hub confirmation is not the customer's act); against TR §9 |
+
+### Recommendation: D now (it is the diagnosis), then A as the design
+**D first,** because the folder shows at least six different stalls behind one Hub label, and the right fix differs by
+segment. D uses only facts each owner already holds (C1: consumers interpret, never redefine) and adds no new state.
+**A is the conceptual design** for the segments the reporter describes (S2, S3, and S4 after the date passes):
+- **Rules.** Only the customer sets the install date. The CSP cannot propose one; it can still change a confirmed date
+  once (s4, unchanged). When the date passes with no Technician named (or a legacy date is never confirmed), the lapse
+  rule asks the customer to pick again and keeps the CSP offer running or reroutes it; the booking service no longer
+  moves its own date. A lapse caused by no customer answer does not count as a CSP install failure (CsP P4).
+- **States.** TAS's confirmed date becomes the only date; the booking service and Hub read it. AUTOCONFIRMED and the
+  booking's date-breach values stop being used as if they said something about the date (C3). Changing the date's
+  owner is an architectural change → **take to a person**.
+- **Information flow.** Customer: "your date passed without a visit; pick a new one" with the live date page. CSP: the
+  card shows the new date and that the customer set it. Ops: D's stall reason.
+- **Money.** None moves. The 14-day cap and refund rules are unchanged; the design's aim is that fewer bookings reach
+  them.
+- **Who does what.** Customer re-picks; CSP names a Technician for the date; Ops handles only what D shows as S0/S5 or
+  as repeatedly lapsing.
+**Total cost and shifted burden (Q7).** D is small (a read view joining four owners' records). A is moderate: a lapse
+handler in TAS, a re-pick prompt in the booking service using the existing date page, removal of the propose action
+from the CSP app and the IVR date calls, and a migration for open legacy bookings. Burden moves off Ops (the weekly
+list) and off the IVR, onto the customer (one more tap when a date lapses) and engineering once. Worth it if S2/S3/S4
+dominate the list (Q9).
+**Outside the normal path (Q8).**
+- Customer never re-picks: the existing day-5/14-day backstops still end it with a full refund; the stall reason
+  shows "waiting for customer date" so nobody reassigns it pointlessly.
+- Customer re-picks repeatedly to stall: cap the re-picks (a setting, not stated here); owner: product.
+- Customer on an old app build with no date page: the legacy proposal path stays for that build only, with B's
+  handler; owner: engineering.
+- S0 bookings (no connection): A does not help; they need a step 2 fix (a serviceability re-check after payment or a
+  hand-over to `serviceability-waitlist`) — separate problem; D makes them visible now.
+- S5 zombies: D labels them "ended"; ISS-BOOKING-03 must be fixed separately; A must not read booking date statuses as
+  live.
+- CSP changes the date after the customer re-picked: allowed once as today; the customer is told (s4 §2).
+- Group G (date held until the first plan is paid) and group H (no cap): legacy; migrate or close by rule.
+**What else moves (Q4).** Install deadline and badges (re-anchored on the re-picked date), Quality OS on-time flag (must
+measure against the date the CSP actually had), install tries (lapses without CSP fault stop counting), breach
+messages, IVR date calls (retired), CSP app propose action (removed), Hub labels; `install-slot-scheduling` (unchecked).
+**Issues touched and how it avoids leaning on them (Q5).** Does not use IVR or Hub confirmations as the customer's act
+(ISS-07): the customer picks in the app; does not read booking date statuses as live (ISS-03): D and A read TAS's
+date and the owners' states; adds no caller-trusting route (ISS-05/-06/-08).
+
+### Known and assumed (Q9)
+- **Known (folder):** no handler ends an unanswered proposal; the booking service moves only its own date; Ops can
+  read but not act; several different stalls share one Hub picture.
+- **The assumption that could overturn it:** that the list is dominated by bookings **with a connection and a date
+  problem** (S2, S3, S4). If S0 (no connection: out-of-zone or lost request) or S5 (already ended) dominates, A
+  changes little: the fix is at step 2 (serviceability after payment, a retried request) or in Hub labels and
+  ISS-BOOKING-03.
+- **Data queries (write, not run):**
+  1. Ops' list for the last 8 weeks (booking fee paid; Customer booking state not INSTALLED; booking date < today):
+     per booking — group; Booking status; Booking payment status; Customer booking state; latest Slot confirmation
+     call state and count of tries; Slot callback request state and age; Connection state (or none); count of install
+     tasks and the latest task's state and cancel reason; TAS confirmed date; days since booking payment. Bucket into
+     S0–S5.
+  2. Share of the list where the booking service's date ≠ TAS's confirmed date, and how many of those dates came from a
+     breach move (SLOT_PROPOSED_DATE_BREACHED).
+  3. Bookings where a slot proposal or Technician-assigned message landed after BOOKING_CANCELLED or UNSERVICEABLE_V2
+     (ISS-03 zombies).
+  4. Live-group bookings with an install task at AWAITING_SLOT_PROPOSAL that received a CSP proposal, and whether the
+     booking service wrote SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED and started IVR calls for them (tests the S2 inference).
+  5. IVR: answer rate per try; share ending AUTOCONFIRMED; press-9 count; SCHEDULED callbacks never closed.
+  6. Install-deadline cancellations from AWAITING_CUSTOMER_SLOT_CONFIRMATION: install tries consumed; final outcome
+     (installed later, tries exhausted, cap, request expiry); Quality OS outcome recorded for the CSP.
+  7. List inflow vs outflow per week (is it growing, or is the cohort just re-pulled? EV E2, E3).
+  8. Connection requests refused by Connection Lifecycle OS (zone) or never received, for paid bookings (sizes S0).
+- **Questions for a person:** may the date's owner move to TAS alone (architectural); does product accept retiring
+  CSP-proposed dates for older app builds; who is meant to work callback and cancel-call requests today (core §9).
+- **Implementation must confirm in code:** the booking service's handling of a CSP proposal on a live group booking
+  (S2 inference); whether a deadline cancel from an unanswered proposal is counted as a CSP failure in Quality OS; the
+  live acceptance window and install deadline values.
+
+### FACTS RELIED ON (P3)
+1. Legacy: CSP proposes today or tomorrow; booking moves to SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED; chat card and up to 4
+   IVR tries (prod config) — s4 §2; lc, Slot confirmation call; actions, CSP owner: propose a date.
+2. Day end unconfirmed: SLOT_PROPOSED_DATE_BREACHED, stored date moved one day, customer told that date; Customer
+   booking state → BREACHED_SLOT_OFFERED_NOT_CONFIRMED — lc, Booking status (transition row); s4 §2.
+3. A breach moves only the booking's date; TAS keeps its own — s4 §3.
+4. No auto-confirm; TAS confirm timeout and nudge have no handler; AUTOCONFIRMED after the last try confirms nothing —
+   s4 §3; lc, Slot confirmation call; lc, Install task.
+5. Press 9 → Slot callback request: SCHEDULED; nobody works it; Hub screen commented out — lc, Slot callback request;
+   actions, Customer: IVR call; Wiom Ops user: callback requests.
+6. CSP never told of calls, callbacks or breaches; sees "waiting for the customer" — s4 §3; actions, CSP owner.
+7. Unanswered proposal ends at the install deadline (72 h from task creation, code default) with a reroute; the
+   deadline sends an install failure; the fourth failure ends the booking — s4 §1, §3; lc, Install task; lc,
+   Measures and clocks; s8 §2.
+8. TAS re-dates a past or late date to tomorrow without telling anyone, at most twice — s4 §2 branches, §4.
+9. "Choose another date" offers at most the proposed day and tomorrow — s4 §2, §4; actions, Customer.
+10. No Wiom Hub screen cancels, reassigns or re-dates; Hub labels unreliable; refunded reads "Booking Fee Paid" —
+    actions, Wiom Ops user.
+11. Slot messages write over cancelled statuses — s4 §6, s5 §6 ISS-BOOKING-03; lc, Booking status.
+12. Live groups: customer picks the date after paying; plan-at-booking and pay-at-install groups read
+    CUSTOMER_SLOT_CONFIRMED with no date; address-before-date sends the request with no date and the task waits for one
+    — s1 §2; s2 §2 branches; s3 §2 branches.
+13. Booking-service condition on a proposal: "Not a customer-picked slot-first booking" — lc, Booking status
+    (G2_TRIGGERED → SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED). The S2 consequence is my inference.
+14. Naming a Technician is the acceptance; the acceptance window runs at any hour; nothing tells the CSP — core §7.4;
+    s3 §3; actions, CSP owner.
+15. Date passed with no Technician: CX_CONFIRMED_BUT_SLOT_BREACHED, message repeats the date, nobody sets a new one —
+    s5 §2; lc, Booking status.
+16. No serviceability check after payment; the request is sent once; a refusal reaches nobody; the 14-day cap is the
+    only backstop — core §7.2-3; s2 §2-3.
+17. The 14-day cap and day-5 auto-close never protect group H; group G only after its first plan — s1 §3.
+
+### Files read (P3)
+As P1 and P2, plus step `04` (router), step `03` (upstream), step `02` (gap: live bookings whose address came first,
+and refused requests). Global: CO, TR, CuP, CsP, ST, EV.
+
+---
+
+## All files read (whole run)
+- `context/02-workflow-context/USING-WORKFLOW-CONTEXT.md`
+- `context/02-workflow-context/booking-to-install/00-core.md` (full)
+- `.../01-actions.md` (full)
+- `.../02-lifecycles.md` (Booking: all five fields; Slot confirmation call; Slot callback request; Cancel call
+  request; Install task, Install task status, Install deposit, Install badge, Install verification; Netbox custody;
+  Customer access; Connection copy; Measures and clocks). Not read: Connection, Allocation sections.
+- `.../steps/01` to `08`, all eight (01, 05 for P1; 06, 07 for P2; 02, 03, 04 for P3; 08 for P1)
+- Not read: `BOOKING-TO-INSTALL-TERMINOLOGY.md` (no word was unclear); global terminology files (same reason).
+- `context/00-global-context/00-Wiom-Company-Context.md`, `02-Wiom-Strategic-Tradeoffs.md`
+- `context/01-solution-context/10-Wiom-Systems-Thinking.md`, `11-Wiom-Customer-OS-Principles-WIP.md` (§2-5, §9),
+  `12-Wiom-CSP-OS-Principles-WIP.md` (§2-4, §5 P4/P8, §7 extracts, §11), `13-CSP-Persona.md`,
+  `14-Customer-Persona.md` (first part), `15-Wiom-Evidence-Principles-WIP.md`
+- `context/03-interdependence-context/README.md` (placeholder: not built)
