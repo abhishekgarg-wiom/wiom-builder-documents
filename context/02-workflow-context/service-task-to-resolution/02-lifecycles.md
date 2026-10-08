@@ -289,7 +289,7 @@ stateDiagram-v2
 | (new) → OPEN | Customer app chat: create the record (through the booking service), or any new Kapture record through the webhook: one a Wiom CX user creates, or the half-record the IVR service raises in Kapture for a helpline call | legacy system | The create route has no one-open-record check. The webhook ignores only Kapture records raised from the CSP side and Kapture sub-records; it takes type and subtype from the Kapture disposition (others type when unknown) and may re-route the queue by title. A helpline half-record's title, folder and queue come from the IVR service's per-queue data (UNKNOWN), and it passes through the newer record service on its way to Kapture | When assigned to the CSP queue: the intake notice to Support Resolution OS (Service task: (new) → INTAKE), unless the duplicate check diverts it (below); a message with the turnaround time, a TAT breach check at 4 or 24 hours; the record is created in Kapture if it came from chat | 1, 2 |
 | OPEN → RESOLVED | Wiom CX user resolves or disposes in Kapture (webhook), the agent status route, or the legacy resolve route | legacy system | The legacy resolve route has no caller in the code read; no path from Support Resolution OS | The customer gets a "resolved" message; the customer backend applies the resolution-bucket benefit for service-type records. Support Resolution OS is not told | 4 |
 | RESOLVED → CLOSED | Customer app: rate the resolution | legacy system | The rating saved first | Kapture is set completed | 7 |
-| OPEN → CLOSED | A customer recharge (an older recharge event), the call-centre queue's 2-hour auto-close, or an admin bulk close | legacy system | — | — | 7 |
+| OPEN → CLOSED | The call-centre queue's 2-hour auto-close, an admin bulk close, or an older recharge message whose sender is not in the snapshot (the customer backend's recharge message closes only pickup and cash-collection records) | legacy system | — | — | 7 |
 | RESOLVED, CLOSED → OPEN | Customer app chat: same issue (reopen), the direct reopen action, or Wiom CX user reopens in Kapture | legacy system | Not already OPEN; a 48-hour window from resolution applies to the chat source and to the default source, which the customer app's direct reopen gets because it sends none; Kapture reopens have no window | Priority set high; Support Resolution OS gets an intake notice as call centre (Service task: (new) → INTAKE, a reopen when inside its own window); a customer message; Kapture reopened | 7 |
 
 **Duplicate check.** When a Wiom CX user creates a record in the CSP queue or moves one there, the legacy system
@@ -495,11 +495,11 @@ are in the Netbox recovery folder.
 stateDiagram-v2
   ACTIVE --> PENDING_DEACTIVATION : deactivation started
   PAUSED --> PENDING_DEACTIVATION : deactivation started
-  PENDING_DEACTIVATION --> DEACTIVATED : deactivated
-  ACTIVE --> DEACTIVATED : deactivated
-  PAUSED --> DEACTIVATED : deactivated
-  REQUESTED --> DEACTIVATED : deactivated
-  PENDING_INSTALL --> DEACTIVATED : custody reconfirm
+  PENDING_DEACTIVATION --> DEACTIVATED : return, reconfirm or other ending
+  ACTIVE --> DEACTIVATED : return or reconfirm
+  PAUSED --> DEACTIVATED : return or reconfirm
+  REQUESTED --> DEACTIVATED : expiry, cancel or return
+  PENDING_INSTALL --> DEACTIVATED : return or reconfirm
 ```
 
 | From → To | Trigger | System | Condition | Also moves | Step |

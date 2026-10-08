@@ -72,7 +72,8 @@ Business branches:
   open record and shows it, so the customer cannot raise a new one ([step 1](01-problem-raised.md)).
 - **Reopen after 48 hours from chat** → refused with a message; the customer must raise a new problem.
 - **Direct reopen button** → sends no source; the legacy system's default source carries the same 48-hour window.
-- **Customer recharges** → an older recharge event closes open records of the type; other workflows.
+- **Customer recharges** → no service record closes: the recharge message in the snapshot closes only pickup and
+  cash-collection records (an older message that would close all records of a type has no sender in the snapshot).
 
 ## 3. Rules, timers and money
 

@@ -28,7 +28,7 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 
 | Actor | Interfaces | What they gain or lose |
 |---|---|---|
-| [Customer](01-actions.md#customer) | Customer app chat and rating screen; helpline call; IVR call with a calling code; messages | Internet back; an apology and, by one path only, extra internet days; loses time when the case reaches nobody |
+| [Customer](01-actions.md#customer) | Customer app chat and rating screen; helpline call; IVR call with a calling code; messages | Internet back; an apology and, by one path only, an entitlement extension (extra hours of service); loses time when the case reaches nobody |
 | [CSP owner](01-actions.md#csp-owner) | CSP app (home feed card, restore drilldown, team sheet, Netbox swap screens); pushes; calls | No payout per task; its quality verdict, and so bonus eligibility, counts resolutions within turnaround time, long-open tasks and customer ratings |
 | [Admin](01-actions.md#admin) (manager, manager plus) | CSP app, as the owner | None of its own: acts for the owner |
 | [Technician](01-actions.md#technician) | Technician's app (feed, restore drilldown, swap screens); pushes; calls | Nothing recorded; a celebration screen on Resolve |
@@ -195,18 +195,20 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 
 ## 8. Hand-offs with other workflows
 
-Only `netbox-recovery` has a folder; other rows name inventory slugs.
+Rows name the folder where one exists (netbox-recovery, recharge-to-isp-renewal, booking-to-install), else the
+inventory slug.
 
 | Direction | Other workflow | What crosses | Record and owner | Step |
 |---|---|---|---|---|
-| In | `renewal-recharge-habit` | The chat's plan-expired gate sends the customer to recharge; recharge-done and recharge-expired problems arrive as subtypes; an older recharge event closes open legacy records | Legacy service record (legacy system); chat session | 1, 2, 7 |
+| In | recharge-to-isp-renewal (folder; `renewal-recharge-habit`) | The chat's plan-expired gate sends the customer to recharge; recharge-done and recharge-expired problems arrive as subtypes. The recharge message in the snapshot closes only pickup and cash-collection records; the older message that would close service records has no sender in the snapshot | Legacy service record (legacy system); chat session | 1, 2, 7 |
 | Out | `outage-flow` | Nothing today: no gate reads an outage, so each customer in an area outage raises a record; network-outage and telemetry subtypes, if a title carried them, go to the platform executor | Service task (Support Resolution OS) | 1, 2 |
 | Shared | `shifting-flow` (no folder) | The same intake, service task lifecycle and restore task states; shifting ends unresolvable instead of going to the platform | Service task; restore task (TAS) | 2, 5 |
 | Shared | `netbox-recovery` (folder) | A committed swap sends the old Netbox to hand-back; a deactivation start fails a live swap and starts a pickup; a connection ending makes open service tasks unresolvable; both use the legacy system and Kapture | Netbox custody (Asset Custody OS); connection (Connection Lifecycle OS); legacy records | 4, 6 |
 | Shared | `task-delegation`, `threshold-attention-ladder`, `attention-ack` | Naming a member; urgent and overdue marks; unread counts | Restore task (TAS) | 3 |
 | Shared | `technician-work-delivery` | The Technician's feed and pushes for restore tasks | Restore task (TAS) | 3, 4 |
 | Out | `quality-compliance-ladder`, `bonus-qualification-window`, `earnings-cycle-payout` | The quality and breach signals feed resolution timeliness; long-open runs on Quality OS's own 48-hour clock from classification; the customer rating feeds the rating metric; all part of the quality verdict that sets bonus eligibility | Resolution ledger (Quality OS); CSP entitlement (Compensation OS) | 4, 5 |
-| In | `install-task-lifecycle`, `customer-acquisition-booking` | Installation defects as a class with a 24-hour deadline; no title maps to it today | Service task | 2 |
+| In | booking-to-install (folder; `install-task-lifecycle`, `customer-acquisition-booking`) | After install, an internet problem in chat starts step 1's intake (booking-to-install holds the chat's after-install view); installation defects exist as a class with a 24-hour deadline, but no title maps to it today | Chat session; service task | 1, 2 |
+| Shared | recharge-to-isp-renewal (folder; ISP renewal) | A connection PAUSED after a missed ISP renewal reads to the customer as supply down. Intake routes it to the same CSP as a restore task (access is read as enabled), beside the open ISP renewal task, and nothing links the two | Connection (Connection Lifecycle OS); customer access (Customer Access Entitlement OS); service task | 1, 2 |
 | Out | `netbox-stock-order`, `carry-fee-accrual` | The new Netbox comes from the CSP's stock; its carry-fee state is left as it was | Netbox custody | 6 |
 | In | `csp-exit-journey`, `platform-initiated-exit` | An exiting CSP gets no new restore task (TAS keeps the exit list in memory) | Restore task (TAS) | 2 |
 | In | CSP reassignment (no slug) | Nothing today: no code sends the reallocation event, and TAS ignores it | Service task | 5 |

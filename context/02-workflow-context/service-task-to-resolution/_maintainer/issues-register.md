@@ -286,6 +286,12 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Effect:** A CSP that resolves without fixing scores within turnaround time on the first task and gets a fresh deadline on the reopen.
 - **Risk to a solution:** A quality rule on recurrences is a new Quality OS build, not a setting.
 
+### ISS-SERVICE-54 · A missed ISP renewal becomes a restore task beside the ISP renewal task · Medium · confirmed · step 02-service-task-created
+- **Symptom:** A customer whose connection is PAUSED for a missed ISP renewal reports supply down; the same CSP gets a restore task and already holds an ISP renewal task for one cause.
+- **Cause:** Intake reads customer access as enabled (ISS-SERVICE-25) and routes by the newest connection in any state; nothing reads the connection's pause or the supply obligation.
+- **Effect:** The CSP is scored on a restore deadline for a fault that only its ISP renewal fixes; the two tasks close separately.
+- **Risk to a solution:** Note it when designing intake filters or ISP renewal prompts.
+
 ## Low
 
 ### ISS-SERVICE-36 · Reaching the maximum escalation count does nothing · Low · confirmed · step 05-escalation

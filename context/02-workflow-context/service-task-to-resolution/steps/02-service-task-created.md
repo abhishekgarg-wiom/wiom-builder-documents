@@ -92,7 +92,9 @@ Business branches:
   internet, 24 calendar hours for most others.
 - **Timers armed.** First-response (tier 0) and deadline (tier 1) timers on the task scheduler, off in prod config;
   the TAT breach timer on the callback scheduler, on, for seven class and subtype pairs with a CSP executor.
-- **Customer access.** Read as enabled in code; blocked customers are not redirected.
+- **Customer access.** Read as enabled in code; blocked customers are not redirected. A connection PAUSED for a
+  missed ISP renewal therefore becomes a restore task for the same CSP that holds the open ISP renewal task, with
+  nothing linking the two (recharge-to-isp-renewal, step 8).
 - **Money.** None moves in this step.
 
 ## 4. Levers

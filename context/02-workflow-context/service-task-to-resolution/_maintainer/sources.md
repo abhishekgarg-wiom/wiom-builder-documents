@@ -215,3 +215,7 @@ directly.
 - Carry fee on the swapped-in Netbox: `ACS/application/impl/CarryFeeAccrualServiceImpl.java:76-81` (IDLE, CUSTODIED only); `ACS/application/impl/CarryFeeLifecycleServiceImpl.java:49` (open skipped when already set); `ACS/application/impl/CarryFeeSummaryServiceImpl.java` (report).
 - Diagnose: `TAS/domain/model/DiagnosisFaultCode.java:4-7`; `TAS/domain/service/AllowedActionsResolver.java` (IN_PROGRESS); `RestoreCandidateServiceImpl.java:687-714`.
 - Improper installation title: `SRSR/db/migration/V19__create_ticket_type_registry.sql:24-26` (comment); `SRS/application/KaptureProblemMapper.java:38-57` (absent); `TicketTitleSyncServiceImpl.java:179-183` (not carried).
+
+## Fix pass 5, cross-folder (2026-10-09)
+- Recharge closing: `customer-java/src/main/java/com/wiom/service/impl/TaskExecutionService.java:519-536` (sends only the second-version recharge message); `TSN/StartUpClass/BootsStrapServices.cs:241-287` (older message closes all of a type; second version closes pickup and cash-collection); no sender of the older key in the snapshot (search of all repositories).
+- Paused connection to intake: `SRS/infrastructure/client/ConnectionLifecycleClient.java:108-133`; `SRS/application/impl/ComplaintServiceImpl.java:325-326`; hand-off named in `recharge-to-isp-renewal/00-core.md` §8.
