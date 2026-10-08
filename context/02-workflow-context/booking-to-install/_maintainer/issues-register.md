@@ -281,7 +281,18 @@ settings or traffic), suspected (reasoned from code, one link unread).
 - **Cause:** "I'll wait" and "let Wiom talk to the customer" only log an analytics event (`wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/HomeViewModel.kt:2109-2126`; `app/src/main/java/com/wiom/csp/navigation/AppNavGraph.kt:540-555`). After acceptance every reason becomes INSTALLATION_REPORTED_FAILED with the CSP as actor, and Quality OS counts it whatever the reason (`csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/application/impl/CandidateWorkflowServiceImpl.java:1782-1833`; `TasInstallTerminalV2Deriver.java:107-109`). The decline page's "bookings near this place won't be sent" overstates a refusal recorded for one connection (`csp-demand-allocation-service/.../RoutingEngineServiceImpl.java:350-361`).
 - **Effect:** CSPs wait on calls nobody makes, or take quality hits they were told they would not.
 
+### ISS-BOOKING-64 · A listed CSP's install payout waits on a person with no timeout, while the app promises a result in 48 hours · High
+- **Status:** confirmed (the review record and its rules are owned by `recharge-to-isp-renewal`) · **Step:** 07-handshake-and-completion
+- **Symptom:** The CSP sent its ISP-renewal photo days ago; the install payout has not come and nothing says when it will.
+- **Cause:** The verification timeout route is commented out and no timer is created ("every verification requires explicit human approval") (`csp-os-yaml/services/csp-recharge-automation-service/src/main/java/com/wiom/isp/verification/api/VerificationTimeoutController.java:25-56`); a rejected photo keeps the record PENDING (`VerificationReviewService.java:856-980`). The CSP app says "result within 48 hours" (`wiom-csp-app/app/src/main/assets/home_labels_hi_en.json:1916-2064`).
+- **Effect:** Install payouts stall indefinitely when nobody reviews; CSPs are told otherwise.
+
 ## Medium
+
+### ISS-BOOKING-65 · The chat's refund-status reply says "completed" before any refund, then flips back, and can quote ₹0 · Medium
+- **Status:** confirmed · **Step:** 08-cancellation-and-refund
+- **Cause:** The reply reads Booking payment status (`booking-service-java/src/main/java/com/wiom/service/impl/BookingWorkflowStateService.java:244-254`; `config/workflow/BookingStateIntentWorkflowMapping.java:106-128`), which the customer cancel writes as COMPLETED_REFUND at once and the refund-started message sets back to INITIATED_REFUND with no check (`BookingService.java:2673-2687`). The amount is the stored refund amount, else the deposit, else 0: the booking-fee value is written and then overwritten (`service/workflow/impl/CancelRefundVariableBuilder.java:30-45`).
+- **Effect:** Customers are told their refund is done, then that it is processing, sometimes for ₹0.
 
 ### ISS-BOOKING-63 · The CSP app's push "I can install" does not accept the booking · Medium
 - **Status:** confirmed · **Step:** 03-csp-allocation

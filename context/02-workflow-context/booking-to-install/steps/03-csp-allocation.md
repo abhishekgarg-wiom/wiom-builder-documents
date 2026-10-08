@@ -76,7 +76,10 @@ Actions:
 Business branches:
 - **No date on file.** The task starts at AWAITING_SLOT_PROPOSAL. For a legacy booking the CSP proposes a date
   ([step 4](04-slot.md)). For a live booking whose address came before its date, the customer's date moves Install
-  task: AWAITING_SLOT_PROPOSAL → SLOT_CONFIRMED_BY_CUSTOMER when they pick it.
+  task: AWAITING_SLOT_PROPOSAL → SLOT_CONFIRMED_BY_CUSTOMER when they pick it. If the CSP proposes a date first, TAS
+  moves the task to AWAITING_CUSTOMER_SLOT_CONFIRMATION but the booking service ignores the proposal (the booking
+  already reads CUSTOMER_SLOT_CONFIRMED): the customer gets no card, no IVR call and no breach timer, and the task
+  waits for the install deadline unless the customer picks a date on their own.
 - **CSP in the acceptance rollout.** The task waits at AWAITING_CSP_ACCEPTANCE; CSP app: accept the booking moves it
   to AWAITING_TECHNICIAN_ASSIGNMENT (date on file) or AWAITING_SLOT_PROPOSAL (none).
 - **CSP declines** (before acceptance every "cannot do it" is a decline) → Install task: → DECLINED, Allocation:

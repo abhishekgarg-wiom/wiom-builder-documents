@@ -47,7 +47,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | Folder | State | Current or last agent (id) | Output | Last commit | Tokens so far |
 |---|---|---|---|---|---|
 | service-task-to-resolution | **PASSED** (R3); leads fixed; provenance written; waiting for phase 5 | Author a52850d64e6efbf62 (kept for phase 5 leads) | 53 issues (12 Critical); provenance in `_maintainer/provenance.md` | (this commit) | 5.8M |
-| booking-to-install | R2 FAILED → FIXING pass 3 (running) | Author a4ea6ee0ffec022b4 (resumed) | r2: 1/2/7 (majors 3→2, continue); fix message `prompts/fix3-booking-to-install.md` (install proof belongs to the recharge folder) | 7b30eb1 | 3.3M |
+| booking-to-install | R2 fixed → R3 | Author a4ea6ee0ffec022b4 (kept) | fix pass 3: all 10 leads fixed; ISS-64, 65; install proof now a hand-off to recharge | (this commit) | 3.7M |
 | recharge-to-isp-renewal | **STOPPED, not passed** (stop rule after R3); leads fixed; provenance written; waiting for phase 5 and owner Q20 | Author a1208877676625f71 (kept) | 59 issues (16 Critical) | (this commit) | 6.8M |
 
 ## Event log
@@ -57,6 +57,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
 | 2026-10-08 | Phase 1: all three scouts done; scout notes written. Owner term rulings Q1–Q4 recorded. |
+| 2026-10-09 | booking fix pass 3 done (lint 0, scope clean). Round 3 next. |
 | 2026-10-09 | booking round 2: 1 critical / 2 major / 7 minor — not passed (the payout 'install proof' is ISP renewal proof, documented in the recharge folder; install verification rules; refund status shown in chat). Majors fell 3→2: continue to round 3. Fix pass 3 sent. |
 | 2026-10-08 | recharge fix pass 4 done (lint 0): ISS-57 (Critical), 58, 59; wider screen sweep. Provenance written (not passed). |
 | 2026-10-08 | recharge round 3: 1 critical / 3 major / 4 minor — not passed (Wiom Hub 'ISP Recharge History' shows unproven ISP renewals as done; wallet, install messages and usage tab missing). Majors 1→3→3: stop rule ends testing; **not passed**. Fix pass 4 sent with a sweep of every screen showing this workflow's records. Owner may choose a 4th round (rubric max is 4). |

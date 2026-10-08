@@ -72,7 +72,10 @@ Business branches:
 - **The date passes with no Technician** (Booking status: CUSTOMER_SLOT_CONFIRMED → CX_CONFIRMED_BUT_SLOT_BREACHED)
   or **with no arrival** (Booking status: INSTALLATION_ROHIT_ASSIGNED → ROHIT_ASSIGNED_BUT_SLOT_BREACHED): at 21:00
   the customer gets a breach message that repeats the original date; for no arrival it also carries the
-  Technician's name and number, and the cancel popup is hidden. Nobody sets a new date. The booking service tells the
+  Technician's name and number, and the cancel popup is hidden. Nobody sets a new date or prompts for one. If the
+  customer asks in chat to choose another slot, the chat answers with a re-pick workflow; a date picked through the
+  slot page re-confirms to TAS, since the accept has no status check. No such path exists after a proposed-date
+  breach. The booking service tells the
   CSP nothing; on the CSP app the card turns red (below).
 - **The CSP reports it cannot be done** → [step 8](08-cancellation-and-refund.md); the connection reroutes to another
   CSP while tries remain.

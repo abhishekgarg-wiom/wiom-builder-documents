@@ -81,13 +81,16 @@ sequenceDiagram
     Note over CA: the first plan's recharge confirmation arrived at the speed test, before this record existed, and was dropped
     TAS->>QO: install outcome CONNECTION_ACTIVE, with the on-time flag
     TAS->>RA: install verification request
-    TAS->>TAS: Install verification: (new) → PENDING
-    alt reviewed, released on timeout, or skipped
-        RA->>TAS: Install verification: PENDING → VERIFIED
+    TAS->>TAS: Install task verification: (new) → PENDING
+    alt CSP not on the verification list
+        RA->>TAS: Install task verification: PENDING → SKIPPED
         RA->>RV: install seed
-        RV->>CO: recharge confirmed, install gate
-        CO->>CO: install payout credited to the CSP
+    else CSP on the list: ISP-renewal photo accepted by a person (recharge-to-isp-renewal)
+        RA->>TAS: Install task verification: PENDING → VERIFIED
+        RA->>RV: install seed
     end
+    RV->>CO: recharge confirmed, install gate
+    CO->>CO: install payout credited to the CSP
     CSP->>TAS: Technician's app: rate the customer
     TAS->>TAS: Install task: RATING_PENDING → CONNECTION_ACTIVE
 ```
@@ -104,8 +107,10 @@ Actions:
    (new) → CAEO_STATE_BLOCKED; Quality OS records the install outcome. The first plan's recharge confirmation reached
    Customer Access Entitlement OS at the speed test, when no record existed, and was dropped; the record starts
    blocked with no entitlement end and stays so until a later recharge (ISS-BOOKING-54).
-5. TAS starts the install verification; once it ends, the Renewal Validator seeds the install gate and Compensation
-   OS credits the install payout (hand-off to `earnings`).
+5. TAS asks the Recharge automation service for the install verification. For a CSP not on its verification list it
+   is skipped at once. For a listed CSP the payout waits until the CSP uploads a photo of its ISP renewal for
+   this connection and a person accepts it; that check and its loop live in `recharge-to-isp-renewal`. Then the
+   Renewal Validator seeds the install gate and Compensation OS credits the install payout (hand-off to `earnings`).
 6. The CSP or Technician rates the customer: Install task: RATING_PENDING → CONNECTION_ACTIVE.
 
 Business branches:
@@ -143,10 +148,13 @@ Business branches:
   service reads).
 - **Completion order.** Wiom Hub's "installed" (the customer's rating) comes before the Handshake. Netbox custody,
   Connection, Allocation, Quality OS's outcome and Customer booking state move at the Handshake; the install task
-  closes at the CSP's rating; the payout follows the verification. "Install complete" by system:
+  closes at the CSP's rating; the payout follows the ISP-renewal verification. "Install complete" by system:
   [02-lifecycles.md](../02-lifecycles.md#measures-and-clocks).
 - **Install payout.** Compensation OS's base payout per install, ₹300 (code default; prod UNKNOWN), credited after the
-  verification ends and the Renewal Validator seeds the install gate. The CSP app shows the amount the CSP gateway
+  Renewal Validator seeds the install gate. For a CSP on the verification list that waits on the CSP's own ISP plan
+  renewal for the connection being photographed and accepted by a person: no timer releases it, and a rejected photo
+  sends the CSP back to upload again. So the install payout is tied to the CSP's first ISP renewal, in
+  `recharge-to-isp-renewal`. The CSP app shows the amount the CSP gateway
   sends. Correction debts are not deducted (ISS-BOOKING-16); the same handler books ISP renewal payouts.
 - **What the customer hears next.** A "Netbox ready" or connect message, welcome messages, timed nudges from the
   customer backend at days 3, 7 and 25, and an IVR welcome call.
@@ -159,7 +167,7 @@ Business branches:
 | Handshake tries per issue; code length | 3; 4 digits (code default) | Engineering | How guessable the Handshake is |
 | Handshake auto-verify | 24 hours (code default) | Engineering | Whether the booking side completes without the customer |
 | When the code is sent | after the customer's rating, and after naming for the live groups | Engineering | What the customer must do before the Handshake |
-| Install verification | on (configuration default) | Engineering | Whether the payout waits for a review |
+| Install verification switch (TAS) and verification list (Recharge automation) | TAS switch on (configuration default); list and "verify all opted-out CSPs" (off) in Recharge automation settings, prod UNKNOWN | Engineering; the list in `recharge-to-isp-renewal` | Which CSPs' install payouts wait for an ISP-renewal photo and a person |
 | Install payout rate | see §3 | Engineering (Compensation OS settings) | What the CSP earns per install |
 | Rating and optical-power check | rating 4 or more and optical power in range | Engineering | Nothing today: nobody reads it |
 
@@ -196,8 +204,8 @@ Business branches:
 ## 7. Unknowns
 
 - How many installs complete by auto-verify rather than a Technician's code. Settles: booking data.
-- Whether the install verification is on in prod, and how long reviews take. Settles: TAS settings; Recharge
-  automation data.
+- Which CSPs are on the verification list in prod, and how long a person takes to review. Settles: Recharge
+  automation settings and data.
 - How many installs stay at RATING_PENDING, or locked after three wrong codes. Settles: TAS data.
 - Whether anything acts on the block-access trigger Customer Access Entitlement OS sends (no consumer in the
   snapshot). Settles: the platform's subscriptions and the Netbox-side services.

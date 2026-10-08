@@ -4,8 +4,9 @@ Workflow step 8 of 8 · Status: DRAFT · As of: 2026-10-08
 
 ## 1. Boundary
 
-**Entry.** Any open booking from steps 1 to 7. Ten paths end a booking or an install; they share one cancel routine
-in the booking service but differ in what they refund and what they tell the other systems.
+**Entry.** Any open booking from steps 1 to 7. Ten paths end a booking or an install. The customer's cancel in the app
+runs its own routine in the booking service; every Wiom-side and system path shares a second one. They differ in what
+they refund and what they tell the other systems.
 
 | Exit | Booking status | Booking payment status | Connection | Install task | Next |
 |---|---|---|---|---|---|
@@ -94,21 +95,24 @@ Business branches (the ten paths):
 
 ## 3. Rules, timers and money
 
-- **Full or partial.** The shared cancel refunds the booking fee in full when the location is unserviceable, when the
+- **Full or partial.** The Wiom-side and system routine refunds the booking fee in full when the location is unserviceable, when the
   preferred date is 3 or more days past, or when the caller forces it (every lifecycle and closure path); otherwise
   less a ₹15 service charge (code default). The installation payment is refunded in full every time. The deposit is
   refunded only on a full refund. The customer cancel follows its own rules (table above).
 - **What the customer is told.** Before cancelling, the app warns that the fee will not be refunded; before paying,
-  the app promised it would be. After a cancel the app shows no refund amount, date or status; a chat message arrives
-  only when the payment system reports the booking-fee refund completed. A lifecycle closure message quotes the total
+  the app promised it would be. After a customer cancel a chat message gives the refund amount. On request the chat
+  answers "check refund status" from Booking payment status, so it says completed at once, then initiated when the
+  payment system starts the refund, then completed again; a second message arrives when the booking-fee refund
+  completes. A lifecycle closure message quotes the total
   paid, which can differ from what is refunded.
 - **What the CSP is told.** A final install stays on the CSP app's home feed as a greyed card for 30 days; a system
   cancel reads "Booking cancelled by the system", and the detail says work had not started by installation day,
   though the install deadline actually fires 72 hours after it. The Technician's app may still show it as a new
   task.
 - **Refund records.** The customer cancel writes Booking payment status: COMPLETED_REFUND at once, before any
-  refund exists, so the field does not mean money returned. Only the booking-fee leg reports back in a form the
-  booking service reads; deposit and installation refunds are never confirmed on the booking. Customer booking state is moved only by lifecycle paths,
+  refund exists, so the field does not mean money returned. Results for the booking-fee and deposit transactions are
+  recorded when they match; the deposit leg's started message uses a key the booking service drops, and the
+  installation-payment leg is never recorded. Customer booking state is moved only by lifecycle paths,
   never by a customer or Wiom-side cancel, and never reaches CANCELLED_REFUNDED.
 - **After a failure** Connection Lifecycle OS clears the CSP and Demand Allocation OS reroutes with a cooldown; the
   customer is not told a CSP dropped out.

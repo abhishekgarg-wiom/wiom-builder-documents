@@ -61,7 +61,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | installation confirmed, installation signal | TAS, at the Handshake | Activates the connection; deploys the Netbox | `CUSTOMER_INSTALLATION_CONFIRMED`, `CUSTOMER_INSTALLATION_SIGNAL` |
 | Netbox not bound | Connection Lifecycle OS | Sends the connection back to REQUESTED | `BINDING_FAILURE` |
 | install outcome | TAS to Quality OS | The install's final outcome for quality | `TAS_INSTALL_TERMINAL` |
-| install verification, install seed, install payout | TAS; Recharge automation; Renewal Validator; Compensation OS | The chain that pays the CSP for an install | `ES_INSTALL_VERIFICATION_REQUESTED`; gate reference `INSTALL:<task>`; `RECHARGE_CONFIRMED`; `BASE_PAYOUT_CREDIT` |
+| install verification, install seed, install payout | TAS; Recharge automation; Renewal Validator; Compensation OS | The chain that pays the CSP for an install; for listed CSPs it waits on a photo of the CSP's ISP renewal ([step 7](steps/07-handshake-and-completion.md)) | `ES_INSTALL_VERIFICATION_REQUESTED`; gate reference `INSTALL:<task>`; `RECHARGE_CONFIRMED`; `BASE_PAYOUT_CREDIT` |
 | installed stage | Booking service | Announces "installed", sent even on a wrong code | `VERIFY_HAPPY_CODE_DONE` |
 | IVR answers | Customer | Press 1 to accept, 2 for another try, 9 for a callback | `CUSTOMER_HANDSHAKE_COMPLETED`; `YES`, `NO`, `RESCHEDULE` |
 | request trigger for the live groups | Booking service | Sends the connection request once the status reads CUSTOMER_SLOT_CONFIRMED and an address exists, once only | `triggerJGroupAllocationIfReady`, latch `g2_triggered_time` |
@@ -121,4 +121,4 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | Handshake code | The 4-digit code the customer reads to the Technician to complete the install Handshake; the apps call it the happy code | Wiom-Operational-Terminology.md | Proposed 2026-10-08 (owner ruled the Handshake; the code's name is open) |
 | acceptance window | The time a CSP has to act on a new allocation before it moves to another CSP | Wiom-System-Terminology.md | Proposed 2026-10-08 |
 | Payment system, legacy task service, user registry | The older payment service the apps pay through (code not in the snapshot); the older installation task service, still sending booking messages; the customer account registry. None has a System Terminology entry | Wiom-System-Terminology.md | Proposed 2026-10-08 (legacy task service also named in `netbox-recovery`) |
-| Recharge automation | Also runs the post-install review that releases the install payout | Wiom-System-Terminology.md | Proposed 2026-10-08 |
+| Recharge automation | Also runs the review of the CSP's ISP-renewal photo that releases the install payout | Wiom-System-Terminology.md | Proposed 2026-10-08 |
