@@ -141,6 +141,8 @@ table. Group names and their code values are in the terminology file.
   moving only forward.
 - ISS-BOOKING-04 · the payment's purpose, amount and group come from the app · must not trust them for price, group
   or deposit.
+- ISS-BOOKING-58 · the customer app calls a pending payment failed and offers a retry, so a customer can pay twice ·
+  must not treat the app's "failed" as no payment.
 - ISS-BOOKING-23 · Wiom Hub keeps the Handshake code and Wi-Fi password in the browser · must not show the booking
   record to staff screens as it stands.
 

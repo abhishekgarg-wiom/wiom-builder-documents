@@ -156,6 +156,7 @@ settings or traffic), suspected (reasoned from code, one link unread).
 - **Status:** confirmed · **Step:** 07-handshake-and-completion (also 01)
 - **Symptom:** Any signed-in Wiom Hub user can open any screen by its address; the booking search keeps the happy code and Wi-Fi password in the browser; anyone can look up a name and address by mobile number.
 - **Cause:** Wiom Hub mounts every route for any signed-in user (`wiom-hub/src/routes/RouteGuards.tsx:5-14`; `wiom-hub/src/containers/dashboard/Dashboard.tsx:408`). The booking fetch returns the code and password (`booking-service-java/src/main/java/com/wiom/dto/FetchBookingResponse.java:228, 234`), and the Hub stores the whole response in session storage (`wiom-hub/src/containers/user-search/booking-search/BookingSearch.tsx:102-105`). The Installation Journey screen calls a CSP gateway route that needs no sign-in (`wiom-hub/src/api/csp-gateway-service.ts:585-649`); TAS's candidates-by-executor route is open too (`csp-os-yaml/services/csp-gateway-service/src/main/resources/application.yml:51-63`).
+- **Also:** Wiom Hub's Attention Centre deactivate check always passes (`wiom-hub/src/containers/csp/event-dashboard/EventDashboard.tsx:46`) and Manual Send has no permission check (`wiom-hub/src/containers/csp/manual-send/ManualSend.tsx`); the attention framework checks one shared key (`csp-attention-framework-service/admin_routes.py:52-57`), so any Hub user can clear or push CSP install items. Per-bill "Initiate refund" raises and starts a plan refund with no approval, its permission checked only in the browser (`customer-java/src/main/java/com/wiom/service/impl/PlanRefundService.java:179`; `wiom-hub/src/containers/user-search/customer/.../PlanAndBilling.tsx:809`).
 - **Effect:** Anyone with the code can complete the Handshake; customer data leaks.
 - **Risk to a solution:** Must not show or send the happy code to anyone but the customer, or build on these open routes.
 
@@ -165,6 +166,13 @@ settings or traffic), suspected (reasoned from code, one link unread).
 - **Cause:** The first plan is activated at the speed test; the customer backend publishes the recharge success (`customer-java/src/main/java/com/wiom/service/impl/InternetPlanProcessor.java:334-345, 1043-1047`), the bridge service forwards it and the Customer Recharge Validator sends *customer recharge confirmed* for the customer's first connection whatever its state (`csp-os-yaml/services/csp-crv-service/src/main/java/io/wiom/csp/customer_recharge_validator/application/impl/CustomerRechargeValidationServiceImpl.java:41-112`; `.../domain/service/CustomerRechargeGuards.java:94-103`). Customer Access Entitlement OS drops it when no record exists (`csp-os-yaml/services/csp-customer-access-service/src/main/java/io/wiom/csp/customer_access_entitlement/application/impl/InboundEventProcessingServiceImpl.java:455-466`), and creates the record only at the first connection activation, after the Handshake, in CAEO_STATE_BLOCKED (`:53-110`).
 - **Effect:** The access record contradicts the customer's plan until a later recharge; anything that acts on it can block a paying customer. The `recharge-to-isp-renewal` folder records the same timing (as inferred there); the owner of the Customer access lifecycle should carry this issue too.
 - **Risk to a solution:** Must not rely on the first plan opening Customer access, or on Customer access: CAEO_STATE_BLOCKED meaning the customer has no entitlement.
+
+### ISS-BOOKING-58 · The customer app calls a pending payment failed and offers a retry, so a customer can pay twice · Critical
+- **Status:** suspected (app behaviour confirmed; whether the payment system refunds the first payment is UNKNOWN) · **Step:** 01-booking-fee-paid (also 06)
+- **Symptom:** After the pending countdown the customer sees "failed, money back in 4 to 7 days" and pays again; both payments can land.
+- **Cause:** The pending screen goes to the failed screen when its 5-minute timer ends, whatever the payment's real state, and the failed screen's button retries (`CustomerApp-KOTLIN/feature/booking/src/main/java/com/wiom/feature/booking/navigation/BookingNavGraph.kt:4375-4379, 4450-4497`; deposit screens mirror it). No Wiom code refunds a payment that settles later; the booking service records the latest transaction and refunds only what it holds (`booking-service-java/src/main/java/com/wiom/service/impl/QueueConsumerService.java:388-447`; `BookingService.java:1683-1708`).
+- **Effect:** The customer can pay the booking fee or deposit twice, and a later cancel refunds only one.
+- **Risk to a solution:** Must not treat the app's "failed" as no payment, or add retries without a single payment record per purpose.
 
 ## High
 
@@ -261,7 +269,49 @@ settings or traffic), suspected (reasoned from code, one link unread).
 - **Effect:** A finished install stuck with no path forward; the booking side may still auto-verify and tell the customer internet is on.
 - **Severity note:** raised from Low in the 2026-10-08 fix pass.
 
+### ISS-BOOKING-55 · The CSP app's change-Technician sheet assigns the person tapping by default · High
+- **Status:** confirmed · **Step:** 05-technician-and-arrival
+- **Symptom:** An Admin or owner who opens "Change" on a teammate's install and taps "Send to team" becomes the doer; the teammate is taken off and the customer is sent the new name and number.
+- **Cause:** The sheet pre-selects the signed-in user (`preferSelf` defaults true and "Change" passes no current assignee) and its one button is "Send to team" (`wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/drilldowns/install/ExecutorAssignmentSheet.kt:54-89`; `TaskDrilldownScreen.kt:931-939, 1271-1285`; `app/src/main/assets/install_labels_v1.4_hi_en.json:302-305, 730-733`). The card then reads "scheduled today" before the server answers (`HomeViewModel.kt:1900-1928`).
+- **Effect:** Installs move to someone who never meant to take them; the field visit can be missed.
+
+### ISS-BOOKING-62 · The CSP app's exit sheets promise customer outreach and no quality effect that the platform does not deliver · High
+- **Status:** confirmed · **Step:** 08-cancellation-and-refund (also 03)
+- **Symptom:** A CSP reports "customer unreachable" or "customer refused", is told Wiom will talk to the customer and that its service standing is safe, and gives up the booking or waits.
+- **Cause:** "I'll wait" and "let Wiom talk to the customer" only log an analytics event (`wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/HomeViewModel.kt:2109-2126`; `app/src/main/java/com/wiom/csp/navigation/AppNavGraph.kt:540-555`). After acceptance every reason becomes INSTALLATION_REPORTED_FAILED with the CSP as actor, and Quality OS counts it whatever the reason (`csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/application/impl/CandidateWorkflowServiceImpl.java:1782-1833`; `TasInstallTerminalV2Deriver.java:107-109`). The decline page's "bookings near this place won't be sent" overstates a refusal recorded for one connection (`csp-demand-allocation-service/.../RoutingEngineServiceImpl.java:350-361`).
+- **Effect:** CSPs wait on calls nobody makes, or take quality hits they were told they would not.
+
 ## Medium
+
+### ISS-BOOKING-63 · The CSP app's push "I can install" does not accept the booking · Medium
+- **Status:** confirmed · **Step:** 03-csp-allocation
+- **Cause:** Accept and decline on the full-page push only open the detail (`wiom-csp-app/app/src/main/java/com/wiom/csp/MainActivity.kt:860-869`); the dismiss copy fixes the window at 4 hours while the real one is a server setting.
+- **Effect:** A CSP who tapped accept can lose the booking when the acceptance window passes.
+
+### ISS-BOOKING-61 · The install screens tell the customer a free-days count that no plan backs · Medium
+- **Status:** confirmed · **Step:** 06-on-site-install
+- **Cause:** The Technician's app's deposit and recharge-information screens show "N days of internet", where N comes from a CSP gateway constant: 14 for the older deposit groups, 2 for every other group (`csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/home/dto/response/InstallDetails.java:150-159`; `Technician-App/feature/installation/.../ui/screens/PaygSystemInfoScreen.kt:65-67`; `FinalStepScreens.kt:970-1094`). The first plan's real length comes from the booking service and the customer backend.
+- **Effect:** The customer is taught the wrong date to recharge by, at the moment the recharge habit is meant to start.
+
+### ISS-BOOKING-59 · The customer app treats a refused cancel as done · Medium
+- **Status:** confirmed · **Step:** 08-cancellation-and-refund
+- **Cause:** The booking service answers a failed cancel with a success status and a failure body; the app ignores the body and reloads the chat (`booking-service-java/src/main/java/com/wiom/controller/bookingV2/BookingControllerV2.java:305-317`; `CustomerApp-KOTLIN/feature/chat/src/main/java/com/wiom/feature/chat/viewmodel/ChatViewModel.kt:3098-3117`).
+- **Effect:** The customer believes the booking is cancelled while the CSP still comes.
+
+### ISS-BOOKING-60 · Zero-deposit groups can be sent a blank Handshake code · Medium
+- **Status:** confirmed · **Step:** 07-handshake-and-completion
+- **Cause:** The rating's code reveal skips the "no code yet" hold for the zero-deposit groups (`booking-service-java/src/main/java/com/wiom/service/impl/RatingService.java:80-103`).
+- **Effect:** The customer has no code to give; the install waits for a repeat rating or the auto-verify.
+
+### ISS-BOOKING-56 · The CSP card's colour and the install timeline misstate urgency and who acted · Medium
+- **Status:** confirmed · **Step:** 05-technician-and-arrival
+- **Cause:** The CSP gateway shows red only when TAS's badge still reads NORMAL after the slot day, so a card already amber never turns red (`csp-os-yaml/services/csp-gateway-service/.../feed/service/HomeFeedService.java:670-686`). The teammate status line reads "Wait for installation day" after the day; at ARRIVED_AT_SITE a literal "{name}" shows (`wiom-csp-app/feature/home/.../ui/feed/TaskCard.kt:425-460, 513-530`; `app/src/main/assets/home_labels_hi_en.json:1794-1809`). The "Updates" timeline fills every row with the current assignee and drops the actor (`csp-tas-service/.../CandidateTimelineQueryServiceImpl.java:121`).
+- **Effect:** CSPs misjudge which installs are about to be removed and who did what.
+
+### ISS-BOOKING-57 · The customer app shows "Payment successful" from the phone's payment library, before any server records the payment · Medium
+- **Status:** confirmed · **Step:** 06-on-site-install
+- **Cause:** On the payment library's "charged" result the app shows the success screen with the amount, with no server check (`CustomerApp-KOTLIN/feature/installation/src/main/java/com/wiom/feature/installation/viewmodel/InstallationViewModel.kt:263-291`; `SecurityDepositSuccessScreen`); the server's own confirmation arrives later as a chat message (`booking-service-java/src/main/java/com/wiom/service/impl/SdPaymentService.java:174-189`).
+- **Effect:** The customer tells the Technician they paid while TAS still waits.
 
 ### ISS-BOOKING-36 · Slot auto-confirm does not exist, yet the IVR schedule records it · Medium
 - **Status:** confirmed · **Step:** 04-slot

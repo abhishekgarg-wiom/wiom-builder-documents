@@ -75,6 +75,7 @@ sequenceDiagram
     APP->>TAS: new date and one of four reasons
     Note over TAS: no state change; the confirmed date and install deadline move
     TAS->>BS: date re-set message with the new date
+    BS->>BS: date-changed chat message to the customer, with the new date
     opt a Technician is already named
         TAS->>BS: Technician assigned message again, with the new date
     end
@@ -91,12 +92,16 @@ Actions (legacy path):
    the customer's date to TAS, which moves the task to AWAITING_TECHNICIAN_ASSIGNMENT → [step 5](05-technician-and-arrival.md).
 
 Business branches:
-- **The customer picks a different date** from the CSP's: TAS stores the customer's date as the confirmed date and
-  anchors the install deadline on it. Nothing compares it with the CSP's proposal or asks the CSP; the proposal stays
-  only as a record.
+- **The customer picks a different date** from the CSP's. The choice is narrow: the date page offers the CSP's
+  proposed date (or today, if that has passed) up to tomorrow (today plus planning days 0 plus buffer days 1,
+  code default), and only the proposed date when it lies beyond that. The CSP can propose only today or tomorrow, so
+  a "tomorrow" proposal shows one date and a "today" proposal shows two. Whatever the customer accepts, TAS stores as
+  the confirmed date and anchors the install deadline on it; nothing compares it with the CSP's proposal or asks the
+  CSP.
 - **The CSP changes a confirmed date** (main or legacy path, before arrival, one change, to a day from tomorrow to 3
   days after the current date; the app offers the three days after the current date): the date and deadline move;
-  no state changes.
+  no state changes. The customer gets a date-changed chat message with the new date (booking service setting, on by
+  default); the CSP's reason is not passed on.
 - **Group G confirms**: Booking status: SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED → SLOT_CONFIRMED_RECHARGE_PENDING;
   the date reaches TAS only after the customer pays the first plan (Booking status: SLOT_CONFIRMED_RECHARGE_PENDING →
   CUSTOMER_SLOT_CONFIRMED).
@@ -104,7 +109,10 @@ Business branches:
 - **Nobody answers**: nothing confirms the date. At the end of the proposed day the booking reads
   SLOT_PROPOSED_DATE_BREACHED and the customer is told a new date; TAS keeps waiting until the install deadline
   cancels the task and the connection reroutes ([step 8](08-cancellation-and-refund.md)).
-- **A past date** on a customer-dated task is moved on automatically, at most twice.
+- **A past or late date is moved on automatically**, at most twice. When the customer's confirmation lands for a
+  date already past, or for today after 16:00, TAS moves its own date to tomorrow without telling anyone: the
+  customer's chat still states the date they accepted. A re-date on a new task made from an earlier one sends the
+  date-changed message.
 - **The date passes with no Technician**: Booking status: CUSTOMER_SLOT_CONFIRMED → CX_CONFIRMED_BUT_SLOT_BREACHED
   and a breach message ([step 5](05-technician-and-arrival.md)).
 
@@ -128,6 +136,8 @@ Business branches:
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | Dates the CSP app offers a proposal | today or tomorrow, noon (app code) | App release | How soon a legacy install can be |
+| Dates the customer can pick instead of a proposal, or when changing a date already set | the proposed date (or today) to today + planning days 0 + buffer days 1 (code default, environment variables; prod UNKNOWN) | Engineering | Whether "choose another date" is a real choice: today it offers at most the proposed day and tomorrow |
+| Date-changed message to the customer | booking service setting, on by default | Engineering | Whether the customer hears of a CSP date change |
 | CSP date changes | 1, within 3 days (code default) | Engineering | CSP flexibility on any confirmed date |
 | Customer date accepted without the CSP | TAS slot-confirmed rule | Engineering | Whether the customer can move a CSP's date alone |
 | IVR tries and spacing | 4 tries (prod config) | Engineering | How hard a legacy customer is chased |

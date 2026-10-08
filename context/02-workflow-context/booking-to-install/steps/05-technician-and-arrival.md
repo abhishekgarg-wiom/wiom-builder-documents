@@ -50,7 +50,7 @@ sequenceDiagram
     BS->>CU: Technician arrived message
     opt end of the slot day with no arrival
         BS->>BS: Booking status: INSTALLATION_ROHIT_ASSIGNED → ROHIT_ASSIGNED_BUT_SLOT_BREACHED
-        BS->>CU: breach message
+        BS->>CU: breach message with the original date and the Technician's name and number
     end
 ```
 
@@ -67,9 +67,13 @@ Business branches:
 - **The owner does it.** A self-assigned owner runs the same steps in the CSP app; the CSP app shows the on-site steps
   only to the person named.
 - **The CSP changes the Technician**, at any point up to the final state, including mid-install; TAS keeps the state.
+  The change sheet opens with the person tapping pre-selected, so "Send to team" without a choice makes that person
+  the doer ([01-actions.md](../01-actions.md#csp-owner)). The customer gets the new name and number.
 - **The date passes with no Technician** (Booking status: CUSTOMER_SLOT_CONFIRMED → CX_CONFIRMED_BUT_SLOT_BREACHED)
-  or **with no arrival** (Booking status: INSTALLATION_ROHIT_ASSIGNED → ROHIT_ASSIGNED_BUT_SLOT_BREACHED): the
-  customer gets a breach message and a new promised date; the CSP is told nothing by the booking service.
+  or **with no arrival** (Booking status: INSTALLATION_ROHIT_ASSIGNED → ROHIT_ASSIGNED_BUT_SLOT_BREACHED): at 21:00
+  the customer gets a breach message that repeats the original date; for no arrival it also carries the
+  Technician's name and number, and the cancel popup is hidden. Nobody sets a new date. The booking service tells the
+  CSP nothing; on the CSP app the card turns red (below).
 - **The CSP reports it cannot be done** → [step 8](08-cancellation-and-refund.md); the connection reroutes to another
   CSP while tries remain.
 - **The install deadline passes** before the connection-info step → TAS
@@ -81,7 +85,10 @@ Business branches:
   customer-dated booking: Allocation: ASSIGNED → ACCEPTED and Connection: REQUESTED → PENDING_INSTALL happen here.
 - **Who can be named.** Any active member of the CSP (the CSP gateway returns them all); TAS does not check that the
   member belongs to the CSP.
-- **Badges.** One hour without a Technician raises Install badge: NORMAL → URGENT on the CSP's card (code default).
+- **Badges and the red card.** One hour without a Technician raises Install badge: NORMAL → URGENT (amber on the
+  CSP's card, code default). Red is not a TAS value: the CSP gateway shows a card red when the badge still reads
+  NORMAL and the slot day has ended, and the red card counts down to the install deadline's removal. A card already
+  amber stays amber. What the card shows: [01-actions.md](../01-actions.md#csp-owner).
 - **Calling.** Masked through IVR when the app's flag is on (default on) and a calling code exists; otherwise the
   CSP gateway hands over the real number.
 - **Arrival** is the Technician's word; nothing checks location. The apps move on even if TAS refused it.

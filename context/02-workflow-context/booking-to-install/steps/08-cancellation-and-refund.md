@@ -102,8 +102,10 @@ Business branches (the ten paths):
   the app promised it would be. After a cancel the app shows no refund amount, date or status; a chat message arrives
   only when the payment system reports the booking-fee refund completed. A lifecycle closure message quotes the total
   paid, which can differ from what is refunded.
-- **What the CSP is told.** A cancelled install leaves the CSP app's list; the Technician's app may still show it as
-  a new task.
+- **What the CSP is told.** A final install stays on the CSP app's home feed as a greyed card for 30 days; a system
+  cancel reads "Booking cancelled by the system", and the detail says work had not started by installation day,
+  though the install deadline actually fires 72 hours after it. The Technician's app may still show it as a new
+  task.
 - **Refund records.** The customer cancel writes Booking payment status: COMPLETED_REFUND at once, before any
   refund exists, so the field does not mean money returned. Only the booking-fee leg reports back in a form the
   booking service reads; deposit and installation refunds are never confirmed on the booking. Customer booking state is moved only by lifecycle paths,

@@ -104,8 +104,10 @@ Business branches:
   Technician's app: a fixed ₹300 on the pay-as-you-go screen before arrival; the server's deposit amount (₹300
   fallback) after the identity step; a fixed "₹300 security fee" card once payment is detected. The CSP app: no
   amount. Nobody sees the booking's recorded amount.
-- **No payment, no setup.** TAS refuses the setup steps until Install deposit reads PAID; decline and failure reports
-  are refused from then on.
+- **No payment, no setup.** TAS refuses the setup steps until Install deposit reads PAID. Failure reports follow the
+  task state, not the deposit: TAS accepts them up to FEE_COLLECTION_PENDING, even when the deposit already reads
+  PAID, and refuses them from INSTALLATION_IN_PROGRESS_POST_FEE on. The CSP app hides the report once the deposit
+  reads PAID.
 - **First plan by group** ([step 1](01-booking-fee-paid.md)): activation passes the plan on the booking and a
   payment transaction, at no charge (the money, where any, was paid at booking or on install day).
 - **Account creation needs the install-day payment recorded** (Booking payment status: INSTALLATION_PAYMENT_RECEIVED
@@ -122,6 +124,8 @@ Business branches:
 | Payment before setup | TAS step rule | Engineering | Whether a Technician can set up an unpaid home |
 | Extra internet days | 14 days, plan in code | Product and engineering | The free first plan for the deposit group when no plan is set |
 | Recharge information screen | shown in the Technician's app; removed in code in the CSP app | App release | Whether the customer is taught to recharge at install |
+| Free days the install screens state | CSP gateway constant: 14 for the older deposit groups, 2 otherwise | Engineering | What the customer is told about when to recharge |
+| Optical-power range that blocks setup | −25 to −8 dBm, fixed in the Technician's app; TAS only records it | App release | Whether a Technician can finish on a weak line |
 
 ## 5. Upstream, downstream and interfaces
 
@@ -144,6 +148,8 @@ Business branches:
 - ISS-BOOKING-12 · first-plan activation has no stable key, so a retry can make a second plan · must not retry it
   without one.
 - ISS-BOOKING-04 · the deposit amount and payment purpose come from the app · must not trust them.
+- ISS-BOOKING-58 · the deposit screens call a pending payment failed and offer a retry · must not treat the app's
+  "failed" as no payment.
 - ISS-BOOKING-08 · setup steps have no CSP ownership check · must not treat a completed step as the assigned CSP's
   work.
 

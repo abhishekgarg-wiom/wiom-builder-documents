@@ -87,7 +87,10 @@ Business branches:
 
 ## 3. Rules, timers and money
 
-- **Dates offered.** The server's dates for the location; unavailable ones greyed, unless none is flagged available.
+- **Dates offered.** The booking service builds the list, the same for every location: from today (before 12:00 India
+  time) or tomorrow (after), up to today plus 3 days (picker planning days 2 plus buffer days 1, code default). It
+  marks every date available, so nothing is greyed. Once a booking has a date, any later date page uses the
+  narrower legacy window ([step 4](04-slot.md)).
 - **No serviceability check after payment.** The booking service marks the location serviceable; the only check is
   Connection Lifecycle OS's zone lookup, and its refusal reaches nobody.
 - **One send.** The connection request is sent once and its failure is only logged. The 14-day cap is the only
@@ -106,7 +109,7 @@ Business branches:
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| Install dates offered | the booking service's slot list for the location | Engineering | How soon customers can book |
+| Install dates offered on the live groups' page | today or tomorrow (12:00 India time cutoff) to today + 3: picker planning days 2 and buffer days 1 (code default, environment variables; prod UNKNOWN) | Engineering | How far ahead a customer can book |
 | Serviceability re-check after payment | skipped in the booking service | Engineering | Whether an out-of-zone paid booking is caught here |
 | Zones | Capacity Coverage OS | Wiom Ops team (other workflows) | Which requests Connection Lifecycle OS accepts |
 | Ranked CSP list | Genie serviceability's promise at booking; Wiom Hub's radius screen for it is out of the menu | Engineering | Which CSPs routing considers |

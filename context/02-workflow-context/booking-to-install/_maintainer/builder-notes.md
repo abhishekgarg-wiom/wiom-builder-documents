@@ -76,3 +76,10 @@ implementation stage. Paths are relative to the run snapshot `~/Claude/.workflow
 - TAS: reminders are keyed by connection and sent to the first open task; OTP values appear in logs.
 - Connection Lifecycle OS: install failure reasons outside an allow-list become "CSP reported failure"; the P76 and
   P77 timers are removed in code.
+
+## Fix pass 2 (2026-10-08): app detail that changes no design
+
+- CSP app: raw label keys show for the on-site-cancel and awaiting-customer-schedule states; the archive link says "older than 7 days" while the feed window is configurable; the "change Technician" label key reads "Continue installation"; the timeline's English bundle says "Connection has cancelled the connection"; the self-assign card text is always Hindi.
+- Technician's app: failed step submits are silent on every screen but the Handshake code; selfie, Aadhaar and photo keys are sent before the uploads finish; "100 Mbps" is fixed on the customer-details and ISP-account screens; a REPORTED_FAILED task's contact line reads "Installation complete".
+- Customer app: the address voice step saves the address twice; the "booking confirmed" copy says the team will come that day, which nothing guarantees; the chat rating path never opens the store review.
+- Wiom Hub: lead-created times are not converted to India time; the Installation Journey timeline breaks on refresh; fee groups with a non-default source have no effect; the refund-config row edit is not permission-gated.

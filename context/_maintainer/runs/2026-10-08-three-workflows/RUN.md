@@ -47,7 +47,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | Folder | State | Current or last agent (id) | Output | Last commit | Tokens so far |
 |---|---|---|---|---|---|
 | service-task-to-resolution | R2 fixed → R3 | Author a52850d64e6efbf62 (kept) | fix pass 3: all 6 leads fixed; app-promise sweep added ISS-46 to 53 | (this commit) | 3.4M |
-| booking-to-install | R1 FAILED → FIXING pass 2 (running) | Author a4ea6ee0ffec022b4 (resumed) | r1: 2/3/6 (all app-side); fix message `prompts/fix2-booking-to-install.md` incl. app sweep | b9fbc49 | 2.0M |
+| booking-to-install | R1 fixed → R2 | Author a4ea6ee0ffec022b4 (kept) | fix pass 2: all 11 leads fixed; app sweep added ISS-55 to 63 (58 Critical: pending payment shown failed, customer can pay twice) | (this commit) | 2.4M |
 | recharge-to-isp-renewal | R2 fixed → R3 | Author a1208877676625f71 (kept) | fix pass 3: all leads fixed; ISS-54 (Critical), 55, 56; app sweep | (this commit) | 3.3M |
 
 ## Event log
@@ -57,6 +57,7 @@ States: `PENDING → SCOUTED → AUTHORED → CHECKED → FIXED → R1 … R4 �
 | 2026-10-08 | Plan approved. Branch created from main@ee14b87. Run folder created. |
 | 2026-10-08 | Draft PR #68 opened. |
 | 2026-10-08 | Phase 1: all three scouts done; scout notes written. Owner term rulings Q1–Q4 recorded. |
+| 2026-10-08 | booking fix pass 2 done: lint 0, scope clean; sweep found many broken app promises. Round 2 next. |
 | 2026-10-08 | booking round 1: 2 critical / 3 major / 6 minor — not passed; all app-side (date picker range; red = gateway OVERDUE, orchestrator confirmed). Fix pass 2 sent with app sweep. Recharge fix pass 3 done (lint 0); round 3 started. Service round 3 problems being written. |
 | 2026-10-08 | service fix pass 3 done: lint 0, scope clean; sweep found 7 more broken app promises (ISS-46 to 53). Round 3 next. |
 | 2026-10-08 | recharge round 2: 1 critical / 3 major / 3 minor — not passed (portal run marked SUCCESS with nothing renewed and paid, orchestrator confirmed). Majors rose 1→3; if round 3 also doesn't fall, stop rule ends this folder. Fix pass 3 sent with app sweep. |

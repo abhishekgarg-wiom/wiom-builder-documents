@@ -192,8 +192,10 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 4. **Naming a Technician is the acceptance.** Outside the acceptance rollout (default off), a customer-dated task
    starts waiting for a Technician, and only the CSP's first act accepts it; the acceptance window runs at any hour
    until then. A decline is permanent for that connection. See [step 03](steps/03-csp-allocation.md).
-5. **The customer's date wins.** TAS stores whatever date the customer last accepted and anchors the deadline on it;
-   the CSP can move a confirmed date once. On the legacy path, nothing confirms an unanswered proposal. See
+5. **The customer's date wins, inside a narrow window.** TAS stores whatever date the customer last accepted and
+   anchors the deadline on it; the CSP can move a confirmed date once. The date pages offer up to four days for a new
+   booking, and only the CSP's day or tomorrow on the legacy path, both set by booking service settings. On the
+   legacy path, nothing confirms an unanswered proposal. See [step 02](steps/02-address-and-request.md) and
    [step 04](steps/04-slot.md).
 6. **Money before setup, paid in the customer app.** The Technician collects no cash and cannot set up until TAS hears
    the install-day payment landed; TAS drops a payment that arrives early. See [step 06](steps/06-on-site-install.md).
@@ -209,8 +211,10 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
    never record that a CSP is working, so live installs get delay messages and the cap can stop them. See
    [step 08](steps/08-cancellation-and-refund.md).
 10. **Information gaps.** The customer app never shows a refund status, nothing tells the customer a CSP dropped out,
-    and the app warns of a lost fee the booking service refunds. Nothing tells the CSP that naming a Technician is
-    the acceptance, or what the customer pays. Wiom Hub can read a booking but cannot cancel it, reassign it or
+    and the app warns of a lost fee the booking service refunds; it can show "payment successful" before any server
+    knows. The CSP app's colours come from the CSP gateway (red once the slot day ends, unless already amber), its
+    change sheet defaults to the person tapping, and nothing tells the CSP that naming a Technician is the acceptance,
+    or what the customer pays. Wiom Hub can read a booking but cannot cancel it, reassign it or
     change its date. Details: [01-actions.md](01-actions.md).
 
 ## 8. Hand-offs with other workflows
