@@ -195,8 +195,8 @@ Business branches:
   customer-addressed recovery event when a pickup task completes; in repo config only Asset Custody OS
   subscribes. The customer backend's picked route, which would release the refund, has no readable caller.
   A warehouse return ([step 8](08-after-recovery.md)) does not reach the order either.
-- **Interfaces** (no folder yet): in from `install-security-fee-payment` (the deposit refunded); in from
-  `renewal-recharge-habit` (lapse orders; a recharge closes the order); shared with the customer chat bot (no
+- **Interfaces:** in from booking-to-install (the deposit refunded); in from recharge-to-isp-renewal (lapse
+  orders; every plan closes the order); shared with the customer chat bot (no
   slug) for return and UPI ID entries; shared with the legacy record and Kapture (no slug) for "picked".
 - **Precedents:**
   - **CSP wallet withdrawal** retries a failed payout once on another rail (code default on), then reverses the

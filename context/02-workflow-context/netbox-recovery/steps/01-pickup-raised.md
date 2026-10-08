@@ -189,9 +189,13 @@ Business branches:
 - **Depends on it:** step 2 (the task, its CSP, Netbox and recovery start); step 5 (stored reason, legacy record);
   step 6 (₹200 value, loss timer); step 7 (order, pickup charge, late-fee clock); step 8 (Connection:
   PENDING_DEACTIVATION until a warehouse return).
-- **Workflows touched:** recharge and lapse (`renewal-recharge-habit`); CSP exit (`csp-exit-journey`,
-  `platform-initiated-exit`); Netbox swap (`netbox-swap`); booking and install, through the lookalike
-  deactivations; the Wiom Hub customer exit.
+- **Workflows touched:** recharge and lapse (recharge-to-isp-renewal); CSP exit (`csp-exit-journey`,
+  `platform-initiated-exit`); Netbox swap (service-task-to-resolution); booking and install (booking-to-install),
+  through the lookalike deactivations; the Wiom Hub customer exit.
+- **ISP renewal work left open.** A pickup start moves only Customer Access Entitlement OS's Connection copy
+  (Connection copy: ACTIVE, PAUSED → PENDING_DEACTIVATION). An open supply obligation and its ISP renewal task stay
+  open: TAS's handler that would cancel the task has no registered subscription. So the CSP can still be asked to
+  renew the ISP plan of a connection whose Netbox it is collecting (recharge-to-isp-renewal).
 - **Two chains start here and never meet:** the CSP-platform chain (connection, custody, task) and the
   customer-side chain (legacy record, order). Only the customer backend writes to both.
 - **Precedent:** Exit OS already raises system-started pickups under its own reason, which the rescue refuses. A

@@ -10,8 +10,9 @@ back to the warehouse, back into service, or to an end as LOST or WRITTEN_OFF.
 - **Entry:**
   - Netbox custody: IDLE, after a scan or a Wiom Ops photo approval ([step 3](03-field-recovery.md),
     [step 4](04-photo-review.md));
-  - Netbox custody: RETRIEVAL_PENDING, after a CSP return, an accepted self-drop, a carry-fee cap recall or exit
-    retrieval at CSP exit: S5;
+  - Netbox custody: RETRIEVAL_PENDING, after a CSP return, an accepted self-drop, a carry-fee cap recall, exit
+    retrieval at CSP exit: S5, or a committed Netbox swap that took this Netbox out of a home
+    (service-task-to-resolution);
   - Netbox custody: LOST or WRITTEN_OFF ([step 6](06-csp-money.md)).
 - **Exits:** Netbox custody: RETURNED after a warehouse return from any state; DEPLOYED after an install on a new
   connection; LOST after the hand-back window; WRITTEN_OFF after the write-off window or exit completion.
@@ -190,7 +191,8 @@ Business branches:
 
 ## 5. Upstream, downstream and interfaces
 
-- **Feeds it:** steps 3 and 4 (stock), step 6 (LOST), step 1 (exit pickups), and the carry-fee cap recall.
+- **Feeds it:** steps 3 and 4 (stock), step 6 (LOST), step 1 (exit pickups), the carry-fee cap recall, and a
+  committed Netbox swap (service-task-to-resolution), whose old Netbox enters hand-back here.
 - **Why it exists** (`inferred`): one warehouse return closes custody, ends the connection and lowers the CSP's
   Outstanding Netbox Count ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)).
 - **Depends on it:** step 6 (payout, Path A), ordering, re-dispatch and CSP exit: S6. The refund in

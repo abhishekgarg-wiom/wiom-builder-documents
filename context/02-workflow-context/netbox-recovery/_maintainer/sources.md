@@ -2158,3 +2158,55 @@ Actions' "offered when" come from the claims already sourced in the v5 and pass 
 - Admin pickup actions: `wiom-csp-app/.../PickupDrilldownContent.kt:251-268,276-300`.
 - Damage chain: `csp-asset-custody-service/.../api/CustodyStateController.java:160-166`; `csp-compensation-service/.../CompensationEventProcessingServiceImpl.java:1250-1265`; `csp-payment-settlement-service/.../ReconciliationServiceImpl.java:380-408`.
 - Legacy bulk close: `tickets-service-net/i2e1-tickets/Tickets/Controllers/v1/TicketController.cs:714-720`; `Services/TicketService.cs:83,1105-1112,1160-1170`.
+
+## Cross-folder leads pass (2026-10-09)
+
+Code read at the 2026-10-08 snapshot (`/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`). Paths under
+`csp-os-yaml/services/` unless another repo is named.
+
+- Swap commit, old Netbox DEPLOYED → RETRIEVAL_PENDING (hand-back start set; connection, last connection,
+  connection copy and customer cleared; no starter or earlier state written) and new Netbox CUSTODIED, IDLE →
+  DEPLOYED (takes connection and customer; carry-fee accrual zeroed by hand, no carry-fee close, so the Carry fee
+  value stays): `csp-asset-custody-service/.../application/impl/DeviceSwapSagaServiceImpl.java:349-412`. Commit
+  triggers: liveness check yes `:200-211`, automatic override `:224-235`, self-attest `:237-257`. Start checks
+  `:83-108`, `:261-307`.
+- The swap reaches the saga, not the older direct-swap handler: registry subscription
+  `csp-asset-custody-service/src/main/resources/application.yml:142-144` → `.../api/SwapController.java:36-43`.
+  The older handler (`.../InboundEventProcessingServiceImpl.java:530-603`, which does close carry fee at `:592`) is
+  routed at `.../api/InboundEventController.java:108-116` with no subscription in the snapshot. Earlier citation
+  of `:592` as a swap carry-fee closer (pass 7) is superseded.
+- Carry fee opener skips when a value is already set: `csp-asset-custody-service/.../application/impl/CarryFeeLifecycleServiceImpl.java:48-51`.
+- Hand-back sweep reads state and hand-back start: `.../CustodyStateServiceImpl.java:627-631`;
+  `.../infrastructure/persistence/NetboxCustodyRepository.java:49`.
+- Warehouse return names the current or last connection, else none: `.../CustodyStateServiceImpl.java:367-368,439-451`.
+- Deactivation start fails a live swap before the custody move: `.../InboundEventProcessingServiceImpl.java:57-60`;
+  `DeviceSwapSagaServiceImpl.java:323-332`.
+- Deactivation start finds the Netbox by its current-connection link only: `.../InboundEventProcessingServiceImpl.java:50-55`;
+  `NetboxCustodyRepository.java:59-60`.
+- Install signal (any state but RETURNED and DAMAGED; DEPLOYED → DEPLOYED allowed; writes connection and customer,
+  not the current-connection link; loss reversal from LOST only; exposure +1 from LOST or WRITTEN_OFF):
+  `.../InboundEventProcessingServiceImpl.java:370-460`; `NetboxCustodyRepository.java:254-261`;
+  `.../domain/service/NetboxCustodyStateMachine.java:57-62`. Bind (moves no state; refuses DEPLOYED; *Netbox
+  rescued* only from CUSTOMER_RECOVERY_PENDING): `.../InboundEventProcessingServiceImpl.java:465-522`.
+- Connection, warehouse return: REQUESTED and PENDING_DEACTIVATION straight to DEACTIVATED; ACTIVE, PAUSED,
+  PENDING_INSTALL through PENDING_DEACTIVATION; emits *connection deactivated*:
+  `csp-connection-lifecycle-service/.../application/impl/InboundEventProcessingServiceImpl.java:1426-1495`.
+  Custody reconfirmed naming a connection, same moves: `:1504-1560`. Connection named only when not flagged ended:
+  `csp-asset-custody-service/.../CustodyStateServiceImpl.java:1589-1590,1655-1656`.
+- Support Resolution OS on *connection deactivated*: subscription
+  `csp-support-resolution-service/src/main/resources/application.yml:109-111`; handler (shifting ends at once;
+  others get the unresolvable signal, terminal state on delivery)
+  `.../support_resolution/application/impl/InboundEventProcessingServiceImpl.java:93-222`.
+- Customer access start: `csp-customer-access-service/.../application/impl/InboundEventProcessingServiceImpl.java:81-110`
+  (created CAEO_STATE_BLOCKED, no entitlement end, Connection copy ACTIVE); recharge confirmed with no record is
+  dropped `:453-466`. *Deactivation started* tracks the Connection copy only `:282-311`; *connection deactivated*
+  closes the record and moves no obligation `:414-450`.
+- ISP renewal task cancel on *deactivation started* is never subscribed: handler
+  `csp-tas-service/.../tas/recharge/application/impl/InboundEventProcessingServiceImpl.java:297-313`; listed only in
+  `es-recharge.registry-service.subscriptions` (`csp-tas-service/src/main/resources/application.yml:750-753`),
+  which `.../recharge/infrastructure/config/RechargeRegistryProperties.java` binds and no code registers (only
+  `RechargeHttpRoutingPublisher` reads it); the registered block has supply renewal needed only (`application.yml:295-296`).
+- Every plan closes the deposit order: `customer-java/src/main/java/com/wiom/service/impl/InternetPlanProcessor.java:592-597`.
+  Recharge closes legacy pickup and cash-collection records for its NAS ID:
+  `customer-java/.../service/handler/CustomerFunctions.java:97-100`; `customer-java/.../service/impl/TaskExecutionService.java:521-535`;
+  `tickets-service-net/i2e1-tickets/Tickets/StartUpClass/BootsStrapServices.cs:255-287`.

@@ -1,6 +1,6 @@
 # Netbox Recovery · Lifecycles
 
-**Status:** DRAFT · **As of:** 2026-10-07 · Read with `../USING-WORKFLOW-CONTEXT.md`.
+**Status:** DRAFT · **As of:** 2026-10-09 · Read with `../USING-WORKFLOW-CONTEXT.md`.
 
 The back-end view: each entity this workflow moves, each stored status field on it, its states (exactly as the
 code stores them) and its transitions. Actions are in [01-actions.md](01-actions.md); steps join the two in time.
@@ -52,7 +52,10 @@ stateDiagram-v2
   CUSTODIED --> RETRIEVAL_PENDING : return, cap recall or exit
   RETRIEVAL_PENDING --> CUSTODIED : CSP cancels its return
   CUSTODIED --> DEPLOYED : install
-  DEPLOYED --> RETRIEVAL_PENDING : exit retrieval
+  DEPLOYED --> RETRIEVAL_PENDING : exit retrieval or swap committed (old Netbox)
+  IDLE --> DEPLOYED : swap committed (new Netbox)
+  CUSTODIED --> DEPLOYED : swap committed (new Netbox)
+  DEPLOYED --> DEPLOYED : install elsewhere
   IDLE --> LOST : mark lost (Wiom Ops or CSP)
   CUSTODIED --> LOST : mark lost (Wiom Ops or CSP)
   LOST --> CUSTODIED : custody scan or self-revert
@@ -69,19 +72,23 @@ stateDiagram-v2
 | LOST, WRITTEN_OFF → CUSTOMER_RECOVERY_PENDING | Wiom Hub: confirm a Blocked pickup correction | Asset Custody OS | Connection: PENDING_DEACTIVATION, no open pickup task, the same customer and the same CSP | Pickup task: (new) → PENDING_PICKUP; a fresh recovery start and ₹200 value; no loss timer of its own; no reversal of the earlier loss charge | 2 |
 | CUSTOMER_RECOVERY_PENDING → IDLE | *Recovery confirmed* from TAS (CSP app or Technician's app: scan; Wiom Hub: approve photos), from an internal recovery call, or CSP app: custody scan | Asset Custody OS | Only from CUSTOMER_RECOVERY_PENDING; the holder never changes; the method and CSP come from the caller. A custody scan needs a where-found note and a state token from its own resolve call, and records the method CSP pickup | Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → COMPLETED (TAS first for a scan; on Asset Custody OS's signal for a custody scan); Carry fee: (new) → WITHIN_THRESHOLD for a Netbox ever deployed; Compensation OS decides the recovery payout | 3, 4, 6 |
 | CUSTOMER_RECOVERY_PENDING → LOST | CSP app or Technician's app: report unable (via Pickup task: PENDING_PICKUP, IN_PROGRESS → CANCELLED); or the loss sweep at the loss deadline | Asset Custody OS | Loss reason not recovered from customer. Report unable acts only on that cancel reason. The sweep takes every Netbox past the deadline | Compensation OS prices Path B for the recorded holder; Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → FAILED (sweep only); Outstanding Netbox Count falls by one; the loss timer is cancelled; carry fee stops; IDLE is recorded as the state to restore if the Netbox turns up | 2, 3, 6 |
-| CUSTOMER_RECOVERY_PENDING, LOST, WRITTEN_OFF → DEPLOYED | Connection Lifecycle OS's *rescued* (after Connection: PENDING_DEACTIVATION → ACTIVE or PAUSED), or a later activation of the same connection; or an install on a new connection | Asset Custody OS | Rescue: last connection and CSP both match; a CSP mismatch restores nothing. Install: the install's CSP holds the Netbox | Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → CANCELLED (reason rescued); from LOST, a loss reversal request (rescue and install); from WRITTEN_OFF, one on rescue only; Outstanding Netbox Count rises by one from LOST or WRITTEN_OFF | 5 |
+| CUSTOMER_RECOVERY_PENDING, LOST, WRITTEN_OFF → DEPLOYED | Connection Lifecycle OS's *rescued* (after Connection: PENDING_DEACTIVATION → ACTIVE or PAUSED), or a later activation of the same connection | Asset Custody OS | Last connection and CSP both match; a CSP mismatch restores nothing | Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → CANCELLED (reason rescued); from LOST or WRITTEN_OFF, a loss reversal request; Outstanding Netbox Count rises by one from LOST or WRITTEN_OFF | 5 |
+| CUSTOMER_RECOVERY_PENDING, LOST, WRITTEN_OFF → DEPLOYED | The install signal of an install on a new connection, at the Handshake (booking-to-install) | Asset Custody OS | The install's CSP holds the Netbox. The install's earlier bind, at its connection-info step, moves no state: it links the Netbox to the new connection and, only from CUSTOMER_RECOVERY_PENDING, sends *Netbox rescued* | The bind's *Netbox rescued* moves Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → CANCELLED (reason rescued); the install signal itself tells TAS nothing. From LOST, a loss reversal request; from WRITTEN_OFF, none; Outstanding Netbox Count rises by one from LOST or WRITTEN_OFF | 5 |
 | CUSTOMER_RECOVERY_PENDING, LOST, WRITTEN_OFF → RETRIEVAL_PENDING | CSP app: accept a self-drop | Asset Custody OS | Finds the Netbox by identifier alone; refuses DEPLOYED; passes through IDLE inside one transaction; marks a system return, so no cancel. Also accepted from RETRIEVAL_PENDING | No payout, no reversal; the pickup task stays open; a carry-fee spell opens and closes in the same pass | 3, 8 |
 | LOST, WRITTEN_OFF → IDLE | CSP app: custody scan of a lost or written-off Netbox | Asset Custody OS | A where-found note and a live scan session | *Custody reconfirmed*: Payment Settlement OS reverses a due only when the Netbox was LOST (CSP due: PENDING, SETTLED → REVERSED); from WRITTEN_OFF nothing moves. The event carries no connection for a Netbox lost through this workflow (the link was cleared when recovery started), so Connection Lifecycle OS does nothing and the connection stays PENDING_DEACTIVATION, still rescuable. A reversal push | 6 |
 | LOST → CUSTODIED | CSP app: custody scan | Asset Custody OS | The Netbox was CUSTODIED before it was lost | As above | 6 |
 | LOST → IDLE | CSP self-revert, through the CSP gateway's revert route | Asset Custody OS | Restores the recorded earlier state (IDLE after a report unable or the loss sweep). Needs only that no deduction has run yet; no scan, no permission check. The gateway offers it for every LOST Netbox; the current CSP app sends "found it" to the custody scan instead, so no readable app calls it | A *loss reversal request* to Payment Settlement OS; Outstanding Netbox Count rises by one; carry fee opens; no *custody reconfirmed* | 6 |
 | IDLE, CUSTODIED → RETRIEVAL_PENDING | CSP app: return this Netbox; the carry-fee cap recall; exit retrieval at CSP exit: S5 | Asset Custody OS | A CSP return records the CSP as starter and the earlier state; a cap recall records a system return. Exit retrieval writes neither (what that allows: Netbox custody: RETRIEVAL_PENDING → IDLE) | Carry fee: WITHIN_THRESHOLD, EXEMPT, PENDING_CADENCE, CARRY_FEE_ACTIVE → PAUSED (CSP return); a recall or exit retrieval closes the spell | 8 |
 | DEPLOYED → RETRIEVAL_PENDING | Exit retrieval at CSP exit: S5 | Asset Custody OS | Every Netbox with a legal move; skips CUSTOMER_RECOVERY_PENDING, LOST and WRITTEN_OFF; writes no starter or earlier state, as above | Exit Netbox gate: (new) → PENDING | 8 |
+| DEPLOYED → RETRIEVAL_PENDING | A Netbox swap commits, for the old Netbox: a liveness check says yes, the CSP self-attests, or the automatic override timer fires (the swap itself: service-task-to-resolution) | Asset Custody OS | The swap passed its start checks: the old Netbox DEPLOYED on the connection, the new one CUSTODIED or IDLE, both held by the swap's CSP. Starts the hand-back clock; clears the connection, last connection and customer; writes no starter or earlier state, as exit retrieval does | Netbox custody: CUSTODIED, IDLE → DEPLOYED for the new Netbox, in the same transaction. The holder stays the same CSP, so the hand-back sweep (Path A), the write-off sweep and the warehouse return now reach it; a warehouse return of it names no connection and ends none | 8 |
+| CUSTODIED, IDLE → DEPLOYED | The same swap commit, for the new Netbox | Asset Custody OS | As above | Takes over the old Netbox's connection and customer, so a later deactivation start sends this Netbox into recovery. Zeroes carry-fee accrual but leaves the Carry fee value in place | 1 |
 | RETRIEVAL_PENDING → IDLE | CSP app: cancel the return | Asset Custody OS | Only a CSP-started return; checks the starter type, not which CSP asks. Exit retrieval writes no starter, so a stale CSP starter left by an earlier cancelled return passes, and the exiting CSP can cancel the exit hand-back before the write-off. Restores the recorded earlier state | Carry fee: PAUSED → CARRY_FEE_ACTIVE (or the other value held before the pause) | 8 |
 | RETRIEVAL_PENDING → CUSTODIED | CSP app: cancel the return | Asset Custody OS | As above, when the earlier state was CUSTODIED | As above | 8 |
 | RETRIEVAL_PENDING → LOST | The hand-back sweep, called by an outside scheduler | Asset Custody OS | Past the hand-back window, read from state and start date alone; loss reason hand-back timeout | Compensation OS prices Path A | 8 |
 | RETRIEVAL_PENDING → WRITTEN_OFF | The write-off sweep (no gateway route), or Payment Settlement OS's *exit completed* | Asset Custody OS | Past the write-off window, or every Netbox awaiting hand-back at exit completion | *Liability settled* to Payment Settlement OS, which posts a ₹0 deposit forfeiture | 8 |
 | RETRIEVAL_PENDING, CUSTOMER_RECOVERY_PENDING, IDLE, LOST, WRITTEN_OFF, DEPLOYED, CUSTODIED → RETURNED | Warehouse return: the inventory system's message, through the bridge service | Asset Custody OS | Accepted from every state except RETURNED; flags anomalies, never rejects; an unknown returner type counts as the CSP | Connection: PENDING_DEACTIVATION → DEACTIVATED; from CUSTOMER_RECOVERY_PENDING, a recovery payout to the holder; Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → COMPLETED; the carry-fee spell closes; writes the custody episode's close record (liability disposition lost for a third-party return) | 8 |
 | IDLE, CUSTODIED → DEPLOYED | Install on a new connection | Asset Custody OS | The install's CSP holds the Netbox | Carry fee spell closes | 8 |
+| DEPLOYED → DEPLOYED | The install signal for a Netbox already deployed on another connection (booking-to-install) | Asset Custody OS | The install's CSP holds the Netbox. The bind refuses DEPLOYED, so the record takes the new connection and customer but keeps its current-connection link to the first connection | The first connection does not end. A deactivation start on the first connection still sends this Netbox into recovery; one on the second finds no Netbox and starts no pickup task | 1 |
 | IDLE, CUSTODIED, RETRIEVAL_PENDING, CUSTOMER_RECOVERY_PENDING → LOST | Wiom Hub: mark lost | Asset Custody OS | The state is in the mark-lost states (prod UNKNOWN; the test config lists IDLE, CUSTODIED and RETRIEVAL_PENDING); a fresh quote | Loss reason Wiom Ops loss; Compensation OS prices Path A; TAS ignores it, so an open pickup task stays open; the carry-fee value is left in place, not closed | 6 |
 | IDLE, CUSTODIED, RETRIEVAL_PENDING, CUSTOMER_RECOVERY_PENDING → LOST | CSP app: mark as lost | Asset Custody OS | The app offers it on IDLE, CUSTODIED and RETRIEVAL_PENDING; the route also accepts CUSTOMER_RECOVERY_PENDING | Loss reason CSP custody loss; Compensation OS prices Path A on the declaring CSP; TAS ignores it, so an open pickup task stays open; carry fee closes; Outstanding Netbox Count falls by one | 6, 8 |
 | RETRIEVAL_PENDING → DAMAGED | Condition classification on Asset Custody OS's classify route | Asset Custody OS | No readable caller; the route's named-permission check passes any token | Compensation OS prices one of three tiers: minor, repairable (capped at the Netbox's remaining value) or non-repairable (the ₹200 non-recovery value, code default). Payment Settlement OS collects it from the wallet, then future payouts, then the Security Deposit | none |
@@ -119,8 +126,9 @@ no carry fee is tracked.
 | PAUSED → HARD_CAP_REACHED | Daily carry-fee run | Asset Custody OS | Paused days advance the clock to the cap | Paused CSP returns turn into system returns | 8 |
 
 **Stays in step by:** Asset Custody OS writes it in the same transaction as each custody move. A warehouse return,
-an install, an accepted self-drop, exit retrieval, a write-off, the CSP's mark as lost, the hand-back sweep, a
-swap and a reallocation clear it. A cap recall leaves it at HARD_CAP_REACHED. A Wiom Ops mark lost leaves the value on
+an install, an accepted self-drop, exit retrieval, a write-off, the CSP's mark as lost, the hand-back sweep and a
+reallocation clear it. A committed Netbox swap does not: it zeroes accrual on the new Netbox but leaves the value,
+so when that Netbox next reaches stock, carry fee resumes at the old value with no new grace. A cap recall leaves it at HARD_CAP_REACHED. A Wiom Ops mark lost leaves the value on
 the LOST record, and a later custody scan back to IDLE resumes it with no new grace. Its clock runs from the stock
 arrival, not from the recovery start.
 
@@ -215,8 +223,8 @@ off, the badge stays NORMAL while the deadline passes.
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
-| REQUESTED | Booked, not yet allocated | No | reached in other workflows (an exit can deactivate it) |
-| PENDING_INSTALL | Allocated, not yet installed | No | reached in other workflows (an exit can deactivate it) |
+| REQUESTED | Booked, not yet allocated | No | reached in other workflows (an exit or a warehouse return can end it) |
+| PENDING_INSTALL | Allocated, not yet installed | No | reached in other workflows (an exit or a warehouse return can end it) |
 | ACTIVE | Serving the customer | No | 1, 5 |
 | PAUSED | Held, for example with no ISP renewal window open | No | 1, 5 |
 | PENDING_DEACTIVATION | A deactivation has started; stays here until a warehouse return or a rescue | No | 1, 5, 8 |
@@ -232,8 +240,11 @@ stateDiagram-v2
   PENDING_DEACTIVATION --> PAUSED : rescue, no window
   PENDING_DEACTIVATION --> DEACTIVATED : Netbox returned
   PAUSED --> PENDING_DEACTIVATION : pause exceeded, never sent
-  ACTIVE --> DEACTIVATED : Netbox returned
-  PAUSED --> DEACTIVATED : Netbox returned
+  ACTIVE --> DEACTIVATED : Netbox returned or custody reconfirmed
+  PAUSED --> DEACTIVATED : Netbox returned or custody reconfirmed
+  PENDING_INSTALL --> DEACTIVATED : Netbox returned or custody reconfirmed
+  REQUESTED --> DEACTIVATED : Netbox returned or custody reconfirmed
+  PENDING_DEACTIVATION --> DEACTIVATED : custody reconfirmed naming it
 ```
 
 | From → To | Trigger | System | Condition | Also moves | Step |
@@ -242,9 +253,11 @@ stateDiagram-v2
 | REQUESTED, PENDING_INSTALL, ACTIVE, PAUSED → PENDING_DEACTIVATION | Exit OS's CSP-wide deactivation (an integrity exit start or the reallocation timeout) | Connection Lifecycle OS | Every such connection of the CSP; stores Exit OS's reason | Netbox custody: DEPLOYED → CUSTOMER_RECOVERY_PENDING, per connection with a deployed Netbox | 1 |
 | PENDING_DEACTIVATION → ACTIVE | Customer Access Entitlement OS's *rescue intent* after a recharge; or the customer backend's staff cancel after a customer cancel | Connection Lifecycle OS | The rescue gate: a rescue-eligible stored reason and a prior customer-access state that is present and not CLOSED. The staff cancel needs exactly one PENDING_DEACTIVATION connection for the customer, stored as a customer request, and makes up the prior state. An ISP renewal window in the future lands ACTIVE; otherwise PAUSED | Netbox custody: CUSTOMER_RECOVERY_PENDING, LOST, WRITTEN_OFF → DEPLOYED (when it matches); Capacity Coverage OS counts the connection again | 5 |
 | PENDING_DEACTIVATION → PAUSED | The same rescue | Connection Lifecycle OS | The ISP renewal window is past or unknown; resets a pause clock that no timer reads | As above; Customer access: CAEO_STATE_ENABLED, CAEO_STATE_BLOCKED → CAEO_STATE_BLOCKED_BY_SUPPLY | 5 |
-| PENDING_DEACTIVATION → DEACTIVATED | Asset Custody OS's *Netbox returned* (warehouse return) | Connection Lifecycle OS | The Netbox's current or last connection. A custody scan does not do this here: see Netbox custody: LOST, WRITTEN_OFF → IDLE. The deactivation-complete event that would also do this has no sender | — | 8 |
+| PENDING_DEACTIVATION → DEACTIVATED | Asset Custody OS's *Netbox returned* (warehouse return) | Connection Lifecycle OS | The Netbox's current or last connection. For this workflow's Netboxes a custody scan does not do this: see Netbox custody: LOST, WRITTEN_OFF → IDLE. The deactivation-complete event that would also do this has no sender | *Connection deactivated*: Customer access moves to CLOSED; Support Resolution OS ends every open service task on the connection as unresolvable (service-task-to-resolution) | 8 |
 | PAUSED → PENDING_DEACTIVATION | A pause-exceeded event | Connection Lifecycle OS | Stores the reason pause exceeded; nothing readable sends the event (the pause timer is removed in code) | Netbox custody: DEPLOYED → CUSTOMER_RECOVERY_PENDING | none |
-| ACTIVE, PAUSED → DEACTIVATED | Asset Custody OS's *Netbox returned* | Connection Lifecycle OS | Passes through PENDING_DEACTIVATION in one step; nothing tells the customer | — | 8 |
+| ACTIVE, PAUSED, PENDING_INSTALL → DEACTIVATED | Asset Custody OS's *Netbox returned* | Connection Lifecycle OS | Passes through PENDING_DEACTIVATION in one step; nothing tells the customer | *Connection deactivated*, with the same effects as from PENDING_DEACTIVATION | 8 |
+| REQUESTED → DEACTIVATED | Asset Custody OS's *Netbox returned* | Connection Lifecycle OS | Moves straight to DEACTIVATED | As above | none |
+| REQUESTED, PENDING_INSTALL, ACTIVE, PAUSED, PENDING_DEACTIVATION → DEACTIVATED | Asset Custody OS's *custody reconfirmed* (a CSP's custody scan of a LOST or WRITTEN_OFF Netbox) that names a connection | Connection Lifecycle OS | The event names a connection only when the Netbox is linked to one not flagged as ended. Never for a Netbox lost through this workflow: recovery start clears the link. ACTIVE, PAUSED and PENDING_INSTALL pass through PENDING_DEACTIVATION in one step | As above | none |
 
 ## Customer security deposit order
 
@@ -465,6 +478,8 @@ stateDiagram-v2
 ### Customer access · Customer Access Entitlement OS
 
 The customer's access state on one connection. The rescue intent depends on it, and a rescue landing moves it.
+This section holds the record's start and the moves this workflow makes. The recharge, pause, ISP renewal and
+expiry moves are in recharge-to-isp-renewal's lifecycles (Customer access).
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
@@ -475,6 +490,7 @@ The customer's access state on one connection. The rescue intent depends on it, 
 
 ```mermaid
 stateDiagram-v2
+  [*] --> CAEO_STATE_BLOCKED : first activation
   CAEO_STATE_ENABLED --> CAEO_STATE_BLOCKED_BY_SUPPLY : rescue landed PAUSED
   CAEO_STATE_BLOCKED --> CAEO_STATE_BLOCKED_BY_SUPPLY : rescue landed PAUSED
   CAEO_STATE_BLOCKED_BY_SUPPLY --> CAEO_STATE_ENABLED : rescue landed ACTIVE
@@ -486,6 +502,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
+| (new) → CAEO_STATE_BLOCKED | Connection Lifecycle OS's first *connection activated* for the connection, at the install (booking-to-install) | Customer Access Entitlement OS | No record yet for the connection; created with no customer entitlement end. The first plan's *recharge confirmed*, when it arrives before this record, finds no record and is dropped (booking-to-install and recharge-to-isp-renewal record the effect) | Connection copy: (new) → ACTIVE; a block-access signal | none |
 | CAEO_STATE_ENABLED, CAEO_STATE_BLOCKED → CAEO_STATE_BLOCKED_BY_SUPPLY | Connection Lifecycle OS's *rescued*, landed PAUSED (Connection: PENDING_DEACTIVATION → PAUSED) | Customer Access Entitlement OS | Not CLOSED | Opens a supply obligation if entitlement remains, which becomes ISP renewal work for the CSP | 5 |
 | CAEO_STATE_BLOCKED_BY_SUPPLY → CAEO_STATE_ENABLED | *Rescued*, landed ACTIVE (Connection: PENDING_DEACTIVATION → ACTIVE) | Customer Access Entitlement OS | — | — | 5 |
 | CAEO_STATE_BLOCKED → CAEO_STATE_ENABLED | *Rescued*, landed ACTIVE | Customer Access Entitlement OS | Re-evaluated on activation; it can stay CAEO_STATE_BLOCKED | — | 5 |
@@ -505,12 +522,14 @@ reads PENDING_DEACTIVATION and Customer access is not CLOSED.
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| ACTIVE, PAUSED → PENDING_DEACTIVATION | Connection Lifecycle OS's *deactivation started* | Customer Access Entitlement OS | — | — | 1 |
+| (new) → ACTIVE | The first *connection activated* | Customer Access Entitlement OS | — | Customer access: (new) → CAEO_STATE_BLOCKED | none |
+| ACTIVE, PAUSED → PENDING_DEACTIVATION | Connection Lifecycle OS's *deactivation started* | Customer Access Entitlement OS | — | No Customer access move; an open supply obligation stays open (recharge-to-isp-renewal) | 1 |
 | PENDING_DEACTIVATION → ACTIVE | *Rescued*, landed ACTIVE | Customer Access Entitlement OS | — | Customer access as above | 5 |
 | PENDING_DEACTIVATION → PAUSED | *Rescued*, landed PAUSED | Customer Access Entitlement OS | — | Customer access as above | 5 |
 | ACTIVE, PAUSED, PENDING_DEACTIVATION → DEACTIVATED | *Deactivated* | Customer Access Entitlement OS | — | Customer access: CAEO_STATE_ENABLED, CAEO_STATE_BLOCKED, CAEO_STATE_BLOCKED_BY_SUPPLY → CLOSED | 8 |
 
-**Stays in step by:** Connection Lifecycle OS's events only. It can lag or disagree when an event is missed; a
+Its pause and resume moves are in recharge-to-isp-renewal. **Stays in step by:** Connection Lifecycle OS's events
+only. It can lag or disagree when an event is missed; a
 recharge then rescues nothing, because the rescue intent reads this copy, not Connection Lifecycle OS.
 
 ## Measures and clocks

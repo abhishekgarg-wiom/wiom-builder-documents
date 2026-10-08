@@ -4218,3 +4218,25 @@ Blocked by supply on a paused landing → 02-lifecycles Customer access row.
 Steps 6 and 7 never link → steps/07 §5.
   Removed: core §4 "the CSP can be charged while the customer is refunded, or earn while the customer gets nothing."
 ```
+
+## Cross-folder leads pass (2026-10-09)
+
+Leads N1 to N8 from the cross-folder checker, all fixed from the 2026-10-08 snapshot; none rejected.
+- **N1, N2, N7, N8** · core §8 rewritten: folder names with the slugs each covers; swap, restore and shifting split
+  into their own rows; recharge row carries the plan-closes-order and legacy-close facts; a new Out row for ISP
+  renewal work left open at a pickup start (detail in step 1 §5, defect owned by recharge-to-isp-renewal's
+  register as ISS-RECHARGE-15, so no NBREC id). Step pointers in steps 3, 5, 7, 8 now name folders.
+- **N3** · Netbox custody: both swap-commit rows added; step 8 entry names the swap as a road into hand-back.
+- **N4** · rescue and install split into two rows; DEPLOYED → DEPLOYED added. The install signal writes the new
+  connection and customer but not the current-connection link, so a deactivation start keyed on the first
+  connection still recovers the Netbox, and one on the second finds none.
+- **N5** · Connection: warehouse return from REQUESTED and PENDING_INSTALL, and custody reconfirmed naming a
+  connection, added; *connection deactivated*'s effects (Customer access, service tasks) named.
+- **N6** · Customer access: start row and pointer to recharge-to-isp-renewal for the other moves; Connection copy
+  start row.
+- **Snapshot difference:** the folder said a swap clears Carry fee, citing the older direct-swap handler. In the
+  2026-10-08 snapshot the swap goes through the saga, which zeroes accrual and leaves the value
+  (service-task-to-resolution's ISS-SERVICE-24). Fixed in Carry fee "Stays in step by".
+- **For the orchestrator:** booking-to-install's ISS-BOOKING-09 (Critical: one Netbox installed at a second home)
+  reaches step 1 here: the pickup follows the first connection. The lint lets this folder cite only its own
+  register's ids, so it is not a design hazard here; decide whether to mirror it as an NBREC entry.

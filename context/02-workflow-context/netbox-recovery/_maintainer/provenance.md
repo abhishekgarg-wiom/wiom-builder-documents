@@ -512,3 +512,19 @@ Owner review asked for a front-end view (who does what on which interface) and a
 Orchestrator spot-checks against code, all held: REASSIGNED is a custody value; the badge is stored; PROOF_SUBMITTED is defined but never stored; Customer Access Entitlement OS's state values; the slot service's status values; Wiom Hub's Pickup Tickets wiring; Connection Lifecycle OS ignores custody reconfirmed with no connection.
 
 Proposed terms: "slot service" and "legacy task service" as system names (no System Terminology entry).
+
+## Cross-folder pass, 2026-10-09 (orchestrator)
+
+Three sibling folders were built on 2026-10-08 (`service-task-to-resolution`, `booking-to-install`,
+`recharge-to-isp-renewal`). A cross-folder checker compared all four (run folder
+`context/_maintainer/runs/2026-10-08-three-workflows/leads/cross-folder-checker.md`): 2 major and 6 minor leads for this
+folder. A fresh Opus author fixed all 8 against the **2026-10-08 snapshot** (csp-os-yaml main@15ca74fcf and the run's
+other repos; newer than this folder's original refs), so the changed rows now rest on that snapshot:
+- core §8 split into swap, restore and shifting rows; the hand-offs name the new folders;
+- Netbox custody gains the swap-commit transitions (old Netbox DEPLOYED → RETRIEVAL_PENDING; new IDLE or CUSTODIED →
+  DEPLOYED) and DEPLOYED → DEPLOYED; Connection gains the warehouse-return and custody-reconfirmed deactivation moves;
+  Customer access gains its start row;
+- the newer snapshot contradicted one claim: a swap zeroes the carry fee's accrual but leaves its value (Carry fee
+  "Stays in step by" corrected).
+Not re-tested. The rest of the folder still rests on its original refs; a refresh against the new snapshot is logged in
+the next steps.
