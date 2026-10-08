@@ -483,3 +483,238 @@ clocks; steps 5, 6 (router), 3 (upstream), 7 (extra: stalls beyond the deadline)
 for P1); terminology file (badge names); global files listed at the top.
 
 ---
+
+## P3 · Technician: the customer says they paid, my screen still waits
+
+### Router and reading
+
+Row used (core §5): "Customer paid on install day but the Technician's screen still waits" → Technician, Install
+deposit, Booking payment status, step 6. Upstream step: 5. Also checked "Wrong deposit or install-day amount shown or
+charged" → steps 6, 1, because the reporter names a ₹300 amount.
+
+Read: actions §Technician (all rows), §Customer ("pay the booking fee", "pay the deposit or install-day payment"),
+§CSP owner ("decline or report it cannot be done"); lifecycles: Install deposit, Install task, Booking payment status,
+Booking status, Install badge, Measures and clocks; steps 6 (router), 5 (upstream), 1 (group money).
+Extra step opened: **step 8**, because the only ways out of the wait are a CSP failure report or the install
+deadline, and step 8 says what each does to the connection and the customer's money.
+
+### Q1 · Where does it live?
+
+- **Step 6**, between `Customer app: pay the deposit or install-day payment` and `Technician's app: wait for the
+  customer's payment` (step 6 §2 diagram; actions §Technician, §Customer).
+- **Records:** Install task: FEE_COLLECTION_PENDING and Install deposit: PENDING (TAS), which the Technician's app polls
+  every 10 seconds with no limit; Booking payment status (booking service), which should move BOOKING_AMOUNT_VERIFIED →
+  INSTALLATION_PAYMENT_RECEIVED and send TAS the fee-paid message (lifecycles, Install deposit; Booking payment status).
+- **The chain that must complete:** customer app → payment system → booking service (records) → TAS (fee-paid,
+  matched only to a PENDING_INSTALL connection) → Install deposit: PENDING → PAID, Install task: FEE_COLLECTION_PENDING
+  → INSTALLATION_IN_PROGRESS_POST_FEE → the Technician's screen moves (step 6 §2).
+
+### Q2 · Why does it happen?
+
+The folder gives several ways the customer can hold a "paid" message while TAS still reads PENDING. It does not say
+which is common:
+
+1. **The customer's "success" is not the booking's record.** The customer app takes success from the payment system's
+   check and never re-reads the booking; it shows "failed" when the result is unknown, with "money comes back in 4 to 7
+   days" (actions §Customer, booking-fee and deposit rows). A pending or authorising payment, or a bank message, can
+   look like "paid" to the customer.
+2. **One-way messages, sent once, failures only logged.** Payment system → booking service → TAS each send once and
+   nothing reconciles (core §7.2; step 2 §3 "One send" describes the same pattern). If any hop fails, TAS never hears.
+3. **The fee-paid message is dropped** when the connection is not PENDING_INSTALL; "a payment made before the CSP's
+   first action never reaches TAS, so the screen waits on a paid customer" (actions §Technician "wait for the
+   customer's payment"; lifecycles, Install deposit "Stays in step by").
+4. **The wrong thing was paid, or the payment is recorded nowhere.** The Technician's ₹300 is app copy "whatever the
+   customer's group" (actions §Technician; step 6 §3). The pay-at-install groups owe their first plan, not a deposit;
+   the plan-at-booking group owes nothing; the code default sends every new booking to a pay-at-install family
+   (step 1 §3). A deposit paid by a zero-deposit group is "taken and recorded nowhere" (ISS-BOOKING-11). A third
+   zero-deposit group would wait at FEE_COLLECTION_PENDING forever (step 6 §2 branches). The customer's amount is the
+   phone's copy, 0 when missing (actions §Customer).
+
+**The Technician's options, as the folder has them:** the Technician's app offers no decline, failure report, cancel
+or escape (actions §Technician intro). Setup steps are refused until Install deposit reads PAID (step 6 §3), so
+"carry on anyway" is not possible inside the system. Only the CSP can report failure, until the deposit reads PAID
+(actions §CSP owner); that reroutes the connection to another CSP (step 8 §2). Otherwise the 72-hour install deadline
+cancels the task, because the connection-info step cannot come before payment (step 6 §2 branches). Wiom Hub has no
+tool to mark a payment or move a task (actions §Wiom Ops user). After two hours the CSP's card turns URGENT
+(step 6 §3). Nobody is told anything specific.
+
+So the reporter's beliefs check out: the screen can wait forever on a paid customer, and there is nobody the
+Technician can usefully call. The ₹300 they quoted to the customer may itself be wrong for this customer's group.
+
+### Q3 · What can change, and what can't?
+
+- **Hard limits:** the CSP and its Technician do not collect payment (company context §7; CSP persona §6.5). No
+  option may let the Technician take cash or "carry on and settle later". Moving the payment earlier (option A) must
+  pass **cash-flow fit**, the leading test (company context §5).
+- **Customer principles:** **C1 one fact, one owner** — the payment system owns whether money moved, the booking
+  service records it, TAS reads it; today TAS waits for a push instead of asking the owner. **P7 value is never
+  silently absorbed** — a captured payment recorded nowhere is exactly this failure.
+- **CSP gate:** test 4 and **S1 never left looking small** are failing in front of the customer right now; **E2 no
+  panic** (fail small and calmly). §11.4: a fix that needs a support agent to judge each case is a wrong rule. CSP
+  persona: he "will not wait without feedback" and "will not call support to confirm routine money movement". P8 says
+  CSPs do not see payment data; a yes/no "the payment for this install is in" is about their own work and is already
+  shown today ("payment detected" card), so it stays within P8.
+
+### Q4 · What else moves if I change it?
+
+Install deposit and Install task (TAS); Booking payment status (account creation needs INSTALLATION_PAYMENT_RECEIVED
+exactly; lifecycles, Booking status row 104); the deposit amount copied to the customer backend at account creation,
+which `netbox-recovery` later refunds (step 6 §3; core §8); IVR calls cancelled on a payment (lifecycles, Booking
+payment status); for pay-at-install groups the first plan, handed to `recharge-to-isp-renewal` (step 6 §2). Shared
+workflow: `install-security-fee-payment` (core §8). An earlier task's PAID carries over to a rerouted task
+(lifecycles, Install deposit NOT_APPLICABLE → PAID), but only if TAS ever heard of it. Other cross-workflow effects
+unchecked.
+
+### Q5 · What's already broken or unknown nearby?
+
+Step 6 §6 and step 1 §6: **ISS-BOOKING-01** (a capture-installation-payment message overwrites the whole booking with a
+blank record — must not be reused), **ISS-BOOKING-04** (purpose, amount and group come from the app — must not be
+trusted), **ISS-BOOKING-11** (zero-deposit deposit recorded nowhere), **ISS-BOOKING-03** (payment status writes have no
+guard and overwrite refund statuses), **ISS-BOOKING-21** (deposit refunds recorded but not sent; step 8 §6), and
+**ISS-BOOKING-10** (a silently ignored bind, next step). Unknowns: how often customers pay before the Technician
+arrives and lose it (step 6 §7); what the payment system checks and whether it refuses duplicates (core §9).
+
+### Q10 · Is this the right place to intervene?
+
+The symptom is the waiting screen, but the cause is upstream: a payment's truth reaches TAS only by a chain of one-way
+pushes with no reconciliation (core §7.2), and the customer app declares success from a different source than the one
+TAS waits on. A step can be removed: the doorstep payment wait disappears if the install-day payment is collected
+before the visit, as the plan-at-booking group already does (TAS stamps PAID at task creation and the Aadhaar step goes
+straight through; step 6 §2 branches). A different place: the customer app, where the wrong amount or wrong payment
+type starts. Lens: **information flows** (TAS cannot see what the payment system knows) and **rules** (the gate waits
+on a push, with no limit and no exit).
+
+### Options
+
+| # | Option | Where | What changes |
+|---|---|---|---|
+| A | **Take the install-day payment before the visit** (removes the doorstep wait) | Steps 5–6, group rules | The deposit or first plan is paid once a Technician is named; TAS reads PAID at arrival as it does for the plan-at-booking group. Strains cash-flow fit (money earlier, before a Technician is seen), raises refund exposure where deposit refunds are not sent (ISS-BOOKING-21), and conflicts with the first-time buyer's fear of "money due before anyone came" (customer persona §4). |
+| B | **Ask the owner, don't wait for the push** | Step 6 gate: TAS ↔ booking service ↔ payment system | While the task is at FEE_COLLECTION_PENDING, TAS asks the booking service, and the booking service asks the payment system, whether an install-day payment for this booking was captured. A captured, matched payment is recorded once and the fee-paid move runs (idempotent). The Technician's screen shows a definite state instead of an endless wait. |
+| C | **Customer-side truth** (different place) | Customer app, booking service | The bill button appears only for groups that owe something, shows the server's amount and what it is for (deposit or first plan); "paid" is shown only once the booking records it; pending and failed are distinct. The Technician's app shows the same server amount and type, not a fixed ₹300. |
+| D | A Wiom Ops or CX "mark paid" tool | Wiom Hub | A person checks and releases. Manual, per case, needs judgement; fails CSP §11.4 and tradeoffs §9. Rejected. |
+| E | Let the Technician set up without payment and settle later | Step 6 rule | Breaks "money before setup" and invites cash collection (company context §7). Outside the model. Rejected. |
+
+### Recommendation: B, with C's amount and status fixes
+
+**What changes:**
+- *Information flow (B):* the wait screen becomes a check. When the Technician (or the customer) says it is paid,
+  and on a regular schedule while the task waits, TAS asks for the payment's truth from its owner via the booking
+  service. Outcomes are definite and in plain words: **"Payment received — continue"**; **"Payment still processing —
+  wait"** (with a limit, value to be set); **"No payment found — ask the customer to pay <amount> for <deposit / first
+  plan>"**; **"Payment taken but not matched — Wiom is resolving it; you may leave / continue on <rule>"**.
+- *Rule:* a captured payment that matches the booking and install purpose moves Booking payment status and Install
+  deposit exactly once, however many checks run. A captured payment that does not match (wrong purpose, zero-deposit
+  group) is never silently dropped: it is either matched to this booking under a stated rule or refunded, and recorded
+  either way (P7). Which of the two applies is a decision for a person, not the Technician.
+- *Rule:* the wait has an end. After the limit with no payment, the task leaves the doorstep cleanly (the CSP's
+  existing failure path, or a new "customer did not pay" outcome that does not count against the CSP). Which one is a
+  decision for a person, because it changes what is held against the CSP.
+- *Information (C):* the customer and the Technician see the same server amount and payment type; the customer app
+  says "paid" only once the booking records it.
+- *Money:* no new charge. The design adds a duty to match-or-refund captured payments that today vanish.
+- *Who does what:* the Technician waits on a visible state with a known end; nobody at Wiom handles the normal case.
+  Unmatched captures need an owner for the rule (unknown who), not a person per case.
+
+**Q7 · Cost and shifted burden.** Build: a status read from the booking service to the payment system (the payment
+system's code is not in the snapshot, so its query ability is unknown, core §9); an idempotent record and fee-paid move;
+Technician-app states; customer-app amount and status changes. Medium, and the payment system dependency is the risk.
+Running: a few extra reads per install. Burden removed from the Technician and the CSP (standing in front of the
+customer, re-visits) and from the customer (paying twice). Burden added: someone must own the rule for unmatched
+captures.
+
+**Q8 · Outside the normal case.**
+- Payment authorising or pending: show it and wait to the limit, then fall back to "no payment found".
+- Failed, but money taken (refund in 4–7 days): the customer pays again; the first capture must be refunded, not lost.
+- Double payment (customer retried): record one; refund the other under the match-or-refund rule.
+- Zero-deposit or plan-at-booking group paid a deposit (ISS-BOOKING-11): matched or refunded; the Technician should
+  never have been asked to collect it (C).
+- Payment made before the CSP's first action, dropped today: the check finds it and carries it over.
+- The connection is not PENDING_INSTALL when the check runs: the check records the payment but does not move the task;
+  the screen says why.
+- The customer shows a screenshot of a fake success: the system's truth rules, not the phone; the Technician is never
+  asked to judge it.
+- The Technician's phone is offline: the state is read when back online; no setup step is unlocked offline.
+- The customer refuses to pay: the wait ends at the limit and the task leaves the doorstep.
+- Left for people: owning the match-or-refund rule; reviewing captures the rule cannot place.
+
+**Q4 for the recommendation.** Moves Booking payment status and Install deposit and the Install task's fee step; the
+deposit amount on the customer backend record (and so `netbox-recovery`'s later refund); IVR call cancellation; the
+first plan for pay-at-install groups (`recharge-to-isp-renewal`). Touches `install-security-fee-payment`; cross-workflow
+effects otherwise unchecked.
+
+**Q5 · How it avoids leaning on known issues.** It does not reuse the capture-installation-payment handler
+(ISS-BOOKING-01). It takes amount, purpose and group from the server and the payment system, never the app
+(ISS-BOOKING-04). It writes payment status once, guarded, so a check cannot overwrite a refund status
+(ISS-BOOKING-03). It never treats a stored deposit refund as paid (ISS-BOOKING-21). It does not assume the next step's
+bind landed (ISS-BOOKING-10).
+
+### Q6 · How would we know it worked?
+
+- Time an install task spends at FEE_COLLECTION_PENDING (median and the long tail), before and after.
+- Install tasks that leave FEE_COLLECTION_PENDING by CANCELLED_BY_UPSTREAM or INSTALLATION_REPORTED_FAILED.
+- Captured install-day payments with no matching Booking payment status or Install deposit: PAID (should reach zero).
+- Customers with two captured install-day payments for one booking.
+- Refunds of unmatched captures completed.
+
+### Q9 · Known and assumed
+
+**Known (folder):** the screen polls with no limit; TAS waits for one push; the push is dropped in named cases; the
+customer app's "success" comes from a different source; ₹300 is fixed copy; the Technician has no exit.
+**Assumed:** that most "paid but waiting" cases are payments the payment system captured that never reached TAS.
+**The assumption that could overturn it:** if most cases are payments that never completed (pending screens, bank
+messages, or the customer paying the wrong item), B finds nothing to release and C (customer-side truth and correct
+amount) becomes the main fix. A second risk: if the payment system cannot be queried by transaction, B needs a
+different source of truth.
+
+Data queries (names to be confirmed):
+1. Install tasks that sat at FEE_COLLECTION_PENDING for more than 10 minutes in the last 60 days, joined to payment-system
+   transactions for the same booking with an install-day purpose, split by: captured and recorded on the booking;
+   captured and not recorded; pending; failed; none.
+2. Of "captured and recorded", how many have Install deposit still PENDING (fee-paid lost between the booking service
+   and TAS), and the connection's state at payment time.
+3. Captured deposit payments for zero-deposit and plan-at-booking groups (ISS-BOOKING-11), and whether any were refunded.
+4. Payments captured before the CSP's first action (before Allocation: ACCEPTED), and whether they ever reached TAS.
+5. Bookings with two or more captured install-day payments.
+6. Exits from FEE_COLLECTION_PENDING by target state, by booking group.
+
+### Questions for a person; what implementation must confirm
+
+- Person: for a captured payment that does not match (wrong type, zero-deposit group), match or refund? How long may a
+  Technician wait before the task leaves the doorstep, and does that exit count against the CSP? Is collecting before
+  the visit (A) acceptable under cash-flow fit for any group?
+- Implementation: whether the payment system can be asked for a booking's transactions; why the fee-paid message is
+  dropped today (connection state, routing key, purpose); whether the Technician's app can show more than the polling
+  state; whether deposit and installation payments use the same handler.
+
+### FACTS RELIED ON
+
+- The Technician's app polls the CSP side every 10 seconds, no limit, until Install deposit: PAID; the "₹300 security
+  fee" card is app copy; a payment before the CSP's first action never reaches TAS — actions §Technician "wait for the
+  customer's payment".
+- The Technician's app has no decline, failure report, cancel or reassignment — actions §Technician intro.
+- The customer app takes success from the payment system and never re-reads the booking; shows failed when unknown;
+  the deposit amount is the phone's copy, 0 when missing — actions §Customer.
+- The fee-paid message is matched only to a PENDING_INSTALL connection; Install deposit can disagree with Booking
+  payment status — lifecycles, Install task (FEE_COLLECTION_PENDING row), Install deposit.
+- One-way messages sent once, failures only logged, nothing reconciles — core §7.2.
+- Setup steps are refused until Install deposit reads PAID; failure reports refused once paid — step 6 §3.
+- Groups and what each pays on install day; code default sends new bookings to a pay-at-install family — step 1 §3;
+  step 6 §2 branches.
+- Plan-at-booking group: TAS stamps PAID at task creation; Aadhaar goes straight on — lifecycles, Install deposit;
+  step 6 §2.
+- A zero-deposit group's deposit payment is refused and recorded nowhere (ISS-BOOKING-11) — lifecycles, Booking payment
+  status; actions §Customer.
+- Account creation requires Booking payment status: INSTALLATION_PAYMENT_RECEIVED exactly — lifecycles, Booking status.
+- Unpaid: the CSP can report failure until payment lands, otherwise the 72-hour install deadline cancels — step 6 §2
+  branches; lifecycles, Measures and clocks.
+- A CSP failure reroutes the connection; the fourth failure ends the booking — step 8 §2; lifecycles, Measures and clocks.
+- Badge URGENT two hours after arrival with the fee unpaid — step 6 §3.
+- Wiom Hub cannot move a booking or task — actions §Wiom Ops user.
+- Deposit copied to the customer backend at account creation, refunded later by `netbox-recovery` — step 6 §3; core §8.
+- Hazards ISS-BOOKING-01, -03, -04, -10, -11, -21 — step 1 §6; step 6 §6; step 8 §6.
+
+### Files read for P3
+
+Core (all); actions §Technician, §Customer, §CSP owner, §Wiom Ops user; lifecycles §Install deposit, §Install task,
+§Booking payment status, §Booking status, §Install badge, §Measures and clocks; steps 6 (router), 5 (upstream), 1
+(router row on amounts), 8 (extra: the exits from the wait); global files listed at the top.
