@@ -53,9 +53,9 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 | 1e Challenge | done; folded into `PROPOSAL.md` ("What the challenge changed") | aec154e3f83ae8ff8 | `diagnosis/CHALLENGE.md` | (this commit) |
 | 2 Owner checkpoint | done: proposal approved; Sonnet pointer rows; booking split in two | owner | rulings table | (this commit) |
 | 3 Skill changes | done: S12–S35 applied; consistency review (29 leads) fixed as S36 | orchestrator; reviewer aa76b1f24bd87680f | `skill-improvements.md`, `skill-review.md` | ccef98d, 304fa6a, d991fe1 |
-| 4.1 Interface inventory | running: 15 Sonnet readers (booking 6, recharge 7, service control 2) in two batches | prompts `prompts/reader-*.md` (from `tools/fill_reader.py`) | `<folder>/_maintainer/interfaces/*.md`; control in `interfaces/control-service/` | |
-| 4 booking-fee-to-address (split from booking-to-install) | pending | | | |
-| 4 address-to-install (split from booking-to-install) | pending | | | |
+| 4.1 Interface inventory | booking done (8 files, 101 rows; 3 follow-up readers); recharge waiting on its customer-app reader (7 of 8 files, 44 rows); service control done | 20 Sonnet readers so far | `<folder>/_maintainer/interfaces/*.md`; `interfaces/control-service/` (comparison running) | 957dd0d, 18f74e2 |
+| 4 booking-fee-to-address (split from booking-to-install) | AUTHORING (split) | aec9e380523edbf49 | `prompts/author-booking-fee-to-address.md` | |
+| 4 address-to-install (split from booking-to-install) | AUTHORING (split) | a66ec9cf98d23b524 | `prompts/author-address-to-install.md` | |
 | 4 recharge-to-isp-renewal rerun | pending | | | |
 | 5 Review | pending | | | |
 
@@ -63,6 +63,7 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 
 | When | Event |
 |---|---|
+| 2026-10-10 | Booking inventory complete; the two split authors launched (baseline git status clean). Lint fixed to read every row layout (S38). Recharge waits on its customer-app reader; control comparison running. |
 | 2026-10-09 | Phase 3 done (S12–S36). Phase 4: candidate lists written (booking 125, recharge 148, service control 122 with `--min-hits 2`); 15 reader prompts; first batch of 12 launched. |
 | 2026-10-09 | Phase 2 done: owner approved PROPOSAL.md as written, Sonnet pointer-row surface readers, and split booking at the address input / connection request into `booking-fee-to-address` and `address-to-install`; the first owns the booking fee refund. |
 | 2026-10-09 | 1e: challenger's 9 points folded in: authoring discipline ranked first (65% of leads were in code already read); fix reviewer dropped for orchestrator both-sides re-reads; surface readers become Sonnet pointer rows; merges; rerun gains a service control, the cross-folder check, double grading and inventory tagging. Phase 2: presented to the owner. |
@@ -75,8 +76,8 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 
 ## Next action
 
-Phase 4.1: wait for the interface readers (booking 6, recharge 7, service control 2; launch the remaining three when
-the first batch frees slots; at most 12 agents at once). On each reply: the file exists, every candidate has a row
-or a "Not this workflow" line, "Not read" is empty (else relaunch). Then 4.2: split authors for
-`booking-fee-to-address` and `address-to-install` and a revise author for `recharge-to-isp-renewal`. If interrupted:
-relaunch any reader whose file is missing with "Read <run>/prompts/reader-<slug>-<interface>.md and follow it."
+Phase 4.2: (a) when the recharge customer-app reader reports, launch the recharge revise author
+(`prompts/author-recharge-to-isp-renewal.md`, same pointer prompt form as the booking authors). (b) On each author's
+reply: scope check against `before-authors` baseline (only its folder), lint 0, every staging row in exactly one new
+folder (booking), spot-check one state list and every changed critical claim. (c) Then the checkers (4.3). If
+interrupted: a missing author pass is relaunched fresh from its prompt file; it continues from the files it saved.
