@@ -127,8 +127,12 @@ with another workflow. The skill now makes authors and checkers read label files
 `skill-improvements.md`, all applied 2026-10-09).
 
 **Still to do:**
-1. The owner reviews PR #68 and answers the run's open questions (`owner-questions.md` Q5–Q20). Q20: run a fourth
-   test round for `recharge-to-isp-renewal` (the rubric's maximum), or accept it as not passed.
+1. The owner reviews PR #68. Scope rulings of 2026-10-09: booking hands the install payout off at its trigger
+   (verification and release are earnings' work); after-install questions split by subject; each folder owns the
+   refunds of its own money; the Wiom Ops team reviews ISP renewal proofs and the Wiom CX team handles refunds; for
+   zero-deposit groups other than J2 the whole booking payment is the booking fee. Q20 ruled: diagnose the agents'
+   sessions, evolve the skill, then one revise pass and one round for booking and recharge (run
+   `runs/2026-10-09-skill-evolution/`).
 2. A re-test round for `booking-to-install` and `recharge-to-isp-renewal` would show whether the final app sweeps
    worked. Booking has used all four rounds; a further round is the owner's call.
 
@@ -271,7 +275,8 @@ extension**, the service-failure compensation); the install's happy code check i
 service task moved to the PLATFORM executor is UNKNOWN. Further changes the run found (G1–G8 in the run's
 `updates-for-other-context.md`): name the system behind the CSP app's `isp/api/*` calls, `payment-old-service`,
 `ticket-service-java` and "CVS"; the chat intent classifier is live, not dormant; "first ping" and the two "grace"
-periods don't match code. Open questions: `owner-questions.md` Q5–Q19.
+periods don't match code. All open terminology questions are now in `TERMINOLOGY-REVIEW.md`, to be reviewed together; rulings then go
+into the global or folder terminology files.
 
 Also settled, no global change needed: the warehouse return type "RA" is written "third party"; the code's
 "customer return" recovery method is written "self-drop".
