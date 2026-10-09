@@ -229,18 +229,18 @@ Plan rows, the ISP renewal window and the customer entitlement end have no statu
 
 ## 8. Hand-offs with other workflows
 
-netbox-recovery and service-task-to-resolution have folders; booking-fee-to-address and address-to-install are being
-written now (they replace booking-to-install); earnings and the others have none yet.
+netbox-recovery, service-task-to-resolution, booking-fee-to-address and address-to-install (the last two replace
+booking-to-install) have folders; earnings and the others have none yet.
 
 | Direction | Other workflow | What crosses | Record and owner | Step |
 |---|---|---|---|---|
 | In | address-to-install (`install-task-lifecycle`, `install-execution-wizard`) | The first plan request at the speed test; the Handshake that activates the connection; the install verification request; the install card that shows the proof state; the first recharge chosen and paid during the install on the pay-at-install booking groups | Plan rows (customer backend); Connection (Connection Lifecycle OS); Install verification (recharge automation) | 1 |
-| In | booking-fee-to-address (`customer-acquisition-booking`) | The booking group and plan that pick the first plan; a booking offer's reward, redeemed after install | Booking (booking service); Reward (customer offer service) | 1 |
+| In | booking-fee-to-address (`customer-acquisition-booking`) | The booking group and plan that pick the first plan; a booking offer's reward, redeemed after install; the booking's payment transaction, which grouped bookings' first plan carries, so a plan refund here can refund money a booking cancel there already refunded (ISS-RECHARGE-69, ISS-BOOKING-22) | Booking (booking service); Reward (customer offer service); Recharge refund request (customer backend) | 1, 2 |
 | Out | earnings (no folder; `installation-payout-credit`, `bonus-qualification-window`, `earnings-cycle-payout`, `csp-wallet-withdrawal`) | The install payout's verification and release; each ISP renewal payout credit; prepaid month credits; their count towards the Bonus | Payout entries and Prepaid month credit (Compensation OS); wallet (Payment Settlement OS) | 1, 8 |
 | Out | netbox-recovery (`netbox-recovery`) | The day-15 lapse check starts a pickup; a recharge rescues it; every plan closes the deposit order; a recharge closes the legacy pickup records | Connection; Netbox custody; Customer security deposit order; legacy pickup record | 2, 4, 5 |
 | In | netbox-recovery (`netbox-recovery`) | A rescue that lands PAUSED moves Customer access to CAEO_STATE_BLOCKED_BY_SUPPLY and opens a reactive supply obligation, which is ISP renewal work for the CSP | Customer access; Supply obligation (Customer Access Entitlement OS) | 4, 6 |
 | Shared | service-task-to-resolution (`restore-flow`) | After install, internet problems go there and plan and recharge questions come here; a connection paused for a missed ISP renewal looks like a supply fault to a customer who calls | Connection; Customer access | 8 |
-| In | service-task-to-resolution (`restore-flow`) | The chat's plan-expired gate sends a customer who raises a problem to recharge; a recharge-expired service task is closed directly and kept out of CSP scoring | Service task (Support Resolution OS) | 2, 5 |
+| In | service-task-to-resolution (`restore-flow`) | The chat's plan-expired gate sends a customer who raises a problem to recharge; a recharge-expired service task can be closed directly and kept out of CSP scoring, but no live app sends that close | Service task (Support Resolution OS) | 2, 5 |
 | In | `csp-exit-journey`, `platform-initiated-exit`, `enforcement-standing-ladder` | Nothing: exit and enforcement are meant to stop new ISP renewal tasks, but their subscriptions are never registered, so exiting and suspended CSPs still get tasks; open ones stay | ISP renewal task (TAS) | 6 |
 | Shared | `threshold-attention-ladder`, `bell-inbox`, `attention-ack` | The badge ladder never moves for this family; bell items never arrive; card acknowledgements | ISP renewal task badge (TAS) | 6 |
 | Shared | `pathshala-agreement-onboarding`; PayG plan migration (no slug) | PayG consent; migration coupons and the free-trial carousel; migrated customers' messages | Plan rows and coupons (customer backend) | 2 |

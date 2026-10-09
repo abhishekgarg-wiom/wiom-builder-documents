@@ -127,6 +127,8 @@ Business branches:
 
 - ISS-RECHARGE-33 · the timeline executor's route checks no caller, so a lapse check can be fired early · must not add
   money or pickups to timeline events without a caller check.
+- ISS-RECHARGE-39 · Connection Lifecycle OS stores every lapse as the customer's own request, and the rescue and
+  staff-cancel gates trust that reason (netbox-recovery's ISS-NBREC-81) · must not widen rescue or cancel rules on it.
 - ISS-RECHARGE-09 · the expiry poll route needs no token · must not rely on its cadence or its caller.
 
 ## 7. Unknowns

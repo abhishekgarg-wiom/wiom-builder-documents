@@ -378,3 +378,9 @@ below were opened by the author unless marked "(notes)".
 - Migration: `csp-tas-service/.../customer_migration/application/impl/CustomerMigrationServiceImpl.java:206-301`; receivers `csp-connection-lifecycle-service/.../api/ConnectionMigrationController.java:24-26`, `csp-customer-access-service/.../api/CustomerAccessMigrationController.java:14-18`; bulk window import referenced only in `csp-rv-service/.../api/RechargeWebhookController.java` (search).
 - Dominance read at seed: `csp-rv-service/.../application/impl/RechargeValidationServiceImpl.java:177-198`.
 - Photo reading: `csp-recharge-automation-service/.../verification/domain/enums/AiReadStatus.java`; writers `.../application/VerificationReviewService.java:562-596,622-669`; `.../application/AiReadOrchestrator.java:58-110`; switch `application.yml:118-119`, `application-prod.yml:37`; migration `V10__add_ai_read_columns.sql`.
+
+## Cross-folder fix pass (2026-10-10)
+
+- First plan on the booking transaction (ISS-69): `booking-service-java/src/main/java/com/wiom/service/impl/CreatePlanService.java:309-332`; `customer-java/src/main/java/com/wiom/service/impl/InternetActivationService.java:167-218`; refund paths `customer-java/.../PlanRefundService.java:230-275,541-615`; Plan & Billing hides the oldest row `wiom-hub/.../PlanAndBilling.tsx:800-828`; booking-fee-to-address ISS-BOOKING-22.
+- Lapse reason trusted by gates (ISS-39): `csp-connection-lifecycle-service/.../application/impl/InboundEventProcessingServiceImpl.java:703-732`; `.../application/impl/ConnectionRescueServiceImpl.java:51-56`.
+- Direct close of a recharge-expired restore task has no live sender: `csp-tas-service/.../restore/domain/model/CandidateAction.java:8-20`, `AllowedActionsResolver.java:46-65`; the CSP app's restore resolve calls system verification `wiom-csp-app/feature/home/.../drilldowns/restore/RestoreViewModel.kt:196-215`.

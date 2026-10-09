@@ -105,14 +105,14 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Status:** confirmed · **Step:** 01, 08
 - **Symptom:** A CSP with a negative correction balance receives the full install payout or ISP renewal payout, and the debt shrinks by the same amount.
 - **Cause:** Compensation OS works out a net amount (base less the debt it covers) and moves the correction balance up by that deduction, but writes the ledger credit and the payout-credit event with the full base amount; the net amount is never used.
-- **Effect:** money paid wrongly twice over: the debt is cleared without being collected, and the full payout lands. Corrections meant to claw back wrong payouts (ISS-RECHARGE-01, ISS-RECHARGE-02, ISS-RECHARGE-07) are silently forgiven by the CSP's next confirmation. The install payout runs through the same handler (earnings' money; booking-to-install recorded it too).
+- **Effect:** money paid wrongly twice over: the debt is cleared without being collected, and the full payout lands. Corrections meant to claw back wrong payouts (ISS-RECHARGE-01, ISS-RECHARGE-02, ISS-RECHARGE-07) are silently forgiven by the CSP's next confirmation. The install payout runs through the same handler (earnings' money). The old booking id ISS-BOOKING-16 is retired into this one; address-to-install cites ISS-RECHARGE-48.
 - **Risk to a solution:** must not rely on correction balances to recover wrong ISP renewal or install payouts, or route more money through confirmations, until the credit uses the net amount.
 
 ### ISS-RECHARGE-12 · Customer access starts blocked with no entitlement, because the first plan's confirmation arrives before the record exists · Critical
 - **Status:** confirmed in code (ordering); what the block does to the customer's internet is UNKNOWN · **Step:** 01
 - **Symptom:** A newly installed customer with a free or paid first plan reads CAEO_STATE_BLOCKED with no customer entitlement end.
 - **Cause:** the first plan is activated at the install's speed-test step; the customer backend publishes *recharge paid*, the bridge service forwards it and Customer Recharge Validator sends *recharge confirmed* for the customer's newest connection whatever its state. Customer Access Entitlement OS drops it when no record exists, and creates the record only at the first connection activation, after the Handshake, as CAEO_STATE_BLOCKED with no customer entitlement.
-- **Effect:** a corrupted record: Customer access contradicts the customer's plan until a later paid recharge. No proactive supply obligation can open (it needs a customer entitlement end after the window end) and no reactive one on a pause, so the CSP gets no ISP renewal task for a paying customer. booking-to-install recorded the same defect (its ISS-BOOKING-54); the ordering sits at the hand-off from address-to-install.
+- **Effect:** a corrupted record: Customer access contradicts the customer's plan until a later paid recharge. No proactive supply obligation can open (it needs a customer entitlement end after the window end) and no reactive one on a pause, so the CSP gets no ISP renewal task for a paying customer. The old booking id ISS-BOOKING-54 is retired into this one; address-to-install cites ISS-RECHARGE-12, and the ordering sits at the hand-off from it.
 - **Risk to a solution:** must not rely on the first plan opening Customer access, or on CAEO_STATE_BLOCKED meaning the customer has no entitlement.
 
 ### ISS-RECHARGE-54 · A portal run that renewed nothing is recorded as a success and paid · Critical
@@ -156,6 +156,20 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Cause:** approval sends one refund message to the legacy payment service and changes no plan row; the refund-started reply it asks for has no handler in the customer backend; Customer Recharge Validator's payment-reversed route has no caller.
 - **Effect:** money paid wrongly: the customer gets the money back and keeps the refunded days, and the CSP platform keeps asking the CSP for, and paying, ISP renewals on those days.
 - **Risk to a solution:** must not assume a refund ends the plan or unwinds the CSP side; a refund design must end or shorten the plan and tell the CSP platform.
+
+### ISS-RECHARGE-39 · The day-15 lapse check is recorded as the customer's own request · Critical
+- **Status:** confirmed · **Step:** 05
+- **Symptom:** Connection Lifecycle OS stores a lapse as a customer deactivation request from the customer app.
+- **Cause:** the customer backend sends that reason and source for every lapse; a recharge in the customer backend never cancels the deactivation, so a rescue depends on the CSP platform chain.
+- **Effect:** a corrupted record the gates trust: Connection Lifecycle OS stores the reason as a customer request (it also hard-codes that reason itself), so nonpayment passes the rescue and staff-cancel gates with no time limit and reads as a customer leaving; any recharge-chain loss (ISS-RECHARGE-13, ISS-RECHARGE-21) leaves a pickup running for a paying customer. netbox-recovery records the same defect as ISS-NBREC-81 (Critical); the fix needs both services.
+- **Risk to a solution:** must not widen rescue rules on the stored reason.
+
+### ISS-RECHARGE-69 · A plan refund can refund the booking payment a booking cancel already refunded · Critical
+- **Status:** confirmed in code; what the legacy payment service does with a second refund of one transaction is UNKNOWN · **Step:** 02
+- **Symptom:** For grouped bookings, the Wiom CX team's refund of the first plan refunds part or all of the booking payment.
+- **Cause:** the booking service activates the first plan with the booking's payment transaction (nothing paid on the plan), so the plan rows carry that transaction. A plan refund for the active plan (the customer search page's "Customer Refund") or by that transaction looks up its paid amount from the payment record (the booking payment), works out a share, and sends a refund message on that transaction. Its duplicate check reads only the plan refund table, never the booking service's refunds. Plan & Billing hides the refund button on the oldest bill row, which it treats as the booking; the search page has no such guard.
+- **Effect:** money paid twice: a booking cancel (booking-fee-to-address, ISS-BOOKING-22) and a plan refund can both refund the booking transaction; the plan refund also prices the first plan's days from the booking payment.
+- **Risk to a solution:** a plan-refund or dispute design must not refund a transaction it does not own; it must check the booking service's refunds and refund only what the plan was paid.
 
 ## High
 
@@ -256,13 +270,6 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Cause:** the activation code builds a PAID value but never saves it; the reminder chain writes only the downgrades.
 - **Effect:** any reader of the stored field (the customer state view, Wiom Hub) sees a paying customer as overdue.
 - **Risk to a solution:** must not read Customer status for payment standing; compute it from plan dates.
-
-### ISS-RECHARGE-39 · The day-15 lapse check is recorded as the customer's own request · High
-- **Status:** confirmed · **Step:** 05
-- **Symptom:** Connection Lifecycle OS stores a lapse as a customer deactivation request from the customer app.
-- **Cause:** the customer backend sends that reason and source for every lapse; a recharge in the customer backend never cancels the deactivation, so a rescue depends on the CSP platform chain.
-- **Effect:** lapses stay rescuable with no time limit, and any recharge-chain loss (ISS-RECHARGE-13, ISS-RECHARGE-21) leaves a pickup running for a paying customer.
-- **Risk to a solution:** must not widen rescue rules on the stored reason.
 
 ### ISS-RECHARGE-49 · Exit and enforcement never stop new ISP renewal tasks · High
 - **Status:** confirmed in code · **Step:** 06
