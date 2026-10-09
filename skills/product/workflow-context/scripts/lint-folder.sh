@@ -15,6 +15,7 @@
 #
 # Output: one tagged line per finding.
 #   Errors (exit 1 if any):  LAYOUT: CODEREF: TERM: ABBREV: IDENT: STATE: SWITCH: HEADING: DIAGRAM: HAZARD: DUPLICATE: LINK: LABEL:
+#                            INVENTORY: (every _maintainer/interfaces/ row ended) ONEHOME: (a core ₹ figure has a home elsewhere)
 #   Review (an agent or a person decides): SIZE: PASSIVE: LONGWORD: ABSOLUTE: FIXED:
 # STATE checks `Lifecycle: STATE` and `Lifecycle: FROM → TO` references and any UPPER_SNAKE word; it does not
 # check `Interface: action` references.
@@ -289,6 +290,45 @@ for f in files:
                 elif sev[iid] != 'Critical': out('HAZARD', f, i, f'{iid} is {sev[iid]} in the register; only Critical issues belong in the folder')
             elif iid not in sibling_sev: out('HAZARD', f, i, f'{iid} is not in any sibling folder\'s issues register')
             elif sibling_sev[iid] != 'Critical': out('HAZARD', f, i, f'{iid} is {sibling_sev[iid]} in its folder\'s register; only Critical issues belong in a folder')
+
+# ---------- INVENTORY: every interface inventory row ends as an action row or "not design-level: <reason>"
+invdir = os.path.join(folder, '_maintainer', 'interfaces')
+if os.path.isdir(invdir):
+    act_txt = open(actions, encoding='utf-8').read() if os.path.exists(actions) else ''
+    for inv in sorted(glob.glob(os.path.join(invdir, '*.md'))):
+        hdr = None
+        for i, l in enumerate(open(inv, encoding='utf-8'), 1):
+            if not l.startswith('|'):
+                hdr = None; continue
+            cells = [c.strip() for c in l.strip().strip('|').split('|')]
+            if hdr is None:
+                hdr = [c.lower() for c in cells]; continue
+            if set(l.strip()) <= set('|-: '): continue
+            if 'ends as' not in hdr: continue
+            k = hdr.index('ends as')
+            v = cells[k].strip('`* ') if len(cells) > k else ''
+            if not v:
+                if not partial: out('INVENTORY', inv, i, 'row not ended: write "action: <Interface: action>" or "not design-level: <reason>"')
+            elif v.lower().startswith('not design-level'):
+                if len(v.split(':', 1)[-1].strip()) < 3: out('INVENTORY', inv, i, 'give the reason after "not design-level:"')
+            elif v.lower().startswith('action:'):
+                for ref in re.split(r';\s*action:\s*', v.split(':', 1)[1]):
+                    ref = ref.strip().strip('`')
+                    if ref and ref not in act_txt: out('INVENTORY', inv, i, f'"{ref}" is not in 01-actions.md')
+            else:
+                out('INVENTORY', inv, i, 'Ends as must start "action:" or "not design-level:"')
+
+# ---------- ONEHOME: a rupee figure in the core must also be in the file that is its home (the core states no fact first)
+if os.path.exists(core):
+    others = ' '.join(open(f, encoding='utf-8').read() for f in files if f != core)
+    others = re.sub(r'\s+', '', others)
+    sec = ''
+    for i, l in prose_lines(core):
+        if l.startswith('## '): sec = l
+        if sec.startswith('## 8.'): continue   # hand-offs describe another workflow's side; their home is here
+        for m in re.finditer(r'₹\s?[\d,]+(?:\.\d+)?', l):
+            amt = re.sub(r'\s+', '', m.group(0)).rstrip(',')
+            if amt not in others: out('ONEHOME', core, i, f'{amt} is in the core but in no step, actions or lifecycles file: state it in its home first')
 
 # ---------- DUPLICATE: the same sentence (12+ words) in two files
 seen = {}

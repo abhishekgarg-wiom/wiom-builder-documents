@@ -53,7 +53,15 @@ A code word that means something else in this workflow, or two codes for one thi
 | Code word | What it means here | Write |
 |---|---|---|
 
-## 5. Proposed terms
+## 5. Owner-ruled terms
+
+Each term the owner has ruled on for this workflow, its one meaning, and where it must not be used. Check every use
+before you reply.
+
+| Term | Means | Never use it for |
+|---|---|---|
+
+## 6. Proposed terms
 
 Words that belong in a global terminology file, waiting for the owner. The author lists each in its reply too; the
 orchestrator records it in the run's provenance.

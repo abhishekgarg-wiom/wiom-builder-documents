@@ -9,8 +9,8 @@ the one home of the lead severities and the pass and stop rules.
 
 | Role | Model | Sees | Does |
 |---|---|---|---|
-| **Problem author** | Sonnet | The workflow's inventory profile, the global and solution context. **Never the folder.** | Writes three problem statements in the voice of whoever would raise them: what they see and fear, never how the system works inside, and no solution. The profile may describe specs rather than code, so it is a lead for topics, not a source of facts. Rotates the mix across rounds. |
-| **Solver** | Opus | `USING-WORKFLOW-CONTEXT.md`, the folder (not `_maintainer/`), the global files the guide maps, the interdependence context if it exists. **No code, no data.** | For each problem: answers all ten questions (Q1, Q2, Q4, Q10 from the folder; the rest from their named sources), proposes options and a recommendation, and lists every fact about current behaviour it relied on, with file and section. |
+| **Problem author** | Sonnet | The workflow's inventory profile, the global and solution context. **Never the folder.** | Writes the round's new problem statements in the voice of whoever would raise them: what they see and one worry, never how the system works inside, and no solution. The profile may describe specs rather than code, so it is a lead for topics, not a source of facts. Rotates the mix across rounds. |
+| **Solver** | Opus | `USING-WORKFLOW-CONTEXT.md`, the folder (not `_maintainer/`), sibling folders across the core's hand-offs (frozen at a commit for the round), the global files the guide names per question, the interdependence context if it exists. **No code, no data.** | For each problem: answers all ten questions (Q1, Q2, Q4, Q10 from the folder; the rest from their named sources), proposes options and a recommendation, and lists every fact about current behaviour it relied on, with file and section. |
 | **Grader** | Opus | The code snapshots, the folder, the solver's answers | Judges only what the **folder** contributed to Q1, Q2, Q4 and Q10. Reports leads, never fixes. |
 
 ## What the grader does
@@ -20,54 +20,61 @@ the one home of the lead severities and the pass and stop rules.
    - **folder fault:** the folder stated it wrongly, or left out a fact that code shows and that changes the
      design;
    - **solver fault:** the folder was right and the solver misread it (doesn't count);
-   - **not a gap:** the folder correctly marks it `UNKNOWN`;
-   - **out of scope:** the fact belongs to implementation (exceptions, failure handling, effort, field-level
-     detail) or to another workflow named in the core's hand-offs table (doesn't count).
+   - **not a gap:** the folder correctly marks it `UNKNOWN`. An inference ("most likely") against an UNKNOWN is not a
+     lead; only code that proves the contrary is;
+   - **sibling folder:** the fact belongs to another workflow named in the core's hand-offs table and that folder
+     holds it (doesn't count; if this folder's hand-off row is missing or wrong, that is a minor lead);
+   - **out of scope:** the fact belongs to implementation (exceptions, effort, field-level detail). Not out of
+     scope: a message that says what the system did or will do, what an actor is told on failure and who holds the
+     case after, and a race that drops or corrupts a record.
 
    Before calling something missing, search the folder for it and say what you searched.
 3. **Severity** for each folder fault:
 
    | Severity | Meaning |
    |---|---|
-   | critical | The folder misled the design on a fact that matters, or left out a design hazard (a trust or permission gap, money paid wrongly or twice, a corrupted record) |
-   | major | A fact that changes the design was missing or wrong |
+   | critical | The folder hides or misstates a **design hazard**: a trust or permission gap, money paid wrongly or twice, or a corrupted record |
+   | major | A fact that changes the design was missing or wrong, including a wrong fact the solver built on. **State the counterfactual:** "with the fact, the recommendation would be …". If it would be the same option (only cheaper, or partly built already), the lead is minor, marked "precedent missed". |
    | minor | Detail that changes no design, or a slip the design survives |
-
-4. **Score** Q1, Q2, Q4 and Q10 from 0–3 for what the folder enabled. This is diagnostic and doesn't decide the
-   pass:
-
-   | Score | Meaning |
-   |---|---|
-   | 3 | Everything needed, right |
-   | 2 | Small gaps |
-   | 1 | A design fact missing or wrong |
-   | 0 | Misled |
 
 ## What the grader reports
 
-For each folder fault, a **lead**:
+Per problem, a **facts-checked table**: each fact the solver relied on, marked Right, Partly or False, with the code
+location and the folder line that led to it. Then, for each folder fault, a **lead**:
 
-`question | file | section (or diagram) | what the folder says or lacks | what the code shows | code location | what
-you searched | severity | why it does or doesn't change the design`
+`question | file | section (or diagram) | what the folder says or lacks | what the code shows | code location (both
+sides of a boundary) | what you searched | severity | the counterfactual: what the recommendation would be with the
+fact`
 
 No replacement text. The author works out every fix from the code.
 
 ## Pass
 
-A round passes when:
+A **round** passes when:
 - there are **no critical leads and at most one major lead across the three problems**, and
 - `scripts/lint-folder.sh` reported 0 errors on the folder the round tested.
 
+A **folder** is PASSED after **two passing rounds in a row**. A single round is a sample: netbox-recovery
+alternated fail, pass, fail, pass under one rule.
+
 Fix every lead after the round, pass or not; the fix pass must also leave the lint at 0 errors.
+
+## Regression
+
+From round 2, one or two of the three problems are the previous round's failing problems, re-asked word for word,
+so each fix is tested. The rest are new.
 
 ## Stop
 
-Stop after a pass, after 4 rounds, or when two rounds in a row each have no fewer major leads than the round
-before them. Never claim a pass the last round
-didn't show. Record in `provenance.md` which rounds were tested after their fixes.
+Stop when the folder is PASSED, or after 4 rounds. If two rounds in a row fail only on interfaces missing from the
+interface inventory, stop testing and send the folder back for an inventory pass: the test is finding what
+exploration should have. Never claim a pass the last round didn't show. Record in `provenance.md` which rounds were
+tested after their fixes, and which rubric each round was graded under.
 
 ## Problem mix
 
-Three per round. Across rounds, cover: customer; CSP owner or Admin; Technician; Wiom Ops; money; reliability ("X
-keeps happening"); and a problem that crosses into another workflow. Keep the list of earlier problems in scratch and
-give it to the problem author so none repeats.
+Three per round, regression problems included. Across rounds, cover: customer; CSP owner or Admin; Technician;
+Wiom Ops; money; reliability ("X keeps happening"); and a problem that crosses into another workflow. The
+orchestrator's mix names **actor and situation only**, never a screen, tool or symptom, and nothing it knows of the
+folder's weak points: mix lines that named screens seeded false premises and steered rounds into detail. Keep the
+list of earlier problems in scratch and give it to the problem author so none repeats.

@@ -19,7 +19,14 @@ your understanding of the workflow; you will be resumed.
      refresh: "The folder is current as of the refs in its provenance. Code has moved since: {{CHANGED}}
      (repo, old sha → new sha, changed files). sources.md maps claims to code; update every claim, state,
      transition, action and diagram those changes touch, in 02-lifecycles.md and 01-actions.md as well as the
-     steps, the register, the terminology file and the core. Change nothing the diff doesn't touch." -->
+     steps, the register, the terminology file and the core. Change nothing the diff doesn't touch."
+     revise: "The folder exists but failed testing, and the skill has changed. You are a fresh author. Keep every
+     state list unless code differs. Rebuild 01-actions.md from the interface inventory in _maintainer/interfaces/,
+     and re-check the whole folder against the wiring and state-space rules below; fix what fails, in place.
+     The earlier run's leads are in {{OLD_LEADS}}: read them as leads, not facts." For a split, add: "Split it into
+     {{NEW_FOLDERS}} at {{SPLIT_POINT}}; the old folder's facts move to the folder that owns them; issue ids are kept
+     for life (map moved ones as 'formerly ISS-…')." Set {{EXTRA_SCOPE}} to the new folders' paths and deleting the
+     old folder. -->
 
 The folder describes how this workflow works today, at design level, for an AI agent that has a problem
 statement and must choose the conceptual design of a solution. The folder must let that agent answer four
@@ -41,19 +48,40 @@ All paths below are absolute.
 - Read each client app at information-flow level: what each actor sees or hears and when, what they can do in
   each state, and where that differs from what the server knows. Don't infer what an app shows from what the
   server sends; read the app.
-- **Check every promise an app makes.** For each action row, open the screen code: every button's handler, whether
-  a dialog can be dismissed, which success and status screens still exist, when a screen stops polling. Read the
-  apps' label files (strings, label JSON) and Wiom Hub's screens for each message an actor sees about this
-  workflow, and check each one against what the server does ("escalated", "refund done", "renewed"). A promise the
-  server doesn't keep is a fact for `01-actions.md`, and a defect. In testing, nearly every failing lead was here.
+- **Check every promise an app makes.** For each action row: every button's handler, whether a dialog can be
+  dismissed, which success and status screens still exist, when a screen stops polling, defaults and pre-selections,
+  date or amount ranges, and where a colour or badge comes from (app, gateway or server). Check every message that
+  states what the system did or will do against what the server does. A promise the server doesn't keep is a fact
+  for `01-actions.md`, and a defect.
+- **Wiring: name the live sender and the reader.** Every trigger, guard, transition and field you rely on names
+  what sends or calls it (and that something live does) and what reads it and acts on it. A guard counts only on a
+  path something calls. A field counts only if its reader uses it; follow a computed value to where it is written
+  or shown. A dormant path gets one line on what switching it on would really do. Most wrong facts on 2026-10-08
+  were one-sided: a guard on a route nothing calls, a field nobody reads, an amount computed and never used.
+- **Strong claims cover the whole state space.** Before writing "always", "never", "only" or "no screen": check a
+  handler in every state of the record it receives (put the handler × state table in `sources.md`); for an outcome a
+  payout or claim reads, list every sub-status and what it pays; for a negative about what an actor sees, name the
+  inventory rows you searched, or write UNKNOWN.
 - **Follow what new cases do today.** Where an A/B experiment or remote config picks the path, the main path is the
   one new cases are assigned now (read the assignment code and its defaults); older paths are marked branches; the
   production split is an unknown.
-- **Open the code yourself.** Helper agents may find files for you, but open each cited line before you write a
-  claim on it. List in your reply anything you wrote without reading the code.
-- **Inclusion test:** a fact goes in only if it changes the conceptual design. Exceptions, failure handling, abuse,
-  half-done states, effort and cost, and field-level detail stay out (detail you find goes to
-  `_maintainer/builder-notes.md`). Business branches (normal ways a case leaves the main path) stay in.
+- **Open the code yourself; helpers write pointers.** Read state machines, enums and the central services whole,
+  yourself (every state list built that way held). If you use helpers: at most two at a time, sliced by an
+  end-to-end flow (not by repo), each writing `{{FOLDER}}/_maintainer/notes/<flow>.md` with `path:line` for every
+  fact and no conclusions beyond the lines; they launch no helpers. Don't paste their replies into your work: read
+  their notes file and open the lines behind any claim you write. **If a helper spawn is refused or fails, stop that
+  slice:** say so in your reply and either read the slice fully yourself or ask me to relaunch it. A refused helper
+  covered by a few greps cost one folder all four of its critical leads.
+- **Resolve your doubts in code before you reply.** For each fact you are least sure of, open the code that
+  settles it and fix the folder, or leave it UNKNOWN naming the file to read. An author's unresolved doubts
+  predicted half of a checker's major leads.
+- **Inclusion test:** a fact goes in only if it changes the conceptual design. Exceptions, abuse, half-done states,
+  effort and cost, and field-level detail stay out (detail you find goes to `_maintainer/builder-notes.md`).
+  Business branches (normal ways a case leaves the main path) stay in. **Three things stay in although they look
+  like detail:** a message that says what the system did or will do ("escalated", "refunded", "renewed"), with
+  whether the server does it; what each actor is told when something fails, and who holds the case after; and a
+  race that drops or corrupts a record. A failure screen's message was a test's critical lead after these were
+  parked in builder notes.
 - **One home per fact:** the core routes and summarises; it never repeats a step's detail. Steps link, not copy.
 - **No word budgets.** Write what a design needs, once. Never cut a design fact; remove a fact only when code shows
   it is wrong.
@@ -68,12 +96,15 @@ All paths below are absolute.
   `02-lifecycles.md` (per entity: states, transitions, triggers, conditions, what else moves). Use the reference
   forms in WRITING-RULES.md exactly, so every action points to real transitions and every transition to its
   trigger. Steps join the two in time and never restate a transition's condition or an action's information flow.
-- **Find every interface first.** Before writing `01-actions.md`, list every screen, menu, chat flow, call and
-  back-office tool (in every app, Wiom Hub, and older tools still in the menu) that shows or changes a lifecycle's
-  state. Each gets an action row. Put the list in your reply, not in the folder. Missing interfaces were the
-  failing leads when this format was first tested.
+- **The interface inventory is closed.** Interface readers have written pointer rows in
+  `{{FOLDER}}/_maintainer/interfaces/*.md`: every screen, sheet, dialog, Wiom Hub page and presenter that holds this
+  workflow's words. Before writing `01-actions.md`, go through every row: open the lines it points to, then fill its
+  **Ends as** column with the action row it becomes (`action: <Interface: action>`, exactly as in `01-actions.md`)
+  or `not design-level: <reason>`. Add rows for anything you find that the inventory missed. The lint checks every
+  row is ended. A row is a pointer, not a fact: never write a claim from a row without opening its code.
 - **Diagrams are claims:** every message, state and branch must match the code.
-- **Defects:** every defect goes to `_maintainer/issues-register.md` with a severity. Only Critical ones (trust or
+- **Defects:** every defect goes to `_maintainer/issues-register.md` with a severity, and names the other records it
+  changes (a defect that corrupts another record is Critical). Only Critical ones (trust or
   permission gaps, money paid wrongly or twice, corrupted records) appear in the folder, as design hazards. A
   Critical defect another folder owns, which bites in this workflow, is cited by that folder's id
   (`ISS-BOOKING-09`) without a copy in this register.
@@ -83,8 +114,8 @@ All paths below are absolute.
 ## How to work
 {{WORKFLOW_HINTS}}
 <!-- generate: inventory profile path and seed terms; suggested workflow steps from scouting. -->
-Write one file at a time and save it before moving on, so nothing is lost if your context fills: the issues
-register, then `02-lifecycles.md`, then the terminology file (identifiers may appear only there), then
+Write one file at a time and save it before moving on, so nothing is lost if your context fills: the **Ends as**
+column of the interface inventory, the issues register, then `02-lifecycles.md`, then the terminology file (identifiers may appear only there), then
 `01-actions.md`, then the workflow steps (each with its sequence diagram), then the core (with its systems map,
 journey and router). While files are still missing, run `bash {{SKILL}}/scripts/lint-folder.sh --partial {{FOLDER}}`;
 at the end run it without `--partial` and fix until it reports 0 errors. Review its `PASSIVE:`,
@@ -93,7 +124,8 @@ at the end run it without `--partial` and fix until it reports 0 errors. Review 
 ## Write scope
 You may create or edit ONLY these, inside `{{FOLDER}}`: `00-core.md`, `01-actions.md`, `02-lifecycles.md`,
 `{{SLUG_UPPER}}-TERMINOLOGY.md`, `steps/*.md`,
-`_maintainer/issues-register.md`, `_maintainer/builder-notes.md`, `_maintainer/sources.md`{{EXTRA_SCOPE}}. Do not create or edit any
+`_maintainer/issues-register.md`, `_maintainer/builder-notes.md`, `_maintainer/sources.md`, the **Ends as** column and
+added rows in `_maintainer/interfaces/*.md`, and `_maintainer/notes/*.md`{{EXTRA_SCOPE}}. Do not create or edit any
 other file anywhere: not the skill, not any PLAN or SPEC file, not `context-index.md`, not
 `_maintainer/provenance.md`. Plans, logs and records belong to me. If something outside your scope needs
 changing, say so in your reply.
@@ -101,5 +133,6 @@ changing, say so in your reply.
 Leave no helper agents running when you reply.
 
 ## Reply with
-What you wrote or changed (brief, per file), word counts, the final lint line, the facts you were least sure of,
-and every code defect you found that changes a design.
+What you wrote or changed (brief, per file), word counts, the final lint line, the doubts you resolved and those
+left UNKNOWN, every helper spawn that was refused or failed, and every code defect you found that changes a design.
+Say "I read the code for X" only where you did.

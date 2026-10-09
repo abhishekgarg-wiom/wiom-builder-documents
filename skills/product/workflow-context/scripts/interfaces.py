@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""interfaces.py — list candidate interfaces for a workflow's interface inventory (machine output, no judgement).
+
+Usage:  interfaces.py <src> <seeds> [--out <file>] [--server <repo> ...]
+  src:    the run's snapshot folder (holds one folder per repo)
+  seeds:  comma-separated seed terms and endpoint fragments, or @file with one per line. Matching ignores case.
+  --server: server repos whose presenter code decides what a screen shows (feeds, chat intents, message
+            templates, mappings), e.g. csp-os-yaml/services/csp-gateway-service booking-service-java
+
+For each app (Android: screens, sheets, dialogs, pages; label JSON files; strings.xml; experiment and remote-config
+assignment) and for Wiom Hub (menu entries, containers, components, pages), it lists every candidate whose text
+holds a seed, with the seeds it holds. Interface readers open each candidate; the author decides what is
+design-level. A candidate this script misses is a gap in the seeds: add the term and re-run.
+"""
+import os, re, sys, json
+
+APPS = {
+    'Customer app': 'CustomerApp-KOTLIN',
+    'CSP app': 'wiom-csp-app',
+    'Technician app': 'Technician-App',
+}
+HUB = 'wiom-hub'
+SKIP_DIRS = {'build', '.git', 'node_modules', 'test', 'androidTest', '.gradle', 'dist', 'generated'}
+SCREEN_RE = re.compile(r'(Screen|Sheet|BottomSheet|Dialog|Page|Drilldown|Content|Card|Banner|Tab)\w*\.kt$')
+PRESENTER_RE = re.compile(r'(Feed|Presenter|Mapping|Mapper|Intent|Template|Message|Notification|Label|Banner|Card)\w*\.(java|kt|py|cs)$')
+ASSIGN_RE = re.compile(r'(Experiment|RemoteConfig|FeatureFlag|AbTest)\w*\.kt$')
+
+
+def walk(root, pred):
+    for d, dirs, files in os.walk(root):
+        dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
+        for f in files:
+            if pred(f, d):
+                yield os.path.join(d, f)
+
+
+def hits(path, seeds):
+    try:
+        t = open(path, encoding='utf-8', errors='ignore').read().lower()
+    except OSError:
+        return []
+    return [s for s in seeds if s in t]
+
+
+def rel(p, src):
+    return os.path.relpath(p, src)
+
+
+def section(title, rows):
+    out = [f'\n## {title}\n']
+    if not rows:
+        return out + ['No candidates.\n']
+    out.append('| Kind | Candidate | Seeds found | Path |')
+    out.append('|---|---|---|---|')
+    for kind, name, hs, path in sorted(rows, key=lambda r: (r[0], -len(r[2]), r[1])):
+        out.append(f"| {kind} | {name} | {', '.join(hs[:6])}{' …' if len(hs) > 6 else ''} | `{path}` |")
+    return out + ['']
+
+
+def main():
+    a = sys.argv[1:]
+    if len(a) < 2:
+        print(__doc__); sys.exit(2)
+    src, seeds_arg = a[0], a[1]
+    out_file = None; servers = []
+    rest = a[2:]
+    while rest:
+        k = rest.pop(0)
+        if k == '--out': out_file = rest.pop(0)
+        elif k == '--server':
+            while rest and not rest[0].startswith('--'): servers.append(rest.pop(0))
+    if seeds_arg.startswith('@'):
+        seeds = [l.strip().lower() for l in open(seeds_arg[1:]) if l.strip() and not l.startswith('#')]
+    else:
+        seeds = [s.strip().lower() for s in seeds_arg.split(',') if s.strip()]
+    seeds = list(dict.fromkeys(seeds))
+    lines = ['# Interface candidates', '',
+             f'Seeds: {", ".join(seeds)}', '',
+             'Machine output from `scripts/interfaces.py`. Each candidate holds at least one seed. Interface readers open '
+             'each one; a row in `_maintainer/interfaces/` ends as an action row or "not design-level: <reason>".']
+    total = 0
+    for title, repo in APPS.items():
+        root = os.path.join(src, repo)
+        if not os.path.isdir(root):
+            lines += [f'\n## {title}\n', f'Repo `{repo}` not in the snapshot.\n']; continue
+        rows = []
+        for p in walk(root, lambda f, d: SCREEN_RE.search(f) and '/src/main/' in d + '/'):
+            hs = hits(p, seeds)
+            if hs: rows.append(('screen', os.path.basename(p)[:-3], hs, rel(p, src)))
+        for p in walk(root, lambda f, d: f.endswith('.json') and 'label' in f.lower()):
+            hs = hits(p, seeds)
+            if hs: rows.append(('label file', os.path.basename(p), hs, rel(p, src)))
+        for p in walk(root, lambda f, d: f == 'strings.xml' and '/src/main/' in d + '/'):
+            hs = hits(p, seeds)
+            if hs: rows.append(('strings', os.path.basename(os.path.dirname(p)) + '/strings.xml', hs, rel(p, src)))
+        for p in walk(root, lambda f, d: ASSIGN_RE.search(f) and '/src/main/' in d + '/'):
+            rows.append(('assignment', os.path.basename(p)[:-3], hits(p, seeds) or ['(always listed)'], rel(p, src)))
+        total += len(rows)
+        lines += section(f'{title} (`{repo}`)', rows)
+    root = os.path.join(src, HUB)
+    if os.path.isdir(root):
+        rows = []
+        menus = os.path.join(root, 'src', 'constants', 'Menus.tsx')
+        if os.path.exists(menus):
+            for i, l in enumerate(open(menus, encoding='utf-8', errors='ignore'), 1):
+                hs = [s for s in seeds if s in l.lower()]
+                if hs: rows.append(('menu entry', l.strip()[:60].replace('|', '/'), hs, f'{rel(menus, src)}:{i}'))
+        for p in walk(root, lambda f, d: f.endswith(('.tsx', '.ts')) and '/src/' in d + '/'):
+            hs = hits(p, seeds)
+            if hs: rows.append(('page or component', os.path.basename(p), hs, rel(p, src)))
+        total += len(rows)
+        lines += section(f'Wiom Hub (`{HUB}`)', rows)
+    for s in servers:
+        root = os.path.join(src, s)
+        rows = []
+        for p in walk(root, lambda f, d: PRESENTER_RE.search(f) and '/main/' in d + '/'):
+            hs = hits(p, seeds)
+            if hs: rows.append(('presenter', os.path.basename(p), hs, rel(p, src)))
+        total += len(rows)
+        lines += section(f'Server presenters (`{s}`)', rows)
+    lines.append(f'\nCandidates: {total}\n')
+    text = '\n'.join(lines)
+    if out_file:
+        open(out_file, 'w').write(text); print(f'{total} candidates → {out_file}')
+    else:
+        print(text)
+
+
+if __name__ == '__main__':
+    main()

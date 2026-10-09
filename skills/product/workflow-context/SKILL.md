@@ -27,8 +27,9 @@ them; every test scores against them.
 | `WRITING-RULES.md` | Rules every folder shares: plain writing, no abbreviations, what counts as a state and how to spell it, the reference forms, folder terms, labels, severity, switch states, set phrasings |
 | `TERMINOLOGY-TEMPLATE.md` | The format of each folder's `<SLUG>-TERMINOLOGY.md` |
 | `RUBRIC.md` | How a test round scores a folder; lead severities; the pass and stop rules |
-| `prompts/` | One template per role: `author.md`, `author-fix.md`, `checker.md`, `problem-author.md`, `solver.md`, `grader.md` |
+| `prompts/` | One template per role: `interface-reader.md`, `author.md`, `author-fix.md`, `checker.md`, `problem-author.md`, `solver.md`, `grader.md` |
 | `scripts/snapshot.sh` | Read-only copies of repos at their deployed refs; fails loudly on a bad path, ref or empty copy |
+| `scripts/interfaces.py` | Lists candidate interfaces (screens, sheets, dialogs, label files, experiment assignment, Wiom Hub pages, server presenters) holding the workflow's seed terms |
 | `scripts/lint-folder.sh` | Mechanical checks (its header lists every tag and the conventions it relies on); `--partial` while files are still missing |
 | `context/02-workflow-context/USING-WORKFLOW-CONTEXT.md` | The solving agent's guide; the one home of the ten questions |
 | `context/03-interdependence-context/README.md` | Placeholder: how workflows connect. Not built yet. |
@@ -36,18 +37,25 @@ them; every test scores against them.
 
 ## How it runs
 
-You (the session running this skill) are the **orchestrator**. You run five roles through the **Agent tool**
+You (the session running this skill) are the **orchestrator**. You run six roles through the **Agent tool**
 (`subagent_type: general-purpose`), filling the templates in `prompts/`. Don't use the Workflow tool for this
 skill: it relays the user's message to every subagent as outranking its task, which twice led agents to edit the
 skill and log decisions the owner never made.
 
 | Role | Model | Count |
 |---|---|---|
-| Author | Opus | One agent for the run, resumed with SendMessage for each fix pass (see `author-fix.md` for when to start a fresh one) |
+| Interface reader | Sonnet | One per interface (each app; Wiom Hub; server presenters), before the author. Writes pointer rows, no verdicts |
+| Author | Opus | One agent, resumed with SendMessage for narrow fix passes; a fresh one for a sweep or a revise (`author-fix.md`) |
 | Checker | Opus | One fresh agent |
 | Problem author | Sonnet | One per test round |
 | Solver | Opus | One per test round, for all three problems |
 | Grader | Opus | One per test round |
+
+**Agent budget.** The session runs at most 20 agents at once, helpers included, and refuses the rest with "Do not
+retry". On 2026-10-08 three authors fanning out hit it: five of one author's eight helpers never ran, the author
+covered their slices with a few greps and never said so, and all four of that folder's critical leads sat there.
+Keep about 12 or fewer running; launch interface readers yourself; authors run at most two helpers and helpers run
+none. After every reply, look for a refused or failed spawn and relaunch its slice.
 
 **Cost (observed on netbox-recovery and the 2026-10-08 run):** a new folder takes 5 launches with one test round,
 up to 14 at the four-round cap. Expect about 6–9M tokens (5.8M with three rounds, 6.8M and 8.7M for two folders that
@@ -92,14 +100,16 @@ the mode (see [Modes](#modes)): **generate** if no folder exists, **restructure*
    `origin/<branch>` with GitHub (`git ls-remote origin <branch>`): local clones often lag (10 of 19 did on
    2026-10-08). Ask the owner up front whether to fetch, then record the sha of `origin/<branch>`.
 5. **Search the code** with seed terms to confirm which repos hold the workflow, and sketch the likely workflow
-   steps for the author.
+   steps for the author. What you hand over are **leads**: mark any conclusion (reachability, "X causes Y", an
+   amount) as unverified, so the author re-derives it. On 2026-10-08 authors repeated scouts' wrong conclusions
+   ("hand-off exhaustion moves the task to the platform") and framings (a legacy main path, "install proof").
 6. **Find which path new cases take today.** A/B experiment arms and remote config can send every new case down
    one path while older paths stay in the code (on 2026-10-08 only four booking groups were assigned to new
    bookings; the author's first draft followed a legacy one). Read where the apps assign experiments and remote
    config, and the code defaults. The folder's main path follows what new cases do; older paths are marked
    branches; the production split goes to the core's unknowns.
-7. **Pick the issue id prefix:** the workflow's acronym in the System Terminology file (NBREC), or else the slug's
-   first word in capitals (RESTORE). It must differ from every other folder's prefix (`grep -h '^### ISS-'
+7. **Pick the issue id prefix:** the workflow's acronym in the System Terminology file (NBREC), or else a short word
+   in capitals that names it (RESTORE, INSTALL). It must differ from every other folder's prefix (`grep -h '^### ISS-'
    context/02-workflow-context/*/_maintainer/issues-register.md`).
 
 ### 3. Snapshot the code
@@ -110,6 +120,20 @@ Pin the shas you recorded in step 2 so the snapshot matches what you scouted. Ad
 agreed to fetch in step 2.4; it moves `origin/<branch>` but never touches a working tree. Every repo line must print
 `files=N`; any `FAIL` stops the run until fixed. Keep the printed shas for the author's prompt and `provenance.md`.
 
+### 3b. Interface inventory
+1. Run `<skill>/scripts/interfaces.py <scratch>/src <seeds> --server <presenter repos> --out <scratch>/interfaces-<slug>.md`.
+   Seeds: the workflow's words, record names and endpoint path fragments (broad: a missed seed is a missed screen).
+   Presenter repos: the services whose code decides what a screen shows (the CSP gateway's feed, the booking
+   service's chat, message services).
+2. Launch one **interface reader** (`prompts/interface-reader.md`, Sonnet) per interface section of that file, at
+   most four at once. Each writes `{{FOLDER}}/_maintainer/interfaces/<interface>.md`: one pointer row per candidate,
+   leaving the **Ends as** column for the author.
+3. Check each file has a row for every candidate, or a line saying why a candidate is not this workflow's.
+
+The inventory exists because discovery happened in testing: 28 of 29 failing round leads on 2026-10-08 came from
+screens and presenters nobody had listed. It is closed: the author ends every row as an action row or "not
+design-level: <reason>", the lint checks that, and the checker audits the list against the code tree.
+
 ### 4. Author writes
 Fill `prompts/author.md` for the mode and launch it. When it replies, run [your checks](#your-checks-after-every-agent).
 Collect the author's questions for the owner (terminology, unclear meanings) and ask them after the pass; the author
@@ -119,18 +143,27 @@ doesn't wait for answers.
 Fill `prompts/checker.md`; launch it. It writes its leads to `<scratch>/leads/checker.md`.
 
 ### 6. Author fixes
-Send `prompts/author-fix.md` to the author with the checker's leads file. Run your checks.
+Send `prompts/author-fix.md` to the author with the checker's leads file. Run your checks. Write each lead as a
+lead: never "settle: X is true". On 2026-10-08 a checker's one-sided claim relayed as "settle the UNKNOWN" became a
+round 4 critical after three verifiers passed it.
+
+When several folders are built together, run the cross-folder check (step 6b in "Several folders at once") now,
+before round 1.
 
 ### 7. Test rounds
 Each round K:
-1. **Problem author** writes three problems to `<scratch>/rounds/rK-problems.md`. Keep `<scratch>/prior-problems.txt`
-   and append each round's problems to it, so none repeats. Choose the round's mix from the rotation in
-   `RUBRIC.md`.
+1. **Problem author** writes three problems to `<scratch>/rounds/rK-problems.md`. From round 2, one or two are the
+   previous round's failing problems, re-asked word for word (regression); the rest are new. Keep
+   `<scratch>/prior-problems.txt` and append each round's new problems to it, so none repeats. The mix names **actor
+   and situation only**, from the rotation in `RUBRIC.md`: never a screen, tool or symptom, and nothing you know of
+   the folder's weak points (on 2026-10-08 such mix lines seeded two false premises and steered rounds into detail).
+   Sibling folders the solver may read are frozen at the round's commit; name it in the solver prompt.
 2. **Solver** answers all three in `<scratch>/rounds/rK-answers.md`.
 3. **Grader** scores them in `<scratch>/rounds/rK-grade.md` and writes leads.
 4. **Author fixes** every lead (`author-fix.md`), pass or not. Run your checks.
 
-Pass and stop rules: `RUBRIC.md`. The pass needs the lint at 0 errors on the folder the round tested.
+Pass and stop rules: `RUBRIC.md`. A round passes with the lint at 0 errors on the folder it tested; a folder is
+PASSED after two passing rounds in a row.
 
 ### 8. Record and register
 - **`_maintainer/provenance.md`:** the fields in `TEMPLATE.md` ("_maintainer"). Only you write it. Include proposed
@@ -161,7 +194,9 @@ Every path is absolute. `<skill>` is this folder; `<scratch>` is the run's scrat
 | `{{WORKFLOW_HINTS}}` | the profile's path and slug, seed terms, the repos and why, your sketch of the workflow steps, and the issue id prefix |
 | `{{EXTRA_QUESTIONS}}` | extra numbered checks for the checker (a recent change to verify, a claim carried without proof); empty if none |
 | `{{OUT_FILE}}`, `{{LEADS_FILE}}`, `{{PROBLEMS_FILE}}`, `{{ANSWERS_FILE}}`, `{{PRIOR_PROBLEMS_FILE}}` | files under `<scratch>` as in steps 5–7 |
-| `{{MIX}}` | three voices from the rotation in `RUBRIC.md` this round hasn't covered yet |
+| `{{MIX}}` | three voices and situations from the rotation in `RUBRIC.md` this round hasn't covered yet, naming no screen, tool or symptom; plus the regression problems to repeat word for word |
+| `{{INTERFACE}}`, `{{CANDIDATES_FILE}}`, `{{SECTION}}` | for an interface reader: the interface's file name (`csp-app`), the script's output file, and the section heading to read |
+| `{{SIBLINGS}}` | for the solver: the sibling folders it may read and the commit they are frozen at; "none" when testing one folder alone |
 | `{{INVENTORY_PROFILES}}` | the profiles JSON path from step 1 |
 | `{{N}}`, `{{SOURCE}}`, `{{SUMMARY}}` | the fix pass number, whose leads they are, and one line per critical and major lead |
 
@@ -177,10 +212,14 @@ Every path is absolute. `<skill>` is this folder; `<scratch>` is the run's scrat
 4. **Lint:** `<skill>/scripts/lint-folder.sh <folder>` reports 0 errors (use `--partial` only while an author is
    mid-write).
 5. **Read what changed** in the design hazards and diagrams (`git diff` for tracked files; open new files).
-6. **Spot-check against code:** one state list against its status field's definition, and one transition or claim
-   the pass added, using `sources.md` to find the code. If an agent doubts a fact that matters, check the code
-   yourself before passing the doubt on.
-7. **Stalls:** if an agent stops with no output, resume it with SendMessage (load it with ToolSearch
+6. **Spot-check against code:** one state list against its status field's definition, and **every changed claim
+   behind a critical or major lead**, reading both sides of any boundary it crosses (sender and receiver, in every
+   state of the receiving record). If an agent doubts a fact that matters, check the code yourself before passing
+   the doubt on. Your confirmations held in every round on 2026-10-08; agents' self-reports didn't: fix replies said
+   "I read the cited code" when their transcripts show they hadn't.
+7. **Refused or failed spawns:** if the reply, or the agent's transcript, shows a helper that never ran, relaunch the
+   slice or have the author read it fully. Never accept a quick pass over it.
+8. **Stalls:** if an agent stops with no output, resume it with SendMessage (load it with ToolSearch
    `select:SendMessage` if it is deferred) and ask it to write its output file as it goes.
 
 ## Modes
@@ -198,13 +237,21 @@ interrupted session: `context/_maintainer/runs/<date>-<name>/` (not published). 
 - Running logs: `owner-questions.md` (batched, marked blocking or not), `updates-for-other-context.md` (changes owed
   to global, solution and interdependence context), `skill-improvements.md`.
 
-Each folder moves through steps 4–8 on its own (pipelined, not in lockstep), with at most about six agents at once.
+Each folder moves through steps 3b–8 on its own (pipelined, not in lockstep), within the agent budget.
 Commit after every agent step and push after each phase; open a draft PR early. Resume protocol: read `RUN.md`;
 check `git log` and `git status`; confirm the snapshot prints `files=N` for every repo, else rebuild it from
 `repos.txt`; relaunch any step with no output file as a fresh agent (agent ids don't survive a new session; see
-`author-fix.md` for a fresh author); continue from **Next action**. After every folder is fixed, one Opus checker
-compares their hand-off tables (core §8) and shared lifecycles; its leads go to each folder's author. Example:
+`author-fix.md` for a fresh author); continue from **Next action**. **Step 6b, cross-folder check:** after each
+folder's checker leads are fixed and **before round 1**, one Opus checker compares the folders' hand-off tables
+(core §8) and shared lifecycles; its leads go to each folder's author. (On 2026-10-08 it ran after the last round,
+too late: its seam leads had already failed rounds.) Example:
 `context/_maintainer/runs/2026-10-08-three-workflows/`.
+
+**Revise** (a current folder that failed testing, or a skill change that changes how folders are built): steps 0–3b,
+then a **fresh** author with the revise mode line in `author.md`, which rebuilds `01-actions.md` from the interface
+inventory and re-checks the whole folder against the wiring and state-space rules; then the checker, fixes, the
+cross-folder check if siblings changed, and test rounds. A revise may also split a folder: the mode line names the
+new folders and which facts move.
 
 **Restructure** (a folder in an older layout): steps 0–3, then `author.md` with the restructure mode line,
 `{{OLD_FILES}}` listing the old files and `{{EXTRA_SCOPE}}` allowing their removal. Then a checker (it may read the
@@ -238,13 +285,23 @@ information moves.
 
 ## Lessons
 From the three-folder run, 2026-10-08 to 09 (one passed, two stopped without a pass).
-- Server behaviour held up in every round. Almost every failing lead was what an app shows, offers or promises (a
-  dialog with no way out, a label saying a case was escalated when nothing escalates, a Wiom Hub screen showing
-  unproven work as done) or a seam with another workflow. Authors and checkers now read label files and screen
-  code and check each promise against the server.
+- **State lists held; wiring and interfaces did not.** Every state list survived every round. Of 57 critical and
+  major leads (diagnosed from the agents' transcripts, `context/_maintainer/runs/2026-10-09-skill-evolution/`),
+  65% were in code an agent had already read and then misread (18), left out (13) or lost in a helper's reply (6);
+  13 were in code nobody opened, mostly app screens, label files, Wiom Hub tabs and the server code that decides
+  what a screen shows. Hence the wiring rule, the state-space rule and the closed interface inventory.
+- **Pasted helper replies lose facts.** Authors pasted 150k–185k characters of replies and wrote 13–17 files in
+  about 20 minutes; right facts were dropped and wrong ones copied. Helpers now write pointer rows to files.
+- **The skill's own exclusions hid a critical:** "no copy" and "failure handling stays out" parked the failure
+  screen whose message ("escalated to the Wiom ops team") was a round's critical. Messages that say what the system
+  did, and what an actor is told on failure, are now in.
+- **Tests can put errors in.** A grader's one-sided claim, written in by a fix pass, became a later round's
+  critical. Fixes re-derive both sides; the orchestrator re-reads every changed critical or major claim.
 - A first draft followed a legacy path because experiments and remote config weren't read. Scout which path new
   cases take before the author starts.
 - Authors that delegated reading to helper agents wrote facts they had not seen. The author opens the code itself.
+- A single passing round is a sample: netbox-recovery alternated fail, pass, fail, pass under one rule. A folder is
+  PASSED after two passing rounds, with regression problems.
 - Shared defects across folders (a correction balance forgiven; a first plan's confirmation dropped before the
   access record exists) were found twice, once in each folder. The cross-folder check aligns them; a folder cites
   another folder's Critical id where it bites.
@@ -254,6 +311,8 @@ From netbox-recovery, 2026-10-01 to 07.
   A separate evidence base caused 47% of defects; the author reads code directly.
 - Every failing test lead has been a missing interface or a missing fact in what an actor sees: a missed screen, a
   second approval tool, a sheet's amount. The author lists every interface before writing the actions file.
+  (That list lived in the author's reply and was not kept up on 2026-10-08; it is now the closed interface
+  inventory, a file the lint and the checker read.)
 - State lists written from memory drift from code: the folder's first state lists missed values the code has
   (PROOF_SUBMITTED, PENDING_CSP_RECEIPT, WIOM_INVENTORY) and drew reasons and a computed status as states. States
   are now copied from the field's definition and lint-checked.

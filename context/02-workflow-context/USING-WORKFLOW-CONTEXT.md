@@ -66,7 +66,7 @@ When a problem crosses folders:
 
 ## The questions
 
-This table is the one home of the ten questions; the skill's other files point here. Answer all ten. The folder carries the first four; the rest come from the sources named.
+This table is the one home of the ten questions; the skill's other files point here. Answer all ten. The folder carries the first four; the rest come from the sources named. Read the sources named for the question you are answering, not every global file.
 
 | # | Question | Where to answer it |
 |---|---|---|
