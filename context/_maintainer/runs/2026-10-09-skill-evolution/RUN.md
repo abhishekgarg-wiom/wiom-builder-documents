@@ -27,6 +27,8 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 | Refunds | By what is refunded: booking owns the booking fee refund after a cancellation and the customer security deposit refund when an install fails; recharge owns plan refunds and refund disputes. Each describes Wiom Hub's Refund Requests queue for its own refunds. |
 | Wiom Hub teams | The Wiom Ops team reviews ISP renewal proofs; the Wiom CX team handles refunds. |
 | Zero-deposit split | For zero-deposit groups other than J2, the whole booking payment is the booking fee; the first plan is separate. |
+| Proposal | `diagnosis/PROPOSAL.md` approved as written (owner, 2026-10-09); surface readers are Sonnet, writing pointer rows. |
+| Booking split | booking-to-install becomes two folders. **`booking-fee-to-address`**: from the booking fee paid to the customer's address input and the booking sent to CSP OS to spawn a connection (the connection request). **`address-to-install`**: from the connection request to the install completing or failing. The first owns the booking fee and its refund on any cancellation (a cancellation in the second hands off to it); the second owns the customer security deposit refund when an install fails. |
 | Terminology | Questions are recorded in `context/_maintainer/TERMINOLOGY-REVIEW.md` for a later review; not applied in this run. |
 | Snapshot | Reuse the 2026-10-08 snapshot (same shas), so results compare with earlier rounds. |
 
@@ -49,9 +51,10 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 | 1c Analysts (booking, recharge, service, harness) | done | booking aabb35869f5995ede, recharge adc7c9e1e8b35c64c, service a01d40df137764008, harness a4fcfc06da520e306 (prompts `prompts/analyst-*.md`) | `diagnosis/<slug>.md`, `harness.md` | |
 | 1d Synthesis | done | orchestrator | `DIAGNOSIS.md`, `PROPOSAL.md` | (this commit) |
 | 1e Challenge | done; folded into `PROPOSAL.md` ("What the challenge changed") | aec154e3f83ae8ff8 | `diagnosis/CHALLENGE.md` | (this commit) |
-| 2 Owner checkpoint | **waiting for owner** | owner | approve or edit `diagnosis/PROPOSAL.md`; decide surface readers (Sonnet pointer rows or author-filled) and whether to split booking | |
+| 2 Owner checkpoint | done: proposal approved; Sonnet pointer rows; booking split in two | owner | rulings table | (this commit) |
 | 3 Skill changes | pending | orchestrator | skill files; `skill-improvements` S12+ | |
-| 4 booking-to-install rerun | pending | | | |
+| 4 booking-fee-to-address (split from booking-to-install) | pending | | | |
+| 4 address-to-install (split from booking-to-install) | pending | | | |
 | 4 recharge-to-isp-renewal rerun | pending | | | |
 | 5 Review | pending | | | |
 
@@ -59,6 +62,7 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 
 | When | Event |
 |---|---|
+| 2026-10-09 | Phase 2 done: owner approved PROPOSAL.md as written, Sonnet pointer-row surface readers, and split booking at the address input / connection request into `booking-fee-to-address` and `address-to-install`; the first owns the booking fee refund. |
 | 2026-10-09 | 1e: challenger's 9 points folded in: authoring discipline ranked first (65% of leads were in code already read); fix reviewer dropped for orchestrator both-sides re-reads; surface readers become Sonnet pointer rows; merges; rerun gains a service control, the cross-folder check, double grading and inventory tagging. Phase 2: presented to the owner. |
 | 2026-10-09 | 1d: `DIAGNOSIS.md` and `PROPOSAL.md` written. 1e: challenger launched. |
 | 2026-10-09 | 1c done. Orchestrator re-checked four key claims (refused spawns; false "read the cited code" replies; failed-swap screen parked in builder notes; grader claim copied in `341915f`): all held. 57 leads: U 18, E 13, A 13, R 6, S 4, F 3, T 0. Main surprise: 5 of the recharge author's 8 helpers were refused by the 20-agent limit, silently. |
@@ -69,7 +73,9 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 
 ## Next action
 
-Phase 2: **waiting for the owner** to approve or edit `diagnosis/PROPOSAL.md`, and to decide: (1) surface readers as
-Sonnet pointer rows (recommended) or rows filled by the author; (2) split booking-to-install into two folders or not.
-After approval: phase 3 (apply the approved rows to the skill, log them as S12 onward, consistency review), then
-phase 4 as in PROPOSAL.md's "The rerun".
+Phase 3: apply PROPOSAL.md rows A–G to the skill (SKILL.md, TEMPLATE.md, WRITING-RULES.md, RUBRIC.md,
+TERMINOLOGY-TEMPLATE.md, prompts/, scripts/lint-folder.sh, new scripts/surfaces.py, new prompts/surface-reader.md),
+log each as S12 onward in this run's `skill-improvements.md`, run the lint on all four folders, then a consistency
+review agent. Issue ids for the split: `booking-fee-to-address` keeps ISS-BOOKING ids for the issues it owns;
+`address-to-install` gets ISS-INSTALL ids with a "formerly ISS-BOOKING-NN" mapping; sibling citations renamed
+mechanically.
