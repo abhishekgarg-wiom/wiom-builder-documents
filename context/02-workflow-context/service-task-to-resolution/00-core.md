@@ -32,7 +32,7 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 | [CSP owner](01-actions.md#csp-owner) | CSP app (home feed card, restore drilldown, team sheet, Netbox swap screens); pushes; calls | No payout per task; its quality verdict, and so bonus eligibility, counts resolutions within turnaround time, long-open tasks and customer ratings |
 | [Admin](01-actions.md#admin) (manager, manager plus) | CSP app, as the owner | None of its own: acts for the owner |
 | [Technician](01-actions.md#technician) | Technician's app (feed, restore drilldown, swap screens); pushes; calls | Nothing recorded; a celebration screen on Resolve |
-| [Wiom CX user](01-actions.md#wiom-cx-user) | Kapture; calls | — |
+| [Wiom CX team](01-actions.md#wiom-cx-team) | Kapture; calls | — |
 | [Platform executor](01-actions.md#platform-executor) (team UNKNOWN) | None | — |
 
 ## 3. Systems and interfaces
@@ -43,7 +43,7 @@ flowchart LR
   CUST --> PHONE[Helpline and IVR calls]
   CSP([CSP owner or Admin]) --> CSPAPP[CSP app]
   TECH([Technician]) --> TAPP[Technician's app]
-  CX([Wiom CX user]) --> KAP[Kapture]
+  CX([Wiom CX team]) --> KAP[Kapture]
 
   CAPP -- "chat text, create, same issue" --> BK[Booking service]
   BK -- "classify chat text" --> CLS[Chat intent classifier]
@@ -129,9 +129,9 @@ flowchart TD
 | A restore task vanished from the CSP's list, or shows resolved though nothing was done | [CSP owner](01-actions.md#csp-owner) | Restore task | 5, 4 |
 | Cases stuck with nobody working them after escalation or takeover | [Platform executor](01-actions.md#platform-executor) | Service task, Assignment | 5, 2 |
 | A Technician acting on a task named to someone else, or seeing other CSPs' customers | [Technician](01-actions.md#technician) | Restore task | 3 |
-| A Wiom CX user closed it in Kapture, but a Technician was still sent | [Wiom CX user](01-actions.md#wiom-cx-user) | Service task, Legacy service record | 4, 1 |
+| The Wiom CX team closed it in Kapture, but a Technician was still sent | [Wiom CX team](01-actions.md#wiom-cx-team) | Service task, Legacy service record | 4, 1 |
 | Duplicate records or tasks for one customer | [Customer](01-actions.md#customer) | Legacy service record, Chat session, Service task | 1, 2 |
-| A problem raised never reached any CSP | [Wiom CX user](01-actions.md#wiom-cx-user) | Service task | 2, 1 |
+| A problem raised never reached any CSP | [Wiom CX team](01-actions.md#wiom-cx-team) | Service task | 2, 1 |
 | The customer cannot reach whoever is coming, or numbers are exposed | [Customer](01-actions.md#customer) | Calling code, Restore task | 3, 1 |
 | A failed swap "escalated to Wiom ops" that nobody holds, or a swap that verified but still shows not verified | [Technician](01-actions.md#technician) | Netbox swap, Swap check result, Swap mirror | 6, 5 |
 | A Netbox swap stuck in progress, and the CSP cannot resolve | [CSP owner](01-actions.md#csp-owner) | Swap mirror, Netbox swap | 6 |
@@ -195,19 +195,20 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 
 ## 8. Hand-offs with other workflows
 
-Rows name the folder where one exists (netbox-recovery, recharge-to-isp-renewal, booking-to-install), else the
+Rows name the folder where one exists (netbox-recovery, recharge-to-isp-renewal, address-to-install), else the
 inventory slug.
 
 | Direction | Other workflow | What crosses | Record and owner | Step |
 |---|---|---|---|---|
-| In | recharge-to-isp-renewal (folder; `renewal-recharge-habit`) | The chat's plan-expired gate sends the customer to recharge; recharge-done and recharge-expired problems arrive as subtypes. The recharge message in the snapshot closes only pickup and cash-collection records; the older message that would close service records has no sender in the snapshot | Legacy service record (legacy system); chat session | 1, 2, 7 |
+| Out | recharge-to-isp-renewal (folder; `renewal-recharge-habit`) | The chat's plan-expired gate sends a customer who raises a problem to recharge, with no record | Chat session | 1 |
+| In | recharge-to-isp-renewal (folder; `renewal-recharge-habit`) | Recharge-done and recharge-expired problems arrive as subtypes. The recharge message in the snapshot closes only pickup and cash-collection records; the older message that would close service records has no sender in the snapshot | Legacy service record (legacy system) | 2, 4, 7 |
 | Out | `outage-flow` | Nothing today: no gate reads an outage, so each customer in an area outage raises a record; network-outage and telemetry subtypes, if a title carried them, go to the platform executor | Service task (Support Resolution OS) | 1, 2 |
 | Shared | `shifting-flow` (no folder) | The same intake, service task lifecycle and restore task states; shifting ends unresolvable instead of going to the platform | Service task; restore task (TAS) | 2, 5 |
 | Shared | `netbox-recovery` (folder) | A committed swap sends the old Netbox to hand-back; a deactivation start fails a live swap and starts a pickup; a connection ending makes open service tasks unresolvable; both use the legacy system and Kapture | Netbox custody (Asset Custody OS); connection (Connection Lifecycle OS); legacy records | 4, 6 |
 | Shared | `task-delegation`, `threshold-attention-ladder`, `attention-ack` | Naming a member; urgent and overdue marks; unread counts | Restore task (TAS) | 3 |
 | Shared | `technician-work-delivery` | The Technician's feed and pushes for restore tasks | Restore task (TAS) | 3, 4 |
 | Out | `quality-compliance-ladder`, `bonus-qualification-window`, `earnings-cycle-payout` | The quality and breach signals feed resolution timeliness; long-open runs on Quality OS's own 48-hour clock from classification; the customer rating feeds the rating metric; all part of the quality verdict that sets bonus eligibility | Resolution ledger (Quality OS); CSP entitlement (Compensation OS) | 4, 5 |
-| In | booking-to-install (folder; `install-task-lifecycle`, `customer-acquisition-booking`) | After install, an internet problem in chat starts step 1's intake (booking-to-install holds the chat's after-install view); installation defects exist as a class with a 24-hour deadline, but no title maps to it today | Chat session; service task | 1, 2 |
+| In | address-to-install (folder; `install-task-lifecycle`) | After install, an internet problem in chat starts step 1's intake (address-to-install holds the chat's after-install view); installation defects exist as a class with a 24-hour deadline, but no title maps to it today | Chat session; Legacy service record (legacy system) | 1, 2 |
 | Shared | recharge-to-isp-renewal (folder; ISP renewal) | A connection PAUSED after a missed ISP renewal reads to the customer as supply down. Intake routes it to the same CSP as a restore task (access is read as enabled), beside the open ISP renewal task, and nothing links the two | Connection (Connection Lifecycle OS); customer access (Customer Access Entitlement OS); service task | 1, 2 |
 | Out | `netbox-stock-order`, `carry-fee-accrual` | The new Netbox comes from the CSP's stock; its carry-fee state is left as it was | Netbox custody | 6 |
 | In | `csp-exit-journey`, `platform-initiated-exit` | An exiting CSP gets no new restore task (TAS keeps the exit list in memory) | Restore task (TAS) | 2 |
@@ -218,7 +219,7 @@ inventory slug.
 Two record services run side by side: the legacy system (in the snapshot) and a newer record service (not in the
 snapshot) that carries Kapture closures and title changes, and passes helpline half-records on to Kapture, where the
 legacy system's webhook picks them up like any other record. Which one each path really uses decides whether the CSP
-side ever hears of a closure by a Wiom CX user.
+side ever hears of a closure by the Wiom CX team.
 
 | Unknown | What it would change | Who or what settles it |
 |---|---|---|

@@ -5,11 +5,11 @@ Workflow step 1 of 7 · Status: DRAFT · As of: 2026-10-08
 ## 1. Boundary
 
 **Entry.** A customer has no internet, slow internet or drops. They type it in the customer app's chat, call the
-helpline, or a Wiom CX user takes it on a call and logs it in Kapture.
+helpline, or the Wiom CX team takes it on a call and logs it in Kapture.
 
 | Exit | Who acts | Record | Next |
 |---|---|---|---|
-| A record in the CSP queue | Customer in chat, or Wiom CX user | Legacy service record: (new) → OPEN | step 2 |
+| A record in the CSP queue | Customer in chat, or the Wiom CX team | Legacy service record: (new) → OPEN | step 2 |
 | A recently resolved record reopened | Customer in chat ("same issue") | Legacy service record: RESOLVED, CLOSED → OPEN | step 7 |
 | Plan expired | Booking service | none; the session is deleted | recharge (other workflow) |
 | An open record found | Booking service | none; the customer is shown the open record | waits on that record (steps 3, 4) |
@@ -84,8 +84,8 @@ Business branches:
 - **Open record found** → the customer sees it, with the CSP's contact; no new record.
 - **Resolved in the last 48 hours** → "same issue?" → [step 7](07-reopen-and-after.md).
 - **Fixed by self-help** → no record.
-- **Wiom CX user logs it in Kapture** → Kapture: create an internet-problem record, then Kapture: move to the CSP
-  queue ([01-actions.md](../01-actions.md#wiom-cx-user)); the intake notice goes out on the move → step 2.
+- **Wiom CX team logs it in Kapture** → Kapture: create an internet-problem record, then Kapture: move to the CSP
+  queue ([01-actions.md](../01-actions.md#wiom-cx-team)); the intake notice goes out on the move → step 2.
 - **Helpline call** → the IVR service raises a Kapture half-record (through the newer record service) with a title
   and queue from its per-queue data; the legacy system's Kapture webhook turns it into a legacy record like any
   other, and it reaches step 2 only in the CSP queue ([01-actions.md](../01-actions.md#customer)).

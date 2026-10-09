@@ -63,7 +63,7 @@ Release and payout:
 sequenceDiagram
   actor C as Customer
   participant APP as Customer app
-  actor CX as Wiom CX user
+  actor CX as Wiom CX team
   participant LEG as Legacy system
   participant CB as Customer backend
   participant CPS as Customer profile service
@@ -71,7 +71,7 @@ sequenceDiagram
   Note over LEG: a CSP or Technician collects, or the customer drops off (steps 2 to 4)
   alt Legacy task service reports the Netbox recovered (live state UNKNOWN)
     LEG->>LEG: Legacy pickup record: OPEN → CLOSED, resolution picked
-  else Wiom CX user resolves the case in Kapture
+  else Wiom CX team resolves the case in Kapture
     CX->>LEG: Kapture: resolve as picked, or as retained
   end
   LEG->>CB: pickup record closed, with its resolution
@@ -110,7 +110,7 @@ Actions:
 2. **The customer profile service** has the customer backend raise the pickup, makes Customer security deposit
    order: (new) → CREATED with its amounts, and asks the customer backend to schedule late-fee step-ups.
 3. **A CSP or Technician** collects the Netbox, or the customer drops it off (steps 2 to 4).
-4. **The legacy task service** or **a Wiom CX user** in Kapture makes Legacy pickup record: OPEN → CLOSED with
+4. **The legacy task service** or **the Wiom CX team** in Kapture makes Legacy pickup record: OPEN → CLOSED with
    resolution picked.
 5. **The customer backend** runs the release and its account-wide effects (Legacy pickup record: OPEN → CLOSED in
    [02-lifecycles.md](../02-lifecycles.md#legacy-pickup-record)), ignoring any failure of the refund call.
@@ -126,7 +126,7 @@ Business branches:
 - **Lapse order** → no UPI ID; self-drop off; of all orders, the only ones whose late fee can step up.
 - **No UPI ID at release** → Customer security deposit order: CREATED → ROUTER_PICKED_BUT_NO_UPI and a message
   asking for one; a UPI ID added in the app reruns action 6.
-- **Wiom CX user closes in Kapture** → the same release as the legacy task side, with resolution picked or
+- **Wiom CX team closes in Kapture** → the same release as the legacy task side, with resolution picked or
   retained.
 - **Resolution retained** → no release; nothing on this path closes the order.
 - **Customer recharges or cancels** → the order goes CLOSED, unpaid ([step 5](05-pickup-called-off.md)).
@@ -195,7 +195,7 @@ Business branches:
   customer-addressed recovery event when a pickup task completes; in repo config only Asset Custody OS
   subscribes. The customer backend's picked route, which would release the refund, has no readable caller.
   A warehouse return ([step 8](08-after-recovery.md)) does not reach the order either.
-- **Interfaces:** in from booking-to-install (the deposit refunded); in from recharge-to-isp-renewal (lapse
+- **Interfaces:** in from address-to-install (the deposit refunded); in from recharge-to-isp-renewal (lapse
   orders; every plan closes the order); shared with the customer chat bot (no
   slug) for return and UPI ID entries; shared with the legacy record and Kapture (no slug) for "picked".
 - **Precedents:**
@@ -228,7 +228,7 @@ Business branches:
 ## 7. Unknowns
 
 - Does anything call the customer backend's picked route? Routing subscriptions and prod logs settle it.
-- Who sends the legacy task-side "recovered" message and the close-all message, and how often do Wiom CX users
+- Who sends the legacy task-side "recovered" message and the close-all message, and how often does the Wiom CX team
   close with resolution picked in Kapture? Legacy system and Kapture data settle it.
 - Live deposit, pickup charge and tiers; how many refunds fall at ₹0 or below, or above ₹500? Polygon service
   config and order data settle it.

@@ -28,7 +28,7 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 | [Admin](01-actions.md#admin) (Manager, Manager Plus) | CSP app | None of its own: acts for the owner's money |
 | [Technician](01-actions.md#technician) | Technician's app | Nothing; no money record names a member |
 | [Wiom Ops user](01-actions.md#wiom-ops-user) | Wiom Hub (Netbox Pickup Tickets list and photo review, the older Pickup Tickets screen, Asset Ledger, Blocked pickup correction) | — |
-| [Wiom CX user](01-actions.md#wiom-cx-user) | Kapture | — |
+| [Wiom CX team](01-actions.md#wiom-cx-team) | Kapture | — |
 | [Wiom Hub user with customer permissions](01-actions.md) (team UNKNOWN) | Wiom Hub customer detail | — |
 | [Wiom Finance team](01-actions.md#wiom-finance-team) | No tool | — |
 | [Collector and warehouse](01-actions.md#collector-and-warehouse) | Inventory system | — |
@@ -41,7 +41,7 @@ flowchart LR
   CSP([CSP or Admin]) --> CSPAPP[CSP app]
   TECH([Technician]) --> TAPP[Technician's app]
   OPS([Wiom Ops user]) --> HUB[Wiom Hub]
-  CX([Wiom CX user]) --> KAP[Kapture]
+  CX([Wiom CX team]) --> KAP[Kapture]
   WH([Warehouse]) --> INV[Inventory system]
 
   CAPP -- "return request, UPI ID, self-drop choice" --> CPS[Customer profile service]
@@ -149,7 +149,7 @@ Steps 6 and 7 never link: what that lets happen is in [step 7](steps/07-customer
 | Photos sent and no verdict, or rejected twice, then silence | [Technician](01-actions.md#technician) | Pickup task, Photo check | 4, 3 |
 | The customer recharged, yet the CSP was sent to collect | [Customer](01-actions.md#customer) | Connection, Legacy pickup record | 5, 1 |
 | A return request, but no CSP pickup appeared | [Customer](01-actions.md#customer) | Connection, Netbox custody | 1, 2 |
-| The deposit refund never came, or nobody knows when | [Wiom CX user](01-actions.md#wiom-cx-user) | Customer security deposit order, Legacy pickup record | 7, 8 |
+| The deposit refund never came, or nobody knows when | [Wiom CX team](01-actions.md#wiom-cx-team) | Customer security deposit order, Legacy pickup record | 7, 8 |
 | The refund amount, late fee or pickup charge looks wrong | [Wiom Hub user with customer permissions](01-actions.md) | Customer security deposit order | 7, 1 |
 | A refund paid twice, or to someone else's UPI ID | [Customer](01-actions.md#customer) | Customer security deposit order | 7 |
 | The CSP was charged ₹200 for a Netbox it returned, never held or couldn't reach | [CSP owner](01-actions.md#csp-owner) | Netbox custody, CSP due | 3, 6, 8 |
@@ -212,7 +212,7 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 
 ## 8. Hand-offs with other workflows
 
-booking-to-install, recharge-to-isp-renewal and service-task-to-resolution have folders: their rows name the folder,
+booking-fee-to-address, address-to-install, recharge-to-isp-renewal and service-task-to-resolution have folders: their rows name the folder,
 then the inventory slugs it covers here. The other workflows have no folder yet; their rows name inventory slugs.
 
 | Direction | Other workflow | What crosses | Record and owner | Step |
@@ -220,15 +220,16 @@ then the inventory slugs it covers here. The other workflows have no folder yet;
 | In | CSP reassignment (no slug) | Nothing today. Connection Lifecycle OS moves a connection to another CSP only while ACTIVE or PAUSED, and no code sends the reassignment or reallocation event. Asset Custody OS ignores a connection's CSP change and cannot reassign a Netbox in CUSTOMER_RECOVERY_PENDING. So a reassignment neither strands a pickup nor moves the recorded holder | Connection (Connection Lifecycle OS); custody | 1 |
 | In | recharge-to-isp-renewal (`renewal-recharge-habit`) | The day-15 lapse check starts a pickup and an order; a recharge rescues. Every plan the customer backend creates (recharge, autopay, first plan, reward plan) closes the open deposit order, and a recharge closes that NAS ID's legacy pickup record as retained | Plan (customer backend); connection; customer access record; Customer security deposit order (customer profile service); legacy pickup record (legacy system) | 1, 5, 7 |
 | Out | recharge-to-isp-renewal (ISP renewal) | A rescue that lands PAUSED opens ISP renewal work. A pickup start closes no open ISP renewal work: the CSP can still be asked to renew the ISP plan of a connection whose Netbox it is collecting | Customer access record; supply obligation (Customer Access Entitlement OS); ISP renewal task (TAS) | 1, 5 |
-| In | booking-to-install (`customer-acquisition-booking`, `install-task-lifecycle`) | Never-installed connections look like closings; a new install's bind cancels a pickup | Connection; install task (TAS); custody | 1, 5 |
-| In | booking-to-install (`install-security-fee-payment`) | The customer security deposit that step 7 refunds | Customer security deposit (customer backend) | 7 |
+| In | booking-fee-to-address (`customer-acquisition-booking`) | A booking cancel after a CSP accepted ends a never-installed connection, which then looks like a closing with no Netbox to recover | Connection (Connection Lifecycle OS) | 1 |
+| In | address-to-install (`install-task-lifecycle`) | Install tries exhausted and a CSP-wide deactivation end never-installed connections the same way; a new install's bind cancels a pickup | Connection; install task (TAS); custody | 1, 5 |
+| In | address-to-install (`install-security-fee-payment`) | The customer security deposit amount, copied to the customer record at install, that step 7 refunds | Customer record (customer backend) | 7 |
 | In | `csp-exit-journey`, `platform-initiated-exit` | Pickups started by an exit; offboarding hand-back; write-off at exit end | Exit case (Exit OS); custody | 1, 8 |
 | Shared | service-task-to-resolution (`netbox-swap`) | A committed swap sends the old Netbox to hand-back with a fresh hand-back clock, so the hand-back sweep's Path A loss and the write-off reach the CSP; it also decides which Netbox a later pickup names. A deactivation start fails a live swap first | Custody (Asset Custody OS) | 1, 3, 8 |
 | Out | service-task-to-resolution (`restore-flow`) | A warehouse return ends the connection, and *connection deactivated* makes every open service task on it unresolvable | Connection (Connection Lifecycle OS); service task (Support Resolution OS) | 8 |
 | Out | `shifting-flow` | The same connection: an open shifting request survives a pickup start and ends only on *connection deactivated* | Connection; shifting service task (Support Resolution OS) | 1, 8 |
 | Shared | Wiom Net (no slug; Wiomnet core) | Each Netbox also sells Wiom Net. A monthly recharge schedules a coupon for the home customer worth half the month's Wiom Net sales on their Netbox above a discount (₹150 code default), paid only while the home plan is active. A customer who keeps a Netbox without a plan earns nothing from it; a recovered Netbox stops selling | Coupon (customer backend) | 1, 7 |
 | Shared | `task-delegation`, `threshold-attention-ladder` | Naming a member; badges | Pickup task (TAS) | 2 |
-| Shared | `device-pickup-return`; `technician-job-execution` (pickup part; its install part is in booking-to-install, its service part in service-task-to-resolution) | The CSP app's older pickup flow; the Technician's app | Pickup task (TAS) | 3, 4 |
+| Shared | `device-pickup-return`; `technician-job-execution` (pickup part; its install part is in address-to-install, its service part in service-task-to-resolution) | The CSP app's older pickup flow; the Technician's app | Pickup task (TAS) | 3, 4 |
 | Shared | `device-loss-liability`, `carry-fee-accrual` | Loss price, payout, reversals; carry fee on held stock | Entitlement (Compensation OS); dues; custody | 6, 8 |
 | Out | `netbox-warehouse-return`, `netbox-stock-order` | Hand-back and the warehouse return; free stock and ordering room | Custody; inventory system | 2, 8 |
 | Out | `reconciliation-settlement`, `exit-settlement`, `csp-wallet-withdrawal`, `sd-top-up` | Due collection (off in prod config); deposit release at exit; wallet credits; top-ups | CSP due; wallet; Security Deposit | 6 |

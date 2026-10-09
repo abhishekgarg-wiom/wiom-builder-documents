@@ -123,7 +123,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Risk to a solution:** Must not assume the customer hears about a CSP resolution.
 
 ### ISS-SERVICE-17 · A Kapture closure reaches Support Resolution OS only through a service not in the snapshot · High · needs prod data · step 04-resolve-and-close
-- **Symptom:** When a Wiom CX user resolves in Kapture, the legacy record turns RESOLVED but the CSP's restore task may stay open.
+- **Symptom:** When the Wiom CX team resolves in Kapture, the legacy record turns RESOLVED but the CSP's restore task may stay open.
 - **Cause:** The legacy system's Kapture webhook marks the record RESOLVED and does not call Support Resolution OS. The closure and title-change routes in Support Resolution OS name the newer ticket service as their sender; its code is not in the snapshot. A code comment measures about 5,500 such closures a month that never reached Support Resolution OS before that sync.
 - **Effect:** CSPs and Technicians can be sent to faults already closed.
 - **Risk to a solution:** Must establish which ticket service is live before relying on closure sync.
@@ -183,16 +183,16 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Risk to a solution:** Note it when reading what Technicians believe after a swap.
 
 ### ISS-SERVICE-50 · Every Kapture closure tells the CSP "Customer says internet is working" · High · confirmed · step 04-resolve-and-close
-- **Symptom:** When a Wiom CX user closes a record in Kapture, the CSP's card reads "Customer says internet is working" and the timeline says "The customer told Wiom their internet is working again".
+- **Symptom:** When the Wiom CX team closes a record in Kapture, the CSP's card reads "Customer says internet is working" and the timeline says "The customer told Wiom their internet is working again".
 - **Cause:** TAS shows this line for any agent closure; the closure carries no reason. A TAS comment records that 2.5% of Kapture closures are a customer saying it works and 59% are "ping is up, customer not called"; the copy was kept on purpose.
 - **Effect:** CSPs stop work on faults no customer confirmed fixed. In the Technician's app the card prints the raw label key instead.
 - **Risk to a solution:** Must not treat this line as customer confirmation.
 
 ### ISS-SERVICE-45 · The duplicate check can divert a new record to a queue no CSP sees · High · needs prod data · step 02-service-task-created
-- **Symptom:** A record a Wiom CX user creates in, or moves to, the CSP queue lands in the duplicate queue with a system comment; no service task or restore task is created and the customer is not told.
+- **Symptom:** A record the Wiom CX team creates in, or moves to, the CSP queue lands in the duplicate queue with a system comment; no service task or restore task is created and the customer is not told.
 - **Cause:** The legacy system's duplicate check diverts it when another OPEN record of the customer, of the same type or both internet problems, has a live task in the older task service; the intake notice is skipped on that branch.
 - **Effect:** A fresh record for a fault the CSP already resolved (legacy record still OPEN) can reach nobody, if that older record still has a live legacy task. Whether it does is UNKNOWN: the older task service now creates no tasks (ISS-SERVICE-35).
-- **Risk to a solution:** Must not tell Wiom CX users to raise a fresh record for a recurrence without settling this.
+- **Risk to a solution:** Must not tell the Wiom CX team to raise a fresh record for a recurrence without settling this.
 
 ## Medium
 

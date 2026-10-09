@@ -231,7 +231,7 @@ Business branches:
 - **Feeds:** [step 6](06-csp-money.md) (loss reversals); [step 7](07-customer-refund.md) (the order closed with no
   refund); [step 8](08-after-recovery.md) (a revived connection, or a Netbox already IDLE).
 - **Other workflows:** recharge-to-isp-renewal sends the recharge in; a paused landing hands ISP renewal work to
-  the CSP; booking-to-install drives the bind; CSP exit starts pickups this step cannot call off; restore and
+  the CSP; address-to-install drives the bind; CSP exit starts pickups this step cannot call off; restore and
   shifting read the revived connection.
 - **Precedents:** recharge reclaim restores written-off Netboxes on any activation. Install cancels and restore
   recalls send the CSP a push; a called-off pickup sends none. The chat bot already answers a cancel request on an

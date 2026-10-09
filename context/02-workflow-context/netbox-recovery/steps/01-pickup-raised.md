@@ -15,8 +15,8 @@ Workflow step 1 of 8 · Status: DRAFT · As of: 2026-10-07
   deposit order: (new) → CREATED. The day-15 and day-25 lapse checks write both when the customer has a deposit or
   is migrated, else only the legacy record. The legacy message writes only the legacy record. A CSP exit writes
   neither.
-- **Not doors:** a booking cancel and install retry exhaustion move a never-installed connection to
-  PENDING_DEACTIVATION, with no Netbox to recover. A Wiom Hub customer exit archives the customer and frees the
+- **Not doors:** a booking cancel after a CSP accepted, and install retry exhaustion, move a never-installed
+  connection to PENDING_DEACTIVATION, with no Netbox to recover. A Wiom Hub customer exit archives the customer and frees the
   Netbox in the legacy system; it starts no recovery. At CSP exit: S5, Asset Custody OS sends an exiting CSP's held
   Netboxes to Netbox custody: RETRIEVAL_PENDING with no pickup task: see [step 8](08-after-recovery.md).
 - **Who owns the truth here:** Connection Lifecycle OS (connection state, stored reason, the connection's CSP);
@@ -190,8 +190,8 @@ Business branches:
   step 6 (₹200 value, loss timer); step 7 (order, pickup charge, late-fee clock); step 8 (Connection:
   PENDING_DEACTIVATION until a warehouse return).
 - **Workflows touched:** recharge and lapse (recharge-to-isp-renewal); CSP exit (`csp-exit-journey`,
-  `platform-initiated-exit`); Netbox swap (service-task-to-resolution); booking and install (booking-to-install),
-  through the lookalike deactivations; the Wiom Hub customer exit.
+  `platform-initiated-exit`); Netbox swap (service-task-to-resolution); the booking cancel (booking-fee-to-address) and
+  install failures (address-to-install), through the lookalike deactivations; the Wiom Hub customer exit.
 - **ISP renewal work left open.** A pickup start moves only Customer Access Entitlement OS's Connection copy
   (Connection copy: ACTIVE, PAUSED → PENDING_DEACTIVATION). An open supply obligation and its ISP renewal task stay
   open: TAS's handler that would cancel the task has no registered subscription. So the CSP can still be asked to
@@ -213,10 +213,16 @@ Business branches:
 - ISS-NBREC-250 · the raise route takes the account from the request with no caller check, so any caller can end
   a customer's service and start a pickup · must not add return actions on these routes without a
   customer-bound caller check ([step 7](07-customer-refund.md)).
+- ISS-NBREC-196 · a deactivation start fails a swap the network already made, then sends the old Netbox into
+  recovery, so custody, the pickup and its charges name the wrong Netbox (ISS-SERVICE-42 in
+  service-task-to-resolution) · must not read custody as truth after a failed swap.
+- ISS-INSTALL-07 (address-to-install) · a Netbox already deployed can be installed at a second home, and custody
+  keeps its current-connection link to the first connection · must not assume a deactivation start on either
+  connection names the Netbox at that home ([02-lifecycles.md](../02-lifecycles.md#netbox)).
 
 ## 7. Unknowns
 
-- Who sends the legacy pickup-created message, and do records a Wiom CX user makes in Kapture reach it? Settles
+- Who sends the legacy pickup-created message, and do records the Wiom CX team makes in Kapture reach it? Settles
   whether a door exists outside the customer's control. (Legacy system and Kapture configuration.)
 - Does a return request cut service before plan expiry? Changes what a return costs the customer. (Session data.)
 - Does Connection Lifecycle OS accept Exit OS's CSP-wide deactivation in prod, and which exit timer fires first?

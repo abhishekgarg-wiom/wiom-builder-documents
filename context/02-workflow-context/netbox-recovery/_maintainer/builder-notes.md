@@ -4237,6 +4237,7 @@ Leads N1 to N8 from the cross-folder checker, all fixed from the 2026-10-08 snap
 - **Snapshot difference:** the folder said a swap clears Carry fee, citing the older direct-swap handler. In the
   2026-10-08 snapshot the swap goes through the saga, which zeroes accrual and leaves the value
   (service-task-to-resolution's ISS-SERVICE-24). Fixed in Carry fee "Stays in step by".
-- **For the orchestrator:** booking-to-install's ISS-BOOKING-09 (Critical: one Netbox installed at a second home)
-  reaches step 1 here: the pickup follows the first connection. The lint lets this folder cite only its own
-  register's ids, so it is not a design hazard here; decide whether to mirror it as an NBREC entry.
+- **For the orchestrator:** address-to-install's ISS-INSTALL-07 (Critical: one Netbox installed at a second home;
+  formerly booking-to-install's ISS-BOOKING-09, a retired folder) reaches step 1 here: the pickup follows the first
+  connection. The lint now accepts a sibling folder's Critical id, so step 1 cites it as a design hazard (2026-10-10);
+  no NBREC entry mirrors it.

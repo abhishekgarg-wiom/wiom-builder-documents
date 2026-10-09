@@ -130,7 +130,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 ### ISS-NBREC-81 · System pickups recorded as customer requests · Critical · confirmed · step 01-pickup-raised
 - **Symptom:** Connection Lifecycle OS stores every customer-backend start, the day-15 lapse check included, as a customer request.
 - **Cause:** The customer backend always sends `USER_DEACTIVATION_REQUEST`; Connection Lifecycle OS hard-codes that reason in both handlers anyway.
-- **Effect:** Nonpayment reads as a customer leaving: every such start passes the rescue and cancel gates, untimed, and churn data misreads it.
+- **Effect:** Nonpayment reads as a customer leaving: every such start passes the rescue and cancel gates, untimed, and churn data misreads it. recharge-to-isp-renewal records the same defect as ISS-RECHARGE-39 (Critical); both folders rate it a corrupted record the gates trust.
 - **Risk to a solution:** Must not rely on the stored reason or initiator, or widen the gates on it. A fix needs both services, not the customer backend alone.
 
 ### ISS-NBREC-136 · Wiom Hub's pickup screen is open to broad staff · Critical · confirmed · step 04-photo-review
@@ -162,6 +162,12 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Cause:** The CSP gateway's state read passes for a past holder; nothing compares caller with holder.
 - **Effect:** The holder's carry fee pauses; a deployed Netbox gets no pickup and can turn lost. **Nothing tells** the holder.
 - **Risk to a solution:** Must not reuse the state read as an ownership check, or open these actions without a holder check.
+
+### ISS-NBREC-196 · Mid-swap deactivation names the removed Netbox · Critical · confirmed · step 01-pickup-raised
+- **Symptom:** The pickup names the old Netbox, which the CSP already holds, while the new one serves the home.
+- **Cause:** Asset Custody OS has the remote router service move the connection to the new Netbox, then waits up to 20 minutes (**prod config**) to move custody. A deactivation start fails the swap first: Asset Custody OS only marks it FAILED and emits the failure, with no remote reversal and no custody move. The same handler then sends the old Netbox, still DEPLOYED on the connection in custody, into recovery.
+- **Effect:** Both Netboxes' custody records are wrong: the new one reads CUSTODIED or IDLE in the CSP's stock. The pickup, the ₹200 loss charge, the Security Deposit deduction and the carry fee act on the wrong Netbox; **nobody** asks for the one at the home. Scanning the old one pays (`inferred`). Same defect as service-task-to-resolution's ISS-SERVICE-42 (Critical), seen from the swap side.
+- **Risk to a solution:** Must not read Netbox custody as truth after a failed swap, or assume the named Netbox is at the home; a fix reverses the remote mapping or moves custody to match.
 
 ### ISS-NBREC-245 · Second same-type return of a re-dispatched Netbox dropped · Critical · confirmed · step 08-after-recovery
 - **Symptom:** Asset Custody OS ignores a re-dispatched Netbox's second same-type return.
@@ -766,12 +772,6 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Effect:** New Netboxes join the exit write-off (ISS-NBREC-188). Wiom Ops can stop ordering per CSP.
 - **Risk to a solution:** Match Exit OS's stage values and fail closed.
 
-### ISS-NBREC-196 · Mid-swap deactivation names the removed Netbox · Medium · confirmed · step 01-pickup-raised
-- **Symptom:** The pickup names the Netbox a pending swap removed.
-- **Cause:** Asset Custody OS swaps router-side and waits up to 20 minutes (**prod config**) to move custody. A deactivation fails the swap (a code comment) and recovers the old Netbox; the router swap stays.
-- **Effect:** Scanning the old one pays (`inferred`); the home's stays out.
-- **Risk to a solution:** Must not assume the named Netbox is at the home after a failed swap; a fix commits or reverses custody.
-
 ### ISS-NBREC-203 · Rejected CSPs are offered only more photos · Medium · confirmed · step 04-photo-review
 - **Symptom:** After a retry rejection, start-work offers photos, not the scan; after the final one, nothing.
 - **Cause:** The CSP app routes `VERIFICATION_REJECTED_RETRY` to photos behind a tries-used guard, though TAS accepts a scan, which uses no try. guard (per a comment); routing.
@@ -934,7 +934,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 | ISS-NBREC-210 | 02-pickup-assignment | An acknowledgement records no actor and no task-level time: TAS keeps only an attention-log row with a fixed "CSP acknowledge" trigger, and the event has no subscriber. Start, resolve and assign all acknowledge, so nobody can tell which member acknowledged, or how. "Acknowledged by" needs a new field. Siblings: ISS-NBREC-113, ISS-NBREC-218. | confirmed |
 | ISS-NBREC-217 | 02-pickup-assignment | When TAS's address lookup fails at creation, **the CSP sees** the locality (raw zone id or "UNKNOWN") in the address slot, also used for map search. TAS never refreshes the address. The CSP must call the customer to find the place (`inferred`). Extends ISS-NBREC-185. | confirmed |
 | ISS-NBREC-221 | 04-photo-review | **TAS emits** *candidate completed* only on closures Asset Custody OS drives (warehouse return, custody scan). Wiom Ops approvals and in-task scans emit only *recovery confirmed*, method CSP pickup. An approval's *recovery confirmed* carries no causation id and no proof reference; the "manual-override-" causation id sits on its *verification approved*. Find approvals by that join or the empty proof. Nothing subscribes to *candidate completed* yet (ISS-NBREC-153). Key completion on *recovery confirmed*, the one event every completion emits. | confirmed |
-| ISS-NBREC-229 | 07-customer-refund | No legacy record names who closed it as picked (`ROUTER_PICKED`), the refund-releasing close; a Kapture close stores one fixed system id, so none traces to a Wiom CX user. | confirmed |
+| ISS-NBREC-229 | 07-customer-refund | No legacy record names who closed it as picked (`ROUTER_PICKED`), the refund-releasing close; a Kapture close stores one fixed system id, so none traces to anyone in the Wiom CX team. | confirmed |
 | ISS-NBREC-233 | 02-pickup-assignment | The delegate list offers every active member, Admins included. In the CSP app "self" means held by the CSP, so a pickup named to an Admin reads as someone else's, even to that Admin; only the overflow "resolve" starts it. TAS lets any member act (ISS-NBREC-63): a hidden path, not a dead end. | confirmed |
 | ISS-NBREC-234 | 04-photo-review | Wiom Hub shows a verifier-approved, never-completed pickup (ISS-NBREC-02) as approved, since its filter and labels omit review states, and offers Approve and Reject only on a pending verdict. **The Wiom Ops user sees** a stuck pickup that reads as done, with no action; nobody picks these up. ISS-NBREC-103 covers the CSP side. | confirmed |
 | ISS-NBREC-237 | 02-pickup-assignment | TAS's pickup settings (window, badge thresholds, auto-close, photo-attempt cap, verdict timeout) bind to env values with no fallback; the in-code values (7 days, 120 h, 168 h, 48 h, 2 attempts, 48 h) never apply; unset, TAS does not start. No repo profile sets them: quote prod config (UNKNOWN), not code defaults. | confirmed |

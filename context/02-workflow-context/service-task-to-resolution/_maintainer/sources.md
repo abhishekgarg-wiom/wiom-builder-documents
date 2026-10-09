@@ -219,3 +219,8 @@ directly.
 ## Fix pass 5, cross-folder (2026-10-09)
 - Recharge closing: `customer-java/src/main/java/com/wiom/service/impl/TaskExecutionService.java:519-536` (sends only the second-version recharge message); `TSN/StartUpClass/BootsStrapServices.cs:241-287` (older message closes all of a type; second version closes pickup and cash-collection); no sender of the older key in the snapshot (search of all repositories).
 - Paused connection to intake: `SRS/infrastructure/client/ConnectionLifecycleClient.java:108-133`; `SRS/application/impl/ComplaintServiceImpl.java:325-326`; hand-off named in `recharge-to-isp-renewal/00-core.md` §8.
+
+## Cross-folder fix pass (2026-10-10)
+- Core §8: the recharge-to-isp-renewal row split into Out (the chat's plan-expired gate, step 1) and In (recharge subtypes, the recharge message), matching that folder's §8; the after-install row names address-to-install and the legacy service record the chat creates (02-lifecycles Legacy service record, (new) → OPEN).
+- Connection meanings (REQUESTED until *allocation accepted*, then PENDING_INSTALL): `csp-os-yaml/services/csp-connection-lifecycle-service/src/main/java/io/wiom/csp/connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:239-270`.
+- Actor renamed Wiom CX team (shared naming decision, 2026-10-10).

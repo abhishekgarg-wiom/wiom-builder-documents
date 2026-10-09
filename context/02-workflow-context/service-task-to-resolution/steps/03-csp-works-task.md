@@ -11,7 +11,7 @@ Workflow step 3 of 7 · Status: DRAFT · As of: 2026-10-08
 | Resolve tapped | CSP owner, Admin or Technician | Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS → AWAITING_VERIFICATION | step 4 |
 | Swap started | CSP owner, Admin or Technician | no move; Swap mirror: (new) → REQUESTED | step 6 |
 | Taken away | Support Resolution OS | Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED | step 5 |
-| Closed elsewhere | Wiom CX user, Connection Lifecycle OS | COMPLETED or CANCELLED | step 4 |
+| Closed elsewhere | Wiom CX team, Connection Lifecycle OS | COMPLETED or CANCELLED | step 4 |
 
 **Owners of the truth here.** TAS owns who holds the task inside the CSP and its urgency. Support Resolution OS
 still holds the service task at ASSIGNED and learns nothing of what the CSP does here.

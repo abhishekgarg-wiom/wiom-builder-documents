@@ -11,7 +11,7 @@ closure; and the customer's internet is, or is not, back.
 |---|---|---|---|
 | Rated and closed | Customer | Legacy service record: RESOLVED → CLOSED | ends |
 | Reopened by the customer in chat | Customer | Legacy service record: RESOLVED, CLOSED → OPEN; Service task: (new) → INTAKE | step 2 |
-| Reopened by a Wiom CX user | Wiom CX user | as above | step 2 |
+| Reopened by the Wiom CX team | Wiom CX team | as above | step 2 |
 | Nothing happens | — | the legacy record stays OPEN or RESOLVED; the service task stays CLOSED | ends |
 
 **Owners of the truth here.** The legacy system owns reopen and close of what the customer sees; Support Resolution
@@ -28,7 +28,7 @@ sequenceDiagram
     participant CB as Customer backend
     participant SR as Support Resolution OS
     participant QO as Quality OS
-    opt Wiom CX user resolved the record
+    opt Wiom CX team resolved the record
         LG->>CU: resolved message, rating link
         LG->>CB: record resolved
         CB->>CU: apology push, quoting extra internet hours (service type)
@@ -51,7 +51,7 @@ sequenceDiagram
         LG->>SR: intake notice, as call centre
         Note over SR: Service task: (new) → INTAKE, a reopen when inside 48 hours of the last resolution
         LG->>CU: reopened, with the calling code
-    else Wiom CX user reopens in Kapture
+    else Wiom CX team reopens in Kapture
         LG->>LG: Legacy service record: CLOSED → OPEN
         LG->>SR: intake notice, as call centre
     end

@@ -4,17 +4,17 @@ Workflow step 4 of 7 · Status: DRAFT · As of: 2026-10-08
 
 ## 1. Boundary
 
-**Entry.** A CSP owner, Admin or Technician taps Resolve (step 3); or a Wiom CX user resolves in Kapture; or the
+**Entry.** A CSP owner, Admin or Technician taps Resolve (step 3); or the Wiom CX team resolves in Kapture; or the
 connection ends while the task is open.
 
 | Exit | Who acts | Service task (Support Resolution OS) | Next |
 |---|---|---|---|
 | Resolved by the CSP | CSP or Technician, then Support Resolution OS | Service task: ASSIGNED, ESCALATED → RESOLVED, then RESOLVED → CLOSED | step 7 |
-| Resolved by a Wiom CX user | Wiom CX user, through the newer record service | Service task: ASSIGNED, ESCALATED → RESOLVED, then CLOSED | step 7 |
+| Resolved by the Wiom CX team | Wiom CX team, through the newer record service | Service task: ASSIGNED, ESCALATED → RESOLVED, then CLOSED | step 7 |
 | Connection ended | Connection Lifecycle OS | Service task: ASSIGNED, ESCALATED → UNRESOLVABLE | ends |
 | Unresolved close (direct-close subtypes) | No live app; any caller through the CSP gateway | Service task: ASSIGNED, ESCALATED → UNRESOLVABLE | ends |
 
-The legacy service record does not move in any of these exits unless a Wiom CX user resolves it in Kapture.
+The legacy service record does not move in any of these exits unless the Wiom CX team resolves it in Kapture.
 
 **Owners of the truth here.** Support Resolution OS decides resolution and sends the quality signal; TAS follows;
 Quality OS scores; the legacy system and Kapture hold what the customer sees, and nothing joins them to the service
@@ -50,7 +50,7 @@ sequenceDiagram
     QO->>QO: resolution ledger row
     Note over SR: Service task: RESOLVED → CLOSED on delivery
     Note over LG,CU: legacy record stays OPEN; nothing tells the customer
-    opt Wiom CX user resolves in Kapture
+    opt Wiom CX team resolves in Kapture
         LG->>LG: Legacy service record: OPEN → RESOLVED
         LG->>CU: resolved message and rating link
         LG-->>SR: closure, only through the newer record service, at the agent's time
@@ -77,7 +77,7 @@ Actions:
    ledger row.
 
 Business branches:
-- **Kapture closure** → Kapture: resolve ([01-actions.md](../01-actions.md#wiom-cx-user)). The legacy record turns
+- **Kapture closure** → Kapture: resolve ([01-actions.md](../01-actions.md#wiom-cx-team)). The legacy record turns
   RESOLVED and the customer is told. The service task resolves at the agent's closing time only if the newer record
   service sends the closure; the CSP's card then reads "Customer says internet is working" for every agent closure,
   though most are closed without asking the customer.

@@ -138,7 +138,7 @@ flowchart LR
 | Wiom Hub: browse the Asset Ledger | Always | No state change | Custody state, days in state and loss reason | No anomaly flags, collection visits or dropped returns | 8 |
 | Wiom Hub: mark lost | The Hub offers it for Netbox custody: IDLE, CUSTODIED or RETRIEVAL_PENDING | Netbox custody: IDLE, CUSTODIED, RETRIEVAL_PENDING, CUSTOMER_RECOVERY_PENDING → LOST; Compensation OS prices Path A | A Path A quote, or a manual-review notice when the Netbox type or commission date is missing | No queue sits behind the manual-review notice. The operator is a header the caller sets | 6 |
 
-## Wiom CX user
+## Wiom CX team
 
 Interfaces: Kapture.
 

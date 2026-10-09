@@ -65,8 +65,8 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | auto-reassignment | Support Resolution OS | Takes the case off the executor with no new one named | `TASK_AUTO_REASSIGNED` |
 | platform takeover | Support Resolution OS | At the hand-off limit, the platform becomes the executor (tier 2 would do the same, but nothing reaches it) | `PLATFORM_TAKEOVER_INITIATED` |
 | reclassify to the platform | CSP, with evidence | Moves the case to the platform; no caller in the code read | `/reclassify`; `COMPLAINT_RECLASSIFIED_TO_PLATFORM` |
-| Kapture closure | Wiom CX user, through the newer record service | Resolves the service task at the agent's closing time | `KAPTURE_TICKET_CLOSED`; actor `CC_AGENT` |
-| title change | Wiom CX user, through the newer record service | Re-classifies, revives or creates a service task from a new title | `TICKET_TITLE_CHANGED` |
+| Kapture closure | Wiom CX team, through the newer record service | Resolves the service task at the agent's closing time | `KAPTURE_TICKET_CLOSED`; actor `CC_AGENT` |
+| title change | Wiom CX team, through the newer record service | Re-classifies, revives or creates a service task from a new title | `TICKET_TITLE_CHANGED` |
 | duplicate check, duplicate queue | Legacy system | Diverts a new record in the CSP queue when another open record of the customer has a live legacy task; no intake notice | `checkIfPartnerTicketAlreadyOpen`; queue `DPT` |
 | card retirement | Support Resolution OS | Asks TAS to close a card whose service task already ended; TAS does not subscribe | `SRS_CARD_RETIREMENT_REQUESTED` |
 | connection ended | Connection Lifecycle OS | Makes open service tasks unresolvable | `CL_CONNECTION_DEACTIVATED`; reason `CONNECTION_INACTIVE` |
@@ -85,7 +85,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | restore task | TAS | TAS's copy of a service task given to a CSP: the card and drilldown | `restore_execution_candidates`; `CandidateState` |
 | restore urgency | TAS | Urgent or overdue mark on the restore task | `threshold_state` |
 | system check result, customer check result | TAS | Results copied onto the restore task | `system_verification_result`, `customer_verification_result` |
-| resolver | TAS | Who resolved: owner, Technician, other, or Wiom CX user | `resolved_by_actor_type` |
+| resolver | TAS | Who resolved: owner, Technician, other, or the Wiom CX team | `resolved_by_actor_type` |
 | legacy service record | Legacy system | The older record the customer and Kapture see | `Ticket` with type `SERVICE` or `OTHERS`, subtype `INTERNET_SUPPLY_DOWN` or `FREQUENT_DISCONNECTION`, assignee `PARTNER` |
 | chat session | Booking service | The customer's chat problem flow | `ComplaintFlowSession`, `COMPLAINT_SESSION:{accountId}` |
 | calling code | IVR service | A six-digit code that connects a masked call | `ivr_pin_registry`, `pin_status` |
@@ -111,7 +111,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | restore task | Operational terminology lists it as a live name for a service task; here it names TAS's copy only | service task (the case); restore task (TAS's record) |
 | "engineer" in `ConnectToEngineerWithPin` | The executor's contact: the CSP Admin's or owner's number, or the Technician's | executor |
 | `PARTNER` assignee, `Partner` dispositions | The CSP queue; CSP-side records | CSP queue |
-| `CC_AGENT` | A Wiom CX user | Wiom CX user |
+| `CC_AGENT` | The Wiom CX team | Wiom CX team |
 | "outage" in the ping client's name | A single Netbox's last ping, not an Outage | single-Netbox ping |
 | `SYSTEM_VERIFIED` | Any close, checked or not | "recorded as system verified" |
 | Resolve (button) | Triggers the system check, which resolves | Resolve |

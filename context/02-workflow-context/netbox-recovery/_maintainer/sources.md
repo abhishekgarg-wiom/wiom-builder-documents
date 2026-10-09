@@ -2210,3 +2210,8 @@ Code read at the 2026-10-08 snapshot (`/Users/dmw/Claude/.workflow-context-runs/
   Recharge closes legacy pickup and cash-collection records for its NAS ID:
   `customer-java/.../service/handler/CustomerFunctions.java:97-100`; `customer-java/.../service/impl/TaskExecutionService.java:521-535`;
   `tickets-service-net/i2e1-tickets/Tickets/StartUpClass/BootsStrapServices.cs:255-287`.
+
+## Cross-folder fix pass (2026-10-10)
+- ISS-NBREC-196 raised to Critical (matches ISS-SERVICE-42): deactivation handler finds the Netbox by current connection and fails any in-flight swap before the state check, `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/InboundEventProcessingServiceImpl.java:44-70`; the failure only marks the swap FAILED and emits it (no remote reversal, no custody move), `.../application/impl/DeviceSwapSagaServiceImpl.java:325-331, 420-437`; the custody flip happens only at commit, `DeviceSwapSagaServiceImpl.java:346-383`; remote replace before PROVISIONAL, `:136-144`.
+- Connection meanings (REQUESTED until *allocation accepted*, then PENDING_INSTALL): `csp-os-yaml/services/csp-connection-lifecycle-service/src/main/java/io/wiom/csp/connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:239-270`.
+- A booking cancel moves REQUESTED → DEACTIVATED and PENDING_INSTALL → PENDING_DEACTIVATION: same file `:1026-1124`. Core §8 and step 1 name booking-fee-to-address (the cancel) and address-to-install (install failures, the bind, the deposit amount on the customer record), per those folders' §8 rows; ISS-INSTALL-07 is "formerly ISS-BOOKING-09" in `address-to-install/_maintainer/issues-register.md:68`.
