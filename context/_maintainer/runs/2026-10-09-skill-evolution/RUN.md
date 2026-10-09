@@ -56,13 +56,14 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 | 4.1 Interface inventory | booking done (8 files, 101 rows; 3 follow-up readers); recharge waiting on its customer-app reader (7 of 8 files, 44 rows); service control done | 20 Sonnet readers so far | `<folder>/_maintainer/interfaces/*.md`; `interfaces/control-service/` (comparison running) | 957dd0d, 18f74e2 |
 | 4 booking-fee-to-address (split from booking-to-install) | AUTHORING (split) | aec9e380523edbf49 | `prompts/author-booking-fee-to-address.md` | |
 | 4 address-to-install (split from booking-to-install) | AUTHORING (split) | a66ec9cf98d23b524 | `prompts/author-address-to-install.md` | |
-| 4 recharge-to-isp-renewal rerun | AUTHORING (revise) | a71dc010f7f7ba9f0 | `prompts/author-recharge-to-isp-renewal.md` | |
+| 4 recharge-to-isp-renewal rerun | AUTHORED (lint 0, scope clean; spot-checks held); CHECKING | author a71dc010f7f7ba9f0; checker a8286cdbd02ef9e82 | `leads/recharge-to-isp-renewal-checker.md` | 3e2cb32 |
 | 5 Review | pending | | | |
 
 ## Event log (newest first)
 
 | When | Event |
 |---|---|
+| 2026-10-10 | Recharge revise done: 88 inventory rows ended (67 actions, 21 not design-level), Recharge offer lifecycle added, ISS-60 to 66 (63 Critical: proof review and verification-list routes check no permission). Orchestrator confirmed ISS-63 (`VerificationDispatcherFilter.java:38-41`, `SecurityConfig.java:19`) and the Recharge offer states (`OfferStatus.java`). Owner questions R1–R3 logged. Checker launched. |
 | 2026-10-10 | Control (service CSP app inventory vs the passed folder, `interfaces/control-service/COMPARISON.md`): 36 rows; the folder already held 21 of 24 design-level facts, every message that says what the system did included; 3 small design-level gaps (one-tap gate check and swap request; Resolve failure message after the task left the Technician; swap Help only logs). Verdict: the pass was not luck; the inventory over-includes as content (12 of 36 below design level) but works as a checklist. The 3 gaps are logged for a later service fix pass (not in this run's scope). Recharge revise author launched (a71dc010f7f7ba9f0). |
 | 2026-10-10 | Booking inventory complete; the two split authors launched (baseline git status clean). Lint fixed to read every row layout (S38). Recharge waits on its customer-app reader; control comparison running. |
 | 2026-10-09 | Phase 3 done (S12–S36). Phase 4: candidate lists written (booking 125, recharge 148, service control 122 with `--min-hits 2`); 15 reader prompts; first batch of 12 launched. |
