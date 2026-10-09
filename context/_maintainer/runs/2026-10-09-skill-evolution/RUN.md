@@ -55,7 +55,7 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 | 3 Skill changes | done: S12–S35 applied; consistency review (29 leads) fixed as S36 | orchestrator; reviewer aa76b1f24bd87680f | `skill-improvements.md`, `skill-review.md` | ccef98d, 304fa6a, d991fe1 |
 | 4.1 Interface inventory | booking done (8 files, 101 rows; 3 follow-up readers); recharge waiting on its customer-app reader (7 of 8 files, 44 rows); service control done | 20 Sonnet readers so far | `<folder>/_maintainer/interfaces/*.md`; `interfaces/control-service/` (comparison running) | 957dd0d, 18f74e2 |
 | 4 booking-fee-to-address (split from booking-to-install) | AUTHORED (lint 0; ISS-69 confirmed in code); CHECKING | author aec9e380523edbf49 | `leads/booking-fee-to-address-checker.md` | (this commit) |
-| 4 address-to-install (split from booking-to-install) | AUTHORING (split) | a66ec9cf98d23b524 | `prompts/author-address-to-install.md` | |
+| 4 address-to-install (split from booking-to-install) | AUTHORED (lint 0; ISS-INSTALL-17 confirmed in code); CHECKING | author a66ec9cf98d23b524 | `leads/address-to-install-checker.md` | (this commit) |
 | 4 recharge-to-isp-renewal rerun | AUTHORED (lint 0, scope clean; spot-checks held); CHECKING | author a71dc010f7f7ba9f0; checker a8286cdbd02ef9e82 | `leads/recharge-to-isp-renewal-checker.md` | 3e2cb32 |
 | 5 Review | pending | | | |
 
@@ -63,6 +63,7 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 
 | When | Event |
 |---|---|
+| 2026-10-10 | Both booking halves authored (lint 0). The staging inventory's 101 rows split exactly: 14 to booking-fee-to-address, 87 to address-to-install (plus 11 and 10 added rows). Orchestrator confirmed ISS-BOOKING-69 (`AddressService.java:1133-1135`, `SlotConfirmationHandler`) and ISS-INSTALL-17 (`InboundEventProcessingServiceImpl.java:1614-1671`, `BookingClosureSignalEmitter.java:27`). Owner questions R4–R7; proposed terms to TERMINOLOGY-REVIEW T27. The old booking-to-install folder stays until the cross-folder check, then is removed. |
 | 2026-10-10 | Recharge revise done: 88 inventory rows ended (67 actions, 21 not design-level), Recharge offer lifecycle added, ISS-60 to 66 (63 Critical: proof review and verification-list routes check no permission). Orchestrator confirmed ISS-63 (`VerificationDispatcherFilter.java:38-41`, `SecurityConfig.java:19`) and the Recharge offer states (`OfferStatus.java`). Owner questions R1–R3 logged. Checker launched. |
 | 2026-10-10 | Control (service CSP app inventory vs the passed folder, `interfaces/control-service/COMPARISON.md`): 36 rows; the folder already held 21 of 24 design-level facts, every message that says what the system did included; 3 small design-level gaps (one-tap gate check and swap request; Resolve failure message after the task left the Technician; swap Help only logs). Verdict: the pass was not luck; the inventory over-includes as content (12 of 36 below design level) but works as a checklist. The 3 gaps are logged for a later service fix pass (not in this run's scope). Recharge revise author launched (a71dc010f7f7ba9f0). |
 | 2026-10-10 | Booking inventory complete; the two split authors launched (baseline git status clean). Lint fixed to read every row layout (S38). Recharge waits on its customer-app reader; control comparison running. |
@@ -78,8 +79,9 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 
 ## Next action
 
-Phase 4.2: (a) when the recharge customer-app reader reports, launch the recharge revise author
-(`prompts/author-recharge-to-isp-renewal.md`, same pointer prompt form as the booking authors). (b) On each author's
-reply: scope check against `before-authors` baseline (only its folder), lint 0, every staging row in exactly one new
-folder (booking), spot-check one state list and every changed critical claim. (c) Then the checkers (4.3). If
-interrupted: a missing author pass is relaunched fresh from its prompt file; it continues from the files it saved.
+Phase 4.3: wait for the three checkers (recharge a8286cdbd02ef9e82, booking-fee-to-address a24f7f5924838b9c0,
+address-to-install, launched now). On each: send its leads to a fresh fix author (`author-fix.md` fresh mode; the
+original authors are large) as leads, never "settle"; orchestrator re-reads both sides of every changed critical or
+major claim. Then 4.4: cross-folder check of the five folders (siblings frozen), rename ISS-BOOKING citations in
+sibling folders by the mapping, `git rm` booking-to-install, update index and guide. Then 4.5: one round per folder
+(three new problems; graded under both rubrics; leads tagged by inventory status).
