@@ -97,7 +97,7 @@ table. Group names and their code values are in the terminology file.
 
 | Group | New bookings today? | Paid at booking | Who picks the date | Paid on install day | First plan |
 |---|---|---|---|---|---|
-| Deposit group | Yes | Booking fee | The customer, right after paying | Customer security deposit | Free extra internet days |
+| Deposit group | Yes | Booking fee | The customer, right after paying | Customer security deposit | Extra internet days |
 | Plan-at-booking group | Yes | The booking fee, by owner ruling (2026-10-09: the whole booking payment is the booking fee; the first plan is separate). In code the payment is priced at the first plan the customer picks (the fee resolves to 0), the booking service stores that amount as the fee, and the first plan is later activated on the same transaction: a conflict for the owner | The customer, right after paying | Nothing; TAS treats the install-day payment as made | In code, the plan picked at booking |
 | Pay-at-install groups (two families, each split by new or existing customer) | Yes; the compiled default | Booking fee | The customer, right after paying | The first plan, picked on the day | The plan paid on install day |
 | Legacy groups (no group, C to F; G; H) | Older bookings and app builds only | Booking fee; G and H nothing | The CSP proposes | Customer security deposit; G also pays its first plan once the date is agreed, H pays the deposit and first plan together | By group |

@@ -24,7 +24,7 @@ sequenceDiagram
     participant PAY as Legacy payment service
     participant MO as Message orchestrator
     participant APP as Customer app
-    participant CX as Wiom CX user
+    participant CX as Wiom CX team
     participant HUB as Wiom Hub
     BS->>PAY: booking-fee leg: full or partial refund of the booking (or re-booking) transaction
     BS->>PAY: installation-payment leg, if paid: full
@@ -50,8 +50,8 @@ Actions:
 3. When a refund completes for the booking, re-booking or deposit transaction, the booking service writes
    COMPLETED_REFUND, stores the amount and sends "refund completed". The installation payment's results never match
    and are dropped.
-4. The customer can ask "check refund status" in chat ([01-actions.md](../01-actions.md#customer)); a Wiom CX user
-   can read the booking in Wiom Hub ([01-actions.md](../01-actions.md#wiom-cx-user)).
+4. The customer can ask "check refund status" in chat ([01-actions.md](../01-actions.md#customer)); a Wiom CX team
+   can read the booking in Wiom Hub ([01-actions.md](../01-actions.md#wiom-cx-team)).
 
 Business branches:
 - **Customer cancel at a served location.** Booking payment status already reads COMPLETED_REFUND from the cancel;

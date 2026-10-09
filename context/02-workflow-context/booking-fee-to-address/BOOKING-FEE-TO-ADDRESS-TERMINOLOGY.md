@@ -48,7 +48,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | location-change route | Customer app | Saves an address with its location from the edit and wrong-address flows | route `address/change`, `UpdateBookingAddressWithLocation`, chat action `addressScreen` |
 | address save route | Customer app | Saves the address from the chat's address request | route `address/save`, chat action `openAddressScreen` |
 | settings user | Wiom Hub | A Wiom Hub user with the booking-fee or refund-config permissions; the code names no team | permissions `BOOKING_FEE_*`, `REFUND_CONFIG_*` |
-| plan refund by transaction | Wiom CX user | Wiom Hub's per-bill refund on Plan and Billing | `RefundByTransaction` |
+| plan refund by transaction | Wiom CX team | Wiom Hub's per-bill refund on Plan and Billing | `RefundByTransaction` |
 
 ## 3. Records and measures
 
@@ -83,6 +83,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | `COMPLETED_REFUND` | Also written by the customer cancel before any refund | refund recorded as completed |
 | `ROHIT` | The Technician | Technician |
 | "recharge" for the booking payment (app's "Recharge successful!") | The zero-deposit groups' booking payment | booking payment |
+| `FREE_PLAN_DAYS`, "free days" in message variables | The deposit group's free first plan, owner-ruled **extra internet days** (never for service-failure compensation) | extra internet days |
 | `REFUND_IN_PROCESS` chat banner | A Netbox-return refund after install, not a booking refund | (not this workflow) |
 
 ## 5. Proposed terms

@@ -33,7 +33,7 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 | Actor | Interfaces | What they gain or lose |
 |---|---|---|
 | [Customer](01-actions.md#customer) | Customer app (checkout and payment screens, the post-payment date page, address pages, booking details, cancel screens); the chat with its banner and buttons | Pays the booking fee (for the plan-at-booking group, the price of the first plan) to reserve an install; gains a date and a place in the CSP queue; gets the payment back on cancel, in full on the customer's own cancel, less a service charge on some Wiom-side cancels |
-| [Wiom CX user](01-actions.md#wiom-cx-user) | Wiom Hub (Booking Detail Search; Refund Requests) | No money of its own; answers customers about bookings and refunds, with no tool that cancels a booking or refunds a booking fee |
+| [Wiom CX team](01-actions.md#wiom-cx-team) | Wiom Hub (Booking Detail Search; Refund Requests) | No money of its own; answers customers about bookings and refunds, with no tool that cancels a booking or refunds a booking fee |
 | [Settings user](01-actions.md#settings-user) (team UNKNOWN) | Wiom Hub (Booking Fee Config; Booking Refund Config) | No money of its own; sets the fee for locations |
 
 ## 3. Systems and interfaces
@@ -41,7 +41,7 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 ```mermaid
 flowchart LR
   CU([Customer]) --> CAPP[Customer app]
-  CX([Wiom CX user]) --> HUB[Wiom Hub]
+  CX([Wiom CX team]) --> HUB[Wiom Hub]
   HU([Settings user]) --> HUB
 
   CAPP -- "fee for the location, group" --> POLY[Polygon service]
@@ -110,13 +110,13 @@ Solid lines are the path every new booking takes; dashed lines are legacy groups
 | Told the fee would not be refunded, or a cancel did not take | [Customer](01-actions.md#customer) | Booking status | 5 |
 | Asked for a call instead of cancelling; nobody called | [Customer](01-actions.md#customer) | Cancel call request | 5 |
 | Refund not received, wrong amount, or "completed" with no money | [Customer](01-actions.md#customer) | Booking payment status | 6, 5 |
-| A refund paid twice | [Wiom CX user](01-actions.md#wiom-cx-user) | Booking payment status | 6, 5 |
-| Staff cannot see or act on a booking's refund | [Wiom CX user](01-actions.md#wiom-cx-user) | Booking payment status | 6, 5 |
+| A refund paid twice | [Wiom CX team](01-actions.md#wiom-cx-team) | Booking payment status | 6, 5 |
+| Staff cannot see or act on a booking's refund | [Wiom CX team](01-actions.md#wiom-cx-team) | Booking payment status | 6, 5 |
 | Booking fee or refund-timer settings in Wiom Hub have no effect | [Settings user](01-actions.md#settings-user) | Booking refund timer | 1 |
 | What the customer can see of their own booking and its past | [Customer](01-actions.md#customer) | Booking status | 3, 5 |
-| What Wiom CX users can see of past bookings and refunds | [Wiom CX user](01-actions.md#wiom-cx-user) | Booking payment status | 6 |
+| What Wiom CX teams can see of past bookings and refunds | [Wiom CX team](01-actions.md#wiom-cx-team) | Booking payment status | 6 |
 | What a Wiom Hub user can see of past fee settings | [Settings user](01-actions.md#settings-user) | Booking refund timer | 1 |
-| Where a booking's history is (a cancel wipes its address, date and event times) | [Wiom CX user](01-actions.md#wiom-cx-user) | Booking status, Booking payment status, Customer booking state | 5, 1, 6 |
+| Where a booking's history is (a cancel wipes its address, date and event times) | [Wiom CX team](01-actions.md#wiom-cx-team) | Booking status, Booking payment status, Customer booking state | 5, 1, 6 |
 | Where a connection's history is | [Customer](01-actions.md#customer) | Connection | 4, 5 |
 
 ## 6. Entities and their states
@@ -156,7 +156,7 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 9. **The money lives outside the code.** The legacy payment service takes every payment and refund; whether it stops
    duplicates is UNKNOWN. See [step 06](steps/06-refund.md).
 10. **Staff have no tools here.** No Wiom Hub screen cancels a booking or refunds a booking fee; the Refund Requests
-    queue never lists one; call requests are read by nothing. See [01-actions.md](01-actions.md#wiom-cx-user).
+    queue never lists one; call requests are read by nothing. See [01-actions.md](01-actions.md#wiom-cx-team).
 
 ## 8. Hand-offs with other workflows
 
@@ -169,7 +169,7 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 | In | `address-to-install` | Cancels and closures that end a booking after the request (no CSP findable, tries exhausted, final task cancelled, request expiry), each running this workflow's cancel and refund | Booking status, Booking payment status (booking service) | 5, 6 |
 | Shared | `address-to-install` | The customer's cancel at any stage: this folder owns the action and its refund; `address-to-install` owns what it does to the connection, the install task and the CSP | Booking (booking service); Connection; install task (TAS) | 5 |
 | Shared | `address-to-install` | The customer security deposit refund on a failed install, sent by this workflow's cancel routine | Booking payment status (booking service) | 6 |
-| Out | `recharge-to-isp-renewal` | The first plan (paid at booking by the plan-at-booking group, on install day by the pay-at-install groups) and its refunds; the welcome offer credited at payment; Wiom Hub's plan refunds, which can reach the booking transaction once the first plan exists | Plan and Recharge refund request (customer backend); Reward (customer offer service) | 1, 6 |
+| Out | `recharge-to-isp-renewal` | The plan-at-booking group's first plan, paid at booking (the pay-at-install groups' first plan is paid on install day, through `address-to-install`), and its refunds; the welcome offer credited at payment; Wiom Hub's plan refunds, which can reach the booking transaction once the first plan exists | Plan and Recharge refund request (customer backend); Reward (customer offer service) | 1, 6 |
 | Out | `netbox-recovery` | Nothing here: a deposit paid on install day is refunded at a later exit there | Customer security deposit order (customer profile service) | 6 |
 | In | `serviceability-waitlist` (no folder) | Nothing: a paid booking outside every zone is not handed over | — | 4 |
 
