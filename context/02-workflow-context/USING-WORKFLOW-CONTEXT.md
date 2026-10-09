@@ -44,7 +44,8 @@ the field.
 
 | Folder | Covers | Hands off to |
 |---|---|---|
-| `booking-to-install/` | From the booking fee payment to the install completing or failing, or a cancel and refund | the first plan → `recharge-to-isp-renewal`; the customer security deposit and the Netbox → `netbox-recovery`; problems after install → `service-task-to-resolution` |
+| `booking-fee-to-address/` | From the booking fee payment, through the install date (groups that pick it first) and the address, to the connection request; the booking fee refund on any cancel | the connection request → `address-to-install`; the plan-at-booking group's first plan → `recharge-to-isp-renewal` |
+| `address-to-install/` | From the connection request to the install completing (install payout triggered) or failing | a cancel's booking fee refund → `booking-fee-to-address`; the first plan → `recharge-to-isp-renewal`; the customer security deposit and the Netbox → `netbox-recovery`; problems after install → `service-task-to-resolution`; the install payout's verification and release → earnings (no folder) |
 | `recharge-to-isp-renewal/` | The first plan, every customer recharge, and the CSP's ISP renewal for the connection | a lapse (pickup) and a rescue → `netbox-recovery`; a connection paused for a missed ISP renewal → `service-task-to-resolution` |
 | `service-task-to-resolution/` | A customer's internet problem from intake to resolution, including escalation and a Netbox swap | a swapped-out Netbox → `netbox-recovery`; an expired plan → `recharge-to-isp-renewal` |
 | `netbox-recovery/` | Getting the Netbox back after a connection ends, the CSP's money for it, the customer security deposit refund | a recharge during a pickup (rescue) ↔ `recharge-to-isp-renewal` |

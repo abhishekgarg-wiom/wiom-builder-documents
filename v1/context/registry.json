@@ -180,11 +180,15 @@
     },
     {
       "id": "S45",
-      "path": "context/02-workflow-context/booking-to-install/00-core.md"
+      "path": "context/02-workflow-context/booking-fee-to-address/00-core.md"
     },
     {
       "id": "S46",
       "path": "context/02-workflow-context/recharge-to-isp-renewal/00-core.md"
+    },
+    {
+      "id": "S47",
+      "path": "context/02-workflow-context/address-to-install/00-core.md"
     }
   ]
 }
