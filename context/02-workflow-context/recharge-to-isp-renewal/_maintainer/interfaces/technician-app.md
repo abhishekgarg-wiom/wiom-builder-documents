@@ -30,7 +30,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/Technici
 - **Messages:** `"ISP अकाउंट बनायें" / "Create ISP Account"` (`CustomerDetailsScreen.kt:278`) —
   describes the action about to be taken (create the ISP account), not a completed-action message.
 - **Failure and status screens; polling:** none on this screen itself.
-- **Ends as:**
+- **Ends as:** not design-level: an install wizard step owned by address-to-install
 
 ### Interface: Technician app — ISP Recharge Brief (S15, install wizard, "PayG education #2")
 - **Reached from:** Opened as an overlay by the previous row's "Create ISP Account" CTA
@@ -55,7 +55,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/Technici
   (`:71-84`); if it throws, `mp` is `null`, the completion listener never fires, `audioComplete`
   stays `false`, and the "Got it" CTA never appears — no explicit error UI, retry, or timeout
   fallback for this case (`:70-88,132-169`).
-- **Ends as:**
+- **Ends as:** action: Technician's app: play the ISP renewal brief
 
 ### Interface: Technician app — Restore ticket drilldown, Connection-details section (service ticket)
 - **Reached from:** Home task-list card tap on a RESTORE/service ticket → route
@@ -99,7 +99,16 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/Technici
   empty `ConnectionInfo()` (`RestoreDrilldownRepository.kt:50-99`), so a home-drilldown-API failure
   silently blanks every row in this section (shown as the "Not available yet" placeholder) rather
   than surfacing an error; no retry and no polling for this section specifically.
-- **Ends as:**
+- **Ends as:** not design-level: a restore task screen owned by service-task-to-resolution
+
+### Interface: Technician app — PayG brief (install wizard) (added by the author, 2026-10-10)
+- **Reached from:** the install wizard's PayG step before the payment checklist (`InstallationNavGraph.kt:202-211`).
+- **Shows, and what decides it:** an audio brief and "{N} days of net starting now", N from the install task's free-internet days, 2 if missing; the deposit amount, ₹300 if missing (`PaygSystemInfoScreen.kt:58-70,160-170`).
+- **Actions: button → handler → call:** "Got it" after the audio → the payment checklist.
+- **Defaults and ranges:** 2 days and ₹300 (code defaults).
+- **Messages:** "N days of net starting now" — **states what the system does**; the first plan's length comes from the booking service, not this field.
+- **Failure and status screens; polling:** none.
+- **Ends as:** action: Technician's app: play the PayG brief
 
 ## Not this workflow
 - `IvrFeatureFlag.kt` (`core/network/.../ivr/IvrFeatureFlag.kt` and

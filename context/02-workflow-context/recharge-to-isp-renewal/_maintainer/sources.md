@@ -1,6 +1,6 @@
 # Recharge to ISP Renewal · Sources
 
-**As of:** 2026-10-08. Code locations behind the folder's claims, states, transitions and diagram messages. Paths are
+**As of:** 2026-10-09. Code locations behind the folder's claims, states, transitions and diagram messages. Paths are
 relative to the run snapshot `~/Claude/.workflow-context-runs/2026-10-08/src/` (csp-os-yaml@15ca74fcf;
 customer-java@609ac097e; booking-service-java@0d7b57e63; CustomerApp-KOTLIN@57883948b; wiom-csp-app@7c2a78e3f;
 Technician-App@da3d45530; wiom-hub@3b7a4ec84; customer-offer-service@e8a302731; customer-profile-service@a4643b840;
@@ -319,3 +319,51 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 - Recharge closes legacy records in the tickets service (the legacy system), pickups as retained: `CJ/service/impl/TaskExecutionService.java:521-535`; `tickets-service-net/i2e1-tickets/Tickets/StartUpClass/BootsStrapServices.cs:255-287`.
 - Bulk route on CLOSED: IEP:813-890.
 - Paused rescue opens reactive obligation: IEP:369-409.
+
+## Revise pass (2026-10-09 scope, written 2026-10-10)
+
+Helpers' pointer notes: `notes/customer-recharge-and-refund.md`, `notes/isp-renewal-proof-and-csp-screens.md`. Lines
+below were opened by the author unless marked "(notes)".
+
+### Recharge offer · customer offer service (new lifecycle)
+- Field and values: `customer-offer-service/src/main/java/com/wiom/offer/domain/model/OfferStatus.java` (DRAFT, PUBLISH_BLOCKED, LIVE, ENDED); default DRAFT `.../infrastructure/persistence/OfferEntity.java:72`.
+- Publish and end: `.../application/OfferAdminServiceImpl.java:191-233`; guards `.../domain/service/PublishGuard.java:22-89`; edit only while DRAFT or PUBLISH_BLOCKED `:79-100`.
+- Wiom Hub callers: `wiom-hub/src/api/offer.ts:281-284` (end), `wiom-hub/src/containers/offer-engine/WelcomeOffers.tsx:93,117-126`; permissions `wiom-hub/src/constants/appPermissions.ts:327-336`.
+- Audience window counts days since the plan end: `.../application/OfferVisibilityServiceImpl.java:104-134` (`rDays = DAYS.between(planEndTime, now)`); Wiom Hub text "plan expires within this window, in days from now" `wiom-hub/src/containers/offer-engine/CreateOfferDialog.tsx:219-230` (ISS-62).
+- Reward refused when the offer is not live at capture: `.../application/AccountRewardServiceImpl.java:145-160`; customer backend logs and returns 0 days `customer-java/src/main/java/com/wiom/service/handler/CustomerFunctions.java:274-318` (comment "win_back_offer_expired to be wired when template ready" `:305`); win-back message `:320-339` (ISS-61).
+
+### Customer app (payment and chat; notes A–E, lines spot-opened)
+- Processing decision `CustomerApp-KOTLIN/feature/renewal/src/main/java/com/wiom/feature/renewal/ui/RenewalPaymentProcessingScreen.kt:49-81`; pending `ui/RenewalPaymentPendingScreen.kt:49-67`; scan-to-pay poll with no cap `ui/RenewalQrPaymentScreen.kt:64-90`; transaction body `viewmodel/RenewalPaymentViewModel.kt:105-226` (notes); success screen values `viewmodel/RenewalPaymentViewModel.kt:80-103` (notes); retry `navigation/RenewalNavGraph.kt:968-979` (notes).
+- Coupon rules on the bill `viewmodel/BillSummaryViewModel.kt:84-296` (only the migration reward auto-applies `:149-173`; offer bill has no coupons `:241-296`); coupon dialog text `RenewalOfferStrings.kt:129-142` (inventory row) (ISS-60).
+- Night sheet off `viewmodel/BillSummaryViewModel.kt:388-393`.
+- Status banner mapping `CustomerApp-KOTLIN/feature/chat/src/main/java/com/wiom/feature/chat/viewmodel/ChatViewModel.kt:705-712`; server status `customer-java/src/main/java/com/wiom/service/impl/CustomerServiceV2.java:1001-1144` (notes E).
+- Plan-page link gate `CustomerApp-KOTLIN/feature/chat/.../navigation/ChatNavGraph.kt:179-245` (notes C5).
+- Stop autopay failure answered 200: `customer-java/src/main/java/com/wiom/controller/HomeController.java:167-180`; `ScheduledJobService.java:168-205` (notes D4). Restart has no route: `customer-java/src/main/java/com/wiom/controller/CustomerController.java:23` (no mapping) (notes D3).
+- Pay-at-install first recharge: `CustomerApp-KOTLIN/feature/booking/.../ui/recharge/RechargeOptionsScreen.kt`; `BookingNavGraph.kt:3441-3499` (notes B).
+
+### Plan refunds (notes F; approval lines opened)
+- Raise by payment `customer-java/src/main/java/com/wiom/service/impl/PlanRefundService.java:129-188,230-318` (six months `:58,276-288`; one open request `:147-152`); preview by Netbox network `wiom-hub/src/api/refund.ts:106-116`; `PlanRefundController.java:185-210` (ISS-64).
+- Approve: `PlanRefundService.java:338-393` (status set after `initiateRefund` whatever it returns `:376-388`); send `:908-933`; `customer-java/src/main/java/com/wiom/client/payment/PaymentClientService.java:40-64` (returns null on failure) (ISS-65).
+- Sync only on list `PlanRefundService.java:439-448,740-786` (notes).
+- Wiom Hub entries: `wiom-hub/src/containers/cx-module/refund-requests/RefundByTransactionModal.tsx:107-162`; customer search "Customer Refund" `wiom-hub/src/containers/user-search/customer/Customer.tsx:242-255,441-445`; `RaiseRefundModal.tsx:126-150`; list `RefundRequests.tsx:182-187`.
+
+### Install verification and Proof review (notes A–D; key lines)
+- Decision and empty deadline `csp-os-yaml/services/csp-recharge-automation-service/src/main/java/com/wiom/isp/verification/application/VerificationOrchestratorService.java:47-171` (`windowEnd = null` `:119-120`).
+- Review actions `.../verification/application/VerificationReviewService.java:480-512` (confirm), `:856-888` (fault), `:890-910` (pass), `:912-979` (admin), `:520-549,622-669` (automatic).
+- Scrutiny values written only `:535,897,926,963`; Wiom Hub branches `wiom-hub/src/containers/isp-verification/review-detail/ReviewDetail.tsx:102-107,328-363`.
+- No permission check: `csp-os-yaml/services/shared-libs/csp-auth-service/src/main/java/com/wiom/infra/security/PermissionAspect.java:38-67`; dispatcher filter skipped without a token `.../infrastructure/config/VerificationDispatcherFilter.java:38-67`; reviewer from unsigned token `.../infrastructure/security/CurrentActorResolver.java:16-33`; gateway proof proxy `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/home/controller/VerificationProofProxyController.java:15-50`; Enable CSPs switch `wiom-hub/src/containers/isp-verification/EnabledCspsTable.tsx:87-92` (ISS-63).
+- Queue lists verifications, status PENDING by default `wiom-hub/src/api/verificationReview.ts:143-158`; `ReviewQueue.tsx:18-21,35-58,107-135`; "Fallback in" `ReviewQueueTable.tsx:95-115`.
+- CSP app: proof state mapping `wiom-csp-app/core/data/src/main/java/com/wiom/csp/core/data/repository/CachingTaskRepository.kt:2504-2518` (opened); CTA rules `.../ui/drilldowns/install/InstallDrilldownContent.kt:242-276` (notes); ₹750 fallback `csp-gateway-service/.../home/service/HomeFacadeService.java:436-443` (notes); "you can still get ₹750" `wiom-csp-app/app/src/main/assets/home_labels_hi_en.json:1942-1945` (opened).
+- No push for proof events: `csp-os-yaml/services/csp-notification-service/src/main/resources/application.yml:50-173` (subscriptions; no verification event).
+- Release marker never written (`disbursed_at`) and Wiom Hub chip: notes A, C (ISS-66).
+
+### CSP app and gateway (other)
+- Manual list dialogs `wiom-csp-app/feature/recharge/src/main/java/com/wiom/csp/feature/recharge/ui/RechargeCustomerListScreen.kt:80-105,232-485` (opened); claim body `.../data/repository/RealRechargeRepository.kt:85-106` (opened); `viewmodel/RechargeViewModel.kt:125-203` (opened).
+- Flow setting default and no writer: `csp-os-yaml/services/csp-gateway-service/src/main/resources/db/migration/V25__add_renewal_flow_type_to_csp_account.sql:1-4`; `HomeFeedService.java:440-451` (opened) (notes F).
+- No role reference in the ISP renewal features: search of `wiom-csp-app/feature/recharge` and `feature/recharge-automation` for role names (none).
+- Wallet: drawer `wiom-csp-app/core/common/src/main/java/com/wiom/csp/core/common/composables/WiomDrawer.kt:92` (opened); install card link `wiom-csp-app/app/src/main/java/com/wiom/csp/navigation/AppNavGraph.kt:499-503` (opened); recharge filter excludes install references `csp-os-yaml/services/csp-payment-settlement-service/.../WalletLedgerQueryServiceImpl.java:202-218` (notes E); chip copy `wiom-csp-app/app/src/main/assets/assurance_strip_labels_v1.0_hi_en.json:628`.
+- Wiom Hub CSP pending tab status: `csp-tas-service/.../recharge/application/impl/TasCandidateQueryV2ServiceImpl.java:136-177` (CLAIMED or DISBURSED).
+- Orphans: `RechargeAutomationProgressScreen` has no caller (search); CSP app S15 pass-through `wiom-csp-app/feature/installation/.../navigation/InstallationNavGraph.kt:367-371` (notes D); Technician's app PayG brief `Technician-App/feature/installation/.../ui/screens/PaygSystemInfoScreen.kt:58-70,160-170`, route `.../navigation/InstallationNavGraph.kt:202-211` (opened).
+
+### Booking seam
+- First plan request for grouped bookings names the booking payment, nothing paid: `booking-service-java/src/main/java/com/wiom/service/impl/CreatePlanService.java:186-200,309-332` (opened).

@@ -29,7 +29,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   (`HomeApiService.kt:911`).
 - **Messages:** none unique to this entry; it only routes.
 - **Failure and status screens; polling:** none here — ownership passes to the destination graph.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the ISP renewal list
 
 ### Interface: CSP app — ISP Recharge Hub / Manage Portals / Recharge History (orphaned)
 - **Reached from:** declared route `AppRoutes.ISP_RECHARGE_GRAPH = "isp_recharge_graph"`
@@ -54,7 +54,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   recharges yet" (`:552`); history status chips `recharge.isp.history.status.{success,failed,
   pending}` → "Success"/"Failed"/"Pending" (`:556-569`).
 - **Failure and status screens; polling:** none — no network calls exist yet.
-- **Ends as:**
+- **Ends as:** not design-level: unreachable (drawer entry commented out, nothing navigates to it; fixed sample data)
 
 ### Interface: CSP app — ISP Recharge Automation, Connection List
 - **Reached from:** the automation graph entry point reached via the Home routes above when
@@ -78,7 +78,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   (`:458`); low-balance pill `recharge.agentic.list.isp.lowBalance` (`:266`).
 - **Failure and status screens; polling:** `PortalCheckState.Error` falls back to the Creds sheet
   silently (`:174-178`); no retry affordance on that path itself.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the ISP renewal list
 
 ### Interface: CSP app — ISP Recharge Automation, Creds sheet / Saved-Portals sheet / Low-Balance sheet
 - **Reached from:** all three only from the Connection List row tap above
@@ -105,7 +105,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   signal, `RechargeAutomationConnectionListScreen.kt:94-104`).
 - **Failure and status screens; polling:** Creds shows the server/network error text directly under
   the fields with no retry limit; Saved-Portals/Low-Balance have no failure states of their own.
-- **Ends as:**
+- **Ends as:** action: CSP app: save an ISP portal login
 
 ### Interface: CSP app — ISP Recharge Automation, Progress / Success / Error screen
 - **Reached from:** Connection List row tap (success/failed/in-progress rows, or after
@@ -139,7 +139,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
 - **Failure and status screens; polling:** stops on `Success`, any `Failed`, or `TimedOut`
   (`AgenticViewModel.kt:228-236`); `TimedOut` is shown as the generic `ERROR_SYSTEM` card, visually
   identical to a real system error (`RechargeAutomationInProgressScreen.kt:197-199`).
-- **Ends as:**
+- **Ends as:** action: CSP app: run automation on a connection
 
 ### Interface: CSP app — ISP Recharge Automation, standalone Error screen (orphaned)
 - **Reached from:** nowhere. `RechargeAutomationErrorScreen` + its `ticketId`-keyed ViewModel
@@ -150,7 +150,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   (`GET api/es-recharge/candidate/{executionCandidateId}`, `:133-136`).
 - **Shows, and what decides it:** n/a — unreachable.
 - **Actions / Defaults / Messages / Failure:** n/a — unreachable.
-- **Ends as:**
+- **Ends as:** not design-level: unreachable (no route, no caller)
 
 ### Interface: CSP app — Install drilldown, Recharge Proof status banner + claim CTA (Ticket 3A)
 - **Reached from:** the INSTALL-family task drilldown, once the task's `verification_status` is
@@ -184,7 +184,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   ("Proof approved", "added to your wallet", "Proof rejected").
 - **Failure and status screens; polling:** no client polling — proof state changes only arrive on
   the next feed refresh; `UNDER_REVIEW` names a 48-hour SLA but nothing in this code counts it down.
-- **Ends as:**
+- **Ends as:** action: CSP app: send ISP renewal proof
 
 ### Interface: CSP app — Install drilldown, Proof Education sheet
 - **Reached from:** "Claim ₹{amount}" CTA above (`TaskDrilldownScreen.kt:977-984,1517-1530`).
@@ -203,7 +203,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   system action (`ProofEducationSheet.kt:92-96,175-186`, text confirmed in `home_labels_hi_en.json`
   under `proof.education.footer`).
 - **Failure and status screens; polling:** none on this screen.
-- **Ends as:**
+- **Ends as:** action: CSP app: send ISP renewal proof
 
 ### Interface: CSP app — Install drilldown, photo capture → submit (picker/camera/preview, hosted by TaskDrilldownScreen)
 - **Reached from:** Proof Education sheet's "Send Photo" (first submission) or the status banner's
@@ -228,7 +228,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   failed" (`HomeViewModel.kt:6518-6520`) — not a label-file key, shown as-is in the preview screen.
 - **Failure and status screens; polling:** a per-photo timeout aborts the whole submission with no
   partial-success path (`HomeViewModel.kt:6488-6501`); no automatic retry.
-- **Ends as:**
+- **Ends as:** action: CSP app: send ISP renewal proof
 
 ### Interface: CSP app — Install wizard, Customer Details (S11) → "Create ISP Account"
 - **Reached from:** install wizard step S11, after the Aadhaar capture step
@@ -245,7 +245,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
 - **Defaults and ranges:** none tied to recharge/ISP beyond the literal "100 Mbps" text.
 - **Messages:** CTA text itself describes the action about to happen, not a completed one.
 - **Failure and status screens; polling:** none on this screen.
-- **Ends as:**
+- **Ends as:** not design-level: an install wizard step owned by address-to-install
 
 ### Interface: CSP app — Home, Earnings chip drilldown, Recharge section
 - **Reached from:** Assurance-strip "earnings" chip tap on Home (`HomeScreen.kt:757-819`).
@@ -267,7 +267,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
 - **Messages:** `earnings.recharge.title`; `earnings.row.recharge` count on the summary card
   (`EarningsDrilldown.kt:426,440-443`).
 - **Failure and status screens; polling:** none — static once the chip's data has loaded.
-- **Ends as:**
+- **Ends as:** action: CSP app: view ISP renewal payouts in the wallet
 
 ### Interface: CSP app — Wallet Ledger, Recharge filter
 - **Reached from:** the Earnings-drilldown cross-link above, or the ledger's own filter bar
@@ -284,7 +284,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
 - **Messages:** `ledger.screen.title` "All Transactions" (`wallet_labels_v1.2_hi_en.json:194-196`).
 - **Failure and status screens; polling:** `LedgerSummaryUiState.Error` shows a generic retry CTA
   (`:178-199`); no polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: view ISP renewal payouts in the wallet
 
 ### Interface: CSP app — Home/Assurance debug scenario pickers (QA tools, not production)
 - **Reached from:** `BuildConfig.DEBUG`-gated bug icons on Home and the Assurance strip
@@ -300,7 +300,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
 - **Defaults and ranges:** n/a (dev tool).
 - **Messages:** dev-facing chip labels only, not user-facing.
 - **Failure and status screens; polling:** n/a.
-- **Ends as:**
+- **Ends as:** not design-level: debug builds only
 
 ## Not this workflow
 - `CallLogFeatureFlag.kt`, `ExitFeatureFlag.kt`, `ExitFeatureFlagModule.kt`, `IvrFeatureFlag.kt`,

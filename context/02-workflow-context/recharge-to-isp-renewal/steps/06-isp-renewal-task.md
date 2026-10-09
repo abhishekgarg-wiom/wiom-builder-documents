@@ -1,6 +1,6 @@
 # Step 6 · The ISP renewal window approaches and the CSP gets an ISP renewal task
 
-Workflow step 6 of 8 · Status: DRAFT · As of: 2026-10-08
+Workflow step 6 of 8 · Status: DRAFT · As of: 2026-10-09
 
 ## 1. Boundary
 

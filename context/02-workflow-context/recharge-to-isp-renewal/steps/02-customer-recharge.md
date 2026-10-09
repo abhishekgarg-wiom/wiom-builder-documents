@@ -1,13 +1,13 @@
 # Step 2 · The customer recharges in the app
 
-Workflow step 2 of 8 · Status: DRAFT · As of: 2026-10-08
+Workflow step 2 of 8 · Status: DRAFT · As of: 2026-10-09
 
 ## 1. Boundary
 
 - **Entry:** a customer with a plan, before or after its end, opens plans from the chat banner, a chat message or a
   push link. Also entered by a reward redeemed into a free plan.
-- **What feeds it:** the reminders of [step 5](05-expiry-grace-lapse.md); plan recommendations; live recharge offers;
-  coupons.
+- **What feeds it:** the reminders of [step 5](05-expiry-grace-lapse.md); plan recommendations; recharge offers
+  (Recharge offer: LIVE, inside its time and audience window); coupons.
 - **Exit, normal:** the customer backend has new plan rows queued after the current plan end (or from now after a
   lapse), the timeline events moved to the new end, and *recharge paid* sent to the CSP platform
   ([step 4](04-recharge-validated.md)).
@@ -15,7 +15,7 @@ Workflow step 2 of 8 · Status: DRAFT · As of: 2026-10-08
 - **Exit, captured but lost:** the customer backend fails while making the plan and acknowledges the message anyway;
   nobody is told.
 - **Who owns the truth here:** the legacy payment service (not in the repos read) owns the payment; the customer
-  backend owns the plan rows; the customer offer service owns rewards.
+  backend owns the plan rows and refund requests; the customer offer service owns offers and rewards.
 
 ## 2. Flow
 
@@ -86,9 +86,13 @@ Business branches:
   customer backend reads it as a first recharge.
 - **Older app versions** (no plan details on the payment) → the customer backend records analytics only and makes no
   plan; its own comment says the payment side does.
-- **Wiom Hub refund of a recharge** → Recharge refund request: (new) → PENDING, then approval asks the legacy payment
-  service to refund ([01-actions.md](../01-actions.md#customer-records-user)). Nothing read ends the plan or the
-  customer entitlement on the CSP platform.
+- **Offer ended before the payment lands** → the offer bill promised free days; the customer offer service refuses the
+  reward because the offer is no longer live at capture, and nothing tells the customer.
+- **Plan refund** → the Wiom CX team raises Recharge refund request: (new) → PENDING (by payment from Plan & Billing, or
+  for the active plan from customer search), then approves or rejects it in the Refund Requests queue; approval sends
+  one refund message to the legacy payment service ([01-actions.md](../01-actions.md#wiom-cx-team)). Nothing read
+  ends the plan or the customer entitlement on the CSP platform, so refunded days stay. A refund dispute is settled
+  on Plan & Billing, the chat and network diagnostics; none of them shows whether the CSP renewed the ISP plan.
 
 ## 3. Rules, timers and money
 
@@ -101,9 +105,16 @@ Business branches:
 - **The customer backend's ISP coverage flag:** on each payment it marks the plan as needing an ISP renewal for 30
   days from the start, unless an earlier payment already covers it. Nothing on the CSP platform reads this flag; the
   CSP's real ISP renewal work comes from [step 6](06-isp-renewal-task.md).
+- **Recharge offers:** a live offer adds free days to chosen plans as a Reward, credited after capture only if the
+  offer is still live then. It reaches customers whose plan ended between its audience window's start and end days
+  ago; two live recharge offers cannot share audience days. Automatic rewards turn into a free plan at once; manual
+  ones wait in My Rewards.
+- **Refunds:** amount = paid amount ÷ the plan's days × the days refunded; dates inside the plan; payments no older
+  than six months; one open request per payment. The refund status moves to success only when someone lists the
+  queue.
 - **Money:** the customer pays Wiom through the legacy payment service. No CSP money moves on a customer recharge in
   the code read, except the legacy first-recharge release on a first plan of 30 days or less. A reward plan costs the customer
-  nothing.
+  nothing. A plan refund returns money to the customer and changes nothing for the CSP.
 - **No duplicate check:** a payment message delivered twice makes two plans.
 
 ## 4. Levers
@@ -111,7 +122,8 @@ Business branches:
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | Plan list | the plan recommendation, by segment; customer profile service | Wiom Product team (UNKNOWN who edits it) | Which plans and prices the customer sees |
-| Recharge offers | live offers in the customer offer service | Wiom Hub offer engine (team UNKNOWN) | Free days on chosen plans |
+| Recharge offers | Recharge offer: LIVE, its time window, audience window and reward rules; customer offer service | Other Wiom staff (team UNKNOWN), in Wiom Hub, offer engine | Free days on chosen plans, and for whom |
+| Refund rules | six months, per-day amount, one open request; customer backend code | Engineering | Which recharges the Wiom CX team can refund |
 | Coupons | the customer backend's coupon rules | Engineering | Discounts per plan length |
 | Start rule | current plan end or now; customer backend code | Engineering | Whether early recharges stack |
 | Slice length | 28 days, code default | Engineering | Repeated side effects; legacy ISP renewal tasks per slice |
@@ -144,4 +156,5 @@ Business branches:
 - Whether the legacy payment service dedupes a retry after a "failed" screen (payment logs).
 - The wording of the success, reminder and offer messages (message templates, not readable); the success message is
   handed the new plan end.
-- What a Wiom Hub refund does to the plan (customer backend and payment service logs).
+- What the legacy payment service does with a refund message, and whether it refunds a "failed" payment by itself
+  as the app promises (payment service owners).

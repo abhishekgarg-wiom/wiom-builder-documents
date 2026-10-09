@@ -1,12 +1,16 @@
 # Recharge to ISP Renewal · Issues register
 
-**Status:** DRAFT · **As of:** 2026-10-08. Every known defect, for the implementation stage. Ids are kept for life
+**Status:** DRAFT · **As of:** 2026-10-09. Every known defect, for the implementation stage. Ids are kept for life
 and never reused. Critical entries are the source of the workflow steps' design hazards (§6 of each step file); no
 other defect appears in the folder. Code locations for each entry are in `sources.md` under "Issues register".
 
 Fields: severity · status · home workflow step. Severity: Critical (trust or permission gap, money paid wrongly or
 twice, corrupted record), High (flow breaks, stalls or misleads), Medium (real defect, narrow reach or a
 workaround), Low (minor gap).
+
+Scope (owner ruling, 2026-10-09): the install verification's money and the install payout's release are earnings'
+work (no folder); this register keeps the ISP renewal proof review, which the Wiom Ops team does, and defects whose
+money is the ISP renewal payout. Defects in the install payout itself are noted where they share a cause.
 
 Steps: 01 first plan at install · 02 customer recharge · 03 autopay · 04 recharge validated · 05 expiry, grace and
 lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
@@ -101,14 +105,14 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Status:** confirmed · **Step:** 01, 08
 - **Symptom:** A CSP with a negative correction balance receives the full install payout or ISP renewal payout, and the debt shrinks by the same amount.
 - **Cause:** Compensation OS works out a net amount (base less the debt it covers) and moves the correction balance up by that deduction, but writes the ledger credit and the payout-credit event with the full base amount; the net amount is never used.
-- **Effect:** money paid wrongly twice over: the debt is cleared without being collected, and the full payout lands. Corrections meant to claw back wrong payouts (ISS-RECHARGE-01, ISS-RECHARGE-02, ISS-RECHARGE-07) are silently forgiven by the CSP's next confirmation. The booking-to-install folder records the same defect for the install payout.
+- **Effect:** money paid wrongly twice over: the debt is cleared without being collected, and the full payout lands. Corrections meant to claw back wrong payouts (ISS-RECHARGE-01, ISS-RECHARGE-02, ISS-RECHARGE-07) are silently forgiven by the CSP's next confirmation. The install payout runs through the same handler (earnings' money; booking-to-install recorded it too).
 - **Risk to a solution:** must not rely on correction balances to recover wrong ISP renewal or install payouts, or route more money through confirmations, until the credit uses the net amount.
 
 ### ISS-RECHARGE-12 · Customer access starts blocked with no entitlement, because the first plan's confirmation arrives before the record exists · Critical
 - **Status:** confirmed in code (ordering); what the block does to the customer's internet is UNKNOWN · **Step:** 01
 - **Symptom:** A newly installed customer with a free or paid first plan reads CAEO_STATE_BLOCKED with no customer entitlement end.
 - **Cause:** the first plan is activated at the install's speed-test step; the customer backend publishes *recharge paid*, the bridge service forwards it and Customer Recharge Validator sends *recharge confirmed* for the customer's newest connection whatever its state. Customer Access Entitlement OS drops it when no record exists, and creates the record only at the first connection activation, after the Handshake, as CAEO_STATE_BLOCKED with no customer entitlement.
-- **Effect:** a corrupted record: Customer access contradicts the customer's plan until a later paid recharge. No proactive supply obligation can open (it needs a customer entitlement end after the window end) and no reactive one on a pause, so the CSP gets no ISP renewal task for a paying customer. The booking-to-install folder records the same defect as ISS-BOOKING-54.
+- **Effect:** a corrupted record: Customer access contradicts the customer's plan until a later paid recharge. No proactive supply obligation can open (it needs a customer entitlement end after the window end) and no reactive one on a pause, so the CSP gets no ISP renewal task for a paying customer. booking-to-install recorded the same defect (its ISS-BOOKING-54); the ordering sits at the hand-off from address-to-install.
 - **Risk to a solution:** must not rely on the first plan opening Customer access, or on CAEO_STATE_BLOCKED meaning the customer has no entitlement.
 
 ### ISS-RECHARGE-54 · A portal run that renewed nothing is recorded as a success and paid · Critical
@@ -125,7 +129,21 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Effect:** every row looks like proof that the CSP renewed the ISP plan on those dates. A Wiom team settling a refund or a CSP deduction on it decides money on a record that proves nothing.
 - **Risk to a solution:** must not use this panel as evidence of an ISP renewal; any timeline or dispute design must replace or relabel it, not sit beside it.
 
+### ISS-RECHARGE-63 · Anyone who reaches recharge automation can accept an ISP renewal proof or switch a CSP's proof off · Critical
+- **Status:** confirmed in code; needs prod data (whether the dispatcher token is set, who can reach the service) · **Step:** 01
+- **Symptom:** The proof review routes (confirm, fault, pass, admin approve, admin reject) and the verification list routes accept any request that carries a parseable bearer token; Wiom Hub's Enable CSPs switch has no permission gate.
+- **Cause:** the shared permission check is a no-op (ISS-RECHARGE-09) and recharge automation's security permits all requests; its dispatcher token filter guards only the review routes and is skipped when the token is not configured (empty by default; prod UNKNOWN). The reviewer recorded on a decision is the email inside an unsigned user-token header. Wiom Hub calls the service from the browser. The CSP gateway's proof upload proxy checks only that a bearer header exists, so any CSP's token can send photos for any install task.
+- **Effect:** a caller can accept a proof (Proof review: PENDING → ACCEPTED, Install verification: PENDING → VERIFIED), which opens the first ISP renewal window and makes Compensation OS credit the install payout; or switch a CSP off the verification list, so its next installs skip proof and are paid at once. Decision records can name anyone.
+- **Risk to a solution:** must not treat Install verification: VERIFIED or a recorded reviewer as proof that the Wiom Ops team checked the photos; any new proof step (for later ISP renewals too) needs a real caller and reviewer check.
+
 ## High
+
+### ISS-RECHARGE-65 · An approved refund can be marked initiated when nothing was sent · High
+- **Status:** confirmed · **Step:** 02
+- **Symptom:** A refund request reads approved and initiated, but the money never moves and the row never reaches success.
+- **Cause:** approval sends one message to the legacy payment service's queue and saves Recharge refund request: APPROVED and Recharge refund payout: INITIATED whether or not the send succeeded (the send returns nothing on failure and the code does not check it). The status sync only reads the payment record, so the row stays INITIATED.
+- **Effect:** the Wiom CX team and the customer are told the refund is on its way; nobody is alerted; the customer is not refunded.
+- **Risk to a solution:** must not read Recharge refund payout: INITIATED as "sent to the payment service"; a refund dispute design needs the send result.
 
 ### ISS-RECHARGE-10 · The ISP renewal window sweeps do not run by themselves · High
 - **Status:** needs prod data · **Step:** 06, 08
@@ -149,12 +167,12 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Effect:** Customer Access Entitlement OS ignores it (no record, or CLOSED); the live connection's access, rescue and ISP renewal work never see the recharge.
 - **Risk to a solution:** must not key new recharge logic on "the customer's connection" without choosing the live one.
 
-### ISS-RECHARGE-14 · First-plan proof review has no end · High
+### ISS-RECHARGE-14 · The ISP renewal proof review has no end, and both apps promise one · High
 - **Status:** confirmed · **Step:** 01
-- **Symptom:** For CSPs on the verification list, the first ISP renewal window and the install payout wait for a Wiom Hub decision with no limit; the CSP app says "Result within 48 hours".
-- **Cause:** the 48-hour auto-release is removed in code (endpoint commented out, no timer created). The automatic photo-reading approval is off by code default. A reviewer's "pass to admin" leaves the proof pending with an admin marker, and no Wiom Hub page calls the admin approve or reject routes.
-- **Effect:** until a reviewer acts, the Renewal Validator has no window for the connection, so no ISP renewal clock runs and the install payout is not credited.
-- **Risk to a solution:** must account for proofs that sit in review; the queue has no age alert.
+- **Symptom:** For a CSP on the verification list, the first ISP renewal window waits for a Wiom Ops team decision with no limit. The CSP app says "Proof is being verified · Result within 48 hours"; Wiom Hub's review page says the payout "releases unverified" when a 48-hour ceiling elapses, with no value where its countdown would be.
+- **Cause:** recharge automation writes no deadline on the verification (the window-end field is always empty), the 48-hour release route is commented out and its scheduler is never called, and automatic approval is off by code default. Wiom Hub's 48-hour text and bar are its own. Nothing writes the full or reduced scrutiny values, so Wiom Hub treats every proof as full scrutiny and never shows "Pass to Admin"; the admin approve and reject routes have no Wiom Hub page.
+- **Effect:** until the Wiom Ops team acts, the Renewal Validator has no window for the connection, so no ISP renewal clock runs and no ISP renewal task can be raised; the install payout that rides on the same confirmation waits too (earnings). Nothing ages or alerts on waiting proofs, and a proof faulted back to the CSP waits on the CSP with no limit.
+- **Risk to a solution:** must account for proofs that sit in review, and must not build on the 48-hour promise or the scrutiny split.
 
 ### ISS-RECHARGE-15 · TAS never closes an ISP renewal task when the connection ends, the CSP exits or the connection moves · High
 - **Status:** confirmed in code · **Step:** 06, 08
@@ -273,9 +291,44 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 ### ISS-RECHARGE-59 · Wiom Hub's CSP pending ISP renewal tab shows a "blocked payout" that is TAS's constant · Medium
 - **Status:** confirmed · **Step:** 06
 - **Symptom:** The CSP detail's pending tab shows "Blocked Payout Amount (₹)" and an ageing per open ISP renewal task.
-- **Cause:** the amount is TAS's fixed shown payout (₹300, code default), not anything Compensation OS holds; the ageing counts from the task's last attention time, not its creation; tasks for ended connections stay listed.
+- **Cause:** the amount is TAS's fixed shown payout (₹300, code default), not anything Compensation OS holds; the "created" date and the ageing both come from the task's last attention time, not its creation; tasks for ended connections stay listed; the status reads "Marked — Payout in Process" whenever the payout claim field is CLAIMED or DISBURSED, which a manual claim never writes and an install payout credit can.
 - **Effect:** the Wiom Ops team overstates what a CSP is owed and misreads how long work has waited.
 - **Risk to a solution:** read payouts from Compensation OS, not from this tab.
+
+### ISS-RECHARGE-60 · The coupons page says a coupon comes off the bill on its own; it usually does not · Medium
+- **Status:** confirmed · **Step:** 02
+- **Symptom:** With a recharge offer live, "Use coupon" on My Coupons shows "Your coupon comes off the bill on its own · Just pick a recharge to use it" and opens the offer picker.
+- **Cause:** on the offer picker, a plan with advertised free days gets the offer bill, which has no coupon at all; any other plan gets the ordinary bill, where only the migration reward coupon applies itself (and only when it is the biggest); every other coupon waits for the customer to press apply. A coupon picked on My Coupons is not carried to the bill (ISS-RECHARGE-31).
+- **Effect:** a customer who trusts the message pays full price, or cannot use the coupon on the plan with free days.
+- **Risk to a solution:** must not reuse the message; any coupon-and-offer design must say on the bill which one applies.
+
+### ISS-RECHARGE-61 · A recharge offer that ends before the payment lands gives no free days, and nothing tells the customer · Medium
+- **Status:** confirmed · **Step:** 02
+- **Symptom:** The customer paid on the offer bill, which showed the free days; no Reward is credited and no message says why.
+- **Cause:** the customer offer service checks that the offer is live and inside its end time when the customer backend calls it after capture, not when the customer paid; on refusal the customer backend logs it and returns no days (its comment says the expired-offer message is "to be wired when template ready"). Wiom Hub can also end an offer while customers are on its bill.
+- **Effect:** the paid plan arrives without the promised free days, untold; the payment-success message still states the plan end without them.
+- **Risk to a solution:** must not treat the offer bill as a commitment the server keeps; check the offer at transaction creation or honour it at capture.
+
+### ISS-RECHARGE-62 · Wiom Hub describes a recharge offer's audience window backwards · Medium
+- **Status:** confirmed · **Step:** 02
+- **Symptom:** Wiom Hub's offer form says recharge offers "target leads whose plan expires within this window, in days from now".
+- **Cause:** the customer offer service counts days since the plan ended (now less the plan end) and shows the offer only when that count sits inside the window.
+- **Effect:** an offer set up for customers about to expire reaches customers who already lapsed, or nobody; the Wiom Hub user cannot tell from the page.
+- **Risk to a solution:** any win-back or pre-expiry offer design must fix the description or the count before relying on the audience window.
+
+### ISS-RECHARGE-64 · Wiom Hub's refund preview is worked out from a different plan than the refund it raises · Medium
+- **Status:** confirmed · **Step:** 02
+- **Symptom:** On Plan & Billing's refund-by-transaction form, the preview's days and amount can differ from the request that is saved; on success Wiom Hub says "Refund initiated successfully".
+- **Cause:** the preview call sends only the Netbox network, so the customer backend previews the customer's active plan; the request is then computed from the chosen transaction's own plan rows (paid amount over that plan's days, inside its dates, no older than six months). Raising a request starts no refund: only approval sends one. The search page's "Customer Refund" button raises a request against the active plan instead.
+- **Effect:** the Wiom CX team approves an amount it never saw, and reads a raised request as a started refund.
+- **Risk to a solution:** a refund or dispute design must show the amount the request stores, and say which plan it refunds.
+
+### ISS-RECHARGE-66 · Install proof copy that misstates outcomes · Low
+- **Status:** confirmed · **Step:** 01
+- **Symptom:** the CSP app shows a fault with the reason "Other" as "Photo is not clear", tells a CSP faulted for a short ISP renewal "you can still get ₹750" whatever the track's amount, shows ₹750 when no amount is stored, and says "₹X has been added to your wallet" when the proof is accepted. Wiom Hub's review page shows "Held pending verification" on every proof (the release marker is never written) and offers Confirm and Fault on a verification with no proof yet, which fail.
+- **Cause:** the CSP app maps any unknown reason code to the unclear-photo reason and hard-codes ₹750; the credit is Compensation OS's, later and at its own rate; recharge automation never writes the released marker.
+- **Effect:** the CSP and the Wiom Ops team read the wrong reason or amount.
+- **Risk to a solution:** note it; take the reason and amount from the server.
 
 ### ISS-RECHARGE-21 · A paid recharge can be lost between the customer backend and the CSP platform · Medium
 - **Status:** confirmed · **Step:** 04

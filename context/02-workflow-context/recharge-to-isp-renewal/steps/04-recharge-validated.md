@@ -1,6 +1,6 @@
 # Step 4 · The recharge reaches the CSP platform
 
-Workflow step 4 of 8 · Status: DRAFT · As of: 2026-10-08
+Workflow step 4 of 8 · Status: DRAFT · As of: 2026-10-09
 
 ## 1. Boundary
 

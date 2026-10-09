@@ -1,6 +1,6 @@
 # Step 5 · Plan expiry, grace and lapse
 
-Workflow step 5 of 8 · Status: DRAFT · As of: 2026-10-08
+Workflow step 5 of 8 · Status: DRAFT · As of: 2026-10-09
 
 ## 1. Boundary
 

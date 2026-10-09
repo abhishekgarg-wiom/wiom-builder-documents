@@ -35,7 +35,7 @@ File: `wiom-hub/src/containers/isp-verification/review-detail/ReviewDetail.tsx`
   - Access note on photos: `'...Access is restricted to the AI-read pipeline, Ops/Finance reviewers and the Admin; unretrievable 6 months after submission.'` (`ReviewDetail.tsx:214-218`).
   - Toast on load failure: `extractErrorMessage(error, 'Failed to load submission details')` (`ReviewDetail.tsx:50-51`, `helper.ts:35-42`).
 - **Failure and status screens; polling:** Loading spinner while `loading && !detail` (`ReviewDetail.tsx:79-85`); "Submission not found." empty state with only a back arrow, no retry button (`ReviewDetail.tsx:87-97`); load-failure path shows a toast but leaves `detail` null, falling into the same "Submission not found." state (`ReviewDetail.tsx:50-54`). Countdown ticks every second client-side (`useCountdown`, `CountdownTimer.tsx:13-16`) — it is a display timer, not a polling refetch; the page does not re-fetch `detail` automatically on a timer.
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: open a proof from the review queue
 
 ---
 
@@ -64,9 +64,27 @@ File: `wiom-hub/src/containers/isp-verification/review-detail/ReviewActionDialog
   - Toast error: `extractErrorMessage(error, 'Failed to {confirmLabel.toLowerCase()}')` (`ReviewActionDialog.tsx:93`, `helper.ts:35-42`).
   - Validation toasts: `'Select a fault reason'` (`:65`), `'Enter a reason for OTHER'` (`:69`).
 - **Failure and status screens; polling:** No polling. On any thrown error the dialog stays open, shows a toast, and re-enables the form (`finally { setSubmitting(false) }`, `ReviewActionDialog.tsx:94-96`) — retry is simply pressing the primary button again. On success, `onSuccess(result)` is called, which (per the parent) closes the dialog and navigates back to the queue (`ReviewActionDialog.tsx:91`, `ReviewDetail.tsx:69-72`).
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: confirm proof
 
 ---
+
+### Interface: Wiom Hub — ISP Verification Review Queue (added by the author, 2026-10-10)
+- **Reached from:** menu ISP Verification → Review Queue (review permission group) (`Menus.tsx:408-446`); route registered with no guard (`ExternalModuleRoutes.tsx:461-476`).
+- **Shows, and what decides it:** one working tab, "All Pending", from `GET /reviews/all` with status PENDING by default (`ReviewQueue.tsx:35-58,107-135`; `verificationReview.ts:143-158`): one row per install verification, including those with no proof yet; columns submission, CSP, status and track with display payout, received date and photo count, "Fallback in" (NA when the deadline is empty, which it always is) (`ReviewQueueTable.tsx:19-116`). "Full Scrutiny" and "Reduced" tabs are disabled. Filters: CSP, verification state.
+- **Actions: button → handler → call:** "Review Photos" (detail permission) → the review page.
+- **Defaults and ranges:** status PENDING by default.
+- **Messages:** "Reviewer — reviews every submission. Confirms or faults full-scrutiny items; faults or passes reduced-scrutiny items." (`ReviewQueue.tsx:100-105`).
+- **Failure and status screens; polling:** no polling; no age column.
+- **Ends as:** action: Wiom Hub: open a proof from the review queue
+
+### Interface: Wiom Hub — ISP Verification Enable CSPs (added by the author, 2026-10-10)
+- **Reached from:** menu ISP Verification → Enable CSPs (`Menus.tsx:408-446`).
+- **Shows, and what decides it:** every row of the verification list with an Enabled or Disabled chip (`EnabledCsps.tsx:31-84`; `EnabledCspsTable.tsx:20-95`).
+- **Actions: button → handler → call:** the row switch → `PUT /enabled-csps/{cspId}` with no permission gate (`EnabledCspsTable.tsx:87-92`); "Add CSP" (add permission) → `POST /enabled-csps` (`AddCspDialog.tsx:36-97`).
+- **Defaults and ranges:** a new row is enabled.
+- **Messages:** "Disabling a CSP here takes effect immediately on the next inbound event — no redeployment required." — **states what the system will do**; recharge automation reads the list only when a new install's verification request arrives.
+- **Failure and status screens; polling:** none.
+- **Ends as:** action: Wiom Hub: enable a CSP for verification
 
 ## Not this workflow
 

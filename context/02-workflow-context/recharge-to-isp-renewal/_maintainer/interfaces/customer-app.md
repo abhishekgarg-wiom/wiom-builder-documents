@@ -36,7 +36,7 @@ in scope alongside the renewal-module screens.
   in this file — string lives in `LocalBookingStrings`, not opened).
 - **Failure and status screens; polling:** `uiState.isPlansLoading` draws a `CircularProgressIndicator`
   (`:107-116`); no retry button on an empty/failed catalog — only the empty-state text. No polling.
-- **Ends as:**
+- **Ends as:** not design-level: a booking or install screen for choosing or paying the first plan before or at install; the first plan reaches this workflow from address-to-install (core §8)
 
 ### Interface: Customer app — First-recharge billing summary ("confirmFirstRechargePage_h")
 - **Reached from:** `confirmFirstRecharge` chat action, after a plan is picked on the H-variant plan
@@ -61,7 +61,7 @@ in scope alongside the renewal-module screens.
 - **Failure and status screens; polling:** A `WiomLoader()` overlay is always composed
   (`:49,145-146`) but nothing in this file shows it conditionally — it is presumably driven by a
   global loader singleton, not screen state. No failure text in this file.
-- **Ends as:**
+- **Ends as:** not design-level: a booking or install screen for choosing or paying the first plan before or at install; the first plan reaches this workflow from address-to-install (core §8)
 
 ### Interface: Customer app — First-recharge summary / "save recharge option" (H variant)
 - **Reached from:** Same `confirmFirstRecharge` / `chooseFirstRecharge` chat flow; this is the
@@ -89,7 +89,7 @@ in scope alongside the renewal-module screens.
 - **Failure and status screens; polling:** CTA is disabled while `uiState.isLoading`
   (`FirstRechargeSummaryScreen.kt:93`); a failed save leaves the error text up and the button
   re-enabled for retry (no auto-retry, no polling).
-- **Ends as:**
+- **Ends as:** not design-level: a booking or install screen for choosing or paying the first plan before or at install; the first plan reaches this workflow from address-to-install (core §8)
 
 ### Interface: Customer app — Variant F first-recharge plan selection (post-OTP)
 - **Reached from:** `CostBreakdownScreenModel.PostOtpPlanScreen.PlanSelection`, reached only when the
@@ -112,7 +112,7 @@ in scope alongside the renewal-module screens.
 - **Messages:** Same `s.noPlanAvailable` empty-state text as the chat variant (string not opened).
 - **Failure and status screens; polling:** Loading spinner while `uiState.isPlansLoading`; no retry
   affordance shown.
-- **Ends as:**
+- **Ends as:** not design-level: unreachable (variant F is assigned to no booking today)
 
 ### Interface: Customer app — Booking offers page ("Naveen offer", J4N)
 - **Reached from:** The native OFFERS page the J4N pay-at-install arm shows between the SDUI cost
@@ -148,7 +148,7 @@ in scope alongside the renewal-module screens.
   (`BookingOffersScreen.kt:104-114,461-484`). `handOffFailed` (the location fix the hand-off needed
   was refused/never arrived) → `HandOffFailedBody()` replaces the offer content and the sticky CTA
   becomes a retry button (`:269-293,511-527`). No polling.
-- **Ends as:**
+- **Ends as:** not design-level: a booking or install screen for choosing or paying the first plan before or at install; the first plan reaches this workflow from address-to-install (core §8)
 
 ### Interface: Customer app — Recharge price list ("रिचार्ज इतने का होता है", J4R)
 - **Reached from:** J4R's cost step, straight after edu2 and before checkout, in place of
@@ -179,7 +179,7 @@ in scope alongside the renewal-module screens.
   (`PlanListScreen.kt:144-145,412-440`). A denied/unavailable location fix on the CTA leaves the
   customer on the page with `introStringsForPlans.locationUnavailableRetry` and no auto-retry
   (`BookingNavGraph.kt:3647-3653`). No polling.
-- **Ends as:**
+- **Ends as:** not design-level: a booking or install screen for choosing or paying the first plan before or at install; the first plan reaches this workflow from address-to-install (core §8)
 
 ### Interface: Customer app — Plans (recommended recharge list, renewal)
 - **Reached from:** Manage's recharge/renewal paths and `RenewalRoute.PlansScreen()` navigations —
@@ -210,7 +210,7 @@ in scope alongside the renewal-module screens.
   `migStrings.plansCouponAppliedTag` on a discounted card (`:351`).
 - **Failure and status screens; polling:** No empty/error state drawn in this file itself — an empty
   `uiState.plans` simply renders an empty `LazyColumn`. No polling.
-- **Ends as:**
+- **Ends as:** action: Customer app: open plans
 
 ### Interface: Customer app — Offer picker ("अपना रिचार्ज चुनें", renewal recharge with a live campaign)
 - **Reached from:** The chat `plansPage` CTA, the chat sticky banner's recharge CTA, and the
@@ -242,7 +242,7 @@ in scope alongside the renewal-module screens.
   (`:153-154,531-551`); `rows.isEmpty()` otherwise → the empty-catalog message + retry
   (`viewModel::retryPlans`, re-runs the whole renewal fan-out, `PlansViewModel.kt:145-165`). No
   polling.
-- **Ends as:**
+- **Ends as:** action: Customer app: open plans
 
 ### Interface: Customer app — Renewal bill summary
 - **Reached from:** `RenewalRoute.BillSummary(planId, fromMigration, fromOffer)` from either Plans
@@ -285,7 +285,7 @@ in scope alongside the renewal-module screens.
   and an "is ISP recharge expired" flag) is commented out (`BillSummaryViewModel.kt:388-393`), so the
   `NightRechargeBottomSheet` below can never actually be shown by this call site today, whatever the
   remote config values are.
-- **Ends as:**
+- **Ends as:** action: Customer app: pick a plan and see the bill
 
 ### Interface: Customer app — "Your net starts in the morning" bottom sheet (night recharge)
 - **Reached from:** Bill summary's Pay button, only when `BillSummaryViewModel.shouldShowHighRiskWarning()`
@@ -312,7 +312,7 @@ in scope alongside the renewal-module screens.
   (₹$amount)" (`:467,809`); `nightRechargeMorningLink` "सुबह रिचार्ज करूँगा"/"Recharge in the morning"
   (`:468,810`).
 - **Failure and status screens; polling:** None — the sheet has no network call of its own.
-- **Ends as:**
+- **Ends as:** not design-level: unreachable (its check is coded to return false)
 
 ### Interface: Customer app — Coupons
 - **Reached from:** Manage menu "कूपन" (`RenewalNavGraph.kt:129-132`, `RenewalRoute.CouponsScreen`).
@@ -335,7 +335,7 @@ in scope alongside the renewal-module screens.
   coupon-blocked-popup strings below were read in full).
 - **Failure and status screens; polling:** Empty `uiState.coupons` → `EmptyCouponsContent` (icon +
   `couponsEmpty` text, `CouponsScreen.kt:98-164`). No polling, no error/retry state in this file.
-- **Ends as:**
+- **Ends as:** action: Customer app: open plans
 
 ### Interface: Customer app — "Your coupon comes off the bill on its own" dialog
 - **Reached from:** Coupons screen's "use coupon" when `CouponsViewModel.hasVisibleOffer` is true (see
@@ -351,7 +351,7 @@ in scope alongside the renewal-module screens.
   `couponPopupSubtitle` "लाभ उठाने के लिए रिचार्ज करें"/"Just pick a recharge to use it" (`:137-138`);
   `couponPopupCta` "रिचार्ज प्लान देखें"/"See recharge plans" (`:141-142`).
 - **Failure and status screens; polling:** n/a (no network call).
-- **Ends as:**
+- **Ends as:** action: Customer app: open plans
 
 ### Interface: Customer app — "No coupon on this plan" dialog
 - **Reached from:** Bill summary's "use coupon" row when `uiState.offerFreeDays > 0` (see bill row
@@ -368,7 +368,7 @@ in scope alongside the renewal-module screens.
   हुआ है, एक बार में एक ही ऑफर लग सकता है।"/"This recharge already has an offer on it, and only one
   offer can be used at a time." (`:159-164`); `couponBlockedCta` "ठीक है"/"Okay" (`:173-174`).
 - **Failure and status screens; polling:** n/a.
-- **Ends as:**
+- **Ends as:** action: Customer app: pick a plan and see the bill
 
 ### Interface: Customer app — UPI AutoPay
 - **Reached from:** Manage menu "ऑटो-पे" row, shown only when `uiState.showAutoPay`
@@ -393,7 +393,7 @@ in scope alongside the renewal-module screens.
 - **Failure and status screens; polling:** `uiState.restartError`, when set, shows once in a
   `SnackbarHostState` then is cleared via `viewModel.clearRestartError()`
   (`AutoPayScreen.kt:82-87`). No polling.
-- **Ends as:**
+- **Ends as:** action: Customer app: view autopay
 
 ### Interface: Customer app — AutoPay terms dialog
 - **Reached from:** AutoPayScreen's "टर्म्स" link (above). Defined inline in
@@ -405,7 +405,7 @@ in scope alongside the renewal-module screens.
 - **Defaults and ranges:** n/a.
 - **Messages:** As above; not individually enumerated (values not opened in this pass).
 - **Failure and status screens; polling:** n/a.
-- **Ends as:**
+- **Ends as:** not design-level: fixed terms text with one close button
 
 ### Interface: Customer app — "Stop autopay?" confirmation dialog
 - **Reached from:** AutoPayScreen's "ऑटो-पे बंद करें" row (above). Defined inline in
@@ -421,7 +421,7 @@ in scope alongside the renewal-module screens.
 - **Messages:** `autoPayStopDialogTitle(total)` (value not opened); `autoPayKeepButton`/
   `autoPayNoDiscountButton` (values not opened).
 - **Failure and status screens; polling:** n/a.
-- **Ends as:**
+- **Ends as:** action: Customer app: stop autopay
 
 ### Interface: Customer app — "Reactivate autopay" dialog
 - **Reached from:** AutoPayScreen's reactivate button, shown only while `isCancelScheduled` (above).
@@ -443,7 +443,7 @@ in scope alongside the renewal-module screens.
   (or a fixed Hindi fallback "कुछ गलत हुआ, फिर कोशिश करें") into `uiState.restartError`
   (`AutoPayViewModel.kt:86-88`), surfaced by the parent screen's snackbar (see AutoPayScreen row). No
   polling.
-- **Ends as:**
+- **Ends as:** action: Customer app: restart autopay
 
 ### Interface: Customer app — Stop autopay reason
 - **Reached from:** `StopAutoPayDialog`'s "ऑटो-पे बंद करें" CTA on AutoPayScreen
@@ -471,7 +471,7 @@ in scope alongside the renewal-module screens.
 - **Failure and status screens; polling:** `uiState.error`, when set, shows once in a snackbar then is
   cleared (`StopAutoPayReasonScreen.kt:67-72`, message = the exception, or the same fixed Hindi
   fallback as the reactivate dialog). CTA shows a spinner while `uiState.isLoading`. No polling.
-- **Ends as:**
+- **Ends as:** action: Customer app: stop autopay
 
 ### Interface: Customer app — "Auto-Pay has been stopped" confirmation
 - **Reached from:** Stop-autopay-reason screen's successful submit, replacing it on the back stack
@@ -486,7 +486,7 @@ in scope alongside the renewal-module screens.
   what the system has done** (`RenewalStrings.kt:448,790`); `stopAutoPaySuccessButton`
   "ठीक है"/"OK" (`:450,792`).
 - **Failure and status screens; polling:** n/a — no network call on this screen.
-- **Ends as:**
+- **Ends as:** action: Customer app: stop autopay
 
 ### Interface: Customer app — Manage
 - **Reached from:** Chat app-bar hamburger icon, shown only when `ChatUiState.isManageMenuEnabled`
@@ -524,7 +524,7 @@ in scope alongside the renewal-module screens.
   shimmer skeleton of the account card and six menu rows (`ManageScreen.kt:162-163,266-342`). A failed
   `ensureRenewalDataLoaded()` still drops the shimmer so a partial screen renders rather than
   shimmering forever (`ManageViewModel.kt:106-126`). No polling.
-- **Ends as:**
+- **Ends as:** action: Customer app: view autopay
 
 ### Interface: Customer app — My rewards (reward wallet)
 - **Reached from:** Chat's `seeOfferRewards` CTA (comment at `MyRewardsViewModel.kt:80`; the chat-side
@@ -562,7 +562,7 @@ in scope alongside the renewal-module screens.
   owns rewards is never told they own none) → full-page error text + retry link. Empty (fetch
   succeeded, zero rewards on the open tab) → `EmptyRewards` with a per-tab message
   (`MyRewardsScreen.kt:126-220`). No polling.
-- **Ends as:**
+- **Ends as:** action: Customer app: redeem a reward
 
 ### Interface: Customer app — Payment history
 - **Reached from:** Manage menu "भुगतान की जानकारी" row (`RenewalNavGraph.kt:145-148`). Screen file:
@@ -590,7 +590,7 @@ in scope alongside the renewal-module screens.
 - **Failure and status screens; polling:** `uiState.isLoading` → centered spinner. Empty `items` →
   `paymentHistoryEmpty` text. No retry shown on a load failure (`uiState.error` is set but not
   rendered anywhere in `PaymentHistoryScreen.kt`). No polling.
-- **Ends as:**
+- **Ends as:** action: Customer app: view payment history
 
 ### Interface: Customer app — Payment status info dialog (pending/failed)
 - **Reached from:** Payment-history card's info icon on a non-success row (above). Defined inline,
@@ -606,7 +606,7 @@ in scope alongside the renewal-module screens.
   "डेबिट की गई कोई भी राशि 4-7 दिनों के अंदर वापस आ जाएगी।"/"Any amount if debited will get refunded
   within 4-7 days." (`:518,859`); `paymentHistoryInfoOkay` "ठीक है"/"Okay" (`:519,860`).
 - **Failure and status screens; polling:** n/a.
-- **Ends as:**
+- **Ends as:** action: Customer app: view payment history
 
 ### Interface: Customer app — VIP membership interstitial
 - **Reached from:** The chat `plansPage` CTA only (not `openPlanPage`), and only when
@@ -631,7 +631,7 @@ in scope alongside the renewal-module screens.
   "As a valued long-time customer, you're getting this VIP membership completely free."
   (`RenewalStrings.kt:691-701,1032-1042`).
 - **Failure and status screens; polling:** None — no network call on this screen.
-- **Ends as:**
+- **Ends as:** action: Customer app: open plans
 
 ### Interface: Customer app — Free-trial / PayG-migration carousel (3 slides)
 - **Reached from:** Coupons screen's "redeem" when `MigrationEligibility.MIGRATION_ELIGIBLE`
@@ -661,7 +661,7 @@ in scope alongside the renewal-module screens.
 - **Failure and status screens; polling:** No loading/error state — the carousel always renders its
   three slides; a failed `assignMigrationCoupon()` call is silently absorbed and slide 3 falls back to
   hardcoded copy (`FreeTrialViewModel.kt:85`). No polling.
-- **Ends as:**
+- **Ends as:** action: Customer app: open plans
 
 ### Interface: Customer app — Installation bill (security deposit / first recharge)
 - **Reached from:** `InstallationRoute.SecurityDepositSummary`, reached either as the plain deposit
@@ -694,7 +694,7 @@ in scope alongside the renewal-module screens.
   "नेट जोड़ दिया गया है"/"Already added to this recharge" — states what the system has already done
   (`InstallationStrings.kt:321-328,501-510`).
 - **Failure and status screens; polling:** None in this file — purely a display of passed-in numbers.
-- **Ends as:**
+- **Ends as:** not design-level: a booking or install screen for choosing or paying the first plan before or at install; the first plan reaches this workflow from address-to-install (core §8)
 
 ### Interface: Customer app — Support-chat "recharge options" price reveal
 - **Reached from:** `onNavigateToPlansPage` inside the booking SDUI custom-action handler
@@ -717,7 +717,7 @@ in scope alongside the renewal-module screens.
   strings file, `SupportChatPlansRevealScreen.kt:118-137`).
 - **Failure and status screens; polling:** `uiState.isLoading` → centered spinner. Empty/failed load
   → the message above + retry link. No polling.
-- **Ends as:**
+- **Ends as:** not design-level: a read-only price list before install, with no action
 
 ### Interface: Customer app — Chat sticky banner recharge CTA and "recharge/plan" message buttons
 - **Reached from:** Always visible at the top of chat (below the app bar) whenever
@@ -752,7 +752,61 @@ in scope alongside the renewal-module screens.
   (`return`) when not loading and `stickyState == null` (`ChatScreen.kt:767`). No polling visible in
   this file (the sticky state itself is presumably refreshed by a poller elsewhere in `ChatViewModel`,
   not opened in this pass).
-- **Ends as:**
+- **Ends as:** action: Chat: read the status banner
+
+### Interface: Customer app — Payment method (added by the author, 2026-10-10)
+- **Reached from:** the renewal bill's Pay button, `RenewalNavGraph.kt:704-716` (the night sheet branch is coded off, `BillSummaryViewModel.kt:388-393`). Screen `feature/renewal/.../ui/RenewalPaymentMethodScreen.kt`.
+- **Shows, and what decides it:** "Choose payment method for ₹{amount}" (`RenewalStrings.kt:863`); the online card once the payment kit has started (`RenewalPaymentMethodScreen.kt:73,135-215`); "I don't have UPI/card" link (`:228-238`).
+- **Actions: button → handler → call:** online card → `createTransaction(amount, skipUpiIntent=true)` or `updateTransaction(APP)` when one exists (`:147-163`) → `POST api/AddOnPayment/CreateTransaction` on the legacy payment service with `queueKeyName=RENEWAL_CAPTURE_PAYMENT`, plan, coupon, `offerPlanRewardId`, `subscription=false`, `advancePay` (`RenewalPaymentViewModel.kt:105-226`); then the payment kit screen. Link → scan-to-pay screen. Back → resets the transaction (`:76-79`).
+- **Defaults and ranges:** `advancePay` false under 28 days, else true when the current end is more than 2 days away (`RenewalPaymentViewModel.kt:114-120,422-434`); a 30-second safety net clears the kit payload (`:92-98`).
+- **Messages:** none that state a system action.
+- **Failure and status screens; polling:** a failed create sets an error the screen never shows (`RenewalPaymentMethodScreen.kt:61-277`; ISS-RECHARGE-28).
+- **Ends as:** action: Customer app: pay online or by scan-to-pay code
+
+### Interface: Customer app — Payment kit, processing and pending screens (added by the author, 2026-10-10)
+- **Reached from:** the payment method screen's online card (`RenewalNavGraph.kt:747-749,785-844`).
+- **Shows, and what decides it:** kit screen: a spinner while the kit runs (`RenewalJuspayPaymentScreen.kt:53-81,143-154`). Processing: "Checking payment status · Do not close this screen until payment is complete" (`RenewalStrings.kt:869-871`). Pending: a 300-second countdown, persisted and resumed after a restart (`RenewalPaymentViewModel.kt:268-287`; `AppViewModel.kt:319-332`).
+- **Actions: button → handler → call:** none; outcomes are automatic. Kit result `charged` → processing → success after 3 s with no server call (`RenewalPaymentProcessingScreen.kt:49-59`); otherwise `GET api/wiomapi/checkPaymentStatus` every 5 s (`RenewalPaymentViewModel.kt:228-260`) for up to 30 s, then pending only if the kit said `authorizing`, else failed (`RenewalPaymentProcessingScreen.kt:60-71`). Pending polls every 10 s and goes to failed when the timer ends (`RenewalPaymentPendingScreen.kt:49-67`; `RenewalPaymentViewModel.kt:301-319`).
+- **Defaults and ranges:** 30 s, 300 s, 5 s and 10 s (code defaults).
+- **Messages:** pending: "Payment may take a few more minutes · Please rest assured, we'll notify you once the payment is confirmed" (`RenewalStrings.kt:874-875`) — **states what the system will do**; no code on this screen sends a notification.
+- **Failure and status screens; polling:** polling stops at success, failure, or the timer; the app never asks again after "failed".
+- **Ends as:** action: Customer app: pay online or by scan-to-pay code
+
+### Interface: Customer app — Scan-to-pay code and WhatsApp waiting (added by the author, 2026-10-10)
+- **Reached from:** "I don't have UPI/card" (`RenewalNavGraph.kt:750-760`).
+- **Shows, and what decides it:** a payment code from the legacy payment service's payment link (`RenewalQrPaymentScreen.kt:64-94,296-304`); "Show them this QR code", "Ask them to make a ₹{amount} payment using this QR.", "Your process will move forward." (`RenewalStrings.kt:887-899`); a WhatsApp share of the link (`:124-193`).
+- **Actions: button → handler → call:** creates a transaction on entry (`pay_via=QR`); polls `checkPaymentStatus` every 5 s with no limit (`RenewalQrPaymentScreen.kt:70-90`); WhatsApp waiting: "Click here after payment is done" checks once, else "Payment is still pending!" (dismissible, sends nothing) (`RenewalQrWhatsAppWaitingScreen.kt:84-97,130-165`).
+- **Defaults and ranges:** 5 s poll, no cap.
+- **Messages:** none that state a completed system action.
+- **Failure and status screens; polling:** a failed status returns to the payment method screen with no message (`RenewalQrPaymentScreen.kt:84-86`; ISS-RECHARGE-28).
+- **Ends as:** action: Customer app: pay online or by scan-to-pay code
+
+### Interface: Customer app — Payment success (added by the author, 2026-10-10)
+- **Reached from:** kit `charged` plus 3 s, or a server status of success (`RenewalNavGraph.kt:823-844,876-884`).
+- **Shows, and what decides it:** "Payment successful!", the amount the app sent (route argument), "Plan: N days" from the selected plan's length (offer days not added), the phone's date and the transaction id (`RenewalPaymentSuccessScreen.kt:67-94,166-259`; `RenewalPaymentViewModel.kt:80-103`).
+- **Actions: button → handler → call:** "View details in the chat" → a fresh chat screen, which reloads the status (`RenewalNavGraph.kt:944-948`).
+- **Defaults and ranges:** none.
+- **Messages:** "Payment successful!" — **states what the system did**; it is shown with no server check after a kit `charged`.
+- **Failure and status screens; polling:** none.
+- **Ends as:** action: Customer app: pay online or by scan-to-pay code
+
+### Interface: Customer app — Payment failed and retry (added by the author, 2026-10-10)
+- **Reached from:** a kit failure, the processing timeout, a server failure status, or the pending timer (`RenewalNavGraph.kt:796-802,823-844,1005-1023`).
+- **Shows, and what decides it:** "Payment failed! Any amount if debited will get refunded within 4-7 days." (`RenewalStrings.kt:878-880`) — **states what the system will do**; the refund is the legacy payment service's (not in the repos read).
+- **Actions: button → handler → call:** "Retry payment" → a fresh payment method screen whose card creates a **new** transaction (`RenewalNavGraph.kt:968-979`; `RenewalPaymentMethodScreen.kt:156-161`).
+- **Defaults and ranges:** none.
+- **Messages:** as above.
+- **Failure and status screens; polling:** none; the earlier transaction is not checked again.
+- **Ends as:** action: Customer app: retry payment
+
+### Interface: Customer app — Recharge options for the first recharge (pay-at-install arms) (added by the author, 2026-10-10)
+- **Reached from:** a chat button with action `seeRechargeOptions` (`ChatViewModel.kt:1907-1914`; `ChatNavGraph.kt:550-552`); which arms' scripts send it is server-side.
+- **Shows, and what decides it:** "Choose your first recharge", the location's plans with offer chips (`RechargeOptionsScreen.kt:111-197,217-437`; `RechargeOptionsStrings.kt:41-52`).
+- **Actions: button → handler → call:** "Choose the ₹{price} recharge" → `PATCH booking/plan-info` with the plan and offer reward (`BookingViewModel.kt:3538-3560`; `BookingApiService.kt:186-190`) → the installation bill (`BookingNavGraph.kt:3441-3499`).
+- **Defaults and ranges:** catalog capped at the booking flow's plan limit.
+- **Messages:** "Taking you to the payment page..." (`RechargeOptionsStrings.kt:66-68`).
+- **Failure and status screens; polling:** a failed save stays on the page with "Something went wrong, please try again".
+- **Ends as:** not design-level: a booking or install screen for choosing or paying the first plan before or at install; the first plan reaches this workflow from address-to-install (core §8)
 
 ## Not this workflow
 - `core/data/src/main/java/com/wiom/core/data/ab/ExperimentConfig.kt` — the generic

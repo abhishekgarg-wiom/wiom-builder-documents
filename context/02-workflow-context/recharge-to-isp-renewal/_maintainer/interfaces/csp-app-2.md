@@ -46,7 +46,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   keeps showing the "in progress" stepper state. The WiFi-naming poll also never surfaces an error —
   it just keeps asking. Both polls stop only when the composable leaves composition or the awaited
   condition is met.
-- **Ends as:**
+- **Ends as:** not design-level: an install wizard step owned by address-to-install (first plan payment at install)
 
 ### Interface: CSP app — ISP Recharge Brief (S15, "PayG audio screen")
 - **Reached from:** nothing, in the shipped build. `InstallationScreen.kt` still lists the `"s15"`
@@ -70,7 +70,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   states anything the system did.
 - **Failure and status screens; polling:** none — it is a static education screen with no backend
   call, and unreachable besides.
-- **Ends as:**
+- **Ends as:** not design-level: removed in code in the CSP app (the Technician's app keeps it: action: Technician's app: play the ISP renewal brief)
 
 ### Interface: CSP app — ISP recharge proof camera
 - **Reached from:** Install-task drilldown → "claim commission" style tap
@@ -105,7 +105,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
 - **Failure and status screens; polling:** no polling on this screen. `ImageCapture.OnImageSavedCallback
   .onError` only logs (`ProofCameraScreen.kt:267-269`) — the shutter button gives no visible failure
   feedback and stays tappable, so a failed capture looks identical to no tap at all.
-- **Ends as:**
+- **Ends as:** action: CSP app: send ISP renewal proof
 
 ### Interface: CSP app — Agentic recharge, "Now live" intro dialog
 - **Reached from:** first entry to the automation connection-list screen
@@ -128,7 +128,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   `recharge.agentic.intro.cta: "Got it"` (lines 314-317). The body states what the system now does
   ("recharges now happen directly from Wiom").
 - **Failure and status screens; polling:** none — pure static dialog, no backend call.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the ISP renewal list
 
 ### Interface: CSP app — Agentic recharge, commission screen
 - **Reached from:** `RechargeAutomationInProgressScreen`'s "take commission" action
@@ -153,7 +153,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   credited.
 - **Failure and status screens; polling:** none on this screen; it is only reached after the
   preceding progress screen has already resolved success.
-- **Ends as:**
+- **Ends as:** action: CSP app: collect the payout
 
 ### Interface: CSP app — Agentic recharge, in-progress/result screen (`RechargeAutomationProgressScreen`, dead code — not the live `RechargeAutomationInProgressScreen`)
 - **Reached from:** nowhere. A repo-wide search for `RechargeAutomationProgressScreen(` finds only
@@ -190,7 +190,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   (`RechargeAutomationProgressViewModel.kt:95-102`) — an unknown outcome is shown with the same
   "Recharge completed" copy as a real success, since `Done`'s copy does not vary by status beyond the
   icon colour/shape.
-- **Ends as:**
+- **Ends as:** not design-level: unreachable (no caller; the live screen is the automation progress screen)
 
 ### Interface: CSP app — Recharge customer list (manual ISP-recharge reminder + commission claim)
 - **Reached from:** Home → recharge entry point → `rechargeNavGraph`'s `EDUCATION` start destination,
@@ -246,7 +246,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   a retry button ("Tap to retry" is a listed label but was not seen wired to a Text composable in the
   read window — the retry action itself is `viewModel.trackScreenRetry(); viewModel.loadCustomers()}`,
   `RechargeCustomerListScreen.kt:155-163`).
-- **Ends as:**
+- **Ends as:** action: CSP app: mark ISP renewals done
 
 ### Interface: CSP app — Recharge education screen (PayG / 100 Mbps, one-time)
 - **Reached from:** `rechargeNavGraph`'s `EDUCATION` start destination, gated by
@@ -271,7 +271,25 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
 - **Failure and status screens; polling:** no backend call on this screen at all (purely local
   audio/timer state), so no failure state either — only the silent `runCatching` fallback described
   above.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the ISP renewal list
+
+### Interface: CSP app — Payout dialog after "Recharge Done" (added by the author, 2026-10-10)
+- **Reached from:** the manual list's confirmation, after TAS returns the amount (`RechargeViewModel.kt:132-172`).
+- **Shows, and what decides it:** "Great!", "₹ {amount} commission will be transferred in some time." (amount from TAS's calculate call, ₹300 per row, code default) and "{count} recharges are still pending" when rows were left unselected (count worked out in the app) (`RechargeCustomerListScreen.kt:407-470`).
+- **Actions: button → handler → call:** one button, "Recharge Now" or "Check Other Tasks" → `onClaimCommission()` → `POST recharge/csp-app-confirmed/batch` with, per row, the CSP from the session, the task id as reference and TAS's claim window (`RechargeViewModel.kt:174-203`; `RealRechargeRepository.kt:85-106`). `onDismissRequest` is a no-op, so the dialog cannot be dismissed (`RechargeCustomerListScreen.kt:417`).
+- **Defaults and ranges:** none.
+- **Messages:** the body **states what the system will do** ("will be transferred"); it is shown before the claim is sent. On success nothing is shown: 2 s later the list reloads and the app goes home if none are left (`:90-105`). On failure: "Could not release commission. Please try again." with only Cancel (`:236-268`).
+- **Failure and status screens; polling:** no polling.
+- **Ends as:** action: CSP app: tap the payout dialog's only button
+
+### Interface: CSP app — Connections chip, groups (added by the author, 2026-10-10)
+- **Reached from:** the home assurance strip's Connections chip (`HomeScreen.kt:725-740`).
+- **Shows, and what decides it:** groups active, pending setup, pending recharge, paused, pending deactivation, deactivated; pending recharge is the count of the CSP's open TAS ISP renewal tasks, with no rows (`AssuranceStripFacadeService.java:75,355-378`).
+- **Actions: button → handler → call:** the pending recharge row's button opens the manual or automation ISP renewal graph by the flow setting (`HomeScreen.kt:729-738`).
+- **Defaults and ranges:** page size 20, at most 100 (`AssuranceStripFacadeService.java:70-72`).
+- **Messages:** none that state a system action.
+- **Failure and status screens; polling:** none.
+- **Ends as:** action: CSP app: view connections by group
 
 ## Not this workflow
 - `DeviceDetailScreen.kt` — net box custody/dispute/recovery detail; its "lapsed session" line is

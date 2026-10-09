@@ -25,7 +25,7 @@ the Recharge Proof status banner, claim CTA and Proof Education sheet rows; not 
   of the portal screen" (`:2114`); `proof.picker.gallery_title` "Choose from Gallery" (`:2118`);
   `proof.picker.gallery_subtitle` "Previously taken screenshot or photo" (`:2122`).
 - **Failure and status screens; polling:** none on this screen.
-- **Ends as:**
+- **Ends as:** action: CSP app: send ISP renewal proof
 
 ### Interface: CSP app — Recharge Proof, Camera capture
 - **Reached from:** Picker sheet's "Open Camera", or Preview's "Retake"/"Add another"
@@ -58,7 +58,7 @@ the Recharge Proof status banner, claim CTA and Proof Education sheet rows; not 
   (`netbox_recovery_labels_hi_en.json:306`).
 - **Failure and status screens; polling:** no polling; a denied permission is a dead-end screen with
   no retry button (only the OS permission dialog, shown once per entry).
-- **Ends as:**
+- **Ends as:** action: CSP app: send ISP renewal proof
 
 ### Interface: CSP app — Recharge Proof, Preview (2x2 grid) / Submit
 - **Reached from:** Camera capture (`onPhotoCaptured`), or the gallery picker's callback when
@@ -97,7 +97,7 @@ the Recharge Proof status banner, claim CTA and Proof Education sheet rows; not 
 - **Failure and status screens; polling:** no polling; the error banner persists until the next
   submit attempt changes `proofSubmitError`; no retry limit enforced on this screen (limit, if any,
   lives in the ViewModel per `csp-app-1.md`).
-- **Ends as:**
+- **Ends as:** action: CSP app: send ISP renewal proof
 
 ### Interface: CSP app — Recharge Proof, Fullscreen photo viewer
 - **Reached from:** tapping the submitted proof photo on the status banner
@@ -116,7 +116,7 @@ the Recharge Proof status banner, claim CTA and Proof Education sheet rows; not 
 - **Messages:** none — no label keys used on this screen.
 - **Failure and status screens; polling:** none; a photo URL that fails to load shows whatever
   `AsyncImage` does by default (not configured here).
-- **Ends as:**
+- **Ends as:** not design-level: shows the CSP its own sent photos; no status, no action
 
 ## Not this workflow
 (none — all four candidates belong to this workflow.)

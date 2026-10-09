@@ -58,7 +58,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-hub
   toast and an empty list — no retry button, no auto-retry, no polling. Refund-list failure inside
   the Bills fetch is swallowed (`.catch(() => null)`) so bills still render without refund flags
   (`PlanAndBilling.tsx:209-215`).
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: view plan and billing
 
 ### Interface: Wiom Hub — Coupons & Extensions tab (customer detail)
 - **Reached from:** Customer Details → tab "Coupons & Extensions" (`CustomerDetails.tsx:87,109-111`,
@@ -78,7 +78,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-hub
   failure toasts above.
 - **Failure and status screens; polling:** no retry affordance; failures just leave the relevant
   accordion empty with a toast. No polling.
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: give the customer a coupon
 
 ### Interface: Wiom Hub — Pending ISP Tickets tab (CSP detail)
 - **Reached from:** User Search → CSP → open a CSP → tab bar → "Pending ISP Tickets"
@@ -107,7 +107,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-hub
   (`:151-154,184-189`).
 - **Failure and status screens; polling:** no polling; failures clear the grid (`rows=[]`,
   `totalCount=0`) and toast — no retry button beyond re-applying filters.
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: view a CSP's pending ISP renewals
 
 ### Interface: Wiom Hub — Offer Engine → Welcome Offers (list) and Create/View Offer dialogs
 - **Reached from:** Side menu "Offer Engine" → "Customer Offers"
@@ -157,7 +157,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-hub
   (`CreateOfferDialog.tsx:98-105`); Budget has no listed max.
 - **Failure and status screens; polling:** no polling. Publish failure leaves the offer in DRAFT with
   a warning toast, not blocked from retry.
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: create and publish a recharge offer
 
 ### Interface: Wiom Hub — ISP Verification → Dominance Opt-In
 - **Reached from:** Side menu "ISP Verification" → "Dominance Opt-In" (`Menus.tsx:408-444`, path
@@ -189,7 +189,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-hub
   and cannot be changed later." caption (`DominanceOptIn.tsx:107,289-301,375-377`).
 - **Failure and status screens; polling:** Plans-load failure shows an inline error Alert with a
   "Retry" button that re-calls `fetchPlans()` (`:303-314`). No polling anywhere on this screen.
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: enrol a CSP in dominance
 
 ### Interface: Wiom Hub — CSP Customer Migration (list + request dialog)
 - **Reached from:** Side menu "CSP Customer Migration" → "Customer Migration"
@@ -217,7 +217,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-hub
 - **Failure and status screens; polling:** not observable from the dialog file alone; the list
   screen (not read) is implied to poll a status endpoint per `getJobId`/`MigrationStatusResponse`
   usage in `helper.ts:1,9-16,78-90`.
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: migrate customers into the CSP platform
 
 ### Interface: Wiom Hub — Refund Requests detail (approve/reject)
 - **Reached from:** Side menu "Refund Requests" (`Menus.tsx:447-455`, path
@@ -235,7 +235,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-hub
 - **Messages:** "Failed to load refund request details" (toast fallback chain `.msg → .message →
   .message → fallback`, `:69-72`); "Please select refund from date" validation error (`:85-86`).
 - **Failure and status screens; polling:** not determined — dialog bodies past line 90 not read.
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: approve a refund request
 
 ## Not this workflow
 - `appPermissions.ts`, `FilterKeys.ts`, `routes.ts`, `Menus.tsx`, `ExternalModuleRoutes.tsx` — these

@@ -48,7 +48,7 @@ facts for these screens were already established in `wiom-hub-1.md` and are not 
 - **Failure and status screens; polling:** no polling anywhere. Publish failure leaves the offer in
   its current (non-live) status with a toast and reloads detail; every form action can be retried
   immediately, nothing is disabled permanently.
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: create and publish a recharge offer
 
 ### Interface: Wiom Hub — Refund Request Detail (approve/reject), full
 - **Reached from:** unchanged from `wiom-hub-1.md`.
@@ -82,7 +82,7 @@ facts for these screens were already established in `wiom-hub-1.md` and are not 
 - **Failure and status screens; polling:** no polling. Approve/reject dialogs only close on a
   `response.status === 0` success; any failure leaves the dialog open with a toast so the user can
   retry without re-entering data. `Refund request not found.` offers only the back arrow, no retry.
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: reject a refund request
 
 ### Interface: Wiom Hub — CSP Customer Migration (job list) + Migration Status dialog
 - **Reached from:** Side menu "CSP Customer Migration" → "Customer Migration" (same route as
@@ -120,7 +120,43 @@ facts for these screens were already established in `wiom-hub-1.md` and are not 
   once on open and only again via the manual Refresh icon; the list only refetches on page/page-size
   change or after a successful new-migration submit. Any load failure clears state (`jobs=[]`,
   `totalCount=0`, or `status=null`) and shows a toast; no retry button beyond re-opening or re-paging.
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: migrate customers into the CSP platform
+
+### Interface: Wiom Hub — Refund Requests list (added by the author, 2026-10-10)
+- **Reached from:** menu Refund Requests (`Menus.tsx:447-455`).
+- **Shows, and what decides it:** "Refund Requests · View and manage plan refund requests"; columns request, mobile, plan, remarks, refund amount, requested on and by, status and refund status chips (`RefundRequests.tsx:182-187`; `RefundRequestsTable.tsx:25-139`; `helper.ts:38-61`).
+- **Actions: button → handler → call:** filters (mobile, status), refresh, CSV download, view details → the request page. Listing calls `ListRefundRequests`, which also syncs INITIATED rows with the legacy payment service (`PlanRefundService.java:439-448,740-786`).
+- **Defaults and ranges:** page size 50 (`RefundRequests.tsx:28-29`).
+- **Messages:** none that state a system action.
+- **Failure and status screens; polling:** no auto-refresh.
+- **Ends as:** action: Wiom Hub: work the Refund Requests queue
+
+### Interface: Wiom Hub — Refund by transaction form and Customer Refund form (added by the author, 2026-10-10)
+- **Reached from:** Plan & Billing's bill-row refund button (`PlanAndBilling.tsx:800-828,1082-1094`); the customer search page's "Customer Refund" (`Customer.tsx:242-255,441-445`).
+- **Shows, and what decides it:** scenario, remarks for "Others", from and to dates, then a preview from `PreviewRefundDates`, which sends only the Netbox network, so it previews the active plan (`RefundByTransactionModal.tsx:107-127,183-283`; `refund.ts:106-116`; `PlanRefundController.java:185-210`).
+- **Actions: button → handler → call:** "Initiate Refund" → `POST RefundByTransaction` (computed from the chosen payment's plan rows, no older than six months, one open request per payment; saves PENDING, sends nothing) (`PlanRefundService.java:129-188,230-318`); the search page's form → `POST RequestRefund` against the active plan (`RaiseRefundModal.tsx:120-150`).
+- **Defaults and ranges:** six months; dates inside the plan.
+- **Messages:** "Refund initiated successfully" — **states what the system did**; it only raised a request.
+- **Failure and status screens; polling:** server messages shown as toasts.
+- **Ends as:** action: Wiom Hub: refund a recharge
+
+### Interface: Wiom Hub — Network Diagnostics tab (customer detail) (added by the author, 2026-10-10)
+- **Reached from:** a customer's detail page, tab Network Diagnostics.
+- **Shows, and what decides it:** live device metrics and ping delay (remote device service, router outage detection), a speed test, and daily data use for a date range (default the last 7 days, no limit) from the data-usage aggregator (`NetworkDiagnostics.tsx:19-20,296-307,446-757`; `customer.ts:596-617`).
+- **Actions: button → handler → call:** date pickers re-fetch; "run speed test" submits a device operation and re-reads after 2 minutes.
+- **Defaults and ranges:** last 7 days.
+- **Messages:** "No usage data available for selected date range".
+- **Failure and status screens; polling:** no polling.
+- **Ends as:** action: Wiom Hub: view network diagnostics
+
+### Interface: Wiom Hub — Customer Chat tab (customer detail) (added by the author, 2026-10-10)
+- **Reached from:** a customer's detail page, tab Customer Chat.
+- **Shows, and what decides it:** the message orchestrator's messages for the account, by day, in English or Hindi, with their buttons drawn disabled (`CustomerChat.tsx:17-355`; `messageOrchestrator.ts:112-125`).
+- **Actions: button → handler → call:** scroll loads older pages; language toggle.
+- **Defaults and ranges:** 10 per page.
+- **Messages:** none that state a system action.
+- **Failure and status screens; polling:** no refresh timer.
+- **Ends as:** action: Wiom Hub: view the customer's chat
 
 ## Not this workflow
 (none — all four candidates belong to this workflow's screens.)

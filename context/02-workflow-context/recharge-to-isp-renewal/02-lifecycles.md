@@ -1,6 +1,6 @@
 # Recharge to ISP Renewal · Lifecycles
 
-**Status:** DRAFT · **As of:** 2026-10-08 · Read with `../USING-WORKFLOW-CONTEXT.md`.
+**Status:** DRAFT · **As of:** 2026-10-09 · Read with `../USING-WORKFLOW-CONTEXT.md`.
 
 The back-end view: each entity this workflow moves or depends on, each stored status field on it, its states
 (exactly as the code stores them) and its transitions. Actions are in [01-actions.md](01-actions.md); steps join the
@@ -107,26 +107,27 @@ stateDiagram-v2
 
 ### Recharge refund request · customer backend
 
-A Wiom Hub request to refund a recharge by its transaction, with an amount worked out from the days left. A text
-field; these are the values the code writes.
+A Wiom Hub request to refund a recharge, with an amount worked out per day of the plan: the paid amount over the
+plan's days, times the days chosen. The Wiom CX team raises and decides it. A text field; these are the values the
+code writes.
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
-| PENDING | Raised, waiting for approval | No | 2 |
-| APPROVED | Approved; the refund was asked of the legacy payment service | Yes | 2 |
+| PENDING | Raised, waiting for approval; no money has moved | No | 2 |
+| APPROVED | Approved; a refund message to the legacy payment service was attempted (saved even if the send failed) | Yes | 2 |
 | REJECTED | Rejected | Yes | 2 |
 
 ```mermaid
 stateDiagram-v2
-  [*] --> PENDING : refund by transaction
+  [*] --> PENDING : refund raised
   PENDING --> APPROVED : approve
   PENDING --> REJECTED : reject
 ```
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → PENDING | Wiom Hub: refund a recharge | customer backend | The refund dates sit inside that plan's own dates; old and ended plans are allowed | — | 2 |
-| PENDING → APPROVED | Wiom Hub: approve a refund request | customer backend | The approver can change the dates, which recomputes the amount | Recharge refund payout: (new) → INITIATED; a full or part refund message to the legacy payment service. Nothing read here ends the plan or the customer entitlement (UNKNOWN) | 2 |
+| (new) → PENDING | Wiom Hub: refund a recharge (by payment from Plan & Billing, or for the active plan from the customer search page) | customer backend | By payment: the payment's own plan rows, paid no more than six months ago, the dates inside that plan, and no PENDING or APPROVED request for the same payment. For the active plan: the same open-request check | — | 2 |
+| PENDING → APPROVED | Wiom Hub: approve a refund request | customer backend | The approver can change the dates, which recomputes the amount | Recharge refund payout: (new) → INITIATED, written even when the refund message failed to send; one full or part refund message to the legacy payment service. Nothing read here changes the plan rows or tells the CSP platform, so the plan and the customer entitlement stand | 2 |
 | PENDING → REJECTED | Wiom Hub: reject a refund request | customer backend | — | — | 2 |
 
 ### Recharge refund payout · customer backend
@@ -135,7 +136,7 @@ A second status field on the request: whether the money went back.
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
-| INITIATED | Refund asked for | No | 2 |
+| INITIATED | Refund asked for, or meant to be (see the approval row) | No | 2 |
 | SUCCESS | The legacy payment service marks the transaction refunded | Yes | 2 |
 
 | From → To | Trigger | System | Condition | Also moves | Step |
@@ -167,9 +168,47 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → CREDITED | The customer backend's offer call after a recharge whose payment carried an offer reward | customer offer service | The offer is live; one reward per recharge transaction | A win-back message when days were added | 2 |
+| (new) → CREDITED | The customer backend's offer call after a recharge whose payment carried an offer reward | customer offer service | Recharge offer: LIVE and the time inside its start and end when the call arrives (after capture, not when the customer paid); one reward per recharge transaction. If not, the customer backend logs it and sends nothing | A win-back message with the added days | 2 |
 | CREDITED → REDEEMED | At once for an automatic-redeem offer; Customer app: redeem a reward; the booking service after install for a booking offer | customer offer service | — | The customer backend creates a free plan stacked after the latest plan end, which publishes *recharge paid* like any recharge | 1, 2 |
 | CREDITED → EXPIRED | The expiry job | customer offer service | Removed in code; the app hides past-dated rewards itself, but the route still accepts them | — | none |
+
+## Recharge offer
+
+### Recharge offer · customer offer service
+
+A campaign that adds free days to chosen plans, made and published in Wiom Hub's offer engine. Two offer types share
+the field: recharge offers (this workflow) and booking offers (the first-recharge offer on a booking,
+booking-fee-to-address). A recharge offer reaches a customer only while it is LIVE **and** the time is inside its
+start and end, and only for customers whose plan ended between its audience window's start and end days ago (the
+customer offer service counts days since the plan end; Wiom Hub describes the window as days until it).
+Both tests are computed on each read and move no state.
+
+| State | Meaning | End state? | Steps |
+|---|---|---|---|
+| DRAFT | Being set up; content can change | No | 2 |
+| PUBLISH_BLOCKED | A publish failed its guards (for a recharge offer: no audience window, or one that overlaps another live recharge offer's; an end not after the start; no reward rule, or one with no free days or a wrong reward expiry); content can change | No | 2 |
+| LIVE | Published. Shown to customers only between its start and end | No | 2 |
+| ENDED | Ended by hand in Wiom Hub | Yes | 2 |
+
+```mermaid
+stateDiagram-v2
+  [*] --> DRAFT : Wiom Hub create
+  DRAFT --> LIVE : publish, guards pass
+  DRAFT --> PUBLISH_BLOCKED : publish, guards fail
+  PUBLISH_BLOCKED --> LIVE : publish, guards pass
+  LIVE --> ENDED : Wiom Hub end
+```
+
+| From → To | Trigger | System | Condition | Also moves | Step |
+|---|---|---|---|---|---|
+| (new) → DRAFT | Wiom Hub: create and publish a recharge offer | customer offer service | — | — | 2 |
+| DRAFT, PUBLISH_BLOCKED → LIVE | Wiom Hub: create and publish a recharge offer (publish) | customer offer service | Every publish guard passes | Customers in its audience see the offer picker and the offer bill ([01-actions.md](01-actions.md#customer)) | 2 |
+| DRAFT → PUBLISH_BLOCKED | The same publish | customer offer service | A guard fails | — | 2 |
+| LIVE → ENDED | Wiom Hub: end a recharge offer | customer offer service | Only from LIVE | A payment captured after this earns no Reward, even if the customer paid before (Reward: (new) → CREDITED needs LIVE) | 2 |
+
+**Not a transition:** an offer whose end time has passed stays LIVE; nothing moves it to ENDED. The offer picker and
+the reward check both test the time, so it simply stops applying, including to a payment the customer made before
+the end that the customer backend reports after it.
 
 ## Customer security deposit order
 
@@ -337,7 +376,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| PENDING_INSTALL → ACTIVE | The customer's install Handshake (booking-to-install) | Connection Lifecycle OS | Install checks owned by booking-to-install. No ISP renewal window is stored at install | *Connection activated* (first): Customer access: (new) → CAEO_STATE_BLOCKED | 1 |
+| PENDING_INSTALL → ACTIVE | The customer's install Handshake (address-to-install) | Connection Lifecycle OS | Install checks owned by address-to-install. No ISP renewal window is stored at install | *Connection activated* (first): Customer access: (new) → CAEO_STATE_BLOCKED | 1 |
 | ACTIVE → PAUSED | The Renewal Validator's *ISP renewal window expired* | Connection Lifecycle OS | Source field reads the Renewal Validator (caller-supplied, ISS-RECHARGE-09); the stored window end is not later than the expiry (else discarded as stale); only from ACTIVE (other states: no change) | Pause reason ISP renewal window expired; pause count up; *connection paused*: Customer access: CAEO_STATE_ENABLED, CAEO_STATE_BLOCKED → CAEO_STATE_BLOCKED_BY_SUPPLY; TAS logs it only | 8 |
 | PAUSED → ACTIVE | *ISP renewal confirmed* (Renewal Validator, or TAS's older release route, ISS-RECHARGE-03) | Connection Lifecycle OS | Source field reads the Renewal Validator; a reference is present; only from PAUSED or ACTIVE (other states refuse) | Stores the later window end; *connection activated* (resume): Customer access: CAEO_STATE_BLOCKED_BY_SUPPLY → CAEO_STATE_ENABLED or CAEO_STATE_BLOCKED; Supply obligation: OPEN → RESOLVED or DISSOLVED | 8 |
 | ACTIVE, PAUSED → PENDING_DEACTIVATION | The customer backend's deactivation request at the day-15 lapse check | Connection Lifecycle OS | Stored as a customer request from the customer app | Netbox recovery starts (netbox-recovery step 1); Connection copy: ACTIVE, PAUSED → PENDING_DEACTIVATION | 5 |
@@ -387,9 +426,12 @@ stateDiagram-v2
 
 ### Install verification · recharge automation
 
-The check that the CSP bought the first ISP plan for a new connection. It decides when the Renewal Validator opens
-the first ISP renewal window and when the install payout is credited. The track (dominance or flagged standard) and
-a payout amount for display are set when it is created: the pilot plan's rate from the Renewal Validator (₹750 or ₹1,000) on the dominance track, else ₹300 (code default). The money itself is Compensation OS's credit on the install's confirmation (step 1).
+The check that the CSP bought the first ISP plan for a new connection. address-to-install sends the request at the
+Handshake; this workflow owns the proof and its review by the Wiom Ops team. Its outcome decides when the Renewal
+Validator opens the first ISP renewal window, and with it when Compensation OS credits the install payout (earnings'
+work, no folder: this folder stops at the credit). The track (dominance or flagged standard) and a payout amount for
+display are set when it is created: the pilot plan's rate from the Renewal Validator (₹750 or ₹1,000) on the
+dominance track, else ₹300 (code default).
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
@@ -408,17 +450,19 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → PENDING | TAS's *install verification requested* at the install Handshake | recharge automation | Install verification on in TAS (code default; prod UNKNOWN) and the CSP on the verification list (dominance track if also opted in, otherwise flagged standard); or "verify all opted-out CSPs" on (code default off) | The install task card shows the proof request; Proof review waits for photos | 1 |
-| (new) → SKIPPED | The same request | recharge automation | The CSP is not on the verification list | *Install seed requested* with no window: the Renewal Validator opens the first window from now for the plan's days | 1 |
-| PENDING → VERIFIED | Proof review: PENDING → ACCEPTED | recharge automation | — | *Install seed requested* with window start at activation and end at activation plus 89 days (dominance track) or 29 days (flagged standard), code default; the Renewal Validator opens the first window and confirms it (step 1) | 1 |
-| PENDING → RELEASED_UNVERIFIED | The verification timeout | recharge automation | Removed in code: no timer is created and the route is commented out | — | none |
+| (new) → PENDING | TAS's *install verification requested* at the install Handshake (address-to-install) | recharge automation | Install verification on in TAS (on, code default; prod UNKNOWN) and the CSP on the verification list: the dominance track if it also opted in, else flagged standard. A CSP off the list and not opted in is also asked when "verify all opted-out CSPs" is on (off, code default). One record per install task | The install task card shows the proof request; Proof review waits for photos | 1 |
+| (new) → SKIPPED | The same request | recharge automation | The CSP is off the verification list: not opted in (flagged standard, release path opt-out) or opted in (dominance track, release path opt-in) | *Install seed requested* with no window: the Renewal Validator opens the first window from now for the plan's days | 1 |
+| PENDING → VERIFIED | Proof review: PENDING → ACCEPTED | recharge automation | — | *Install seed requested* with window start at activation and end at activation plus 89 days (dominance track) or 29 days (flagged standard), code default; the Renewal Validator opens the first window and confirms it, and Compensation OS credits the install payout (step 1; earnings) | 1 |
+| PENDING → RELEASED_UNVERIFIED | The verification timeout | recharge automation | Removed in code: the route is commented out, the scheduler that would call it is never called, and the deadline field is always empty | — | none |
 
 When install verification is off in TAS, TAS asks the Renewal Validator for the first window directly at the
 Handshake and no Install verification record exists.
 
 ### Proof review · recharge automation
 
-One review row per photo submission.
+One review row per photo submission; the Wiom Ops team decides it. A second field on the row, the scrutiny depth, is
+meant to split full and reduced reviews; nothing writes those two values, so every review reads as full scrutiny in
+Wiom Hub (only an admin pass, an admin decision or an automatic approval writes the field).
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
@@ -430,13 +474,13 @@ One review row per photo submission.
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → PENDING | CSP app: send ISP renewal proof | recharge automation | Install verification: PENDING | Automatic photo reading runs (advisory) | 1 |
+| (new) → PENDING | CSP app: send ISP renewal proof | recharge automation | Install verification: PENDING (a VERIFIED one is refused as already paid); up to five stored photo links. The CSP gateway checks only that a bearer token is present (ISS-RECHARGE-63) | Automatic photo reading runs (advisory) | 1 |
 | PENDING → SUPERSEDED | CSP app: send ISP renewal proof again | recharge automation | — | A new Proof review: (new) → PENDING | 1 |
-| PENDING → ACCEPTED | Wiom Hub: confirm proof; or automatic approval | recharge automation | Automatic approval needs top confidence and the CSP on the autonomous list (off by code default; prod UNKNOWN). An admin approval route exists but no Wiom Hub page calls it | Install verification: PENDING → VERIFIED | 1 |
-| PENDING → REJECTED | Wiom Hub: fault proof (with a reason) | recharge automation | — | Install verification stays PENDING; TAS raises the card's attention so the CSP sees "Proof rejected — resubmit" | 1 |
+| PENDING → ACCEPTED | Wiom Hub: confirm proof; or automatic approval | recharge automation | Install verification not already VERIFIED. Automatic approval needs a top-confidence reading (expiry, identifier match, length at least 89 or 29 days) and the CSP on the autonomous list, both off by code default (prod UNKNOWN). An admin approval route exists but no Wiom Hub page calls it. No route checks a permission (ISS-RECHARGE-63) | Install verification: PENDING → VERIFIED; TAS's install card shows the proof approved | 1 |
+| PENDING → REJECTED | Wiom Hub: fault proof (with a reason) | recharge automation | Install verification not already VERIFIED | Install verification stays PENDING; TAS raises the install card so the CSP sees the reason and "Resend Photo" (no push) | 1 |
 
-**Stays in step by:** the reviewer's action writes both records together. Wiom Hub: pass proof to admin leaves
-Proof review: PENDING with an admin marker that no Wiom Hub page acts on.
+**Stays in step by:** the reviewer's action writes both records together. A pass to an admin (never offered by
+Wiom Hub) would leave Proof review: PENDING with an admin marker that no Wiom Hub page acts on.
 
 ## CSP dominance enrolment
 

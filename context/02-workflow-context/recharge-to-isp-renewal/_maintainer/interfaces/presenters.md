@@ -15,7 +15,7 @@ Code read under `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. All 
 - **Defaults and ranges:** None configured client-side; server limits history to last 15 days of raw transactions plus up to 36 months of existing plan records (`CustomerPlanHistoryService.java:55-56`, `RECENT_DAYS=15`, `THREE_YEARS_MONTHS=36`).
 - **Messages:** (English; Hindi at `RenewalStrings.kt:507-519`) — `paymentHistoryTitle: "Payment History"` (`RenewalStrings.kt:848`), `paymentHistoryEmpty: "No results found"` (`:849`), `paymentHistorySuccess: "Recharge completed!"` (`:850`) **states what the system did**, `paymentHistoryProcessing: "Processing Recharge"` (`:851`), `paymentHistoryFailed: "Recharge Failed"` (`:852`, defined but not read by the screen's two-state UI), `paymentHistoryRechargeDate: "Recharged on:"` (`:853`), `paymentHistoryPaymentDate: "Payment Date:"` (`:854`), `paymentHistoryBillPeriodPrefix: "Period: "` (`:855`), `paymentHistoryHelp: "Need help?"` (`:856`), `paymentHistoryDownloadBill: "Download bill"` (`:857`), `paymentHistoryPendingInfo: "Processing may take up to few hours. You will be notified once done."` (`:858`), `paymentHistoryFailedInfo: "Any amount if debited will get refunded within 4-7 days."` (`:859`), `paymentHistoryInfoOkay: "Okay"` (`:860`).
 - **Failure and status screens; polling:** Load failure sets `error` in state (`PaymentHistoryViewModel.kt:79-81`) but the screen (`PaymentHistoryScreen.kt:104-153`) has no branch that reads `uiState.error` — only `isLoading` and `items.isEmpty()` are rendered, so a load error renders as the empty state with no retry affordance and no message about the failure. No polling; one-shot load in `init { loadPaymentHistory() }` (`PaymentHistoryViewModel.kt:55-57`).
-- **Ends as:**
+- **Ends as:** action: Customer app: view payment history
 
 ### Interface: wiom-hub (admin) — Customer Details → "Plan & Billing" tab
 - **Reached from:** `wiom-hub/src/containers/user-search/customer/customer-detail/CustomerDetails.tsx:84` tab, inside the Customer Details page (customer search result → customer record); `PlanAndBilling` rendered at `CustomerDetails.tsx:101` with `nasId`/`accountId`/`partnerId` props. Staff-only (internal-user-service RBAC); some actions further gated (see below).
@@ -31,7 +31,7 @@ Code read under `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. All 
 - **Defaults and ranges:** ISP Recharge History page size fixed at 50 (`fetchIspRechargeHistory(cspId, accountId, 0, 50)`, `:290`); refund-requests lookup page size 100 (`:211`).
 - **Messages:** Plain hardcoded English strings throughout (no label-key/i18n layer) — e.g. "NAS ID is required to fetch plan data" (`:611`), "No bills found" (`:735`), "No transactions found" (`:877`), "No ISP recharge history found" (`:1136`), toast "Failed to fetch transactions data" (`:265`) **describes a failure**, not an outcome.
 - **Failure and status screens; polling:** Each panel shows a `CircularProgress` while its own `*Loading` flag is true, and a plain "No … found" text for an empty/failed result — a fetch failure and a genuinely-empty result render identically (e.g. `:268-274` catches the error, toasts it, then sets `transactionsData=[]`, which renders the same "No transactions found" text as a real empty list). No retry button on any panel; re-expanding the accordion does not refetch (`:136`: guarded by `transactionsData.length === 0`). No polling.
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: view plan and billing
 
 ### Interface: CSP App — Home feed, RECHARGE batch card
 - **Reached from:** App's Home tab (default landing screen for OWNER/MANAGER/MANAGER_PLUS/TECHNICIAN roles), fed by `GET /home/feed` or `/home/v2/feed` via `HomeApiService.kt`. Technician role sees only cards whose `executor_id` matches them (`HomeFeedService.java:326-331`) — but RECHARGE is served only as a BATCH card, not INDIVIDUAL, so this per-technician filter does not narrow it.
@@ -40,7 +40,7 @@ Code read under `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. All 
 - **Defaults and ranges:** None specific to RECHARGE beyond the archive exemption above.
 - **Messages:** Label keys only (resolved by the app's own label bundle via `WiomLabels`, not cited here since no English text is inline in these two files): `batch.titleKey` (per family, server-sent), `card.viewHint` (`BatchBlockCard.kt:257`, used only for >6-item inline families, not RECHARGE), `batch.earliest.remaining` / `batch.earliest` (`:181,184`, deadline fallback — RECHARGE does carry a `deadlineAt`, the TAS 2-working-hour claim window per `TaskCardResponse.java:60-63`, but the field is advisory only, "no TAS timer is armed on it").
 - **Failure and status screens; polling:** No per-card failure state; if `fetchVerificationDetails`/banner/zone lookups fail upstream the gateway degrades gracefully (`HomeFeedService.java:128-141,710-721`) rather than showing an error. `FeedMetaResponse.degraded` flag exists (`HomeFeedService.java:431-434`) but neither `BatchBlockCard.kt` nor the excerpted `HomeScreen.kt`/`HomeViewModel.kt` ranges read it to render a degraded banner. No client-side polling of this candidate's code was found.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the ISP renewal list
 
 ### Interface: CSP App — Recharge Customer List screen (claim flow)
 - **Reached from:** Drilldown from the Home feed RECHARGE batch card above (`AppRoutes.RECHARGE_GRAPH`), manual (non-automated) renewal flow only.
@@ -55,7 +55,7 @@ Code read under `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. All 
 - **Defaults and ranges:** None found in these files (no date/amount range inputs — this is a selection-and-claim flow, not a form).
 - **Messages:** `recharge.confirm.title.one`/`.other`, `recharge.confirm.body`, `recharge.confirm.yes`, `recharge.confirm.cancel` (`:322-376`); `recharge.processing` (non-dismissable spinner dialog, `:391-397`); `recharge.commission.title`, `recharge.commission.body {amount}` (paise → rupees, `/100.0`, `:440-444`) **states the commission the system calculated**, `recharge.commission.pending {count}` (`:460-463`); error dialog message key is dynamic (`dialog.messageLabelKey`, set to `recharge.error.commission` or `recharge.error.release` depending which call failed, `:168,194,199`); `recharge.error.title`/`recharge.error.retry`, `recharge.empty` (`RechargeComponents.kt:339,345,361`).
 - **Failure and status screens; polling:** `RechargeUiState.Error` → full-screen `ErrorScreen` with a tappable "retry" text that calls `loadCustomers()` again (`RechargeCustomerListScreen.kt:155-163`, `RechargeComponents.kt:321-352`). `RechargeDialogState.Error` (commission-calculate or commission-release failure) → an `AlertDialog` with only a "Cancel" button — **no retry action on this dialog**, the user must dismiss and re-tap "Done" to retry (`RechargeCustomerListScreen.kt:236-268`). No polling anywhere in this flow.
-- **Ends as:**
+- **Ends as:** action: CSP app: mark ISP renewals done
 
 ## Not this workflow
 

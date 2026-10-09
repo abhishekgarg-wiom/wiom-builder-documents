@@ -1,6 +1,6 @@
 # Step 8 · The ISP renewal is confirmed, or the window runs out
 
-Workflow step 8 of 8 · Status: DRAFT · As of: 2026-10-08
+Workflow step 8 of 8 · Status: DRAFT · As of: 2026-10-09
 
 ## 1. Boundary
 

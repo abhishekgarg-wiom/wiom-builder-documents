@@ -1,6 +1,6 @@
 # Step 3 · Autopay debit
 
-Workflow step 3 of 8 · Status: DRAFT · As of: 2026-10-08
+Workflow step 3 of 8 · Status: DRAFT · As of: 2026-10-09
 
 ## 1. Boundary
 

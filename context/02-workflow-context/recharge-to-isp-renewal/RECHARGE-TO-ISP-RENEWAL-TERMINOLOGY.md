@@ -1,6 +1,6 @@
 # Recharge to ISP Renewal: terminology
 
-Status: DRAFT · As of: 2026-10-08 · Read with `../USING-WORKFLOW-CONTEXT.md`
+Status: DRAFT · As of: 2026-10-09 · Read with `../USING-WORKFLOW-CONTEXT.md`
 
 The words this workflow uses that the global terminology files don't define. Business and platform words:
 `../../00-global-context/Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md`; they win on any
@@ -17,6 +17,7 @@ canonical words.
 | Plain name | Meaning | Identifier |
 |---|---|---|
 | free-plan booking groups, 2-day booking group | Booking groups whose first plan is the free 14-day plan, or the 2-day plan, when the booking carries none | `I`, `I1`, `I3`; `E` |
+| zero-deposit booking groups | Booking groups with no customer security deposit. By owner ruling (2026-10-09), in all of them but one the whole booking payment is the booking fee and the first plan is separate | the exception: `J2` |
 | plan slice | The customer backend splits a plan into slices of up to 28 days, one plan row each | `NORMAL_PLAN_DAYS_COUNT` |
 | queued plan | A recharge before expiry starts at the current plan end; after expiry it starts now | — |
 | timeline event | A scheduled message or check per customer account, fired by an outside executor through an internal route | `/internal/events/scheduled/execute` |
@@ -51,7 +52,10 @@ canonical words.
 | install verification switch | TAS's switch between asking for install proof and seeding the Renewal Validator directly | `ES_INSTALL_VERIFICATION_ENABLED` |
 | verify all opted-out CSPs | Also asks proof from CSPs off the verification list | `VERIFICATION_VERIFY_ALL_OPT_OUT` |
 | automatic approval | Accepts a top-confidence photo reading for listed CSPs | `VERIFICATION_AUTONOMOUS_ENABLED`, `VERIFICATION_AUTONOMOUS_CSP_IDS` |
-| verification timeout | The removed 48-hour release | `VERIFICATION_TIMEOUT_HOURS` |
+| verification timeout | The removed 48-hour release; its deadline field is always empty | `VERIFICATION_TIMEOUT_HOURS`, `verification_window_end` |
+| scrutiny depth | A proof review's depth; only the admin and automatic values are ever written, so Wiom Hub treats every proof as full scrutiny | `scrutiny_depth`, `FULL`, `REDUCED`, `ADMIN_REVIEW`, `ADMIN_APPROVED`, `ADMIN_REJECTED`, `AI_AUTONOMOUS` |
+| audience window | A recharge offer's range of days since the customer's plan ended | `cohort_window_start_days`, `cohort_window_end_days` |
+| payment check | The customer app's check of a payment's status with the legacy payment service, every 5 seconds | `checkPaymentStatus` |
 | window sweeps | The Renewal Validator's runs that send window approaching and window expired | `trigger-approaching-sweep`, `trigger-expired-sweep` |
 | expiry poll | Customer Recharge Validator's run that sends customer entitlement expired | `trigger-expiry-poll` |
 | TAS scheduler | The timer service TAS needs for badges; off in prod config | `AWS_SCHEDULER_ENABLED` |
@@ -102,10 +106,14 @@ canonical words.
 | suspended-subscriber retry | CSP or Admin | Re-runs a portal run allowing an inactive subscriber | `allowSuspendedRenewal` |
 | collect | CSP or Admin | After a portal run succeeds, sends the claim for that connection | — |
 | manual claim flow, automation flow | CSP gateway | Which ISP renewal screens a CSP gets; set per CSP outside the code | `STANDARD_FLOW`, `AUTO_RECHARGE_FLOW`, `renewal_flow_type` |
-| customer migration into TAS | Wiom Hub user | Inserts ISP renewal tasks for migrated customers | TAS's recharge migration route |
-| proof actions | Wiom Hub user | Confirm, fault, pass to an admin; admin approve and reject exist with no page | `confirm`, `fault`, `pass`, `admin-approve`, `admin-reject` |
-| proof fault reasons | Wiom Hub user | Photo unreadable, field missing, wrong page, wrong connection, duration too short, already claimed | `PHOTO_UNREADABLE`, `FIELD_MISSING`, `WRONG_PAGE`, `WRONG_CONNECTION`, `DURATION_SHORT`, `ALREADY_CLAIMED` |
-| recharge refund | Wiom Hub user | Refund a recharge by transaction, then approve or reject | `RefundByTransaction`, `ApproveRefund`, `RejectRefund` |
+| customer migration into TAS | Other Wiom staff | Inserts ISP renewal tasks for migrated customers | TAS's recharge migration route |
+| proof actions | Wiom Ops team | Confirm and fault; pass to an admin is never offered (no review is marked reduced); admin approve and reject exist with no page | `confirm`, `fault`, `pass`, `admin-approve`, `admin-reject` |
+| proof attention reasons | TAS | Raise the install card when a proof is faulted or accepted | `VERIFICATION_PROOF_REJECTED`, `VERIFICATION_PROOF_APPROVED` |
+| recharge offer, booking offer | Other Wiom staff | The two offer types; reward credit types say how the free days land (at once, by the customer, or after install) | `RENEWAL`, `BOOKING`, `AUTO_REDEEM`, `MANUAL_REDEEM`, `BOOKING_REDEEM` |
+| win-back message | Customer backend | Tells the customer the offer's free days and the new end; the offer-expired version is not wired | `WinBackOfferApplied`, `win_back_offer_expired` |
+| payment kit result | Payment kit on the phone | The online payment's own result, read by the app before any server check | `charged`, `authorizing`, `pending_vbv` |
+| proof fault reasons | Wiom Ops team | Photo unreadable, field missing, wrong page, wrong connection, duration too short, already claimed | `PHOTO_UNREADABLE`, `FIELD_MISSING`, `WRONG_PAGE`, `WRONG_CONNECTION`, `DURATION_SHORT`, `ALREADY_CLAIMED` |
+| recharge refund | Wiom CX team | Raise a refund by payment or for the active plan, then approve or reject | `RefundByTransaction`, `RequestRefund`, `ApproveRefund`, `RejectRefund`, `REFUND_TRANSACTION`, `CUSTOMER_PARTIAL_REFUND` |
 
 ## 3. Records and measures
 
@@ -126,11 +134,13 @@ canonical words.
 | obligation reasons | Customer Access Entitlement OS | Proactive (window approaching), reactive (access blocked by supply) | `PROACTIVE`, `REACTIVE` |
 | resolution reasons | Customer Access Entitlement OS | Supply restored, customer expired, proactive ISP renewal confirmed | `SUPPLY_RESTORED`, `CUSTOMER_EXPIRED`, `PROACTIVE_RENEWAL_CONFIRMED` |
 | ISP renewal task reasons | TAS | Proactive, reactive, urgent, overdue, inactive, supply restored, customer expired, reactivated, CSP exited, reassigned, deactivated, claimed | `SUPPLY_RECHARGE_NEEDED_PROACTIVE`, `SUPPLY_RECHARGE_NEEDED_REACTIVE`, `URGENT_WINDOW_APPROACHING`, `OVERDUE_WINDOW_PASSED`, `CSP_INACTIVE_ON_OVERDUE_RECHARGE`, `CONNECTION_REACTIVATED`, `CSP_EXITED`, `CSP_REASSIGNED`, `CONNECTION_DEACTIVATED`, `COMMISSION_CLAIMED` |
-| portal run reasons | Recharge automation | About 30 sub-statuses: wallet balance too low, customer not found, subscriber inactive, plan choice needed, ISP plan did not need renewing, login failed… | `INSUFFICIENT_WALLET_BALANCE`, `USER_NOT_FOUND`, `SUBSCRIBER_INACTIVE`, `USER_NOT_ACTIVE`, `PLAN_SELECTION_REQUIRED`, `PLAN_NOT_AVAILABLE`, `RENEWAL_NOT_REQUIRED`, `INVALID_CREDENTIALS` |
+| portal run reasons | Recharge automation | About 30 sub-statuses: wallet balance too low, customer not found, subscriber inactive, plan choice needed, ISP plan did not need renewing, renewal skipped on an unknown portal, login failed… | `INSUFFICIENT_WALLET_BALANCE`, `USER_NOT_FOUND`, `SUBSCRIBER_INACTIVE`, `USER_NOT_ACTIVE`, `PLAN_SELECTION_REQUIRED`, `PLAN_NOT_AVAILABLE`, `RENEWAL_NOT_REQUIRED`, `RENEWAL_SKIPPED_DUE_TO_ERROR`, `INVALID_CREDENTIALS` |
 | saved ISP portal login | Recharge automation | A CSP's ISP portal address, user name and stored password | `portalId` |
 | verification list | Recharge automation | CSPs whose installs need photo proof | `enabled-csps` |
 | verification tracks | Recharge automation | Dominance (opted-in and listed) and flagged standard (listed, not opted in) | `DOMINANCE`, `BAU_FLAGGED` |
-| release paths | Recharge automation | Why an install verification ended | `OPT_OUT`, `OPT_IN`, `REVIEW_CONFIRMED`, `ADMIN_APPROVED`, `AI_AUTO_CONFIRMED`, `TIMEOUT` |
+| release paths | Recharge automation | Why an install verification ended; a fault sends a reason on the event only | `OPT_OUT`, `OPT_IN`, `REVIEW_CONFIRMED`, `ADMIN_APPROVED`, `AI_AUTO_CONFIRMED`, `TIMEOUT`, `REVIEW_FAULTED`, `ADMIN_REJECTED` |
+| install card proof status | Recharge automation, through the CSP gateway | The CSP app's view of the latest proof review: under review, confirmed, rejected | `recharge_proof.state`, `UNDER_REVIEW`, `CONFIRMED` |
+| install card amount | CSP gateway | The amount on the install card, the stored display amount or ₹750 when none | `commission_display` |
 | ISP renewal payout entry | Compensation OS | A base payout credit with the window's reference | `BASE_PAYOUT_CREDIT` |
 | legacy ISP renewal task | Customer backend | Older CSP task row per plan slice | `RECHARGE_ISP` |
 | batch key | TAS | Groups a CSP's ISP renewal tasks into one home card | `batch_key` |
@@ -146,6 +156,10 @@ canonical words.
 | `Ticket Created Date`, `Blocked Payout Amount` (Wiom Hub CSP pending tab) | An ISP renewal task's creation date; TAS's shown payout | task creation date; shown payout |
 | `Recharge` (CSP app wallet filter), `Recharge earnings` | ISP renewal payouts | ISP renewal payouts |
 | `commission`, `incentive`, `fixed_incentive` | The ISP renewal payout (owner ruling); never the Bonus | ISP renewal payout |
+| `CONFIRMED`, `UNDER_REVIEW` (install card proof status) | The CSP app's names for Proof review: ACCEPTED and PENDING | the Proof review state |
+| `Pending ISP Tickets`, `Marked — Payout in Process` (Wiom Hub CSP tab) | A CSP's open ISP renewal tasks; a payout claim field of CLAIMED or DISBURSED | open ISP renewal tasks |
+| `Cohort Window` (Wiom Hub offer form) | The audience window, counted in days since the plan ended | audience window |
+| `Renewal` offer type (Wiom Hub offer engine) | A recharge offer for customers, not an ISP renewal | recharge offer |
 | `Recharge Validator` (the code's name for the Renewal Validator) | The Renewal Validator, supply side | Renewal Validator |
 | `Customer Recharge Validator` | Customer side; checks customer recharges | Customer Recharge Validator |
 | `entitlement`, `CAEO_ENTITLEMENT_REFRESHED`, `CONNECTION_ENTITLEMENT` | The first two: the customer entitlement. The third: a Compensation OS credit type | customer entitlement; payout credit |
@@ -164,7 +178,7 @@ canonical words.
 |---|---|---|---|
 | ISP renewal window | The period an ISP renewal covers for one connection, as the Renewal Validator records it | Wiom-System-Terminology.md | proposed |
 | supply obligation | Customer Access Entitlement OS's record that an ISP renewal is owed for a connection whose customer still has days | Wiom-System-Terminology.md | proposed |
-| install payout | The CSP's payout for an install, paid on the install's first ISP renewal confirmation (the base rate, prod UNKNOWN; ₹750 or more in the pilot) | Wiom-Operational-Terminology.md | proposed; owner to rule whether it is a kind of ISP renewal payout |
-| install proof (install verification) | The CSP's photo proof that it bought the first ISP plan for a new connection, and its review | Wiom-System-Terminology.md | proposed |
+| install payout | The CSP's payout for an install, credited by Compensation OS on the install's first ISP renewal confirmation; its verification and release are earnings' work (owner ruling, 2026-10-09) | Wiom-Operational-Terminology.md | proposed; owner to rule whether it is a kind of ISP renewal payout |
+| ISP renewal proof (install verification) | The CSP's photo proof that it bought the first ISP plan for a new connection, and the Wiom Ops team's review of it | Wiom-System-Terminology.md | proposed |
 | dominance pilot | The install pilot that gives opted-in CSPs a 90- or 120-day first ISP plan and a higher install payout | Wiom-Operational-Terminology.md | proposed |
 | portal run | Recharge automation renewing an ISP plan on the CSP's ISP portal with the CSP's saved login | Wiom-System-Terminology.md | proposed |

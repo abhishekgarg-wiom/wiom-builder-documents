@@ -1,11 +1,11 @@
 # Step 7 · The CSP renews the ISP plan and claims
 
-Workflow step 7 of 8 · Status: DRAFT · As of: 2026-10-08
+Workflow step 7 of 8 · Status: DRAFT · As of: 2026-10-09
 
 ## 1. Boundary
 
 - **Entry:** ISP renewal task: ACTION_REQUIRED for the CSP ([step 6](06-isp-renewal-task.md)).
-- **What feeds it:** the CSP's flow (manual claim flow or automation flow, set per CSP outside the code); the CSP's
+- **What feeds it:** the CSP's flow (manual claim flow unless someone set automation outside the code); the CSP's
   ISP portal and its wallet balance there; for automation, the CSP's saved ISP portal logins.
 - **Exit, claimed:** the Renewal Validator accepts the claim, records the new ISP renewal window and sends *ISP
   renewal confirmed* ([step 8](08-isp-renewal-outcome.md)).
@@ -150,7 +150,7 @@ Business branches:
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| Flow per CSP | manual claim or automation; a CSP gateway setting written outside the code | Engineering or data (UNKNOWN who) | Which CSPs get portal automation |
+| Flow per CSP | manual claim (database default) or automation; a CSP gateway setting no code in the repos read writes | Whoever edits the CSP gateway's data (UNKNOWN) | Which CSPs get portal automation |
 | Supported portals | portal families seeded in recharge automation | Engineering | Which ISPs can be automated |
 | Claim checks | Renewal Validator code; the third check empty | Engineering | Whether a claim needs proof or ownership |
 | Shown payout | ₹300, TAS code default | Engineering, by config | The CSP's expectation |

@@ -1,6 +1,6 @@
 # Recharge to ISP Renewal · Builder notes
 
-**As of:** 2026-10-08. Detail that changes no design (copy, routing, field names, analytics), kept for the
+**As of:** 2026-10-09. Detail that changes no design (copy, routing, field names, analytics), kept for the
 implementation stage. Code locations are in `sources.md`.
 
 ## Wiring and routing
@@ -123,3 +123,34 @@ implementation stage. Code locations are in `sources.md`.
   whatever is there; the "next cycle" rows in the lifecycle are inferred from that).
 - Whether the install's first ISP renewal payout is an ISP renewal payout or a separate install payout (owner question).
 - The late-claim re-pause chain (ISS-RECHARGE-51) is inferred from the code paths and needs the sweeps to run.
+
+## Revise pass (2026-10-09 scope, written 2026-10-10)
+
+- **Scope:** the install verification's money and the install payout's release are earnings' (no folder); this
+  folder keeps the proof and its review by the Wiom Ops team, because the first ISP renewal window waits on it. The
+  Install verification lifecycle stays because the first window depends on its outcome.
+- **Customer app payment screens:** the kit screen is only a spinner; a 30-second safety net clears the kit payload;
+  scan-to-pay offers a WhatsApp share to a friend ("I'll return the amount to you later via cash or UPI"); the
+  WhatsApp waiting screen checks once per tap. The success screen's date is the phone's.
+- **Customer app chat:** the chat buttons' action names (`openPlanPage`, `plansPage`, `seeRechargeOptions`,
+  `viewRewardsPage`, `paymentHistoryPage`, `myCouponsPage`); a deep link is accepted only for plan page, return box
+  and add UPI ID.
+- **Wiom Hub refunds:** refund scenarios offered: shifting beyond 200 m, poor CSP service, never activated, later
+  activated, CSP unable to provide service, permanent technical issue, others. The refund request list pages at 50.
+  The full-refund message key is used only when every day of the plan is refunded.
+- **Wiom Hub offer engine:** the budget is checked only on the page, not by the customer offer service; reward
+  expiry 1–90 days for manual rewards.
+- **Wiom Hub network diagnostics** calls the data-usage aggregator with a fixed bearer value written in the page's
+  code; a lead for the aggregator's owners, not this workflow's defect.
+- **Proof capture (CSP app):** the gallery check allows JPEG or PNG, at most four photos and 10 MB together; the
+  camera path skips that check; photos upload one by one with a 120-second limit each; the app marks the proof under
+  review itself after a successful send.
+- **Proof review (recharge automation):** the queue's server tabs (needs review, waiting on the CSP, done) and the
+  decided list have no Wiom Hub caller; the photo reading's verdict values and confidence tags are advisory.
+- **CSP app earnings chip** calls ISP renewal payouts "Recharges" and says "You earn {rate} on each customer
+  recharge"; the rate is the cycle's average (total over count).
+- **Unreachable screens:** the CSP app's older automation progress screen and standalone error screen, its ISP
+  renewal hub, manage and history screens, and its install wizard's ISP renewal brief; the customer app's variant F
+  plan screen and night sheet.
+- **Install card copy keys** for the proof states are in the CSP app's home labels (`proof.*`); the feed card uses
+  the gateway's label keys for claim, under review, rejected and credited.
