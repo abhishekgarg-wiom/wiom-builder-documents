@@ -43,10 +43,10 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 
 | Phase / folder | State | Agent | Output | Commit |
 |---|---|---|---|---|
-| 0 Set up | running | — | this file; `TERMINOLOGY-REVIEW.md` | |
-| 1a Digests | pending | script | `diagnosis/agents.tsv`, `digests/` | |
-| 1b Lead table | pending | orchestrator | `diagnosis/leads.tsv` | |
-| 1c Analysts (booking, recharge, service, harness) | pending | | `diagnosis/<slug>.md`, `harness.md` | |
+| 0 Set up | done | — | this file; `TERMINOLOGY-REVIEW.md`; draft PR #69 (base `context/three-workflows`) | ff99f06 |
+| 1a Digests | done | `tools/digest.py` | `diagnosis/agents.tsv` (140 agents, 79 from the run), `digests/` | (this commit) |
+| 1b Lead table | folded into 1c: each analyst's report opens with its folder's lead table; the orchestrator merges them into `leads.tsv` | orchestrator | `diagnosis/leads.tsv` | |
+| 1c Analysts (booking, recharge, service, harness) | running | prompts `prompts/analyst-*.md` | `diagnosis/<slug>.md`, `harness.md` | |
 | 1d Synthesis | pending | orchestrator | `DIAGNOSIS.md`, `PROPOSAL.md` | |
 | 1e Challenge | pending | | `PROPOSAL.md` "Challenged" | |
 | 2 Owner checkpoint | pending | owner | | |
@@ -59,9 +59,14 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 
 | When | Event |
 |---|---|
+| 2026-10-09 | 1c: four Opus analysts launched (booking, recharge, service, harness); no helpers allowed. |
+| 2026-10-09 | 1a: digests built. Early signals: the authors' contexts reached 733k–911k tokens; each author ran 7–8 helper agents (some spawned their own); authors read 10–27 files with the Read tool, mostly working through bash and helpers. The run used the skill at `ee14b87` (S1–S11 came after). |
+| 2026-10-09 | Phase 0 done: terminology review list, scope rulings recorded, draft PR #69. |
 | 2026-10-09 | Plan approved. Branch `context/skill-evolution` from `context/three-workflows` (PR #68 still open). Snapshot checked: 22 repos with files. |
 
 ## Next action
 
-Phase 0: write `TERMINOLOGY-REVIEW.md`, record the scope rulings in the old run's `owner-questions.md` and NEXT-STEPS,
-commit, push, open the draft PR. Then phase 1a: write and run `tools/digest.py`.
+Phase 1c: wait for the four analysts. On each reply: check its report exists and has the lead table; commit. If
+interrupted, relaunch any analyst whose report is missing or unfinished, with the pointer prompt: "Read
+`<run>/prompts/analyst-common.md`, then do the task in `<run>/prompts/analyst-<subject>.md`." Then 1b (merge lead
+tables into `leads.tsv`) and 1d synthesis.
