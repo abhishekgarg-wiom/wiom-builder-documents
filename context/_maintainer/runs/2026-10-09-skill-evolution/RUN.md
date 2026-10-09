@@ -48,8 +48,8 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 | 1b Lead table | done (merged from the folder analysts' tables) | orchestrator | `diagnosis/leads.tsv` (57 leads) | (this commit) |
 | 1c Analysts (booking, recharge, service, harness) | done | booking aabb35869f5995ede, recharge adc7c9e1e8b35c64c, service a01d40df137764008, harness a4fcfc06da520e306 (prompts `prompts/analyst-*.md`) | `diagnosis/<slug>.md`, `harness.md` | |
 | 1d Synthesis | done | orchestrator | `DIAGNOSIS.md`, `PROPOSAL.md` | (this commit) |
-| 1e Challenge | running | aec154e3f83ae8ff8 (prompt `prompts/challenger.md`) | `diagnosis/CHALLENGE.md`, then a "Challenged" section in `PROPOSAL.md` | |
-| 2 Owner checkpoint | pending | owner | | |
+| 1e Challenge | done; folded into `PROPOSAL.md` ("What the challenge changed") | aec154e3f83ae8ff8 | `diagnosis/CHALLENGE.md` | (this commit) |
+| 2 Owner checkpoint | **waiting for owner** | owner | approve or edit `diagnosis/PROPOSAL.md`; decide surface readers (Sonnet pointer rows or author-filled) and whether to split booking | |
 | 3 Skill changes | pending | orchestrator | skill files; `skill-improvements` S12+ | |
 | 4 booking-to-install rerun | pending | | | |
 | 4 recharge-to-isp-renewal rerun | pending | | | |
@@ -59,6 +59,7 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 
 | When | Event |
 |---|---|
+| 2026-10-09 | 1e: challenger's 9 points folded in: authoring discipline ranked first (65% of leads were in code already read); fix reviewer dropped for orchestrator both-sides re-reads; surface readers become Sonnet pointer rows; merges; rerun gains a service control, the cross-folder check, double grading and inventory tagging. Phase 2: presented to the owner. |
 | 2026-10-09 | 1d: `DIAGNOSIS.md` and `PROPOSAL.md` written. 1e: challenger launched. |
 | 2026-10-09 | 1c done. Orchestrator re-checked four key claims (refused spawns; false "read the cited code" replies; failed-swap screen parked in builder notes; grader claim copied in `341915f`): all held. 57 leads: U 18, E 13, A 13, R 6, S 4, F 3, T 0. Main surprise: 5 of the recharge author's 8 helpers were refused by the 20-agent limit, silently. |
 | 2026-10-09 | 1c: four Opus analysts launched (booking, recharge, service, harness); no helpers allowed. |
@@ -68,6 +69,7 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 
 ## Next action
 
-Phase 1e: wait for the challenger (`diagnosis/CHALLENGE.md`). Fold its points into `PROPOSAL.md` (a "Challenged"
-section and any revised rows). Then phase 2: present the diagnosis and the proposal to the owner and stop until they
-approve or edit. If interrupted: relaunch the challenger with "Read `<run>/prompts/challenger.md` and follow it."
+Phase 2: **waiting for the owner** to approve or edit `diagnosis/PROPOSAL.md`, and to decide: (1) surface readers as
+Sonnet pointer rows (recommended) or rows filled by the author; (2) split booking-to-install into two folders or not.
+After approval: phase 3 (apply the approved rows to the skill, log them as S12 onward, consistency review), then
+phase 4 as in PROPOSAL.md's "The rerun".

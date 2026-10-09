@@ -23,9 +23,12 @@ digests. The orchestrator re-checked four key claims against the raw transcripts
 | T test calibration | 0 | 0 | 0 | **0** | The test was wrong or too strict |
 
 - **The tests were fair.** No lead was T-primary. Re-grading all 29 test-round leads literally against the rubric gives 6 critical, 19 major and 4 minor (the graders gave 8 and 21). No round changes from fail to pass. The folders really were incomplete.
-- **The test can't converge as designed.** 28 of the 29 round leads came from code no earlier round had touched. Every round sampled new ground, because discovery was happening in testing instead of before it.
+- **Most leads were in code an agent had already read.** U, A and R together are 37 of the 57 leads (65%): the fact was read, then misread, dropped or distorted on its way into the folder. Only 13 (23%) were in code nobody opened, and those cluster in app and Wiom Hub surfaces and in recharge's refused slices. The harness analyst's rougher tags for the 29 round leads say the same: relay 12, understanding 5, exploration 7. **So authoring and understanding discipline is the larger lever; exploration is the narrower, sharper one.**
+- **The test can't converge as designed.** 28 of the 29 round leads came from code no earlier *round* had touched (new to the test, not necessarily unread by the authors). Each round sampled new ground.
 
-## The seven mechanisms, by weight
+## The seven mechanisms
+
+They are listed by where they bite. By count, mechanisms 3 to 5 (understanding, compression, fixes) carry more leads than 1 and 2. In recharge, mechanisms 1 and 2 are confounded: its surface misses sit in the slices whose helpers were refused, and those helpers' prompts didn't ask for handlers either.
 
 **1. Nobody owned the "surface layer" (most E and many A; 8 of 10 recharge round leads, all 5 booking round 1 leads).**
 The surface layer is what each actor sees: app screens and their defaults, label files, failure and status screens,
