@@ -58,13 +58,14 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 | 4 address-to-install (split from booking-to-install) | CHECKED 0/3/9; FIXED (pass 1 by fresh author a7845cb966e115dda, lint 0; ISS-56 to 60) | author a66ec9cf98d23b524 | `leads/address-to-install-checker.md` | (this commit) |
 | 4 recharge-to-isp-renewal rerun | CHECKED 0/1/10; FIXED (pass 1, lint 0; 9 fixed, 2 to owner) | author a71dc010f7f7ba9f0; checker a8286cdbd02ef9e82 | `leads/recharge-to-isp-renewal-checker.md` | 3e2cb32 |
 | 4.4 Cross-folder check | done: 0/2/31; all fixed (recharge ISS-69 Critical; NBREC-196 and RECHARGE-39 aligned to Critical); booking-to-install retired; index, registry (S45, S47), INDEX and guide updated | checker a411e459be89efbff | `leads/cross-folder-checker.md` | d3cdaeb |
-| 4.5 Round 1 (three folders) | running: problems written; solvers launched; siblings frozen at d3cdaeb (re-extract with `git archive d3cdaeb context/02-workflow-context` into scratch, drop `_maintainer`, if lost) | | `rounds/<slug>/r1-*.md` | |
-| 5 Review | pending | | | |
+| 4.5 Round 1 (three folders) | done: booking-fee-to-address 0/0/2, address-to-install 0/1/6, recharge 0/0/3: all passed, under both rubrics; not fixed (stop for review) | graders a4f5955b671a3b519, ac6364a824dd722e9, a15b93a278a508c00 | `rounds/<slug>/r1-grade.md` | f61af7d |
+| 5 Review | done: `RESULT.md`; provenance for the three folders; index statuses; NEXT-STEPS; skill lesson S39 | orchestrator | `RESULT.md` | (this commit) |
 
 ## Event log (newest first)
 
 | When | Event |
 |---|---|
+| 2026-10-10 | Round 1 graded: all three folders passed (0/0/2, 0/1/6, 0/0/3), also under the 2026-10-08 rubric. Phase 5 review written (`RESULT.md`). Run stops here for the owner. |
 | 2026-10-10 | Cross-folder check 0/2/31 (first run's was 0/10/18); both majors confirmed in code and fixed; all five folders lint 0. booking-to-install retired. Round 1: problems written (Sonnet), solvers launched with siblings frozen at d3cdaeb. |
 | 2026-10-10 | All three folders checked and fixed. Checker leads (critical/major/minor): recharge 0/1/10 (2026-10-08 first check: 1/6/18), booking-fee-to-address 1/1/12, address-to-install 0/3/9 (old booking folder's first check: 1/8/15). Every critical and major lead confirmed in code by the orchestrator before relay. Cross-folder check launched (prompt `prompts/cross-folder-check.md`). |
 | 2026-10-10 | Both booking halves authored (lint 0). The staging inventory's 101 rows split exactly: 14 to booking-fee-to-address, 87 to address-to-install (plus 11 and 10 added rows). Orchestrator confirmed ISS-BOOKING-69 (`AddressService.java:1133-1135`, `SlotConfirmationHandler`) and ISS-INSTALL-17 (`InboundEventProcessingServiceImpl.java:1614-1671`, `BookingClosureSignalEmitter.java:27`). Owner questions R4–R7; proposed terms to TERMINOLOGY-REVIEW T27. The old booking-to-install folder stays until the cross-folder check, then is removed. |
@@ -83,5 +84,7 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 
 ## Next action
 
-Phase 4.5: wait for the three solvers; then launch the three graders (`prompts/grader-<slug>-r1.md`: grade under both
-rubrics, tag leads by inventory status and root cause). Stop after grading (no fix pass): phase 5 review.
+**Waiting on the owner.** Decide: (1) fix round 1's leads and run a second round (PASSED needs two in a row); (2) the
+owner questions R1–R10 (`owner-questions.md`) and terminology T1–T28 (`context/_maintainer/TERMINOLOGY-REVIEW.md`);
+(3) merge PR #68 then PR #69. A second round would use `tools/fill_round.py` with round 2 numbering (add the round
+number as a parameter) and one regression problem per folder.

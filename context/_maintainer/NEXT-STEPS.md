@@ -114,27 +114,18 @@ faster to stand up, but it duplicates the chain's method and its reviewers.
 
 ## 3. Restore-flow pilot
 
-**Done.** The 2026-10-08 run built three folders in parallel (`runs/2026-10-08-three-workflows/`, ledger `RUN.md`):
+**Done**, and followed by a skill-evolution run (2026-10-09 to 10, `runs/2026-10-09-skill-evolution/`, result in its
+`RESULT.md`). The 2026-10-08 run built three folders; service passed, booking and recharge never did. The second run
+diagnosed the agents' transcripts (65% of failing leads were in code an agent had read; 5 of one author's helpers were
+silently refused by the 20-agent limit), changed the skill (S12–S39: closed interface inventory, wiring and
+state-space rules, pointer notes, agent budget, a test that measures the folder), split booking-to-install into
+`booking-fee-to-address` and `address-to-install`, revised recharge, and ran one round: **all three passed** (0/0/2,
+0/1/6, 0/0/3), also under the old rubric.
 
-| Folder | Result | Register | Tokens (with the cross-folder pass) |
-|---|---|---|---|
-| `service-task-to-resolution` | **Passed** at round 3 (0 critical / 1 major); leads fixed after | 54 issues, 12 Critical | about 6.5M |
-| `recharge-to-isp-renewal` | **Stopped, not passed** (stop rule: majors 1 → 3 → 3); every lead fixed, not re-tested | 59 issues, 16 Critical | about 7.7M |
-| `booking-to-install` | **Stopped after four rounds, not passed**; every lead fixed, not re-tested | 68 issues, 24 Critical | about 8.7M |
-
-Server behaviour held in every round; nearly every failing lead was what an app shows, offers or promises, or a seam
-with another workflow. The skill now makes authors and checkers read label files and screen code (S1–S11 in the run's
-`skill-improvements.md`, all applied 2026-10-09).
-
-**Still to do:**
-1. The owner reviews PR #68. Scope rulings of 2026-10-09: booking hands the install payout off at its trigger
-   (verification and release are earnings' work); after-install questions split by subject; each folder owns the
-   refunds of its own money; the Wiom Ops team reviews ISP renewal proofs and the Wiom CX team handles refunds; for
-   zero-deposit groups other than J2 the whole booking payment is the booking fee. Q20 ruled: diagnose the agents'
-   sessions, evolve the skill, then one revise pass and one round for booking and recharge (run
-   `runs/2026-10-09-skill-evolution/`).
-2. A re-test round for `booking-to-install` and `recharge-to-isp-renewal` would show whether the final app sweeps
-   worked. Booking has used all four rounds; a further round is the owner's call.
+**Still to do:** fix round 1's leads and run a second round (PASSED needs two in a row); the service folder's three
+small gaps from the control (`interfaces/control-service/COMPARISON.md`); give `service-task-to-resolution` and
+`netbox-recovery` an interface inventory (refresh mode); owner questions R1–R10 in that run's `owner-questions.md`;
+terminology in `TERMINOLOGY-REVIEW.md`.
 
 ## 4. More workflow folders
 

@@ -307,6 +307,14 @@ information moves.
   reset or check out a developer's tree.
 
 ## Lessons
+From the skill-evolution rerun, 2026-10-09 to 10.
+- After the changes, the three folders that had never passed each passed their first round (also under the old
+  rubric), and the checkers' first leads fell from 1/6/18 and 1/8/15 to 0/1/10, 1/1/12 and 0/3/9. No round lead was
+  about an interface missing from the inventory; the one major was a misread presenter on a row the author had.
+  What remains is understanding: where a screen's value really comes from.
+- Readers wrote rows in three layouts until one was fixed; a seed list missed a whole wizard (use
+  `--expand-modules` where an app has one), and "Not read" lists needed follow-up readers.
+
 From the three-folder run, 2026-10-08 to 09 (one passed, two stopped without a pass).
 - **State lists held; wiring and interfaces did not.** Every state list survived every round. Of 57 critical and
   major leads (diagnosed from the agents' transcripts, `context/_maintainer/runs/2026-10-09-skill-evolution/`),

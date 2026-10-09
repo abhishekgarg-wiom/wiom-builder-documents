@@ -29,7 +29,7 @@ Opus checker; three test rounds, each a Sonnet problem author, an Opus solver an
 | Author | — | 8 steps, 20 lifecycles, 35 actions, 12 Critical issues; lint 0 |
 | Checker | 1 / 6 / 18 | all critical and major fixed; ISS-48 (Critical: correction balance forgiven, not deducted), 49–53 |
 | Round 1: early recharge "added no days" · CSP marked an ISP renewal done, no payout · Technician at a pickup, customer says paid | 1 / 1 / 1 | not passed (the mark-done dialog can't be dismissed and its only button claims) |
-| Cross-folder note | — | first plan's access ordering aligned with booking (ISS-RECHARGE-12 = ISS-BOOKING-54, Critical) |
+| Cross-folder note | — | first plan's access ordering aligned with booking (ISS-RECHARGE-12, Critical; booking's ISS-BOOKING-54 was retired into it on 2026-10-10) |
 | Round 2: portal automation failures · Finance reconciliation · autopay silently stopped | 1 / 3 / 3 | not passed (portal run marked SUCCESS and paid with nothing renewed, ISS-54); app sweep |
 | Round 3: Admin's record of finished ISP renewals · extra internet days ran out · refund dispute | 1 / 3 / 4 | not passed (Wiom Hub "ISP Recharge History" shows unproven ISP renewals as done, ISS-57). **Stop rule: majors 1 → 3 → 3, two rounds without a fall. Testing ended without a pass.** All leads fixed afterwards with a sweep of every screen and message showing this workflow's records; not re-tested. |
 
@@ -49,3 +49,27 @@ ACTION_REQUIRED → RESOLVED on supply renewal resolved; correction balance cred
 Q20 in the run's `owner-questions.md`.
 
 **Cross-folder check (2026-10-09):** 0 critical / 2 major / 3 minor for this folder; all fixed; not re-tested.
+
+## Run 2026-10-09 to 10 (revise under the evolved skill) — **round 1 passed**
+
+The skill-evolution run (`context/_maintainer/runs/2026-10-09-skill-evolution/`) diagnosed the 2026-10-08 run's agent
+transcripts: 5 of this folder's author's 8 helpers had been refused by the session's 20-agent limit, and 11 of its 19
+critical and major leads, all 4 criticals included, sat in those slices. The skill was changed (S12–S38) and this folder
+revised once, then tested once.
+
+**Method:** `interfaces.py` candidate list; 8 Sonnet interface readers (plus 2 follow-ups) wrote the inventory; a fresh
+Opus author (a71dc010f7f7ba9f0) in revise mode ended all 88 inventory rows (67 actions, 21 not design-level), added the
+Recharge offer lifecycle and applied the 2026-10-09 rulings (install verification-for-payout and release to earnings;
+plan refunds stay; Wiom Ops team reviews proofs, Wiom CX team handles refunds); checker; fix pass; the five-folder
+cross-folder check and fix pass; one round (siblings frozen at d3cdaeb; graded under both rubrics). Code refs as above.
+
+| Pass or round | Leads (critical / major / minor) | Result |
+|---|---|---|
+| Revise | — | lint 0; ISS-60 to 66, ISS-63 Critical (proof review and verification-list routes check no permission; orchestrator confirmed `VerificationDispatcherFilter.java:38-41`, `SecurityConfig.java:19`) |
+| Checker | 0 / 1 / 10 (2026-10-08's first check: 1 / 6 / 18) | 9 fixed, 2 to the owner; ISS-67 Critical (a payout credit marks every open task of the connection DISBURSED; orchestrator confirmed `InboundEventProcessingServiceImpl.java:426-445`); ISS-13 and 44 raised to Critical; ISS-68; photo reading lifecycle |
+| Cross-folder check | 0 / 1 / 5 (this folder) | 5 fixed, 1 rejected (naming); ISS-69 Critical (a plan refund can refund the booking payment); ISS-39 raised to Critical to match ISS-NBREC-81 |
+| Round 1 (three new problems) | 0 / 0 / 3 | **passed** (also under the 2026-10-08 rubric: 0 / 1 / 2). Minor: the advance-pay flag doesn't change the plan; offers can reach customers with days left; each portal run already stores the portal's expiry before and after (precedent missed). Not fixed yet (stop after grading). |
+
+Under the rubric a folder is PASSED after two passing rounds in a row; this folder has one.
+
+**Owner questions:** R1, R2, R3, R6, R8–R10 in the run's `owner-questions.md`.
