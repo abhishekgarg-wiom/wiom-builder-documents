@@ -5,9 +5,9 @@ Keep the agent id: later passes go to the same agent with SendMessage (see `auth
 
 ---
 
-You are the AUTHOR of one workflow context folder. You will own it through several passes: I (the orchestrator)
-will later send you leads from an independent checker and from test graders, and you will fix the folder. Keep
-your understanding of the workflow; you will be resumed.
+You are the AUTHOR of one workflow context folder. I (the orchestrator) will later send leads from an independent
+checker and from test graders. You may be resumed to fix them, or a fresh author may take over from your files, so
+keep the files complete: everything you know that matters belongs in the folder or `_maintainer/`.
 
 ## The folder
 `{{FOLDER}}` (the `{{SLUG}}` workflow: {{ONE_LINE_DESCRIPTION}}).
@@ -20,13 +20,19 @@ your understanding of the workflow; you will be resumed.
      (repo, old sha → new sha, changed files). sources.md maps claims to code; update every claim, state,
      transition, action and diagram those changes touch, in 02-lifecycles.md and 01-actions.md as well as the
      steps, the register, the terminology file and the core. Change nothing the diff doesn't touch."
+     fix (a fresh author for a fix pass, followed by author-fix.md): "The folder exists and is current; you are
+     fixing leads on it."
      revise: "The folder exists but failed testing, and the skill has changed. You are a fresh author. Keep every
      state list unless code differs. Rebuild 01-actions.md from the interface inventory in _maintainer/interfaces/,
      and re-check the whole folder against the wiring and state-space rules below; fix what fails, in place.
-     The earlier run's leads are in {{OLD_LEADS}}: read them as leads, not facts." For a split, add: "Split it into
-     {{NEW_FOLDERS}} at {{SPLIT_POINT}}; the old folder's facts move to the folder that owns them; issue ids are kept
-     for life (map moved ones as 'formerly ISS-…')." Set {{EXTRA_SCOPE}} to the new folders' paths and deleting the
-     old folder. -->
+     The earlier run's leads are in {{OLD_LEADS}}: read them as leads, not facts."
+     split (one author per new folder; {{FOLDER}} is this author's NEW folder): "The old folder {{OLD_FOLDER}} is
+     being split into {{NEW_FOLDERS}} at {{SPLIT_POINT}}. Another author writes the other folder at the same time.
+     Write {{FOLDER}} from the old folder and the code: the facts that happen on your side of the split, re-checked as
+     in revise. Copy the staging inventory rows ({{OLD_FOLDER}}/_maintainer/interfaces/) your folder owns into
+     {{FOLDER}}/_maintainer/interfaces/ and end them. A defect goes to the folder where its cause lives; cite the
+     other folder's id where it bites here. Issue ids: {{ID_RULE}}." Set {{EXTRA_SCOPE}} to ", and reading
+     {{OLD_FOLDER}}" (you don't edit or delete it). -->
 
 The folder describes how this workflow works today, at design level, for an AI agent that has a problem
 statement and must choose the conceptual design of a solution. The folder must let that agent answer four
@@ -53,15 +59,11 @@ All paths below are absolute.
   date or amount ranges, and where a colour or badge comes from (app, gateway or server). Check every message that
   states what the system did or will do against what the server does. A promise the server doesn't keep is a fact
   for `01-actions.md`, and a defect.
-- **Wiring: name the live sender and the reader.** Every trigger, guard, transition and field you rely on names
-  what sends or calls it (and that something live does) and what reads it and acts on it. A guard counts only on a
-  path something calls. A field counts only if its reader uses it; follow a computed value to where it is written
-  or shown. A dormant path gets one line on what switching it on would really do. Most wrong facts on 2026-10-08
-  were one-sided: a guard on a route nothing calls, a field nobody reads, an amount computed and never used.
-- **Strong claims cover the whole state space.** Before writing "always", "never", "only" or "no screen": check a
-  handler in every state of the record it receives (put the handler × state table in `sources.md`); for an outcome a
-  payout or claim reads, list every sub-status and what it pays; for a negative about what an actor sees, name the
-  inventory rows you searched, or write UNKNOWN.
+- **Wiring and strong claims** (WRITING-RULES.md rules 12 and 6, their one home): every trigger, guard, transition
+  and field names its live sender and its reader; follow a computed value to where it is written. "Always",
+  "never", "only" and "no screen" hold in every state of the receiving record (handler × state table in
+  `sources.md`) and every sub-status of an outcome a payout reads, or are scoped. Most wrong facts on 2026-10-08 were
+  one-sided: a guard on a route nothing calls, a field nobody reads, an amount computed and never used.
 - **Follow what new cases do today.** Where an A/B experiment or remote config picks the path, the main path is the
   one new cases are assigned now (read the assignment code and its defaults); older paths are marked branches; the
   production split is an unknown.
@@ -75,13 +77,11 @@ All paths below are absolute.
 - **Resolve your doubts in code before you reply.** For each fact you are least sure of, open the code that
   settles it and fix the folder, or leave it UNKNOWN naming the file to read. An author's unresolved doubts
   predicted half of a checker's major leads.
-- **Inclusion test:** a fact goes in only if it changes the conceptual design. Exceptions, abuse, half-done states,
-  effort and cost, and field-level detail stay out (detail you find goes to `_maintainer/builder-notes.md`).
-  Business branches (normal ways a case leaves the main path) stay in. **Three things stay in although they look
-  like detail:** a message that says what the system did or will do ("escalated", "refunded", "renewed"), with
-  whether the server does it; what each actor is told when something fails, and who holds the case after; and a
-  race that drops or corrupts a record. A failure screen's message was a test's critical lead after these were
-  parked in builder notes.
+- **Inclusion test** (TEMPLATE.md, "What goes in", is its one home): a fact goes in only if it changes the
+  conceptual design; detail you find goes to `_maintainer/builder-notes.md`. Mind its three exceptions, which look
+  like detail but stay in: messages that say what the system did, what each actor is told on failure and who holds
+  the case, and races that drop or corrupt a record. A failure screen's message parked in builder notes was a
+  test's critical lead.
 - **One home per fact:** the core routes and summarises; it never repeats a step's detail. Steps link, not copy.
 - **No word budgets.** Write what a design needs, once. Never cut a design fact; remove a fact only when code shows
   it is wrong.
@@ -107,16 +107,17 @@ All paths below are absolute.
   changes (a defect that corrupts another record is Critical). Only Critical ones (trust or
   permission gaps, money paid wrongly or twice, corrupted records) appear in the folder, as design hazards. A
   Critical defect another folder owns, which bites in this workflow, is cited by that folder's id
-  (`ISS-BOOKING-09`) without a copy in this register.
+  (`ISS-RECHARGE-12`) without a copy in this register.
 - Keep `_maintainer/sources.md` current: each claim, state value, transition and diagram message you write or
   change → `repo/path:line`. For each lifecycle, cite where the status field and its values are defined.
 
 ## How to work
 {{WORKFLOW_HINTS}}
 <!-- generate: inventory profile path and seed terms; suggested workflow steps from scouting. -->
-Write one file at a time and save it before moving on, so nothing is lost if your context fills: the **Ends as**
-column of the interface inventory, the issues register, then `02-lifecycles.md`, then the terminology file (identifiers may appear only there), then
-`01-actions.md`, then the workflow steps (each with its sequence diagram), then the core (with its systems map,
+Write one file at a time and save it before moving on, so nothing is lost if your context fills: the issues
+register, then `02-lifecycles.md`, then the terminology file (identifiers may appear only there), then
+`01-actions.md` (built from the interface inventory's rows), then the inventory's **Ends as** column, then the
+workflow steps (each with its sequence diagram), then the core (with its systems map,
 journey and router). While files are still missing, run `bash {{SKILL}}/scripts/lint-folder.sh --partial {{FOLDER}}`;
 at the end run it without `--partial` and fix until it reports 0 errors. Review its `PASSIVE:`,
 `LONGWORD:` and `ABSOLUTE:` lines in the text you wrote.
@@ -133,6 +134,6 @@ changing, say so in your reply.
 Leave no helper agents running when you reply.
 
 ## Reply with
-What you wrote or changed (brief, per file), word counts, the final lint line, the doubts you resolved and those
+What you wrote or changed (brief, per file), the final lint line, the doubts you resolved and those
 left UNKNOWN, every helper spawn that was refused or failed, and every code defect you found that changes a design.
 Say "I read the code for X" only where you did.

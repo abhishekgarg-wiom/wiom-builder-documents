@@ -148,10 +148,10 @@ not check `Interface: action` references; the checker does.
 | **lever** | A setting or a rule a solution could change | knob, config (alone) |
 | **design hazard** | A Critical defect a design must not rely on, extend or expose: a trust or permission gap, money paid wrongly or twice, or a corrupted record | landmine, blocker |
 | **issue** | Any defect in what the code does today; all issues live in `_maintainer/issues-register.md` | bug (in the folder), problem (that is the agent's input) |
-| **business branch** | A normal way a case leaves the main path (the customer recharges; the CSP reports unable). Kept in the folder, unlike failure handling (whose actor messages and case holder are kept too). | exception (for a branch), edge case |
+| **business branch** | A normal way a case leaves the main path (the customer recharges; the CSP reports unable). Kept in the folder, unlike failure handling (see `TEMPLATE.md`, "What goes in"). | exception (for a branch), edge case |
 | **systems map** | The core's diagram of apps and systems and what passes between them (no table) | architecture diagram |
 | **problem router** | The core's table from reported symptoms to the actor section, lifecycle and workflow steps to read | index, lookup |
-| **builder note** | Detail or a defect that changes no design (routing, analytics, wording that promises nothing), kept for the next stage | |
+| **builder note** | Detail or a defect that changes no design (routing, analytics, wording `TEMPLATE.md` leaves out), kept for the next stage | |
 | **interface inventory** | The closed list in `_maintainer/interfaces/` of every interface the workflow touches, each ended as an action row or "not design-level" | surface list |
 | **precedent** | Another workflow or module that already meets a similar need | |
 | **workflow terminology file** | A folder's `<SLUG>-TERMINOLOGY.md`: its own words, each with its code identifier | glossary, vocabulary |
@@ -223,13 +223,14 @@ Never write a bare "switched off", "disabled" or "turned off".
 4. **Name the actor and the system** in every sentence about a change of state. Never write "the system".
 5. **Use the four switch states,** and no others.
 6. **Give every absolute its scope.** "Only", "never", "always", "no record" and "none" say where they hold. A claim
-   about a handler holds in every state of the record it receives, or says in which. A negative about what an
-   actor sees names where it was looked for (the interface inventory), or is UNKNOWN.
+   about a handler holds in every state of the record it receives, or says in which (the handler × state table goes
+   in `sources.md`). A claim about an outcome a payout reads covers every sub-status and what it pays. A negative
+   about what an actor sees names where it was looked for (the interface inventory), or is UNKNOWN. This rule and
+   rule 12 are the one home of the wiring and state-space rules; the prompts point here.
 7. **Give every value its source.**
 8. **Use the four labels,** exactly as spelled above, and no intent labels.
-9. **Describe information, not screens.** No layouts, links or routing, and no wording, except a message that
-   says what the system did or will do ("escalated", "refunded", "renewed"): quote it and say whether the server
-   does it.
+9. **Describe information, not screens.** No layouts, links or routing; wording only as `TEMPLATE.md` ("What goes
+   in", exception 1) allows: quote such a message and say whether the server does it.
 10. **Give separate systems separate names.** Don't use near-synonyms such as "the older flow" and "the legacy
     record" for different things.
 11. **No abbreviations** beyond the two kinds [above](#no-abbreviations).

@@ -293,7 +293,9 @@ for f in files:
 
 # ---------- INVENTORY: every interface inventory row ends as an action row or "not design-level: <reason>"
 invdir = os.path.join(folder, '_maintainer', 'interfaces')
-if os.path.isdir(invdir):
+if not os.path.isdir(invdir):
+    out('INVENTORY', folder, 0, 'no _maintainer/interfaces/: this folder has no closed interface inventory yet (SKILL.md step 3b)', err=False)
+else:
     act_txt = open(actions, encoding='utf-8').read() if os.path.exists(actions) else ''
     for inv in sorted(glob.glob(os.path.join(invdir, '*.md'))):
         hdr = None
@@ -312,6 +314,7 @@ if os.path.isdir(invdir):
             elif v.lower().startswith('not design-level'):
                 if len(v.split(':', 1)[-1].strip()) < 3: out('INVENTORY', inv, i, 'give the reason after "not design-level:"')
             elif v.lower().startswith('action:'):
+                if partial: continue   # 01-actions.md may not exist yet
                 for ref in re.split(r';\s*action:\s*', v.split(':', 1)[1]):
                     ref = ref.strip().strip('`')
                     if ref and ref not in act_txt: out('INVENTORY', inv, i, f'"{ref}" is not in 01-actions.md')
@@ -328,7 +331,7 @@ if os.path.exists(core):
         if sec.startswith('## 8.'): continue   # hand-offs describe another workflow's side; their home is here
         for m in re.finditer(r'₹\s?[\d,]+(?:\.\d+)?', l):
             amt = re.sub(r'\s+', '', m.group(0)).rstrip(',')
-            if amt not in others: out('ONEHOME', core, i, f'{amt} is in the core but in no step, actions or lifecycles file: state it in its home first')
+            if amt not in others: out('ONEHOME', core, i, f'{amt} is in the core but in no step, actions, lifecycles or terminology file: state it in its home first')
 
 # ---------- DUPLICATE: the same sentence (12+ words) in two files
 seen = {}

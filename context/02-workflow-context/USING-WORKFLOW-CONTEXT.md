@@ -2,7 +2,8 @@
 
 **Status:** DRAFT. For an AI agent that has a problem statement and is choosing the **conceptual design** of a
 solution in a Wiom workflow. The next stage plans the implementation and reads the code for detail: exceptions,
-failure handling, field-level behaviour, effort.
+the mechanics of failure handling, field-level behaviour, effort. Folders do carry what each actor is told when
+something fails, who holds the case after, and races that drop or corrupt a record.
 
 ## What you have
 
@@ -78,7 +79,7 @@ This table is the one home of the ten questions; the skill's other files point h
 | Q5 | **What's already broken or unknown nearby?** | The steps' design hazards (§6) and unknowns (§7); other defects are for the implementation stage |
 | Q6 | **How would we know it worked?** | Data (through the data connector): name the metrics or queries |
 | Q7 | **Is the benefit worth the total cost?** Building it, running it, and the work it shifts onto other people. | The principles files above; give a rough judgement and leave the estimate to implementation planning |
-| Q8 | **What happens outside the normal case?** Exceptions, abuse, partial completion, failure. Who handles what's left? | Name the cases you expect; the implementation stage settles them in code |
+| Q8 | **What happens outside the normal case?** Exceptions, abuse, partial completion, failure. Who handles what's left? | The folder's actions (what each actor is told on failure, who holds the case) and its design hazards; name the other cases you expect, and the implementation stage settles them in code |
 | Q9 | **What do we know, and what are we assuming?** Which uncertain assumption could overturn the solution? | `01-solution-context/15-Wiom-Evidence-Principles-WIP.md`; data |
 
 Other global files, when needed:

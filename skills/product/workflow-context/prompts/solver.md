@@ -10,7 +10,8 @@ Read first, and follow: `{{CTX}}/02-workflow-context/USING-WORKFLOW-CONTEXT.md`.
 ## What you may read: ONLY these
 - that guide;
 - **sibling folders**, frozen for this round at {{SIBLINGS}}: when a problem crosses a hand-off in the core's §8,
-  read that folder's `00-core.md` and the steps its router names for the part that crosses;
+  read that folder's `00-core.md`, its `02-lifecycles.md` for a shared record, and the steps its router names for the
+  part that crosses;
 - `{{FOLDER}}/00-core.md`, `{{FOLDER}}/01-actions.md`, `{{FOLDER}}/02-lifecycles.md` and the workflow step files
   in `{{FOLDER}}/steps/`, as the router directs (record which parts you read): read the router's steps first, and
   open another step only for a gap you name; the folder's terminology file when a word is unclear;

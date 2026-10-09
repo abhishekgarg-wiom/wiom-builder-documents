@@ -11,7 +11,7 @@ the one home of the lead severities and the pass and stop rules.
 |---|---|---|---|
 | **Problem author** | Sonnet | The workflow's inventory profile, the global and solution context. **Never the folder.** | Writes the round's new problem statements in the voice of whoever would raise them: what they see and one worry, never how the system works inside, and no solution. The profile may describe specs rather than code, so it is a lead for topics, not a source of facts. Rotates the mix across rounds. |
 | **Solver** | Opus | `USING-WORKFLOW-CONTEXT.md`, the folder (not `_maintainer/`), sibling folders across the core's hand-offs (frozen at a commit for the round), the global files the guide names per question, the interdependence context if it exists. **No code, no data.** | For each problem: answers all ten questions (Q1, Q2, Q4, Q10 from the folder; the rest from their named sources), proposes options and a recommendation, and lists every fact about current behaviour it relied on, with file and section. |
-| **Grader** | Opus | The code snapshots, the folder, the solver's answers | Judges only what the **folder** contributed to Q1, Q2, Q4 and Q10. Reports leads, never fixes. |
+| **Grader** | Opus | The code snapshots, the folder, the sibling folders the solver could read, the solver's answers | Judges only what the **folder** contributed to Q1, Q2, Q4 and Q10. Reports leads, never fixes. |
 
 ## What the grader does
 
@@ -24,9 +24,8 @@ the one home of the lead severities and the pass and stop rules.
      lead; only code that proves the contrary is;
    - **sibling folder:** the fact belongs to another workflow named in the core's hand-offs table and that folder
      holds it (doesn't count; if this folder's hand-off row is missing or wrong, that is a minor lead);
-   - **out of scope:** the fact belongs to implementation (exceptions, effort, field-level detail). Not out of
-     scope: a message that says what the system did or will do, what an actor is told on failure and who holds the
-     case after, and a race that drops or corrupts a record.
+   - **out of scope:** what `TEMPLATE.md`'s "What goes in" leaves out (mind its three exceptions, which are in
+     scope).
 
    Before calling something missing, search the folder for it and say what you searched.
 3. **Severity** for each folder fault:
@@ -69,7 +68,7 @@ so each fix is tested. The rest are new.
 Stop when the folder is PASSED, or after 4 rounds. If two rounds in a row fail only on interfaces missing from the
 interface inventory, stop testing and send the folder back for an inventory pass: the test is finding what
 exploration should have. Never claim a pass the last round didn't show. Record in `provenance.md` which rounds were
-tested after their fixes, and which rubric each round was graded under.
+tested after their fixes.
 
 ## Problem mix
 

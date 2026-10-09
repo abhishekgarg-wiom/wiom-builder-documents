@@ -9,8 +9,9 @@ LEADS for its author. You write no folder files and you propose no replacement w
 `{{FOLDER}}`: `00-core.md`, `01-actions.md`, `02-lifecycles.md`, the folder's terminology file, and every file in
 `steps/`, including every diagram;
 and `_maintainer/issues-register.md` for the Critical entries. Format and the four questions the folder must serve
-(Q1, Q2, Q4, Q10): `{{SKILL}}/TEMPLATE.md`. Writing rules, abbreviations, labels and severity definitions:
-`{{SKILL}}/WRITING-RULES.md`.
+(Q1, Q2, Q4, Q10): `{{SKILL}}/TEMPLATE.md`. Writing rules, abbreviations, labels and issue severities (Critical to
+Low): `{{SKILL}}/WRITING-RULES.md`. **Lead** severities (critical, major, minor), including the counterfactual a
+major lead needs: `{{SKILL}}/RUBRIC.md`, "What the grader does" step 3; use them for your leads.
 
 The folder tells an AI agent how the `{{SLUG}}` workflow works today, so the agent can choose the conceptual
 design of a solution to a problem. Fine detail is read from code at the next stage; check the facts that shape a
@@ -24,10 +25,10 @@ maps claims to code (line numbers may be stale). Specs and docs are not truth.
 1. **Wrong claims** that would change a design: who acts, which system owns what, what passes between systems,
    what records an action writes, whether money moves and how much, timers and whether they fire, who can see or
    do what and when (including which actions an app offers in each state).
-2. **Wiring and strong claims:** every trigger, guard, transition and field the folder relies on has a live sender
-   or caller and a reader that acts on it (a guard on a route nothing calls, a field nobody reads, a computed amount
-   never written: each is a lead). Every "always", "never", "only" and "no screen" claim holds in every state of the
-   receiving record, and for every sub-status of an outcome a payout reads. Read both sides of each boundary.
+2. **Wiring and strong claims** (WRITING-RULES.md rules 12 and 6): every trigger, guard, transition and field the
+   folder relies on has a live sender and a reader that acts on it; every "always", "never", "only" and "no screen"
+   claim holds in every state of the receiving record and every sub-status of an outcome a payout reads. Read both
+   sides of each boundary.
 3. **States and transitions:** every state in `02-lifecycles.md` is a value the code stores in that status field,
    spelled exactly; no value of the field is missing; nothing drawn as a state is really a reason, flag, computed
    condition or money entry; no status field this workflow moves or depends on is missing. Each transition's
@@ -49,15 +50,14 @@ maps claims to code (line numbers may be stale). Specs and docs are not truth.
 8. **Hazards:** does each design hazard fit the Critical definition (a trust or permission gap, money paid wrongly
    or twice, a corrupted record)? Is a Critical defect missing from the folder? Follow each register issue to the
    other records it changes: a defect that corrupts another record is Critical.
-9. **Out of scope content:** exceptions, effort and cost, field-level detail, intent labels. Not out of scope: a
-   message that says what the system did or will do, what each actor is told on failure and who holds the case
-   after, and a race that drops or corrupts a record.
+9. **Out of scope content:** what TEMPLATE.md's "What goes in" leaves out (mind its three exceptions), and intent
+   labels.
 10. **Terminology:** a word defined in two places, a plain name that doesn't match its identifier in code, or a
    term that clashes with the global terminology files.
 {{EXTRA_QUESTIONS}}
 
 Ignore wording, links, routing, field and event names, analytics and style, unless a sentence misleads a design.
-What a screen offers or promises is not style. Don't rate an absolute about what an actor can see as minor.
+What a screen offers or promises is not style.
 
 ## Write scope
 You may write only `{{OUT_FILE}}` (your full report). Nothing else. Write it as you go, most important checks
@@ -69,6 +69,6 @@ Write the full report to `{{OUT_FILE}}`: a numbered list of leads, most importan
 `file | section | what the folder says or lacks (quote briefly) | what the code shows | code location
 (repo/path:line) | what you searched in the folder (before calling a fact missing) | why it changes a design |
 severity: critical / major / minor`, then a short list of claims you checked and found right, then **the app and
-Wiom Hub files you opened** and any interface you added to the inventory's gaps. Carry every interface fact you
+Wiom Hub files you opened**. Report any interface the inventory lacks as a lead (you don't edit the inventory). Carry every interface fact you
 find into a lead; don't leave it in your notes. Reply with the count of leads by severity and a one-line description of each critical
 and major lead.

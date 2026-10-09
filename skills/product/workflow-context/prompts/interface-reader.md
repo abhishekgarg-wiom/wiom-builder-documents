@@ -18,7 +18,7 @@ For each candidate, open the whole file (not a grep of it), and its view model o
 gets its data. Write one row per screen, sheet, dialog, page or tab that belongs to this workflow. A candidate that
 doesn't (it only mentions a seed in passing): one line under "Not this workflow" with the reason.
 
-Row columns (use `path:line` for every fact):
+Row columns (their one home; TEMPLATE.md points here). Use `path:line` for every fact:
 
 `Interface: name | Reached from | Shows, and what decides it | Actions: button → handler → call | Defaults and ranges | Messages | Failure and status screens; polling | Ends as`
 
@@ -45,7 +45,7 @@ sees, with its default (`path:line`).
 - Read whole methods and components. A grep shows a label and hides its handler; that is how a dialog's only
   button was missed before.
 - No helper agents. If you can't finish a candidate, list it under "Not read" with why.
-- Plain English, no abbreviations beyond CSP, TAS, IVR, OS and ISP renewal.
+- Plain English; abbreviations only as `{{SKILL}}/WRITING-RULES.md` ("No abbreviations") allows.
 
 ## Write scope
 Write only `{{FOLDER}}/_maintainer/interfaces/{{INTERFACE}}.md`, as you go: a title, the rows table, "Not this

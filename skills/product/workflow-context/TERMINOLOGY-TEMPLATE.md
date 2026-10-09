@@ -14,6 +14,10 @@ the code identifier behind it.
 - States. They keep their exact code values and live in `02-lifecycles.md`.
 - Anything that needs more than one line. It belongs in the core or a step.
 
+**Owner-ruled terms:** give each term the owner has ruled on for this workflow its row in §1–3, with "never for: …"
+in the Meaning where it is easy to misuse (extra internet days, never for service-failure compensation). Check every
+use before you reply.
+
 The author writes it with the folder and keeps it in step: a word the folder uses that isn't in a global file
 must be here. The solving agent reads it only when a word is unclear.
 
@@ -53,15 +57,7 @@ A code word that means something else in this workflow, or two codes for one thi
 | Code word | What it means here | Write |
 |---|---|---|
 
-## 5. Owner-ruled terms
-
-Each term the owner has ruled on for this workflow, its one meaning, and where it must not be used. Check every use
-before you reply.
-
-| Term | Means | Never use it for |
-|---|---|---|
-
-## 6. Proposed terms
+## 5. Proposed terms
 
 Words that belong in a global terminology file, waiting for the owner. The author lists each in its reply too; the
 orchestrator records it in the run's provenance.

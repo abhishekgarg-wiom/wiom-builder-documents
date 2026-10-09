@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """interfaces.py — list candidate interfaces for a workflow's interface inventory (machine output, no judgement).
 
-Usage:  interfaces.py <src> <seeds> [--out <file>] [--min-hits N] [--server <repo> ...]
+Usage:  interfaces.py <src> <seeds> [--out <file>] [--min-hits N] [--app "<Name>=<snapshot folder>" ...] [--server <repo> ...]
   src:    the run's snapshot folder (holds one folder per repo)
   seeds:  comma-separated seed terms and endpoint fragments, or @file with one per line. Matching ignores case.
   --min-hits: a candidate must hold at least N different seeds (default 1); use 2 when seeds include common words.
             Assignment files are always listed. The output says how many candidates the threshold left out.
+  --app:    rename an app's snapshot folder (defaults: Customer app=CustomerApp-KOTLIN, CSP app=wiom-csp-app,
+            Technician app=Technician-App, Wiom Hub=wiom-hub). A missing app folder or --server path is an error
+            (exit 1), so a misnamed snapshot can't pass as "no candidates".
   --server: server repos whose presenter code decides what a screen shows (feeds, chat intents, message
             templates, mappings), e.g. csp-os-yaml/services/csp-gateway-service booking-service-java
 
@@ -83,6 +86,10 @@ def main():
         k = rest.pop(0)
         if k == '--out': out_file = rest.pop(0)
         elif k == '--min-hits': MIN_HITS[0] = int(rest.pop(0))
+        elif k == '--app':
+            name, folder = rest.pop(0).split('=', 1)
+            if name.strip() == 'Wiom Hub': globals()['HUB'] = folder.strip()
+            else: APPS[name.strip()] = folder.strip()
         elif k == '--server':
             while rest and not rest[0].startswith('--'): servers.append(rest.pop(0))
     if seeds_arg.startswith('@'):
@@ -90,6 +97,10 @@ def main():
     else:
         seeds = [s.strip().lower() for s in seeds_arg.split(',') if s.strip()]
     seeds = list(dict.fromkeys(seeds))
+    missing = [r for r in list(APPS.values()) + [HUB] + servers if not os.path.isdir(os.path.join(src, r))]
+    if missing:
+        print('FAIL: not in the snapshot (rename with --app, or fix --server): ' + ', '.join(missing), file=sys.stderr)
+        sys.exit(1)
     lines = ['# Interface candidates', '',
              f'Seeds: {", ".join(seeds)}', '',
              'Machine output from `scripts/interfaces.py`. Each candidate holds at least one seed. Interface readers open '

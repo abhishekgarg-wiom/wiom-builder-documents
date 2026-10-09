@@ -22,7 +22,7 @@ them; every test scores against them.
 
 | File | What it is |
 |---|---|
-| `SPEC.md` | The approved design |
+| `SPEC.md` | The original approved design (2026-10-01). Superseded where it differs from this file, `TEMPLATE.md`, `RUBRIC.md` or `prompts/` (the 2026-10-09 changes: interface inventory, six roles, revise mode, two-round pass) |
 | `TEMPLATE.md` | The folder format: core, `01-actions.md` (front end), `02-lifecycles.md` (back end), workflow steps, terminology file, `_maintainer/` (issues register format, provenance fields) |
 | `WRITING-RULES.md` | Rules every folder shares: plain writing, no abbreviations, what counts as a state and how to spell it, the reference forms, folder terms, labels, severity, switch states, set phrasings |
 | `TERMINOLOGY-TEMPLATE.md` | The format of each folder's `<SLUG>-TERMINOLOGY.md` |
@@ -45,7 +45,7 @@ skill and log decisions the owner never made.
 | Role | Model | Count |
 |---|---|---|
 | Interface reader | Sonnet | One per interface (each app; Wiom Hub; server presenters), before the author. Writes pointer rows, no verdicts |
-| Author | Opus | One agent, resumed with SendMessage for narrow fix passes; a fresh one for a sweep or a revise (`author-fix.md`) |
+| Author | Opus | One agent, resumed with SendMessage for narrow fix passes; a fresh one for a sweep, a revise, or after several passes (`author-fix.md`). A split: one fresh author per new folder |
 | Checker | Opus | One fresh agent |
 | Problem author | Sonnet | One per test round |
 | Solver | Opus | One per test round, for all three problems |
@@ -57,10 +57,11 @@ covered their slices with a few greps and never said so, and all four of that fo
 Keep about 12 or fewer running; launch interface readers yourself; authors run at most two helpers and helpers run
 none. After every reply, look for a refused or failed spawn and relaunch its slice.
 
-**Cost (observed on netbox-recovery and the 2026-10-08 run):** a new folder takes 5 launches with one test round,
-up to 14 at the four-round cap. Expect about 6–9M tokens (5.8M with three rounds, 6.8M and 8.7M for two folders that
-stopped without a pass): author 1–1.5M for the first write, checker about 0.5M, and per test round
-about 1–1.5M (problem author 0.1M, solver 0.25M, grader 0.35M, the author's fix pass 0.3–0.8M). A resumed author's
+**Cost:** a new folder takes about 4–6 interface readers (Sonnet, 0.2–0.4M each), the author (1–1.5M for the first
+write), the checker (about 0.5M) and its fix pass, and at least two test rounds, since PASSED needs two (each about
+1–1.5M: problem author 0.1M, solver 0.25M, grader 0.35M, the author's fix pass 0.3–0.8M). Expect about 8–12M per
+folder. Observed before the inventory: 5.8M with three rounds; 6.8M and 8.7M for two folders that stopped without a
+pass. A resumed author's
 pass costs more as its context grows. Tell the user the cost before you start, and run only when they asked for
 this work or invoked this skill.
 
@@ -75,7 +76,7 @@ this work or invoked this skill.
 ### 1. Pick the workflow and the mode
 Take the slug from `Wiom Design Builder V.0/skills/wiom-design-ux/workflow-inventory.md` (§2). Full profiles are in
 `workflow-inventory-profiles.json`: a list under `profiles`, each with a `slug`. Prefer PRIMARY workflows. A folder
-may cover a whole journey that spans several inventory slugs (`booking-to-install` covers ten): then its slug is the
+may cover a whole journey that spans several inventory slugs (`booking-to-install` covered ten before it was split): then its slug is the
 journey's name, and its provenance lists the inventory slugs it covers. Then pick
 the mode (see [Modes](#modes)): **generate** if no folder exists, **restructure** if one exists in an older layout
 (the lint reports `LAYOUT:` lines for old files), **refresh** if one exists and code has moved.
@@ -121,14 +122,21 @@ agreed to fetch in step 2.4; it moves `origin/<branch>` but never touches a work
 `files=N`; any `FAIL` stops the run until fixed. Keep the printed shas for the author's prompt and `provenance.md`.
 
 ### 3b. Interface inventory
-1. Run `<skill>/scripts/interfaces.py <scratch>/src <seeds> --server <presenter repos> --out <scratch>/interfaces-<slug>.md`.
-   Seeds: the workflow's words, record names and endpoint path fragments (broad: a missed seed is a missed screen).
-   Presenter repos: the services whose code decides what a screen shows (the CSP gateway's feed, the booking
-   service's chat, message services).
-2. Launch one **interface reader** (`prompts/interface-reader.md`, Sonnet) per interface section of that file, at
-   most four at once. Each writes `{{FOLDER}}/_maintainer/interfaces/<interface>.md`: one pointer row per candidate,
-   leaving the **Ends as** column for the author.
-3. Check each file has a row for every candidate, or a line saying why a candidate is not this workflow's.
+1. Run `<skill>/scripts/interfaces.py <scratch>/src <seeds> [--min-hits 2] --server <presenter repos> --out
+   <scratch>/interfaces-<slug>.md`. It stops with an error if an app's snapshot folder or a `--server` path is
+   missing (rename with `--app`). Seeds: the workflow's record names, endpoint path fragments and code words
+   (`install/candidates`, `security-deposit`, `es-recharge`); with common words in the list use `--min-hits 2` and
+   read what it says it left out. Presenter repos: the services whose code decides what a screen shows (the CSP
+   gateway's feed, the booking service's chat, message services). Aim for at most about 40 candidates per reader.
+2. Launch one **interface reader** (`prompts/interface-reader.md`, Sonnet) per interface section of that file (two
+   for a section over about 40 candidates), within the agent budget. Each writes
+   `{{FOLDER}}/_maintainer/interfaces/<interface>.md`, the one exception to "other roles write only to scratch".
+3. Check each file has a row for every candidate, or a "Not this workflow" line with a reason. Relaunch a reader for
+   any candidate under "Not read"; step 3b is not done until that list is empty.
+
+**Split folders:** the readers write to the old folder's `_maintainer/interfaces/` as staging. Each new folder's
+author copies the rows its folder owns into its own inventory and ends them; you check every staging row landed in
+exactly one new folder before removing the old folder.
 
 The inventory exists because discovery happened in testing: 28 of 29 failing round leads on 2026-10-08 came from
 screens and presenters nobody had listed. It is closed: the author ends every row as an action row or "not
@@ -152,18 +160,20 @@ before round 1.
 
 ### 7. Test rounds
 Each round K:
-1. **Problem author** writes three problems to `<scratch>/rounds/rK-problems.md`. From round 2, one or two are the
-   previous round's failing problems, re-asked word for word (regression); the rest are new. Keep
-   `<scratch>/prior-problems.txt` and append each round's new problems to it, so none repeats. The mix names **actor
-   and situation only**, from the rotation in `RUBRIC.md`: never a screen, tool or symptom, and nothing you know of
-   the folder's weak points (on 2026-10-08 such mix lines seeded two false premises and steered rounds into detail).
-   Sibling folders the solver may read are frozen at the round's commit; name it in the solver prompt.
+1. **Problems.** From round 2, copy the previous round's failing problems (one or two; `RUBRIC.md`, "Regression")
+   word for word into `<scratch>/rounds/rK-problems.md`. The **problem author** writes the rest as new problems to
+   `<scratch>/rounds/rK-new.md`, from a mix you write by `RUBRIC.md`'s "Problem mix" rule; append them to the problems
+   file, numbered so the file has P1–P3, and to `<scratch>/prior-problems.txt` so none repeats.
+   **Siblings:** extract each sibling folder at the round's commit to scratch (`git -C <repo> archive <sha>
+   context/02-workflow-context/<sibling> | tar -x -C <scratch>/siblings-rK`) and give that path and sha as
+   `{{SIBLINGS}}` to the solver and the grader.
 2. **Solver** answers all three in `<scratch>/rounds/rK-answers.md`.
 3. **Grader** scores them in `<scratch>/rounds/rK-grade.md` and writes leads.
 4. **Author fixes** every lead (`author-fix.md`), pass or not. Run your checks.
 
-Pass and stop rules: `RUBRIC.md`. A round passes with the lint at 0 errors on the folder it tested; a folder is
-PASSED after two passing rounds in a row.
+Pass, regression and stop rules: `RUBRIC.md`, their one home. If the stop rule calls for an **inventory pass**:
+re-run `interfaces.py` with the seeds the failing leads show were missing, launch readers for the new candidates,
+then a fresh author in revise mode limited to the new rows, a checker pass on them, and resume the rounds.
 
 ### 8. Record and register
 - **`_maintainer/provenance.md`:** the fields in `TEMPLATE.md` ("_maintainer"). Only you write it. Include proposed
@@ -190,13 +200,15 @@ Every path is absolute. `<skill>` is this folder; `<scratch>` is the run's scrat
 | `{{SLUG}}`, `{{SLUG_UPPER}}` | the slug, and the slug in capitals (`RESTORE-FLOW`) |
 | `{{ONE_LINE_DESCRIPTION}}` | your canonical-terms description from step 2 |
 | `{{SRC}}`, `{{SHAS}}` | `<scratch>/src`, and the `name sha ref` lines snapshot printed |
-| `{{MODE_LINE}}`, `{{OLD_FILES}}`, `{{CHANGED}}`, `{{EXTRA_SCOPE}}` | from the comment in `author.md` for the mode; `{{EXTRA_SCOPE}}` is empty except in restructure |
+| `{{MODE_LINE}}`, `{{OLD_FILES}}`, `{{CHANGED}}`, `{{EXTRA_SCOPE}}` | from the comment in `author.md` for the mode; `{{EXTRA_SCOPE}}` is empty except in restructure and a split |
+| `{{OLD_LEADS}}` | revise: the earlier run's leads and grade files |
+| `{{OLD_FOLDER}}`, `{{NEW_FOLDERS}}`, `{{SPLIT_POINT}}`, `{{ID_RULE}}` | a split: the old folder's path; the new folders' paths; the moment the case crosses from one to the other, in the owner's words; and which issue prefix this folder uses (the old one, or a new one with "formerly ISS-…" for moved issues) |
 | `{{WORKFLOW_HINTS}}` | the profile's path and slug, seed terms, the repos and why, your sketch of the workflow steps, and the issue id prefix |
 | `{{EXTRA_QUESTIONS}}` | extra numbered checks for the checker (a recent change to verify, a claim carried without proof); empty if none |
 | `{{OUT_FILE}}`, `{{LEADS_FILE}}`, `{{PROBLEMS_FILE}}`, `{{ANSWERS_FILE}}`, `{{PRIOR_PROBLEMS_FILE}}` | files under `<scratch>` as in steps 5–7 |
-| `{{MIX}}` | three voices and situations from the rotation in `RUBRIC.md` this round hasn't covered yet, naming no screen, tool or symptom; plus the regression problems to repeat word for word |
+| `{{MIX}}`, `{{COUNT}}` | the new problems' voices and situations by `RUBRIC.md`'s "Problem mix" rule, and how many new problems to write (three less the regression problems) |
 | `{{INTERFACE}}`, `{{CANDIDATES_FILE}}`, `{{SECTION}}` | for an interface reader: the interface's file name (`csp-app`), the script's output file, and the section heading to read |
-| `{{SIBLINGS}}` | for the solver: the sibling folders it may read and the commit they are frozen at; "none" when testing one folder alone |
+| `{{SIBLINGS}}` | for the solver and the grader: the scratch path of the sibling folders extracted at the round's commit, and the sha; "no sibling folders" when there are none |
 | `{{INVENTORY_PROFILES}}` | the profiles JSON path from step 1 |
 | `{{N}}`, `{{SOURCE}}`, `{{SUMMARY}}` | the fix pass number, whose leads they are, and one line per critical and major lead |
 
@@ -204,8 +216,9 @@ Every path is absolute. `<skill>` is this folder; `<scratch>` is the run's scrat
 
 1. **Before** launching an agent, take a baseline: `git -C <repo> status --porcelain -uall > <scratch>/before.txt`.
 2. **After** it replies, compare: `git -C <repo> status --porcelain -uall` against the baseline. Every new or
-   changed path must be inside the agent's write scope (folder files for the author; nothing in the repo for the
-   other roles, whose output goes to scratch).
+   changed path must be inside the agent's write scope (folder files for the author; its own
+   `_maintainer/interfaces/<interface>.md` for an interface reader; nothing in the repo for the other roles, whose
+   output goes to scratch).
 3. **Revert only what that agent changed outside its scope:** `git -C <repo> checkout -- <path>` for a tracked
    file, delete a file it created. Never touch a path that was already in the baseline: that is someone's own work.
    Record any breach in provenance.
@@ -217,8 +230,7 @@ Every path is absolute. `<skill>` is this folder; `<scratch>` is the run's scrat
    state of the receiving record). If an agent doubts a fact that matters, check the code yourself before passing
    the doubt on. Your confirmations held in every round on 2026-10-08; agents' self-reports didn't: fix replies said
    "I read the cited code" when their transcripts show they hadn't.
-7. **Refused or failed spawns:** if the reply, or the agent's transcript, shows a helper that never ran, relaunch the
-   slice or have the author read it fully. Never accept a quick pass over it.
+7. **Refused or failed spawns** (see "Agent budget"): look for them in every reply and relaunch the slice.
 8. **Stalls:** if an agent stops with no output, resume it with SendMessage (load it with ToolSearch
    `select:SendMessage` if it is deferred) and ask it to write its output file as it goes.
 
@@ -250,12 +262,19 @@ too late: its seam leads had already failed rounds.) Example:
 **Revise** (a current folder that failed testing, or a skill change that changes how folders are built): steps 0–3b,
 then a **fresh** author with the revise mode line in `author.md`, which rebuilds `01-actions.md` from the interface
 inventory and re-checks the whole folder against the wiring and state-space rules; then the checker, fixes, the
-cross-folder check if siblings changed, and test rounds. A revise may also split a folder: the mode line names the
-new folders and which facts move.
+cross-folder check if siblings changed, and test rounds.
 
-**Restructure** (a folder in an older layout): steps 0–3, then `author.md` with the restructure mode line,
+**A split** is a revise into two or more new folders, one fresh author per new folder, in parallel. Each writes only
+its own new folder (`{{EXTRA_SCOPE}}`) and reads the old one. A fact goes to the folder where it happens; a defect to
+the folder where its cause lives, cited by id from the other. Issue ids are kept for life: one new folder keeps the
+old prefix for the issues it takes; the others take a new prefix and map each moved issue as "formerly ISS-…". After
+both finish: check the staging inventory (step 3b), lint each new folder (sibling citations resolve once all
+registers exist), rename citations in sibling folders by the mapping, then `git rm` the old folder and update the
+index and the guide's folder table.
+
+**Restructure** (a folder in an older layout): steps 0–3b, then `author.md` with the restructure mode line,
 `{{OLD_FILES}}` listing the old files and `{{EXTRA_SCOPE}}` allowing their removal. Then a checker (it may read the
-folder's previous commit to find facts that lost their home), fixes, and at least one test round, because the
+folder's previous commit to find facts that lost their home), fixes, and test rounds to PASSED, because the
 information moves.
 
 **Refresh** (code has moved under a current folder):
@@ -263,10 +282,14 @@ information moves.
 2. For each repo, list the changed files since the refs in `provenance.md` (`git diff --name-only <old>..<new>`).
 3. Use `sources.md` to find what those files back: claims, states, transitions, actions, diagrams.
 4. If nothing the folder relies on changed, record the new refs in provenance and stop.
-5. Otherwise send `author.md` with the refresh mode line and `{{CHANGED}}`. The author updates
-   `02-lifecycles.md`, `01-actions.md`, the steps, the register, the terminology file and the core wherever the
-   diff touches them.
-6. One checker pass, focused on what changed. One test round.
+5. If the diff adds or changes screens, sheets, dialogs, label files, Wiom Hub pages or presenters, re-run
+   `interfaces.py` and an interface reader for each changed interface, so the inventory stays closed. A folder with
+   no inventory yet gets one (step 3b).
+6. Otherwise, or then, send `author.md` with the refresh mode line and `{{CHANGED}}`. The author updates
+   `02-lifecycles.md`, `01-actions.md`, the inventory's Ends as, the steps, the register, the terminology file and the
+   core wherever the diff touches them.
+7. One checker pass, focused on what changed. One test round: a PASSED folder that passes it stays PASSED; one that
+   fails it is no longer PASSED and needs two passing rounds in a row.
 
 ## Rules that are easy to break
 - **Leads, not fixes.** Checkers and graders never write replacement text; the author reads the code and writes

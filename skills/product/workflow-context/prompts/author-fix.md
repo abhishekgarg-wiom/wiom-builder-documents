@@ -16,9 +16,11 @@ should say". A relayed claim nobody re-derived became a later round's critical.
 
 Pass {{N}}: {{SOURCE}} leads on the folder. <!-- "an independent checker's" / "test round K's grader's" -->
 
-Same rules and write scope as before (ONLY `00-core.md`, `01-actions.md`, `02-lifecycles.md`,
-`{{SLUG_UPPER}}-TERMINOLOGY.md`, `steps/*.md`, `_maintainer/issues-register.md`,
-`_maintainer/builder-notes.md`, `_maintainer/sources.md` in `{{FOLDER}}`{{EXTRA_SCOPE}}; nothing else anywhere). Code
+Same rules and write scope as in `author.md` (ONLY `00-core.md`, `01-actions.md`, `02-lifecycles.md`,
+`{{SLUG_UPPER}}-TERMINOLOGY.md`, `steps/*.md`, `_maintainer/issues-register.md`, `_maintainer/builder-notes.md`,
+`_maintainer/sources.md`, the **Ends as** column and added rows in `_maintainer/interfaces/*.md`, and
+`_maintainer/notes/*.md` in `{{FOLDER}}`{{EXTRA_SCOPE}}; nothing else anywhere). A lead about the inventory (a
+missing interface, a row wrongly ended) is fixed there and in `01-actions.md`. Code
 comes only from `{{SRC}}`; never run git against a developer's repo.
 
 For each lead:

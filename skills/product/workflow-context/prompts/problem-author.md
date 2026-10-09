@@ -2,7 +2,7 @@
 
 ---
 
-Write three realistic PROBLEM STATEMENTS about Wiom's `{{SLUG}}` workflow ({{ONE_LINE_DESCRIPTION}}). A solving
+Write {{COUNT}} realistic new PROBLEM STATEMENTS about Wiom's `{{SLUG}}` workflow ({{ONE_LINE_DESCRIPTION}}). A solving
 agent will be handed each one and asked to find the cause and choose a solution.
 
 Ground yourself ONLY in:
@@ -20,15 +20,12 @@ Rules:
   inside** (which record, confirmation or service does what): the solving agent must find the cause.
 - Name a tool or screen only if it appears in the global files or the profile. Don't invent a promise or a
   feature the person was given.
-- Use Wiom's terms from the Operational Terminology file. No abbreviations other than CSP, TAS, IVR and canonical
-  terms such as ISP renewal, NAS ID and UPI ID.
+- Use Wiom's terms from the Operational Terminology file. No abbreviations beyond those `{{SKILL}}/WRITING-RULES.md`
+  ("No abbreviations") keeps.
 - This round's mix (actor and situation only): {{MIX}}
-  <!-- rotate across rounds: customer; CSP owner or Admin; Technician; Wiom Ops; money; reliability ("X keeps
-       happening"); a problem that crosses into another workflow. Never name a screen, tool or symptom here.
-       Regression problems from the previous round are copied word for word into the problems file by the
-       orchestrator, not rewritten. -->
+  <!-- RUBRIC.md, "Problem mix". Regression problems are copied in by the orchestrator, not written here. -->
 - Don't repeat or paraphrase any earlier problem in `{{PRIOR_PROBLEMS_FILE}}`.
 
 ## Write scope
-You may write only `{{OUT_FILE}}`: three paragraphs, each starting "P1.", "P2.", "P3." at the start of a line.
-Nothing else. Reply with the three problems.
+You may write only `{{OUT_FILE}}`: {{COUNT}} paragraphs, each starting "N1.", "N2."… at the start of a line.
+Nothing else. Reply with the problems.

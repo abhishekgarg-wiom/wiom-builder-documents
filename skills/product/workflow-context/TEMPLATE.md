@@ -32,14 +32,17 @@ detail. Actions, lifecycles and steps link to each other instead of copying.
 
 | Put in the folder | Its home | Leave out |
 |---|---|---|
-| Actors, their interfaces, what they gain or lose | Core §2 | Layouts, navigation, wording (except a message that says what the system did or will do) |
+| Actors, their interfaces, what they gain or lose | Core §2 | Layouts, navigation, wording (except **(1)** a message that says what the system did or will do) |
 | What each actor can do on each interface, when, what it triggers, what they see next | `01-actions.md` | Push mechanics, links, routing |
 | Each stored status field: its states, transitions, triggers, conditions and knock-on moves | `02-lifecycles.md` | Field and table names other than the states themselves |
 | Systems and what passes between them | Core §3 diagram | API and event names |
-| Workflow steps and **business branches** | Core §4 diagram; steps | Exceptions, abuse, half-done states; failure handling (except what each actor is told on failure, and who holds the case after); races (except one that drops or corrupts a record) |
+| Workflow steps and **business branches** | Core §4 diagram; steps | Exceptions, abuse, half-done states; failure handling (except **(2)** what each actor is told on failure, and who holds the case after); races (except **(3)** one that drops or corrupts a record) |
 | Rules, timers, money with its source; levers | Steps | How a rule is coded; effort, cost |
 | Design hazards (trust or permission gaps, money paid wrongly or twice, corrupted records) | Steps | All other defects (`_maintainer/issues-register.md`) |
 | Unknowns that change a design | Core §9; steps | Production values, frequencies |
+
+This table is the one home of the inclusion test and its three exceptions **(1)–(3)**; other files point here. A
+failure screen's message once parked as "failure handling" was a test's critical lead.
 
 **Sources:** code and config at pinned commits, from snapshots of deployed branches. Never specs, operating specs, product requirement
 documents or docs in repos. If code doesn't settle a fact, write `UNKNOWN`. **Never invent a state:** a state is a value the
@@ -206,9 +209,7 @@ in `02-lifecycles.md`, under their exact code values.
   Each lifecycle names the status field's definition. Each trigger and guard names its live sender or caller and
   its reader. Each "always", "never" or "only" claim about a handler has its handler × state table.
 - **`interfaces/<interface>.md`:** the closed interface inventory, one file per interface, written by interface
-  readers (`prompts/interface-reader.md`) as pointer rows: `Interface: name | Reached from | Shows, and what decides
-  it | Actions: button → handler → call | Defaults and ranges | Messages | Failure and status screens; polling | Ends
-  as`. The author fills **Ends as** with `action: <Interface: action>` (exactly as in `01-actions.md`) or `not
+  readers as pointer rows (columns: `prompts/interface-reader.md`). The author fills **Ends as** with `action: <Interface: action>` (exactly as in `01-actions.md`) or `not
   design-level: <reason>`.
 - **`notes/<flow>.md`:** a helper's pointer notes, if the author used helpers: `path:line` per fact, no
   conclusions.
