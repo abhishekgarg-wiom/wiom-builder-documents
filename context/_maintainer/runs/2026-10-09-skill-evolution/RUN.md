@@ -57,12 +57,15 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 | 4 booking-fee-to-address (split from booking-to-install) | CHECKED 1/1/12; FIXED (pass 1, lint 0; ISS-76 Critical) | author aec9e380523edbf49 | `leads/booking-fee-to-address-checker.md` | (this commit) |
 | 4 address-to-install (split from booking-to-install) | CHECKED 0/3/9; FIXED (pass 1 by fresh author a7845cb966e115dda, lint 0; ISS-56 to 60) | author a66ec9cf98d23b524 | `leads/address-to-install-checker.md` | (this commit) |
 | 4 recharge-to-isp-renewal rerun | CHECKED 0/1/10; FIXED (pass 1, lint 0; 9 fixed, 2 to owner) | author a71dc010f7f7ba9f0; checker a8286cdbd02ef9e82 | `leads/recharge-to-isp-renewal-checker.md` | 3e2cb32 |
+| 4.4 Cross-folder check | done: 0/2/31; all fixed (recharge ISS-69 Critical; NBREC-196 and RECHARGE-39 aligned to Critical); booking-to-install retired; index, registry (S45, S47), INDEX and guide updated | checker a411e459be89efbff | `leads/cross-folder-checker.md` | d3cdaeb |
+| 4.5 Round 1 (three folders) | running: problems written; solvers launched; siblings frozen at d3cdaeb (re-extract with `git archive d3cdaeb context/02-workflow-context` into scratch, drop `_maintainer`, if lost) | | `rounds/<slug>/r1-*.md` | |
 | 5 Review | pending | | | |
 
 ## Event log (newest first)
 
 | When | Event |
 |---|---|
+| 2026-10-10 | Cross-folder check 0/2/31 (first run's was 0/10/18); both majors confirmed in code and fixed; all five folders lint 0. booking-to-install retired. Round 1: problems written (Sonnet), solvers launched with siblings frozen at d3cdaeb. |
 | 2026-10-10 | All three folders checked and fixed. Checker leads (critical/major/minor): recharge 0/1/10 (2026-10-08 first check: 1/6/18), booking-fee-to-address 1/1/12, address-to-install 0/3/9 (old booking folder's first check: 1/8/15). Every critical and major lead confirmed in code by the orchestrator before relay. Cross-folder check launched (prompt `prompts/cross-folder-check.md`). |
 | 2026-10-10 | Both booking halves authored (lint 0). The staging inventory's 101 rows split exactly: 14 to booking-fee-to-address, 87 to address-to-install (plus 11 and 10 added rows). Orchestrator confirmed ISS-BOOKING-69 (`AddressService.java:1133-1135`, `SlotConfirmationHandler`) and ISS-INSTALL-17 (`InboundEventProcessingServiceImpl.java:1614-1671`, `BookingClosureSignalEmitter.java:27`). Owner questions R4–R7; proposed terms to TERMINOLOGY-REVIEW T27. The old booking-to-install folder stays until the cross-folder check, then is removed. |
 | 2026-10-10 | Recharge revise done: 88 inventory rows ended (67 actions, 21 not design-level), Recharge offer lifecycle added, ISS-60 to 66 (63 Critical: proof review and verification-list routes check no permission). Orchestrator confirmed ISS-63 (`VerificationDispatcherFilter.java:38-41`, `SecurityConfig.java:19`) and the Recharge offer states (`OfferStatus.java`). Owner questions R1–R3 logged. Checker launched. |
@@ -80,9 +83,5 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 
 ## Next action
 
-Phase 4.4: wait for the cross-folder checker (`leads/cross-folder-checker.md`). Then: fix passes per folder for its
-leads (recharge: resume a71dc010f7f7ba9f0; booking-fee-to-address: resume aec9e380523edbf49; address-to-install:
-resume a7845cb966e115dda; netbox and service: a fresh small author each, or the orchestrator for mechanical id
-renames). Rename ISS-BOOKING citations by the mapping; `git rm` booking-to-install; update context-index, registry,
-INDEX and the guide's folder table. Then 4.5: one round per folder (booking-fee-to-address, address-to-install,
-recharge-to-isp-renewal): three new problems each; grade under both rubrics; tag leads by inventory status.
+Phase 4.5: wait for the three solvers; then launch the three graders (`prompts/grader-<slug>-r1.md`: grade under both
+rubrics, tag leads by inventory status and root cause). Stop after grading (no fix pass): phase 5 review.
