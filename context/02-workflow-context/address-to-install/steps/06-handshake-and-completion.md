@@ -124,7 +124,7 @@ Business branches:
   writes INSTALLED and sends its own "auto-confirmed" message. TAS does not hear of it; the Technician's next code,
   whatever it is, passes. The timer reads no Booking status and no cancel disarms it or clears the code, so a booking
   cancelled after it was armed is still completed 24 hours later: marker VERIFY_HAPPY_CODE, the account marked
-  installed, the completion messages and any welcome offer redeemed as a free plan.
+  installed, the completion messages and any welcome offer redeemed as a further plan of extra internet days.
 - **The customer has not named the Wi-Fi.** The rating brings the naming ask instead of the code; the code follows
   the naming.
 - **The customer rates again.** The booking service sends the code again on every repeat rating, except for the
@@ -165,7 +165,7 @@ Business branches:
   push provider for the owner and Manager Plus with the credited amount
   ([01-actions.md](../01-actions.md#csp-owner)). For a listed CSP the wait has no timer, and a rejected photo sends the
   CSP back to upload again. Correction debts are forgiven, not deducted (ISS-RECHARGE-48).
-- **What the customer hears next.** Installation-completed and code-submitted messages; a welcome offer's free days as
+- **What the customer hears next.** Installation-completed and code-submitted messages; a welcome offer's extra internet days as
   a further plan (whether its recharge confirmation reaches Customer Access Entitlement OS after the access record
   exists is UNKNOWN); a staff welcome-call entry in IVR (also on a wrong code). The day-3, 7 and 25 events send nothing
   to the customer. The chat then switches to the after-install view ([01-actions.md](../01-actions.md#customer)).

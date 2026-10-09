@@ -104,7 +104,7 @@ Business branches, by booking group (the groups are defined in `booking-fee-to-a
   it.
 - **What each person sees about money.** The customer: the bill's amounts from the phone. The Technician: a fixed
   ₹300 on the pay-as-you-go and payment pages; the task's deposit amount (₹300 when the booking had none) and a
-  free-days count of 14 or 2 after the identity step. The CSP: no amount. Nobody sees the booking's recorded amount.
+  extra-internet-days count of 14 or 2 after the identity step. The CSP: no amount. Nobody sees the booking's recorded amount.
 - **No payment, no setup.** TAS refuses the ISP account step until Install deposit reads PAID. Failure reports follow
   the task state, not the deposit: TAS accepts them up to FEE_COLLECTION_PENDING and refuses them from
   INSTALLATION_IN_PROGRESS_POST_FEE on.
@@ -126,7 +126,7 @@ Business branches, by booking group (the groups are defined in `booking-fee-to-a
 | Which groups pay what on install day | booking group rules (code); TAS's no-deposit set is only the plan-at-booking group | Product and engineering | Deposit, installation payment, or nothing |
 | Payment before setup | TAS step rule | Engineering | Whether a Technician can set up an unpaid home |
 | Wi-Fi name before setup | CSP app gate on the booking's Wi-Fi ready flag | App release | Whether the CSP can set up before the customer names the Wi-Fi |
-| Free-days count shown | CSP gateway constant: 14 for the older deposit groups, 2 otherwise | Engineering | What the customer is told about when to recharge |
+| Extra-internet-days count shown | CSP gateway constant: 14 for the older deposit groups, 2 otherwise | Engineering | What the customer is told about when to recharge |
 | Optical-power range that blocks setup | −25 to −8 dBm, in both apps; TAS only records it | App release | Whether a Technician can finish on a weak line |
 | Recharge-information and ISP renewal audio pages | shown in the Technician's app; removed in code in the CSP app | App release | Whether the customer is taught to recharge at install |
 

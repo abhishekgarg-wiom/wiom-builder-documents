@@ -39,7 +39,7 @@ flowchart LR
 | Customer app: choose another date | Legacy: a chat button beside the proposal. Any group: after a confirmed-date or no-arrival breach, when the customer asks in chat to choose another slot | The same accept with the customer's date. On a legacy proposal (Install task: AWAITING_CUSTOMER_SLOT_CONFIRMATION) TAS takes it as the confirmed date without asking the CSP. After a breach TAS drops it (the task already has a date) while the booking service stores it and moves Booking status back to CUSTOMER_SLOT_CONFIRMED | A date page offering the proposed date (or today) up to tomorrow: one tile when the proposal is tomorrow, two when it is today | The button suggests a free choice; it can only confirm the CSP's day or move to tomorrow. After a breach the customer and the booking's timers hold the new date while TAS, the CSP card and the Technician keep the old one (ISS-INSTALL-05) | 3, 4 |
 | IVR call: answer the date call | Legacy groups: Slot confirmation call: ACTIVE, up to 4 tries (prod config), each naming the day | Press 1: as Customer app: confirm the proposed date (only while Booking status is below INSTALLATION_ROHIT_ASSIGNED). Press 2: another try. Press 9: Slot confirmation call: ACTIVE → CALLBACK and Slot callback request: (new) → SCHEDULED | A recorded message; its words live in the IVR provider's flow, outside the code (UNKNOWN) | **Nobody** calls back after a press 9. After the last unanswered try the call record reads AUTOCONFIRMED while the date stays unconfirmed | 3 |
 | Customer app: name the Wi-Fi and set the password | The chat's naming ask: at the Technician's arrival for the plan-at-booking group, after the deposit for the deposit group, after the installation payment for the pay-at-install groups, and at the rating if still unnamed. Live groups take two pages: a name (suggested names or their own, up to 28 characters), then a password | Before the Netbox is linked to the account: stores the password and makes the Handshake code. After account creation: Booking install marker: BOOKING_CREATE_ACCOUNT → BOOKING_CREATE_SIGNAL and a push of the name and password towards the Netbox. These customer credentials are the only ones the Netbox gets | "This name is not available" inline; then "the net is now in your name" and the password page | The push has no acknowledgement; "Netbox ready" can arrive before it or after it failed. While the name is missing the CSP app holds the CSP's on-site setup at the payment step. Nothing tells the customer that a 24-hour clock may complete the install on the booking side | 5 |
-| Customer app: pay the deposit or installation payment | A chat bill on install day: the customer security deposit (deposit group, legacy standard bookings, group G) or the first plan as an installation payment (pay-at-install groups, which the app forces to the installation key). The bill shows the plan line with any free days and the deposit line with its refund note, from the amounts the phone holds | Booking payment status: BOOKING_AMOUNT_VERIFIED → INSTALLATION_PAYMENT_RECEIVED; the fee-paid message (Install deposit: PENDING → PAID; Install task: FEE_COLLECTION_PENDING → INSTALLATION_IN_PROGRESS_POST_FEE) | Processing, then "Payment successful" with the amount; failed; or pending with a 5-minute countdown. "Payment failed! Any debited amount will be refunded within 4–7 days" with one button, Retry. If the booking already reads payment received, the page jumps to success | "Payment successful" shows 3 seconds after the phone's payment library reports "charged", with no server check. When the pending countdown ends the app says failed and offers a retry, though the payment can still settle: no Wiom code refunds the first payment, so a retry can charge twice (ISS-INSTALL-16). A deposit from a customer-slot group is taken and recorded nowhere (ISS-INSTALL-14). A payment made before the CSP's first act never reaches TAS | 5 |
+| Customer app: pay the deposit or installation payment | A chat bill on install day: the customer security deposit (deposit group, legacy standard bookings, group G) or the first plan as an installation payment (pay-at-install groups, which the app forces to the installation key). The bill shows the plan line with any extra internet days and the deposit line with its refund note, from the amounts the phone holds | Booking payment status: BOOKING_AMOUNT_VERIFIED → INSTALLATION_PAYMENT_RECEIVED; the fee-paid message (Install deposit: PENDING → PAID; Install task: FEE_COLLECTION_PENDING → INSTALLATION_IN_PROGRESS_POST_FEE) | Processing, then "Payment successful" with the amount; failed; or pending with a 5-minute countdown. "Payment failed! Any debited amount will be refunded within 4–7 days" with one button, Retry. If the booking already reads payment received, the page jumps to success | "Payment successful" shows 3 seconds after the phone's payment library reports "charged", with no server check. When the pending countdown ends the app says failed and offers a retry, though the payment can still settle: no Wiom code refunds the first payment, so a retry can charge twice (ISS-INSTALL-16). A deposit from a customer-slot group is taken and recorded nowhere (ISS-INSTALL-14). A payment made before the CSP's first act never reaches TAS | 5 |
 | Customer app: pick and pay the first plan (groups G and H) | Legacy only, from a chat button. Group G: after agreeing the date. Group H: picks a plan, then a later chat button asks it to pay deposit and plan together | Group G: Booking status: SLOT_CONFIRMED_RECHARGE_PENDING → CUSTOMER_SLOT_CONFIRMED and the date sent to TAS. Group H: Booking payment status: BOOKING_AMOUNT_VERIFIED → INSTALLATION_PAYMENT_RECEIVED | Plans for the location; a bill with plan, deposit and refund note; then the payment pages above | Group H's payment replaces the booking-fee transaction with a made-up one, which a later cancel then tries to refund (ISS-BOOKING-22 in `booking-fee-to-address`) | 3, 5 |
 | Customer app: rate the visit | The rating sheet in chat, after setup | Booking status: NETBOX_CONFIGURED → PARTNER_RATED; the Handshake code sent in chat, unless held: a live-group booking still unnamed gets the naming ask instead, and a deposit-group booking with no code yet waits for it. A repeat rating sends the code again, except for the deposit group | The Handshake code, as a chat message | The rating itself is stored nowhere. A customer-slot booking with no code yet is sent a blank code. The code reaches the customer only after this rating | 6 |
 | In person: read the Handshake code to the Technician | Once the code has arrived in chat | Through Technician's app: enter the Handshake code | — | The booking service's 24-hour auto-verify can complete the booking side without this act; after it, any code the Technician types passes (ISS-INSTALL-10) | 6 |
@@ -152,25 +152,22 @@ flowchart LR
 | Technician's app: rate the customer | Install task: RATING_PENDING; no star pre-selected | Install task: RATING_PENDING → CONNECTION_ACTIVE; Install task status: OPEN → COMPLETED; a rating below 4 marks the install ineligible in the rating and optical-power check | Then a notice about the end of the retired bonus, a fixed amount per task done in time and dated pay runs | The copy frames the stars as the Technician's experience, but TAS stores them as the customer's rating. No code in the snapshot pays the fixed amount | 6 |
 | Technician's app: call the customer | A connection exists and the install is open | No state change: masked through IVR when the flag is on and a calling code exists; otherwise the real number | A call | As for the CSP | 4 |
 
-## Staff user
+## Wiom CX team
 
 Interfaces: Wiom Hub (Booking Detail inside Booking Detail Search; Customer Details' Customer Info and Customer Chat
-tabs; Installation Journey; Attention Centre; Supply Chain Tasks). By owner ruling the **Wiom CX team** handles refunds,
-including this workflow's deposit and installation-payment refunds; the code names no team, and the team behind the
-other screens is UNKNOWN. **No Wiom Hub screen cancels a booking, reassigns its CSP or changes its date.** **No Wiom Hub
-screen shows or re-sends a deposit or installation-payment refund:** Booking Detail's Refund section reads only
-Booking payment status under a booking-fee label, and the Refund Requests queue holds plan refunds only
-(`recharge-to-isp-renewal`). Wiom Hub mounts every route for any signed-in user (ISS-INSTALL-12). Booking Detail
-Search, Booking Fee Config and Booking Refund Config belong to `booking-fee-to-address`.
+tabs; Installation Journey). The code names no team for these screens; they serve refunds and customer calls, which
+the owner ruled the **Wiom CX team**'s, including this workflow's deposit and installation-payment refunds. **No Wiom
+Hub screen cancels a booking, reassigns its CSP or changes its date.** **No Wiom Hub screen shows or re-sends a deposit
+or installation-payment refund:** Booking Detail's Refund section reads only Booking payment status under a
+booking-fee label, and the Refund Requests queue holds plan refunds only (`recharge-to-isp-renewal`). Wiom Hub mounts
+every route for any signed-in user (ISS-INSTALL-12). Booking Detail Search, Booking Fee Config and Booking Refund
+Config belong to `booking-fee-to-address`.
 
 ```mermaid
 flowchart LR
   D["Wiom Hub: view the booking detail"] --> J["Wiom Hub: view the installation journey"]
-  CI["Wiom Hub: view install photos"]
-  CC["Wiom Hub: read the customer's chat"]
-  AT["Wiom Hub: manage CSP feed items"]
-  T["Wiom Hub: mark unserviceable or reject a task"] --> NO(["Nothing happens"])
-  CS["Wiom Hub: change a slot from a callback"] --> RM(["Removed in code"])
+  D --> CI["Wiom Hub: view install photos"]
+  D --> CC["Wiom Hub: read the customer's chat"]
 ```
 
 | Interface: action | Offered when | Triggers | What the actor sees next | Where that differs from the truth | Step |
@@ -179,6 +176,21 @@ flowchart LR
 | Wiom Hub: view the installation journey | Always, by mobile number | No state change | The newest connection, each install task on it with its CSP and Technician, and each task's moves with reason and actor | It reads a CSP gateway route that needs no sign-in (ISS-INSTALL-12). Older connections of the customer are not shown | 2 to 7 |
 | Wiom Hub: view install photos | Customer Details' Customer Info tab, once a customer account exists, with the install-photos permission | No state change | "Installation Images": each photo submitted on the install task (selfie, Aadhaar, Netbox, plug, wiring), by step | At the snapshot refs the dialog calls a TAS route that TAS does not have, so it shows "Failed to fetch installation images" | 5, 6 |
 | Wiom Hub: read the customer's chat | Customer Details' Customer Chat tab, once a customer account exists | No state change | The booking chat both ways, labelled Customer or Wiom, with each message's buttons, page by page, from the message orchestrator | — | 1 to 7 |
+
+## Wiom staff (team UNKNOWN)
+
+Interfaces: Wiom Hub (Attention Centre; Supply Chain Tasks; the callback screen, removed in code). The code names no
+team for these screens, and no owner ruling covers them.
+
+```mermaid
+flowchart LR
+  AT["Wiom Hub: manage CSP feed items"]
+  T["Wiom Hub: mark unserviceable or reject a task"] --> NO(["Nothing happens"])
+  CS["Wiom Hub: change a slot from a callback"] --> RM(["Removed in code"])
+```
+
+| Interface: action | Offered when | Triggers | What the actor sees next | Where that differs from the truth | Step |
+|---|---|---|---|---|---|
 | Wiom Hub: manage CSP feed items | Attention Centre | Deactivates or pushes attention-framework items (bell inbox and pushes); install cards on the CSP's home feed come from TAS and are not touched | Deactivate has no confirmation; manual send asks to confirm only for all CSPs or more than 100 | The deactivate permission check always passes and manual send has none; the attention framework checks one shared key, so any Hub user can clear or push CSP bell items (ISS-INSTALL-12) | 2 |
 | Wiom Hub: mark unserviceable or reject a task | Supply Chain Tasks permissions | Nothing: both buttons call routes that do not exist | — | The intended path would close the booking with a full refund | 7 |
 | Wiom Hub: change a slot from a callback | None: removed in code (menu, route and import commented out) | Would confirm a date for the customer (Booking status: SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED → CUSTOMER_SLOT_CONFIRMED) on "call done", with no proof (ISS-INSTALL-06) | — | So IVR callback requests reach no one | 3 |

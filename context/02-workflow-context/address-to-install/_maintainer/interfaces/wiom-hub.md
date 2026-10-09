@@ -74,7 +74,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** —
 - **Messages:** —
 - **Failure and status screens; polling:** —
-- **Ends as:** not design-level: it holds plan refunds only (`recharge-to-isp-renewal`); no deposit or installation-payment refund appears in it, as the Staff user section of `01-actions.md` says
+- **Ends as:** not design-level: it holds plan refunds only (`recharge-to-isp-renewal`); no deposit or installation-payment refund appears in it, as the Wiom CX team section of `01-actions.md` says
 
 ## Not this workflow
 

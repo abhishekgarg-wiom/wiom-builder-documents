@@ -218,7 +218,7 @@ No cancel disarms it: the timer lives in the booking-events table (`EventSchedul
 |---|---|
 | REQUESTED | → DEACTIVATED; connection-deactivated event (TAS cancels open tasks by source; Demand Allocation OS releases) |
 | PENDING_INSTALL | → PENDING_DEACTIVATION; deactivation-started event (TAS cancels open tasks by source) |
-| ACTIVE, PAUSED, PENDING_DEACTIVATION, DEACTIVATED | refused by the REQUESTED guard |
+| ACTIVE, PAUSED, PENDING_DEACTIVATION, DEACTIVATED | refused (only REQUESTED and PENDING_INSTALL are accepted) |
 
 **TAS's fee-paid handler** (`SuccessfulPaymentEventListener.java:150-170`; `InboundEventProcessingServiceImpl.java:841-918`):
 
@@ -284,7 +284,7 @@ stage is published after both match and mismatch.
 - Handshake and rating: `InstallationViewModelNew.kt:2601-2687`; resend never called
   `TAPP/core/network/src/main/java/com/wiom/technician/core/network/service/InstallationApiService.kt:165-180` **(note)**.
 
-### Staff user (Wiom Hub)
+### Wiom CX team and Wiom staff (Wiom Hub)
 - Booking detail: `HUB/containers/user-search/customer/booking-detail/BookingDetailContent.tsx:168-329` **(note)**.
 - Installation journey: `HUB/containers/installation-journey/InstallationJourney.tsx:189-212`;
   `GW/customerlookup/controller/CustomerLookupController.java:14-34` **(note)**.
@@ -345,3 +345,18 @@ Paths relative to the run snapshot. NS = `csp-os-yaml/services/csp-notification-
   user registry `AccountService.java:44-73`; customer offer service `WelcomeOfferRewardService.java:76-95`.
 - **Auto-verify on a cancelled booking** (lead 10): see the handler table above; customer app banner
   `ChatViewModel.kt:1273-1293`.
+
+## Cross-folder fix pass (2026-10-10)
+
+- **Connection request and the day-5 auto-close** (major): `BS/service/impl/BookingLifecycleService.java:105-143`
+  (`onBookingConfirmed` cancels only the address reminder; arms the zero-action window, the cap if missing and the
+  check-ins), `:75-100` (a booking payment writes PAID_NOT_CONFIRMED with no check and re-arms the auto-close and cap),
+  `:150-182` (auto-close guards: state PAID_NOT_CONFIRMED, status not negative, below NETBOX_CONFIGURED), `:933-935`.
+  Recorded in `booking-fee-to-address` as ISS-BOOKING-24 (High) and ISS-BOOKING-76 (Critical).
+- **Connection cancellation guard**: `CL InboundEventProcessingServiceImpl.java:1022-1080` (PENDING_INSTALL →
+  PENDING_DEACTIVATION; otherwise the REQUESTED guard; all other states refused).
+- **Netbox deployed twice**: `csp-asset-custody-service/.../InboundEventProcessingServiceImpl.java:50`
+  (deactivation finds the Netbox by current connection), `:398-405` (install signal writes the connection field only),
+  `:503` (only the bind writes the current-connection link).
+- **Serviceable flag**: writers `BS/service/impl/ServiceabilityService.java:124, 293-297`; `AddressService.java:1063`
+  (both true); reader `CancelBookingService.java:96-100`.

@@ -112,8 +112,9 @@ Business branches (the paths that end an install or a booking after the request)
 | No CSP findable | Routing failure limit while REQUESTED | none open | stays REQUESTED | UNSERVICEABLE_V2, full refund; a second closure 7 days later (ISS-INSTALL-17) |
 | Request expiry | 7 days at REQUESTED | none open | REQUESTED → DEACTIVATED | full refund unless the payment status is already negative or the install marker reads VERIFY_HAPPY_CODE; a marker that moved back after a Handshake no longer counts ([step 6](06-handshake-and-completion.md)) |
 | Task cancelled, final | A task-cancelled message that says no further attempts | — | unchanged | UNSERVICEABLE_V2, full refund |
-| Customer cancel | `booking-fee-to-address`'s cancel, at any status | CANCELLED_BY_CUSTOMER | REQUESTED → DEACTIVATED, or PENDING_INSTALL → PENDING_DEACTIVATION | BOOKING_CANCELLED (deposit refunded) or UNSERVICEABLE_V2 at an unserviceable location (no deposit refund) |
+| Customer cancel | `booking-fee-to-address`'s cancel, at any status | CANCELLED_BY_CUSTOMER | REQUESTED → DEACTIVATED, or PENDING_INSTALL → PENDING_DEACTIVATION | BOOKING_CANCELLED (deposit refunded) or UNSERVICEABLE_V2 on a booking marked unserviceable, older records only (no deposit refund) |
 | 14-day cap | `booking-fee-to-address`'s timer, even mid-install | CANCELLED_BY_UPSTREAM | as for a customer cancel | UNSERVICEABLE_V2, full refund |
+| Day-5 auto-close | `booking-fee-to-address`'s timer, which the connection request leaves armed; it acts once a booking payment recorded after the request moves Customer booking state back to PAID_NOT_CONFIRMED, even with a Technician named, while Booking status is below NETBOX_CONFIGURED (ISS-BOOKING-76 in that folder covers its clock) | CANCELLED_BY_UPSTREAM | as for a customer cancel | UNSERVICEABLE_V2, full refund |
 | Wiom-side cancel | A cancel route or message; no Wiom Hub screen sends it | CANCELLED_BY_UPSTREAM | as above | BOOKING_CANCELLED; the fee less a ₹15 charge unless 3 days past the preferred date; the deposit recorded but not sent on that partial refund (ISS-INSTALL-13) |
 | CSP exits the platform | Exit OS's CSP-wide deactivation | CANCELLED_BY_UPSTREAM | REQUESTED, PENDING_INSTALL → PENDING_DEACTIVATION | nothing until the 14-day cap |
 
@@ -125,8 +126,9 @@ Business branches (the paths that end an install or a booking after the request)
 
 - **Who owns which refund.** The booking-fee refund on every path is `booking-fee-to-address`'s. This step owns the
   install-day money: the customer security deposit and the pay-at-install groups' installation payment.
-- **The deposit refund.** On a full refund (every system path, and the customer's own cancel at a serviceable
-  location) the booking service asks the payment service to refund the deposit transaction. On a partial refund it
+- **The deposit refund.** On a full refund (every system path, and the customer's own cancel on every booking but
+  older ones marked unserviceable) the booking service asks the payment service to refund the deposit transaction.
+  On a partial refund it
   records the deposit refund amount and sends nothing (ISS-INSTALL-13). The payment service's "refund started" answer
   for the deposit uses a key the booking service drops; its "refund completed" answer is recorded when the transaction
   matches.
@@ -146,7 +148,7 @@ Business branches (the paths that end an install or a booking after the request)
 - **Who sees the install-day refunds.** By owner ruling the Wiom CX team handles refunds. Wiom Hub's Booking Detail
   shows Booking payment status under a booking-fee label, so a completed deposit refund reads as the booking fee's;
   the installation-payment refund shows nowhere; the Refund Requests queue holds plan refunds only. No Hub screen
-  re-sends either refund ([01-actions.md](../01-actions.md#staff-user)).
+  re-sends either refund ([01-actions.md](../01-actions.md#wiom-cx-team)).
 - **After a failure** Connection Lifecycle OS clears the CSP; Demand Allocation OS writes a permanent refusal only
   when the CSP reported the failure, a cooldown, and reroutes.
 - **Deactivations never finish.** Nothing moves a connection out of PENDING_DEACTIVATION in this workflow, so its
@@ -164,7 +166,8 @@ Business branches (the paths that end an install or a booking after the request)
 
 ## 5. Upstream, downstream and interfaces
 
-- **Feeds it:** every earlier step's failures and timers; `booking-fee-to-address`'s cancels and 14-day cap; Exit OS.
+- **Feeds it:** every earlier step's failures and timers; `booking-fee-to-address`'s cancels, 14-day cap and day-5
+  auto-close; Exit OS.
 - **Why it exists:** a booking that cannot be installed must end with the customer's money back.
 - **Depends on it:** the legacy payment service's refunds; Demand Allocation OS's and Capacity Coverage OS's counts (a
   PENDING_DEACTIVATION connection never finishes); Quality OS's install outcomes.
@@ -183,6 +186,9 @@ Business branches (the paths that end an install or a booking after the request)
   · must not add a cancel path without one shared refund record.
 - ISS-BOOKING-20 (`booking-fee-to-address`) · an open route fires the cap closure and another writes any status ·
   must not rely on either.
+- ISS-BOOKING-76 (`booking-fee-to-address`) · the day-5 auto-close and the 14-day cap count from the account's first
+  payment, and a late or new booking payment re-arms the day-5 close after the connection request · must not rely on
+  "the request went" or "a Technician is named" to keep these timers from cancelling and refunding.
 - ISS-INSTALL-01 · anyone can send Connection Lifecycle OS a customer cancellation · must not treat it as the
   customer's act.
 

@@ -40,7 +40,7 @@ below repeat only the ones this folder uses.
 | verification list | The recharge automation service's list of CSPs whose install payout waits for an ISP renewal photo; "verify all opted-out CSPs" off | enabled-CSP list, `verify-all-opt-out` |
 | closure switch | Connection Lifecycle OS switch for the two newer closures (tries exhausted, no CSP findable); default on | `EXHAUSTION_CLOSURE_SIGNAL_ENABLED` |
 | optical-power range | The range the apps require before the speed test: −25 to −8 dBm | `optical.min`, `optical.max` |
-| free-days count | The days of internet the install screens state: 14 for the older deposit groups, 2 for every other group (CSP gateway constant) | `freeInternetForDays` |
+| extra-internet-days count | The extra internet days the install screens state (owner ruling: `freeInternetForDays` is extra internet days): 14 for the older deposit groups, 2 for every other group (CSP gateway constant) | `freeInternetForDays` |
 | deposit pending countdown | The customer app's 5-minute wait on an unconfirmed install-day payment, after which it shows "failed" | `SecurityDepositPending` timer (300 seconds) |
 
 ## 2. Business branches and actions
@@ -87,7 +87,7 @@ below repeat only the ones this folder uses.
 | install verification, install seed, ISP renewal confirmed, install payout | TAS; recharge automation; Renewal Validator; Compensation OS | The chain that pays the CSP for an install; for listed CSPs it waits on a photo of the CSP's ISP renewal | `ES_INSTALL_VERIFICATION_REQUESTED`; window reference `INSTALL:<task>`; `RECHARGE_CONFIRMED`; `BASE_PAYOUT_CREDIT`, `COMP_CONNECTION_CREDIT_ISSUED` |
 | installed stage | Booking service | Announces "installed" to IVR; sent even on a wrong code | `VERIFY_HAPPY_CODE_DONE` |
 | IVR answers | Customer | Press 1 to accept, 2 for another try, 9 for a callback | `CUSTOMER_HANDSHAKE_COMPLETED`; `YES`, `NO`, `RESCHEDULE` |
-| welcome offer redemption | Booking service | At the Handshake, asks the customer offer service to redeem the booking's offer as a further free plan | `redeemAfterActivation` |
+| welcome offer redemption | Booking service | At the Handshake, asks the customer offer service to redeem the booking's offer as a further plan of extra internet days | `redeemAfterActivation` |
 | dominance | CSP | A CSP scheme that changes the install payout shown and paid | `DOMINANCE`, `dominanceOptedIn`; review tracks `DOMINANCE`, `BAU_FLAGGED` |
 
 ## 3. Records and measures
