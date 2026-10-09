@@ -15,6 +15,15 @@ named. The staging file's Booking Detail and Change Slot dialog rows went to `ad
 - **Failure and status screens; polling:** toast only.
 - **Ends as:** action: Wiom Hub: search a booking
 
+### Interface: Wiom Hub — Booking detail tab: Refund section (added)
+- **Reached from:** the "Booking Detail" tab of Booking Detail Search (`containers/user-search/booking-search/BookingSearch.tsx:417-419`); the rest of the tab is in `address-to-install`'s inventory.
+- **Shows, and what decides it:** "Booking Fee Refund Status": "Refund not eligible" when payment status is −2 with a zero stored refund amount, else "Completed Refund" (−2), "Initiated Refund" (−1) or "N/A" (`containers/user-search/customer/booking-detail/BookingDetailContent.tsx:219-224, 242, 332-345`; `customerhelper.ts:288-293`). "Booking Fee Refund Time": a time only when payment status is negative and the event map holds the automatic-refund key, written only by the older 14-day entry's queue path (`booking-service-java/.../service/impl/QueueConsumerService.java:1196-1230`); new entries run through EventBridge, whose handler writes no event map (`booking-service-java/.../controller/EventExecutionController.java:103-148`; `dao/dynamodb/RefundBookingEntryDao.java:17-40`); the cancel clears the event map (`BookingService.java:1838`). The Payment section reads the booking transaction's create date from the legacy payment service (`BookingDetailContent.tsx:148-166`; `api/transactionDetails.ts:18-27`).
+- **Actions: button → handler → call:** none (read only).
+- **Defaults and ranges:** the Payment section starts open; Refund collapsed.
+- **Messages:** labels above.
+- **Failure and status screens; polling:** a failed transaction lookup leaves "N/A".
+- **Ends as:** action: Wiom Hub: search a booking
+
 ### Interface: Wiom Hub — Booking Fee Config: Categories tab (staging)
 - **Reached from:** Customer Modules → "Booking Fee Config", permissions `BOOKING_FEE_GROUPS_MANAGEMENT` or `BOOKING_FEE_MANAGEMENT` (`constants/Menus.tsx:1023-1032`).
 - **Shows, and what decides it:** categories from `GET {polygon}/api/v1/booking-fee/categories` (`api/bookingFee.ts:25-27`).

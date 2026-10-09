@@ -148,3 +148,22 @@ requested `InboundEventProcessingServiceImpl.java:219-227`; closures `QueueConsu
 `ConnectionDeactivatedService.java:39-101`; refunds `BookingService.java:1684-1771`, results
 `QueueConsumerService.java:851-915`; Hub calls `wiom-hub/src/api/booking.ts:25-37, 137-141`, `api/bookingFee.ts`,
 `api/refund.ts`; plan refunds `PlanRefundService.java:908-933`.
+
+## Fix pass 1 (2026-10-10): code read per lead
+
+| Lead | Claim and code read (both sides) |
+|---|---|
+| 1 (fixed, ISS-BOOKING-76) | Record per account and never reset: `BS/service/impl/BookingLifecycleService.java:77-101, 106-140, 937-947, 973-979`; `BS/repository/postgres/BookingLifecycleRepository.java:26-43, 53-54, 101-103` (delete has no caller); cancels keep the account: `BS/service/impl/BookingService.java:1823-1846`, `BS/service/impl/CancelBookingService.java:246-257`; re-booking on the same row: `BS/service/impl/QueueConsumerService.java:390-397`; scheduler: `BS/service/impl/LifecycleEventScheduler.java:35-67`, `BS/service/impl/SchedulerService.java:17-29`, `BS/service/impl/EventBridgeSchedulerService.java:33-108` (one-time `at()`, rethrows; past time behaviour outside the code); account per mobile from the user registry: `BS/service/impl/CreateBookingService.java:90-108, 277-284`, `BS/service/impl/UserRegWrapper.java:463-487` (registry outside the snapshot); carried flags `BookingLifecycleService.java:119-121, 302, 541-548, 650-653, 673, 783, 833` |
+| 2 (fixed, ISS-BOOKING-24 widened) | Handler order `QueueConsumerService.java:306-345`; status kept `:372-386`; re-publish and trigger `:493-534, 541-560`; deposit-group hold before payment `BS/service/impl/SlotConfirmationHandler.java:114-125`; flags only `BookingLifecycleService.java:541-562` (callers `QueueConsumerService.java:950, 1097-1103`); auto-close guards `:149-200`; app moves on before the server `CustomerApp-KOTLIN/feature/booking/src/main/java/com/wiom/feature/booking/ui/PaymentProcessingScreen.kt:62-93` |
+| 3 (fixed, seam) | `wiom-hub/src/containers/user-search/customer/booking-detail/BookingDetailContent.tsx:148-166, 200-260, 332-345`; event map writer `QueueConsumerService.java:1196-1230`; EventBridge path `BS/controller/EventExecutionController.java:103-148`, `BS/dao/dynamodb/RefundBookingEntryDao.java:17-40`; cancel clears the event map `BookingService.java:1838` |
+| 4 (fixed) | Writers of `booking_state`: `QueueConsumerService.java:427, 944, 967, 1087`; `BS/controller/bookingV2/AddressControllerV2.java:31, 40`; `BS/controller/BookingController.java:346`; `BS/service/impl/SlotService.java:894`; `BS/service/impl/EventSchedulerService.java:263-304` |
+| 5 (fixed: conflict recorded) | Owner ruling in the author prompt; code `QueueConsumerService.java:438-474` (plan in extra data sets the fee to the amount); `BS/service/impl/CreatePlanService.java:328-340`; app `SduiBookingActions.kt:1371-1385` |
+| 6 (fixed) | `BS/service/impl/RefundService.java:204-291` (re-arm once with metadata), `:337-379` (second firing cancels unless installed or signal) |
+| 7 (fixed) | `csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:338-342`; `.../install/application/impl/ParkedBookingSlotConfirmationRetryJob.java:71, 108, 167-173`; task creation reads the booking's date `.../install/application/impl/CandidateWorkflowServiceImpl.java:630-700` |
+| 8 (fixed) | `BS/util/GroupWorkflowNameResolver.java:70-75`; `QueueConsumerService.java:500-510` |
+| 9 (partly) | `BS/config/workflow/BookingStateIntentWorkflowMapping.java:36, 132, 157, 183, 218, 243, 257, 283, 313, 339, 360, 383, 409` (no edit-address entry for ROHIT_ARRIVED and later); button mode is template content |
+| 10 (fixed) | TAS final task-cancelled `QueueConsumerService.java:1332-1352`; Connection Lifecycle OS guard `CL/application/impl/InboundEventProcessingServiceImpl.java:1079`; expiry `:934-982`; routing failure leaves REQUESTED `:1614-1671` |
+| 11 (fixed) | `CustomerApp-KOTLIN/feature/chat/src/main/java/com/wiom/feature/chat/ui/CancelBookingReasonScreen.kt:96-113`; `BS/service/impl/PartnerDelayedService.java:250-256` |
+| 12 (fixed, ISS-BOOKING-77) | `BookingService.java:1632-1656, 1684-1700`; zero-fee create `CreateBookingService.java:211-222`; `polygon/.../constants/BookingFeeConstants.java:25` |
+| 13 (fixed) | Timer values now only in `02-lifecycles.md` Clocks; date window only in step 2 §3; full-refund rule only in step 5 §3; fee-promise contradiction only in step 5 §3 |
+| 14 (fixed) | `BS/service/impl/BookingService.java:1128-1131` |

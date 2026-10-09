@@ -106,7 +106,7 @@ Solid lines are the path every new booking takes; dashed lines are legacy groups
 | Address saved, told "confirmed", and no CSP ever called | [Customer](01-actions.md#customer) | Connection, Customer booking state | 4, 3, 5 |
 | A booking reached a CSP with no payment recorded | [Customer](01-actions.md#customer) | Booking status, Booking payment status | 2, 4, 1 |
 | The customer changed the address and the CSP kept the old one, or the booking stalled | [Customer](01-actions.md#customer) | Booking status | 3, 4 |
-| A booking cancelled itself at day 5 or day 14 | [Customer](01-actions.md#customer) | Customer booking state | 5, 1 |
+| A booking cancelled itself at day 5 or day 14, or a customer who booked before was cancelled at once | [Customer](01-actions.md#customer) | Customer booking state | 5, 1 |
 | Told the fee would not be refunded, or a cancel did not take | [Customer](01-actions.md#customer) | Booking status | 5 |
 | Asked for a call instead of cancelling; nobody called | [Customer](01-actions.md#customer) | Cancel call request | 5 |
 | Refund not received, wrong amount, or "completed" with no money | [Customer](01-actions.md#customer) | Booking payment status | 6, 5 |
@@ -141,9 +141,11 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
    See [step 04](steps/04-connection-request.md).
 4. **No coverage check after payment.** The address pages never check coverage; Connection Lifecycle OS's zone lookup
    is the only one. See [step 03](steps/03-address.md).
-5. **Timers stand in for reconciliation.** The day-5 auto-close, the 14-day cap and the older 14-day refund entry
-   read the booking's own fields; they are the only backstop for a lost request, and they can cancel a booking a CSP
-   is working. See [step 05](steps/05-cancellation.md).
+5. **Timers stand in for reconciliation, on a clock that belongs to the account.** The day-5 auto-close, the 14-day
+   cap and the older 14-day refund entry are the only backstop for a lost request. The first two count from the
+   customer account's first-ever booking payment and re-arm on every payment, so a payment recorded after the
+   request, or a second booking on the same account, can cancel a booking a CSP is working. See
+   [step 01](steps/01-booking-fee-paid.md) and [step 05](steps/05-cancellation.md).
 6. **Many cancel doors, two routines, no guard.** Nine paths cancel; none checks an earlier cancel; each sends its
    refunds again. See [step 05](steps/05-cancellation.md).
 7. **One field records every refund.** Booking payment status carries the booking-fee and deposit results, last
@@ -185,4 +187,4 @@ settings live in databases and environments the repos do not show.
 | How many paid bookings never get a connection, and how many reach a CSP unpaid | The size of the silent-wait and unpaid-request problems | Booking data joined to Connection Lifecycle OS data |
 | Who sends the mark-cancel and mark-unserviceable messages | Whether staff can cancel through them | Queue producers outside the snapshot |
 | Who answers customers who phone to cancel or chase a refund, and who works call requests | Whether a team covers the missing tools | Wiom CX team |
-| Whether the plan-at-booking group's booking payment is "the booking fee" (the owner's ruling) or the first plan's price (the code) | Which record a refund design treats it as | The owner |
+| The owner ruled (2026-10-09) that the plan-at-booking group's whole booking payment is the booking fee and the first plan is separate; the code prices that payment at the first plan and activates the first plan on its transaction. Which one a design follows is open | Which record a refund treats as refunded, and whether a Wiom Hub plan refund can reach the booking payment | The owner, against the code |

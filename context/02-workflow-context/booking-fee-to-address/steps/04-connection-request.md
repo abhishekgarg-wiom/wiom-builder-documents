@@ -69,7 +69,9 @@ Business branches:
 - **The call fails** (network, service down). The same as above: no retry, the latch is set.
 - **An open connection exists** for the customer. Connection Lifecycle OS returns it and creates nothing.
 - **Payment not recorded.** The trigger reads Booking status, not the payment: a zero-deposit live booking dated
-  before its payment was recorded is sent as if paid, with no first-payment time, so no 14-day cap.
+  before its payment was recorded is sent as if paid. With no first-payment time there is no 14-day cap; if the
+  payment then lands, it resets Customer booking state to PAID_NOT_CONFIRMED and arms a day-5 auto-close against the
+  requested booking ([step 1](01-booking-fee-paid.md)).
 - **Legacy address gate.** The same request, sent from the legacy save; it also moves Booking status to G2_TRIGGERED
   and arms the legacy two-day partner-interest timers.
 

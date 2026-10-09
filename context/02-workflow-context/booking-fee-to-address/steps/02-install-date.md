@@ -63,10 +63,13 @@ Actions:
 Business branches:
 - **The accept fails.** The page shows "Something went wrong, please try again" and stays; nothing is stored.
 - **The customer leaves.** The booking stays without a date; the app reopens the date page on the next launch. The
-  date reminder ladder sends nothing. If no connection request goes within 5 days, the day-5 auto-close cancels →
+  date reminder ladder sends nothing. If no connection request goes before the day-5 auto-close fires (counted from the account's first-payment
+  time, [step 1](01-booking-fee-paid.md)), it cancels →
   [step 5](05-cancellation.md).
-- **Older deposit bookings and older builds.** A native page with the same list; an unpaid deposit booking held its
-  date at SLOT_CONFIRMED_RECHARGE_PENDING until the booking payment released it (step 1).
+- **Payment not yet recorded.** The app shows this page as soon as its own check says paid. A deposit-group date
+  picked before the server records the payment is held at SLOT_CONFIRMED_RECHARGE_PENDING and not sent to TAS until
+  the payment lands ([step 1](01-booking-fee-paid.md)); a zero-deposit live group's date goes through as above.
+- **Older deposit bookings and older builds.** A native page with the same list.
 - **A later re-pick** (offered in chat after a missed date) runs the same accept; what TAS keeps then is
   `address-to-install`'s (ISS-INSTALL-04).
 
@@ -79,8 +82,9 @@ Business branches:
   zero-deposit live groups it writes CUSTOMER_SLOT_CONFIRMED whatever the status, and the request trigger reads that
   value as "paid".
 - **What reaches TAS.** The slot-confirmed message carries the date. TAS drops one with no date (the one the payment
-  sends for the zero-deposit live groups) and parks one that arrives before any connection exists, retrying until an
-  install task can take it. TAS also reads the booking's date when it creates the install task.
+  sends for the zero-deposit live groups) and parks one that arrives before any connection exists, retrying every 5
+  minutes for 288 tries (about 24 hours, code default) and then giving up. A date that waits longer still reaches
+  the task, because TAS reads the booking's date when it creates the install task.
 - **Messages.** The deposit group gets a date-confirmed chat message once per booking; the zero-deposit live groups
   get none. The address request follows when no address has a street.
 - **Timers.** The date pick cancels any legacy proposed-date breach timer and arms the confirmed-date breach check at
@@ -91,7 +95,7 @@ Business branches:
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| Install dates offered | today or tomorrow (12:00 India time cutoff) to today + 3 (code default) | Engineering | How soon and how far ahead a customer can book |
+| Install dates offered | the window in §3 (code default, environment variables) | Engineering | How soon and how far ahead a customer can book |
 | Capacity on the date page | none: every date open | Engineering | Whether a customer can pick a day no CSP can serve |
 | Payment check on the date pick | none | Engineering | Whether an unpaid booking can be dated and reach a CSP |
 | Order of date and address | date first in the app for live groups | Engineering (app) | Whether the request goes at the address save or at the date pick |
@@ -118,4 +122,5 @@ Business branches:
 
 - The prod values of the picker planning and buffer days. Settles: the booking service's environment.
 - How often customers leave the date page and come back. Settles: app analytics.
-- How long TAS keeps retrying a parked date in prod. Settles: TAS parameters.
+- How long TAS keeps retrying a parked date in prod (code default: every 5 minutes, 288 tries, about 24 hours). Settles:
+  TAS environment.

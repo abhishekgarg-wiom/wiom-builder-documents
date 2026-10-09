@@ -115,6 +115,15 @@ summaries and the Chat row went to `address-to-install`.
 - **Failure and status screens; polling:** loader while reasons load; a failed cancel only hides the loader.
 - **Ends as:** action: Customer app: cancel the booking
 
+### Interface: Customer app — Cancellation reason with the cancel popup hidden (added)
+- **Reached from:** a chat cancel button on a message sent with the hide-popup flag, such as the no-arrival breach message (`booking-service-java/.../service/impl/PartnerDelayedService.java:250-256`; `ChatViewModel.kt:1926-1932`).
+- **Shows, and what decides it:** the same reason list.
+- **Actions: button → handler → call:** unclear, price, delay → call request; other → free text; wrong address → the change-address path; unavailable date → nothing; any other reason → `PATCH Booking/cancel` at once, with no confirmation and no fee warning (`feature/chat/.../ui/CancelBookingReasonScreen.kt:96-113`); the call-request page's cancel also skips the dialog (`ui/CallRequestScreen.kt:137`).
+- **Defaults and ranges:** none.
+- **Messages:** none before the cancel.
+- **Failure and status screens; polling:** as the reason screen.
+- **Ends as:** action: Customer app: cancel the booking
+
 ### Interface: Customer app — Direct cancel popup from chat (added)
 - **Reached from:** chat action `cancelBookingPopup` (`ChatViewModel.kt:1934-1940`; `ChatNavGraph.kt:484-492, 700-720`).
 - **Shows, and what decides it:** the same fee-paid or generic confirm dialog; with `hideCancelPopup` the app cancels at once with reason "other".

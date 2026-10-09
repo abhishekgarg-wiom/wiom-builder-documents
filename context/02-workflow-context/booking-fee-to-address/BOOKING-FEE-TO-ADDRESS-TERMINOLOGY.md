@@ -13,25 +13,25 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 |---|---|---|
 | request trigger | The booking service's check that sends the connection request for a slot-first group once Booking status reads CUSTOMER_SLOT_CONFIRMED or CX_CONFIRMED_BUT_SLOT_BREACHED and the address has a street; runs once per booking | `triggerJGroupAllocationIfReady`, latch `g2TriggeredTime` |
 | legacy address gate | The older check that sends the connection request on an address save when the status is below G2_TRIGGERED and the booking is paid (or group G or H) | `triggerG2AfterAddressSubmission`, `evaluateG2ReadinessConditions` |
-| paid-not-confirmed reminders | Reminder messages every 6 working hours while no connection request has gone | `PAID_NOT_CONFIRMED_REMINDER` (`C-08`) |
-| day-5 auto-close | Cancel with refund 5 days after the first booking payment, if no connection request went | `PAID_NOT_CONFIRMED_AUTO_CLOSE` (`C-09`) |
-| 14-day cap | Cancel with full refund 14 days after the first booking payment | `LIFECYCLE_CAP_CLOSURE` (`C-05`); deferral `C-06` |
-| older 14-day refund entry | A second 14-day cancel-with-refund armed by every booking payment; re-arms 24 hours while the install is in progress | refund booking entry, `AUTOMATIC_REFUND`, queue key `BOOKING_AUTOMATIC_REFUND` |
-| zero-action window | Check 48 hours after the connection request (fires in `address-to-install`) | `LIFECYCLE_ZERO_ACTION_WINDOW` (`C-01`) |
+| paid-not-confirmed reminders | Reminder messages while Customer booking state reads PAID_NOT_CONFIRMED | `PAID_NOT_CONFIRMED_REMINDER` (`C-08`) |
+| day-5 auto-close | Cancel with refund a set number of days after the first-payment time on the customer account's record, if Customer booking state still reads PAID_NOT_CONFIRMED | `PAID_NOT_CONFIRMED_AUTO_CLOSE` (`C-09`) |
+| 14-day cap | Cancel with full refund a set number of days after the same first-payment time | `LIFECYCLE_CAP_CLOSURE` (`C-05`); deferral `C-06` |
+| older 14-day refund entry | A second cancel-with-refund armed by every booking payment; while the install is under way it re-arms once, and its second firing cancels unless the install is done or the Netbox signal exists (values: `02-lifecycles.md`, Clocks) | refund booking entry, `AUTOMATIC_REFUND`, queue key `BOOKING_AUTOMATIC_REFUND` |
+| zero-action window | Check a set time after the connection request (fires in `address-to-install`) | `LIFECYCLE_ZERO_ACTION_WINDOW` (`C-01`) |
 | slot-day check-ins | Messages at 09:00 and 15:00 India time on the install date | `LIFECYCLE_SLOT_DAY_MORNING`, `LIFECYCLE_SLOT_DAY_AFTERNOON` |
-| request expiry | Connection Lifecycle OS ends a connection still REQUESTED after 7 days (code default) and sends the booking service a closure | `P75`, `P75_REQUEST_EXPIRY`, closure reason `CL_DEACTIVATION_P75` |
+| request expiry | Connection Lifecycle OS ends a connection still REQUESTED after a set time and sends the booking service a closure | `P75`, `P75_REQUEST_EXPIRY`, closure reason `CL_DEACTIVATION_P75` |
 | retired refund timers | Configurable refund timers per stage, days set in Wiom Hub's Booking Refund Config; their handler does nothing | `handleConfigurableRefunds`, table `booking_status_wise_refund_config` |
 | journey reminders | Address and date reminder ladders armed after payment; each rung sends nothing | `JOURNEY_GUARDIAN_ADDRESS_ORPHAN`, `JOURNEY_GUARDIAN_SLOT_ORPHAN` |
-| install date window | The dates the post-payment date page offers | `SLOT_FIRST_PICKER_PLANNING_DAYS` (2), `SLOT_BUFFER_DAYS` (1), cutoff `SAME_DAY_INSTALL_CUTOFF_HOUR_IST` (12) |
-| full-refund rule | The Wiom-side and system cancel refunds the booking payment in full when unserviceable, forced, or 3 or more days past the preferred date | `isFullRefund`, `shouldFullRefund`, `unserviceable` |
-| service charge | What a partial refund keeps; ₹15, code default | `bookingServiceCharge`, `BOOKING_SERVICE_CHARGE` |
+| install date window | The dates the post-payment date page offers (rule: step 2) | `SLOT_FIRST_PICKER_PLANNING_DAYS`, `SLOT_BUFFER_DAYS`, cutoff `SAME_DAY_INSTALL_CUTOFF_HOUR_IST` |
+| full-refund rule | The rule that decides whether a Wiom-side or system cancel refunds the booking payment in full (rule: step 5) | `isFullRefund`, `shouldFullRefund`, `unserviceable` |
+| service charge | What a partial refund keeps (value: `02-lifecycles.md`, Measures) | `bookingServiceCharge`, `BOOKING_SERVICE_CHARGE` |
 | fee resolution | The polygon service's choice of the booking fee for a location: an enforced region row, a region-and-group row, a default-region row, the base category fee, or ₹10 | `resolveV4`, `DEFAULT_FEE_VALUE` |
 
 ## 2. Business branches and actions
 
 | Plain name | Who acts | Meaning | Identifier |
 |---|---|---|---|
-| booking payment | Customer | The payment made before the date page; its amount is the booking fee (the chosen first plan's price for the plan-at-booking group) | payment key `bookingPayment`, queue key `BOOKING_CAPTURE_PAYMENT` |
+| booking payment | Customer | The payment made before the date page; the booking fee by owner ruling, though for the plan-at-booking group the code prices it at the chosen first plan (step 1) | payment key `bookingPayment`, queue key `BOOKING_CAPTURE_PAYMENT` |
 | booking-payment message | Legacy payment service | Tells the booking service a booking payment landed | `BOOKING_CAPTURE_PAYMENT` with `extraData` |
 | deposit and first plan payment | Customer, group H | One payment for both, on install day | `bookingWithSDPayment` |
 | date accept | Customer | The date page's confirm; also the legacy "confirm the proposed date" | route `slots/accept`, `slotAccepted`, `confirmSlot` |

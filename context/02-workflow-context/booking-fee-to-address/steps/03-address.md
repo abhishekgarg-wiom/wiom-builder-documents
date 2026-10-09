@@ -12,7 +12,7 @@ booking state: PAID_NOT_CONFIRMED.
 |---|---|---|---|
 | Live group: address with a landmark saved | CUSTOMER_SLOT_CONFIRMED | house, street, locality, landmark (stored as the street), location, optional voice note | step 4 (the request trigger) |
 | Legacy: address saved | G2_TRIGGERED | as above | step 4 |
-| No address within 5 days | unchanged | none | step 5 (day-5 auto-close) |
+| No address before the day-5 auto-close fires | unchanged | none | step 5 |
 
 **Feeds it:** the address request message; the phone's location. **Owners of the truth here.** The booking service
 owns the address. The location's coverage is decided later, by Connection Lifecycle OS's zone lookup (step 4).
@@ -56,8 +56,8 @@ Business branches:
 - **Legacy bookings.** The save moves Booking status: VERIFIED, ADDRESS_PENDING → G2_TRIGGERED when the booking is
   paid (or group G or H) and sends the request itself; the Wi-Fi name may have come first (Booking status: VERIFIED →
   ADDRESS_PENDING, through `address-to-install`'s naming action).
-- **The customer changes the address** — the "wrong address" cancel reason, or a chat button that opens the pages in
-  edit mode. The app saves through the location-change route: with a location and a recorded payment it moves
+- **The customer changes the address** — the "wrong address" cancel reason, or the chat's answer to "edit address",
+  which the booking service sends in every state up to the Technician's arrival (its button's mode is template content). The app saves through the location-change route: with a location and a recorded payment it moves
   Booking status to G2_TRIGGERED over any status, sends "booking confirmed" and sends no connection request; for a
   live group the request trigger cannot fire again unless a later date pick writes CUSTOMER_SLOT_CONFIRMED back. The location check's answer is not read, so the flow goes on at
   an unserviceable location. Once a request has gone, the CSP side keeps the old address.
@@ -103,5 +103,6 @@ Business branches:
 
 ## 7. Unknowns
 
-- Which chat messages carry the edit-mode address button. Settles: the message orchestrator's templates.
+- Whether the chat's "edit address" answers carry the edit-mode button (location-change route) or the plain one.
+  Settles: the message orchestrator's templates.
 - How often voice-note uploads fail. Settles: upload logs.

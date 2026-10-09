@@ -74,12 +74,15 @@ Business branches:
   booking with a deposit, sent or not.
 - **What the customer is told.** The cancel message gives the amount the cancel computed (step 5). The chat's
   refund-status answer reads Booking payment status and quotes the stored refund amount, else the deposit amount,
-  else ₹0. Each matching "refund completed" result sends another message. The pay-at-install checkout promised
-  "No net installed, ₹{fee} comes back"; the payment-failed screen promised "refunded within 4-7 days", which no Wiom
-  code does.
+  else ₹0. Each matching "refund completed" result sends another message. What the app promised about the fee
+  before the cancel: [step 5](05-cancellation.md).
 - **What staff see.** Wiom Hub's booking search files a refunded booking as "Booking Fee Paid"; it shows "Completed
   Refund" right after a customer cancel and "Refund not eligible" whenever the stored refund amount is zero. The
-  booking detail tab is `address-to-install`'s.
+  booking detail tab's Refund section is the only staff view labelled as a booking-fee refund: its status reads
+  Booking payment status ("Completed Refund", "Initiated Refund", "Refund not eligible" or "N/A"), and its refund
+  time shows only when the payment status is negative and the event map holds the older 14-day entry's queue key,
+  which only that entry's older queue path writes; entries are now scheduled through EventBridge, whose handler does
+  not write it, so for current bookings the time reads "N/A" on every path, and the cancel itself wipes the event map. The tab's other sections are `address-to-install`'s.
 - **Who holds the case.** The legacy payment service moves the money; nobody watches it. A customer who phones has no
   Wiom Hub tool for a booking-fee refund.
 - **Money.** Refunds of the booking payment, the installation payment and the customer security deposit, by the
