@@ -6,6 +6,8 @@ Usage:  interfaces.py <src> <seeds> [--out <file>] [--min-hits N] [--app "<Name>
   seeds:  comma-separated seed terms and endpoint fragments, or @file with one per line. Matching ignores case.
   --min-hits: a candidate must hold at least N different seeds (default 1); use 2 when seeds include common words.
             Assignment files are always listed. The output says how many candidates the threshold left out.
+  --expand-modules: also list every screen, sheet or dialog in the same folder as a kept screen, even with no seed: a wizard's steps often never name the workflow (a 2026-10-09 run
+            missed 23 install-wizard screens without this).
   --app:    rename an app's snapshot folder (defaults: Customer app=CustomerApp-KOTLIN, CSP app=wiom-csp-app,
             Technician app=Technician-App, Wiom Hub=wiom-hub). A missing app folder or --server path is an error
             (exit 1), so a misnamed snapshot can't pass as "no candidates".
@@ -52,6 +54,8 @@ def rel(p, src):
 
 
 MIN_HITS = [1]
+EXPAND = [False]
+MODULE_RE = re.compile(r'^(.*?/feature/[^/]+/)')
 DROPPED = {}
 
 
@@ -86,6 +90,7 @@ def main():
         k = rest.pop(0)
         if k == '--out': out_file = rest.pop(0)
         elif k == '--min-hits': MIN_HITS[0] = int(rest.pop(0))
+        elif k == '--expand-modules': EXPAND[0] = True
         elif k == '--app':
             name, folder = rest.pop(0).split('=', 1)
             if name.strip() == 'Wiom Hub': globals()['HUB'] = folder.strip()
@@ -120,6 +125,15 @@ def main():
         for p in walk(root, lambda f, d: f == 'strings.xml' and '/src/main/' in d + '/'):
             hs = hits(p, seeds)
             if hs: rows.append(('strings', os.path.basename(os.path.dirname(p)) + '/strings.xml', hs, rel(p, src)))
+        if EXPAND[0]:
+            kept = [r for r in rows if r[0] == 'screen' and len(r[2]) >= MIN_HITS[0]]
+            mods = {os.path.dirname(r[3]) + '/' for r in kept}
+            have = {r[3] for r in rows}
+            for p in walk(root, lambda f, d: SCREEN_RE.search(f) and '/src/main/' in d + '/'):
+                rp = rel(p, src)
+                if os.path.dirname(rp) + '/' in mods and (rp not in have or len(next(r for r in rows if r[3] == rp)[2]) < MIN_HITS[0]):
+                    rows = [r for r in rows if r[3] != rp]
+                    rows.append(('module screen', os.path.basename(p)[:-3], (hits(p, seeds) or ['(same module)']) + ['(module)'] * MIN_HITS[0], rp))
         for p in walk(root, lambda f, d: ASSIGN_RE.search(f) and '/src/main/' in d + '/'):
             rows.append(('assignment', os.path.basename(p)[:-3], hits(p, seeds) or ['(always listed)'], rel(p, src)))
         lines += section(f'{title} (`{repo}`)', rows)
