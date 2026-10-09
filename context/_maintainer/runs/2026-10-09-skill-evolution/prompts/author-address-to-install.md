@@ -157,3 +157,19 @@ Leave no helper agents running when you reply.
 What you wrote or changed (brief, per file), the final lint line, the doubts you resolved and those
 left UNKNOWN, every helper spawn that was refused or failed, and every code defect you found that changes a design.
 Say "I read the code for X" only where you did.
+
+## Run notes (2026-10-09)
+- The staging inventory (`context/02-workflow-context/booking-to-install/_maintainer/interfaces/`, 8 files, about 100
+  rows) was written by readers in mixed layouts. When you copy a row into your folder, rewrite it in the layout of
+  `skills/product/workflow-context/prompts/interface-reader.md` ("Row layout": a `### Interface: …` section, one
+  `- **Column:** …` line per column, ending `- **Ends as:**`), and fill **Ends as**. Every staging row must land in
+  exactly one of the two new folders; say in your reply which staging rows you took.
+- Each staging file ends with "Not read" items. Open those that fall on your side and add rows for them; the
+  readers' replies flagged: `RolloutCoverageAssistSheet.kt`, `DeclineConfirmedScreen` (not located), the address voice
+  note composable, the customer app's chat copy (message templates in message-orchestrator-service), and IVR call
+  scripts.
+- Readers' findings to re-derive (leads, not facts): a pre-paid bypass in the Technician app wizard (S8 → S14 when
+  the install task is INSTALLATION_IN_PROGRESS_POST_FEE and the fee is paid); the ISP renewal audio plays twice
+  (S11 overlay and S15); NetBoxDeclineAssistSheet has no caller; the CSP app's booking overflow menu is gated on
+  `isCustomerScheduled && isRolloutDeclineCohort`; `cost_breakdown_flow` remote config (default J5N) decides the
+  booking arm.

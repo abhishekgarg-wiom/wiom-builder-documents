@@ -292,34 +292,50 @@ for f in files:
             elif sibling_sev[iid] != 'Critical': out('HAZARD', f, i, f'{iid} is {sibling_sev[iid]} in its folder\'s register; only Critical issues belong in a folder')
 
 # ---------- INVENTORY: every interface inventory row ends as an action row or "not design-level: <reason>"
+# Rows are `### Interface: …` sections (or bold row titles) each with an "Ends as:" line, or table rows with an
+# "Ends as" column. Every "Ends as" value is checked; a section with no "Ends as" line is reported.
 invdir = os.path.join(folder, '_maintainer', 'interfaces')
+def check_ends(inv, i, v, act_txt):
+    v = v.strip().strip('`* ')
+    if re.fullmatch(r'\(.*\)|[-–—]*|tbd|todo', v, re.I): v = ''   # placeholders left for the author
+    if not v:
+        if not partial: out('INVENTORY', inv, i, 'row not ended: write "action: <Interface: action>" or "not design-level: <reason>"')
+    elif v.lower().startswith('not design-level'):
+        if len(v.split(':', 1)[-1].strip()) < 3: out('INVENTORY', inv, i, 'give the reason after "not design-level:"')
+    elif v.lower().startswith('action:'):
+        if partial: return   # 01-actions.md may not exist yet
+        for ref in re.split(r';\s*action:\s*', v.split(':', 1)[1]):
+            ref = ref.strip().strip('`')
+            if ref and ref not in act_txt: out('INVENTORY', inv, i, f'"{ref}" is not in 01-actions.md')
+    else:
+        out('INVENTORY', inv, i, 'Ends as must start "action:" or "not design-level:"')
 if not os.path.isdir(invdir):
     out('INVENTORY', folder, 0, 'no _maintainer/interfaces/: this folder has no closed interface inventory yet (SKILL.md step 3b)', err=False)
 else:
     act_txt = open(actions, encoding='utf-8').read() if os.path.exists(actions) else ''
+    ends_re = re.compile(r'^\s*[-*]*\s*\**Ends as:?\**:?\s*(.*)$')
     for inv in sorted(glob.glob(os.path.join(invdir, '*.md'))):
-        hdr = None
-        for i, l in enumerate(open(inv, encoding='utf-8'), 1):
-            if not l.startswith('|'):
+        hdr = None; sec = None; sec_line = 0; sec_ended = True; in_rows = True
+        lines = open(inv, encoding='utf-8').read().split('\n')
+        for i, l in enumerate(lines + ['## end'], 1):
+            if l.startswith('## '):
+                in_rows = not re.match(r'## (Not this workflow|Not read|Unreachable|Experiment|Remote)', l, re.I)
+            if l.startswith('### ') or l.startswith('## '):
+                if sec and not sec_ended and not partial: out('INVENTORY', inv, sec_line, f'"{sec[:60]}" has no "Ends as" line')
+                sec = l[4:].strip() if (l.startswith('### ') and in_rows) else None; sec_line = i; sec_ended = False
                 hdr = None; continue
-            cells = [c.strip() for c in l.strip().strip('|').split('|')]
-            if hdr is None:
-                hdr = [c.lower() for c in cells]; continue
-            if set(l.strip()) <= set('|-: '): continue
-            if 'ends as' not in hdr: continue
-            k = hdr.index('ends as')
-            v = cells[k].strip('`* ') if len(cells) > k else ''
-            if not v:
-                if not partial: out('INVENTORY', inv, i, 'row not ended: write "action: <Interface: action>" or "not design-level: <reason>"')
-            elif v.lower().startswith('not design-level'):
-                if len(v.split(':', 1)[-1].strip()) < 3: out('INVENTORY', inv, i, 'give the reason after "not design-level:"')
-            elif v.lower().startswith('action:'):
-                if partial: continue   # 01-actions.md may not exist yet
-                for ref in re.split(r';\s*action:\s*', v.split(':', 1)[1]):
-                    ref = ref.strip().strip('`')
-                    if ref and ref not in act_txt: out('INVENTORY', inv, i, f'"{ref}" is not in 01-actions.md')
-            else:
-                out('INVENTORY', inv, i, 'Ends as must start "action:" or "not design-level:"')
+            m2 = re.match(r'^\|\s*\**Ends as\**\s*\|(.*?)\|\s*$', l)
+            if m2 and in_rows:   # two-column table: | Ends as | value |
+                sec_ended = True; check_ends(inv, i, m2.group(1), act_txt); continue
+            if l.startswith('|'):
+                cells = [c.strip() for c in l.strip().strip('|').split('|')]
+                if hdr is None: hdr = [c.lower() for c in cells]; continue
+                if set(l.strip()) <= set('|-: ') or 'ends as' not in hdr: continue
+                k = hdr.index('ends as'); check_ends(inv, i, cells[k] if len(cells) > k else '', act_txt); continue
+            hdr = None
+            m = ends_re.match(l) or re.search(r'Ends as\**\s*:\s*\**([^|`]*)', l)
+            if m and in_rows:
+                sec_ended = True; check_ends(inv, i, m.group(1), act_txt)
 
 # ---------- ONEHOME: a rupee figure in the core must also be in the file that is its home (the core states no fact first)
 if os.path.exists(core):

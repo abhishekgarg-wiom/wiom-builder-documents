@@ -18,9 +18,20 @@ For each candidate, open the whole file (not a grep of it), and its view model o
 gets its data. Write one row per screen, sheet, dialog, page or tab that belongs to this workflow. A candidate that
 doesn't (it only mentions a seed in passing): one line under "Not this workflow" with the reason.
 
-Row columns (their one home; TEMPLATE.md points here). Use `path:line` for every fact:
+Row layout (its one home; TEMPLATE.md points here). One section per interface, exactly so, with `path:line` for
+every fact:
 
-`Interface: name | Reached from | Shows, and what decides it | Actions: button → handler → call | Defaults and ranges | Messages | Failure and status screens; polling | Ends as`
+```
+### Interface: <Customer app | CSP app | Technician app | Wiom Hub> — <screen name>
+- **Reached from:** …
+- **Shows, and what decides it:** …
+- **Actions: button → handler → call:** …
+- **Defaults and ranges:** …
+- **Messages:** …
+- **Failure and status screens; polling:** …
+- **Ends as:**
+```
+Leave **Ends as** empty. The lint reads every section's **Ends as** line, so keep the heading and that line as shown.
 
 - **Interface: name:** the interface (Customer app, CSP app, Technician app, Wiom Hub) and the screen's name as an
   actor would say it.
@@ -48,6 +59,6 @@ sees, with its default (`path:line`).
 - Plain English; abbreviations only as `{{SKILL}}/WRITING-RULES.md` ("No abbreviations") allows.
 
 ## Write scope
-Write only `{{FOLDER}}/_maintainer/interfaces/{{INTERFACE}}.md`, as you go: a title, the rows table, "Not this
-workflow", "Not read", and the experiment and remote-config list. Nothing else. Reply in under 150 words: rows
+Write only `{{FOLDER}}/_maintainer/interfaces/{{INTERFACE}}.md`, as you go: a title, `## Rows` with one section per
+interface, then `## Not this workflow`, `## Not read`, and `## Experiment arms and remote config`. Nothing else. Reply in under 150 words: rows
 written, candidates not read, and anything you could not settle.
