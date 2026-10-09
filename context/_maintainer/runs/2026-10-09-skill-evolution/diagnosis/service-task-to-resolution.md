@@ -201,8 +201,8 @@ Facts that held through the checker, three rounds and the cross-folder check:
   issues all held. Evidence: the checker's "Claims checked and found right" list and ISS-01 to 10 verdicts; the
   "facts checked" tables in rounds 1–3, almost all "Right".
 - **Live-caller checks where the author made them.** "First response never leaves TAS" was confirmed in rounds 1
-  and 2. Graders 1 and 2 also confirmed "no app sends START_WORK or DIAGNOSE_FAULT" and "the reallocation event has
-  no producer".
+  and 2. The checker also confirmed "no live app sends START_WORK or DIAGNOSE_FAULT" and "the reallocation event
+  has consumers but no producer".
 - **Helper prompts that forced citations and UNKNOWN.** The app helper's corrections of the scout held: `RestoreViewModel`
   is dead code, START_WORK is never sent, the gateway sends null escalation tier and empty proof steps.
 - **Fix passes that open the cited code, fix in one place, then grep for copies.** No lead came back.
@@ -224,7 +224,7 @@ Facts that held through the checker, three rounds and the cross-folder check:
 | 7 | **Treat scout conclusions as claims to re-derive.** Reachability, arithmetic and "X causes Y" in a scout note are marked as unverified, and the author works them out from code. The current `SKILL.md` step 2 has the orchestrator scout without agents; keep that | CK-2 | Add one line |
 | 8 | **Check the owner's term rulings mechanically.** Put each ruled term with its one meaning in the folder's terminology file, and have the lint flag the term near a banned context (here "extra internet days" next to compensation) | XF S4 | Add (small) |
 | 9 | **Keep the resumed author for narrow fix passes.** Nothing here supports a fresh author per pass (H3): a resumed author fixed 36 leads in five short passes with no relapse. Start a fresh author only for a restructure or past a set context limit | — | Keep |
-| 10 | **Move the app promise sweep from fix pass 3 to authoring.** It found eight real issues (ISS-SERVICE-46 to 53) that all held. Run it before the checker, not after a failed round | R2 P3-1, R2 P1-1 | Move |
+| 10 | **Move the app promise sweep from fix pass 3 to authoring.** Beyond the two round 2 leads, it found six more broken promises (ISS-SERVICE-48 to 53), and all held. Run it before the checker, not after a failed round | R2 P3-1, R2 P1-1 | Move |
 | 11 | **Give the checker an app reading quota.** It must open the label files and every status and failure screen for the swap and resolve flows (current `checker.md` item 3 says so; add a required list in its output of the app files opened) | H6 | Strengthen |
 
 No change of model is supported by this folder's evidence. The Explore type used for the scout and the depth-3
