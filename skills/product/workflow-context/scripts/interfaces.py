@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """interfaces.py — list candidate interfaces for a workflow's interface inventory (machine output, no judgement).
 
-Usage:  interfaces.py <src> <seeds> [--out <file>] [--server <repo> ...]
+Usage:  interfaces.py <src> <seeds> [--out <file>] [--min-hits N] [--server <repo> ...]
   src:    the run's snapshot folder (holds one folder per repo)
   seeds:  comma-separated seed terms and endpoint fragments, or @file with one per line. Matching ignores case.
+  --min-hits: a candidate must hold at least N different seeds (default 1); use 2 when seeds include common words.
+            Assignment files are always listed. The output says how many candidates the threshold left out.
   --server: server repos whose presenter code decides what a screen shows (feeds, chat intents, message
             templates, mappings), e.g. csp-os-yaml/services/csp-gateway-service booking-service-java
 
@@ -22,7 +24,7 @@ APPS = {
 HUB = 'wiom-hub'
 SKIP_DIRS = {'build', '.git', 'node_modules', 'test', 'androidTest', '.gradle', 'dist', 'generated'}
 SCREEN_RE = re.compile(r'(Screen|Sheet|BottomSheet|Dialog|Page|Drilldown|Content|Card|Banner|Tab)\w*\.kt$')
-PRESENTER_RE = re.compile(r'(Feed|Presenter|Mapping|Mapper|Intent|Template|Message|Notification|Label|Banner|Card)\w*\.(java|kt|py|cs)$')
+PRESENTER_RE = re.compile(r'(Feed|Presenter|Mapping|Mapper|Intent|Template|Message|Notification|Label|Banner|Card|History)\w*\.(java|kt|py|cs)$')
 ASSIGN_RE = re.compile(r'(Experiment|RemoteConfig|FeatureFlag|AbTest)\w*\.kt$')
 
 
@@ -46,8 +48,21 @@ def rel(p, src):
     return os.path.relpath(p, src)
 
 
+MIN_HITS = [1]
+DROPPED = {}
+
+
+def keep(title, rows):
+    kept = [r for r in rows if r[0] == 'assignment' or len(r[2]) >= MIN_HITS[0]]
+    DROPPED[title] = len(rows) - len(kept)
+    return kept
+
+
 def section(title, rows):
+    rows = keep(title, rows)
     out = [f'\n## {title}\n']
+    if DROPPED.get(title):
+        out.append(f'{DROPPED[title]} more held fewer than {MIN_HITS[0]} seeds and are left out (lower --min-hits to see them).\n')
     if not rows:
         return out + ['No candidates.\n']
     out.append('| Kind | Candidate | Seeds found | Path |')
@@ -67,6 +82,7 @@ def main():
     while rest:
         k = rest.pop(0)
         if k == '--out': out_file = rest.pop(0)
+        elif k == '--min-hits': MIN_HITS[0] = int(rest.pop(0))
         elif k == '--server':
             while rest and not rest[0].startswith('--'): servers.append(rest.pop(0))
     if seeds_arg.startswith('@'):
@@ -95,8 +111,8 @@ def main():
             if hs: rows.append(('strings', os.path.basename(os.path.dirname(p)) + '/strings.xml', hs, rel(p, src)))
         for p in walk(root, lambda f, d: ASSIGN_RE.search(f) and '/src/main/' in d + '/'):
             rows.append(('assignment', os.path.basename(p)[:-3], hits(p, seeds) or ['(always listed)'], rel(p, src)))
-        total += len(rows)
         lines += section(f'{title} (`{repo}`)', rows)
+        total += len(keep(f'{title} (`{repo}`)', rows))
     root = os.path.join(src, HUB)
     if os.path.isdir(root):
         rows = []
@@ -105,20 +121,20 @@ def main():
             for i, l in enumerate(open(menus, encoding='utf-8', errors='ignore'), 1):
                 hs = [s for s in seeds if s in l.lower()]
                 if hs: rows.append(('menu entry', l.strip()[:60].replace('|', '/'), hs, f'{rel(menus, src)}:{i}'))
-        for p in walk(root, lambda f, d: f.endswith(('.tsx', '.ts')) and '/src/' in d + '/'):
+        for p in walk(root, lambda f, d: f.endswith(('.tsx', '.ts')) and '/src/' in d + '/' and '/src/api' not in d):
             hs = hits(p, seeds)
             if hs: rows.append(('page or component', os.path.basename(p), hs, rel(p, src)))
-        total += len(rows)
         lines += section(f'Wiom Hub (`{HUB}`)', rows)
+        total += len(keep(f'Wiom Hub (`{HUB}`)', rows))
     for s in servers:
         root = os.path.join(src, s)
         rows = []
         for p in walk(root, lambda f, d: PRESENTER_RE.search(f) and '/main/' in d + '/'):
             hs = hits(p, seeds)
             if hs: rows.append(('presenter', os.path.basename(p), hs, rel(p, src)))
-        total += len(rows)
         lines += section(f'Server presenters (`{s}`)', rows)
-    lines.append(f'\nCandidates: {total}\n')
+        total += len(keep(f'Server presenters (`{s}`)', rows))
+    lines.append(f'\nCandidates: {total} (left out by --min-hits {MIN_HITS[0]}: {sum(DROPPED.values())})\n')
     text = '\n'.join(lines)
     if out_file:
         open(out_file, 'w').write(text); print(f'{total} candidates → {out_file}')
