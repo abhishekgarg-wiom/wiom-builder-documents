@@ -34,7 +34,7 @@ sequenceDiagram
   GW->>TAS: ISP renewal task: ACTION_REQUIRED for the CSP
   CSP->>CSPA: CSP app: mark ISP renewals done
   CSPA->>GW: amount for the selected connections
-  GW->>TAS: ₹300 each, code default
+  GW->>TAS: the shown payout for each
   Note over CSPA: dialog with no way out but one button, "₹X commission will be transferred in some time"
   CSP->>CSPA: CSP app: tap the payout dialog's only button, "Recharge Now" or "Check Other Tasks"
   CSPA->>GW: claim, for each connection the CSP, task reference and claim window
@@ -92,7 +92,7 @@ Actions, manual claim flow:
 
 1. **The CSP** renews the ISP plan on its ISP's portal, outside any Wiom interface.
 2. **The CSP** opens the ISP renewal list, selects connections and marks them done
-   ([01-actions.md](../01-actions.md#csp-owner)). **TAS** returns ₹300 per connection.
+   ([01-actions.md](../01-actions.md#csp-owner)). **TAS** returns its shown payout per connection ([step 6](06-isp-renewal-task.md)).
 3. **The CSP** taps the only button on the payout dialog that follows, which sends the claim; the dialog cannot be
    closed any other way. **The CSP app** sends, per connection, the CSP from its own session, the task as the reference and
    the task's claim window as the window.
@@ -122,11 +122,12 @@ Business branches:
   or claim by hand on the automation flow; the window runs out.
 - **Portal matches no known family** → recharge automation tries each family; if all fail, it records the run as a
   success without renewing anything, and the CSP's collect is paid.
-- **Portal success, no collect** → the ISP plan is renewed but the window is not; the connection pauses at window end.
+- **Portal success, no collect** → the ISP plan is renewed but the window is not; the collect stays offered on the task's row while the task is open, but the row looks done, so the connection can pause at window end.
 - **A portal run on a closed task** → TAS checks only the payout claim field, so a run can start on a task already
   resolved or cancelled.
 - **ISP plan did not need renewing** (the portal's expiry already reaches the customer entitlement end TAS sends) →
-  the run reports success without paying the ISP; the CSP can collect.
+  the run reports success without paying the ISP; the CSP can collect, and Compensation OS pays the full ISP renewal
+  payout for a window in which nothing was bought (whether that is a wrong payment is an owner question).
 - **Older release route** (TAS's commission release, still open on the CSP gateway; the current app does not call
   it) → confirmations go straight to Connection Lifecycle OS and Compensation OS, with no Renewal Validator check.
 - **Claim on a task whose connection ended** → refused, the batch fails.
@@ -136,15 +137,14 @@ Business branches:
 - **What the Renewal Validator checks:** fields present and the start before the end; the reference not used before
   for the connection; the connection exists and is ACTIVE or PAUSED; no window for the connection ends after the
   claimed start. It does not check the CSP, the task, the caller or any proof. It takes the claimed start as "now".
-- **The new window:** the claim window TAS fixed when it made the task: the old window end plus 1 to plus 29 days for
-  a proactive task, the task's creation time plus 1 to plus 29 days for a reactive one (code default); the start plus
-  29 days when no end is sent. It does not run from the claim: a claim after the claim window's end writes a window
+- **The new window:** the claim window TAS fixed when it made the task
+  ([Measures and clocks](../02-lifecycles.md#measures-and-clocks)); the start plus 29 days when no end is sent. It does not run from the claim: a claim after the claim window's end writes a window
   already over, which the next expired sweep pauses again (step 8). The Renewal Validator records the period as 30
   days.
 - **The batch** is one transaction: one failure refuses all.
 - **Automation:** one connection at a time; the app polls for 2 minutes; the portal login is found by portal id alone.
 - **Money:** the CSP pays its ISP from its own ISP portal wallet; Wiom pays the CSP the ISP renewal payout in
-  [step 8](08-isp-renewal-outcome.md). The CSP is told ₹300; Compensation OS pays its base rate (prod UNKNOWN).
+  [step 8](08-isp-renewal-outcome.md). The CSP is told TAS's shown payout ([step 6](06-isp-renewal-task.md)); Compensation OS pays its base rate (prod UNKNOWN).
 
 ## 4. Levers
 
@@ -153,7 +153,6 @@ Business branches:
 | Flow per CSP | manual claim (database default) or automation; a CSP gateway setting no code in the repos read writes | Whoever edits the CSP gateway's data (UNKNOWN) | Which CSPs get portal automation |
 | Supported portals | portal families seeded in recharge automation | Engineering | Which ISPs can be automated |
 | Claim checks | Renewal Validator code; the third check empty | Engineering | Whether a claim needs proof or ownership |
-| Shown payout | ₹300, TAS code default | Engineering, by config | The CSP's expectation |
 | Batch transaction | Renewal Validator code | Engineering | All-or-nothing claims |
 
 ## 5. Upstream, downstream and interfaces
@@ -176,6 +175,7 @@ Business branches:
 - ISS-RECHARGE-02 · the claim sets its own window and "now" · must not read the window as the ISP plan's validity or
   rely on the guard against repeats.
 - ISS-RECHARGE-03 · TAS's older release route pays on every call · must not extend it or the source-field trust.
+- ISS-RECHARGE-67 · one payout credit marks every task of the connection DISBURSED · must not read the field as "this task was paid".
 - ISS-RECHARGE-54 · a portal run that renewed nothing can be recorded as a success and paid · must not treat a
   successful run as proof of an ISP renewal, or add retries or auto-collect on top of it.
 - ISS-RECHARGE-06 · automation runs any task on any CSP's saved portal · must not widen automation before ownership

@@ -75,7 +75,9 @@ Business branches:
   task either. The customer's next recharge on the paused connection raises one ([step 4](04-recharge-validated.md)).
 - **CSP exiting or suspended** → TAS still makes the task: its suppression check reads a cache that nothing fills (the
   exit and enforcement subscriptions it needs are never registered).
-- **Customer migration from Wiom Hub** → tasks inserted directly, in any state.
+- **Customer migration from Wiom Hub** → connections, access records, obligations and tasks inserted directly, in any
+  state, with no ISP renewal window: no sweep can raise a proactive task for a migrated connection until its first
+  claim writes one.
 - **Connection ends with a task open** → the task stays open; nothing closes it.
 
 ## 3. Rules, timers and money
@@ -86,8 +88,7 @@ Business branches:
 - **One task per obligation:** a repeat *supply renewal needed* for the same obligation is dropped.
 - **Which CSP:** the one on the event (Customer Access Entitlement OS's live lookup); TAS's allocation cache is always
   empty.
-- **Claim window on the task:** fixed at creation: the obligation's window end plus 1 day to plus 29 days for a
-  proactive task; the creation time plus 1 to plus 29 days for a reactive one (code default). The CSP app sends it back
+- **Claim window on the task:** fixed at creation ([Measures and clocks](../02-lifecycles.md#measures-and-clocks)). The CSP app sends it back
   as the new window when the CSP claims ([step 7](07-csp-isp-renewal.md)).
 - **Countdown:** two working hours from creation, advisory. Urgent and overdue timers are never scheduled.
 - **Shown payout:** ₹300 per ISP renewal (TAS's code default), on the education screen and when the CSP marks done.

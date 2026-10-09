@@ -127,7 +127,7 @@ stateDiagram-v2
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → PENDING | Wiom Hub: refund a recharge (by payment from Plan & Billing, or for the active plan from the customer search page) | customer backend | By payment: the payment's own plan rows, paid no more than six months ago, the dates inside that plan, and no PENDING or APPROVED request for the same payment. For the active plan: the same open-request check | — | 2 |
-| PENDING → APPROVED | Wiom Hub: approve a refund request | customer backend | The approver can change the dates, which recomputes the amount | Recharge refund payout: (new) → INITIATED, written even when the refund message failed to send; one full or part refund message to the legacy payment service. Nothing read here changes the plan rows or tells the CSP platform, so the plan and the customer entitlement stand | 2 |
+| PENDING → APPROVED | Wiom Hub: approve a refund request | customer backend | The approver can change the dates, which recomputes the amount | Recharge refund payout: (new) → INITIATED, written even when the refund message failed to send; one full or part refund message to the legacy payment service. Nothing read here changes the plan rows or tells the CSP platform, so the plan and the customer entitlement stand (ISS-RECHARGE-44) | 2 |
 | PENDING → REJECTED | Wiom Hub: reject a refund request | customer backend | — | — | 2 |
 
 ### Recharge refund payout · customer backend
@@ -344,7 +344,7 @@ stateDiagram-v2
 | OPEN → RESOLVED | Customer access returns to CAEO_STATE_ENABLED (supply restored), or *connection activated* with source ISP renewal (proactive ISP renewal confirmed) | Customer Access Entitlement OS | — | *Supply renewal resolved* to TAS: ISP renewal task: ACTION_REQUIRED → RESOLVED | 8 |
 | OPEN → DISSOLVED | Customer access: CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED (entitlement expired) or CAEO_STATE_BLOCKED_BY_SUPPLY → CAEO_STATE_BLOCKED (customer expired) | Customer Access Entitlement OS | The first is a proactive obligation only. A reactive obligation sits beside CAEO_STATE_BLOCKED_BY_SUPPLY, which the expiry does not move, so it dissolves only when an ISP renewal resumes the connection after the customer's days have ended | *Supply renewal resolved* with reason customer expired: ISP renewal task: ACTION_REQUIRED → RESOLVED | 5, 8 |
 
-Nothing moves an OPEN obligation when the connection ends, and nothing moves a reactive one when the customer lapses: the CSP keeps being asked.
+Nothing moves an OPEN obligation when the connection ends, and nothing moves a reactive one when the customer lapses: the CSP keeps being asked. Wiom Hub's customer migration inserts access records and obligations outside these tables ([Connection](#connection)).
 
 ## Connection
 
@@ -387,6 +387,13 @@ stateDiagram-v2
 **Not a transition:** an *ISP renewal confirmed* on an ACTIVE connection changes no state. Connection Lifecycle OS
 stores the later window end and sends *connection activated* with source ISP renewal, which resolves an open supply
 obligation (step 8).
+
+**Not a transition: Wiom Hub's customer migration.** TAS's migration job (started from Wiom Hub) inserts, per clean
+record, the connection in Connection Lifecycle OS, the access record and any supply obligation in Customer Access
+Entitlement OS, the Netbox custody row in Asset Custody OS and the ISP renewal task in TAS, each in the state the
+job's data gives, skipping every state machine. It writes no ISP renewal window in the Renewal Validator (its bulk
+window import has no caller), so a migrated connection has no window, and no sweep can warn or pause it, until its
+first claim.
 
 ## Netbox
 
@@ -474,13 +481,36 @@ Wiom Hub (only an admin pass, an admin decision or an automatic approval writes 
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → PENDING | CSP app: send ISP renewal proof | recharge automation | Install verification: PENDING (a VERIFIED one is refused as already paid); up to five stored photo links. The CSP gateway checks only that a bearer token is present (ISS-RECHARGE-63) | Automatic photo reading runs (advisory) | 1 |
+| (new) → PENDING | CSP app: send ISP renewal proof | recharge automation | Install verification: PENDING (a VERIFIED one is refused as already paid); up to five stored photo links. The CSP gateway checks only that a bearer token is present (ISS-RECHARGE-63) | Photo reading: (new) → RUNNING | 1 |
 | PENDING → SUPERSEDED | CSP app: send ISP renewal proof again | recharge automation | — | A new Proof review: (new) → PENDING | 1 |
 | PENDING → ACCEPTED | Wiom Hub: confirm proof; or automatic approval | recharge automation | Install verification not already VERIFIED. Automatic approval needs a top-confidence reading (expiry, identifier match, length at least 89 or 29 days) and the CSP on the autonomous list, both off by code default (prod UNKNOWN). An admin approval route exists but no Wiom Hub page calls it. No route checks a permission (ISS-RECHARGE-63) | Install verification: PENDING → VERIFIED; TAS's install card shows the proof approved | 1 |
 | PENDING → REJECTED | Wiom Hub: fault proof (with a reason) | recharge automation | Install verification not already VERIFIED | Install verification stays PENDING; TAS raises the install card so the CSP sees the reason and "Resend Photo" (no push) | 1 |
 
 **Stays in step by:** the reviewer's action writes both records together. A pass to an admin (never offered by
 Wiom Hub) would leave Proof review: PENDING with an admin marker that no Wiom Hub page acts on.
+
+### Photo reading · recharge automation
+
+A third status field on the review row: the automatic reading of the proof photos (expiry, length, the connection's
+identifier), whose result can approve a proof by itself when automatic approval is on. It stays empty while the
+reading's setting is off (off, code default; on in prod config).
+
+| State | Meaning | End state? | Steps |
+|---|---|---|---|
+| PENDING | Defined; nothing writes it (an unread row is empty) | No | none |
+| RUNNING | The reading is under way | No | 1 |
+| COMPLETE | A result was stored, with a confidence tag | Yes | 1 |
+| UNAVAILABLE | No photo could be read; the proof waits for the Wiom Ops team | Yes | 1 |
+
+| From → To | Trigger | System | Condition | Also moves | Step |
+|---|---|---|---|---|---|
+| (new) → RUNNING | Proof review: (new) → PENDING (the reading starts after the proof is saved) | recharge automation | Reading on; Proof review still PENDING | — | 1 |
+| (new) → UNAVAILABLE | The same | recharge automation | The review has no photo | — | 1 |
+| RUNNING → COMPLETE | At least one photo was read | recharge automation | Also when the review was decided meanwhile (the result is kept, never used to approve) | If top confidence and the CSP is on the autonomous list: Proof review: PENDING → ACCEPTED | 1 |
+| RUNNING → UNAVAILABLE | No photo could be read | recharge automation | Proof review still PENDING; else RUNNING → COMPLETE | — | 1 |
+
+**Stays in step by:** written on the review row itself. Wiom Hub never receives the result: the confirm dialog always
+says the reading is pending, so the Wiom Ops team decides without it.
 
 ## CSP dominance enrolment
 
@@ -502,7 +532,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → OPTED_IN | Wiom Hub: enrol a CSP in dominance; the CSP gateway's consent route (no app calls it); a seeded list | Renewal Validator | Only opt-in is accepted | Later installs of this CSP take the pilot plan code | 1 |
+| (new) → OPTED_IN | Wiom Hub: enrol a CSP in dominance; the CSP gateway's consent route (no app calls it); a seeded list | Renewal Validator | Only opt-in is accepted | Every install seed the Renewal Validator processes afterwards takes the pilot plan code and rate, including installs whose proof was pending at enrolment ([01-actions.md](01-actions.md#other-wiom-staff-team-unknown)) | 1 |
 | NOT_NOW → OPTED_IN | The same | Renewal Validator | — | As above | 1 |
 
 ## ISP renewal task
@@ -526,7 +556,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → ACTION_REQUIRED | Customer Access Entitlement OS's *supply renewal needed* (Supply obligation: (new) → OPEN) | TAS | No open task for the same obligation (a repeat is dropped); the CSP is the one on the event. TAS's allocation cache and its exit or enforcement suppression are fed only by subscriptions nothing registers, so the cache is empty and no CSP is ever suppressed | ISP renewal payout claim: (new) → UNCLAIMED; ISP renewal task badge: (new) → NORMAL; a two-working-hour countdown; the claim window, fixed now: the obligation's window end plus 1 to plus 29 days for a proactive task, or the task's creation time plus 1 to plus 29 days for a reactive one (code default); a new-task push to the Owner, Manager Plus and Manager | 6 |
+| (new) → ACTION_REQUIRED | Customer Access Entitlement OS's *supply renewal needed* (Supply obligation: (new) → OPEN) | TAS | No open task for the same obligation (a repeat is dropped); the CSP is the one on the event. TAS's allocation cache and its exit or enforcement suppression are fed only by subscriptions nothing registers, so the cache is empty and no CSP is ever suppressed | ISP renewal payout claim: (new) → UNCLAIMED; ISP renewal task badge: (new) → NORMAL; a two-working-hour countdown; the claim window, fixed now ([Measures and clocks](#measures-and-clocks)); a new-task push to the Owner, Manager Plus and Manager | 6 |
 | (new) → ACTION_REQUIRED | Wiom Hub's CSP customer migration (TAS's migration route) | TAS | Inserts tasks as given, in any state | — | 6 |
 | ACTION_REQUIRED → RESOLVED | *Supply renewal resolved* (Supply obligation: OPEN → RESOLVED or DISSOLVED) | TAS | — | The reason is supply restored or customer expired; the CSP app drops the card | 8 |
 | ACTION_REQUIRED → RESOLVED | *Connection activated* (fallback) | TAS | The handler exists, but nothing delivers the event to it | — | none |
@@ -534,14 +564,14 @@ stateDiagram-v2
 
 ### ISP renewal payout claim · TAS
 
-A second status field on the task. It follows the automation path; the manual claim never touches it. The CSP app reads it as the task's status.
+A second status field on the task. Portal runs move it; a claim (manual or collect) moves it only through Compensation OS's credit, which TAS matches by connection, not by task. The CSP app's automation list and Wiom Hub's two ISP renewal views read it as the task's status.
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
 | UNCLAIMED | No claim or run yet | No | 6, 7 |
 | IN_PROGRESS | A portal run is under way | No | 7 |
 | CLAIMED | Defined; nothing writes it | No | none |
-| DISBURSED | A connection payout credit arrived for the connection | No | 8 |
+| DISBURSED | A payout credit arrived for the task's connection; not necessarily for this task | No | 8 |
 | FAILED | The portal run failed or needs action | No | 7 |
 | SUCCESS | The portal run reported success (which includes the bypass that renewed nothing) | No | 7 |
 
@@ -551,7 +581,7 @@ A second status field on the task. It follows the automation path; the manual cl
 | UNCLAIMED, FAILED → IN_PROGRESS | CSP app: run automation on a connection (from UNCLAIMED); CSP app: fix it and run again or retry for a suspended subscriber (from FAILED) | TAS | Not CLAIMED, DISBURSED, IN_PROGRESS or SUCCESS; the task's own state is not checked, so a RESOLVED or CANCELLED task can run; reverts to the earlier value if Customer Access Entitlement OS cannot give the customer entitlement end. No check that the task is the caller's (ISS-RECHARGE-06) | Portal run: (new) → PROCESSING | 7 |
 | IN_PROGRESS → SUCCESS | Recharge automation's result | TAS | Run success or processed. The result overwrites any value except SUCCESS | Nothing is confirmed | 7 |
 | IN_PROGRESS → FAILED | The same | TAS | Any other run result | The CSP app shows a screen by reason; most reasons land on the technical-issue screen, from which the CSP cannot run again (01-actions.md, CSP owner) | 7 |
-| UNCLAIMED, IN_PROGRESS, FAILED, SUCCESS → DISBURSED | Compensation OS's *payout credit issued* for the connection | TAS | Credit type connection payout; matches an open task, else a resolved one, by connection only (the install payout matches too) | — | 8 |
+| UNCLAIMED, IN_PROGRESS, FAILED, SUCCESS → DISBURSED | Compensation OS's *payout credit issued*, sent for every *ISP renewal confirmed* it credits (a manual claim, a collect, the install's first window, TAS's older release route) | TAS | Credit type connection payout. TAS ignores the credit's task reference and CSP: it marks **every** ISP renewal task: ACTION_REQUIRED of the connection, or, when none is open, **every** ISP renewal task: RESOLVED of it, skipping those already DISBURSED (ISS-RECHARGE-67). Discarded when the connection has neither | A claimed task normally ends DISBURSED, unless the credit failed (a settled CSP) | 8 |
 
 ### ISP renewal task badge · TAS
 
@@ -570,7 +600,7 @@ A third status field: the attention badge. It changes only what the CSP app show
 | NORMAL, URGENT → OVERDUE | The overdue timer | TAS | As above | — | none |
 
 **Stays in step by:** TAS writes all three fields on the same row. They disagree routinely: a task can read
-ACTION_REQUIRED with ISP renewal payout claim: DISBURSED (after a manual claim paid), or RESOLVED with SUCCESS.
+ACTION_REQUIRED with ISP renewal payout claim: DISBURSED (the credit landed before the task resolved, or a new task opened before it landed), RESOLVED with SUCCESS (a run succeeded and was never collected), or RESOLVED with DISBURSED for a task nobody claimed (a later credit on the same connection).
 
 ## Portal run
 

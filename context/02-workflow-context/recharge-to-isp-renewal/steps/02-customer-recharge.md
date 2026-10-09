@@ -90,8 +90,8 @@ Business branches:
   reward because the offer is no longer live at capture, and nothing tells the customer.
 - **Plan refund** → the Wiom CX team raises Recharge refund request: (new) → PENDING (by payment from Plan & Billing, or
   for the active plan from customer search), then approves or rejects it in the Refund Requests queue; approval sends
-  one refund message to the legacy payment service ([01-actions.md](../01-actions.md#wiom-cx-team)). Nothing read
-  ends the plan or the customer entitlement on the CSP platform, so refunded days stay. A refund dispute is settled
+  one refund message to the legacy payment service ([01-actions.md](../01-actions.md#wiom-cx-team)). Approval changes no
+  plan row and tells the CSP platform nothing, so refunded days stay on both sides (ISS-RECHARGE-44). A refund dispute is settled
   on Plan & Billing, the chat and network diagnostics; none of them shows whether the CSP renewed the ISP plan.
 
 ## 3. Rules, timers and money
@@ -146,6 +146,8 @@ Business branches:
 - ISS-RECHARGE-33 · the customer backend checks no caller on plan routes · must not build a new way to grant plans on
   top of them.
 - ISS-RECHARGE-34 · one payment can make two plans · must not add consumers of *payment captured* or replay it.
+- ISS-RECHARGE-44 · a refunded recharge keeps its plan, its lapse clock and its customer entitlement, and the CSP keeps
+  being asked and paid for ISP renewals on those days · must not assume a refund ends or shortens the plan.
 - ISS-RECHARGE-35 · a reward plan on a lapsed account counts as a first recharge and sends the legacy release · must not
   drive money from the first-recharge flag.
 

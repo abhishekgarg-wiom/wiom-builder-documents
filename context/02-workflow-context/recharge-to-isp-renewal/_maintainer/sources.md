@@ -367,3 +367,14 @@ below were opened by the author unless marked "(notes)".
 
 ### Booking seam
 - First plan request for grouped bookings names the booking payment, nothing paid: `booking-service-java/src/main/java/com/wiom/service/impl/CreatePlanService.java:186-200,309-332` (opened).
+
+## Fix pass 1 (2026-10-10)
+
+- Credit marks tasks by connection (ISS-67): `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/recharge/application/impl/InboundEventProcessingServiceImpl.java:413-450`; `.../recharge/infrastructure/persistence/RechargeCandidateRepository.java:39`; sender `csp-compensation-service/.../application/impl/CompensationEventProcessingServiceImpl.java:161-186` (one credit event per *ISP renewal confirmed*, connection and reference, no task); subscription `csp-tas-service/src/main/resources/application.yml:296-302`; trigger skips DISBURSED `.../recharge/application/impl/RenewalTriggerServiceImpl.java:43-63`.
+- Collect stays offered: `wiom-csp-app/feature/recharge-automation/.../ui/agentic/RechargeAutomationConnectionListScreen.kt:299-326,478-500`; `.../ui/agentic/RechargeAutomationInProgressScreen.kt:146-171`.
+- Run paid with nothing bought (ISS-68): `csp-tas-service/.../RenewalTriggerServiceImpl.java:70-95`; `csp-recharge-automation-service/.../service/RenewalOrchestrationService.java:130-160`; `csp-tas-service/.../RenewalCallbackServiceImpl.java:51-57`.
+- Newest connection (ISS-13): `csp-crv-service/.../application/impl/CustomerRechargeValidationServiceImpl.java:40-55,170-185`; receiver `csp-customer-access-service/.../application/impl/InboundEventProcessingServiceImpl.java:455-495`.
+- Refund keeps days (ISS-44): `customer-java/.../service/impl/PlanRefundService.java:338-393,908-933`; no refund-started handler `customer-java/.../service/handler/CustomerSqsHandler.java:56-142` (checker; consistent with notes F4).
+- Migration: `csp-tas-service/.../customer_migration/application/impl/CustomerMigrationServiceImpl.java:206-301`; receivers `csp-connection-lifecycle-service/.../api/ConnectionMigrationController.java:24-26`, `csp-customer-access-service/.../api/CustomerAccessMigrationController.java:14-18`; bulk window import referenced only in `csp-rv-service/.../api/RechargeWebhookController.java` (search).
+- Dominance read at seed: `csp-rv-service/.../application/impl/RechargeValidationServiceImpl.java:177-198`.
+- Photo reading: `csp-recharge-automation-service/.../verification/domain/enums/AiReadStatus.java`; writers `.../application/VerificationReviewService.java:562-596,622-669`; `.../application/AiReadOrchestrator.java:58-110`; switch `application.yml:118-119`, `application-prod.yml:37`; migration `V10__add_ai_read_columns.sql`.

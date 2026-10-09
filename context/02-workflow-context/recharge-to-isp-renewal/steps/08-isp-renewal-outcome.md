@@ -50,7 +50,7 @@ sequenceDiagram
     RV->>COMP: ISP renewal confirmed
     COMP->>COMP: ISP renewal payout credit, full rate
     COMP->>TAS: payout credit issued
-    TAS->>TAS: ISP renewal payout claim → DISBURSED
+    TAS->>TAS: ISP renewal payout claim → DISBURSED, every open task of the connection, else every resolved one
     COMP->>NOT: payout push to the Owner and Manager Plus
   else window ran out
     SW->>RV: window sweeps
@@ -78,7 +78,7 @@ Actions:
    customer entitlement (rows in [02-lifecycles.md](../02-lifecycles.md#customer-access-record)), then tells TAS.
 3. **TAS** resolves the ISP renewal task.
 4. **Compensation OS** credits the ISP renewal payout to the CSP named on the confirmation and announces the credit;
-   **TAS** marks the payout claim disbursed; **the CSP notification service** pushes it.
+   **TAS** marks the payout claim disbursed on the connection's tasks (by connection, not by task: [02-lifecycles.md](../02-lifecycles.md#isp-renewal-payout-claim--tas)); **the CSP notification service** pushes it.
 5. **When the window runs out** and a sweep runs, the Renewal Validator sends *ISP renewal window expired*;
    **Connection Lifecycle OS** pauses an ACTIVE connection with no later window; **Customer Access Entitlement OS**
    blocks by supply and opens a reactive obligation when the customer still has days.
@@ -111,7 +111,7 @@ Business branches:
 - **Resume and resolve:** a confirmation on a PAUSED connection resumes it whatever the customer entitlement; Customer
   access then follows the customer entitlement.
 - **ISP renewal payout:** Compensation OS writes a base payout credit per *ISP renewal confirmed*: the event's rate if
-  it carries one (pilot installs), else the base rate (prod UNKNOWN; TAS shows ₹300). It credits the full amount even when the CSP owes a correction
+  it carries one (pilot installs), else the base rate (prod UNKNOWN; TAS shows its own fixed amount, [step 6](06-isp-renewal-task.md)). It credits the full amount even when the CSP owes a correction
   debt, and clears that debt by as much (ISS-RECHARGE-48); it refuses a settled CSP with an error; it dedupes only by
   the event's id. Each credit also counts towards the CSP's Bonus for
   the cycle (earnings).
@@ -142,6 +142,7 @@ Business branches:
 - ISS-RECHARGE-57 · Wiom Hub's ISP renewal history panel shows the claim window and the payout claim field as if an
   ISP renewal happened · must not settle a refund or a CSP deduction on it; use the confirmation records and the
   network diagnostics usage instead.
+- ISS-RECHARGE-67 · one payout credit marks every task of the connection DISBURSED, including tasks nobody claimed · must not use the field as the record of which ISP renewal was paid.
 - ISS-RECHARGE-48 · every payout credit pays in full and clears the CSP's correction debt by as much · must not rely on
   corrections to recover wrong payouts.
 - ISS-RECHARGE-01 · the confirmation can name any CSP for any connection, and the payout follows that name · must not

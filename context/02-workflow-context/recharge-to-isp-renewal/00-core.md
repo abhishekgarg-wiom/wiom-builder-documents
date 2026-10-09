@@ -156,6 +156,10 @@ flowchart TD
 | A refunded recharge kept its days, the refund never landed, or the refund amount differs from the preview | [Wiom CX team](01-actions.md#wiom-cx-team) | Recharge refund request, Recharge refund payout | 2 |
 | A refund or CSP deduction dispute: did the customer have service, did the CSP renew, in what order (the connection's history) | [Wiom CX team](01-actions.md#wiom-cx-team) | ISP renewal task, Connection | 8, 7, 2 |
 | A recharge offer reached the wrong customers, or which CSPs must send proof | [Other Wiom staff (team UNKNOWN)](01-actions.md#other-wiom-staff-team-unknown) | Recharge offer, Install verification | 2, 1 |
+| A CSP's dominance enrolment, its first window length or pilot rate | [Other Wiom staff (team UNKNOWN)](01-actions.md#other-wiom-staff-team-unknown) | Dominance choice, Prepaid month credit | 1 |
+| A Wiom Hub user's own past changes (offers, coupons, verification list, migrations) | [Other Wiom staff (team UNKNOWN)](01-actions.md#other-wiom-staff-team-unknown) | Recharge offer, Install verification | 2, 1, 6 |
+| An ISP renewal card's urgency never changes, or Customer Access Entitlement OS's copy of the connection disagrees with the connection | [CSP owner](01-actions.md#csp-owner) | ISP renewal task badge, Connection copy | 6, 4 |
+| A proof approved by the photo reading, or the reading missing from the review | [Wiom Ops team](01-actions.md#wiom-ops-team) | Photo reading, Proof review | 1 |
 | Two ISP renewal task lists disagree | [Other Wiom staff (team UNKNOWN)](01-actions.md#other-wiom-staff-team-unknown) | Legacy ISP renewal task, ISP renewal task | 2, 6 |
 
 ## 6. Entities and their states
@@ -175,7 +179,7 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 | Supply obligation | [Supply obligation](02-lifecycles.md#supply-obligation) (Customer Access Entitlement OS) | 5, 6, 8 |
 | Connection | [Connection](02-lifecycles.md#connection) (Connection Lifecycle OS) | 1, 4, 5, 8 |
 | Netbox | [Netbox custody](02-lifecycles.md#netbox) (Asset Custody OS) | 4 |
-| Install verification | [Install verification](02-lifecycles.md#install-verification) · Proof review (recharge automation) | 1 |
+| Install verification | [Install verification](02-lifecycles.md#install-verification) · Proof review · Photo reading (recharge automation) | 1 |
 | CSP dominance enrolment | [Dominance choice](02-lifecycles.md#csp-dominance-enrolment) (Renewal Validator) | 1 |
 | ISP renewal task | [ISP renewal task](02-lifecycles.md#isp-renewal-task) · ISP renewal payout claim · ISP renewal task badge (TAS) | 6, 7, 8 |
 | Portal run | [Portal run](02-lifecycles.md#portal-run) (recharge automation) | 7 |

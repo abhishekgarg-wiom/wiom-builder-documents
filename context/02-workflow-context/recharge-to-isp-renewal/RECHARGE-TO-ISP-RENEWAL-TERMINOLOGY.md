@@ -43,7 +43,7 @@ canonical words.
 | grace window | Customer Access Entitlement OS's wait after the customer entitlement end before blocking | `GRACE_WINDOW` |
 | window approaching lead | How long before the ISP renewal window end the Renewal Validator warns | `RV_RECHARGE_PROACTIVE_WINDOW` |
 | default window length | The Renewal Validator's window when none is sent: a 30-day period, and an end 29 days after the start | `RV_RECHARGE_WINDOW_DAYS`, `RV_DEFAULT_WINDOW_END_DAYS` |
-| claim window | TAS's window for a new ISP renewal, fixed when the task is made: old window end (proactive) or creation time (reactive) plus 1 to plus 29 days | `ES_RECHARGE_OBLIGATION_WINDOW_START_OFFSET_DAYS`, `ES_RECHARGE_OBLIGATION_WINDOW_END_OFFSET_DAYS` |
+| claim window | TAS's window for a new ISP renewal, fixed when the task is made (offsets in `02-lifecycles.md`, Measures and clocks) | `ES_RECHARGE_OBLIGATION_WINDOW_START_OFFSET_DAYS`, `ES_RECHARGE_OBLIGATION_WINDOW_END_OFFSET_DAYS` |
 | claim countdown | Two working hours from task creation, shown on the card | `claimDeadlineWorkingHours`, `deadline_at` |
 | shown ISP renewal payout | The amount TAS tells the CSP per ISP renewal | `ES_RECHARGE_BASE_PAYOUT_PAISE` |
 | base payout rate | What Compensation OS credits per ISP renewal confirmed, when the event carries no rate | `BASE_PAYOUT_RATE_PAISE` |

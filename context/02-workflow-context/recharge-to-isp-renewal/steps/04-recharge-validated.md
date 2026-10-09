@@ -122,6 +122,9 @@ Business branches:
 
 - ISS-RECHARGE-04 · anyone with a gateway token can create a recharge confirmed for any customer · must not treat
   Customer access or a rescue as proof of payment.
+- ISS-RECHARGE-13 · a recharge lands on the customer's newest connection whatever its state, so the live connection's
+  access record can contradict the plan · must not key new recharge logic on "the customer's connection" without
+  choosing the live one.
 - ISS-RECHARGE-09 · the validator and Customer Access Entitlement OS accept any token · must not add routes that trust
   the named permission.
 
