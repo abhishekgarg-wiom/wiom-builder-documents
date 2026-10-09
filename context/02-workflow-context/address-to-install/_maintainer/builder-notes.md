@@ -27,7 +27,7 @@ Pointers for most items are in `notes/on-site-install.md` and `notes/allocation-
 - `POST .../actions/call` and `cancel-onsite` are declared and never called.
 - Flags: `booking_decision` (remote flag, default off), `ivr_enable` (default on), `netbox_swap_enabled` (default off).
 
-## Technician app
+## Technician's app
 
 - The two "Help" buttons and the optical-power help dial the PTL Trustline number with ACTION_DIAL; no server call.
 - The pay-as-you-go page is latch-once and skipped on resume once accepted.
@@ -84,3 +84,26 @@ Installation bill, the two group H summaries and the Chat row; from `wiom-hub.md
 dialog. Left to `booking-fee-to-address`: `customer-app-1.md`'s Booking details, Checkout, Juspay payment, Mandatory
 install-date pick, Cancellation reason, Other cancellation reason, Call-request, Voice recording, Support chat and SDUI
 rows; `wiom-hub.md`'s Booking Detail Search, Booking Fee Config (both tabs) and Booking Refund Config.
+
+## Fix pass 1 (2026-10-10)
+
+- **Push-provider events, detail.** The notification service uploads events, not pushes; each carries the task,
+  connection and CSP identifiers, and the cancels carry the reason code. The customer-confirmed-date and the CSP's
+  install-day events are flagged to bypass quiet hours; the cancels are flagged as belief breaks. The new-task event carries an
+  install-task link for the push provider's WhatsApp fallback. Which events have live campaigns, and their words, is
+  outside the code.
+- **CSP app push routing.** The app routes a new-task push to the full-page push and a payout push to the wallet; the
+  celebratory payout dialog was parked on 2026-08-18. A payout push
+  missing its amount or Netbox falls back to a plain notification.
+- **Technician's app overlay.** The full-screen overlay (`rohit_new_install`) is fed only by the older installation
+  service; TAS-era installs reach the Technician's app as plain push-provider notifications, if a campaign exists.
+- **CSP app payment page variants.** S12 copy varies by group (deposit I, I1, I3; recharge J4R, J4N; already paid J1,
+  J2, J3; generic for the rest, J5N and J5R included); the amount card is commented out. The folder's claim (no
+  amount; holds until the Wi-Fi is named) holds in every variant.
+- **Exit sheets.** The two customer-reason sheets and the quality warning exist only for rollout CSPs (the rollout
+  decline cohort) and only after acceptance; legacy CSPs go straight to the exit.
+- **Checker leads rejected in part.** Lead 2 named the install deadline among the upstream cancels that reach the
+  notification service; the deadline's failure emits only a timeout event routed to IVR. Lead 6 called the Technician's
+  full-screen overlay the receiving side of the Technician-assigned event; push-provider pushes are drawn as plain
+  notifications, and the overlay's only sender is the older installation service. Lead 4 called the install-photos
+  dialog a working view; at these refs it calls a TAS route that does not exist (ISS-INSTALL-60).

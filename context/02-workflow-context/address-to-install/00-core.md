@@ -35,10 +35,10 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 | Actor | Interfaces | What they gain or lose |
 |---|---|---|
 | [Customer](01-actions.md#customer) | Customer app (chat and banner, Wi-Fi naming, install-day bill and payment, connect page, rating sheet); chat messages; IVR calls (legacy groups) | Gains internet and a first plan; pays the install-day payment by group; gets install-day money back when an install fails, less on some paths |
-| [CSP owner](01-actions.md#csp-owner) | CSP app (full-page push, home feed, bell inbox, install detail, on-site steps, masked calls) | Gains a connection and the install payout; loses the booking on a decline, a timeout or a failure. A decline or a reported failure adds a permanent refusal for that connection |
+| [CSP owner](01-actions.md#csp-owner) | CSP app (pushes, among them the full-page push for a new booking; home feed, bell inbox, install detail, on-site steps, masked calls) | Gains a connection and the install payout; loses the booking on a decline, a timeout or a failure. A decline or a reported failure adds a permanent refusal for that connection |
 | [Admin](01-actions.md#admin) (Manager, Manager Plus) | CSP app | None of its own: acts for the owner |
-| [Technician](01-actions.md#technician) | Technician app | No per-install money record; the app shows fixed per-task copy |
-| [Staff user](01-actions.md#staff-user) (Wiom Hub; team UNKNOWN) | Wiom Hub (Booking Detail, Installation Journey, Attention Centre, Supply Chain Tasks) | — |
+| [Technician](01-actions.md#technician) | Technician's app (home feed of their own tasks, install detail, on-site steps, notifications) | No per-install money record; the app shows fixed per-task copy |
+| [Staff user](01-actions.md#staff-user) (Wiom Hub; the Wiom CX team for refunds, by owner ruling; the team behind the other screens UNKNOWN) | Wiom Hub (Booking Detail, Customer Details' install photos and chat, Installation Journey, Attention Centre, Supply Chain Tasks) | No money of its own; answers customers about install-day refunds with no screen that shows or re-sends them |
 
 The Wiom Ops team reviews the CSP's ISP renewal photo that releases a listed CSP's install payout; that review is in
 `recharge-to-isp-renewal`.
@@ -50,7 +50,7 @@ flowchart LR
   CU([Customer]) --> CAPP[Customer app]
   CU -- "date answer, legacy" --> IVR[IVR]
   CSP([CSP or Admin]) --> CSPAPP[CSP app]
-  TECH([Technician]) --> TAPP[Technician app]
+  TECH([Technician]) --> TAPP[Technician's app]
   HU([Staff user]) --> HUB[Wiom Hub]
 
   BS[Booking service] -- "connection request, cancellations" --> CL[Connection Lifecycle OS]
@@ -60,8 +60,11 @@ flowchart LR
   TAS -- "read the booking at creation and on each detail open" --> BS
   TAS -- "accepted, declined, slot selected, Technician assigned" --> DA
   DA -- "allocation accepted" --> CL
-  TAS -- "new task" --> NOTIF[Notification service]
-  NOTIF -- "full-page push" --> CSPAPP
+  TAS -- "new task, cancels, date events, Technician assigned, install-day reminder" --> NOTIF[Notification service]
+  COMP -- "install payout credited" --> NOTIF
+  NOTIF -- "events for the owner, Admins or the named person" --> PP[Push provider]
+  PP -- "pushes, by campaign; the new-task one as the full-page push" --> CSPAPP
+  PP -- "pushes, by campaign" --> TAPP
   TAS -- "install events" --> ATT[Attention framework]
   ATT -- "bell inbox" --> CSPAPP
   CSPAPP --> GW[CSP gateway]
@@ -78,6 +81,9 @@ flowchart LR
   BS -- "chat messages, Handshake code" --> MO[Message orchestrator]
   MO -- "chat" --> CAPP
   BS -- "account, first plan" --> CB[Customer backend]
+  BS -- "account marked installed" --> UR[User registry]
+  BS -- "welcome offer redeemed" --> OFFER[Customer offer service]
+  NBS[Netbox side, outside the snapshot] -- "Netbox-side signal" --> BS
   BS -- "Wi-Fi name and password" --> RS[Netbox remote service]
   TAS -- "does this Handshake code match?" --> BS
   TAS -- "bind, installation signal" --> ACO[Asset Custody OS]
@@ -89,12 +95,15 @@ flowchart LR
   TAS -- "install outcome" --> QO[Quality OS]
   TAS -- "install verification" --> RA[Recharge automation]
   RA -- "install seed" --> RV[Renewal Validator]
+  TAS -- "install seed, when its verification switch is off" --> RV
   RV -- "ISP renewal confirmed, first window" --> COMP[Compensation OS]
   BS -- "installed stage" --> IVR
   BS -- "refund requests" --> PAY
   HUB -- "booking detail" --> BS
   HUB -- "installation journey" --> GW
   HUB -- "feed items" --> ATT
+  HUB -- "install photos" --> TAS
+  HUB -- "customer chat" --> MO
 ```
 
 ## 4. Journey
@@ -145,8 +154,9 @@ cancels.
 | A new customer reads blocked, or has no entitlement, right after install | [Customer](01-actions.md#customer) | Customer access | 6, 5 |
 | CSP not paid for an install, or paid the wrong amount | [CSP owner](01-actions.md#csp-owner) | Install task verification, Install task | 6 |
 | Netbox shows at two homes, or the first plan doubled | [Technician](01-actions.md#technician) | Netbox custody | 5, 6 |
-| A failed or cancelled install: refund missing, doubled or partial | [Customer](01-actions.md#customer) | Booking payment status, Booking status | 7 |
-| A CSP was told Wiom would call the customer, and nobody did | [CSP owner](01-actions.md#csp-owner) | Install task | 7, 2 |
+| A failed or cancelled install: refund missing, doubled or partial, or the Wiom CX team cannot see it | [Customer](01-actions.md#customer); [Staff user](01-actions.md#staff-user) | Booking payment status, Booking status | 7, 5 |
+| A CSP was told Wiom would call the customer, and nobody did; or told its quality would drop | [CSP owner](01-actions.md#csp-owner) | Install task | 7, 2 |
+| The CSP or Technician was not told of a new booking, a cancel, a date or today's installs | [CSP owner](01-actions.md#csp-owner); [Technician](01-actions.md#technician) | Install task | 2, 4, 7 |
 | An Admin or the owner doing the install themself | [Admin](01-actions.md#admin) | Install task | 4, 5 |
 | A customer's own history: what they were told about the CSP, date and Technician | [Customer](01-actions.md#customer) | Customer booking state, Booking install marker | 4, 3 |
 | A CSP's own past installs, or a Technician's tasks | [CSP owner](01-actions.md#csp-owner); [Technician](01-actions.md#technician) | Install task, Install task status | 2, 6 |
@@ -197,8 +207,9 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
    [step 3](steps/03-install-date.md).
 10. **Information gaps.** Nothing tells the customer that a CSP dropped out or the Technician changed; nothing tells
     the CSP that naming a Technician is the acceptance, or what the customer pays; the CSP's exit screens promise
-    customer outreach nobody makes; the CSP card's colour comes from the CSP gateway. Details:
-    [01-actions.md](01-actions.md).
+    customer outreach nobody makes, and a quality fall the scoring does not make; the CSP card's colour comes from the
+    CSP gateway. TAS already emits new-task, cancel, date, Technician-assigned and install-day events to the push
+    provider; which become pushes is campaign config outside the code. Details: [01-actions.md](01-actions.md).
 
 ## 8. Hand-offs with other workflows
 
@@ -232,7 +243,7 @@ from `master`.
 
 | Unknown | What it would change | Who or what settles it |
 |---|---|---|
-| The live acceptance rollout mode and pilot list, the CSP app's booking-decision flag, the acceptance window, the install deadline and install tries | When a CSP must act, which screens it sees, and when bookings move or end | TAS and Demand Allocation OS parameter stores; CSP app remote config |
+| The live acceptance rollout mode and pilot list, the CSP app's booking-decision flag, the acceptance window, the install deadline and install tries | When a CSP must act, which screens it sees, and when bookings move or end; the flag on for a CSP outside the rollout stops it taking customer-dated bookings | TAS and Demand Allocation OS parameter stores; CSP app remote config |
 | The live groups' shares (the app's code default sends every new booking to one pay-at-install group) | Which install-day money model most customers run | Customer app remote config; booking data by group |
 | Whether the legacy payment service refuses duplicate refunds, and which message it sends for an on-site payment | Whether the double-refund hazards cost money; whether on-site payments reach TAS | Legacy payment service code and records |
 | How many installs complete by the 24-hour auto-verify | How often the Handshake is skipped | Booking data |
@@ -241,4 +252,7 @@ from `master`.
 | Install payout rate in prod | What the CSP earns per install | Compensation OS settings |
 | Whether anything acts on Customer access: CAEO_STATE_BLOCKED for a new customer | Whether new customers lose internet after install | Platform subscriptions; Netbox-side services |
 | The words of the chat messages and the IVR calls | What the customer is told at each step | Message orchestrator templates (edited in Wiom Hub); the IVR provider's flow |
-| Quality OS's no-show go-live setting | Whether an install deadline miss counts against the CSP | Quality OS settings |
+| Quality OS's no-show go-live setting, and its counted reasons | Whether an install deadline miss, or an "unreachable" exit, counts against the CSP | Quality OS settings and its reason table |
+| Which of the notification service's events the push provider turns into pushes, and their words | Whether the CSP and Technician hear of cancels, dates, assignment, today's installs and the payout credit | Push provider campaigns |
+| Whether the Netbox-side signal can arrive after the Handshake | Whether the booking service cancels and refunds an installed customer at the request expiry | The Netbox remote service's code; booking data |
+| Whether a cancel is reachable once the booking service arms the 24-hour auto-verify | Whether the booking service completes a refunded booking and redeems its welcome offer | Chat templates' cancel buttons; callers of the Wiom-side cancel routes |

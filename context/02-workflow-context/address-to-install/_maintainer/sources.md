@@ -184,7 +184,33 @@ final, Booking status is negative, or Booking status is NETBOX_CONFIGURED or lat
 
 **Booking service's deactivation handler** (`ConnectionDeactivatedService.java:64-125`): skips only when Booking
 payment status is negative or the install marker reads VERIFY_HAPPY_CODE; reads neither Booking status nor Customer
-booking state.
+booking state nor the Handshake flag (re-checked 2026-10-10). Its only sender is Connection Lifecycle OS's request
+expiry (`CL InboundEventProcessingServiceImpl.java:938-982`, `BookingClosureSignalEmitter.java:63-78`,
+`BookingDeactivationPublisher.java:85-110`: every other closure uses a different key).
+
+| Install marker when the message arrives | What happens |
+|---|---|
+| VERIFY_HAPPY_CODE | skipped |
+| BOOKING_CREATE_SIGNAL after a Handshake (a later password save or Netbox-side signal) | full-refund cancel of a served customer (ISS-INSTALL-56) |
+| any other value, or cleared | full-refund cancel, unless payment status is negative |
+
+**Install marker writers of BOOKING_CREATE_SIGNAL** (re-checked 2026-10-10): `BookingService.java:2429-2454, 2519-2535`
+(Netbox-side signal, queue key at `QueueConsumerService.java:141-143`; no sender in any snapshot repo:
+`grep -rn BOOKING_CREATE_SIGNAL` finds only the enum, the switch, the customer app's banner comments and a .NET
+constant); `CreateSignalService.java:76-100, 193-205` (customer's password save). Neither reads the current value.
+
+**Handshake auto-verify handler** (`EventExecutionService.java:57-60` → `BookingService.java:856-880`):
+
+| Booking at fire time | What happens |
+|---|---|
+| Handshake flag set | nothing |
+| no code | nothing |
+| any Booking status, cancelled included, with a code and the flag unset | full completion (`BookingService.java:683-760`) |
+
+No cancel disarms it: the timer lives in the booking-events table (`EventSchedulerService.java:95-130`), and the only
+"cancel all events" call clears the scheduled-events table (`EventSchedulerService.java:134-160`;
+`ConnectionDeactivatedService.java:76-80`). Cancels keep the code (`BookingService.java:1823-1846`;
+`CancelBookingService.java:246-257`).
 
 **Connection Lifecycle OS's cancellation** (`InboundEventProcessingServiceImpl.java:995-1125`):
 
@@ -272,3 +298,50 @@ stage is published after both match and mismatch.
 - Step 6 Handshake completion side effects: `BookingService.java:685-881` **(read)**; welcome offer `BS/service/impl/WelcomeOfferRewardService.java:76-95` **(note)**.
 - Step 7 cancel amounts: `BookingService.java:1604-1846` **(read)**.
 - Core message templates not in the snapshot: `message-orchestrator-service/src/main/resources/db/migration/V1-V9` (tables only) **(read listing)**.
+
+## Fix pass 1 (2026-10-10): checker leads
+
+Paths relative to the run snapshot. NS = `csp-os-yaml/services/csp-notification-service/src/main`.
+
+- **Notification events** (lead 2): subscriptions `NS/resources/application.yml:49-158`; role mapping
+  `:203-236` (install events to OWNER, MANAGER_PLUS, MANAGER; `COMP_CONNECTION_CREDIT_ISSUED` to OWNER, MANAGER_PLUS;
+  TECHNICIAN never a fan-out role); handlers `NS/java/io/wiom/csp/notification/inbound/InboundEventController.java:29-50,
+  127-270`; `InboundEventProcessingService.java:69-80` (self-assignment filtered), `:210-225` (cancels); every handler
+  uploads an event to the push provider, not a push (`EventTranslator.java:52, 95-135, 412`). TAS emitters:
+  customer cancel `CandidateWorkflowServiceImpl.java:2626`; upstream cancel `:2206-2272`, called for acceptance
+  timeout, reallocation, routing failure, connection state change, deactivation, enforcement, exit
+  (`InboundEventProcessingServiceImpl.java:149-570`) and supersede (`CandidateWorkflowServiceImpl.java:332`); the
+  install deadline emits only a timeout event routed to IVR (`:2344-2520`); install-day reminder
+  `InstallDayReminderServiceImpl.java:53-189`, states and hour `TAS application.yml:403-414`. Produced events list
+  `TAS application.yml:124-209`.
+- **CSP app push handling** (leads 2, 7): `wiom-csp-app/app/src/main/java/com/wiom/csp/WiomFirebaseMessagingService.kt:152-170`
+  (new-task push to the full-page push, payout push, others plain), `:717-781` (payout push: amount, wallet; dialog
+  commented out 2026-08-18).
+- **Technician's app push handling** (leads 2, 6): push-provider pushes shown as plain notifications
+  `Technician-App/app/src/main/java/com/wiom/technician/TechnicianFirebaseMessagingService.kt:106-121`; full-screen
+  overlay only for `rohit_new_install` (`fpn/FpnPayload.kt:29-33, 85-100`), whose only sender is the older
+  installation service (`installation/I2E1-WEB/Tasks/Services/Impl/LeadAllocationService.cs`, grep). Home feed
+  `feature/home/.../TaskFeedRepository.kt:20-35`.
+- **Wiom Hub refunds** (lead 3): `wiom-hub/src/containers/user-search/customer/booking-detail/BookingDetailContent.tsx:219-226,
+  242, 333-342`; `customerhelper.ts:287-293`; Refund Requests reads the customer backend's plan refunds
+  `wiom-hub/src/api/refund.ts:1-60, 126-140`; menu `constants/Menus.tsx:447-455`. Deposit refund result writes
+  COMPLETED_REFUND: `BS/service/impl/QueueConsumerService.java:865-915`.
+- **Wiom Hub install photos and chat** (lead 4): `HUB/containers/user-search/customer/customer-detail/CustomerInfo.tsx:74-78,
+  493-515, 1097-1113, 1804-1860`; `HUB/api/csp-tas-service.ts:309-336`; TAS routes `CandidateImagesController.java:16-31`,
+  `InternalInstallCandidateQueryController.java:48-106` (no images route); chat `CustomerDetails.tsx:90-105`,
+  `CustomerChat.tsx:25-90`, `HUB/api/messageOrchestrator.ts:95-125`.
+- **Booking-decision flag without the rollout** (lead 5): `TaskDrilldownScreen.kt:506-517, 893-900`;
+  `HomeViewModel.kt:1874-1883`; `BookingFlowContent.kt:76-150`; `TaskDetail.kt:324-331`; `BookingDecisionFlag.kt:34-42`;
+  TAS acceptance latch `InboundEventProcessingServiceImpl.java:296-306`, `CandidateWorkflowServiceImpl.java:775-790`;
+  label `booking_labels_hi_en.json:322-325`.
+- **Exit sheets** (lead 8): `AppNavGraph.kt:529-559`; `HomeViewModel.kt:2057-2145, 2183-2205`; labels
+  `decline.customer_cancelled.*`, `decline.customer_unreachable.*`, `decline.quality_warning.*` in
+  `wiom-csp-app/app/src/main/assets/*.json`; counted reasons `V41__ref_install_attributable_reasons.sql:20-33`,
+  `InstallAttributionService.java:25-42`.
+- **CSP app payment page** (lead 9): `PaymentChecklistScreen.kt:95-117, 180-250, 360-368`;
+  `InstallationNavGraph.kt:319-336`. **Bell inbox**: `feature/bell/.../BellInboxScreen.kt:61-125`;
+  `core/network/.../BellApiService.kt:14-31`.
+- **Systems map edges** (lead 12): TAS direct install seed `OtpServiceImpl.java:244-262` **(read)**;
+  user registry `AccountService.java:44-73`; customer offer service `WelcomeOfferRewardService.java:76-95`.
+- **Auto-verify on a cancelled booking** (lead 10): see the handler table above; customer app banner
+  `ChatViewModel.kt:1273-1293`.

@@ -211,6 +211,60 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Failure and status screens; polling:** none
 - **Ends as:** action: CSP app: open a new booking
 
+### Interface: CSP app — "Customer said no?" sheet (`CustomerCancelledConfirmSheet`) — added 2026-10-10 (fix pass 1)
+- **Reached from:** a rollout CSP's exit after acceptance with reason `CUSTOMER_CANCELLED` (`feature/home/.../viewmodel/HomeViewModel.kt:2183-2199`; rendered at `app/.../navigation/AppNavGraph.kt:529-535`).
+- **Shows, and what decides it:** "Customer said no?", "We'll talk to the customer", "If the reason is right, your service status will not be affected" (labels `decline.customer_cancelled.*`, `app/src/main/assets/*.json`).
+- **Actions: button → handler → call:** "Cancel" → `onCustomerCancelledConfirm` → `submitExit` (`HomeViewModel.kt:2088-2098`); "Back" → closes (`:2100-2102`).
+- **Defaults and ranges:** none
+- **Messages:** as above; nothing in code talks to the customer.
+- **Failure and status screens; polling:** none
+- **Ends as:** action: CSP app: decline or report it cannot be done
+
+### Interface: CSP app — customer-unreachable sheet (`CustomerUnreachableConfirmSheet`) — added 2026-10-10 (fix pass 1)
+- **Reached from:** a rollout CSP's exit after acceptance with reason `CUSTOMER_UNREACHABLE` (`HomeViewModel.kt:2200-2204`; `AppNavGraph.kt:536-546`).
+- **Shows, and what decides it:** "We will talk to the customer and connect you to them", "The connection will stay with you until then", "Your quality won't be affected" (labels `decline.customer_unreachable.*`).
+- **Actions: button → handler → call:** "OK, I will wait" → `onCustomerUnreachableWait` logs an analytics event and closes (`HomeViewModel.kt:2108-2126`); "Not installing this connection" → opens the quality warning (`:2129-2132`).
+- **Defaults and ranges:** none
+- **Messages:** as above.
+- **Failure and status screens; polling:** none
+- **Ends as:** action: CSP app: decline or report it cannot be done
+
+### Interface: CSP app — quality warning after "customer unreachable" (`UnreachableQualityWarningSheet`) — added 2026-10-10 (fix pass 1)
+- **Reached from:** "Not installing this connection" on the sheet above (`AppNavGraph.kt:547-557`).
+- **Shows, and what decides it:** "Your quality will drop. Still not going to install this connection?" (label `decline.quality_warning.title`).
+- **Actions: button → handler → call:** "Yes, not installing" → `onUnreachableQualityWarningConfirm` → `submitExit` (`HomeViewModel.kt:2139-2145`); "Let Wiom talk to the customer" → dismiss and the wait handler (`AppNavGraph.kt:550-556`).
+- **Defaults and ranges:** none
+- **Messages:** the warning states a quality effect; Quality OS's seeded counted reasons hold only "No one free to install it" (`V41__ref_install_attributable_reasons.sql:20-33`).
+- **Failure and status screens; polling:** none
+- **Ends as:** action: CSP app: decline or report it cannot be done
+
+### Interface: CSP app — Install wizard — S12 payment page (`PaymentChecklistScreen`) — added 2026-10-10 (fix pass 1)
+- **Reached from:** the CSP app's own on-site steps after the identity step (`feature/installation/.../navigation/InstallationNavGraph.kt:319-336`).
+- **Shows, and what decides it:** an animated payment stepper; copy variant by booking group: deposit (I, I1, I3), recharge (J4R, J4N), already paid (J1, J2, J3), generic otherwise (J5N, J5R fall here) (`PaymentChecklistScreen.kt:95-117`). The amount card is commented out (`:360-368`).
+- **Actions: button → handler → call:** none; it advances after the payment is seen and the Wi-Fi ready flag reads true, re-reading the detail every 4 seconds while it reads false (`:180-250`).
+- **Defaults and ranges:** none
+- **Messages:** variant copy only.
+- **Failure and status screens; polling:** polls as above.
+- **Ends as:** action: CSP app: do the install itself
+
+### Interface: CSP app — Bell inbox (`BellInboxScreen`) — added 2026-10-10 (fix pass 1)
+- **Reached from:** the bell on the home screen (`feature/bell/.../navigation/BellNavGraph.kt`).
+- **Shows, and what decides it:** attention-framework items from `GET /bell`, newest first, up to 50, each with title, line, a grouped count and a read mark (`feature/bell/.../ui/BellInboxScreen.kt:100-200`; `core/network/.../BellApiService.kt:14-31`).
+- **Actions: button → handler → call:** tap → `markRead(id)` → `POST /bell/{id}/read`, then opens the item's link (`BellInboxScreen.kt:114-117`); retry on error.
+- **Defaults and ranges:** none
+- **Messages:** empty and error states only.
+- **Failure and status screens; polling:** error with retry.
+- **Ends as:** action: CSP app: read a notification
+
+### Interface: CSP app — push-provider notifications (new task, payout credit, other install events) — added 2026-10-10 (fix pass 1)
+- **Reached from:** a push from the push provider (`app/src/main/java/com/wiom/csp/WiomFirebaseMessagingService.kt:152-170`).
+- **Shows, and what decides it:** a new-task push (`pn_type` of the new-task event) becomes the full-page push; a payout push (`COMP_CONNECTION_CREDIT_ISSUED`) becomes a notification with the credited amount that opens the wallet (`:717-781`; the in-app dialog is commented out); every other push-provider push is a plain notification.
+- **Actions: button → handler → call:** tap opens the push's page.
+- **Defaults and ranges:** none
+- **Messages:** the push provider's campaign words (outside the code).
+- **Failure and status screens; polling:** a logged-out CSP's pushes are dropped (`:131-147`).
+- **Ends as:** action: CSP app: read a notification; action: CSP app: see the install payout; action: CSP app: open a new booking
+
 ## Not this workflow
 
 - `feature/home/src/main/java/com/wiom/csp/feature/home/ui/drilldowns/install/booking/BookingMapView.kt`

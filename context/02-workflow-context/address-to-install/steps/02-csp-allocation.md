@@ -42,7 +42,7 @@ sequenceDiagram
     else CSP in the acceptance rollout
         TAS->>TAS: Install task: (new) → AWAITING_CSP_ACCEPTANCE
     end
-    TAS->>CSPAPP: full-page push to owner and Admins; home-feed card
+    TAS->>CSPAPP: new-task event via the notification service and push provider (full-page push); home-feed card
     CSP->>CSPAPP: CSP app: open a new booking
     alt CSP acts: names a Technician, proposes a date, or accepts
         CSPAPP->>TAS: CSP app: assign or change the Technician (step 4)
@@ -69,8 +69,9 @@ Actions:
    starts.
 2. TAS reads the booking and creates the install task. With a date on the booking (the main path) it starts at
    AWAITING_TECHNICIAN_ASSIGNMENT and the install deadline anchors on that date.
-3. The owner, Manager Plus and Manager get a full-page push; the CSP sees a home-feed card
-   ([01-actions.md](../01-actions.md#csp-owner)).
+3. TAS's new-task event goes through the notification service to the push provider for the owner, Manager Plus and
+   Manager; the CSP app shows it as the full-page push. Whether the push provider sends it is campaign config
+   (UNKNOWN). The CSP also sees a home-feed card ([01-actions.md](../01-actions.md#csp-owner)).
 4. The CSP's first act accepts the booking: on the main path, naming a Technician
    ([step 4](04-technician-and-arrival.md)). It moves Allocation: ASSIGNED → ACCEPTED and Connection: REQUESTED →
    PENDING_INSTALL, and closes the window.
@@ -83,7 +84,8 @@ Business branches:
 - **CSP declines.** Before acceptance every "cannot do it" is a decline: Install task: → DECLINED, a permanent refusal
   for this connection, a cooldown, and a reroute to the next CSP. The CSP app's exit always sends a failure report;
   TAS turns it into a decline before acceptance.
-- **The acceptance window passes.** Install task: → CANCELLED_BY_UPSTREAM and a reroute. On the main path the CSP
+- **The acceptance window passes.** Install task: → CANCELLED_BY_UPSTREAM and a reroute; TAS's upstream-cancel event
+  goes to the push provider for the owner and Admins. On the main path the CSP
   must name a Technician within the window, since nothing else accepts.
 - **No CSP can be found** after the routing limit: TAS cancels any open task and Connection Lifecycle OS closes the
   booking ("no CSP findable") while the connection stays REQUESTED → [step 7](07-failure-and-cancellation.md).
@@ -102,8 +104,11 @@ Business branches:
   [02-lifecycles.md](../02-lifecycles.md#measures-and-clocks).
 - **Two kinds of CSP.** The acceptance rollout is a TAS setting (off, pilot list, all; code default off), read again
   on every detail view, so a CSP's screens follow the current setting rather than how the task was made. The CSP
-  app's booking-decision remote flag (code default off) adds the date screen after acceptance and blocks naming a
-  Technician before acceptance on customer-dated bookings.
+  app's booking-decision remote flag (code default off; global or a CSP list) adds the date screen after acceptance and
+  blocks naming a Technician before acceptance on customer-dated bookings. The two must move together. For a CSP the
+  flag covers and the rollout leaves out, TAS creates the task waiting for a Technician with no acceptance recorded,
+  the app shows an empty booking screen, both assign paths answer "accept first", and no accept is possible, so every
+  customer-dated booking leaves at the acceptance window.
 - **The booking read at creation** decides the task's first state, its deposit amount and whether the deposit is
   stamped paid (the plan-at-booking group). If the booking service does not answer, TAS falls back to a ₹300 deposit
   and no date. The install detail also reads the booking live on every open: address, landmark, map pin and the
@@ -112,7 +117,9 @@ Business branches:
   longer be sent; Demand Allocation OS refuses only this connection. Quality OS records nothing for a decline or a
   timeout.
 - **What the CSP is told.** The area, address, landmark, voice note and date; a payout line only for CSPs in the
-  dominance scheme; nothing about the customer's group or what the customer pays.
+  dominance scheme; nothing about the customer's group or what the customer pays. TAS's new-task, upstream-cancel and
+  slot-selected events reach the push provider for the owner and Admins; which become pushes, and their words, is
+  campaign config ([01-actions.md](../01-actions.md#csp-owner)).
 - **What the customer is told.** Nothing from the CSP side until a Technician is named; a delay message at 48 hours
   from the booking service's own clock, which cannot see a named Technician or a configured Netbox.
 - **Money.** None moves.
@@ -123,7 +130,7 @@ Business branches:
 |---|---|---|---|
 | Acceptance window; working-hours gating | 2 hours, gating off (code default; prod UNKNOWN) | Engineering | How long a CSP holds an offer |
 | Acceptance rollout mode | off, pilot, all (code default off; prod UNKNOWN) | Engineering | Whether accepting is an explicit act, and which decline screens the CSP sees |
-| CSP app booking-decision flag | remote flag, code default off (prod UNKNOWN) | Engineering | Date screen after acceptance; assignment blocked before it |
+| CSP app booking-decision flag | remote flag, global or a CSP list, code default off (prod UNKNOWN) | Engineering | Date screen after acceptance; assignment blocked before it. On for a CSP outside the acceptance rollout, it stops that CSP taking any customer-dated booking |
 | Decline cooldown; same-connection limit; routing failure limit | 4 hours; 1; 5 (code default) | Engineering | How fast a booking finds the next CSP, and when it gives up |
 | Distance ranking and banding | off (code default) | Engineering | Whether nearer CSPs are preferred |
 | Zero-action window | 48 hours (code default) | Engineering | When the customer hears of a delay |
@@ -135,7 +142,8 @@ Business branches:
 - **Depends on it:** step 4 (main path) and step 3 (no date); the CSP's exposure band and decline record
   (`lead-allocation`).
 - **Systems touched:** Demand Allocation OS, TAS, booking service (the read at creation), CSP gateway (feed, detail),
-  notification service (the full-page push), attention framework (bell items), CSP app, Connection Lifecycle OS.
+  notification service and push provider (the new-task and cancel events), attention framework (bell items), CSP app,
+  Connection Lifecycle OS.
 - **Precedent.** Pickup and service tasks reach the CSP the same way through TAS, the gateway's feed and the
   attention framework.
 

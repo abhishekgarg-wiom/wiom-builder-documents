@@ -49,6 +49,33 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Failure and status screens; polling:** An error toast.
 - **Ends as:** action: Wiom Hub: mark unserviceable or reject a task
 
+### Interface: Wiom Hub — Customer Details: Customer Info, "Installation Images" dialog — added 2026-10-10 (fix pass 1)
+- **Reached from:** Customer Details for a customer account, Customer Info tab, "View all images" behind the install-photos permission (`containers/user-search/customer/customer-detail/CustomerInfo.tsx:1097-1113`). Supersedes the "Not this workflow" note below for this dialog.
+- **Shows, and what decides it:** each image submitted on the install task, by step and field, from TAS (`CustomerInfo.tsx:493-515, 1804-1860`; `api/csp-tas-service.ts:309-336`).
+- **Actions: button → handler → call:** "View all images" → `GET /api/internal/install/candidates/images?account_id=` on TAS, a route the snapshot's TAS does not have (`csp-os-yaml/services/csp-tas-service/.../install/api/CandidateImagesController.java:16-31`; `InternalInstallCandidateQueryController.java:48-106`).
+- **Defaults and ranges:** none
+- **Messages:** "No images found"; toast "Failed to fetch installation images".
+- **Failure and status screens; polling:** toast on failure.
+- **Ends as:** action: Wiom Hub: view install photos
+
+### Interface: Wiom Hub — Customer Details: Customer Chat tab — added 2026-10-10 (fix pass 1)
+- **Reached from:** Customer Details, Customer Chat tab (`containers/user-search/customer/customer-detail/CustomerDetails.tsx:90-105`).
+- **Shows, and what decides it:** the message log for the account from the message orchestrator, labelled Customer or Wiom, with each message's buttons, paged (`CustomerChat.tsx:25-90`; `api/messageOrchestrator.ts:95-125`).
+- **Actions: button → handler → call:** load more pages.
+- **Defaults and ranges:** a fixed page size.
+- **Messages:** none of its own.
+- **Failure and status screens; polling:** none
+- **Ends as:** action: Wiom Hub: read the customer's chat
+
+### Interface: Wiom Hub — Refund Requests queue — added 2026-10-10 (fix pass 1)
+- **Reached from:** the Refund Requests menu, with the refund-request view permission (`constants/Menus.tsx:447-455`).
+- **Shows, and what decides it:** plan refund requests from the customer backend (`api/refund.ts:1-60, 126-140`).
+- **Actions: button → handler → call:** described in `recharge-to-isp-renewal`.
+- **Defaults and ranges:** —
+- **Messages:** —
+- **Failure and status screens; polling:** —
+- **Ends as:** not design-level: it holds plan refunds only (`recharge-to-isp-renewal`); no deposit or installation-payment refund appears in it, as the Staff user section of `01-actions.md` says
+
 ## Not this workflow
 
 - `constants/Menus.tsx`, `constants/routes.ts`, `constants/appPermissions.ts`, `routes/ExternalModuleRoutes.tsx` — menu/route/permission constant files, not screens; used only to source the "Reached from" and permission facts in the rows above.

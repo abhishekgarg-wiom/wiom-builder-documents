@@ -11,7 +11,7 @@ customer saved the Wi-Fi password ([step 5](05-on-site-setup.md)).
 |---|---|---|---|---|---|
 | Installed and rated | CONNECTION_ACTIVE | ACTIVE | DEPLOYED | INSTALLED | `recharge-to-isp-renewal`; the install payout (earnings, no folder) |
 | Handshake passed, not yet rated | RATING_PENDING | ACTIVE | DEPLOYED | INSTALLED | waits; no timer |
-| Netbox read as unbound | RATING_PENDING | REQUESTED, then DEACTIVATED at the request expiry | DEPLOYED | INSTALLED | no refund; the connection record ends while the customer has internet |
+| Netbox read as unbound | RATING_PENDING | REQUESTED, then DEACTIVATED at the request expiry | DEPLOYED | INSTALLED | no refund while the install marker still reads VERIFY_HAPPY_CODE; the connection record ends while the customer has internet |
 | Third wrong code | AWAITING_CUSTOMER_OTP, locked | PENDING_INSTALL | unchanged | unchanged, until the auto-verify | stuck: no app can unlock it |
 | Booking side auto-verified first | AWAITING_CUSTOMER_OTP | PENDING_INSTALL | unchanged | INSTALLED | the Technician's next code, whatever it is, passes |
 
@@ -34,7 +34,7 @@ sequenceDiagram
     participant CAPP as Customer app
     participant BS as Booking service
     participant TECH as Technician
-    participant TAPP as Technician app
+    participant TAPP as Technician's app
     participant TAS
     participant ACO as Asset Custody OS
     participant CL as Connection Lifecycle OS
@@ -43,7 +43,7 @@ sequenceDiagram
     BS->>BS: Booking status: NETBOX_CONFIGURED → PARTNER_RATED
     BS->>CAPP: the Handshake code, in chat (or the naming ask if still unnamed)
     CU->>TECH: In person: read the Handshake code to the Technician
-    TECH->>TAPP: Technician app: enter the Handshake code
+    TECH->>TAPP: Technician's app: enter the Handshake code
     TAPP->>TAS: code
     TAS->>BS: does this code match?
     alt match, or the booking side already verified
@@ -92,7 +92,7 @@ sequenceDiagram
     end
     RV->>CO: ISP renewal confirmed for the first ISP renewal window
     CO->>CO: install payout credited to the CSP
-    CSP->>TAS: Technician app: rate the customer
+    CSP->>TAS: Technician's app: rate the customer
     TAS->>TAS: Install task: RATING_PENDING → CONNECTION_ACTIVE
 ```
 
@@ -122,7 +122,9 @@ Business branches:
 - **The booking side auto-verifies.** 24 hours after the first plan (live groups and other slot-first bookings with a
   date) or after the password is saved with the Netbox linked (others), with no act by anyone, the booking service
   writes INSTALLED and sends its own "auto-confirmed" message. TAS does not hear of it; the Technician's next code,
-  whatever it is, passes.
+  whatever it is, passes. The timer reads no Booking status and no cancel disarms it or clears the code, so a booking
+  cancelled after it was armed is still completed 24 hours later: marker VERIFY_HAPPY_CODE, the account marked
+  installed, the completion messages and any welcome offer redeemed as a free plan.
 - **The customer has not named the Wi-Fi.** The rating brings the naming ask instead of the code; the code follows
   the naming.
 - **The customer rates again.** The booking service sends the code again on every repeat rating, except for the
@@ -130,8 +132,14 @@ Business branches:
 - **No Netbox identifier on the task.** TAS skips the installation signal; the Netbox is not deployed.
 - **The Netbox reads unbound** at installation confirmed: Connection: PENDING_INSTALL → REQUESTED and one more install
   try counted; nothing else moves. Seven days later the request expiry deactivates the connection and releases the
-  allocation; the booking service skips its refund because the Handshake is recorded. The customer keeps internet on a
+  allocation. The booking service's deactivation handler skips its cancel and refund only while the install marker
+  reads VERIFY_HAPPY_CODE; it reads neither Booking status nor the Handshake flag. The customer keeps internet on a
   connection that reads DEACTIVATED.
+- **The install marker moves back.** A Netbox-side signal (its sender is outside the snapshot) or a password save
+  with the Netbox linked writes Booking install marker: VERIFY_HAPPY_CODE → BOOKING_CREATE_SIGNAL, with no check. The
+  customer app's banner drops to "Setup pending". If the Netbox had read unbound, the request expiry then cancels the
+  booking as UNSERVICEABLE_V2 and refunds the booking fee, installation payment and deposit to a served customer.
+  Whether the signal arrives after the Handshake in production is UNKNOWN.
 - **An upstream cancel after the Handshake.** From RATING_PENDING, a newer task on the connection, an exit, an
   enforcement or a system deactivation still closes the install task as CANCELLED_BY_UPSTREAM, though the connection is
   active and the payout chain has started. A customer cancel cannot reach the connection (Connection Lifecycle OS
@@ -153,8 +161,10 @@ Business branches:
   otherwise.
 - **Install payout.** Compensation OS pays its base rate per install, ₹300 (code default; prod UNKNOWN), or a pilot
   rate, credited after the Renewal Validator confirms the first ISP renewal window. The CSP app shows the review's
-  figure (₹750 for the dominance scheme, ₹300 otherwise). For a listed CSP the wait has no timer, and a rejected photo
-  sends the CSP back to upload again. Correction debts are forgiven, not deducted (ISS-RECHARGE-48).
+  figure (₹750 for the dominance scheme, ₹300 otherwise). After the credit, Compensation OS's credit event goes to the
+  push provider for the owner and Manager Plus with the credited amount
+  ([01-actions.md](../01-actions.md#csp-owner)). For a listed CSP the wait has no timer, and a rejected photo sends the
+  CSP back to upload again. Correction debts are forgiven, not deducted (ISS-RECHARGE-48).
 - **What the customer hears next.** Installation-completed and code-submitted messages; a welcome offer's free days as
   a further plan (whether its recharge confirmation reaches Customer Access Entitlement OS after the access record
   exists is UNKNOWN); a staff welcome-call entry in IVR (also on a wrong code). The day-3, 7 and 25 events send nothing
@@ -178,9 +188,10 @@ Business branches:
 - **Depends on it:** the CSP's install payout (earnings, no folder); the first plan's access
   (`recharge-to-isp-renewal`); Netbox custody (`netbox-recovery`); Quality OS's install outcome; the after-install
   chat (`service-task-to-resolution` for internet problems).
-- **Systems touched:** customer app, Technician app, CSP app, booking service, TAS, Asset Custody OS, Connection
+- **Systems touched:** customer app, Technician's app, CSP app, booking service, TAS, Asset Custody OS, Connection
   Lifecycle OS, Demand Allocation OS, Customer Access Entitlement OS, Quality OS, recharge automation, Renewal
-  Validator, Compensation OS, user registry, IVR, customer backend, customer offer service.
+  Validator, Compensation OS, user registry, IVR, customer backend, customer offer service, notification service and
+  push provider (the payout push).
 - **Precedent.** Pickup tasks have no customer code; a Netbox swap lets the CSP confirm itself after failed tries.
 
 ## 6. Design hazards
@@ -205,6 +216,12 @@ Business branches:
 ## 7. Unknowns
 
 - How many installs complete by auto-verify rather than a Technician's code. Settles: booking data.
+- Whether the Netbox-side signal can arrive after the Handshake, moving the install marker back; if it can, the
+  request expiry pays a full refund to a served customer. Settles: the sender's code (Netbox remote service) and
+  booking data.
+- Whether a customer or Wiom-side cancel is reachable after the booking service arms the auto-verify and before the
+  Handshake; if it is, the booking service completes a refunded booking and redeems its welcome offer. Settles: the chat templates' cancel buttons and the
+  Wiom-side cancel routes' callers.
 - Which CSPs are on the verification list in prod, and how long a review takes. Settles: recharge automation settings
   and data.
 - How many installs stay at RATING_PENDING, or locked after three wrong codes. Settles: TAS data.

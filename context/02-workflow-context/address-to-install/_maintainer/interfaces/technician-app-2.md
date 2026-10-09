@@ -11,7 +11,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** audio duration hardcoded 10 s (`:88`); checkbox is latch-once (cannot be unchecked).
 - **Messages:** inline strings (not `WiomLabels` key lookups) — "PayG सेटअप में सिर्फ ₹300 सिक्योरिटी फीस होती है"/"PayG setup has only a ₹300 security fee" (`:138-141`), "कस्टमर सिर्फ ₹300 सिक्योरिटी फीस ही पे करता है..."/"The connection only pays the ₹300 security fee..." (`:149-153`), checkbox label "मैंने समझ लिया है..."/"I understand..." (`:173-176`).
 - **Failure and status screens; polling:** none — no network call on this screen.
-- **Ends as:** action: Technician app: confirm arrival
+- **Ends as:** action: Technician's app: confirm arrival
 
 ### Interface: Technician app — Install wizard: Arrival Confirm (S4b)
 - **Reached from:** S3 checkbox tap. Rendered as two stacked modal-style dialogs over a dark scrim (Box overlay, not `Dialog()`) — not a page. No `RenderDialogs` composable call here; this screen renders its own overlay (`InstallationNavGraph.kt:133-134` comment).
@@ -20,7 +20,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** none.
 - **Messages:** "नेट बॉक्स के साथ 3-पिन प्लग लगाना भी ज़रूरी है"/"A 3-pin plug is required with the Net Box" (`:163-166`), warning "3-पिन के बिना सेट अप अधूरा रहेगा"/"Setup will be incomplete without a 3-pin plug" (`:188-191`), checkbox "मैंने 3-पिन प्लग रख लिया है"/"I have the 3-pin plug ready" (`:216-219`), "क्या आप कस्टमर के घर पर हैं?"/"Are you at the connection's home?" (`:250-253`).
 - **Failure and status screens; polling:** `markArrivedAtSite` failure is swallowed — nothing is shown to the technician; navigation proceeds either way (design hazard-adjacent: the technician cannot tell if the backend state actually advanced).
-- **Ends as:** action: Technician app: confirm arrival
+- **Ends as:** action: Technician's app: confirm arrival
 
 ### Interface: Technician app — Install wizard: Selfie Camera (S5)
 - **Reached from:** S4b "Yes, I've arrived" tap (after `markArrivedAtSite`).
@@ -29,7 +29,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** none.
 - **Messages:** "व्योम एक्सपर्ट टी-शर्ट पहने हुए एक अच्छी सी सेल्फी लीजिए"/"Take a clear selfie wearing your Wiom Expert t-shirt" (`:150-153`).
 - **Failure and status screens; polling:** capture error is silent — the technician is still advanced to the review screen and can retake there; no toast or error state on this screen itself.
-- **Ends as:** action: Technician app: take the selfie
+- **Ends as:** action: Technician's app: take the selfie
 
 ### Interface: Technician app — Install wizard: Selfie Review (S6)
 - **Reached from:** S5 shutter tap.
@@ -38,7 +38,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** none.
 - **Messages:** "आप तो बिलकुल रॉकस्टार लग रहे हैं"/"You look like a rockstar!" (`:109-112`).
 - **Failure and status screens; polling:** `submitSelfie` failure path is not visible in this file (not reached in the excerpt read); no polling.
-- **Ends as:** action: Technician app: take the selfie
+- **Ends as:** action: Technician's app: take the selfie
 
 ### Interface: Technician app — Install wizard: Aadhaar Capture + Review (S8)
 - **Reached from:** S6 CTA, after `submitSelfie` succeeds. (S7 is a reserved route slot that immediately redirects to S8, `InstallationNavGraph.kt:177-180`.)
@@ -47,7 +47,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** none.
 - **Messages:** "कस्टमर से आधार कार्ड मांगे और उसकी एक अच्छी सी फोटो लें"/"Ask the connection for their Aadhaar card and take a clear photo" (pre-capture title, `:166-171`); "आधार कार्ड की फोटो"/"Aadhaar photo" (post-capture title); hint text per side "आधार कार्ड की आगे/पीछे की साइड इस क्षेत्र में रखें"/"Place the front/back side of the Aadhaar card in this area" (`:104-111`).
 - **Failure and status screens; polling:** `submitAadhaar` failure shows a toast with the server error message or a generic fallback, stays on screen (`InstallationViewModelNew.kt:1196-1200`); camera capture errors silently fall through to the next flow state (no retry prompt, `:149-153`).
-- **Ends as:** action: Technician app: capture Aadhaar
+- **Ends as:** action: Technician's app: capture Aadhaar
 
 ### Interface: Technician app — Install wizard: PayG System Info (S8c)
 - **Reached from:** S8's branch when Aadhaar closes and `submitAadhaar`'s branch picks `"s8c"` (the common case — see S8 above).
@@ -56,7 +56,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** `sdAmount` default ₹300, `freeInternetForDays` default 2 days (both **code default**; server value preferred when present).
 - **Messages:** "PayG – सिस्टम जानकारी"/"PayG – System Info" (`:127`); "₹$amount सिर्फ़ सिक्योरिटी फीस है"/"Only ₹$amount security fee" (`:132-135`); tag "अब से $days दिन का नेट मिलेगा"/"$days days of net starting now" (`:164-167`) — states what the system will do; body "सेटअप के बाद $days दिन का नेट मिलता है"/"You get $days days of net after setup" and "इसके बाद रिचार्ज कस्टमर अपनी मर्ज़ी से करता है"/"After that, the connection recharges whenever they need" (`:190-202`).
 - **Failure and status screens; polling:** none — no network call.
-- **Ends as:** action: Technician app: capture Aadhaar
+- **Ends as:** action: Technician's app: capture Aadhaar
 
 ### Interface: Technician app — Install wizard: Payment Checklist (S12)
 - **Reached from:** S8c CTA.
@@ -65,7 +65,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** poll interval 10 000 ms (**code default**, parameter on `pollUntilSecurityFeePaid`); animation delays 800/600/600/800/1400/1000 ms (all hardcoded, `:84-104`).
 - **Messages:** title "$nameHi से व्योम ऐप द्वारा पेमेंट करने को कहें"/"Ask $nameEn to pay through the Wiom app" (`:108-111`, customer name falls back to "कस्टमर"/"the customer" if blank); "WiFi का नाम रख दिया"/"WiFi name set"; "आधार कार्ड और प्लग तैयार हैं"/"Aadhaar card and plug ready"; "पेमेंट करें"→"पेमेंट हो गयी"/"Make payment"→"Payment done" (states what the system detected). PayG info card: "₹300 सिक्योरिटी फीस होती है"/"₹300 security fee", "इसके अलावा कोई भी पेमेंट की अनुमति नहीं है"/"No other payments are permitted", "कस्टमर अपनी ऐप में QR कोड से भी पेमेंट कर सकता है"/"The connection can also pay via the QR code in their app" (`:298-321`).
 - **Failure and status screens; polling:** a failed `/home/tasks` fetch during polling is logged and swallowed — the loop just retries after the interval (`InstallationViewModelNew.kt:763-776`); nothing is shown to the technician while waiting, and there is no visible indication of how many attempts have run or any way to cancel the wait except leaving the screen.
-- **Ends as:** action: Technician app: wait for the customer's payment
+- **Ends as:** action: Technician's app: wait for the customer's payment
 
 ### Interface: Technician app — Install wizard: Power-Up Timer (S13)
 - **Reached from:** S12 polling success.
@@ -92,7 +92,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** hardcoded "100 Mbps" speed shown regardless of the actual plan (`:181`, not sourced from server in this screen).
 - **Messages:** "कस्टमर डिटेल्स"/"Connection details" (`:113`); "ISP अकाउंट बनायें"/"Create ISP Account" (`:278`); sheet titles "ISP अकाउंट कैसे बनाना चाहते हैं?"/"How do you want to create the ISP account?" and "ऑफिस कैसे भेजना चाहते हैं?"/"How do you want to send it to office?" (`IspAccountMethodSheet.kt:102-105,139-142`).
 - **Failure and status screens; polling:** `submitShared` failure shows toast key `share.error.failed` via `WiomLabels.get`, stays on screen (`InstallationViewModelNew.kt:1279-1283`).
-- **Ends as:** action: Technician app: choose how the ISP account is made
+- **Ends as:** action: Technician's app: choose how the ISP account is made
 
 ### Interface: Technician app — Install wizard: ISP Recharge Audio (S15)
 - **Reached from:** as a dedicated route, reached after S11's ISP-method sheet closes (Self/WhatsApp/Call path), **after** the technician already saw this same content as S11's inline overlay.
@@ -101,7 +101,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** audio duration from the real file.
 - **Messages:** "कस्टमर का 30 दिन, 100 Mbps का ISP रिचार्ज करें"/"Recharge the connection's 30-day, 100 Mbps ISP plan" (`:121-126`) — hardcoded 30-day/100 Mbps text regardless of the actual plan.
 - **Failure and status screens; polling:** none.
-- **Ends as:** action: Technician app: choose how the ISP account is made
+- **Ends as:** action: Technician's app: choose how the ISP account is made
 
 ### Interface: Technician app — Install wizard: ISP Form (S16)
 - **Reached from:** S15 CTA.
@@ -110,7 +110,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** VLAN default UNTAG, VLAN ID range 1–4094 when TAG; ISP Type default none-selected with PPPoE listed first; `validateMac` max attempts = 3, retry delay 11 s (code default, `InstallationViewModelNew.kt` comment).
 - **Messages:** "ISP डिटेल्स भरें"/"Enter ISP details" (`:182`); "नेट बॉक्स तैयार करें"/"Ready the device" vs mid-submit "भेजा जा रहा है…"/"Submitting…" (`:247-250`); "DHCP पर कुछ भरने की ज़रूरत नहीं है..."/"DHCP needs no extra fields..." (`:620-627`).
 - **Failure and status screens; polling:** `verifyDevice`/`verifyUsername` failures show inline `isError` + helper text under the field (server error message or a generic fallback) — retriable by re-tapping the inline validate arrow. `validateMac`'s overlay is non-dismissable by design (`dismissOnBackPress/dismissOnClickOutside = false`, `IspFormScreen.kt:912-915`) — the technician cannot cancel mid-retry.
-- **Ends as:** action: Technician app: set up and bind the Netbox
+- **Ends as:** action: Technician's app: set up and bind the Netbox
 
 ### Interface: Technician app — Install wizard: Placement Check / NetBox Camera / NetBox Review (S17–S19)
 - **Reached from:** S16 CTA success.
@@ -119,7 +119,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** shared `devicePhotoTimerSeconds` seeded at 60 (code default).
 - **Messages:** "पक्का करें कि नेट बॉक्स किसी सही जगह रखा है"/"Make sure the Net Box is placed in the right spot" (`:74-77`); "फ्रिज, टीवी और मेटल के सामान जैसे अलमारी से दूर है"/"Away from fridges, TVs and metal items like cupboards" (`:78-81`); "इसमें 1-2 मिनट का समय लग सकता है"/"This can take 1–2 minutes" (shared with S13's phrasing).
 - **Failure and status screens; polling:** camera capture error (`ImageCaptureException`) is silent — no retry prompt surfaces (`PhotoCaptureScreen.kt:200-202`).
-- **Ends as:** action: Technician app: take Netbox photos
+- **Ends as:** action: Technician's app: take Netbox photos
 
 ### Interface: Technician app — Install wizard: 3-Pin Info / Camera / Review (S20–S22)
 - **Reached from:** S19 "Continue".
@@ -128,7 +128,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** same shared timer budget as S17/S23.
 - **Messages:** "फोटो में व्योम वाला 3 पिन साफ दिखना चाहिए"/"Wiom's 3-pin plug must be clearly visible in the photo" (`:137-140`); "नेट बॉक्स का एडाप्टर हमेशा व्योम वाले 3 पिन में ही लगाएं..."/"Always plug the Net Box adapter into the Wiom 3-pin..." (`:141-144`).
 - **Failure and status screens; polling:** same as S17–19 (silent capture failure).
-- **Ends as:** action: Technician app: take Netbox photos
+- **Ends as:** action: Technician's app: take Netbox photos
 
 ### Interface: Technician app — Install wizard: Wiring Check / Camera / Review (S23–S25)
 - **Reached from:** S22 "Continue".
@@ -137,7 +137,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** same shared timer.
 - **Messages:** "फोटो लेने से पहले पक्का करें कि वायरिंग सही से की है"/"Before taking the photo, make sure the wiring is done correctly" (`:198-201`); "वायरिंग + नेट बॉक्स की फोटो लें"/"Capture wiring + Net Box photo" (`:218`).
 - **Failure and status screens; polling:** none new; the real DEVICE_PHOTO-close failure (if any) would only surface later, on S29 entry, not here — a technician who exits after S25 has no indication whether the photos actually reached the backend.
-- **Ends as:** action: Technician app: take Netbox photos
+- **Ends as:** action: Technician's app: take Netbox photos
 
 ### Interface: Technician app — Install wizard: S26 two-minute fallback overlay
 - **Reached from:** S26, automatically, after the 298 s router-config budget (`RouterConfigOrchestrator.BUDGET_SECONDS`) expires without success.
@@ -146,7 +146,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** —
 - **Messages:** as above; "मैन्युअल कॉन्फ़िगरेशन के लिए \"फिर से जाँचें\" टैप करें"/"Tap \"Check Again\" to configure manually" (`:137-141`).
 - **Failure and status screens; polling:** `Expired` is itself the failure state; no automatic retry, only the manual CTA.
-- **Ends as:** action: Technician app: set up and bind the Netbox
+- **Ends as:** action: Technician's app: set up and bind the Netbox
 
 ### Interface: Technician app — Install wizard: S26 manual WebView configuration
 - **Reached from:** the two-minute fallback's "Check Again" CTA, or the WebView's own "Try again" on a WiFi-reconnect failure.
@@ -155,7 +155,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** —
 - **Messages:** "राउटर WiFi से दोबारा कनेक्ट नहीं हो पाया। कृपया राउटर के पास जाएँ और दोबारा कोशिश करें।"/"Couldn't reconnect to the router WiFi. Move closer to the router and try again." (`:223-226`).
 - **Failure and status screens; polling:** `onReceivedError`/`onReceivedHttpError`/`onReceivedHttpAuthRequest` are all logged (`WiomLog`) but none of them change `pageLoaded` or surface a UI error for a bad page load — only the `WifiFailed` VM status produces a visible error screen; a WebView page that fails to load for another reason (DNS, cleartext-blocked, timeout) shows an indefinite spinner with no on-screen error.
-- **Ends as:** action: Technician app: set up and bind the Netbox
+- **Ends as:** action: Technician's app: set up and bind the Netbox
 
 ### Interface: Technician app — Exit dialog ("Stop installation?") — added 2026-10-09
 - **Reached from:** The close button or system back on any wizard page (`feature/installation/.../navigation/InstallationNavGraph.kt:664-690`).
@@ -164,7 +164,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** none
 - **Messages:** none of its own
 - **Failure and status screens; polling:** none
-- **Ends as:** action: Technician app: stop setup
+- **Ends as:** action: Technician's app: stop setup
 
 ## Not this workflow
 

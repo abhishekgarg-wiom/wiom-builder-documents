@@ -29,6 +29,7 @@ below repeat only the ones this folder uses.
 | 14-day cap, day-5 auto-close | Booking service cancels with a full refund; owned by `booking-fee-to-address` | `LIFECYCLE_CAP_CLOSURE` (`C-05`), `PAID_NOT_CONFIRMED_AUTO_CLOSE` (`C-09`) |
 | Handshake auto-verify | The booking service marks the Handshake done 24 hours (code default) after the Wi-Fi password or the first plan | `AUTO_VERIFY_HAPPY_CODE_24H`, `autoVerifyHappyCodeMinutesAfterCreateSignal` |
 | Handshake tries | Wrong codes TAS allows per issue; 3, code default; only a resend resets it | `otpMaxAttemptsPerIssuance`, `OTP_MAX_ATTEMPTS`, guard `GUARD-ES-INSTALL-14` |
+| install-day reminder | A daily TAS run (9 in the morning, India time, per a configuration comment; the schedule itself lives outside the code) that counts each CSP's and each named Technician's installs dated today, from the date confirmed to the Handshake, and sends the counts to the notification service | `ES_INSTALL_DAY_REMINDER_SUMMARY`, `ES_INSTALL_DAY_EXECUTOR_SUMMARY`; `install-day-reminder-states`, `install-day-reminder-hour`, route `/internal/task/install-day-reminders` |
 | install badges | TAS reminders that raise Install badge to URGENT | `SLOT_PROPOSAL_URGENT`, `TECHNICIAN_ASSIGNMENT_URGENT`, `ARRIVED_AT_SITE_URGENT`, `HAPPY_CODE_SUBMIT_URGENT` |
 | task expiry | A TAS timer that would end an on-site install; never scheduled | `TIMER_TASK_EXPIRED`, `TASK_EXPIRED`, `task-expiry-days` |
 | CSP date change limit | One CSP date change per install, to a day from tomorrow to 3 days after the current date | `cspRescheduleMax`, `dateChangesMax` |
@@ -52,6 +53,12 @@ below repeat only the ones this folder uses.
 | routing failure | Demand Allocation OS | No CSP found after the limit | `ALLOC_STATE_ROUTING_FAILURE` |
 | accepted, declined, slot selected, Technician assigned | TAS, from the CSP app | The install task events Demand Allocation OS reads | `ES_INSTALL_ACCEPTED`, `ES_INSTALL_DECLINED`, `ES_INSTALL_SLOT_SELECTED`, `ES_INSTALL_TECHNICIAN_ASSIGNED` |
 | decline, report failed | CSP or Admin | One CSP app action; TAS treats it as a decline before acceptance and a failure after | `DECLINE`, `REPORT_INSTALLATION_FAILED`; reasons from `/decline-reasons` |
+| "the customer said no", "customer unreachable" | CSP or Admin | Two exit reasons after acceptance that open extra sheets for rollout CSPs | `CUSTOMER_CANCELLED`, `CUSTOMER_UNREACHABLE` |
+| counted reasons | Quality OS | The reported-failure reasons Quality OS counts against a CSP; seeded with "No one free to install it" only, editable without a release | table `ref_install_attributable_reasons` |
+| new-task, cancel and date events | TAS to the notification service | Install task events the notification service passes to the push provider for the owner, Manager Plus and Manager: a new task, a customer cancel, an upstream cancel (acceptance window, reallocation, supersede, routing failure, deactivation, enforcement, exit; not the install deadline), a customer-confirmed date; also the slot-selected event above. The Technician-assigned event above goes to the named person, except one who named themself | `ES_INSTALL_CANDIDATE_CREATED`, `ES_INSTALL_CANCELLED_BY_CUSTOMER`, `ES_INSTALL_CANCELLED_BY_UPSTREAM`, `ES_INSTALL_CUSTOMER_SLOT_CONFIRMED`; push-provider events `install_task_created`, `install_task_assigned`, `install_cancelled_by_customer`, `install_cancelled_by_upstream`, `install_slot_selected`, `install_customer_slot_confirmed`, `install_day_reminder`, `install_day_executor_reminder` |
+| install payout push | Compensation OS, through the notification service | The push to the owner and Manager Plus after the install payout is credited, carrying the credited amount; the CSP app shows it as a notification that opens the wallet | push type of the same name as the install payout event below |
+| Netbox-side signal | A sender outside the snapshot (the Netbox side) | A queue message that makes the booking service re-push the saved Wi-Fi name and password and set the install marker | queue key of the same name as the Wi-Fi password saved marker; handler `bookingCreateSignal` |
+| Technician's full-screen push | The older installation service | A full-screen overlay in the Technician's app for a new install; push-provider pushes are shown as plain notifications instead | `rohit_new_install`, `FpnPayload.Type.NEW_INSTALL` |
 | coverage assist | CSP app | A second sheet for some decline reasons, listing the CSP's nearby connections and splitters before it confirms | `triggersCoverageAssist`, `CoverageAssistSheet`, `RolloutCoverageAssistSheet` |
 | cancel on site | Nobody (no app sends it) | Ends an install at the home | `CANCEL_ONSITE` |
 | supersede | TAS | A new install task on a connection cancels the open one | reason `REASSIGNED_…` |
@@ -120,15 +127,16 @@ below repeat only the ones this folder uses.
 | `CONNECTION_ACTIVE` (install task) | The CSP rated the customer; not Connection: ACTIVE | Install task: CONNECTION_ACTIVE |
 | "booking confirmed" message | Sent when the request goes to the CSP side, not the canonical Confirm | booking sent to the CSP side |
 | `RECHARGE_CONFIRMED` (Renewal Validator) | The CSP's ISP renewal for the connection confirmed; here the first ISP renewal window at install. Not a customer recharge | ISP renewal confirmed |
-| The Technician app's audio and the CSP app's proof copy that call the CSP's work a "recharge" (`isp_recharge.mp3`, "Recharge proof") | The CSP's ISP renewal of the customer's ISP account | ISP renewal |
+| The Technician's app audio and the CSP app's proof copy that call the CSP's work a "recharge" (`isp_recharge.mp3`, "Recharge proof") | The CSP's ISP renewal of the customer's ISP account | ISP renewal |
 | `CUSTOMER_SLOT_CONFIRMED` (Booking status) | For the plan-at-booking and pay-at-install groups, written at payment before any date exists | CUSTOMER_SLOT_CONFIRMED, saying whether a date exists |
 | `NETBOX_CONFIGURED` | The first plan is active | first plan active |
 | `DEVICE_ALLOTED` | The customer account exists and the Netbox is mapped | account created |
-| "lottery" in CSP and Technician app copy | The retired Technician bonus | (do not use) |
+| "lottery" in CSP app and Technician's app copy | The retired Technician bonus | (do not use) |
 | "installer", "executor" in code | Technician (the person named on the install task) | Technician |
 | `UNSERVICEABLE_V2` | Every system cancel, whatever the cause | system cancel |
 | "rating" | Two ratings: the customer rates the visit (booking service); the CSP or Technician rates the customer (TAS) | customer's rating of the visit; Technician's rating of the customer |
 | `FPN` | The CSP app's full-page push | full-page push |
+| "Technician app" | The Technician's app; the global terminology files leave it unnamed and say not to invent a name | the Technician's app (a plain description, until the owner names it) |
 | "connection" in app copy for the customer ("the connection pays") | The customer | customer |
 
 ## 5. Proposed terms
@@ -141,6 +149,7 @@ below repeat only the ones this folder uses.
 | legacy payment service, legacy task service, user registry | The older payment service the apps pay through (code not in the snapshot); the older installation task service; the customer account registry | Wiom-System-Terminology.md | Proposed 2026-10-08 |
 | recharge automation | Also runs the review of the CSP's ISP renewal photo that releases the install payout | Wiom-System-Terminology.md | Proposed 2026-10-08 |
 | install-day payment | The payment the customer makes on install day: the customer security deposit, or the pay-at-install groups' first plan | Wiom-Operational-Terminology.md | Proposed 2026-10-09 |
-| CSP gateway | The CSP platform's edge for the CSP and Technician apps: it builds the home feed and install detail from TAS, checks members on assignment, and passes commands to TAS | Wiom-System-Terminology.md | Proposed 2026-10-09 (used in `booking-to-install` too) |
-| notification service | The CSP platform service that sends the full-page push for a new install task to the owner, Manager Plus and Manager | Wiom-System-Terminology.md | Proposed 2026-10-09 |
+| CSP gateway | The CSP platform's edge for the CSP app and the Technician's app: it builds the home feed and install detail from TAS, checks members on assignment, and passes commands to TAS | Wiom-System-Terminology.md | Proposed 2026-10-09 (used in `booking-to-install` too) |
+| notification service | The CSP platform service that passes TAS's and Compensation OS's events to the push provider for the CSP's owner, Manager Plus and Manager, or for one named person | Wiom-System-Terminology.md | Proposed 2026-10-09; meaning widened 2026-10-10 |
+| push provider | The outside service (CleverTap) that receives the notification service's events; its campaigns, set outside the code, decide which events become pushes and their words | Wiom-System-Terminology.md | Proposed 2026-10-10 |
 | Netbox remote service | The service outside the snapshot that receives the booking service's Wi-Fi name and password pushes for a Netbox | Wiom-System-Terminology.md | Proposed 2026-10-09 |

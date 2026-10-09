@@ -137,7 +137,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** `freeInternetForDays` defaults to 2 if not supplied (`FinalStepScreens.kt:994`).
 - **Messages:** inline literal interpolating `$days` (`FinalStepScreens.kt:1017-1034`).
 - **Failure and status screens; polling:** none. Screen is currently unreachable in the live flow order.
-- **Ends as:** not design-level: removed in code from the CSP app's step order (2026-08-18); the Technician app's copy is the action row "Technician app: show the recharge information"
+- **Ends as:** not design-level: removed in code from the CSP app's step order (2026-08-18); the Technician app's copy is the action row "Technician's app: show the recharge information"
 
 ### Interface: CSP app — Install wizard — S31 Happy Code Prompt
 - **Reached from:** S29 CTA (since S30 is skipped); route `s31` (`InstallationScreen.kt:34`), composable `HappyCodeRatingScreen` (`FinalStepScreens.kt:1059-1105`).

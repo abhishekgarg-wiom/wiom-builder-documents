@@ -128,7 +128,9 @@ Business branches:
   ([step 7](07-failure-and-cancellation.md)).
 - **Who is told what.** The customer sees the date in chat, a date-changed message after a CSP change, breach
   messages from the booking's own date, and IVR calls on the legacy path. The CSP sees its own date and is never told
-  about calls, callbacks or breaches.
+  about calls, callbacks or breaches. A proposed date and the customer's confirmation are TAS events the notification
+  service passes to the push provider for the owner and Admins; a CSP date change and an automatic re-date send it
+  nothing ([01-actions.md](../01-actions.md#csp-owner)).
 - **Money.** Group G's first plan is paid here (legacy).
 
 ## 4. Levers

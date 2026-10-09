@@ -31,7 +31,7 @@ sequenceDiagram
     participant DA as Demand Allocation OS
     participant BS as Booking service
     participant CU as Customer
-    participant TAPP as Technician app
+    participant TAPP as Technician's app
     CSP->>APP: CSP app: assign or change the Technician
     APP->>GW: assign (the gateway checks the member belongs to the CSP)
     GW->>TAS: assign
@@ -42,7 +42,7 @@ sequenceDiagram
     BS->>BS: Booking status: CUSTOMER_SLOT_CONFIRMED → INSTALLATION_ROHIT_ASSIGNED
     BS->>CU: chat message naming the Technician; masked-calling link set up
     TAS->>TAPP: the task appears for the named Technician
-    TAPP->>TAS: Technician app: confirm arrival
+    TAPP->>TAS: Technician's app: confirm arrival
     TAS->>TAS: Install task: TECHNICIAN_ASSIGNED → ARRIVED_AT_SITE
     TAS->>BS: arrived
     BS->>BS: Booking status: INSTALLATION_ROHIT_ASSIGNED → INSTALLATION_ROHIT_ARRIVED
@@ -60,8 +60,10 @@ Actions:
    so Demand Allocation OS accepts the allocation and Connection Lifecycle OS moves Connection: REQUESTED →
    PENDING_INSTALL. The booking service moves Booking status: CUSTOMER_SLOT_CONFIRMED → INSTALLATION_ROHIT_ASSIGNED and
    tells the customer who is coming.
-2. The Technician sees the task and can call the customer, masked when the IVR flag is on
-   ([01-actions.md](../01-actions.md#technician)).
+2. The Technician sees the task on their home feed. TAS's Technician-assigned event goes through the notification
+   service to the named person, unless they named themself; the Technician's app shows such a push as a plain
+   notification (whether it is sent is campaign config, UNKNOWN). The Technician can call the customer, masked when the
+   IVR flag is on ([01-actions.md](../01-actions.md#technician)).
 3. At the home the Technician confirms arrival → [step 5](05-on-site-setup.md).
 
 Business branches:
@@ -98,8 +100,12 @@ Business branches:
   [01-actions.md](../01-actions.md#csp-owner).
 - **Calling.** Masked through IVR when the app's flag is on (code default on) and a calling code exists; otherwise
   the gateway hands over the real number.
+- **The install-day reminder.** Each day TAS counts every CSP's installs dated today, from the date confirmed to the
+  Handshake, and each named Technician's, and sends the counts to the notification service for the owner, Admins and
+  each Technician (9 in the morning per a configuration comment; the schedule lives outside the code; campaign
+  UNKNOWN).
 - **Arrival** is the Technician's word; nothing checks location. Both apps move on even if TAS refused it.
-- **Money.** None moves. No screen shows the Technician a per-install amount; the Technician app's arrival page says
+- **Money.** None moves. No screen shows the Technician a per-install amount; the Technician's app arrival page says
   the customer pays only a ₹300 security fee, whatever the group.
 
 ## 4. Levers
@@ -107,7 +113,7 @@ Business branches:
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | Assignment badge timer | 1 hour (code default) | Engineering | When the CSP's card turns amber |
-| Masked calling | CSP and Technician app remote flag, code default on | Engineering | Whether numbers are hidden |
+| Masked calling | CSP app and the Technician's app remote flag, code default on | Engineering | Whether numbers are hidden |
 | Install deadline | 72 hours after the end of the date (code default) | Engineering | When a stalled install is taken away |
 | Breach timers | end of working hours, 21:00 India time (code default) | Engineering | When the customer hears of a missed day |
 | Booking service's naming guard | refuses a second naming once Booking status reads INSTALLATION_ROHIT_ASSIGNED | Engineering | Whether the customer learns of a changed Technician |
@@ -118,9 +124,10 @@ Business branches:
 - **Why it exists:** one named person is accountable on the day, and on the main path naming is the acceptance.
 - **Depends on it:** step 5's on-site work; Quality OS's on-time outcome and no-show count; the arrival message that
   marks the plan-at-booking group paid ([step 5](05-on-site-setup.md)).
-- **Systems touched:** CSP app, Technician app, CSP gateway, TAS, Demand Allocation OS, Connection Lifecycle OS,
-  booking service, IVR (the masked-calling link).
-- **Other workflows:** `technician-job-execution` (the Technician app), `task-delegation`.
+- **Systems touched:** CSP app, Technician's app, CSP gateway, TAS, Demand Allocation OS, Connection Lifecycle OS,
+  booking service, IVR (the masked-calling link), notification service and push provider (the Technician-assigned
+  event and the install-day reminder).
+- **Other workflows:** `technician-job-execution` (the Technician's app), `task-delegation`.
 
 ## 6. Design hazards
 

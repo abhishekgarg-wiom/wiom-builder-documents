@@ -13,7 +13,7 @@ cancellation; this step owns what a failure or cancel does to the connection, th
 |---|---|---|---|---|
 | Install failed, tries left | INSTALLATION_REPORTED_FAILED or CANCELLED_BY_UPSTREAM | REQUESTED | unchanged | [step 2](02-csp-allocation.md) (another CSP) |
 | Tries exhausted, or no CSP findable | as above, or none | PENDING_DEACTIVATION, or REQUESTED | UNSERVICEABLE_V2 | refunds; end |
-| Request expired | none open | DEACTIVATED | UNSERVICEABLE_V2, unless the Handshake is recorded | refunds; end |
+| Request expired | none open | DEACTIVATED | UNSERVICEABLE_V2, unless the install marker reads VERIFY_HAPPY_CODE | refunds; end |
 | Customer cancelled | CANCELLED_BY_CUSTOMER | DEACTIVATED (before acceptance) or PENDING_DEACTIVATION (after) | BOOKING_CANCELLED or UNSERVICEABLE_V2 | refunds (`booking-fee-to-address` for the fee); end |
 | Booking service's own cancel (the 14-day cap) | CANCELLED_BY_UPSTREAM | DEACTIVATED or PENDING_DEACTIVATION | UNSERVICEABLE_V2 | refunds; end |
 | CSP exits the platform | CANCELLED_BY_UPSTREAM | PENDING_DEACTIVATION | unchanged until the 14-day cap | the cap's cancel and refund |
@@ -89,7 +89,7 @@ sequenceDiagram
         CL->>TAS: deactivation started, with the source
     end
     TAS->>TAS: Install task: FEE_COLLECTION_PENDING → CANCELLED_BY_CUSTOMER, or → CANCELLED_BY_UPSTREAM for a system source
-    TAS->>CSPAPP: the card turns to a closed state
+    TAS->>CSPAPP: cancel event via the notification service and push provider; the card turns to a closed state
 ```
 
 Actions:
@@ -110,7 +110,7 @@ Business branches (the paths that end an install or a booking after the request)
 | Install deadline | 72 hours after the end of the date, with the connection-info step not done | CANCELLED_BY_UPSTREAM | as above | as above; counts as a no-show in Quality OS once a Technician was named |
 | Tries exhausted | A failure when the count is already at the limit; an unbound Handshake also counts | as above | PENDING_INSTALL → PENDING_DEACTIVATION | UNSERVICEABLE_V2, full refund |
 | No CSP findable | Routing failure limit while REQUESTED | none open | stays REQUESTED | UNSERVICEABLE_V2, full refund; a second closure 7 days later (ISS-INSTALL-17) |
-| Request expiry | 7 days at REQUESTED | none open | REQUESTED → DEACTIVATED | full refund unless already negative or the Handshake is recorded |
+| Request expiry | 7 days at REQUESTED | none open | REQUESTED → DEACTIVATED | full refund unless the payment status is already negative or the install marker reads VERIFY_HAPPY_CODE; a marker that moved back after a Handshake no longer counts ([step 6](06-handshake-and-completion.md)) |
 | Task cancelled, final | A task-cancelled message that says no further attempts | — | unchanged | UNSERVICEABLE_V2, full refund |
 | Customer cancel | `booking-fee-to-address`'s cancel, at any status | CANCELLED_BY_CUSTOMER | REQUESTED → DEACTIVATED, or PENDING_INSTALL → PENDING_DEACTIVATION | BOOKING_CANCELLED (deposit refunded) or UNSERVICEABLE_V2 at an unserviceable location (no deposit refund) |
 | 14-day cap | `booking-fee-to-address`'s timer, even mid-install | CANCELLED_BY_UPSTREAM | as for a customer cancel | UNSERVICEABLE_V2, full refund |
@@ -139,7 +139,14 @@ Business branches (the paths that end an install or a booking after the request)
 - **What the customer is told.** Nothing when a CSP declines, fails or times out and the booking reroutes. On a
   closure, one message quoting the total paid, which can differ from what is refunded.
 - **What the CSP is told.** The task's card turns grey on the home feed for 7 days, then the archive up to 30; a system
-  cancel reads "cancelled by the system", with no reason. The Technician app may still show the task as new.
+  cancel reads "cancelled by the system", with no reason. TAS's customer-cancel and upstream-cancel events go to the
+  push provider for the owner and Admins, with the reason code; which become pushes, and their words, is campaign
+  config (UNKNOWN). The install deadline's cancel and a failure report send no such event. The named Technician gets
+  none, and the Technician's app may still show the task as new.
+- **Who sees the install-day refunds.** By owner ruling the Wiom CX team handles refunds. Wiom Hub's Booking Detail
+  shows Booking payment status under a booking-fee label, so a completed deposit refund reads as the booking fee's;
+  the installation-payment refund shows nowhere; the Refund Requests queue holds plan refunds only. No Hub screen
+  re-sends either refund ([01-actions.md](../01-actions.md#staff-user)).
 - **After a failure** Connection Lifecycle OS clears the CSP; Demand Allocation OS writes a permanent refusal only
   when the CSP reported the failure, a cooldown, and reroutes.
 - **Deactivations never finish.** Nothing moves a connection out of PENDING_DEACTIVATION in this workflow, so its
@@ -162,7 +169,7 @@ Business branches (the paths that end an install or a booking after the request)
 - **Depends on it:** the legacy payment service's refunds; Demand Allocation OS's and Capacity Coverage OS's counts (a
   PENDING_DEACTIVATION connection never finishes); Quality OS's install outcomes.
 - **Systems touched:** CSP app, TAS, Connection Lifecycle OS, Demand Allocation OS, booking service, legacy payment
-  service, message orchestrator, Wiom Hub (read only).
+  service, message orchestrator, notification service and push provider (cancel events), Wiom Hub (read only).
 - **Other workflows:** `booking-fee-to-address` (the fee refund and the cancel screens); `netbox-recovery` refunds the
   deposit at a later exit, not here; `install-decline-exit`.
 
@@ -184,5 +191,7 @@ Business branches (the paths that end an install or a booking after the request)
 - Whether the legacy payment service refuses a second refund of the same transaction. Settles: its code and refund
   records.
 - How many bookings end on each path, and how many refunds complete. Settles: booking and payment data.
+- How the Wiom CX team learns whether a deposit or installation-payment refund arrived, with no Hub view of either.
+  Settles: Wiom CX team.
 - Whether a team works stranded bookings (PENDING_DEACTIVATION, an exited CSP's installs) before the 14-day cap.
   Settles: Wiom Ops team.

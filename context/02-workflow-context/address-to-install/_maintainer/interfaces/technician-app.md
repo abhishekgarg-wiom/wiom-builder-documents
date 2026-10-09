@@ -11,7 +11,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** none config-driven; `closureStates` and banner/CTA mappings are hardcoded enums above.
 - **Messages:** `mock.install` (title, `technician_labels_hi_en.json:60`) · `drilldown.location_question`/`contact_question`/`schedule_question`/`briefing_question`, `drilldown.refreshing`, `drilldown.slot_label`, `drilldown.play_address_audio`, `drilldown.location_short`, `contact.call_action`, `contact.ivr_code_hint`, `contact.not_available`, `contact.completed`, `schedule.not_decided`, `location.not_available` (all `install_labels_v1.4_hi_en.json`, see grep lines above) · `banner.new_task`/`new_task_sub`, `banner.in_progress`/`in_progress_sub`, `banner.overdue`/`overdue_sub`, `banner.arrived`, `banner.submitted`, `banner.verification`, `banner.completed`, `cta.start_installation`, `cta.resume_installation` — all actually resolved from **`technician_labels_hi_en.json:33-47,254-258`**, not from the `install_labels_v1.4` file the install state banners look like they belong to. States asserting what happened: `banner.completed` ("पूरा हो गया"/"Completed"), `banner.arrived` ("Site पर पहुँचे"/"Arrived at site"), `banner.submitted` ("जमा हो गया"/"Submitted").
 - **Failure and status screens; polling:** `DrilldownUiState.Error` shows `e.message` in plain body text, no retry button (`InstallDrilldownScreen.kt:142-144`). No periodic polling; re-fetches once on `ON_RESUME` only (skips the very first resume since init already loaded) (`:122-129`, `InstallDrilldownViewModel.kt:54-57,113-127`).
-- **Ends as:** action: Technician app: open a named install
+- **Ends as:** action: Technician's app: open a named install
 
 ### Interface: Technician app — Install wizard step map
 - **Reached from:** —
@@ -29,7 +29,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** countdown starts at `RouterConfigOrchestrator.BUDGET_SECONDS` (value not in this file).
 - **Messages:** bilingual inline strings via `WiomLabels.pick(hi, en)`, not key lookups — e.g. "कॉन्फ़िगरेशन विफल"/"Configuration failed", "इंटरनेट वेरीफाई हो गया"/"Internet verified" (states what happened), "नेट बॉक्स तैयार किया जा रहा है..."/"Getting the Net Box ready…" (`:198,234,256`).
 - **Failure and status screens; polling:** `FAILED` phase shows the failure text + fallback CTA, no automatic retry. `internetReady` auto-advances after a 1 s (or 0.5 s if already true on first composition) delay via `LaunchedEffect` (`:141-153`) — this is the "polling" stop condition.
-- **Ends as:** action: Technician app: set up and bind the Netbox
+- **Ends as:** action: Technician's app: set up and bind the Netbox
 
 ### Interface: Technician app — Install wizard: Provisioning Success (S27)
 - **Reached from:** —
@@ -38,7 +38,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** —
 - **Messages:** `:321` as above.
 - **Failure and status screens; polling:** —
-- **Ends as:** action: Technician app: set up and bind the Netbox
+- **Ends as:** action: Technician's app: set up and bind the Netbox
 
 ### Interface: Technician app — Install wizard: Optical Power Check (S28)
 - **Reached from:** —
@@ -47,7 +47,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** valid optical power band is **-8 dBm to -25 dBm** (shown to the operator, `:565-567`); HIGH/LOW branch split at **-8 dBm** (`:492`).
 - **Messages:** `optical.high.checklist.1-2`, `optical.low.checklist.1-6` (`install_labels_v1.4_hi_en.json:854-882`); inline failure/instruction copy via `WiomLabels.pick`.
 - **Failure and status screens; polling:** no automatic retry; checklist gate described above is the only way back to a re-read. No timeout shown.
-- **Ends as:** action: Technician app: set up and bind the Netbox
+- **Ends as:** action: Technician's app: set up and bind the Netbox
 
 ### Interface: Technician app — Install wizard: Speed Test (S29)
 - **Reached from:** —
@@ -56,7 +56,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** —
 - **Messages:** sheet title/subtitle/button text all inline `WiomLabels.pick` strings, e.g. "स्पीड टेस्ट विफल"/"Speed test failed" (`:890-909`).
 - **Failure and status screens; polling:** closeStep failure keeps the sheet up in FAILED state (retry or submit-anyway); no separate error screen.
-- **Ends as:** action: Technician app: run the speed test
+- **Ends as:** action: Technician's app: run the speed test
 
 ### Interface: Technician app — Install wizard: ISP Recharge Info audio (S30)
 - **Reached from:** —
@@ -65,7 +65,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** —
 - **Messages:** "The connection can use the internet for the next {days} days", "After that, the connection recharges whenever they want" (`:1037-1052`) — states a system fact (free-days window) but is not sourced from the server in this screen; `sdAmount`/`freeInternetForDays` are passed in as params, source not in this file.
 - **Failure and status screens; polling:** —
-- **Ends as:** action: Technician app: show the recharge information
+- **Ends as:** action: Technician's app: show the recharge information
 
 ### Interface: Technician app — Install wizard: Happy Code hand-off (S31)
 - **Reached from:** —
@@ -74,7 +74,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** —
 - **Messages:** —
 - **Failure and status screens; polling:** —
-- **Ends as:** action: Technician app: enter the Handshake code
+- **Ends as:** action: Technician's app: enter the Handshake code
 
 ### Interface: Technician app — Install wizard: Happy Code OTP entry (S32)
 - **Reached from:** —
@@ -83,7 +83,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** —
 - **Messages:** title "इंस्टॉलेशन पूरा करने के लिए हैप्पी कोड डालें"/"Enter the Happy Code to complete the installation" (`:1184-1189`); error toast key `otp.error.verification_failed`; hint pill "कस्टमर से उनकी ऐप में आए हैप्पी कोड को मांगे"/"Ask the connection for the Happy Code in their app" (`:1286-1292`).
 - **Failure and status screens; polling:** inline error text under the OTP boxes while `vm.toastMessage` is set, cleared on next keystroke; no retry limit visible in this file.
-- **Ends as:** action: Technician app: enter the Handshake code
+- **Ends as:** action: Technician's app: enter the Handshake code
 
 ### Interface: Technician app — Install wizard: Rate Customer (S33)
 - **Reached from:** —
@@ -93,7 +93,25 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Messages:** —
 - **Failure and status screens; polling:** —
 - **Reader note:** Conflict worth flagging to the author: the file header comment above these screens says *"(S33 Lottery removed per user directive — S32 exits wizard.)"* (`FinalStepScreens.kt:100`), but the code that follows still fully implements S33 as `RateCustomerScreen`, and `InstallationScreen.kt`'s `flowOrder` still lists `"s33"` as the last step (`InstallationScreen.kt:36,42`). The comment and the shipped code disagree on whether the wizard ends at S32 or S33. Conflict: the file header comment above these screens says *"(S33 Lottery removed per user directive — S32 exits wizard.)"* (`FinalStepScreens.kt:100`), but the code that follows still fully implements S33 as `RateCustomerScreen`, and `InstallationScreen.kt`'s `flowOrder` still lists `"s33"` as the last step (`InstallationScreen.kt:36,42`). The comment and the shipped code disagree on whether the wizard ends at S32 or S33.
-- **Ends as:** action: Technician app: rate the customer
+- **Ends as:** action: Technician's app: rate the customer
+
+### Interface: Technician's app — Home task feed — added 2026-10-10 (fix pass 1)
+- **Reached from:** app start.
+- **Shows, and what decides it:** the CSP gateway's feed for this person (`feature/home/.../TaskFeedRepository.kt:20-35`), one card per task with type, locality, reason line and a timer colour from the gateway (`TaskCard.kt:100-225`).
+- **Actions: button → handler → call:** tap a card → the install drilldown above.
+- **Defaults and ranges:** none
+- **Messages:** gateway reason lines.
+- **Failure and status screens; polling:** refresh on open.
+- **Ends as:** action: Technician's app: open a named install
+
+### Interface: Technician's app — pushes: push-provider notifications and the full-screen overlay — added 2026-10-10 (fix pass 1)
+- **Reached from:** a push (`app/src/main/java/com/wiom/technician/TechnicianFirebaseMessagingService.kt:106-160`).
+- **Shows, and what decides it:** a push-provider push (for example the Technician-assigned or install-day events) is drawn as a plain notification (`:106-122`). Only a message with `jsData = rohit_new_install` opens the full-screen overlay with an assignment card and a due-date line "Today (14 Apr)" or "Tomorrow" (`fpn/FpnPayload.kt:15-100`; `fpn/FpnOverlayContent.kt`); its only sender in the snapshot is the older installation service (`installation/I2E1-WEB/Tasks/Services/Impl/LeadAllocationService.cs`, grep).
+- **Actions: button → handler → call:** tap or the overlay's button opens the app on the task (`MainActivity.kt:205-258`).
+- **Defaults and ranges:** none
+- **Messages:** campaign words (outside the code) or the overlay's payload.
+- **Failure and status screens; polling:** a logged-out Technician's pushes are dropped (`TechnicianFirebaseMessagingService.kt:88-104`).
+- **Ends as:** action: Technician's app: open a named install
 
 ## Not this workflow
 
