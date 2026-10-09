@@ -45,10 +45,10 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 |---|---|---|---|---|
 | 0 Set up | done | — | this file; `TERMINOLOGY-REVIEW.md`; draft PR #69 (base `context/three-workflows`) | ff99f06 |
 | 1a Digests | done | `tools/digest.py` | `diagnosis/agents.tsv` (140 agents, 79 from the run), `digests/` | (this commit) |
-| 1b Lead table | folded into 1c: each analyst's report opens with its folder's lead table; the orchestrator merges them into `leads.tsv` | orchestrator | `diagnosis/leads.tsv` | |
-| 1c Analysts (booking, recharge, service, harness) | running | booking aabb35869f5995ede, recharge adc7c9e1e8b35c64c, service a01d40df137764008, harness a4fcfc06da520e306 (prompts `prompts/analyst-*.md`) | `diagnosis/<slug>.md`, `harness.md` | |
-| 1d Synthesis | pending | orchestrator | `DIAGNOSIS.md`, `PROPOSAL.md` | |
-| 1e Challenge | pending | | `PROPOSAL.md` "Challenged" | |
+| 1b Lead table | done (merged from the folder analysts' tables) | orchestrator | `diagnosis/leads.tsv` (57 leads) | (this commit) |
+| 1c Analysts (booking, recharge, service, harness) | done | booking aabb35869f5995ede, recharge adc7c9e1e8b35c64c, service a01d40df137764008, harness a4fcfc06da520e306 (prompts `prompts/analyst-*.md`) | `diagnosis/<slug>.md`, `harness.md` | |
+| 1d Synthesis | done | orchestrator | `DIAGNOSIS.md`, `PROPOSAL.md` | (this commit) |
+| 1e Challenge | running | aec154e3f83ae8ff8 (prompt `prompts/challenger.md`) | `diagnosis/CHALLENGE.md`, then a "Challenged" section in `PROPOSAL.md` | |
 | 2 Owner checkpoint | pending | owner | | |
 | 3 Skill changes | pending | orchestrator | skill files; `skill-improvements` S12+ | |
 | 4 booking-to-install rerun | pending | | | |
@@ -59,6 +59,8 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 
 | When | Event |
 |---|---|
+| 2026-10-09 | 1d: `DIAGNOSIS.md` and `PROPOSAL.md` written. 1e: challenger launched. |
+| 2026-10-09 | 1c done. Orchestrator re-checked four key claims (refused spawns; false "read the cited code" replies; failed-swap screen parked in builder notes; grader claim copied in `341915f`): all held. 57 leads: U 18, E 13, A 13, R 6, S 4, F 3, T 0. Main surprise: 5 of the recharge author's 8 helpers were refused by the 20-agent limit, silently. |
 | 2026-10-09 | 1c: four Opus analysts launched (booking, recharge, service, harness); no helpers allowed. |
 | 2026-10-09 | 1a: digests built. Early signals: the authors' contexts reached 733k–911k tokens; each author ran 7–8 helper agents (some spawned their own); authors read 10–27 files with the Read tool, mostly working through bash and helpers. The run used the skill at `ee14b87` (S1–S11 came after). |
 | 2026-10-09 | Phase 0 done: terminology review list, scope rulings recorded, draft PR #69. |
@@ -66,7 +68,6 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 
 ## Next action
 
-Phase 1c: wait for the four analysts. On each reply: check its report exists and has the lead table; commit. If
-interrupted, relaunch any analyst whose report is missing or unfinished, with the pointer prompt: "Read
-`<run>/prompts/analyst-common.md`, then do the task in `<run>/prompts/analyst-<subject>.md`." Then 1b (merge lead
-tables into `leads.tsv`) and 1d synthesis.
+Phase 1e: wait for the challenger (`diagnosis/CHALLENGE.md`). Fold its points into `PROPOSAL.md` (a "Challenged"
+section and any revised rows). Then phase 2: present the diagnosis and the proposal to the owner and stop until they
+approve or edit. If interrupted: relaunch the challenger with "Read `<run>/prompts/challenger.md` and follow it."
