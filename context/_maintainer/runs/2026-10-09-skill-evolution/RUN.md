@@ -54,7 +54,7 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 | 2 Owner checkpoint | done: proposal approved; Sonnet pointer rows; booking split in two | owner | rulings table | (this commit) |
 | 3 Skill changes | done: S12–S35 applied; consistency review (29 leads) fixed as S36 | orchestrator; reviewer aa76b1f24bd87680f | `skill-improvements.md`, `skill-review.md` | ccef98d, 304fa6a, d991fe1 |
 | 4.1 Interface inventory | booking done (8 files, 101 rows; 3 follow-up readers); recharge waiting on its customer-app reader (7 of 8 files, 44 rows); service control done | 20 Sonnet readers so far | `<folder>/_maintainer/interfaces/*.md`; `interfaces/control-service/` (comparison running) | 957dd0d, 18f74e2 |
-| 4 booking-fee-to-address (split from booking-to-install) | AUTHORING (split) | aec9e380523edbf49 | `prompts/author-booking-fee-to-address.md` | |
+| 4 booking-fee-to-address (split from booking-to-install) | AUTHORED (lint 0; ISS-69 confirmed in code); CHECKING | author aec9e380523edbf49 | `leads/booking-fee-to-address-checker.md` | (this commit) |
 | 4 address-to-install (split from booking-to-install) | AUTHORING (split) | a66ec9cf98d23b524 | `prompts/author-address-to-install.md` | |
 | 4 recharge-to-isp-renewal rerun | AUTHORED (lint 0, scope clean; spot-checks held); CHECKING | author a71dc010f7f7ba9f0; checker a8286cdbd02ef9e82 | `leads/recharge-to-isp-renewal-checker.md` | 3e2cb32 |
 | 5 Review | pending | | | |
