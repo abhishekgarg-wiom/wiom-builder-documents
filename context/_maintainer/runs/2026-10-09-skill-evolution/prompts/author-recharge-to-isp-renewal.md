@@ -157,3 +157,20 @@ Leave no helper agents running when you reply.
 What you wrote or changed (brief, per file), the final lint line, the doubts you resolved and those
 left UNKNOWN, every helper spawn that was refused or failed, and every code defect you found that changes a design.
 Say "I read the code for X" only where you did.
+
+## Run notes (2026-10-10)
+- Your inventory (`_maintainer/interfaces/`, 9 files, about 70 rows) was written by readers in mixed layouts. Keep
+  each row's content; you may rewrite a row in the layout of `prompts/interface-reader.md` ("Row layout") as you
+  fill its **Ends as**. The old folder had no inventory: every row is new to you.
+- "Not read" items to open yourself and add rows for if they are this workflow's: `RechargeOptionsScreen` (the J4R
+  select-and-PATCH screen, customer app), `ProofValidator` (CSP app gallery validation), `IspRechargeAudioScreen`
+  (CSP app wizard S15, reported dead by one reader), and the customer app chat's recharge prompts beyond the cited
+  lines.
+- Readers' findings to re-derive (leads, not facts): `renewal_flow_type` (server field, default STANDARD_FLOW) switches
+  the CSP between the manual ISP renewal list and the automated flow; Wiom Hub's ISP Renewal Tracking and ISP
+  Recharge Proof pages are built but their menu entries and routes are commented out; Wiom Hub's "Pass to Admin" on
+  the ISP verification review has no permission check; `BillSummaryViewModel.shouldShowHighRiskWarning()` is
+  hard-coded false; `RechargeAutomationProgressScreen` is orphaned (the live one is `RechargeAutomationInProgressScreen`).
+- The booking folder is being split now into `booking-fee-to-address` and `address-to-install` (being written in
+  parallel; read `booking-to-install/` for the old picture). Name the new folders in your §8 hand-offs: the first plan
+  and the install verification come from `address-to-install`.
