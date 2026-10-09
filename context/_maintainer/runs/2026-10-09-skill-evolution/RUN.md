@@ -46,7 +46,7 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 | 0 Set up | done | — | this file; `TERMINOLOGY-REVIEW.md`; draft PR #69 (base `context/three-workflows`) | ff99f06 |
 | 1a Digests | done | `tools/digest.py` | `diagnosis/agents.tsv` (140 agents, 79 from the run), `digests/` | (this commit) |
 | 1b Lead table | folded into 1c: each analyst's report opens with its folder's lead table; the orchestrator merges them into `leads.tsv` | orchestrator | `diagnosis/leads.tsv` | |
-| 1c Analysts (booking, recharge, service, harness) | running | prompts `prompts/analyst-*.md` | `diagnosis/<slug>.md`, `harness.md` | |
+| 1c Analysts (booking, recharge, service, harness) | running | booking aabb35869f5995ede, recharge adc7c9e1e8b35c64c, service a01d40df137764008, harness a4fcfc06da520e306 (prompts `prompts/analyst-*.md`) | `diagnosis/<slug>.md`, `harness.md` | |
 | 1d Synthesis | pending | orchestrator | `DIAGNOSIS.md`, `PROPOSAL.md` | |
 | 1e Challenge | pending | | `PROPOSAL.md` "Challenged" | |
 | 2 Owner checkpoint | pending | owner | | |
