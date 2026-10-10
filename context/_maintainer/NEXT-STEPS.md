@@ -5,6 +5,9 @@ Status: DRAFT for the owner · Written 2026-10-06, updated 2026-10-09 · Not pub
 What a solving agent still needs beyond what exists today, and how we recommend building each piece. It replaces
 the forward steps of the archived workflow-context plan.
 
+**The concrete backlog** (owner reviews, folder fixes, production checks, engineering hand-offs) is in
+`OPEN-ITEMS.md`; this file is the longer-term plan.
+
 **Contents:** [Where we are](#where-we-are) · [The list](#the-list) · [Recommended order](#recommended-order) ·
 [1. Close out netbox-recovery](#1-close-out-netbox-recovery) · [2. The solving agent](#2-the-solving-agent) ·
 [3. Restore-flow pilot](#3-restore-flow-pilot) · [4. More workflow folders](#4-more-workflow-folders) ·
