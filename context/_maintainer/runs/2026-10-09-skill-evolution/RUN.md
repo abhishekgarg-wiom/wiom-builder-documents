@@ -59,13 +59,14 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 | 4 recharge-to-isp-renewal rerun | CHECKED 0/1/10; FIXED (pass 1, lint 0; 9 fixed, 2 to owner) | author a71dc010f7f7ba9f0; checker a8286cdbd02ef9e82 | `leads/recharge-to-isp-renewal-checker.md` | 3e2cb32 |
 | 4.4 Cross-folder check | done: 0/2/31; all fixed (recharge ISS-69 Critical; NBREC-196 and RECHARGE-39 aligned to Critical); booking-to-install retired; index, registry (S45, S47), INDEX and guide updated | checker a411e459be89efbff | `leads/cross-folder-checker.md` | d3cdaeb |
 | 4.5 Round 1 (three folders) | done: booking-fee-to-address 0/0/2, address-to-install 0/1/6, recharge 0/0/3: all passed, under both rubrics; not fixed (stop for review) | graders a4f5955b671a3b519, ac6364a824dd722e9, a15b93a278a508c00 | `rounds/<slug>/r1-grade.md` | f61af7d |
-| 6 Fix pass and round 2 (owner, 2026-10-10) | running: round-1 leads plus owner answers R1–R10; then round 2 | | `rounds/<slug>/r2-*.md` | |
+| 6 Fix pass and round 2 (owner, 2026-10-10) | fix pass 2 done for all three (lint 0; address-to-install's commit is cc4b7ad, together with the round 2 problems); solvers running, siblings frozen at cc4b7ad (re-extract with git archive if lost) | | `rounds/<slug>/r2-*.md` | |
 | 5 Review | done: `RESULT.md`; provenance for the three folders; index statuses; NEXT-STEPS; skill lesson S39 | orchestrator | `RESULT.md` | (this commit) |
 
 ## Event log (newest first)
 
 | When | Event |
 |---|---|
+| 2026-10-10 | Fix pass 2 done for all three folders (round 1 leads and owner answers); the address-to-install major re-read on both sides by the orchestrator. Round 2: problems written (address-to-install P1 re-asks r1 P2); siblings frozen at cc4b7ad; solvers launched. |
 | 2026-10-10 | Owner answered R1–R10 (R8 traced in code first: the run records only; Collect sends the ordinary claim; ruled not a defect). Owner: go for the fix pass and round 2. Backlog consolidated in `context/_maintainer/OPEN-ITEMS.md`. |
 | 2026-10-10 | Round 1 graded: all three folders passed (0/0/2, 0/1/6, 0/0/3), also under the 2026-10-08 rubric. Phase 5 review written (`RESULT.md`). Run stops here for the owner. |
 | 2026-10-10 | Cross-folder check 0/2/31 (first run's was 0/10/18); both majors confirmed in code and fixed; all five folders lint 0. booking-to-install retired. Round 1: problems written (Sonnet), solvers launched with siblings frozen at d3cdaeb. |
