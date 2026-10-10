@@ -115,7 +115,8 @@ Business branches:
   ([02-lifecycles.md](../02-lifecycles.md#recharge-offer)); negative values reach customers who still have days; two
   live recharge offers cannot share audience days. Automatic rewards turn into a free plan at once; manual
   ones wait in My Rewards.
-- **Refunds:** amount = paid amount ÷ the plan's days × the days refunded; dates inside the plan; payments no older
+- **Refunds:** amount = paid amount ÷ the plan's days × the days refunded; dates anywhere inside the plan, past
+  days included, up to the whole plan (no check against today); payments no older
   than six months; one open request per payment. The refund status moves to success only when someone lists the
   queue.
 - **Money:** the customer pays Wiom through the legacy payment service. No CSP money moves on a customer recharge in

@@ -354,6 +354,13 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Effect:** the CSP and the Wiom Ops team read the wrong reason or amount.
 - **Risk to a solution:** note it; take the reason and amount from the server.
 
+### ISS-RECHARGE-70 · A refund can cover days already used, and Wiom Hub labels the refunded days as days used · Medium
+- **Status:** confirmed · **Step:** 02
+- **Symptom:** The Wiom CX team can refund a plan's used days in full; the request page shows "Days Consumed" and "Days Remaining" as if they were usage.
+- **Cause:** the customer backend accepts any range inside the plan's dates up to the whole plan (its cap from today is commented out); it stores the plan's days less the refunded days as consumed and the refunded days as remaining; neither dialog sets a minimum date.
+- **Effect:** refunds for service already delivered, decided on numbers that read as usage; the refunded days stay live (ISS-RECHARGE-44).
+- **Risk to a solution:** a refund rule must count days against today and must not show these fields as usage.
+
 ### ISS-RECHARGE-21 · A paid recharge can be lost between the customer backend and the CSP platform · Medium
 - **Status:** confirmed · **Step:** 04
 - **Symptom:** The bridge service drops a recharge on any client error and retries a server error only a few times, with no dead-letter queue.

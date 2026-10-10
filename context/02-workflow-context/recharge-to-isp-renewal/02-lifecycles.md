@@ -609,15 +609,17 @@ ACTION_REQUIRED with ISP renewal payout claim: DISBURSED (the credit landed befo
 
 One attempt by recharge automation to renew the ISP plan on the CSP's ISP portal, using the portal login the CSP
 saved. Its sub-status (wallet balance too low, customer not found, subscriber inactive, plan choice needed, login
-failed and about 25 more) is a reason, not a state.
+failed and about 25 more) is a reason, not a state. The status a reason lands in depends on the portal family: one
+family records a low ISP wallet balance as SYSTEM_ACTION_REQUIRED, the others as PARTNER_ACTION_REQUIRED. TAS and the
+CSP app read only the sub-status, so both show the CSP the low-balance screen.
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
 | PROCESSING | Running | No | 7 |
 | SUCCESS | Reported as done: the ISP plan was renewed; or its portal expiry already reached the customer entitlement end (no renewal needed); or, on a portal that matches no known family, nothing was renewed ("renewal skipped due to error") | Yes | 7 |
 | FAILED | Failed | Yes | 7 |
-| PARTNER_ACTION_REQUIRED | The CSP must act (balance, login, portal details) | Yes | 7 |
-| SYSTEM_ACTION_REQUIRED | Wiom must act (page changed, browser or network error) | Yes | 7 |
+| PARTNER_ACTION_REQUIRED | Meant for the CSP to act (balance, login, portal details) | Yes | 7 |
+| SYSTEM_ACTION_REQUIRED | Meant for Wiom to act (page changed, browser or network error); one portal family also writes it for a low ISP wallet balance | Yes | 7 |
 | IN_PROGRESS | Defined; no executor writes it | No | none |
 | PROCESSED | Defined; no executor writes it | No | none |
 | SYSTEM_RECOVERY | Defined; no executor writes it | No | none |

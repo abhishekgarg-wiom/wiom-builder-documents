@@ -391,3 +391,9 @@ below were opened by the author unless marked "(notes)".
 - Negative audience windows (P1-L2): `customer-offer-service/.../application/OfferVisibilityServiceImpl.java:104-134`; `.../domain/service/PublishGuard.java:41-58`; `wiom-hub/src/containers/offer-engine/CreateOfferDialog.tsx:125-126,219-231`.
 - Stored portal evidence (P3-L1): `csp-recharge-automation-service/.../service/RenewalExecutionPersistenceService.java:97-130`; table `.../db/migration/V1__create_renewal_execution_tables.sql:10-30`; bypass responses carry no reading `.../service/RenewalOrchestrationService.java:208-252`; TAS keeps the run on the task `csp-tas-service/.../recharge/application/impl/RenewalCallbackServiceImpl.java:30-46`.
 - Owner rulings 2026-10-10 applied: R8 (ISS-68 withdrawn; payout per window covered, step 7 §3), R9 (ISS-57 High), R10 (ISS-44 High), R2 (Wiom Ops team works Enable CSPs and Dominance Opt-In), R6 (install-day first-plan refund is address-to-install's), R1 (Install verification kept).
+
+## Fix pass 3 (2026-10-10)
+
+- Restore notice: `csp-gateway-service/.../restore/service/IssueTypeLabels.java:29-41`, `RestoreFacadeService.java:180-186`; CSP app `core/model/.../TaskDetail.kt:117-119`, `RestoreDrilldownContent.kt:244-258`, label `notice.plan_inactive`; no such field in `Technician-App` (search).
+- Low balance by family: `csp-recharge-automation-service/.../executor/weebo/v1/WeeboV1RenewalExecutor.java:134-147,282-292`; app mapping by sub-status `RechargeAutomationInProgressScreen.kt:186-195`.
+- Refund reasons and dates: `wiom-hub/src/containers/cx-module/refund-requests/helper.ts:1-9`; `customer-java/.../PlanRefundService.java:296-305,653-682`; `RefundRequestDetail.tsx:227-228`.

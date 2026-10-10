@@ -111,7 +111,8 @@ Actions, automation flow:
 
 Business branches:
 
-- **Low ISP wallet balance or no plan selected** → Portal run: PROCESSING → PARTNER_ACTION_REQUIRED; ISP renewal payout
+- **Low ISP wallet balance or no plan selected** → Portal run: PROCESSING → PARTNER_ACTION_REQUIRED (one portal family
+  writes SYSTEM_ACTION_REQUIRED for a low balance; the screen follows the sub-status either way); ISP renewal payout
   claim: IN_PROGRESS → FAILED. The CSP tops up or picks a plan on the portal and ticks, which starts a new run.
 - **Subscriber suspended on the portal** → the CSP can retry, allowing an inactive subscriber.
 - **Customer not found on the portal** → "Change portal" returns to the list, but the failed row only shows the error
