@@ -1,6 +1,6 @@
 """Fill this run's test-round prompts (round 5 of the earlier numbering is not used; this run's round is "r1").
 
-Usage:  python3 tools/fill_round.py <role> <slug> <siblings-path-or-none> <siblings-sha-or-none>
+Usage:  python3 tools/fill_round.py <role> <slug> <siblings-path-or-none> <siblings-sha-or-none> [round]
   role: problem-author | solver | grader
 Writes prompts/<role>-<slug>-r1.md and prints its path. Safe to re-run.
 """
@@ -32,6 +32,17 @@ PROFILE_SLUGS = {
     'recharge-to-isp-renewal': 'renewal-recharge-habit (and welcome-internet-first-recharge, recharge-automation, '
         'recharge-batch-claim)',
 }
+MIX2 = {
+    'booking-fee-to-address': "N1 a customer who wants to change something about their booking (the place or the day) "
+        "after paying; N2 a Wiom CX team member on a call about a booking made weeks ago; N3 a customer whose booking "
+        "is passed on to the partner side, a problem that crosses into the install workflow.",
+    'address-to-install': "N1 a Wiom Ops person looking at this week's installs across partners; N2 a customer on "
+        "install day, about the money they pay that day.",
+    'recharge-to-isp-renewal': "N1 a Technician visiting a home whose customer's plan has ended; N2 a CSP Admin (not "
+        "the owner) who handles the month's ISP renewals for the owner; N3 a Wiom CX team member handling a customer "
+        "who wants money back for a plan.",
+}
+COUNT2 = {'booking-fee-to-address': '3', 'address-to-install': '2', 'recharge-to-isp-renewal': '3'}
 MIX = {
     'booking-fee-to-address': "N1 a customer in the days after paying the booking fee, before anyone visits; N2 a Wiom "
         "CX team member handling a customer who wants their money back; N3 a Wiom Ops person looking at the week's "
@@ -62,6 +73,7 @@ GRADER_EXTRA = """
 
 def main():
     role, slug, sib, sha = sys.argv[1:5]
+    rn = sys.argv[5] if len(sys.argv) > 5 else '1'
     rd = f'{RUN}/rounds/{slug}'; os.makedirs(rd, exist_ok=True)
     prior = f'{RUN}/prior-problems-{slug}.txt'
     if not os.path.exists(prior):
@@ -69,24 +81,30 @@ def main():
     sibl = 'no sibling folders' if sib == 'none' else f'`{sib}` (sibling folders extracted at commit {sha})'
     folder = f'{CTX}/02-workflow-context/{slug}'
     rep = {'{{SLUG}}': slug, '{{ONE_LINE_DESCRIPTION}}': DESC[slug], '{{CTX}}': CTX, '{{SKILL}}': SKILL, '{{SRC}}': SRC,
-           '{{FOLDER}}': folder, '{{INVENTORY_PROFILES}}': PROFILES, '{{MIX}}': MIX[slug], '{{COUNT}}': '3',
-           '{{PRIOR_PROBLEMS_FILE}}': prior, '{{PROBLEMS_FILE}}': f'{rd}/r1-problems.md',
-           '{{ANSWERS_FILE}}': f'{rd}/r1-answers.md', '{{SIBLINGS}}': sibl}
-    rep['{{OUT_FILE}}'] = {'problem-author': f'{rd}/r1-new.md', 'solver': rep['{{ANSWERS_FILE}}'],
-                           'grader': f'{rd}/r1-grade.md'}[role]
+           '{{FOLDER}}': folder, '{{INVENTORY_PROFILES}}': PROFILES,
+           '{{MIX}}': MIX[slug] if rn == '1' else MIX2[slug], '{{COUNT}}': '3' if rn == '1' else COUNT2[slug],
+           '{{PRIOR_PROBLEMS_FILE}}': prior, '{{PROBLEMS_FILE}}': f'{rd}/r{rn}-problems.md',
+           '{{ANSWERS_FILE}}': f'{rd}/r{rn}-answers.md', '{{SIBLINGS}}': sibl}
+    rep['{{OUT_FILE}}'] = {'problem-author': f'{rd}/r{rn}-new.md', 'solver': rep['{{ANSWERS_FILE}}'],
+                           'grader': f'{rd}/r{rn}-grade.md'}[role]
     t = open(f'{SKILL}/prompts/{role}.md').read().split('\n---\n', 1)[1]
     t = re.sub(r'<!--.*?-->', '', t, flags=re.S)
     if role == 'problem-author':
         t = t.replace('search "{{SLUG}}" in', f'search "{PROFILE_SLUGS[slug]}" in')
     for a, b in rep.items(): t = t.replace(a, b)
     if role == 'grader':
-        t += GRADER_EXTRA.format(SKILL=SKILL, REPO=REPO, FOLDER=folder)
+        extra = GRADER_EXTRA.format(SKILL=SKILL, REPO=REPO, FOLDER=folder)
+        if rn != '1':   # double grading was for round 1 only; keep the tags
+            extra = re.sub(r'1\. \*\*Grade under both rubrics\.\*\*.*?\n2\. ', '1. ', extra, flags=re.S).replace('\n3. **Tag', '\n2. **Tag')
+            extra += ('3. **Regression:** a problem marked "(regression of r1 P…)" re-asks a round 1 problem whose lead was '
+                      'fixed; say whether the fix held.\n')
+        t += extra
     left = re.findall(r'\{\{\w+\}\}', t); assert not left, left
     t += ('\n\n## Run notes\nRead only what your role allows; edit nothing but your output file; never run a git '
           'command that changes anything; no helper agents. Reply briefly (under 250 words); the detail goes in the '
           'output file.\n')
-    out = f'{RUN}/prompts/{role}-{slug}-r1.md'
-    open(out, 'w').write(f'# {role} prompt: {slug}, round 1 of the 2026-10-09 run\n\n' + t)
+    out = f'{RUN}/prompts/{role}-{slug}-r{rn}.md'
+    open(out, 'w').write(f'# {role} prompt: {slug}, round {rn} of the 2026-10-09 run\n\n' + t)
     print(out)
 
 
