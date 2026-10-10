@@ -8,10 +8,11 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
 
 ## Now (in progress)
 
-- [ ] **Round-1 fix pass** for `booking-fee-to-address`, `address-to-install` and `recharge-to-isp-renewal`: the
-      round's 12 leads (one major) plus the owner's answers R1–R10 (`runs/2026-10-09-skill-evolution/owner-questions.md`).
-- [ ] **Round 2** for the same three folders (regression problem where round 1 failed one; new problems otherwise).
-      Two passing rounds in a row make a folder PASSED.
+- [x] **Round-1 fix pass** for `booking-fee-to-address`, `address-to-install` and `recharge-to-isp-renewal`: the
+      round's 12 leads (one major) plus the owner's answers R1–R10 (2026-10-10).
+- [x] **Round 2** for the same three folders: all passed (0/0/1, 0/0/3 with the regression holding, 0/0/4), so all
+      three are PASSED (2026-10-10).
+- [ ] Fix round 2's eight minor leads (fix pass 3, running).
 - [ ] Record the result: each folder's provenance, `context-index.md` statuses, `RUN.md`, the PR description.
 
 ## Owner reviews
@@ -26,6 +27,10 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
 - [ ] `service-task-to-resolution`: apply the three small gaps the control found
       (`runs/2026-10-09-skill-evolution/interfaces/control-service/COMPARISON.md`: the one-tap gate check and swap
       request; the Resolve failure message after the task left the Technician; swap Help only logs analytics).
+- [ ] `service-task-to-resolution`: on restore tasks whose subtype is "recharge expired", the CSP gateway sends a
+      notice and the CSP app shows "Customer's recharge has expired — visit anyway"; the Technician's app shows none.
+      The folder doesn't carry this rule (found by recharge round 2, `runs/2026-10-09-skill-evolution/rounds/recharge-to-isp-renewal/r2-grade.md`
+      P1-L1; it would be a major lead in this folder).
 - [ ] `service-task-to-resolution` and `netbox-recovery`: build a closed interface inventory (refresh mode, SKILL.md
       step 3b), so every folder meets the evolved skill.
 - [ ] `netbox-recovery`: refresh against the 2026-10-08 snapshot (built from the 2026-10-01 one; only cross-folder
