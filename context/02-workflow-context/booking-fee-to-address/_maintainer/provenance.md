@@ -2,7 +2,7 @@
 
 Only the orchestrator writes this file.
 
-## Run 2026-10-09 to 10 (split from booking-to-install, under the evolved skill) — **round 1 passed**
+## Run 2026-10-09 to 10 (split from booking-to-install, under the evolved skill) — **PASSED (two passing rounds)**
 
 Built in the skill-evolution run; ledger, diagnosis, prompts, leads and the round are in `context/_maintainer/runs/2026-10-09-skill-evolution/` (`RUN.md`,
 `diagnosis/`, `prompts/`, `leads/`, `rounds/booking-fee-to-address/`). The run diagnosed the 2026-10-08 run's agent transcripts,
@@ -35,3 +35,11 @@ Under the rubric a folder is PASSED after two passing rounds in a row; this fold
 was confirmed in code before relay.
 
 **Owner questions:** the run's `owner-questions.md` (R3–R7) and `context/_maintainer/TERMINOLOGY-REVIEW.md` (T27, T28).
+
+### Fix pass 2, round 2 and fix pass 3 (2026-10-10) — **PASSED**
+
+- **Fix pass 2:** round 1's 2 minor leads (cancel reason and time; a refused request's date-breach messages), plus the owner's answers R3, R4 (code governs: the plan-at-booking group's payment is its first plan), R5 (Wiom CX team for the config screens). Lint 0.
+- **Round 2:** three problems (siblings frozen at cc4b7ad): **0 / 0 / 1, passed.** Round 1 was 0 / 0 / 2, so this is the
+  second passing round in a row: the folder is **PASSED** under the rubric.
+- **Fix pass 3:** round 2's leads: the CSP side re-reads the booking's address each time the install detail opens (the folder said it kept the old copy); fixed in fix pass 3. Lint 0. Not re-tested (the folder had already passed).
+

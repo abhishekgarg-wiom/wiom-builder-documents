@@ -59,3 +59,21 @@ context.
 2. The questions in `owner-questions.md` (R1–R10) and the terminology list (`context/_maintainer/TERMINOLOGY-REVIEW.md`,
    new T27, T28).
 3. Merge order: PR #68 (the three-folder run), then this run's PR #69, which is stacked on it.
+
+## Round 2 (2026-10-10, owner: "fix pass and second round")
+
+Fix pass 2 applied round 1's leads and the owner's answers R1–R10; round 2 then tested all three folders, with
+siblings frozen at cc4b7ad and graded under the current rubric.
+
+| Folder | Round 1 | Round 2 | Status |
+|---|---|---|---|
+| `booking-fee-to-address` | 0 / 0 / 2 | 0 / 0 / 1 | **PASSED** |
+| `address-to-install` | 0 / 1 / 6 | 0 / 0 / 3 (P1 re-asked round 1's failing problem; the fix held) | **PASSED** |
+| `recharge-to-isp-renewal` | 0 / 0 / 3 | 0 / 0 / 4 | **PASSED** |
+
+Round 2's eight minor leads were fixed in fix pass 3 (lint 0). One of them belongs to `service-task-to-resolution`
+(the recharge-expired restore notice); it is in `context/_maintainer/OPEN-ITEMS.md`.
+
+Every round-2 lead was "precedent missed" or a detail the design survives; none was an interface missing from the
+inventory as a whole. One sat on an interface another folder owns (the install detail's address), which the
+inventory of the folder under test didn't list (`absent`), a seam rather than a missed screen.

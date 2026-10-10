@@ -50,7 +50,7 @@ Q20 in the run's `owner-questions.md`.
 
 **Cross-folder check (2026-10-09):** 0 critical / 2 major / 3 minor for this folder; all fixed; not re-tested.
 
-## Run 2026-10-09 to 10 (revise under the evolved skill) — **round 1 passed**
+## Run 2026-10-09 to 10 (revise under the evolved skill) — **PASSED (two passing rounds)**
 
 The skill-evolution run (`context/_maintainer/runs/2026-10-09-skill-evolution/`) diagnosed the 2026-10-08 run's agent
 transcripts: 5 of this folder's author's 8 helpers had been refused by the session's 20-agent limit, and 11 of its 19
@@ -73,3 +73,11 @@ cross-folder check and fix pass; one round (siblings frozen at d3cdaeb; graded u
 Under the rubric a folder is PASSED after two passing rounds in a row; this folder has one.
 
 **Owner questions:** R1, R2, R3, R6, R8–R10 in the run's `owner-questions.md`.
+
+### Fix pass 2, round 2 and fix pass 3 (2026-10-10) — **PASSED**
+
+- **Fix pass 2:** round 1's 3 minor leads, plus the owner's answers R1, R2 (Wiom Ops team), R6, R8 (ISS-68 withdrawn: payout per window covered), R9 and R10 (ISS-57 and 44 rated High). Lint 0.
+- **Round 2:** three problems (siblings frozen at cc4b7ad): **0 / 0 / 4, passed.** Round 1 was 0 / 0 / 3, so this is the
+  second passing round in a row: the folder is **PASSED** under the rubric.
+- **Fix pass 3:** round 2's leads: the recharge-expired restore notice (belongs to service-task-to-resolution; logged in OPEN-ITEMS); a portal family's low-balance status; refund reasons saved only as remarks; refund dates can cover used days (ISS-RECHARGE-70); all fixed in fix pass 3. Lint 0. Not re-tested (the folder had already passed).
+

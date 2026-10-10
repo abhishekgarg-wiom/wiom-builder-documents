@@ -12,12 +12,12 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
       round's 12 leads (one major) plus the owner's answers R1–R10 (2026-10-10).
 - [x] **Round 2** for the same three folders: all passed (0/0/1, 0/0/3 with the regression holding, 0/0/4), so all
       three are PASSED (2026-10-10).
-- [ ] Fix round 2's eight minor leads (fix pass 3, running).
-- [ ] Record the result: each folder's provenance, `context-index.md` statuses, `RUN.md`, the PR description.
+- [x] Fix round 2's eight minor leads (fix pass 3, 2026-10-10).
+- [x] Record the result: each folder's provenance, `context-index.md` statuses, `RUN.md`, the PR description (2026-10-10).
 
 ## Owner reviews
 
-- [ ] **Terminology review** T1–T28: `context/_maintainer/TERMINOLOGY-REVIEW.md`. After the review, apply each ruling to
+- [ ] **Terminology review** T1–T29: `context/_maintainer/TERMINOLOGY-REVIEW.md`. After the review, apply each ruling to
       the file in its "Lands in" column (global Operational or System Terminology, or a folder's terminology file),
       then align the folders. It already covers the global-context items G1–G8 of the 2026-10-08 run.
 - [ ] **Merge** PR #68 (three-folder run), then PR #69 (skill evolution; stacked on #68).

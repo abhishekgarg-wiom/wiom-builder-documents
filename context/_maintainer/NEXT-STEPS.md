@@ -122,10 +122,10 @@ faster to stand up, but it duplicates the chain's method and its reviewers.
 diagnosed the agents' transcripts (65% of failing leads were in code an agent had read; 5 of one author's helpers were
 silently refused by the 20-agent limit), changed the skill (S12–S39: closed interface inventory, wiring and
 state-space rules, pointer notes, agent budget, a test that measures the folder), split booking-to-install into
-`booking-fee-to-address` and `address-to-install`, revised recharge, and ran one round: **all three passed** (0/0/2,
-0/1/6, 0/0/3), also under the old rubric.
+`booking-fee-to-address` and `address-to-install`, revised recharge, and ran two rounds: **all three are PASSED**
+(round 1: 0/0/2, 0/1/6, 0/0/3; round 2: 0/0/1, 0/0/3, 0/0/4).
 
-**Still to do:** fix round 1's leads and run a second round (PASSED needs two in a row); the service folder's three
+**Still to do** (tracked in `OPEN-ITEMS.md`): the service folder's three
 small gaps from the control (`interfaces/control-service/COMPARISON.md`); give `service-task-to-resolution` and
 `netbox-recovery` an interface inventory (refresh mode); owner questions R1–R10 in that run's `owner-questions.md`;
 terminology in `TERMINOLOGY-REVIEW.md`.

@@ -59,13 +59,14 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 | 4 recharge-to-isp-renewal rerun | CHECKED 0/1/10; FIXED (pass 1, lint 0; 9 fixed, 2 to owner) | author a71dc010f7f7ba9f0; checker a8286cdbd02ef9e82 | `leads/recharge-to-isp-renewal-checker.md` | 3e2cb32 |
 | 4.4 Cross-folder check | done: 0/2/31; all fixed (recharge ISS-69 Critical; NBREC-196 and RECHARGE-39 aligned to Critical); booking-to-install retired; index, registry (S45, S47), INDEX and guide updated | checker a411e459be89efbff | `leads/cross-folder-checker.md` | d3cdaeb |
 | 4.5 Round 1 (three folders) | done: booking-fee-to-address 0/0/2, address-to-install 0/1/6, recharge 0/0/3: all passed, under both rubrics; not fixed (stop for review) | graders a4f5955b671a3b519, ac6364a824dd722e9, a15b93a278a508c00 | `rounds/<slug>/r1-grade.md` | f61af7d |
-| 6 Fix pass and round 2 (owner, 2026-10-10) | fix pass 2 done for all three (lint 0; address-to-install's commit is cc4b7ad, together with the round 2 problems); solvers running, siblings frozen at cc4b7ad (re-extract with git archive if lost) | | `rounds/<slug>/r2-*.md` | |
+| 6 Fix pass and round 2 (owner, 2026-10-10) | done: fix pass 2; round 2 0/0/1, 0/0/3 (regression held), 0/0/4; all three PASSED; fix pass 3 for round 2's minors (lint 0) | | `rounds/<slug>/r2-*.md`; `RESULT.md` "Round 2" | (this commit) |
 | 5 Review | done: `RESULT.md`; provenance for the three folders; index statuses; NEXT-STEPS; skill lesson S39 | orchestrator | `RESULT.md` | (this commit) |
 
 ## Event log (newest first)
 
 | When | Event |
 |---|---|
+| 2026-10-10 | Round 2 passed for all three folders; all three PASSED (two passing rounds in a row). Fix pass 3 fixed round 2's eight minors. Provenance, index, RESULT, OPEN-ITEMS updated. |
 | 2026-10-10 | Fix pass 2 done for all three folders (round 1 leads and owner answers); the address-to-install major re-read on both sides by the orchestrator. Round 2: problems written (address-to-install P1 re-asks r1 P2); siblings frozen at cc4b7ad; solvers launched. |
 | 2026-10-10 | Owner answered R1–R10 (R8 traced in code first: the run records only; Collect sends the ordinary claim; ruled not a defect). Owner: go for the fix pass and round 2. Backlog consolidated in `context/_maintainer/OPEN-ITEMS.md`. |
 | 2026-10-10 | Round 1 graded: all three folders passed (0/0/2, 0/1/6, 0/0/3), also under the 2026-10-08 rubric. Phase 5 review written (`RESULT.md`). Run stops here for the owner. |
@@ -87,9 +88,5 @@ plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/
 
 ## Next action
 
-Phase 6: (a) fix pass per folder, resuming its author (recharge a71dc010f7f7ba9f0, booking-fee-to-address
-aec9e380523edbf49, address-to-install a7845cb966e115dda) with `prompts/fix2-<slug>.md` (round-1 grade leads + owner
-answers); orchestrator re-reads both sides of every changed major claim; lint 0; commit. (b) Round 2: problems
-(address-to-install re-asks r1 P2 word for word plus two new; the others three new), siblings frozen at the post-fix
-commit, solver, grader (current rubric; leads tagged by inventory status and root cause). (c) Record: provenance,
-index, OPEN-ITEMS, PR. Backlog beyond this run: `context/_maintainer/OPEN-ITEMS.md`.
+**Run complete.** Waiting on the owner for the items in `context/_maintainer/OPEN-ITEMS.md` (terminology review
+T1–T29, merging PR #68 then #69, the service and netbox follow-ups, production checks, the engineering hand-off).
