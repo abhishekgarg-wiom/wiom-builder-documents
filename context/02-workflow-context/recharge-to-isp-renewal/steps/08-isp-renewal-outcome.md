@@ -139,9 +139,6 @@ Business branches:
 
 ## 6. Design hazards
 
-- ISS-RECHARGE-57 · Wiom Hub's ISP renewal history panel shows the claim window and the payout claim field as if an
-  ISP renewal happened · must not settle a refund or a CSP deduction on it; use the confirmation records and the
-  network diagnostics usage instead.
 - ISS-RECHARGE-67 · one payout credit marks every task of the connection DISBURSED, including tasks nobody claimed · must not use the field as the record of which ISP renewal was paid.
 - ISS-RECHARGE-48 · every payout credit pays in full and clears the CSP's correction debt by as much · must not rely on
   corrections to recover wrong payouts.

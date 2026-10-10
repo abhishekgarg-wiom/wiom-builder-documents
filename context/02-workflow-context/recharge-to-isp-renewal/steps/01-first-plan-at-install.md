@@ -181,9 +181,9 @@ Business branches:
 |---|---|---|---|
 | First plan per booking group | booking service code | Engineering | Extra internet days per segment |
 | Install verification switch | on, code default; prod UNKNOWN | Engineering, by config | Proof before the first window, or none |
-| Verification list | Wiom Hub: enable a CSP for verification | Other Wiom staff (team UNKNOWN), in Wiom Hub | Which CSPs must send proof |
+| Verification list | Wiom Hub: enable a CSP for verification | Wiom Ops team | Which CSPs must send proof |
 | Verify all opted-out CSPs | off, code default | Engineering, by config | Proof from CSPs off the list too |
-| Dominance choice and plan code | Wiom Hub: enrol a CSP in dominance | Other Wiom staff (team UNKNOWN), in Wiom Hub | First window 90 or 120 days; install payout rate |
+| Dominance choice and plan code | Wiom Hub: enrol a CSP in dominance | Wiom Ops team | First window 90 or 120 days; install payout rate |
 | First window after proof | 89 or 29 days, code default | Engineering | First window end |
 | Automatic approval | off, code default; prod UNKNOWN | Engineering, by config | Proofs accepted without the Wiom Ops team |
 

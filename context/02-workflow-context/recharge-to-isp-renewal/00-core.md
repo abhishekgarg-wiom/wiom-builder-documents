@@ -37,9 +37,9 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 | [CSP owner](01-actions.md#csp-owner) | CSP app (install card proof, home feed card, ISP renewal list or automation screens, Connections, wallet); pushes | + ISP renewal payout per confirmed ISP renewal, which also counts towards the Bonus; + the install payout once the proof is accepted (earnings); − the ISP plan's cost on its own ISP portal |
 | [Admin](01-actions.md#admin) (Manager Plus, Manager) | CSP app; pushes | None of its own: acts for the owner |
 | [Technician](01-actions.md#technician) | Technician's app, during the install | Nothing in this workflow; tells the customer about the first plan's days |
-| [Wiom Ops team](01-actions.md#wiom-ops-team) | Wiom Hub ISP Verification review queue | Decides the ISP renewal proof, which opens the first window |
+| [Wiom Ops team](01-actions.md#wiom-ops-team) | Wiom Hub ISP Verification: review queue, Enable CSPs, Dominance Opt-In | Decides the ISP renewal proof, which opens the first window; sets which CSPs send proof and which get the pilot plan |
 | [Wiom CX team](01-actions.md#wiom-cx-team) | Wiom Hub customer detail (plan and billing, network diagnostics, chat), Refund Requests | Raises and decides plan refunds; settles refund disputes |
-| [Other Wiom staff (team UNKNOWN)](01-actions.md#other-wiom-staff-team-unknown) | Wiom Hub coupons and plan setting, a CSP's pending ISP renewal tab, Enable CSPs, Dominance Opt-In, offer engine, CSP Customer Migration | Sets the levers: who sends proof, pilot plans, recharge offers, coupons |
+| [Other Wiom staff (team UNKNOWN)](01-actions.md#other-wiom-staff-team-unknown) | Wiom Hub coupons and plan setting, a CSP's pending ISP renewal tab, offer engine, CSP Customer Migration | Sets the levers: recharge offers, coupons, migrations |
 
 ## 3. Systems and interfaces
 
@@ -155,9 +155,10 @@ flowchart TD
 | A proof stuck "being verified", no first window after install, or a reviewer's past decisions | [Wiom Ops team](01-actions.md#wiom-ops-team) | Proof review, Install verification | 1 |
 | A refunded recharge kept its days, the refund never landed, or the refund amount differs from the preview | [Wiom CX team](01-actions.md#wiom-cx-team) | Recharge refund request, Recharge refund payout | 2 |
 | A refund or CSP deduction dispute: did the customer have service, did the CSP renew, in what order (the connection's history) | [Wiom CX team](01-actions.md#wiom-cx-team) | ISP renewal task, Connection | 8, 7, 2 |
-| A recharge offer reached the wrong customers, or which CSPs must send proof | [Other Wiom staff (team UNKNOWN)](01-actions.md#other-wiom-staff-team-unknown) | Recharge offer, Install verification | 2, 1 |
-| A CSP's dominance enrolment, its first window length or pilot rate | [Other Wiom staff (team UNKNOWN)](01-actions.md#other-wiom-staff-team-unknown) | Dominance choice, Prepaid month credit | 1 |
-| A Wiom Hub user's own past changes (offers, coupons, verification list, migrations) | [Other Wiom staff (team UNKNOWN)](01-actions.md#other-wiom-staff-team-unknown) | Recharge offer, Install verification | 2, 1, 6 |
+| A recharge offer reached the wrong customers | [Other Wiom staff (team UNKNOWN)](01-actions.md#other-wiom-staff-team-unknown) | Recharge offer | 2 |
+| Which CSPs must send proof | [Wiom Ops team](01-actions.md#wiom-ops-team) | Install verification | 1 |
+| A CSP's dominance enrolment, its first window length or pilot rate | [Wiom Ops team](01-actions.md#wiom-ops-team) | Dominance choice, Prepaid month credit | 1 |
+| A Wiom Hub user's own past changes (offers, coupons, migrations) | [Other Wiom staff (team UNKNOWN)](01-actions.md#other-wiom-staff-team-unknown) | Recharge offer, ISP renewal task | 2, 6 |
 | An ISP renewal card's urgency never changes, or Customer Access Entitlement OS's copy of the connection disagrees with the connection | [CSP owner](01-actions.md#csp-owner) | ISP renewal task badge, Connection copy | 6, 4 |
 | A proof approved by the photo reading, or the reading missing from the review | [Wiom Ops team](01-actions.md#wiom-ops-team) | Photo reading, Proof review | 1 |
 | Two ISP renewal task lists disagree | [Other Wiom staff (team UNKNOWN)](01-actions.md#other-wiom-staff-team-unknown) | Legacy ISP renewal task, ISP renewal task | 2, 6 |
@@ -234,7 +235,7 @@ booking-to-install) have folders; earnings and the others have none yet.
 
 | Direction | Other workflow | What crosses | Record and owner | Step |
 |---|---|---|---|---|
-| In | address-to-install (`install-task-lifecycle`, `install-execution-wizard`) | The first plan request at the speed test; the Handshake that activates the connection; the install verification request; the install card that shows the proof state; the first recharge chosen and paid during the install on the pay-at-install booking groups | Plan rows (customer backend); Connection (Connection Lifecycle OS); Install verification (recharge automation) | 1 |
+| In | address-to-install (`install-task-lifecycle`, `install-execution-wizard`) | The first plan request at the speed test; the Handshake that activates the connection; the install verification request; the install card that shows the proof state; the first recharge chosen and paid during the install on the pay-at-install booking groups, whose refund address-to-install owns (owner ruling, 2026-10-10); plan refunds after that are this workflow's | Plan rows (customer backend); Connection (Connection Lifecycle OS); Install verification (recharge automation) | 1 |
 | In | booking-fee-to-address (`customer-acquisition-booking`) | The booking group and plan that pick the first plan; a booking offer's reward, redeemed after install; the booking's payment transaction, which grouped bookings' first plan carries, so a plan refund here can refund money a booking cancel there already refunded (ISS-RECHARGE-69, ISS-BOOKING-22) | Booking (booking service); Reward (customer offer service); Recharge refund request (customer backend) | 1, 2 |
 | Out | earnings (no folder; `installation-payout-credit`, `bonus-qualification-window`, `earnings-cycle-payout`, `csp-wallet-withdrawal`) | The install payout's verification and release; each ISP renewal payout credit; prepaid month credits; their count towards the Bonus | Payout entries and Prepaid month credit (Compensation OS); wallet (Payment Settlement OS) | 1, 8 |
 | Out | netbox-recovery (`netbox-recovery`) | The day-15 lapse check starts a pickup; a recharge rescues it; every plan closes the deposit order; a recharge closes the legacy pickup records | Connection; Netbox custody; Customer security deposit order; legacy pickup record | 2, 4, 5 |
@@ -264,5 +265,5 @@ platform reads.
 | The base payout rate, grace window, install verification switch, automatic approval and the review routes' dispatcher token in prod | Payouts, blocks, who must send proof, who can decide one | Parameter Store |
 | Which CSPs are on the automation flow, and who sets it outside the code | Who can use portal automation | CSP gateway data |
 | Whether the legacy first-recharge release and TAS's older release route still pay | Legacy money paths | Legacy incentive and ISP integration service owners |
-| Who holds the Wiom Hub permissions for coupons, the plan setting, Enable CSPs, Dominance Opt-In, offers and migration | Who owns those levers | Wiom Hub permissions |
+| Who holds the Wiom Hub permissions for coupons, the plan setting, offers and migration | Who owns those levers | Wiom Hub permissions |
 | The message texts for reminders, success and offers | What the customer is told | Message templates |

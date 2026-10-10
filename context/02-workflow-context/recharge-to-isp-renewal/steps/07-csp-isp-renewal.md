@@ -126,8 +126,8 @@ Business branches:
 - **A portal run on a closed task** → TAS checks only the payout claim field, so a run can start on a task already
   resolved or cancelled.
 - **ISP plan did not need renewing** (the portal's expiry already reaches the customer entitlement end TAS sends) →
-  the run reports success without paying the ISP; the CSP can collect, and Compensation OS pays the full ISP renewal
-  payout for a window in which nothing was bought (whether that is a wrong payment is an owner question).
+  the run reports success without paying the ISP; the CSP can collect, and Compensation OS pays the ISP renewal
+  payout (section 3).
 - **Older release route** (TAS's commission release, still open on the CSP gateway; the current app does not call
   it) → confirmations go straight to Connection Lifecycle OS and Compensation OS, with no Renewal Validator check.
 - **Claim on a task whose connection ended** → refused, the batch fails.
@@ -141,6 +141,10 @@ Business branches:
   ([Measures and clocks](../02-lifecycles.md#measures-and-clocks)); the start plus 29 days when no end is sent. It does not run from the claim: a claim after the claim window's end writes a window
   already over, which the next expired sweep pauses again (step 8). The Renewal Validator records the period as 30
   days.
+- **Payout per window covered** (owner ruling, 2026-10-10): the ISP renewal payout pays for each window the CSP's ISP
+  plan covers, not for a purchase. A window the CSP's existing ISP plan already covers (a portal run that finds no
+  renewal needed, then a collect) is paid like one renewed in it. The run itself pays nothing; the collect sends the
+  same claim as a manual mark-done, and nothing downstream reads the run's sub-status.
 - **The batch** is one transaction: one failure refuses all.
 - **Automation:** one connection at a time; the app polls for 2 minutes; the portal login is found by portal id alone.
 - **Money:** the CSP pays its ISP from its own ISP portal wallet; Wiom pays the CSP the ISP renewal payout in
@@ -163,7 +167,10 @@ Business branches:
 - **Feeds:** [step 8](08-isp-renewal-outcome.md).
 - **Other workflows:** earnings (the payout and the Bonus count); the CSP's wallet.
 - **Precedents:** the install proof of [step 1](01-first-plan-at-install.md) asks for photo proof of an ISP renewal and a
-  review; portal automation already reads the subscriber's plan expiry from the portal and could serve as proof. The
+  review. Portal automation already stores ISP-side evidence for each run: the portal's plan expiry before and after,
+  and whether it renewed or found no renewal needed; TAS keeps the latest run's reference, status and sub-status on the
+  task, so automation collects can already be joined to that evidence through the task. A bypass run that renewed
+  nothing (ISS-RECHARGE-54) stores no such reading. The
   wallet's "Recharge" filter is the CSP's only record of paid ISP renewals (Owner and Manager Plus only,
   [01-actions.md](../01-actions.md#csp-owner)). An ISP renewal history screen exists in the CSP app with fixed sample
   rows, a to-do in place of its data call, and no way to reach it; it must not ship as it is.

@@ -88,18 +88,21 @@ Business branches:
   plan; its own comment says the payment side does.
 - **Offer ended before the payment lands** → the offer bill promised free days; the customer offer service refuses the
   reward because the offer is no longer live at capture, and nothing tells the customer.
-- **Plan refund** → the Wiom CX team raises Recharge refund request: (new) → PENDING (by payment from Plan & Billing, or
+- **Plan refund** (plans bought after install; the pay-at-install groups' install-day first-plan payment is refunded
+  in `address-to-install`) → the Wiom CX team raises Recharge refund request: (new) → PENDING (by payment from Plan & Billing, or
   for the active plan from customer search), then approves or rejects it in the Refund Requests queue. For grouped bookings the first plan carries the booking's
   payment transaction, so its refund draws on the booking payment, which a booking cancel may already have refunded
   (ISS-RECHARGE-69); approval sends
   one refund message to the legacy payment service ([01-actions.md](../01-actions.md#wiom-cx-team)). Approval changes no
-  plan row and tells the CSP platform nothing, so refunded days stay on both sides (ISS-RECHARGE-44). A refund dispute is settled
+  plan row and tells the CSP platform nothing, so refunded days stay on both sides. A refund dispute is settled
   on Plan & Billing, the chat and network diagnostics; none of them shows whether the CSP renewed the ISP plan.
 
 ## 3. Rules, timers and money
 
 - **Start of the new plan:** the latest end of any plan row, if still ahead; otherwise now. The app shows its own
-  dates and sends its own advance-pay flag, which the customer backend also reads.
+  dates by the same rule. Its advance-pay flag (sent true only for plans of 28 days or more bought more than 2 days
+  before the end) does not move the start: the customer backend uses it only to fill the wallet-policy pending amount
+  when nothing else is due.
 - **Slices:** plans of 28 days or more are cut into 28-day slices; each slice repeats the side effects (text,
   analytics, legacy ISP reminder).
 - **Coupons:** plans under 28 days take only percentage coupons; plan-specific coupons apply to their plans; the app
@@ -108,8 +111,9 @@ Business branches:
   days from the start, unless an earlier payment already covers it. Nothing on the CSP platform reads this flag; the
   CSP's real ISP renewal work comes from [step 6](06-isp-renewal-task.md).
 - **Recharge offers:** a live offer adds free days to chosen plans as a Reward, credited after capture only if the
-  offer is still live then. It reaches customers whose plan ended between its audience window's start and end days
-  ago; two live recharge offers cannot share audience days. Automatic rewards turn into a free plan at once; manual
+  offer is still live then. It reaches customers whose days since the plan end fall inside its audience window
+  ([02-lifecycles.md](../02-lifecycles.md#recharge-offer)); negative values reach customers who still have days; two
+  live recharge offers cannot share audience days. Automatic rewards turn into a free plan at once; manual
   ones wait in My Rewards.
 - **Refunds:** amount = paid amount ÷ the plan's days × the days refunded; dates inside the plan; payments no older
   than six months; one open request per payment. The refund status moves to success only when someone lists the
@@ -150,8 +154,6 @@ Business branches:
 - ISS-RECHARGE-34 · one payment can make two plans · must not add consumers of *payment captured* or replay it.
 - ISS-RECHARGE-69 · a refund of a grouped booking's first plan refunds the booking payment, which a booking cancel can
   also refund (booking-fee-to-address's ISS-BOOKING-22) · must not refund a transaction the plan does not own.
-- ISS-RECHARGE-44 · a refunded recharge keeps its plan, its lapse clock and its customer entitlement, and the CSP keeps
-  being asked and paid for ISP renewals on those days · must not assume a refund ends or shortens the plan.
 - ISS-RECHARGE-35 · a reward plan on a lapsed account counts as a first recharge and sends the legacy release · must not
   drive money from the first-recharge flag.
 

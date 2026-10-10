@@ -122,13 +122,6 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Effect:** money paid for ISP renewals nobody did, and a recorded window that keeps the connection ACTIVE with no ISP plan behind it (a corrupted record). Finance cannot tell these payouts from real ones.
 - **Risk to a solution:** must not treat Portal run: SUCCESS or the payout claim's SUCCESS as proof that the ISP plan was renewed, and must not add automatic retries or auto-collect on top of today's run outcome.
 
-### ISS-RECHARGE-57 · Wiom Hub's ISP renewal history shows planned dates as done ISP renewals · Critical
-- **Status:** confirmed; rating is an owner question (a misleading display is High by the severity table; kept Critical because people settle money on it)  · **Step:** 06, 07, 08
-- **Symptom:** The customer detail's Plan & Billing tab lists the connection's ISP renewal tasks as "ISP Recharge History", with an "ISP Recharge Date", an "ISP Expiry Date", a "Customer Recharge Time" and a "Status" on every row.
-- **Cause:** the page reads TAS's task list and labels the task's creation time as the customer's recharge time, the claim window TAS fixed at creation as the ISP renewal and expiry dates, and the payout claim field as the status. The task's own state and reason are not shown. The claim window exists whether or not the CSP renewed or claimed; the payout claim field reads DISBURSED after any credit on the connection, including on tasks nobody claimed (ISS-RECHARGE-67); SUCCESS can be the automation bypass that renewed nothing (ISS-RECHARGE-54).
-- **Effect:** every row looks like proof that the CSP renewed the ISP plan on those dates. A Wiom team settling a refund or a CSP deduction on it decides money on a record that proves nothing.
-- **Risk to a solution:** must not use this panel as evidence of an ISP renewal; any timeline or dispute design must replace or relabel it, not sit beside it.
-
 ### ISS-RECHARGE-63 · Anyone who reaches recharge automation can accept an ISP renewal proof or switch a CSP's proof off · Critical
 - **Status:** confirmed in code; needs prod data (whether the dispatcher token is set, who can reach the service) · **Step:** 01
 - **Symptom:** The proof review routes (confirm, fault, pass, admin approve, admin reject) and the verification list routes accept any request that carries a parseable bearer token; Wiom Hub's Enable CSPs switch has no permission gate.
@@ -150,13 +143,6 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Effect:** a corrupted record, as in ISS-RECHARGE-12: Customer Access Entitlement OS ignores the recharge (no record, or CLOSED) or applies it to the wrong connection, so the live connection's access record contradicts the customer's plan, no supply obligation opens for a paying customer, and a pending deactivation on the live connection is not rescued.
 - **Risk to a solution:** must not key new recharge logic on "the customer's connection" without choosing the live one.
 
-### ISS-RECHARGE-44 · A refunded recharge keeps its days on both sides · Critical
-- **Status:** confirmed · **Step:** 02, 04
-- **Symptom:** A recharge the Wiom CX team refunds keeps its plan rows, its lapse clock and its customer entitlement.
-- **Cause:** approval sends one refund message to the legacy payment service and changes no plan row; the refund-started reply it asks for has no handler in the customer backend; Customer Recharge Validator's payment-reversed route has no caller.
-- **Effect:** money paid wrongly: the customer gets the money back and keeps the refunded days, and the CSP platform keeps asking the CSP for, and paying, ISP renewals on those days.
-- **Risk to a solution:** must not assume a refund ends the plan or unwinds the CSP side; a refund design must end or shorten the plan and tell the CSP platform.
-
 ### ISS-RECHARGE-39 · The day-15 lapse check is recorded as the customer's own request · Critical
 - **Status:** confirmed · **Step:** 05
 - **Symptom:** Connection Lifecycle OS stores a lapse as a customer deactivation request from the customer app.
@@ -173,19 +159,30 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 
 ## High
 
+### ISS-RECHARGE-57 · Wiom Hub's ISP renewal history shows planned dates as done ISP renewals · High
+- **Status:** confirmed; rated High by owner ruling (2026-10-10) · **Step:** 06, 07, 08
+- **Symptom:** The customer detail's Plan & Billing tab lists the connection's ISP renewal tasks as "ISP Recharge History", with an "ISP Recharge Date", an "ISP Expiry Date", a "Customer Recharge Time" and a "Status" on every row.
+- **Cause:** the page reads TAS's task list and labels the task's creation time as the customer's recharge time, the claim window TAS fixed at creation as the ISP renewal and expiry dates, and the payout claim field as the status. The task's own state and reason are not shown. The claim window exists whether or not the CSP renewed or claimed; the payout claim field reads DISBURSED after any credit on the connection, including on tasks nobody claimed (ISS-RECHARGE-67); SUCCESS can be the automation bypass that renewed nothing (ISS-RECHARGE-54).
+- **Effect:** every row looks like proof that the CSP renewed the ISP plan on those dates. A Wiom team settling a refund or a CSP deduction on it decides money on a record that proves nothing.
+- **Risk to a solution:** must not use this panel as evidence of an ISP renewal; any timeline or dispute design must replace or relabel it, not sit beside it; settle disputes on the confirmation records and network diagnostics usage.
+
+### ISS-RECHARGE-44 · A refunded recharge keeps its days on both sides · High
+- **Status:** confirmed; rated High by owner ruling (2026-10-10) · **Step:** 02, 04
+- **Symptom:** A recharge the Wiom CX team refunds keeps its plan rows, its lapse clock and its customer entitlement.
+- **Cause:** approval sends one refund message to the legacy payment service and changes no plan row; the refund-started reply it asks for has no handler in the customer backend; Customer Recharge Validator's payment-reversed route has no caller.
+- **Effect:** the customer gets the money back and keeps the refunded days, and the CSP platform keeps asking the CSP for, and paying, ISP renewals on those days.
+- **Risk to a solution:** must not assume a refund ends the plan or unwinds the CSP side; a refund design must end or shorten the plan and tell the CSP platform.
+
+### ISS-RECHARGE-68 · Withdrawn: a portal run that finds the ISP plan already long enough unlocks a payout · Low
+- **Status:** withdrawn: owner ruled not a defect, 2026-10-10 · **Step:** 07
+- **Ruling:** the ISP renewal payout is per window covered, so a window the CSP's existing ISP plan already covers is paid. Stated as a business rule in step 7.
+
 ### ISS-RECHARGE-65 · An approved refund can be marked initiated when nothing was sent · High
 - **Status:** confirmed · **Step:** 02
 - **Symptom:** A refund request reads approved and initiated, but the money never moves and the row never reaches success.
 - **Cause:** approval sends one message to the legacy payment service's queue and saves Recharge refund request: APPROVED and Recharge refund payout: INITIATED whether or not the send succeeded (the send returns nothing on failure and the code does not check it). The status sync only reads the payment record, so the row stays INITIATED.
 - **Effect:** the Wiom CX team and the customer are told the refund is on its way; nobody is alerted; the customer is not refunded.
 - **Risk to a solution:** must not read Recharge refund payout: INITIATED as "sent to the payment service"; a refund dispute design needs the send result.
-
-### ISS-RECHARGE-68 · A portal run that finds the ISP plan already long enough is paid as an ISP renewal · High (owner to rule on the rating)
-- **Status:** confirmed in code; owner ruling pending · **Step:** 07
-- **Symptom:** A run reports success with nothing bought, the CSP collects, and Compensation OS pays a full ISP renewal payout.
-- **Cause:** TAS sends Customer Access Entitlement OS's customer entitlement end as the date to cover; recharge automation answers success with the sub-status "renewal not required" when the portal's expiry already reaches it; TAS maps any success to the payout claim's SUCCESS; the collect sends the ordinary claim.
-- **Effect:** a CSP whose ISP plan already covers the customer's days (one long ISP plan, or an ISP renewal made outside Wiom) is paid a payout per window with no purchase in that window; the stored window moves on as if renewed.
-- **Risk to a solution:** must not count a successful run, or the payout it unlocks, as an ISP purchase; a per-window payout design must say what the CSP is paid for.
 
 ### ISS-RECHARGE-10 · The ISP renewal window sweeps do not run by themselves · High
 - **Status:** needs prod data · **Step:** 06, 08
@@ -340,7 +337,7 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Status:** confirmed · **Step:** 02
 - **Symptom:** Wiom Hub's offer form says recharge offers "target leads whose plan expires within this window, in days from now".
 - **Cause:** the customer offer service counts days since the plan ended (now less the plan end) and shows the offer only when that count sits inside the window.
-- **Effect:** an offer set up for customers about to expire reaches customers who already lapsed, or nobody; the Wiom Hub user cannot tell from the page.
+- **Effect:** an offer set up with positive values for customers about to expire reaches customers who already lapsed; reaching customers before their plan ends needs negative values, which the form allows but never explains. The Wiom Hub user cannot tell from the page.
 - **Risk to a solution:** any win-back or pre-expiry offer design must fix the description or the count before relying on the audience window.
 
 ### ISS-RECHARGE-64 · Wiom Hub's refund preview is worked out from a different plan than the refund it raises · Medium
@@ -408,7 +405,7 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 
 ### ISS-RECHARGE-28 · Customer app timing and date gaps · Medium
 - **Status:** confirmed · **Step:** 02
-- **Symptom:** The offer bill's date range leaves out the free days its strip adds; the advance-pay flag sent for short plans disagrees with the bill's start date; a failed create-transaction leaves the scan-to-pay screen loading forever; a failed scan-to-pay payment returns to the method screen with no message.
+- **Symptom:** The offer bill's date range leaves out the free days its strip adds; a failed create-transaction leaves the scan-to-pay screen loading forever; a failed scan-to-pay payment returns to the method screen with no message.
 - **Cause:** the app computes dates and flags itself and ignores some response statuses.
 - **Effect:** the plan created can differ from the dates shown.
 - **Risk to a solution:** take dates from the plan the customer backend creates.

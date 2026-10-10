@@ -54,7 +54,7 @@ canonical words.
 | automatic approval | Accepts a top-confidence photo reading for listed CSPs | `VERIFICATION_AUTONOMOUS_ENABLED`, `VERIFICATION_AUTONOMOUS_CSP_IDS` |
 | verification timeout | The removed 48-hour release; its deadline field is always empty | `VERIFICATION_TIMEOUT_HOURS`, `verification_window_end` |
 | scrutiny depth | A proof review's depth; only the admin and automatic values are ever written, so Wiom Hub treats every proof as full scrutiny | `scrutiny_depth`, `FULL`, `REDUCED`, `ADMIN_REVIEW`, `ADMIN_APPROVED`, `ADMIN_REJECTED`, `AI_AUTONOMOUS` |
-| audience window | A recharge offer's range of days since the customer's plan ended | `cohort_window_start_days`, `cohort_window_end_days` |
+| audience window | A recharge offer's range of days since the customer's plan end, negative before it | `cohort_window_start_days`, `cohort_window_end_days` |
 | payment check | The customer app's check of a payment's status with the legacy payment service, every 5 seconds | `checkPaymentStatus` |
 | window sweeps | The Renewal Validator's runs that send window approaching and window expired | `trigger-approaching-sweep`, `trigger-expired-sweep` |
 | expiry poll | Customer Recharge Validator's run that sends customer entitlement expired | `trigger-expiry-poll` |
@@ -158,7 +158,7 @@ canonical words.
 | `commission`, `incentive`, `fixed_incentive` | The ISP renewal payout (owner ruling); never the Bonus | ISP renewal payout |
 | `CONFIRMED`, `UNDER_REVIEW` (install card proof status) | The CSP app's names for Proof review: ACCEPTED and PENDING | the Proof review state |
 | `Pending ISP Tickets`, `Marked — Payout in Process` (Wiom Hub CSP tab) | A CSP's open ISP renewal tasks; a payout claim field of CLAIMED or DISBURSED | open ISP renewal tasks |
-| `Cohort Window` (Wiom Hub offer form) | The audience window, counted in days since the plan ended | audience window |
+| `Cohort Window` (Wiom Hub offer form) | The audience window, counted in days since the plan end (negative before it) | audience window |
 | `Renewal` offer type (Wiom Hub offer engine) | A recharge offer for customers, not an ISP renewal | recharge offer |
 | `Recharge Validator` (the code's name for the Renewal Validator) | The Renewal Validator, supply side | Renewal Validator |
 | `Customer Recharge Validator` | Customer side; checks customer recharges | Customer Recharge Validator |

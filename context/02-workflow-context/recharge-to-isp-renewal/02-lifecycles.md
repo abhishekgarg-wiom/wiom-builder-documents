@@ -127,7 +127,7 @@ stateDiagram-v2
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → PENDING | Wiom Hub: refund a recharge (by payment from Plan & Billing, or for the active plan from the customer search page) | customer backend | By payment: the payment's own plan rows, paid no more than six months ago, the dates inside that plan, and no PENDING or APPROVED request for the same payment. For the active plan: the same open-request check | — | 2 |
-| PENDING → APPROVED | Wiom Hub: approve a refund request | customer backend | The approver can change the dates, which recomputes the amount | Recharge refund payout: (new) → INITIATED, written even when the refund message failed to send; one full or part refund message to the legacy payment service. Nothing read here changes the plan rows or tells the CSP platform, so the plan and the customer entitlement stand (ISS-RECHARGE-44) | 2 |
+| PENDING → APPROVED | Wiom Hub: approve a refund request | customer backend | The approver can change the dates, which recomputes the amount | Recharge refund payout: (new) → INITIATED, written even when the refund message failed to send; one full or part refund message to the legacy payment service. Nothing read here changes the plan rows or tells the CSP platform, so the plan and the customer entitlement stand | 2 |
 | PENDING → REJECTED | Wiom Hub: reject a refund request | customer backend | — | — | 2 |
 
 ### Recharge refund payout · customer backend
@@ -179,8 +179,9 @@ stateDiagram-v2
 A campaign that adds free days to chosen plans, made and published in Wiom Hub's offer engine. Two offer types share
 the field: recharge offers (this workflow) and booking offers (the first-recharge offer on a booking,
 booking-fee-to-address). A recharge offer reaches a customer only while it is LIVE **and** the time is inside its
-start and end, and only for customers whose plan ended between its audience window's start and end days ago (the
-customer offer service counts days since the plan end; Wiom Hub describes the window as days until it).
+start and end, and only for customers whose days since the plan end (negative while the plan still runs) fall inside
+its audience window. Nothing refuses negative values, so a window can target customers who still have days; Wiom Hub
+describes the window as days until the plan ends.
 Both tests are computed on each read and move no state.
 
 | State | Meaning | End state? | Steps |
@@ -532,7 +533,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → OPTED_IN | Wiom Hub: enrol a CSP in dominance; the CSP gateway's consent route (no app calls it); a seeded list | Renewal Validator | Only opt-in is accepted | Every install seed the Renewal Validator processes afterwards takes the pilot plan code and rate, including installs whose proof was pending at enrolment ([01-actions.md](01-actions.md#other-wiom-staff-team-unknown)) | 1 |
+| (new) → OPTED_IN | Wiom Hub: enrol a CSP in dominance; the CSP gateway's consent route (no app calls it); a seeded list | Renewal Validator | Only opt-in is accepted | Every install seed the Renewal Validator processes afterwards takes the pilot plan code and rate, including installs whose proof was pending at enrolment ([01-actions.md](01-actions.md#wiom-ops-team)) | 1 |
 | NOT_NOW → OPTED_IN | The same | Renewal Validator | — | As above | 1 |
 
 ## ISP renewal task
