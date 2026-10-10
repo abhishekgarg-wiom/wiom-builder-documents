@@ -91,7 +91,8 @@ Business branches:
   booking ("no CSP findable") while the connection stays REQUESTED → [step 7](07-failure-and-cancellation.md).
 - **Reroute after an install failure** comes back here with Allocation: ACCEPTED → UNASSIGNED; the new task carries
   over a deposit already paid on the connection.
-- **The customer waits.** At 48 hours the booking service sends a delay message (Customer booking state:
+- **The customer waits.** At 48 hours the booking service sends a delay message, if the 48 hours end between 09:00
+  and 21:00 India time (Customer booking state:
   AWAITING_CSP_ACTION → NO_CSP_ACTION_YET_DELAYED); legacy bookings also move Booking status: G2_TRIGGERED →
   ZERO_PARTNER_INTEREST.
 
@@ -124,7 +125,9 @@ Business branches:
   slot-selected events reach the push provider for the owner and Admins; which become pushes, and their words, is
   campaign config ([01-actions.md](../01-actions.md#csp-owner)).
 - **What the customer is told.** Nothing from the CSP side until a Technician is named; a delay message at 48 hours
-  from the booking service's own clock, which cannot see a named Technician or a configured Netbox.
+  from the booking service's own clock, which cannot see a named Technician or a configured Netbox. The message goes
+  only when the 48 hours end inside working hours (09:00 to 21:00 India time, code default); a request sent in the
+  evening or at night gets no delay message at all, since nothing re-sends the deferred one.
 - **Money.** None moves.
 
 ## 4. Levers

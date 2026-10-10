@@ -96,7 +96,8 @@ below repeat only the ones this folder uses.
 |---|---|---|---|
 | booking group | Booking service; drawn by the customer app | The variant a booking runs; defined in `booking-fee-to-address`. Here it decides the install-day payment and which naming and payment screens run | `group_name`; app experiment `cost_breakdown_flow`, split key `BOOKING_FLOW_SPLIT_I3J4J5`, app default `J5N` |
 | deposit group | Booking service | Live group that pays a customer security deposit on install day | `I3`; older bookings `I`, `I1` |
-| plan-at-booking group | Booking service | Live group whose booking payment includes the first plan; no deposit; TAS stamps its deposit paid | `J3`; older bookings `J2` |
+| plan-at-booking group | Booking service | Live group whose booking payment is its first plan (booking fee 0; owner ruling 2026-10-10: code governs); no deposit; TAS stamps its deposit paid | `J3` |
+| July 2026 journey | Booking service | An older group, July to August 2026 bookings only, folded into the plan-at-booking group and no longer assigned; the booking service treats it like group G (the booking payment is the first plan; owner ruling 2026-10-10). In this folder it runs as the plan-at-booking group does: TAS stamps its deposit paid | `J2` |
 | pay-at-install groups | Booking service | Live groups: booking fee at booking, first plan as an installation payment on install day, no deposit | `J4N`, `J4R`, `J5N`, `J5R` (families `J4`, `J5`) |
 | legacy standard bookings | Booking service | Older bookings: booking fee, then the CSP proposes the date | no group, `C`, `D`, `E`, `F` |
 | group G, group H | Booking service | Older bookings with no booking fee; the CSP proposes the date. G pays its first plan after the date; H pays deposit and first plan together | `G`, `H` |

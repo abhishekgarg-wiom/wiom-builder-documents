@@ -360,3 +360,24 @@ Paths relative to the run snapshot. NS = `csp-os-yaml/services/csp-notification-
   `:503` (only the bind writes the current-connection link).
 - **Serviceable flag**: writers `BS/service/impl/ServiceabilityService.java:124, 293-297`; `AddressService.java:1063`
   (both true); reader `CancelBookingService.java:96-100`.
+
+## Fix pass 2 (2026-10-10): round 1 leads and owner rulings
+
+- **P2-1 Technician's colours and banner:** gateway `GW/feed/service/HomeFeedService.java:487, 676-686`; Technician's
+  app `TAPP/core/network/.../service/HomeApiService.kt:45-60`, `TAPP/feature/home/.../TaskFeedRepository.kt:50-90`,
+  `TaskCard.kt:50-62, 145-160`; TAS accent `AggregationEngine.java:379-394`; drilldown banner and buttons
+  `TAPP/feature/home/.../install/InstallDrilldownScreen.kt:340-390`; states `InstallState.kt:1-30`; labels
+  `technician_labels_hi_en.json:36-42`. `DELEGATED_OVERDUE` is a pickup value only (`GW/feed/service/HomeFeedService.java:564, 658-666`).
+- **P1-1, P1-2 timeout and decline signal:** `DA/application/impl/AllocationServiceImpl.java:200-246, 283`;
+  `DemandAllocationParameters.java:124-129`; `RoutingEngineServiceImpl.java:109, 366, 659-680`;
+  `CspExitRecorder.java:40-81`; Quality OS `InboundEventProcessingServiceImpl.java:323-336` (logs only); Enforcement OS:
+  no `DECLINE_PATTERN` in `csp-enforcement-service` (grep).
+- **P1-3 reasons:** `TAS/resources/db/migration/V091__install_reason_catalog.sql:40-60`; `V098__install_reason_capture_point.sql:54-58`;
+  `V100__install_reason_capture_point_v2.sql:19-29`; `ReasonCaptureServiceImpl.java:60-140`.
+- **P1-4, P1-5 push and card:** `CSPAPP/app/src/main/java/com/wiom/csp/MainActivity.kt:785-820, 855-920`;
+  `booking_labels_hi_en.json:298-313`; `home_labels_hi_en.json:1786-1793`; `feature/home/.../feed/TaskCard.kt:405-441`.
+- **P3-1 delay message:** `BS/service/impl/BookingLifecycleService.java:300-331, 248-256`; `QuietHoursDispatcher.java:55-80`;
+  `LifecycleConfiguration.java:50-60`.
+- **Owner rulings 2026-10-10:** R3/R4 (plan-at-booking payment is the first plan; J2 an older group like G), R6
+  (install-day first-plan refund stays here), R7 (Wiom CX team uses Booking Detail and Installation Journey):
+  `context/_maintainer/runs/2026-10-09-skill-evolution/owner-questions.md`.

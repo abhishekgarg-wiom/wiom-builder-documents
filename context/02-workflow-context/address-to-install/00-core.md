@@ -207,8 +207,9 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
    see a named Technician or a moved date. See [step 2](steps/02-csp-allocation.md) and
    [step 3](steps/03-install-date.md).
 10. **Information gaps.** Nothing tells the customer that a CSP dropped out or the Technician changed; nothing tells
-    the CSP that naming a Technician is the acceptance, or what the customer pays; the CSP's exit screens promise
-    customer outreach nobody makes, and a quality fall the scoring does not make; the CSP card's colour comes from the
+    the CSP that naming a Technician is the acceptance, that letting the window pass bars it from that connection (the
+    card says only that it will be removed), or what the customer pays; the CSP's exit screens promise customer
+    outreach nobody makes, and a quality fall the scoring does not make; the CSP card's colour comes from the
     CSP gateway. TAS already emits new-task, cancel, date, Technician-assigned and install-day events to the push
     provider; which become pushes is campaign config outside the code. Details: [01-actions.md](01-actions.md).
 
@@ -227,6 +228,7 @@ other rows name inventory slugs.
 | Shared | `lead-allocation`, `install-slot-scheduling`, `install-task-lifecycle` | This workflow's allocation, date and install task, under their inventory names | Allocation (Demand Allocation OS); Install task (TAS) | 2, 3, 4 |
 | Shared | `install-execution-wizard`, `technician-job-execution` (install part), `fpn-overlay` | The on-site steps in both apps; the CSP app's full-page push | Install task (TAS) | 2, 4, 5, 6 |
 | Shared | `install-security-fee-payment` | The install-day payment: the customer security deposit, or the pay-at-install groups' first plan | Booking payment status (booking service); Install deposit (TAS) | 5 |
+| Out | `recharge-to-isp-renewal` | Refunds: this folder owns refunding the install-day payment, including the pay-at-install groups' first plan when an install fails or is cancelled (owner ruling, 2026-10-10); `recharge-to-isp-renewal` owns every later plan refund and links here for this one. The plan-at-booking group's booking payment is its first plan, refunded with the booking fee in `booking-fee-to-address` | Booking payment status (booking service) | 7 |
 | Shared | `install-decline-exit` | Decline, failure report, reroute and closure | Install task; Connection; Allocation | 2, 7 |
 | Out | `recharge-to-isp-renewal` | The first plan (paid at booking, paid on install day, or extra internet days, by group) activated at the speed test, and the after-install chat's plan-status answers; the first plan's recharge confirmation reaches Customer Access Entitlement OS before the access record exists and is dropped (ISS-RECHARGE-12); the Customer access record created blocked at the Handshake; the Renewal Validator's first ISP renewal window | Plan (customer backend); Customer access (Customer Access Entitlement OS); first ISP renewal window (Renewal Validator) | 5, 6 |
 | Out | `recharge-to-isp-renewal` | For CSPs on the verification list, the install payout waits for a photo of the CSP's ISP renewal and the Wiom Ops team's acceptance; no timer releases it | Install verification and Proof review (recharge automation); Install task verification (TAS copy) | 6 |

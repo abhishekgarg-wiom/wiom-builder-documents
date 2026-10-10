@@ -59,7 +59,8 @@ Business branches:
 - **A date picked before any task exists.** For the live groups the date can come after the request. The booking
   service sends it to TAS anyway; TAS parks it and retries until a task exists ([step 3](03-install-date.md)).
 - **Outside every zone.** The request is refused and the refusal reaches nobody. The customer has been told the
-  booking is confirmed; the booking waits for the 48-hour delay message and the 14-day cap's cancel and refund.
+  booking is confirmed; the booking waits for the 48-hour delay message (sent only inside working hours) and the
+  14-day cap's cancel and refund.
 - **The send fails.** The same as outside every zone: nothing retries it.
 - **A second request** for a customer with an open connection returns that connection and creates nothing.
 
