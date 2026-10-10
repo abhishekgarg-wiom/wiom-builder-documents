@@ -112,8 +112,13 @@ Business branches:
   customer-dated booking leaves at the acceptance window.
 - **The booking read at creation** decides the task's first state, its deposit amount and whether the deposit is
   stamped paid (the plan-at-booking group). If the booking service does not answer, TAS falls back to a ₹300 deposit
-  and no date. The install detail also reads the booking live on every open: address, landmark, map pin and the
-  customer's voice note.
+  and no date. TAS keeps the address it copied at creation, and the install detail also reads the booking again on
+  every open; the apps mix the two. The map pin and the voice note are live in both apps, and the house line and the
+  landmark type are live in the CSP app. The street number, the locality and the landmark name come from the creation
+  copy: TAS looks for a landmark key that the booking's address never holds, so the CSP app falls back to the copy's
+  street. The Technician's app takes the whole address line and landmark from the copy. So after the customer moves the
+  address, both apps show a new pin beside the old landmark, street number and locality. Connection Lifecycle OS keeps
+  its own copy, written only at creation (and by a migration tool).
 - **A decline is permanent** for that connection and CSP, and so, in effect, is a timeout: both add to the
   same-connection count, whose limit of 1 (code default) bars the CSP from this connection for good; only a decline is
   also written as a permanent refusal. The CSP app's screens say bookings near this place will no longer be sent;

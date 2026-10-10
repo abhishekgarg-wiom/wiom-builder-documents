@@ -381,3 +381,19 @@ Paths relative to the run snapshot. NS = `csp-os-yaml/services/csp-notification-
 - **Owner rulings 2026-10-10:** R3/R4 (plan-at-booking payment is the first plan; J2 an older group like G), R6
   (install-day first-plan refund stays here), R7 (Wiom CX team uses Booking Detail and Installation Journey):
   `context/_maintainer/runs/2026-10-09-skill-evolution/owner-questions.md`.
+
+## Fix pass 3 (2026-10-10): round 2 leads and the landmark lead
+
+- **Handshake resend:** TAS `OtpServiceImpl.java:294-316`; `I2e1BookingHappyCodeOtpAdapter.java:30-34` (issue no-op);
+  gateway `InstallController.java:326-331`; apps declare only: `wiom-csp-app/core/network/.../InstallationApiService.kt:334`,
+  `Technician-App/core/network/.../InstallationApiService.kt:177` (grep `resendOtp`: no callers).
+- **Handshake follow-up clock (Clock B):** `CandidateWorkflowServiceImpl.java:2962-3030`; `TAS application.yml:427-442`;
+  subscribers of the issue event: none (grep of every service's resources finds only TAS's producer list).
+- **Booking Detail deposit and group:** `wiom-hub/src/containers/user-search/customer/booking-detail/BookingDetailContent.tsx:243`
+  (amount only with a deposit transaction); no group field (grep).
+- **Landmark and address on the CSP side:** TAS `InstallCandidateDetailQueryServiceImpl.java:118-130` (reads `landmark`,
+  which no booking address DTO has: `BS/dto/request/AddressDetailsDto.java:12-19`, `CustomerAddressDto.java:14-21`);
+  CSP app `CachingTaskRepository.kt:2414-2450` (street number and locality from the creation copy; landmark name falls
+  back to the copy's street); Technician's app `HomeApiService.kt:99-130` (address line from the copy; pin live);
+  Connection Lifecycle OS writes its address only at creation and by a migration tool
+  (`ConnectionLifecycleServiceImpl.java:39-47`, `InboundEventProcessingServiceImpl.java:125`, `ConnectionMigrationService.java:52`).

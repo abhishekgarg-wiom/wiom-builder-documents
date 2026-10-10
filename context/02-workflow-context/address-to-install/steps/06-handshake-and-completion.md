@@ -57,7 +57,7 @@ sequenceDiagram
     else wrong code, or the booking service did not answer
         BS-->>TAS: not verified
         TAS->>TAS: Install task: AWAITING_CUSTOMER_OTP → AWAITING_CUSTOMER_OTP
-        Note over TAS: after the third, TAS refuses every code until a resend no app sends
+        Note over TAS: after the third, TAS refuses every code until a resend, a route no app calls
     end
     BS->>BS: installed stage sent to IVR, on a wrong code too
 ```
@@ -115,8 +115,9 @@ Actions:
 
 Business branches:
 - **Wrong code.** TAS allows three tries per issue (code default); a booking service that does not answer also counts
-  as a wrong try. The apps show a generic error and no count. After the third, TAS refuses every code until a resend,
-  and neither app sends one. The install stays at AWAITING_CUSTOMER_OTP: the connection stays PENDING_INSTALL, the
+  as a wrong try. The apps show a generic error and no count. After the third, TAS refuses every code until a resend.
+  TAS's resend route resets the count and the CSP gateway exposes it, but neither app calls it, and it would not change
+  the code ([01-actions.md](../01-actions.md#technician)). The install stays at AWAITING_CUSTOMER_OTP: the connection stays PENDING_INSTALL, the
   Netbox is not deployed, no payout starts, and the install deadline no longer applies. Only the booking side's
   auto-verify, which TAS never hears of, moves anything.
 - **The booking side auto-verifies.** 24 hours after the first plan (live groups and other slot-first bookings with a
@@ -176,6 +177,7 @@ Business branches:
 |---|---|---|---|
 | Handshake tries per issue; code length | 3; 4 digits (code default) | Engineering | How guessable the Handshake is |
 | Handshake auto-verify | 24 hours (code default) | Engineering | Whether the booking side completes without the customer |
+| Handshake follow-up clock | off (code default); 24 hours after the install deadline's anchor plus 72 hours | Engineering | When on, raises the CSP's badge and emits an internal follow-up issue for a missing Handshake; nothing subscribes to that issue today ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)) |
 | When the code is sent | after the customer's rating, and after naming | Engineering | What the customer must do before the Handshake |
 | Install verification switch (TAS) and verification list (recharge automation) | switch on (configuration default); list and "verify all opted-out CSPs" (off) in recharge automation settings, prod UNKNOWN | Engineering; the list in `recharge-to-isp-renewal` | Which CSPs' install payouts wait for an ISP renewal photo and a person |
 | Install payout rate | ₹300 base (code default) or a pilot rate | Engineering (Compensation OS settings) | What the CSP earns per install |
