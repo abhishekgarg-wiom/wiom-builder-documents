@@ -97,7 +97,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 
 ### Interface: Technician's app — Home task feed — added 2026-10-10 (fix pass 1)
 - **Reached from:** app start.
-- **Shows, and what decides it:** the CSP gateway's feed for this person (`feature/home/.../TaskFeedRepository.kt:20-35`), one card per task with type, locality, reason line and a timer colour from the gateway (`TaskCard.kt:100-225`).
+- **Shows, and what decides it:** the CSP gateway's feed for this person (`feature/home/.../TaskFeedRepository.kt:20-35`), one card per task with type, locality, reason line and accent (`TaskCard.kt:55-61, 100-225`). The timer colour never shows: the gateway sends `timer_state` in lowercase (`csp-gateway-service/.../feed/service/HomeFeedService.java:487, 680-686`) and the app maps only `"URGENT"`/`"OVERDUE"` (`TaskFeedRepository.kt:77-81`), so every task reads NORMAL; amber comes only from the accent TAS derives from URGENT (`csp-tas-service/.../aggregation/service/AggregationEngine.java:387-393`). Corrected 2026-10-10, fix pass 2.
 - **Actions: button → handler → call:** tap a card → the install drilldown above.
 - **Defaults and ranges:** none
 - **Messages:** gateway reason lines.

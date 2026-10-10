@@ -167,3 +167,11 @@ requested `InboundEventProcessingServiceImpl.java:219-227`; closures `QueueConsu
 | 12 (fixed, ISS-BOOKING-77) | `BookingService.java:1632-1656, 1684-1700`; zero-fee create `CreateBookingService.java:211-222`; `polygon/.../constants/BookingFeeConstants.java:25` |
 | 13 (fixed) | Timer values now only in `02-lifecycles.md` Clocks; date window only in step 2 §3; full-refund rule only in step 5 §3; fee-promise contradiction only in step 5 §3 |
 | 14 (fixed) | `BS/service/impl/BookingService.java:1128-1131` |
+
+## Fix pass 2 (2026-10-10)
+
+| Lead | Code read |
+|---|---|
+| L1 (fixed) | Writers `BS/service/impl/BookingService.java:1834-1835` (shared cancel), `BS/service/impl/CancelBookingService.java:233-244` (customer cancel); reasons `BookingLifecycleService.java:190, 515, 741`, `RefundService.java:241, 371`, `ConnectionDeactivatedService.java:93`, `QueueConsumerService.java:798-832`; analytics `BookingService.java:1658-1669`, `CancelBookingService.java:276-287`; reader `wiom-hub/src/containers/user-search/customer/booking-detail/BookingDetailContent.tsx:202, 288-289` (cancel time only for −10 and −9); no Hub reader of the reason (grep `cancelReason` in `wiom-hub/src/containers`: none) |
+| L2 (fixed) | Breach armed at the date pick `BS/service/impl/SlotService.java:900-916`; dispatch `BS/service/impl/EventExecutionService.java:89-95`; handler `BS/service/impl/PartnerDelayedService.java:150-204`; check-ins armed at the request whatever the answer `BookingLifecycleService.java:106-140`, fired `:767-870`; latch `AddressService.java:1137-1165` |
+| R3, R4, R5 | Owner rulings applied; J2 behaviour `BS/domain/enums/BookingGroupName.java:160-164`, `QueueConsumerService.java:493-534`, `SlotConfirmationHandler.java:119-198` |

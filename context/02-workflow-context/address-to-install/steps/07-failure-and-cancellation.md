@@ -144,7 +144,8 @@ Business branches (the paths that end an install or a booking after the request)
   cancel reads "cancelled by the system", with no reason. TAS's customer-cancel and upstream-cancel events go to the
   push provider for the owner and Admins, with the reason code; which become pushes, and their words, is campaign
   config (UNKNOWN). The install deadline's cancel and a failure report send no such event. The named Technician gets
-  none, and the Technician's app may still show the task as new.
+  none. After a failure report the Technician's app shows a red "time has run out" banner with no button and no
+  reason; after a cancel it may still show the task as new ([01-actions.md](../01-actions.md#technician)).
 - **Who sees the install-day refunds.** By owner ruling the Wiom CX team handles refunds. Wiom Hub's Booking Detail
   shows Booking payment status under a booking-fee label, so a completed deposit refund reads as the booking fee's;
   the installation-payment refund shows nowhere; the Refund Requests queue holds plan refunds only. No Hub screen

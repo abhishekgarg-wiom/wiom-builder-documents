@@ -96,8 +96,9 @@ Business branches:
   the caller's token names a CSP, and TAS does not check it.
 - **Badges and the red card.** One hour with no Technician raises Install badge: NORMAL → URGENT (amber, code
   default). Red is not a TAS value: the CSP gateway shows a card red when the badge still reads NORMAL and the end of
-  the date has passed; a card already amber stays amber. What the card shows:
-  [01-actions.md](../01-actions.md#csp-owner).
+  the date has passed; a card already amber stays amber. The red shows only in the CSP app; the Technician's app never
+  colours a late task red, and its only red install banner is for a task the CSP reported failed. What each card shows:
+  [01-actions.md](../01-actions.md#csp-owner) and [01-actions.md](../01-actions.md#technician).
 - **Calling.** Masked through IVR when the app's flag is on (code default on) and a calling code exists; otherwise
   the gateway hands over the real number.
 - **The install-day reminder.** Each day TAS counts every CSP's installs dated today, from the date confirmed to the

@@ -31,7 +31,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 
 | Plain name | Who acts | Meaning | Identifier |
 |---|---|---|---|
-| booking payment | Customer | The payment made before the date page; the booking fee by owner ruling, though for the plan-at-booking group the code prices it at the chosen first plan (step 1) | payment key `bookingPayment`, queue key `BOOKING_CAPTURE_PAYMENT` |
+| booking payment | Customer | The payment made before the date page: the booking fee, or for the plan-at-booking group and the July 2026 journey the first plan (step 1) | payment key `bookingPayment`, queue key `BOOKING_CAPTURE_PAYMENT` |
 | booking-payment message | Legacy payment service | Tells the booking service a booking payment landed | `BOOKING_CAPTURE_PAYMENT` with `extraData` |
 | deposit and first plan payment | Customer, group H | One payment for both, on install day | `bookingWithSDPayment` |
 | date accept | Customer | The date page's confirm; also the legacy "confirm the proposed date" | route `slots/accept`, `slotAccepted`, `confirmSlot` |
@@ -47,7 +47,6 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | refund-status answer | Booking service (chat) | The chat's reply to "check refund status" | `checkRefundStatus`, states `CANCEL_REFUND_INITIATED`, `CANCELLED_REFUND_COMPLETED` |
 | location-change route | Customer app | Saves an address with its location from the edit and wrong-address flows | route `address/change`, `UpdateBookingAddressWithLocation`, chat action `addressScreen` |
 | address save route | Customer app | Saves the address from the chat's address request | route `address/save`, chat action `openAddressScreen` |
-| settings user | Wiom Hub | A Wiom Hub user with the booking-fee or refund-config permissions; the code names no team | permissions `BOOKING_FEE_*`, `REFUND_CONFIG_*` |
 | plan refund by transaction | Wiom CX team | Wiom Hub's per-bill refund on Plan and Billing | `RefundByTransaction` |
 
 ## 3. Records and measures
@@ -56,7 +55,8 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 |---|---|---|---|
 | booking group | Booking service; drawn by the customer app | The variant a booking runs: what is paid when, who picks the date, the first plan ([step 1](steps/01-booking-fee-paid.md)) | `group_name`; app experiment `cost_breakdown_flow`, split key `BOOKING_FLOW_SPLIT_I3J4J5`, compiled default `J5N` |
 | deposit group | Booking service | Live group: booking fee at booking, customer security deposit on install day | `I3`; older `I`, `I1` (folded into `I3` for new bookings) |
-| plan-at-booking group | Booking service | Live group: the booking payment is priced at the first plan the customer picks; no deposit | `J3`; older `J2` (folded into `J3`) |
+| plan-at-booking group | Booking service | Live group: the booking payment is priced at the first plan the customer picks; no deposit | `J3` |
+| July 2026 journey | Booking service | July to August 2026 bookings only: paid its first plan as the booking payment (like group G), picked the date before paying; folded into the plan-at-booking group, no longer assigned | `J2` |
 | pay-at-install groups | Booking service | Live groups: booking fee at booking, the first plan paid on install day, no deposit. Two families, each split by whether the customer is new or existing; the second asks for the location later | `J4N`, `J4R` (family `J4`); `J5N`, `J5R` (family `J5`) |
 | zero-deposit live groups | Booking service | The plan-at-booking and pay-at-install groups together | `J3`, `J4N`, `J4R`, `J5N`, `J5R` |
 | slot-first groups | Booking service | Groups whose customer picks the date; the request trigger serves only these | `I`, `I1`, `I3`, `J1` to `J5R` |

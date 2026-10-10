@@ -111,7 +111,7 @@ below repeat only the ones this folder uses.
 | payout line | CSP gateway | The install payout amount the CSP app shows | `commission_display`; ₹750 fallback `payout_amount_paise` |
 | deposit amount | TAS | The deposit the install task carries: the booking's, 0 for the plan-at-booking group, ₹300 when the booking has none | `sd_amount`, `DEFAULT_SD_AMOUNT` |
 | total paid | Booking service | Booking payment plus deposit plus first-plan amount, quoted at closure | — |
-| red card | CSP gateway | The CSP app card shown overdue once the task's deadline passes, worked out at each read | `timer_state` `overdue` |
+| red card | CSP gateway | The CSP app card shown overdue once the task's deadline passes, worked out at each read; the Technician's app, matching only uppercase, never shows it | `timer_state` `overdue` |
 
 ## 4. Words that clash
 

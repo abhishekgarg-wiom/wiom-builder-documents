@@ -61,7 +61,12 @@ Actions:
 1. A cancel arrives: the customer's, a booking service timer, a Wiom-side call or message, or a closure from the CSP
    side.
 2. The booking service writes the cancelled status, clears the address, date, Wi-Fi name and password, group,
-   install marker and event times, and (customer cancel only) writes Booking payment status: → COMPLETED_REFUND.
+   install marker and event times, and (customer cancel only) writes Booking payment status: → COMPLETED_REFUND. It
+   keeps who, when and why: every cancel stores a cancel reason (the customer's reason, or one code per system path)
+   and a cancel time on the booking, and publishes a cancel analytics event with who started it, the reason and the
+   refund amount; the lifecycle paths also record their signal on the account's Customer booking state record.
+   Nothing on the customer's or staff's screens shows the reason; Wiom Hub's booking detail shows the cancel time
+   only for BOOKING_CANCELLED and BOOKING_AUTO_CANCELLED, so every system cancel (UNSERVICEABLE_V2) reads "N/A".
 3. It sends the refund requests → [step 6](06-refund.md), and the customer cancellation to Connection Lifecycle OS,
    which ends or parks the connection; TAS cancels any install task.
 4. It sends the customer a cancel message (by path, below).

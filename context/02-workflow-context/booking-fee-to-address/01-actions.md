@@ -41,34 +41,22 @@ flowchart LR
 
 ## Wiom CX team
 
-Interfaces: Wiom Hub (Booking Detail Search; Refund Requests). The code names no team for these screens; refunds
-are the Wiom CX team's by owner ruling. **No Wiom Hub screen cancels a booking or refunds a booking fee.** Wiom Hub
+Interfaces: Wiom Hub (Booking Detail Search; Refund Requests; Booking Fee Config; Booking Refund Config). The code
+names no team for these screens; the owner ruled they are the Wiom CX team's (2026-10-09, 2026-10-10). **No Wiom Hub screen cancels a booking or refunds a booking fee.** Wiom Hub
 mounts every route for any signed-in user (ISS-INSTALL-12).
 
 ```mermaid
 flowchart LR
   S["Wiom Hub: search a booking"] --> V["Booking detail (address-to-install)"]
   Q["Wiom Hub: review refund requests"] --> N(["No booking-fee refunds listed"])
-```
-
-| Interface: action | Offered when | Triggers | What the actor sees next | Where that differs from the truth | Step |
-|---|---|---|---|---|---|
-| Wiom Hub: search a booking | Booking-detail permission; by mobile number | No state change | One card: "Lead / Booking Fee Not Paid" below payment status 6, "Booking / Booking Fee Paid" otherwise, "Installed Customer" at PARTNER_RATED or INSTALL_COMPLETED_BY_SYSTEM; name, mobile, booking fee and payment status ("Refund not eligible" when the status is COMPLETED_REFUND with no refund amount). A tab shows the booking detail; its Refund section (booking-fee refund status from Booking payment status, a refund time that reads "N/A" for current bookings) is in [step 6](steps/06-refund.md), its other sections in `address-to-install` | A refunded booking still reads "Booking Fee Paid". "Completed Refund" may be the customer cancel's own write before any refund; a system-cancelled booking reads "Booking Amount Verified" until the legacy payment service answers; "Refund not eligible" means only that the stored refund amount is zero. The search response carries the Handshake code and Wi-Fi password, kept in the browser (ISS-INSTALL-12) | 6 |
-| Wiom Hub: review refund requests | Refund-request permission; filtered by mobile number and status | No state change here; approving a plan refund is `recharge-to-isp-renewal`'s action | One row per plan refund request (plan, amount, requester, status) | A booking-fee refund from a cancel never appears here: the queue holds only plan refunds kept by the customer backend. Once the first plan exists, a plan refund raised for the customer's active plan or by transaction can refund the booking payment a cancel also refunds (ISS-BOOKING-22) | 6 |
-
-## Settings user
-
-A Wiom Hub user with the booking-fee or refund-config permissions. Interfaces: Wiom Hub (Booking Fee Config; Booking
-Refund Config). The code names no team (team UNKNOWN).
-
-```mermaid
-flowchart LR
   F["Wiom Hub: set booking fee categories"] --> G["Wiom Hub: map booking fee groups"]
   T["Wiom Hub: set refund-timer days"] --> NO(["Nothing happens when the timer fires"])
 ```
 
 | Interface: action | Offered when | Triggers | What the actor sees next | Where that differs from the truth | Step |
 |---|---|---|---|---|---|
+| Wiom Hub: search a booking | Booking-detail permission; by mobile number | No state change | One card: "Lead / Booking Fee Not Paid" below payment status 6, "Booking / Booking Fee Paid" otherwise, "Installed Customer" at PARTNER_RATED or INSTALL_COMPLETED_BY_SYSTEM; name, mobile, booking fee and payment status ("Refund not eligible" when the status is COMPLETED_REFUND with no refund amount). A tab shows the booking detail; its Refund section (booking-fee refund status from Booking payment status, a refund time that reads "N/A" for current bookings) is in [step 6](steps/06-refund.md), its other sections in `address-to-install` | A refunded booking still reads "Booking Fee Paid". "Completed Refund" may be the customer cancel's own write before any refund; a system-cancelled booking reads "Booking Amount Verified" until the legacy payment service answers; "Refund not eligible" means only that the stored refund amount is zero. The search response carries the Handshake code and Wi-Fi password, kept in the browser (ISS-INSTALL-12) | 6 |
+| Wiom Hub: review refund requests | Refund-request permission; filtered by mobile number and status | No state change here; approving a plan refund is `recharge-to-isp-renewal`'s action | One row per plan refund request (plan, amount, requester, status) | A booking-fee refund from a cancel never appears here: the queue holds only plan refunds kept by the customer backend. Once the first plan exists, a plan refund raised for the customer's active plan or by transaction can refund the booking payment a cancel also refunds (ISS-BOOKING-22) | 6 |
 | Wiom Hub: set booking fee categories | Booking-fee create or update permission | No state change: a fee category (name and value) in the polygon service | "Created Successfully" or "Updated Successfully", shown after the save returns | Any non-negative value is accepted. A region's enforced fee row and region-and-group rows, which win over a category, have no Hub screen; an unmatched location falls back to ₹10 | 1 |
 | Wiom Hub: map booking fee groups | Booking-fee group permission | No state change: a group linking a source and region to a category, active by default | As above | The groups decide only the base fee, which the enforced and region rows override | 1 |
 | Wiom Hub: set refund-timer days | Refund-config permission; the stage name typed as free text | No state change | "Created Successfully" or "Updated Successfully" | The timers these days set do nothing when they fire | 1 |

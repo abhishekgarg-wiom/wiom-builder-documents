@@ -395,7 +395,7 @@ stateDiagram-v2
 | (new) → UNASSIGNED | Connection Lifecycle OS's *connection requested* | Demand Allocation OS | — | Routing runs at once | 1 |
 | UNASSIGNED → ASSIGNED | Routing picks a CSP | Demand Allocation OS | The booking's ranked CSP list only filters the zone's CSPs (an empty list means the whole zone); it never orders them. A CSP is left out for a permanent refusal on this connection, an ineligible exposure band (exit, suspension, investigation flag, cap), a decline cooldown, or the same-connection limit. The rest are sorted by quality tier, then utilisation, an existing-CSP preference within the top tier, and onboarding date; distance ranking is off (code default) | Install task: (new) → AWAITING_CSP_ACCEPTANCE, AWAITING_SLOT_PROPOSAL or AWAITING_TECHNICIAN_ASSIGNMENT; the acceptance window armed (2 hours, code default) | 2 |
 | ASSIGNED → ACCEPTED | TAS's *accepted*, *slot selected* or *Technician assigned*, whichever comes first | Demand Allocation OS | The accepted and Technician-assigned events must carry the allocation's CSP; the slot-selected event carries none, so it skips the check | Connection: REQUESTED → PENDING_INSTALL; closes the acceptance window | 2 |
-| ASSIGNED → UNASSIGNED | TAS's *declined* (CSP app: decline or report it cannot be done, before acceptance); or the acceptance window passes and TAS echoes the cancel | Demand Allocation OS | Only while ASSIGNED; the timeout path has no CSP check | A decline: a permanent refusal for this connection. Both: a cooldown (4 hours, code default), the same-connection count, a decline-pattern signal to Quality OS and Enforcement OS, and an immediate reroute | 2 |
+| ASSIGNED → UNASSIGNED | TAS's *declined* (CSP app: decline or report it cannot be done, before acceptance); or the acceptance window passes and TAS echoes the cancel | Demand Allocation OS | Only while ASSIGNED; the timeout path has no CSP check | A decline: a permanent refusal for this connection. Both: a cooldown (4 hours, code default); the same-connection count, which at its limit of 1 (code default) bars this CSP from this connection for good, so a timeout excludes it as surely as a decline; an exit record (zone, task, customer, and for a decline the app's reason and notes); a decline-pattern signal that only Quality OS receives, and only logs (no Enforcement OS subscriber); an immediate reroute | 2 |
 | ACCEPTED → UNASSIGNED | Connection Lifecycle OS's retry after an install failure | Demand Allocation OS | Written directly, outside the state machine | A permanent refusal only when the CSP reported the failure; a cooldown; a reroute | 7 |
 | ACCEPTED → ACTIVE | Connection Lifecycle OS's *connection activated* | Demand Allocation OS | — | The CSP's active-connection count | 6 |
 | UNASSIGNED, ASSIGNED → RELEASED | Connection Lifecycle OS's *connection deactivated* | Demand Allocation OS | Any state but RELEASED | — | 7 |
@@ -539,7 +539,8 @@ before the CSP's first act is dropped and this field stays PENDING.
 
 A field on the install task: the urgency TAS stores. It is not the whole of what the CSP sees: the CSP gateway passes
 it to the card, but shows a NORMAL task as overdue (red) once its deadline has passed. That red is computed at each
-read and never stored ([01-actions.md](01-actions.md#csp-owner)).
+read and never stored ([01-actions.md](01-actions.md#csp-owner)). It reaches only the CSP app: the Technician's app
+reads the gateway's lowercase value as NORMAL, and shows amber only through the card accent TAS derives from URGENT.
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|

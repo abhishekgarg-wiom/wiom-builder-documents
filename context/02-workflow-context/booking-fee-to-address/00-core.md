@@ -33,8 +33,7 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 | Actor | Interfaces | What they gain or lose |
 |---|---|---|
 | [Customer](01-actions.md#customer) | Customer app (checkout and payment screens, the post-payment date page, address pages, booking details, cancel screens); the chat with its banner and buttons | Pays the booking fee (for the plan-at-booking group, the price of the first plan) to reserve an install; gains a date and a place in the CSP queue; gets the payment back on cancel, in full on the customer's own cancel, less a service charge on some Wiom-side cancels |
-| [Wiom CX team](01-actions.md#wiom-cx-team) | Wiom Hub (Booking Detail Search; Refund Requests) | No money of its own; answers customers about bookings and refunds, with no tool that cancels a booking or refunds a booking fee |
-| [Settings user](01-actions.md#settings-user) (team UNKNOWN) | Wiom Hub (Booking Fee Config; Booking Refund Config) | No money of its own; sets the fee for locations |
+| [Wiom CX team](01-actions.md#wiom-cx-team) | Wiom Hub (Booking Detail Search; Refund Requests; Booking Fee Config; Booking Refund Config) | No money of its own; answers customers about bookings and refunds, with no tool that cancels a booking or refunds a booking fee; sets the fee for locations |
 
 ## 3. Systems and interfaces
 
@@ -42,7 +41,6 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 flowchart LR
   CU([Customer]) --> CAPP[Customer app]
   CX([Wiom CX team]) --> HUB[Wiom Hub]
-  HU([Settings user]) --> HUB
 
   CAPP -- "fee for the location, group" --> POLY[Polygon service]
   CAPP -- "booking payment: amount, purpose, group" --> PAY[Legacy payment service]
@@ -112,11 +110,11 @@ Solid lines are the path every new booking takes; dashed lines are legacy groups
 | Refund not received, wrong amount, or "completed" with no money | [Customer](01-actions.md#customer) | Booking payment status | 6, 5 |
 | A refund paid twice | [Wiom CX team](01-actions.md#wiom-cx-team) | Booking payment status | 6, 5 |
 | Staff cannot see or act on a booking's refund | [Wiom CX team](01-actions.md#wiom-cx-team) | Booking payment status | 6, 5 |
-| Booking fee or refund-timer settings in Wiom Hub have no effect | [Settings user](01-actions.md#settings-user) | Booking refund timer | 1 |
+| Booking fee or refund-timer settings in Wiom Hub have no effect | [Wiom CX team](01-actions.md#wiom-cx-team) | Booking refund timer | 1 |
 | What the customer can see of their own booking and its past | [Customer](01-actions.md#customer) | Booking status | 3, 5 |
 | What Wiom CX teams can see of past bookings and refunds | [Wiom CX team](01-actions.md#wiom-cx-team) | Booking payment status | 6 |
-| What a Wiom Hub user can see of past fee settings | [Settings user](01-actions.md#settings-user) | Booking refund timer | 1 |
-| Where a booking's history is (a cancel wipes its address, date and event times) | [Wiom CX team](01-actions.md#wiom-cx-team) | Booking status, Booking payment status, Customer booking state | 5, 1, 6 |
+| What the Wiom CX team can see of past fee settings | [Wiom CX team](01-actions.md#wiom-cx-team) | Booking refund timer | 1 |
+| Where a booking's history is (a cancel wipes its address, date and event times, and keeps a reason code and time) | [Wiom CX team](01-actions.md#wiom-cx-team) | Booking status, Booking payment status, Customer booking state | 5, 1, 6 |
 | Where a connection's history is | [Customer](01-actions.md#customer) | Connection | 4, 5 |
 
 ## 6. Entities and their states
@@ -187,4 +185,3 @@ settings live in databases and environments the repos do not show.
 | How many paid bookings never get a connection, and how many reach a CSP unpaid | The size of the silent-wait and unpaid-request problems | Booking data joined to Connection Lifecycle OS data |
 | Who sends the mark-cancel and mark-unserviceable messages | Whether staff can cancel through them | Queue producers outside the snapshot |
 | Who answers customers who phone to cancel or chase a refund, and who works call requests | Whether a team covers the missing tools | Wiom CX team |
-| The owner ruled (2026-10-09) that the plan-at-booking group's whole booking payment is the booking fee and the first plan is separate; the code prices that payment at the first plan and activates the first plan on its transaction. Which one a design follows is open | Which record a refund treats as refunded, and whether a Wiom Hub plan refund can reach the booking payment | The owner, against the code |

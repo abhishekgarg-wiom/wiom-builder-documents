@@ -113,9 +113,12 @@ Business branches:
   stamped paid (the plan-at-booking group). If the booking service does not answer, TAS falls back to a ₹300 deposit
   and no date. The install detail also reads the booking live on every open: address, landmark, map pin and the
   customer's voice note.
-- **A decline is permanent** for that connection and CSP. The CSP app's screens say bookings near this place will no
-  longer be sent; Demand Allocation OS refuses only this connection. Quality OS records nothing for a decline or a
-  timeout.
+- **A decline is permanent** for that connection and CSP, and so, in effect, is a timeout: both add to the
+  same-connection count, whose limit of 1 (code default) bars the CSP from this connection for good; only a decline is
+  also written as a permanent refusal. The CSP app's screens say bookings near this place will no longer be sent;
+  Demand Allocation OS refuses only this connection. Quality OS only logs the decline-pattern signal for a decline or a
+  timeout, and no other system receives it. Every decline, timeout and failure is written to an exit record with the
+  zone, task and customer, and for a decline the app's reason and notes ([02-lifecycles.md](../02-lifecycles.md#allocation)).
 - **What the CSP is told.** The area, address, landmark, voice note and date; a payout line only for CSPs in the
   dominance scheme; nothing about the customer's group or what the customer pays. TAS's new-task, upstream-cancel and
   slot-selected events reach the push provider for the owner and Admins; which become pushes, and their words, is

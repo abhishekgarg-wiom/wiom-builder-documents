@@ -98,8 +98,9 @@ table. Group names and their code values are in the terminology file.
 | Group | New bookings today? | Paid at booking | Who picks the date | Paid on install day | First plan |
 |---|---|---|---|---|---|
 | Deposit group | Yes | Booking fee | The customer, right after paying | Customer security deposit | Extra internet days |
-| Plan-at-booking group | Yes | The booking fee, by owner ruling (2026-10-09: the whole booking payment is the booking fee; the first plan is separate). In code the payment is priced at the first plan the customer picks (the fee resolves to 0), the booking service stores that amount as the fee, and the first plan is later activated on the same transaction: a conflict for the owner | The customer, right after paying | Nothing; TAS treats the install-day payment as made | In code, the plan picked at booking |
+| Plan-at-booking group | Yes | Its first plan: the payment is the price of the plan the customer picks, with the booking fee at 0; the booking service stores that amount as the fee, and the first plan is later activated on the same transaction (owner ruling 2026-10-10: the code governs) | The customer, right after paying | Nothing; TAS treats the install-day payment as made | The plan picked at booking |
 | Pay-at-install groups (two families, each split by new or existing customer) | Yes; the compiled default | Booking fee | The customer, right after paying | The first plan, picked on the day | The plan paid on install day |
+| The July 2026 journey (July to August 2026 bookings only; folded into the plan-at-booking group, no longer assigned) | No | Its first plan (the booking payment is the first recharge, as for group G) | The customer, before paying; the date is held until the payment lands | Nothing | The plan paid at booking |
 | Legacy groups (no group, C to F; G; H) | Older bookings and app builds only | Booking fee; G and H nothing | The CSP proposes | Customer security deposit; G also pays its first plan once the date is agreed, H pays the deposit and first plan together | By group |
 
 - **Which group a new booking gets.** The customer app settles it at the serviceability page from four sources in
@@ -122,10 +123,10 @@ table. Group names and their code values are in the terminology file.
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | Group weights | customer app remote config, default empty; compiled default the second pay-at-install family | Engineering (remote config) | Which money model and journey new bookings run |
-| Booking fee per location | polygon tables; ₹10 fallback (code default) | Settings user (categories and groups); region rows: engineering (no screen) | The price of entry |
+| Booking fee per location | polygon tables; ₹10 fallback (code default) | Wiom CX team (categories and groups); region rows: engineering (no screen) | The price of entry |
 | Payment purpose, amount and group | set by the customer app | Engineering | What the booking service records the payment as |
 | Day-5 auto-close; 14-day cap; reminders | values in [02-lifecycles.md](../02-lifecycles.md#measures-and-clocks) (code default, environment variables) | Engineering | When an unfinished booking is cancelled and refunded |
-| Retired refund timers | Wiom Hub's Booking Refund Config | Settings user | None today |
+| Retired refund timers | Wiom Hub's Booking Refund Config | Wiom CX team | None today |
 
 ## 5. Upstream, downstream and interfaces
 

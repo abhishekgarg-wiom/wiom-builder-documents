@@ -43,6 +43,7 @@ Global files: **Operational** = `00-global-context/Wiom-Operational-Terminology.
 | T26 | No owner named for service tasks moved to the PLATFORM executor (with T4) | G5, service | UNKNOWN | System |
 | T27 | Proposed terms from the booking split: **booking group**, **legacy payment service**, **connection request** (the booking sent to CSP OS to spawn a connection; the split point), **install-day payment**, **CSP gateway**, **notification service**, **Netbox remote service** | booking-fee-to-address, address-to-install (2026-10-10) | used as proposed, defined in the folders' terminology files | Operational or System; folder terminology files |
 | T28 | What is the canonical name of the Technician's app? The global rule forbids inventing one; `address-to-install` now writes "the Technician's app", the other folders "Technician app". Also proposed: "push provider" (CleverTap) and a wider meaning for "notification service" | address-to-install (2026-10-10) | mixed across folders | System (app names) |
+| T29 | Plain names for booking groups in prose (the lint treats "J2", "J3" as abbreviations): `booking-fee-to-address` wrote "the July 2026 journey" for J2 and "plan-at-booking group" for J3. Accept, or give canonical group names? | booking-fee-to-address (2026-10-10) | as proposed; code names only in the terminology file | Operational (with T19, booking groups) |
 
 Sources: `runs/2026-10-08-three-workflows/owner-questions.md` (Q numbers) and `updates-for-other-context.md` (G
 numbers).

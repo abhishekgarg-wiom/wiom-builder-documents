@@ -125,6 +125,7 @@ Step files: 01-booking-fee-paid, 02-install-date, 03-address, 04-connection-requ
 - **Status:** confirmed · **Step:** 04-connection-request
 - **Symptom:** A customer outside every zone, or whose request failed, reads "booking confirmed" and "finding an engineer" and then hears nothing until the 14-day cap.
 - **Cause:** On the save route the confirmation card, the support number and the "finding engineer" message go to every slot-first booking with a street, after the request trigger, whatever it did (`AddressService.java:982-1055`). The request's refusal is only logged (`CspConnectionService.java:46-50`).
+- **Also:** the timers armed for the request still run on a refused booking: slot-day check-ins saying a Technician is pending, the confirmed-date breach (Booking status → CX_CONFIRMED_BUT_SLOT_BREACHED, a delay message), and a re-pick offer that hits the request latch (`SlotService.java:900-916`; `PartnerDelayedService.java:150-204`; `BookingLifecycleService.java:767-870`; `AddressService.java:1137-1152`).
 - **Changes other records:** none; the customer holds a promise nothing keeps.
 
 ## Medium

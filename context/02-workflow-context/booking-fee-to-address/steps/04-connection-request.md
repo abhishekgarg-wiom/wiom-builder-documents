@@ -13,7 +13,7 @@ the address save with Booking status below G2_TRIGGERED and the payment recorded
 |---|---|---|---|
 | Accepted | (new) → REQUESTED | PAID_NOT_CONFIRMED → AWAITING_CSP_ACTION | `address-to-install` (allocation) |
 | An open request or install already exists for the customer | the open connection is returned; nothing new | as above | `address-to-install` |
-| Refused: outside every zone | none | AWAITING_CSP_ACTION all the same | step 5, at the 14-day cap |
+| Refused: outside every zone | none | AWAITING_CSP_ACTION all the same; delay and breach messages follow on the date | step 5, at the 14-day cap |
 | The call fails | none | AWAITING_CSP_ACTION all the same | step 5, at the 14-day cap |
 
 This is the hand-off: from here the booking belongs to `address-to-install`, except its refunds (step 6).
@@ -64,8 +64,12 @@ Actions:
 
 Business branches:
 - **Outside every zone.** Connection Lifecycle OS refuses; the booking service only logs it. The customer has been
-  told "confirmed" and "finding an engineer". Nothing moves until the zero-action message at 48 hours and the 14-day
-  cap's cancel and refund → [step 5](05-cancellation.md).
+  told "confirmed" and "finding an engineer". The timers armed for a sent request still run: on the install date the
+  slot-day check-ins tell the customer a Technician is pending; at the end of that day the confirmed-date breach moves
+  Booking status: CUSTOMER_SLOT_CONFIRMED → CX_CONFIRMED_BUT_SLOT_BREACHED and sends a delay message (cancel popup
+  hidden); at 48 hours the zero-action message. A date the chat then offers to re-pick moves the status back to
+  CUSTOMER_SLOT_CONFIRMED, but the request trigger is latched, so no request follows. The 14-day cap's cancel and
+  refund end it → [step 5](05-cancellation.md).
 - **The call fails** (network, service down). The same as above: no retry, the latch is set.
 - **An open connection exists** for the customer. Connection Lifecycle OS returns it and creates nothing.
 - **Payment not recorded.** The trigger reads Booking status, not the payment: a zero-deposit live booking dated
