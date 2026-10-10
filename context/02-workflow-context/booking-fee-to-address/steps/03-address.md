@@ -60,7 +60,7 @@ Business branches:
   which the booking service sends in every state up to the Technician's arrival (its button's mode is template content). The app saves through the location-change route: with a location and a recorded payment it moves
   Booking status to G2_TRIGGERED over any status, sends "booking confirmed" and sends no connection request; for a
   live group the request trigger cannot fire again unless a later date pick writes CUSTOMER_SLOT_CONFIRMED back. The location check's answer is not read, so the flow goes on at
-  an unserviceable location. Once a request has gone, the CSP side keeps the old address.
+  an unserviceable location. Once a request has gone, after the connection request, nothing tells the CSP side the address moved, but TAS re-reads the booking each time the install detail opens: the CSP app shows the new house line, landmark type, pin and voice note beside the street number, locality and landmark name copied when the task was made, and the Technician's app shows the copied address line with the new pin. The connection's zone, its CSP and its stored location stay the old ones, so a move across zones silently sends the allocated CSP to a pin its zone may not hold (`address-to-install` owns those screens).
 - **The customer re-saves from the booking details page.** The save route runs again; the request is latched, but
   the acknowledgement, card and "finding an engineer" are sent again.
 - **No address.** Reminders every 6 working hours; the day-5 auto-close cancels → [step 5](05-cancellation.md).
@@ -91,7 +91,7 @@ Business branches:
 
 - **Feeds it:** the date pick's address request (step 2), or the payment (legacy).
 - **Why it exists:** the CSP side needs a located address to route and install.
-- **Depends on it:** step 4's request; TAS reads the address when it creates the install task.
+- **Depends on it:** step 4's request; TAS copies the address when it creates the install task and re-reads the booking's live address each time the install detail opens.
 - **Systems touched:** customer app, booking service, message orchestrator, storage for the voice note.
 
 ## 6. Design hazards

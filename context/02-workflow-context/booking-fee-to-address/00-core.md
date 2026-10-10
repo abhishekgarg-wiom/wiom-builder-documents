@@ -103,7 +103,7 @@ Solid lines are the path every new booking takes; dashed lines are legacy groups
 | The date page offered days no CSP could serve, or no date was picked | [Customer](01-actions.md#customer) | Booking status | 2, 4 |
 | Address saved, told "confirmed", and no CSP ever called | [Customer](01-actions.md#customer) | Connection, Customer booking state | 4, 3, 5 |
 | A booking reached a CSP with no payment recorded | [Customer](01-actions.md#customer) | Booking status, Booking payment status | 2, 4, 1 |
-| The customer changed the address and the CSP kept the old one, or the booking stalled | [Customer](01-actions.md#customer) | Booking status | 3, 4 |
+| The customer changed the address and the CSP or Technician sees a mixed or wrong-zone address, or the booking stalled | [Customer](01-actions.md#customer) | Booking status | 3, 4 |
 | A booking cancelled itself at day 5 or day 14, or a customer who booked before was cancelled at once | [Customer](01-actions.md#customer) | Customer booking state | 5, 1 |
 | Told the fee would not be refunded, or a cancel did not take | [Customer](01-actions.md#customer) | Booking status | 5 |
 | Asked for a call instead of cancelling; nobody called | [Customer](01-actions.md#customer) | Cancel call request | 5 |
@@ -163,7 +163,7 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 | Direction | Other workflow | What crosses | Record and owner | Step |
 |---|---|---|---|---|
 | In | `customer-acquisition-booking` (no folder) | The booking, its group, the fee for the location and the ranked CSP list | Booking (booking service) | 1 |
-| Out | `address-to-install` | The connection request; the date (slot-confirmed message, parked by TAS until a task exists); the address, read by TAS when it creates the install task | Connection (Connection Lifecycle OS); Booking (booking service) | 4, 2, 3 |
+| Out | `address-to-install` | The connection request; the date (slot-confirmed message, parked by TAS until a task exists); the address, copied by TAS when it creates the install task and re-read live from the booking each time the install detail opens; an address change sends no signal and leaves the connection's zone and location as they were | Connection (Connection Lifecycle OS); Booking (booking service) | 4, 2, 3 |
 | In | `address-to-install` | Cancels and closures that end a booking after the request (no CSP findable, tries exhausted, final task cancelled, request expiry), each running this workflow's cancel and refund | Booking status, Booking payment status (booking service) | 5, 6 |
 | Shared | `address-to-install` | The customer's cancel at any stage: this folder owns the action and its refund; `address-to-install` owns what it does to the connection, the install task and the CSP | Booking (booking service); Connection; install task (TAS) | 5 |
 | Shared | `address-to-install` | The customer security deposit refund on a failed install, sent by this workflow's cancel routine | Booking payment status (booking service) | 6 |
