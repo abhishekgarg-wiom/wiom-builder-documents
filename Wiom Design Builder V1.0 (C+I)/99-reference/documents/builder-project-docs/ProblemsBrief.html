@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Builder Mode — Your Brief</title>
+<style>
+:root{
+  --ink:#15171c;--ink-2:#3c4249;--ink-3:#6b7480;--ink-4:#9aa3ad;
+  --paper:#faf8f5;--panel:#f2eee8;--line:#ded6ca;
+  --accent:#c2451e;--accent-soft:#fbe9e2;
+  --ok:#2f6b3e;--ok-soft:#e6f0e8;--ok-line:#c3ddc9;
+  --z1:#3b3196;--z1-soft:#ecebfa;--z1-line:#cfcbf0;
+  --z2:#0f6f66;--z2-soft:#e3f3f1;--z2-line:#bfded9;
+  --z3:#a35c07;--z3-soft:#fbeedb;--z3-line:#ecd6b2;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.5}
+.page{max-width:920px;margin:0 auto;padding:0 40px 70px}
+header{background:var(--ink);color:#f6f2ec;padding:34px 0 28px;margin-bottom:30px}
+header .in{max-width:920px;margin:0 auto;padding:0 40px}
+header .kicker{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#e2a48c;font-weight:600;margin-bottom:10px}
+header h1{font-size:34px;letter-spacing:-.025em;font-weight:680;line-height:1.1}
+header p{font-size:15.5px;line-height:1.55;color:#c9c2b8;margin-top:12px;max-width:660px}
+
+section{margin-bottom:32px}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:9px}
+h2.sec{font-size:20px;letter-spacing:-.015em;font-weight:660;margin-bottom:4px}
+.sub{font-size:14.5px;color:var(--ink-2);margin-bottom:16px;max-width:740px}
+.rule{height:1px;background:var(--line);margin:0 0 18px}
+
+/* journey */
+.jr{border:1px solid var(--line);border-radius:3px;background:#fff;padding:16px 18px}
+.jr .row{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center}
+.jr .row b{font-size:12.5px;font-weight:640;position:relative;display:block;padding:0 4px}
+.jr .row b:not(:last-child)::after{content:"";position:absolute;right:-6px;top:5px;width:7px;height:7px;
+  border-top:1.5px solid var(--ink-4);border-right:1.5px solid var(--ink-4);transform:rotate(45deg)}
+.jr .own{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:12px}
+.jr .own div{padding:7px 10px;border-radius:2px;font-size:11.5px;font-weight:640;line-height:1.3}
+.jr .own div span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;opacity:.75;margin-bottom:2px}
+.o1{grid-column:1/3;background:var(--z2-soft);border:1px solid var(--z2-line);color:var(--z2)}
+.o2{grid-column:3/4;background:var(--z3-soft);border:1px solid var(--z3-line);color:var(--z3)}
+.o3{grid-column:4/6;background:var(--z1-soft);border:1px solid var(--z1-line);color:var(--z1)}
+.jr .note{margin-top:12px;padding-top:11px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+
+/* problem cards */
+.card{border:1px solid var(--line);border-radius:3px;background:#fff;margin-bottom:16px}
+.card .top{display:flex;align-items:baseline;gap:11px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line)}
+.card .who{font-size:15px;font-weight:680;letter-spacing:-.01em}
+.card h3{font-size:16.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink-2)}
+.zone{font-family:var(--mono);font-size:10px;letter-spacing:.09em;font-weight:700;padding:3px 8px;border-radius:2px;text-transform:uppercase;margin-left:auto}
+.zone.z1{background:var(--z1-soft);color:var(--z1);border:1px solid var(--z1-line)}
+.zone.z2{background:var(--z2-soft);color:var(--z2);border:1px solid var(--z2-line)}
+.zone.z3{background:var(--z3-soft);color:var(--z3);border:1px solid var(--z3-line)}
+.card .body{padding:16px 20px 18px}
+.card .prob{font-size:15px;line-height:1.52;margin-bottom:14px}
+.card .prob b{font-weight:640}
+dl.rows{display:grid;grid-template-columns:120px 1fr;gap:8px 18px;font-size:13.5px;line-height:1.48}
+dl.rows dt{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:700;padding-top:3px}
+dl.rows dd{color:var(--ink-2)}
+dl.rows dd b{color:var(--ink);font-weight:640}
+
+/* lists */
+ol.steps{list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:12px 0 12px 40px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5;color:var(--ink-2)}
+ol.steps li:last-child{border-bottom:none}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:12px;width:22px;height:22px;border-radius:50%;
+  background:var(--ink);color:#fff;font-family:var(--mono);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+ol.steps li b{color:var(--ink);font-weight:640}
+
+ul.p{list-style:none}
+ul.p li{font-size:14px;line-height:1.5;color:var(--ink-2);padding-left:17px;position:relative;margin-bottom:9px}
+ul.p li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:1px;background:var(--accent);opacity:.7}
+ul.p li b{color:var(--ink);font-weight:640}
+ul.p.yes li::before{background:var(--ok)}
+ul.p.no li::before{background:var(--accent)}
+
+.charter{border:1px solid var(--line);border-radius:3px;background:#fff;padding:18px 20px}
+.charter h4{font-size:15px;font-weight:660;margin-bottom:4px}
+.charter .cap{font-size:13.5px;color:var(--ink-2);margin-bottom:14px}
+.ch{display:grid;grid-template-columns:150px 1fr;gap:9px 18px;font-size:13.5px;line-height:1.5}
+.ch .k{font-weight:640;color:var(--ink)}
+.ch .v{color:var(--ink-2)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.box{border:1px solid var(--line);border-radius:3px;background:#fff;padding:16px 18px}
+.box.g{background:var(--ok-soft);border-color:var(--ok-line)}
+.box.r{background:var(--accent-soft);border-color:#f0cbbc}
+.box h4{font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;margin-bottom:11px}
+.box.g h4{color:var(--ok)} .box.r h4{color:var(--accent)}
+
+.pull{background:var(--ink);color:#e9e3da;padding:16px 20px;border-radius:3px;font-size:14.5px;line-height:1.5;margin-top:16px}
+.pull b{color:#fff}
+footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3);font-family:var(--mono)}
+
+@media print{
+  body{background:#fff;font-size:12.4px;line-height:1.44}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  header{padding:20px 0 16px;margin-bottom:20px}
+  header .in,.page{padding-left:0;padding-right:0;max-width:none}
+  header h1{font-size:26px}
+  section{margin-bottom:18px}
+  .card{page-break-inside:avoid;margin-bottom:11px}
+  .jr,.charter,.box,.pull{page-break-inside:avoid}
+  ol.steps li,ul.p li{page-break-inside:avoid}
+  .page{padding-bottom:0}
+  h2.sec{font-size:17px}
+}
+@media screen and (max-width:720px){
+  .two{grid-template-columns:1fr}
+  .jr .row,.jr .own{grid-template-columns:1fr;gap:6px}
+  .o1,.o2,.o3{grid-column:1}
+  .jr .row b:not(:last-child)::after{display:none}
+  dl.rows,.ch{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="kicker">Wiom · Builder Mode · For Saurabh Jain, Saurabh Goyal and Smit Patel</div>
+  <h1>Your problem, and what happens next</h1>
+  <p>You own one problem from question to measured result. This brief tells you which problem is yours, what happens before you start building, and what we expect of each other through September.</p>
+</div></header>
+<div class="page">
+<section>
+  <div class="eyebrow">Where you sit</div>
+  <h2 class="sec">The three problems are on one journey</h2>
+  <p class="sub">A customer installs the app, books, gives us an address, agrees a time with the technician, and gets a visit. You each own one stretch.</p>
+  <div class="jr">
+    <div class="row">
+      <b>App install</b><b>First booking</b><b>Address given</b><b>Slot agreed</b><b>Visit done</b>
+    </div>
+    <div class="own">
+      <div class="o1"><span>1 → 10 · Grow</span>Saurabh Jain</div>
+      <div class="o2"><span>10 → 100 · Scale</span>Smit Patel</div>
+      <div class="o3"><span>0 → 1 · Invent</span>Saurabh Goyal</div>
+    </div>
+    <p class="note">Your work changes who reaches the next person's step. That is why the rules below ask you to measure your own stretch and record what arrived at it.</p>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">The problems</div>
+  <h2 class="sec">What you own</h2>
+  <div class="rule"></div>
+
+  <div class="card">
+    <div class="top">
+      <span class="who">Saurabh Jain</span>
+      <h3>App install to first booking</h3>
+      <span class="zone z2">1 → 10 · Grow</span>
+    </div>
+    <div class="body">
+      <p class="prob">People install the app and do not book. We do not show them plainly what they get, and we do not put the right offer in front of them at the right moment.</p>
+      <dl class="rows">
+        <dt>Done looks like</dt><dd>A higher share of app installs reach a first booking, and they get there sooner.</dd>
+        <dt>You will touch</dt><dd>App screens and design · A/B testing tools · separate journeys for new and returning customers · offer design, structure and controls.</dd>
+        <dt>Review support</dt><dd><b>Engineering</b> — handling several customer groups and journeys at once, and building offer controls without breaking what sits downstream. <b>Design</b> — wording, clarity, and making the screens a pleasure to use.</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top">
+      <span class="who">Saurabh Goyal</span>
+      <h3>Getting the customer and the technician to agree before the visit</h3>
+      <span class="zone z1">0 → 1 · Invent</span>
+    </div>
+    <div class="body">
+      <p class="prob">The CSP and the technician cannot reach the customer in time to fix a slot and pin down the exact address. Our systems do not know whether the call happened or what was agreed. So visits arrive late, arrive at the wrong door, or do not happen.</p>
+      <dl class="rows">
+        <dt>Done looks like</dt><dd>Customer and technician agree the slot, the place and the problem <b>before</b> anyone travels, on whatever channel the customer uses — and the customer can move the slot when they need to. They talk to each other, and both have what they need.</dd>
+        <dt>You will touch</dt><dd>Customer app · CSP app · phone and IVR calling · reminders for missed calls · escalation into internal tools · a feedback loop from each coordination back into the system.</dd>
+        <dt>Note</dt><dd>Almost none of this exists today, and what does exist is early. Expect to design the system before you build it, and to write the tests that prove it works as part of the job. Your design goes to review before you write code.</dd>
+        <dt>Review support</dt><dd><b>Design</b> — getting attention without spamming people. <b>Product</b> — the mechanics of the flow and how we measure it.</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top">
+      <span class="who">Smit Patel</span>
+      <h3>Getting a usable address after the booking</h3>
+      <span class="zone z3">10 → 100 · Scale</span>
+    </div>
+    <div class="body">
+      <p class="prob">About one customer in twenty pays the booking fee and never enters an address. Of the addresses we do get, many are not good enough to find the house quickly. The better the address, the faster a CSP can act on the booking.</p>
+      <dl class="rows">
+        <dt>Done looks like</dt><dd>More customers enter an address, sooner, and the address is good enough for a CSP to reach the right door first time.</dd>
+        <dt>You will touch</dt><dd>The address step after payment, the reminders around it, and the screens they sit on. Small and self-contained by design.</dd>
+        <dt>Note</dt><dd>Accuracy is the harder half and it has no obvious measure. Work out how you will know an address is good enough, and put that in your charter.</dd>
+        <dt>Review support</dt><dd><b>Engineering</b> — the workflow that collects the address and the reminders behind it. <b>Design</b> — making the step effortless.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="pull" style="margin-top:0">
+    <b>Read these as starting points, not specifications.</b> Each statement above is broad on purpose. Your first job is to make it specific — to find the particular thing inside it that you can solve, measure and ship.
+  </div>
+  <div class="charter" style="margin-top:14px">
+    <h4>None of these problems ends when your work does</h4>
+    <p class="cap" style="margin-bottom:0">App install to booking will still be worth improving in a year. So will coordination, and so will address quality. We are not asking for the perfect solution, and we are not asking you to solve all of it.<br><br>
+    We are asking you to find real, specific problems inside the space you have been given, solve them properly, and move us a long way further down the road than we are today. <b>If you finish September having solved three specific things well, that is the result we want. If you spend September designing something complete, that is not.</b></p>
+  </div>
+</section>
+<section>
+  <div class="eyebrow">Next steps</div>
+  <h2 class="sec">Before you build anything</h2>
+  <div class="rule"></div>
+  <ol class="steps">
+    <li><b>Talk to the teams who already know.</b> Operations, CX, field, CSP teams, analytics — whoever lives with this problem today. They hold context that is not written down anywhere, and they will save you weeks. Start here, before you form a view.</li>
+    <li><b>Go and look for yourself.</b> Talk to customers and CSPs. Read the data. Find where it actually breaks, rather than where we assume it breaks.</li>
+    <li><b>Sharpen the problem.</b> Turn the broad statement you were given into a specific thing you can solve and measure. Name what you are going after and what you are leaving alone. This is the most valuable work you will do all month.</li>
+    <li><b>Write your charter.</b> Dhruv will give you the outline and a skill that helps you write it, so you are not starting from a blank page. The thinking in it is yours — the numbers especially are yours to find and yours to defend.</li>
+    <li><b>Present it to the reviewer group.</b> They sign it off, change it, or send it back. Nothing gets built without a signed charter.</li>
+  </ol>
+</section>
+
+<section>
+  <div class="eyebrow">Through September</div>
+  <h2 class="sec">What we expect of you</h2>
+  <div class="rule"></div>
+  <ul class="p">
+    <li><b>Ship once a week.</b> A full cycle every week — build, review, deploy, measure. Four releases by the end of the month. If you are heading for one big release at the end, say so early: it means the problem was cut wrong, and we will cut it again.</li>
+    <li><b>Write your own tests.</b> You set the tests and the pass marks for your work as you go. Reviewers build on those and add the wider checks that catch damage elsewhere.</li>
+    <li><b>Measure your own step.</b> You own the conversion rate of your stretch of the journey, never the total. Volume moves for reasons that have nothing to do with you.</li>
+    <li><b>Record what came in the door.</b> Note what arrived at your step alongside your own number. When someone upstream of you improves their step, your mix changes — this is how we see that rather than argue about it.</li>
+    <li><b>Share the test calendar.</b> No two of you should test the same customers in the same week without both knowing.</li>
+    <li><b>Instrument before you ship.</b> Nothing goes out without a way to tell whether it worked.</li>
+    <li><b>Write down what you learn.</b> The context you leave behind is a deliverable, not an afterthought. Someone else has to be able to pick this up.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="box g">
+      <h4>What you can expect from us</h4>
+      <ul class="p yes">
+        <li><b>Named reviewers</b> — one each from product, engineering and design, with a deputy, and hours booked in the calendar.</li>
+        <li><b>Review on a clock.</b> If a review runs past its limit it escalates. You should never sit waiting quietly.</li>
+        <li><b>A charter outline and a skill to write it</b>, from Dhruv, so the format is not something you have to invent.</li>
+        <li><b>Agents and written context</b> for the skills you do not personally hold.</li>
+        <li><b>A channel for your problem</b>, set up for you. Decisions, questions and progress live there — the channel is the record, so there is no separate status report to write.</li>
+        <li><b>A merge and deploy path</b> with a stated turnaround, and a queue you can see so waiting is never a mystery.</li>
+        <li><b>Coaching, not correction.</b> You should need less help on your second problem than your first.</li>
+      </ul>
+    </div>
+  <div class="pull"><b>One problem at a time, all the way through.</b> You are not being handed a ticket to build. You are being handed a problem to solve, and you own whether it actually moved. If something is in your way, say so in your channel the same day — the whole point of this is that you do not wait for permission to make progress.</div>
+</section>
+
+<footer>Builder Mode · First cohort · September 2026</footer>
+</div>
+</body>
+</html>
