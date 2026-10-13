@@ -151,7 +151,7 @@ Business branches:
 - **Money:** a return of a Netbox in CUSTOMER_RECOVERY_PENDING pays the holding CSP's recovery payout, whoever
   returned it, if inside the payout cut-off (30 days, code default). A return from any other state pays nothing
   and reverses no loss charge or write-off.
-- **Carry fee:** a spell opens when the Netbox reaches IDLE (grace 7 days and cap 25 units, code defaults; prod
+- **Carry fee:** a spell opens when the Netbox reaches IDLE (carry-fee grace 7 days and cap 25 units, code defaults; prod
   from Parameter Store). The spell's states are the Carry fee lifecycle in
   [02-lifecycles.md](../02-lifecycles.md#netbox), which also lists what closes it.
 - **Inventory system:** a by-CSP return raises the CSP's eligible stock limit when the Netbox's earlier status

@@ -17,11 +17,11 @@ Workflow step 1 of 8 · Status: DRAFT · As of: 2026-10-07
   neither.
 - **Not doors:** a booking cancel after a CSP accepted, and install retry exhaustion, move a never-installed
   connection to PENDING_DEACTIVATION, with no Netbox to recover. A Wiom Hub customer exit archives the customer and frees the
-  Netbox in the legacy system; it starts no recovery. At CSP exit: S5, Asset Custody OS sends an exiting CSP's held
+  Netbox in the Netbox remote service; it starts no recovery. At CSP exit: S5, Asset Custody OS sends an exiting CSP's held
   Netboxes to Netbox custody: RETRIEVAL_PENDING with no pickup task: see [step 8](08-after-recovery.md).
 - **Who owns the truth here:** Connection Lifecycle OS (connection state, stored reason, the connection's CSP);
   Asset Custody OS (custody state, recovery start, the ₹200 non-recovery value); the customer profile service
-  (the order, self-drop choice, late-fee clock); the legacy system (the legacy pickup record, which drives what the
+  (the order, self-drop choice, late-fee clock); the legacy tickets service (the legacy pickup record, which drives what the
   customer sees); the customer backend (the day-15 lapse check).
 
 ## 2. Flow
@@ -34,7 +34,7 @@ sequenceDiagram
   participant CA as Customer app
   participant CPS as Customer profile service
   participant CB as Customer backend
-  participant LEG as Legacy system
+  participant LEG as Legacy tickets service
   participant CLO as Connection Lifecycle OS
   participant ACO as Asset Custody OS
   participant TAS as TAS
@@ -71,7 +71,7 @@ sequenceDiagram
   actor Cu as Customer
   participant CB as Customer backend
   participant CPS as Customer profile service
-  participant LEG as Legacy system
+  participant LEG as Legacy tickets service
   participant EXO as Exit OS
   participant CLO as Connection Lifecycle OS
   participant ACO as Asset Custody OS
@@ -178,7 +178,7 @@ Business branches:
 | Loss deadline | Prod UNKNOWN; no config fallback (an unused field holds 30 days) | Asset Custody config | When Netbox custody: CUSTOMER_RECOVERY_PENDING → LOST fires (step 6) |
 | Asset Custody scheduler | Off in prod config | Deployment config | Whether the loss timer arms at all |
 | Pause timer | Removed in code | Connection Lifecycle OS release | A paused connection ends only on a recharge or a request |
-| Legacy record window | 50 days (code default) | Legacy system release | When a new request replaces an open legacy record |
+| Legacy record window | 50 days (code default) | Legacy tickets service release | When a new request replaces an open legacy record |
 
 ## 5. Upstream, downstream and interfaces
 
@@ -223,7 +223,7 @@ Business branches:
 ## 7. Unknowns
 
 - Who sends the legacy pickup-created message, and do records the Wiom CX team makes in Kapture reach it? Settles
-  whether a door exists outside the customer's control. (Legacy system and Kapture configuration.)
+  whether a door exists outside the customer's control. (Legacy tickets service and Kapture configuration.)
 - Does a return request cut service before plan expiry? Changes what a return costs the customer. (Session data.)
 - Does Connection Lifecycle OS accept Exit OS's CSP-wide deactivation in prod, and which exit timer fires first?
   Code suggests yes: it ignores the extra fields Exit OS sends. (Prod event history.)

@@ -31,7 +31,7 @@ Visit and the three outcomes of a scan attempt:
 sequenceDiagram
     participant CU as Customer
     participant CSP as CSP or Technician
-    participant APP as CSP app or Technician app
+    participant APP as CSP app or Technician App
     participant GW as CSP gateway
     participant IVR as IVR
     participant TAS
@@ -39,7 +39,7 @@ sequenceDiagram
     participant COMP as Compensation OS
     Note over APP,GW: every app request passes through the CSP gateway
     CSP->>APP: CSP app: call the customer
-    alt app IVR flag on and calling code loaded
+    alt app IVR flag on and IVR PIN loaded
         APP->>IVR: masked call request
         IVR-->>APP: bridge number, or the real number if the CSP has no phone-line record or is outside the masked-calling cohort
     else otherwise
@@ -114,7 +114,7 @@ Actions:
    read that matches the task's Netbox passes only if enough label words also show.
 5. On a match, TAS makes Pickup task: IN_PROGRESS → COMPLETED and emits *recovery confirmed*; Asset Custody OS
    makes Netbox custody: CUSTOMER_RECOVERY_PENDING → IDLE; Compensation OS decides the recovery payout.
-6. A delegated Technician does the same in the Technician's app ([01-actions.md](../01-actions.md#technician)).
+6. A delegated Technician does the same in the Technician App ([01-actions.md](../01-actions.md#technician)).
 
 Business branches:
 - **A scan misses and the user taps "Need more help?"** → photos → [step 4](04-photo-review.md). Neither app moves
@@ -173,7 +173,7 @@ Business branches:
 - **Why it exists:** the scan is the main check that the Netbox came back before money moves.
 - **Depends on it:** step 4 (photos), step 6 (payout or charge), step 8 (a Netbox in IDLE goes back to the
   warehouse). Step 5 can end the task at any point here.
-- **Systems touched:** the CSP app, the Technician's app, the CSP gateway, IVR, TAS, Asset Custody OS, Compensation
+- **Systems touched:** the CSP app, the Technician App, the CSP gateway, IVR, TAS, Asset Custody OS, Compensation
   OS, and Payment Settlement OS (charge collection, step 6).
 - **Other workflows:** install and service tasks share masked calling. The CSP app's older pickup flow sends the
   same commands on the same task, uploads the real camera frame and offers no report unable. Which Netbox the task

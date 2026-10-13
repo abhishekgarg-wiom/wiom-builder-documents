@@ -171,7 +171,7 @@ Business branches:
   touches the deposit; Path B never touches the wallet and is all or nothing.
 - **Go-live.** Each run re-dates open dues once Wiom Ops sets the date.
 - **Top-up.** When a Path B charge would leave the deposit under its minimum, Payment Settlement OS asks the CSP to
-  top up and starts a grace deadline.
+  top up and starts a top-up grace deadline.
 - **Two reversal routes.** Their lookups and outcomes sit on CSP due: PENDING, SETTLED → REVERSED in
   [02-lifecycles.md](../02-lifecycles.md#csp-due).
 - **Dispute and review.** Neither route touches a due in MANUAL_REVIEW_REQUIRED. No CSP-platform code writes

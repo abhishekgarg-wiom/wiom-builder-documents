@@ -16,7 +16,7 @@ resolution picked. The CSP's payout and charges move separately: see [step 6](06
   retained releases nothing. No pickup task outcome and no custody state reaches the order.
 - **Who owns the truth:** the customer profile service owns the order, its amounts and the UPI ID. The payments
   service owns the payout. The customer backend owns the customer's state and archival. The Polygon service's
-  config owns the pickup charge and late-fee tiers. The legacy system and Kapture own "picked".
+  config owns the pickup charge and late-fee tiers. The legacy tickets service and Kapture own "picked".
 
 ## 2. Flow
 
@@ -64,7 +64,7 @@ sequenceDiagram
   actor C as Customer
   participant APP as Customer app
   actor CX as Wiom CX team
-  participant LEG as Legacy system
+  participant LEG as Legacy tickets service
   participant CB as Customer backend
   participant CPS as Customer profile service
   participant PAY as Payments service
@@ -153,7 +153,7 @@ Business branches:
 - **Payout:** above ₹0 and at most ₹500 (code constant), sent in one piece. The payments service keys the payout
   on the order: a repeat for the same order pays nothing and replays the stored status; a new order is a new key.
   Its per-customer duplicate checks are removed in code.
-- **Release:** only a close with resolution picked that the legacy system reports to the customer backend releases
+- **Release:** only a close with resolution picked that the legacy tickets service reports to the customer backend releases
   the refund. A close-all message for a connection (sender UNKNOWN) writes resolution picked without that report,
   so it releases nothing.
 - **Result:** failure sends nothing and nothing retries.
@@ -229,7 +229,7 @@ Business branches:
 
 - Does anything call the customer backend's picked route? Routing subscriptions and prod logs settle it.
 - Who sends the legacy task-side "recovered" message and the close-all message, and how often does the Wiom CX team
-  close with resolution picked in Kapture? Legacy system and Kapture data settle it.
+  close with resolution picked in Kapture? Legacy tickets service and Kapture data settle it.
 - Live deposit, pickup charge and tiers; how many refunds fall at ₹0 or below, or above ₹500? Polygon service
   config and order data settle it.
 - Do step-up events land in prod? Customer backend logs settle it.

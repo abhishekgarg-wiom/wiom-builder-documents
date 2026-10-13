@@ -117,7 +117,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-NBREC-72 · One chat entry silently waives the pickup charge · Critical · confirmed · step 07-customer-refund
 - **Symptom:** One chat link waives the pickup charge; a CSP still collects.
-- **Cause:** On this link only, the customer app sets self-drop from customer status, nearly always active or grace (ISS-NBREC-147); the customer profile service zeroes the charge. Link sender: UNKNOWN.
+- **Cause:** On this link only, the customer app sets self-drop from customer status, nearly always active or grace period (ISS-NBREC-147); the customer profile service zeroes the charge. Link sender: UNKNOWN.
 - **Effect:** Wiom refunds a charge for a real visit.
 - **Risk to a solution:** Must not derive self-drop from status, or read the order's flag as the customer's choice.
 
@@ -195,7 +195,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-NBREC-257 · A plan on a second connection closes the old order but not the old legacy record · Critical · needs prod data · step 05-pickup-called-off
 - **Symptom:** A customer with two connections on one account recharges the new one: the deposit order closes, the old Netbox's legacy record and pickup task stay open. A later close as picked on that record marks the account removed, revokes its autopay and archives it 30 minutes later, while the customer is live on the new connection.
-- **Cause:** The customer backend closes the customer security deposit order by customer account after every plan activation, but sends the legacy system only the recharged connection's NAS ID, and the legacy system closes pickup records for that NAS ID alone. The release on a close as picked then acts on the whole account.
+- **Cause:** The customer backend closes the customer security deposit order by customer account after every plan activation, but sends the legacy tickets service only the recharged connection's NAS ID, and the legacy tickets service closes pickup records for that NAS ID alone. The release on a close as picked then acts on the whole account.
 - **Effect:** A live customer's account is corrupted (removed, de-mandated, archived) and the refund release finds no open order and fails silently. Reach: whether a second connection lands on the same customer account, which code does not settle (needs prod data).
 - **Risk to a solution:** Must not key the order, the legacy record and the release side effects to different things; key all three to the same Netbox and connection.
 
@@ -317,7 +317,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Risk to a solution:** Must not assume a pickup or deactivation means an order exists.
 
 ### ISS-NBREC-33 · Hub-approved customer exit archives a Netbox holder · High · confirmed · step 08-after-recovery
-- **Symptom:** A Wiom Hub exit approval archives the customer and frees the Netbox in the legacy system; no pickup follows.
+- **Symptom:** A Wiom Hub exit approval archives the customer and frees the Netbox in the Netbox remote service; no pickup follows.
 - **Cause:** Approval calls archival directly, skipping the removed check; its CSP gateway cancellation hits no route.
 - **Effect:** No refund; the CSP platform still shows the Netbox deployed.
 - **Risk to a solution:** Must not treat exit approval or the legacy free flag as a recovery.
@@ -487,7 +487,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Effect:** The CSP pays for Wiom's delay.
 - **Risk to a solution:** Must not read a timeout loss as CSP fault; split the charge by who started the return.
 
-### ISS-NBREC-186 · Technician's app fakes scan success and matches any barcode · High · confirmed · step 03-field-recovery
+### ISS-NBREC-186 · Technician App fakes scan success and matches any barcode · High · confirmed · step 03-field-recovery
 - **Symptom:** **The Technician sees** success for a recovery TAS refused. With no Netbox id on the pickup, any barcode passes.
 - **Cause:** As ISS-NBREC-181; without an expected id the app sends the task id, which TAS refuses. Frequency UNKNOWN.
 - **Effect:** The pickup stays open; a timed loss can charge the CSP while the Technician holds the Netbox.
@@ -653,13 +653,13 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-NBREC-82 · One trigger sends pickup and deactivation twice · Medium · confirmed · step 01-pickup-raised
 - **Symptom:** One the day-15 lapse check start (customer security deposit, no open order) sends two legacy messages and two deactivations.
-- **Cause:** The customer profile service's nested call sends both, then the day-15 lapse check sends its own; the legacy system and Connection Lifecycle OS drop the repeats.
+- **Cause:** The customer profile service's nested call sends both, then the day-15 lapse check sends its own; the legacy tickets service and Connection Lifecycle OS drop the repeats.
 - **Effect:** Every start logs an expected failure, hiding real ones; no second TAS task.
 - **Risk to a solution:** Side effects added to the day-15 lapse check or pickup start run twice; the day-15 lapse check's request is not the stored one. Narrows ISS-NBREC-84.
 
 ### ISS-NBREC-84 · Missing legacy record, pickup proceeds anyway · Medium · confirmed · step 01-pickup-raised
 - **Symptom:** A CSP pickup runs with no legacy record; the customer cannot see or cancel it.
-- **Cause:** A failed plan lookup leaves no NAS ID, so the legacy system drops the message; the deactivation still goes.
+- **Cause:** A failed plan lookup leaves no NAS ID, so the legacy tickets service drops the message; the deactivation still goes.
 - **Effect:** The refund tied to closing that record never starts; worst with no customer security deposit order.
 - **Risk to a solution:** Must not use the legacy record as proof of a pickup; use Connection Lifecycle OS or TAS. Fix the NAS ID gap on both sides.
 
@@ -700,9 +700,9 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Effect:** Customer Access Entitlement OS then blocks the customer by supply and may give the CSP renewal work on a pickup connection.
 - **Risk to a solution:** Do not assume a rescue lands active; read its target state. Opposite of ISS-NBREC-242.
 
-### ISS-NBREC-110 · Pickup day and grace shown disagree · Medium · needs prod data · step 01-pickup-raised
-- **Symptom:** "In grace" can show after pickup starts, or "grace ended" with no pickup until day 15.
-- **Cause:** The day-15 lapse check fires at plan end plus a fixed 15 days (the day-11 reminder: now plus 4). The per-plan `router_pickup_days_after_expiry` (fallback 15, **code default**) feeds only the grace shown.
+### ISS-NBREC-110 · Pickup day and grace period shown disagree · Medium · needs prod data · step 01-pickup-raised
+- **Symptom:** The app can show the customer still in the grace period after the pickup starts, or the grace period ended with no pickup until day 15.
+- **Cause:** The day-15 lapse check fires at plan end plus a fixed 15 days (the day-11 reminder: now plus 4). The per-plan `router_pickup_days_after_expiry` (fallback 15, **code default**) feeds only the grace period shown. The grace period is meant to end at the Netbox recovery trigger, so the two should match.
 - **Effect:** Plans not set to 15 diverge; prod values need prod data.
 - **Risk to a solution:** The day-15 lapse check is not plan-configurable; a window change must move the day-15 lapse check, the day-11 reminder and the per-plan value together.
 
@@ -724,11 +724,11 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Effect:** The breach notice precedes the last date shown.
 - **Risk to a solution:** Repeated pushes are not new shortfalls. Fix stored and shown deadlines together.
 
-### ISS-NBREC-147 · Customer status reads grace forever · Medium · confirmed · step 05-pickup-called-off
-- **Symptom:** After plan expiry, with the Netbox attached, the customer backend reports grace (`GRACE`) with no end.
-- **Cause:** It computes the grace end but never reads it; any error also returns grace.
-- **Effect:** With no order or a closed one, the app's return option stays open forever (a created order swaps it for a cancel option). Anything keyed on past grace never fires.
-- **Risk to a solution:** Do not treat this status as grace truth; compute it from plan expiry. A fix closes the return option at once for every attached customer past grace (`inferred`).
+### ISS-NBREC-147 · Customer status reads grace period forever · Medium · confirmed · step 05-pickup-called-off
+- **Symptom:** After plan expiry, with the Netbox attached, the customer backend reports the grace period status (`GRACE`) with no end.
+- **Cause:** It computes the grace period end but never reads it; any error also returns `GRACE`.
+- **Effect:** With no order or a closed one, the app's return option stays open forever (a created order swaps it for a cancel option). Anything keyed on the end of the grace period never fires.
+- **Risk to a solution:** Do not treat this status as grace period truth; compute it from plan expiry. A fix closes the return option at once for every attached customer past the grace period (`inferred`).
 
 ### ISS-NBREC-153 · Six of ten pickup events have no listener · Medium · confirmed · step 02-pickup-assignment
 - **Symptom:** **Nothing pushes** on acknowledgement, proof, photo verdicts, completion, failure or deadlines.
@@ -792,7 +792,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-NBREC-209 · A Technician's scan leaves no real image and no attempt record · Medium · confirmed · step 03-field-recovery
 - **Symptom:** After a Technician's scan recovery, no server record holds a picture or any scan attempt.
-- **Cause:** The Technician's app captures no frame, uploads a blank image (ISS-NBREC-41), and never writes TAS's scan-attempt log.
+- **Cause:** The Technician App captures no frame, uploads a blank image (ISS-NBREC-41), and never writes TAS's scan-attempt log.
 - **Effect:** Wiom Ops cannot check a disputed Technician recovery; nobody can measure Technician scan accuracy.
 - **Risk to a solution:** Keeping the CSP app's frame misses this app, which needs capture code and a release. Scan-log fraud checks cover CSP-app scans only.
 
@@ -810,7 +810,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-NBREC-218 · A confirmed recovery records which CSP, never which member · Medium · confirmed · step 03-field-recovery
 - **Symptom:** No server record shows which member collected and scanned the Netbox.
-- **Cause:** TAS's recovery-confirmed command reads no member; TAS, Asset Custody OS's audit and the payout name only the CSP. The only member trace is app analytics, which the Technician's app fires whether or not TAS accepted.
+- **Cause:** TAS's recovery-confirmed command reads no member; TAS, Asset Custody OS's audit and the payout name only the CSP. The only member trace is app analytics, which the Technician App fires whether or not TAS accepted.
 - **Effect:** Nobody can tie a recovery to a member.
 - **Risk to a solution:** Member credit, splits or accountability need the actor captured at the confirmation command. Siblings: ISS-NBREC-113, ISS-NBREC-210.
 
@@ -834,7 +834,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-NBREC-241 · A customer cancel closes cash collection records with no payment · Medium · confirmed · step 05-pickup-called-off
 - **Symptom:** An active-plan cancel also closes any open cash collection record for the Netbox, with no cash taken.
-- **Cause:** The cancel reuses the recharge close key (`CUSTOMER_RECHARGED_V2`). The legacy system closes every open pickup and cash collection record, and their Kapture tasks.
+- **Cause:** The cancel reuses the recharge close key (`CUSTOMER_RECHARGED_V2`). The legacy tickets service closes every open pickup and cash collection record, and their Kapture tasks.
 - **Effect:** CSP or Wiom CX team work vanishes, unexplained.
 - **Risk to a solution:** Reusing this key closes cash collection too. A cancel-only close needs its own key.
 
@@ -863,7 +863,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Risk to a solution:** Must not widen mark-lost states without closing the pickup task.
 
 ### ISS-NBREC-258 · A Wiom Ops loss leaves the carry-fee state behind · Medium · confirmed · step 08-after-recovery
-- **Symptom:** After Wiom Ops marks a Netbox lost and the CSP later finds it by a custody scan, carry fee resumes at its old stage with no new grace.
+- **Symptom:** After Wiom Ops marks a Netbox lost and the CSP later finds it by a custody scan, carry fee resumes at its old stage with no new carry-fee grace.
 - **Cause:** Wiom Ops mark lost stops accrual but never clears the carry-fee state; the custody scan back to stock sees tracking still open and skips the fresh start. The CSP's own loss declaration and the hand-back sweep do clear it.
 - **Effect:** The CSP pays carry fee sooner than a fresh spell would allow.
 - **Risk to a solution:** Must not assume every loss ends the carry-fee spell; close it on every path into lost.
@@ -918,10 +918,10 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 | ISS-NBREC-164 | 07-customer-refund | Polygon stores three per-polygon customer security deposit settings (expiry to auto-refund, expiry to show self-drop, CSP turnaround) that no logic reads. They are not levers until something reads them. | confirmed |
 | ISS-NBREC-167 | 08-after-recovery | Many status, reason and anomaly values are defined but never written (lost reason `PICKUP_FAILED`, still checked by the CSP gateway and app), or written but unlisted. Rules keyed on them match nothing. | confirmed |
 | ISS-NBREC-172 | 02-pickup-assignment | TAS's pickup timers and attempt cap, and Compensation OS's recovery payout (no code default; ₹50 only in the local-run settings file; prod UNKNOWN), are plain env config: no approval, history or hot reload. Code comments say "SPR-registered", but TAS does not use the System Parameter Registry. A change needs a deploy and leaves no record. | confirmed |
-| ISS-NBREC-173 | 03-field-recovery | For a report unable with reason "other", only the CSP app requires text of 3 or more characters. TAS takes text as optional (a comment records dropping the backend rule). The Technician's app offers "other" but never sends text, so those reports reach TAS unexplained. | confirmed |
+| ISS-NBREC-173 | 03-field-recovery | For a report unable with reason "other", only the CSP app requires text of 3 or more characters. TAS takes text as optional (a comment records dropping the backend rule). The Technician App offers "other" but never sends text, so those reports reach TAS unexplained. | confirmed |
 | ISS-NBREC-174 | 04-photo-review | TAS's *recovery confirmed* carries the proof reference; Asset Custody OS drops it, so every *device recovery confirmed*, which Compensation OS pays on, has empty proof. A Wiom Ops-approved task holds no proof link either; photos sit in TAS's task and attempt records, which all point at the latest pair (ISS-NBREC-253). Photos stored before a 2026 bucket switch fail to show in Wiom Hub, which signs the old bucket name. Only the custody scan keeps a photo link, optional and unchecked. Read proof from TAS. | confirmed |
 | ISS-NBREC-176 | 02-pickup-assignment | TAS keeps a closed pickup on the CSP's home feed for 30 days (**code default**; prod UNKNOWN), counted from its last attention time, which assignment, report-unable, confirmation and closes do not move. So an old pickup vanishes on closing. Rescue, supersede and report unable all read "Pickup cancelled": the CSP never sees why. (A third label waits for an exit cancel no code sends, ISS-NBREC-36.) | confirmed |
-| ISS-NBREC-178 | 02-pickup-assignment | The Technician's app has no surface for an overdue delegated pickup never started. The CSP gateway's feed labels it delegated overdue; the detail reads TAS's raw flag and maps that state to an unknown surface with no start, photo or report-unable action. Turning TAS's scheduler on strands these pickups (ISS-NBREC-01, ISS-NBREC-247). | confirmed |
+| ISS-NBREC-178 | 02-pickup-assignment | The Technician App has no surface for an overdue delegated pickup never started. The CSP gateway's feed labels it delegated overdue; the detail reads TAS's raw flag and maps that state to an unknown surface with no start, photo or report-unable action. Turning TAS's scheduler on strands these pickups (ISS-NBREC-01, ISS-NBREC-247). | confirmed |
 | ISS-NBREC-179 | 03-field-recovery | The CSP app sends a call context with each masked call, but the CSP gateway passes on only the connection, and IVR gets only the number and caller's user id. No server record ties a call to a pickup. The app's call-tapped analytics event carries the pickup, so taps per pickup are countable. | confirmed |
 | ISS-NBREC-185 | 02-pickup-assignment | A pickup's place is often blank for the CSP. TAS stores the zone id or "UNKNOWN"; the CSP gateway names only all-digit zones and the CSP app hides the rest. On the pickup group's list the place is always blank, so place search matches nothing (detail fallback: ISS-NBREC-217). | confirmed |
 | ISS-NBREC-187 | 08-after-recovery | A recovered Netbox counts as free CSP stock; at 10 per type (**prod config**) the CSP enters the hoarding ordering path. So recovering can cut ordering room (`inferred` pull toward delay). | confirmed |

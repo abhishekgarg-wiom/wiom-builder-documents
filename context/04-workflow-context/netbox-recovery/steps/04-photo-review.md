@@ -29,7 +29,7 @@ the payout.
 ```mermaid
 sequenceDiagram
     participant CSP as CSP or Technician
-    participant APP as CSP app or Technician app
+    participant APP as CSP app or Technician App
     participant TAS
     participant VER as External photo verifier
     participant OPS as Wiom Ops user
@@ -86,7 +86,7 @@ Business branches:
 - **Rejected with tries left** → Pickup task: VERIFICATION_PENDING → IN_PROGRESS. The CSP app sends the CSP back to
   photos, and the CSP can report unable again → step 3.
 - **Rejected at the cap** → TAS emits a final rejection. The CSP app offers only report unable on the task. The
-  Technician's app still offers its scan, which TAS accepts.
+  Technician App still offers its scan, which TAS accepts.
 - **Approval on Wiom Hub's older Pickup Tickets screen** → only Legacy photo check: PENDING → APPROVED; the pickup task
   does not move ([01-actions.md](../01-actions.md#wiom-ops-user)).
 - **Pickup called off, loss deadline, custody scan or warehouse return** → TAS cancels, fails or completes the task
@@ -130,7 +130,7 @@ Business branches:
 - **Depends on** the external verifier, the TAS scheduler and Wiom Ops attention.
 - **Depends on it:** step 6 (payout, or the ₹200 if the case ends in report unable or a loss), step 8 (a Netbox in
   IDLE), step 3 (retry). Step 5 can end the task mid-review.
-- **Systems touched:** the CSP app, the Technician's app, TAS, the external photo verifier, Wiom Hub, the CSP
+- **Systems touched:** the CSP app, the Technician App, TAS, the external photo verifier, Wiom Hub, the CSP
   gateway, Asset Custody OS, Compensation OS.
 - **Other workflows:** the CSP app's older pickup flow sends photos on the same task. Full list: core §8.
 - **Precedents.** Install verification review in Wiom Hub has fault reason codes, a pass-to-admin decision and a

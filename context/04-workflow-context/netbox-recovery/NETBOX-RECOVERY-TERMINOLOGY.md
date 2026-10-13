@@ -1,11 +1,17 @@
 # Netbox Recovery: terminology
 
-Status: DRAFT · As of: 2026-10-07 · Read with `../USING-WORKFLOW-CONTEXT.md`
+Status: DRAFT · As of: 2026-10-13 (terminology pass, global files v0.6) · Read with `../USING-WORKFLOW-CONTEXT.md`
 
 The words this workflow uses that the global terminology files don't define. Business and platform words:
 `../../00-global-context/Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md`; they win on any
 clash. Each identifier appears here once; the rest of the folder uses only the plain name. States are in
 `02-lifecycles.md`, under their code values.
+
+Words this folder uses that the global files now define (v0.6), so they have no row here. Operational:
+**Outstanding Netbox Count**, **UPI ID**, **grace period**, **IVR PIN**, **Technician App**. System: **IVR**,
+**Customer Access Entitlement OS**, **bridge service**, **CSP notification service**, **Netbox remote service**, the
+CSP exit stage names, and the legacy systems in its section 9: **legacy tickets service** (which this folder used to
+call "the legacy system"), **slot service**, **legacy task service**.
 
 ## 1. Rules and timers
 
@@ -31,7 +37,8 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | non-recovery value | The ₹200 Asset Custody OS stamps and TAS shows | `CUSTOMER_NON_RECOVERY_SD_DEDUCTION_PAISE` |
 | recovery payout amount | Compensation OS's payout rate | `RECOVERY_PAYOUT_AMOUNT_PAISE` |
 | mark-lost states | The custody states Wiom Ops may mark lost | `OPS_CUSTODY_LOSS_STATES` |
-| carry-fee grace | Days in IDLE before carry fee starts | `IDLE_THRESHOLD_DAYS` |
+| carry-fee grace | Days in IDLE before carry fee starts. Not the grace period | `IDLE_THRESHOLD_DAYS` |
+| top-up grace deadline | Payment Settlement OS's deadline for the CSP to top up the Security Deposit after a loss charge leaves it under its minimum (14 days, code default). Not the grace period | `topup_grace_deadline` |
 | Path B | A flat loss charge from the Security Deposit, for not recovered from customer | — |
 | Path A | An age-band loss price, wallet first, for any other loss reason | — |
 | rescue gate | Connection Lifecycle OS's checks before a rescue: PENDING_DEACTIVATION, a rescue-eligible reason, a prior customer-access state | — |
@@ -71,10 +78,9 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 
 | Plain name | Owner | Meaning | Identifier |
 |---|---|---|---|
-| legacy pickup record | Legacy system | The older pickup record that drives what the customer sees and releases the refund | record type `ROUTER_PICKUP` |
+| legacy pickup record | Legacy tickets service | The older pickup record that drives what the customer sees and releases the refund | record type `ROUTER_PICKUP` |
 | customer security deposit order | Customer profile service | One customer's refund: deposit, late fee, pickup charge, UPI ID, self-drop choice | — |
 | CSP due | Payment Settlement OS | One loss charge to collect from a CSP | — |
-| Outstanding Netbox Count | Asset Custody OS | The CSP's Netboxes in six custody states: CUSTODIED, DEPLOYED, IDLE, CUSTOMER_RECOVERY_PENDING, RETRIEVAL_PENDING, RECOVERY_HOLD | `CSP_EXPOSURE_CHANGED` |
 | Netbox credit | Asset Custody OS | Ordering room: the Netboxes the Security Deposit covers, less the Outstanding Netbox Count | `sd_backed_device_ceiling` |
 | recovery start | Asset Custody OS | When the Netbox entered CUSTOMER_RECOVERY_PENDING; starts the deadline, the loss clock and the payout cut-off | — |
 | reward line | CSP gateway | The payout the CSP sees on an open pickup | — |
@@ -95,19 +101,12 @@ A code word that means something else in this workflow, or two codes for one thi
 | `CUSTOMER_RETURN` (recovery method) | A self-drop; "customer return" is banned | self-drop method |
 | "retrieval" in identifiers | The Netbox going back to the warehouse | hand-back |
 | `RESCUED` on a supersede | A newer start, not a customer staying | rescued (and say when a supersede caused it) |
-| "exposure" in `CSP_EXPOSURE_CHANGED` | A count of Netboxes, not money | Outstanding Netbox Count |
+| "exposure" in `CSP_EXPOSURE_CHANGED` | A count of Netboxes in six custody states (CUSTODIED, DEPLOYED, IDLE, CUSTOMER_RECOVERY_PENDING, RETRIEVAL_PENDING, RECOVERY_HOLD), not money | Outstanding Netbox Count |
+| `GRACE` (customer status) | The customer backend's status after plan expiry while the Netbox is attached. Meant to last the grace period; in code it never ends | grace period status |
+| "grace" in carry-fee and top-up identifiers | A wait before a CSP charge, not the customer's grace period | carry-fee grace; top-up grace deadline |
 | `SD` in identifiers | The CSP's Security Deposit | Security Deposit |
 
 ## 5. Proposed terms
 
-Words that belong in a global terminology file, waiting for the owner. Each also goes in the run's provenance.
-
-| Term | Meaning | For which file | Status |
-|---|---|---|---|
-| Outstanding Netbox Count | The number of Netboxes a CSP holds in six custody states (custodied, deployed, in CSP stock, awaiting recovery, awaiting hand-back, late-recovery hold). Netbox Risk Exposure turns it into rupees, net of the Security Deposit. | Wiom-Operational-Terminology.md | Ruled by the owner 2026-10-06; not yet added |
-| UPI ID | The customer's Unified Payments Interface address, where the customer security deposit refund is paid. A canonical term, like NAS ID. | Wiom-Operational-Terminology.md | Ruled by the owner 2026-10-06; not yet added |
-| IVR | The system that places masked calls between a CSP and a customer. Never expanded. | Wiom-System-Terminology.md | Ruled by the owner 2026-10-06; not yet added |
-| Customer Access Entitlement OS | The system that owns the customer's access and sends the rescue intent after a recharge. Settles the System Terminology file's open expansion of `CAEO`. | Wiom-System-Terminology.md | Ruled by the owner 2026-10-06; not yet added |
-| Bridge service, CSP notification service | The bridge between the customer side and the CSP platform; the service that sends CSP pushes from domain events. Neither has a System Terminology entry. | Wiom-System-Terminology.md | Owner agreed 2026-10-06 that entries are needed; names not yet ruled |
-| CSP exit stages (execution, offboarding, exit complete) | Names taken from the Exit OS code comments for the stored stages S4, S5 and S6 (see the CSP exit lifecycle), which System Terminology leaves unnamed | Wiom-System-Terminology.md | Accepted for now by the owner 2026-10-06; canonical names pending |
-| Slot service, legacy task service | The service holding the legacy photo attempts that Wiom Hub's older Pickup Tickets screen approves; the older task service it forwards verdicts to (code not in the snapshot). Neither has a System Terminology entry | Wiom-System-Terminology.md | Proposed 2026-10-07 |
+None open. The owner ruled every earlier proposal on 2026-10-06, 2026-10-07 and 2026-10-13; each is now in a global
+file (see the list at the top).
