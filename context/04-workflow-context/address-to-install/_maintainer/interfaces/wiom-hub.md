@@ -33,7 +33,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 
 ### Interface: Wiom Hub — Attention Centre (Event Dashboard, Manual Send) — added 2026-10-09
 - **Reached from:** Wiom Hub CSP menu (`wiom-hub/src/containers/csp/attention-centre/AttentionCentre.tsx:20-93`).
-- **Shows, and what decides it:** Attention-framework events per CSP; manual send batches.
+- **Shows, and what decides it:** UAF events per CSP; manual send batches.
 - **Actions: button → handler → call:** Deactivate → `PATCH /admin/events/{id}/deactivate`, permission check `|| true` (`EventDashboard.tsx:46, 94-103`); manual send → `POST /admin/manual-send` (`ManualSend.tsx:343-380`).
 - **Defaults and ranges:** none
 - **Messages:** none

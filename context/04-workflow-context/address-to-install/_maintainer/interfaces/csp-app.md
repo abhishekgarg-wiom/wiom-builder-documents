@@ -137,7 +137,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Defaults and ranges:** `freeInternetForDays` defaults to 2 if not supplied (`FinalStepScreens.kt:994`).
 - **Messages:** inline literal interpolating `$days` (`FinalStepScreens.kt:1017-1034`).
 - **Failure and status screens; polling:** none. Screen is currently unreachable in the live flow order.
-- **Ends as:** not design-level: removed in code from the CSP app's step order (2026-08-18); the Technician app's copy is the action row "Technician's app: show the recharge information"
+- **Ends as:** not design-level: removed in code from the CSP app's step order (2026-08-18); the Technician App's copy is the action row "Technician App: show the recharge information"
 
 ### Interface: CSP app — Install wizard — S31 Happy Code Prompt
 - **Reached from:** S29 CTA (since S30 is skipped); route `s31` (`InstallationScreen.kt:34`), composable `HappyCodeRatingScreen` (`FinalStepScreens.kt:1059-1105`).
@@ -211,8 +211,8 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Failure and status screens; polling:** a no-signal dialog (`showNoSignalDialog`) appears on `ValidateMacPhase.FAILED_EXHAUSTED` (after 3 attempts, `ValidateMacOverlay(..., maxAttempts=3)`), offering Retry (re-runs the same `readyTheDevice` call) or dismiss (resets the attempt) (`IspFormScreen.kt:159-165,303-338`); a preflight dialog blocks `validateMac` outright when WiFi radio is off / phone is on a non-Wiom SSID / scan is empty, with a CTA that opens the OS WiFi picker (`IspFormScreen.kt:167-179`).
 - **Ends as:** action: CSP app: do the install itself
 
-### Interface: CSP app — Full-page overlay for a new install, legacy screens (`FpnOverlay`) — added 2026-10-09
-- **Reached from:** the in-app full-page overlay host for a new-booking push, for any state but AWAITING_CSP_ACCEPTANCE (`app/src/main/java/com/wiom/csp/MainActivity.kt:790-816`).
+### Interface: CSP app — FPN overlay for a new install, legacy screens (`FpnOverlay`) — added 2026-10-09
+- **Reached from:** the in-app FPN overlay host for a new-booking push, for any state but AWAITING_CSP_ACCEPTANCE (`app/src/main/java/com/wiom/csp/MainActivity.kt:790-816`).
 - **Shows, and what decides it:** title `fpn.overlay.title` "Another earning opportunity", the distance to a nearby installed connection (`fpn.overlay.distance_prefix`, `fpn.overlay.subtitle`), a nearby row (`feature/home/src/main/java/com/wiom/csp/feature/home/ui/FpnOverlay.kt:119-280`; labels `app/src/main/assets/home_labels_hi_en.json:1318-1340`).
 - **Actions: button → handler → call:** one button, "Schedule time" for AWAITING_SLOT_PROPOSAL, else "Assign technician" → `onFpnScheduleClick` → navigates to the install detail; no server call (`FpnOverlay.kt:383-398`; `MainActivity.kt:802-812`). Close (×) and back → dismiss.
 - **Defaults and ranges:** none.

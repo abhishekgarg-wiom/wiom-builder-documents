@@ -18,9 +18,10 @@ request, the install task's read of it, and the messages below.
 
 The main lifecycle. A whole number with a named constant per value; the names below are the code's. Booking status
 drives the booking service's chat, its timers and Wiom Hub's labels. After the connection request the main path is
-CUSTOMER_SLOT_CONFIRMED → INSTALLATION_ROHIT_ASSIGNED → INSTALLATION_ROHIT_ARRIVED → DEVICE_ALLOTED → NETBOX_CONFIGURED →
-PARTNER_RATED. G2_TRIGGERED and the proposal values belong to the legacy groups. It has **no "installed" value**:
-completion lives in Customer booking state: INSTALLED and in the Handshake flag ([step 6](steps/06-handshake-and-completion.md)).
+CUSTOMER_SLOT_CONFIRMED → INSTALLATION_ROHIT_ASSIGNED → INSTALLATION_ROHIT_ARRIVED → DEVICE_ALLOTED →
+NETBOX_CONFIGURED → PARTNER_RATED. G2_TRIGGERED and the proposal values belong to the legacy groups. It has **no
+"installed" value**: completion lives in Customer booking state: INSTALLED and in the happy code flag ([step
+6](steps/06-handshake-and-completion.md)).
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
@@ -46,7 +47,7 @@ completion lives in Customer booking state: INSTALLED and in the Handshake flag 
 | SLOT_PROPOSED_DATE_BREACHED | Stored as 23. The CSP's proposed date passed unconfirmed | No | 3 |
 | SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED | Stored as 25. The CSP proposed a date; waiting for the customer | No | 3 |
 | CUSTOMER_SLOT_AUTO_CONFIRMED | Stored as 26. Auto-confirm is a no-op; nothing writes it | No | none |
-| CUSTOMER_SLOT_CONFIRMED | Stored as 27. A date is agreed and sent to the CSP side. For the plan-at-booking and pay-at-install groups it is written at payment, before any date exists | No | 1, 3 |
+| CUSTOMER_SLOT_CONFIRMED | Stored as 27. A date is agreed and sent to the CSP side. For group J3 and the J4 and J5 groups it is written at payment, before any date exists | No | 1, 3 |
 | SLOT_CONFIRMED_RECHARGE_PENDING | Stored as 28. A date is chosen and held back from the CSP side until a payment lands | No | 3 |
 | ROHIT_ASSIGNED_BUT_SLOT_BREACHED | Stored as 29. A Technician was named and had not arrived by the end of the date | No | 4 |
 | INSTALLATION_ROHIT_ASSIGNED | Stored as 30. A Technician is named (the code word names the Technician) | No | 4 |
@@ -91,12 +92,12 @@ stateDiagram-v2
 | CUSTOMER_SLOT_CONFIRMED, CX_CONFIRMED_BUT_SLOT_BREACHED, ROHIT_ASSIGNED_BUT_SLOT_BREACHED → INSTALLATION_ROHIT_ASSIGNED | TAS's Technician-assigned message after CSP app: assign or change the Technician | booking service | Refused only when the install marker is set and the status is already INSTALLATION_ROHIT_ASSIGNED or later; a cancel clears the marker and leaves a negative status, so a cancelled booking passes (ISS-INSTALL-04) | Booking install marker: BOOKING_SLOT_PROPOSAL, BOOKING_CALLING_DETAILS_SCHEDULED → BOOKING_INSTALLATION_SLOT_ASSIGNED; Booking refund timer: SLOT_CONFIRMED_BY_CUSTOMER → ROHIT_ASSIGNED; a masked-calling link to the Technician; the no-arrival breach timer armed; the customer is told the Technician's name and number | 4 |
 | CX_CONFIRMED_BUT_SLOT_BREACHED, INSTALLATION_ROHIT_ASSIGNED, ROHIT_ASSIGNED_BUT_SLOT_BREACHED → CUSTOMER_SLOT_CONFIRMED | Customer app: choose another date (offered in chat after a confirmed-date or no-arrival breach) | booking service | No status check | Stores the new date and re-arms the breach timer on it; the slot confirmation sent to TAS is dropped because the task already has a date, so TAS, the CSP and the Technician keep the old date (ISS-INSTALL-05) | 3, 4 |
 | INSTALLATION_ROHIT_ASSIGNED → ROHIT_ASSIGNED_BUT_SLOT_BREACHED | Timer at the end of working hours on the date | booking service | Not refunded; status below INSTALLATION_ROHIT_ARRIVED; no cancel guard | A breach message repeating the original date with the Technician's name and number, cancel popup hidden; nothing to the CSP; Customer booking state: AWAITING_CSP_ACTION → BREACHED_TECHNICIAN_ASSIGNED_NOT_ARRIVED | 4 |
-| INSTALLATION_ROHIT_ASSIGNED, ROHIT_ASSIGNED_BUT_SLOT_BREACHED → INSTALLATION_ROHIT_ARRIVED | TAS's arrival message (CSP app or Technician's app: confirm arrival) or its identity-step message | booking service | No guard | Booking install marker: BOOKING_INSTALLATION_SLOT_ASSIGNED → BOOKING_ROHIT_ARRIVED or BOOKING_AADHAR_VERIFIED; Slot confirmation call: ACTIVE → CANCELLED; for the plan-at-booking group, Booking payment status: BOOKING_AMOUNT_VERIFIED → INSTALLATION_PAYMENT_RECEIVED with no money | 4, 5 |
+| INSTALLATION_ROHIT_ASSIGNED, ROHIT_ASSIGNED_BUT_SLOT_BREACHED → INSTALLATION_ROHIT_ARRIVED | TAS's arrival message (CSP app or Technician App: confirm arrival) or its identity-step message | booking service | No guard | Booking install marker: BOOKING_INSTALLATION_SLOT_ASSIGNED → BOOKING_ROHIT_ARRIVED or BOOKING_AADHAR_VERIFIED; Slot confirmation call: ACTIVE → CANCELLED; for group J3, Booking payment status: BOOKING_AMOUNT_VERIFIED → INSTALLATION_PAYMENT_RECEIVED with no money | 4, 5 |
 | INSTALLATION_ROHIT_ARRIVED → DEVICE_ALLOTED | TAS's create-account message at the speed-test step | booking service | Booking payment status reads INSTALLATION_PAYMENT_RECEIVED exactly | Booking payment status: INSTALLATION_PAYMENT_RECEIVED → INSTALLATION_PAYMENT_VERIFIED; the customer backend's customer record, with the deposit amount and transaction; then the create-plan message | 5 |
-| DEVICE_ALLOTED → NETBOX_CONFIGURED | The create-plan message: the booking service asks the customer backend to activate the first plan | booking service | The customer backend's activation call returns; no guard | First plan created (hand-off to `recharge-to-isp-renewal`); a "Netbox ready" chat message; the 24-hour Handshake auto-verify armed for a slot-first booking with a date | 5 |
-| NETBOX_CONFIGURED → PARTNER_RATED | Customer app: rate the visit | booking service | First rating only; no lower bound, so any status turns PARTNER_RATED (ISS-INSTALL-04) | Reveals the Handshake code in chat, unless held (no code yet, or a live-group booking not yet named) | 6 |
+| DEVICE_ALLOTED → NETBOX_CONFIGURED | The create-plan message: the booking service asks the customer backend to activate the first plan | booking service | The customer backend's activation call returns; no guard | First plan created (hand-off to `recharge-to-isp-renewal`); a "Netbox ready" chat message; the 24-hour happy code auto-verify armed for a slot-first booking with a date | 5 |
+| NETBOX_CONFIGURED → PARTNER_RATED | Customer app: rate the visit | booking service | First rating only; no lower bound, so any status turns PARTNER_RATED (ISS-INSTALL-04) | Reveals the happy code in chat, unless held (no code yet, or a live-group booking not yet named) | 6 |
 | G2_TRIGGERED, ZERO_PARTNER_INTEREST, SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED, SLOT_PROPOSED_DATE_BREACHED, CUSTOMER_SLOT_CONFIRMED, SLOT_CONFIRMED_RECHARGE_PENDING, CX_CONFIRMED_BUT_SLOT_BREACHED, INSTALLATION_ROHIT_ASSIGNED, ROHIT_ASSIGNED_BUT_SLOT_BREACHED, INSTALLATION_ROHIT_ARRIVED, DEVICE_ALLOTED, NETBOX_CONFIGURED, PARTNER_RATED → BOOKING_CANCELLED | Customer app: cancel the booking on a booking marked serviceable, which every new booking is (an action of `booking-fee-to-address`); a Wiom-side cancel route or cancel message | booking service | No guard on the current status | Refund requests (the booking fee in `booking-fee-to-address`; the installation payment and deposit here); the customer cancellation to Connection Lifecycle OS (Connection: REQUESTED → DEACTIVATED or PENDING_INSTALL → PENDING_DEACTIVATION); clears address, date, Wi-Fi name, group and install marker | 7 |
-| G2_TRIGGERED, ZERO_PARTNER_INTEREST, SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED, SLOT_PROPOSED_DATE_BREACHED, CUSTOMER_SLOT_CONFIRMED, SLOT_CONFIRMED_RECHARGE_PENDING, CX_CONFIRMED_BUT_SLOT_BREACHED, INSTALLATION_ROHIT_ASSIGNED, ROHIT_ASSIGNED_BUT_SLOT_BREACHED, INSTALLATION_ROHIT_ARRIVED, DEVICE_ALLOTED → UNSERVICEABLE_V2 | Connection Lifecycle OS's closure (tries exhausted, or no CSP findable); a final task-cancelled message from TAS; the connection-deactivated message (request expiry); the 14-day cap or the day-5 auto-close (`booking-fee-to-address`) | booking service | Each forces a full refund. The closure handler skips a negative or NETBOX_CONFIGURED-or-later status; the deactivation handler skips only a negative payment status or an install marker reading VERIFY_HAPPY_CODE, and that marker can move back after a Handshake (ISS-INSTALL-17) | Customer booking state: → CANCELLED_REFUND_INITIATED (closure paths); refund requests for every leg; a system cancellation to Connection Lifecycle OS; a closure message quoting the total paid | 7 |
+| G2_TRIGGERED, ZERO_PARTNER_INTEREST, SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED, SLOT_PROPOSED_DATE_BREACHED, CUSTOMER_SLOT_CONFIRMED, SLOT_CONFIRMED_RECHARGE_PENDING, CX_CONFIRMED_BUT_SLOT_BREACHED, INSTALLATION_ROHIT_ASSIGNED, ROHIT_ASSIGNED_BUT_SLOT_BREACHED, INSTALLATION_ROHIT_ARRIVED, DEVICE_ALLOTED → UNSERVICEABLE_V2 | Connection Lifecycle OS's closure (tries exhausted, or no CSP findable); a final task-cancelled message from TAS; the connection-deactivated message (request expiry); the 14-day cap or the day-5 auto-close (`booking-fee-to-address`) | booking service | Each forces a full refund. The closure handler skips a negative or NETBOX_CONFIGURED-or-later status; the deactivation handler skips only a negative payment status or an install marker reading VERIFY_HAPPY_CODE, and that marker can move back after a task completion handshake (ISS-INSTALL-17) | Customer booking state: → CANCELLED_REFUND_INITIATED (closure paths); refund requests for every leg; a system cancellation to Connection Lifecycle OS; a closure message quoting the total paid | 7 |
 
 Any value can also be written by an open status-update route (ISS-BOOKING-20, in `booking-fee-to-address`).
 
@@ -112,16 +113,16 @@ workflow moves it for the install-day payment and for refunds of install-day mon
 | INITIATED_REFUND | Stored as −1. The payment service started a refund of the booking-fee transaction | No | reached in other workflows |
 | BOOKING_AMOUNT_PENDING | Stored as 0. Nothing paid | No | reached in other workflows |
 | BOOKING_AMOUNT_REQUESTED | Stored as 2. Nothing writes it | No | none |
-| BOOKING_AMOUNT_VERIFIED | Stored as 6. The booking payment landed; for the plan-at-booking group (and the older July 2026 journey) that payment is its first plan | No | 1, 5 |
+| BOOKING_AMOUNT_VERIFIED | Stored as 6. The booking payment landed; for group J3 (and the older group J2) that payment is its first plan | No | 1, 5 |
 | INSTALLATION_PAYMENT_REQUESTED | Stored as 7. Nothing writes it | No | none |
-| INSTALLATION_PAYMENT_RECEIVED | Stored as 8. The customer security deposit, or the pay-at-install groups' installation payment, landed; also written with no money at arrival for the plan-at-booking group | No | 4, 5 |
+| INSTALLATION_PAYMENT_RECEIVED | Stored as 8. The customer security deposit, or the J4 and J5 groups' installation payment, landed; also written with no money at arrival for group J3 | No | 4, 5 |
 | INSTALLATION_PAYMENT_VERIFIED | Stored as 9. The account was created after that payment | No | 5 |
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| BOOKING_AMOUNT_VERIFIED → INSTALLATION_PAYMENT_RECEIVED | The deposit-payment message after Customer app: pay the deposit or installation payment | booking service | Refused for the customer-slot groups, and the payment is then recorded nowhere (ISS-INSTALL-14); a pay-at-install group's deposit key is read as an installation payment. No status guard: it also writes over a refund status (ISS-INSTALL-04) | The fee-paid message to TAS (Install deposit: PENDING → PAID; Install task: FEE_COLLECTION_PENDING → INSTALLATION_IN_PROGRESS_POST_FEE); the IVR calls cancelled; the deposit amount stored is the amount paid | 5 |
-| BOOKING_AMOUNT_VERIFIED → INSTALLATION_PAYMENT_RECEIVED | The installation-payment message after Customer app: pay the deposit or installation payment (pay-at-install groups) | booking service | No group or status guard | As above; the installation payment amount and transaction stored | 5 |
-| BOOKING_AMOUNT_VERIFIED → INSTALLATION_PAYMENT_RECEIVED | TAS's arrival message | booking service | Plan-at-booking group and the older customer-slot groups only; never the pay-at-install groups | No money; no fee-paid message (TAS already stamped the deposit paid) | 4 |
+| BOOKING_AMOUNT_VERIFIED → INSTALLATION_PAYMENT_RECEIVED | The deposit-payment message after Customer app: pay the deposit or installation payment | booking service | Refused for the customer-slot groups, and the payment is then recorded nowhere (ISS-INSTALL-14); a J4 or J5 group's deposit key is read as an installation payment. No status guard: it also writes over a refund status (ISS-INSTALL-04) | The fee-paid message to TAS (Install deposit: PENDING → PAID; Install task: FEE_COLLECTION_PENDING → INSTALLATION_IN_PROGRESS_POST_FEE); the IVR calls cancelled; the deposit amount stored is the amount paid | 5 |
+| BOOKING_AMOUNT_VERIFIED → INSTALLATION_PAYMENT_RECEIVED | The installation-payment message after Customer app: pay the deposit or installation payment (J4 and J5 groups) | booking service | No group or status guard | As above; the installation payment amount and transaction stored | 5 |
+| BOOKING_AMOUNT_VERIFIED → INSTALLATION_PAYMENT_RECEIVED | TAS's arrival message | booking service | Group J3 and the older customer-slot groups only; never the J4 and J5 groups | No money; no fee-paid message (TAS already stamped the deposit paid) | 4 |
 | INSTALLATION_PAYMENT_RECEIVED → INSTALLATION_PAYMENT_VERIFIED | Account creation at the speed-test step | booking service | — | Booking status: INSTALLATION_ROHIT_ARRIVED → DEVICE_ALLOTED | 5 |
 | INSTALLATION_PAYMENT_RECEIVED, INSTALLATION_PAYMENT_VERIFIED → COMPLETED_REFUND | The payment service's refund-completed message for the deposit transaction | booking service | The transaction matches the booking's deposit transaction. The "refund started" answer for the deposit and installation legs uses a key the booking service drops (ISS-INSTALL-13); an installation-payment transaction never matches | Refund date and amount stored; a "refund completed" chat message | 7 |
 
@@ -150,7 +151,7 @@ breach messages and closures read it; the customer app does not. Its timers are 
 | BREACHED_TECHNICIAN_ASSIGNED_NOT_ARRIVED | Technician named, did not arrive on the day | No | 4 |
 | CANCELLED_REFUND_INITIATED | Cancelled by a closure path, refund asked for | Yes | 7 |
 | CANCELLED_REFUNDED | Nothing writes it; refund results never update this record | Yes | none |
-| INSTALLED | Handshake code verified, by the Technician's entry or the 24-hour auto-verify | Yes | 6 |
+| INSTALLED | Happy code verified, by the Technician's entry or the 24-hour auto-verify | Yes | 6 |
 
 ```mermaid
 stateDiagram-v2
@@ -161,7 +162,7 @@ stateDiagram-v2
   AWAITING_CSP_ACTION --> BREACHED_TECHNICIAN_ASSIGNED_NOT_ARRIVED : date ends
   AWAITING_CSP_ACTION --> BREACHED_SLOT_OFFERED_NOT_CONFIRMED : proposed day ends
   AWAITING_CSP_ACTION --> CANCELLED_REFUND_INITIATED : closure
-  AWAITING_CSP_ACTION --> INSTALLED : Handshake code verified
+  AWAITING_CSP_ACTION --> INSTALLED : Happy code verified
   AWAITING_CSP_ACTION --> PAID_NOT_CONFIRMED : booking payment recorded late
   PAID_NOT_CONFIRMED --> CANCELLED_REFUND_INITIATED : day-5 auto-close
 ```
@@ -177,7 +178,7 @@ stateDiagram-v2
 | AWAITING_CSP_ACTION, NO_CSP_ACTION_YET_DELAYED, NO_CSP_WORKING_NOW_DELAYED → BREACHED_SLOT_CONFIRMED_NO_TECHNICIAN | Booking status: CUSTOMER_SLOT_CONFIRMED → CX_CONFIRMED_BUT_SLOT_BREACHED | booking service | As above | None of its own | 3 |
 | AWAITING_CSP_ACTION, NO_CSP_ACTION_YET_DELAYED, NO_CSP_WORKING_NOW_DELAYED → BREACHED_TECHNICIAN_ASSIGNED_NOT_ARRIVED | Booking status: INSTALLATION_ROHIT_ASSIGNED → ROHIT_ASSIGNED_BUT_SLOT_BREACHED | booking service | As above | None of its own | 4 |
 | AWAITING_CSP_ACTION, NO_CSP_ACTION_YET_DELAYED, NO_CSP_WORKING_NOW_DELAYED, BREACHED_SLOT_OFFERED_NOT_CONFIRMED, BREACHED_SLOT_CONFIRMED_NO_TECHNICIAN, BREACHED_TECHNICIAN_ASSIGNED_NOT_ARRIVED → CANCELLED_REFUND_INITIATED | Connection Lifecycle OS's closure, or a final task-cancelled message from TAS; or the 14-day cap (`booking-fee-to-address`) | booking service | Not final; Booking status not negative and below NETBOX_CONFIGURED | Booking status: → UNSERVICEABLE_V2 with a full refund; a system cancellation (Connection: PENDING_INSTALL → PENDING_DEACTIVATION; Install task: → CANCELLED_BY_UPSTREAM, even mid-install) | 7 |
-| AWAITING_CSP_ACTION, NO_CSP_ACTION_YET_DELAYED, NO_CSP_WORKING_NOW_DELAYED, BREACHED_SLOT_OFFERED_NOT_CONFIRMED, BREACHED_SLOT_CONFIRMED_NO_TECHNICIAN, BREACHED_TECHNICIAN_ASSIGNED_NOT_ARRIVED → INSTALLED | The booking service's Handshake check passes (TAS on the Technician's entry, or the 24-hour auto-verify) | booking service | Runs after the Handshake flag is saved; if an earlier step fails, it never runs. The auto-verify reads no Booking status, so it also runs on a booking cancelled after the timer was armed, unless a closure path already wrote CANCELLED_REFUND_INITIATED | Cancels the pre-install timers; the customer account marked installed in the user registry; any welcome offer redeemed | 6 |
+| AWAITING_CSP_ACTION, NO_CSP_ACTION_YET_DELAYED, NO_CSP_WORKING_NOW_DELAYED, BREACHED_SLOT_OFFERED_NOT_CONFIRMED, BREACHED_SLOT_CONFIRMED_NO_TECHNICIAN, BREACHED_TECHNICIAN_ASSIGNED_NOT_ARRIVED → INSTALLED | The booking service's happy code check passes (TAS on the Technician's entry, or the 24-hour auto-verify) | booking service | Runs after the happy code flag is saved; if an earlier step fails, it never runs. The auto-verify reads no Booking status, so it also runs on a booking cancelled after the timer was armed, unless a closure path already wrote CANCELLED_REFUND_INITIATED | Cancels the pre-install timers; the customer account marked installed in the legacy user registry; any Acquisition Offer redeemed | 6 |
 
 **Stays in step by:** nothing. Customer and Wiom-side cancels never write it, so a cancelled booking can still read
 AWAITING_CSP_ACTION. A later booking payment can move it back to PAID_NOT_CONFIRMED (`booking-fee-to-address`). It can
@@ -188,7 +189,7 @@ disagree with Booking status in every direction.
 A free-text field on the booking naming the last install signal. The customer app reads one value of it:
 VERIFY_HAPPY_CODE switches the chat banner to "internet on". The booking service's deactivation handler reads the same
 value as its only proof of an install. Slot messages from the CSP side write whatever value they carry. No writer
-checks the current value, so even VERIFY_HAPPY_CODE can move back; the Handshake flag, which only the Handshake check
+checks the current value, so even VERIFY_HAPPY_CODE can move back; the happy code flag, which only the happy code check
 sets, does not.
 
 | State | Meaning | End state? | Steps |
@@ -204,7 +205,7 @@ sets, does not.
 | BOOKING_AADHAR_VERIFIED | Identity step passed | No | 5 |
 | BOOKING_CREATE_SIGNAL | The Wi-Fi password was saved with the Netbox linked | No | 5 |
 | BOOKING_CREATE_ACCOUNT | The customer account was created | No | 5 |
-| VERIFY_HAPPY_CODE | Handshake code verified | No: a later password save or Netbox-side signal moves it back | 6 |
+| VERIFY_HAPPY_CODE | Happy code verified | No: a later password save or Netbox-side signal moves it back | 6 |
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
@@ -214,9 +215,9 @@ sets, does not.
 | BOOKING_INSTALLATION_SLOT_ASSIGNED → BOOKING_ROHIT_ARRIVED | TAS's arrival message | booking service | — | Booking status: INSTALLATION_ROHIT_ASSIGNED → INSTALLATION_ROHIT_ARRIVED | 4 |
 | BOOKING_INSTALLATION_SLOT_ASSIGNED, BOOKING_ROHIT_ARRIVED → BOOKING_AADHAR_VERIFIED | TAS's identity-step message | booking service | — | Booking status: INSTALLATION_ROHIT_ASSIGNED → INSTALLATION_ROHIT_ARRIVED if not already; identity images stored | 5 |
 | BOOKING_AADHAR_VERIFIED, BOOKING_ROHIT_ARRIVED → BOOKING_CREATE_ACCOUNT | Account creation at the speed-test step | booking service | — | Booking status: INSTALLATION_ROHIT_ARRIVED → DEVICE_ALLOTED; links the Netbox to the booking | 5 |
-| BOOKING_CREATE_ACCOUNT → BOOKING_CREATE_SIGNAL | Customer app: name the Wi-Fi and set the password, once the Netbox is linked; or the Netbox-side signal that re-sends a password saved earlier | booking service | Before the Netbox is linked, the password save only stores the password and makes the Handshake code, and the marker stays | The Handshake code made if none exists; a push of the name and password towards the Netbox, with no acknowledgement. Only the customer's own save with the Netbox linked arms the 24-hour auto-verify (a slot-first booking with a date is armed at the first plan instead) | 5 |
-| BOOKING_CREATE_SIGNAL, BOOKING_CREATE_ACCOUNT → VERIFY_HAPPY_CODE | The booking service's Handshake check passes (TAS on the Technician's entry, or the 24-hour auto-verify) | booking service | The auto-verify reads no Booking status: it also writes this value on a booking cancelled after the timer was armed, whose marker the cancel had cleared | Customer booking state: → INSTALLED; the customer app shows internet on | 6 |
-| VERIFY_HAPPY_CODE → BOOKING_CREATE_SIGNAL | The Netbox-side signal (its sender is outside the snapshot), or Customer app: name the Wi-Fi and set the password with the Netbox linked | booking service | Neither writer checks the current value. The customer app routes its naming button elsewhere once it reads VERIFY_HAPPY_CODE, so its path needs a screen opened before the Handshake (inferred) | The customer app's banner drops from "Live" to "Setup pending"; the deactivation handler no longer sees an install, so a later request expiry cancels with a full refund | 6, 7 |
+| BOOKING_CREATE_ACCOUNT → BOOKING_CREATE_SIGNAL | Customer app: name the Wi-Fi and set the password, once the Netbox is linked; or the Netbox-side signal that re-sends a password saved earlier | booking service | Before the Netbox is linked, the password save only stores the password and makes the happy code, and the marker stays | The happy code made if none exists; a push of the name and password towards the Netbox, with no acknowledgement. Only the customer's own save with the Netbox linked arms the 24-hour auto-verify (a slot-first booking with a date is armed at the first plan instead) | 5 |
+| BOOKING_CREATE_SIGNAL, BOOKING_CREATE_ACCOUNT → VERIFY_HAPPY_CODE | The booking service's happy code check passes (TAS on the Technician's entry, or the 24-hour auto-verify) | booking service | The auto-verify reads no Booking status: it also writes this value on a booking cancelled after the timer was armed, whose marker the cancel had cleared | Customer booking state: → INSTALLED; the customer app shows internet on | 6 |
+| VERIFY_HAPPY_CODE → BOOKING_CREATE_SIGNAL | The Netbox-side signal (its sender is outside the snapshot), or Customer app: name the Wi-Fi and set the password with the Netbox linked | booking service | Neither writer checks the current value. The customer app routes its naming button elsewhere once it reads VERIFY_HAPPY_CODE, so its path needs a screen opened before the task completion handshake (inferred) | The customer app's banner drops from "Live" to "Setup pending"; the deactivation handler no longer sees an install, so a later request expiry cancels with a full refund | 6, 7 |
 
 **Stays in step by:** nothing; it is a last-write marker. A cancel clears it. Arrival and the identity step can land
 in either order.
@@ -225,14 +226,14 @@ in either order.
 
 A text field naming the stage that last armed a configurable refund timer. Wiom Hub's Booking Refund Config
 (`booking-fee-to-address`) sets the days per stage, but the timer's handler does nothing when it fires. The same type
-also names every other booking timer (the day-5 auto-close, the 14-day cap, the breach timers, the Handshake
+also names every other booking timer (the day-5 auto-close, the 14-day cap, the breach timers, the happy code
 auto-verify and the rest); those names are not values of this field.
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
 | BOOKING_FEE_PAID | Written at the booking payment | No | reached in other workflows |
 | ADDRESS_VERIFIED | Written at an address save | No | 1 |
-| PARTNER_MARK_INTEREST | Written when the older installation service sends a CSP-interest message | No | 2 |
+| PARTNER_MARK_INTEREST | Written when the legacy installation service sends a CSP-interest message | No | 2 |
 | SLOT_CONFIRMED_BY_CUSTOMER | Written at a slot accept | No | 3 |
 | ROHIT_ASSIGNED | Written at Technician assignment | No | 4 |
 | ROHIT_ARRIVED | Written at arrival, installation start or the identity step | No | 4 |
@@ -240,7 +241,7 @@ auto-verify and the rest); those names are not values of this field.
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | BOOKING_FEE_PAID → ADDRESS_VERIFIED | The address save that sends the connection request | booking service | — | A refund timer armed that does nothing | 1 |
-| ADDRESS_VERIFIED → PARTNER_MARK_INTEREST | A CSP-interest message from the older installation service | booking service | — | Records a CSP action for Customer booking state | 2 |
+| ADDRESS_VERIFIED → PARTNER_MARK_INTEREST | A CSP-interest message from the legacy installation service | booking service | — | Records a CSP action for Customer booking state | 2 |
 | ADDRESS_VERIFIED, PARTNER_MARK_INTEREST → SLOT_CONFIRMED_BY_CUSTOMER | Customer app: confirm the proposed date, or the live groups' date pick | booking service | — | As above | 3 |
 | SLOT_CONFIRMED_BY_CUSTOMER → ROHIT_ASSIGNED | TAS's Technician-assigned message | booking service | — | As above | 4 |
 | ROHIT_ASSIGNED → ROHIT_ARRIVED | TAS's arrival or identity-step message | booking service | — | As above | 4 |
@@ -352,10 +353,10 @@ stateDiagram-v2
 |---|---|---|---|---|---|
 | (new) → REQUESTED | The booking service's connection request (sent once by `booking-fee-to-address`) | Connection Lifecycle OS | The body's source reads the customer app; the location resolves to a zone in Capacity Coverage OS (else refused, and the booking service only logs it); no open REQUESTED or PENDING_INSTALL connection for the customer. The booking-fee flag it carries is never read | Allocation: (new) → UNASSIGNED; the request-expiry timer armed; the ranked CSP list re-keyed to CSP identifiers (unresolved ones dropped) | 1 |
 | REQUESTED → PENDING_INSTALL | Demand Allocation OS's *allocation accepted* (Allocation: ASSIGNED → ACCEPTED) | Connection Lifecycle OS | Still REQUESTED | Records the CSP; TAS latches acceptance on the open install task, after which a "cannot do it" is a failure, not a decline | 2 |
-| PENDING_INSTALL → ACTIVE | TAS's *installation confirmed* at the Handshake (Install task: AWAITING_CUSTOMER_OTP → RATING_PENDING) | Connection Lifecycle OS | Asset Custody OS says the Netbox is bound; the install window check is skipped when TAS reports the deposit paid | Allocation: ACCEPTED → ACTIVE; Customer access: (new) → CAEO_STATE_BLOCKED; Connection copy: (new) → ACTIVE; Connection Lifecycle OS's own install signal, always marked late | 6 |
+| PENDING_INSTALL → ACTIVE | TAS's *installation confirmed* at the task completion handshake (Install task: AWAITING_CUSTOMER_OTP → RATING_PENDING) | Connection Lifecycle OS | Asset Custody OS says the Netbox is bound; the install window check is skipped when TAS reports the deposit paid | Allocation: ACCEPTED → ACTIVE; Customer access: (new) → CAEO_STATE_BLOCKED; Connection copy: (new) → ACTIVE; Connection Lifecycle OS's own install signal, always marked late | 6 |
 | PENDING_INSTALL → REQUESTED | TAS's install failure (a CSP report or the install deadline) while the try count is below the limit; or *installation confirmed* while the Netbox reads unbound | Connection Lifecycle OS | The count starts at 0 and the limit is checked before adding, so with the code default of 3 the fourth failure ends the connection. The unbound branch counts any lookup error as unbound, adds one to the same count and does not check the limit (ISS-INSTALL-08) | Failure: clears the CSP; Allocation: ACCEPTED → UNASSIGNED and a reroute (step 2). Unbound: nothing else moves; the request expiry later moves Connection: REQUESTED → DEACTIVATED | 7, 6 |
 | PENDING_INSTALL → PENDING_DEACTIVATION | TAS's install failure with tries exhausted; or the booking service's customer or system cancellation | Connection Lifecycle OS | The cancellation is refused from any state but REQUESTED or PENDING_INSTALL, so a cancel cannot reach an ACTIVE connection | Exhaustion: a closure to the booking service (Booking status: → UNSERVICEABLE_V2). Cancel: Install task: → CANCELLED_BY_CUSTOMER (customer source) or → CANCELLED_BY_UPSTREAM (system source). Nothing later finishes the deactivation | 7 |
-| REQUESTED → DEACTIVATED | The booking service's customer or system cancellation; or request expiry (7 days at REQUESTED, code default) | Connection Lifecycle OS | — | Allocation: UNASSIGNED, ASSIGNED → RELEASED; an open install task (main path, before the CSP's first act): → CANCELLED_BY_CUSTOMER or → CANCELLED_BY_UPSTREAM by source; expiry also sends the booking service a closure, which it skips while the install marker reads VERIFY_HAPPY_CODE (a marker that can move back after a Handshake) | 7 |
+| REQUESTED → DEACTIVATED | The booking service's customer or system cancellation; or request expiry (7 days at REQUESTED, code default) | Connection Lifecycle OS | — | Allocation: UNASSIGNED, ASSIGNED → RELEASED; an open install task (main path, before the CSP's first act): → CANCELLED_BY_CUSTOMER or → CANCELLED_BY_UPSTREAM by source; expiry also sends the booking service a closure, which it skips while the install marker reads VERIFY_HAPPY_CODE (a marker that can move back after a task completion handshake) | 7 |
 | REQUESTED, PENDING_INSTALL → PENDING_DEACTIVATION | Exit OS's CSP-wide deactivation (an integrity exit start or the reallocation timeout) | Connection Lifecycle OS | Every such connection of the exiting CSP | Install task: → CANCELLED_BY_UPSTREAM; the booking service is told nothing, so the booking waits for the 14-day cap's cancel and refund; nothing later finishes the deactivation | 7 |
 
 The routing-failure closure (no CSP findable) leaves the connection REQUESTED, so the request expiry later sends a
@@ -428,8 +429,8 @@ open task on the connection; a deposit already paid on the connection carries ov
 | INSTALLATION_IN_PROGRESS_PRE_FEE | Selfie taken; identity step next | No | 5 |
 | FEE_COLLECTION_PENDING | Waiting for the install-day payment | No | 5 |
 | INSTALLATION_IN_PROGRESS_POST_FEE | Paid; ISP account, Netbox setup, photos, speed test | No | 5 |
-| AWAITING_CUSTOMER_OTP | Waiting for the Handshake code from the customer | No | 6 |
-| RATING_PENDING | Handshake code passed; the connection is already ACTIVE and the payout chain started; no timer | No | 6 |
+| AWAITING_CUSTOMER_OTP | Waiting for the happy code from the customer | No | 6 |
+| RATING_PENDING | Happy code passed; the connection is already ACTIVE and the Installation ISP Renewal Payout chain started; no timer | No | 6 |
 | CONNECTION_ACTIVE | The CSP or Technician rated the customer (not the Connection's ACTIVE) | Yes | 6 |
 | INSTALLATION_CANCELLED_ONSITE | Cancelled at the home; no app sends it | Yes | 7 |
 | INSTALLATION_REPORTED_FAILED | The CSP reported it cannot do the install, after acceptance | Yes | 7 |
@@ -458,7 +459,7 @@ stateDiagram-v2
   INSTALLATION_IN_PROGRESS_PRE_FEE --> FEE_COLLECTION_PENDING : identity step
   FEE_COLLECTION_PENDING --> INSTALLATION_IN_PROGRESS_POST_FEE : install-day payment in
   INSTALLATION_IN_PROGRESS_POST_FEE --> AWAITING_CUSTOMER_OTP : speed test
-  AWAITING_CUSTOMER_OTP --> RATING_PENDING : Handshake code passes
+  AWAITING_CUSTOMER_OTP --> RATING_PENDING : Happy code passes
   RATING_PENDING --> CONNECTION_ACTIVE : rate the customer
   TECHNICIAN_ASSIGNED --> INSTALLATION_REPORTED_FAILED : report failed
   FEE_COLLECTION_PENDING --> INSTALLATION_REPORTED_FAILED : report failed
@@ -484,15 +485,15 @@ stateDiagram-v2
 | AWAITING_CUSTOMER_SLOT_CONFIRMATION → AWAITING_SLOT_PROPOSAL | Customer reschedule | TAS | Nothing calls it | — | none |
 | AWAITING_TECHNICIAN_ASSIGNMENT → TECHNICIAN_ASSIGNED | CSP app: assign or change the Technician | TAS | Must change the assignee. TAS does not check the member against the CSP; the CSP gateway does, only when the token names a CSP (ISS-INSTALL-03) | Allocation: ASSIGNED → ACCEPTED if still ASSIGNED; Booking status: CUSTOMER_SLOT_CONFIRMED → INSTALLATION_ROHIT_ASSIGNED | 4 |
 | TECHNICIAN_ASSIGNED → TECHNICIAN_ASSIGNED | CSP app: assign or change the Technician | TAS | Allowed in every open state from TECHNICIAN_ASSIGNED on, including mid-install; the state stays | TAS re-sends the Technician-assigned message; the booking service refuses it while Booking status reads INSTALLATION_ROHIT_ASSIGNED or later, so the customer keeps the first Technician's name, number and masked-calling link | 4 |
-| TECHNICIAN_ASSIGNED → ARRIVED_AT_SITE | CSP app or Technician's app: confirm arrival | TAS | A Technician-role caller must be the named one; TAS needs a named member on the task | Booking status: INSTALLATION_ROHIT_ASSIGNED → INSTALLATION_ROHIT_ARRIVED; the fee badge timer if the deposit is unpaid | 4 |
+| TECHNICIAN_ASSIGNED → ARRIVED_AT_SITE | CSP app or Technician App: confirm arrival | TAS | A Technician-role caller must be the named one; TAS needs a named member on the task | Booking status: INSTALLATION_ROHIT_ASSIGNED → INSTALLATION_ROHIT_ARRIVED; the fee badge timer if the deposit is unpaid | 4 |
 | ARRIVED_AT_SITE → INSTALLATION_IN_PROGRESS_PRE_FEE | Selfie step | TAS | Steps in strict order | — | 5 |
 | INSTALLATION_IN_PROGRESS_PRE_FEE → FEE_COLLECTION_PENDING | Identity step | TAS | — | Install deposit: NOT_APPLICABLE → PENDING unless already PAID; the identity message to the booking service; when the pre-paid flag is set, the fee-paid move runs at once in the same call | 5 |
 | FEE_COLLECTION_PENDING → INSTALLATION_IN_PROGRESS_POST_FEE | The booking service's fee-paid message after Customer app: pay the deposit or installation payment; or the pre-paid flag at the identity step | TAS | The message is matched only to a PENDING_INSTALL connection | Install deposit: PENDING → PAID | 5 |
 | INSTALLATION_IN_PROGRESS_POST_FEE → INSTALLATION_IN_PROGRESS_POST_FEE | Steps: ISP account shared, connection info (Netbox and PPPoE ID), device photos | TAS | Install deposit reads PAID | Connection info binds the Netbox when the Netbox identifier changed (Asset Custody OS links the connection; no custody state moves) | 5 |
-| INSTALLATION_IN_PROGRESS_POST_FEE → AWAITING_CUSTOMER_OTP | Speed-test step | TAS | A failed test can still be submitted; no speed threshold is checked | The create-account message: Booking status: INSTALLATION_ROHIT_ARRIVED → DEVICE_ALLOTED, then DEVICE_ALLOTED → NETBOX_CONFIGURED (first plan); the Handshake badge timer | 5 |
-| AWAITING_CUSTOMER_OTP → RATING_PENDING | CSP app or Technician's app: enter the Handshake code; TAS asks the booking service | TAS | 3 tries per issue (code default) until a resend, which TAS and the gateway offer and no app calls; the booking service passes any code once its own flag is set (ISS-INSTALL-09, ISS-INSTALL-10) | Netbox custody: CUSTODIED, IDLE, CUSTOMER_RECOVERY_PENDING, LOST, WRITTEN_OFF, DEPLOYED → DEPLOYED (when a Netbox is on the task); Connection: PENDING_INSTALL → ACTIVE; Quality OS's install outcome; Install task verification: (new) → PENDING, or a direct seed to the Renewal Validator (install payout chain) | 6 |
+| INSTALLATION_IN_PROGRESS_POST_FEE → AWAITING_CUSTOMER_OTP | Speed-test step | TAS | A failed test can still be submitted; no speed threshold is checked | The create-account message: Booking status: INSTALLATION_ROHIT_ARRIVED → DEVICE_ALLOTED, then DEVICE_ALLOTED → NETBOX_CONFIGURED (first plan); the happy code badge timer | 5 |
+| AWAITING_CUSTOMER_OTP → RATING_PENDING | CSP app or Technician App: enter the happy code; TAS asks the booking service | TAS | 3 tries per issue (code default) until a resend, which TAS and the gateway offer and no app calls; the booking service passes any code once its own flag is set (ISS-INSTALL-09, ISS-INSTALL-10) | Netbox custody: CUSTODIED, IDLE, CUSTOMER_RECOVERY_PENDING, LOST, WRITTEN_OFF, DEPLOYED → DEPLOYED (when a Netbox is on the task); Connection: PENDING_INSTALL → ACTIVE; Quality OS's install outcome; Install task verification: (new) → PENDING, or a direct seed to the Renewal Validator (Installation ISP Renewal Payout chain) | 6 |
 | AWAITING_CUSTOMER_OTP → AWAITING_CUSTOMER_OTP | A wrong code | TAS | — | Try count rises; at the limit an attention item "failed three attempts" | 6 |
-| RATING_PENDING → CONNECTION_ACTIVE | CSP app or Technician's app: rate the customer | TAS | Handshake verified and the code step done | Install task status: OPEN → COMPLETED; a rating and optical-power check whose result nothing reads | 6 |
+| RATING_PENDING → CONNECTION_ACTIVE | CSP app or Technician App: rate the customer | TAS | Task completion handshake verified and the code step done | Install task status: OPEN → COMPLETED; a rating and optical-power check whose result nothing reads | 6 |
 | AWAITING_CSP_ACCEPTANCE, AWAITING_SLOT_PROPOSAL, AWAITING_CUSTOMER_SCHEDULE, SLOT_SELECTED, AWAITING_CUSTOMER_SLOT_CONFIRMATION, SLOT_CONFIRMED_BY_CUSTOMER, SLOT_AUTO_CONFIRMED, AWAITING_TECHNICIAN_ASSIGNMENT, TECHNICIAN_ASSIGNED, ARRIVED_AT_SITE, INSTALLATION_IN_PROGRESS_PRE_FEE, FEE_COLLECTION_PENDING → INSTALLATION_REPORTED_FAILED | CSP app: decline or report it cannot be done (one of the server's reasons) | TAS | After acceptance; refused from INSTALLATION_IN_PROGRESS_POST_FEE on | Install task status: OPEN → CANCELLED; Connection: PENDING_INSTALL → REQUESTED (tries left) or PENDING_INSTALL → PENDING_DEACTIVATION (exhausted); a task-cancelled message to the booking service | 7 |
 | ARRIVED_AT_SITE, INSTALLATION_IN_PROGRESS_PRE_FEE, FEE_COLLECTION_PENDING, INSTALLATION_IN_PROGRESS_POST_FEE, AWAITING_CUSTOMER_OTP, RATING_PENDING → INSTALLATION_CANCELLED_ONSITE | Cancel on site | TAS | No app sends it | An event nobody reads; connection and allocation stay as they were | 7 |
 | AWAITING_CSP_ACCEPTANCE, AWAITING_SLOT_PROPOSAL, AWAITING_CUSTOMER_SCHEDULE, SLOT_SELECTED, AWAITING_CUSTOMER_SLOT_CONFIRMATION, SLOT_CONFIRMED_BY_CUSTOMER, SLOT_AUTO_CONFIRMED, AWAITING_TECHNICIAN_ASSIGNMENT, TECHNICIAN_ASSIGNED, ARRIVED_AT_SITE, INSTALLATION_IN_PROGRESS_PRE_FEE, FEE_COLLECTION_PENDING, INSTALLATION_IN_PROGRESS_POST_FEE, AWAITING_CUSTOMER_OTP, RATING_PENDING → CANCELLED_BY_CUSTOMER | Connection Lifecycle OS's deactivation, with a customer source (from Customer app: cancel the booking, in `booking-fee-to-address`) | TAS | The deactivation's source reads customer | Install task status: OPEN → CANCELLED | 7 |
@@ -506,7 +507,7 @@ A second field on the install task: open or closed.
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
 | OPEN | Not final | No | 2 to 6 |
-| COMPLETED | Rated after the Handshake code | Yes | 6 |
+| COMPLETED | Rated after the happy code | Yes | 6 |
 | CANCELLED | Every other final state | Yes | 2, 7 |
 
 | From → To | Trigger | System | Condition | Also moves | Step |
@@ -524,13 +525,13 @@ A field on the install task: whether the customer's install-day payment is owed 
 |---|---|---|---|
 | NOT_APPLICABLE | Before the identity step | No | 2 to 5 |
 | PENDING | Owed | No | 5 |
-| PAID | Paid; or stamped paid at creation for the plan-at-booking group; or carried over from an earlier task on the connection; or a payment that landed after the CSP's first act but before the identity step | No | 2, 4, 5 |
+| PAID | Paid; or stamped paid at creation for group J3; or carried over from an earlier task on the connection; or a payment that landed after the CSP's first act but before the identity step | No | 2, 4, 5 |
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | NOT_APPLICABLE → PENDING | Identity step | TAS | Not already PAID | Install task: INSTALLATION_IN_PROGRESS_PRE_FEE → FEE_COLLECTION_PENDING | 5 |
 | PENDING → PAID | The booking service's fee-paid message | TAS | Connection PENDING_INSTALL and the task at FEE_COLLECTION_PENDING | Install task: FEE_COLLECTION_PENDING → INSTALLATION_IN_PROGRESS_POST_FEE | 5 |
-| NOT_APPLICABLE → PAID | Task creation for the plan-at-booking group (with the deposit amount set to 0); a payment carried over from an earlier task on the connection; or the fee-paid message while the task is before the identity step | TAS | The group read from the booking at creation is the plan-at-booking group (or its older form); the pay-at-install groups and the older zero-deposit group with no live bookings are not stamped. The fee-paid message needs a PENDING_INSTALL connection | Sets the pre-paid flag, so the identity step moves straight on to INSTALLATION_IN_PROGRESS_POST_FEE and the apps skip the payment screen | 2, 4, 5 |
+| NOT_APPLICABLE → PAID | Task creation for group J3 (with the deposit amount set to 0); a payment carried over from an earlier task on the connection; or the fee-paid message while the task is before the identity step | TAS | The group read from the booking at creation is J3 or J2; the J4 and J5 groups and J1 (no live bookings) are not stamped. The fee-paid message needs a PENDING_INSTALL connection | Sets the pre-paid flag, so the identity step moves straight on to INSTALLATION_IN_PROGRESS_POST_FEE and the apps skip the payment screen | 2, 4, 5 |
 
 **Stays in step by:** the booking service's fee-paid message. It can disagree with Booking payment status: a payment
 before the CSP's first act is dropped and this field stays PENDING.
@@ -539,7 +540,7 @@ before the CSP's first act is dropped and this field stays PENDING.
 
 A field on the install task: the urgency TAS stores. It is not the whole of what the CSP sees: the CSP gateway passes
 it to the card, but shows a NORMAL task as overdue (red) once its deadline has passed. That red is computed at each
-read and never stored ([01-actions.md](01-actions.md#csp-owner)). It reaches only the CSP app: the Technician's app
+read and never stored ([01-actions.md](01-actions.md#csp-owner)). It reaches only the CSP app: the Technician App
 reads the gateway's lowercase value as NORMAL, and shows amber only through the card accent TAS derives from URGENT.
 
 | State | Meaning | End state? | Steps |
@@ -550,16 +551,16 @@ reads the gateway's lowercase value as NORMAL, and shows amber only through the 
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| NORMAL → URGENT | The slot-proposal, Technician-assignment, fee-after-arrival or Handshake reminder | TAS | The install task is still in the state that armed it; the fee reminder also skips a paid deposit | — | 2, 4, 5, 6 |
+| NORMAL → URGENT | The slot-proposal, Technician-assignment, fee-after-arrival or happy code reminder | TAS | The install task is still in the state that armed it; the fee reminder also skips a paid deposit | — | 2, 4, 5, 6 |
 
 **Stays in step by:** nothing resets it to NORMAL.
 
 ### Install task verification · TAS
 
-A text field on each install task, holding TAS's copy of whether the install payout may be released. The record it
-copies, and its rules, live in `recharge-to-isp-renewal` (its "Install verification" and "Proof review" lifecycles):
-the CSP uploads a photo of its **ISP renewal** for this connection, and a reviewer checks it. It is not proof of the
-Netbox install.
+A text field on each install task, holding TAS's copy of whether the Installation ISP Renewal Payout may be released.
+The record it copies, and its rules, live in `recharge-to-isp-renewal` (its "Install verification" and "Proof review"
+lifecycles): the CSP uploads a photo of its **ISP renewal** for this connection, and a reviewer checks it. It is not
+proof of the Netbox install.
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
@@ -572,7 +573,7 @@ Netbox install.
 |---|---|---|---|---|---|
 | (new) → PENDING | Install task: AWAITING_CUSTOMER_OTP → RATING_PENDING | TAS | TAS's verification switch on (configuration default on; prod UNKNOWN). When off, no value is written and TAS asks the Renewal Validator for the install seed at once | A verification request to the recharge automation service | 6 |
 | PENDING → SKIPPED | The recharge automation service's status message | TAS | The CSP is not on the verification list | The recharge automation service seeds the Renewal Validator at once | 6 |
-| PENDING → VERIFIED | The same message, after a reviewer accepts the photo (in `recharge-to-isp-renewal`) | TAS | No timer ends the wait | The Renewal Validator's first ISP renewal window, then Compensation OS's install payout | 6 |
+| PENDING → VERIFIED | The same message, after a reviewer accepts the photo (in `recharge-to-isp-renewal`) | TAS | No timer ends the wait | The Renewal Validator's first ISP renewal window, then Compensation OS's Installation ISP Renewal Payout | 6 |
 | PENDING → RELEASED_UNVERIFIED | Verification timeout | TAS | Nothing sends it: the timeout route is removed in code | — | none |
 
 **Stays in step by:** the recharge automation service's status messages. It can lag that record; it never moves on
@@ -602,17 +603,17 @@ The same lifecycle as in `netbox-recovery`; this workflow moves a Netbox to DEPL
 
 ```mermaid
 stateDiagram-v2
-  CUSTODIED --> DEPLOYED : installation signal at the Handshake
-  IDLE --> DEPLOYED : installation signal at the Handshake
-  CUSTOMER_RECOVERY_PENDING --> DEPLOYED : installation signal at the Handshake
-  LOST --> DEPLOYED : installation signal at the Handshake
-  WRITTEN_OFF --> DEPLOYED : installation signal at the Handshake
+  CUSTODIED --> DEPLOYED : installation signal at the task completion handshake
+  IDLE --> DEPLOYED : installation signal at the task completion handshake
+  CUSTOMER_RECOVERY_PENDING --> DEPLOYED : installation signal at the task completion handshake
+  LOST --> DEPLOYED : installation signal at the task completion handshake
+  WRITTEN_OFF --> DEPLOYED : installation signal at the task completion handshake
   DEPLOYED --> DEPLOYED : install at a second connection
 ```
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| CUSTODIED, IDLE, CUSTOMER_RECOVERY_PENDING, LOST, WRITTEN_OFF → DEPLOYED | TAS's *installation signal* at the Handshake (Install task: AWAITING_CUSTOMER_OTP → RATING_PENDING) | Asset Custody OS | A Netbox identifier is on the install task; the installing CSP is the Netbox's custodian; not PENDING_CSP_RECEIPT or RECOVERY_HOLD | Records the customer and connection; from LOST, a loss-charge reversal request and the CSP's exposure count rises; from CUSTOMER_RECOVERY_PENDING, the pickup was already cancelled at the bind | 6 |
+| CUSTODIED, IDLE, CUSTOMER_RECOVERY_PENDING, LOST, WRITTEN_OFF → DEPLOYED | TAS's *installation signal* at the task completion handshake (Install task: AWAITING_CUSTOMER_OTP → RATING_PENDING) | Asset Custody OS | A Netbox identifier is on the install task; the installing CSP is the Netbox's custodian; not PENDING_CSP_RECEIPT or RECOVERY_HOLD | Records the customer and connection; from LOST, a loss-charge reversal request and the CSP's exposure count rises; from CUSTOMER_RECOVERY_PENDING, the pickup was already cancelled at the bind | 6 |
 | DEPLOYED → DEPLOYED | The same signal for a Netbox already deployed elsewhere | Asset Custody OS | Allowed for the same custodian CSP; the old connection is not ended (ISS-INSTALL-07) | Overwrites the customer and the connection field, but the bind refused DEPLOYED, so the current-connection link stays on the first connection. A deactivation start on the first connection still sends the Netbox into recovery; one on the second finds no Netbox and starts no pickup (`netbox-recovery`) | 6 |
 
 The bind itself (the connection-info step) moves no custody state: Asset Custody OS links the connection when the
@@ -656,7 +657,8 @@ stateDiagram-v2
 |---|---|---|---|---|---|
 | (new) → ACTIVE | The first *connection activated* | Customer Access Entitlement OS | — | Customer access: (new) → CAEO_STATE_BLOCKED | 6 |
 
-**Stays in step by:** Connection Lifecycle OS's events only. After an unbound Handshake (ISS-INSTALL-08) the
+* *Stays in step by:** Connection Lifecycle OS's events only. After an unbound task completion handshake
+  (ISS-INSTALL-08) the
 Connection goes back to REQUESTED, which sends no event this copy reads, so it keeps ACTIVE until the request expiry.
 
 ## Measures and clocks
@@ -666,18 +668,18 @@ Connection goes back to REQUESTED, which sends no event this copy reads, so it k
 
 | System | Its "complete" | Set when |
 |---|---|---|
-| Booking service | Customer booking state: INSTALLED and the Handshake flag; Booking install marker: VERIFY_HAPPY_CODE (the only one that can move back) | Handshake code passes, or 24 hours after the Wi-Fi password (or after the first plan, for a slot-first booking with a date) with no one acting |
+| Booking service | Customer booking state: INSTALLED and the happy code flag; Booking install marker: VERIFY_HAPPY_CODE (the only one that can move back) | Happy code passes, or 24 hours after the Wi-Fi password (or after the first plan, for a slot-first booking with a date) with no one acting |
 | Booking service (status) | No value; NETBOX_CONFIGURED (plan active) and PARTNER_RATED (customer rated) come nearest | First plan; customer rating |
-| Wiom Hub | Booking status: PARTNER_RATED or INSTALL_COMPLETED_BY_SYSTEM | The customer's rating, which comes before the Handshake (and turns any status, even a cancelled one, PARTNER_RATED) |
-| Connection Lifecycle OS | Connection: ACTIVE | Handshake code passes and the Netbox reads bound |
-| Asset Custody OS | Netbox custody: DEPLOYED | Handshake code passes with a Netbox on the task |
+| Wiom Hub | Booking status: PARTNER_RATED or INSTALL_COMPLETED_BY_SYSTEM | The customer's rating, which comes before the task completion handshake (and turns any status, even a cancelled one, PARTNER_RATED) |
+| Connection Lifecycle OS | Connection: ACTIVE | Happy code passes and the Netbox reads bound |
+| Asset Custody OS | Netbox custody: DEPLOYED | Happy code passes with a Netbox on the task |
 | Demand Allocation OS | Allocation: ACTIVE | Connection: PENDING_INSTALL → ACTIVE |
-| Quality OS | TAS's install outcome "connection active", on time when the activation date is not after the confirmed date | Handshake code passes (not the CSP's rating) |
-| Customer Access Entitlement OS | Customer access: CAEO_STATE_BLOCKED, created with no entitlement end | Connection: PENDING_INSTALL → ACTIVE |
-| TAS | Install task: CONNECTION_ACTIVE and Install task status: COMPLETED | The CSP or Technician rates the customer, after the Handshake code |
-| CSP app | "Installation complete" from RATING_PENDING | Handshake code passes |
+| Quality OS | TAS's install outcome "connection active", on time when the activation date is not after the confirmed date | Happy code passes (not the CSP's rating) |
+| Customer Access Entitlement OS | Customer access: CAEO_STATE_BLOCKED, created with no customer entitlement end | Connection: PENDING_INSTALL → ACTIVE |
+| TAS | Install task: CONNECTION_ACTIVE and Install task status: COMPLETED | The CSP or Technician rates the customer, after the happy code |
+| CSP app | "Installation complete" from RATING_PENDING | Happy code passes |
 | Customer app | "Internet on" banner | Booking install marker reads VERIFY_HAPPY_CODE |
-| Compensation OS | Install payout credited | After install verification and the Renewal Validator's first ISP renewal window |
+| Compensation OS | Installation ISP Renewal Payout credited | After install verification and the Renewal Validator's first ISP renewal window |
 
 **Total paid** (booking service): booking payment plus deposit plus first-plan amount, quoted in closure messages; it
 can differ from what is refunded.
@@ -689,19 +691,19 @@ can differ from what is refunded.
 | Acceptance window | Demand Allocation OS | Allocation: ASSIGNED | Install task: → CANCELLED_BY_UPSTREAM; Allocation: ASSIGNED → UNASSIGNED and a reroute | 2 hours, at any hour (working-hours gating off) |
 | Decline cooldown; same-connection limit; routing failures | Demand Allocation OS | A decline or timeout; each routing attempt | Routing eligibility; closure after the limit | 4 hours; 1; 5 |
 | Install deadline | TAS | End of the confirmed date (end of day, India time), or task creation before a date | Install task: → CANCELLED_BY_UPSTREAM and an install failure, unless the connection-info step is done | 72 hours after that anchor |
-| Handshake follow-up clock | TAS | End of the confirmed date plus 72 hours plus 24 hours, while no Handshake has passed | Install badge: NORMAL → URGENT and an internal "follow-up required" issue event; no state change, no failure. It pauses while the deposit is unpaid at FEE_COLLECTION_PENDING. Off (code default), and its issue event has no subscriber in the snapshot, so turning it on today would only raise the badge | off |
+| Happy code follow-up clock | TAS | End of the confirmed date plus 72 hours plus 24 hours, while no task completion handshake has passed | Install badge: NORMAL → URGENT and an internal "follow-up required" issue event; no state change, no failure. It pauses while the deposit is unpaid at FEE_COLLECTION_PENDING. Off (code default), and its issue event has no subscriber in the snapshot, so turning it on today would only raise the badge | off |
 | Install tries | Connection Lifecycle OS | Each install failure | Connection: PENDING_INSTALL → PENDING_DEACTIVATION when the count is already at the limit | 3 retries, so the fourth failure ends it |
 | Request expiry | Connection Lifecycle OS | Connection: REQUESTED | Connection: REQUESTED → DEACTIVATED and a closure to the booking service | 7 days |
 | Zero-action window | booking service | The connection request | Customer booking state: → NO_CSP_ACTION_YET_DELAYED or NO_CSP_WORKING_NOW_DELAYED | 48 hours |
 | Zero-interest timer | booking service | Booking status: G2_TRIGGERED | Booking status: G2_TRIGGERED → ZERO_PARTNER_INTEREST | 48 hours |
 | Breach timers | booking service | Slot proposal, accept, assignment | Booking status breach values; Customer booking state breach values | End of working hours on the date (21:00 India time) |
 | Date-day check-ins | booking service | The connection request | Messages only | 09:00 and 15:00 India time |
-| Handshake auto-verify | booking service | The customer's password save with the Netbox linked, or the first plan for a slot-first booking with a date; some bookings are never armed | Customer booking state: → INSTALLED; Booking install marker: → VERIFY_HAPPY_CODE. No cancel disarms it and it reads no Booking status | 24 hours |
+| Happy code auto-verify | booking service | The customer's password save with the Netbox linked, or the first plan for a slot-first booking with a date; some bookings are never armed | Customer booking state: → INSTALLED; Booking install marker: → VERIFY_HAPPY_CODE. No cancel disarms it and it reads no Booking status | 24 hours |
 | IVR slot calls | booking service | Slot proposal | Slot confirmation call values | 4 tries (prod config) |
 | Install badges | TAS | Slot proposal; Technician assignment; arrival with fee unpaid; speed test | Install badge: NORMAL → URGENT | 1 hour; 1 hour; 2 hours; 4 hours |
 | CSP date changes | TAS | A date on the task | Allowed once, to a day from tomorrow to 3 days after the current date | 1 |
 | Automatic re-dates | TAS | A dead date (past, or today after the same-day cutoff) on the task | Moves TAS's date on without telling the customer | At most 2 per connection; cutoff 16:00 |
-| Handshake tries | TAS | Each code issue | Refuses further codes at the limit | 3 |
+| Happy code tries | TAS | Each code issue | Refuses further codes at the limit | 3 |
 
 The 14-day cap and the day-5 auto-close run from the first booking payment and belong to `booking-fee-to-address`;
 the cap still cancels a booking mid-install here, and so does the day-5 auto-close once a late booking payment has

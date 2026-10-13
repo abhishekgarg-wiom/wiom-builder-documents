@@ -119,7 +119,7 @@ resources; `DA/` = `csp-os-yaml/services/csp-demand-allocation-service/src/main/
   `:1583-1640`; arrive `:1648-1730`; report failed `:1745-1872`; decline `:1918-2048`; on-site cancel `:2056-2121`;
   system timeout `:2351-2571`; customer cancel `:2579-2660` **(note)**.
 - Steps: `TI/application/impl/StepSubmissionServiceImpl.java:92-629` **(note)**.
-- Handshake: `TI/application/impl/OtpServiceImpl.java:69-316` **(note)**; guard `TI/domain/service/InstallationGuards.java:151-158` **(note)**;
+- Task completion handshake: `TI/application/impl/OtpServiceImpl.java:69-316` **(note)**; guard `TI/domain/service/InstallationGuards.java:151-158` **(note)**;
   booking client `TI/infrastructure/client/BookingServiceClient.java:41-73` **(note)**.
 - Rating: `TI/application/impl/RatingServiceImpl.java:56-173` **(note)**.
 - Fee paid: `TI/infrastructure/messaging/rabbit/consumer/SuccessfulPaymentEventListener.java:48-170` **(note)**;
@@ -141,7 +141,7 @@ resources; `DA/` = `csp-os-yaml/services/csp-demand-allocation-service/src/main/
 - `csp-os-yaml/services/csp-customer-access-service/src/main/java/io/wiom/csp/customer_access_entitlement/application/impl/InboundEventProcessingServiceImpl.java:53-110, 455-466` (carried; sibling folders agree).
 
 ### Measures and clocks
-- Install payout: `CO/application/impl/CompensationEventProcessingServiceImpl.java:77-190` **(read 60-130, 170-182)**; base rate
+- Installation ISP Renewal Payout: `CO/application/impl/CompensationEventProcessingServiceImpl.java:77-190` **(read 60-130, 170-182)**; base rate
   `CO/infrastructure/config/CompensationParameters.java:36` **(note)**; Renewal Validator seed
   `csp-os-yaml/services/csp-rv-service/src/main/java/io/wiom/csp/recharge_validator/application/impl/RechargeValidationServiceImpl.java:177-250` **(note)**;
   review payout figures `csp-os-yaml/services/csp-recharge-automation-service/src/main/java/com/wiom/isp/verification/application/VerificationPayoutService.java:31-60` **(note)**.
@@ -184,14 +184,14 @@ final, Booking status is negative, or Booking status is NETBOX_CONFIGURED or lat
 
 **Booking service's deactivation handler** (`ConnectionDeactivatedService.java:64-125`): skips only when Booking
 payment status is negative or the install marker reads VERIFY_HAPPY_CODE; reads neither Booking status nor Customer
-booking state nor the Handshake flag (re-checked 2026-10-10). Its only sender is Connection Lifecycle OS's request
+booking state nor the happy code flag (re-checked 2026-10-10). Its only sender is Connection Lifecycle OS's request
 expiry (`CL InboundEventProcessingServiceImpl.java:938-982`, `BookingClosureSignalEmitter.java:63-78`,
 `BookingDeactivationPublisher.java:85-110`: every other closure uses a different key).
 
 | Install marker when the message arrives | What happens |
 |---|---|
 | VERIFY_HAPPY_CODE | skipped |
-| BOOKING_CREATE_SIGNAL after a Handshake (a later password save or Netbox-side signal) | full-refund cancel of a served customer (ISS-INSTALL-56) |
+| BOOKING_CREATE_SIGNAL after a task completion handshake (a later password save or Netbox-side signal) | full-refund cancel of a served customer (ISS-INSTALL-56) |
 | any other value, or cleared | full-refund cancel, unless payment status is negative |
 
 **Install marker writers of BOOKING_CREATE_SIGNAL** (re-checked 2026-10-10): `BookingService.java:2429-2454, 2519-2535`
@@ -199,11 +199,11 @@ expiry (`CL InboundEventProcessingServiceImpl.java:938-982`, `BookingClosureSign
 `grep -rn BOOKING_CREATE_SIGNAL` finds only the enum, the switch, the customer app's banner comments and a .NET
 constant); `CreateSignalService.java:76-100, 193-205` (customer's password save). Neither reads the current value.
 
-**Handshake auto-verify handler** (`EventExecutionService.java:57-60` → `BookingService.java:856-880`):
+**Happy code auto-verify handler** (`EventExecutionService.java:57-60` → `BookingService.java:856-880`):
 
 | Booking at fire time | What happens |
 |---|---|
-| Handshake flag set | nothing |
+| Happy code flag set | nothing |
 | no code | nothing |
 | any Booking status, cancelled included, with a code and the flag unset | full completion (`BookingService.java:683-760`) |
 
@@ -234,7 +234,7 @@ before acceptance (states AWAITING_CSP_ACCEPTANCE, AWAITING_SLOT_PROPOSAL, AWAIT
 AWAITING_TECHNICIAN_ASSIGNMENT with acceptance not latched) → decline; after acceptance → failure report in every open
 state but INSTALLATION_IN_PROGRESS_POST_FEE, AWAITING_CUSTOMER_OTP and RATING_PENDING, which refuse.
 
-**Booking service's Handshake check** (`BookingService.java:685-814`): flag already set → verified, before any
+**Booking service's happy code check** (`BookingService.java:685-814`): flag already set → verified, before any
 comparison; no code yet → not verified; match → verified and completion; no try counter in any branch. The installed
 stage is published after both match and mismatch.
 
@@ -281,7 +281,7 @@ stage is published after both match and mismatch.
 - Payment polling: `InstallationViewModelNew.kt:757-780`; `.../ui/screens/PaymentChecklistScreen.kt:84-104, 298-321` **(note)**.
 - Exit dialog: `.../navigation/InstallationNavGraph.kt:664-690`; `InstallationViewModelNew.kt:88-96, 1008-1022` **(note)**.
 - Amounts and days: `GW/home/dto/response/InstallDetails.java:129-159` **(note)**; `TAPP/.../PaygSystemInfoScreen.kt:58-67` **(note)**.
-- Handshake and rating: `InstallationViewModelNew.kt:2601-2687`; resend never called
+- Task completion handshake and rating: `InstallationViewModelNew.kt:2601-2687`; resend never called
   `TAPP/core/network/src/main/java/com/wiom/technician/core/network/service/InstallationApiService.kt:165-180` **(note)**.
 
 ### Wiom CX team and Wiom staff (Wiom Hub)
@@ -295,7 +295,7 @@ stage is published after both match and mismatch.
 - Step 1 request contents and send: `BS/service/impl/AddressService.java:1120-1288`; `CspConnectionService.java:36-95` **(read 25-90)**.
 - Step 3 automatic re-dates: `CandidateWorkflowServiceImpl.java:3124-3296` **(note)**.
 - Step 5 group rules: `BS/domain/enums/BookingGroupName.java:80-200` **(read)**; payment key override `QueueConsumerService.java:262-302` **(read)**.
-- Step 6 Handshake completion side effects: `BookingService.java:685-881` **(read)**; welcome offer `BS/service/impl/WelcomeOfferRewardService.java:76-95` **(note)**.
+- Step 6 task completion handshake completion side effects: `BookingService.java:685-881` **(read)**; Acquisition Offer `BS/service/impl/WelcomeOfferRewardService.java:76-95` **(note)**.
 - Step 7 cancel amounts: `BookingService.java:1604-1846` **(read)**.
 - Core message templates not in the snapshot: `message-orchestrator-service/src/main/resources/db/migration/V1-V9` (tables only) **(read listing)**.
 
@@ -315,9 +315,9 @@ Paths relative to the run snapshot. NS = `csp-os-yaml/services/csp-notification-
   `InstallDayReminderServiceImpl.java:53-189`, states and hour `TAS application.yml:403-414`. Produced events list
   `TAS application.yml:124-209`.
 - **CSP app push handling** (leads 2, 7): `wiom-csp-app/app/src/main/java/com/wiom/csp/WiomFirebaseMessagingService.kt:152-170`
-  (new-task push to the full-page push, payout push, others plain), `:717-781` (payout push: amount, wallet; dialog
+  (new-task push to the FPN, payout push, others plain), `:717-781` (payout push: amount, wallet; dialog
   commented out 2026-08-18).
-- **Technician's app push handling** (leads 2, 6): push-provider pushes shown as plain notifications
+- **Technician App push handling** (leads 2, 6): push-provider pushes shown as plain notifications
   `Technician-App/app/src/main/java/com/wiom/technician/TechnicianFirebaseMessagingService.kt:106-121`; full-screen
   overlay only for `rohit_new_install` (`fpn/FpnPayload.kt:29-33, 85-100`), whose only sender is the older
   installation service (`installation/I2E1-WEB/Tasks/Services/Impl/LeadAllocationService.cs`, grep). Home feed
@@ -342,7 +342,7 @@ Paths relative to the run snapshot. NS = `csp-os-yaml/services/csp-notification-
   `InstallationNavGraph.kt:319-336`. **Bell inbox**: `feature/bell/.../BellInboxScreen.kt:61-125`;
   `core/network/.../BellApiService.kt:14-31`.
 - **Systems map edges** (lead 12): TAS direct install seed `OtpServiceImpl.java:244-262` **(read)**;
-  user registry `AccountService.java:44-73`; customer offer service `WelcomeOfferRewardService.java:76-95`.
+  Legacy user registry `AccountService.java:44-73`; customer offer service `WelcomeOfferRewardService.java:76-95`.
 - **Auto-verify on a cancelled booking** (lead 10): see the handler table above; customer app banner
   `ChatViewModel.kt:1273-1293`.
 
@@ -378,22 +378,22 @@ Paths relative to the run snapshot. NS = `csp-os-yaml/services/csp-notification-
   `booking_labels_hi_en.json:298-313`; `home_labels_hi_en.json:1786-1793`; `feature/home/.../feed/TaskCard.kt:405-441`.
 - **P3-1 delay message:** `BS/service/impl/BookingLifecycleService.java:300-331, 248-256`; `QuietHoursDispatcher.java:55-80`;
   `LifecycleConfiguration.java:50-60`.
-- **Owner rulings 2026-10-10:** R3/R4 (plan-at-booking payment is the first plan; J2 an older group like G), R6
+- **Owner rulings 2026-10-10:** R3/R4 (J3's booking payment is the first plan; J2 an older group like G), R6
   (install-day first-plan refund stays here), R7 (Wiom CX team uses Booking Detail and Installation Journey):
   `context/_maintainer/runs/2026-10-09-skill-evolution/owner-questions.md`.
 
 ## Fix pass 3 (2026-10-10): round 2 leads and the landmark lead
 
-- **Handshake resend:** TAS `OtpServiceImpl.java:294-316`; `I2e1BookingHappyCodeOtpAdapter.java:30-34` (issue no-op);
+- **Happy code resend:** TAS `OtpServiceImpl.java:294-316`; `I2e1BookingHappyCodeOtpAdapter.java:30-34` (issue no-op);
   gateway `InstallController.java:326-331`; apps declare only: `wiom-csp-app/core/network/.../InstallationApiService.kt:334`,
   `Technician-App/core/network/.../InstallationApiService.kt:177` (grep `resendOtp`: no callers).
-- **Handshake follow-up clock (Clock B):** `CandidateWorkflowServiceImpl.java:2962-3030`; `TAS application.yml:427-442`;
+- **Happy code follow-up clock (Clock B):** `CandidateWorkflowServiceImpl.java:2962-3030`; `TAS application.yml:427-442`;
   subscribers of the issue event: none (grep of every service's resources finds only TAS's producer list).
 - **Booking Detail deposit and group:** `wiom-hub/src/containers/user-search/customer/booking-detail/BookingDetailContent.tsx:243`
   (amount only with a deposit transaction); no group field (grep).
 - **Landmark and address on the CSP side:** TAS `InstallCandidateDetailQueryServiceImpl.java:118-130` (reads `landmark`,
   which no booking address DTO has: `BS/dto/request/AddressDetailsDto.java:12-19`, `CustomerAddressDto.java:14-21`);
   CSP app `CachingTaskRepository.kt:2414-2450` (street number and locality from the creation copy; landmark name falls
-  back to the copy's street); Technician's app `HomeApiService.kt:99-130` (address line from the copy; pin live);
+  back to the copy's street); Technician App `HomeApiService.kt:99-130` (address line from the copy; pin live);
   Connection Lifecycle OS writes its address only at creation and by a migration tool
   (`ConnectionLifecycleServiceImpl.java:39-47`, `InboundEventProcessingServiceImpl.java:125`, `ConnectionMigrationService.java:52`).

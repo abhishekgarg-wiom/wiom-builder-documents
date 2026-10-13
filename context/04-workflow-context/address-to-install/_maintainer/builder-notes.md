@@ -7,7 +7,8 @@ Pointers for most items are in `notes/on-site-install.md` and `notes/allocation-
 ## CSP app (development snapshot)
 
 - Wizard pages s3 (pay-as-you-go), s8c (system info), s15 (ISP renewal audio) and s30 (recharge information) are
-  auto-skipped or commented out; the S11 audio overlay is commented out (`wiom-csp-app/feature/installation/.../navigation/InstallationScreen.kt:39-48`;
+  auto-skipped or commented out; the S11 audio overlay is commented out
+  (`wiom-csp-app/feature/installation/.../navigation/InstallationScreen.kt:39-48`;
   `.../navigation/InstallationNavGraph.kt:137-141, 216-220, 367-371, 609-625`).
 - After the identity step the CSP app routes by state, fee and the Wi-Fi ready flag: paid and named → s14, paid and
   unnamed → s12 (naming ask), otherwise s8c→s12 (`.../viewmodel/InstallationViewModelNew.kt:1527-1562`).
@@ -18,16 +19,17 @@ Pointers for most items are in `notes/on-site-install.md` and `notes/allocation-
 - The overflow (⋮) menu with Help / Change day / Can't install shows only when the task is customer-scheduled and the
   live rollout cohort reads ROLLOUT (`feature/home/.../ui/TaskDrilldownScreen.kt:610-659`); the whole header is hidden
   while the booking flow is active (`:521-523`).
-- `isCustomerScheduled` in the app is groups J1, J2, J3 or a customer-proposed slot (`core/model/.../TaskDetail.kt:324-326`),
-  wider than TAS's no-deposit set (J2, J3).
+- `isCustomerScheduled` in the app is groups J1, J2, J3 or a customer-proposed slot
+  (`core/model/.../TaskDetail.kt:324-326`), wider than TAS's no-deposit set (J2, J3).
 - Date-change reasons are fixed in the app; the server's fifth reason ("other") is never offered; the free-text bounds
   passed to the reason sheet are unused.
 - `NetBoxDeclineAssistSheet` and a second same-named `BookingCancelConfirmSheet` have no caller.
-- The executor list endpoint takes a skill parameter it does not filter by (`GW/home/service/HomeFacadeService.java:211-225`).
+- The executor list endpoint takes a skill parameter it does not filter by
+  (`GW/home/service/HomeFacadeService.java:211-225`).
 - `POST .../actions/call` and `cancel-onsite` are declared and never called.
 - Flags: `booking_decision` (remote flag, default off), `ivr_enable` (default on), `netbox_swap_enabled` (default off).
 
-## Technician's app
+## Technician App
 
 - The two "Help" buttons and the optical-power help dial the PTL Trustline number with ACTION_DIAL; no server call.
 - The pay-as-you-go page is latch-once and skipped on resume once accepted.
@@ -38,7 +40,7 @@ Pointers for most items are in `notes/on-site-install.md` and `notes/allocation-
 - The ISP account step's office options share the customer's name, number, address and Aadhaar photos over WhatsApp.
 - Resume routing prefers the completed step over the state; RATING_PENDING has no resume target.
 - After rating, a two-page notice about the end of the retired bonus and a fixed per-task amount with dated pay runs.
-- The app declares the Handshake issue and resend routes and never calls them.
+- The app declares the happy code issue and resend routes and never calls them.
 
 ## Customer app
 
@@ -55,17 +57,17 @@ Pointers for most items are in `notes/on-site-install.md` and `notes/allocation-
 - A shared cancel always sends a customer cancellation to Connection Lifecycle OS, even when a closure from Connection
   Lifecycle OS triggered it (the call is refused and the error swallowed).
 - The 24-hour auto-verify sends its own "auto-confirmed" message.
-- Account creation also publishes a speed-test operation for the Netbox 30 minutes after the Handshake.
+- Account creation also publishes a speed-test operation for the Netbox 30 minutes after the task completion handshake.
 - The H plan table maps ₹550 and ₹1480 to plans priced 565 and 1500 (`SdPaymentService.java:36-60`).
 
 ## Platform services
 
-- TAS writes the Handshake code to logs; reminders are keyed by connection and sent to the first open task.
+- TAS writes the happy code to logs; reminders are keyed by connection and sent to the first open task.
 - Connection Lifecycle OS maps failure reasons outside its allow-list to "CSP reported failure"; its own install
   deadline handler is a no-op (TAS owns the deadline); the deactivation-complete timer endpoint is a 202 no-op.
 - Demand Allocation OS's decline-pattern signal reaches Quality OS and is logged only.
-- The attention framework does not subscribe to the task-created event; the full-page push comes from the
-  notification service, which fans out to owner, Manager Plus and Manager.
+- The UAF does not subscribe to the task-created event; the FPN comes from the
+  CSP notification service, which fans out to owner, Manager Plus and Manager.
 - Quality OS's attributable-reason table is keyed by English display text; whether TAS's reason sheet reads the
   older or newer capture-point table is not settled.
 
@@ -87,23 +89,23 @@ rows; `wiom-hub.md`'s Booking Detail Search, Booking Fee Config (both tabs) and 
 
 ## Fix pass 1 (2026-10-10)
 
-- **Push-provider events, detail.** The notification service uploads events, not pushes; each carries the task,
+- **Push-provider events, detail.** The CSP notification service uploads events, not pushes; each carries the task,
   connection and CSP identifiers, and the cancels carry the reason code. The customer-confirmed-date and the CSP's
-  install-day events are flagged to bypass quiet hours; the cancels are flagged as belief breaks. The new-task event carries an
-  install-task link for the push provider's WhatsApp fallback. Which events have live campaigns, and their words, is
-  outside the code.
-- **CSP app push routing.** The app routes a new-task push to the full-page push and a payout push to the wallet; the
+  install-day events are flagged to bypass quiet hours; the cancels are flagged as belief breaks. The new-task event
+  carries an install-task link for the push provider's WhatsApp fallback. Which events have live campaigns, and their
+  words, is outside the code.
+- **CSP app push routing.** The app routes a new-task push to the FPN and a payout push to the wallet; the
   celebratory payout dialog was parked on 2026-08-18. A payout push
   missing its amount or Netbox falls back to a plain notification.
-- **Technician's app overlay.** The full-screen overlay (`rohit_new_install`) is fed only by the older installation
-  service; TAS-era installs reach the Technician's app as plain push-provider notifications, if a campaign exists.
+- **Technician App overlay.** The full-screen overlay (`rohit_new_install`) is fed only by the legacy installation
+  service; TAS-era installs reach the Technician App as plain push-provider notifications, if a campaign exists.
 - **CSP app payment page variants.** S12 copy varies by group (deposit I, I1, I3; recharge J4R, J4N; already paid J1,
   J2, J3; generic for the rest, J5N and J5R included); the amount card is commented out. The folder's claim (no
   amount; holds until the Wi-Fi is named) holds in every variant.
 - **Exit sheets.** The two customer-reason sheets and the quality warning exist only for rollout CSPs (the rollout
   decline cohort) and only after acceptance; legacy CSPs go straight to the exit.
-- **Checker leads rejected in part.** Lead 2 named the install deadline among the upstream cancels that reach the
-  notification service; the deadline's failure emits only a timeout event routed to IVR. Lead 6 called the Technician's
-  full-screen overlay the receiving side of the Technician-assigned event; push-provider pushes are drawn as plain
-  notifications, and the overlay's only sender is the older installation service. Lead 4 called the install-photos
-  dialog a working view; at these refs it calls a TAS route that does not exist (ISS-INSTALL-60).
+- **Checker leads rejected in part.** Lead 2 named the install deadline among the upstream cancels that reach the CSP
+  notification service; the deadline's failure emits only a timeout event routed to IVR. Lead 6 called the
+  Technician's full-screen overlay the receiving side of the Technician-assigned event; push-provider pushes are drawn
+  as plain notifications, and the overlay's only sender is the legacy installation service. Lead 4 called the
+  install-photos dialog a working view; at these refs it calls a TAS route that does not exist (ISS-INSTALL-60).

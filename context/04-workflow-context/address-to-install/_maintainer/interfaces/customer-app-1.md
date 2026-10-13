@@ -7,7 +7,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 ### Interface: Customer app — Installation bill (security-deposit / first-recharge summary, on-site)
 - **Reached from:** `InstallationRoute.SecurityDepositSummary`, opened from the install-day flow with `amount`, `planAmount`, `planDays`, `freeDays`, `groupName` on the route (`feature/installation/.../navigation/InstallationNavGraph.kt:802-905`)
 - **Shows, and what decides it:** Recharge line (only if `planAmount > 0`, with the green free-days strip when `freeDays > 0`) and/or the net-box deposit line (only if `amount - planAmount > 0`, with its refund note) and the total — all amounts are the `amount`/`planAmount`/`planDays`/`freeDays` route params (`feature/installation/.../ui/SecurityDepositSummaryScreen.kt:60-180`). On the pay-at-install arms this bill reports the J4 funnel's recharge step instead of the deposit step, decided by `CostBreakdownFlow.fromOrNull(route.groupName)?.isPayAtInstallFunnel` (`InstallationNavGraph.kt:827-829,833-848`)
-- **Actions: button → handler → call:** "Pay ₹N" → `onProceed` → (pay-at-install arms only) tracks `FIRST_PLAN_PAY_CLICKED`, then `navigate(InstallationRoute.SecurityDepositPaymentMethod(amount, paymentKey, planId, planAmount, groupName, planDuration, offerEligible, offerApplied, offerId))` (`InstallationNavGraph.kt:862-898`). Back arrow → `popBackStack()`
+- **Actions: button → handler → call:** "Pay ₹N" → `onProceed` → (J4 and J5 arms only) tracks `FIRST_PLAN_PAY_CLICKED`, then `navigate(InstallationRoute.SecurityDepositPaymentMethod(amount, paymentKey, planId, planAmount, groupName, planDuration, offerEligible, offerApplied, offerId))` (`InstallationNavGraph.kt:862-898`). Back arrow → `popBackStack()`
 - **Defaults and ranges:** None
 - **Messages:** `s.sdSummaryTitle/sdSummaryRechargeName/sdSummaryNetBox/sdSummaryRefund/sdSummaryTotal/sdSummaryPayButton/sdSummaryFreeNet/sdSummaryFreeNetNote` from `LocalInstallationStrings` — string-table file not opened
 - **Failure and status screens; polling:** None drawn on this screen; the payment method/Juspay/QR/processing/success/failed/pending screens that follow (`InstallationRoute.SecurityDeposit{PaymentMethod,JuspayPayment,QrPayment,QrWhatsAppWaiting,Processing,Success,Failed,Pending}`, `InstallationNavGraph.kt:908-1340`) are wired in the same nav graph but are not candidates in this part and were not opened
@@ -45,9 +45,9 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Shows, and what decides it:** Five stars; for 1 to 3 stars a list of what went wrong and a comment box.
 - **Actions: button → handler → call:** Submit → `rateInstallationFromChat` → the booking service's rating route; dismissible (`onDismissRequest`).
 - **Defaults and ranges:** No star pre-selected.
-- **Messages:** Title and options from `LocalChatStrings`; the Handshake code arrives afterwards as a server chat message whose words are in the message orchestrator's templates (not in the snapshot).
+- **Messages:** Title and options from `LocalChatStrings`; the happy code arrives afterwards as a server chat message whose words are in the message orchestrator's templates (not in the snapshot).
 - **Failure and status screens; polling:** none
-- **Ends as:** action: Customer app: rate the visit; action: In person: read the Handshake code to the Technician
+- **Ends as:** action: Customer app: rate the visit; action: In person: read the happy code to the Technician
 
 ### Interface: Customer app — Chat after install (renewal rail) — added 2026-10-09
 - **Reached from:** The same chat once the booking reads the net live (`feature/chat/.../viewmodel/ChatViewModel.kt:611-629, 700-715`).

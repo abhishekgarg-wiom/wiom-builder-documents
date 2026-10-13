@@ -195,7 +195,7 @@ Snapshot: `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Paths belo
 - `HVM:2077-2083` — NetBox-held sheet: submit exit then navigate to NetBox order.
 - `BK/BookingViewModel.kt:398-442` — post-accept exit: ROLLOUT → reschedule nudge ("If the day is the only problem, change the day. Your quality won't be affected." `…json:404-420`); LEGACY → free-date-change reminder or quality warning.
 
-### Accept (full-page push, drilldown overlay)
+### Accept (FPN, drilldown overlay)
 - `UI/BookingFpnOverlay.kt:58-80,346-366` — overlay for AWAITING_CSP_ACCEPTANCE: map, landmark/address, nearby row, dominance banner, accept "I can install this connection" / decline "Can't install". No date or countdown rendered in this file. `:398-405` — dominance banner amount = payoutPaise or fallback 75000 paise (₹750).
 - `wiom-csp-app/app/src/main/java/com/wiom/csp/MainActivity.kt:799-800,857-869` — push host: both accept and decline only navigate to the drilldown (`onFpnScheduleClick`); no accept/decline API call. `:897-915` — × opens dismiss sheet; "can't install" navigates to drilldown.
 - `BK/BookingFlowContent.kt:89-127` — drilldown overlay: accept → `BookingViewModel.acceptBooking()`; decline → `onRequestExitSheet()`.
@@ -265,7 +265,7 @@ Snapshot: `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Paths belo
 - `BKG/service/impl/BookingLifecycleService.java:429-475` — `onTechnicianChanged`: no comms if lifecycle terminal; if `technicianNamedToCustomer` already true → TECHNICIAN_CHANGED workflow ("T8", new name only); else TECHNICIAN_ASSIGNED workflow ("T17") and sets the flag; vars technicianName, technicianNumber, confirmedInstallationDate; lifecycle state unchanged.
 - `BKG/service/impl/QueueConsumerService.java:960-981` — ROHIT_ARRIVED / AADHAR_VERIFIED / INSTALLATION_STARTED: `bookingService.updateIntegrationPoint`, then `refundService.updateBookingStateAndScheduleRefundEvent(ROHIT_ARRIVED)` for all three keys; on ROHIT_ARRIVED cancels IVR/auto-confirm schedules.
 - `BKG/service/impl/BookingService.java:2136-2207` — `updateIntegrationPoint`: no status guard; sets status INSTALLATION_ROHIT_ARRIVED (40) on ROHIT_ARRIVED **or** AADHAR_VERIFIED; zero-deposit payment mark on arrival; arrival → `triggerTechnicianArrived` (J slot-proposer groups get TECHNICIAN_ARRIVED_J2 chat, :2209-2226); AADHAR → ADHAR_VERIFIED_NOTIFICATION push.
-- `BKG/service/impl/QueueConsumerService.java:123-127` — AADHAR also → `aadharVerificationService.handleAadharVerified` (KYC save to user registry).
+- `BKG/service/impl/QueueConsumerService.java:123-127` — AADHAR also → `aadharVerificationService.handleAadharVerified` (KYC save to legacy user registry).
 
 ## 7. Customer slot confirmation reaching TAS; breach timers; legacy proposal path
 
@@ -379,7 +379,7 @@ Snapshot: `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Paths belo
 - `QS/java/io/wiom/csp/quality/application/impl/InboundEventProcessingServiceImpl.java:325-336` — `DECLINE_PATTERN` from DAS (decline and P41 timeout) is logged and marked processed only; no metric change.
 - `…:261-281` — `CL_INSTALLATION_QUALITY_SIGNAL` increments installation-integrity rework metric when `reworkRequired`.
 
-## 10. Wiom Hub, attention framework and new-lead push
+## 10. Wiom Hub, UAF and new-lead push
 
 ### Wiom Hub — Booking Detail
 - `wiom-hub/src/containers/user-search/customer/booking-detail/BookingDetailContent.tsx:168-197` — "CSP & Slot" accordion lazily calls CL `GET /api/connections/customer/{accountId}` (`wiom-hub/src/api/csp-connection-lifecycle-service.ts:27-31`), takes `connections[0].csp_id`, then gateway partners list for the name.
@@ -399,10 +399,10 @@ Snapshot: `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Paths belo
 - `csp-attention-framework-service/admin_routes.py:212-215` + `services.py:1201-1231` — deactivate allowed for any lifetime class except BELIEF_BREAK; only ACTIVE events; sets RESOLVED and archives the bell item. No call to TAS/CL — the install candidate is unaffected.
 - `wiom-hub/src/containers/csp/manual-send/ManualSend.tsx:343,368-380` — create → `POST /admin/manual-send`; stop batch → `POST /admin/manual-send/{id}/deactivate` (`wiom-hub/src/api/csp.ts:455-500`); `csp-attention-framework-service/admin_routes.py:254-286`.
 
-### Attention framework and push for install events
+### UAF and push for install events
 - `csp-attention-framework-service/registry.py:10-31` — subscribes to ES_INSTALL_ACCEPTED, SLOT_SELECTED, CUSTOMER_SLOT_CONFIRMED, SLOT_AUTO_CONFIRMED, TECHNICIAN_ASSIGNED, ARRIVED_AT_SITE, FEE_PAYMENT_CONFIRMED, OTP_ISSUED, CUSTOMER_INSTALLATION_CONFIRMED and the six terminal ES_INSTALL events; **not** ES_INSTALL_CANDIDATE_CREATED.
 - `csp-attention-framework-service/alembic/versions/a5b6c7d8e9f0_es_install_terminal_types_permanent_guidance.py:17-40` — the six terminal install types set to PERMANENT_GUIDANCE.
-- `csp-os-yaml/services/csp-notification-service/src/main/resources/application.yml:49-52,204` — notification service subscribes to ES_INSTALL_CANDIDATE_CREATED and fans out to OWNER/MANAGER_PLUS/MANAGER; `…/translate/EventTranslator.java:88` deep link INSTALL_TASK_DRILLDOWN. (This is the new-booking push path; the full-page push handling in the app is in section 4.)
+- `csp-os-yaml/services/csp-notification-service/src/main/resources/application.yml:49-52,204` — CSP notification service subscribes to ES_INSTALL_CANDIDATE_CREATED and fans out to OWNER/MANAGER_PLUS/MANAGER; `…/translate/EventTranslator.java:88` deep link INSTALL_TASK_DRILLDOWN. (This is the new-booking push path; the FPN handling in the app is in section 4.)
 
 ---
 

@@ -89,7 +89,7 @@ sequenceDiagram
         CL->>TAS: deactivation started, with the source
     end
     TAS->>TAS: Install task: FEE_COLLECTION_PENDING → CANCELLED_BY_CUSTOMER, or → CANCELLED_BY_UPSTREAM for a system source
-    TAS->>CSPAPP: cancel event via the notification service and push provider; the card turns to a closed state
+    TAS->>CSPAPP: cancel event via the CSP notification service and push provider; the card turns to a closed state
 ```
 
 Actions:
@@ -108,9 +108,9 @@ Business branches (the paths that end an install or a booking after the request)
 |---|---|---|---|---|
 | CSP failure report, tries left | CSP app: decline or report it cannot be done, after acceptance | INSTALLATION_REPORTED_FAILED | PENDING_INSTALL → REQUESTED | none; reroute; the customer is not told |
 | Install deadline | 72 hours after the end of the date, with the connection-info step not done | CANCELLED_BY_UPSTREAM | as above | as above; counts as a no-show in Quality OS once a Technician was named |
-| Tries exhausted | A failure when the count is already at the limit; an unbound Handshake also counts | as above | PENDING_INSTALL → PENDING_DEACTIVATION | UNSERVICEABLE_V2, full refund |
+| Tries exhausted | A failure when the count is already at the limit; an unbound task completion handshake also counts | as above | PENDING_INSTALL → PENDING_DEACTIVATION | UNSERVICEABLE_V2, full refund |
 | No CSP findable | Routing failure limit while REQUESTED | none open | stays REQUESTED | UNSERVICEABLE_V2, full refund; a second closure 7 days later (ISS-INSTALL-17) |
-| Request expiry | 7 days at REQUESTED | none open | REQUESTED → DEACTIVATED | full refund unless the payment status is already negative or the install marker reads VERIFY_HAPPY_CODE; a marker that moved back after a Handshake no longer counts ([step 6](06-handshake-and-completion.md)) |
+| Request expiry | 7 days at REQUESTED | none open | REQUESTED → DEACTIVATED | full refund unless the payment status is already negative or the install marker reads VERIFY_HAPPY_CODE; a marker that moved back after a task completion handshake no longer counts ([step 6](06-handshake-and-completion.md)) |
 | Task cancelled, final | A task-cancelled message that says no further attempts | — | unchanged | UNSERVICEABLE_V2, full refund |
 | Customer cancel | `booking-fee-to-address`'s cancel, at any status | CANCELLED_BY_CUSTOMER | REQUESTED → DEACTIVATED, or PENDING_INSTALL → PENDING_DEACTIVATION | BOOKING_CANCELLED (deposit refunded) or UNSERVICEABLE_V2 on a booking marked unserviceable, older records only (no deposit refund) |
 | 14-day cap | `booking-fee-to-address`'s timer, even mid-install | CANCELLED_BY_UPSTREAM | as for a customer cancel | UNSERVICEABLE_V2, full refund |
@@ -119,13 +119,13 @@ Business branches (the paths that end an install or a booking after the request)
 | CSP exits the platform | Exit OS's CSP-wide deactivation | CANCELLED_BY_UPSTREAM | REQUESTED, PENDING_INSTALL → PENDING_DEACTIVATION | nothing until the 14-day cap |
 
 - **Cancel on site** has no sender in any app; if sent, it would leave the connection and allocation as they were.
-- **A cancel after the Handshake.** Connection Lifecycle OS refuses a cancellation once the connection is ACTIVE; the
-  booking service has already cancelled and refunded by then.
+- **A cancel after the task completion handshake.** Connection Lifecycle OS refuses a cancellation once the connection
+  is ACTIVE; the booking service has already cancelled and refunded by then.
 
 ## 3. Rules, timers and money
 
 - **Who owns which refund.** The booking-fee refund on every path is `booking-fee-to-address`'s. This step owns the
-  install-day money: the customer security deposit and the pay-at-install groups' installation payment.
+  install-day money: the customer security deposit and the J4 and J5 groups' installation payment.
 - **The deposit refund.** On a full refund (every system path, and the customer's own cancel on every booking but
   older ones marked unserviceable) the booking service asks the payment service to refund the deposit transaction.
   On a partial refund it
@@ -144,7 +144,7 @@ Business branches (the paths that end an install or a booking after the request)
   cancel reads "cancelled by the system", with no reason. TAS's customer-cancel and upstream-cancel events go to the
   push provider for the owner and Admins, with the reason code; which become pushes, and their words, is campaign
   config (UNKNOWN). The install deadline's cancel and a failure report send no such event. The named Technician gets
-  none. After a failure report the Technician's app shows a red "time has run out" banner with no button and no
+  none. After a failure report the Technician App shows a red "time has run out" banner with no button and no
   reason; after a cancel it may still show the task as new ([01-actions.md](../01-actions.md#technician)).
 - **Who sees the install-day refunds.** By owner ruling the Wiom CX team handles refunds. Wiom Hub's Booking Detail
   shows Booking payment status under a booking-fee label, so a completed deposit refund reads as the booking fee's;
@@ -173,7 +173,7 @@ Business branches (the paths that end an install or a booking after the request)
 - **Depends on it:** the legacy payment service's refunds; Demand Allocation OS's and Capacity Coverage OS's counts (a
   PENDING_DEACTIVATION connection never finishes); Quality OS's install outcomes.
 - **Systems touched:** CSP app, TAS, Connection Lifecycle OS, Demand Allocation OS, booking service, legacy payment
-  service, message orchestrator, notification service and push provider (cancel events), Wiom Hub (read only).
+  service, message orchestrator, CSP notification service and push provider (cancel events), Wiom Hub (read only).
 - **Other workflows:** `booking-fee-to-address` (the fee refund and the cancel screens); `netbox-recovery` refunds the
   deposit at a later exit, not here; `install-decline-exit`.
 

@@ -97,9 +97,9 @@ Actions (main path):
 Business branches:
 - **A live-group date that arrives after the request.** The date reaches TAS as *slot confirmed*. A task still waiting
   for a date (Install task: AWAITING_SLOT_PROPOSAL) moves to SLOT_CONFIRMED_BY_CUSTOMER and on to
-  AWAITING_TECHNICIAN_ASSIGNMENT. If no task exists yet, TAS parks the message and retries every 5 minutes, up to 288 tries (about a
-  day; code default). A rollout task still at AWAITING_CSP_ACCEPTANCE drops a date that arrives later as a no-op, so
-  after the accept the task waits for a date that never comes.
+  AWAITING_TECHNICIAN_ASSIGNMENT. If no task exists yet, TAS parks the message and retries every 5 minutes, up to 288
+  tries (about a day; code default). A rollout task still at AWAITING_CSP_ACCEPTANCE drops a date that arrives later
+  as a no-op, so after the accept the task waits for a date that never comes.
 - **The customer re-picks after a breach** (Customer app: choose another date). The booking stores the new date and
   moves back to CUSTOMER_SLOT_CONFIRMED; TAS drops it because its task already has a date. The record splits
   (ISS-INSTALL-05).
@@ -126,9 +126,9 @@ Business branches:
 - **The install deadline** runs from the end of the date on the task, or from task creation before a date; if the
   connection-info step is not done 72 hours after that, TAS cancels the task and reports an install failure
   ([step 7](07-failure-and-cancellation.md)).
-- **Who is told what.** The customer sees the date in chat, a date-changed message after a CSP change, breach
-  messages from the booking's own date, and IVR calls on the legacy path. The CSP sees its own date and is never told
-  about calls, callbacks or breaches. A proposed date and the customer's confirmation are TAS events the notification
+- **Who is told what.** The customer sees the date in chat, a date-changed message after a CSP change, breach messages
+  from the booking's own date, and IVR calls on the legacy path. The CSP sees its own date and is never told about
+  calls, callbacks or breaches. A proposed date and the customer's confirmation are TAS events the CSP notification
   service passes to the push provider for the owner and Admins; a CSP date change and an automatic re-date send it
   nothing ([01-actions.md](../01-actions.md#csp-owner)).
 - **Money.** Group G's first plan is paid here (legacy).
