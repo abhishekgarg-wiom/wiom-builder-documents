@@ -1,6 +1,6 @@
 # Netbox Recovery · Core
 
-**Status:** DRAFT · **As of:** 2026-10-07 · Read with `../USING-WORKFLOW-CONTEXT.md`.
+**Status:** DRAFT · **As of:** 2026-10-09 · Read with `../USING-WORKFLOW-CONTEXT.md`.
 
 ## 1. Purpose and outcomes
 
@@ -212,23 +212,26 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 
 ## 8. Hand-offs with other workflows
 
-No other workflow has a folder yet; rows name inventory slugs.
+booking-to-install, recharge-to-isp-renewal and service-task-to-resolution have folders: their rows name the folder,
+then the inventory slugs it covers here. The other workflows have no folder yet; their rows name inventory slugs.
 
 | Direction | Other workflow | What crosses | Record and owner | Step |
 |---|---|---|---|---|
 | In | CSP reassignment (no slug) | Nothing today. Connection Lifecycle OS moves a connection to another CSP only while ACTIVE or PAUSED, and no code sends the reassignment or reallocation event. Asset Custody OS ignores a connection's CSP change and cannot reassign a Netbox in CUSTOMER_RECOVERY_PENDING. So a reassignment neither strands a pickup nor moves the recorded holder | Connection (Connection Lifecycle OS); custody | 1 |
-| In | `renewal-recharge-habit` | The day-15 lapse check starts a pickup and an order; a recharge rescues | Plan (customer backend); connection; customer access record | 1, 5, 7 |
-| In | `customer-acquisition-booking`, `install-task-lifecycle` | Never-installed connections look like closings; a new install's bind cancels a pickup | Connection; install task (TAS) | 1, 5 |
+| In | recharge-to-isp-renewal (`renewal-recharge-habit`) | The day-15 lapse check starts a pickup and an order; a recharge rescues. Every plan the customer backend creates (recharge, autopay, first plan, reward plan) closes the open deposit order, and a recharge closes that NAS ID's legacy pickup record as retained | Plan (customer backend); connection; customer access record; Customer security deposit order (customer profile service); legacy pickup record (legacy system) | 1, 5, 7 |
+| Out | recharge-to-isp-renewal (ISP renewal) | A rescue that lands PAUSED opens ISP renewal work. A pickup start closes no open ISP renewal work: the CSP can still be asked to renew the ISP plan of a connection whose Netbox it is collecting | Customer access record; supply obligation (Customer Access Entitlement OS); ISP renewal task (TAS) | 1, 5 |
+| In | booking-to-install (`customer-acquisition-booking`, `install-task-lifecycle`) | Never-installed connections look like closings; a new install's bind cancels a pickup | Connection; install task (TAS); custody | 1, 5 |
+| In | booking-to-install (`install-security-fee-payment`) | The customer security deposit that step 7 refunds | Customer security deposit (customer backend) | 7 |
 | In | `csp-exit-journey`, `platform-initiated-exit` | Pickups started by an exit; offboarding hand-back; write-off at exit end | Exit case (Exit OS); custody | 1, 8 |
-| In | `install-security-fee-payment` | The customer security deposit that step 7 refunds | Customer security deposit (customer backend) | 7 |
+| Shared | service-task-to-resolution (`netbox-swap`) | A committed swap sends the old Netbox to hand-back with a fresh hand-back clock, so the hand-back sweep's Path A loss and the write-off reach the CSP; it also decides which Netbox a later pickup names. A deactivation start fails a live swap first | Custody (Asset Custody OS) | 1, 3, 8 |
+| Out | service-task-to-resolution (`restore-flow`) | A warehouse return ends the connection, and *connection deactivated* makes every open service task on it unresolvable | Connection (Connection Lifecycle OS); service task (Support Resolution OS) | 8 |
+| Out | `shifting-flow` | The same connection: an open shifting request survives a pickup start and ends only on *connection deactivated* | Connection; shifting service task (Support Resolution OS) | 1, 8 |
 | Shared | Wiom Net (no slug; Wiomnet core) | Each Netbox also sells Wiom Net. A monthly recharge schedules a coupon for the home customer worth half the month's Wiom Net sales on their Netbox above a discount (₹150 code default), paid only while the home plan is active. A customer who keeps a Netbox without a plan earns nothing from it; a recovered Netbox stops selling | Coupon (customer backend) | 1, 7 |
-| Shared | `netbox-swap` | Which Netbox a pickup names | Custody | 1, 3 |
 | Shared | `task-delegation`, `threshold-attention-ladder` | Naming a member; badges | Pickup task (TAS) | 2 |
-| Shared | `device-pickup-return`, `technician-job-execution` | The CSP app's older pickup flow; the Technician's app | Pickup task (TAS) | 3, 4 |
+| Shared | `device-pickup-return`; `technician-job-execution` (pickup part; its install part is in booking-to-install, its service part in service-task-to-resolution) | The CSP app's older pickup flow; the Technician's app | Pickup task (TAS) | 3, 4 |
 | Shared | `device-loss-liability`, `carry-fee-accrual` | Loss price, payout, reversals; carry fee on held stock | Entitlement (Compensation OS); dues; custody | 6, 8 |
 | Out | `netbox-warehouse-return`, `netbox-stock-order` | Hand-back and the warehouse return; free stock and ordering room | Custody; inventory system | 2, 8 |
 | Out | `reconciliation-settlement`, `exit-settlement`, `csp-wallet-withdrawal`, `sd-top-up` | Due collection (off in prod config); deposit release at exit; wallet credits; top-ups | CSP due; wallet; Security Deposit | 6 |
-| Out | `shifting-flow`, `restore-flow`; ISP renewal | The same connection, unlinked; a paused rescue opens ISP renewal work | Connection; customer access record | 1, 5 |
 
 ## 9. Unknowns, and where reality may differ
 

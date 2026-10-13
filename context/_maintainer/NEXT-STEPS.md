@@ -1,6 +1,6 @@
 # Context: next steps
 
-Status: DRAFT for the owner · Written 2026-10-06 · Not published (`_maintainer/` is excluded in `serve/publish.txt`)
+Status: DRAFT for the owner · Written 2026-10-06, updated 2026-10-09 · Not published (`_maintainer/` is excluded in `serve/publish.txt`)
 
 What a solving agent still needs beyond what exists today, and how we recommend building each piece. It replaces
 the forward steps of the archived workflow-context plan.
@@ -18,7 +18,7 @@ the forward steps of the archived workflow-context plan.
 | Layer | State |
 |---|---|
 | `00-global-context/`, `01-solution-context/` | Built. Company, tradeoffs, terminology, principles, personas, evidence rules. |
-| `02-workflow-context/` | One folder: `netbox-recovery/` (DRAFT; passed its test 2026-10-06). The `workflow-context` skill builds more in the same format. |
+| `02-workflow-context/` | Four folders, all DRAFT: `netbox-recovery/` (passed 2026-10-06), `service-task-to-resolution/` (passed 2026-10-08), `booking-to-install/` and `recharge-to-isp-renewal/` (stopped without a pass 2026-10-09, every lead fixed). PR #68 holds the three new ones. |
 | `03-interdependence-context/` | Placeholder only. |
 | Data | A data connector exists (the `wiom-analytics` semantic layer, and Metabase), but nothing tells an agent which metrics answer which workflow question. |
 | The solving agent | Not defined. The `wiom-agents` chain (`wiom-rca` → `wiom-objective` → `wiom-solution`) exists, but none of its instructions load workflow context. |
@@ -30,7 +30,7 @@ the forward steps of the archived workflow-context plan.
 |---|---|---|---|---|
 | 1 | Close out netbox-recovery | It is the reference folder; it needs sign-off and a merge | Small | Owner review |
 | 2 | The solving agent | Nothing yet uses the context in a fixed, tested way | Medium | 1 |
-| 3 | Restore-flow pilot | Proves the skill on a second workflow | Medium (about 4–6M tokens) | 1 |
+| 3 | Restore-flow pilot | Proves the skill on a second workflow | **Done 2026-10-08** (`service-task-to-resolution`) | — |
 | 4 | More workflow folders | Most problems touch workflows with no folder | Large (per folder as in 3) | 3 |
 | 5 | Interdependence context | Q4 ("what else moves") stops at the folder's edge today | Medium | 3 or more folders that touch each other |
 | 6 | Data context | The agent writes data queries blind; Q6 and Q9 need real measures | Medium per workflow | 1 |
@@ -114,13 +114,23 @@ faster to stand up, but it duplicates the chain's method and its reviewers.
 
 ## 3. Restore-flow pilot
 
-**What:** the second folder, built with the `workflow-context` skill in generate mode.
+**Done.** The 2026-10-08 run built three folders in parallel (`runs/2026-10-08-three-workflows/`, ledger `RUN.md`):
 
-**How:** follow `skills/product/workflow-context/SKILL.md` from step 1. The inventory profile lists the seed repos
-(TAS restore module, Support Resolution OS, CSP gateway, notification service, the CSP and Technician apps, the
-customer app's complaint and chat, booking service, the call service, router outage detection, tickets, Wiom Hub).
-Expect about 10 agent launches and 4–6M tokens. Fix in the skill anything the pilot shows is wrong; that is the
-point of a pilot.
+| Folder | Result | Register | Tokens (with the cross-folder pass) |
+|---|---|---|---|
+| `service-task-to-resolution` | **Passed** at round 3 (0 critical / 1 major); leads fixed after | 54 issues, 12 Critical | about 6.5M |
+| `recharge-to-isp-renewal` | **Stopped, not passed** (stop rule: majors 1 → 3 → 3); every lead fixed, not re-tested | 59 issues, 16 Critical | about 7.7M |
+| `booking-to-install` | **Stopped after four rounds, not passed**; every lead fixed, not re-tested | 68 issues, 24 Critical | about 8.7M |
+
+Server behaviour held in every round; nearly every failing lead was what an app shows, offers or promises, or a seam
+with another workflow. The skill now makes authors and checkers read label files and screen code (S1–S11 in the run's
+`skill-improvements.md`, all applied 2026-10-09).
+
+**Still to do:**
+1. The owner reviews PR #68 and answers the run's open questions (`owner-questions.md` Q5–Q20). Q20: run a fourth
+   test round for `recharge-to-isp-renewal` (the rubric's maximum), or accept it as not passed.
+2. A re-test round for `booking-to-install` and `recharge-to-isp-renewal` would show whether the final app sweeps
+   worked. Booking has used all four rounds; a further round is the owner's call.
 
 ## 4. More workflow folders
 
@@ -140,14 +150,27 @@ Rank further clusters by problem volume (ask the data team, or count support tic
 existing folders they touch.
 
 **How:** one author per folder, as in 3. Reuse one snapshot per cluster, and one checker for the cluster when the
-folders share systems.
+folders share systems. `SKILL.md` ("Several folders at once") now describes the parallel run and its resume protocol.
+
+**Built so far:** the customer plan cluster's journey is covered by `booking-to-install` (customer-acquisition-booking,
+install-security-fee-payment and eight more inventory slugs) and `recharge-to-isp-renewal` (renewal-recharge-habit
+and three more); `service-task-to-resolution` covers netbox-swap. Next by this table: the Exit cluster and the rest of
+the Netbox cluster (device-loss-liability, netbox-warehouse-return).
 
 ## 5. Interdependence context
 
 **What:** how workflows connect: shared records, hand-offs, and where a change in one moves another.
 
+**A cluster now exists:** the four folders touch each other. The 2026-10-08 run's cross-folder check compared their
+hand-off tables and shared lifecycles, and its seeds are in `runs/2026-10-08-three-workflows/`: `leads/cross-folder-checker.md` ("Seeds for the
+interdependence context": plan rows, customer access, Connection, Netbox custody, the customer security deposit, the
+legacy tickets service, install verification, the Compensation OS handler, the supply obligation, chat) and
+`updates-for-other-context.md` (I1–I12). Two Critical defects are shared and should live there once: the correction
+balance forgiven on each base payout (ISS-RECHARGE-48 ≈ ISS-BOOKING-16) and the first plan's confirmation dropped
+before the access record exists (ISS-RECHARGE-12 = ISS-BOOKING-54).
+
 **How** (refines `context/03-interdependence-context/README.md`):
-1. **Wait for a cluster:** at least three folders that touch each other.
+1. **Wait for a cluster:** at least three folders that touch each other (done).
 2. **Join the hand-offs tables mechanically.** Every folder's core §8 has the same columns, so a script can
    match one folder's `out` rows to another's `in` rows and group `shared` rows by record. Unmatched rows are
    gaps: a hand-off one side records and the other doesn't.
@@ -186,6 +209,11 @@ schedulers, switches. Many of netbox-recovery's unknowns are only this.
 folder's levers tables name. Record them in one dated file per workflow next to the data context, not in the
 folder, because they change without a code release. Refresh it with the data context.
 
+**Owed from the 2026-10-08 run:** the production split of the live booking groups (I3, J3, J4, J5; remote config,
+code default sends all to J5); whether the Wiom Hub ISP proof review is enabled for every CSP; Customer Access
+Entitlement OS's grace window as configured (about 86 seconds); which record service is live for service tasks (the
+legacy tickets service, ticket-service-java, or both); and the schedulers each folder's unknowns name.
+
 **Decision:** who can grant read access to production settings.
 
 ## 8. Hand-off to implementation
@@ -201,6 +229,10 @@ folder, because they change without a code release. Refresh it with the data con
 
 **Decision:** publish `_maintainer/` to a separate, implementation-only endpoint, or read it from the repo.
 
+**Platform map fixes owed** (`wiom-platform-map`, found 2026-10-08): payments-service is called an "empty scaffold" in
+one place though its entry describes real code; csp-spr-service is listed as deployed but exists only on
+`origin/spr-qa`; the CSP app's production build runs from `master`, while the map records `development`.
+
 ## 9. Keeping folders fresh
 
 **What:** know when code has moved under a folder, and refresh only then.
@@ -211,6 +243,10 @@ folder, because they change without a code release. Refresh it with the data con
 3. Refresh (the skill's refresh mode) only when a changed file appears in `sources.md`.
 
 The gate costs seconds; a refresh costs one author pass, one checker and one test round.
+
+**Due now:** `netbox-recovery` was built from the 2026-10-01 snapshot; only its cross-folder leads were applied
+against the 2026-10-08 snapshot. Refresh it against the run's `repos.txt`. It also read the CSP app at `development`;
+production builds from `master` (an owner choice per run, now in the skill).
 
 ## 10. Terminology upkeep
 
@@ -228,6 +264,14 @@ them (`WRITING-RULES.md`, and the proposed terms in `netbox-recovery/NETBOX-RECO
 | Add entries for the **bridge service** (customer side to CSP platform) and the **CSP notification service** (CSP pushes from domain events) | `Wiom-System-Terminology.md` | Entries agreed; names to confirm |
 | Add entries for the **slot service** (the partner-slot repo; holds the older pickup photo rows Wiom Hub's "Pickup Tickets" approves) and the **legacy task service** (task.i2e1.in; receives those verdicts) | `Wiom-System-Terminology.md` | Proposed 2026-10-07; names to confirm |
 | **CSP exit stage names:** folders use the Exit OS code's names for stages 4–6 (execution, offboarding, exit complete) for now | `Wiom-System-Terminology.md` | Accepted for now; canonical names still needed |
+
+**Owner rulings of 2026-10-08, waiting to go into the global files:** the CSP's earning for an ISP renewal is the
+**ISP renewal payout**; the free days an install gives are **extra internet days** (keep apart from **entitlement
+extension**, the service-failure compensation); the install's happy code check is the **Handshake**; who works a
+service task moved to the PLATFORM executor is UNKNOWN. Further changes the run found (G1–G8 in the run's
+`updates-for-other-context.md`): name the system behind the CSP app's `isp/api/*` calls, `payment-old-service`,
+`ticket-service-java` and "CVS"; the chat intent classifier is live, not dormant; "first ping" and the two "grace"
+periods don't match code. Open questions: `owner-questions.md` Q5–Q19.
 
 Also settled, no global change needed: the warehouse return type "RA" is written "third party"; the code's
 "customer return" recovery method is written "self-drop".
@@ -252,3 +296,5 @@ pilot (3) follows.
 | 6 | Data context and production settings: a new tier `04-data-context/` | Yes, one file per workflow |
 | 7 | Who grants read access to production settings | — |
 | 8 | Publish `_maintainer/` to an implementation-only endpoint | Yes, once the hand-off shape is fixed |
+| 9 | `recharge-to-isp-renewal`: a fourth test round, or accept as not passed (Q20) | A fourth round: its final sweep targeted exactly what failed, and one round shows whether it worked |
+| 10 | Merge PR #68 (three new folders, skill improvements) as DRAFT folders | Merge; review folders afterwards like netbox-recovery |

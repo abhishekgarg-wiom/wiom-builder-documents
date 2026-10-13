@@ -177,7 +177,7 @@ Business branches:
   OS, and Payment Settlement OS (charge collection, step 6).
 - **Other workflows:** install and service tasks share masked calling. The CSP app's older pickup flow sends the
   same commands on the same task, uploads the real camera frame and offers no report unable. Which Netbox the task
-  names comes from `netbox-swap`. Full list: core §8.
+  names comes from the last committed Netbox swap (service-task-to-resolution). Full list: core §8.
 - **Precedents.** Install tasks bind the acting Technician to a server-checked doorstep code; pickup tasks have
   none. A Netbox swap lets the CSP self-confirm after three failed retries, recorded as an override. Reporting a
   held Netbox damaged turns into a return to the warehouse.

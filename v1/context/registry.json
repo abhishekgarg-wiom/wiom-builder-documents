@@ -173,6 +173,18 @@
     {
       "id": "S43",
       "path": "context/02-workflow-context/netbox-recovery/00-core.md"
+    },
+    {
+      "id": "S44",
+      "path": "context/02-workflow-context/service-task-to-resolution/00-core.md"
+    },
+    {
+      "id": "S45",
+      "path": "context/02-workflow-context/booking-to-install/00-core.md"
+    },
+    {
+      "id": "S46",
+      "path": "context/02-workflow-context/recharge-to-isp-renewal/00-core.md"
     }
   ]
 }

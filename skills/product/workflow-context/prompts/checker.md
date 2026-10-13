@@ -29,8 +29,12 @@ maps claims to code (line numbers may be stale). Specs and docs are not truth.
    condition or money entry; no status field this workflow moves or depends on is missing. Each transition's
    trigger, system, condition and "also moves" match code, including transitions nothing calls. Each secondary
    lifecycle's "stays in step by" line is right.
-3. **Actions:** each action is offered in the states the row says (read the app), triggers the transitions it
-   names, and shows what the row says.
+3. **Actions and app promises:** each action is offered in the states the row says (read the app), triggers the
+   transitions it names, and shows what the row says. Open the screen code for each action: every button's
+   handler, whether a dialog can be dismissed, which success screens still exist. Read the apps' label files and
+   Wiom Hub's screens for messages about this workflow, and check each promise ("escalated", "refunded", "renewed")
+   against what the server does. A missing screen or an unkept promise is a lead; in testing these were nearly
+   every failing lead.
 4. **Diagrams:** every participant, message, state and branch in the core's systems map and journey and in each
    step's sequence diagram, checked against code. Missing business branches count.
 5. **Gaps:** for each workflow step, its decision points, actors, states and business branches: is any of its
@@ -43,8 +47,8 @@ maps claims to code (line numbers may be stale). Specs and docs are not truth.
    term that clashes with the global terminology files.
 {{EXTRA_QUESTIONS}}
 
-Ignore copy, screens, links, routing, field and event names, analytics and style, unless a sentence misleads a
-design.
+Ignore wording, links, routing, field and event names, analytics and style, unless a sentence misleads a design.
+What a screen offers or promises is not style.
 
 ## Write scope
 You may write only `{{OUT_FILE}}` (your full report). Nothing else. Write it as you go, most important checks

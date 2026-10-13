@@ -1,0 +1,131 @@
+# Step 3 · CSP works the task
+
+Workflow step 3 of 7 · Status: DRAFT · As of: 2026-10-08
+
+## 1. Boundary
+
+**Entry.** Restore task: PENDING_ACCEPTANCE, after step 2; the CSP owner and Admins have a push and a card.
+
+| Exit | Who acts | Restore task (TAS) | Next |
+|---|---|---|---|
+| Resolve tapped | CSP owner, Admin or Technician | Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS → AWAITING_VERIFICATION | step 4 |
+| Swap started | CSP owner, Admin or Technician | no move; Swap mirror: (new) → REQUESTED | step 6 |
+| Taken away | Support Resolution OS | Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED | step 5 |
+| Closed elsewhere | Wiom CX user, Connection Lifecycle OS | COMPLETED or CANCELLED | step 4 |
+
+**Owners of the truth here.** TAS owns who holds the task inside the CSP and its urgency. Support Resolution OS
+still holds the service task at ASSIGNED and learns nothing of what the CSP does here.
+
+## 2. Flow
+
+```mermaid
+sequenceDiagram
+    participant CSP as CSP owner or Admin
+    participant APP as CSP app
+    participant GW as CSP gateway
+    participant TAS
+    participant TECH as Technician
+    participant IVR as IVR service
+    participant CU as Customer
+    CSP->>APP: open the restore task
+    APP->>GW: task detail and timeline
+    GW->>TAS: candidates for the token's CSP
+    alt send to team, picking self
+        CSP->>APP: send to team (self)
+        APP->>GW: accept
+        GW->>TAS: accept
+        Note over TAS: Restore task: PENDING_ACCEPTANCE → ACCEPTED
+    else send to team, picking a member
+        CSP->>APP: send to team (member)
+        APP->>GW: accept, then name the member
+        Note over TAS: Restore task: PENDING_ACCEPTANCE → ACCEPTED, then ACCEPTED → ASSIGNED_TECHNICIAN
+        TAS-->>TECH: push, task named to you
+        TAS-->>IVR: member named (wiring UNKNOWN)
+    end
+    Note over TAS: first response recorded inside TAS only
+    opt calls
+        CSP->>APP: call the customer
+        APP->>IVR: masked number, if the IVR flag is on and a code exists
+        IVR-->>CU: call
+        CU->>IVR: key in the calling code
+        IVR-->>TECH: call to the named member, else the CSP owner
+    end
+    opt urgency timers
+        TAS->>TAS: Restore urgency: NORMAL → URGENT, then OVERDUE
+        Note over APP: card line turns urgent or overdue
+    end
+    opt take back
+        CSP->>APP: change the member
+        Note over TAS: Restore task: ASSIGNED_TECHNICIAN → ACCEPTED
+    end
+```
+
+Actions:
+1. The CSP owner or an Admin opens the restore task from the card or the push
+   ([01-actions.md](../01-actions.md#csp-owner)).
+2. With a team, they take CSP app: send to team and pick themselves or a member; a solo CSP sees only
+   CSP app: Resolved, which accepts and resolves in one tap (step 4).
+3. A named Technician sees the card in the Technician's app and can resolve from there
+   ([01-actions.md](../01-actions.md#technician)).
+4. The CSP or Technician calls the customer; the customer can call back with the calling code.
+5. TAS's urgency timers and nudges change the card line; nothing else moves.
+
+Business branches:
+- **Change the member or take back** → Restore task: ASSIGNED_TECHNICIAN → ACCEPTED, and a new member if picked.
+- **Netbox is faulty** → [step 6](06-netbox-swap.md).
+- **No action until the first-response window** → [step 5](05-escalation.md), if the timers run.
+- **Kapture closure, a connection ending, or a reopen of the same record** → [step 4](04-resolve-and-close.md).
+
+## 3. Rules, timers and money
+
+- **Who can act.** Any token whose CSP matches the task's CSP; TAS never checks the named member, and the app
+  checks no role. An Admin who resolves is recorded as "other".
+- **What first response means.** TAS counts the first action from PENDING_ACCEPTANCE (accept, name a member,
+  Resolve), but never sends it out, so Support Resolution OS keeps the service task ASSIGNED and its first-response
+  timer counts as if nothing happened. Both ends are built (TAS declares the event, Support Resolution OS subscribes,
+  stamps it and skips tier 0 on it); only TAS's outbox listener for it is missing.
+- **Urgency.** TAS marks URGENT at the deadline less the urgent buffer and OVERDUE at the deadline plus the grace
+  (both env values, UNKNOWN), and never marks normal again. Nudges at 30 minutes (pending) and 15 minutes (working)
+  change only the card line. Whether these timers fire in prod is UNKNOWN.
+- **Not live in the apps.** Start work, diagnose, escalate and the customer check exist in TAS but no live app
+  sends them. Diagnose is allowed only from IN_PROGRESS (which no live app reaches) and takes a Netbox and one of
+  four Netbox fault codes (malfunction, power failure, physical damage, firmware); TAS stores them and emits an event
+  nothing consumes. It has no wiring or installation fault and moves nothing in Support Resolution OS.
+- **Calls.** Masked only when the IVR flag is on and a calling code exists; otherwise the direct number.
+- **Money.** None. No per-task payout exists; only the quality verdict, through bonus eligibility, depends on this
+  work ([step 4](04-resolve-and-close.md)).
+
+## 4. Levers
+
+| Setting or rule | Value and source | Who can change it | Effect |
+|---|---|---|---|
+| Urgent buffer, overdue grace | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, TAS | When the card turns urgent or overdue |
+| Nudges | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, TAS | Card reminders |
+| Restore timer target | Set only in the test environment; prod UNKNOWN | Deploy setting, TAS | Whether urgency timers fire at all |
+| IVR connection flag | Off (prod config) | Deploy setting, IVR service | Whether codes and masked calls work |
+| One-tap accept and resolve | Rule in the CSP app | App release | The easiest path is to resolve without a visit |
+| Member check on restore actions | None (rule in TAS) | Code change | Who can act on a named task |
+
+## 5. Upstream, downstream and interfaces
+
+- **Feeds it:** step 2.
+- **Why it exists** (`inferred`): lets the CSP route the visit inside its team.
+- **Depends on it:** step 4 (the resolver), step 5 (first response), step 6 (the swap entry).
+- **Systems touched:** CSP app, Technician's app, CSP gateway, TAS, CSP notification service, IVR service.
+- **Other workflows:** delegation and badges are shared with pickup and install tasks; the Netbox recovery folder's
+  step 2 describes the same naming pattern for pickups. Full list: core §8.
+- **Precedents.** The install module checks that the acting Technician is the named one; restore does not.
+
+## 6. Design hazards
+
+- ISS-SERVICE-08 · TAS checks the CSP, not the named Technician, and the CSP gateway's restore reads trust a path
+  CSP id or no token · must not rely on naming to limit who acts or sees customer data.
+- ISS-SERVICE-10 · the customer's raw number reaches both apps · must not assume masked calling hides numbers.
+- ISS-SERVICE-01 · Resolve is allowed straight from PENDING_ACCEPTANCE ([step 4](04-resolve-and-close.md)) · must
+  not treat an accepted or named task as a visit.
+
+## 7. Unknowns
+
+- Do TAS's urgency timers fire in prod, and with what buffer and grace? Settles: TAS's prod settings.
+- Does the IVR service receive member-named and take-back events in prod? Settles: the routing registry's data.
+- How many CSPs are in the calling-code cohort? Settles: the IVR service's data.
