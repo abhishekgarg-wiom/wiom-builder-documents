@@ -34,3 +34,15 @@ terminology files or the folder's terminology file, and the folders follow.
 - R4. Renamed without a ruling: "welcome coupon" → "migration coupon" (the code calls `assignMigrationCoupon`;
   the free-trial carousel for the PayG move). Confirm the name.
 - R5. The step file is still `steps/05-expiry-grace-lapse.md`; renaming it means updating every link. Leave or rename?
+
+## booking-fee-to-address (624bce3)
+- B1. Does the install date count among the "details" Booking Confirmed needs? The code treats sending the connection
+  request as confirmation (`AddressService.java`, `onBookingConfirmed`), reading Booking status as the payment and
+  never checking the date.
+- B2. No stage-G2 serviceability check runs on the live path: the wrong-address check calls the stage-G1 form
+  (`postBookingG1=false`); only an older call writes `isServiceableAtG2`. The global row says G1/G2 are stages.
+- B3. Seven group-set names kept (for example "live J groups", "groups C to H"), each defined with its codes in the
+  terminology file. Codes only, or keep the set names?
+- B4. Are I3's first-plan extra internet days part of the Acquisition Offer? (Same question as R2.)
+- B5. Code comments say I3's install date waits for the deposit payment; the folder says the deposit is paid on
+  install day. Not changed (a fact question, not a word).

@@ -16,7 +16,7 @@ Applies the 2026-10-13 terminology rulings (global files v0.6) to `context/04-wo
 |---|---|---|---|
 | netbox-recovery | done, lint 0 | a885cbc5 (Opus) | 6948d33 |
 | service-task-to-resolution | done, lint 0 | a9573964 (Opus) | f3113eb |
-| booking-fee-to-address | running | a08cf5db (Opus) | |
+| booking-fee-to-address | done, lint 0 | a08cf5db (Opus) | 624bce3 |
 | address-to-install | running | aad36bf6 (Opus) | |
 | recharge-to-isp-renewal | done, lint 0 | aebc1ce9 (Opus) | 7a51421 |
 
@@ -28,3 +28,4 @@ Wait for the five authors; check, commit each; then tick the OPEN-ITEMS item, re
 - 2026-10-13: five authors launched in parallel from `prompts/common.md`, each with a folder note (main items).
 - 2026-10-13: netbox and service done; conflicts recorded in `conflicts.md` (N1–N4, S1–S6).
 - 2026-10-13: recharge done; conflicts R1–R5.
+- 2026-10-13: booking-fee-to-address done; conflicts B1–B5.
