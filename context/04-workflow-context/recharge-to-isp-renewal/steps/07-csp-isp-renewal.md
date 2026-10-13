@@ -167,14 +167,14 @@ Business branches:
   how the platform learns it happened.
 - **Feeds:** [step 8](08-isp-renewal-outcome.md).
 - **Other workflows:** earnings (the payout and the Bonus count); the CSP's wallet.
-- **Precedents:** the install proof of [step 1](01-first-plan-at-install.md) asks for photo proof of an ISP renewal and a
-  review. Portal automation already stores ISP-side evidence for each run: the portal's plan expiry before and after,
-  and whether it renewed or found no renewal needed; TAS keeps the latest run's reference, status and sub-status on the
-  task, so automation collects can already be joined to that evidence through the task. A bypass run that renewed
-  nothing (ISS-RECHARGE-54) stores no such reading. The
-  wallet's "Recharge" filter is the CSP's only record of paid ISP renewals (Owner and Manager Plus only,
-  [01-actions.md](../01-actions.md#csp-owner)). An ISP renewal history screen exists in the CSP app with fixed sample
-  rows, a to-do in place of its data call, and no way to reach it; it must not ship as it is.
+- **Precedents:** the Installation ISP renewal proof of [step 1](01-first-plan-at-install.md) asks for photo proof of an
+  ISP renewal and a review. Portal automation already stores ISP-side evidence for each run: the portal's plan expiry
+  before and after, and whether it renewed or found no renewal needed; TAS keeps the latest run's reference, status and
+  sub-status on the task, so automation collects can already be joined to that evidence through the task. A bypass run
+  that renewed nothing (ISS-RECHARGE-54) stores no such reading. The wallet's "Recharge" filter is the CSP's only record
+  of paid ISP renewals (Owner and Manager Plus only, [01-actions.md](../01-actions.md#csp-owner)). An ISP renewal
+  history screen exists in the CSP app with fixed sample rows, a to-do in place of its data call, and no way to reach
+  it; it must not ship as it is.
 
 ## 6. Design hazards
 

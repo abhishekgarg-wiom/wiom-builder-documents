@@ -27,7 +27,7 @@ sequenceDiagram
   participant OFF as customer offer service
   participant PAY as legacy payment service
   participant CB as customer backend
-  participant LEG as legacy system
+  participant LEG as legacy tickets service
   participant MO as message orchestrator
   participant BR as bridge service
   C->>CA: Customer app: open plans
@@ -58,7 +58,7 @@ sequenceDiagram
 Actions:
 
 1. **The customer** opens plans and picks one ([01-actions.md](../01-actions.md#customer)). The plan list comes from
-   the customer profile service's plan recommendation; a live recharge offer adds free days to some plans.
+   the customer profile service's plan recommendation; a live recharge offer adds extra internet days to some plans.
 2. **The customer** pays online through the payment kit or with a scan-to-pay code. **The customer app** creates the
    transaction at the legacy payment service, with the plan, any coupon, any offer reward and the message key that
    routes the captured payment to the customer backend.
@@ -70,9 +70,9 @@ Actions:
    payment-success text.
 6. **The customer backend** also triggers a payment-success chat message carrying the new plan end and length, after
    plan processing returns whether or not a plan was made.
-7. **The customer backend** asks the legacy system (the tickets service) to close the Netbox's open cash-collection and pickup records
-   (pickups with resolution retained, which releases no refund), and
-   publishes *recharge paid* once for the payment.
+7. **The customer backend** asks the legacy tickets service to close the Netbox's open cash-collection and pickup
+   records (pickups with resolution retained, which releases no refund), and publishes *recharge paid* once for the
+   payment.
 
 Business branches:
 
@@ -86,16 +86,16 @@ Business branches:
   customer backend reads it as a first recharge.
 - **Older app versions** (no plan details on the payment) → the customer backend records analytics only and makes no
   plan; its own comment says the payment side does.
-- **Offer ended before the payment lands** → the offer bill promised free days; the customer offer service refuses the
-  reward because the offer is no longer live at capture, and nothing tells the customer.
-- **Plan refund** (plans bought after install; the pay-at-install groups' install-day first-plan payment is refunded
-  in `address-to-install`) → the Wiom CX team raises Recharge refund request: (new) → PENDING (by payment from Plan & Billing, or
-  for the active plan from customer search), then approves or rejects it in the Refund Requests queue. For grouped bookings the first plan carries the booking's
-  payment transaction, so its refund draws on the booking payment, which a booking cancel may already have refunded
-  (ISS-RECHARGE-69); approval sends
-  one refund message to the legacy payment service ([01-actions.md](../01-actions.md#wiom-cx-team)). Approval changes no
-  plan row and tells the CSP platform nothing, so refunded days stay on both sides. A refund dispute is settled
-  on Plan & Billing, the chat and network diagnostics; none of them shows whether the CSP renewed the ISP plan.
+- **Offer ended before the payment lands** → the offer bill promised extra internet days; the customer offer service
+  refuses the reward because the offer is no longer live at capture, and nothing tells the customer.
+- **Plan refund** (plans bought after install; the pay-at-install groups' (J4N, J4R, J5N, J5R) install-day first-plan
+  payment is refunded in `address-to-install`) → the Wiom CX team raises Recharge refund request: (new) → PENDING (by
+  payment from Plan & Billing, or for the active plan from customer search), then approves or rejects it in the Refund
+  Requests queue. For grouped bookings the first plan carries the booking's payment transaction, so its refund draws on
+  the booking payment, which a booking cancel may already have refunded (ISS-RECHARGE-69); approval sends one refund
+  message to the legacy payment service ([01-actions.md](../01-actions.md#wiom-cx-team)). Approval changes no plan row
+  and tells the CSP platform nothing, so refunded days stay on both sides. A refund dispute is settled on Plan &
+  Billing, the chat and network diagnostics; none of them shows whether the CSP renewed the ISP plan.
 
 ## 3. Rules, timers and money
 
@@ -110,18 +110,18 @@ Business branches:
 - **The customer backend's ISP coverage flag:** on each payment it marks the plan as needing an ISP renewal for 30
   days from the start, unless an earlier payment already covers it. Nothing on the CSP platform reads this flag; the
   CSP's real ISP renewal work comes from [step 6](06-isp-renewal-task.md).
-- **Recharge offers:** a live offer adds free days to chosen plans as a Reward, credited after capture only if the
-  offer is still live then. It reaches customers whose days since the plan end fall inside its audience window
-  ([02-lifecycles.md](../02-lifecycles.md#recharge-offer)); negative values reach customers who still have days; two
-  live recharge offers cannot share audience days. Automatic rewards turn into a free plan at once; manual
-  ones wait in My Rewards.
+- **Recharge offers:** a live offer adds extra internet days to chosen plans as a Reward (an entitlement extension),
+  credited after capture only if the offer is still live then. It reaches customers whose days since the plan end fall
+  inside its audience window ([02-lifecycles.md](../02-lifecycles.md#recharge-offer)); negative values reach customers
+  who still have days; two live recharge offers cannot share audience days. Automatic rewards turn into a free plan at
+  once; manual ones wait in My Rewards.
 - **Refunds:** amount = paid amount ÷ the plan's days × the days refunded; dates anywhere inside the plan, past
   days included, up to the whole plan (no check against today); payments no older
   than six months; one open request per payment. The refund status moves to success only when someone lists the
   queue.
-- **Money:** the customer pays Wiom through the legacy payment service. No CSP money moves on a customer recharge in
-  the code read, except the legacy first-recharge release on a first plan of 30 days or less. A reward plan costs the customer
-  nothing. A plan refund returns money to the customer and changes nothing for the CSP.
+- **Money:** the customer pays Wiom through the legacy payment service. No CSP money moves on a customer recharge in the
+  code read, except the legacy first-recharge release on a first plan of 30 days or less. A reward plan costs the
+  customer nothing. A plan refund returns money to the customer and changes nothing for the CSP.
 - **No duplicate check:** a payment message delivered twice makes two plans.
 
 ## 4. Levers
@@ -129,7 +129,7 @@ Business branches:
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | Plan list | the plan recommendation, by segment; customer profile service | Wiom Product team (UNKNOWN who edits it) | Which plans and prices the customer sees |
-| Recharge offers | Recharge offer: LIVE, its time window, audience window and reward rules; customer offer service | Other Wiom staff (team UNKNOWN), in Wiom Hub, offer engine | Free days on chosen plans, and for whom |
+| Recharge offers | Recharge offer: LIVE, its time window, audience window and reward rules; customer offer service | Other Wiom staff (team UNKNOWN), in Wiom Hub, offer engine | Extra internet days on chosen plans, and for whom |
 | Refund rules | six months, per-day amount, one open request; customer backend code | Engineering | Which recharges the Wiom CX team can refund |
 | Coupons | the customer backend's coupon rules | Engineering | Discounts per plan length |
 | Start rule | current plan end or now; customer backend code | Engineering | Whether early recharges stack |
@@ -161,9 +161,9 @@ Business branches:
 ## 7. Unknowns
 
 - Which queue the legacy payment service delivers to in prod, and whether the message topic path also carries the
-  same payment (payment service owners).
+  same payment (legacy payment service owners).
 - Whether the legacy payment service dedupes a retry after a "failed" screen (payment logs).
 - The wording of the success, reminder and offer messages (message templates, not readable); the success message is
   handed the new plan end.
 - What the legacy payment service does with a refund message, and whether it refunds a "failed" payment by itself
-  as the app promises (payment service owners).
+  as the app promises (legacy payment service owners).

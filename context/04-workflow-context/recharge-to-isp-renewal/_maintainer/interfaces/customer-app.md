@@ -253,7 +253,7 @@ in scope alongside the renewal-module screens.
   `uiState.planDisplayName` → `"₹${uiState.planPrice}"`, `uiState.dateRange` (computed from
   `activePlanInfo.expiryTime` or today, `BillSummaryViewModel.kt:469-485`). If
   `uiState.offerFreeDays > 0` (THE OFFER BILL — reached only when the picked plan is a VISIBLY
-  rewarded one, built by `buildOfferBill`, `:258-296`): a free-days strip, and **no coupon section at
+  rewarded one, built by `buildOfferBill`, `:258-296`): an extra-internet-days strip, and **no coupon section at
   all** — not the discount row, not "see all coupons" (`BillSummaryScreen.kt:234-243,302-342`).
   Otherwise (the ordinary bill, `:102-239`): best-eligible-coupon logic — short-term (<28-day) plans
   only accept percentage coupons; a coupon whose discount would reach or exceed the full price is
@@ -641,7 +641,7 @@ in scope alongside the renewal-module screens.
   `FreeTrialViewModel.kt`.
 - **Shows, and what decides it:** Slide 1 — a number cycler rolling 1→2→7→14→28 days then holding on
   "जितने दिन चाहो" (flexibility pitch). Slide 2 — an animated 50→100 Mbps speedometer (net-speed
-  upgrade pitch). Slide 3 — welcome-coupon cards: `couponData` from a fire-and-forget
+  upgrade pitch). Slide 3 — migration-coupon cards: `couponData` from a fire-and-forget
   `renewalRepository.assignMigrationCoupon()` call (code/discount/percentage/count from the live
   response) with hardcoded `MigrationStrings` fallbacks on any failure
   (`FreeTrialViewModel.kt:63-87`, `FreeTrialCarouselScreen.kt:360-670`). Each slide auto-advances on a
@@ -673,7 +673,7 @@ in scope alongside the renewal-module screens.
   `feature/installation/src/main/java/com/wiom/feature/installation/ui/SecurityDepositSummaryScreen.kt`
   (stateless — no ViewModel of its own; all figures are route parameters).
 - **Shows, and what decides it:** Which line items appear is decided by the NUMBERS, not a mode flag:
-  `planAmount > 0` draws the recharge line (+ a green free-days strip when `freeDays > 0`); a positive
+  `planAmount > 0` draws the recharge line (+ a green extra-internet-days strip when `freeDays > 0`); a positive
   `amount - planAmount` draws the net-box deposit line + refund note. Both can be on at once; the
   total is always the passed-in `amount` (`SecurityDepositSummaryScreen.kt:33-72`). On the
   pay-at-install arms the page reports the J4 funnel's own step name

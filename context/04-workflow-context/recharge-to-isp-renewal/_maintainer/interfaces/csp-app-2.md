@@ -70,7 +70,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   states anything the system did.
 - **Failure and status screens; polling:** none — it is a static education screen with no backend
   call, and unreachable besides.
-- **Ends as:** not design-level: removed in code in the CSP app (the Technician's app keeps it: action: Technician's app: play the ISP renewal brief)
+- **Ends as:** not design-level: removed in code in the CSP app (the Technician App keeps it: action: Technician App: play the ISP renewal brief)
 
 ### Interface: CSP app — ISP recharge proof camera
 - **Reached from:** Install-task drilldown → "claim commission" style tap

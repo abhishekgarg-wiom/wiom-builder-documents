@@ -109,7 +109,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-hub
   `totalCount=0`) and toast — no retry button beyond re-applying filters.
 - **Ends as:** action: Wiom Hub: view a CSP's pending ISP renewals
 
-### Interface: Wiom Hub — Offer Engine → Welcome Offers (list) and Create/View Offer dialogs
+### Interface: Wiom Hub — Offer Engine → "Welcome Offers" (list of recharge and booking offers) and Create/View Offer dialogs
 - **Reached from:** Side menu "Offer Engine" → "Customer Offers"
   (`constants/Menus.tsx:121-141`, path `RoutesConstant.OFFER_ENGINE_WELCOME_OFFERS` =
   `/offer-engine/welcome-offers`), gated on `PERMISSIONS.CUSTOMER_OFFER_LIST/CREATE/PUBLISH`. Route

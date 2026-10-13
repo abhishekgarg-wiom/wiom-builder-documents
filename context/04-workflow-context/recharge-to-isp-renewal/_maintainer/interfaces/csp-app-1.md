@@ -59,7 +59,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
 ### Interface: CSP app — ISP Recharge Automation, Connection List
 - **Reached from:** the automation graph entry point reached via the Home routes above when
   `renewal_flow_type=="AUTO_RECHARGE_FLOW"` (`RechargeAutomationConnectionListScreen.kt:76-89`).
-- **Shows, and what decides it:** one row per pending candidate from `AgenticViewModel.loadConnections`
+- **Shows, and what decides it:** one row per pending ISP renewal task from `AgenticViewModel.loadConnections`
   → `repository.getEsRechargePendingClaims()` (`AgenticViewModel.kt:44-68`). Row state from
   `connection.status` ("CLAIMED"/"SUCCESS" green check, "FAILED" red cancel, else a ₹amount chevron,
   `RechargeAutomationConnectionListScreen.kt:481-592`); a low-balance pill replaces the ISP pill when

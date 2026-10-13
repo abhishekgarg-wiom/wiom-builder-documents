@@ -100,7 +100,7 @@ All paths below are relative to that root. `RA` = `csp-os-yaml/services/csp-rech
 
 ---
 
-## B. Server — TAS side of the install proof, and the gateway mapping
+## B. Server — TAS side of the Installation ISP renewal proof, and the gateway mapping
 
 `TAS` = `csp-os-yaml/services/csp-tas-service/src/main`; `GW` = `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway`.
 
