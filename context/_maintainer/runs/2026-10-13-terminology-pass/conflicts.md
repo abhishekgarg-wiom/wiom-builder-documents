@@ -25,3 +25,12 @@ terminology files or the folder's terminology file, and the folders follow.
   days, never for service-failure compensation") contradicts v0.6. Folder now says "entitlement extension, given as
   extra internet hours". Fix the template example.
 - S6. "Legacy rating service" (step 7, builder notes) isn't in System Terminology §9. Left unchanged.
+
+## recharge-to-isp-renewal (7a51421)
+- R1. "Legacy incentive service" and "legacy ISP integration service" aren't in System Terminology §9. Names kept.
+  (Same kind of gap as S6.)
+- R2. Is the 14-day free first plan for groups I, I1 and I3 the Acquisition Offer? Written as extra internet days.
+- R3. The customer backend's `GRACE` status is meant to mark the grace period but never ends in code (written as such).
+- R4. Renamed without a ruling: "welcome coupon" → "migration coupon" (the code calls `assignMigrationCoupon`;
+  the free-trial carousel for the PayG move). Confirm the name.
+- R5. The step file is still `steps/05-expiry-grace-lapse.md`; renaming it means updating every link. Leave or rename?
