@@ -76,9 +76,9 @@ Business branches:
   refund-status answer reads Booking payment status and quotes the stored refund amount, else the deposit amount,
   else ₹0. Each matching "refund completed" result sends another message. What the app promised about the fee
   before the cancel: [step 5](05-cancellation.md).
-- **What staff see.** Wiom Hub's booking search files a refunded booking as "Booking Fee Paid"; it shows "Completed
+- **What the Wiom CX team sees.** Wiom Hub's booking search files a refunded booking as "Booking Fee Paid"; it shows "Completed
   Refund" right after a customer cancel and "Refund not eligible" whenever the stored refund amount is zero. The
-  booking detail tab's Refund section is the only staff view labelled as a booking-fee refund: its status reads
+  booking detail tab's Refund section is the only Wiom Hub view labelled as a booking-fee refund: its status reads
   Booking payment status ("Completed Refund", "Initiated Refund", "Refund not eligible" or "N/A"), and its refund
   time shows only when the payment status is negative and the event map holds the older 14-day entry's queue key,
   which only that entry's older queue path writes; entries are now scheduled through EventBridge, whose handler does
@@ -120,7 +120,7 @@ Business branches:
   deposit refund as money sent.
 - ISS-INSTALL-17 · a booking that found no CSP can be closed, and refunded, twice · must not assume one closure
   per booking.
-- ISS-INSTALL-12 · Wiom Hub's booking search carries the Handshake code and Wi-Fi password to any signed-in user ·
+- ISS-INSTALL-12 · Wiom Hub's booking search carries the happy code and Wi-Fi password to any signed-in user ·
   must not widen what that search shows.
 
 ## 7. Unknowns

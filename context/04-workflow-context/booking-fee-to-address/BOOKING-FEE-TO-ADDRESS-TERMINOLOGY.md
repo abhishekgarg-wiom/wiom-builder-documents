@@ -1,6 +1,6 @@
 # Booking fee to address: terminology
 
-Status: DRAFT · As of: 2026-10-09 · Read with `../USING-WORKFLOW-CONTEXT.md`
+Status: DRAFT · As of: 2026-10-13 · Read with `../USING-WORKFLOW-CONTEXT.md`
 
 The words this workflow uses that the global terminology files don't define. Business and platform words:
 `../../00-global-context/Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md`; they win on any
@@ -11,7 +11,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 
 | Plain name | Meaning | Identifier |
 |---|---|---|
-| request trigger | The booking service's check that sends the connection request for a slot-first group once Booking status reads CUSTOMER_SLOT_CONFIRMED or CX_CONFIRMED_BUT_SLOT_BREACHED and the address has a street; runs once per booking | `triggerJGroupAllocationIfReady`, latch `g2TriggeredTime` |
+| request trigger | The booking service's check that sends the connection request for an I or J group once Booking status reads CUSTOMER_SLOT_CONFIRMED or CX_CONFIRMED_BUT_SLOT_BREACHED and the address has a street; runs once per booking. The code treats it as the booking's confirmation (Booking Confirmed: [step 4](steps/04-connection-request.md)) | `triggerJGroupAllocationIfReady`, latch `g2TriggeredTime`; `onBookingConfirmed`, `publishBookingConfirmedEvent` |
 | legacy address gate | The older check that sends the connection request on an address save when the status is below G2_TRIGGERED and the booking is paid (or group G or H) | `triggerG2AfterAddressSubmission`, `evaluateG2ReadinessConditions` |
 | paid-not-confirmed reminders | Reminder messages while Customer booking state reads PAID_NOT_CONFIRMED | `PAID_NOT_CONFIRMED_REMINDER` (`C-08`) |
 | day-5 auto-close | Cancel with refund a set number of days after the first-payment time on the customer account's record, if Customer booking state still reads PAID_NOT_CONFIRMED | `PAID_NOT_CONFIRMED_AUTO_CLOSE` (`C-09`) |
@@ -31,17 +31,17 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 
 | Plain name | Who acts | Meaning | Identifier |
 |---|---|---|---|
-| booking payment | Customer | The payment made before the date page: the booking fee, or for the plan-at-booking group and the July 2026 journey the first plan (step 1) | payment key `bookingPayment`, queue key `BOOKING_CAPTURE_PAYMENT` |
+| booking payment | Customer | The payment made before the date page: the booking fee, or for J3 and J2 the first plan (step 1) | payment key `bookingPayment`, queue key `BOOKING_CAPTURE_PAYMENT` |
 | booking-payment message | Legacy payment service | Tells the booking service a booking payment landed | `BOOKING_CAPTURE_PAYMENT` with `extraData` |
 | deposit and first plan payment | Customer, group H | One payment for both, on install day | `bookingWithSDPayment` |
 | date accept | Customer | The date page's confirm; also the legacy "confirm the proposed date" | route `slots/accept`, `slotAccepted`, `confirmSlot` |
 | slot-confirmed message | Booking service | Sends the chosen date to TAS | `BOOKING_SLOT_CONFIRMED` |
-| connection request | Booking service | Asks Connection Lifecycle OS for a connection, with the ranked CSP list | `CONNECTION_REQUEST`, ranked list `rankOrderPartners`, plan number `paygPlanIdString` |
+| connection request (word: Operational Terminology §7.2) | Booking service | Its message to Connection Lifecycle OS, with the ranked CSP list | `CONNECTION_REQUEST`, ranked list `rankOrderPartners`, plan number `paygPlanIdString` |
 | customer cancellation | Booking service | Tells Connection Lifecycle OS a booking was cancelled; its source decides whether TAS records a customer or a system cancel | `USER_CANCELLATION`, `USER_INITIATED`, `SYSTEM_INITIATED` |
 | customer cancel | Customer | The cancel from the customer app, with a reason | route `booking/cancel`, `CancelBookingService`, reason types `process_unclear`, `high_price`, `no_need_now`, `wrong_address`, `delay`, `other` |
 | Wiom-side cancel | Booking service callers | The shared cancel used by the open cancel route, the mark-cancel and mark-unserviceable messages, every timer and closure | `cancelBooking`, route `CancelBooking`, keys `BOOKING_MARK_CANCEL`, `BOOKING_MARK_UNSERVISABLE` |
 | closure | Connection Lifecycle OS or TAS to the booking service | Close the booking with a full refund | `BOOKING_INSTALL_CLOSURE_EXHAUSTED`, `BOOKING_CONNECTION_DEACTIVATED`, `BOOKING_INSTALL_TASK_CANCELLED` |
-| refund request | Booking service | One message per leg to the legacy payment service | `REFUND_TRANSACTION`, `CUSTOMER_PARTIAL_REFUND`, queue `payment.fifo` |
+| refund request | Booking service | One message per leg to the legacy payment service (System Terminology §9) | `REFUND_TRANSACTION`, `CUSTOMER_PARTIAL_REFUND`, queue `payment.fifo` |
 | refund started, refund completed | Legacy payment service | Results for a refund; the booking-fee leg asks for the first, the other legs ask for a key the booking service drops | `BOOKING_REFUND_INITIATED`, `REFUND_COMPLETED`; dropped `REFUND_STARTED` |
 | call request | Customer | A request for a call instead of cancelling | route `callback-request`, table `cancel_booking_call_request` |
 | refund-status answer | Booking service (chat) | The chat's reply to "check refund status" | `checkRefundStatus`, states `CANCEL_REFUND_INITIATED`, `CANCELLED_REFUND_COMPLETED` |
@@ -53,21 +53,48 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 
 | Plain name | Owner | Meaning | Identifier |
 |---|---|---|---|
-| booking group | Booking service; drawn by the customer app | The variant a booking runs: what is paid when, who picks the date, the first plan ([step 1](steps/01-booking-fee-paid.md)) | `group_name`; app experiment `cost_breakdown_flow`, split key `BOOKING_FLOW_SPLIT_I3J4J5`, compiled default `J5N` |
-| deposit group | Booking service | Live group: booking fee at booking, customer security deposit on install day | `I3`; older `I`, `I1` (folded into `I3` for new bookings) |
-| plan-at-booking group | Booking service | Live group: the booking payment is priced at the first plan the customer picks; no deposit | `J3` |
-| July 2026 journey | Booking service | July to August 2026 bookings only: paid its first plan as the booking payment (like group G), picked the date before paying; folded into the plan-at-booking group, no longer assigned | `J2` |
-| pay-at-install groups | Booking service | Live groups: booking fee at booking, the first plan paid on install day, no deposit. Two families, each split by whether the customer is new or existing; the second asks for the location later | `J4N`, `J4R` (family `J4`); `J5N`, `J5R` (family `J5`) |
-| zero-deposit live groups | Booking service | The plan-at-booking and pay-at-install groups together | `J3`, `J4N`, `J4R`, `J5N`, `J5R` |
-| slot-first groups | Booking service | Groups whose customer picks the date; the request trigger serves only these | `I`, `I1`, `I3`, `J1` to `J5R` |
-| legacy groups | Booking service | Older bookings and older app builds: the CSP proposes the date | no group, `C`, `D`, `E`, `F`, `G`, `H`; `J1` never had a live booking |
 | Booking refund timer | Booking service | The stage that last armed a retired refund timer | `booking_state` |
 | Customer booking state | Booking service | What the customer is told; the clock for the cancel timers | `lifecycle_state`, `BookingLifecycleState` |
 | install marker | Booking service | The last install signal on the booking; a cancel clears it | `integration_point` |
 | refund amount | Booking service | The last refund amount a refund-completed message reported | `bookingRefundAmount` |
 | deposit refund amount | Booking service | Written on every cancel of a booking with a deposit paid, sent or not | `sdRefundAmount` |
-| ranked CSP list | Booking service, from Genie serviceability | The CSPs the connection request offers | `/get-promise` |
+| ranked CSP list | Booking service, from Genie serviceability | The CSPs the connection request offers; filled by the stage-G1 serviceability check, or at the request when missing | `/get-promise`, `candidateCsps`, `G1PromiseService`, `ensureRankOrderForJGroup` |
 | total paid | Booking service | Booking payment plus deposit plus first-plan amount, quoted at the day-5 auto-close | `calculateTotalPaid` |
+
+### Booking groups
+
+What a booking group is: Operational Terminology §7.2. The booking service stores the group on the booking; the
+customer app settles it (identifiers: `group_name`; app experiment `cost_breakdown_flow`, split key
+`BOOKING_FLOW_SPLIT_I3J4J5`, compiled default `J5N`; server set `BookingGroupName`). Money and dates per group:
+[step 1](steps/01-booking-fee-paid.md). A payment can change a booking's group.
+
+| Code | New bookings? | What it does |
+|---|---|---|
+| I3 | Live (August 2026) | Booking fee at booking; the customer picks the date right after paying; customer security deposit on install day; the first plan given as extra internet days. Shares J3's server-driven journey and differs from it only in the deposit |
+| J3 | Live (August 2026) | The booking payment is the price of the first plan the customer picks (booking fee 0); no deposit; the customer picks the date right after paying |
+| J4N | Live (September 2026) | Booking fee at booking; no deposit; the first plan picked and paid on install day; an itemised checkout. For new customers: an offers page shows the Acquisition Offer before checkout |
+| J4R | Live (September 2026) | J4N for existing Wiom customers: a price list in place of the offers page |
+| J5N | Live (September 2026); the compiled default | J4N with the location asked later: after the OTP, the stage-G1 serviceability check runs silently and its verdict comes at the last pricing page |
+| J5R | Live (September 2026) | J5N for existing Wiom customers |
+| J4, J5 | Drawn, then resolved | The family keys the app draws; whether the customer is new or existing picks the N or R half |
+| I1 | Retired (July 2026); folded onto I3 | I with a Netbox explainer before the details |
+| J2 | Retired; July to August 2026 bookings only; folded onto J3 | The first plan as the booking payment; the customer picks the date before paying, and the date is held until the payment lands |
+| J1 | Never had a live booking | Declared beside J2; the code leaves it out of the stage-G1 ranked CSP list |
+| I | Retired (June 2026); folded onto I3 | E's flow without the offer popup; booking fee, deposit, the customer picks the date |
+| G, H | Older bookings and app builds | F's education flow with no payment before the Wi-Fi name; nothing paid at booking; the ranked CSP list made at booking. G pays its first plan once the date is agreed (the date is held until then); H pays the deposit and the first plan together on install day |
+| C, D, E, F | Older bookings and app builds | Booking fee at booking, customer security deposit on install day, the CSP proposes the date. C and D test the cost breakdown page; E skips it, with an offer popup and a pre-selected offer plan; F shows the full first-plan choice |
+
+Sets of groups the folder names:
+
+| Set | Codes | What they share |
+|---|---|---|
+| live groups | I3, J3, J4N, J4R, J5N, J5R | What every new booking runs today: pay first, then pick the date |
+| I groups | I, I1, I3 | Charge a customer security deposit |
+| J groups | J2, J3, J4N, J4R, J5N, J5R (and J1) | No customer security deposit; the success screen says "Recharge successful!" |
+| live J groups | J3, J4N, J4R, J5N, J5R | Reach CUSTOMER_SLOT_CONFIRMED at the payment, with no date yet |
+| J4 and J5 groups | J4N, J4R, J5N, J5R | Pay the first plan on install day; the code calls them the J4 family |
+| I and J groups | I, I1, I3, J1 to J5R | The customer picks the date; the request trigger serves only these (the code's slot-first set) |
+| groups C to H | C, D, E, F, G, H, and bookings with no group | The CSP proposes the date after the request; the legacy address gate sends the request |
 
 ## 4. Words that clash
 
@@ -75,21 +102,25 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 |---|---|---|
 | `LeadStatus`, `LeadPaymentStatus`, "Lead" in Wiom Hub | The booking | booking |
 | `SD`, `sdAmount`, "security fee" | The customer security deposit, not the CSP's Security Deposit | customer security deposit |
-| `G2`, `G2_TRIGGERED`, `isServiceableAtG2` | The address check that sent the connection request on the legacy path; `isServiceableAtG2` decides the customer cancel's unserviceable path | address saved and request sent |
-| `CUSTOMER_SLOT_CONFIRMED` | For the zero-deposit live groups: payment recorded, date maybe not; read as "paid" by the request trigger | CUSTOMER_SLOT_CONFIRMED, saying whether a date exists |
+| `G2_TRIGGERED` | The legacy address save that sent the connection request; no stage-G2 serviceability check runs there | address saved and request sent |
+| `isServiceableAtG2` | The stage-G2 serviceability answer, written by the older location-allocation call; it decides the customer cancel's unserviceable path | stage-G2 serviceability check |
+| `G1`, `postBookingG1`, `isServiceableAtG1` | The serviceability check before the booking payment, and its Genie promise that fills the ranked CSP list | stage-G1 serviceability check |
+| `CUSTOMER_SLOT_CONFIRMED` | For the live J groups: payment recorded, date maybe not; read as "paid" by the request trigger | CUSTOMER_SLOT_CONFIRMED, saying whether a date exists |
 | `RECHARGE` in SLOT_CONFIRMED_RECHARGE_PENDING | Held until any qualifying payment, not only a first plan | date held for payment |
-| "booking confirmed" message | Sent at the connection request or the address save, whether or not Connection Lifecycle OS accepted it. Not the canonical Confirm | booking-confirmed message |
+| "booking confirmed" message | Sent at the connection request or the address save, whether or not Connection Lifecycle OS accepted it. Not Booking Confirmed itself | booking-confirmed message |
+| "booking confirmation" in code comments | The request trigger: sending the request. It reads Booking status as the payment and does not check the date (step 4) | Booking Confirmed, with that gap |
 | `UNSERVICEABLE_V2` | Every system cancel, whatever the cause | system cancel |
 | `COMPLETED_REFUND` | Also written by the customer cancel before any refund | refund recorded as completed |
 | `ROHIT` | The Technician | Technician |
-| "recharge" for the booking payment (app's "Recharge successful!") | The zero-deposit groups' booking payment | booking payment |
-| `FREE_PLAN_DAYS`, "free days" in message variables | The deposit group's free first plan, owner-ruled **extra internet days** (never for service-failure compensation) | extra internet days |
+| "recharge" for the booking payment (app's "Recharge successful!") | The J groups' booking payment | booking payment |
+| `FREE_PLAN_DAYS`, `usesFreePlanDays` in message variables and code | The I groups' first plan, given as extra internet days: an entitlement extension | extra internet days |
+| "welcome" in code names: `WelcomeOfferRewardService`, `triggerJ4OfferOnAddressSaved`, `BOOKING_OFFER_DAYS` | The Acquisition Offer: credited at the booking payment, redeemed when the first plan is activated; for the J4 and J5 groups also announced at the address save | Acquisition Offer |
+| `isJ4Family` | J4N, J4R, J5N and J5R, not J4 alone | J4 and J5 groups |
+| `VERIFY_HAPPY_CODE` install marker | The task completion handshake recorded, by happy code | task completion handshake (happy code) |
 | `REFUND_IN_PROCESS` chat banner | A Netbox-return refund after install, not a booking refund | (not this workflow) |
 
 ## 5. Proposed terms
 
-| Term | Meaning | For which file | Status |
-|---|---|---|---|
-| booking group | The variant a booking runs: who picks the install date, what the customer pays when, and the first plan. Each booking carries one; a payment can change it | Wiom-Operational-Terminology.md | Proposed 2026-10-08 |
-| legacy payment service | The older payment service the customer app pays through and that receives refund requests (code not in the snapshot); distinct from the payments service in the snapshot | Wiom-System-Terminology.md | Proposed 2026-10-08 |
-| connection request | The booking service's request to Connection Lifecycle OS for a connection, the point where `booking-fee-to-address` hands the booking to `address-to-install` | Wiom-System-Terminology.md | Proposed 2026-10-09 |
+None open. The three proposed on 2026-10-08 and 2026-10-09 (booking group, legacy payment service, connection
+request) were accepted on 2026-10-13 and now live in the global files: Operational Terminology §7.2 and System
+Terminology §9.

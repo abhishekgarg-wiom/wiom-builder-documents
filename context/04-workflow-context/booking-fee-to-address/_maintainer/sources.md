@@ -28,7 +28,7 @@ after the helper pointed to them.
 |---|---|
 | NO_STATUS → VERIFIED (payment), skip rules | `BS/service/impl/QueueConsumerService.java:358-415` (skip `:372-386`); dispatch `:91-101, 236-280`; handler order `:306-348` |
 | VERIFIED → CUSTOMER_SLOT_CONFIRMED at payment | `QueueConsumerService.java:493-534`; group set `BS/domain/enums/BookingGroupName.java:160-164` |
-| SLOT_CONFIRMED_RECHARGE_PENDING → CUSTOMER_SLOT_CONFIRMED (deposit group parked) | `QueueConsumerService.java:541-575` |
+| SLOT_CONFIRMED_RECHARGE_PENDING → CUSTOMER_SLOT_CONFIRMED (I groups parked) | `QueueConsumerService.java:541-575` |
 | Date accept writes (CUSTOMER_SLOT_CONFIRMED or SLOT_CONFIRMED_RECHARGE_PENDING) | `BS/service/impl/SlotConfirmationHandler.java:60-265`; defer branch `:119-198`; immediate branch `:199-254`; route `BS/controller/SlotController.java:71-92` (no payment check) |
 | ADDRESS_PENDING on naming | `BS/service/impl/BookingService.java:1128-1131` |
 | G2_TRIGGERED, legacy save | `BS/service/impl/AddressService.java:922-1057` (`shouldTriggerG2` `:941-955`), `:1059-1094` |
@@ -44,19 +44,19 @@ after the helper pointed to them.
 
 | Booking status on arrival | Group | Result |
 |---|---|---|
-| any below CUSTOMER_SLOT_AUTO_CONFIRMED, or any value for a non-slot-first group | any | VERIFIED written (cancelled values included) |
-| CUSTOMER_SLOT_AUTO_CONFIRMED or higher | slot-first | VERIFIED skipped |
-| SLOT_CONFIRMED_RECHARGE_PENDING | deposit group | VERIFIED skipped; then CUSTOMER_SLOT_CONFIRMED |
+| any below CUSTOMER_SLOT_AUTO_CONFIRMED, or any value for a group outside I and J | any | VERIFIED written (cancelled values included) |
+| CUSTOMER_SLOT_AUTO_CONFIRMED or higher | I and J groups | VERIFIED skipped |
+| SLOT_CONFIRMED_RECHARGE_PENDING | I, I1, I3 | VERIFIED skipped; then CUSTOMER_SLOT_CONFIRMED |
 | any | G, J2, J3, J4, J4N, J4R, J5, J5N, J5R | CUSTOMER_SLOT_CONFIRMED written after, no check |
 | any | all | paymentStatus BOOKING_AMOUNT_VERIFIED written (refund values included, `:388`) |
 
 **Date accept × Booking status and payment** (`SlotConfirmationHandler.java:114-123, 199-201`): no status read
-except the slot; zero-deposit live groups and paid deposit group → CUSTOMER_SLOT_CONFIRMED from any value;
-G, J2 and unpaid deposit group → SLOT_CONFIRMED_RECHARGE_PENDING from any value. Payment status is read only to
-decide the deposit group's branch.
+except the slot; live J groups and paid I groups → CUSTOMER_SLOT_CONFIRMED from any value;
+G, J2 and unpaid I groups → SLOT_CONFIRMED_RECHARGE_PENDING from any value. Payment status is read only to
+decide the I groups' branch.
 
 **Request trigger × Booking status** (`AddressService.java:1120-1180`): fires only from CUSTOMER_SLOT_CONFIRMED or
-CX_CONFIRMED_BUT_SLOT_BREACHED, slot-first groups, street, coordinates, latch empty; payment status never read.
+CX_CONFIRMED_BUT_SLOT_BREACHED, I and J groups, street, coordinates, latch empty; payment status never read.
 Callers: `QueueConsumerService.java:532, 556`; `SlotConfirmationHandler.java:252`; `AddressService.java:114, 343, 978`.
 
 **Customer cancel × Booking status** (`CancelBookingService.java:57-101`): no status read; branch on
@@ -115,7 +115,7 @@ newest connection taken when none named (`:1003-1011`).
 ## Customer app
 
 - Group assignment: `APP/core/data/src/main/java/com/wiom/core/data/ab/Experiments.kt:38-133, 200-261, 349-447`; remote config default `APP/core/data/src/main/java/com/wiom/core/data/config/AppRemoteConfig.kt:45-59`.
-- J3 pays the recharge: `APP/feature/booking/src/main/java/com/wiom/feature/booking/navigation/SduiBookingActions.kt:248-264, 1371-1385`; pay-at-install arms charge the fee `:200-202, 231-246`.
+- J3 pays the recharge: `APP/feature/booking/src/main/java/com/wiom/feature/booking/navigation/SduiBookingActions.kt:248-264, 1371-1385`; J4N, J4R, J5N and J5R charge the fee `:200-202, 231-246`.
 - Payment screens: `APP/feature/booking/src/main/java/com/wiom/feature/booking/ui/PaymentProcessingScreen.kt:45-93`; `navigation/BookingNavGraph.kt:4341-4447` (pending → failed; success title `:4417-4424`; date page hand-off `:4425-4440`); strings (helper pointer, opened) `strings/BookingStrings.kt:374-384, 585-596, 872-883`.
 - Checkout strings: `APP/feature/booking/src/main/java/com/wiom/feature/booking/strings/PayAtInstallCheckoutStrings.kt:97-100, 125-128`.
 - Date page: `SduiBookingActions.kt:884-1044`; dates `BS/service/impl/SlotService.java:669-757`; `BS/util/SlotUtil.java:31-73`; config `booking-service-java/src/main/resources/booking-configuration.yml:50-54`; accept `SlotService.java:883-929`.
@@ -154,7 +154,7 @@ requested `InboundEventProcessingServiceImpl.java:219-227`; closures `QueueConsu
 | Lead | Claim and code read (both sides) |
 |---|---|
 | 1 (fixed, ISS-BOOKING-76) | Record per account and never reset: `BS/service/impl/BookingLifecycleService.java:77-101, 106-140, 937-947, 973-979`; `BS/repository/postgres/BookingLifecycleRepository.java:26-43, 53-54, 101-103` (delete has no caller); cancels keep the account: `BS/service/impl/BookingService.java:1823-1846`, `BS/service/impl/CancelBookingService.java:246-257`; re-booking on the same row: `BS/service/impl/QueueConsumerService.java:390-397`; scheduler: `BS/service/impl/LifecycleEventScheduler.java:35-67`, `BS/service/impl/SchedulerService.java:17-29`, `BS/service/impl/EventBridgeSchedulerService.java:33-108` (one-time `at()`, rethrows; past time behaviour outside the code); account per mobile from the user registry: `BS/service/impl/CreateBookingService.java:90-108, 277-284`, `BS/service/impl/UserRegWrapper.java:463-487` (registry outside the snapshot); carried flags `BookingLifecycleService.java:119-121, 302, 541-548, 650-653, 673, 783, 833` |
-| 2 (fixed, ISS-BOOKING-24 widened) | Handler order `QueueConsumerService.java:306-345`; status kept `:372-386`; re-publish and trigger `:493-534, 541-560`; deposit-group hold before payment `BS/service/impl/SlotConfirmationHandler.java:114-125`; flags only `BookingLifecycleService.java:541-562` (callers `QueueConsumerService.java:950, 1097-1103`); auto-close guards `:149-200`; app moves on before the server `CustomerApp-KOTLIN/feature/booking/src/main/java/com/wiom/feature/booking/ui/PaymentProcessingScreen.kt:62-93` |
+| 2 (fixed, ISS-BOOKING-24 widened) | Handler order `QueueConsumerService.java:306-345`; status kept `:372-386`; re-publish and trigger `:493-534, 541-560`; I-group hold before payment `BS/service/impl/SlotConfirmationHandler.java:114-125`; flags only `BookingLifecycleService.java:541-562` (callers `QueueConsumerService.java:950, 1097-1103`); auto-close guards `:149-200`; app moves on before the server `CustomerApp-KOTLIN/feature/booking/src/main/java/com/wiom/feature/booking/ui/PaymentProcessingScreen.kt:62-93` |
 | 3 (fixed, seam) | `wiom-hub/src/containers/user-search/customer/booking-detail/BookingDetailContent.tsx:148-166, 200-260, 332-345`; event map writer `QueueConsumerService.java:1196-1230`; EventBridge path `BS/controller/EventExecutionController.java:103-148`, `BS/dao/dynamodb/RefundBookingEntryDao.java:17-40`; cancel clears the event map `BookingService.java:1838` |
 | 4 (fixed) | Writers of `booking_state`: `QueueConsumerService.java:427, 944, 967, 1087`; `BS/controller/bookingV2/AddressControllerV2.java:31, 40`; `BS/controller/BookingController.java:346`; `BS/service/impl/SlotService.java:894`; `BS/service/impl/EventSchedulerService.java:263-304` |
 | 5 (fixed: conflict recorded) | Owner ruling in the author prompt; code `QueueConsumerService.java:438-474` (plan in extra data sets the fee to the amount); `BS/service/impl/CreatePlanService.java:328-340`; app `SduiBookingActions.kt:1371-1385` |
@@ -180,4 +180,4 @@ requested `InboundEventProcessingServiceImpl.java:219-227`; closures `QueueConsu
 
 | Lead | Code read |
 |---|---|
-| L1 (fixed) | Writer: `booking-service-java/src/main/java/com/wiom/service/impl/AddressService.java:529-577, 764-776` (no CSP-side signal). Reader: `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/application/impl/InstallCandidateDetailQueryServiceImpl.java:45-104, 216-236` (booking fetched by account on every detail open, live address fields and pin); CSP app mix `wiom-csp-app/.../CachingTaskRepository.kt:2415-2456` (street number and locality from the creation copy); Technician app `Technician-App/core/network/.../HomeApiService.kt:99-141` (address line from the creation copy, opened); connection zone and location at creation only `csp-connection-lifecycle-service/.../InboundEventProcessingServiceImpl.java:103-125` |
+| L1 (fixed) | Writer: `booking-service-java/src/main/java/com/wiom/service/impl/AddressService.java:529-577, 764-776` (no CSP-side signal). Reader: `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/application/impl/InstallCandidateDetailQueryServiceImpl.java:45-104, 216-236` (booking fetched by account on every detail open, live address fields and pin); CSP app mix `wiom-csp-app/.../CachingTaskRepository.kt:2415-2456` (street number and locality from the creation copy); Technician App `Technician-App/core/network/.../HomeApiService.kt:99-141` (address line from the creation copy, opened); connection zone and location at creation only `csp-connection-lifecycle-service/.../InboundEventProcessingServiceImpl.java:103-125` |

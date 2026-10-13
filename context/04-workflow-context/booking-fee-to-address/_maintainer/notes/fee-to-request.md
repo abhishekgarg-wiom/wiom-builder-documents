@@ -69,7 +69,7 @@ E = `CustomerApp-KOTLIN/core/data/src/main/java/com/wiom/core/data/ab/Experiment
 - E:38-133 — `sealed class CostBreakdownFlow(key)`: C, D, E, F, G, H, I, I1, J2, I3, J3, J4N, J4R, J5N, J5R.
 - E:147-148 — `isSduiJourney` = J2, I3, J3, J4N, J4R, J5N, J5R.
 - E:160 — `isZeroSdFlow` = J2, J3, J4N, J4R, J5N, J5R (I3 not zero-SD).
-- E:186 — pay-at-install family predicate = J4N, J4R, J5N, J5R; E:194 `isJ5Family`.
+- E:186 — `isPayAtInstallFunnel` predicate = J4N, J4R, J5N, J5R; E:194 `isJ5Family`.
 - E:217-237 — `fromOrNull` recognises all 15 keys; E:260-261 `from(key) = fromOrNull(key) ?: J5N`.
 - E:349-409 — `Configs.COST_BREAKDOWN_FLOW`: `key = "cost_breakdown_flow"`, E:363 `defaultVariantKey = J5N`, E:364-365 `RemoteConfigSplit(weightsKey = SplitKey.BOOKING_FLOW)`, E:382-406 `allowedVariantKeys` = I3, J3, `J4`, J4N, J4R, `J5`, J5N, J5R; E:407 `deepLinkParam = WIOM_FLOW_PARAM`.
 - E:441-447 — `canonicalBookingFlowKey`: uppercase, apply `RETIRED_ARM_FOLD`, keep only allowed keys.

@@ -65,7 +65,7 @@ Actions:
    keeps who, when and why: every cancel stores a cancel reason (the customer's reason, or one code per system path)
    and a cancel time on the booking, and publishes a cancel analytics event with who started it, the reason and the
    refund amount; the lifecycle paths also record their signal on the account's Customer booking state record.
-   Nothing on the customer's or staff's screens shows the reason; Wiom Hub's booking detail shows the cancel time
+   Nothing on the customer's or the Wiom CX team's screens shows the reason; Wiom Hub's booking detail shows the cancel time
    only for BOOKING_CANCELLED and BOOKING_AUTO_CANCELLED, so every system cancel (UNSERVICEABLE_V2) reads "N/A".
 3. It sends the refund requests → [step 6](06-refund.md), and the customer cancellation to Connection Lifecycle OS,
    which ends or parks the connection; TAS cancels any install task.
@@ -83,7 +83,7 @@ Business branches (the nine paths, and one that is not):
 | 14-day cap | Counted from the account's first-payment time; Booking status below NETBOX_CONFIGURED | UNSERVICEABLE_V2 | Full | A cancel message with the refund amount |
 | Older 14-day refund entry | 14 days after a booking payment; if the install marker shows the install under way, once more 24 hours later, cancelling then unless the install is done or the Netbox signal exists | UNSERVICEABLE_V2 | Full | A notification only |
 | Closure: no CSP findable, tries exhausted, final task cancelled | `address-to-install` | UNSERVICEABLE_V2 | Full | A cancel message with the refund amount |
-| Request expiry | The connection still REQUESTED after 7 days (`address-to-install`) | UNSERVICEABLE_V2 | Full, unless the payment status is already negative or the Handshake is recorded | A cancel message with the refund amount |
+| Request expiry | The connection still REQUESTED after 7 days (`address-to-install`) | UNSERVICEABLE_V2 | Full, unless the payment status is already negative or the task completion handshake (happy code) is recorded | A cancel message with the refund amount |
 | "The Technician asked me to cancel" | The app has a dialog for it, but the booking service serves no such reason | — | — | — |
 
 - **The customer asks for a call instead** (price, delay, an unclear process): Cancel call request: (new) →
@@ -119,7 +119,7 @@ Business branches (the nine paths, and one that is not):
 | Deposit on an unserviceable or partial refund | not refunded (code) | Engineering | Whether the customer loses the deposit |
 | Day-5 auto-close; 14-day cap; older 14-day entry | [02-lifecycles.md](../02-lifecycles.md#measures-and-clocks) (code default) | Engineering | When an unfinished booking is ended |
 | The cancel warning's wording | app copy | Engineering (app) | What the customer believes about the fee |
-| A cancel tool for staff | none in Wiom Hub | Engineering | Who can cancel for a customer who phones |
+| A cancel tool for the Wiom CX team | none in Wiom Hub | Engineering | Who can cancel for a customer who phones |
 
 ## 5. Upstream, downstream and interfaces
 

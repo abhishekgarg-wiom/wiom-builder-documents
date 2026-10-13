@@ -4,10 +4,17 @@ Workflow step 4 of 6 · Status: DRAFT · As of: 2026-10-09
 
 ## 1. Boundary
 
-**Entry.** For a slot-first group, the moment the booking holds Booking status: CUSTOMER_SLOT_CONFIRMED (or
+**Entry.** For an I or J group, the moment the booking holds Booking status: CUSTOMER_SLOT_CONFIRMED (or
 CX_CONFIRMED_BUT_SLOT_BREACHED), an address with a street, coordinates, and no earlier request: whichever of the
-payment (step 1), the date pick (step 2) or the address save (step 3) completes the set fires it. For legacy groups,
+payment (step 1), the date pick (step 2) or the address save (step 3) completes the set fires it. For groups C to H,
 the address save with Booking status below G2_TRIGGERED and the payment recorded.
+
+**Booking Confirmed.** This step is where a booking becomes Booking Confirmed: payment complete and all details,
+such as the address, entered. The code marks that moment here, on both paths: the booking service treats sending
+the request as the booking's confirmation and moves Customer booking state to AWAITING_CSP_ACTION. The gap: the
+request trigger stands in for "payment complete" by reading Booking status, and checks the street and coordinates,
+not Booking payment status and not the date. So a booking can be treated as Booking Confirmed with its payment
+unrecorded (ISS-BOOKING-69), or with no date when the address came before the payment.
 
 | Exit | Connection | Customer booking state | Next |
 |---|---|---|---|
@@ -44,7 +51,7 @@ sequenceDiagram
     alt inside a zone
         CC-->>CL: zone
         CL->>CL: Connection: (new) → REQUESTED, request expiry armed
-        CL->>DA: connection requested, with candidate CSPs
+        CL->>DA: connection requested, with the ranked CSP list
         Note over DA: allocation and routing (address-to-install)
     else outside every zone
         CC-->>CL: none
@@ -64,7 +71,7 @@ Actions:
 
 Business branches:
 - **Outside every zone.** Connection Lifecycle OS refuses; the booking service only logs it. The customer has been
-  told "confirmed" and "finding an engineer". The timers armed for a sent request still run: on the install date the
+  told "booking confirmed" and "finding an engineer". The timers armed for a sent request still run: on the install date the
   slot-day check-ins tell the customer a Technician is pending; at the end of that day the confirmed-date breach moves
   Booking status: CUSTOMER_SLOT_CONFIRMED → CX_CONFIRMED_BUT_SLOT_BREACHED and sends a delay message (cancel popup
   hidden); at 48 hours the zero-action message. A date the chat then offers to re-pick moves the status back to
@@ -72,7 +79,7 @@ Business branches:
   refund end it → [step 5](05-cancellation.md).
 - **The call fails** (network, service down). The same as above: no retry, the latch is set.
 - **An open connection exists** for the customer. Connection Lifecycle OS returns it and creates nothing.
-- **Payment not recorded.** The trigger reads Booking status, not the payment: a zero-deposit live booking dated
+- **Payment not recorded.** The trigger reads Booking status, not the payment: a live J group booking dated
   before its payment was recorded is sent as if paid. With no first-payment time there is no 14-day cap; if the
   payment then lands, it resets Customer booking state to PAID_NOT_CONFIRMED and arms a day-5 auto-close against the
   requested booking ([step 1](01-booking-fee-paid.md)).

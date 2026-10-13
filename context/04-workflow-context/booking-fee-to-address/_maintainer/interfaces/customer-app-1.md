@@ -17,7 +17,7 @@ summaries and the Chat row went to `address-to-install`.
 - **Ends as:** action: Customer app: view the booking details
 
 ### Interface: Customer app — Pay-at-install checkout (staging)
-- **Reached from:** `BookingRoute.PaymentMethod` for the pay-at-install arms (`usesPayAtInstallCheckout`, `feature/booking/.../navigation/SduiBookingActions.kt:200-202`; `BookingNavGraph.kt:3737-4138`).
+- **Reached from:** `BookingRoute.PaymentMethod` for J4N, J4R, J5N and J5R (`usesPayAtInstallCheckout`, `feature/booking/.../navigation/SduiBookingActions.kt:200-202`; `BookingNavGraph.kt:3737-4138`).
 - **Shows, and what decides it:** itemised bill with Netbox, setup, deposit and offers at ₹0 and the booking fee (`ui/PayAtInstallCheckoutScreen.kt:250-345`); install address card.
 - **Actions: button → handler → call:** "Pay ₹N" → `createTransaction(bookingFee, skipUpiIntent = true)` or `updateTransaction(APP)` → Juspay (`PayAtInstallCheckoutScreen.kt:409-429`); "No UPI or card" → QR payment; back → dismissible leave dialog (`:470-481`).
 - **Defaults and ranges:** non-fee amounts are the literal `₹0` (`:504`).
@@ -26,7 +26,7 @@ summaries and the Chat row went to `address-to-install`.
 - **Ends as:** action: Customer app: pay the booking fee
 
 ### Interface: Customer app — Payment method (plain checkout) (added)
-- **Reached from:** `BookingRoute.PaymentMethod` for the deposit and plan-at-booking arms (`BookingNavGraph.kt:4041-4071`); an already-paid booking skips to `navigateAfterBookingPayment` (`:3933-3938`).
+- **Reached from:** `BookingRoute.PaymentMethod` for I3 and J3 (`BookingNavGraph.kt:4041-4071`); an already-paid booking skips to `navigateAfterBookingPayment` (`:3933-3938`).
 - **Shows, and what decides it:** the amount from `checkoutAmountFor` (`viewmodel/BookingViewModel.kt:3143-3148`).
 - **Actions: button → handler → call:** pay → `createTransaction(amount, skipUpiIntent = true)` → `POST api/AddOnPayment/CreateTransaction` on the legacy payment service with queue `booking.fifo` and key `BOOKING_CAPTURE_PAYMENT` (`ui/PaymentMethodScreen.kt:215-220`; `core/data/.../repository/BookingRepository.kt:1037-1064`; `core/network/.../PaymentApiService.kt:17-37`; `core/network/.../AppConfig.kt:159,182`).
 - **Defaults and ranges:** none.
@@ -45,7 +45,7 @@ summaries and the Chat row went to `address-to-install`.
 
 ### Interface: Customer app — Payment processing, pending, failed and success (added)
 - **Reached from:** the Juspay and QR screens (`BookingNavGraph.kt:4222-4447`).
-- **Shows, and what decides it:** processing polls `checkPaymentStatus` every 5 s unless the library said `charged`; after `charged` waits 5 s and succeeds with no server check; else waits 30 s for a definite result, then pending (`authorizing`) or failed (`ui/PaymentProcessingScreen.kt:51-93`; `viewmodel/BookingViewModel.kt:2614-2657`). Pending: 5-minute countdown, 10 s poll (`ui/PaymentPendingScreen.kt:40-68`; `BookingViewModel.kt:2681-2756`). Success: "Recharge successful!" for zero-deposit arms, "Payment successful!" otherwise, with the amount (`BookingNavGraph.kt:4385-4447`). `persistPaymentSuccess` marks the booking paid on the phone (`BookingViewModel.kt:2759-2772`).
+- **Shows, and what decides it:** processing polls `checkPaymentStatus` every 5 s unless the library said `charged`; after `charged` waits 5 s and succeeds with no server check; else waits 30 s for a definite result, then pending (`authorizing`) or failed (`ui/PaymentProcessingScreen.kt:51-93`; `viewmodel/BookingViewModel.kt:2614-2657`). Pending: 5-minute countdown, 10 s poll (`ui/PaymentPendingScreen.kt:40-68`; `BookingViewModel.kt:2681-2756`). Success: "Recharge successful!" for J groups, "Payment successful!" otherwise, with the amount (`BookingNavGraph.kt:4385-4447`). `persistPaymentSuccess` marks the booking paid on the phone (`BookingViewModel.kt:2759-2772`).
 - **Actions: button → handler → call:** failed → "Retry Payment" → new transaction (`BookingNavGraph.kt:4450-4497`); success → post-payment date page for I3/J3/J4N/J4R/J5N/J5R, else chat (`:4425-4445`; `SduiBookingActions.kt:320-326`).
 - **Defaults and ranges:** 30 s, 300 s, 5 s, 10 s as above.
 - **Messages:** `strings/BookingStrings.kt:374-384, 585-596, 872-883` — "We're checking your payment status"; "Payment may take a few more minutes… we'll notify you once the payment is confirmed" (says what the system will do); "Payment Failed! Any amount if debited will get refunded within 4-7 days." (says what the system will do; no Wiom code does it); "Payment successful!" / "Recharge successful!".
@@ -162,7 +162,7 @@ summaries and the Chat row went to `address-to-install`.
 
 ### Interface: Customer app — Chat status banner (added)
 - **Reached from:** the chat's sticky banner.
-- **Shows, and what decides it:** `computeStickyState` (`feature/chat/.../viewmodel/ChatViewModel.kt:1273-1335`): −9/−10 → "Service suspended"; install marker VERIFY_HAPPY_CODE → "Live"; slot-first group: status ≥ 40 or any install marker → "Setup pending", address without house or street → "Booking pending", else "Booking done ✓"; other groups use payment status and the marker. Labels `ui/ChatScreen.kt:776-786`.
+- **Shows, and what decides it:** `computeStickyState` (`feature/chat/.../viewmodel/ChatViewModel.kt:1273-1335`): −9/−10 → "Service suspended"; install marker VERIFY_HAPPY_CODE → "Live"; I or J group: status ≥ 40 or any install marker → "Setup pending", address without house or street → "Booking pending", else "Booking done ✓"; other groups use payment status and the marker. Labels `ui/ChatScreen.kt:776-786`.
 - **Actions: button → handler → call:** none before install.
 - **Defaults and ranges:** none.
 - **Messages:** "Booking pending", "Booking done ✓", "Setup pending", "Service suspended".
