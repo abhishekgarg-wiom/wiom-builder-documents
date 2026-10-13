@@ -19,7 +19,7 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
 
 - [x] **Terminology review** T1–T29 (2026-10-13): global files updated to v0.6; rulings and where applied in
       `TERMINOLOGY-REVIEW.md`. Unknowns moved to `UNKNOWNS.md`.
-- [ ] **Merge** PR #68 (three-folder run), then PR #69 (skill evolution; stacked on #68).
+- [x] **Merge** PR #68 (three-folder run), then PR #69 (skill evolution; stacked on #68). Merged 2026-10-13.
 
 ## Folders
 
@@ -35,7 +35,12 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
 - [ ] `netbox-recovery`: refresh against the 2026-10-08 snapshot (built from the 2026-10-01 one; only cross-folder
       fixes have been applied since). It also read the CSP app at `development`.
 
-- [ ] **Terminology pass on all five folders** (owner: after the PRs merge). Until it runs, the lint reports these
+- [x] **Terminology pass on all five folders** (done 2026-10-13, all five lint 0; run
+      `runs/2026-10-13-terminology-pass/`).
+- [ ] **Terminology conflicts** from that pass (26, five shared): owner rulings needed on
+      `runs/2026-10-13-terminology-pass/conflicts.md`; then update the global files and the folders. Includes fixing
+      TERMINOLOGY-TEMPLATE's example that says extra internet days are "never for service-failure compensation" (S5).
+- The pass as planned (kept for reference). Before it ran, the lint reported these
       folders' retired terms as `TERM:` errors (about 160). Per folder, rename in prose and diagrams, keeping code
       identifiers as they are:
       - **retired terms** (lint-enforced): install payout → **Installation ISP Renewal Payout** (address 29, recharge

@@ -46,3 +46,22 @@ terminology files or the folder's terminology file, and the folders follow.
 - B4. Are I3's first-plan extra internet days part of the Acquisition Offer? (Same question as R2.)
 - B5. Code comments say I3's install date waits for the deposit payment; the folder says the deposit is paid on
   install day. Not changed (a fact question, not a word).
+
+## address-to-install (36e1281)
+- A1. The Technician App's full-screen overlay uses `FpnPayload`, but the global FPN row covers the CSP app only.
+  Widen the FPN row to the Technician App?
+- A2. "Legacy user registry" is the global name, but which registry serves `user-registry.i2e1.in` (.NET or the Java
+  port) is unknown. (Add to UNKNOWNS.md.)
+- A3. The "booking confirmed" message to the customer may now match Booking Confirmed; settle with B1.
+- A4. Are I and I1's 14 free days an entitlement extension (the Acquisition Offer)? Same question as R2 and B4.
+- A5. Set names kept (customer-slot groups, slot-first groups, legacy groups), as B3.
+- A6. "Welcome journey", "welcome-call" and the IVR slot-confirmation "handshake" are kept as they are (not the task
+  completion handshake). Confirm.
+
+## Questions shared across folders (one ruling each)
+- **Other "grace" waits:** N1, S2 (carry-fee wait, top-up deadline, TAS overdue margin).
+- **Free first-plan days for groups I, I1, I3 = Acquisition Offer?** R2, B4, A4.
+- **Group-set names or codes only?** B3, A5.
+- **Booking Confirmed needs the install date?** B1, A3.
+- **Missing §9 legacy names:** S6, R1 (legacy rating, incentive, ISP integration services); S4 (the active successor
+  to the legacy tickets service).

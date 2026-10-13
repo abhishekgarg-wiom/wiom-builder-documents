@@ -20,6 +20,7 @@ it.
 | U7 | Netbox Risk Exposure's sign convention; Bonus tier band names; app-facing Hindi labels; who governs IX metric names | Owner | Operational Terminology §5.4, §10 | Operational §10 |
 | U8 | CBS, ACS, the ES prefix, the quality domain codes II/SS/SR/CE, P-numbers, the CSP exit stage names S0–S6 | Owner, platform team | System Terminology §7; `netbox-recovery` (exit stages) | System §7 |
 | U9 | Who holds the permissions for Wiom Hub's Enable CSPs, Dominance Opt-In and offer screens | Engineering | `recharge-to-isp-renewal` `01-actions.md` | 2026-10-09 run |
+| U10 | Which user registry serves `user-registry.i2e1.in` in production: the .NET legacy user registry or its Java port | Engineering | `address-to-install`; System Terminology §9 (legacy user registry) | 2026-10-13 terminology pass (A2) |
 
 ## Production values (code can't settle these)
 
