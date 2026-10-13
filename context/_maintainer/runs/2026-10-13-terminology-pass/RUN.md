@@ -14,12 +14,15 @@ Applies the 2026-10-13 terminology rulings (global files v0.6) to `context/04-wo
 
 | Folder | State | Agent | Commit |
 |---|---|---|---|
-| netbox-recovery | running | | |
-| service-task-to-resolution | running | | |
-| booking-fee-to-address | running | | |
-| address-to-install | running | | |
-| recharge-to-isp-renewal | running | | |
+| netbox-recovery | running | a885cbc5 (Opus) | |
+| service-task-to-resolution | running | a9573964 (Opus) | |
+| booking-fee-to-address | running | a08cf5db (Opus) | |
+| address-to-install | running | aad36bf6 (Opus) | |
+| recharge-to-isp-renewal | running | aebc1ce9 (Opus) | |
 
 ## Next action
 
 Wait for the five authors; check, commit each; then tick the OPEN-ITEMS item, record conflicts for the owner, open the PR.
+
+## Log
+- 2026-10-13: five authors launched in parallel from `prompts/common.md`, each with a folder note (main items).
