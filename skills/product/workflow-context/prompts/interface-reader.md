@@ -56,7 +56,7 @@ sees, with its default (`path:line`).
 - Read whole methods and components. A grep shows a label and hides its handler; that is how a dialog's only
   button was missed before.
 - No helper agents. If you can't finish a candidate, list it under "Not read" with why.
-- Plain English; abbreviations only as `{{SKILL}}/WRITING-RULES.md` ("No abbreviations") allows.
+- Plain English; abbreviations only as `{{SKILL}}/WRITING-RULES.md` ("Abbreviations") allows.
 
 ## Write scope
 Write only `{{FOLDER}}/_maintainer/interfaces/{{INTERFACE}}.md`, as you go: a title, `## Rows` with one section per

@@ -7,7 +7,7 @@ phrasings. Each folder's own words (its rules, branches and the identifiers behi
 that reads two folders never meets two names for one thing.
 
 **Contents:** [Which file wins](#which-file-wins) · [Plain writing](#plain-writing) ·
-[No abbreviations](#no-abbreviations) · [States](#states) · [Folder terms](#folder-terms) · [Labels](#labels) · [Severity](#severity) ·
+[Abbreviations](#abbreviations) · [States](#states) · [Folder terms](#folder-terms) · [Labels](#labels) · [Severity](#severity) ·
 [Switch states](#switch-states) · [Set phrasings](#set-phrasings) · [Writing rules](#writing-rules) ·
 [Proposing a new term](#proposing-a-new-term)
 
@@ -56,34 +56,27 @@ name. States follow their own rule, below.
 4. **One idea per sentence.** Keep most sentences under 25 words.
 5. **No jargon** where a plain word does the job, apart from the terms in the terminology files.
 
-## No abbreviations
+## Abbreviations
 
-Spell every word out. Only two kinds of abbreviation may stay:
-1. **Never-expand names** in the terminology files: CSP, TAS, PTL, RWGKN, IVR (the masked-calling system), and OS
-   inside a system's name (Asset Custody OS).
-2. **Canonical terms that contain one**, exactly as the Operational Terminology file defines them: ISP, ISP plan,
-   ISP renewal, NAS ID, PPPoE ID, UPI ID, IVR call, Wiom CX team, TAT breach.
+**Use an abbreviation only where a terminology file defines it,** and follow that file's usage rule for it. Revised
+2026-10-13 (owner): the earlier blanket ban forced awkward descriptions where Wiom uses an abbreviation every day.
 
-The owner ruled IVR and UPI ID on 2026-10-06; until the global terminology files carry them, this list is the
-record.
+An abbreviation may be written when it is one of these:
+1. **A term or acronym in the global terminology files**: CSP, TAS, IVR, FPN, UAF, OTP, PayG, RWGKN, TAT, NAS ID,
+   UPI ID, ISP renewal and the rest of their tables. Follow each one's usage rule: never expand the never-expand
+   ones (CSP, TAS, IVR, FPN, PTL, RWGKN); qualify SD with its payer; write TAT only with both ends of the leg; write
+   **UPI ID**, never UPI alone.
+2. **A code the workflow uses as a name**, defined in the folder's terminology file with its meaning: booking groups
+   (J2, J3, I3), rule codes, stage codes. Define it there once; then use it.
+3. **A common abbreviation with its standard meaning**: SMS, PIN, PDF, URL, API, GST, KYC, TDS, PAN.
 
-Everything else is spelled out:
+Everything else is spelled out, or, if Wiom uses it, defined in the folder's terminology file (and proposed for a
+global file if it isn't only this workflow's). Never invent an abbreviation, and never expand one a terminology file
+says not to. If an expansion is unclear or unrecorded, ask the owner.
 
-| Don't write | Write |
-|---|---|
-| SD, CSP SD | Security Deposit (the CSP's) |
-| customer SD | customer security deposit |
-| CAEO | Customer Access Entitlement OS (owner ruling, 2026-10-06) |
-| CRV, RV, FPV | the full name from the System Terminology file (Customer Recharge Validator…) |
-| UPI (alone), KYC, OTP, TDS | the words (Unified Payments Interface, identity check, one-time password, tax deducted at source) |
-| rule codes (R15, R25) | the plain name from the folder's terminology file |
-| ID (alone) | identifier, or the name of the thing (account, order) |
-| SLA, TAT (alone) | the committed time, or the turnaround time ("TAT breach" stays: it is canonical) |
-
-A state value (below) and an identifier in backticks in the folder's terminology file are not prose and keep
-their code spelling. Diagram
-participant ids are not shown to the reader; their labels follow this rule. If an expansion is unclear or
-unrecorded, ask the owner. `scripts/lint-folder.sh` reports every other abbreviation as `ABBREV:`.
+A state value (below) and an identifier in backticks are not prose and keep their code spelling. Diagram participant
+ids are not shown to the reader; their labels follow this rule. `scripts/lint-folder.sh` reports an abbreviation that
+no terminology file defines as `ABBREV:`.
 
 ## States
 
@@ -233,7 +226,7 @@ Never write a bare "switched off", "disabled" or "turned off".
    in", exception 1) allows: quote such a message and say whether the server does it.
 10. **Give separate systems separate names.** Don't use near-synonyms such as "the older flow" and "the legacy
     record" for different things.
-11. **No abbreviations** beyond the two kinds [above](#no-abbreviations).
+11. **Abbreviations only where a terminology file defines them** ([above](#abbreviations)).
 12. **Name the live sender and the reader.** A trigger, guard or field is a fact only with what sends or calls it
     and what reads it and acts on it. A guard on a path nothing calls, or a field nobody reads, is written as such.
 

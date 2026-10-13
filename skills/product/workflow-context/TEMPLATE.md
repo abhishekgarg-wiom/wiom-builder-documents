@@ -5,7 +5,7 @@
 [02-lifecycles.md](#02-lifecyclesmd) · [Workflow steps](#workflow-steps) · [Diagrams](#diagrams) ·
 [Terminology file](#terminology-file) · [_maintainer](#_maintainer) · [Checklist](#checklist)
 
-Read `WRITING-RULES.md` before you write a word. It sets the plain-writing, no-abbreviation and state rules, the
+Read `WRITING-RULES.md` before you write a word. It sets the plain-writing, abbreviation and state rules, the
 reference formats, folder terms, labels, switch states and set phrasings every folder uses.
 
 ## Purpose

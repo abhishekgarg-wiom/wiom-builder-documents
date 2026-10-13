@@ -142,11 +142,28 @@ for f in files:
         for w, p in term_pats:
             if p.search(l): out('TERM', f, i, f'retired/banned term "{w}"')
 
-# ---------- ABBREV: no abbreviations beyond never-expand names and canonical terms (WRITING-RULES.md)
-keep_phrases = re.compile(r'ISS-[A-Z0-9]+-\d+|\b[A-Z][\w-]* OS\b|\bISP (renewal|plan)s?\b|\b(NAS|PPPoE) ID\b|'
-                          r'\bUPI IDs?\b|\bIVR calls?\b|\bWiom (CX|PTL) (team|user)s?\b|\bTAT breach(es)?\b|\bQ(10|[1-9])\b')
-keep_words = {'CSP', 'CSPs', 'TAS', 'PTL', 'RWGKN', 'IVR', 'ISP', 'ISPs', 'UNKNOWN', 'DRAFT', 'OS'}
+# ---------- ABBREV: abbreviations only where a terminology file defines them (WRITING-RULES.md, "Abbreviations")
+# Allowed: terms and acronyms in the global terminology files' tables (not their deprecated sections), codes in the
+# folder's terminology file (first column), and a short list of common abbreviations.
+keep_phrases = re.compile(r'ISS-[A-Z0-9]+-\d+|\b[A-Z][\w-]* OS\b|\bQ(10|[1-9])\b')
+keep_words = {'UNKNOWN', 'DRAFT', 'OS', 'SMS', 'PIN', 'PDF', 'URL', 'API', 'GST', 'KYC', 'TDS', 'PAN'}
 abbr = re.compile(r'(?<![\w-])[A-Z][A-Z0-9]+s?(?![\w-])')
+def table_abbrevs(path, cols):
+    found = set(); skip = False
+    if not path or not os.path.exists(path): return found
+    for l in open(path, encoding='utf-8'):
+        if l.startswith('#'): skip = bool(re.search(r'deprecated|retired', l, re.I)); continue
+        if skip or not l.startswith('|') or set(l.strip()) <= set('|-: '): continue
+        cells = [c.strip() for c in l.strip().strip('|').split('|')]
+        for k in cols:
+            if k < len(cells):
+                for m in abbr.finditer(re.sub(r'`[^`]*`', '', cells[k])): found.add(m.group(0).rstrip('s') if m.group(0).endswith('s') and len(m.group(0)) > 2 else m.group(0))
+    return found
+gdir = os.path.dirname(termfile) if termfile else ''
+keep_words |= table_abbrevs(termfile, [0, 2])
+keep_words |= table_abbrevs(os.path.join(gdir, 'Wiom-System-Terminology.md') if gdir else '', [0, 1])
+keep_words |= table_abbrevs(termf, [0])
+keep_words |= {w + 's' for w in list(keep_words)}
 def mermaid_visible(l, kind):
     # Only text a reader sees. Ids of participants, nodes and states are never shown, so they're skipped.
     m = re.match(r'\s*(?:participant|actor)\s+\S+\s+as\s+(.*)', l)
@@ -171,7 +188,7 @@ def abbrev_lines(f):
 for f in files + ([register] if os.path.exists(register) else []):
     for i, l in abbrev_lines(f):
         for m in abbr.finditer(keep_phrases.sub(' ', l)):
-            if m.group(0) not in keep_words and m.group(0) not in all_states: out('ABBREV', f, i, m.group(0))
+            if m.group(0) not in keep_words and m.group(0) not in all_states: out('ABBREV', f, i, f'{m.group(0)}: no terminology file defines it (define it in the folder terminology file, or spell it out)')
 
 # ---------- IDENT: code identifiers live once, in the terminology file
 labels_ok = {'UNKNOWN', 'inferred', 'code default', 'prod config'}

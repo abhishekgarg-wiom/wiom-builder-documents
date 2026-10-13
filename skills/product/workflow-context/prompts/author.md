@@ -42,7 +42,7 @@ All paths below are absolute.
 
 ## Rules: read these first
 - Format, layout, the four questions, what goes in, diagrams: `{{SKILL}}/TEMPLATE.md`
-- Plain writing (short words, active voice, name who acts), **no abbreviations**, folder terms, labels,
+- Plain writing (short words, active voice, name who acts), **abbreviations only where a terminology file defines them**, folder terms, labels,
   severity, switch states, set phrasings: `{{SKILL}}/WRITING-RULES.md`
 - This workflow's own words: `{{FOLDER}}/{{SLUG_UPPER}}-TERMINOLOGY.md`, built from
   `{{SKILL}}/TERMINOLOGY-TEMPLATE.md`. Every identifier appears there once; the core and steps use plain names.

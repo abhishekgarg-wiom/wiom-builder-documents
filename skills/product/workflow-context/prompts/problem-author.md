@@ -20,8 +20,8 @@ Rules:
   inside** (which record, confirmation or service does what): the solving agent must find the cause.
 - Name a tool or screen only if it appears in the global files or the profile. Don't invent a promise or a
   feature the person was given.
-- Use Wiom's terms from the Operational Terminology file. No abbreviations beyond those `{{SKILL}}/WRITING-RULES.md`
-  ("No abbreviations") keeps.
+- Use Wiom's terms from the Operational Terminology file. Abbreviations only as `{{SKILL}}/WRITING-RULES.md`
+  ("Abbreviations") allows.
 - This round's mix (actor and situation only): {{MIX}}
   <!-- RUBRIC.md, "Problem mix". Regression problems are copied in by the orchestrator, not written here. -->
 - Don't repeat or paraphrase any earlier problem in `{{PRIOR_PROBLEMS_FILE}}`.

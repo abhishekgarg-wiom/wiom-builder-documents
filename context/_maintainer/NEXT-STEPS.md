@@ -248,6 +248,10 @@ production builds from `master` (an owner choice per run, now in the skill).
 
 ## 10. Terminology upkeep
 
+**2026-10-13:** the owner reviewed T1–T29; the global files are at v0.6 (`TERMINOLOGY-REVIEW.md` records each ruling
+and where it landed; open unknowns are in `UNKNOWNS.md`). The workflow folders still need the terminology pass listed in
+`OPEN-ITEMS.md`. The table below is the 2026-10-06 history; all of it is now applied.
+
 **What:** terms folders need that only the owner can rule on.
 
 **Owner rulings of 2026-10-06 waiting to go into the global files.** The workflow-context skill already applies

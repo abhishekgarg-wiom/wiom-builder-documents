@@ -17,9 +17,8 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
 
 ## Owner reviews
 
-- [ ] **Terminology review** T1–T29: `context/_maintainer/TERMINOLOGY-REVIEW.md`. After the review, apply each ruling to
-      the file in its "Lands in" column (global Operational or System Terminology, or a folder's terminology file),
-      then align the folders. It already covers the global-context items G1–G8 of the 2026-10-08 run.
+- [x] **Terminology review** T1–T29 (2026-10-13): global files updated to v0.6; rulings and where applied in
+      `TERMINOLOGY-REVIEW.md`. Unknowns moved to `UNKNOWNS.md`.
 - [ ] **Merge** PR #68 (three-folder run), then PR #69 (skill evolution; stacked on #68).
 
 ## Folders
@@ -35,7 +34,38 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
       step 3b), so every folder meets the evolved skill.
 - [ ] `netbox-recovery`: refresh against the 2026-10-08 snapshot (built from the 2026-10-01 one; only cross-folder
       fixes have been applied since). It also read the CSP app at `development`.
-- [ ] The Technician's app name differs across folders (T28): align once the owner rules.
+
+- [ ] **Terminology pass on all five folders** (owner: after the PRs merge). Until it runs, the lint reports these
+      folders' retired terms as `TERM:` errors (about 160). Per folder, rename in prose and diagrams, keeping code
+      identifiers as they are:
+      - **retired terms** (lint-enforced): install payout → **Installation ISP Renewal Payout** (address 29, recharge
+        23); handshake code → **happy code** (address 29, booking-fee 2); calling code → **IVR PIN** (service 15,
+        address 3, netbox 1); Welcome offer → **Acquisition Offer** (address 7, booking-fee 3); free days → **extra
+        internet days** (recharge 16, booking-fee 1); install proof → **Installation ISP renewal proof** (recharge 5);
+      - **renames the lint doesn't catch**: "the Technician's app" → **Technician App** (all five: 131); the install
+        Handshake → **task completion handshake** with **happy code** as its method (address 110, recharge 17,
+        booking-fee 6); full-page push → **FPN** (address 9); "connection validation service"/CVS → **Connection
+        Verification Service** (service); "the July 2026 journey" and "plan-at-booking group" → **J2**, **J3**
+        (booking-fee 10, address 18); notification service → **CSP notification service** or **Unified Attention
+        Framework (UAF)**, whichever the code uses (netbox 10, service 5, address 19, recharge 6, plus "attention
+        framework" 11); legacy system names → System Terminology §9 names (legacy tickets service, legacy payment
+        service, legacy task service, slot service: about 190 mentions across all five);
+      - **meaning changes, needing a read**: **grace period** now means the 15 days to the Netbox recovery, and the
+        short wait before access is blocked is the **access cut-off delay** (recharge 36, netbox 14, service 8,
+        address 2 mentions of "grace"); **entitlement extension** is any grant of extra days, with extra internet days
+        as the means, so acquisition-offer days become an entitlement extension given as extra internet days
+        (recharge, booking-fee, address); **Booking Confirmed** is the payment plus all details, which
+        `booking-fee-to-address` should line up with its connection-request step; **plan validity starts on first
+        ping** (intent), with the code's activation start written as the gap (recharge, address); **serviceability
+        check** with its stages G1 and G2 (booking-fee, address);
+      - **booking groups** (T19): define J2, J3, I3, J4N, J4R, J5N, J5R and the older groups in the booking folders'
+        terminology files, with what each does;
+      - **"candidate"** in prose → the qualified task name (all but netbox);
+      - each folder's terminology file: remove words now in the global files, keep the codes it defines, and update
+        "Proposed terms".
+
+      Mostly mechanical; one fresh author per folder (or one for the two booking folders), with lint 0 as the check.
+      No test round is needed unless the meaning changes alter a design fact.
 
 ## Other context layers
 

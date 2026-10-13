@@ -24,7 +24,7 @@ them; every test scores against them.
 |---|---|
 | `SPEC.md` | The original approved design (2026-10-01). Superseded where it differs from this file, `TEMPLATE.md`, `RUBRIC.md` or `prompts/` (the 2026-10-09 changes: interface inventory, six roles, revise mode, two-round pass) |
 | `TEMPLATE.md` | The folder format: core, `01-actions.md` (front end), `02-lifecycles.md` (back end), workflow steps, terminology file, `_maintainer/` (issues register format, provenance fields) |
-| `WRITING-RULES.md` | Rules every folder shares: plain writing, no abbreviations, what counts as a state and how to spell it, the reference forms, folder terms, labels, severity, switch states, set phrasings |
+| `WRITING-RULES.md` | Rules every folder shares: plain writing, abbreviations (only those a terminology file defines), what counts as a state and how to spell it, the reference forms, folder terms, labels, severity, switch states, set phrasings |
 | `TERMINOLOGY-TEMPLATE.md` | The format of each folder's `<SLUG>-TERMINOLOGY.md` |
 | `RUBRIC.md` | How a test round scores a folder; lead severities; the pass and stop rules |
 | `prompts/` | One template per role: `interface-reader.md`, `author.md`, `author-fix.md`, `checker.md`, `problem-author.md`, `solver.md`, `grader.md` |
@@ -301,8 +301,8 @@ information moves.
 - **Diagrams are claims.** Every message, state and branch is checked against code.
 - **Write scope in every prompt.** No agent edits the skill, a plan, a spec, the index or `provenance.md`.
 - **Never claim a pass the last round didn't show,** and never write anything in the owner's name.
-- **No abbreviations** beyond never-expand names (CSP, TAS, IVR…) and canonical terms (ISP renewal, NAS ID, UPI
-  ID…). Ask the owner whenever terminology sources disagree or a meaning is unclear.
+- **Abbreviations only where a terminology file defines them** (`WRITING-RULES.md`, "Abbreviations"). Ask the
+  owner whenever terminology sources disagree or a meaning is unclear.
 - **Code is the source.** Snapshots of deployed branches only. Never use specs or docs as facts, and never stash,
   reset or check out a developer's tree.
 

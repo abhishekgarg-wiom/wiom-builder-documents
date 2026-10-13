@@ -1,6 +1,6 @@
 # Terminology review
 
-Status: waiting for the owner's review · Started 2026-10-09 · Not published (`_maintainer/`)
+Status: **reviewed 2026-10-13**; global files updated to v0.6; folder pass pending · Started 2026-10-09 · Not published (`_maintainer/`)
 
 Questions about words that the workflow context runs raised. The owner reviews them together; each ruling then goes
 into the file named in "Lands in", and the folders that use the word are updated. Until then, folders use the
@@ -47,3 +47,37 @@ Global files: **Operational** = `00-global-context/Wiom-Operational-Terminology.
 
 Sources: `runs/2026-10-08-three-workflows/owner-questions.md` (Q numbers) and `updates-for-other-context.md` (G
 numbers).
+
+## Rulings of 2026-10-13 (owner) and where they were applied
+
+Global files: Operational and System Terminology **v0.6**. "Folder pass" means the workflow folders still use the old
+word; `OPEN-ITEMS.md` lists that pass.
+
+| # | Ruling | Applied |
+|---|---|---|
+| T1 | **ISP renewal payout** confirmed | Operational §5.4 |
+| T2 | **Entitlement extension** is the action (extra days, any reason); **extra internet days** is the means. A reward of bonus days is a kind of entitlement extension (follow-up answer) | Operational §5.2; folder pass |
+| T3 | **Task completion handshake**, its method named (**happy code**, an OTP provided…) | Operational §7.1; folder pass |
+| T4 | PLATFORM executor team stays UNKNOWN | `UNKNOWNS.md` U1 |
+| T5 | Wiom Ops team reviews ISP renewal proofs; Wiom CX team handles refunds | Operational §3.3 |
+| T6 | All earlier rulings applied (Outstanding Netbox Count, UPI ID, IVR, CAEO, bridge service, CSP notification service, slot service, legacy task service, exit stage names); legacy systems in a new **Legacy systems** section. The list, confirmed in follow-up: the .NET services with successors (legacy tickets service, legacy payment service, legacy installation service, legacy user registry), the legacy captive portal, the slot service, the legacy task service | Operational §5.4, §6; System §3, §5, §7, §9 |
+| T10 | **Restore task** names only TAS's copy of a service task | Operational §4 |
+| T11 | **Connection Verification Service**, written in full (checks the connection's ping to verify a restore task's resolution) | System §2.2, §3, §5 |
+| T12 | **IVR PIN** (not "calling code") | Operational §7.5, §8; folder pass |
+| T13 | **Installation ISP Renewal Payout**, always in full (not "install payout") | Operational §5.4, §8; folder pass |
+| T14 | **Grace period** = the 15 days from plan expiry to the Netbox recovery trigger. The short wait before Customer Access Entitlement OS blocks access is the **access cut-off delay** (follow-up answer) | Operational §5.2, §9; folder pass |
+| T15 | Plan validity **starts on first ping** (the intent); not built yet, code starts at activation | Operational §6 |
+| T16 | Accepted: ISP renewal window, supply obligation, dominance pilot, portal run; "install proof" renamed **Installation ISP renewal proof** (follow-up answer) | Operational §5.3; System §2.2, §3 |
+| T17 | **Serviceability check**; G1 and G2 are its stages | Operational §7.1, §8 |
+| T18 | Handshake code → **happy code** (T3) | Operational §7.1, §8 |
+| T19 | Booking groups defined in the booking folders' terminology files | Operational §7.2 (booking group); folder pass |
+| T20 | **Booking Confirmed** = payment complete and all details entered; "Confirm" as a funnel stage retired (follow-up answer) | Operational §7.2, §8 |
+| T21 | **FPN**, never expanded in prose | System §5; folder pass |
+| T22 | Welcome internet = **Acquisition Offer**; Welcome offer is the same thing and is retired (follow-up answer). Happy code = the OTP between Technician and customer. "Candidate" is TAS's code word for a task record: identifier only (follow-up answer) | Operational §5.2, §7.1, §8; System §3 |
+| T23 | System behind the CSP app's `isp/api` calls: UNKNOWN | `UNKNOWNS.md` U2 |
+| T24 | Legacy payment service = `wiom-payment` (.NET; Java port `wiom-payment-java`); `ticket-service-java` is **active, not legacy** (checked in commit history) | System §9; `UNKNOWNS.md` U4, U5 |
+| T25 | Chat intent classifier is **live** (booking service calls it; switch on by default) | System §2.2, §3, §8 |
+| T26 | Same as T4 | `UNKNOWNS.md` U1 |
+| T27 | Accepted: booking group, legacy payment service, connection request, install-day payment, CSP gateway, notification service, Netbox remote service | Operational §5.2, §7.2; System §3, §9 |
+| T28 | **Technician App** (canonical). **Push provider** approved. Notifications run two ways: the in-code **CSP notification service**, and the **Unified Attention Framework (UAF)** (`csp-attention-framework-service`, confirmed in follow-up), to which all notifications are moving | Operational §3.1, §10; System §2.1, §3, §5; folder pass |
+| T29 | Booking groups written by their codes (J2, J3…); the abbreviation rule now allows codes defined in a folder's terminology file | Skill `WRITING-RULES.md` "Abbreviations"; folder pass |
