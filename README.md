@@ -134,7 +134,7 @@ pinned, where recorded, to the commit SHAs it was read at.
 | `address-to-install` | **DRAFT; PASSED.** The connection request to the install completing or failing. |
 | `recharge-to-isp-renewal` | **DRAFT; PASSED.** The first plan, every customer recharge, and the CSP's ISP renewal. |
 
-**`02-os-context/`** — the OS specifications: `01-csp-os/` (12 CSP OSs and a doc-versus-code audit), `02-customer-os/` (8 customer OSs). Load the OS that owns the concept.
+**`02-os-context/`** — the OS specifications: `01-csp-os/` (13 CSP OSs), `02-customer-os/` (8 customer OSs, all work in progress). Load the OS that owns the concept.
 
 ### `skills/` — the craft
 

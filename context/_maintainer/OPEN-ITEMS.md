@@ -69,10 +69,12 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
 
 ## OS context (`02-os-context/`, added 2026-10-13)
 
-- [ ] `01-csp-os/Master_Summary.md` links each OS to a sync-audit report (`os-01-asset-custody/…`) that is not in the
-      repository; add the reports or drop the links.
-- [ ] `Master_Summary.md` covers 13 CSP OSs; the folder has 12 OS documents. The Capability Intervention OS document is
-      missing.
+- [x] `Master_Summary.md` removed by the owner (an incorrect file); the Capability Intervention OS document added
+      (2026-10-13).
+- [x] Customer OS abbreviations (ARR, B2I, CM, RS, SQ, SI) expanded from the files and added to the System
+      Terminology; "SQ Driver" is no longer a retired name for the CSP Quality OS (owner, 2026-10-13).
+- [ ] The customer OS documents are work in progress (owner): when they change, re-check the System Terminology §2.3
+      and the context index rows.
 - [ ] The workflow-context skill doesn't yet compare a folder's code facts with the OS rules in `02-os-context/`. Add
       a check (author and checker) that flags each divergence between what the code does and what the owning OS
       requires, as the context index now asks.

@@ -4,7 +4,7 @@
 
 **Use it when.** Working on or writing about the platform — deciding where a concept lives, naming a service, reading an acronym in a spec, or checking whether a system is still active.
 
-**Status.** v0.6, 13 October 2026 (owner's terminology review, `context/_maintainer/TERMINOLOGY-REVIEW.md`), versioned in step with the operational terminology. Older systems still in use are in section 9, Legacy systems; open unknowns are tracked in `context/_maintainer/UNKNOWNS.md`. Business and product vocabulary is not defined here: the operational terminology governs it and outranks this file on any word the two share. On system facts the order is a human ruling, then code, then this file. Terms in section 7 are undefined and must not be expanded.
+**Status.** v0.6, 13 October 2026 (customer-side OSs and their abbreviations added the same day) (owner's terminology review, `context/_maintainer/TERMINOLOGY-REVIEW.md`), versioned in step with the operational terminology. Older systems still in use are in section 9, Legacy systems; open unknowns are tracked in `context/_maintainer/UNKNOWNS.md`. Business and product vocabulary is not defined here: the operational terminology governs it and outranks this file on any word the two share. On system facts the order is a human ruling, then code, then this file. Terms in section 7 are undefined and must not be expanded.
 
 ---
 
@@ -68,6 +68,22 @@ Which system owns which concept. Where a term below is business or product vocab
 | Chat intent classification | Chat intent classifier |
 | Connection verification (a restore task's resolution) | Connection Verification Service |
 | Message template | Message orchestrator |
+
+### 2.3 Customer-side OSs
+
+Their specifications are in `context/02-os-context/02-customer-os/`. **All are work in progress and prone to change**
+(owner, 2026-10-13), whatever their file names say.
+
+| OS | Abbreviation | Owns (in its own words) |
+|---|---|---|
+| **At-Risk Resolution OS** | ARR OS | Resolving at-risk customer cases (formerly Retention OS) |
+| **Booking-to-Install OS** | B2I OS | The customer's journey from booking to install |
+| **Customer Closure OS** | — | Closing a customer relationship: custody, refund, closure communication |
+| **Continuity OS** | — | The continuity posture applied to a customer |
+| **Customer Management OS** | CM OS | The customer and person record; mints the service instance at identity verification |
+| **Recovery OS** | — | Restorative orchestration after a service failure |
+| **Relationship-State OS** | RS OS | Classifying the customer relationship's state |
+| **Service Quality Driver** | SQ Driver | The service quality truth for each service instance; never the CSP-side Quality OS |
 
 ---
 
@@ -153,6 +169,12 @@ State vocabulary as people discuss it. These are the words, not the implementati
 | **UAF** | Unified Attention Framework | Either form (v0.6). |
 | **OTP** | One-time password | Used for the happy code (operational terminology). |
 | **IVR** | The masked-calling and call system | **Never expand** (owner ruling 2026-10-06); write "IVR", "IVR call", "IVR PIN". |
+| **ARR** | At-Risk Resolution | Customer side: **ARR OS**, the At-Risk Resolution OS. Either form (v0.6). |
+| **B2I** | Booking-to-Install | Customer side: **B2I OS**, the Booking-to-Install OS. Either form. Not the workflow folders `booking-fee-to-address` and `address-to-install`, which describe the code. |
+| **CM** | Customer Management | Customer side: **CM OS**, the Customer Management OS. Either form. |
+| **RS** | Relationship-State | Customer side: **RS OS**, the Relationship-State OS. Either form. |
+| **SQ** | Service Quality | Customer side: **SQ Driver**, the Service Quality Driver. **Never write bare "quality OS"**: the CSP-side **Quality OS** is a different system. |
+| **SI** | Service instance | Customer side: one customer's instance of a product (`service_instance_id`). |
 | **FPV** | Fundamental Principles Violation | A breach of the fundamental principles a CSP must follow, subject to investigation and contest. |
 | **CRV** | Customer Recharge Validator | Customer side. A support service, not an OS. |
 | **RV** | Renewal Validator | Supply side. A support service, not an OS. |
@@ -172,7 +194,6 @@ CSP, SD, TAT and BDO are business acronyms, governed by the operational terminol
 | Service Parameter Repository | **System Parameter Registry** |
 | Fraud/Financial Policy Violation · Fraudulent Partner Verification · Final Payout Voucher · any other FPV expansion | **Fundamental Principles Violation** |
 | Recharge Validator, for RV | **Renewal Validator** |
-| SQ Driver | **Quality OS** |
 | Module · Module Spec · Module Owner | **Execution service** · ES Spec · ES Owner |
 | Lead service | **Booking service** — the term "lead" is retired, so the service takes the canonical noun |
 

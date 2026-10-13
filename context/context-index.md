@@ -20,7 +20,7 @@ Owner ruling, 2026-10-13. Read this before any other file: it says which files y
 | `03-interdependence-context/` | How the workflows connect. | **Work in progress.** Not published; don't rely on it. |
 | `04-workflow-context/` | The major workflows between customers and CSPs, as the code runs them today. | **Open to change** and adaptation to meet customer objectives, as long as the change stays within the governing system rules (`02-os-context/`) and the company and strategic context (`00-`, `01-`). |
 
-**Accuracy warning.** The files in `02-os-context/`, `03-interdependence-context/` and `04-workflow-context/` were compiled by agents and may contain inaccuracies. At every stage of use, flag for review any error of interpretation, unclear prose, divergence from known information, or divergence from code. Don't resolve it silently in either direction: say what you found, where, and what it would change. `02-os-context/01-csp-os/Master_Summary.md` already lists known divergences between the CSP OS documents and the code.
+**Accuracy warning.** The files in `02-os-context/`, `03-interdependence-context/` and `04-workflow-context/` were compiled by agents and may contain inaccuracies. At every stage of use, flag for review any error of interpretation, unclear prose, divergence from known information, or divergence from code. Don't resolve it silently in either direction: say what you found, where, and what it would change.
 
 **If in doubt, load the whole of `00-` and `01-`.** They are small enough to read in one pass. Sampling is what produces confidently wrong answers. The other tiers are loaded on demand. For `02-os-context/`, load the OS that owns the concept (the ownership map in `Wiom-System-Terminology` says which). For `04-workflow-context/`, load a folder only when the question touches that workflow, and then only in part: read `USING-WORKFLOW-CONTEXT.md`, the folder's `00-core.md`, and the workflow steps its problem router points to.
 
@@ -72,7 +72,7 @@ Terminology first — otherwise everything downstream is mis-said. Then `00-Wiom
 
 `01-solution-context/` is how to decide what to build. It carries the thinking tools, the customer- and CSP-side principles, the personas, and how to read evidence.
 
-`02-os-context/` is the system governance layer: one specification per OS, each saying what the system owns, its invariants and its rules. `01-csp-os/` holds the CSP-side OSs and `Master_Summary.md` (a doc-versus-code audit of the CSP OS documents); `02-customer-os/` holds the customer-side OSs. The status in each file's title (Locked, First Human Reviewed Draft, Human Verified) is its own; the binding force comes from this index.
+`02-os-context/` is the system governance layer: one specification per OS, each saying what the system owns, its invariants and its rules. `01-csp-os/` holds the 13 CSP-side OSs; `02-customer-os/` holds the 8 customer-side OSs, **all work in progress and prone to change** (owner, 2026-10-13). The status in each file's name or title (Locked, Draft, First Human Reviewed Draft, Human Verified) is its own; the binding force comes from this index. Abbreviations the customer OSs use (ARR, B2I, CM, RS, SQ, SI) are defined in `Wiom-System-Terminology` §2.3 and §5.
 
 `03-interdependence-context/` will say how workflows connect: shared records, hand-offs, where a change in one moves another. It is a placeholder and work in progress.
 
@@ -108,8 +108,8 @@ In the `00-` tier, unnumbered files are cross-cutting and load first. Workflow f
 
 | File | What it holds |
 |---|---|
-| `Master_Summary` | Doc-versus-code audit of the CSP OS documents: what is documented but not coded, coded but not documented, or both but disagreeing. Read it before relying on a CSP OS rule as a description of today's code. |
 | `Asset_Custody_OS_First_Human_Reviewed_Draft` | Asset Custody OS (v1.11.1 locked, amendments merged): Netbox custody, device orders, returns, swaps, custody loss, asset liability. |
+| `Capability_Intervention_OS_Final_Locked` | Capability Intervention OS (v1.6.1): intervention plans for underperforming CSPs, routing taper, relapse. |
 | `Capacity_Coverage_OS_Final_Locked_Draft` | Capacity Coverage OS (v1.9.1): zones, capacity caps, coverage. |
 | `Compensation_OS_Human_Verified_V1` | Compensation OS (v2.5.1): CSP payouts, Bonus, CSP entitlement, carry fee. |
 | `Connection_Lifecycle_OS_Final_Locked_Draft` | Connection Lifecycle OS (v1.7.1): connection states, activation, pause, deactivation, CSP reassignment. |
@@ -122,18 +122,18 @@ In the `00-` tier, unnumbered files are cross-cutting and load first. Workflow f
 | `Support_Resolution_OS_Final_Locked_Draft` | Support & Resolution OS (v1.6.1): service tasks, escalation, TAT breach. |
 | `Visibility_OS_Final_Locked_Draft` | Visibility OS (v1.4.1): read models and role-scoped views. |
 
-**`02-os-context/02-customer-os/`** (customer side; governance rules)
+**`02-os-context/02-customer-os/`** (customer side; governance rules; **all work in progress and prone to change**)
 
 | File | What it holds |
 |---|---|
-| `wiom-cust-arr-os-v2.0-locked-20260616` | Customer ARR OS (v2.0, locked 2026-06-16). |
-| `wiom-cust-b2i-os-v5.1-locked-20260701` | Customer B2I OS (v5.1, locked 2026-07-01). |
-| `wiom-cust-closure-os-v3.0-locked-20260622` | Customer Closure OS (v3.0, locked 2026-06-22). |
-| `wiom-cust-continuity-os-v2.0-locked-20260615` | Customer Continuity OS (v2.0, locked 2026-06-15). |
-| `wiom-cust-customer-management-os-v2.1-locked-20260701` | Customer Management OS (v2.1, locked 2026-07-01). |
-| `wiom-cust-recovery-os-v3.0-locked-20260622` | Customer Recovery OS (v3.0, locked 2026-06-22). |
-| `wiom-cust-relationship-state-os-v2.0-locked-20260615` | Customer Relationship State OS (v2.0, locked 2026-06-15). |
-| `wiom-cust-sq-driver-os-v2.0-locked-20260616` | Customer SQ Driver OS (v2.0, locked 2026-06-16). |
+| `wiom-cust-arr-os-v2.0-locked-20260616` | At-Risk Resolution OS (ARR OS), v2.0: at-risk customer cases (formerly Retention OS). |
+| `wiom-cust-b2i-os-v5.1-locked-20260701` | Booking-to-Install OS (B2I OS), v5.1: the customer's journey from booking to install. |
+| `wiom-cust-closure-os-v3.0-locked-20260622` | Customer Closure OS, v3.0 (titled DRAFT): closing a customer relationship. |
+| `wiom-cust-continuity-os-v2.0-locked-20260615` | Continuity OS, v2.0: the continuity posture applied to a customer. |
+| `wiom-cust-customer-management-os-v2.1-locked-20260701` | Customer Management OS (CM OS), v2.1: the customer and person record; mints the service instance. |
+| `wiom-cust-recovery-os-v3.0-locked-20260622` | Recovery OS, v3.0 (titled DRAFT): restorative orchestration after a service failure. |
+| `wiom-cust-relationship-state-os-v2.0-locked-20260615` | Relationship-State OS (RS OS), v2.0: classifying the customer relationship's state. |
+| `wiom-cust-sq-driver-os-v2.0-locked-20260616` | Service Quality Driver (SQ Driver), v2.0: the service quality truth for each service instance. |
 
 **`03-interdependence-context/`** (work in progress)
 
