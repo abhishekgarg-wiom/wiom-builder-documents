@@ -9,8 +9,9 @@ LEADS for its author. You write no folder files and you propose no replacement w
 `{{FOLDER}}`: `00-core.md`, `01-actions.md`, `02-lifecycles.md`, the folder's terminology file, and every file in
 `steps/`, including every diagram;
 and `_maintainer/issues-register.md` for the Critical entries. Format and the four questions the folder must serve
-(Q1, Q2, Q4, Q10): `{{SKILL}}/TEMPLATE.md`. Writing rules, abbreviations, labels and severity definitions:
-`{{SKILL}}/WRITING-RULES.md`.
+(Q1, Q2, Q4, Q10): `{{SKILL}}/TEMPLATE.md`. Writing rules, abbreviations, labels and issue severities (Critical to
+Low): `{{SKILL}}/WRITING-RULES.md`. **Lead** severities (critical, major, minor), including the counterfactual a
+major lead needs: `{{SKILL}}/RUBRIC.md`, "What the grader does" step 3; use them for your leads.
 
 The folder tells an AI agent how the `{{SLUG}}` workflow works today, so the agent can choose the conceptual
 design of a solution to a problem. Fine detail is read from code at the next stage; check the facts that shape a
@@ -24,26 +25,34 @@ maps claims to code (line numbers may be stale). Specs and docs are not truth.
 1. **Wrong claims** that would change a design: who acts, which system owns what, what passes between systems,
    what records an action writes, whether money moves and how much, timers and whether they fire, who can see or
    do what and when (including which actions an app offers in each state).
-2. **States and transitions:** every state in `02-lifecycles.md` is a value the code stores in that status field,
+2. **Wiring and strong claims** (WRITING-RULES.md rules 12 and 6): every trigger, guard, transition and field the
+   folder relies on has a live sender and a reader that acts on it; every "always", "never", "only" and "no screen"
+   claim holds in every state of the receiving record and every sub-status of an outcome a payout reads. Read both
+   sides of each boundary.
+3. **States and transitions:** every state in `02-lifecycles.md` is a value the code stores in that status field,
    spelled exactly; no value of the field is missing; nothing drawn as a state is really a reason, flag, computed
    condition or money entry; no status field this workflow moves or depends on is missing. Each transition's
    trigger, system, condition and "also moves" match code, including transitions nothing calls. Each secondary
    lifecycle's "stays in step by" line is right.
-3. **Actions and app promises:** each action is offered in the states the row says (read the app), triggers the
-   transitions it names, and shows what the row says. Open the screen code for each action: every button's
-   handler, whether a dialog can be dismissed, which success screens still exist. Read the apps' label files and
-   Wiom Hub's screens for messages about this workflow, and check each promise ("escalated", "refunded", "renewed")
-   against what the server does. A missing screen or an unkept promise is a lead; in testing these were nearly
-   every failing lead.
-4. **Diagrams:** every participant, message, state and branch in the core's systems map and journey and in each
+4. **The interface inventory and the actions.** Audit `_maintainer/interfaces/*.md` against the code tree, not
+   just the folder's claims: look in each app's screens, sheets, dialogs and label files, Wiom Hub's pages and
+   tabs, and the server code that decides what a screen shows, for interfaces of this workflow the inventory lacks,
+   and for rows ended "not design-level" that change a design. Then check each action row: offered in the states it
+   says, triggers what it names, shows what it says; every button's handler, dialog dismissal, defaults, ranges,
+   polling ends; every message that says what the system did or will do, against what the server does. Read the
+   apps yourself. Don't hand helpers lists of the folder's claims to mark true or false: that can't find what the
+   folder leaves out, and on 2026-10-08 it missed every app lead the rounds then found.
+5. **Diagrams:** every participant, message, state and branch in the core's systems map and journey and in each
    step's sequence diagram, checked against code. Missing business branches count.
-5. **Gaps:** for each workflow step, its decision points, actors, states and business branches: is any of its
+6. **Gaps:** for each workflow step, its decision points, actors, states and business branches: is any of its
    seven headings left unanswered where code has the answer and it would change a design?
-6. **Redundancy:** any fact with two homes (core repeating a step, steps repeating each other).
-7. **Hazards:** does each design hazard fit the Critical definition (a trust or permission gap, money paid wrongly
-   or twice, a corrupted record)? Is a Critical defect missing from the folder?
-8. **Out of scope content:** exceptions, failure handling, effort and cost, field-level detail, intent labels.
-9. **Terminology:** a word defined in two places, a plain name that doesn't match its identifier in code, or a
+7. **Redundancy:** any fact with two homes (core repeating a step, steps repeating each other).
+8. **Hazards:** does each design hazard fit the Critical definition (a trust or permission gap, money paid wrongly
+   or twice, a corrupted record)? Is a Critical defect missing from the folder? Follow each register issue to the
+   other records it changes: a defect that corrupts another record is Critical.
+9. **Out of scope content:** what TEMPLATE.md's "What goes in" leaves out (mind its three exceptions), and intent
+   labels.
+10. **Terminology:** a word defined in two places, a plain name that doesn't match its identifier in code, or a
    term that clashes with the global terminology files.
 {{EXTRA_QUESTIONS}}
 
@@ -59,6 +68,7 @@ context repo only (`git -C <context repo> show HEAD~1:<path>`), to find facts th
 Write the full report to `{{OUT_FILE}}`: a numbered list of leads, most important first, each as
 `file | section | what the folder says or lacks (quote briefly) | what the code shows | code location
 (repo/path:line) | what you searched in the folder (before calling a fact missing) | why it changes a design |
-severity: critical / major / minor`, then a short list of claims you
-checked and found right. Reply with the count of leads by severity and a one-line description of each critical
+severity: critical / major / minor`, then a short list of claims you checked and found right, then **the app and
+Wiom Hub files you opened**. Report any interface the inventory lacks as a lead (you don't edit the inventory). Carry every interface fact you
+find into a lead; don't leave it in your notes. Reply with the count of leads by severity and a one-line description of each critical
 and major lead.

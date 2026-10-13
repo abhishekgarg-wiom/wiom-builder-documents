@@ -1,0 +1,115 @@
+# Open items
+
+Status: living checklist · Started 2026-10-10 · Not published (`_maintainer/`)
+
+Everything still owed from the workflow-context runs of 2026-10-08 (`runs/2026-10-08-three-workflows/`) and
+2026-10-09 (`runs/2026-10-09-skill-evolution/`), in one place. Tick an item when it is done, with the date and the
+commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete backlog.
+
+## Now (in progress)
+
+- [x] **Round-1 fix pass** for `booking-fee-to-address`, `address-to-install` and `recharge-to-isp-renewal`: the
+      round's 12 leads (one major) plus the owner's answers R1–R10 (2026-10-10).
+- [x] **Round 2** for the same three folders: all passed (0/0/1, 0/0/3 with the regression holding, 0/0/4), so all
+      three are PASSED (2026-10-10).
+- [x] Fix round 2's eight minor leads (fix pass 3, 2026-10-10).
+- [x] Record the result: each folder's provenance, `context-index.md` statuses, `RUN.md`, the PR description (2026-10-10).
+
+## Owner reviews
+
+- [x] **Terminology review** T1–T29 (2026-10-13): global files updated to v0.6; rulings and where applied in
+      `TERMINOLOGY-REVIEW.md`. Unknowns moved to `UNKNOWNS.md`.
+- [ ] **Merge** PR #68 (three-folder run), then PR #69 (skill evolution; stacked on #68).
+
+## Folders
+
+- [ ] `service-task-to-resolution`: apply the three small gaps the control found
+      (`runs/2026-10-09-skill-evolution/interfaces/control-service/COMPARISON.md`: the one-tap gate check and swap
+      request; the Resolve failure message after the task left the Technician; swap Help only logs analytics).
+- [ ] `service-task-to-resolution`: on restore tasks whose subtype is "recharge expired", the CSP gateway sends a
+      notice and the CSP app shows "Customer's recharge has expired — visit anyway"; the Technician's app shows none.
+      The folder doesn't carry this rule (found by recharge round 2, `runs/2026-10-09-skill-evolution/rounds/recharge-to-isp-renewal/r2-grade.md`
+      P1-L1; it would be a major lead in this folder).
+- [ ] `service-task-to-resolution` and `netbox-recovery`: build a closed interface inventory (refresh mode, SKILL.md
+      step 3b), so every folder meets the evolved skill.
+- [ ] `netbox-recovery`: refresh against the 2026-10-08 snapshot (built from the 2026-10-01 one; only cross-folder
+      fixes have been applied since). It also read the CSP app at `development`.
+
+- [ ] **Terminology pass on all five folders** (owner: after the PRs merge). Until it runs, the lint reports these
+      folders' retired terms as `TERM:` errors (about 160). Per folder, rename in prose and diagrams, keeping code
+      identifiers as they are:
+      - **retired terms** (lint-enforced): install payout → **Installation ISP Renewal Payout** (address 29, recharge
+        23); handshake code → **happy code** (address 29, booking-fee 2); calling code → **IVR PIN** (service 15,
+        address 3, netbox 1); Welcome offer → **Acquisition Offer** (address 7, booking-fee 3); free days → **extra
+        internet days** (recharge 16, booking-fee 1); install proof → **Installation ISP renewal proof** (recharge 5);
+      - **renames the lint doesn't catch**: "the Technician's app" → **Technician App** (all five: 131); the install
+        Handshake → **task completion handshake** with **happy code** as its method (address 110, recharge 17,
+        booking-fee 6); full-page push → **FPN** (address 9); "connection validation service"/CVS → **Connection
+        Verification Service** (service); "the July 2026 journey" and "plan-at-booking group" → **J2**, **J3**
+        (booking-fee 10, address 18); notification service → **CSP notification service** or **Unified Attention
+        Framework (UAF)**, whichever the code uses (netbox 10, service 5, address 19, recharge 6, plus "attention
+        framework" 11); legacy system names → System Terminology §9 names (legacy tickets service, legacy payment
+        service, legacy task service, slot service: about 190 mentions across all five);
+      - **meaning changes, needing a read**: **grace period** now means the 15 days to the Netbox recovery, and the
+        short wait before access is blocked is the **access cut-off delay** (recharge 36, netbox 14, service 8,
+        address 2 mentions of "grace"); **entitlement extension** is any grant of extra days, with extra internet days
+        as the means, so acquisition-offer days become an entitlement extension given as extra internet days
+        (recharge, booking-fee, address); **Booking Confirmed** is the payment plus all details, which
+        `booking-fee-to-address` should line up with its connection-request step; **plan validity starts on first
+        ping** (intent), with the code's activation start written as the gap (recharge, address); **serviceability
+        check** with its stages G1 and G2 (booking-fee, address);
+      - **booking groups** (T19): define J2, J3, I3, J4N, J4R, J5N, J5R and the older groups in the booking folders'
+        terminology files, with what each does;
+      - **"candidate"** in prose → the qualified task name (all but netbox);
+      - each folder's terminology file: remove words now in the global files, keep the codes it defines, and update
+        "Proposed terms".
+
+      Mostly mechanical; one fresh author per folder (or one for the two booking folders), with lint 0 as the check.
+      No test round is needed unless the meaning changes alter a design fact.
+
+## OS context (`02-os-context/`, added 2026-10-13)
+
+- [x] `Master_Summary.md` removed by the owner (an incorrect file); the Capability Intervention OS document added
+      (2026-10-13).
+- [x] Customer OS abbreviations (ARR, B2I, CM, RS, SQ, SI) expanded from the files and added to the System
+      Terminology; "SQ Driver" is no longer a retired name for the CSP Quality OS (owner, 2026-10-13).
+- [ ] The customer OS documents are work in progress (owner): when they change, re-check the System Terminology §2.3
+      and the context index rows.
+- [ ] The workflow-context skill doesn't yet compare a folder's code facts with the OS rules in `02-os-context/`. Add
+      a check (author and checker) that flags each divergence between what the code does and what the owning OS
+      requires, as the context index now asks.
+- [ ] Update `README.md`, `CLAUDE.md` and `context-index.md` together whenever a tier or file is renamed (done
+      2026-10-13 for the 02/04 rename).
+
+## Other context layers
+
+- [ ] **Interdependence context** (`context/03-interdependence-context/`, placeholder): seeds are I1–I12 in
+      `runs/2026-10-08-three-workflows/updates-for-other-context.md` and the "Seeds for the interdependence context"
+      sections of both runs' `leads/cross-folder-checker.md`. Shared Critical defects belong there once (for example
+      the plan refund that can refund the booking payment, ISS-RECHARGE-69 with ISS-BOOKING-22).
+- [ ] **Platform map** (`/Users/dmw/Claude/wiom-platform-map/`) fixes M1–M3 (same file): payments-service called an
+      "empty scaffold"; csp-spr-service only on `origin/spr-qa`; the CSP app's production branch is `master`.
+- [ ] **Data context and production settings** (`NEXT-STEPS.md` §6, §7).
+
+## Production checks (code can't settle these)
+
+- [ ] Remote-config split of the live booking groups (`cost_breakdown_flow`, code default J5N); `renewal_flow_type`
+      per CSP (database default manual claim flow); `netbox_swap_enabled` (code default false).
+- [ ] Whether `VERIFICATION_DISPATCHER_TOKEN` is set in production (ISS-RECHARGE-63).
+- [ ] What AWS EventBridge does with a schedule time already past, and whether the user registry returns the same
+      account for the same mobile number (ISS-BOOKING-76).
+- [ ] Who calls the Renewal Validator's sweeps and the Customer Recharge Validator's expiry poll (ISS-RECHARGE-10, 11).
+- [ ] Who sends the Netbox-side BOOKING_CREATE_SIGNAL, and whether it can arrive after the Handshake (ISS-INSTALL-56).
+- [ ] Which CleverTap campaigns turn the notification service's install events into pushes.
+- [ ] Which record service is live for service tasks (the legacy tickets service, ticket-service-java, or both).
+- [ ] The items already listed in `NEXT-STEPS.md` §7.
+
+## For engineering (Critical defects found in code)
+
+Each folder's `_maintainer/issues-register.md` has the full list. New in the 2026-10-09 run, all confirmed in code:
+ISS-BOOKING-69 (an unpaid booking can reach a CSP), ISS-BOOKING-76 (a re-booking inherits the old booking's cancel
+timers), ISS-INSTALL-17 (a booking no CSP could take is refunded twice), ISS-RECHARGE-63 (the ISP renewal proof review
+checks no permission), ISS-RECHARGE-67 (a payout credit marks every open ISP renewal task DISBURSED), ISS-RECHARGE-69
+(a plan refund can refund the booking payment).
+
+- [ ] Decide who receives these and how (the hand-off to implementation, `NEXT-STEPS.md` §8).

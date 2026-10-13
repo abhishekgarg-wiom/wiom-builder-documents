@@ -5,6 +5,9 @@ Status: DRAFT for the owner · Written 2026-10-06, updated 2026-10-09 · Not pub
 What a solving agent still needs beyond what exists today, and how we recommend building each piece. It replaces
 the forward steps of the archived workflow-context plan.
 
+**The concrete backlog** (owner reviews, folder fixes, production checks, engineering hand-offs) is in
+`OPEN-ITEMS.md`; this file is the longer-term plan.
+
 **Contents:** [Where we are](#where-we-are) · [The list](#the-list) · [Recommended order](#recommended-order) ·
 [1. Close out netbox-recovery](#1-close-out-netbox-recovery) · [2. The solving agent](#2-the-solving-agent) ·
 [3. Restore-flow pilot](#3-restore-flow-pilot) · [4. More workflow folders](#4-more-workflow-folders) ·
@@ -18,7 +21,7 @@ the forward steps of the archived workflow-context plan.
 | Layer | State |
 |---|---|
 | `00-global-context/`, `01-solution-context/` | Built. Company, tradeoffs, terminology, principles, personas, evidence rules. |
-| `02-workflow-context/` | Four folders, all DRAFT: `netbox-recovery/` (passed 2026-10-06), `service-task-to-resolution/` (passed 2026-10-08), `booking-to-install/` and `recharge-to-isp-renewal/` (stopped without a pass 2026-10-09, every lead fixed). PR #68 holds the three new ones. |
+| `04-workflow-context/` | Four folders, all DRAFT: `netbox-recovery/` (passed 2026-10-06), `service-task-to-resolution/` (passed 2026-10-08), `booking-to-install/` and `recharge-to-isp-renewal/` (stopped without a pass 2026-10-09, every lead fixed). PR #68 holds the three new ones. |
 | `03-interdependence-context/` | Placeholder only. |
 | Data | A data connector exists (the `wiom-analytics` semantic layer, and Metabase), but nothing tells an agent which metrics answer which workflow question. |
 | The solving agent | Not defined. The `wiom-agents` chain (`wiom-rca` → `wiom-objective` → `wiom-solution`) exists, but none of its instructions load workflow context. |
@@ -90,7 +93,7 @@ workflow context. The four folder questions map onto it cleanly:
 
 **How:**
 1. Add a "Workflow context" section to `skills/product/wiom-agents/reference/agents.md`:
-   - the load path from `context/02-workflow-context/USING-WORKFLOW-CONTEXT.md`;
+   - the load path from `context/04-workflow-context/USING-WORKFLOW-CONTEXT.md`;
    - cite file and section for every fact about current behaviour;
    - never rely on, extend or expose a design hazard;
    - never read `_maintainer/` or code at this stage;
@@ -114,23 +117,18 @@ faster to stand up, but it duplicates the chain's method and its reviewers.
 
 ## 3. Restore-flow pilot
 
-**Done.** The 2026-10-08 run built three folders in parallel (`runs/2026-10-08-three-workflows/`, ledger `RUN.md`):
+**Done**, and followed by a skill-evolution run (2026-10-09 to 10, `runs/2026-10-09-skill-evolution/`, result in its
+`RESULT.md`). The 2026-10-08 run built three folders; service passed, booking and recharge never did. The second run
+diagnosed the agents' transcripts (65% of failing leads were in code an agent had read; 5 of one author's helpers were
+silently refused by the 20-agent limit), changed the skill (S12–S39: closed interface inventory, wiring and
+state-space rules, pointer notes, agent budget, a test that measures the folder), split booking-to-install into
+`booking-fee-to-address` and `address-to-install`, revised recharge, and ran two rounds: **all three are PASSED**
+(round 1: 0/0/2, 0/1/6, 0/0/3; round 2: 0/0/1, 0/0/3, 0/0/4).
 
-| Folder | Result | Register | Tokens (with the cross-folder pass) |
-|---|---|---|---|
-| `service-task-to-resolution` | **Passed** at round 3 (0 critical / 1 major); leads fixed after | 54 issues, 12 Critical | about 6.5M |
-| `recharge-to-isp-renewal` | **Stopped, not passed** (stop rule: majors 1 → 3 → 3); every lead fixed, not re-tested | 59 issues, 16 Critical | about 7.7M |
-| `booking-to-install` | **Stopped after four rounds, not passed**; every lead fixed, not re-tested | 68 issues, 24 Critical | about 8.7M |
-
-Server behaviour held in every round; nearly every failing lead was what an app shows, offers or promises, or a seam
-with another workflow. The skill now makes authors and checkers read label files and screen code (S1–S11 in the run's
-`skill-improvements.md`, all applied 2026-10-09).
-
-**Still to do:**
-1. The owner reviews PR #68 and answers the run's open questions (`owner-questions.md` Q5–Q20). Q20: run a fourth
-   test round for `recharge-to-isp-renewal` (the rubric's maximum), or accept it as not passed.
-2. A re-test round for `booking-to-install` and `recharge-to-isp-renewal` would show whether the final app sweeps
-   worked. Booking has used all four rounds; a further round is the owner's call.
+**Still to do** (tracked in `OPEN-ITEMS.md`): the service folder's three
+small gaps from the control (`interfaces/control-service/COMPARISON.md`); give `service-task-to-resolution` and
+`netbox-recovery` an interface inventory (refresh mode); owner questions R1–R10 in that run's `owner-questions.md`;
+terminology in `TERMINOLOGY-REVIEW.md`.
 
 ## 4. More workflow folders
 
@@ -250,6 +248,10 @@ production builds from `master` (an owner choice per run, now in the skill).
 
 ## 10. Terminology upkeep
 
+**2026-10-13:** the owner reviewed T1–T29; the global files are at v0.6 (`TERMINOLOGY-REVIEW.md` records each ruling
+and where it landed; open unknowns are in `UNKNOWNS.md`). The workflow folders still need the terminology pass listed in
+`OPEN-ITEMS.md`. The table below is the 2026-10-06 history; all of it is now applied.
+
 **What:** terms folders need that only the owner can rule on.
 
 **Owner rulings of 2026-10-06 waiting to go into the global files.** The workflow-context skill already applies
@@ -271,7 +273,8 @@ extension**, the service-failure compensation); the install's happy code check i
 service task moved to the PLATFORM executor is UNKNOWN. Further changes the run found (G1–G8 in the run's
 `updates-for-other-context.md`): name the system behind the CSP app's `isp/api/*` calls, `payment-old-service`,
 `ticket-service-java` and "CVS"; the chat intent classifier is live, not dormant; "first ping" and the two "grace"
-periods don't match code. Open questions: `owner-questions.md` Q5–Q19.
+periods don't match code. All open terminology questions are now in `TERMINOLOGY-REVIEW.md`, to be reviewed together; rulings then go
+into the global or folder terminology files.
 
 Also settled, no global change needed: the warehouse return type "RA" is written "third party"; the code's
 "customer return" recovery method is written "self-drop".

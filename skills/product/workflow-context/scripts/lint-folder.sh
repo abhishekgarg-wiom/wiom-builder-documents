@@ -2,7 +2,7 @@
 # lint-folder.sh — mechanical checks for a workflow context folder.
 #
 # Usage:  lint-folder.sh [--partial] <folder> [<terminology-file>]
-#   folder: context/02-workflow-context/<slug>   (checks 00-core.md, 01-actions.md, 02-lifecycles.md,
+#   folder: context/04-workflow-context/<slug>   (checks 00-core.md, 01-actions.md, 02-lifecycles.md,
 #           <SLUG>-TERMINOLOGY.md and steps/*.md; ABBREV also checks _maintainer/issues-register.md)
 #   terminology-file: defaults to the first 00-global-context/Wiom-Operational-Terminology.md found above <folder>
 #   --partial: while an author is still writing, don't report the folder's files that don't exist yet.
@@ -15,6 +15,7 @@
 #
 # Output: one tagged line per finding.
 #   Errors (exit 1 if any):  LAYOUT: CODEREF: TERM: ABBREV: IDENT: STATE: SWITCH: HEADING: DIAGRAM: HAZARD: DUPLICATE: LINK: LABEL:
+#                            INVENTORY: (every _maintainer/interfaces/ row ended) ONEHOME: (a core ₹ figure has a home elsewhere)
 #   Review (an agent or a person decides): SIZE: PASSIVE: LONGWORD: ABSOLUTE: FIXED:
 # STATE checks `Lifecycle: STATE` and `Lifecycle: FROM → TO` references and any UPPER_SNAKE word; it does not
 # check `Interface: action` references.
@@ -141,11 +142,28 @@ for f in files:
         for w, p in term_pats:
             if p.search(l): out('TERM', f, i, f'retired/banned term "{w}"')
 
-# ---------- ABBREV: no abbreviations beyond never-expand names and canonical terms (WRITING-RULES.md)
-keep_phrases = re.compile(r'ISS-[A-Z0-9]+-\d+|\b[A-Z][\w-]* OS\b|\bISP (renewal|plan)s?\b|\b(NAS|PPPoE) ID\b|'
-                          r'\bUPI IDs?\b|\bIVR calls?\b|\bWiom (CX|PTL) (team|user)s?\b|\bTAT breach(es)?\b|\bQ(10|[1-9])\b')
-keep_words = {'CSP', 'CSPs', 'TAS', 'PTL', 'RWGKN', 'IVR', 'ISP', 'ISPs', 'UNKNOWN', 'DRAFT', 'OS'}
+# ---------- ABBREV: abbreviations only where a terminology file defines them (WRITING-RULES.md, "Abbreviations")
+# Allowed: terms and acronyms in the global terminology files' tables (not their deprecated sections), codes in the
+# folder's terminology file (first column), and a short list of common abbreviations.
+keep_phrases = re.compile(r'ISS-[A-Z0-9]+-\d+|\b[A-Z][\w-]* OS\b|\bQ(10|[1-9])\b')
+keep_words = {'UNKNOWN', 'DRAFT', 'OS', 'SMS', 'PIN', 'PDF', 'URL', 'API', 'GST', 'KYC', 'TDS', 'PAN'}
 abbr = re.compile(r'(?<![\w-])[A-Z][A-Z0-9]+s?(?![\w-])')
+def table_abbrevs(path, cols):
+    found = set(); skip = False
+    if not path or not os.path.exists(path): return found
+    for l in open(path, encoding='utf-8'):
+        if l.startswith('#'): skip = bool(re.search(r'deprecated|retired', l, re.I)); continue
+        if skip or not l.startswith('|') or set(l.strip()) <= set('|-: '): continue
+        cells = [c.strip() for c in l.strip().strip('|').split('|')]
+        for k in cols:
+            if k < len(cells):
+                for m in abbr.finditer(re.sub(r'`[^`]*`', '', cells[k])): found.add(m.group(0).rstrip('s') if m.group(0).endswith('s') and len(m.group(0)) > 2 else m.group(0))
+    return found
+gdir = os.path.dirname(termfile) if termfile else ''
+keep_words |= table_abbrevs(termfile, [0, 2])
+keep_words |= table_abbrevs(os.path.join(gdir, 'Wiom-System-Terminology.md') if gdir else '', [0, 1])
+keep_words |= table_abbrevs(termf, [0])
+keep_words |= {w + 's' for w in list(keep_words)}
 def mermaid_visible(l, kind):
     # Only text a reader sees. Ids of participants, nodes and states are never shown, so they're skipped.
     m = re.match(r'\s*(?:participant|actor)\s+\S+\s+as\s+(.*)', l)
@@ -170,7 +188,7 @@ def abbrev_lines(f):
 for f in files + ([register] if os.path.exists(register) else []):
     for i, l in abbrev_lines(f):
         for m in abbr.finditer(keep_phrases.sub(' ', l)):
-            if m.group(0) not in keep_words and m.group(0) not in all_states: out('ABBREV', f, i, m.group(0))
+            if m.group(0) not in keep_words and m.group(0) not in all_states: out('ABBREV', f, i, f'{m.group(0)}: no terminology file defines it (define it in the folder terminology file, or spell it out)')
 
 # ---------- IDENT: code identifiers live once, in the terminology file
 labels_ok = {'UNKNOWN', 'inferred', 'code default', 'prod config'}
@@ -289,6 +307,64 @@ for f in files:
                 elif sev[iid] != 'Critical': out('HAZARD', f, i, f'{iid} is {sev[iid]} in the register; only Critical issues belong in the folder')
             elif iid not in sibling_sev: out('HAZARD', f, i, f'{iid} is not in any sibling folder\'s issues register')
             elif sibling_sev[iid] != 'Critical': out('HAZARD', f, i, f'{iid} is {sibling_sev[iid]} in its folder\'s register; only Critical issues belong in a folder')
+
+# ---------- INVENTORY: every interface inventory row ends as an action row or "not design-level: <reason>"
+# Rows are `### Interface: …` sections (or bold row titles) each with an "Ends as:" line, or table rows with an
+# "Ends as" column. Every "Ends as" value is checked; a section with no "Ends as" line is reported.
+invdir = os.path.join(folder, '_maintainer', 'interfaces')
+def check_ends(inv, i, v, act_txt):
+    v = v.strip().strip('`* ')
+    if re.fullmatch(r'\(.*\)|[-–—]*|tbd|todo', v, re.I): v = ''   # placeholders left for the author
+    if not v:
+        if not partial: out('INVENTORY', inv, i, 'row not ended: write "action: <Interface: action>" or "not design-level: <reason>"')
+    elif v.lower().startswith('not design-level'):
+        if len(v.split(':', 1)[-1].strip()) < 3: out('INVENTORY', inv, i, 'give the reason after "not design-level:"')
+    elif v.lower().startswith('action:'):
+        if partial: return   # 01-actions.md may not exist yet
+        for ref in re.split(r';\s*action:\s*', v.split(':', 1)[1]):
+            ref = ref.strip().strip('`')
+            if ref and ref not in act_txt: out('INVENTORY', inv, i, f'"{ref}" is not in 01-actions.md')
+    else:
+        out('INVENTORY', inv, i, 'Ends as must start "action:" or "not design-level:"')
+if not os.path.isdir(invdir):
+    out('INVENTORY', folder, 0, 'no _maintainer/interfaces/: this folder has no closed interface inventory yet (SKILL.md step 3b)', err=False)
+else:
+    act_txt = open(actions, encoding='utf-8').read() if os.path.exists(actions) else ''
+    ends_re = re.compile(r'^\s*[-*]*\s*\**Ends as:?\**:?\s*(.*)$')
+    for inv in sorted(glob.glob(os.path.join(invdir, '*.md'))):
+        hdr = None; sec = None; sec_line = 0; sec_ended = True; in_rows = True
+        lines = open(inv, encoding='utf-8').read().split('\n')
+        for i, l in enumerate(lines + ['## end'], 1):
+            if l.startswith('## '):
+                in_rows = not re.match(r'## (Not this workflow|Not read|Unreachable|Experiment|Remote)', l, re.I)
+            if l.startswith('### ') or l.startswith('## '):
+                if sec and not sec_ended and not partial: out('INVENTORY', inv, sec_line, f'"{sec[:60]}" has no "Ends as" line')
+                sec = l[4:].strip() if (l.startswith('### ') and in_rows) else None; sec_line = i; sec_ended = False
+                hdr = None; continue
+            m2 = re.match(r'^\|\s*\**Ends as\**\s*\|(.*?)\|\s*$', l)
+            if m2 and in_rows:   # two-column table: | Ends as | value |
+                sec_ended = True; check_ends(inv, i, m2.group(1), act_txt); continue
+            if l.startswith('|'):
+                cells = [c.strip() for c in l.strip().strip('|').split('|')]
+                if hdr is None: hdr = [c.lower() for c in cells]; continue
+                if set(l.strip()) <= set('|-: ') or 'ends as' not in hdr: continue
+                k = hdr.index('ends as'); check_ends(inv, i, cells[k] if len(cells) > k else '', act_txt); continue
+            hdr = None
+            m = ends_re.match(l) or re.search(r'Ends as\**\s*:\s*\**([^|`]*)', l)
+            if m and in_rows:
+                sec_ended = True; check_ends(inv, i, m.group(1), act_txt)
+
+# ---------- ONEHOME: a rupee figure in the core must also be in the file that is its home (the core states no fact first)
+if os.path.exists(core):
+    others = ' '.join(open(f, encoding='utf-8').read() for f in files if f != core)
+    others = re.sub(r'\s+', '', others)
+    sec = ''
+    for i, l in prose_lines(core):
+        if l.startswith('## '): sec = l
+        if sec.startswith('## 8.'): continue   # hand-offs describe another workflow's side; their home is here
+        for m in re.finditer(r'₹\s?[\d,]+(?:\.\d+)?', l):
+            amt = re.sub(r'\s+', '', m.group(0)).rstrip(',')
+            if amt not in others: out('ONEHOME', core, i, f'{amt} is in the core but in no step, actions, lifecycles or terminology file: state it in its home first')
 
 # ---------- DUPLICATE: the same sentence (12+ words) in two files
 seen = {}

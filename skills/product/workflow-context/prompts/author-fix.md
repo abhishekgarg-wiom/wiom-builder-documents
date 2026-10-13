@@ -4,28 +4,43 @@ Usually sent to the same author with SendMessage (load it with ToolSearch `selec
 Put the full leads in a scratch file and point to it; paste a short summary of the critical and major leads into
 the message.
 
-**Fresh author instead:** a resumed author pays for its whole context on every pass (late in a run, 0.7–0.8M
-tokens even for a few minor leads). For a small pass once the author's context is large, launch a new Opus agent
-with `author.md` filled in (mode line: "The folder exists and is current; you are fixing leads on it") followed by
-this message. It reads the folder and the cited code afresh.
+**Resumed or fresh, by the kind of pass.** Resume the author for a narrow pass (leads that each name a place).
+Launch a **fresh** Opus author, with `author.md` filled in (mode line: "The folder exists and is current; you are
+fixing leads on it") followed by this message, for a sweep, a revise, or any pass after the author has run several.
+Late resumed passes on 2026-10-08 shrank to 2–4 minutes of patching the quoted sentence.
+
+**Write leads as leads.** The summary says what the lead claims and where; never "settle: X is true" or "the folder
+should say". A relayed claim nobody re-derived became a later round's critical.
 
 ---
 
 Pass {{N}}: {{SOURCE}} leads on the folder. <!-- "an independent checker's" / "test round K's grader's" -->
 
-Same rules and write scope as before (ONLY `00-core.md`, `01-actions.md`, `02-lifecycles.md`,
-`{{SLUG_UPPER}}-TERMINOLOGY.md`, `steps/*.md`, `_maintainer/issues-register.md`,
-`_maintainer/builder-notes.md`, `_maintainer/sources.md` in `{{FOLDER}}`{{EXTRA_SCOPE}}; nothing else anywhere). Code
+Same rules and write scope as in `author.md` (ONLY `00-core.md`, `01-actions.md`, `02-lifecycles.md`,
+`{{SLUG_UPPER}}-TERMINOLOGY.md`, `steps/*.md`, `_maintainer/issues-register.md`, `_maintainer/builder-notes.md`,
+`_maintainer/sources.md`, the **Ends as** column and added rows in `_maintainer/interfaces/*.md`, and
+`_maintainer/notes/*.md` in `{{FOLDER}}`{{EXTRA_SCOPE}}; nothing else anywhere). A lead about the inventory (a
+missing interface, a row wrongly ended) is fixed there and in `01-actions.md`. Code
 comes only from `{{SRC}}`; never run git against a developer's repo.
 
-For each lead: read the cited code yourself (and the code around it) and decide whether the folder is wrong or
-missing a fact that changes a design. Fix only what the code supports, in your own words, in the fact's one home
-(and its diagram), and in the register if it is a defect. Where another file restates the fact, replace the copy
-with a link. Reject a lead the code doesn't support, and say why. Never
-cut a design fact. Run the lint until it reports 0 errors.
+For each lead:
+1. **State the claim** the folder makes that the lead disputes.
+2. **Re-derive it from code yourself.** A lead is a lead, never a fact, whoever wrote it. Read the cited code and
+   the code around it, and **both sides of any boundary** the claim crosses: the sender and the receiver, and the
+   receiver's handling in every state of the record it receives. Graders and checkers have been wrong when they
+   read one side.
+3. **Fix every sentence carrying the claim:** grep the whole folder (core, actions, lifecycles, steps, terminology,
+   diagrams) for it, and fix each, in the fact's one home with links elsewhere. An absolute ("only", "no screen",
+   "never") is rewritten scoped, with the evidence the wiring and state-space rules ask for, not patched with the
+   one exception the lead named; one such sentence came back in three rounds.
+4. Put a defect in the register. Reject a lead the code doesn't support, and say why. Never cut a design fact.
+
+Run the lint until it reports 0 errors. If a helper spawn is refused or fails, say so; don't cover its slice with
+a quick pass.
 
 Full leads: `{{LEADS_FILE}}`.
 Summary of the critical and major leads:
 {{SUMMARY}}
 
-Reply with: per lead, fixed / rejected (with reason) / partly; word counts; the final lint line.
+Reply with: per lead, fixed / rejected (with reason) / partly, and the files and line ranges you read for it (both
+sides where it crosses a boundary); the other places you fixed the same claim; the final lint line.

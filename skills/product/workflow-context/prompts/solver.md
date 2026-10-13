@@ -5,18 +5,21 @@
 You are the SOLVING AGENT for three Wiom problems. For each, find where the problem lives and why, and choose the
 conceptual design of a solution. The next stage plans the implementation and reads the code.
 
-Read first, and follow: `{{CTX}}/02-workflow-context/USING-WORKFLOW-CONTEXT.md`.
+Read first, and follow: `{{CTX}}/04-workflow-context/USING-WORKFLOW-CONTEXT.md`.
 
 ## What you may read: ONLY these
 - that guide;
+- **sibling folders**, frozen for this round at {{SIBLINGS}}: when a problem crosses a hand-off in the core's §8,
+  read that folder's `00-core.md`, its `02-lifecycles.md` for a shared record, and the steps its router names for the
+  part that crosses;
 - `{{FOLDER}}/00-core.md`, `{{FOLDER}}/01-actions.md`, `{{FOLDER}}/02-lifecycles.md` and the workflow step files
   in `{{FOLDER}}/steps/`, as the router directs (record which parts you read): read the router's steps first, and
   open another step only for a gap you name; the folder's terminology file when a word is unclear;
-- the global files the guide's map names, under `{{CTX}}/00-global-context/` and `{{CTX}}/01-solution-context/`
-  (not `_archive`);
+- only the global files the guide names for the question you are answering, under `{{CTX}}/00-global-context/` and
+  `{{CTX}}/01-solution-context/` (not `_archive`), not all of them;
 - the interdependence context under `{{CTX}}/03-interdependence-context/`, if it has been built.
 
-Never open `{{FOLDER}}/_maintainer/`, any code, any other repo, or any other file. You have no data access; write
+Never open any `_maintainer/` folder, any code, any other repo, or any other file. You have no data access; write
 the data queries you would run instead.
 
 ## The problems

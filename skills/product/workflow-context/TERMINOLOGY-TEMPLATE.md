@@ -1,6 +1,6 @@
 # Workflow terminology file: template
 
-Each workflow folder has one terminology file, `context/02-workflow-context/<slug>/<SLUG>-TERMINOLOGY.md`, where
+Each workflow folder has one terminology file, `context/04-workflow-context/<slug>/<SLUG>-TERMINOLOGY.md`, where
 `<SLUG>` is the folder's slug in capitals (`netbox-recovery` → `NETBOX-RECOVERY-TERMINOLOGY.md`). It holds the
 words only this workflow uses, so the core and the steps can use plain names and never repeat a definition.
 
@@ -13,6 +13,10 @@ the code identifier behind it.
 - The folder's own words (workflow step, design hazard, lever…). `WRITING-RULES.md` defines them.
 - States. They keep their exact code values and live in `02-lifecycles.md`.
 - Anything that needs more than one line. It belongs in the core or a step.
+
+**Owner-ruled terms:** give each term the owner has ruled on for this workflow its row in §1–3, with "never for: …"
+in the Meaning where it is easy to misuse (extra internet days, never for service-failure compensation). Check every
+use before you reply.
 
 The author writes it with the folder and keeps it in step: a word the folder uses that isn't in a global file
 must be here. The solving agent reads it only when a word is unclear.

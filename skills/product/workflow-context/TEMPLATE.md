@@ -5,7 +5,7 @@
 [02-lifecycles.md](#02-lifecyclesmd) · [Workflow steps](#workflow-steps) · [Diagrams](#diagrams) ·
 [Terminology file](#terminology-file) · [_maintainer](#_maintainer) · [Checklist](#checklist)
 
-Read `WRITING-RULES.md` before you write a word. It sets the plain-writing, no-abbreviation and state rules, the
+Read `WRITING-RULES.md` before you write a word. It sets the plain-writing, abbreviation and state rules, the
 reference formats, folder terms, labels, switch states and set phrasings every folder uses.
 
 ## Purpose
@@ -19,7 +19,7 @@ actor sees, which records change state, and what rules and money drive the outco
 The folder must let the agent answer four questions for any problem in the workflow: **Q1** where does it live,
 **Q2** why does it happen, **Q4** what else moves if I change it, **Q10** is this the right place to intervene.
 Their full wording, with the other six questions and where each is answered, has one home:
-`context/02-workflow-context/USING-WORKFLOW-CONTEXT.md`. Each section below is tagged with the questions it
+`context/04-workflow-context/USING-WORKFLOW-CONTEXT.md`. Each section below is tagged with the questions it
 serves.
 
 ## What goes in
@@ -32,14 +32,17 @@ detail. Actions, lifecycles and steps link to each other instead of copying.
 
 | Put in the folder | Its home | Leave out |
 |---|---|---|
-| Actors, their interfaces, what they gain or lose | Core §2 | Layouts, copy, navigation |
+| Actors, their interfaces, what they gain or lose | Core §2 | Layouts, navigation, wording (except **(1)** a message that says what the system did or will do) |
 | What each actor can do on each interface, when, what it triggers, what they see next | `01-actions.md` | Push mechanics, links, routing |
 | Each stored status field: its states, transitions, triggers, conditions and knock-on moves | `02-lifecycles.md` | Field and table names other than the states themselves |
 | Systems and what passes between them | Core §3 diagram | API and event names |
-| Workflow steps and **business branches** | Core §4 diagram; steps | Exceptions, abuse, half-done states, failure handling, races |
+| Workflow steps and **business branches** | Core §4 diagram; steps | Exceptions, abuse, half-done states; failure handling (except **(2)** what each actor is told on failure, and who holds the case after); races (except **(3)** one that drops or corrupts a record) |
 | Rules, timers, money with its source; levers | Steps | How a rule is coded; effort, cost |
 | Design hazards (trust or permission gaps, money paid wrongly or twice, corrupted records) | Steps | All other defects (`_maintainer/issues-register.md`) |
 | Unknowns that change a design | Core §9; steps | Production values, frequencies |
+
+This table is the one home of the inclusion test and its three exceptions **(1)–(3)**; other files point here. A
+failure screen's message once parked as "failure handling" was a test's critical lead.
 
 **Sources:** code and config at pinned commits, from snapshots of deployed branches. Never specs, operating specs, product requirement
 documents or docs in repos. If code doesn't settle a fact, write `UNKNOWN`. **Never invent a state:** a state is a value the
@@ -48,7 +51,7 @@ code stores in a status field (`WRITING-RULES.md`, "States").
 ## Layout
 
 ```
-context/02-workflow-context/<slug>/
+context/04-workflow-context/<slug>/
   00-core.md             always read: actors, systems map, journey, problem router, entity index
   01-actions.md          front-end view: per actor, what they do on which interface and what it triggers
   02-lifecycles.md       back-end view: per entity, each stored status field's states and transitions
@@ -58,6 +61,8 @@ context/02-workflow-context/<slug>/
     issues-register.md   every known defect with severity (Critical/High/Medium/Low), for implementation
     builder-notes.md     detail that changes no design, for implementation
     sources.md           each claim, state, transition and diagram message → repo/path:line
+    interfaces/          the closed interface inventory: one file per interface, a pointer row per screen
+    notes/               helpers' pointer notes, if the author used helpers
     provenance.md        refs read, runs, test record (orchestrator only)
 ```
 
@@ -119,7 +124,11 @@ Header as the core. One `## <Actor>` section per actor, in core §2's order. Eac
    - **Triggers:** the transitions it causes (`Lifecycle: FROM → TO`), or "no state change" and what it does
      instead (a call, a message).
    - **What the actor sees next / where that differs:** information flow at the moments that matter, including
-     what they are never told. *(Q1, Q2)*
+     what they are never told, and every message that says what the system did or will do, with whether it does.
+     *(Q1, Q2)*
+
+   Every row of the interface inventory (`_maintainer/interfaces/`) ends as one of these action rows or as "not
+   design-level: <reason>"; the lint checks it.
 
 ## 02-lifecycles.md
 
@@ -197,7 +206,13 @@ in `02-lifecycles.md`, under their exact code values.
   (RESTORE); it must be unique across folders. Critical entries are the source of the steps' design hazards.
 - **`builder-notes.md`:** detail that changes no design, for implementation.
 - **`sources.md`:** each claim, state value, transition and diagram message → `repo/path:line`, grouped by file.
-  Each lifecycle names the status field's definition.
+  Each lifecycle names the status field's definition. Each trigger and guard names its live sender or caller and
+  its reader. Each "always", "never" or "only" claim about a handler has its handler × state table.
+- **`interfaces/<interface>.md`:** the closed interface inventory, one file per interface, written by interface
+  readers as pointer rows (columns: `prompts/interface-reader.md`). The author fills **Ends as** with `action: <Interface: action>` (exactly as in `01-actions.md`) or `not
+  design-level: <reason>`.
+- **`notes/<flow>.md`:** a helper's pointer notes, if the author used helpers: `path:line` per fact, no
+  conclusions.
 - **`provenance.md`:** only the orchestrator writes it. One section per run: date and mode; the inventory slugs the
   folder covers; the code refs read (repo, branch, sha, and why that branch where the owner chose it); the agents and their passes; the checker's and each test round's lead counts and result;
   the orchestrator's spot-checks; proposed terms and questions for the owner; tokens used.
@@ -208,6 +223,10 @@ Run `scripts/lint-folder.sh <folder>`. It must report 0 errors. Then by hand:
 - [ ] Every state is a value the code stores; every value of each field is listed; no reason, flag or derived
       condition is drawn as a state.
 - [ ] Every action names when it is offered and what it triggers; every transition names its trigger.
+- [ ] Every interface inventory row is ended (the lint checks); every message that says what the system did is
+      checked against the server.
+- [ ] Every trigger and guard has a live sender and a reader; every "always", "never", "only" and "no screen" claim
+      holds in every state, or is scoped.
 - [ ] Each step has a sequence diagram; the core has the systems map and the journey with every branch.
 - [ ] The router covers the symptoms people report, every actor section, every lifecycle and every step file.
 - [ ] Every design hazard is Critical in the register; no other defect is in the folder.
