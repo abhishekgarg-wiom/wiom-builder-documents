@@ -1,7 +1,7 @@
 # Test rubric: can a solving agent design a solution from this folder?
 
 We test a folder the way an agent will use it: to choose the **conceptual design** of a solution to a problem. The
-folder must carry **Q1, Q2, Q4 and Q10** (worded in `context/02-workflow-context/USING-WORKFLOW-CONTEXT.md`, their
+folder must carry **Q1, Q2, Q4 and Q10** (worded in `context/04-workflow-context/USING-WORKFLOW-CONTEXT.md`, their
 one home); the agent answers its other questions from other sources. Each round has three problems. This file is
 the one home of the lead severities and the pass and stop rules.
 

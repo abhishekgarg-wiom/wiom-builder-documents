@@ -1,17 +1,17 @@
 ---
 name: workflow-context
-description: Build, refresh, restructure or test a Wiom workflow context folder (context/02-workflow-context/<slug>/) — a code-checked, design-level model of one end-to-end workflow (actors, systems map, journey with business branches, problem router, a front-end view of each actor's actions, a back-end view of each entity's state lifecycles using exact code states, a sequence diagram per workflow step, rules, money, design hazards, hand-offs to other workflows) that lets an AI agent choose the conceptual design of a solution to a problem statement. Use when asked to document how a workflow works today for a solving agent, write or update workflow context, check a workflow folder against code, test whether it is enough, or add the next workflow from the Workflow Inventory.
+description: Build, refresh, restructure or test a Wiom workflow context folder (context/04-workflow-context/<slug>/) — a code-checked, design-level model of one end-to-end workflow (actors, systems map, journey with business branches, problem router, a front-end view of each actor's actions, a back-end view of each entity's state lifecycles using exact code states, a sequence diagram per workflow step, rules, money, design hazards, hand-offs to other workflows) that lets an AI agent choose the conceptual design of a solution to a problem statement. Use when asked to document how a workflow works today for a solving agent, write or update workflow context, check a workflow folder against code, test whether it is enough, or add the next workflow from the Workflow Inventory.
 ---
 
 # Workflow context folders
 
 A workflow context folder tells an AI agent how one workflow works today, why it behaves as it does, and where it
 can change. The agent has a problem statement and uses the folder to choose the **conceptual design** of a
-solution; the next stage reads the code for detail. Folders live in `context/02-workflow-context/<slug>/`. The
+solution; the next stage reads the code for detail. Folders live in `context/04-workflow-context/<slug>/`. The
 first is `netbox-recovery/`; look at it to see a finished folder.
 
 **The standard is four questions** (Q1 where it lives, Q2 why it happens, Q4 what else moves, Q10 the right place
-to intervene), worded in `context/02-workflow-context/USING-WORKFLOW-CONTEXT.md`. Every part of a folder serves
+to intervene), worded in `context/04-workflow-context/USING-WORKFLOW-CONTEXT.md`. Every part of a folder serves
 them; every test scores against them.
 
 **Contents:** [Files](#files) · [How it runs](#how-it-runs) · [Procedure](#procedure) ·
@@ -31,7 +31,7 @@ them; every test scores against them.
 | `scripts/snapshot.sh` | Read-only copies of repos at their deployed refs; fails loudly on a bad path, ref or empty copy |
 | `scripts/interfaces.py` | Lists candidate interfaces (screens, sheets, dialogs, label files, experiment assignment, Wiom Hub pages, server presenters) holding the workflow's seed terms |
 | `scripts/lint-folder.sh` | Mechanical checks (its header lists every tag and the conventions it relies on); `--partial` while files are still missing |
-| `context/02-workflow-context/USING-WORKFLOW-CONTEXT.md` | The solving agent's guide; the one home of the ten questions |
+| `context/04-workflow-context/USING-WORKFLOW-CONTEXT.md` | The solving agent's guide; the one home of the ten questions |
 | `context/03-interdependence-context/README.md` | Placeholder: how workflows connect. Not built yet. |
 | `_archive/` | Superseded specs, plans and the old generator. History only; nothing here uses them. |
 
@@ -111,7 +111,7 @@ the mode (see [Modes](#modes)): **generate** if no folder exists, **restructure*
    branches; the production split goes to the core's unknowns.
 7. **Pick the issue id prefix:** the workflow's acronym in the System Terminology file (NBREC), or else a short word
    in capitals that names it (RESTORE, INSTALL). It must differ from every other folder's prefix (`grep -h '^### ISS-'
-   context/02-workflow-context/*/_maintainer/issues-register.md`).
+   context/04-workflow-context/*/_maintainer/issues-register.md`).
 
 ### 3. Snapshot the code
 ```bash
@@ -165,7 +165,7 @@ Each round K:
    `<scratch>/rounds/rK-new.md`, from a mix you write by `RUBRIC.md`'s "Problem mix" rule; append them to the problems
    file, numbered so the file has P1–P3, and to `<scratch>/prior-problems.txt` so none repeats.
    **Siblings:** extract each sibling folder at the round's commit to scratch (`git -C <repo> archive <sha>
-   context/02-workflow-context/<sibling> | tar -x -C <scratch>/siblings-rK`) and give that path and sha as
+   context/04-workflow-context/<sibling> | tar -x -C <scratch>/siblings-rK`) and give that path and sha as
    `{{SIBLINGS}}` to the solver and the grader.
 2. **Solver** answers all three in `<scratch>/rounds/rK-answers.md`.
 3. **Grader** scores them in `<scratch>/rounds/rK-grade.md` and writes leads.
@@ -178,7 +178,7 @@ then a fresh author in revise mode limited to the new rows, a checker pass on th
 ### 8. Record and register
 - **`_maintainer/provenance.md`:** the fields in `TEMPLATE.md` ("_maintainer"). Only you write it. Include proposed
   terms and the owner's answers.
-- **`context/context-index.md`:** a "Start here" row and a row in the `02-workflow-context/` table.
+- **`context/context-index.md`:** a "Start here" row and a row in the `04-workflow-context/` table.
 - **`v1/context/registry.json`:** the next free `S` id, pointing at the folder's `00-core.md`.
 - **`v1/context/INDEX.md`:** list the folder in the "Existing workflow" row.
 - **`context/_maintainer/NEXT-STEPS.md`:** log open items (production checks, owner decisions, terminology updates).
@@ -196,7 +196,7 @@ Every path is absolute. `<skill>` is this folder; `<scratch>` is the run's scrat
 |---|---|
 | `{{SKILL}}` | `<repo>/skills/product/workflow-context` |
 | `{{CTX}}` | `<repo>/context` |
-| `{{FOLDER}}` | `<repo>/context/02-workflow-context/<slug>` |
+| `{{FOLDER}}` | `<repo>/context/04-workflow-context/<slug>` |
 | `{{SLUG}}`, `{{SLUG_UPPER}}` | the slug, and the slug in capitals (`RESTORE-FLOW`) |
 | `{{ONE_LINE_DESCRIPTION}}` | your canonical-terms description from step 2 |
 | `{{SRC}}`, `{{SHAS}}` | `<scratch>/src`, and the `name sha ref` lines snapshot printed |

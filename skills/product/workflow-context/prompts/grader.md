@@ -7,7 +7,7 @@ and propose no replacement wording.
 
 ## Inputs
 - Rubric (read it fully: roles, attribution and what counts as out of scope, severity, pass):
-  `{{SKILL}}/RUBRIC.md`. The questions are worded in `{{CTX}}/02-workflow-context/USING-WORKFLOW-CONTEXT.md`.
+  `{{SKILL}}/RUBRIC.md`. The questions are worded in `{{CTX}}/04-workflow-context/USING-WORKFLOW-CONTEXT.md`.
 - The folder the solver could read: `{{FOLDER}}` (`00-core.md`, `01-actions.md`, `02-lifecycles.md`, the
   terminology file, `steps/`; NOT `_maintainer/`), and the sibling folders frozen at {{SIBLINGS}}.
 - The problems: `{{PROBLEMS_FILE}}`.

@@ -9,7 +9,7 @@ something fails, who holds the case after, and races that drop or corrupt a reco
 
 | Source | What it tells you |
 |---|---|
-| `context/02-workflow-context/<workflow>/` | How one workflow works today: actors and the apps and screens they use, systems, the journey and its branches, what each actor sees, each record's states, rules, money, design hazards, unknowns |
+| `context/04-workflow-context/<workflow>/` | How one workflow works today: actors and the apps and screens they use, systems, the journey and its branches, what each actor sees, each record's states, rules, money, design hazards, unknowns |
 | `context/00-*` and `context/01-*` | What Wiom is, hard limits, settled positions, principles, personas, terms, systems thinking, evidence rules. Read only what the table below names. |
 | Interdependence context | How workflows connect. **Not built yet.** Until it exists, use the folder's hand-offs table (core §8) and say the effects across workflows are unchecked. |
 | Data (through the data connector) | What actually happens: volumes, rates, times, live settings |

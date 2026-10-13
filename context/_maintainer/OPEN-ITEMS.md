@@ -67,6 +67,18 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
       Mostly mechanical; one fresh author per folder (or one for the two booking folders), with lint 0 as the check.
       No test round is needed unless the meaning changes alter a design fact.
 
+## OS context (`02-os-context/`, added 2026-10-13)
+
+- [ ] `01-csp-os/Master_Summary.md` links each OS to a sync-audit report (`os-01-asset-custody/…`) that is not in the
+      repository; add the reports or drop the links.
+- [ ] `Master_Summary.md` covers 13 CSP OSs; the folder has 12 OS documents. The Capability Intervention OS document is
+      missing.
+- [ ] The workflow-context skill doesn't yet compare a folder's code facts with the OS rules in `02-os-context/`. Add
+      a check (author and checker) that flags each divergence between what the code does and what the owning OS
+      requires, as the context index now asks.
+- [ ] Update `README.md`, `CLAUDE.md` and `context-index.md` together whenever a tier or file is renamed (done
+      2026-10-13 for the 02/04 rename).
+
 ## Other context layers
 
 - [ ] **Interdependence context** (`context/03-interdependence-context/`, placeholder): seeds are I1–I12 in

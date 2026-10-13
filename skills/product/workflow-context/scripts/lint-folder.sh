@@ -2,7 +2,7 @@
 # lint-folder.sh — mechanical checks for a workflow context folder.
 #
 # Usage:  lint-folder.sh [--partial] <folder> [<terminology-file>]
-#   folder: context/02-workflow-context/<slug>   (checks 00-core.md, 01-actions.md, 02-lifecycles.md,
+#   folder: context/04-workflow-context/<slug>   (checks 00-core.md, 01-actions.md, 02-lifecycles.md,
 #           <SLUG>-TERMINOLOGY.md and steps/*.md; ABBREV also checks _maintainer/issues-register.md)
 #   terminology-file: defaults to the first 00-global-context/Wiom-Operational-Terminology.md found above <folder>
 #   --partial: while an author is still writing, don't report the folder's files that don't exist yet.

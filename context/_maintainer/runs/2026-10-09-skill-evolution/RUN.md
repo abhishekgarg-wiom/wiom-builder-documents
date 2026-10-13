@@ -1,5 +1,9 @@
 # Run: diagnose the three-workflow run, evolve the skill, rerun booking and recharge once (2026-10-09)
 
+> **Path note (2026-10-13):** `context/02-workflow-context/` was renamed `context/04-workflow-context/` (and a new
+> `context/02-os-context/` holds the OS specifications). Paths in this run's files are historical; read `02-workflow-context`
+> as `04-workflow-context`.
+
 The ledger for this run and the single source of truth for resuming it. Plan: `PLAN.md` in this folder (a copy of the
 plan the owner approved on 2026-10-09). Skill: `skills/product/workflow-context/`. Previous run:
 `../2026-10-08-three-workflows/`.

@@ -5,7 +5,7 @@
 You are the SOLVING AGENT for three Wiom problems. For each, find where the problem lives and why, and choose the
 conceptual design of a solution. The next stage plans the implementation and reads the code.
 
-Read first, and follow: `{{CTX}}/02-workflow-context/USING-WORKFLOW-CONTEXT.md`.
+Read first, and follow: `{{CTX}}/04-workflow-context/USING-WORKFLOW-CONTEXT.md`.
 
 ## What you may read: ONLY these
 - that guide;

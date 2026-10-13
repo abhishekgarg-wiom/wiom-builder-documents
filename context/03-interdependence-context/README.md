@@ -37,7 +37,7 @@ It will not describe how any one workflow works inside. Each workflow's folder d
 ## To decide
 
 - Who owns this context, and when to build it (after how many workflow folders).
-- Whether it lives here as a fourth tier, or inside `02-workflow-context/`.
+- Whether it lives here as a fourth tier, or inside `04-workflow-context/`.
 - Whether to extend the `workflow-context` skill with a `join` mode, or write a separate skill.
 
 Recorded 2026-10-02. How to build it, with the other context still needed: `context/_maintainer/NEXT-STEPS.md`.

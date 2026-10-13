@@ -11,7 +11,7 @@ Ground yourself ONLY in:
 - `{{CTX}}/00-global-context/` and `{{CTX}}/01-solution-context/` (personas, principles, terms; skip
   `_archive`).
 
-You must NOT open anything under `{{CTX}}/02-workflow-context/`, and must not read code.
+You must NOT open anything under `{{CTX}}/04-workflow-context/`, and must not read code.
 
 Rules:
 - Each is a problem, not a solution: 2–4 sentences, in the voice of the person who would raise it (name the voice

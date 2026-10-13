@@ -23,7 +23,7 @@ The agent gets these from elsewhere, and the folder doesn't repeat them: the glo
 happen, Q4 what else moves if I change it, Q10 is this the right place to intervene. Every section serves at least
 one, and every test scores only these. The solving agent also works through six more (Q3, Q5–Q9) from other
 sources. The full wording of all ten, and where each is answered, has one home:
-`context/02-workflow-context/USING-WORKFLOW-CONTEXT.md`. The numbers keep their original order so earlier work
+`context/04-workflow-context/USING-WORKFLOW-CONTEXT.md`. The numbers keep their original order so earlier work
 stays comparable.
 
 ## 3. What goes in
@@ -59,7 +59,7 @@ per-step issue lists.
 ## 4. Folder layout
 
 ```
-context/02-workflow-context/
+context/04-workflow-context/
   USING-WORKFLOW-CONTEXT.md       how the agent uses any folder; the questions and where to answer each
   <slug>/
     00-core.md                    always read · actors, systems map, journey, problem router, entity index

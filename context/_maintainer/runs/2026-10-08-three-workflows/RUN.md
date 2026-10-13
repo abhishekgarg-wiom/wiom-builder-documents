@@ -1,5 +1,9 @@
 # Run: three workflow context folders (2026-10-08)
 
+> **Path note (2026-10-13):** `context/02-workflow-context/` was renamed `context/04-workflow-context/` (and a new
+> `context/02-os-context/` holds the OS specifications). Paths in this run's files are historical; read `02-workflow-context`
+> as `04-workflow-context`.
+
 The ledger for this run, and the single source of truth for resuming it. Plan:
 `/Users/dmw/.claude/plans/ticklish-stargazing-whale.md` (approved 2026-10-08). Skill:
 `skills/product/workflow-context/SKILL.md`.

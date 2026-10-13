@@ -21,7 +21,7 @@ the forward steps of the archived workflow-context plan.
 | Layer | State |
 |---|---|
 | `00-global-context/`, `01-solution-context/` | Built. Company, tradeoffs, terminology, principles, personas, evidence rules. |
-| `02-workflow-context/` | Four folders, all DRAFT: `netbox-recovery/` (passed 2026-10-06), `service-task-to-resolution/` (passed 2026-10-08), `booking-to-install/` and `recharge-to-isp-renewal/` (stopped without a pass 2026-10-09, every lead fixed). PR #68 holds the three new ones. |
+| `04-workflow-context/` | Four folders, all DRAFT: `netbox-recovery/` (passed 2026-10-06), `service-task-to-resolution/` (passed 2026-10-08), `booking-to-install/` and `recharge-to-isp-renewal/` (stopped without a pass 2026-10-09, every lead fixed). PR #68 holds the three new ones. |
 | `03-interdependence-context/` | Placeholder only. |
 | Data | A data connector exists (the `wiom-analytics` semantic layer, and Metabase), but nothing tells an agent which metrics answer which workflow question. |
 | The solving agent | Not defined. The `wiom-agents` chain (`wiom-rca` → `wiom-objective` → `wiom-solution`) exists, but none of its instructions load workflow context. |
@@ -93,7 +93,7 @@ workflow context. The four folder questions map onto it cleanly:
 
 **How:**
 1. Add a "Workflow context" section to `skills/product/wiom-agents/reference/agents.md`:
-   - the load path from `context/02-workflow-context/USING-WORKFLOW-CONTEXT.md`;
+   - the load path from `context/04-workflow-context/USING-WORKFLOW-CONTEXT.md`;
    - cite file and section for every fact about current behaviour;
    - never rely on, extend or expose a design hazard;
    - never read `_maintainer/` or code at this stage;

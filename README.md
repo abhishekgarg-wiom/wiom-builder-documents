@@ -86,8 +86,17 @@ a real number.
 
 ### `context/` — what an agent must know about Wiom
 
-Three tiers. Read the ones a question touches before answering it. `context/context-index.md`
-is the entry point for routing, load order and precedence.
+Five tiers, each with its own force (owner ruling, 2026-10-13; `context/context-index.md` is the
+entry point for the tier rules, routing, load order and precedence):
+
+| Tier | Binding |
+|---|---|
+| `00-global-context/`, `01-solution-context/` | Decisions and standards. Follow; challenge only on a strategic change. |
+| `02-os-context/` | System governance rules (OS specifications) for CSPs and customers. Follow; challenge only if incoherent or in conflict with operational reality; changes need the owner's approval. |
+| `03-interdependence-context/` | Work in progress. |
+| `04-workflow-context/` | The major customer–CSP workflows as the code runs them. Open to change within the tiers above. |
+
+Files in `02-` to `04-` were compiled by agents and may contain inaccuracies: flag any for review.
 
 **`00-global-context/` — what Wiom is.**
 
@@ -114,12 +123,18 @@ is the entry point for routing, load order and precedence.
 The solution-context files are working drafts. They carry guidance, not architecture: each
 confines its binding rules to a single named section and says so in its preamble.
 
-**`02-workflow-context/` — how one workflow runs in code today.** Load-on-demand; each file is
+**`04-workflow-context/` — how one workflow runs in code today.** Load-on-demand; each file is
 pinned, where recorded, to the commit SHAs it was read at.
 
 | Document | Purpose |
 |---|---|
-| `netbox-recovery` | **DRAFT.** Netbox recovery (NBREC): triggers, the CSP pickup task, Netbox custody, CSP payout and CSP Security Deposit deduction, and the customer SD refund, plus the legacy pickup path. |
+| `netbox-recovery` | **DRAFT.** Netbox recovery (NBREC): triggers, the CSP pickup task, Netbox custody, CSP payout and CSP Security Deposit deduction, and the customer security deposit refund, plus the legacy pickup path. |
+| `service-task-to-resolution` | **DRAFT; passed.** A customer's internet problem from intake to resolution, escalation, platform takeover, a Netbox swap. |
+| `booking-fee-to-address` | **DRAFT; PASSED.** Booking fee paid, the install date, the address, to the connection request; the booking fee refund. |
+| `address-to-install` | **DRAFT; PASSED.** The connection request to the install completing or failing. |
+| `recharge-to-isp-renewal` | **DRAFT; PASSED.** The first plan, every customer recharge, and the CSP's ISP renewal. |
+
+**`02-os-context/`** — the OS specifications: `01-csp-os/` (12 CSP OSs and a doc-versus-code audit), `02-customer-os/` (8 customer OSs). Load the OS that owns the concept.
 
 ### `skills/` — the craft
 

@@ -19,7 +19,7 @@ actor sees, which records change state, and what rules and money drive the outco
 The folder must let the agent answer four questions for any problem in the workflow: **Q1** where does it live,
 **Q2** why does it happen, **Q4** what else moves if I change it, **Q10** is this the right place to intervene.
 Their full wording, with the other six questions and where each is answered, has one home:
-`context/02-workflow-context/USING-WORKFLOW-CONTEXT.md`. Each section below is tagged with the questions it
+`context/04-workflow-context/USING-WORKFLOW-CONTEXT.md`. Each section below is tagged with the questions it
 serves.
 
 ## What goes in
@@ -51,7 +51,7 @@ code stores in a status field (`WRITING-RULES.md`, "States").
 ## Layout
 
 ```
-context/02-workflow-context/<slug>/
+context/04-workflow-context/<slug>/
   00-core.md             always read: actors, systems map, journey, problem router, entity index
   01-actions.md          front-end view: per actor, what they do on which interface and what it triggers
   02-lifecycles.md       back-end view: per entity, each stored status field's states and transitions

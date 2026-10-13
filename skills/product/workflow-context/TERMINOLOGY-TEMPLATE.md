@@ -1,6 +1,6 @@
 # Workflow terminology file: template
 
-Each workflow folder has one terminology file, `context/02-workflow-context/<slug>/<SLUG>-TERMINOLOGY.md`, where
+Each workflow folder has one terminology file, `context/04-workflow-context/<slug>/<SLUG>-TERMINOLOGY.md`, where
 `<SLUG>` is the folder's slug in capitals (`netbox-recovery` → `NETBOX-RECOVERY-TERMINOLOGY.md`). It holds the
 words only this workflow uses, so the core and the steps can use plain names and never repeat a definition.
 

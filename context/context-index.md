@@ -9,7 +9,20 @@ This navigation layer does not replace the precedence rules below or approve dra
 
 **What this set is.** Everything an agent needs to understand Wiom before proposing anything. You also have code and data; these files say what the code and data mean, what is already decided, and what must not be broken.
 
-**If in doubt, load the whole set.** The `00-` and `01-` tiers are small enough to read in one pass. Sampling is what produces confidently wrong answers. Workflow folders in `02-workflow-context/` are the exception: they are loaded only when the question touches that workflow, and then only in part. Read `USING-WORKFLOW-CONTEXT.md`, the folder's `00-core.md`, and the workflow steps its problem router points to.
+## The tiers, and how far each binds
+
+Owner ruling, 2026-10-13. Read this before any other file: it says which files you follow, which you may question, and which you may change.
+
+| Tier | What it holds | How far it binds |
+|---|---|---|
+| `00-global-context/`, `01-solution-context/` | Decisions and standards: the company, the market, settled tradeoffs and vocabulary; how to decide what to build, the principles, the personas, how to read evidence. | **Follow them.** Challenge one only when there is a strategic change. |
+| `02-os-context/` | System governance rules for CSPs (`01-csp-os/`) and customers (`02-customer-os/`): the OS specifications. | **Follow them.** Challenge a rule only if it is logically incoherent or conflicts with operational reality. Any suggestion to change, update, modify or amend a rule needs the owner's approval. |
+| `03-interdependence-context/` | How the workflows connect. | **Work in progress.** Not published; don't rely on it. |
+| `04-workflow-context/` | The major workflows between customers and CSPs, as the code runs them today. | **Open to change** and adaptation to meet customer objectives, as long as the change stays within the governing system rules (`02-os-context/`) and the company and strategic context (`00-`, `01-`). |
+
+**Accuracy warning.** The files in `02-os-context/`, `03-interdependence-context/` and `04-workflow-context/` were compiled by agents and may contain inaccuracies. At every stage of use, flag for review any error of interpretation, unclear prose, divergence from known information, or divergence from code. Don't resolve it silently in either direction: say what you found, where, and what it would change. `02-os-context/01-csp-os/Master_Summary.md` already lists known divergences between the CSP OS documents and the code.
+
+**If in doubt, load the whole of `00-` and `01-`.** They are small enough to read in one pass. Sampling is what produces confidently wrong answers. The other tiers are loaded on demand. For `02-os-context/`, load the OS that owns the concept (the ownership map in `Wiom-System-Terminology` says which). For `04-workflow-context/`, load a folder only when the question touches that workflow, and then only in part: read `USING-WORKFLOW-CONTEXT.md`, the folder's `00-core.md`, and the workflow steps its problem router points to.
 
 Files are referenced by **filename**, never by number alone — numbers get renumbered, and a stale number is a silent error.
 
@@ -27,6 +40,7 @@ Files are referenced by **filename**, never by number alone — numbers get renu
 | Judging whether something is already settled | `02-Wiom-Strategic-Tradeoffs`, plus the settled-questions section of the side file |
 | Writing a strategy or positioning argument | `00-Wiom-Company-Context`, `01-Wiom-Market-Context`, `02-Wiom-Strategic-Tradeoffs` |
 | Getting your bearings on how the system fits together | `03-Wiom-Platform-Overview`, then the side file |
+| Changing how a system behaves, or checking a rule a design must keep | `Wiom-System-Terminology` (its ownership map names the OS), then that OS's file in `02-os-context/`, plus the side file. A change to the rule itself needs the owner's approval. |
 | Working on Netbox recovery — pickup after a connection ends, Netbox custody, the CSP recovery payout or the CSP Security Deposit deduction, the customer security deposit refund | `USING-WORKFLOW-CONTEXT`, then `netbox-recovery/00-core`, then only the workflow steps its problem router points to, **added to** whichever row above fits, and loaded last. The workflow crosses both sides, so a design question loads both side files (`11-Wiom-Customer-OS-Principles-WIP`, `12-Wiom-CSP-OS-Principles-WIP`) and both personas. |
 | Working on a service task — a customer's internet problem raised by app, chat, IVR call or the Wiom CX team, the CSP's or Technician's restore work, escalation and platform takeover, a Netbox swap during a service task | `USING-WORKFLOW-CONTEXT`, then `service-task-to-resolution/00-core`, then only the parts its problem router points to, **added to** whichever row above fits, and loaded last. A design question loads both side files and both personas. |
 | Working on a booking after the booking fee is paid, up to the address and the connection request: booking groups, the install date for groups that pick it first, the address, a cancel and the booking fee refund | `USING-WORKFLOW-CONTEXT`, then `booking-fee-to-address/00-core`, then only the parts its problem router points to, **added to** whichever row above fits, and loaded last. A design question loads both side files and both personas. |
@@ -37,7 +51,7 @@ If no row fits, the question may not need this set at all. Answer it directly.
 
 ## Load order
 
-Terminology first — otherwise everything downstream is mis-said. Then `00-Wiom-Company-Context` for the limits, `02-Wiom-Strategic-Tradeoffs` for what is already settled, then the side-specific pair, then `10-Wiom-Systems-Thinking` last among the `00-` and `01-` files: it is scaffolding over the rest, and its section on limits assumes the company context is already known. `01-Wiom-Market-Context` and `03-Wiom-Platform-Overview` are load-on-demand: the first for positioning questions, the second when you need the shape of the system before reasoning about a part of it. Workflow files are also load-on-demand, and come after the principles they are judged against: a workflow file says what the code does, and the principles say whether that is right.
+Terminology first — otherwise everything downstream is mis-said. Then `00-Wiom-Company-Context` for the limits, `02-Wiom-Strategic-Tradeoffs` for what is already settled, then the side-specific pair, then `10-Wiom-Systems-Thinking` last among the `00-` and `01-` files: it is scaffolding over the rest, and its section on limits assumes the company context is already known. `01-Wiom-Market-Context` and `03-Wiom-Platform-Overview` are load-on-demand: the first for positioning questions, the second when you need the shape of the system before reasoning about a part of it. The OS specifications in `02-os-context/` come next, when the question touches a system: they say how that system must behave. Workflow files come last, also on demand, after the principles and rules they are judged against: a workflow file says what the code does, and the tiers above say whether that is right.
 
 ## When two files disagree
 
@@ -45,19 +59,24 @@ Terminology first — otherwise everything downstream is mis-said. Then `00-Wiom
 2. **Hard limits** — the cash-flow-fit and platform tests in `00-Wiom-Company-Context` section 5, and the structural boundary in its section 7. Crossing one is never a recommendation; it is a question for a person.
 3. **Settled positions** — `02-Wiom-Strategic-Tradeoffs`, plus the settled-questions sections of `11-Wiom-Customer-OS-Principles-WIP` and `12-Wiom-CSP-OS-Principles-WIP`. Reversing one is an escalation with a named trigger, not a proposal.
 4. **Binding sections** — each solution-context file fences its binding rules in one numbered section and says so in its preamble. These govern method within the above.
-5. **Everything else** is a reasoning aid, and is meant to be argued with.
+5. **System governance rules** — the OS specifications in `02-os-context/`. They govern how each system must behave, within 1–4. A design keeps them; changing one needs the owner's approval.
+6. **Everything else** is a reasoning aid, and is meant to be argued with.
 
-**Workflow files sit outside this ladder for policy.** They describe what is implemented, not what should be, so they never settle a question of policy or principle. Rule 1 still applies to them: `Wiom-Operational-Terminology` wins on any word in a workflow file. On what the code does today, a workflow file outranks `03-Wiom-Platform-Overview`, and the code outranks both. Each workflow folder records the commit SHAs it was read at in `_maintainer/provenance.md` (not loaded by agents); code that has moved on since wins. Their labels (**UNKNOWN**, `inferred`, `code default`, `prod config`) mean what `USING-WORKFLOW-CONTEXT.md` says. Workflow folders never say what is fixed: that comes from the tiers above. Do not fill an UNKNOWN from a spec or a default.
+**Workflow files sit outside this ladder for policy.** They describe what is implemented, not what should be, so they never settle a question of policy or principle. Where a workflow file shows the code doing something an OS rule in `02-os-context/` forbids or doesn't provide for, that is a divergence to flag, not a new rule. Rule 1 still applies to them: `Wiom-Operational-Terminology` wins on any word in a workflow file. On what the code does today, a workflow file outranks `03-Wiom-Platform-Overview`, and the code outranks both. Each workflow folder records the commit SHAs it was read at in `_maintainer/provenance.md` (not loaded by agents); code that has moved on since wins. Their labels (**UNKNOWN**, `inferred`, `code default`, `prod config`) mean what `USING-WORKFLOW-CONTEXT.md` says. Workflow folders never say what is fixed: that comes from the tiers above. Do not fill an UNKNOWN from a spec or a default.
 
 **Redesign first; escalate only where no redesign works within the hard limits.** These are sequential, not alternative.
 
-## The three tiers
+## What each tier holds
 
 `00-global-context/` is what is true about Wiom — the company, the market, the settled choices, the vocabulary. It changes rarely.
 
 `01-solution-context/` is how to decide what to build. It carries the thinking tools, the customer- and CSP-side principles, the personas, and how to read evidence.
 
-`02-workflow-context/` is how one end-to-end workflow actually runs in code today, written for an agent choosing the conceptual design of a solution to a problem: actors, systems and interfaces, the journey with its business branches, the information each actor sees, rules, timers and money, design hazards, hand-offs to other workflows, and unknowns. One folder per workflow: `00-core.md` (always read; it has a systems map, a journey diagram and a problem router), `01-actions.md` (the front end: what each actor does on which interface, when, what it triggers, what they see), `02-lifecycles.md` (the back end: each entity's stored status fields, with states as exact code values, and their transitions), `<SLUG>-TERMINOLOGY.md` (that workflow's own words; read when a word is unclear) and `steps/` (one per workflow step, each led by a sequence diagram; read the ones the router points to). Defects below Critical live in the folder's `_maintainer/issues-register.md`, which agents don't load. `USING-WORKFLOW-CONTEXT.md` says how to use them. Made and verified with the `workflow-context` skill (`skills/product/workflow-context/`). A folder goes stale as code ships, so check its **As of** date before relying on it.
+`02-os-context/` is the system governance layer: one specification per OS, each saying what the system owns, its invariants and its rules. `01-csp-os/` holds the CSP-side OSs and `Master_Summary.md` (a doc-versus-code audit of the CSP OS documents); `02-customer-os/` holds the customer-side OSs. The status in each file's title (Locked, First Human Reviewed Draft, Human Verified) is its own; the binding force comes from this index.
+
+`03-interdependence-context/` will say how workflows connect: shared records, hand-offs, where a change in one moves another. It is a placeholder and work in progress.
+
+`04-workflow-context/` is how one end-to-end workflow actually runs in code today, written for an agent choosing the conceptual design of a solution to a problem: actors, systems and interfaces, the journey with its business branches, the information each actor sees, rules, timers and money, design hazards, hand-offs to other workflows, and unknowns. One folder per workflow: `00-core.md` (always read; it has a systems map, a journey diagram and a problem router), `01-actions.md` (the front end: what each actor does on which interface, when, what it triggers, what they see), `02-lifecycles.md` (the back end: each entity's stored status fields, with states as exact code values, and their transitions), `<SLUG>-TERMINOLOGY.md` (that workflow's own words; read when a word is unclear) and `steps/` (one per workflow step, each led by a sequence diagram; read the ones the router points to). Defects below Critical live in the folder's `_maintainer/issues-register.md`, which agents don't load. `USING-WORKFLOW-CONTEXT.md` says how to use them. Made and verified with the `workflow-context` skill (`skills/product/workflow-context/`). A folder goes stale as code ships, so check its **As of** date before relying on it.
 
 In the `00-` tier, unnumbered files are cross-cutting and load first. Workflow folders are unnumbered too; they are named for their workflow and load after everything else. The numbering is deliberately non-contiguous; gaps do not indicate a missing file.
 
@@ -85,7 +104,44 @@ In the `00-` tier, unnumbered files are cross-cutting and load first. Workflow f
 | `14-Customer-Persona` | The two shapes of the customer buying decision, and the order they ask questions in. |
 | `15-Wiom-Evidence-Principles-WIP` | How to read a number before reasoning from it. |
 
-**`02-workflow-context/`**
+**`02-os-context/01-csp-os/`** (CSP side; governance rules, compiled by agents and partly human reviewed)
+
+| File | What it holds |
+|---|---|
+| `Master_Summary` | Doc-versus-code audit of the CSP OS documents: what is documented but not coded, coded but not documented, or both but disagreeing. Read it before relying on a CSP OS rule as a description of today's code. |
+| `Asset_Custody_OS_First_Human_Reviewed_Draft` | Asset Custody OS (v1.11.1 locked, amendments merged): Netbox custody, device orders, returns, swaps, custody loss, asset liability. |
+| `Capacity_Coverage_OS_Final_Locked_Draft` | Capacity Coverage OS (v1.9.1): zones, capacity caps, coverage. |
+| `Compensation_OS_Human_Verified_V1` | Compensation OS (v2.5.1): CSP payouts, Bonus, CSP entitlement, carry fee. |
+| `Connection_Lifecycle_OS_Final_Locked_Draft` | Connection Lifecycle OS (v1.7.1): connection states, activation, pause, deactivation, CSP reassignment. |
+| `Customer_Access_Entitlement_OS_Final_Locked_Draft` | Customer Access Entitlement OS (v1.3.1): customer access, supply obligations. |
+| `Demand_Allocation_OS_Final_Locked_Draft` | Demand & Allocation OS (v1.9.1): allocation, Demand Exposure Band, allocation taper. |
+| `Enforcement_OS_Final_Locked_Draft` | Enforcement & FPV OS (v1.10.1): enforcement posture, restriction, FPV, contest. |
+| `Exit_OS_human_verified_v1` | Exit OS (v1.11.1): CSP exit, exit risk, reentry, settlement on exit. |
+| `Payment_Settlement_OS_First_Human_Reviewed_Draft` | Payment Settlement OS (v3.4.1): wallet, Security Deposit, withdrawal, reconciliation. |
+| `Quality_OS_Final_Locked_Draft` | Quality OS (v1.15.1 with the v1.16.3 amendment): quality state, evaluation cycle, tier band. |
+| `Support_Resolution_OS_Final_Locked_Draft` | Support & Resolution OS (v1.6.1): service tasks, escalation, TAT breach. |
+| `Visibility_OS_Final_Locked_Draft` | Visibility OS (v1.4.1): read models and role-scoped views. |
+
+**`02-os-context/02-customer-os/`** (customer side; governance rules)
+
+| File | What it holds |
+|---|---|
+| `wiom-cust-arr-os-v2.0-locked-20260616` | Customer ARR OS (v2.0, locked 2026-06-16). |
+| `wiom-cust-b2i-os-v5.1-locked-20260701` | Customer B2I OS (v5.1, locked 2026-07-01). |
+| `wiom-cust-closure-os-v3.0-locked-20260622` | Customer Closure OS (v3.0, locked 2026-06-22). |
+| `wiom-cust-continuity-os-v2.0-locked-20260615` | Customer Continuity OS (v2.0, locked 2026-06-15). |
+| `wiom-cust-customer-management-os-v2.1-locked-20260701` | Customer Management OS (v2.1, locked 2026-07-01). |
+| `wiom-cust-recovery-os-v3.0-locked-20260622` | Customer Recovery OS (v3.0, locked 2026-06-22). |
+| `wiom-cust-relationship-state-os-v2.0-locked-20260615` | Customer Relationship State OS (v2.0, locked 2026-06-15). |
+| `wiom-cust-sq-driver-os-v2.0-locked-20260616` | Customer SQ Driver OS (v2.0, locked 2026-06-16). |
+
+**`03-interdependence-context/`** (work in progress)
+
+| File | What it holds |
+|---|---|
+| `README` | Placeholder: what the interdependence context will hold and how it will be built. |
+
+**`04-workflow-context/`** (open to change within the tiers above; compiled by agents)
 
 | File | What it holds |
 |---|---|

@@ -41,7 +41,7 @@ design decision they can act on.
 - read code, or claim behaviour the context doesn't support;
 - commit Wiom to anything: it proposes, people decide.
 
-The ten questions are worded in one place, `context/02-workflow-context/USING-WORKFLOW-CONTEXT.md`. This spec
+The ten questions are worded in one place, `context/04-workflow-context/USING-WORKFLOW-CONTEXT.md`. This spec
 doesn't repeat them.
 
 ## 2. Where it sits
@@ -83,7 +83,7 @@ Section 10 sets out how the solver agent relates to them. That is the main decis
 | Source | What it gives | How to reach it |
 |---|---|---|
 | `context/context-index.md` | Which files answer which kind of question; which workflow folder applies | Always first |
-| `context/02-workflow-context/USING-WORKFLOW-CONTEXT.md` | The load path, the ten questions and where each is answered, what labels mean | Always, before any workflow folder |
+| `context/04-workflow-context/USING-WORKFLOW-CONTEXT.md` | The load path, the ten questions and where each is answered, what labels mean | Always, before any workflow folder |
 | The workflow folder: `00-core.md`, then the router's actor section in `01-actions.md`, lifecycle in `02-lifecycles.md`, and 2–3 `steps/` | How the workflow works today: actors, interfaces, states, transitions, rules, money, design hazards, unknowns | As the guide directs; never `_maintainer/` |
 | The folder's `<SLUG>-TERMINOLOGY.md` | This workflow's own words | Only when a word is unclear |
 | `context/00-global-context/`, `context/01-solution-context/` | Company context, strategic tradeoffs, terminology, principles, personas, systems thinking, evidence rules | Only the files the guide's question table names |
