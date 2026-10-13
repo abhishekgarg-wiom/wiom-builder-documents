@@ -14,7 +14,7 @@ closure; and the customer's internet is, or is not, back.
 | Reopened by the Wiom CX team | Wiom CX team | as above | step 2 |
 | Nothing happens | — | the legacy record stays OPEN or RESOLVED; the service task stays CLOSED | ends |
 
-**Owners of the truth here.** The legacy system owns reopen and close of what the customer sees; Support Resolution
+**Owners of the truth here.** The legacy tickets service owns reopen and close of what the customer sees; Support Resolution
 OS creates a new service task for each reopen and links it; the customer backend owns the compensation message.
 
 ## 2. Flow
@@ -24,7 +24,7 @@ sequenceDiagram
     participant CU as Customer
     participant APP as Customer app
     participant BK as Booking service
-    participant LG as Legacy system
+    participant LG as Legacy tickets service
     participant CB as Customer backend
     participant SR as Support Resolution OS
     participant QO as Quality OS
@@ -50,7 +50,7 @@ sequenceDiagram
         Note over LG: Legacy service record: RESOLVED → OPEN, priority high
         LG->>SR: intake notice, as call centre
         Note over SR: Service task: (new) → INTAKE, a reopen when inside 48 hours of the last resolution
-        LG->>CU: reopened, with the calling code
+        LG->>CU: reopened, with the IVR PIN
     else Wiom CX team reopens in Kapture
         LG->>LG: Legacy service record: CLOSED → OPEN
         LG->>SR: intake notice, as call centre
@@ -64,14 +64,14 @@ Actions:
    legacy record closes after the rating saves.
 3. If the internet is still down, the customer reports it again in chat: the recently-resolved gate offers "same
    issue?", and a yes reopens the legacy record. A message button can also reopen it directly.
-4. The legacy system sends Support Resolution OS an intake notice for every reopen; Support Resolution OS creates a
+4. The legacy tickets service sends Support Resolution OS an intake notice for every reopen; Support Resolution OS creates a
    new service task, linked to the earlier one when inside the reopen window, and step 2 runs again.
 
 Business branches:
 - **CSP resolved, legacy record still OPEN** → no rating link and no "resolved" message; a new chat report finds the
   open record and shows it, so the customer cannot raise a new one ([step 1](01-problem-raised.md)).
 - **Reopen after 48 hours from chat** → refused with a message; the customer must raise a new problem.
-- **Direct reopen button** → sends no source; the legacy system's default source carries the same 48-hour window.
+- **Direct reopen button** → sends no source; the legacy tickets service's default source carries the same 48-hour window.
 - **Customer recharges** → no service record closes: the recharge message in the snapshot closes only pickup and
   cash-collection records (an older message that would close all records of a type has no sender in the snapshot).
 
@@ -90,8 +90,8 @@ Business branches:
   resolution against the resolution buckets (database data) and sends an apology quoting extra internet hours, and
   can issue a coupon. It counts the customer's service-type records in the current plan cycle: one record picks the
   single-record buckets, more than one the repeat buckets, and the count also decides whether another apology coupon
-  is given. Its plan-extension call is commented out, so it adds no days. The legacy system has its own
-  extension path, for a single record in the plan cycle and under 29 days in total; which path runs in prod is
+  is given. Its entitlement-extension call (a plan extension in code) is commented out, so it adds no days. The
+  legacy tickets service has its own entitlement-extension path, for a single record in the plan cycle and under 29 days in total; which path runs in prod is
   UNKNOWN. Either follows the legacy record, not the service task.
 - **Quality.** Each service task, reopens included, gets its own ledger row scored only on its own turnaround flag;
   Quality OS ignores the reopen flag and lineage ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)).
@@ -100,10 +100,10 @@ Business branches:
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| Legacy reopen window | 48 hours (code), chat and internal sources only | Code change, legacy system | Which reopens are allowed |
+| Legacy reopen window | 48 hours (code), chat and internal sources only | Code change, legacy tickets service | Which reopens are allowed |
 | Support Resolution OS reopen window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | Which new tasks are linked as reopens |
 | Resolution buckets | Database data (UNKNOWN) | Data change | Hours promised to the customer |
-| Plan extension | Commented out in the customer backend (removed in code) | Code change | Whether promised days are given |
+| Entitlement-extension call | Commented out in the customer backend (removed in code) | Code change | Whether promised days are given |
 | Rating closes the record | Rule in the customer app | App release | The only customer-driven close |
 
 ## 5. Upstream, downstream and interfaces
@@ -112,7 +112,7 @@ Business branches:
 - **Why it exists** (`inferred`): lets a customer whose problem came back reach the CSP again, and closes the loop
   on what the customer sees.
 - **Depends on it:** step 2 (reopens), Quality OS (ratings, reopen rows).
-- **Systems touched:** customer app, booking service, legacy system, Kapture, customer backend, CSP gateway,
+- **Systems touched:** customer app, booking service, legacy tickets service, Kapture, customer backend, CSP gateway,
   Quality OS, Support Resolution OS, the message orchestrator.
 - **Other workflows:** recharge (closes open records; entitlement extension belongs with customer access, which no
   service-task code calls). Full list: core §8.

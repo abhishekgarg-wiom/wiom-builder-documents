@@ -4,7 +4,7 @@ Workflow step 2 of 7 · Status: DRAFT · As of: 2026-10-08
 
 ## 1. Boundary
 
-**Entry.** The legacy system sends an intake notice for a record in the CSP queue (step 1), or a reopen (step 7);
+**Entry.** The legacy tickets service sends an intake notice for a record in the CSP queue (step 1), or a reopen (step 7);
 or the newer record service sends a title change for a record with no service task.
 
 | Exit | Who acts | Service task (Support Resolution OS) | Next |
@@ -21,7 +21,7 @@ OS names the connection and the CSP; TAS owns the restore task the CSP will see.
 
 ```mermaid
 sequenceDiagram
-    participant LG as Legacy system
+    participant LG as Legacy tickets service
     participant SR as Support Resolution OS
     participant CLO as Connection Lifecycle OS
     participant TAS
@@ -55,7 +55,7 @@ sequenceDiagram
 ```
 
 Actions:
-1. The legacy system posts the record identifier, the customer and the title to Support Resolution OS (no channel,
+1. The legacy tickets service posts the record identifier, the customer and the title to Support Resolution OS (no channel,
    no connection).
 2. Support Resolution OS asks Connection Lifecycle OS for the customer's newest connection, in any state, and takes
    its zone and CSP.
@@ -72,7 +72,7 @@ Business branches:
   platform branch.
 - **Reopen inside the window** → a new task linked to the earlier one; its own deadline; [step 7](07-reopen-and-after.md).
 - **Same record already live** → nothing new.
-- **Duplicate check in the legacy system** → a record the Wiom CX team puts in the CSP queue can be diverted to the
+- **Duplicate check in the legacy tickets service** → a record the Wiom CX team puts in the CSP queue can be diverted to the
   duplicate queue before any intake notice ([02-lifecycles.md](../02-lifecycles.md)); no service task.
 - **Title change with no task** → the newer record service creates one the same way, as call-centre intake.
 
@@ -115,22 +115,22 @@ Business branches:
 - **Feeds it:** step 1 and step 7 (intake notices); the newer record service (title changes).
 - **Why it exists** (`inferred`): to give each problem one owner, class and deadline that quality can score.
 - **Depends on it:** steps 3, 4 and 5; Quality OS (the TAT breach signal).
-- **Systems touched:** legacy system, Support Resolution OS, Connection Lifecycle OS, TAS, CSP notification
-  service, the IVR service (calling codes; the caller that allocates them is UNKNOWN).
+- **Systems touched:** legacy tickets service, Support Resolution OS, Connection Lifecycle OS, TAS, CSP notification
+  service, the IVR service (IVR PINs; the caller that allocates them is UNKNOWN).
 - **Other workflows:** shifting shares the intake (records with shifting titles) and the restore task's family; it
   has no folder. Full list: core §8.
-- **Precedents.** The install task's creation in TAS uses the same candidate pattern, with a member check this
-  module lacks.
+- **Precedents.** TAS creates the install task the same way it creates the restore task, with a member check
+  the restore task lacks.
 
 ## 6. Design hazards
 
 - ISS-SERVICE-02 · Support Resolution OS's intake and every other route accept any caller · must not treat an
-  intake as coming from the legacy system, or add money-moving intake without an identity check.
-- ISS-SERVICE-09 · the legacy system's routes that feed intake take no identity · must not trust a record as the
+  intake as coming from the legacy tickets service, or add money-moving intake without an identity check.
+- ISS-SERVICE-09 · the legacy tickets service's routes that feed intake take no identity · must not trust a record as the
   customer's.
 
 ## 7. Unknowns
 
 - Whether the newer record service also sends intake notices, and the live windows and scheduler setting: [core §9](../00-core.md).
-- Who allocates calling codes for restore tasks in prod: [step 3](03-csp-works-task.md).
+- Who allocates IVR PINs for restore tasks in prod: [step 3](03-csp-works-task.md).
 - How often titles fall through to "other". Settles: Support Resolution OS's logs.

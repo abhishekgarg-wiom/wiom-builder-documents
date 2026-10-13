@@ -16,7 +16,7 @@ As of 2026-10-08. Detail that changes no design, for the implementation stage. C
 - The legacy create route requires mobile and customer name for the CSP task payload; it throws otherwise.
 
 ## Step 2 · Service task created
-- The intake notice carries no channel, no connection, no auth header; the legacy system logs the response code and never retries.
+- The intake notice carries no channel, no connection, no auth header; the legacy tickets service logs the response code and never retries.
 - Cash-collection and pickup records assigned to the CSP queue are also sent to intake; they redirect.
 - `INCOMPLETE_INSTALLATION` / "Improper installation" is not in the title map; installation defects need a problem type sent explicitly.
 - The live-task-per-record guard returns an existing live service task for the same legacy record (2026-09-14 fix comments).
@@ -31,7 +31,7 @@ As of 2026-10-08. Detail that changes no design, for the implementation stage. C
 - The gateway's masked-call route is a 501 stub; the apps call the IVR service directly.
 - The CSP notification service names the take-back push `restore_delegation_overdue`; the Technician is not told.
 - The completed push fans out to every Technician-role user of the CSP.
-- The attention framework has no restore event types; restore cards count only in two generic banners (overdue tasks, unseen updates).
+- The Unified Attention Framework (UAF) has no restore event types; restore cards count only in two generic banners (overdue tasks, unseen updates).
 - TAS's allowed-actions list is display only; the server enforces only the state map. Guards 06 and 07 are defined and never called. Escalate and diagnose skip the state map.
 - Null-role tokens make TAS throw on Resolve (`fromJwtRole(null).name()`).
 
@@ -63,7 +63,7 @@ As of 2026-10-08. Detail that changes no design, for the implementation stage. C
 - Compensation buckets are cached at customer-java start-up; a read route exists with no known caller.
 
 ## Not-states noted
-- Display enums: CSP app and Technician's app `RestoreState` (14 values), `FaultCode` (4), swap `DiagnosisFaultType` (3).
+- Display enums: CSP app and Technician App `RestoreState` (14 values), `FaultCode` (4), swap `DiagnosisFaultType` (3).
 - Conditions: `primary_class`, `secondary_subtype`, `executor_type`, `intake_channel`, `resolution_outcome`, `unresolvable_reason` (10), `verification_method`, `customer_verification_outcome`, `commit_reason`, `within_tat`, `task_family`, `resolved_by_actor_type`, `reason_code`, `latest_attention_type`, legacy `resolution_type`, `assigned_to`, `priority`.
 - Log records with values: `verification_logs` (`cvs_verdict` YES, NO, UNAVAILABLE; method incl. `TELEMETRY_INCONCLUSIVE`, `CVS_SHIFTING`), `escalation_logs`.
 - IVR status fields outside this workflow: partner call log, inbound call log, user-connection call log, outbound call log, campaign, device call log.
@@ -71,7 +71,7 @@ As of 2026-10-08. Detail that changes no design, for the implementation stage. C
 
 ## Moved out in fix pass 1 (2026-10-08): failure handling
 - Customer rating: a failed rating call shows nothing; a failed close after a saved rating shows nothing and the legacy record stays RESOLVED.
-- Technician's app Resolve: the celebration screen shows even when TAS refuses the action (the error is only logged); register ISS-SERVICE-19.
+- Technician App Resolve: the celebration screen shows even when TAS refuses the action (the error is only logged); register ISS-SERVICE-19.
 - A restore task reaches AWAITING_VERIFICATION with the service task still open only when TAS's synchronous system-check call fails (the error is logged and dropped); any escalation below tier 2 then returns it to IN_PROGRESS.
 
 ## Fix pass 3 sweep (2026-10-08): app copy, unreachable labels

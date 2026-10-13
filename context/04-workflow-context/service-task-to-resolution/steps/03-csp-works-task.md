@@ -29,7 +29,7 @@ sequenceDiagram
     participant CU as Customer
     CSP->>APP: open the restore task
     APP->>GW: task detail and timeline
-    GW->>TAS: candidates for the token's CSP
+    GW->>TAS: restore tasks for the token's CSP
     alt send to team, picking self
         CSP->>APP: send to team (self)
         APP->>GW: accept
@@ -45,9 +45,9 @@ sequenceDiagram
     Note over TAS: first response recorded inside TAS only
     opt calls
         CSP->>APP: call the customer
-        APP->>IVR: masked number, if the IVR flag is on and a code exists
+        APP->>IVR: masked number, if the IVR flag is on and an IVR PIN exists
         IVR-->>CU: call
-        CU->>IVR: key in the calling code
+        CU->>IVR: key in the IVR PIN
         IVR-->>TECH: call to the named member, else the CSP owner
     end
     opt urgency timers
@@ -65,9 +65,9 @@ Actions:
    ([01-actions.md](../01-actions.md#csp-owner)).
 2. With a team, they take CSP app: send to team and pick themselves or a member; a solo CSP sees only
    CSP app: Resolved, which accepts and resolves in one tap (step 4).
-3. A named Technician sees the card in the Technician's app and can resolve from there
+3. A named Technician sees the card in the Technician App and can resolve from there
    ([01-actions.md](../01-actions.md#technician)).
-4. The CSP or Technician calls the customer; the customer can call back with the calling code.
+4. The CSP or Technician calls the customer; the customer can call back with the IVR PIN.
 5. TAS's urgency timers and nudges change the card line; nothing else moves.
 
 Business branches:
@@ -84,14 +84,14 @@ Business branches:
   Resolve), but never sends it out, so Support Resolution OS keeps the service task ASSIGNED and its first-response
   timer counts as if nothing happened. Both ends are built (TAS declares the event, Support Resolution OS subscribes,
   stamps it and skips tier 0 on it); only TAS's outbox listener for it is missing.
-- **Urgency.** TAS marks URGENT at the deadline less the urgent buffer and OVERDUE at the deadline plus the grace
-  (both env values, UNKNOWN), and never marks normal again. Nudges at 30 minutes (pending) and 15 minutes (working)
+- **Urgency.** TAS marks URGENT at the deadline less the urgent buffer and OVERDUE at the deadline plus the overdue
+  margin (both env values, UNKNOWN), and never marks normal again. Nudges at 30 minutes (pending) and 15 minutes (working)
   change only the card line. Whether these timers fire in prod is UNKNOWN.
 - **Not live in the apps.** Start work, diagnose, escalate and the customer check exist in TAS but no live app
   sends them. Diagnose is allowed only from IN_PROGRESS (which no live app reaches) and takes a Netbox and one of
   four Netbox fault codes (malfunction, power failure, physical damage, firmware); TAS stores them and emits an event
   nothing consumes. It has no wiring or installation fault and moves nothing in Support Resolution OS.
-- **Calls.** Masked only when the IVR flag is on and a calling code exists; otherwise the direct number.
+- **Calls.** Masked only when the IVR flag is on and an IVR PIN exists; otherwise the direct number.
 - **Money.** None. No per-task payout exists; only the quality verdict, through bonus eligibility, depends on this
   work ([step 4](04-resolve-and-close.md)).
 
@@ -99,10 +99,10 @@ Business branches:
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| Urgent buffer, overdue grace | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, TAS | When the card turns urgent or overdue |
+| Urgent buffer, overdue margin | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, TAS | When the card turns urgent or overdue |
 | Nudges | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, TAS | Card reminders |
 | Restore timer target | Set only in the test environment; prod UNKNOWN | Deploy setting, TAS | Whether urgency timers fire at all |
-| IVR connection flag | Off (prod config) | Deploy setting, IVR service | Whether codes and masked calls work |
+| IVR connection flag | Off (prod config) | Deploy setting, IVR service | Whether IVR PINs and masked calls work |
 | One-tap accept and resolve | Rule in the CSP app | App release | The easiest path is to resolve without a visit |
 | Member check on restore actions | None (rule in TAS) | Code change | Who can act on a named task |
 
@@ -111,7 +111,7 @@ Business branches:
 - **Feeds it:** step 2.
 - **Why it exists** (`inferred`): lets the CSP route the visit inside its team.
 - **Depends on it:** step 4 (the resolver), step 5 (first response), step 6 (the swap entry).
-- **Systems touched:** CSP app, Technician's app, CSP gateway, TAS, CSP notification service, IVR service.
+- **Systems touched:** CSP app, Technician App, CSP gateway, TAS, CSP notification service, IVR service.
 - **Other workflows:** delegation and badges are shared with pickup and install tasks; the Netbox recovery folder's
   step 2 describes the same naming pattern for pickups. Full list: core §8.
 - **Precedents.** The install module checks that the acting Technician is the named one; restore does not.
@@ -126,6 +126,6 @@ Business branches:
 
 ## 7. Unknowns
 
-- Do TAS's urgency timers fire in prod, and with what buffer and grace? Settles: TAS's prod settings.
+- Do TAS's urgency timers fire in prod, and with what urgent buffer and overdue margin? Settles: TAS's prod settings.
 - Does the IVR service receive member-named and take-back events in prod? Settles: the routing registry's data.
-- How many CSPs are in the calling-code cohort? Settles: the IVR service's data.
+- How many CSPs are in the IVR test cohort? Settles: the IVR service's data.

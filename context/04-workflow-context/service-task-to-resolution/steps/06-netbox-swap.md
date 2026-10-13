@@ -23,11 +23,11 @@ the gate, the lock and the service task; the remote router service moves the con
 ```mermaid
 sequenceDiagram
     participant ACT as CSP or Technician
-    participant APP as CSP app or Technician's app
+    participant APP as CSP app or Technician App
     participant SR as Support Resolution OS
     participant AC as Asset Custody OS
     participant RM as Remote router service
-    participant CHK as Connection check service
+    participant CHK as Connection Verification Service
     ACT->>APP: reason, new Netbox, "I have swapped it"
     APP->>SR: gate check, through the CSP gateway
     SR->>SR: saves the diagnosis and "device replaced" first
@@ -114,8 +114,8 @@ Business branches:
 - **Custody.** Moves only at commit: the old Netbox to RETRIEVAL_PENDING (its hand-back clock starts), the new one
   to DEPLOYED. The carry-fee flags on the new Netbox are cleared by hand; its carry-fee state is left as it was. Carry fee
   runs only on IDLE (and CUSTODIED) Netboxes, so it never charges while deployed, but the stale state can keep the
-  Netbox on the CSP's carry-fee summary and, when it next turns IDLE, skips a fresh grace period and resumes where it
-  was.
+  Netbox on the CSP's carry-fee summary and, when it next turns IDLE, skips a fresh idle threshold (the days in IDLE
+  before carry fee starts) and resumes where it was.
 - **Money.** No charge or payout for the swap itself. The old Netbox's hand-back carries the Netbox recovery
   folder's loss and write-off rules if it never reaches the warehouse.
 
@@ -137,8 +137,8 @@ Business branches:
 - **Why it exists** (`inferred`): to replace a faulty Netbox and keep custody right in the same visit.
 - **Depends on it:** step 4 (resolution), the Netbox recovery folder's hand-back of the old Netbox, Quality OS
   (records the connection's new Netbox type).
-- **Systems touched:** CSP app, Technician's app, CSP gateway, Support Resolution OS, Asset Custody OS, the remote
-  router service, the connection check service, TAS, Quality OS.
+- **Systems touched:** CSP app, Technician App, CSP gateway, Support Resolution OS, Asset Custody OS, the remote
+  router service, the Connection Verification Service, TAS, Quality OS.
 - **Other workflows:** netbox-recovery (the old Netbox's hand-back, carry fee), netbox stock (the new Netbox came
   from the CSP's stock). Full list: core §8.
 - **Precedents.** The Netbox recovery folder's custody scan moves custody on a scan; this swap moves it on a ping

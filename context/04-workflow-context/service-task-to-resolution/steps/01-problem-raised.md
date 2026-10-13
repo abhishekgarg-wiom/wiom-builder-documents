@@ -14,9 +14,9 @@ helpline, or the Wiom CX team takes it on a call and logs it in Kapture.
 | Plan expired | Booking service | none; the session is deleted | recharge (other workflow) |
 | An open record found | Booking service | none; the customer is shown the open record | waits on that record (steps 3, 4) |
 | Fixed by self-help, or the session runs out | Customer | none | ends |
-| A helpline call | IVR service, Kapture, legacy system | Legacy service record: (new) → OPEN through the Kapture webhook | step 2 only in the CSP queue |
+| A helpline call | IVR service, Kapture, legacy tickets service | Legacy service record: (new) → OPEN through the Kapture webhook | step 2 only in the CSP queue |
 
-**Owners of the truth here.** The booking service owns the chat session; the legacy system owns the record and
+**Owners of the truth here.** The booking service owns the chat session; the legacy tickets service owns the record and
 mirrors it in Kapture. Support Resolution OS knows nothing until step 2.
 
 ## 2. Flow
@@ -27,7 +27,7 @@ sequenceDiagram
     participant APP as Customer app chat
     participant BK as Booking service
     participant CL as Chat intent classifier
-    participant LG as Legacy system
+    participant LG as Legacy tickets service
     participant PG as Router outage detection
     participant KP as Kapture
     participant SR as Support Resolution OS
@@ -43,8 +43,8 @@ sequenceDiagram
         alt open internet record
             LG-->>BK: record and its turnaround time
             BK->>CU: open-record message; session deleted
-            BK->>LG: calling-code trigger
-            LG->>CU: calling code (if codes are shown) and a contact card
+            BK->>LG: IVR PIN trigger
+            LG->>CU: IVR PIN (if IVR PINs are shown) and a contact card
         else none open
             BK->>LG: record resolved in the last 2 days
             alt resolved within 48 hours
@@ -73,10 +73,10 @@ Actions:
    The booking service asks the chat intent classifier, then runs the plan-active, open-record, recently-resolved
    and ping gates in one request.
 2. On the ping gate the customer gets either the problem choice or the Netbox question, and self-help steps.
-3. The customer takes Customer app chat: create the record. The booking service sends the legacy system a record
+3. The customer takes Customer app chat: create the record. The booking service sends the legacy tickets service a record
    typed by the problem (supply down to the service type, frequent disconnection to the others type), in the CSP
    queue, and deletes the session.
-4. The legacy system writes the record, creates it in Kapture, sends the intake notice to Support Resolution OS,
+4. The legacy tickets service writes the record, creates it in Kapture, sends the intake notice to Support Resolution OS,
    schedules a one-time TAT breach message, and messages the customer.
 
 Business branches:
@@ -87,7 +87,7 @@ Business branches:
 - **Wiom CX team logs it in Kapture** → Kapture: create an internet-problem record, then Kapture: move to the CSP
   queue ([01-actions.md](../01-actions.md#wiom-cx-team)); the intake notice goes out on the move → step 2.
 - **Helpline call** → the IVR service raises a Kapture half-record (through the newer record service) with a title
-  and queue from its per-queue data; the legacy system's Kapture webhook turns it into a legacy record like any
+  and queue from its per-queue data; the legacy tickets service's Kapture webhook turns it into a legacy record like any
   other, and it reaches step 2 only in the CSP queue ([01-actions.md](../01-actions.md#customer)).
 - **Outage hand-off** → none. Router outage detection finds multi-connection outages and sends customers a
   WhatsApp notice, but no gate reads it; a customer inside a known outage still raises a record.
@@ -98,7 +98,7 @@ Business branches:
   raised, or inactive after expiry, and an app at or above the chat version gate.
 - **Gate order.** Plan active, then open record, then recently resolved, then ping, then problem choice. The flow
   stops at the first gate that sends a message.
-- **Open record.** The legacy system returns the newest record that is open, or resolved within 2 days; the gate
+- **Open record.** The legacy tickets service returns the newest record that is open, or resolved within 2 days; the gate
   counts it only for the service or others type and one of two internet subtypes.
 - **Ping.** The Netbox's last ping within the ping recency (10 minutes, prod config). Any error counts as no ping.
 - **Record type.** Supply down is the service type; frequent disconnection is the others type. Both go to the CSP
@@ -118,7 +118,7 @@ Business branches:
 | Ping recency | [clocks](../02-lifecycles.md#measures-and-clocks); ping mode actual in prod, forced to pass in the test environment | Deploy setting, booking service | Which customers get the Netbox question |
 | Chat session life | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, booking service | When an idle flow expires |
 | Gate messages and buttons | Rows in the message orchestrator's workflow table (UNKNOWN in code) | Data change | What the customer is told and offered |
-| Customer turnaround time | 4 or 24 hours (code) | Code change, legacy system | What the customer is promised |
+| Customer turnaround time | 4 or 24 hours (code) | Code change, legacy tickets service | What the customer is promised |
 | Problem to record type | Supply down to the service type; frequent disconnection to the others type (code) | Code change, booking service | Which subtype and deadline the service task gets |
 
 ## 5. Upstream, downstream and interfaces
@@ -128,15 +128,15 @@ Business branches:
   CSP is sent.
 - **Depends on it:** step 2 (the intake notice), step 7 (the same-issue reopen).
 - **Systems touched:** customer app, booking service, chat intent classifier, message orchestrator (renders
-  messages), legacy system, Kapture, router outage detection (ping), IVR service, Support Resolution OS.
+  messages), legacy tickets service, Kapture, router outage detection (ping), IVR service, Support Resolution OS.
 - **Other workflows:** recharge (expired plan); Outage (none today); the Netbox recovery folder's legacy pickup
-  records share the legacy system. Full list: core §8.
+  records share the legacy tickets service. Full list: core §8.
 - **Precedents.** The chat's same-issue reopen and the open-record check are the only duplicate guards on the
   customer side.
 
 ## 6. Design hazards
 
-- ISS-SERVICE-09 · the legacy system's open-record fetch, calling-code trigger, resolve route and Kapture webhook,
+- ISS-SERVICE-09 · the legacy tickets service's open-record fetch, IVR PIN trigger, resolve route and Kapture webhook,
   and the IVR service, take no identity · must not add actions there without an identity check.
 - ISS-SERVICE-10 · the contact card gives the customer the CSP Admin's or owner's real number · must not assume
   numbers stay hidden.

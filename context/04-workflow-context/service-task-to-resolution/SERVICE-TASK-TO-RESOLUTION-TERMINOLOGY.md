@@ -1,6 +1,6 @@
 # Service Task to Resolution: terminology
 
-Status: DRAFT · As of: 2026-10-08 · Read with `../USING-WORKFLOW-CONTEXT.md`
+Status: DRAFT · As of: 2026-10-08 (terms brought to the v0.6 global files on 2026-10-13) · Read with `../USING-WORKFLOW-CONTEXT.md`
 
 The words this workflow uses that the global terminology files don't define. Business and platform words:
 `../../00-global-context/Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md`; they win on any
@@ -26,7 +26,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | task scheduler | Support Resolution OS's scheduler for escalation, hand-off, verification and swap-timeout timers | `AWS_SCHEDULER_ENABLED` |
 | callback scheduler | Support Resolution OS's and Asset Custody OS's second scheduler: the TAT breach timer and the swap timers | `CALLBACK_SCHEDULER_ENABLED` |
 | shadow mode | While on, an unknown title becomes the request class instead of being refused | `DIRECT_RESOLUTION_REGISTRY_SHADOW_MODE` |
-| urgent buffer, overdue grace | Hours before and after the deadline at which TAS marks a restore task urgent or overdue | `URGENT_BUFFER_HOURS`, `OVERDUE_GRACE_HOURS` |
+| urgent buffer, overdue margin | Hours before and after the deadline at which TAS marks a restore task urgent or overdue. Never "grace": not the grace period or the access cut-off delay | `URGENT_BUFFER_HOURS`, `OVERDUE_GRACE_HOURS` |
 | nudges | TAS's 30-minute (still pending) and 15-minute (working) reminders on the card | `PENDING_ACCEPTANCE_NUDGE_30MIN`, `WORKING_NUDGE_15MIN` |
 | deadline warning push | A push to the CSP 30 minutes before the deadline | `restore_sla_warning` |
 | liveness check | Asset Custody OS's check that the connection pinged after a swap (it checks the connection, not the new Netbox) | `VL` (validation layer); `SWAP_VL_FIRST_CHECK_DELAY`, `SWAP_VL_PING_CADENCE`, `SWAP_VL_PING_LOOKBACK` (unused) |
@@ -36,10 +36,10 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | recently-resolved window | How far back the chat looks for a resolved record to offer "same issue?" | `COMPLAINT_RESOLVED_TICKET_WINDOW_HOURS` |
 | ping recency | How recent the Netbox's last ping must be for the chat to skip "is the Netbox on?" | `ping-recency-threshold-minutes`; `ping-mode` |
 | chat version gate | The lowest customer app version that gets the chat problem flow | `VERSION_GATE_INTERNET_COMPLAINT` |
-| customer-facing turnaround time | 4 hours (service type) or 24 hours (others type) shown to the customer and checked once by the legacy system | `tatEndDate_Time_Stamp`; `TICKET_TAT_BREACH_CHECK` |
-| IVR connection flag | Shows calling codes only when on, or for CSPs in a test cohort | `IVR_USER_CONNECTION_ENABLED`; `ivr_csp_cohort` |
+| customer-facing turnaround time | 4 hours (service type) or 24 hours (others type) shown to the customer and checked once by the legacy tickets service | `tatEndDate_Time_Stamp`; `TICKET_TAT_BREACH_CHECK` |
+| IVR connection flag | Shows IVR PINs only when on, or for CSPs in a test cohort | `IVR_USER_CONNECTION_ENABLED`; `ivr_csp_cohort` |
 | masked number flag | The customer app's switch for masked calls to the executor | `MASKED_NUMBER_ENABLED` |
-| swap flag | Shows the Netbox swap entry in the CSP and Technician apps | `netbox_swap_enabled` |
+| swap flag | Shows the Netbox swap entry in the CSP app and the Technician App | `netbox_swap_enabled` |
 | resolution timeliness, long-open, customer rating | The three Quality OS metrics fed by service tasks and their ratings, with their pass marks | `QU_M03_TAT_PASS_THRESHOLD`; `QU_M3_BREACH_HOURS`, `QU_M3_BREACH_THRESHOLD`; `QU_M4_RATING_CAP`, `QU_M4_MAX_AGE_MONTHS`, `QU_M4_MIN_RATINGS`, `CE_RATING_THRESHOLD`; domains `SERVICE_RESOLUTION`, `COMPLAINT_EXPERIENCE` |
 | resolution bucket | The customer backend's table from resolution hours to extra internet hours and an apology coupon | `t_ticket_resolution_bucket`, `extra_internet_in_hours` |
 
@@ -51,12 +51,12 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | plan-active gate, open-record gate, recently-resolved gate, ping gate, problem choice | Booking service | The chat's five checks, in order | steps `A`–`E`; workflows `complaint_recharge_prompt`, `complaint_open_ticket_found`, `complaint_resolved_ticket_found`, `complaint_ping_failed_ask_netbox_on`, `complaint_wiom_connected` |
 | create the record | Customer, in chat | Creates the legacy service record | `complaint/createTicket`; action `complaint_ticket_type_3_or_4_created` |
 | same issue (reopen) | Customer, in chat | Reopens a record resolved in the last 48 hours | `complaint/reopenTicket`; action `complaint_resolved_ticket_reopened` |
-| direct reopen | Customer, in chat | A second reopen action that calls the legacy system directly, with no source | action `reopenTicket`; `ReOpenTicket` |
+| direct reopen | Customer, in chat | A second reopen action that calls the legacy tickets service directly, with no source | action `reopenTicket`; `ReOpenTicket` |
 | rate the resolution | Customer | Rates and then closes the legacy record | `Rating/RatePartner`, `CloseTicket` |
-| calling-code trigger | Booking service, legacy system | Sends the customer their calling code and the contact card | `ConnectToEngineerWithPin`, `TriggerIvrPin`; workflows `ivr_pin_message`, `call_technician_card` |
-| intake notice | Legacy system | Sends a new or reopened record to Support Resolution OS | `NotifyComplaint`, `NotifyReopenComplaint` |
+| IVR PIN trigger | Booking service, legacy tickets service | Sends the customer their IVR PIN and the contact card | `ConnectToEngineerWithPin`, `TriggerIvrPin`; workflows `ivr_pin_message`, `call_technician_card` |
+| intake notice | Legacy tickets service | Sends a new or reopened record to Support Resolution OS | `NotifyComplaint`, `NotifyReopenComplaint` |
 | Resolve | CSP or Technician | Asks Support Resolution OS for the system check; resolves the service task whatever the result | `TRIGGER_SYSTEM_VERIFICATION` |
-| system check | Support Resolution OS | The connection check run at Resolve, only for the no-internet subtypes | `/verification/system`; `CVS` (expansion not recorded); workflow `NO_INTERNET_TICKET` |
+| system check | Support Resolution OS | The Connection Verification Service's connection check, run at Resolve, only for the no-internet subtypes | `/verification/system`; `CVS` (the Connection Verification Service); workflow `NO_INTERNET_TICKET` |
 | send to team, change the member, take back | CSP owner or Admin | Accept, name a Technician, or take the task back | `ACCEPT_TASK`, `ASSIGN_TECHNICIAN`, `RECALL_TASK` |
 | start work, escalate, diagnose, customer check | CSP or Technician | TAS actions no live app sends | `START_WORK`, `ESCALATE_ISSUE`, `DIAGNOSE_FAULT`, `TRIGGER_CUSTOMER_VERIFICATION` |
 | direct close | CSP or Technician | Resolves, or ends as unresolved with a reason, a task of a direct-close subtype with no check | `SUBMIT_RESOLUTION`, `SUBMIT_UNRESOLVED_RESOLUTION`; reasons `UnresolvedReasonCode` |
@@ -67,7 +67,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | reclassify to the platform | CSP, with evidence | Moves the case to the platform; no caller in the code read | `/reclassify`; `COMPLAINT_RECLASSIFIED_TO_PLATFORM` |
 | Kapture closure | Wiom CX team, through the newer record service | Resolves the service task at the agent's closing time | `KAPTURE_TICKET_CLOSED`; actor `CC_AGENT` |
 | title change | Wiom CX team, through the newer record service | Re-classifies, revives or creates a service task from a new title | `TICKET_TITLE_CHANGED` |
-| duplicate check, duplicate queue | Legacy system | Diverts a new record in the CSP queue when another open record of the customer has a live legacy task; no intake notice | `checkIfPartnerTicketAlreadyOpen`; queue `DPT` |
+| duplicate check, duplicate queue | Legacy tickets service | Diverts a new record in the CSP queue when another open record of the customer has a live legacy task; no intake notice | `checkIfPartnerTicketAlreadyOpen`; queue `DPT` |
 | card retirement | Support Resolution OS | Asks TAS to close a card whose service task already ended; TAS does not subscribe | `SRS_CARD_RETIREMENT_REQUESTED` |
 | connection ended | Connection Lifecycle OS | Makes open service tasks unresolvable | `CL_CONNECTION_DEACTIVATED`; reason `CONNECTION_INACTIVE` |
 | deactivation started | Connection Lifecycle OS | Fails a live swap before custody moves | `CL_DEACTIVATION_INITIATED` |
@@ -82,13 +82,13 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | service task | Support Resolution OS | The case: one per problem, with lineage for reopens | `complaints`; `ComplaintStatus` |
 | assignment | Support Resolution OS | One row per executor handed the case | `complaint_tasks`; `TaskStatus` |
 | swap mirror | Support Resolution OS | The service task's copy of the swap state | `device_swap_state` |
-| restore task | TAS | TAS's copy of a service task given to a CSP: the card and drilldown | `restore_execution_candidates`; `CandidateState` |
+| restore task | TAS | TAS's copy of a service task given to a CSP: the card and drilldown (Operational Terminology §4, v0.6). Never for: the service task itself | `restore_execution_candidates`; `CandidateState` |
 | restore urgency | TAS | Urgent or overdue mark on the restore task | `threshold_state` |
 | system check result, customer check result | TAS | Results copied onto the restore task | `system_verification_result`, `customer_verification_result` |
 | resolver | TAS | Who resolved: owner, Technician, other, or the Wiom CX team | `resolved_by_actor_type` |
-| legacy service record | Legacy system | The older record the customer and Kapture see | `Ticket` with type `SERVICE` or `OTHERS`, subtype `INTERNET_SUPPLY_DOWN` or `FREQUENT_DISCONNECTION`, assignee `PARTNER` |
+| legacy service record | Legacy tickets service | The older record the customer and Kapture see | `Ticket` with type `SERVICE` or `OTHERS`, subtype `INTERNET_SUPPLY_DOWN` or `FREQUENT_DISCONNECTION`, assignee `PARTNER` |
 | chat session | Booking service | The customer's chat problem flow | `ComplaintFlowSession`, `COMPLAINT_SESSION:{accountId}` |
-| calling code | IVR service | A six-digit code that connects a masked call | `ivr_pin_registry`, `pin_status` |
+| IVR PIN | IVR service | A six-digit PIN that connects a masked call; one pair per restore task, one for the customer and one for the CSP side (Operational Terminology §7.5, v0.6) | `ivr_pin_registry`, `pin_status` |
 | Netbox swap | Asset Custody OS | One swap of a customer's Netbox | `device_swap`; `SwapState` |
 | swap check result | Asset Custody OS | The last liveness check | `last_vl_result` |
 | class | Support Resolution OS | Service issue, installation defect, system anomaly, request; shifting stored outside the enum | `primary_class`: `SERVICE_ISSUE`, `INSTALLATION_DEFECT`, `SYSTEM_ANOMALY`, `REQUEST`, `SHIFTING` |
@@ -99,8 +99,8 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | quality signal | Support Resolution OS | The resolution message Quality OS scores | `COMPLAINT_RESOLUTION_SIGNAL` |
 | resolution ledger | Quality OS | One row per service task, from the quality signal | `complaint_resolution_ledger` |
 | reopen lineage | Support Resolution OS | Links a reopen to its first task and its parent | `lineage_id`, `reopen_of_complaint_id` |
-| Kapture status | Legacy system | Kapture's own status codes, mirrored on the legacy record | `sub_status`; codes `OP`, `RS`, `CO`, `CL`, `NE`, `US`, `ROC`, `IP` |
-| newer record service | Not in the snapshot | A second record service that sends title changes and Kapture closures to Support Resolution OS and passes IVR half-records on to Kapture | — |
+| Kapture status | Legacy tickets service | Kapture's own status codes, mirrored on the legacy record | `sub_status`; codes `OP`, `RS`, `CO`, `CL`, `NE`, `US`, `ROC`, `IP` |
+| newer record service | Not in the snapshot | The legacy tickets service's active successor (System Terminology §9; Support Resolution OS's code names it as the sender): sends title changes and Kapture closures to Support Resolution OS and passes IVR half-records on to Kapture | — |
 
 ## 4. Words that clash
 
@@ -108,7 +108,6 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 |---|---|---|
 | `complaint` in identifiers | The service task | service task |
 | `ticket` in identifiers | The legacy service record | legacy service record |
-| restore task | Operational terminology lists it as a live name for a service task; here it names TAS's copy only | service task (the case); restore task (TAS's record) |
 | "engineer" in `ConnectToEngineerWithPin` | The executor's contact: the CSP Admin's or owner's number, or the Technician's | executor |
 | `PARTNER` assignee, `Partner` dispositions | The CSP queue; CSP-side records | CSP queue |
 | `CC_AGENT` | The Wiom CX team | Wiom CX team |
@@ -118,14 +117,13 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | "router" | The Netbox | Netbox |
 | `RESOLVED` display state in the apps | Shown for COMPLETED and for CANCELLED | say which stored state |
 | "technician card" | Carries the CSP Admin's or owner's number, not a Technician's | contact card |
+| `candidate` in TAS's identifiers | TAS's record of one task | restore task |
+| `CVS`; "connection validation service" in the code's comments and address | The Connection Verification Service | Connection Verification Service, in full |
+| "grace" in `OVERDUE_GRACE_HOURS` | Hours past the deadline before TAS marks a restore task overdue; not the grace period or the access cut-off delay | overdue margin |
 
 ## 5. Proposed terms
 
 | Term | Meaning | For which file | Status |
 |---|---|---|---|
 | Platform executor | The executor Support Resolution OS names when a case leaves the CSP (system anomaly, hand-off limit, reclassification). Who works it is UNKNOWN by owner ruling 2026-10-08 | Wiom-System-Terminology.md | Proposed 2026-10-08 |
-| Connection check service | The service behind `CVS`; its prod address reads "connection validation service". The expansion is not recorded | Wiom-System-Terminology.md | Question for the owner |
-| Newer record service | The second record service named as sender of closures and title changes; its relation to the legacy system is unclear | Wiom-System-Terminology.md | Question for the owner |
-| Legacy system | The older record service holding legacy service and pickup records (used the same way in the Netbox recovery folder) | Wiom-System-Terminology.md | Proposed 2026-10-07 (netbox-recovery) |
-| Calling code | The six-digit code a customer or CSP keys in to reach the other party through IVR | Wiom-Operational-Terminology.md | Proposed 2026-10-08 |
-| Chat intent classifier | System Terminology lists it as dormant; the booking service calls it for every chat message today | Wiom-System-Terminology.md | Question for the owner |
+| Newer record service | The legacy tickets service's active successor, named as sender of closures and title changes | Wiom-System-Terminology.md | The system is settled (System Terminology §9 lists the successor by repository); its plain name is still proposed |

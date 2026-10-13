@@ -115,7 +115,7 @@ Business branches:
 - **Depends on it:** Quality OS (breach signal); step 4 (a task in verification reopens to IN_PROGRESS).
 - **Systems touched:** Support Resolution OS, its task and callback schedulers, TAS, CSP app, Quality OS.
 - **Other workflows:** CSP reassignment (no sender today); CSP quality and earnings. Full list: core §8.
-- **Precedents.** TAS's own urgency marks and the CSP attention framework's overdue banner run beside this ladder
+- **Precedents.** TAS's own urgency marks and the Unified Attention Framework's (UAF) overdue banner run beside this ladder
   and do not talk to it.
 
 ## 6. Design hazards

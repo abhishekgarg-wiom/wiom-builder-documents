@@ -50,18 +50,18 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-SERVICE-08 · TAS checks the CSP but not the named Technician, and the CSP gateway trusts path CSP ids on reads · Critical · confirmed · step 03-csp-works-task
 - **Symptom:** Any member of a CSP can accept, assign, recall or resolve any of that CSP's restore tasks, including one named to another Technician. Reads keyed on a CSP id in the path return that CSP's restore tasks to any caller.
-- **Cause:** TAS compares the path CSP id (which the CSP gateway fills from the verified token for actions) with the task's CSP, and never compares the acting member with the named Technician; the install module has such a check, restore does not. TAS's own permission check passes any readable token. The CSP gateway lists the restore and service-resolution paths as public; its candidate, queue and timeline reads pass the path CSP id or no token check at all.
-- **Effect:** A Technician can resolve work named to someone else and become its recorded resolver (the quality credit is the CSP's); customer names, addresses and phone numbers of other CSPs' restore tasks are readable through the timeline and candidate reads.
+- **Cause:** TAS compares the path CSP id (which the CSP gateway fills from the verified token for actions) with the task's CSP, and never compares the acting member with the named Technician; the install module has such a check, restore does not. TAS's own permission check passes any readable token. The CSP gateway lists the restore and service-resolution paths as public; its restore task, queue and timeline reads pass the path CSP id or no token check at all.
+- **Effect:** A Technician can resolve work named to someone else and become its recorded resolver (the quality credit is the CSP's); customer names, addresses and phone numbers of other CSPs' restore tasks are readable through the timeline and restore task reads.
 - **Risk to a solution:** Must not rely on naming a Technician to limit who acts, or on the path CSP id for reads.
 
 ### ISS-SERVICE-09 · Legacy-side routes on the customer path take no identity · Critical · confirmed · step 01-problem-raised
-- **Symptom:** The legacy system's resolve route, the Kapture webhook and status route, the open-ticket fetch and the calling-code trigger accept any caller. The booking service's reopen route reopens any ticket identifier for any account. The IVR service has no authentication on any route, including calling-code allocation and resolution.
+- **Symptom:** The legacy tickets service's resolve route, the Kapture webhook and status route, the open-ticket fetch and the IVR PIN trigger accept any caller. The booking service's reopen route reopens any ticket identifier for any account. The IVR service has no authentication on any route, including IVR PIN allocation and resolution.
 - **Cause:** No authentication attribute on those controller actions; the booking reopen never compares the ticket with the account; the IVR service has no security layer, only an open cross-origin filter.
-- **Effect:** A caller can resolve or reopen a customer's legacy record (a reopen opens a new service task for the CSP), read customers' open records, or connect calls through calling codes.
+- **Effect:** A caller can resolve or reopen a customer's legacy record (a reopen opens a new service task for the CSP), read customers' open records, or connect calls through IVR PINs.
 - **Risk to a solution:** Must not add actions to these routes without an identity check, or treat a legacy status change as the customer's act.
 
-### ISS-SERVICE-10 · The customer's raw phone number reaches the CSP and Technician apps as a "masked" field · Critical · confirmed · step 03-csp-works-task
-- **Symptom:** The drilldown's masked-phone field carries the customer's real number; the app masks it only on screen. When the IVR flag is off or no calling code exists, the call button dials the real number.
+### ISS-SERVICE-10 · The customer's raw phone number reaches the CSP app and the Technician App as a "masked" field · Critical · confirmed · step 03-csp-works-task
+- **Symptom:** The drilldown's masked-phone field carries the customer's real number; the app masks it only on screen. When the IVR flag is off or no IVR PIN exists, the call button dials the real number.
 - **Cause:** The CSP gateway fills the masked field with the raw mobile number ("app masks on render"); both apps fall back to the direct number. The customer app's open-ticket card gives the customer the CSP Admin's or owner's real number.
 - **Effect:** Masked calling hides no number from a CSP that reads the response; customers and CSPs can contact each other outside the platform.
 - **Risk to a solution:** Must not assume masked calling protects either party's number today.
@@ -118,25 +118,25 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-SERVICE-16 · Nothing tells the legacy record or the customer when the CSP resolves · High · needs prod data · step 04-resolve-and-close
 - **Symptom:** After the CSP resolves, the legacy service record stays OPEN; the customer gets no "resolved" message and no rating prompt from that event.
-- **Cause:** Support Resolution OS calls only Connection Lifecycle OS and Asset Custody OS; nothing in the code read sends a resolution to the legacy system. Its resolve route has no caller in the code read. The "resolved" message and the rating link come from the legacy system's own resolve paths (Kapture). The newer ticket service, which may carry this, is not in the snapshot.
+- **Cause:** Support Resolution OS calls only Connection Lifecycle OS and Asset Custody OS; nothing in the code read sends a resolution to the legacy tickets service. Its resolve route has no caller in the code read. The "resolved" message and the rating link come from the legacy tickets service's own resolve paths (Kapture). The newer record service, which may carry this, is not in the snapshot.
 - **Effect:** The customer side and the CSP side can disagree for good: the CSP's card is complete while the customer's record is open, and the open-ticket check keeps showing it.
 - **Risk to a solution:** Must not assume the customer hears about a CSP resolution.
 
 ### ISS-SERVICE-17 · A Kapture closure reaches Support Resolution OS only through a service not in the snapshot · High · needs prod data · step 04-resolve-and-close
 - **Symptom:** When the Wiom CX team resolves in Kapture, the legacy record turns RESOLVED but the CSP's restore task may stay open.
-- **Cause:** The legacy system's Kapture webhook marks the record RESOLVED and does not call Support Resolution OS. The closure and title-change routes in Support Resolution OS name the newer ticket service as their sender; its code is not in the snapshot. A code comment measures about 5,500 such closures a month that never reached Support Resolution OS before that sync.
+- **Cause:** The legacy tickets service's Kapture webhook marks the record RESOLVED and does not call Support Resolution OS. The closure and title-change routes in Support Resolution OS name the newer record service as their sender; its code is not in the snapshot. A code comment measures about 5,500 such closures a month that never reached Support Resolution OS before that sync.
 - **Effect:** CSPs and Technicians can be sent to faults already closed.
 - **Risk to a solution:** Must establish which ticket service is live before relying on closure sync.
 
-### ISS-SERVICE-18 · The CSP and Technician apps show a cancelled restore task as resolved · High · confirmed · step 05-escalation
+### ISS-SERVICE-18 · The CSP app and the Technician App show a cancelled restore task as resolved · High · confirmed · step 05-escalation
 - **Symptom:** After a platform takeover, reassignment, reclassification or unresolvable close, the drilldown banner reads "Issue resolved / Connection is back online". Any unknown state shows "Verification in progress".
 - **Cause:** Both apps map CANCELLED to their resolved display state and every unknown value to verification pending. The card line, from the server template, can say "Platform takeover" at the same time.
 - **Effect:** CSPs believe the customer is fixed; nobody follows up.
 - **Risk to a solution:** Must not rely on the drilldown banner to tell a CSP a case was taken away.
 
 ### ISS-SERVICE-19 · One tap accepts and resolves, and the Technician sees success on failure · High · confirmed · step 03-csp-works-task
-- **Symptom:** A solo CSP's first action on a new restore task is "Resolved", which accepts and claims resolution together. The Technician's app shows its celebration screen even when TAS rejects the resolve.
-- **Cause:** The CSP app chains accept and the system-check trigger for a pending task with no team; the Technician app navigates on tap and only logs a failure.
+- **Symptom:** A solo CSP's first action on a new restore task is "Resolved", which accepts and claims resolution together. The Technician App shows its celebration screen even when TAS rejects the resolve.
+- **Cause:** The CSP app chains accept and the system-check trigger for a pending task with no team; the Technician App navigates on tap and only logs a failure.
 - **Effect:** Resolution without a visit is the easiest path (feeds ISS-SERVICE-01); Technicians think a refused resolve went through.
 - **Risk to a solution:** Must account for this when reading resolution times as visit times.
 
@@ -159,8 +159,8 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Risk to a solution:** Must not assume intake filters dead connections.
 
 ### ISS-SERVICE-23 · The customer is told of compensation that customer-java never applies · High · confirmed · step 07-reopen-and-after
-- **Symptom:** After a service-type record resolves, the customer gets an apology push quoting extra internet hours, but the plan is not extended by that path.
-- **Cause:** customer-java's plan-extension call is commented out; it still sends the "extend plan" template. The legacy system's own benefit path does extend, for a single record in the plan cycle and when the total stays under 29 days. Bucket values are database data.
+- **Symptom:** After a service-type record resolves, the customer gets an apology push quoting extra internet hours, but that path gives no entitlement extension.
+- **Cause:** customer-java's plan-extension call is commented out; it still sends the "extend plan" template. The legacy tickets service's own benefit path does give the entitlement extension, for a single record in the plan cycle and when the total stays under 29 days. Bucket values are database data.
 - **Effect:** Customers are promised days they do not get; which path runs in prod is UNKNOWN.
 - **Risk to a solution:** Must not count on today's compensation reaching the customer.
 
@@ -171,27 +171,27 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Risk to a solution:** Must not read self-attest or override shares as Technician behaviour without this.
 
 ### ISS-SERVICE-48 · The Technician's Resolve shows a money promise no code keeps · High · needs prod data · step 04-resolve-and-close
-- **Symptom:** On every Resolve tap, whatever the server answers, the Technician's app shows a hard-coded screen: the lottery is paused, a fixed monthly amount will be credited "on 1st June and 1st July", and "You'll get ₹20 for every task completed within the defined time".
+- **Symptom:** On every Resolve tap, whatever the server answers, the Technician App shows a hard-coded screen: the lottery is paused, a fixed monthly amount will be credited "on 1st June and 1st July", and "You'll get ₹20 for every task completed within the defined time".
 - **Cause:** The screen opens on tap, before the request returns; nothing in the platform code read computes a per-task Technician credit, and the gateway's Technician wallet credit route has no caller. The dates have passed.
 - **Effect:** Technicians are told each Resolve earns ₹20, which rewards fast Resolve taps (ISS-SERVICE-01) whether or not anything is paid.
 - **Risk to a solution:** Must establish whether any payment exists before designing Technician incentives.
 
 ### ISS-SERVICE-49 · The swap success screen says the new Netbox is live and asks for a Resolve already done · High · confirmed · step 06-netbox-swap
 - **Symptom:** After any commit the app reaches, the success screen reads "NetBox swapped! The new NetBox is live. Now resolve the service ticket." with a button "Open service ticket", including after a self-attest with no proof.
-- **Cause:** Bundled copy; Support Resolution OS resolves the task itself on commit, and the CSP app's button goes to the home feed. In the Technician's app, going back lands on a stale drilldown whose Resolve is refused silently, followed by the celebration screen.
+- **Cause:** Bundled copy; Support Resolution OS resolves the task itself on commit, and the CSP app's button goes to the home feed. In the Technician App, going back lands on a stale drilldown whose Resolve is refused silently, followed by the celebration screen.
 - **Effect:** Actors believe an unverified Netbox works and repeat a close that already happened.
 - **Risk to a solution:** Note it when reading what Technicians believe after a swap.
 
 ### ISS-SERVICE-50 · Every Kapture closure tells the CSP "Customer says internet is working" · High · confirmed · step 04-resolve-and-close
 - **Symptom:** When the Wiom CX team closes a record in Kapture, the CSP's card reads "Customer says internet is working" and the timeline says "The customer told Wiom their internet is working again".
 - **Cause:** TAS shows this line for any agent closure; the closure carries no reason. A TAS comment records that 2.5% of Kapture closures are a customer saying it works and 59% are "ping is up, customer not called"; the copy was kept on purpose.
-- **Effect:** CSPs stop work on faults no customer confirmed fixed. In the Technician's app the card prints the raw label key instead.
+- **Effect:** CSPs stop work on faults no customer confirmed fixed. In the Technician App the card prints the raw label key instead.
 - **Risk to a solution:** Must not treat this line as customer confirmation.
 
 ### ISS-SERVICE-45 · The duplicate check can divert a new record to a queue no CSP sees · High · needs prod data · step 02-service-task-created
 - **Symptom:** A record the Wiom CX team creates in, or moves to, the CSP queue lands in the duplicate queue with a system comment; no service task or restore task is created and the customer is not told.
-- **Cause:** The legacy system's duplicate check diverts it when another OPEN record of the customer, of the same type or both internet problems, has a live task in the older task service; the intake notice is skipped on that branch.
-- **Effect:** A fresh record for a fault the CSP already resolved (legacy record still OPEN) can reach nobody, if that older record still has a live legacy task. Whether it does is UNKNOWN: the older task service now creates no tasks (ISS-SERVICE-35).
+- **Cause:** The legacy tickets service's duplicate check diverts it when another OPEN record of the customer, of the same type or both internet problems, has a live task in the legacy task service; the intake notice is skipped on that branch.
+- **Effect:** A fresh record for a fault the CSP already resolved (legacy record still OPEN) can reach nobody, if that older record still has a live legacy task. Whether it does is UNKNOWN: the legacy task service now creates no tasks (ISS-SERVICE-35).
 - **Risk to a solution:** Must not tell the Wiom CX team to raise a fresh record for a recurrence without settling this.
 
 ## Medium
@@ -199,7 +199,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 ### ISS-SERVICE-24 · Swap commit leaves carry-fee state and audit unwritten · Medium · confirmed · step 06-netbox-swap
 - **Symptom:** The new Netbox keeps its earlier carry-fee state value after it is deployed; neither Netbox gets a custody audit row or custody-changed event.
 - **Cause:** The swap commit clears the carry-fee flags by hand and skips the shared carry-fee close and the audit write that the older swap handler runs.
-- **Effect:** Carry fee never charges a deployed Netbox (accrual reads only IDLE and CUSTODIED custody), but the stale state keeps the Netbox on the CSP's carry-fee summary and, when it next turns IDLE, the open step sees tracking already set and skips a fresh grace period. Audit trails disagree with custody for swapped Netboxes.
+- **Effect:** Carry fee never charges a deployed Netbox (accrual reads only IDLE and CUSTODIED custody), but the stale state keeps the Netbox on the CSP's carry-fee summary and, when it next turns IDLE, the open step sees tracking already set and skips a fresh idle threshold (the days in IDLE before carry fee starts). Audit trails disagree with custody for swapped Netboxes.
 - **Risk to a solution:** Account for it when reading carry fee after a swap.
 
 ### ISS-SERVICE-25 · Customer access is hard-coded as enabled at intake · Medium · confirmed · step 02-service-task-created
@@ -228,7 +228,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-SERVICE-29 · Reopens reach Support Resolution OS for every record type and as call centre · Medium · confirmed · step 07-reopen-and-after
 - **Symptom:** Any reopened legacy record, of any type and assignee, opens a new service task; chat reopens are recorded as call-centre intake. Kapture reopens have no age window; the customer app's direct reopen sends no source and gets the default source's 48-hour window.
-- **Cause:** The legacy system's reopen notifier has no eligibility gate and fixes the channel; the window check runs only for two named sources.
+- **Cause:** The legacy tickets service's reopen notifier has no eligibility gate and fixes the channel; the window check runs only for two named sources.
 - **Effect:** Old or non-CSP records can come back as restore tasks; channel reports are wrong.
 - **Risk to a solution:** Account for it when counting reopens.
 
@@ -263,14 +263,14 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Risk to a solution:** Note it.
 
 ### ISS-SERVICE-35 · The legacy partner-task path is a no-op · Medium · confirmed · step 02-service-task-created
-- **Symptom:** The legacy system still sends create, reopen, assign and resolve messages to the older task service.
+- **Symptom:** The legacy tickets service still sends create, reopen, assign and resolve messages to the legacy task service.
 - **Cause:** The installation service returns success without creating anything, and its queue handlers are commented out.
 - **Effect:** New records get no legacy task, so the duplicate check (ISS-SERVICE-45) matches only older records whose tasks remain; reports on legacy tasks miss new work.
 - **Risk to a solution:** Must not revive this path as a second work queue without removing the first.
 
 ### ISS-SERVICE-51 · The restore drilldown never refreshes · Medium · confirmed · step 03-csp-works-task
 - **Symptom:** After Resolve the CSP's screen stays "System is verifying" until reopened; failed actions leave the optimistic screen ("Executor assigned", "Team member assigned") in place.
-- **Cause:** The CSP app fetches the drilldown once on open and after a successful action; the resume refresh skips restore tasks; restore pushes arrive as CleverTap notifications that refresh nothing. The app shows "Executor assigned" before it sends the calls. The Technician's app also loads once.
+- **Cause:** The CSP app fetches the drilldown once on open and after a successful action; the resume refresh skips restore tasks; restore pushes arrive as CleverTap notifications that refresh nothing. The app shows "Executor assigned" before it sends the calls. The Technician App also loads once.
 - **Effect:** The screen disagrees with TAS for as long as it stays open.
 - **Risk to a solution:** Note it.
 
@@ -302,13 +302,13 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-SERVICE-37 · Restore urgency never returns to normal, and the deadline warning can fire on a finished task · Low · confirmed · step 03-csp-works-task
 - **Symptom:** A restore task marked URGENT or OVERDUE stays so; a 30-minute deadline warning push can arrive after completion.
-- **Cause:** TAS never writes NORMAL after a crossing; the notification service cancels its warning only on denial or recall and does not check the task at firing.
+- **Cause:** TAS never writes NORMAL after a crossing; the CSP notification service cancels its warning only on denial or recall and does not check the task at firing.
 - **Effect:** Misleading marks and pushes.
 - **Risk to a solution:** Note it.
 
 ### ISS-SERVICE-38 · Intake channel is inferred from the payload shape · Low · confirmed · step 02-service-task-created
 - **Symptom:** Records from the customer app arrive as call-centre intake; the customer-app channel value is never written.
-- **Cause:** Support Resolution OS sets call centre when only a customer identifier is sent and field when a connection identifier is sent; the legacy system sends only the customer.
+- **Cause:** Support Resolution OS sets call centre when only a customer identifier is sent and field when a connection identifier is sent; the legacy tickets service sends only the customer.
 - **Effect:** Call-centre intake also skips de-duplication; channel reports are wrong.
 - **Risk to a solution:** Note it.
 
