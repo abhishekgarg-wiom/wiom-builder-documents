@@ -29,7 +29,7 @@ Owner, 2026-10-14: revise both folders (D1), at the 2026-10-08 snapshot (D2) —
 | 5 checker | done: 0 critical, 2 major, 15 minor | done: 1 critical, 3 major, 12 minor (`leads/checker-service-task-to-resolution.md`) |
 | 6 fixes | done (0a5d809; lint 0) | done (342b57e; all 16 leads; lint 0) |
 | 6b cross-folder | done; fixes in (b24a801, 7c0050c) | done; fixes in |
-| 7 round 1 / round 2 | r1 PASS (0/1/2), fix 3 running; r2 pending | r1 FAIL (1/0/5), fix 3 running |
+| 7 round 1 / round 2 | r1 PASS (0/1/2); r2 PASS (0/0/4) → PASSED; fix 4 running | r1 FAIL (1/0/5), fix 3 running |
 | 8 record | pending | pending |
 
 ## Log
@@ -139,3 +139,4 @@ Launch readers in batches of 12 (agent budget); check each has a row or reason f
 - 2026-10-15: cross-folder fixes in for all five folders (swept three e9e61b2; netbox b24a801; service fix 2). Service found the Wiom Hub swap's route open to any caller: ISS-SERVICE-65 (Critical); orchestrator withdrew ISS-NBREC-195 in its favour and repointed netbox's citations. ISS-RECHARGE-39 withdrawn for ISS-NBREC-81; ISS-NBREC-196 for ISS-SERVICE-42; ISS-NBREC-147 for ISS-RECHARGE-29. System Terminology: the inventory service calls the Netbox remote service. Owner questions added: which staff swap is the main path; name for the inventory system (System §8 lists it as dormant); which team does the Hub swap. Next: round 1 for both folders.
 - 2026-10-15: round 1. Netbox PASS (0 critical, 1 major, 2 minor; 55 facts checked, none false). Major: a second refund-release route (`/RouterPickup/ProcessRouterPicked`, fed by TAS's recovery-confirmed event; registry routing UNKNOWN) — confirmed in code by the orchestrator; critical if the registry routes it (an unchecked CSP confirmation would pay the refund and remove the account). Fix 3 launched. Service grader running.
 - 2026-10-15: service round 1 FAIL (1 critical, 0 major, 5 minor). Critical: every task ending UNRESOLVABLE counts as a long-open breach (empty resolution time; the long-open query counts `resolved_at IS NULL`) — confirmed in code by the orchestrator. Fix 3 launched; round 2 carries the failing problem as a regression.
+- 2026-10-15: netbox round 2 PASS (0 critical, 0 major, 4 minor; regression fixed; 55 facts, none false) → two passing rounds in a row with lint 0: PASSED. Fix 4 launched for the minor leads.
