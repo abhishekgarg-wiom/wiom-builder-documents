@@ -17,6 +17,8 @@ Read first, and follow: `{{CTX}}/04-workflow-context/USING-WORKFLOW-CONTEXT.md`.
   open another step only for a gap you name; the folder's terminology file when a word is unclear;
 - only the global files the guide names for the question you are answering, under `{{CTX}}/00-global-context/` and
   `{{CTX}}/01-solution-context/` (not `_archive`), not all of them;
+- for Q3, the one OS file in `{{CTX}}/02-os-context/` that owns the record your design would change, as the guide
+  says;
 - the interdependence context under `{{CTX}}/03-interdependence-context/`, if it has been built.
 
 Never open any `_maintainer/` folder, any code, any other repo, or any other file. You have no data access; write

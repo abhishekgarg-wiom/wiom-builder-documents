@@ -35,7 +35,9 @@ the field.
 3. **States are exact code values** (CUSTOMER_RECOVERY_PENDING, PROOF_SUBMITTED), written with their lifecycle
    (`Netbox custody: LOST`). Follow a reference (`Lifecycle: FROM → TO`, `Interface: action`) to its row for the
    condition, the trigger and what else moves.
-4. **Respect each step's design hazards.** A design must not rely on, extend or expose them.
+4. **Respect each step's design hazards.** A design must not rely on, extend or expose them. Elsewhere a folder
+   may cite a lesser defect by id with its severity ("ISS-BOOKING-70 (High)"); the sentence says what you need, and
+   the register itself is for the implementation stage.
 5. **If a word is unclear,** look it up in the folder's `<SLUG>-TERMINOLOGY.md`, then the global terminology files.
 6. **Don't guess to fill a gap.** If your files don't answer something, read one more step and say which gap it is
    for. If none does, record it as an assumption, a data query, or a question for the implementation stage.
@@ -76,8 +78,8 @@ This table is the one home of the ten questions; the skill's other files point h
 | Q2 | **Why does it happen?** The rules, timers, incentives, state conditions and information flow that produce the behaviour. | Core §7 and §9; actions (what each actor sees, and where that differs from the truth); transition conditions; step §2 diagram, §3 rules and money, §6 hazards, §7 unknowns |
 | Q4 | **What else moves if I change it?** Links to other records, systems, workflows and money. | Core §3 systems map, §8 hand-offs; lifecycles ("Also moves"); step §3 and §5 |
 | Q10 | **Is this the right place to intervene?** A problem may show at one hand-off but start upstream. Could removing the need for a step work better than improving it? | Core §4 journey; step §4 levers and §5 upstream, downstream and precedents; `01-solution-context/10-Wiom-Systems-Thinking.md` |
-| Q3 | **What can change, and what can't?** | `00-global-context/00-Wiom-Company-Context.md` (hard limits; the cash-flow-fit and platform tests), `00-global-context/02-Wiom-Strategic-Tradeoffs.md` (settled positions), the binding sections of `01-solution-context/11-Wiom-Customer-OS-Principles-WIP.md` and `12-Wiom-CSP-OS-Principles-WIP.md` |
-| Q5 | **What's already broken or unknown nearby?** | The steps' design hazards (§6) and unknowns (§7); other defects are for the implementation stage |
+| Q3 | **What can change, and what can't?** | `00-global-context/00-Wiom-Company-Context.md` (hard limits; the cash-flow-fit and platform tests), `00-global-context/02-Wiom-Strategic-Tradeoffs.md` (settled positions), the binding sections of `01-solution-context/11-Wiom-Customer-OS-Principles-WIP.md` and `12-Wiom-CSP-OS-Principles-WIP.md`, and the one OS file in `02-os-context/` that owns the record your design changes (System Terminology §2, the ownership map, names the system; the file carries its name). A design keeps that OS's rules; where the folder shows the code breaking one, flag the divergence |
+| Q5 | **What's already broken or unknown nearby?** | The design hazards (core §7, step §6), any issue a folder cites with its severity, and the unknowns (step §7, core §9); the issues register itself is for the implementation stage |
 | Q6 | **How would we know it worked?** | Data (through the data connector): name the metrics or queries |
 | Q7 | **Is the benefit worth the total cost?** Building it, running it, and the work it shifts onto other people. | The principles files above; give a rough judgement and leave the estimate to implementation planning |
 | Q8 | **What happens outside the normal case?** Exceptions, abuse, partial completion, failure. Who handles what's left? | The folder's actions (what each actor is told on failure, who holds the case) and its design hazards; name the other cases you expect, and the implementation stage settles them in code |
@@ -94,7 +96,7 @@ Other global files, when needed:
 |---|---|---|
 | `UNKNOWN` | Code doesn't settle it | Ask, or query data. Never fill it with a default. |
 | `inferred` | The folder's author reasoned it from code | A hypothesis: check it before it carries weight |
-| `code default` | A value in code. The folders never state what production sets (owner, 2026-10-14: production configuration is out of scope) | Treat it as the code's value, not the live one |
+| `code default` | The value the service uses when no environment sets one. The folders never state what production sets: production configuration is out of scope | Treat it as the code's value, not the live one |
 
 Unlabelled facts are what the code shows at the date read. The folder never says what is fixed: decide that from
 the files named under Q3.

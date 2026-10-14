@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """interfaces.py — list candidate interfaces for a workflow's interface inventory (machine output, no judgement).
 
-Usage:  interfaces.py <src> <seeds> [--out <file>] [--min-hits N] [--app "<Name>=<snapshot folder>" ...] [--server <repo> ...]
+Usage:  interfaces.py <src> <seeds> [--out <file>] [--min-hits N] [--expand-modules] [--app "<Name>=<snapshot folder>" ...]
+                       [--server <repo> ...]
   src:    the run's snapshot folder (holds one folder per repo)
   seeds:  comma-separated seed terms and endpoint fragments, or @file with one per line. Matching ignores case.
   --min-hits: a candidate must hold at least N different seeds (default 1); use 2 when seeds include common words.
             Assignment files are always listed. The output says how many candidates the threshold left out.
-  --expand-modules: also list every screen, sheet or dialog in the same folder as a kept screen, even with no seed: a wizard's steps often never name the workflow (a 2026-10-09 run
-            missed 23 install-wizard screens without this).
+  --expand-modules: also list every screen, sheet or dialog in the same folder as a kept screen, even with no seed.
+            Use it where an app has a multi-screen wizard: a wizard's steps often never name the workflow.
   --app:    rename an app's snapshot folder (defaults: Customer app=CustomerApp-KOTLIN, CSP app=wiom-csp-app,
-            Technician app=Technician-App, Wiom Hub=wiom-hub). A missing app folder or --server path is an error
+            Technician App=Technician-App, Wiom Hub=wiom-hub). A missing app folder or --server path is an error
             (exit 1), so a misnamed snapshot can't pass as "no candidates".
   --server: server repos whose presenter code decides what a screen shows (feeds, chat intents, message
             templates, mappings), e.g. csp-os-yaml/services/csp-gateway-service booking-service-java
@@ -24,7 +25,7 @@ import os, re, sys, json
 APPS = {
     'Customer app': 'CustomerApp-KOTLIN',
     'CSP app': 'wiom-csp-app',
-    'Technician app': 'Technician-App',
+    'Technician App': 'Technician-App',
 }
 HUB = 'wiom-hub'
 SKIP_DIRS = {'build', '.git', 'node_modules', 'test', 'androidTest', '.gradle', 'dist', 'generated'}
@@ -55,7 +56,6 @@ def rel(p, src):
 
 MIN_HITS = [1]
 EXPAND = [False]
-MODULE_RE = re.compile(r'^(.*?/feature/[^/]+/)')
 DROPPED = {}
 
 

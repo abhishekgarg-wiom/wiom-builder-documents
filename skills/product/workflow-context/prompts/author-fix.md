@@ -6,22 +6,21 @@ the message.
 
 **Resumed or fresh, by the kind of pass.** Resume the author for a narrow pass (leads that each name a place).
 Launch a **fresh** Opus author, with `author.md` filled in (mode line: "The folder exists and is current; you are
-fixing leads on it") followed by this message, for a sweep, a revise, or any pass after the author has run several.
-Late resumed passes on 2026-10-08 shrank to 2–4 minutes of patching the quoted sentence.
+fixing leads on it") followed by this message, for a revise, or any pass after the author has run several: late
+resumed passes shrink to patching the quoted sentence. A sweep uses `sweep.md` instead.
 
 **Write leads as leads.** The summary says what the lead claims and where; never "settle: X is true" or "the folder
-should say". A relayed claim nobody re-derived became a later round's critical.
+should say". A relayed claim nobody re-derived can come back as a critical.
+
+`{{BASE}}` is the context repo's commit when you send this pass (`git rev-parse HEAD`).
 
 ---
 
 Pass {{N}}: {{SOURCE}} leads on the folder. <!-- "an independent checker's" / "test round K's grader's" -->
 
-Same rules and write scope as in `author.md` (ONLY `00-core.md`, `01-actions.md`, `02-lifecycles.md`,
-`{{SLUG_UPPER}}-TERMINOLOGY.md`, `steps/*.md`, `_maintainer/issues-register.md`, `_maintainer/builder-notes.md`,
-`_maintainer/sources.md`, the **Ends as** column and added rows in `_maintainer/interfaces/*.md`, and
-`_maintainer/notes/*.md` in `{{FOLDER}}`{{EXTRA_SCOPE}}; nothing else anywhere). A lead about the inventory (a
-missing interface, a row wrongly ended) is fixed there and in `01-actions.md`. Code
-comes only from `{{SRC}}`; never run git against a developer's repo.
+Same rules, "Read first" files and write scope as in `author.md`, for `{{FOLDER}}`{{EXTRA_SCOPE}}. A lead about
+the inventory (a missing interface, a row wrongly ended) is fixed there and in `01-actions.md`. Code comes only from
+`{{SRC}}`; never run git against a developer's repo.
 
 For each lead:
 1. **State the claim** the folder makes that the lead disputes.
@@ -32,15 +31,18 @@ For each lead:
 3. **Fix every sentence carrying the claim:** grep the whole folder (core, actions, lifecycles, steps, terminology,
    diagrams) for it, and fix each, in the fact's one home with links elsewhere. An absolute ("only", "no screen",
    "never") is rewritten scoped, with the evidence the wiring and state-space rules ask for, not patched with the
-   one exception the lead named; one such sentence came back in three rounds.
-4. Put a defect in the register. Reject a lead the code doesn't support, and say why. Never cut a design fact.
+   one exception the lead named, or it comes back.
+4. Put a defect in the register, with a severity and a status (`TEMPLATE.md`, "_maintainer"). Reject a lead the
+   code doesn't support, and say why. Never cut a design fact. A lead about production configuration (what an
+   environment sets, whether a timer runs in production) is out of scope (`TEMPLATE.md` rule (4)): reject it.
 
-Run the lint until it reports 0 errors. If a helper spawn is refused or fails, say so; don't cover its slice with
-a quick pass.
+Run the lint until it reports 0 errors. Then run it with `--review --since {{BASE}}` once at the end and fix review
+lines in text you wrote. If a helper spawn is refused or fails, say so; don't cover its slice with a quick pass.
 
 Full leads: `{{LEADS_FILE}}`.
 Summary of the critical and major leads:
 {{SUMMARY}}
 
 Reply with: per lead, fixed / rejected (with reason) / partly, and the files and line ranges you read for it (both
-sides where it crosses a boundary); the other places you fixed the same claim; the final lint line.
+sides where it crosses a boundary); the other places you fixed the same claim; the final lint line; and any
+question for the owner in the form `author.md` gives (say what the actor sees).

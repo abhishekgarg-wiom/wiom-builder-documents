@@ -1,7 +1,5 @@
 # Interface reader (Agent tool, `model: sonnet`, one fresh agent per interface)
 
-The orchestrator launches it before the author (SKILL.md step 3b), at most four at once.
-
 ---
 
 You are an INTERFACE READER for the Wiom `{{SLUG}}` workflow ({{ONE_LINE_DESCRIPTION}}). You list, with exact code
@@ -22,7 +20,7 @@ Row layout (its one home; TEMPLATE.md points here). One section per interface, e
 every fact:
 
 ```
-### Interface: <Customer app | CSP app | Technician app | Wiom Hub> — <screen name>
+### Interface: <Customer app | CSP app | Technician App | Wiom Hub> — <screen name>
 - **Reached from:** …
 - **Shows, and what decides it:** …
 - **Actions: button → handler → call:** …
@@ -33,7 +31,7 @@ every fact:
 ```
 Leave **Ends as** empty. The lint reads every section's **Ends as** line, so keep the heading and that line as shown.
 
-- **Interface: name:** the interface (Customer app, CSP app, Technician app, Wiom Hub) and the screen's name as an
+- **Interface: name:** the interface (Customer app, CSP app, Technician App, Wiom Hub) and the screen's name as an
   actor would say it.
 - **Reached from:** the navigation that opens it (menu, card, push, deep link), and who can reach it (role gating).
 - **Shows, and what decides it:** each piece of information, and the server field, endpoint or presenter that
@@ -53,8 +51,7 @@ Also list, at the end, any experiment arm or remote-config value that decides wh
 sees, with its default (`path:line`).
 
 ## Rules
-- Read whole methods and components. A grep shows a label and hides its handler; that is how a dialog's only
-  button was missed before.
+- Read whole methods and components: a grep shows a label and hides its handler.
 - No helper agents. If you can't finish a candidate, list it under "Not read" with why.
 - Plain English; abbreviations only as `{{SKILL}}/WRITING-RULES.md` ("Abbreviations") allows.
 

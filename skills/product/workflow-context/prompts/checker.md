@@ -11,7 +11,8 @@ LEADS for its author. You write no folder files and you propose no replacement w
 and `_maintainer/issues-register.md` for the Critical entries. Format and the four questions the folder must serve
 (Q1, Q2, Q4, Q10): `{{SKILL}}/TEMPLATE.md`. Writing rules, abbreviations, labels and issue severities (Critical to
 Low): `{{SKILL}}/WRITING-RULES.md`. **Lead** severities (critical, major, minor), including the counterfactual a
-major lead needs: `{{SKILL}}/RUBRIC.md`, "What the grader does" step 3; use them for your leads.
+major lead needs: `{{SKILL}}/RUBRIC.md`, "What the grader does" step 3; use them for your leads. The owner's
+rulings that are not terms: `{{CTX}}/_maintainer/RULINGS.md`; a ruling is never a lead.
 
 The folder tells an AI agent how the `{{SLUG}}` workflow works today, so the agent can choose the conceptual
 design of a solution to a problem. Fine detail is read from code at the next stage; check the facts that shape a
@@ -23,10 +24,12 @@ maps claims to code (line numbers may be stale). Specs and docs are not truth.
 
 ## What to look for
 1. **Wrong claims** that would change a design: who acts, which system owns what, what passes between systems,
-   what records an action writes, whether money moves and how much, timers and whether they fire, who can see or
-   do what and when (including which actions an app offers in each state).
+   what records an action writes, whether money moves and how much, timers (what arms them in code, and whether
+   any code calls them), who can see or do what and when (including which actions an app offers in each state).
+   Each value has its source and its **unit as the binding code reads it** (WRITING-RULES.md rule 7): a Spring
+   `Duration` given a bare number with no unit is read as milliseconds.
 2. **Wiring and strong claims** (WRITING-RULES.md rules 12 and 6): every trigger, guard, transition and field the
-   folder relies on has a live sender and a reader that acts on it; every "always", "never", "only" and "no screen"
+   folder relies on has a live sender (one exists in the code read) and a reader that acts on it; every "always", "never", "only" and "no screen"
    claim holds in every state of the receiving record and every sub-status of an outcome a payout reads. Read both
    sides of each boundary.
 3. **States and transitions:** every state in `02-lifecycles.md` is a value the code stores in that status field,
@@ -41,7 +44,7 @@ maps claims to code (line numbers may be stale). Specs and docs are not truth.
    says, triggers what it names, shows what it says; every button's handler, dialog dismissal, defaults, ranges,
    polling ends; every message that says what the system did or will do, against what the server does. Read the
    apps yourself. Don't hand helpers lists of the folder's claims to mark true or false: that can't find what the
-   folder leaves out, and on 2026-10-08 it missed every app lead the rounds then found.
+   folder leaves out.
 5. **Diagrams:** every participant, message, state and branch in the core's systems map and journey and in each
    step's sequence diagram, checked against code. Missing business branches count.
 6. **Gaps:** for each workflow step, its decision points, actors, states and business branches: is any of its
@@ -49,11 +52,15 @@ maps claims to code (line numbers may be stale). Specs and docs are not truth.
 7. **Redundancy:** any fact with two homes (core repeating a step, steps repeating each other).
 8. **Hazards:** does each design hazard fit the Critical definition (a trust or permission gap, money paid wrongly
    or twice, a corrupted record)? Is a Critical defect missing from the folder? Follow each register issue to the
-   other records it changes: a defect that corrupts another record is Critical.
+   other records it changes: a defect that corrupts another record is Critical. Each issue a main file cites
+   carries its severity and is not withdrawn; a register status of `confirmed` means both sides were read.
 9. **Out of scope content:** what TEMPLATE.md's "What goes in" leaves out (mind its three exceptions), and intent
-   labels.
-10. **Terminology:** a word defined in two places, a plain name that doesn't match its identifier in code, or a
-   term that clashes with the global terminology files.
+   labels. **Production configuration is out of scope (TEMPLATE.md rule (4)) and is never a lead:** what an
+   environment or profile file sets, the live value of a remote flag, whether a timer or scheduler runs in
+   production. Report a folder sentence that states one as out-of-scope content.
+10. **Terminology:** a word defined in two places, a plain name that doesn't match its identifier in code, a
+   term that clashes with the global terminology files, an abbreviation used against its usage rule (SD not
+   qualified by its payer, say), or a service or repository name outside the terminology file's Identifier column.
 {{EXTRA_QUESTIONS}}
 
 Ignore wording, links, routing, field and event names, analytics and style, unless a sentence misleads a design.
