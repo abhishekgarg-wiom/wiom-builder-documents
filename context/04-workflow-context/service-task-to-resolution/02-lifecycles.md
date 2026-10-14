@@ -1,6 +1,6 @@
 # Service Task to Resolution · Lifecycles
 
-**Status:** DRAFT · **As of:** 2026-10-08 · Read with `../USING-WORKFLOW-CONTEXT.md`.
+**Status:** DRAFT · **As of:** 2026-10-14 · Read with `../USING-WORKFLOW-CONTEXT.md`.
 
 The back-end view: each entity this workflow moves, each stored status field on it, its states (exactly as the
 code stores them) and its transitions. Actions are in [01-actions.md](01-actions.md); steps join the two in time.
@@ -34,7 +34,7 @@ A reopen is a new service task linked to the earlier one, not a move of the old 
 stateDiagram-v2
   [*] --> INTAKE : intake
   INTAKE --> CLASSIFIED : title maps to a problem
-  INTAKE --> REDIRECTED : request class or unknown title
+  INTAKE --> REDIRECTED : blank title, or unknown title in shadow mode
   REDIRECTED --> CLASSIFIED : title changed to a known problem
   CLASSIFIED --> ASSIGNED : executor chosen
   ASSIGNED --> ESCALATED : first response missed or deadline reached
@@ -56,9 +56,9 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → INTAKE | The legacy tickets service's new-record or reopen notice (a record assigned to the CSP queue), or the newer record service's title change when no service task exists for the record | Support Resolution OS | The customer's latest connection in any state names a CSP (Connection Lifecycle OS). Skipped and the earlier task returned when: a task not yet RESOLVED, CLOSED or UNRESOLVABLE (REDIRECTED counts as live) exists for the same record, so a reopen of a redirected record creates nothing; or, for field intake only, a live task for the same connection, class and subtype opened inside the de-duplication window. A resolved or closed task for the same connection, class and subtype inside the reopen window makes this one a reopen, linked to the earlier task | — | 2, 7 |
+| (new) → INTAKE | The legacy tickets service's new-record or reopen notice (a record assigned to the CSP queue), or the newer record service's title change when no service task exists for the record | Support Resolution OS | The title maps to a known problem, or is blank. An unknown title is refused before anything is written while shadow mode is off (its `code default`): no service task exists and the legacy tickets service only logs the refusal (ISS-SERVICE-26 (Medium)). The customer's latest connection in any state names a CSP (Connection Lifecycle OS). Skipped and the earlier task returned when: a task in CLASSIFIED, ASSIGNED, ESCALATED or REDIRECTED exists for the same record, so a reopen of a redirected record creates nothing; or, for field intake only, a live task for the same connection, class and subtype opened inside the de-duplication window. A resolved or closed task for the same connection, class and subtype inside the reopen window makes this one a reopen, linked to the earlier task | — | 2, 7 |
 | INTAKE → CLASSIFIED | Same request | Support Resolution OS | The title (or the problem type sent) maps to a service-issue, installation-defect or system-anomaly class | Sets the deadline from intake (see Measures and clocks) | 2 |
-| INTAKE → REDIRECTED | Same request | Support Resolution OS | The title maps to the request class: plan change, name update, "other", or any unknown title while shadow mode is on (a setting with no code default; with it off, intake refuses an unknown title) | No executor, no restore task; nobody is told | 2 |
+| INTAKE → REDIRECTED | Same request | Support Resolution OS | The title is blank, so it maps to "other", the request class. With shadow mode on (a business branch of the title check), any unknown title also maps to "other" | No executor, no restore task; nobody is told | 2 |
 | REDIRECTED → CLASSIFIED | The newer record service's title change | Support Resolution OS | The new title maps to a problem; the deadline still counts from the first intake | Then CLASSIFIED → ASSIGNED as below | 2 |
 | CLASSIFIED → ASSIGNED | Same request | Support Resolution OS | Service issue and installation defect go to the connection's CSP; system anomaly goes to the platform executor | Assignment: (new) → OPEN; for a CSP, Restore task: (new) → PENDING_ACCEPTANCE; arms the first-response timer, the deadline timer and (for seven class and subtype pairs, CSP only) the TAT breach timer | 2 |
 | ASSIGNED → ESCALATED | First-response timer, at intake plus the first-response window | Support Resolution OS | Still ASSIGNED and no first response stamped (the stamp never arrives from TAS). Needs the task scheduler (on by code default) | Tier 0; Assignment: OPEN → REASSIGNED; Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED with no replacement; arms the hand-off timer | 5 |
@@ -375,12 +375,13 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → ALLOCATED | The allocate route | IVR service | Caller UNKNOWN in the code read; a restore task reuses the pair already held for the same record | The legacy tickets service sends the customer the IVR PIN and a contact card | 2 |
+| (new) → ALLOCATED | The allocate route | IVR service | Caller UNKNOWN in the code read; a restore task reuses the pair already held for the same record | Marks the pair shown when the IVR connection flag is on (off by `code default`) or the CSP is in the test cohort. Only a shown pair is passed to the legacy tickets service and sent to the customer; a hidden IVR PIN reads back empty, so both apps dial the customer's own number | 2 |
 | ALLOCATED → DEALLOCATED | The delete or recycle route | IVR service | No scheduled caller ("todo"); nothing frees an IVR PIN when a task completes | — | none |
 
 Naming or taking back a Technician repoints the customer's IVR PIN without changing its state. The IVR service has a
-route for this, but whether TAS's events reach it is UNKNOWN (no subscription in the code read). IVR PINs are shown
-only when the IVR connection flag is on (no code default) or the CSP is in the test cohort.
+route for this, but whether TAS's events reach it is UNKNOWN (no subscription in the code read). With the IVR
+connection flag off (its `code default`), the IVR service also hands back the customer's own number instead of
+bridging a CSP's masked call, unless the CSP is in the test cohort.
 
 ## Netbox swap
 

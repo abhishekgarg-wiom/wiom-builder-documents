@@ -1,6 +1,6 @@
 # Service Task to Resolution · Evidence sources
 
-As of 2026-10-08. Read-only snapshot `~/Claude/.workflow-context-runs/2026-10-08/src/` at: csp-os-yaml@15ca74fcf;
+As of 2026-10-14 (revise at the 2026-10-08 snapshot; new and changed facts are under "Revise 2026-10-14" at the end). Read-only snapshot `~/Claude/.workflow-context-runs/2026-10-08/src/` at: csp-os-yaml@15ca74fcf;
 booking-service-java@0d7b57e63; CustomerApp-KOTLIN@57883948b; wiom-csp-app@7c2a78e3f (development);
 customer-java@609ac097e; ivr-service@22187a196; message-orchestrator-service@630c1cad1;
 msg-intent-classifier@bb3ae6247; router-outage-detection@e3c124982; tickets-service-net@abd00372c;
@@ -50,7 +50,7 @@ directly.
 - RECLASSIFIED_TO_PLATFORM: `ComplaintTaskServiceImpl.java:168-287`; route `TaskController.java:62-73`; no caller.
 - Title change: `SRS/application/impl/TicketTitleSyncServiceImpl.java:107-287`; guards `SRS/domain/model/TicketTitleChangeGuards.java:25-63`.
 - Shifting branch: `ComplaintServiceImpl.java:988-1139`; shifting unresolvable `EscalationServiceImpl.java:251-266`.
-- Code defaults (production configuration is out of scope, TEMPLATE rule (4)): `SRSR/application.yml:261` (task scheduler on), `:273` (callback scheduler off), `:158-184` (per-subtype deadlines, no default), `:186` (shadow mode, no default); reopen 48 hours `SupportResolutionParameters.java:98`; swap values told to the apps `:116-117`; shadow-mode branch `KaptureProblemMapper.java:85-92`.
+- Code defaults (production configuration is out of scope, TEMPLATE rule (4)): `SRSR/application.yml:261` (task scheduler on), `:273` (callback scheduler off), `:158-184` (per-subtype deadlines, no default), `:186` (shadow mode: bound with no fallback; the field is a plain boolean, so its `code default` is false, `SRS/infrastructure/config/SupportResolutionParameters.java:48`); reopen 48 hours `SupportResolutionParameters.java:98`; swap values told to the apps `:116-117`; shadow-mode branch `KaptureProblemMapper.java:85-92`.
 - Task scheduler gate: `SRS/infrastructure/config/EventBridgeTaskScheduler.java:25-61`; callback scheduler gate `SRS/infrastructure/config/EventBridgeCallbackScheduler.java:50-55`.
 - Parameter defaults: `SupportResolutionParameters.java:26-123`.
 
@@ -236,3 +236,46 @@ directly.
 - Task scheduler and TAS's scheduler share a variable name: `SRSR/application.yml:261` (`AWS_SCHEDULER_ENABLED:true`); `TASR/application.yml:536` (`AWS_SCHEDULER_ENABLED:false`), a different setting (recharge-to-isp-renewal's "TAS scheduler"). TAS's restore timers check only `RESTORE_SCHEDULER_ENABLED` (`TASR/application.yml:543`; `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/restore/infrastructure/scheduling/EventBridgeThresholdScheduler.java:61`).
 - The swap fails on a deactivation start, not on the connection deactivated: as "Netbox swap" above (`ACS/application/impl/InboundEventProcessingServiceImpl.java:50-81`).
 - Newer record service = `ticket-service-java` (System Terminology §9; owner T24, TP-S4).
+
+## Revise 2026-10-14
+
+Read directly by the author unless marked "(notes)": a helper's pointer notes in `notes/`, with the lines behind each
+claim the folder makes opened by the author.
+
+### Title check and shadow mode (ISS-SERVICE-26; 02-lifecycles Service task; step 2)
+- Unknown title refused when shadow mode is off: `SRS/application/KaptureProblemMapper.java:66-93` (blank → "other" `:67-69`; registry `:77-82`; shadow branch `:85-88`; refusal `:89-91`); field `SRS/infrastructure/config/SupportResolutionParameters.java:46-48` (plain boolean, `code default` false); base config `SRSR/application.yml:186` (no fallback).
+- Mapping runs before any write: `SRS/application/impl/ComplaintServiceImpl.java:164-195` (both paths map first), record written `:285-303`; request class redirect `:328-339`; class maps `:69-143`.
+- Legacy notice logs the response and never retries: `TSN/Utilities/Utils.cs:556-609` (`NotifyComplaint`), reopen notice `:615-656`; eligible types and CSP queue `:543-555`.
+- Registry seeds (three texts) and the improper-installation comment: `SRSR/db/migration/V19__create_ticket_type_registry.sql:23-30`.
+- Title change maps through the same mapper: `SRS/application/impl/TicketTitleSyncServiceImpl.java:163-200` (live task), `:239-246` (no task); finished-or-out-of-model statuses `SRS/domain/model/TicketTitleChangeGuards.java:25-31` (RESOLVED, PENDING_VERIFICATION, CLOSED, UNRESOLVABLE, INTAKE, RECLASSIFIED_TO_PLATFORM).
+
+### State machines and enums re-read (no change)
+- `SRS/domain/model/ComplaintStatus.java:3-14`; `SRS/domain/model/TaskStatus.java:3-9`; `TAS/domain/model/CandidateState.java:3-15`; `TAS/domain/model/ThresholdState.java:3-7`; `TAS/domain/model/VerificationResult.java:3-10`; `TAS/domain/service/RestoreCandidateStateMachine.java:55-140`.
+
+### Technician App restore drilldown
+- No start step: `Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/restore/RestoreDrilldownScreen.kt:604-610` (`ctaFor`: resolve only); `START_WORK` reachable only through `onStartWork` with no producer.
+- State display map (COMPLETED and CANCELLED → resolved, unknown → verification pending): `.../restore/RestoreState.kt:19-38`.
+- Load does not accept (despite the name): `.../restore/RestoreDrilldownViewModel.kt:76-115` (attention acknowledgement only).
+- Resolve fire-and-forget and the celebration: `.../restore/RestoreDrilldownViewModel.kt:169-191`; `RestoreDrilldownScreen.kt:573-584`.
+- Call: `.../restore/RestoreDrilldownViewModel.kt:138-164` (masked number when the app's IVR flag is on and an IVR PIN was fetched, else the customer's number).
+
+### CSP app swap
+- One tap runs the gate check and the swap request: `wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/swap/NetBoxSwapViewModel.kt:357-421` (`onPhysicalSetupAcknowledged` → `performGateCheck` → `confirmPhysicalSwap`); a missing old Netbox ID returns silently on "Initiating swap" `:373`.
+- Help: `wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/swap/NetBoxSwapHostScreen.kt:53,110,122,126,147` (analytics only); screens with no Help `:114,129-140,150-174`; `Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/netbox/swap/ui/NetBoxSwapHostScreen.kt:51,103,117,122,146` (empty handler).
+- Scanner unavailable opens a sheet the CSP app never mounts: `NetBoxSwapViewModel.kt:286-288`; host `NetBoxSwapHostScreen.kt:67-99` (no manual-entry sheet); `wiom-csp-app/feature/pickup/src/main/java/com/wiom/csp/feature/pickup/screens/ScannerScreen.kt:181-189`.
+- Old Netbox ID from navigation or the swap context: `NetBoxSwapViewModel.kt:45-46, 61-70`.
+- Scan-success step never set (both apps): `Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/netbox/swap/NetBoxSwapViewModel.kt:268-275` (scan goes straight to setup); only the enum and the host branch name it (repository search).
+
+### Restore drilldown display (CSP app)
+- `wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/drilldowns/restore/RestoreModels.kt:28-50` (COMPLETED and CANCELLED → resolved; unknown → verification pending).
+- Plan-inactive notice and kit list rendered from server keys: `.../restore/RestoreDrilldownContent.kt:246-276`; proof section gated `:277-298`.
+- Closure contact hint: `RestoreDrilldownContent.kt:326`; `wiom-csp-app/app/src/main/assets/install_labels_v1.4_hi_en.json:54-57` ("Installation complete").
+- No CTA on the feed card: `wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/feed/TaskCard.kt:56`.
+
+### Past work and history
+- Archive: `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/feed/service/HomeFeedService.java:96-108` (age-based, terminal or not), `:224-241` (inline window), `:263-276` (never-archived families: pickup and recharge only); window `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/feed/config/FeedWindowProperties.java:39` (7 days) and `csp-os-yaml/services/csp-gateway-service/src/main/resources/application.yml:360`; TAS retention `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/aggregation/config/TasParameters.java:75` (30 days, no binding in the base config).
+- Technician feed scoped to the member: `HomeFeedService.java:325-331`. The Technician App has no archive (repository search for "archive").
+- The customer app has no list of records (repository search for ticket-list screens and calls).
+
+### Chat entry (notes: `notes/chat-raised-problem.md`)
+- Enhanced chat on by `code default`: `booking-service-java/src/main/resources/application.yml:352`; pipeline `booking-service-java/src/main/java/com/wiom/service/enhancedchat/impl/EnhancedChatService.java:44-86` (free text kills an active session `:53-57`); angry sentiment ignored for internet problems `booking-service-java/src/main/java/com/wiom/service/enhancedchat/impl/FrustrationEscalationService.java:16-27`; repetition breaker `booking-service-java/src/main/java/com/wiom/service/enhancedchat/impl/RepetitionBreakerService.java:123-152`.

@@ -113,3 +113,8 @@ Launch readers in batches of 12 (agent budget); check each has a row or reason f
 - 2026-10-14: service csp-app-7 follow-up done (20 sections: English text for every cited message key, swap view model
   handlers (three dead), restore drilldown sections; settled: `RestoreViewModel` is never instantiated (dead), and
   `SwapStep.SCAN_NEW_SUCCESS` is never set). Service inventory closed: 16 files, about 80 rows. Service author launched.
+- 2026-10-14: netbox csp-app-4 done (26 rows: Netbox home V2, custody confirm, device detail, the NBREC photo flow,
+  pickup drilldown and shell, deductions, recovery list (deep link only), batch block card, home feed scoping, earnings;
+  dead: the NBREC drilldown and Netbox home V1; the attempts-remaining footnote's call site is commented out). It
+  covers most of csp-app-1's and -5's "Not read". Two follow-up readers launched: `csp-app-6` (the Netbox, custody and
+  pickup view models, inventory screen, the rest of earnings) and `csp-app-7` (English text for every cited key).

@@ -1,11 +1,14 @@
 # Step 6 · Netbox swap
 
-Workflow step 6 of 7 · Status: DRAFT · As of: 2026-10-08
+Workflow step 6 of 7 · Status: DRAFT · As of: 2026-10-14
 
 ## 1. Boundary
 
-**Entry.** The CSP or a Technician decides the customer's Netbox is faulty and opens the swap from the restore task
-(the swap flag on). The new Netbox is in the CSP's stock: Netbox custody: CUSTODIED or IDLE.
+**Entry.** The CSP or a Technician decides the customer's Netbox is faulty and opens the swap from the restore
+task's menu. The menu shows the swap only while the swap flag is on in that app; the flag is a remote flag whose
+`code default` is off, so on the main path no swap entry exists and this whole step is a business branch of step 3
+(`TEMPLATE.md`, "Main path"). The restore drilldown is the swap's only entry in either app. The new Netbox is in the
+CSP's stock: Netbox custody: CUSTODIED or IDLE.
 
 | Exit | Who acts | Netbox swap (Asset Custody OS) | Next |
 |---|---|---|---|
@@ -28,15 +31,14 @@ sequenceDiagram
     participant AC as Asset Custody OS
     participant RM as Remote router service
     participant CHK as Connection Validation Service
-    ACT->>APP: reason, new Netbox, "I have swapped it"
+    ACT->>APP: reason, new Netbox, then "I've swapped the NetBox"
     APP->>SR: gate check, through the CSP gateway
     SR->>SR: saves the diagnosis and "device replaced" first
     SR->>AC: eligibility (same CSP, old Netbox deployed here, new one in stock)
     alt rejected
-        SR-->>APP: rejection screen
+        SR-->>APP: rejection screen, after the hardware is already changed
     else passed
-        ACT->>APP: confirm the swap
-        APP->>SR: confirm
+        APP->>SR: confirm, in the same tap
         Note over SR: Swap mirror: (new) → REQUESTED; the apps swap Resolve for continue swap
         SR->>AC: swap request
         AC->>RM: replace the Netbox on the connection
@@ -71,14 +73,16 @@ sequenceDiagram
 ```
 
 Actions:
-1. The CSP or Technician picks a fault reason (hardware, software or connectivity), scans or picks the new Netbox
-   and confirms the physical swap in the app ([01-actions.md](../01-actions.md#csp-owner)).
-2. Support Resolution OS saves the diagnosis and the device pair, checks the task is open and the reason is a
-   Netbox fault, and asks Asset Custody OS whether the swap is allowed.
-3. On confirm, Support Resolution OS marks the swap mirror REQUESTED and sends the swap request; the apps then
-   show "continue swap" instead of Resolve while Asset Custody OS reports the swap live. Asset
-   Custody OS checks again, asks the remote router service to move the connection, and on success marks the swap
-   PROVISIONAL.
+1. The CSP or Technician takes CSP app: start a Netbox swap: a fault reason (hardware, software or connectivity),
+   then the new Netbox by scan, stock list or typed ID ([01-actions.md](../01-actions.md#csp-owner)). Nothing
+   reaches the server yet.
+2. They change the hardware and take CSP app: confirm the Netbox is swapped. That one tap sends the gate check:
+   Support Resolution OS saves the diagnosis and the device pair, checks the task is open and the reason is a Netbox
+   fault, and asks Asset Custody OS whether the swap is allowed.
+3. When the gate passes, the app sends the confirm in the same tap. Support Resolution OS marks the swap mirror
+   REQUESTED and sends the swap request; the apps then show "continue swap" instead of Resolve while Asset Custody
+   OS reports the swap live. Asset Custody OS checks again, asks the remote router service to move the connection,
+   and on success marks the swap PROVISIONAL.
 4. Asset Custody OS checks the connection's ping after the first-check delay and then at each recheck interval, on
    its callback scheduler (off by code default; see [clocks](../02-lifecycles.md#measures-and-clocks)). The app
    counts down the first-check delay Support Resolution OS reports (code default 10 minutes), then
@@ -90,8 +94,10 @@ Actions:
 
 Business branches:
 - **Gate rejected** (task not open, not a Netbox fault, the Netbox in another swap, not deployed here, the new one
-  not in stock, another CSP's) → a rejection screen; the CSP can resolve normally. The device pair stays saved, so a
-  direct confirm still sends the swap request past Support Resolution OS's own checks.
+  not in stock, another CSP's) → a rejection screen, shown after the CSP has already changed the hardware; what the
+  home is then on is UNKNOWN in the code read. The CSP can try again from the setup step, or leave and resolve
+  normally. The device pair stays saved, so a direct confirm still sends the swap request past Support Resolution
+  OS's own checks.
 - **Self-attestation escape** → after three missed checks (the CSP can force them with retries) the CSP confirms
   the customer's internet works with no proof; the swap commits as a CSP override.
 - **Automatic override** → at the exhaust cap a still-provisional swap commits with no check.

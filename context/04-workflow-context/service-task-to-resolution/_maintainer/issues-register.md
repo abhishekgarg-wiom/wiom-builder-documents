@@ -1,6 +1,6 @@
 # Service Task to Resolution · Issues register
 
-**Status:** DRAFT · **As of:** 2026-10-08 (headings brought to the 2026-10-14 format). Every known defect, for the implementation stage. Ids are kept for life and never reused. Critical entries are the source of the workflow steps' design hazards (§6 of each step file); elsewhere a main file may cite any entry by id with its severity, "ISS-SERVICE-12 (High)", but never a withdrawn one. Code references for each entry are in `sources.md` under "issues-register.md".
+**Status:** DRAFT · **As of:** 2026-10-14 (revised at the 2026-10-08 snapshot; ids 55 onward are new in this revise). Every known defect, for the implementation stage. Ids are kept for life and never reused. Critical entries are the source of the workflow steps' design hazards (§6 of each step file); elsewhere a main file may cite any entry by id with its severity, "ISS-SERVICE-12 (High)", but never a withdrawn one. Code references for each entry are in `sources.md` under "issues-register.md".
 
 Heading: `### ISS-SERVICE-NN · <title> · <Severity> · <status> · step <NN-slug>`; a withdrawn entry ends `· withdrawn (<who> <date>: <reason>)` in place of the status. Severity: Critical (trust or permission gap, money paid wrongly or twice, corrupted record), High (flow breaks, stalls or misleads), Medium (real defect, narrow reach or a workaround), Low (minor gap). Status: `confirmed` (both sides read in code), `suspected` (one side read, or reasoned; code outside the snapshot may settle it), `needs data` (only a count or frequency settles its reach; never a value an environment sets: `TEMPLATE.md` rule (4)), `withdrawn` (kept for its id only).
 
@@ -205,11 +205,11 @@ Heading: `### ISS-SERVICE-NN · <title> · <Severity> · <status> · step <NN-sl
 - **Effect:** Restore tasks reach CSPs for customers whose plan has lapsed (the chat gate catches only expired plans).
 - **Risk to a solution:** Must not rely on intake to filter blocked customers.
 
-### ISS-SERVICE-26 · Unrecognised titles are redirected and nobody is told · Medium · confirmed · step 02-service-task-created
-- **Symptom:** A record whose title maps to no known problem becomes REDIRECTED with no executor; cash-collection and pickup records sent to the same route do too.
-- **Cause:** The title mapper returns "other" for any unknown title while shadow mode is on (a setting with no code default); "other" is the request class, which redirects. With shadow mode off, intake refuses the title instead, so no service task exists at all. The redirected event has no consumer in config.
-- **Effect:** Internet problems with new Kapture wording reach no CSP unless the title is later changed.
-- **Risk to a solution:** Check the title map when adding a new intake wording.
+### ISS-SERVICE-26 · A title outside the title map reaches no CSP, and nobody is told · Medium · confirmed · step 02-service-task-created
+- **Symptom:** A legacy record in the CSP queue whose title is not in Support Resolution OS's title map gets no service task and no restore task. Nobody is told: not the customer, not the Wiom CX team in Kapture, not a CSP.
+- **Cause:** Support Resolution OS maps the title before it writes anything. With shadow mode off (its `code default`: the base config binds it with no fallback and the field is a plain boolean), an unknown title throws a "ticket type not registered" refusal (422) and no record is written; the legacy tickets service logs the response code and never retries. With shadow mode on, the title becomes "other", the request class, and the task ends REDIRECTED with no executor; the redirected event has no consumer in config. A blank title goes to "other" in both modes. Cash-collection and pickup records sent to the same route take the same path. Kapture's "Others | Improper installation" is not in the map (a migration comment says it is), so no title reaches the installation-defect class.
+- **Effect:** Internet problems with new Kapture wording reach no CSP. Under the code default not even a REDIRECTED record exists to revive by a later title change; a title change to an unknown title is refused the same way.
+- **Risk to a solution:** Check the title map, and the registry of partner-category texts, when adding a new intake wording; a design that counts intakes in Support Resolution OS misses every refused one.
 
 ### ISS-SERVICE-27 · The Assignment stays OPEN after most closes · Medium · confirmed · step 04-resolve-and-close
 - **Symptom:** After a system-check resolve, a Kapture closure or a swap commit, the service task is CLOSED but its assignment still reads OPEN.
@@ -289,6 +289,18 @@ Heading: `### ISS-SERVICE-NN · <title> · <Severity> · <status> · step <NN-sl
 - **Effect:** The CSP is scored on a restore deadline for a fault that only its ISP renewal fixes; the two tasks close separately.
 - **Risk to a solution:** Note it when designing intake filters or ISP renewal prompts.
 
+### ISS-SERVICE-55 · A failed Resolve on a Technician's task leaves it taken back, and the CSP is told only "Action failed" · Medium · confirmed · step 04-resolve-and-close
+- **Symptom:** A CSP who taps Resolved (from the menu) on a restore task named to a Technician sees "Action failed — try again" when the system-check call fails. The task is no longer the Technician's: it sits ACCEPTED with no Technician, and nothing says so.
+- **Cause:** The CSP app sends the take-back first and the system-check trigger second. When the second call fails it shows the generic failure message and reloads the drilldown; it never names the member again. A failed accept-then-resolve on a new task leaves it ACCEPTED the same way. The app's own comments still say a take-back lands in work in progress.
+- **Effect:** The Technician loses the task from their feed and gets no push (ISS-SERVICE-53); the CSP believes only the Resolve failed. Two labels share the failure key, so the exact wording depends on which label file loads last.
+- **Risk to a solution:** Account for it when reading take-backs as the CSP's choice.
+
+### ISS-SERVICE-58 · The CSP app's swap can stop on a screen with no way forward · Medium · confirmed · step 06-netbox-swap
+- **Symptom:** When the phone's scanning module is not ready, the CSP app's swap shows a scanner with no camera and no footer, and nothing to type the new Netbox's ID. When the old Netbox's ID is unknown, the swap stops on "Initiating swap" for good. Only the phone's back button leaves either screen.
+- **Cause:** The scanner-unavailable signal opens a manual-entry sheet that the CSP app's swap host never mounts (the Technician App mounts it). The gate check returns silently when the old Netbox ID is missing from both the navigation and the swap context, after the screen has moved to "Initiating swap", which has no close or help.
+- **Effect:** The CSP cannot swap from that phone or that task; nothing tells the CSP why. The task stays with the CSP.
+- **Risk to a solution:** Note it when reading swap start counts against completions.
+
 ## Low
 
 ### ISS-SERVICE-36 · Reaching the maximum escalation count does nothing · Low · confirmed · step 05-escalation
@@ -329,7 +341,12 @@ Heading: `### ISS-SERVICE-NN · <title> · <Severity> · <status> · step <NN-sl
 
 ### ISS-SERVICE-53 · Smaller false or dead copy in the restore and swap screens · Low · confirmed · step 06-netbox-swap
 - **Symptom:** The restore drilldown's contact hint in closure states reads "Installation complete"; "Technician call coming soon" shows when a member has no phone; "Connecting call..." shows before the number is fetched and failures are silent; "The new NetBox isn't online yet, or the old one is still on" (the old one is never checked); a take-back is pushed to the CSP as a delegation-overdue event; the Technician's swap asks to "open the web portal" with no portal; neither app calls the swap abandon route; gate-rejection copy names the wrong Netbox for some reasons.
-- **Cause:** Shared or stale labels and unwired code.
+- **Cause:** Shared or stale labels and unwired code. Also (revise 2026-10-14): in the CSP app's swap, a failed device search shows "No NetBox found", the same as a search with no match; the photo taken on the manual-entry path is never sent anywhere (both apps), and in the Technician App the captured photo is always empty, so the confirm screen shows a placeholder; the scanner's placeholder line comes from the pickup flow's labels.
 - **Effect:** Small confusions.
 - **Risk to a solution:** Note it.
 
+### ISS-SERVICE-56 · Help in the swap screens does nothing · Low · confirmed · step 06-netbox-swap
+- **Symptom:** Every CSP app swap screen that shows "Help" (start, physical setup, verifying, photo guide, success) only logs an analytics event when tapped; it places no call and opens no support. In the Technician App, Help is wired to nothing. The not-verified, error, failed and initiating screens show no Help at all.
+- **Cause:** The CSP app's Help handler records a "call initiated" event only; the Technician App passes an empty handler.
+- **Effect:** A CSP or Technician stuck mid-swap has no in-app way to reach anyone.
+- **Risk to a solution:** Must not reuse the Help button as an existing support channel.

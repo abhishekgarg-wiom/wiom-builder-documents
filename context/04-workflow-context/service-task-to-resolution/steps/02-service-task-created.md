@@ -1,6 +1,6 @@
 # Step 2 · Service task created
 
-Workflow step 2 of 7 · Status: DRAFT · As of: 2026-10-08
+Workflow step 2 of 7 · Status: DRAFT · As of: 2026-10-14
 
 ## 1. Boundary
 
@@ -11,7 +11,8 @@ or the newer record service sends a title change for a record with no service ta
 |---|---|---|---|
 | Handed to the CSP | Support Resolution OS, TAS | Service task: CLASSIFIED → ASSIGNED; Restore task: (new) → PENDING_ACCEPTANCE | step 3 |
 | Handed to the platform | Support Resolution OS | Service task: CLASSIFIED → ASSIGNED, platform executor; no restore task | step 5 (no work surface) |
-| Redirected | Support Resolution OS | Service task: INTAKE → REDIRECTED | waits for a title change |
+| Refused (unknown title) | Support Resolution OS | none: nothing is written | ends; nobody is told |
+| Redirected (blank title, or shadow mode on) | Support Resolution OS | Service task: INTAKE → REDIRECTED | waits for a title change |
 | Joined to an earlier task | Support Resolution OS | none; the earlier task is returned | that task's step |
 
 **Owners of the truth here.** Support Resolution OS owns the service task and its assignment; Connection Lifecycle
@@ -30,12 +31,15 @@ sequenceDiagram
     LG->>SR: intake notice (record, customer, title)
     SR->>CLO: latest connection for the customer
     CLO-->>SR: connection, zone, CSP (any state)
-    alt live task for the same record
+    SR->>SR: title to class and subtype
+    alt unknown title, shadow mode off (code default)
+        SR-->>LG: refused; nothing written
+        Note over LG: only logs the refusal
+    else live task for the same record
         SR-->>LG: the earlier task
     else new
         Note over SR: Service task: (new) → INTAKE
-        SR->>SR: title to class and subtype
-        alt request class or unknown title
+        alt blank title, or unknown title with shadow mode on
             Note over SR: Service task: INTAKE → REDIRECTED
         else a problem class
             Note over SR: Service task: INTAKE → CLASSIFIED, deadline set
@@ -59,15 +63,18 @@ Actions:
    no connection).
 2. Support Resolution OS asks Connection Lifecycle OS for the customer's newest connection, in any state, and takes
    its zone and CSP.
-3. It returns an existing live task for the same record. Otherwise it creates the service task, marking it a
-   reopen when a task for the same connection, class and subtype was resolved inside the reopen window.
-4. It maps the title to a class and subtype, sets the deadline, picks the executor, creates the assignment and arms
-   its timers.
+3. It maps the title to a class and subtype, refusing an unknown title before anything is written.
+4. It returns an existing live task for the same record. Otherwise it creates the service task, marking it a
+   reopen when a task for the same connection, class and subtype was resolved inside the reopen window; then it
+   sets the deadline, picks the executor, creates the assignment and arms its timers.
 5. For a CSP executor, TAS creates the restore task with the same deadline; the CSP owner and Admins get a push.
 
 Business branches:
-- **Unknown or request title** → Service task: INTAKE → REDIRECTED; no executor and nobody told. A later title
-  change in Kapture can revive it: Service task: REDIRECTED → CLASSIFIED.
+- **Unknown title** → refused before anything is written, while shadow mode is off (its `code default`); the
+  legacy tickets service only logs it and the record reaches no CSP (ISS-SERVICE-26 (Medium)). With shadow mode on,
+  the title becomes the request class instead: Service task: INTAKE → REDIRECTED, no executor, nobody told. A blank
+  title is redirected in both modes. A later title change in Kapture can revive a redirected task: Service task:
+  REDIRECTED → CLASSIFIED.
 - **System anomaly** (network outage or telemetry subtypes) → the platform executor; TAS creates nothing → step 5's
   platform branch.
 - **Reopen inside the window** → a new task linked to the earlier one; its own deadline; [step 7](07-reopen-and-after.md).
@@ -81,10 +88,11 @@ Business branches:
 - **Who is the CSP.** The CSP on the customer's newest connection, whatever its state; a connection already ended
   still routes to its CSP.
 - **Class from title.** Fixed title texts (the internet-issue dispositions) and a database list for the three
-  direct-close subtypes map to a problem; anything else becomes "other", the request class, while shadow mode is
-  on; with it off, intake refuses the title. No title reaches the installation-defect class: Kapture's "Others | Improper installation" (named
-  in a code comment as already handled) is not in the map, so such a task is redirected, and a retitle of a live task
-  to it changes nothing.
+  direct-close subtypes map to a problem. Any other title is refused while shadow mode is off (its `code default`),
+  and becomes "other", the request class, while it is on. No title reaches the installation-defect class: Kapture's
+  "Others | Improper installation" (named in a code comment as already handled) is not in the map, so such a record
+  is refused (or, in shadow mode, redirected), and a retitle of a live task to it is refused (or, in shadow mode,
+  changes nothing).
 - **Executor.** Service issue and installation defect go to the CSP; system anomaly goes to the platform.
 - **De-duplication.** Only field intake (a connection identifier sent) is checked against the window; call-centre
   intake, which is every legacy notice, is not.
@@ -103,7 +111,7 @@ Business branches:
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | Title map | Fixed texts in code plus a database list of three | Code or data change | Which titles reach a CSP |
-| Shadow mode | No code default | Deploy setting, Support Resolution OS | On: unknown titles redirected; off: refused |
+| Shadow mode | Off (`code default`) | Deploy setting, Support Resolution OS | Off: unknown titles refused, no service task; on: redirected |
 | Per-subtype deadline | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | The deadline, escalation timing, the turnaround flag |
 | First-response window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | When tier 0 fires |
 | De-duplication window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | Field intake only |
