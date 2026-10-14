@@ -14,6 +14,14 @@ A workflow context folder tells an AI agent how one workflow works today: who ac
 actor sees, which records change state, and what rules and money drive the outcome. The agent uses it to choose the
 **conceptual design** of a solution; the implementation stage reads the code for everything else.
 
+The agent gets these from elsewhere, and the folder doesn't repeat them: the global and solution context
+(`context/00-*`, `01-*`), the OS rules in `context/02-os-context/`, other workflows' folders, the interdependence
+context (not built yet), data through a data connector, and code at the next stage.
+
+**Load path for a problem:** the guide → `00-core.md` → the router names an actor section, a lifecycle and 2–3
+workflow steps → those parts → only the global files the guide maps to the agent's other questions. The folder's
+terminology file only when a word is unclear.
+
 ## The questions
 
 The folder must let the agent answer four questions for any problem in the workflow: **Q1** where does it live,
@@ -44,12 +52,16 @@ detail. Actions, lifecycles and steps link to each other instead of copying.
 **(4) Production configuration is out of scope** (owner, 2026-10-14). What an environment sets (environment values,
 production profile files, the live value of a remote flag, whether a scheduler or timer runs in production, network
 and gateway access policy) is an implementation detail and is not reliably apparent from source. Don't state it as a fact, don't raise an issue on
-it and don't list it as an unknown. Describe what the code does and its code defaults; a code defect whose effect
-depends on a configured value (a unit-less number read as milliseconds, say) is stated as the code's behaviour,
-without asserting the production value.
+it and don't list it as an unknown. Describe what the code does and its `code default` (`WRITING-RULES.md`,
+"Labels", defines which value that is). A code defect whose effect depends on a configured value (a unit-less
+number read as milliseconds, say) is stated as the code's behaviour, without asserting the production value.
 
-This table is the one home of the inclusion test and its three exceptions **(1)–(3)**, and of rule **(4)**; other files point here. A
-failure screen's message once parked as "failure handling" was a test's critical lead.
+**Main path.** Where a remote flag or an experiment picks which path a case takes, the main path is the one the
+`code default` picks. The other paths are business branches of the same decision point. If that looks wrong for
+the business, list it as a question for the owner; don't decide it from what production might set.
+
+This table is the one home of the inclusion test and its three exceptions **(1)–(3)**, of rule **(4)** and of the
+main-path rule; other files point here. The exceptions look like detail but change designs.
 
 **Sources:** code and config at pinned commits, from snapshots of deployed branches. Never specs, operating specs, product requirement
 documents or docs in repos. If code doesn't settle a fact, write `UNKNOWN`. **Never invent a state:** a state is a value the
@@ -73,7 +85,10 @@ context/04-workflow-context/<slug>/
     provenance.md        refs read, runs, test record (orchestrator only)
 ```
 
-No word budgets. The lint reports sizes for review and flags sentences repeated across files.
+`_maintainer/` holds only the entries above; the lint reports anything else there as `LAYOUT:`. Old evidence
+bases, run notes and archives go to git history or the run folder, not here.
+
+No word budgets. The lint reports sizes for review, and fails on a sentence repeated across files.
 
 Workflow steps follow the journey a case takes, not code modules. Name each the way an actor would.
 
@@ -180,8 +195,8 @@ timers that move states, each with its source. *(Q1, Q2, Q4)*
    other systems or workflows it touches, and precedents elsewhere. *(Q4, Q10)*
 6. `## 6. Design hazards`: one line each: what is broken, and what a design must not rely on, extend or expose
    (`ISS-<PFX>-NN`, the id in the issues register, or another folder's Critical id where its defect bites here).
-   Only trust or permission gaps, money paid wrongly or twice, and
-   corrupted records. Write "none" if none. *(Q2, Q4)*
+   Only Critical issues: trust or permission gaps, money paid wrongly or twice, and corrupted records. Write "none"
+   if none. Other issues may be cited elsewhere, with their severity (`WRITING-RULES.md`, "Severity"). *(Q2, Q4)*
 7. `## 7. Unknowns`: what code doesn't settle here that would change a design. *(Q2)*
 
 ## Diagrams
@@ -202,15 +217,27 @@ All diagrams are mermaid, and every message, state and branch in them is a claim
 
 `<SLUG>-TERMINOLOGY.md`, from `TERMINOLOGY-TEMPLATE.md`. Every word the folder uses that the global terminology
 files and `WRITING-RULES.md` don't define is here, once, with its code identifier. States are not here: they live
-in `02-lifecycles.md`, under their exact code values.
+in `02-lifecycles.md`, under their exact code values. Its Identifier column is the only place in the main files
+where a service or repository name may appear.
 
 ## _maintainer
 
-- **`issues-register.md`:** every known defect. Each entry starts `### ISS-<PFX>-NN · <title> · <severity>`
-  (the lint reads the severity from the heading, or from a `Severity:` line under it). Then: status (confirmed /
-  needs prod data / suspected), step, and Symptom / Cause / Effect / Risk. Ids are kept for life. `<PFX>` is the
-  workflow's acronym in the System Terminology file (NBREC) or, if it has none, the slug's first word in capitals
-  (RESTORE); it must be unique across folders. Critical entries are the source of the steps' design hazards.
+- **`issues-register.md`:** every known defect, one entry each, starting with this heading (the lint reads it):
+
+  `### ISS-<PFX>-NN · <title> · <Severity> · <status> · step <NN-slug>`
+
+  Then Symptom / Cause / Effect / Risk. **Severity** is Critical, High, Medium or Low (`WRITING-RULES.md`,
+  "Severity"). **Status** is exactly one of:
+  - `confirmed`: both sides read in code (sender and receiver, writer and reader);
+  - `suspected`: one side read, or reasoned;
+  - `needs data`: only a count or frequency settles its reach. Never a production setting (rule (4));
+  - `withdrawn`: the heading keeps its id and severity and ends `· withdrawn (<who> <date>: <reason>)`. No main
+    file cites a withdrawn issue.
+
+  Detail such as "carried from an earlier run" or "re-checked" goes in the body, not the status. Ids are kept for
+  life. **`<PFX>`** is the workflow's acronym in the System Terminology file (NBREC), or else a short word in
+  capitals that names it (RESTORE, INSTALL). It must differ from every other folder's prefix. Critical entries are
+  the source of the steps' design hazards.
 - **`builder-notes.md`:** detail that changes no design, for implementation.
 - **`sources.md`:** each claim, state value, transition and diagram message → `repo/path:line`, grouped by file.
   Each lifecycle names the status field's definition. Each trigger and guard names its live sender or caller and
@@ -220,13 +247,18 @@ in `02-lifecycles.md`, under their exact code values.
   design-level: <reason>`.
 - **`notes/<flow>.md`:** a helper's pointer notes, if the author used helpers: `path:line` per fact, no
   conclusions.
-- **`provenance.md`:** only the orchestrator writes it. One section per run: date and mode; the inventory slugs the
-  folder covers; the code refs read (repo, branch, sha, and why that branch where the owner chose it); the agents and their passes; the checker's and each test round's lead counts and result;
-  the orchestrator's spot-checks; proposed terms and questions for the owner; tokens used.
+- **`provenance.md`:** only the orchestrator writes it. One section per run: date and mode; the skill's commit sha;
+  the inventory slugs the folder covers; the snapshot path (`~/Claude/.workflow-context-runs/<date>/src/`) and the
+  code refs read (repo, branch, sha, and why that branch where the owner chose it); a line `Terminology: v0.N`, the
+  global terminology version the folder was checked against; the agents and their passes; the checker's and each
+  test round's lead counts and result; the orchestrator's spot-checks; proposed terms and questions for the owner;
+  tokens used.
 
 ## Checklist
 
-Run `scripts/lint-folder.sh <folder>`. It must report 0 errors. Then by hand:
+Run `scripts/lint-folder.sh <folder>`. It must report 0 errors; its header lists every error tag (`ABBREV:`,
+`PRODCONFIG:`, `DUPLICATE:` and the rest). Once at the end, run it with `--review --since <base>` and fix the review
+lines in text you wrote. Then by hand:
 - [ ] Every state is a value the code stores; every value of each field is listed; no reason, flag or derived
       condition is drawn as a state.
 - [ ] Every action names when it is offered and what it triggers; every transition names its trigger.
@@ -236,6 +268,7 @@ Run `scripts/lint-folder.sh <folder>`. It must report 0 errors. Then by hand:
       holds in every state, or is scoped.
 - [ ] Each step has a sequence diagram; the core has the systems map and the journey with every branch.
 - [ ] The router covers the symptoms people report, every actor section, every lifecycle and every step file.
-- [ ] Every design hazard is Critical in the register; no other defect is in the folder.
-- [ ] No fact has two homes; review every `DUPLICATE:` line.
-- [ ] Plain writing: review the `PASSIVE:`, `LONGWORD:` and `ABSOLUTE:` lines.
+- [ ] Every design hazard is Critical in the register; any other issue a main file cites carries its severity, and
+      none is withdrawn.
+- [ ] Every value has its source and its unit as the binding code reads it.
+- [ ] No fact has two homes.

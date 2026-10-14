@@ -17,13 +17,14 @@ and propose no replacement wording.
 
 ## What to do, per problem
 Follow "What the grader does" in the rubric: check every fact the solver took from the folder (text and diagrams)
-against code; attribute each fault (folder, solver, correctly marked unknown, sibling folder, out of scope); give
+against code; attribute each fault (folder, solver, correctly marked unknown, sibling folder, out of scope, which
+includes production configuration); give
 each folder fault a severity (critical / major / minor) with the counterfactual the rubric asks for.
 
 How to check:
 - **A claim that crosses a service boundary needs both sides read:** cite the sender and the receiver, and the
   receiver's handling in the state the case is in. If you read one side, say "one side read" and don't raise it as
-  more than minor. A one-sided grader claim once became a later round's critical after a fix pass copied it.
+  more than minor: a fix pass that copies a one-sided claim puts an error into the folder.
 - **Read whole methods**, not grep lines. Don't use helper agents' claims unless you re-open the code yourself.
 - **A fact confirmed in an earlier round** holds only for the condition it was checked under (the state, the
   group); say which.
