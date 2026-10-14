@@ -101,7 +101,7 @@ sequenceDiagram
   RV->>CLO: ISP renewal confirmed, install reference
   Note over CLO: stores the window end on the ACTIVE connection
   RV->>COMP: ISP renewal confirmed, install reference
-  Note over COMP: Installation ISP Renewal Payout credit and, for long windows, Dominance month credit: (new) → PENDING (earnings)
+  Note over COMP: Installation ISP Renewal Payout credit and, for long windows, Advance-month ISP renewal: (new) → PENDING (earnings)
 ```
 
 Actions:
@@ -139,7 +139,7 @@ Business branches:
 - **CSP off the verification list** → Install verification: (new) → SKIPPED; the first window opens at once from
   the seed's processing time.
 - **Dominance CSP** → the first window is the pilot plan's 90 or 120 days (or activation plus 89 days after a proof),
-  each 30-day month after the first becomes a dominance month credit, and the Installation ISP Renewal Payout is the pilot
+  each 30-day month after the first becomes a Advance-month ISP renewal, and the Installation ISP Renewal Payout is the pilot
   rate.
 - **Pay-at-install booking groups (J4N, J4R, J5N, J5R)** → the customer chooses the first recharge in the app and pays
   it during the install (address-to-install); that plan becomes the booking's plan, which the create plan call then
@@ -203,7 +203,7 @@ Business branches:
   to start both clocks.
 - **Feeds:** [step 4](04-recharge-validated.md) (the first recharge confirmed), [step 5](05-expiry-grace-period-lapse.md) (the
   plan end), [step 6](06-isp-renewal-task.md) (the first window's end); earnings (Installation ISP Renewal Payout,
-  dominance month credits).
+  Advance-month ISP renewals).
 - **Other workflows:** address-to-install owns the install task and its card; earnings verifies and releases the
   Installation ISP Renewal Payout.
 - **Precedents:** the Installation ISP renewal proof is the only place this workflow asks for evidence of an ISP

@@ -35,3 +35,4 @@ no longer exists, and is revised to 2026-10-08 next). Change table: `prompts/cha
 ## Next action
 Wait for four authors; check and commit each; lint-terms to 0; merge conflicts into owner questions; provenance lines.
 - 2026-10-14: all four authors done; lint 0 on all five folders; lint-terms 0; provenance sweep sections with Terminology: v0.7; two owner questions (RC1, BP1).
+- 2026-10-14: RC1 (Advance-month ISP renewal, checked in Compensation OS and Recharge Validator code) and BP1 applied; lint 0 everywhere; PR #75 merged.

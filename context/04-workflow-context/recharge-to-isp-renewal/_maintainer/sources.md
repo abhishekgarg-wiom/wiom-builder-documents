@@ -133,7 +133,7 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 ### Legacy ISP renewal task · customer backend
 - Values: `CJ/model/SupportTicket.java:41-49`; written `CJ/service/impl/UserService.java:327-339`; silent push :341-373; legacy resolver type mismatch `tickets-service-net/.../PaymentHandler.cs:356-362`.
 
-### Dominance month credit · Compensation OS
+### Advance-month ISP renewal · Compensation OS
 - Values `COMP/domain/model/DominanceRechargeStatus.java`; create `COMP/application/impl/DominanceRechargeScheduler.java:52-87`; called `COMP/application/impl/CompensationEventProcessingServiceImpl.java:147-157`.
 
 ### Measures and clocks

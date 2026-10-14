@@ -48,7 +48,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | refund-status answer | Booking service (chat) | The chat's reply to "check refund status" | `checkRefundStatus`, states `CANCEL_REFUND_INITIATED`, `CANCELLED_REFUND_COMPLETED` |
 | location-change route | Customer app | Saves an address with its location from the edit and wrong-address flows | route `address/change`, `UpdateBookingAddressWithLocation`, chat action `addressScreen` |
 | address save route | Customer app | Saves the address from the chat's address request | route `address/save`, chat action `openAddressScreen` |
-| plan refund by transaction | Wiom CX team | See `recharge-to-isp-renewal` terminology (there: recharge refund), which owns plan refunds (owner ruling, 2026-10-09). Here: Wiom Hub's per-bill refund on Plan and Billing, which can refund a booking payment that carries the first plan | `RefundByTransaction` |
+| plan refund by transaction | Wiom CX team | See `recharge-to-isp-renewal` terminology, the home of this word (owner, 2026-10-14) | `RefundByTransaction` |
 
 ## 3. Records and measures
 

@@ -154,7 +154,8 @@ Write the team or user in full. Use **team** when the acting party is the functi
 | **CSP entitlement** | The running record of what a CSP has earned. | — | Never bare "entitlement" — that is the customer's (section 5.2). |
 | **CSP payout** | The computed amount payable to a CSP. | — | Banned: settlement, when the payout is meant. |
 | **ISP renewal payout** | The CSP's earning for each ISP renewal it completes for a connection. | — | v0.6 (owner, 2026-10-08). Banned: commission, incentive, for this. |
-| **Installation ISP Renewal Payout** | The ISP renewal payout on a new connection's first ISP renewal, at install. | — | v0.6. Always the full term. **Deprecated: install payout.** |
+| **Installation ISP Renewal Payout** | The ISP renewal payout on a new connection's first ISP renewal, at install. Paid once. For a CSP enrolled in the dominance programme, the install's ISP renewal covers the plan's 90 or 120 days and pays that plan's rate. | — | v0.6; dominance plans v0.7. Always the full term. **Deprecated: install payout.** |
+| **Advance-month ISP renewal** | An ISP renewal recorded for each further month of a multi-month ISP renewal paid in advance at install (months 2 onwards of a dominance plan). Each counts as one ISP renewal in the Bonus of the cycle its month falls in; it pays nothing on its own. | — | v0.7 (owner, 2026-10-14). Code: `dominance_recharge`. **Deprecated: dominance month credit, dominance recharge.** |
 | **Bonus** | CSP earnings tied to quality compliance and to the CSP's quality tier band. | — | **CSPs only. Technicians do not receive a bonus.** Not tied to task completion — never describe it as per-task. **Deprecated: Lottery**, the retired Technician bonus. Banned: incentive, commission, payout. |
 | **Carry fee** | Accrual against a CSP holding idle Netboxes. | — | Banned: idle fee, holding charge. |
 | **Carry Fee Idle Days Threshold** | The days a Netbox can sit idle with a CSP before the carry fee starts on it. A configurable parameter. | — | v0.7. Code: `IDLE_THRESHOLD_DAYS` (Asset Custody OS). Never "grace". |
@@ -263,6 +264,7 @@ Every retired term has a replacement. Never reintroduce the left column.
 | Handshake code | **Happy code** | 7.1 | v0.6 |
 | Calling code | **IVR PIN** | 7.5 | v0.6 |
 | Welcome coupon | **Migration coupon** | 5.2 | v0.7 |
+| Dominance month credit, dominance recharge | **Advance-month ISP renewal** | 5.4 | v0.7 |
 | P1–P5 prioritisation | The four release lenses: **Completeness**, **Trust-builders**, **Serviceability**, **Safeguards**. Note "Serviceability" here names a release lens, not the serviceability check in section 7.1. | — | Jun 2026 |
 | 30 June success marker | No replacement — retired outright, not superseded | — | Jun 2026 |
 

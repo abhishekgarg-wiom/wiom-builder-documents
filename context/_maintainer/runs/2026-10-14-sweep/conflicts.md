@@ -33,3 +33,9 @@ Authors list, never decide. Owner questions are written in the SKILL.md owner-qu
 1. RC1: the name "Dominance month credit".
 2. BP1: home of the per-bill plan refund row.
 (SV1 and NB1 are settled by D6/D7 and land in the netbox and service revise; RC2 settled as recommended.)
+
+## Owner rulings, 2026-10-14
+| Id | Ruling | Applied in |
+|---|---|---|
+| RC1 | Not "Dominance month credit": dominance is a temporary programme. Confirmed in code: the install pays one Installation ISP Renewal Payout at the dominance plan's rate (₹750 for 90 days, ₹1,000 for 120); each further month (months 2 onwards) is recorded as one ISP renewal for the bonus of the cycle it falls in. Name: **Advance-month ISP renewal** | Operational Terminology v0.7 (§5.4 row, §8 deprecated); recharge-to-isp-renewal |
+| BP1 | Recommendation accepted: recharge is home of the per-bill plan refund row | both terminology files; RULINGS.md SW-BP1 |

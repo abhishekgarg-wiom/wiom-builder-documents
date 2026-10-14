@@ -119,7 +119,7 @@ canonical words.
 | payment kit result | Payment kit on the phone | The online payment's own result, read by the app before any server check | `charged`, `authorizing`, `pending_vbv` |
 | proof fault reasons | Wiom Ops team | Photo unreadable, field missing, wrong page, wrong connection, duration too short, already claimed | `PHOTO_UNREADABLE`, `FIELD_MISSING`, `WRONG_PAGE`, `WRONG_CONNECTION`, `DURATION_SHORT`, `ALREADY_CLAIMED` |
 | recharge refund | Wiom CX team | Raise a refund for the active plan, or by payment, then approve or reject | `RequestRefund`, `ApproveRefund`, `RejectRefund` |
-| plan refund by transaction | Wiom CX team | Wiom Hub's per-bill refund on Plan & Billing, raised as a recharge refund. `booking-fee-to-address` uses the same name | `RefundByTransaction` |
+| plan refund by transaction | Wiom CX team | Wiom Hub's per-bill refund on Plan & Billing, raised as a recharge refund. It can refund any plan payment, including a booking payment that carries the first plan. This folder is its home (owner, 2026-10-14: plan refunds belong to recharge); `booking-fee-to-address` links here | `RefundByTransaction` |
 | refund message | Customer backend | What an approved recharge refund sends to the legacy payment service. The booking service sends the same message type for booking refunds, which `booking-fee-to-address` calls the refund request; here it is not the Recharge refund request record | `REFUND_TRANSACTION`, `CUSTOMER_PARTIAL_REFUND` |
 
 ## 3. Records and measures
@@ -149,7 +149,7 @@ canonical words.
 | install card proof status | Recharge automation, through the CSP gateway | The CSP app's view of the latest proof review: under review, confirmed, rejected | `recharge_proof.state`, `UNDER_REVIEW`, `CONFIRMED` |
 | payout line | CSP gateway | The amount on the install card. See `address-to-install` terminology | `commission_display` |
 | ISP renewal payout entry | Compensation OS | A base payout credit with the window's reference. The Installation ISP Renewal Payout's entry is the same kind: see `address-to-install` terminology | `BASE_PAYOUT_CREDIT` |
-| dominance month credit | Compensation OS | Under the dominance pilot, one credit per 30-day month of the first window after the install month, paid with the Bonus at that month's cycle close (earnings) | `dominance_recharge`, `DominanceRechargeStatus`, `PREPAID_MONTH_UNIT_DAYS` |
+| Advance-month ISP renewal | Compensation OS | Defined in Operational Terminology §5.4. Here: for an install on a dominance plan (90 or 120 days), one record per later 30-day month (months 2–3 or 2–4); each counts as one ISP renewal in the bonus of the cycle its month falls in. The Installation ISP Renewal Payout is paid once, at the plan's rate | `dominance_recharge`, `DominanceRechargeStatus`, `PREPAID_MONTH_UNIT_DAYS` |
 | legacy ISP renewal task | Customer backend | Older CSP task row per plan slice | `RECHARGE_ISP` |
 | batch key | TAS | Groups a CSP's ISP renewal tasks into one home card | `batch_key` |
 
@@ -172,7 +172,7 @@ canonical words.
 | `Customer Recharge Validator` | Customer side; checks customer recharges | Customer Recharge Validator |
 | `entitlement`, `CAEO_ENTITLEMENT_REFRESHED`, `CONNECTION_ENTITLEMENT` | The first two: the customer entitlement. The third: a Compensation OS credit type | customer entitlement; payout credit |
 | `subscription` | Autopay | autopay |
-| `dominance_recharge`, `PREPAID_MONTH_UNIT_DAYS`, "prepaid month" (code comments) | A dominance month credit: a CSP payout for a month of the first window, not a customer recharge and not a PayG plan | dominance month credit |
+| `dominance_recharge`, `PREPAID_MONTH_UNIT_DAYS`, "prepaid month" (code comments) | An Advance-month ISP renewal: an ISP renewal counted for a month the install's multi-month ISP renewal already covers; not a customer recharge and not a PayG plan | Advance-month ISP renewal |
 | `SUBSCRIBER_INACTIVE`, `allowSuspendedRenewal` | A customer the ISP portal shows as inactive or suspended | customer inactive on the portal |
 | `PAYG` | The PayG plans | PayG |
 | `FREE_PLAN_DAYS`, `freeInternetForDays` | Extra internet days on the first plan (owner ruling); for I, I1 and I3 they are the Acquisition Offer (owner ruling, 2026-10-14) | extra internet days; Acquisition Offer |

@@ -666,12 +666,13 @@ stateDiagram-v2
 | (new) → TODO | Every plan slice of a later recharge | customer backend | Written whether or not the ISP plan needs renewing | A silent push to the CSP owner | 2 |
 | (new) → RESOLVED | The install's first plan | customer backend | First recharge | — | 1 |
 
-## Dominance month credit
+## Advance-month ISP renewal
 
-### Dominance month credit · Compensation OS
+### Advance-month ISP renewal · Compensation OS
 
-For an install whose first window covers more than one 30-day month (the dominance pilot), one row per later month,
-paid with the bonus at that month's cycle close (earnings).
+For an install whose ISP renewal covers more than one 30-day month (a dominance plan: 90 or 120 days), one row per
+later month. Each counts as one ISP renewal in the bonus of the cycle its month falls in, at the CSP's tier rate
+(earnings); the install month never counts. The Installation ISP Renewal Payout itself is paid once.
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|

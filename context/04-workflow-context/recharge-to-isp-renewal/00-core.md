@@ -158,7 +158,7 @@ flowchart TD
 | A refund or CSP deduction dispute: did the customer have service, did the CSP renew, in what order (the connection's history) | [Wiom CX team](01-actions.md#wiom-cx-team) | ISP renewal task, Connection | 8, 7, 2 |
 | A recharge offer reached the wrong customers | [Other Wiom staff (team UNKNOWN)](01-actions.md#other-wiom-staff-team-unknown) | Recharge offer | 2 |
 | Which CSPs must send proof | [Wiom Ops team](01-actions.md#wiom-ops-team) | Install verification | 1 |
-| A CSP's dominance enrolment, its first window length or pilot rate | [Wiom Ops team](01-actions.md#wiom-ops-team) | Dominance choice, Dominance month credit | 1 |
+| A CSP's dominance enrolment, its first window length or pilot rate | [Wiom Ops team](01-actions.md#wiom-ops-team) | Dominance choice, Advance-month ISP renewal | 1 |
 | A Wiom Hub user's own past changes (offers, coupons, migrations) | [Other Wiom staff (team UNKNOWN)](01-actions.md#other-wiom-staff-team-unknown) | Recharge offer, ISP renewal task | 2, 6 |
 | An ISP renewal card's urgency never changes, or Customer Access Entitlement OS's copy of the connection disagrees with the connection | [CSP owner](01-actions.md#csp-owner) | ISP renewal task badge, Connection copy | 6, 4 |
 | A proof approved by the photo reading, or the reading missing from the review | [Wiom Ops team](01-actions.md#wiom-ops-team) | Photo reading, Proof review | 1 |
@@ -186,7 +186,7 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 | ISP renewal task | [ISP renewal task](02-lifecycles.md#isp-renewal-task) · ISP renewal payout claim · ISP renewal task badge (TAS) | 6, 7, 8 |
 | Portal run | [Portal run](02-lifecycles.md#portal-run) (recharge automation) | 7 |
 | Legacy ISP renewal task | [Legacy ISP renewal task](02-lifecycles.md#legacy-isp-renewal-task) (customer backend) | 1, 2 |
-| Dominance month credit | [Dominance month credit](02-lifecycles.md#dominance-month-credit) (Compensation OS) | 1 |
+| Advance-month ISP renewal | [Advance-month ISP renewal](02-lifecycles.md#advance-month-isp-renewal) (Compensation OS) | 1 |
 
 Plan rows, the ISP renewal window and the customer entitlement end have no status field; see
 [Measures and clocks](02-lifecycles.md#measures-and-clocks).
@@ -237,7 +237,7 @@ booking-to-install) have folders; earnings and the others have none yet.
 |---|---|---|---|---|
 | In | address-to-install (`install-task-lifecycle`, `install-execution-wizard`) | The create plan call at the speed test; the task completion handshake (happy code) that activates the connection; the install verification request; the install card that shows the proof state; the first recharge chosen and paid during the install on the pay-at-install booking groups (J4N, J4R, J5N, J5R), whose refund address-to-install owns (owner ruling, 2026-10-10); plan refunds after that are this workflow's | Plan rows (customer backend); Connection (Connection Lifecycle OS); Install verification (recharge automation) | 1 |
 | In | booking-fee-to-address (`customer-acquisition-booking`) | The booking group and plan that pick the first plan; a booking offer's reward, redeemed after install; the booking's payment transaction, which grouped bookings' first plan carries, so a plan refund here can refund money a booking cancel there already refunded (ISS-RECHARGE-69, ISS-BOOKING-22) | Booking (booking service); Reward (customer offer service); Recharge refund request (customer backend) | 1, 2 |
-| Out | earnings (no folder; `installation-payout-credit`, `bonus-qualification-window`, `earnings-cycle-payout`, `csp-wallet-withdrawal`) | The Installation ISP Renewal Payout's verification and release; each ISP renewal payout credit; dominance month credits; their count towards the Bonus | Payout entries and Dominance month credit (Compensation OS); wallet (Payment Settlement OS) | 1, 8 |
+| Out | earnings (no folder; `installation-payout-credit`, `bonus-qualification-window`, `earnings-cycle-payout`, `csp-wallet-withdrawal`) | The Installation ISP Renewal Payout's verification and release; each ISP renewal payout credit; Advance-month ISP renewals; their count towards the Bonus | Payout entries and Advance-month ISP renewal (Compensation OS); wallet (Payment Settlement OS) | 1, 8 |
 | Out | netbox-recovery (`netbox-recovery`) | The day-15 lapse check starts a pickup; a recharge rescues it; every plan closes the deposit order; a recharge closes the legacy pickup records | Connection; Netbox custody; Customer security deposit order; legacy pickup record | 2, 4, 5 |
 | In | netbox-recovery (`netbox-recovery`) | A rescue that lands PAUSED moves Customer access to CAEO_STATE_BLOCKED_BY_SUPPLY and opens a reactive supply obligation, which is ISP renewal work for the CSP | Customer access; Supply obligation (Customer Access Entitlement OS) | 4, 6 |
 | Shared | service-task-to-resolution (`restore-flow`) | After install, internet problems go there and plan and recharge questions come here; a connection paused for a missed ISP renewal looks like a supply fault to a customer who calls | Connection; Customer access | 8 |
