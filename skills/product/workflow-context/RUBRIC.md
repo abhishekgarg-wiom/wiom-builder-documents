@@ -79,4 +79,5 @@ Three per round, regression problems included. Across rounds, cover: customer; C
 Wiom Ops; money; reliability ("X keeps happening"); and a problem that crosses into another workflow. The
 orchestrator's mix names **actor and situation only**, never a screen, tool or symptom, and nothing it knows of the
 folder's weak points: a mix line that names a screen seeds false premises and steers the round into detail. Keep the
-list of earlier problems in scratch and give it to the problem author so none repeats.
+list of earlier problems in `<run>/prior-problems.txt` (`SKILL.md` step 7) and give it to the problem author so none
+repeats.

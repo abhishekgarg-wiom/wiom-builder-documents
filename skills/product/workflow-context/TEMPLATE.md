@@ -46,7 +46,7 @@ detail. Actions, lifecycles and steps link to each other instead of copying.
 | Systems and what passes between them | Core §3 diagram | API and event names |
 | Workflow steps and **business branches** | Core §4 diagram; steps | Exceptions, abuse, half-done states; failure handling (except **(2)** what each actor is told on failure, and who holds the case after); races (except **(3)** one that drops or corrupts a record) |
 | Rules, timers, money with its source; levers | Steps | How a rule is coded; effort, cost |
-| Design hazards (trust or permission gaps, money paid wrongly or twice, corrupted records) | Steps | All other defects (`_maintainer/issues-register.md`) |
+| Design hazards (trust or permission gaps, money paid wrongly or twice, corrupted records) | Steps | All other defects (`_maintainer/issues-register.md`; a main file may cite one by id with its severity) |
 | Unknowns that change a design | Core §9; steps | Production values, frequencies; **production configuration** (**(4)**, below) |
 
 **(4) Production configuration is out of scope** (owner, 2026-10-14). What an environment sets (environment values,
@@ -125,7 +125,8 @@ sections, in this order:
 6. **Entities and their states:** an index: `Entity | Status fields (owning system) | Steps`, linking to
    `02-lifecycles.md`. No states or meanings here. *(Q1, Q4)*
 7. **What drives behaviour:** the 8–12 rules, timers, money flows and information gaps that explain most of what
-   happens, each linking to its home. *(Q2)*
+   happens, each linking to its home. Like step §6, it holds design hazards: an issue id here is a Critical one
+   (`WRITING-RULES.md`, "Severity"). *(Q2)*
 8. **Hand-offs with other workflows:** `Direction (in / out / shared) | Other workflow (inventory slug) | What
    crosses | Record and owner | Step`. Say when the other workflow has no folder yet. This table's shape is fixed:
    the interdependence context will join folders on it. *(Q4)*
@@ -231,8 +232,9 @@ where a service or repository name may appear.
   - `confirmed`: both sides read in code (sender and receiver, writer and reader);
   - `suspected`: one side read, or reasoned;
   - `needs data`: only a count or frequency settles its reach. Never a production setting (rule (4));
-  - `withdrawn`: the heading keeps its id and severity and ends `· withdrawn (<who> <date>: <reason>)`. No main
-    file cites a withdrawn issue.
+  - `withdrawn`: the heading keeps its id, severity and step, and ends with the status and its reason:
+    `### ISS-NBREC-01 · <title> · High · step 02-pickup-assignment · withdrawn (owner 2026-10-14: <reason>)`. No
+    main file cites a withdrawn issue.
 
   Detail such as "carried from an earlier run" or "re-checked" goes in the body, not the status. Ids are kept for
   life. **`<PFX>`** is the workflow's acronym in the System Terminology file (NBREC), or else a short word in

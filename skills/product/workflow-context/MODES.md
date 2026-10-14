@@ -38,13 +38,14 @@ refresh changes only what the diff touches, so it would keep what the older skil
 1. **Snapshot.** Ask the owner whether to bring the folder to the snapshot the other folders use, or to move every
    folder to a new one together. Ask again which CSP app branch to read (step 2.4).
 2. **Clean `_maintainer/` before any agent reads it.** Allowed: `issues-register.md`, `builder-notes.md`,
-   `sources.md`, `provenance.md`, `interfaces/`, `notes/`, and `leads/` where the folder already uses it. `git rm`
-   anything else (git history keeps it); the lint reports leftovers as `LAYOUT:` errors. Cut production-configuration
-   lines from the notes you keep (`TEMPLATE.md` rule (4)), and fix stale paths in `provenance.md` yourself.
+   `sources.md`, `provenance.md`, `interfaces/` and `notes/` (`TEMPLATE.md`, "Layout"). `git rm` anything else
+   (git history keeps it); the lint reports leftovers as `LAYOUT:` errors. Cut production-configuration lines from
+   the notes you keep (`TEMPLATE.md` rule (4)), and fix stale paths in `provenance.md` yourself.
 3. **Seed the inventory** from any earlier inventory of this folder (a past run's `interfaces/`), then run readers
    (step 3b) for every interface it doesn't cover.
 4. **Hand the author its open items as leads** in `{{OLD_LEADS}}` (`prompts/PLACEHOLDERS.md`): the folder's
-   `OPEN-ITEMS.md` entries, earlier leads and grades, and the changed-file list since the provenance refs.
+   entries in `context/_maintainer/OPEN-ITEMS.md`, earlier leads and grades, and the changed-file list since the
+   provenance refs.
 5. Lint with `--require-inventory`, and run two test rounds: PASSED needs two in a row (`RUBRIC.md`).
 
 ## Split
@@ -65,7 +66,8 @@ context index and the guide's folder table (step 8).
 
 ## Restructure
 
-A folder in an older layout (the lint prints `LAYOUT:` lines). Steps 0–3b, then `author.md` with the restructure
+A folder in an older layout (the lint prints `LAYOUT: … old layout left behind`; a `LAYOUT:` line about
+`_maintainer/` is cleaned as in [Revise](#revise), item 2). Steps 0–3b, then `author.md` with the restructure
 mode line, `{{OLD_FILES}}` listing the old files and `{{EXTRA_SCOPE}}` allowing their removal. Then a checker (it
 may read the folder's previous commit to find facts that lost their home), fixes, and test rounds to PASSED, because
 the information moves.

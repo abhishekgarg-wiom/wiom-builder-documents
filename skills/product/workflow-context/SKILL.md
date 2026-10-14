@@ -88,10 +88,9 @@ journey of several inventory slugs takes the journey's name and lists the slugs 
    fetch, and record the sha.
 5. **Search the code** with seed terms to confirm the repos, and sketch the likely steps. Hand these over as
    **leads**: mark any conclusion (reachability, "X causes Y", an amount) unverified.
-6. **Find the main path.** Read where the apps assign experiments and remote config, and the code defaults. Where a
-   remote flag or experiment picks the path, the `code default`'s path is the main path and the others are business
-   branches of the same decision point; if that looks wrong, ask the owner. Production configuration is out of scope
-   (`TEMPLATE.md` rule (4)).
+6. **Find the main path.** Read where the apps assign experiments and remote config, and the code defaults, and
+   apply `TEMPLATE.md`, "Main path"; if the result looks wrong, ask the owner. Production configuration is out of
+   scope (`TEMPLATE.md` rule (4)).
 7. **Pick the issue id prefix** (`TEMPLATE.md`, "_maintainer") and check it is unique:
    `grep -h '^### ISS-' context/04-workflow-context/*/_maintainer/issues-register.md`.
 
@@ -153,11 +152,12 @@ author limited to the new rows, a checker pass on them; then resume the rounds.
 - **`_maintainer/provenance.md`** (only you write it; fields in `TEMPLATE.md`, "_maintainer"): include the skill's
   commit, the snapshot path, `Terminology: v<N>` (the global files' version checked against), proposed terms and
   the owner's answers.
-- **`context/context-index.md`:** a "Start here" row and a `04-workflow-context/` row, in canonical terms (run the
-  lint's TERM check over them).
+- **`context/context-index.md`:** a "Start here" row and a `04-workflow-context/` row, in canonical terms (check
+  them by hand against the banned words, `WRITING-RULES.md`, "Which file wins": the lint reads only a folder).
 - **`USING-WORKFLOW-CONTEXT.md`:** the "Which folder" table, with the hand-offs that cross.
 - **`v1/context/registry.json`** (next free `S` id → `00-core.md`) and **`v1/context/INDEX.md`** ("Existing workflow").
-- **`context/_maintainer/RULINGS.md`:** a row per new ruling that is not a term. **`OPEN-ITEMS.md`:** open items.
+- **`context/_maintainer/RULINGS.md`:** a row per new ruling that is not a term.
+  **`context/_maintainer/OPEN-ITEMS.md`:** open items.
 - **Derived copies** outside `context/` (the `Wiom Design Builder V1.0 (C+I)` rulebook's
   `00-shared/rulebook/org-context/`): mark stale in the header, or regenerate.
 
@@ -203,7 +203,7 @@ Code names only in a closing parenthesis. Answers go in provenance; rulings that
 | Several folders at once | Two or more folders in one run | `MODES.md#several-folders-at-once` |
 | Revise | A folder failed testing, was built before the current skill, or a skill change alters how folders are built | `MODES.md#revise` |
 | Split | One folder becomes two or more | `MODES.md#split` |
-| Restructure | Older layout (`LAYOUT:` lint lines) | `MODES.md#restructure` |
+| Restructure | Older layout (the lint's `LAYOUT: … old layout left behind` lines) | `MODES.md#restructure` |
 | Refresh | Code moved under a current folder | `MODES.md#refresh` |
 | Sweep | A terminology version, owner rulings or a new skill rule changes words or scope | `MODES.md#sweep` |
 

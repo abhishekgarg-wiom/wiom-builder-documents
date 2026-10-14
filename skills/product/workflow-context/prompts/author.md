@@ -79,9 +79,9 @@ question for the owner and write a plain description meanwhile. Don't stop to wa
   guard on a route nothing calls, a field nobody reads, an amount computed and never used.
 - **Values and units** (rule 7): give each value its source and its unit as the binding code reads it. The hints
   below list the snapshot's `Duration` bindings that are given a bare number; check each one your folder states.
-- **The main path** (TEMPLATE.md, "Main path"): where an experiment or remote flag picks the path, read the
-  assignment code and its `code default`. The default's path is the main path; the others are business branches of
-  the same decision point. If that looks wrong for the business, ask in your reply.
+- **The main path** (TEMPLATE.md, "Main path", its one home): where an experiment or remote flag picks the path,
+  read the assignment code and its `code default`, and apply that rule. If the result looks wrong for the business,
+  ask in your reply.
 - **Open the code yourself; helpers write pointers.** Read state machines, enums and the central services whole,
   yourself. If you use helpers: at most two at a time, sliced by an end-to-end flow (not by repo), each writing
   `{{FOLDER}}/_maintainer/notes/<flow>.md` with `path:line` for every fact and no conclusions beyond the lines; they

@@ -27,6 +27,7 @@
 #                            INVENTORY: (no _maintainer/interfaces/, without --require-inventory)
 #   Warning (always printed, no exit code): VERSION: (provenance.md's `Terminology: vX` is older than the global
 #                            terminology files, or missing)
+#   LINT: --since names a ref git can't diff against (exit 2). The last line is `lint-folder: N error(s)`.
 # STATE checks `Lifecycle: STATE` and `Lifecycle: FROM → TO` references and any UPPER_SNAKE word; it does not
 # check `Interface: action` references.
 # Text inside backticks and fenced blocks is skipped for TERM, SWITCH, DUPLICATE and the review checks; TERM also

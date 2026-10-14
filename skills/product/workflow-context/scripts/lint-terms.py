@@ -18,6 +18,8 @@ Output: one tagged line per finding, `<TAG>: <folder>/<file>:<line>: <message>`.
     TERMDUP:   one plain name defined in two folders, where neither row links to the other folder. A word two
                folders use has one home, the upstream folder by core §8's hand-off direction; the other folder's
                row says "see `<folder>` terminology" (WRITING-RULES.md, "Which file wins").
+  LINT:        --since names a ref git can't diff against (exit 2).
+  The last line is `lint-terms: N error(s) in M folder(s)`.
 """
 import os, re, sys, glob, subprocess
 

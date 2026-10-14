@@ -59,8 +59,8 @@ maps claims to code (line numbers may be stale). Specs and docs are not truth.
    environment or profile file sets, the live value of a remote flag, whether a timer or scheduler runs in
    production. Report a folder sentence that states one as out-of-scope content.
 10. **Terminology:** a word defined in two places, a plain name that doesn't match its identifier in code, a
-   term that clashes with the global terminology files, or a service or repository name outside the terminology
-   file's Identifier column.
+   term that clashes with the global terminology files, an abbreviation used against its usage rule (SD not
+   qualified by its payer, say), or a service or repository name outside the terminology file's Identifier column.
 {{EXTRA_QUESTIONS}}
 
 Ignore wording, links, routing, field and event names, analytics and style, unless a sentence misleads a design.
