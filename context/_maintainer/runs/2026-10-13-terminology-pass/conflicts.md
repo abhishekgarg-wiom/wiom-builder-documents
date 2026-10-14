@@ -92,3 +92,21 @@ terminology files or the folder's terminology file, and the folders follow.
 | A2 | OK | UNKNOWNS U10 |
 | A3 | Settled: the "booking confirmed" message is meant to mark Booking Confirmed; sending it without a connection request is the divergence (ISS-BOOKING-70) | Operational v0.7; booking folders |
 | A6 | Owner asked what the welcome journey and welcome call are (no change yet) | — |
+
+## New questions from the rulings pass (2026-10-14)
+- Q1 (from S2). Name for TAS's `OVERDUE_GRACE_HOURS` (margin past a restore task's deadline before it shows overdue;
+  code default 0; a bare number in config is read as milliseconds). Proposed: "Overdue Buffer" (pairs with the
+  urgent buffer) or "Overdue Margin".
+- Q2 (from R3). Record the customer backend's never-ending grace status as an issue in recharge-to-isp-renewal?
+- Q3 (from A6). Are "Welcome journey" (the day-3, 7, 25 customer-timeline events) and "Welcome call" (IVR's
+  post-install call list) the canonical names, given "Welcome offer" was retired? Which team makes welcome calls?
+- Q4 (recharge). Bookings with no group also get the free-plan-days message in code; the Acquisition Offer ruling
+  covers only I, I1, I3. Do those days count too?
+- Q5 (netbox). The CSP app's overdue banner counts a pickup only by its badge; with TAS's scheduler off in production
+  config, overdue pickups never raise it, though the pickup group's line shows them overdue. Raise an issue?
+- Q6 (booking). Booking Confirmed needs the date, but the code never checks it before the connection request: groups C
+  to H get the request at the address save and the CSP proposes a date afterwards; J3, J4N, J4R, J5N, J5R can be sent
+  with no date if the address came first. Record as an issue (booking-fee-to-address), or is the older-group flow an
+  accepted exception?
+- Q7 (U2). The CSP app's `isp/api` calls are probably an older version of the legacy ISP integration service, but
+  unconfirmed (no gateway route matches). Kept in UNKNOWNS.md.

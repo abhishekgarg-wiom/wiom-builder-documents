@@ -22,7 +22,7 @@ Applies the 2026-10-13 terminology rulings (global files v0.6) to `context/04-wo
 
 ## Next action
 
-Owner rules on `conflicts.md`; then apply the rulings (global files and folders) in a follow-up pass.
+Owner answers Q1–Q6 in `conflicts.md` ("New questions from the rulings pass"); then apply them.
 
 ## Log
 - 2026-10-13: five authors launched in parallel from `prompts/common.md`, each with a folder note (main items).
@@ -30,3 +30,4 @@ Owner rules on `conflicts.md`; then apply the rulings (global files and folders)
 - 2026-10-13: recharge done; conflicts R1–R5.
 - 2026-10-13: booking-fee-to-address done; conflicts B1–B5.
 - 2026-10-13: address-to-install done; conflicts A1–A6. All five folders done, lint 0. PR opened.
+- 2026-10-14: owner ruled on N1–A6; global files v0.7 (Operational, System incl. three §9 rows and Netbox remote service callers), template example fixed, recharge step 5 renamed; part 2 (`prompts/rulings-2026-10-14.md`) applied by four authors, all five folders lint 0. New questions Q1–Q7.

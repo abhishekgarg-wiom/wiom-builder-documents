@@ -37,7 +37,8 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
 
 - [x] **Terminology pass on all five folders** (done 2026-10-13, all five lint 0; run
       `runs/2026-10-13-terminology-pass/`).
-- [ ] **Terminology conflicts** from that pass (26, five shared): owner rulings needed on
+- [x] **Terminology conflicts** from that pass (26, five shared): ruled 2026-10-14 and applied (global v0.7). Follow-up
+      questions Q1–Q7 are open in the same file. Originally: owner rulings needed on
       `runs/2026-10-13-terminology-pass/conflicts.md`; then update the global files and the folders. Includes fixing
       TERMINOLOGY-TEMPLATE's example that says extra internet days are "never for service-failure compensation" (S5).
 - The pass as planned (kept for reference). Before it ran, the lint reported these
