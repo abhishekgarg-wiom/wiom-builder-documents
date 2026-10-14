@@ -16,9 +16,9 @@ to apply.
 | Skill doctor (`echo /skill-doctor \| claude -p`) | done | `skill-doctor.txt` |
 | Plugin validation (`claude plugin validate plugin`) | done: passes; skill entries are symlinks it can't read | — |
 | Lessons since 2026-10-09 | done | `LESSONS.md` |
-| Reviewer: coherence, cost, clarity (Opus) | running | `review-coherence.md` |
-| Reviewer: lessons to changes (Opus) | running | `review-lessons.md` |
-| Synthesis | pending | `PROPOSAL.md` |
+| Reviewer: coherence, cost, clarity (Opus) | done (C1–C29) | `review-coherence.md` |
+| Reviewer: lessons to changes (Opus) | done (P1–P15) | `review-lessons.md` |
+| Synthesis | done | `PROPOSAL.md` |
 
 ## Next action
-Wait for both reviewers; synthesize `PROPOSAL.md`; present to the owner.
+Owner decides D1–D9 and which bundles (A–D) to apply in `PROPOSAL.md`.
