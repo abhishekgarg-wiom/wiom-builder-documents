@@ -79,6 +79,7 @@ Every file in this folder, where it came from, and why it sits in its section. *
 | `01-conceptual-design-agent/README.md` | new | — | Agent card. |
 | `01-conceptual-design-agent/agents/diagnosis-critic-agent.md` | adapted | `agents/diagnosis-critic-agent.md` | Conceptual only: independent critic of the stage-0 files; evidence lane for the diagnosis. |
 | `01-conceptual-design-agent/agents/insight-agent.md` | adapted | `agents/insight-agent.md` | Conceptual only: independent critic of the stage-0 files; evidence lane for the diagnosis. |
+| `01-conceptual-design-agent/agents/decision-architecture-agent.md` | new | — | Document 2 only: EVIDENCE and CRITIC lane for design-decision-architecture; added 2026-10-14. |
 | `01-conceptual-design-agent/skills/concept-board/SKILL.md` | new | — | C4: renders the concept as words, flows and diagrams for alignment. |
 | `01-conceptual-design-agent/skills/concept-board/template.html` | new | — | C4: renders the concept as words, flows and diagrams for alignment. |
 | `01-conceptual-design-agent/skills/conceptual-design-agent/SKILL.md` | new | — | The Conceptual Design Agent's procedure (C0–C5). |
@@ -91,6 +92,13 @@ Every file in this folder, where it came from, and why it sits in its section. *
 | `01-conceptual-design-agent/skills/problem-diagnosis/question-bank.md` | identical | `skills/problem-diagnosis/question-bank.md` | C1 diagnosis + C3 concept; Gates D and C. |
 | `01-conceptual-design-agent/skills/problem-diagnosis/source/Wiom-Problem-Diagnosis-Template-v1606.md` | identical | `skills/problem-diagnosis/source/Wiom-Problem-Diagnosis-Template-v1606.md` | C1 diagnosis + C3 concept; Gates D and C. |
 | `01-conceptual-design-agent/skills/system-design-lens/SKILL.md` | new | — | C3 method: first principles, leverage points, persona fit, objective and boundary check (concept §L). |
+| `01-conceptual-design-agent/skills/design-decision-architecture/SKILL.md` | new | — | Separate run (Document 2): drives the Design Decision Architecture by interview; added 2026-10-14. |
+| `01-conceptual-design-agent/skills/design-decision-architecture/question-bank.md` | new | — | Separate run (Document 2): drives the Design Decision Architecture by interview; added 2026-10-14. |
+| `01-conceptual-design-agent/skills/design-decision-architecture/output-format.md` | new | — | Separate run (Document 2): drives the Design Decision Architecture by interview; added 2026-10-14. |
+| `01-conceptual-design-agent/skills/design-decision-architecture/CHANGELOG.md` | new | — | Separate run (Document 2): drives the Design Decision Architecture by interview; added 2026-10-14. |
+| `01-conceptual-design-agent/skills/design-decision-architecture/references/sources.md` | new | — | Separate run (Document 2): drives the Design Decision Architecture by interview; added 2026-10-14. |
+| `01-conceptual-design-agent/skills/design-decision-architecture/source/Document_1_Locked.md` | new | — | Separate run (Document 2): drives the Design Decision Architecture by interview; added 2026-10-14. |
+| `01-conceptual-design-agent/skills/design-decision-architecture/source/Document_2_Brief.md` | new | — | Separate run (Document 2): drives the Design Decision Architecture by interview; added 2026-10-14. |
 
 ## 02 · Implementation Design Agent
 
