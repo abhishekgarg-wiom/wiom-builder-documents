@@ -46,9 +46,9 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Risk to a solution:** must not treat Customer access: CAEO_STATE_ENABLED or a recharge confirmed on the CSP platform as proof of a paid recharge.
 
 ### ISS-RECHARGE-05 · The ISP renewal task list, with customer names and phone numbers, is open to any token holder · Critical
-- **Status:** confirmed (route); needs prod data (token) · **Step:** 06
+- **Status:** confirmed · **Step:** 06
 - **Symptom:** The CSP gateway serves any CSP's open ISP renewal tasks for a CSP id in the path.
-- **Cause:** the CSP gateway's controllers for both ISP renewal paths check only for a bearer header (its token check does not run for them) and forward the path CSP id; TAS reads the path CSP id and its permission check is a no-op. TAS's internal ISP renewal query route also falls back to a shared secret committed in the service's default config, if prod sets none (UNKNOWN).
+- **Cause:** the CSP gateway's controllers for both ISP renewal paths check only for a bearer header (its token check does not run for them) and forward the path CSP id; TAS reads the path CSP id and its permission check is a no-op. TAS's internal ISP renewal query route also accepts a shared secret whose code default is committed in the service's config.
 - **Effect:** customer names, phone numbers, Netbox identifiers and connection identifiers of any CSP can be read.
 - **Risk to a solution:** must not add more customer data to the ISP renewal task feed, or expose it on a new interface, before the route checks the caller's CSP.
 
@@ -81,16 +81,16 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Risk to a solution:** must not count a named permission as access control. The CSP gateway's token parse is the only identity step, and ISS-RECHARGE-01 and ISS-RECHARGE-03 show it does not bind the caller to the CSP.
 
 ### ISS-RECHARGE-33 · The customer backend checks no caller on plan, mandate and timeline routes · Critical
-- **Status:** confirmed in code; needs prod data (the customer gateway in front is not in the snapshot) · **Step:** 01, 02, 03
+- **Status:** confirmed in code; the customer gateway in front is not in the snapshot · **Step:** 01, 02, 03
 - **Symptom:** Routes that create a first plan for any amount, create a free reward plan, write any mandate status, or fire a scheduled timeline event accept any request.
-- **Cause:** the customer backend has no request authentication; its token check is never called. Its config also commits default credentials (a booking service key, a CSP lifecycle token), which prod may or may not override.
+- **Cause:** the customer backend has no request authentication; its token check is never called. Its config also commits code-default credentials (a booking service key, a CSP lifecycle token).
 - **Effect:** anyone who can reach the service can give a customer days of internet, mark a mandate active or revoked, or fire a lapse check early (which starts a pickup).
 - **Risk to a solution:** must not add money or plan-granting routes to the customer backend, or call its existing ones from a new interface, without a caller check.
 
 ### ISS-RECHARGE-34 · One payment can create two plans · Critical
-- **Status:** confirmed in code; needs prod data (which intake paths are live, redelivery rate) · **Step:** 02, 03
+- **Status:** confirmed in code · **Step:** 02, 03
 - **Symptom:** A redelivered or doubly published recharge message creates a second plan; at install it also sends a second legacy first-recharge release.
-- **Cause:** the duplicate-payment check always answers "not a duplicate"; every plan save inserts a new row keyed by the current time; two intake paths route the same message key: a message-topic consumer set in the prod config file, and a queue listener set in the base config file that also applies in prod (its prod queue name is in a secrets store). An autopay debit whose source text contains "wg" is treated as an online payment, not refunded as autopay.
+- **Cause:** the duplicate-payment check always answers "not a duplicate"; every plan save inserts a new row keyed by the current time, so a redelivered message makes a second plan; the code also has two intake paths for the same message key (a message-topic consumer and a queue listener), so a payment sent to both makes two plans. An autopay debit whose source text contains "wg" is treated as an online payment, not refunded as autopay.
 - **Effect:** unpaid extra days for the customer, extra legacy ISP renewal tasks for the CSP, and a possible second legacy payout release.
 - **Risk to a solution:** must not add more consumers of the recharge message, or replay it, until plan creation dedupes on the payment.
 
@@ -123,9 +123,9 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Risk to a solution:** must not treat Portal run: SUCCESS or the payout claim's SUCCESS as proof that the ISP plan was renewed, and must not add automatic retries or auto-collect on top of today's run outcome.
 
 ### ISS-RECHARGE-63 · Anyone who reaches recharge automation can accept an ISP renewal proof or switch a CSP's proof off · Critical
-- **Status:** confirmed in code; needs prod data (whether the dispatcher token is set, who can reach the service) · **Step:** 01
+- **Status:** confirmed in code · **Step:** 01
 - **Symptom:** The proof review routes (confirm, fault, pass, admin approve, admin reject) and the verification list routes accept any request that carries a parseable bearer token; Wiom Hub's Enable CSPs switch has no permission gate.
-- **Cause:** the shared permission check is a no-op (ISS-RECHARGE-09) and recharge automation's security permits all requests; its dispatcher token filter guards only the review routes and is skipped when the token is not configured (empty by default; prod UNKNOWN). The reviewer recorded on a decision is the email inside an unsigned user-token header. Wiom Hub calls the service from the browser. The CSP gateway's proof upload proxy checks only that a bearer header exists, so any CSP's token can send photos for any install task.
+- **Cause:** the shared permission check is a no-op (ISS-RECHARGE-09) and recharge automation's security permits all requests; its dispatcher token filter guards only the review routes and is skipped when the token is empty, which is its code default. The reviewer recorded on a decision is the email inside an unsigned user-token header. Wiom Hub calls the service from the browser. The CSP gateway's proof upload proxy checks only that a bearer header exists, so any CSP's token can send photos for any install task.
 - **Effect:** a caller can accept a proof (Proof review: PENDING → ACCEPTED, Install verification: PENDING → VERIFIED), which opens the first ISP renewal window and makes Compensation OS credit the Installation ISP Renewal Payout; or switch a CSP off the verification list, so its next installs skip proof and are paid at once. Decision records can name anyone.
 - **Risk to a solution:** must not treat Install verification: VERIFIED or a recorded reviewer as proof that the Wiom Ops team checked the photos; any new proof step (for later ISP renewals too) needs a real caller and reviewer check.
 
@@ -185,16 +185,16 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Risk to a solution:** must not read Recharge refund payout: INITIATED as "sent to the payment service"; a refund dispute design needs the send result.
 
 ### ISS-RECHARGE-10 · The ISP renewal window sweeps do not run by themselves · High
-- **Status:** needs prod data · **Step:** 06, 08
+- **Status:** confirmed in code · **Step:** 06, 08
 - **Symptom:** No window-approaching or window-expired signal is sent unless something outside the readable code calls the sweep routes.
 - **Cause:** the Renewal Validator's scheduler class is removed in code (fully commented out). The sweeps run only through public routes on the Renewal Validator and the CSP gateway; no caller is in the snapshot.
-- **Effect:** without an outside caller, Customer Access Entitlement OS opens no proactive supply obligation, TAS creates no proactive ISP renewal task, and Connection Lifecycle OS never pauses a connection for a missed ISP renewal. The only automatic path left is the "blind window" re-check when a customer recharges after a window ended.
-- **Risk to a solution:** a design that relies on the ISP renewal clock must first confirm who calls the sweeps and how often.
+- **Effect:** nothing in the code read calls the sweeps, so Customer Access Entitlement OS opens no proactive supply obligation, TAS creates no proactive ISP renewal task, and Connection Lifecycle OS never pauses a connection for a missed ISP renewal. The only automatic path left is the "blind window" re-check when a customer recharges after a window ended.
+- **Risk to a solution:** a design that relies on the ISP renewal clock must not assume the sweeps run: the code read has no scheduler and no caller for them.
 
 ### ISS-RECHARGE-11 · A lapsed customer is never blocked on the CSP platform · High
-- **Status:** confirmed in code; needs prod data (callers, parameter) · **Step:** 05
+- **Status:** confirmed in code · **Step:** 05
 - **Symptom:** Customer access stays CAEO_STATE_ENABLED after the customer entitlement ends.
-- **Cause:** Customer Recharge Validator's expiry poll has no scheduler and no caller in the snapshot. When it does run, Customer Access Entitlement OS checks the access cut-off delay once; if it has not elapsed it returns, and nothing re-sends the expiry. The access cut-off delay setting is a bare number bound to a duration, so it reads as about 86 seconds, not one day, unless prod overrides it.
+- **Cause:** Customer Recharge Validator's expiry poll has no scheduler and no caller in the snapshot. When something calls it, Customer Access Entitlement OS checks the access cut-off delay once; if it has not elapsed it returns, and nothing re-sends the expiry. The setting's code default is a bare number bound to a duration, which the code reads as milliseconds (about 86 seconds, not the day it is meant as).
 - **Effect:** proactive supply obligations stay open for customers who stopped paying, so TAS asks the CSP to renew the ISP plan of a lapsed customer.
 - **Risk to a solution:** must not use Customer access to decide whether the customer is paid up; the customer backend's plan dates are the only reliable source today.
 
@@ -220,7 +220,7 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Risk to a solution:** must account for portal successes with no claim.
 
 ### ISS-RECHARGE-17 · Nothing acts on Customer access to cut or restore internet · High
-- **Status:** confirmed in readable code; needs prod data · **Step:** 05, 08
+- **Status:** confirmed in readable code · **Step:** 05, 08
 - **Symptom:** Customer Access Entitlement OS emits block-access and enable-access signals that no service subscribes to.
 - **Cause:** the two signals are not in the service's producer list and no subscriber exists in any repo read; the publisher logs and skips them.
 - **Effect:** the access state is a record, not a switch. What actually stops a lapsed customer's internet is outside these repos (UNKNOWN).
@@ -302,6 +302,14 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Cause:** the app reads the customer backend's mandate copy; the date is the plan end less 12 hours or a stored next date, adjusted after failed attempts, not a scheduled debit. An EXPIRED mandate shows neither active nor stopped. After the customer stops autopay the app shows its own "cancel scheduled" state with a restart button that has no route.
 - **Effect:** the customer does not recharge by hand and lapses, untold.
 - **Risk to a solution:** must not take the AutoPay display as the debit's truth; feed it from the debit outcome and the gateway's state.
+
+### ISS-RECHARGE-29 · The customer backend's grace status never ends, and is also its answer when no plan is found or on any error · High
+- **Status:** confirmed in code; logged by owner ruling (2026-10-14) · **Step:** 05, 02
+- **Symptom:** From the day after the plan end, the server status the customer app reads is the grace status, and it stays so past the grace period's end until the customer security deposit order changes or the Netbox is detached. The status is also the grace status when no plan is found for the Netbox, and on any error.
+- **Cause:** the status route works out the grace period's end (the plan end plus the plan's pickup days, else 15 days, code default) and passes it to the attached-Netbox check, which never compares today with it: it answers live up to the plan end's day and grace on every day after. This holds while the deposit order is empty, closed, refund order created or picked with no UPI ID; any other order value is returned as it is, and a detached Netbox is answered from the order alone. The no-plan branch and the catch-all error handler both answer grace.
+- **Effect:** the customer app shows "Net inactive" with a recharge button from the first day after expiry, with no countdown and no change when the grace period ends and the day-15 lapse check starts the Netbox recovery. A paying customer whose plan lookup fails, or whose status call errors, is shown "Net inactive" and offered a recharge it does not need. No reader can tell inside the grace period from after it, or either from an error.
+- **Where the folder states it:** `01-actions.md` (Chat: read the status banner); step 5 §3 ("Status the customer sees"); the terminology file ("server status", and the clash of `GRACE` with `GRACE_WINDOW`).
+- **Risk to a solution:** must not use this status to time lapse messages, to tell the customer the grace period has ended, or as evidence that a customer is unpaid; a grace-period countdown or lapse notice needs the plan end and the grace period's end, not this status.
 
 ## Medium
 
@@ -385,7 +393,7 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 ### ISS-RECHARGE-24 · The CSP is told ₹300 whatever Compensation OS pays · Medium
 - **Status:** confirmed · **Step:** 07
 - **Symptom:** The app shows "You earned ₹300" from TAS's fixed amount.
-- **Cause:** TAS's amount is its own code default; Compensation OS pays its base rate (prod UNKNOWN), or the pilot rate on installs.
+- **Cause:** TAS's amount is its own code default; Compensation OS pays its base rate (no code default), or the pilot rate on installs.
 - **Effect:** the CSP's expected and actual ISP renewal payout can differ, untold.
 - **Risk to a solution:** show the amount Compensation OS will credit, not a constant.
 
@@ -399,9 +407,9 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 ### ISS-RECHARGE-26 · ISP renewal task badges and inactivity flags never fire · Medium
 - **Status:** confirmed · **Step:** 06
 - **Symptom:** ISP renewal task badge stays NORMAL.
-- **Cause:** the urgent and overdue timers are left as a to-do at task creation; TAS's scheduler is off in prod config.
+- **Cause:** the code leaves the urgent and overdue timers as a to-do at task creation, so nothing schedules them.
 - **Effect:** the only urgency the CSP sees is a two-working-hour countdown that moves nothing.
-- **Risk to a solution:** timer-driven escalation needs a scheduler first.
+- **Risk to a solution:** timer-driven escalation needs the timers scheduled first.
 
 ### ISS-RECHARGE-27 · Bell items for ISP renewal work and customer recharges never arrive · Medium
 - **Status:** confirmed · **Step:** 04, 06
@@ -416,13 +424,6 @@ lapse · 06 ISP renewal task · 07 CSP ISP renewal · 08 ISP renewal outcome.
 - **Cause:** the app computes dates and flags itself and ignores some response statuses.
 - **Effect:** the plan created can differ from the dates shown.
 - **Risk to a solution:** take dates from the plan the customer backend creates.
-
-### ISS-RECHARGE-29 · The server's grace status never ends and doubles as its error answer · Medium
-- **Status:** confirmed · **Step:** 05
-- **Symptom:** The customer backend's status reads its grace status (meant as the grace period) from the day after expiry for as long as the Netbox is attached, and also when it fails or finds no plan.
-- **Cause:** the computed grace period end (plan end plus 15 days) is never used; exceptions fall back to the grace status.
-- **Effect:** "net inactive" with a recharge button can show indefinitely or on a server error.
-- **Risk to a solution:** must not use this status to time lapse messages.
 
 ### ISS-RECHARGE-40 · Legacy ISP renewal tasks pile up unresolved · Medium
 - **Status:** confirmed · **Step:** 02

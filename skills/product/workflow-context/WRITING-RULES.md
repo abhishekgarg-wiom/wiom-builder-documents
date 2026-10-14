@@ -201,7 +201,7 @@ Never write a bare "switched off", "disabled" or "turned off".
 | An absolute | "**On the CSP app's home feed**, only one line shows." Give the scope first. |
 | Who handles a leftover case | "**Nobody** handles a final photo rejection: no queue, no alert." Say "nobody" when nobody does. |
 | What an app offers | "While Pickup task: IN_PROGRESS is past its deadline, **the CSP app shows no** change or report-unable action for a pickup someone else holds." Say what the actor can and cannot do. |
-| A value | "a 7-day deadline (**code default**; prod UNKNOWN)" |
+| A value | "a 7-day deadline (**code default**)" |
 | An identifier | In the folder's terminology file only: "day-15 lapse check · `R15`". Elsewhere, "day-15 lapse check". |
 | A clash of meaning | In the terminology file's "Words that clash": "`RECOVERED` · here: the customer kept the service, not the Netbox coming back" |
 

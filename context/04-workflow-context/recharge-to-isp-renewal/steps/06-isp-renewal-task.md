@@ -52,7 +52,7 @@ sequenceDiagram
 
 Actions:
 
-1. **An outside caller** (UNKNOWN; the scheduler is removed in code) runs the Renewal Validator's window sweeps, on the
+1. **An outside caller** (none in the code read; the scheduler is removed in code) runs the Renewal Validator's window sweeps, on the
    Renewal Validator or through the CSP gateway, which exposes both sweeps with no token.
 2. **The Renewal Validator** marks each window ending within 48 hours and sends *ISP renewal window approaching*.
 3. **Customer Access Entitlement OS** opens a proactive supply obligation when its conditions hold
@@ -100,7 +100,7 @@ Business branches:
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | Warning lead | 48 hours, code default | Engineering, by config | How early the CSP is asked |
-| Sweep cadence | none in code; an outside caller | Engineering | Whether any proactive task is raised |
+| Sweep cadence | none in code; no caller in the code read | Engineering | Whether any proactive task is raised |
 | Proactive conditions | Customer Access Entitlement OS code | Engineering | ISP renewals asked only for customers with days left |
 | Claim window offsets | 1 and 29 days, code default | Engineering, by config | The next window's length |
 | Shown payout | ₹300, code default | Engineering, by config | What the CSP expects |
@@ -126,6 +126,5 @@ Business branches:
 
 ## 7. Unknowns
 
-- Who calls the Renewal Validator's sweeps in prod, and how often (infrastructure owners; logs).
 - How many open tasks belong to ended connections (TAS data).
 - Which CSPs are on the automation flow and who sets it (CSP gateway data).

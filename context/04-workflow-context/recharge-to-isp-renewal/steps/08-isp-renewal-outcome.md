@@ -111,7 +111,7 @@ Business branches:
 - **Resume and resolve:** a confirmation on a PAUSED connection resumes it whatever the customer entitlement; Customer
   access then follows the customer entitlement.
 - **ISP renewal payout:** Compensation OS writes a base payout credit per *ISP renewal confirmed*: the event's rate if
-  it carries one (pilot installs), else the base rate (prod UNKNOWN; TAS shows its own fixed amount, [step 6](06-isp-renewal-task.md)). It credits the full amount even when the CSP owes a correction
+  it carries one (pilot installs), else the base rate (no code default; TAS shows its own fixed amount, [step 6](06-isp-renewal-task.md)). It credits the full amount even when the CSP owes a correction
   debt, and clears that debt by as much (ISS-RECHARGE-48); it refuses a settled CSP with an error; it dedupes only by
   the event's id. Each credit also counts towards the CSP's Bonus for
   the cycle (earnings).
@@ -123,7 +123,7 @@ Business branches:
 |---|---|---|---|
 | Pause on a missed window | Connection Lifecycle OS code | Engineering | Whether a missed ISP renewal changes the connection |
 | Reactive obligation | only with customer entitlement left; Customer Access Entitlement OS code | Engineering | Whether the CSP is asked again |
-| Base payout rate | prod UNKNOWN | Engineering, by config | The ISP renewal payout |
+| Base payout rate | no code default; set by config | Engineering, by config | The ISP renewal payout |
 | Pause timer | removed in code | Engineering | Paused connections never end by time |
 
 ## 5. Upstream, downstream and interfaces
@@ -152,6 +152,5 @@ Business branches:
 
 ## 7. Unknowns
 
-- Whether connections really pause in prod, given the sweep caller is UNKNOWN (Connection Lifecycle OS data).
 - What a pause does to the customer's internet (network owners).
-- The base payout rate in prod, and how much correction debt confirmations have cleared (Compensation OS data).
+- How much correction debt confirmations have cleared (Compensation OS data).

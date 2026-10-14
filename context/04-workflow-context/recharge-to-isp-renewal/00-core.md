@@ -71,13 +71,13 @@ flowchart LR
   CB -- "recharge paid" --> BR[Bridge service]
   CB -- "recharge paid" --> INV[Inventory system]
   BR -- "payment confirmed" --> CRV[Customer Recharge Validator]
-  POLL[Expiry poll caller, UNKNOWN] -. "expiry poll" .-> CRV
+  POLL[Expiry poll caller, none in the code read] -. "expiry poll" .-> CRV
   CRV -- "recharge confirmed, entitlement expired" --> CAEO[Customer Access Entitlement OS]
   CLO -- "activated, paused, rescued, deactivated" --> CAEO
   CAEO -- "rescue intent" --> CLO
   CLO -- "rescued" --> ACO[Asset Custody OS]
   CAEO -- "entitlement refreshed" --> RV[Renewal Validator]
-  SWEEP[Sweep caller, UNKNOWN] -. "window sweeps" .-> RV
+  SWEEP[Sweep caller, none in the code read] -. "window sweeps" .-> RV
   RV -- "window approaching" --> CAEO
   RV -- "ISP renewal confirmed, window expired" --> CLO
   CAEO -- "supply renewal needed or resolved" --> TAS
@@ -197,9 +197,9 @@ Plan rows, the ISP renewal window and the customer entitlement end have no statu
    renewal window end drives the CSP's work. Customer Access Entitlement OS asks for an ISP renewal only while the
    customer entitlement outlasts the window. See [step 6](steps/06-isp-renewal-task.md).
 2. **Clocks may not tick.** The window sweeps' scheduler is removed in code, the expiry poll has no caller, the access
-   cut-off delay is checked once, the timeline executor is outside the repos, and TAS's ISP renewal timers are never set. Without
-   outside callers (UNKNOWN), no proactive task, no pause and no block happens; the CSP gateway exposes the sweeps and
-   the expiry poll with no token, a possible caller path. See [step 5](steps/05-expiry-grace-period-lapse.md).
+   cut-off delay is checked once, the timeline executor is outside the repos, and TAS's ISP renewal timers are never set. Nothing
+   in the code read calls the sweeps or the poll, so the code alone opens no proactive task, pauses nothing and blocks
+   nobody; the CSP gateway exposes the sweeps and the expiry poll with no token, a possible caller path. See [step 5](steps/05-expiry-grace-period-lapse.md).
 3. **One message joins the customer side to the CSP platform, and nothing reconciles them.** A recharge can be
    dropped, applied to the wrong connection or arrive before the access record (every install's first plan,
    ISS-RECHARGE-12); the customer backend still has the plan. See [step 4](steps/04-recharge-validated.md).
@@ -210,8 +210,8 @@ Plan rows, the ISP renewal window and the customer entitlement end have no statu
    first window; no timer ends it, both apps promise 48 hours, and its review routes check no caller (ISS-RECHARGE-63).
    See [step 1](steps/01-first-plan-at-install.md).
 6. **Money.** The customer pays Wiom through the legacy payment service; a plan refund goes back through it after the
-   Wiom CX team approves. The CSP earns an ISP renewal payout per confirmation at Compensation OS's base rate (prod
-   UNKNOWN), while the CSP app shows TAS's fixed amount; each confirmation counts towards the Bonus, and the install's
+   Wiom CX team approves. The CSP earns an ISP renewal payout per confirmation at Compensation OS's base rate (no code
+   default), while the CSP app shows TAS's fixed amount; each confirmation counts towards the Bonus, and the install's
    first confirmation also credits the Installation ISP Renewal Payout (earnings). Every credit is paid in full and
    clears any correction debt by as much (ISS-RECHARGE-48). The CSP pays its ISP from its own portal wallet. See
    [step 8](steps/08-isp-renewal-outcome.md).
@@ -258,11 +258,9 @@ platform reads.
 | Unknown | What it would change | Who or what settles it |
 |---|---|---|
 | Who fires the customer backend's timeline events, and how late | Every reminder and the day-15 lapse check | Infrastructure owners; executor logs |
-| Who calls the window sweeps and the expiry poll in prod, directly or through the CSP gateway's open trigger routes | Whether proactive tasks, pauses and blocks happen at all | Infrastructure owners; Renewal Validator and Customer Recharge Validator logs |
 | What stops or restores a customer's internet | Whether lapses and pauses matter to the customer. Daily data use per connection is already visible in Wiom Hub's network diagnostics, so whether service continued can be checked per case | Network and session service owners; the data-usage aggregator |
 | Which queue and topic carry captured payments, and whether both do | Double plans | Legacy payment service owners |
 | What the legacy payment service does with a refund message, and with a payment the app called failed | Whether refunds and "refunded within 4-7 days" happen | Legacy payment service owners |
-| The base payout rate, access cut-off delay, install verification switch, automatic approval and the review routes' dispatcher token in prod | Payouts, blocks, who must send proof, who can decide one | Parameter Store |
 | Which CSPs are on the automation flow, and who sets it outside the code | Who can use portal automation | CSP gateway data |
 | Whether the legacy first-recharge release and TAS's older release route still pay | Legacy money paths | Legacy incentive service and legacy ISP integration service owners |
 | Who holds the Wiom Hub permissions for coupons, the plan setting, offers and migration | Who owns those levers | Wiom Hub permissions |

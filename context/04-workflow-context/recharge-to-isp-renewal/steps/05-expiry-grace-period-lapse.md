@@ -91,8 +91,9 @@ Business branches:
 - **Timeline:** set on every plan slice from the plan end; the full list is in
   [the terminology file](../RECHARGE-TO-ISP-RENEWAL-TERMINOLOGY.md). The executor is outside the repos read.
 - **Status the customer sees:** the server status reads live through the expiry day and the grace status from the next
-  day on. The grace status is meant to mark the grace period, but it has no end while the Netbox is attached; the app
-  has no countdown.
+  day on. The grace status is meant to mark the grace period, but the customer backend never uses the grace period's end it
+  works out: the status holds until the customer security deposit order changes or the Netbox is detached, and it is
+  also the answer when no plan is found and on any error (a defect in the issues register). The app has no countdown.
 - **Status the lapse check reads:** the customer backend's wallet-policy status, computed per read: paid until two
   days before the latest end of any plan row (queued plans count), then due, overdue, overdue with interest from about
   day 6, disconnected from about day 22.
@@ -100,8 +101,8 @@ Business branches:
 - **Grace period:** 15 days from the plan end, the value set today (code default); the day-15 lapse check ends it by
   starting netbox recovery. The grace period is a configurable parameter that may differ by zone, and the customer
   backend holds two defaults (the netbox-recovery folder's issue on the configurable grace period).
-- **Access cut-off delay on the CSP platform:** meant as a day; about 86 seconds as configured (a bare number read as
-  milliseconds); checked once.
+- **Access cut-off delay on the CSP platform:** meant as a day; its code default is a bare number that the code reads as
+  milliseconds (about 86 seconds); checked once.
 - **Internet:** the customer backend writes plan ends and tells the Netbox's session service only when a plan starts;
   no call at expiry was found. Customer Access Entitlement OS's block signal has no subscriber.
 - **Money:** none moves here; netbox-recovery prices the lapse.
@@ -112,7 +113,7 @@ Business branches:
 |---|---|---|---|
 | Message days | database setting; defaults 2 and 1 before, 1, 2, 5, 8 after | Wiom Product team (UNKNOWN) | Reminder cadence |
 | Day-15 lapse check | 15 days, code default; configurable by zone (the netbox-recovery folder's issue on the configurable grace period) | Engineering | When a pickup starts |
-| Access cut-off delay | about 86 seconds as configured; prod UNKNOWN | Engineering, by config | When the CSP platform blocks a lapsed customer |
+| Access cut-off delay | a bare number read as milliseconds, about 86 seconds (code default) | Engineering, by config | When the CSP platform blocks a lapsed customer |
 | Expiry poll caller | none in the repos read; the CSP gateway exposes the trigger with no token | Engineering | Whether the CSP platform learns of lapses |
 | Due chain | plans of 28 days or more only; code | Engineering | Stored status for PayG plans never moves |
 
@@ -139,7 +140,5 @@ Business branches:
 ## 7. Unknowns
 
 - Who fires the customer backend's timeline events, and how late (infrastructure owners).
-- Who, if anyone, calls the expiry poll and the Renewal Validator's sweeps in prod.
 - What stops a lapsed customer's internet, and when (network owners).
-- The prod access cut-off delay value (Parameter Store).
 - The reminder message texts (message templates).

@@ -235,7 +235,7 @@ for f in files:
             out('SWITCH', f, i, sw.search(l).group(0))
 
 # ---------- PRODCONFIG: production configuration is out of scope (TEMPLATE.md rule (4), owner 2026-10-14)
-pc = re.compile(r'prod(uction)? config|off in prod|on in prod|in production config|application-prod|set in production|production (value|setting|env)', re.I)
+pc = re.compile(r'prod UNKNOWN|prod(uction)? config|off in prod|on in prod|in production config|application-prod|set in production|production (value|setting|env)', re.I)
 for f in files + ([register] if os.path.exists(register) else []):
     for i, l in enumerate(open(f, encoding='utf-8'), 1):
         if pc.search(l) and not re.search(r'out of scope|rule \(4\)', l):

@@ -105,14 +105,14 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 - RELEASED_UNVERIFIED: `VerificationOrchestratorService.java:174-198`; route commented out `RA/verification/api/VerificationTimeoutController.java:25-58`.
 - Proof submit, supersede: `RA/verification/application/VerificationProofService.java:70-120`.
 - Confirm, auto-confirm, fault, pass, admin approve/reject: `RA/verification/application/VerificationReviewService.java:481-517,521-550,657-668,857-889,891-911,913-946,948-980`; seed window :1115-1135.
-- Autonomous off by default: `OS/csp-recharge-automation-service/src/main/resources/application.yml:130-132`; config :106-117; prod OCR on `application-prod.yml:37`.
+- Autonomous off by default: `OS/csp-recharge-automation-service/src/main/resources/application.yml:130-132`; config :106-117.
 - TAS request at the task completion handshake and the direct seed: `OS/csp-tas-service/src/main/java/io/wiom/csp/tas/install/application/impl/OtpServiceImpl.java:220-262`; switch `OS/csp-tas-service/src/main/resources/application.yml:418`.
 - Wiom Hub: `wiom-hub/src/constants/Menus.tsx:408-446`; `wiom-hub/src/api/verificationReview.ts:154-197`; dialog `wiom-hub/src/containers/isp-verification/review-detail/ReviewActionDialog.tsx:22-86`; permissions `wiom-hub/src/constants/appPermissions.ts:683-700`.
 
 ### Dominance choice · Renewal Validator
 - Field: `OS/csp-rv-service/src/main/resources/db/migration/V5__add_dominance_consent_and_config.sql:6-14`; `V6__hub_dominance_optin.sql`.
 - Writers: `RV/application/impl/DominanceConsentServiceImpl.java:42-92`; `RV/application/impl/HubEnrolmentServiceImpl.java:131-206`; seed V5 :18-41.
-- Plan resolution: `RV/domain/service/PilotTermsResolver.java:33-69`; unused prod list `OS/csp-rv-service/src/main/resources/application-prod.yml:20-50` (`PilotEnrollmentConfig` has no reader).
+- Plan resolution: `RV/domain/service/PilotTermsResolver.java:33-69`; unused pilot list in a profile config file `OS/csp-rv-service/src/main/resources/application-prod.yml:20-50` (`PilotEnrollmentConfig` has no reader).
 
 ### ISP renewal task, payout claim and badge · TAS
 - Table and checks: `OS/csp-tas-service/src/main/resources/db/migration/V027__create_recharge_execution_candidates.sql:3-55`; `V034__create_recharge_enum_reference_tables.sql`; `V039__recharge_add_commission_columns.sql`; `V066__recharge_add_renewal_execution_columns.sql`; enums `TASR/domain/model/CandidateState.java`, `CommissionStatus.java`; machine `TASR/domain/service/RechargeStateMachine.java:53-72`.
@@ -120,7 +120,7 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 - → RESOLVED: same file :233-256; activation fallback :275-293. → CANCELLED handlers :299-399.
 - Registration gap: `OS/csp-tas-service/src/main/resources/application.yml:286-302` (registered) vs :738-768 (`es-recharge.registry-service`, unregistered); `OS/csp-tas-service/src/main/java/io/wiom/csp/tas/install/infrastructure/messaging/RegistryAutoRegistrar.java:43`; `TASR/infrastructure/config/RechargeRegistryProperties.java:15`.
 - Payout claim: IN_PROGRESS `TASR/application/impl/RenewalTriggerServiceImpl.java:43-100`; callback mapping `TASR/application/impl/RenewalCallbackServiceImpl.java:21-58`; DISBURSED `InboundEventProcessingServiceImpl.java:410-450`; CLAIMED never written (search).
-- Badge: `TASR/domain/service/RechargeAttentionEngine.java:59-60`; `TASR/application/impl/TimerCallbackServiceImpl.java`; scheduler off `OS/csp-tas-service/src/main/resources/application-prod.yml:40`.
+- Badge: `TASR/domain/service/RechargeAttentionEngine.java:59-60`; `TASR/application/impl/TimerCallbackServiceImpl.java`; scheduler switch off by code default `OS/csp-tas-service/src/main/resources/application.yml:536`.
 - Migration insert: `TASR/api/RechargeMigrationService.java`.
 - Push roles: `OS/csp-notification-service/src/main/resources/application.yml:74-76,224,234`.
 
@@ -223,7 +223,7 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 | 08 | IEP:840-900 |
 | 09 | `PermissionAspect.java:38-91`; `RV/api/RechargeWebhookController.java:70-127`; `CRV/api/CustomerRechargeWebhookController.java:37-41` |
 | 10 | `RV/infrastructure/config/RechargeSweepScheduler.java:1-22` |
-| 11 | `CRV/application/impl/ExpiryPollServiceImpl.java:41-97`; IEP:660-665; `CaeoParameters.java:21` |
+| 11 | `CRV/application/impl/ExpiryPollServiceImpl.java:41-97`; IEP:660-665; `CaeoParameters.java:21`; code default `OS/csp-customer-access-service/src/main/resources/application.yml:113` (`${GRACE_WINDOW:86400}`) |
 | 12 | IEP:461-463,83-109 |
 | 13 | `CRV/domain/service/CustomerRechargeGuards.java:94-103` |
 | 14 | `RA/verification/api/VerificationTimeoutController.java:25-58`; `VerificationOrchestratorService.java:165-167`; `wiom-hub/src/api/verificationReview.ts:154-197` |
@@ -238,10 +238,10 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 | 23 | `TASR/application/impl/InboundEventProcessingServiceImpl.java:410-450` |
 | 24 | `TasCandidateQueryV2ServiceImpl.java:181-213`; `CompensationEventProcessingServiceImpl.java:99-111` |
 | 25 | `RechargeValidationServiceImpl.java:164-173` |
-| 26 | `TASR/application/impl/InboundEventProcessingServiceImpl.java:224-226`; `application-prod.yml:40` |
+| 26 | `TASR/application/impl/InboundEventProcessingServiceImpl.java:224-226` |
 | 27 | `csp-attention-framework-service/registry.py:11-12` |
 | 28 | `BillSummaryViewModel.kt:284,469-485`; `RenewalPaymentViewModel.kt:114-120`; `BookingRepository.kt:1053-1062`; `RenewalQrPaymentScreen.kt:81-84` |
-| 29 | `CJ/service/impl/CustomerServiceV2.java:1023-1046,1121-1131` |
+| 29 | `CJ/service/impl/CustomerServiceV2.java:1002-1047` (no plan → grace :1022-1026; error → grace :1044-1047; grace end computed :1036-1038), `:1096-1102` (pickup days, else `Constants.java:25`, 15), `:1116-1145` (grace end never compared; plan-window order values :76-80); app reader `CustomerApp-KOTLIN/.../ChatViewModel.kt:705-712` |
 | 30 | `OS/csp-tas-service/src/main/resources/application.yml` (offsets); `RechargeValidationServiceImpl.java:105` |
 | 31 | `BillSummaryViewModel.kt:388-393`; `CouponsScreen.kt:128-135`; `FreeTrialViewModel.kt:58-70` |
 | 32 | `ExpiryJob.java:21`; `RecoveryJob.java:40` |
@@ -377,7 +377,7 @@ below were opened by the author unless marked "(notes)".
 - Refund keeps days (ISS-44): `customer-java/.../service/impl/PlanRefundService.java:338-393,908-933`; no refund-started handler `customer-java/.../service/handler/CustomerSqsHandler.java:56-142` (checker; consistent with notes F4).
 - Migration: `csp-tas-service/.../customer_migration/application/impl/CustomerMigrationServiceImpl.java:206-301`; receivers `csp-connection-lifecycle-service/.../api/ConnectionMigrationController.java:24-26`, `csp-customer-access-service/.../api/CustomerAccessMigrationController.java:14-18`; bulk window import referenced only in `csp-rv-service/.../api/RechargeWebhookController.java` (search).
 - Dominance read at seed: `csp-rv-service/.../application/impl/RechargeValidationServiceImpl.java:177-198`.
-- Photo reading: `csp-recharge-automation-service/.../verification/domain/enums/AiReadStatus.java`; writers `.../application/VerificationReviewService.java:562-596,622-669`; `.../application/AiReadOrchestrator.java:58-110`; switch `application.yml:118-119`, `application-prod.yml:37`; migration `V10__add_ai_read_columns.sql`.
+- Photo reading: `csp-recharge-automation-service/.../verification/domain/enums/AiReadStatus.java`; writers `.../application/VerificationReviewService.java:562-596,622-669`; `.../application/AiReadOrchestrator.java:58-110`; switch `application.yml:118-119`; migration `V10__add_ai_read_columns.sql`.
 
 ## Cross-folder fix pass (2026-10-10)
 
@@ -397,3 +397,7 @@ below were opened by the author unless marked "(notes)".
 - Restore notice: `csp-gateway-service/.../restore/service/IssueTypeLabels.java:29-41`, `RestoreFacadeService.java:180-186`; CSP app `core/model/.../TaskDetail.kt:117-119`, `RestoreDrilldownContent.kt:244-258`, label `notice.plan_inactive`; no such field in `Technician-App` (search).
 - Low balance by family: `csp-recharge-automation-service/.../executor/weebo/v1/WeeboV1RenewalExecutor.java:134-147,282-292`; app mapping by sub-status `RechargeAutomationInProgressScreen.kt:186-195`.
 - Refund reasons and dates: `wiom-hub/src/containers/cx-module/refund-requests/helper.ts:1-9`; `customer-java/.../PlanRefundService.java:296-305,653-682`; `RefundRequestDetail.tsx:227-228`.
+
+## Rulings pass (2026-10-14)
+- Production configuration removed (TEMPLATE rule (4)); code defaults cited instead: base payout rate has no code default `OS/csp-compensation-service/src/main/resources/application.yml:159` (`${BASE_PAYOUT_RATE_PAISE}`); dispatcher token empty by default `OS/csp-recharge-automation-service/src/main/resources/application.yml:117`.
+- Q4, first plan with no group: `booking-service-java/src/main/java/com/wiom/service/impl/CreatePlanService.java:212` (message sent after activation), `:276-300` (`FREE_PLAN_DAYS` for no group); `booking-service-java/src/main/java/com/wiom/domain/enums/BookingGroupName.java:14-22,83-91,191-199` (null group: not grouped, no plan activation); polygon plan `customer-java/src/main/java/com/wiom/service/impl/InternetActivationService.java:172-197`. The app read always sends a group (compiled default J5N, `CustomerApp-KOTLIN/core/data/src/main/java/com/wiom/core/data/ab/Experiments.kt:363`): `CustomerApp-KOTLIN/feature/booking/src/main/java/com/wiom/feature/booking/viewmodel/BookingViewModel.kt:503-514`.

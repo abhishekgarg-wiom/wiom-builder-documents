@@ -458,7 +458,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → PENDING | TAS's *install verification requested* at the install's task completion handshake (address-to-install) | recharge automation | Install verification on in TAS (on, code default; prod UNKNOWN) and the CSP on the verification list: the dominance track if it also opted in, else flagged standard. A CSP off the list and not opted in is also asked when "verify all opted-out CSPs" is on (off, code default). One record per install task | The install task card shows the proof request; Proof review waits for photos | 1 |
+| (new) → PENDING | TAS's *install verification requested* at the install's task completion handshake (address-to-install) | recharge automation | Install verification on in TAS (on, code default) and the CSP on the verification list: the dominance track if it also opted in, else flagged standard. A CSP off the list and not opted in is also asked when "verify all opted-out CSPs" is on (off, code default). One record per install task | The install task card shows the proof request; Proof review waits for photos | 1 |
 | (new) → SKIPPED | The same request | recharge automation | The CSP is off the verification list: not opted in (flagged standard, release path opt-out) or opted in (dominance track, release path opt-in) | *Install seed requested* with no window: the Renewal Validator opens the first window from now for the plan's days | 1 |
 | PENDING → VERIFIED | Proof review: PENDING → ACCEPTED | recharge automation | — | *Install seed requested* with window start at activation and end at activation plus 89 days (dominance track) or 29 days (flagged standard), code default; the Renewal Validator opens the first window and confirms it, and Compensation OS credits the Installation ISP Renewal Payout (step 1; earnings) | 1 |
 | PENDING → RELEASED_UNVERIFIED | The verification timeout | recharge automation | Removed in code: the route is commented out, the scheduler that would call it is never called, and the deadline field is always empty | — | none |
@@ -484,7 +484,7 @@ Wiom Hub (only an admin pass, an admin decision or an automatic approval writes 
 |---|---|---|---|---|---|
 | (new) → PENDING | CSP app: send ISP renewal proof | recharge automation | Install verification: PENDING (a VERIFIED one is refused as already paid); up to five stored photo links. The CSP gateway checks only that a bearer token is present (ISS-RECHARGE-63) | Photo reading: (new) → RUNNING | 1 |
 | PENDING → SUPERSEDED | CSP app: send ISP renewal proof again | recharge automation | — | A new Proof review: (new) → PENDING | 1 |
-| PENDING → ACCEPTED | Wiom Hub: confirm proof; or automatic approval | recharge automation | Install verification not already VERIFIED. Automatic approval needs a top-confidence reading (expiry, identifier match, length at least 89 or 29 days) and the CSP on the autonomous list, both off by code default (prod UNKNOWN). An admin approval route exists but no Wiom Hub page calls it. No route checks a permission (ISS-RECHARGE-63) | Install verification: PENDING → VERIFIED; TAS's install card shows the proof approved | 1 |
+| PENDING → ACCEPTED | Wiom Hub: confirm proof; or automatic approval | recharge automation | Install verification not already VERIFIED. Automatic approval needs a top-confidence reading (expiry, identifier match, length at least 89 or 29 days) and the CSP on the autonomous list, both off by code default. An admin approval route exists but no Wiom Hub page calls it. No route checks a permission (ISS-RECHARGE-63) | Install verification: PENDING → VERIFIED; TAS's install card shows the proof approved | 1 |
 | PENDING → REJECTED | Wiom Hub: fault proof (with a reason) | recharge automation | Install verification not already VERIFIED | Install verification stays PENDING; TAS raises the install card so the CSP sees the reason and "Resend Photo" (no push) | 1 |
 
 **Stays in step by:** the reviewer's action writes both records together. A pass to an admin (never offered by
@@ -494,7 +494,7 @@ Wiom Hub) would leave Proof review: PENDING with an admin marker that no Wiom Hu
 
 A third status field on the review row: the automatic reading of the proof photos (expiry, length, the connection's
 identifier), whose result can approve a proof by itself when automatic approval is on. It stays empty while the
-reading's setting is off (off, code default; on in prod config).
+reading's setting is off (off, code default).
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
@@ -597,7 +597,7 @@ A third status field: the attention badge. It changes only what the CSP app show
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → NORMAL | ISP renewal task: (new) → ACTION_REQUIRED | TAS | — | — | 6 |
-| NORMAL → URGENT | The urgent timer | TAS | Never scheduled: a to-do at task creation, and TAS's scheduler is off in prod config | — | none |
+| NORMAL → URGENT | The urgent timer | TAS | Never scheduled: the code leaves it as a to-do at task creation | — | none |
 | NORMAL, URGENT → OVERDUE | The overdue timer | TAS | As above | — | none |
 
 **Stays in step by:** TAS writes all three fields on the same row. They disagree routinely: a task can read
@@ -711,7 +711,7 @@ stateDiagram-v2
 | Pre-expiry, expiry and post-expiry messages | customer backend (timeline events) | Plan end | Messages only | 2 and 1 days before (only for plans longer than 2 days, at 05:30 India time), 4 hours before, at the end, days 1, 2, 5 and 8 after (code default and a database setting). A 2-day plan's first warning is the one 4 hours before the end |
 | Day-15 lapse check | customer backend | Plan end | Connection: ACTIVE, PAUSED → PENDING_DEACTIVATION, unless the computed status reads paid | 15 days, code default: the end of the grace period, as set today (the netbox-recovery folder's issue on the configurable grace period) |
 | Autopay debit | customer backend | Plan end | A debit attempt 37 hours before the end (plans of 28 days or more only) | code default |
-| Access cut-off delay | Customer Access Entitlement OS | Customer entitlement end | Customer access: CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED, checked once when the expiry arrives | Meant as a day; about 86 seconds as configured (a bare number read as milliseconds); prod UNKNOWN |
+| Access cut-off delay | Customer Access Entitlement OS | Customer entitlement end | Customer access: CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED, checked once when the expiry arrives | Meant as a day; its code default is a bare number that the code reads as milliseconds, about 86 seconds |
 | Window approaching | Renewal Validator | ISP renewal window end | Supply obligation: (new) → OPEN, if a sweep runs | 48 hours before the end, code default |
 | Window expired | Renewal Validator | ISP renewal window end | Connection: ACTIVE → PAUSED, if a sweep runs | At the end |
 | First window | Renewal Validator | The seed: activation after an accepted proof; otherwise when the Renewal Validator processes the seed | The first expiry | 30 days standard; 90 or 120 for the pilot; or activation plus 89 or 29 days after a proof review, code default |

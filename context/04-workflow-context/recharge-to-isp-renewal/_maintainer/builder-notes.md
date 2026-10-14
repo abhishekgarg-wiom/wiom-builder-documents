@@ -6,9 +6,9 @@ implementation stage. Code locations are in `sources.md`.
 ## Wiring and routing
 
 - The customer app hands the legacy payment service a queue address for the captured payment (`customer.fifo` in one
-  region); the customer backend's listener default is a different queue name and region, with the prod value in a
-  secrets store. A second intake on the message topic (`customer.payment.renewal`) is also live in prod config. Which
-  carries prod traffic is UNKNOWN (core §9).
+  region); the customer backend's listener code default is a different queue name and region. The customer backend
+  also has a second intake on the message topic (`customer.payment.renewal`). Which queue and topic the legacy payment
+  service sends to is UNKNOWN (core §9).
 - The bridge service's queue is named for ISP renewals (`isp.renewal.request.queue`) but carries customer recharges.
 - The payments service in the snapshot defines a `renewal-payment` intent that no caller uses; customer recharges
   still go through the legacy payment service.
@@ -117,9 +117,6 @@ implementation stage. Code locations are in `sources.md`.
 
 ## Least-sure facts
 
-- Whether the Renewal Validator's window sweeps and the expiry poll have an outside caller in prod (nothing in the
-  snapshot; both are reachable through public routes).
-- The prod values of the access cut-off delay, install verification switch, base payout rate and automatic approval.
 - Whether a stored Customer status overwrite from any value is intended as a transition (the writer overwrites
   whatever is there; the "next cycle" rows in the lifecycle are inferred from that).
 - Answered (owner, 2026-10-13): the install's first ISP renewal payout is the Installation ISP Renewal Payout, a kind of

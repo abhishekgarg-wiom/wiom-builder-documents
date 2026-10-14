@@ -43,7 +43,7 @@ canonical words.
 | archival | Archives the customer after the Netbox comes back | `CUSTOMER_ARCHIVAL` |
 | ISP coverage flag | The customer backend's own guess that the CSP's ISP plan needs renewing, 30 days at a time | `rechargeISP`, `expiryForInernetFromISP`, `ISP_DAYS_COUNT` |
 | grace period days | The grace period's length in the customer backend: days after plan end before it expects a pickup (15, the value set today; the netbox-recovery folder's issue on the configurable grace period) | `ROUTER_PICKUP_DAYS_AFTER_EXPIRY` |
-| access cut-off delay setting | Customer Access Entitlement OS's access cut-off delay: its wait after the customer entitlement end before blocking (meant as a day; about 86 seconds as configured) | `GRACE_WINDOW` |
+| access cut-off delay setting | Customer Access Entitlement OS's access cut-off delay: its wait after the customer entitlement end before blocking (meant as a day; its code default, a bare number, is read as milliseconds: about 86 seconds) | `GRACE_WINDOW` |
 | window approaching lead | How long before the ISP renewal window end the Renewal Validator warns | `RV_RECHARGE_PROACTIVE_WINDOW` |
 | default window length | The Renewal Validator's window when none is sent: a 30-day period, and an end 29 days after the start | `RV_RECHARGE_WINDOW_DAYS`, `RV_DEFAULT_WINDOW_END_DAYS` |
 | claim window | TAS's window for a new ISP renewal, fixed when the task is made (offsets in `02-lifecycles.md`, Measures and clocks) | `ES_RECHARGE_OBLIGATION_WINDOW_START_OFFSET_DAYS`, `ES_RECHARGE_OBLIGATION_WINDOW_END_OFFSET_DAYS` |
@@ -61,7 +61,7 @@ canonical words.
 | payment check | The customer app's check of a payment's status with the legacy payment service, every 5 seconds | `checkPaymentStatus` |
 | window sweeps | The Renewal Validator's runs that send window approaching and window expired | `trigger-approaching-sweep`, `trigger-expired-sweep` |
 | expiry poll | Customer Recharge Validator's run that sends customer entitlement expired | `trigger-expiry-poll` |
-| TAS scheduler | The timer service TAS needs for badges; off in prod config | `AWS_SCHEDULER_ENABLED` |
+| TAS scheduler | The timer service TAS needs for badges; off by code default | `AWS_SCHEDULER_ENABLED` |
 | batch banner threshold | Pending ISP renewal tasks at which the home feed shows a banner | `banner_batch_threshold` |
 | rescue gate | Connection Lifecycle OS's checks before a rescue (netbox-recovery) | — |
 
@@ -78,7 +78,7 @@ canonical words.
 | ISP integration commit | Customer backend | Removed in code | `COMMIT_RECHARGE` |
 | legacy record close on recharge | Customer backend | Asks the legacy tickets service to close open cash-collection and pickup records, pickups as retained | `CUSTOMER_RECHARGED_V2` |
 | first plan request | Booking service | Asks the customer backend to activate the first plan at install | `BOOKING_CREATE_ACCOUNT`, `BOOKING_CREATE_PLAN`, `ActivateInternet` |
-| first-plan days message | Booking service | Tells the new customer the first plan's days: the Acquisition Offer's extra internet days for I, I1 and I3 (extra internet days too with no group), first-recharge days for the other groups | `FREE_PLAN_DAYS`, `FIRST_RECHARGE_DAYS` |
+| first-plan days message | Booking service | Tells the new customer the first plan's days: the Acquisition Offer's extra internet days for I, I1 and I3; with no group, extra internet days announced only after install (not committed at booking in the code read, so not the Acquisition Offer); first-recharge days for the other groups | `FREE_PLAN_DAYS`, `FIRST_RECHARGE_DAYS` |
 | reward plan | Customer offer service | Asks the customer backend for a free plan | `ActivateRewardPlan` |
 | lapse deactivation request | Customer backend | Sent at the day-15 lapse check, labelled a customer request from the customer app | `CUSTOMER_DEACTIVATION_REQUEST`, `USER_DEACTIVATION_REQUEST`, `CUSTOMER_APP` |
 | recharge confirmed | Customer Recharge Validator | A customer recharge on the CSP platform | `CUSTOMER_RECHARGE_CONFIRMED` |

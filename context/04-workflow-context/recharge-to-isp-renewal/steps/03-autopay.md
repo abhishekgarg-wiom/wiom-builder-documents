@@ -104,7 +104,7 @@ Business branches:
 - **Why it exists** (`inferred`): to keep monthly customers from lapsing.
 - **Feeds:** [step 4](04-recharge-validated.md) through *recharge paid*; [step 5](05-expiry-grace-period-lapse.md) on failure.
 - **Other workflows:** netbox-recovery revokes the mandate when the Netbox is collected; a daily job (on by code
-  default; prod UNKNOWN) moves every customer whose mandate is expired or revoked, and none active, to the PayG plan
+  default) moves every customer whose mandate is expired or revoked, and none active, to the PayG plan
   setting on their Netbox, telling the customer nothing; so a gateway revoke silently turns the customer into a PayG
   customer.
 - **Precedents:** the manual recharge path of [step 2](02-customer-recharge.md) does the side effects this path skips.
@@ -119,4 +119,3 @@ Business branches:
 
 - Who still sets up mandates, and how many customers have one (mandate data).
 - What source text the payment service puts on autopay debits, and whether it also sends *payment captured* for them.
-- Whether the daily PayG migration job for expired autopay customers is on in prod (it is on by code default).

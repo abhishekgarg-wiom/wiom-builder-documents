@@ -160,7 +160,7 @@ Business branches:
 
 ## 7. Unknowns
 
-- Which queue the legacy payment service delivers to in prod, and whether the message topic path also carries the
+- Which queue the legacy payment service delivers to, and whether the message topic path also carries the
   same payment (legacy payment service owners).
 - Whether the legacy payment service dedupes a retry after a "failed" screen (payment logs).
 - The wording of the success, reminder and offer messages (message templates, not readable); the success message is

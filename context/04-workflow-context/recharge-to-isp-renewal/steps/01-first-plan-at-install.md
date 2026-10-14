@@ -50,7 +50,7 @@ sequenceDiagram
     CB->>CB: legacy first-recharge release to the legacy incentive service
   end
   Note over CB: payment-success text for ₹0, per plan slice
-  BS->>MO: Netbox configured message, the Acquisition Offer's extra internet days (I, I1, I3) or first-recharge days
+  BS->>MO: Netbox configured message: the Acquisition Offer's extra internet days (I, I1, I3), extra internet days (no group) or first-recharge days
   BR->>CRV: payment confirmed
   CRV->>CAEO: recharge confirmed, the customer's newest connection
   Note over CAEO: no access record yet, dropped
@@ -157,8 +157,9 @@ Business branches:
   | No group | the first activation plan for the location, from the polygon service |
 
   The plan's length comes from the customer backend's plan catalogue, not the booking. For I, I1 and I3 these days are
-  the **Acquisition Offer**, an entitlement extension given as extra internet days; with no group they are extra
-  internet days too. For every other group the plan is the booking's plan, recorded against the booking's
+  the **Acquisition Offer**, an entitlement extension given as extra internet days. With no group, the booking service
+  announces the plan's days as extra internet days only after install, in the Netbox configured message; no booking
+  screen in the app read makes a booking with no group, so the code read commits these days at no booking. For every other group the plan is the booking's plan, recorded against the booking's
   payment transaction with nothing paid, and the messages call its days first-recharge days. Which payment covered it is
   the booking folders' fact: by owner ruling, in every zero-deposit group but J2 the whole booking payment is the
   booking fee and the first plan is separate. The customer backend sends its payment-success text for ₹0 on every first
@@ -168,11 +169,11 @@ Business branches:
   handshake; no code reads a first ping.
 - **First window length** (Renewal Validator): the plan catalogue's standard 30 days; 90 or 120 days for a CSP whose
   dominance choice carries a pilot plan; or, after an accepted proof, activation plus 89 days (dominance track) or 29
-  days (flagged standard), code default. A list of pilot CSPs in the Renewal Validator's prod config is read by no code.
+  days (flagged standard), code default. A list of pilot CSPs in the Renewal Validator's config files is read by no code.
 - **What the CSP must buy** (CSP app copy): a 1-month ISP renewal, or 3 months on the dominance track.
 - **Proof rules:** up to four photos from the CSP app (the server takes five); the Wiom Ops team confirms or faults
   with a reason (unreadable photo, missing field, wrong page, wrong connection, too short, already claimed, other).
-  Automatic approval of a top-confidence reading is off by code default (prod UNKNOWN). **No timer** ends a review;
+  Automatic approval of a top-confidence reading is off by code default. **No timer** ends a review;
   the CSP app's "48 hours" and Wiom Hub's "releases unverified" have nothing behind them (the deadline field is always
   empty).
 - **Money:** the first plan costs the customer nothing at this step. The Installation ISP Renewal Payout is Compensation
@@ -186,12 +187,12 @@ Business branches:
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | First plan per booking group | booking service code | Engineering | The Acquisition Offer's extra internet days (I, I1, I3) and the first plan of every other group |
-| Install verification switch | on, code default; prod UNKNOWN | Engineering, by config | Proof before the first window, or none |
+| Install verification switch | on, code default | Engineering, by config | Proof before the first window, or none |
 | Verification list | Wiom Hub: enable a CSP for verification | Wiom Ops team | Which CSPs must send proof |
 | Verify all opted-out CSPs | off, code default | Engineering, by config | Proof from CSPs off the list too |
 | Dominance choice and plan code | Wiom Hub: enrol a CSP in dominance | Wiom Ops team | First window 90 or 120 days; Installation ISP Renewal Payout rate |
 | First window after proof | 89 or 29 days, code default | Engineering | First window end |
-| Automatic approval | off, code default; prod UNKNOWN | Engineering, by config | Proofs accepted without the Wiom Ops team |
+| Automatic approval | off, code default | Engineering, by config | Proofs accepted without the Wiom Ops team |
 
 ## 5. Upstream, downstream and interfaces
 
@@ -230,7 +231,5 @@ Business branches:
 
 - Whether anything still calls the booking service's plan route directly; TAS's create-account message reaches the
   deprecated queue handler, which still queues the plan (booking owners).
-- The live install verification switch, whether automatic approval is on, and whether the review routes' dispatcher
-  token is set in prod (Parameter Store).
 - Whether the legacy first-recharge release still pays anyone (legacy incentive service).
 - How long proofs wait for the Wiom Ops team (review data).
