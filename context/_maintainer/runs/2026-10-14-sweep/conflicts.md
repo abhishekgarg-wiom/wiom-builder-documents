@@ -17,3 +17,19 @@ Authors list, never decide. Owner questions are written in the SKILL.md owner-qu
 - RC2. "Verification list" and "ISP renewal confirmed" are defined in both recharge and address-to-install. By the
   hand-off direction address-to-install would be home, but OQ-R1/OQ-R2 give the proof review to recharge.
   Recommendation: recharge is home; address-to-install links. Not blocking (review lines only).
+
+## netbox-recovery (472bb3f)
+- NB1. Exit OS's forced closure needs an offboarding cap with no code default, so with none set an exit stays in
+  offboarding. Under D6/D7 that is the main path as written. Settled by the rulings; confirm in the netbox revise.
+
+## booking-fee-to-address and address-to-install (a3b51e6)
+- BP1. Wiom Hub's per-bill plan refund (the Wiom CX team can refund a plan, including a booking payment that
+  carries the first plan): each folder's row points at the other, so neither is the home. (a) recharge is home,
+  under the 2026-10-09 Refunds ruling ("refunds by what is refunded": plan refunds belong to recharge);
+  (b) booking-fee-to-address is home, by the upstream rule (D8). Recommendation (a). Owner question.
+- Orchestrator fixed: recharge's verification tracks row no longer says address-to-install names the dominance pilot.
+
+## Owner questions to send
+1. RC1: the name "Dominance month credit".
+2. BP1: home of the per-bill plan refund row.
+(SV1 and NB1 are settled by D6/D7 and land in the netbox and service revise; RC2 settled as recommended.)

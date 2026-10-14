@@ -23,9 +23,9 @@ no longer exists, and is revised to 2026-10-08 next). Change table: `prompts/cha
 ## State
 | Folder(s) | State | Commit |
 |---|---|---|
-| netbox-recovery | running | |
+| netbox-recovery | done, lint 0 | 472bb3f |
 | service-task-to-resolution | done, lint 0 | 258659a |
-| booking-fee-to-address + address-to-install | running | |
+| booking-fee-to-address + address-to-install | done, lint 0 | a3b51e6 |
 | recharge-to-isp-renewal | done, lint 0 | 0986563 |
 
 ## Log
@@ -34,3 +34,4 @@ no longer exists, and is revised to 2026-10-08 next). Change table: `prompts/cha
 
 ## Next action
 Wait for four authors; check and commit each; lint-terms to 0; merge conflicts into owner questions; provenance lines.
+- 2026-10-14: all four authors done; lint 0 on all five folders; lint-terms 0; provenance sweep sections with Terminology: v0.7; two owner questions (RC1, BP1).

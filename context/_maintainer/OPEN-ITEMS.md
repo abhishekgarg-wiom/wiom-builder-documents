@@ -30,7 +30,7 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
       notice and the CSP app shows "Customer's recharge has expired — visit anyway"; the Technician's app shows none.
       The folder doesn't carry this rule (found by recharge round 2, `runs/2026-10-09-skill-evolution/rounds/recharge-to-isp-renewal/r2-grade.md`
       P1-L1; it would be a major lead in this folder).
-- [ ] **Sweep all five folders to the skill as changed on 2026-10-14** (`MODES.md#sweep`; run
+- [x] **Sweep all five folders to the skill as changed on 2026-10-14** (done 2026-10-14: lint 0 on all five, lint-terms 0; run ) (`MODES.md#sweep`; run
       `runs/2026-10-14-skill-review/`). The stricter lint reports 476 errors (recharge 172, address 127, netbox 119,
       booking-fee 54, service 4; mostly ISSUE heading format, then TERM and netbox's PRODCONFIG and LAYOUT) and
       `lint-terms.py` 30 TERMSPLIT (one identifier, two names: the owner picks names). Also: the booking pair's shared
