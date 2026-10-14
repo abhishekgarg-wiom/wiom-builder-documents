@@ -103,8 +103,8 @@ Business branches:
 - **Wiom Ops decision.** When it is offered and what it records: [01-actions.md](../01-actions.md#wiom-ops-user).
 - **Completion.** A verifier approval never completes the task; it only cancels the verdict timer. A Wiom Ops
   approval completes it at once through the same path as a scan, with no proof link.
-- **Timer.** The verdict timer needs the TAS scheduler, which is off in prod config. When it fires, it files a
-  rejection.
+- **Timer.** TAS sets the verdict timer only while its scheduler flag is on (off by code default). When it fires,
+  it files a rejection.
 - **Photos.** TAS keeps the latest photo pair on the task and one record per attempt. Asset Custody OS never
   receives the photos.
 - **Money.** None moves in this step. A Wiom Ops approval pays as a scan does; a task that ends here can still end
@@ -114,10 +114,10 @@ Business branches:
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| Attempt cap | set only by deploy setting, no config default; prod UNKNOWN | Deploy setting, TAS | Retry or final rejection |
-| Verdict timeout | set only by deploy setting, no config default; prod UNKNOWN | Deploy setting, TAS | When an unanswered review turns into a rejection |
-| TAS scheduler | off in prod config | Deploy setting, TAS | Whether verdict timers exist at all |
-| Verifier address and key | local address and empty key (**code default**); prod UNKNOWN | Deploy setting, TAS | Whether a verifier receives photos |
+| Attempt cap | set at deployment, no code default | Deploy setting, TAS | Retry or final rejection |
+| Verdict timeout | set at deployment, no code default | Deploy setting, TAS | When an unanswered review turns into a rejection |
+| TAS scheduler flag | off (code default) | Deploy setting, TAS | Whether verdict timers exist at all |
+| Verifier address and key | local address and empty key (**code default**) | Deploy setting, TAS | Whether a verifier receives photos |
 | Verifier approval is advisory | rule in TAS | Code change | Approval never completes the task |
 | Wiom Ops approval completes at once | rule in TAS | Code change | Completion with no scan or custody check first |
 | Retry reopens photos, not the scan | rule in the CSP app | App release | The CSP's way back after a rejection |
@@ -153,13 +153,8 @@ Business branches:
 
 ## 7. Unknowns
 
-- Is an external verifier set up in prod, and which verdicts does it send? A code comment reports that every
-  provider rejection in prod and test carried a blank reason. Settles: TAS prod settings and its verification
-  records.
-- What are the prod attempt cap and verdict timeout, and does anything set verdict timers in prod while the
-  scheduler is off? Settles: TAS prod settings.
+- Which verdicts does the external verifier send? Its code is not in the snapshot; a TAS code comment reports
+  that its rejections carried a blank reason. Settles: the verifier's owners and TAS's verification records.
 - Does anything in front of Wiom Hub's backend check the user before the CSP gateway? Settles: network and gateway
   config.
 - Is the legacy photo path still live? See core §9.
-- Does any service receive the final rejection in prod? Subscriptions register at run time. Settles: the routing
-  registry's prod data.

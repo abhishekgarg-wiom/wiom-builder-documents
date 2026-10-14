@@ -188,9 +188,10 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
    or a task with no order. See [step 01](steps/01-pickup-raised.md).
 2. **Every customer-side start is stored as a customer request**, so lapses stay rescuable with no time limit,
    and exit starts never are (ISS-NBREC-81). See [step 05](steps/05-pickup-called-off.md).
-3. **Clocks may not tick.** Prod config turns the schedulers off in TAS, Asset Custody OS and Payment Settlement
-   OS; without an outside caller (UNKNOWN), no badge, photo timeout, timed loss or due collection happens. At the
-   pickup deadline nothing escalates or moves the pickup. See [step 02](steps/02-pickup-assignment.md).
+3. **Clocks sit behind scheduler flags.** TAS arms badge and photo-verdict timers only while its scheduler flag is
+   on (off by code default). Asset Custody OS's per-Netbox loss timer and Payment Settlement OS's collection run
+   sit behind the same kind of flag, on by code default, and each loss timer sweeps every Netbox past its loss
+   deadline. At the pickup deadline nothing escalates or moves the pickup. See [step 02](steps/02-pickup-assignment.md).
 4. **Recovering costs the CSP ordering room and carry fee;** waiting costs nothing unless the timed loss runs.
    See [step 08](steps/08-after-recovery.md).
 5. **Completion rests on the caller's word.** TAS completes a pickup on any confirmation naming the right CSP,
@@ -234,7 +235,7 @@ then the inventory slugs it covers here. The other workflows have no folder yet;
 | Shared | `device-pickup-return`; `technician-job-execution` (pickup part; its install part is in address-to-install, its service part in service-task-to-resolution) | The CSP app's older pickup flow; the Technician App | Pickup task (TAS) | 3, 4 |
 | Shared | `device-loss-liability`, `carry-fee-accrual` | Loss price, payout, reversals; carry fee on held stock | Entitlement (Compensation OS); dues; custody | 6, 8 |
 | Out | `netbox-warehouse-return`, `netbox-stock-order` | Hand-back and the warehouse return; free stock and ordering room | Custody; inventory system | 2, 8 |
-| Out | `reconciliation-settlement`, `exit-settlement`, `csp-wallet-withdrawal`, `sd-top-up` | Due collection (off in prod config); deposit release at exit; wallet credits; top-ups | CSP due; wallet; Security Deposit | 6 |
+| Out | `reconciliation-settlement`, `exit-settlement`, `csp-wallet-withdrawal`, `sd-top-up` | Due collection; deposit release at exit; wallet credits; top-ups | CSP due; wallet; Security Deposit | 6 |
 
 ## 9. Unknowns, and where reality may differ
 
@@ -244,11 +245,8 @@ an inventory ledger that keeps its own Netbox status beside custody.
 
 | Unknown | What it would change | Who or what settles it |
 |---|---|---|
-| Does anything call the loss sweep, hand-back sweep and collection run in prod, and keep calling? | Whether waiting costs the CSP; whether any timer or collection fires | Sweep logs; scheduler rules |
-| Live payout, the four clocks, attempt cap, Path A rates | Every incentive and timing argument | Parameter Store |
 | Do late-fee step-ups land? (ISS-NBREC-252) | What lapse customers lose | Scheduler logs |
-| Does anything call the customer backend's recovery-completion route? | Whether a scan-only recovery can ever refund | Routing subscriptions; logs |
-| Is a photo verifier live? | Whether approvals strand tasks and rejections burn attempts | Verdict records |
+| Does anything call the customer backend's recovery-completion route? No caller is in the code read | Whether a scan-only recovery can ever refund | Its owners; logs |
 | Is the legacy task service live, does anything still send legacy photo attempts, and does an approval on Wiom Hub's older Pickup Tickets screen lead to a close with resolution picked? | Whether a second Hub approval can release a refund and remove an account while custody reads CUSTOMER_RECOVERY_PENDING | Legacy task service code and logs; slot service records |
 | Who collects returns, and which return type the warehouse logs | Delay charged to CSPs; third-party payouts | Warehouse data |
 | Can callers reach internal and refund routes with no user check? (ISS-NBREC-250) | How far every trust gap reaches | Network policy |

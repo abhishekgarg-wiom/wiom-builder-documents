@@ -163,7 +163,7 @@ Business branches:
 - **One payout per spell.** Each route out of CUSTOMER_RECOVERY_PENDING moves the Netbox in one step, so a Netbox
   pays once per spell; a Netbox that re-enters recovery can earn again.
 - **No exit check on payouts.** The recovery payout skips the exited-CSP check that the connection credit runs.
-- **Path A price.** Full cost × age-band rate, with a ₹300 floor (code default; prod UNKNOWN). An unknown Netbox
+- **Path A price.** Full cost × age-band rate, with a ₹300 floor (code default). An unknown Netbox
   type gets no charge; an unknown commission date prices at the first band.
 - **Path B price.** ₹200 flat (code default), whatever the Netbox's age.
 - **Collection.** Payment Settlement OS collects a loss due only in a run on a collection date, once the due's own
@@ -187,18 +187,18 @@ Business branches:
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| Recovery payout amount | no fallback; prod UNKNOWN (only the local-run settings file sets ₹50) | Engineering | Payout, and the reward line the CSP sees |
+| Recovery payout amount | set at deployment, no code default (only the local-run settings file sets ₹50) | Engineering | Payout, and the reward line the CSP sees |
 | Payout cut-off | 30 days, code default | Engineering | A late confirmation on routes carrying the start time pays ₹0 |
 | Path B charge | ₹200, code default | Engineering | Amount charged |
-| Path B amount shown | ₹200, prod config, held apart from the charge | Engineering | Amount the warning shows the CSP |
-| Path A rates and full costs | no fallback; prod UNKNOWN | Engineering | Path A amount |
-| Path A floor | ₹300, code default; prod UNKNOWN | Engineering | Lowest Path A amount |
-| Cool-offs and collection dates | no fallback; prod UNKNOWN | Engineering | When dues collect |
-| Deposit minimum | ₹20,000, code default; prod UNKNOWN | Engineering | When a Path B charge asks for a top-up |
+| Path B amount shown | ₹200, an Asset Custody OS deploy setting with no code default, held apart from the charge | Engineering | Amount the warning shows the CSP |
+| Path A rates and full costs | set at deployment, no code default | Engineering | Path A amount |
+| Path A floor | ₹300, code default | Engineering | Lowest Path A amount |
+| Cool-offs and collection dates | set at deployment, no code default | Engineering | When dues collect |
+| Deposit minimum | ₹20,000, code default | Engineering | When a Path B charge asks for a top-up |
 | CSP go-live date | per CSP, set by direct database update | Wiom Ops team | Whether dues get a date or are NOT_COLLECTABLE |
-| Collection-run and loss-sweep schedulers | built-in scheduler off in prod config. The CSP gateway routes the loss sweep for an outside caller, as it does the hand-back sweep; whether anything calls either is UNKNOWN | Engineering | Whether dues collect and timed Path B starts |
-| Tax register flags | off, code default; prod UNKNOWN | Wiom Ops team, after the Wiom Finance team confirms | A tax entry per credit |
-| States Wiom Ops can mark lost | no fallback; prod UNKNOWN (the test list leaves out CUSTOMER_RECOVERY_PENDING) | Engineering | Whether Wiom Ops can mark a Netbox in CUSTOMER_RECOVERY_PENDING lost at the Path A price, leaving its pickup task open ([step 2](02-pickup-assignment.md)) |
+| Collection-run and loss-sweep schedulers | each service's scheduler flag, on by code default: Payment Settlement OS schedules its collection run at start-up, and Asset Custody OS arms a loss timer per Netbox that runs the global loss sweep. The CSP gateway also routes the loss sweep for an outside caller, as it does the hand-back sweep | Engineering | Whether dues collect and timed Path B starts |
+| Tax register flags | two remote flags, off by code default | Wiom Ops team, after the Wiom Finance team confirms | A tax entry per credit |
+| States Wiom Ops can mark lost | set at deployment, no code default (the test settings file leaves out CUSTOMER_RECOVERY_PENDING) | Engineering | Whether Wiom Ops can mark a Netbox in CUSTOMER_RECOVERY_PENDING lost at the Path A price, leaving its pickup task open ([step 2](02-pickup-assignment.md)) |
 
 ## 5. Upstream, downstream and interfaces
 
@@ -246,10 +246,6 @@ Business branches:
 
 ## 7. Unknowns
 
-- Whether anything outside the services calls the collection run and the loss sweep in production, and keeps
-  calling them (infrastructure owners).
-- Production values for the payout amount, cool-offs, collection dates, Path A rates, full costs, deposit minimum
-  and mark-lost states (parameter store).
 - How many CSPs lack a go-live date (production data).
 - How exit money reaches a bank account (exit settlement owners).
 - Policy not set in code (Wiom Finance team and the CSP platform owner): whether a third-party return should clear

@@ -15,7 +15,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 ### ISS-NBREC-13 · Third-party return pays the CSP · Critical · confirmed · step 08-after-recovery
 - **Symptom:** A third-party return of a Netbox awaiting recovery pays the holding CSP the recovery payout.
 - **Cause:** Asset Custody OS emits *recovery confirmed* on it, even while flagging "not a recovery"; Compensation OS pays. No returner id reaches custody.
-- **Effect:** Wiom pays for work not done (prod UNKNOWN; only the local-run settings file sets ₹50).
+- **Effect:** Wiom pays the recovery payout for work not done.
 - **Risk to a solution:** Must not treat this payout as proof of a CSP recovery. Gate on return type; a returner id needs inventory system and bridge service changes.
 
 ### ISS-NBREC-16 · The wrong-charge refund can pick the wrong record and pay out twice · Critical · confirmed · step 06-csp-money
@@ -62,8 +62,8 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-NBREC-47 · The 30-day payout cut-off is skipped on the main pickup route · Critical · confirmed · step 06-csp-money
 - **Symptom:** Compensation OS pays late payouts on TAS's confirm and internal-recovery routes.
-- **Cause:** It skips the 30-day check (code default; prod UNKNOWN) when the recovery start time is empty; Asset Custody OS clears it on these routes. (a code comment).
-- **Effect:** Only the loss sweep limits late payouts (ISS-NBREC-01); Wiom Ops photo approvals land here (ISS-NBREC-59).
+- **Cause:** It skips the 30-day check (code default) when the recovery start time is empty; Asset Custody OS clears it on these routes. (a code comment).
+- **Effect:** Only the loss sweep (ISS-NBREC-34) limits late payouts; Wiom Ops photo approvals land here (ISS-NBREC-59).
 - **Risk to a solution:** Must not rely on the window as a cap. Fixing Asset Custody OS changes what CSPs earn.
 
 ### ISS-NBREC-52 · Exiting CSP paid out despite an open Netbox charge · Critical · confirmed · step 08-after-recovery
@@ -124,7 +124,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 ### ISS-NBREC-79 · Dropped return signal lets a returned Netbox turn lost · Critical · confirmed · step 08-after-recovery
 - **Symptom:** A Netbox in the warehouse stays open in custody and can turn lost, charging the CSP.
 - **Cause:** The inventory system and the bridge service each log and drop failed hand-offs, unretried; nothing compares records.
-- **Effect:** The loss deadline (prod UNKNOWN; only the local-run settings file sets 30 days) fires if sweeps run (ISS-NBREC-01). **Nothing tells** anyone.
+- **Effect:** The loss sweep (ISS-NBREC-34) turns it lost at the loss deadline and the CSP is charged. **Nothing tells** anyone.
 - **Risk to a solution:** Must not treat custody state as warehouse truth, or charge on timeout without checking warehouse returns.
 
 ### ISS-NBREC-81 · System pickups recorded as customer requests · Critical · confirmed · step 01-pickup-raised
@@ -147,7 +147,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-NBREC-175 · A "masked" call can expose the real number · Critical · confirmed · step 03-field-recovery
 - **Symptom:** A masked call can give a CSP the customer's real number.
-- **Cause:** IVR returns it when the caller has no phone-line record, or the bridge is off (**off in prod config**; override UNKNOWN) for CSPs outside its cohort. The CSP gateway never checks who serves the connection.
+- **Cause:** IVR returns it when the caller has no phone-line record, or, for CSPs outside its cohort, when the bridge flag is off (a deploy setting with no code default). The CSP gateway never checks who serves the connection.
 - **Effect:** Any CSP app user can get any customer's number.
 - **Risk to a solution:** Must not rely on this path for privacy, or add callers. Sibling: ISS-NBREC-22 (Critical).
 
@@ -165,7 +165,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-NBREC-196 · Mid-swap deactivation names the removed Netbox · Critical · confirmed · step 01-pickup-raised
 - **Symptom:** The pickup names the old Netbox, which the CSP already holds, while the new one serves the home.
-- **Cause:** Asset Custody OS has the remote router service move the connection to the new Netbox, then waits up to 20 minutes (**prod config**) to move custody. A deactivation start fails the swap first: Asset Custody OS only marks it FAILED and emits the failure, with no remote reversal and no custody move. The same handler then sends the old Netbox, still DEPLOYED on the connection in custody, into recovery.
+- **Cause:** Asset Custody OS has the remote router service move the connection to the new Netbox, then waits up to a set cap (a deploy setting with no code default) to move custody. A deactivation start fails the swap first: Asset Custody OS only marks it FAILED and emits the failure, with no remote reversal and no custody move. The same handler then sends the old Netbox, still DEPLOYED on the connection in custody, into recovery.
 - **Effect:** Both Netboxes' custody records are wrong: the new one reads CUSTODIED or IDLE in the CSP's stock. The pickup, the ₹200 loss charge, the Security Deposit deduction and the carry fee act on the wrong Netbox; **nobody** asks for the one at the home. Scanning the old one pays (`inferred`). Same defect as service-task-to-resolution's ISS-SERVICE-42 (Critical), seen from the swap side.
 - **Risk to a solution:** Must not read Netbox custody as truth after a failed swap, or assume the named Netbox is at the home; a fix reverses the remote mapping or moves custody to match.
 
@@ -201,11 +201,8 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ## High
 
-### ISS-NBREC-01 · Timers may not run in production · High · needs prod data · step 02-pickup-assignment
-- **Symptom:** Netboxes can sit with no badge, photo timeout, loss or collection.
-- **Cause:** One scheduler flag gates every timer, **off in prod config** in TAS, Asset Custody OS (no 30-day loss) and Payment Settlement OS (no collection unless an unknown outside scheduler calls it). Overrides: UNKNOWN. rollout gate (config comment).
-- **Effect:** Charges and urgency cues may not come.
-- **Risk to a solution:** Assume no timer runs. Switching on needs ISS-NBREC-247, ISS-NBREC-207 and a plan for the global loss sweep (ISS-NBREC-34).
+### ISS-NBREC-01 · Timers may not run in production · High · withdrawn · step 02-pickup-assignment · Withdrawn (owner 2026-10-14: production configuration is out of scope)
+- **Status:** withdrawn. Its cause was only which scheduler flags production sets. What the code does stays in the folder: TAS arms its timers only while its scheduler flag is on (off by code default); Asset Custody OS's loss timer and Payment Settlement OS's collection run sit behind the same kind of flag (on by code default). Code defects around them stay open: ISS-NBREC-34, ISS-NBREC-207, ISS-NBREC-247.
 
 ### ISS-NBREC-02 · An approved photo can strand the task forever · High · confirmed · step 04-photo-review
 - **Symptom:** **The CSP sees** the Netbox verified, but the task never completes or offers an action.
@@ -225,10 +222,10 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Effect:** CSPs pay for what they can't control; with ISS-NBREC-18, for another CSP's act.
 - **Risk to a solution:** Report unable is no hand-off; making one needs a new charge path, state and owner.
 
-### ISS-NBREC-06 · A bind to a live connection cancels the pickup but leaves the loss clock running · High · needs prod data · step 05-pickup-called-off
+### ISS-NBREC-06 · A bind to a live connection cancels the pickup but leaves the loss clock running · High · confirmed · step 05-pickup-called-off
 - **Symptom:** A bound Netbox can still be charged as unrecovered.
 - **Cause:** On a bind, TAS cancels the pickup but Asset Custody OS keeps the Netbox *awaiting recovery* until install completes. The loss sweep ignores binding.
-- **Effect:** A stalled install can cost the CSP ₹200, if the sweep runs (ISS-NBREC-01).
+- **Effect:** A stalled install can cost the CSP ₹200 when the loss sweep runs (ISS-NBREC-34).
 - **Risk to a solution:** A cancelled pickup is not proof of leaving *awaiting recovery*. Pause the sweep for bound Netboxes.
 
 ### ISS-NBREC-07 · Recovered connection stays open; a recharge can revive it · High · confirmed · step 08-after-recovery
@@ -251,7 +248,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-NBREC-10 · Compensation OS prices a CSP-declared loss as if the Netbox were never recovering · High · confirmed · step 06-csp-money
 - **Symptom:** A CSP can owe the age-band price, not ₹200, for a Netbox still *awaiting recovery*.
-- **Cause:** Compensation OS prices by reason alone; a CSP's declaration is a custody loss, charged to the declarer, even a past holder (ISS-NBREC-191). Wiom Ops mark-lost may do the same (prod UNKNOWN).
+- **Cause:** Compensation OS prices by reason alone; a CSP's declaration is a custody loss, charged to the declarer, even a past holder (ISS-NBREC-191). Wiom Ops mark-lost does the same where its deploy setting's states include awaiting recovery (no code default).
 - **Effect:** The real holder escapes the charge.
 - **Risk to a solution:** Price on whether the Netbox was *awaiting recovery*; check the declarer against custody.
 
@@ -445,7 +442,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 ### ISS-NBREC-125 · Recovery payout ignores exit; post-the execution stage credit strands · High · confirmed · step 08-after-recovery
 - **Symptom:** Exited, restricted or held CSPs still earn the recovery payout; after the execution stage it never pays out.
 - **Cause:** Compensation OS skips the closed-exit check its siblings make; Payment Settlement OS credits settling and closed wallets that never pay.
-- **Effect:** An exited CSP loses earned money (prod UNKNOWN; only the local-run settings file sets ₹50).
+- **Effect:** An exited CSP loses earned money.
 - **Risk to a solution:** Must not rely on either system to stop or deliver post-the execution stage payouts.
 - Absorbs ISS-NBREC-232. Regraded from Critical (2026-10-02): payout strands, never misdirects.
 
@@ -483,7 +480,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-NBREC-183 · Wiom's collection delay charges the CSP full loss value · High · confirmed · step 08-after-recovery
 - **Symptom:** A Netbox past the hand-back window turns lost at full age-band value (Path A), even while awaiting a Wiom agent.
-- **Cause:** Asset Custody OS's timeout sweep checks only state and start date, not who started the return. Its prod caller is UNKNOWN (ISS-NBREC-01).
+- **Cause:** Asset Custody OS's timeout sweep checks only state and start date, not who started the return. The CSP gateway routes it for an outside caller.
 - **Effect:** The CSP pays for Wiom's delay.
 - **Risk to a solution:** Must not read a timeout loss as CSP fault; split the charge by who started the return.
 
@@ -500,7 +497,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Risk to a solution:** Exit OS's financial status and re-entry check are not a debt gate. Store the residual first.
 
 ### ISS-NBREC-190 · Exit OS's Netbox gate can never pass · High · confirmed · step 08-after-recovery
-- **Symptom:** Exit OS holds every exit at offboarding until its cap (prod UNKNOWN), then closes it "written off".
+- **Symptom:** Exit OS holds every exit at offboarding until its cap (a deploy setting), then closes it "written off".
 - **Cause:** Exit OS waits for a custody type Asset Custody OS never sends, and custody never confirms while a Netbox awaits recovery.
 - **Effect:** Tranche 2 refunds the Security Deposit before any hand-back, so later losses find no deposit (`inferred`).
 - **Risk to a solution:** Must not assume this gate holds an exit open. A fix needs the type sent and awaiting-recovery Netboxes covered.
@@ -513,7 +510,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-NBREC-208 · Technician's report unable charges the CSP silently · High · confirmed · step 03-field-recovery
 - **Symptom:** **The Technician sees** "the office will handle recovery"; a failed report returns silently.
-- **Cause:** The app skips the owner and ignores TAS's answer. TAS cancels (`CSP_REPORTED_UNABLE`), Asset Custody OS marks the Netbox lost, Compensation OS records ₹200 (**code default**; prod UNKNOWN). Any member may (ISS-NBREC-63).
+- **Cause:** The app skips the owner and ignores TAS's answer. TAS cancels (`CSP_REPORTED_UNABLE`), Asset Custody OS marks the Netbox lost, Compensation OS records ₹200 (**code default**). Any member may (ISS-NBREC-63).
 - **Effect:** The CSP pays while the Technician thinks Wiom took over.
 - **Risk to a solution:** Must not treat report unable as a hand-back; a send-back flow must change custody's and Compensation OS's handling of it.
 
@@ -555,15 +552,15 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ## Medium
 
-### ISS-NBREC-04 · A verifier timeout counts as a Wiom Ops rejection · Medium · needs prod data · step 04-photo-review
+### ISS-NBREC-04 · A verifier timeout counts as a Wiom Ops rejection · Medium · confirmed · step 04-photo-review
 - **Symptom:** A late verifier gives the CSP a rejection that uses an attempt.
-- **Cause:** TAS's timeout files `VERIFICATION_SERVICE_TIMEOUT`, which TAS marks `OPS` like any non-blank reason, and can make final.. It needs the scheduler (ISS-NBREC-01) and timer routing (ISS-NBREC-247).
+- **Cause:** TAS's timeout files `VERIFICATION_SERVICE_TIMEOUT`, which TAS marks `OPS` like any non-blank reason, and can make final.. It needs TAS's scheduler flag on (off by code default) and timer routing (ISS-NBREC-247).
 - **Effect:** Outages look like Wiom Ops rejections and can force a final one (ISS-NBREC-03).
 - **Risk to a solution:** Must not count `OPS` rejections as Wiom Ops decisions without filtering the timeout reason.
 
 ### ISS-NBREC-14 · An unrecorded Netbox type makes a loss free; a missing install date prices it wrong · Medium · confirmed · step 06-csp-money
 - **Symptom:** On age-band routes an untyped lost Netbox is never charged; an undated one is priced in band 1.
-- **Cause:** Compensation OS skips untyped Netboxes, with no retry, and counts a missing date as age zero. Band rates: prod UNKNOWN.
+- **Cause:** Compensation OS skips untyped Netboxes, with no retry, and counts a missing date as age zero. Band rates: a deploy setting with no code default.
 - **Effect:** Wiom absorbs some losses; some CSPs pay band 1 for old Netboxes.
 - **Risk to a solution:** Not every loss leaves a charge to reverse.
 
@@ -579,11 +576,11 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Effect:** Wallet money can go back to the Security Deposit.
 - **Risk to a solution:** The recorded pocket is not a split; no per-pocket data exists.
 
-### ISS-NBREC-34 · Each Netbox gets a one-shot loss timer, but its handler is a global sweep · Medium · needs prod data · step 06-csp-money
-- **Symptom:** Asset Custody OS marks Netboxes lost when the sweep runs, not on each one's day.
-- **Cause:** The per-Netbox scheduler is **off in prod config**; its endpoint sweeps all Netboxes past the window (prod UNKNOWN), run by an outside caller (UNKNOWN).
-- **Effect:** Losses land late; with no caller, none land and nothing is charged.
-- **Risk to a solution:** Must not assume loss on day 30. Settle the caller; prove the sweep fired (`inferred`).
+### ISS-NBREC-34 · Each Netbox gets a one-shot loss timer, but its handler is a global sweep · Medium · confirmed · step 06-csp-money
+- **Symptom:** Asset Custody OS marks Netboxes lost whenever any Netbox's timer, or an outside call, runs the sweep, not each on its own day.
+- **Cause:** While its scheduler flag is on (on by code default), Asset Custody OS arms a one-shot timer per Netbox, but the timer's endpoint sweeps every Netbox past the loss deadline (a deploy setting with no code default). The CSP gateway also routes the sweep for an outside caller; with the flag off, only that route runs it.
+- **Effect:** A Netbox with no timer of its own (a Blocked pickup reopen, ISS-NBREC-11) still turns lost at the next sweep. With the flag off and no outside call, no Netbox turns lost and nothing is charged.
+- **Risk to a solution:** Must not assume a loss lands on the Netbox's own deadline, or that a Netbox with no timer is safe from the sweep.
 
 ### ISS-NBREC-35 · Urgent and overdue badges change nothing else · Medium · confirmed · step 02-pickup-assignment
 - **Symptom:** Near or past its deadline, **the CSP sees** a badge; nothing else happens.
@@ -597,11 +594,11 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Effect:** Custody loses why the Netbox went to hand-back; carry fee resumes. At the exit's offboarding stage the exiting CSP can cancel the retrieval and dodge the write-off; the window is narrow, since exit completed follows on the same event.
 - **Risk to a solution:** Must not trust "who started the retrieval" or "prior state" as history.
 
-### ISS-NBREC-43 · The photo verifier's address and reasons are untrustworthy · Medium · needs prod data · step 04-photo-review
-- **Symptom:** Every automatic rejection gives the same reason; the verifier's prod address is UNKNOWN (remote flag).
-- **Cause:** A code comment says its rejections carry no reason in prod or test (`reported (TAS code comment)`); TAS fills one fixed text, labelled system.
-- **Effect:** **The CSP gets** no real reason. Without a verifier, photos wait for the timeout (ISS-NBREC-01) or Wiom Ops.
-- **Risk to a solution:** Confirm a prod verifier exists before relying on its verdicts or labels.
+### ISS-NBREC-43 · The photo verifier's reasons are untrustworthy · Medium · confirmed · step 04-photo-review
+- **Symptom:** Every automatic rejection with a blank reason gives the same stock reason.
+- **Cause:** A code comment says the verifier's rejections carried no reason (`reported (TAS code comment)`); TAS fills one fixed text, labelled system. The verifier's code is not in the snapshot.
+- **Effect:** **The CSP gets** no real reason. When no verifier answers, photos wait for the verdict timer (armed only while TAS's scheduler flag is on, off by code default) or Wiom Ops.
+- **Risk to a solution:** Must not rely on the verifier's verdicts or reason labels without checking what it sends.
 
 ### ISS-NBREC-45 · TAS echoes a recovery confirmation that custody always rejects · Medium · confirmed · step 04-photo-review
 - **Symptom:** After each recovery Asset Custody OS closes itself, TAS emits a confirmation that Asset Custody OS rejects.
@@ -611,7 +608,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-NBREC-46 · Only the day-15 lapse check starts a lapse pickup · Medium · confirmed · step 01-pickup-raised
 - **Symptom:** The day-25 lapse check, the pause timeout and zone-supply exhaustion never start one.
-- **Cause:** Nothing schedules the day-25 lapse check. The pause timeout is removed in code (a comment). Exit OS's zone timer needs `U2_MAX_DAYS` (no code default; prod UNKNOWN) and names only the zone, which Connection Lifecycle OS rejects.
+- **Cause:** Nothing schedules the day-25 lapse check. The pause timeout is removed in code (a comment). Exit OS's zone timer needs `U2_MAX_DAYS` (no code default) and names only the zone, which Connection Lifecycle OS rejects.
 - **Effect:** Paused and zone-exhausted connections never end alone.
 - **Risk to a solution:** The day-15 lapse check is the only live lapse start; the zone trigger needs both services changed.
 
@@ -670,10 +667,10 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Risk to a solution:** Show refunds from a field that includes the late fee.
 - Regraded from High (2026-10-02): narrow reach, stepped-up orders only.
 
-### ISS-NBREC-89 · Reward disappears while still payable · Medium · needs prod data · step 02-pickup-assignment
+### ISS-NBREC-89 · Reward disappears while still payable · Medium · confirmed · step 02-pickup-assignment
 - **Symptom:** **The CSP app stops showing** the recovery reward while it is still payable.
-- **Cause:** The CSP gateway drops it at TAS's deadline (pickup window, **prod config**, UNKNOWN). Compensation OS pays within 30 days of recovery start (**code default**; prod UNKNOWN).
-- **Effect:** With a 7-day window, the CSP sees no reward from day 8 to 30, likely weakening late recoveries (`inferred`).
+- **Cause:** The CSP gateway drops it at TAS's deadline (the pickup window, a deploy setting with no code default). Compensation OS pays within 30 days of recovery start (**code default**).
+- **Effect:** With a pickup window shorter than 30 days, the CSP sees no reward between the deadline and day 30, likely weakening late recoveries (`inferred`).
 - **Risk to a solution:** Must not use the display deadline as earnability; drive every reward surface from Compensation OS's cut-off.
 
 ### ISS-NBREC-91 · The home feed tells a finally rejected CSP to resend photos · Medium · confirmed · step 04-photo-review
@@ -685,12 +682,12 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 ### ISS-NBREC-93 · Send-back hidden on delegated and overdue pickups · Medium · confirmed · step 02-pickup-assignment
 - **Symptom:** **The CSP app hides** report-unable on delegated pickups and started self-held ones gone overdue.
 - **Cause:** The app offers it only in display states pending and under way, which the CSP gateway rewrites; TAS allows it for any holder.
-- **Effect:** Once it reads overdue, the CSP cannot take it back; only the overflow "resolve" remains, else the loss path's deduction. Today mainly delegated pickups (ISS-NBREC-01).
+- **Effect:** Once it reads overdue, the CSP cannot take it back; only the overflow "resolve" remains, else the loss path's deduction. While TAS's scheduler flag is off (its code default), mainly delegated pickups.
 - **Risk to a solution:** Gate report-unable and naming on TAS's allowed actions, not display state.
 
 ### ISS-NBREC-100 · Five places decide overdue · Medium · confirmed · step 02-pickup-assignment
-- **Symptom:** With TAS's scheduler off, the banner reads pending past the deadline while the deadline row and group line read overdue.
-- **Cause:** Group line, group rows, banner, deadline row (phone clock) and single-item feed each decide differently. TAS's flag needs its timer, **off in prod config** (ISS-NBREC-01).
+- **Symptom:** A pickup past its deadline can read overdue on the deadline row and group line and pending elsewhere.
+- **Cause:** Group line, group rows, banner, deadline row (phone clock) and single-item feed each decide differently. TAS's overdue flag comes only from its overdue timer, counted from task creation and armed only while TAS's scheduler flag is on (off by code default).
 - **Effect:** Mixed signals when choosing to act or send back.
 - **Risk to a solution:** One owner of "overdue" needs CSP app and gateway changes. Switching the scheduler on also hides report-unable on started pickups (ISS-NBREC-93).
 
@@ -703,18 +700,18 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 ### ISS-NBREC-110 · Pickup day and grace period shown disagree · Medium · needs prod data · step 01-pickup-raised
 - **Symptom:** The app can show the customer still in the grace period after the pickup starts, or the grace period ended with no pickup until day 15.
 - **Cause:** The day-15 lapse check fires at plan end plus a fixed 15 days (the day-11 reminder: now plus 4). The per-plan `router_pickup_days_after_expiry` (fallback 15, **code default**) feeds only the grace period shown. The grace period is meant to end at the Netbox recovery trigger, so the two should match.
-- **Effect:** Plans not set to 15 diverge; prod values need prod data.
+- **Effect:** Plans not set to 15 diverge; how many there are needs plan data.
 - **Risk to a solution:** The day-15 lapse check is not plan-configurable; a window change must move the day-15 lapse check, the day-11 reminder and the per-plan value together.
 
 ### ISS-NBREC-112 · Pickup correction fails silently · Medium · confirmed · step 02-pickup-assignment
 - **Symptom:** A confirmed Blocked pickup correction raises no task.
-- **Cause:** Asset Custody OS emits the task event once; its follow-up needs its scheduler, **off in prod config**. A failed TAS lookup reads as "no task". Confirm cannot repeat.
-- **Effect:** **The Wiom Ops user sees** "corrected but not raised", with no action. If the sweep runs, the CSP pays for an unrequested pickup (`inferred`).
+- **Cause:** Asset Custody OS emits the task event once; its follow-up needs its scheduler flag on (on by code default). A failed TAS lookup reads as "no task". Confirm cannot repeat.
+- **Effect:** **The Wiom Ops user sees** "corrected but not raised", with no action. When the loss sweep runs (ISS-NBREC-34), the CSP pays for an unrequested pickup (`inferred`).
 - **Risk to a solution:** Blocked pickup needs a real follow-up: re-send, a Wiom Ops task, or a second confirm.
 
 ### ISS-NBREC-118 · "₹50 added to your wallet" shows before any payout decision · Medium · confirmed · step 03-field-recovery
 - **Symptom:** **The CSP sees** ₹50 "added to your wallet" when the call returns; Compensation OS may pay otherwise.
-- **Cause:** The sheet opens on nearly any answer (ISS-NBREC-181). For pickups the CSP gateway always sends an empty commission field, and both apps build the sheet from it, so it always shows the app's built-in ₹50. The rate is set from the environment (no code default; prod UNKNOWN).
+- **Cause:** The sheet opens on nearly any answer (ISS-NBREC-181). For pickups the CSP gateway always sends an empty commission field, and both apps build the sheet from it, so it always shows the app's built-in ₹50. The rate is a deploy setting with no code default.
 - **Effect:** Refused scans read as credited.
 - **Risk to a solution:** Must not treat the sheet as payout proof. The pre-visit field shows the set rate, not the decision (ISS-NBREC-125, ISS-NBREC-198).
 
@@ -787,7 +784,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 ### ISS-NBREC-207 · Scheduler on gives no badge to open pickups · Medium · confirmed · step 02-pickup-assignment
 - **Symptom:** With the scheduler on, only new pickups can badge; open ones stay normal, photo reviews untimed.
 - **Cause:** TAS arms each timer once, at creation or photo send; while off it only logs, and nothing backfills. rollout gate (config comment).
-- **Effect:** The backlog never escalates, while Asset Custody OS's sweep hits every overdue Netbox at once (ISS-NBREC-01).
+- **Effect:** The backlog never escalates, while Asset Custody OS's sweep hits every overdue Netbox at once (ISS-NBREC-34).
 - **Risk to a solution:** Switching on needs a backfill and a target reaching TAS (ISS-NBREC-247). For older tasks compare deadline with now.
 
 ### ISS-NBREC-209 · A Technician's scan leaves no real image and no attempt record · Medium · confirmed · step 03-field-recovery
@@ -856,9 +853,9 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Effect:** No record keeps what a rejected attempt showed, so nobody can check an earlier verdict or answer a CSP who disputes it. The current reviewer always sees the current photos, since TAS refuses sends during review.
 - **Risk to a solution:** A per-attempt photo history or audit needs a unique key per attempt.
 
-### ISS-NBREC-256 · A Wiom Ops loss on an awaiting-recovery Netbox leaves the pickup open with an unpayable reward · Medium · needs prod data · step 02-pickup-assignment
+### ISS-NBREC-256 · A Wiom Ops loss on an awaiting-recovery Netbox leaves the pickup open with an unpayable reward · Medium · confirmed · step 02-pickup-assignment
 - **Symptom:** After Wiom Ops marks an awaiting-recovery Netbox lost, its pickup task stays open; a later scan completes it and shows the reward, but no payout follows.
-- **Cause:** Mark lost writes the loss reason `OPS_MARKED_LOST`; TAS acts only on `NOT_RECOVERED_FROM_CUSTOMER` and ignores other custody changes. Asset Custody OS's active-Netbox lookup skips lost Netboxes, so the recovery confirmation moves nothing. Reachable only through a direct call when prod mark-lost states include awaiting recovery (prod UNKNOWN; the test list does not, and Wiom Hub offers no such button, ISS-NBREC-155).
+- **Cause:** Mark lost writes the loss reason `OPS_MARKED_LOST`; TAS acts only on `NOT_RECOVERED_FROM_CUSTOMER` and ignores other custody changes. Asset Custody OS's active-Netbox lookup skips lost Netboxes, so the recovery confirmation moves nothing. Reachable only through a direct call when the deploy setting's mark-lost states include awaiting recovery (no code default; the test settings file's list does not, and Wiom Hub offers no such button, ISS-NBREC-155).
 - **Effect:** Path A charge plus an open task the CSP can still work for nothing.
 - **Risk to a solution:** Must not widen mark-lost states without closing the pickup task.
 
@@ -881,15 +878,15 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 | ISS-NBREC-39 | 03-field-recovery | When a CSP reports unable, TAS keeps the free-text note but writes the reason code only to a log line (both apps also send it to analytics). TAS's cancellation event carries no reason. Refused, unreachable, wrong-address and damaged cases look alike on the server, and nothing varies by reason. | confirmed |
 | ISS-NBREC-42 | 03-field-recovery | Against fakes, the scan's text check is weak: 7 of 27 words, 9 of them Hindi that the Latin reader can't read (`inferred`). A text-reader error after a barcode match skips the check. Rescans are unlimited. The custody scan has no barcode text check (ISS-NBREC-225). Tightening worsens ISS-NBREC-204. | confirmed |
 | ISS-NBREC-49 | 02-pickup-assignment | A Blocked pickup correction records the Netbox as moving from lost or written off to deployed, in Asset Custody OS's audit trail and event, while saving awaiting recovery; Visibility OS shows deployed. (a code comment: the result lookup finds that row). Readers of custody events miss these recoveries. | confirmed |
-| ISS-NBREC-53 | 06-csp-money | The ₹200 shown (Asset Custody OS, prod config) and the ₹200 charged (Compensation OS, code default) are unlinked; changing one leaves the other. | confirmed |
+| ISS-NBREC-53 | 06-csp-money | The ₹200 shown (an Asset Custody OS deploy setting with no code default) and the ₹200 charged (Compensation OS, code default) are unlinked; changing one leaves the other. | confirmed |
 | ISS-NBREC-56 | 06-csp-money | Asset Custody OS ranks free (no carry fee) Netboxes by receipt date. A recovered Netbox keeps its old date, so it leaves the free set first, though its fee clock restarts (a code comment). This weakens the CSP's reason to recover. | confirmed |
-| ISS-NBREC-58 | 06-csp-money | The prod recovery payout and carry-fee rate are run-time settings with no repo value; Compensation OS won't start without them. TAS-side: ISS-NBREC-237. | needs prod data |
+| ISS-NBREC-58 | 06-csp-money | The recovery payout and carry-fee rate are deploy settings with no code default; Compensation OS won't start without them. TAS-side: ISS-NBREC-237. | confirmed |
 | ISS-NBREC-76 | 08-after-recovery | Whether the legacy pickup chain runs past the legacy record is UNKNOWN (unreadable code). If dead, the older Wiom Hub pickup screen (ISS-NBREC-77) and the picked close are dead too; if live, ISS-NBREC-75 applies in full. | needs prod data |
 | ISS-NBREC-90 | 02-pickup-assignment | On the CSP app's home feed, the CSP gateway's group line counts the CSP's own not-started pickups as needing assignment. TAS stores no member for a self-held pickup, so self-held, never assigned and taken back look alike. A real "unassigned" state needs TAS and the group line changed together. | confirmed |
 | ISS-NBREC-92 | 03-field-recovery | When Asset Custody OS declares a Netbox lost and TAS closes the pickup as failed (`FAILED`), the CSP app has no failed outcome. **Nothing tells** the CSP the pickup failed or that a Security Deposit deduction may follow; the pickup still offers start and assign, which TAS refuses. | confirmed |
 | ISS-NBREC-94 | 02-pickup-assignment | Wiom Hub's pickup-task list filters state by under way, completed, failed and cancelled, not pending or under review, so the Wiom Ops team cannot pull pickups a CSP never acknowledged. A separate verification-status filter does list every pickup awaiting a photo verdict; rows show the task and Netbox ids, no customer. | confirmed |
 | ISS-NBREC-95 | 07-customer-refund | Wiom Hub's customer security deposit panel offers a Wiom Ops user only a late-fee waiver and a reminder to add a UPI ID: no pickup, payout retry or payment-detail fix. | confirmed |
-| ISS-NBREC-96 | 02-pickup-assignment | TAS sets the deadline from the awaiting-recovery start but starts urgent and overdue timers at task creation. All three values are **prod config** (UNKNOWN; ISS-NBREC-237). A lag between the starts, or differing values, makes the deadline and TAS's overdue flag disagree. | confirmed |
+| ISS-NBREC-96 | 02-pickup-assignment | TAS sets the deadline from the awaiting-recovery start but starts urgent and overdue timers at task creation. All three are deploy settings with no code default (ISS-NBREC-237). A lag between the starts, or differing values, makes the deadline and TAS's overdue flag disagree. | confirmed |
 | ISS-NBREC-98 | 04-photo-review | TAS writes update entries only for creation, acknowledgement, photo sent, rejection and the two deadline timers; none for approval, completion, report unable, cancellation, loss or naming a Technician. Every rejection, even the final one, reads "send the photo again". Each entry names the current assignee, not who acted. A TAS release alone can change them. | confirmed |
 | ISS-NBREC-101 | 02-pickup-assignment | A delegated pickup never shows overdue on its own row while TAS's timers are off. The CSP app acknowledges before delegating, so the CSP gateway maps it to delegated in progress, ignoring overdue, and the row tints only from TAS's flag. The group line still counts it overdue; only the detail's deadline turns red. | confirmed |
 | ISS-NBREC-103 | 04-photo-review | Approved pickups still count as "being verified": approval leaves the TAS task under review (`VERIFICATION_PENDING`), and the CSP gateway's group line counts every such task, though its comment says approved proof belongs in no count. **The CSP is told** the check is running, not that it now owes a scan or warehouse return. | confirmed |
@@ -901,11 +898,11 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 | ISS-NBREC-115 | 06-csp-money | One payout per recovery spell: Asset Custody OS's state check refuses repeats. A Netbox that re-enters recovery earns again; no spell id exists. | confirmed |
 | ISS-NBREC-117 | 06-csp-money | Warehouse-return payouts (`RECOVERY_RETURN`) send no push: the CSP notification service passes only `RECOVERY_PICKUP`. **Nothing tells** the CSP; only the wallet shows it. | confirmed |
 | ISS-NBREC-120 | 06-csp-money | Unreachable: damage classification prices three tiers (minor, repairable capped at the Netbox's remaining value, non-repairable at the ₹200 non-recovery value, **code default**, uncapped; changing one changes both) and collects from wallet, future payouts, then Security Deposit. Nothing calls it (ISS-NBREC-163); its route's permission check passes any token (ISS-NBREC-19), so a new caller would reach a live charge. | confirmed |
-| ISS-NBREC-122 | 08-after-recovery | Two Asset Custody OS sweeps share the hand-back start date: one to lost, one to written off. With a shorter lost window (30 against 90 days in the local-run settings file), write-off never fires. Prod windows UNKNOWN. | needs prod data |
+| ISS-NBREC-122 | 08-after-recovery | Two Asset Custody OS sweeps share the hand-back start date: one to lost, one to written off. Whichever window is shorter wins: with the local-run settings file's values (30 days to lost against 90 to write-off), write-off never fires. | confirmed |
 | ISS-NBREC-123 | 08-after-recovery | Asset Custody OS prices a write-off and reports it cleared on a scan-back, but Payment Settlement OS books it at ₹0. Never read the custody write-off amount as money owed. | confirmed |
 | ISS-NBREC-126 | 06-csp-money | Compensation OS pays the ₹50 only when Asset Custody OS confirms an exit from awaiting recovery. Found after loss, returned from lost, taken from a live home, or rescued: no payout. | confirmed |
-| ISS-NBREC-127 | 06-csp-money | Tax withholding on the ₹50 credit rests on two remote flags, off by code default, prod UNKNOWN; a code comment calls them a rollout gate. | needs prod data |
-| ISS-NBREC-129 | 06-csp-money | With no free-holding allowance from Connection Lifecycle OS or its own copy, Asset Custody OS leaves the CSP's idle Netboxes uncharged, retrying daily, up to an age limit (remote flag; prod UNKNOWN). Only a log records it. | confirmed |
+| ISS-NBREC-127 | 06-csp-money | Tax withholding on the ₹50 credit rests on two remote flags, off by code default; a code comment calls them a rollout gate. · Withdrawn (owner 2026-10-14: production configuration is out of scope) | withdrawn |
+| ISS-NBREC-129 | 06-csp-money | With no free-holding allowance from Connection Lifecycle OS or its own copy, Asset Custody OS leaves the CSP's idle Netboxes uncharged, retrying daily, up to an age limit (remote flag). Only a log records it. | confirmed |
 | ISS-NBREC-131 | 06-csp-money | A CSP scanning back a lost Netbox whose charge was collected sees the reversal's amount and pocket but no date: Payment Settlement OS never sends one. | confirmed |
 | ISS-NBREC-133 | 03-field-recovery | After a CSP takes a Netbox back from a live home, the CSP app shows it in stock with a return option, though Asset Custody OS already put it into a return nobody can cancel. The CSP app's entry to this flow is removed in code, so no CSP reaches it today. | confirmed |
 | ISS-NBREC-134 | 08-after-recovery | Asset Custody OS emits *Netbox return requested* on 3 of 9 paths into awaiting hand-back, and nothing subscribes. Nothing tells a warehouse a Netbox needs collecting; who schedules it is UNKNOWN. | confirmed |
@@ -915,24 +912,24 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 | ISS-NBREC-146 | 07-customer-refund | The customer profile service accepts any refund UPI ID with "@" and 5–100 characters. Only the customer app checks it with the provider; a new UPI ID entry must add that check. | confirmed |
 | ISS-NBREC-148 | 07-customer-refund | Orders the customer backend opens itself lose the CSP's mobile (wrong field name). If the customer profile service's own lookup fails, **the customer's** refund messages carry no number to call. | confirmed |
 | ISS-NBREC-149 | 01-pickup-raised | Ways into the return flow other than the Manage page skip its checks: chat prompts check nothing; the return-page link skips the customer security deposit check. The customer profile service accepts a zero customer security deposit, so a zero-deposit customer can start a pickup and a ₹0 order (`inferred`). | confirmed |
-| ISS-NBREC-150 | 01-pickup-raised | The customer backend listens, in prod, for the legacy pickup-created message and re-runs its pickup routine, with no check for an open pickup or its own echo. Whether the unreadable producer fires for its own pickups is UNKNOWN. A late message after a customer cancel could deactivate again (`inferred`). | needs prod data |
-| ISS-NBREC-151 | 02-pickup-assignment | The CSP notification service picks recipients from a set event-to-role list. New-pickup and Security Deposit loss pushes reach manager and manager-plus Admins; payout, wallet deduction, top-up and carry-fee pushes skip the manager role (a code comment). A manager Admin running pickups never hears the payout. A Parameter Store override is UNKNOWN. | confirmed |
-| ISS-NBREC-155 | 06-csp-money | Wiom Hub offers "mark as lost" only for idle, custodied and retrieval-pending Netboxes (hard-coded); the backend list is config (prod UNKNOWN). Wiom Ops can't mark an awaiting-recovery Netbox lost through the Hub. Pricing: ISS-NBREC-10. | confirmed |
-| ISS-NBREC-158 | 02-pickup-assignment | The deadline lever is TAS's recovery window (**prod config**, UNKNOWN; ISS-NBREC-237). Asset Custody OS also binds a recovery window and will not start without it, but no code reads it; it uses its separate 30-day maximum. Changing Asset Custody OS's copy does nothing, and the two can drift. | confirmed |
-| ISS-NBREC-159 | 06-csp-money | Carry-fee dates (Asset Custody OS; 1st and 16th, **code default**) and loss-settlement dates (Payment Settlement OS; no fallback) are separate settings that only comments tie. Prod values UNKNOWN. | needs prod data |
+| ISS-NBREC-150 | 01-pickup-raised | The customer backend has a listener for the legacy pickup-created message and re-runs its pickup routine, with no check for an open pickup or its own echo. Whether the unreadable producer fires for its own pickups is UNKNOWN. A late message after a customer cancel could deactivate again (`inferred`). | needs prod data |
+| ISS-NBREC-151 | 02-pickup-assignment | The CSP notification service picks recipients from a set event-to-role list. New-pickup and Security Deposit loss pushes reach manager and manager-plus Admins; payout, wallet deduction, top-up and carry-fee pushes skip the manager role (a code comment). A manager Admin running pickups never hears the payout. | confirmed |
+| ISS-NBREC-155 | 06-csp-money | Wiom Hub offers "mark as lost" only for idle, custodied and retrieval-pending Netboxes (hard-coded); the backend list is a deploy setting with no code default. Wiom Ops can't mark an awaiting-recovery Netbox lost through the Hub. Pricing: ISS-NBREC-10. | confirmed |
+| ISS-NBREC-158 | 02-pickup-assignment | The deadline lever is TAS's recovery window (a deploy setting with no code default; ISS-NBREC-237). Asset Custody OS also binds a recovery window and will not start without it, but no code reads it; it uses its separate 30-day maximum. Changing Asset Custody OS's copy does nothing, and the two can drift. | confirmed |
+| ISS-NBREC-159 | 06-csp-money | Carry-fee dates (Asset Custody OS; 1st and 16th, **code default**) and loss-settlement dates (Payment Settlement OS; no fallback) are separate settings that only comments tie. | confirmed |
 | ISS-NBREC-163 | 08-after-recovery | Four Asset Custody OS actions have no caller (internal-team recovery, late recovery, late handover, damage classification), so none happen. A wired late handover would not emit the event that closes the connection. | confirmed |
 | ISS-NBREC-164 | 07-customer-refund | Polygon stores three per-polygon customer security deposit settings (expiry to auto-refund, expiry to show self-drop, CSP turnaround) that no logic reads. They are not levers until something reads them. | confirmed |
 | ISS-NBREC-167 | 08-after-recovery | Many status, reason and anomaly values are defined but never written (lost reason `PICKUP_FAILED`, still checked by the CSP gateway and app), or written but unlisted. Rules keyed on them match nothing. | confirmed |
-| ISS-NBREC-172 | 02-pickup-assignment | TAS's pickup timers and attempt cap, and Compensation OS's recovery payout (no code default; ₹50 only in the local-run settings file; prod UNKNOWN), are plain env config: no approval, history or hot reload. Code comments say "SPR-registered", but TAS does not use the System Parameter Registry. A change needs a deploy and leaves no record. | confirmed |
+| ISS-NBREC-172 | 02-pickup-assignment | TAS's pickup timers and attempt cap, and Compensation OS's recovery payout (no code default; ₹50 only in the local-run settings file), are plain deploy settings: no approval, history or hot reload. Code comments say "SPR-registered", but TAS does not use the System Parameter Registry. A change needs a deploy and leaves no record. | confirmed |
 | ISS-NBREC-173 | 03-field-recovery | For a report unable with reason "other", only the CSP app requires text of 3 or more characters. TAS takes text as optional (a comment records dropping the backend rule). The Technician App offers "other" but never sends text, so those reports reach TAS unexplained. | confirmed |
 | ISS-NBREC-174 | 04-photo-review | TAS's *recovery confirmed* carries the proof reference; Asset Custody OS drops it, so every *device recovery confirmed*, which Compensation OS pays on, has empty proof. A Wiom Ops-approved task holds no proof link either; photos sit in TAS's task and attempt records, which all point at the latest pair (ISS-NBREC-253). Photos stored before a 2026 bucket switch fail to show in Wiom Hub, which signs the old bucket name. Only the custody scan keeps a photo link, optional and unchecked. Read proof from TAS. | confirmed |
-| ISS-NBREC-176 | 02-pickup-assignment | TAS keeps a closed pickup on the CSP's home feed for 30 days (**code default**; prod UNKNOWN), counted from its last attention time, which assignment, report-unable, confirmation and closes do not move. So an old pickup vanishes on closing. Rescue, supersede and report unable all read "Pickup cancelled": the CSP never sees why. (A third label waits for an exit cancel no code sends, ISS-NBREC-36.) | confirmed |
-| ISS-NBREC-178 | 02-pickup-assignment | The Technician App has no surface for an overdue delegated pickup never started. The CSP gateway's feed labels it delegated overdue; the detail reads TAS's raw flag and maps that state to an unknown surface with no start, photo or report-unable action. Turning TAS's scheduler on strands these pickups (ISS-NBREC-01, ISS-NBREC-247). | confirmed |
+| ISS-NBREC-176 | 02-pickup-assignment | TAS keeps a closed pickup on the CSP's home feed for 30 days (**code default**), counted from its last attention time, which assignment, report-unable, confirmation and closes do not move. So an old pickup vanishes on closing. Rescue, supersede and report unable all read "Pickup cancelled": the CSP never sees why. (A third label waits for an exit cancel no code sends, ISS-NBREC-36.) | confirmed |
+| ISS-NBREC-178 | 02-pickup-assignment | The Technician App has no surface for an overdue delegated pickup never started. The CSP gateway's feed labels it delegated overdue; the detail reads TAS's raw flag and maps that state to an unknown surface with no start, photo or report-unable action. With TAS's scheduler flag on, these pickups strand (ISS-NBREC-247). | confirmed |
 | ISS-NBREC-179 | 03-field-recovery | The CSP app sends a call context with each masked call, but the CSP gateway passes on only the connection, and IVR gets only the number and caller's user id. No server record ties a call to a pickup. The app's call-tapped analytics event carries the pickup, so taps per pickup are countable. | confirmed |
 | ISS-NBREC-185 | 02-pickup-assignment | A pickup's place is often blank for the CSP. TAS stores the zone id or "UNKNOWN"; the CSP gateway names only all-digit zones and the CSP app hides the rest. On the pickup group's list the place is always blank, so place search matches nothing (detail fallback: ISS-NBREC-217). | confirmed |
-| ISS-NBREC-187 | 08-after-recovery | A recovered Netbox counts as free CSP stock; at 10 per type (**prod config**) the CSP enters the hoarding ordering path. So recovering can cut ordering room (`inferred` pull toward delay). | confirmed |
+| ISS-NBREC-187 | 08-after-recovery | A recovered Netbox counts as free CSP stock; at the free-stock threshold per type (a deploy setting with no code default) the CSP enters the hoarding ordering path. So recovering can cut ordering room (`inferred` pull toward delay). | confirmed |
 | ISS-NBREC-197 | 03-field-recovery | When a custody scan finds a Netbox bound to another CSP, Asset Custody OS saves a review flag with a support reference and emits a cross-CSP event; **the CSP sees** the reference and a prompt to contact support. No code reads either. **Nobody** reviews these flags: no queue, no alert, no lookup screen. | confirmed |
-| ISS-NBREC-198 | 02-pickup-assignment | The CSP gateway shows the recovery payout from two sources. The task reads Compensation OS, falling back silently to a hard-coded ₹50 (**code default**). The Netbox detail asks only for lost Netboxes yet shows the reward only while awaiting recovery, so it always shows ₹50. Compensation OS pays its env value (prod UNKNOWN). | confirmed |
+| ISS-NBREC-198 | 02-pickup-assignment | The CSP gateway shows the recovery payout from two sources. The task reads Compensation OS, falling back silently to a hard-coded ₹50 (**code default**). The Netbox detail asks only for lost Netboxes yet shows the reward only while awaiting recovery, so it always shows ₹50. Compensation OS pays its deploy setting, which has no code default. | confirmed |
 | ISS-NBREC-199 | 02-pickup-assignment | The CSP gateway shows the payout under two rules. The task view shows it only while TAS marks the task the CSP's to act on, before the deadline. The Netbox detail otherwise falls back to a hard-coded 30 days from recovery start. The two views can disagree for one Netbox. | confirmed |
 | ISS-NBREC-200 | 01-pickup-raised | Support Resolution sets every service request's customer-access state to enabled at intake (a code comment says version one defaults to enabled), so its blocked-customer branches never run. A request can raise a CSP service task while that customer's pickup is open (`inferred`). | confirmed |
 | ISS-NBREC-201 | 03-field-recovery | Before committing a recovery confirmation, TAS looks up the customer with two synchronous calls inside the transaction, with no time limit, so a hung lookup can outlast the CSP app's wait (`inferred`). The app shows success on any answer but 403 or 409, so **the CSP sees** success whether or not TAS commits. | confirmed |
@@ -943,7 +940,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 | ISS-NBREC-229 | 07-customer-refund | No legacy record names who closed it as picked (`ROUTER_PICKED`), the refund-releasing close; a Kapture close stores one fixed system id, so none traces to anyone in the Wiom CX team. | confirmed |
 | ISS-NBREC-233 | 02-pickup-assignment | The delegate list offers every active member, Admins included. In the CSP app "self" means held by the CSP, so a pickup named to an Admin reads as someone else's, even to that Admin; only the overflow "resolve" starts it. TAS lets any member act (ISS-NBREC-63): a hidden path, not a dead end. | confirmed |
 | ISS-NBREC-234 | 04-photo-review | Wiom Hub shows a verifier-approved, never-completed pickup (ISS-NBREC-02) as approved, since its filter and labels omit review states, and offers Approve and Reject only on a pending verdict. **The Wiom Ops user sees** a stuck pickup that reads as done, with no action; nobody picks these up. ISS-NBREC-103 covers the CSP side. | confirmed |
-| ISS-NBREC-237 | 02-pickup-assignment | TAS's pickup settings (window, badge thresholds, auto-close, photo-attempt cap, verdict timeout) bind to env values with no fallback; the in-code values (7 days, 120 h, 168 h, 48 h, 2 attempts, 48 h) never apply; unset, TAS does not start. No repo profile sets them: quote prod config (UNKNOWN), not code defaults. | confirmed |
+| ISS-NBREC-237 | 02-pickup-assignment | TAS's pickup settings (window, badge thresholds, auto-close, photo-attempt cap, verdict timeout) bind to deploy settings with no code default; the in-code values (7 days, 120 h, 168 h, 48 h, 2 attempts, 48 h) never apply; unset, TAS does not start. Quote them as deploy settings with no code default, not as the in-code values. | confirmed |
 | ISS-NBREC-238 | 02-pickup-assignment | Naming a member moves no state in TAS (a code comment records this); only an acknowledgement moves pending to under way. The CSP app acknowledges only when its copy reads pending, so re-naming or taking back leaves a pickup pending ("delegated, not started"). Under way starts at acknowledgement, not naming. Related: ISS-NBREC-210, ISS-NBREC-211. | confirmed |
 | ISS-NBREC-239 | 02-pickup-assignment | The new-pickup push carries the recovery start but no deadline and, unlike the restore push, does not bypass Do Not Disturb. A CSP on Do Not Disturb may not hear of a new pickup until opening the app (whether CleverTap honours the flag is UNKNOWN). | confirmed |
 | ISS-NBREC-242 | 05-pickup-called-off | When Renewal Validator reports no open window, Connection Lifecycle OS still falls back to its stored window end, though the handler's comment limits the fallback to Renewal Validator failure. Renewal Validator returns one empty answer for both. A stale future window lands the rescue active while Renewal Validator says none is open. Opposite of ISS-NBREC-108. | suspected |

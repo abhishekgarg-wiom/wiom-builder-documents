@@ -89,7 +89,7 @@ stateDiagram-v2
 | RETRIEVAL_PENDING, CUSTOMER_RECOVERY_PENDING, IDLE, LOST, WRITTEN_OFF, DEPLOYED, CUSTODIED → RETURNED | Warehouse return: the inventory system's message, through the bridge service | Asset Custody OS | Accepted from every state except RETURNED; flags anomalies, never rejects; an unknown returner type counts as the CSP | Connection: PENDING_DEACTIVATION → DEACTIVATED; from CUSTOMER_RECOVERY_PENDING, a recovery payout to the holder; Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → COMPLETED; the carry-fee spell closes; writes the custody episode's close record (liability disposition lost for a third-party return) | 8 |
 | IDLE, CUSTODIED → DEPLOYED | Install on a new connection | Asset Custody OS | The install's CSP holds the Netbox | Carry fee spell closes | 8 |
 | DEPLOYED → DEPLOYED | The install signal for a Netbox already deployed on another connection (address-to-install) | Asset Custody OS | The install's CSP holds the Netbox. The bind refuses DEPLOYED, so the record takes the new connection and customer but keeps its current-connection link to the first connection | The first connection does not end. A deactivation start on the first connection still sends this Netbox into recovery; one on the second finds no Netbox and starts no pickup task | 1 |
-| IDLE, CUSTODIED, RETRIEVAL_PENDING, CUSTOMER_RECOVERY_PENDING → LOST | Wiom Hub: mark lost | Asset Custody OS | The state is in the mark-lost states (prod UNKNOWN; the test config lists IDLE, CUSTODIED and RETRIEVAL_PENDING); a fresh quote | Loss reason Wiom Ops loss; Compensation OS prices Path A; TAS ignores it, so an open pickup task stays open; the carry-fee value is left in place, not closed | 6 |
+| IDLE, CUSTODIED, RETRIEVAL_PENDING, CUSTOMER_RECOVERY_PENDING → LOST | Wiom Hub: mark lost | Asset Custody OS | The state is in the mark-lost states (set at deployment, no code default; the test settings file lists IDLE, CUSTODIED and RETRIEVAL_PENDING); a fresh quote | Loss reason Wiom Ops loss; Compensation OS prices Path A; TAS ignores it, so an open pickup task stays open; the carry-fee value is left in place, not closed | 6 |
 | IDLE, CUSTODIED, RETRIEVAL_PENDING, CUSTOMER_RECOVERY_PENDING → LOST | CSP app: mark as lost | Asset Custody OS | The app offers it on IDLE, CUSTODIED and RETRIEVAL_PENDING; the route also accepts CUSTOMER_RECOVERY_PENDING | Loss reason CSP custody loss; Compensation OS prices Path A on the declaring CSP; TAS ignores it, so an open pickup task stays open; carry fee closes; Outstanding Netbox Count falls by one | 6, 8 |
 | RETRIEVAL_PENDING → DAMAGED | Condition classification on Asset Custody OS's classify route | Asset Custody OS | No readable caller; the route's named-permission check passes any token | Compensation OS prices one of three tiers: minor, repairable (capped at the Netbox's remaining value) or non-repairable (the ₹200 non-recovery value, code default). Payment Settlement OS collects it from the wallet, then future payouts, then the Security Deposit | none |
 | LOST → RECOVERY_HOLD | Late recovery | Asset Custody OS | Nothing calls it | — | none |
@@ -212,11 +212,11 @@ and whether the Unified Attention Framework's overdue banner counts the pickup (
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → NORMAL | The task opens | TAS | — | — | 2 |
-| NORMAL → URGENT | The urgent timer | TAS | Timers arm only when TAS's scheduler runs (off in prod config); counted from task creation | — | 2 |
+| NORMAL → URGENT | The urgent timer | TAS | Timers arm only while TAS's scheduler flag is on (off by code default); counted from task creation | — | 2 |
 | NORMAL, URGENT → OVERDUE | The overdue timer | TAS | As above | — | 2 |
 
 **Stays in step by:** timers set at task creation, never reset; a closed task suppresses them. With the scheduler
-off, the badge stays NORMAL while the deadline passes.
+flag off, its code default, the badge stays NORMAL while the deadline passes.
 
 ## Connection
 
@@ -548,10 +548,10 @@ today.**
 
 | Clock | Owner | Runs from | Moves | Value |
 |---|---|---|---|---|
-| Pickup deadline | TAS | Recovery start | Nothing: it is shown with the pickup and cuts the reward line off; badges run on their own timers from task creation | Pickup window, prod UNKNOWN |
+| Pickup deadline | TAS | Recovery start | Nothing: it is shown with the pickup and cuts the reward line off; badges run on their own timers from task creation | Pickup window, set at deployment, no code default |
 | Payout cut-off | Compensation OS | Recovery start | A late recovery payout becomes ₹0, only where the confirmation carries the start | 30 days, code default |
-| Loss deadline | Asset Custody OS | Recovery start | Netbox custody: CUSTOMER_RECOVERY_PENDING → LOST, through the global loss sweep | prod UNKNOWN |
-| Hand-back window | Asset Custody OS | Hand-back start | Netbox custody: RETRIEVAL_PENDING → LOST | prod UNKNOWN |
+| Loss deadline | Asset Custody OS | Recovery start | Netbox custody: CUSTOMER_RECOVERY_PENDING → LOST, through the global loss sweep | Set at deployment, no code default |
+| Hand-back window | Asset Custody OS | Hand-back start | Netbox custody: RETRIEVAL_PENDING → LOST | Set at deployment, no code default |
 
 The write-off window (Netbox custody: RETRIEVAL_PENDING → WRITTEN_OFF) and the Carry Fee Idle Days Threshold and the carry-fee cap (Carry fee)
 also move states; their values are in [step 8](steps/08-after-recovery.md).

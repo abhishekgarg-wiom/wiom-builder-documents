@@ -1,5 +1,7 @@
 # Netbox Recovery · Evidence sources
 
+> **Production configuration is out of scope (owner, 2026-10-14; `TEMPLATE.md` rule (4)).** Older sections of this file quote production profile files (`application-prod.yml`, production task definitions), Parameter Store values and "off/on in prod config". Those are kept as a record of earlier passes only: they are not facts for the folder, back no current claim, and must not be copied forward. Quote the code and its code default instead. ISS-NBREC-01 and ISS-NBREC-127 are withdrawn on this ruling.
+
 *v4 restructure (2026-10-03):* `stages/` is now `steps/` (same file names); `issues.md` is split into `issues/NN-<step>.md`. Section headings below follow the new paths; older line numbers predate the moves.
 
 **Generated:** 2026-10-02 10:10:34
@@ -2233,3 +2235,23 @@ Read from the 2026-10-08 snapshot (`/Users/dmw/Claude/.workflow-context-runs/202
   `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/feed/service/HomeFeedService.java:77-93, 718-813` (pickup group; member badge passed through, not promoted);
   `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/feed/service/NbrecBatchLineComposer.java:144-176` (group line: badge OVERDUE or deadline past);
   `wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/HomeScreen.kt:118-135, 520-540` (one banner, "+N more", counting banner opens its cards).
+
+## Production-configuration pass (2026-10-14)
+
+Read from the 2026-10-08 snapshot (`/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`). Claims restated as code
+and code defaults (core §7 item 3 and §8; 01-actions home screen; 02-lifecycles Pickup badge and the four clocks;
+steps 1, 2, 3, 4, 6, 7, 8 levers; issues ISS-NBREC-01, -04, -06, -34, -43, -89, -100, -112, -127, -256 and others):
+- TAS scheduler flag, off by code default: `csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:535-536`;
+  timers skipped when off: `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/infrastructure/scheduling/EventBridgeTaskScheduler.java:50-53`.
+- Asset Custody OS scheduler flag, on by code default: `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:271-272`;
+  the Blocked pickup follow-up uses it: `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/infrastructure/config/EventBridgeTaskScheduler.java:23-27`,
+  `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/BlockedPickupCorrectionServiceImpl.java:138-142`.
+- Payment Settlement OS scheduler flag, on by code default: `csp-os-yaml/services/csp-payment-settlement-service/src/main/resources/application.yml:214-215`;
+  schedules set up at start-up only when on, the reconciliation run first: `csp-os-yaml/services/csp-payment-settlement-service/src/main/java/io/wiom/csp/payment_settlement/application/impl/SchedulingServiceImpl.java:30-42, 56-68`;
+  loss dues collected inside that run on a cadence date: `csp-os-yaml/services/csp-payment-settlement-service/src/main/java/io/wiom/csp/payment_settlement/application/impl/ReconciliationServiceImpl.java:427-445`.
+- Deploy settings with no code default: Asset Custody OS non-recovery value, free-stock thresholds, recovery window,
+  Blocked pickup window, mark-lost states, swap wait cap `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:215, 220, 243-245, 252-254, 325`;
+  TAS pickup thresholds and recovery window `csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:486-493`;
+  IVR bridge flag `ivr-service/src/main/resources/application.yml:199`.
+- Unified Attention Framework task-banner switch, off by code default; unseen threshold 10:
+  `csp-attention-framework-service/config.py:58-65`.

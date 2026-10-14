@@ -163,7 +163,8 @@ Business branches:
   (new) → OPEN in [02-lifecycles.md](../02-lifecycles.md#legacy-pickup-record).
 - **Pause:** Connection Lifecycle OS no longer ends a paused connection on a timer (removed in code). It ends only
   on a recharge or a deactivation request.
-- **Money:** none moves here. Asset Custody OS stamps a ₹200 non-recovery value on the Netbox (prod config); TAS
+- **Money:** none moves here. Asset Custody OS stamps the ₹200 non-recovery value on the Netbox (a deploy setting with no code
+  default, set apart from Compensation OS's ₹200 charge); TAS
   shows it in [step 2](02-pickup-assignment.md) and [step 6](06-csp-money.md) decides any charge.
 
 ## 4. Levers
@@ -175,9 +176,9 @@ Business branches:
 | Day-7 and day-11 reminder gaps | 4 days each, monthly autopay version-two customers only (code default) | Customer backend release | When the day-15 lapse check fires after an unpaid lapse |
 | Reason stored for customer-keyed starts | Always customer request (code default) | Release of both the customer backend and Connection Lifecycle OS | Whether the rescue in step 5 accepts a lapse pickup |
 | Order on a lapse | Only with a deposit or migrated status (code default) | Customer backend release | Which lapse pickups get a refund order |
-| Non-recovery value | ₹200 (prod config) | Asset Custody config | Amount shown on the task; the Path B charge (step 6) |
-| Loss deadline | Prod UNKNOWN; no config fallback (an unused field holds 30 days) | Asset Custody config | When Netbox custody: CUSTOMER_RECOVERY_PENDING → LOST fires (step 6) |
-| Asset Custody scheduler | Off in prod config | Deployment config | Whether the loss timer arms at all |
+| Non-recovery value | Set at deployment, no code default; Compensation OS's ₹200 Path B charge is a separate code default | Asset Custody OS deploy setting | Amount shown on the task; the Path B charge (step 6) |
+| Loss deadline | Set at deployment, no code default (an unused field holds 30 days) | Asset Custody OS deploy setting | When Netbox custody: CUSTOMER_RECOVERY_PENDING → LOST fires (step 6) |
+| Asset Custody scheduler flag | On (code default) | Asset Custody OS deploy setting | Whether the loss timer arms at all |
 | Pause timer | Removed in code | Connection Lifecycle OS release | A paused connection ends only on a recharge or a request |
 | Legacy record window | 50 days (code default) | Legacy tickets service release | When a new request replaces an open legacy record |
 
@@ -226,11 +227,10 @@ Business branches:
 - Who sends the legacy pickup-created message, and do records the Wiom CX team makes in Kapture reach it? Settles
   whether a door exists outside the customer's control. (Legacy tickets service and Kapture configuration.)
 - Does a return request cut service before plan expiry? Changes what a return costs the customer. (Session data.)
-- Does Connection Lifecycle OS accept Exit OS's CSP-wide deactivation in prod, and which exit timer fires first?
-  Code suggests yes: it ignores the extra fields Exit OS sends. (Prod event history.)
+- Does Connection Lifecycle OS accept Exit OS's CSP-wide deactivation? Code suggests yes: it ignores the extra
+  fields Exit OS sends. (Event history.)
 - Do day-25 lapse check events still sit queued? Changes whether the hold-date branch matters. (Customer backend
   schedule table.)
-- Prod loss deadline, and whether its timer ever arms: see the core's unknowns.
-- Do any prod plans set a grace period other than 15 days, and which zones should differ? The grace period is a
+- Does any plan set a grace period other than 15 days, and which zones should differ? The grace period is a
   configurable parameter that may differ by zone (owner, 2026-10-14), but the code reads it per plan only and ends
-  it with the day-15 lapse check whatever the plan says. (Prod plan data; the owner.)
+  it with the day-15 lapse check whatever the plan says. (Plan data; the owner.)

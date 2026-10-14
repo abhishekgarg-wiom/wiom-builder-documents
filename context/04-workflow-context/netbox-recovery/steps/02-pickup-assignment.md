@@ -9,7 +9,7 @@ Workflow step 2 of 8 · Status: DRAFT · As of: 2026-10-07
   ([step 1](01-pickup-raised.md)) or a Wiom Ops user's Netbox custody: LOST, WRITTEN_OFF → CUSTOMER_RECOVERY_PENDING
   (Blocked pickup correction).
 - **Opens:** Pickup task: (new) → PENDING_PICKUP for the CSP the signal names, with Pickup badge: NORMAL and no
-  member named. Its deadline is the recovery start plus the pickup window (prod UNKNOWN).
+  member named. Its deadline is the recovery start plus the pickup window (set at deployment; no code default).
 - **Exit:** Pickup task: PENDING_PICKUP → IN_PROGRESS when the CSP or an Admin acknowledges. Step 3 follows.
 - **Exits with no field work:** Pickup task: PENDING_PICKUP → CANCELLED (rescue, supersede or report unable),
   Pickup task: PENDING_PICKUP → FAILED (the timed loss), or Pickup task: PENDING_PICKUP → COMPLETED (a warehouse
@@ -112,8 +112,8 @@ Business branches:
 - **Report unable:** Pickup task: PENDING_PICKUP, IN_PROGRESS → CANCELLED and Netbox custody:
   CUSTOMER_RECOVERY_PENDING → LOST at once. The charge follows in [step 6](06-csp-money.md).
 - **Let it sit:** nothing happens at the deadline. The task stays open until a rescue, a warehouse return, a
-  custody scan or the timed loss. A Wiom Ops mark lost does not close it, if prod settings let Wiom Ops mark a
-  Netbox in CUSTOMER_RECOVERY_PENDING lost (Wiom Hub offers no button for it): TAS ignores that loss reason, and a
+  custody scan or the timed loss. A Wiom Ops mark lost does not close it, where the deploy setting listing the states Wiom Ops can mark lost
+  includes CUSTOMER_RECOVERY_PENDING (no code default; Wiom Hub offers no button for it): TAS ignores that loss reason, and a
   later scan completes the task with no payout behind it.
 - **Rescue:** the customer recharges or cancels; TAS cancels the task as rescued. Rules: [step 5](05-pickup-called-off.md).
 - **Blocked pickup correction:** a Wiom Ops user reopens a LOST or WRITTEN_OFF Netbox whose connection is still
@@ -133,34 +133,35 @@ Business branches:
   routes check no member (see "Who may act").
 - **Acknowledgement:** no service listens for its event.
 - **Two clocks:** the deadline runs from the recovery start; the badge timers run from task creation. Badges send
-  no push. With TAS's scheduler off in prod config, no badge timer arms.
+  no push. TAS arms the badge timers only while its scheduler flag is on (off by code default).
 - **Home screen:** the CSP gateway shows the CSP's pickups as one Netbox pickup group, with a line that counts a
-  pickup overdue once its badge reads OVERDUE or its deadline has passed. The Unified Attention Framework builds
-  the home-screen banners from that same feed on every load: its overdue banner counts a pickup only by the badge,
-  from one overdue item, and its unseen-updates banner adds the group's unseen count once the total passes 10
-  (code default). With the badge stuck at NORMAL, pickups past their deadline show as overdue in the group but
-  never raise the overdue banner. A dismissed banner stays hidden until the set it counted changes.
+  pickup overdue once its badge reads OVERDUE or its deadline has passed. While the Unified Attention Framework's
+  task-banner switch is on (off by code default), it builds the home-screen banners from that same feed on every
+  load: its overdue banner counts a pickup only by the badge, from one overdue item, and its unseen-updates banner adds the group's unseen count once the total passes 10
+  (code default). Until TAS's overdue timer moves the badge, a pickup past its deadline shows as overdue in the
+  group but does not count in the overdue banner. A dismissed banner stays hidden until the set it counted changes.
 - **Timed loss:** Asset Custody OS owns it, at the loss deadline. See [step 6](06-csp-money.md).
 - **Blocked pickup:** its conditions and knock-ons sit on Netbox custody: LOST, WRITTEN_OFF →
   CUSTOMER_RECOVERY_PENDING. The loss sweep is global: any other Netbox's timer, or an outside caller, sweeps every
   Netbox in CUSTOMER_RECOVERY_PENDING by recovery start, so the reopened Netbox can turn LOST again and take a
   second Path B charge.
-- **Money:** none moves here. TAS copies the ₹200 value as Asset Custody OS sent it (prod config); Compensation OS
+- **Money:** none moves here. TAS copies the ₹200 value as Asset Custody OS sent it (a deploy setting there with no code default:
+  [step 1](01-pickup-raised.md)); Compensation OS
   sets the payout the task shows.
 
 ## 4. Levers
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| Pickup window | Prod UNKNOWN; no config fallback (an unused field holds 7 days) | TAS prod config | The deadline, and when the payout line disappears |
-| Badge thresholds (urgent, overdue) | Prod UNKNOWN; no config fallback (unused fields hold 120 h and 168 h) | TAS prod config | When badges would turn, if timers armed |
-| TAS scheduler | Off in prod config; Parameter Store may override (UNKNOWN) | Deployment config | Whether badge timers arm |
-| Task banners | On in prod config; unseen threshold 10 (code default, editable while running) | Unified Attention Framework config | Whether pickups count in the home-screen overdue and unseen-updates banners |
+| Pickup window | Set at deployment, no code default (an unused field holds 7 days) | TAS deploy setting | The deadline, and when the payout line disappears |
+| Badge thresholds (urgent, overdue) | Set at deployment, no code default (unused fields hold 120 h and 168 h) | TAS deploy setting | When badges turn, once their timers arm |
+| TAS scheduler flag | Off (code default) | TAS deploy setting | Whether badge timers arm |
+| Task banners | Off (code default); unseen threshold 10 (code default, editable while running) | Unified Attention Framework deploy setting | Whether pickups count in the home-screen overdue and unseen-updates banners |
 | New-pickup push recipients | Owner, Manager Plus, Manager (code default) | CSP notification service config | Who hears of a new pickup |
 | Member push | Named member only (code default) | CSP notification service release | Who hears of a naming |
 | Who may act | CSP id match only (code default) | TAS and CSP gateway release | Which callers can act on a pickup |
 | Payout line cut-off | The pickup deadline (code default) | CSP gateway release | When the CSP stops seeing the payout |
-| Blocked pickup check window | Prod UNKNOWN; no config fallback | Asset Custody config | When Asset Custody OS rechecks a correction |
+| Blocked pickup check window | Set at deployment, no code default | Asset Custody OS deploy setting | When Asset Custody OS rechecks a correction |
 
 ## 5. Upstream, downstream and interfaces
 
@@ -194,10 +195,4 @@ Business branches:
 
 ## 7. Unknowns
 
-- Is TAS's scheduler on in prod, through Parameter Store, and do pickup timers reach TAS? Settles whether badges
-  ever turn. (Parameter Store; scheduler logs.)
-- The prod pickup window and badge thresholds. Settle the deadline the CSP sees. (Parameter Store.)
-- Do CleverTap campaigns change who hears of a new pickup, or add a deadline? (CleverTap configuration.)
 - On a CSP exit, should open pickups move to a successor CSP? No code path exists; the owner decides.
-- Do prod mark-lost states include CUSTOMER_RECOVERY_PENDING? Settles whether a Wiom Ops loss can leave a pickup
-  open. (Asset Custody OS prod settings.)

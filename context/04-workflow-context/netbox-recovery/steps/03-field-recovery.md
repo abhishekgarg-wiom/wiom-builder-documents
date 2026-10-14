@@ -160,8 +160,8 @@ Business branches:
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| Masked-calling global flag; masked-calling cohort | flag off in prod config; cohort members UNKNOWN | Engineering (deploy setting; cohort table) | Bridge number or real number |
-| CSP app masked-calling flag | remote flag; prod UNKNOWN | Engineering | Masked call or real-number lookup |
+| Masked-calling global flag; masked-calling cohort | flag set at deployment, no code default; cohort members are rows in a table | Engineering (deploy setting; cohort table) | Bridge number or real number |
+| CSP app masked-calling flag | remote flag | Engineering | Masked call or real-number lookup |
 | Label-text check | a share of the label words (**code default**, a constant copied in each app) | App release, both apps | Rejects a matched read whose label text falls short |
 | Scan attempts | timed, a fail screen after each miss, no cap (**code default**, both apps) | App release, both apps | How soon the user is offered scan again or photos |
 | Member check on photo sends | written in TAS, never called | Engineering | Would tie photo sends to the delegated member |
@@ -206,9 +206,4 @@ Business branches:
 
 ## 7. Unknowns
 
-- Does prod override the masked-calling flag, how many CSPs sit in the masked-calling cohort, and what is the CSP
-  app's masked-calling flag in prod? Settles: IVR prod secrets and the app's remote config.
-- What are the prod payout and charge amounts? Settles: Compensation OS prod settings.
-- Does the routing registry deliver TAS's cancelled and confirmed events to Asset Custody OS in prod?
-  Subscriptions register at run time. Settles: the registry's prod data.
 - How often does the label check reject a right Netbox? Settles: TAS's scan-attempt log lines (CSP app only).

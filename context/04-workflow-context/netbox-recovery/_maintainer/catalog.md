@@ -1,5 +1,7 @@
 # Netbox Recovery (NBREC) — Maintainer Catalog
 
+> **Production configuration is out of scope (owner, 2026-10-14; `TEMPLATE.md` rule (4)).** Older sections of this file quote production profile files (`application-prod.yml`, production task definitions), Parameter Store values and "off/on in prod config". Those are kept as a record of earlier passes only: they are not facts for the folder, back no current claim, and must not be copied forward. Quote the code and its code default instead. ISS-NBREC-01 and ISS-NBREC-127 are withdrawn on this ruling.
+
 **This file is for maintainers and implementation, not for the solving agent.** It is reference
 material: enums, events, API endpoints, parameter sources and the source map that an engineer
 needs to build or verify a change, and that the agent-facing files (`00-core.md`, `stages/*.md`,
