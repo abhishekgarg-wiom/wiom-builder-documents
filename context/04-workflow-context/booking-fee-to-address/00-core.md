@@ -23,8 +23,8 @@ nothing reconciles the two.
 Connection Lifecycle OS accepts the request the same minute. If they cancel, the app tells them the truth about the fee
 and the legacy payment service refunds it once, and both they and the Wiom CX team can see where the refund is.
 
-**Failing looks like:** a payment the app calls failed that still lands, or lands twice; a customer told "booking
-confirmed" and "finding an engineer" while no connection exists, until a cancel at day 14; a booking that reaches a
+**Failing looks like:** a payment the app calls failed that still lands, or lands twice; a customer told
+"booking confirmed" and "finding an engineer" while no connection exists, until a cancel at day 14; a booking that reaches a
 CSP with no payment recorded; a cancel warning that the fee is lost while the booking service refunds it; a refund
 recorded as completed before it starts, sent twice, or never followed up by anyone.
 
@@ -166,7 +166,7 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 |---|---|---|---|---|
 | In | `customer-acquisition-booking` (no folder) | The booking, its group, the fee for the location and the ranked CSP list | Booking (booking service) | 1 |
 | Out | `address-to-install` | The connection request; the date (slot-confirmed message, parked by TAS until a task exists); the address, copied by TAS when it creates the install task and re-read live from the booking each time the install detail opens; an address change sends no signal and leaves the connection's zone and location as they were | Connection (Connection Lifecycle OS); Booking (booking service) | 4, 2, 3 |
-| In | `address-to-install` | Cancels and closures that end a booking after the request (no CSP findable, tries exhausted, final task cancelled, request expiry), each running this workflow's cancel and refund | Booking status, Booking payment status (booking service) | 5, 6 |
+| In | `address-to-install` | Cancels, closures (no CSP findable, tries exhausted, request expiry) and a final task-cancelled message that end a booking after the request, each running this workflow's cancel and refund | Booking status, Booking payment status (booking service) | 5, 6 |
 | Shared | `address-to-install` | The customer's cancel at any stage: this folder owns the action and its refund; `address-to-install` owns what it does to the connection, the install task and the CSP | Booking (booking service); Connection; install task (TAS) | 5 |
 | Shared | `address-to-install` | The customer security deposit refund on a failed install, sent by this workflow's cancel routine | Booking payment status (booking service) | 6 |
 | Out | `recharge-to-isp-renewal` | J3's first plan, paid at booking (the first plan of J4N, J4R, J5N and J5R is paid on install day, through `address-to-install`), and its refunds; the Acquisition Offer (an entitlement extension given as extra internet days) credited at payment; Wiom Hub's plan refunds, which can reach the booking transaction once the first plan exists | Plan and Recharge refund request (customer backend); Reward (customer offer service) | 1, 6 |

@@ -93,7 +93,7 @@ Business branches:
   payment then lands, it resets Customer booking state to PAID_NOT_CONFIRMED and arms a day-5 auto-close against the
   requested booking ([step 1](01-booking-fee-paid.md)).
 - **Legacy address gate.** The same request, sent from the legacy save; it also moves Booking status to G2_TRIGGERED
-  and arms the legacy two-day partner-interest timers.
+  and arms the legacy two-day CSP-interest timers.
 
 ## 3. Rules, timers and money
 
@@ -102,7 +102,7 @@ Business branches:
 - **One send.** The request is sent once; any failure or refusal is only logged. The 14-day cap is the only backstop,
   and only for bookings that ran the payment handler.
 - **What the request carries.** The customer account (made in the user registry if missing), the address and
-  location, the ranked CSP list from booking time (unresolved partners are dropped by Connection Lifecycle OS), and a
+  location, the ranked CSP list from booking time (Connection Lifecycle OS drops CSPs that do not resolve), and a
   fixed plan number. A "booking fee confirmed" flag goes as false and nothing reads it.
 - **Timers.** Request expiry (7 days, code default) on the connection; the zero-action window (48 hours) and the
   slot-day check-ins on the booking. Values: [02-lifecycles.md](../02-lifecycles.md#measures-and-clocks).

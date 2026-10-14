@@ -151,7 +151,7 @@ Business branches, by booking group (the groups are defined in `booking-fee-to-a
 
 ## 6. Design hazards
 
-- ISS-INSTALL-14 · a deposit payment from a customer-slot group is taken and recorded nowhere · must not assume every
+- ISS-INSTALL-14 · a J group customer can pay a deposit that the booking service records nowhere · must not assume every
   captured payment is on the booking.
 - ISS-INSTALL-15 · the older installation-payment capture message blanks the whole booking · must not send it or
   reuse its handler.
@@ -170,5 +170,5 @@ Business branches, by booking group (the groups are defined in `booking-fee-to-a
   joined to TAS data.
 - Which message the legacy payment service sends for an on-site payment (only one of the two paths tells TAS).
   Settles: the legacy payment service's code.
-- Whether the legacy payment service refunds a deposit taken from a customer-slot group. Settles: its code and
+- Whether the legacy payment service refunds a deposit taken from a J group. Settles: its code and
   records.

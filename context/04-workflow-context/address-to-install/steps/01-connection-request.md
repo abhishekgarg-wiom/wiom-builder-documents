@@ -5,12 +5,12 @@ Workflow step 1 of 7 · Status: DRAFT · As of: 2026-10-09
 ## 1. Boundary
 
 **Entry.** `booking-fee-to-address` sends the connection request once the address is in: Booking status:
-G2_TRIGGERED (legacy groups) or CUSTOMER_SLOT_CONFIRMED (live groups, with or without a date on the booking), and
+G2_TRIGGERED (groups C to H) or CUSTOMER_SLOT_CONFIRMED (live groups, with or without a date on the booking), and
 Customer booking state: PAID_NOT_CONFIRMED → AWAITING_CSP_ACTION in the same moment.
 
 **Booking Confirmed.** Payment complete, install date selected and address entered; the booking is then sent as the
 connection request, and the code treats the send as Booking Confirmed. Whether the date comes before the request
-differs by booking flow, a design choice of the flow; may change: for the legacy groups the CSP proposes the date
+differs by booking flow, a design choice of the flow; may change: for groups C to H the CSP proposes the date
 after the request ([step 3](03-install-date.md)), and for groups J3, J4N, J4R, J5N and J5R a booking whose address
 is on file before the date pick is sent with no date. How each flow reaches the request: `booking-fee-to-address`,
 step 4.
@@ -43,7 +43,7 @@ sequenceDiagram
     CL->>CC: which zone holds this location?
     alt inside a zone
         CC-->>CL: zone
-        CL->>GW: turn the ranked list's partner numbers into CSP identifiers
+        CL->>GW: turn the ranked list's numbers into CSP identifiers
         CL->>CL: Connection: (new) → REQUESTED, request expiry armed
         CL->>DA: connection requested, with the ranked list
         DA->>DA: Allocation: (new) → UNASSIGNED, then routing (step 2)
@@ -52,7 +52,7 @@ sequenceDiagram
         CL-->>BS: refused; the booking service only logs it
         Note over CU: sent "booking confirmed"; nothing changes until the 14-day cap
     end
-    Note over BS: zero-action window (48 hours) and date-day check-ins armed
+    Note over BS: zero-action window (48 hours) and slot-day check-ins armed
 ```
 
 Actions:
@@ -76,11 +76,11 @@ Business branches:
 - **One send, no retry.** The request is a single call whose failure is only logged; the booking service has no
   marker that it landed. The 14-day cap in `booking-fee-to-address` is the only backstop.
 - **The ranked list filters, it does not rank.** Demand Allocation OS uses it only to limit the zone's CSPs
-  ([step 2](02-csp-allocation.md)). If none of its partners resolve, the whole zone is eligible.
+  ([step 2](02-csp-allocation.md)). If every CSP on it fails to resolve, the whole zone is eligible.
 - **The request carries** the location, the address line, a fixed plan number and a booking-fee flag that nothing
   reads.
 - **Timers that start here:** the request expiry (7 days, code default), the zero-action window (48 hours) and the
-  date-day check-ins; values in [02-lifecycles.md](../02-lifecycles.md#measures-and-clocks).
+  slot-day check-ins; values in [02-lifecycles.md](../02-lifecycles.md#measures-and-clocks).
 - **Money.** None moves.
 
 ## 4. Levers

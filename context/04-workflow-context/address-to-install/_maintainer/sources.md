@@ -49,7 +49,7 @@ resources; `DA/` = `csp-os-yaml/services/csp-demand-allocation-service/src/main/
 
 ### Booking payment status
 - Field and values: `BS/domain/enums/LeadPaymentStatus.java:6-14` **(read)**.
-- → INSTALLATION_PAYMENT_RECEIVED: deposit `SdPaymentService.java:74-170` **(read)** (customer-slot groups refused
+- → INSTALLATION_PAYMENT_RECEIVED: deposit `SdPaymentService.java:74-170` **(read)** (J groups refused
   `:84-96`); installation payment `QueueConsumerService.java:628-700` **(read)**; key override `:262-302` **(read)**;
   arrival `BookingService.java:2274-2286` **(read)**.
 - → INSTALLATION_PAYMENT_VERIFIED: `AddHomeRouterService.java:221-229` **(read)**.
@@ -63,7 +63,7 @@ resources; `DA/` = `csp-os-yaml/services/csp-demand-allocation-service/src/main/
   non-closure branch has no caller, see the handler table below), `480-545` (closure), `567-610` (installed),
   `618-` (breach) **(read and note)**.
 
-### Booking install marker
+### Install marker
 - Values: `BS/domain/enums/BookingIntegrationPoints.java`, `InstallationIntegrationPoints.java`,
   `InstallationCompletionIntegrationPoints.java` **(read)**; free-text writes `BookingService.java:708, 2145`
   **(read)**, `CreateSignalService.java:199`, `AddHomeRouterService.java:229` **(read)**.
@@ -113,7 +113,7 @@ resources; `DA/` = `csp-os-yaml/services/csp-demand-allocation-service/src/main/
   no-deposit set `TI/domain/model/CustomerScheduledGroups.java:31-53` **(read)**; rollout modes
   `TI/domain/model/CspAcceptanceRolloutMode.java` **(read)**, policy `TI/domain/service/CspAcceptanceRolloutPolicy.java:41-61` **(note)**.
 - Upstream cancels: `TI/application/impl/InboundEventProcessingServiceImpl.java:149-262, 268-405, 414-501` **(read)**.
-- Slot confirmed: `TI/infrastructure/messaging/rabbit/consumer/BookingSlotConfirmedListener.java:62-77, 178-309`
+- Slot-confirmed message: `TI/infrastructure/messaging/rabbit/consumer/BookingSlotConfirmedListener.java:62-77, 178-309`
   **(read 262-312)**; retry `TI/application/impl/ParkedBookingSlotConfirmationRetryJob.java:71`, `TR/application.yml:341-342` **(read)**.
 - Commands: accept `CandidateWorkflowServiceImpl.java:708-866`; reschedule `:876-1041`; propose `:1059-1154`; assign
   `:1583-1640`; arrive `:1648-1730`; report failed `:1745-1872`; decline `:1918-2048`; on-site cancel `:2056-2121`;
@@ -150,6 +150,11 @@ resources; `DA/` = `csp-os-yaml/services/csp-demand-allocation-service/src/main/
   `.../domain/service/InstallAttributionService.java:33-60` **(note)**; reason seed `V41__ref_install_attributable_reasons.sql:20-33` **(note)**.
 - Working hours end, auto-verify: `BS/util/HandShakeUtil.java:110-115`; `BSR/booking-configuration.yml:50-66` (carried);
   `BookingService.java:854-881` **(read)**.
+- Total paid and the closure's cancel message (sweep 2026-10-14, **read**): total paid
+  `BookingLifecycleService.java:1010-1025`, sent only in the day-5 auto-cancel message (`:201-206`); the closure and the
+  14-day cap only log it (`:527-531`, `:753-757`). The cancel message on a full refund carries the refund amount,
+  booking payment plus installation payment plus the deposit when a deposit transaction exists
+  (`BookingService.java:1648-1656, 1773-1778`).
 
 ## Handler × state tables (for "always", "never", "only" claims)
 
