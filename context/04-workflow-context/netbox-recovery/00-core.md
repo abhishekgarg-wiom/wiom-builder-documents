@@ -26,7 +26,7 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 | [Customer](01-actions.md#customer) | Customer app (Manage page, return page, UPI ID page, chat); messages | Gets the customer security deposit back less a pickup charge (none on self-drop) and any late fee; loses the refund by recharging first |
 | [CSP owner](01-actions.md#csp-owner) | CSP app (pickup list and detail, Connections list, scan, Netbox tab, wallet); calls | + recovery payout; − ₹200 from its Security Deposit, or an age-band loss price; carry fee on held stock; Netbox ordering room |
 | [Admin](01-actions.md#admin) (Manager, Manager Plus) | CSP app | None of its own: acts for the owner's money |
-| [Technician](01-actions.md#technician) | Technician's app | Nothing; no money record names a member |
+| [Technician](01-actions.md#technician) | Technician App | Nothing; no money record names a member |
 | [Wiom Ops user](01-actions.md#wiom-ops-user) | Wiom Hub (Netbox Pickup Tickets list and photo review, the older Pickup Tickets screen, Asset Ledger, Blocked pickup correction) | — |
 | [Wiom CX team](01-actions.md#wiom-cx-team) | Kapture | — |
 | [Wiom Hub user with customer permissions](01-actions.md) (team UNKNOWN) | Wiom Hub customer detail | — |
@@ -39,7 +39,7 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 flowchart LR
   CUST([Customer]) --> CAPP[Customer app]
   CSP([CSP or Admin]) --> CSPAPP[CSP app]
-  TECH([Technician]) --> TAPP[Technician's app]
+  TECH([Technician]) --> TAPP[Technician App]
   OPS([Wiom Ops user]) --> HUB[Wiom Hub]
   CX([Wiom CX team]) --> KAP[Kapture]
   WH([Warehouse]) --> INV[Inventory system]
@@ -48,7 +48,7 @@ flowchart LR
   CAPP -- "cancel, recharge" --> CB[Customer backend]
   CPS -- "raise the pickup, schedule step-ups" --> CB
   CB -- "customer deactivation request" --> CL[Connection Lifecycle OS]
-  CB -- "legacy pickup record" --> LEG[Legacy system]
+  CB -- "legacy pickup record" --> LEG[Legacy tickets service]
   CB -- "build, close, release the order" --> CPS
   CB -- "payment confirmed" --> BR[bridge service]
   BR -- "recharge paid" --> CRV[Customer Recharge Validator]
@@ -92,6 +92,8 @@ flowchart LR
   ACO -- "reversal push" --> NOTIF
   PSO -- "deduction and top-up pushes" --> NOTIF
   TAS -- "new pickup and naming pushes" --> NOTIF
+  GW -- "home-screen banners" --> UAF[Unified Attention Framework]
+  UAF -- "reads the home feed" --> GW
 ```
 
 ## 4. Journey
@@ -173,7 +175,7 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 | Pickup task | [Pickup task](02-lifecycles.md#pickup-task) · Photo check · Pickup badge (TAS) | 2 to 5, 8 |
 | Connection | [Connection](02-lifecycles.md#connection) (Connection Lifecycle OS) | 1, 5, 8 |
 | Customer security deposit order | [Customer security deposit order](02-lifecycles.md#customer-security-deposit-order) (customer profile service) | 1, 5, 7 |
-| Legacy pickup record | [Legacy pickup record](02-lifecycles.md#legacy-pickup-record) (legacy system) · Legacy photo check (slot service) | 1, 4, 5, 7 |
+| Legacy pickup record | [Legacy pickup record](02-lifecycles.md#legacy-pickup-record) (legacy tickets service) · Legacy photo check (slot service) | 1, 4, 5, 7 |
 | CSP due | [CSP due](02-lifecycles.md#csp-due) (Payment Settlement OS) | 5, 6 |
 | CSP exit | [CSP exit](02-lifecycles.md#csp-exit) · Exit Netbox gate (Exit OS) | 1, 6, 8 |
 | Customer | [Customer status](02-lifecycles.md#customer) (customer backend) | 7 |
@@ -186,9 +188,10 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
    or a task with no order. See [step 01](steps/01-pickup-raised.md).
 2. **Every customer-side start is stored as a customer request**, so lapses stay rescuable with no time limit,
    and exit starts never are (ISS-NBREC-81). See [step 05](steps/05-pickup-called-off.md).
-3. **Clocks may not tick.** Prod config turns the schedulers off in TAS, Asset Custody OS and Payment Settlement
-   OS; without an outside caller (UNKNOWN), no badge, photo timeout, timed loss or due collection happens. At the
-   pickup deadline nothing escalates or moves the pickup. See [step 02](steps/02-pickup-assignment.md).
+3. **Clocks sit behind scheduler flags.** TAS arms badge and photo-verdict timers only while its scheduler flag is
+   on (off by code default). Asset Custody OS's per-Netbox loss timer and Payment Settlement OS's collection run
+   sit behind the same kind of flag, on by code default, and each loss timer sweeps every Netbox past its loss
+   deadline. At the pickup deadline nothing escalates or moves the pickup. See [step 02](steps/02-pickup-assignment.md).
 4. **Recovering costs the CSP ordering room and carry fee;** waiting costs nothing unless the timed loss runs.
    See [step 08](steps/08-after-recovery.md).
 5. **Completion rests on the caller's word.** TAS completes a pickup on any confirmation naming the right CSP,
@@ -218,7 +221,7 @@ then the inventory slugs it covers here. The other workflows have no folder yet;
 | Direction | Other workflow | What crosses | Record and owner | Step |
 |---|---|---|---|---|
 | In | CSP reassignment (no slug) | Nothing today. Connection Lifecycle OS moves a connection to another CSP only while ACTIVE or PAUSED, and no code sends the reassignment or reallocation event. Asset Custody OS ignores a connection's CSP change and cannot reassign a Netbox in CUSTOMER_RECOVERY_PENDING. So a reassignment neither strands a pickup nor moves the recorded holder | Connection (Connection Lifecycle OS); custody | 1 |
-| In | recharge-to-isp-renewal (`renewal-recharge-habit`) | The day-15 lapse check starts a pickup and an order; a recharge rescues. Every plan the customer backend creates (recharge, autopay, first plan, reward plan) closes the open deposit order, and a recharge closes that NAS ID's legacy pickup record as retained | Plan (customer backend); connection; customer access record; Customer security deposit order (customer profile service); legacy pickup record (legacy system) | 1, 5, 7 |
+| In | recharge-to-isp-renewal (`renewal-recharge-habit`) | The day-15 lapse check starts a pickup and an order; a recharge rescues. Every plan the customer backend creates (recharge, autopay, first plan, reward plan) closes the open deposit order, and a recharge closes that NAS ID's legacy pickup record as retained | Plan (customer backend); connection; customer access record; Customer security deposit order (customer profile service); legacy pickup record (legacy tickets service) | 1, 5, 7 |
 | Out | recharge-to-isp-renewal (ISP renewal) | A rescue that lands PAUSED opens ISP renewal work. A pickup start closes no open ISP renewal work: the CSP can still be asked to renew the ISP plan of a connection whose Netbox it is collecting | Customer access record; supply obligation (Customer Access Entitlement OS); ISP renewal task (TAS) | 1, 5 |
 | In | booking-fee-to-address (`customer-acquisition-booking`) | A booking cancel after a CSP accepted ends a never-installed connection, which then looks like a closing with no Netbox to recover | Connection (Connection Lifecycle OS) | 1 |
 | In | address-to-install (`install-task-lifecycle`) | Install tries exhausted and a CSP-wide deactivation end never-installed connections the same way; a new install's bind cancels a pickup | Connection; install task (TAS); custody | 1, 5 |
@@ -228,11 +231,11 @@ then the inventory slugs it covers here. The other workflows have no folder yet;
 | Out | service-task-to-resolution (`restore-flow`) | A warehouse return ends the connection, and *connection deactivated* makes every open service task on it unresolvable | Connection (Connection Lifecycle OS); service task (Support Resolution OS) | 8 |
 | Out | `shifting-flow` | The same connection: an open shifting request survives a pickup start and ends only on *connection deactivated* | Connection; shifting service task (Support Resolution OS) | 1, 8 |
 | Shared | Wiom Net (no slug; Wiomnet core) | Each Netbox also sells Wiom Net. A monthly recharge schedules a coupon for the home customer worth half the month's Wiom Net sales on their Netbox above a discount (₹150 code default), paid only while the home plan is active. A customer who keeps a Netbox without a plan earns nothing from it; a recovered Netbox stops selling | Coupon (customer backend) | 1, 7 |
-| Shared | `task-delegation`, `threshold-attention-ladder` | Naming a member; badges | Pickup task (TAS) | 2 |
-| Shared | `device-pickup-return`; `technician-job-execution` (pickup part; its install part is in address-to-install, its service part in service-task-to-resolution) | The CSP app's older pickup flow; the Technician's app | Pickup task (TAS) | 3, 4 |
+| Shared | `task-delegation`, `threshold-attention-ladder` | Naming a member; badges, and the Unified Attention Framework's home-screen banners that count pickups by them | Pickup task (TAS); banners (Unified Attention Framework) | 2 |
+| Shared | `device-pickup-return`; `technician-job-execution` (pickup part; its install part is in address-to-install, its service part in service-task-to-resolution) | The CSP app's older pickup flow; the Technician App | Pickup task (TAS) | 3, 4 |
 | Shared | `device-loss-liability`, `carry-fee-accrual` | Loss price, payout, reversals; carry fee on held stock | Entitlement (Compensation OS); dues; custody | 6, 8 |
 | Out | `netbox-warehouse-return`, `netbox-stock-order` | Hand-back and the warehouse return; free stock and ordering room | Custody; inventory system | 2, 8 |
-| Out | `reconciliation-settlement`, `exit-settlement`, `csp-wallet-withdrawal`, `sd-top-up` | Due collection (off in prod config); deposit release at exit; wallet credits; top-ups | CSP due; wallet; Security Deposit | 6 |
+| Out | `reconciliation-settlement`, `exit-settlement`, `csp-wallet-withdrawal`, `sd-top-up` | Due collection; deposit release at exit; wallet credits; top-ups | CSP due; wallet; Security Deposit | 6 |
 
 ## 9. Unknowns, and where reality may differ
 
@@ -242,12 +245,8 @@ an inventory ledger that keeps its own Netbox status beside custody.
 
 | Unknown | What it would change | Who or what settles it |
 |---|---|---|
-| Does anything call the loss sweep, hand-back sweep and collection run in prod, and keep calling? | Whether waiting costs the CSP; whether any timer or collection fires | Sweep logs; scheduler rules |
-| Live payout, the four clocks, attempt cap, Path A rates | Every incentive and timing argument | Parameter Store |
 | Do late-fee step-ups land? (ISS-NBREC-252) | What lapse customers lose | Scheduler logs |
-| Does anything call the customer backend's recovery-completion route? | Whether a scan-only recovery can ever refund | Routing subscriptions; logs |
-| Is a photo verifier live? | Whether approvals strand tasks and rejections burn attempts | Verdict records |
+| Does anything call the customer backend's recovery-completion route? No caller is in the code read | Whether a scan-only recovery can ever refund | Its owners; logs |
 | Is the legacy task service live, does anything still send legacy photo attempts, and does an approval on Wiom Hub's older Pickup Tickets screen lead to a close with resolution picked? | Whether a second Hub approval can release a refund and remove an account while custody reads CUSTOMER_RECOVERY_PENDING | Legacy task service code and logs; slot service records |
 | Who collects returns, and which return type the warehouse logs | Delay charged to CSPs; third-party payouts | Warehouse data |
-| Can callers reach internal and refund routes with no user check? (ISS-NBREC-250) | How far every trust gap reaches | Network policy |
 | Does a return request cut access before plan end? | What a return costs the customer | Session data |

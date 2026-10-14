@@ -249,7 +249,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 
 ### Interface: CSP app — Bell inbox (`BellInboxScreen`) — added 2026-10-10 (fix pass 1)
 - **Reached from:** the bell on the home screen (`feature/bell/.../navigation/BellNavGraph.kt`).
-- **Shows, and what decides it:** attention-framework items from `GET /bell`, newest first, up to 50, each with title, line, a grouped count and a read mark (`feature/bell/.../ui/BellInboxScreen.kt:100-200`; `core/network/.../BellApiService.kt:14-31`).
+- **Shows, and what decides it:** UAF items from `GET /bell`, newest first, up to 50, each with title, line, a grouped count and a read mark (`feature/bell/.../ui/BellInboxScreen.kt:100-200`; `core/network/.../BellApiService.kt:14-31`).
 - **Actions: button → handler → call:** tap → `markRead(id)` → `POST /bell/{id}/read`, then opens the item's link (`BellInboxScreen.kt:114-117`); retry on error.
 - **Defaults and ranges:** none
 - **Messages:** empty and error states only.
@@ -258,12 +258,12 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 
 ### Interface: CSP app — push-provider notifications (new task, payout credit, other install events) — added 2026-10-10 (fix pass 1)
 - **Reached from:** a push from the push provider (`app/src/main/java/com/wiom/csp/WiomFirebaseMessagingService.kt:152-170`).
-- **Shows, and what decides it:** a new-task push (`pn_type` of the new-task event) becomes the full-page push; a payout push (`COMP_CONNECTION_CREDIT_ISSUED`) becomes a notification with the credited amount that opens the wallet (`:717-781`; the in-app dialog is commented out); every other push-provider push is a plain notification.
+- **Shows, and what decides it:** a new-task push (`pn_type` of the new-task event) becomes the FPN; a payout push (`COMP_CONNECTION_CREDIT_ISSUED`) becomes a notification with the credited amount that opens the wallet (`:717-781`; the in-app dialog is commented out); every other push-provider push is a plain notification.
 - **Actions: button → handler → call:** tap opens the push's page.
 - **Defaults and ranges:** none
 - **Messages:** the push provider's campaign words (outside the code).
 - **Failure and status screens; polling:** a logged-out CSP's pushes are dropped (`:131-147`).
-- **Ends as:** action: CSP app: read a notification; action: CSP app: see the install payout; action: CSP app: open a new booking
+- **Ends as:** action: CSP app: read a notification; action: CSP app: see the Installation ISP Renewal Payout; action: CSP app: open a new booking
 
 ## Not this workflow
 

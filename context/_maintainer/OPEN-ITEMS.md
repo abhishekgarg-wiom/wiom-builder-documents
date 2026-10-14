@@ -19,7 +19,7 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
 
 - [x] **Terminology review** T1–T29 (2026-10-13): global files updated to v0.6; rulings and where applied in
       `TERMINOLOGY-REVIEW.md`. Unknowns moved to `UNKNOWNS.md`.
-- [ ] **Merge** PR #68 (three-folder run), then PR #69 (skill evolution; stacked on #68).
+- [x] **Merge** PR #68 (three-folder run), then PR #69 (skill evolution; stacked on #68). Merged 2026-10-13.
 
 ## Folders
 
@@ -35,7 +35,13 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
 - [ ] `netbox-recovery`: refresh against the 2026-10-08 snapshot (built from the 2026-10-01 one; only cross-folder
       fixes have been applied since). It also read the CSP app at `development`.
 
-- [ ] **Terminology pass on all five folders** (owner: after the PRs merge). Until it runs, the lint reports these
+- [x] **Terminology pass on all five folders** (done 2026-10-13, all five lint 0; run
+      `runs/2026-10-13-terminology-pass/`).
+- [x] **Terminology conflicts** from that pass (26, five shared): ruled 2026-10-14 and applied (global v0.7). Follow-up
+      questions Q1–Q7 are open in the same file. Originally: owner rulings needed on
+      `runs/2026-10-13-terminology-pass/conflicts.md`; then update the global files and the folders. Includes fixing
+      TERMINOLOGY-TEMPLATE's example that says extra internet days are "never for service-failure compensation" (S5).
+- The pass as planned (kept for reference). Before it ran, the lint reported these
       folders' retired terms as `TERM:` errors (about 160). Per folder, rename in prose and diagrams, keeping code
       identifiers as they are:
       - **retired terms** (lint-enforced): install payout → **Installation ISP Renewal Payout** (address 29, recharge
@@ -91,18 +97,20 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
       "empty scaffold"; csp-spr-service only on `origin/spr-qa`; the CSP app's production branch is `master`.
 - [ ] **Data context and production settings** (`NEXT-STEPS.md` §6, §7).
 
-## Production checks (code can't settle these)
+## Outside the code (code can't settle these)
 
-- [ ] Remote-config split of the live booking groups (`cost_breakdown_flow`, code default J5N); `renewal_flow_type`
-      per CSP (database default manual claim flow); `netbox_swap_enabled` (code default false).
-- [ ] Whether `VERIFICATION_DISPATCHER_TOKEN` is set in production (ISS-RECHARGE-63).
+Production configuration is out of scope for the context (owner, 2026-10-14; skill `TEMPLATE.md` rule (4)): what an
+environment sets, and whether a timer, scheduler or check runs in production, is not recorded or checked. Dropped on
+that ruling: the remote-config split of the live booking groups and per-CSP flow settings; whether
+`VERIFICATION_DISPATCHER_TOKEN` is set (ISS-RECHARGE-63); who calls the validators' sweeps and expiry poll from
+outside the code (ISS-RECHARGE-10, 11); `NEXT-STEPS.md` §7.
+
 - [ ] What AWS EventBridge does with a schedule time already past, and whether the user registry returns the same
       account for the same mobile number (ISS-BOOKING-76).
-- [ ] Who calls the Renewal Validator's sweeps and the Customer Recharge Validator's expiry poll (ISS-RECHARGE-10, 11).
-- [ ] Who sends the Netbox-side BOOKING_CREATE_SIGNAL, and whether it can arrive after the Handshake (ISS-INSTALL-56).
-- [ ] Which CleverTap campaigns turn the notification service's install events into pushes.
+- [ ] Who sends the Netbox-side BOOKING_CREATE_SIGNAL, and whether it can arrive after the task completion handshake
+      (ISS-INSTALL-56).
+- [ ] Which CleverTap campaigns turn the CSP notification service's install events into pushes.
 - [ ] Which record service is live for service tasks (the legacy tickets service, ticket-service-java, or both).
-- [ ] The items already listed in `NEXT-STEPS.md` §7.
 
 ## For engineering (Critical defects found in code)
 

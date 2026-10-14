@@ -75,7 +75,7 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 - BLOCKED_BY_SUPPLY → BLOCKED: IEP:146-162.
 - ENABLED, BLOCKED → BLOCKED_BY_SUPPLY on pause: IEP:240-279; rescue PAUSED: IEP:375-410; on recharge while paused: IEP:511-543.
 - Bulk route: IEP:840-900; `CAEO/api/AdminObligationController.java:29-30`.
-- ENABLED → BLOCKED on expiry: IEP:625-681; guard `CAEO/domain/service/CaeoGuards.java:22-28`; early return IEP:660-665; grace `OS/csp-customer-access-service/src/main/resources/application.yml:113`, `CAEO/infrastructure/config/CaeoParameters.java:21`.
+- ENABLED → BLOCKED on expiry: IEP:625-681; guard `CAEO/domain/service/CaeoGuards.java:22-28`; early return IEP:660-665; access cut-off delay `OS/csp-customer-access-service/src/main/resources/application.yml:113`, `CAEO/infrastructure/config/CaeoParameters.java:21`.
 - Reversal: IEP:687-740; no caller (search).
 - → CLOSED: IEP:417-449.
 - No-state-change paths: refresh IEP:498-509; rescue intent IEP:480-491; ISP renewal activation resolves IEP:167-173; resume resolves IEP:177-190; staleness IEP:469-474; fail-open drop IEP:587-591,515-516.
@@ -105,14 +105,14 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 - RELEASED_UNVERIFIED: `VerificationOrchestratorService.java:174-198`; route commented out `RA/verification/api/VerificationTimeoutController.java:25-58`.
 - Proof submit, supersede: `RA/verification/application/VerificationProofService.java:70-120`.
 - Confirm, auto-confirm, fault, pass, admin approve/reject: `RA/verification/application/VerificationReviewService.java:481-517,521-550,657-668,857-889,891-911,913-946,948-980`; seed window :1115-1135.
-- Autonomous off by default: `OS/csp-recharge-automation-service/src/main/resources/application.yml:130-132`; config :106-117; prod OCR on `application-prod.yml:37`.
-- TAS request at Handshake and the direct seed: `OS/csp-tas-service/src/main/java/io/wiom/csp/tas/install/application/impl/OtpServiceImpl.java:220-262`; switch `OS/csp-tas-service/src/main/resources/application.yml:418`.
+- Autonomous off by default: `OS/csp-recharge-automation-service/src/main/resources/application.yml:130-132`; config :106-117.
+- TAS request at the task completion handshake and the direct seed: `OS/csp-tas-service/src/main/java/io/wiom/csp/tas/install/application/impl/OtpServiceImpl.java:220-262`; switch `OS/csp-tas-service/src/main/resources/application.yml:418`.
 - Wiom Hub: `wiom-hub/src/constants/Menus.tsx:408-446`; `wiom-hub/src/api/verificationReview.ts:154-197`; dialog `wiom-hub/src/containers/isp-verification/review-detail/ReviewActionDialog.tsx:22-86`; permissions `wiom-hub/src/constants/appPermissions.ts:683-700`.
 
 ### Dominance choice · Renewal Validator
 - Field: `OS/csp-rv-service/src/main/resources/db/migration/V5__add_dominance_consent_and_config.sql:6-14`; `V6__hub_dominance_optin.sql`.
 - Writers: `RV/application/impl/DominanceConsentServiceImpl.java:42-92`; `RV/application/impl/HubEnrolmentServiceImpl.java:131-206`; seed V5 :18-41.
-- Plan resolution: `RV/domain/service/PilotTermsResolver.java:33-69`; unused prod list `OS/csp-rv-service/src/main/resources/application-prod.yml:20-50` (`PilotEnrollmentConfig` has no reader).
+- Plan resolution: `RV/domain/service/PilotTermsResolver.java:33-69`; unused pilot list in a profile config file `OS/csp-rv-service/src/main/resources/application-prod.yml:20-50` (`PilotEnrollmentConfig` has no reader).
 
 ### ISP renewal task, payout claim and badge · TAS
 - Table and checks: `OS/csp-tas-service/src/main/resources/db/migration/V027__create_recharge_execution_candidates.sql:3-55`; `V034__create_recharge_enum_reference_tables.sql`; `V039__recharge_add_commission_columns.sql`; `V066__recharge_add_renewal_execution_columns.sql`; enums `TASR/domain/model/CandidateState.java`, `CommissionStatus.java`; machine `TASR/domain/service/RechargeStateMachine.java:53-72`.
@@ -120,7 +120,7 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 - → RESOLVED: same file :233-256; activation fallback :275-293. → CANCELLED handlers :299-399.
 - Registration gap: `OS/csp-tas-service/src/main/resources/application.yml:286-302` (registered) vs :738-768 (`es-recharge.registry-service`, unregistered); `OS/csp-tas-service/src/main/java/io/wiom/csp/tas/install/infrastructure/messaging/RegistryAutoRegistrar.java:43`; `TASR/infrastructure/config/RechargeRegistryProperties.java:15`.
 - Payout claim: IN_PROGRESS `TASR/application/impl/RenewalTriggerServiceImpl.java:43-100`; callback mapping `TASR/application/impl/RenewalCallbackServiceImpl.java:21-58`; DISBURSED `InboundEventProcessingServiceImpl.java:410-450`; CLAIMED never written (search).
-- Badge: `TASR/domain/service/RechargeAttentionEngine.java:59-60`; `TASR/application/impl/TimerCallbackServiceImpl.java`; scheduler off `OS/csp-tas-service/src/main/resources/application-prod.yml:40`.
+- Badge: `TASR/domain/service/RechargeAttentionEngine.java:59-60`; `TASR/application/impl/TimerCallbackServiceImpl.java`; scheduler switch off by code default `OS/csp-tas-service/src/main/resources/application.yml:536`.
 - Migration insert: `TASR/api/RechargeMigrationService.java`.
 - Push roles: `OS/csp-notification-service/src/main/resources/application.yml:74-76,224,234`.
 
@@ -159,8 +159,8 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 - CSP app automation: `CSPA/feature/recharge-automation/src/main/java/com/wiom/csp/feature/rechargeautomation/data/api/RechargeAutomationApiService.kt:65-142`; `.../ui/agentic/AgenticViewModel.kt:171-290`; `.../ui/agentic/RechargeAutomationInProgressScreen.kt:183-197,385-404`.
 - Home fork: `CSPA/feature/home/src/main/java/com/wiom/csp/feature/home/ui/HomeScreen.kt:620-640,725-740,1058-1072`; flow setting `GW/java/in/wiom/gateway/domain/entity/CspAccount.java:134-139`, `GW/resources/db/migration/V25__add_renewal_flow_type_to_csp_account.sql`, feed `GW/java/in/wiom/gateway/feed/service/HomeFeedService.java:263,440-451,632-637`; drawer entry commented `CSPA/core/common/src/main/java/com/wiom/csp/core/common/composables/WiomDrawer.kt:127`; hub graph never navigated `CSPA/core/common/src/main/java/com/wiom/csp/core/common/navigation/AppRoutes.kt:54`.
 - Connections groups: `GW/java/in/wiom/gateway/assurance/service/AssuranceStripFacadeService.java:75,367-378`.
-- Install proof: `CSPA/core/network/src/main/java/com/wiom/csp/core/network/service/InstallationApiService.kt:408-421`; labels `CSPA/app/src/main/assets/home_labels_hi_en.json` (`proof.*`).
-- Technician's app: `Technician-App/feature/installation/src/main/java/com/wiom/technician/feature/installation/ui/screens/PaygSystemInfoScreen.kt:65-67,165-166`; `IspRechargeAudioScreen.kt:121-123`.
+- Installation ISP renewal proof: `CSPA/core/network/src/main/java/com/wiom/csp/core/network/service/InstallationApiService.kt:408-421`; labels `CSPA/app/src/main/assets/home_labels_hi_en.json` (`proof.*`).
+- Technician App: `Technician-App/feature/installation/src/main/java/com/wiom/technician/feature/installation/ui/screens/PaygSystemInfoScreen.kt:65-67,165-166`; `IspRechargeAudioScreen.kt:121-123`.
 - Wiom Hub refund, plan setting, migration, removed pages: `wiom-hub/src/api/customer.ts:472-497,643-645`; `wiom-hub/src/routes/ExternalModuleRoutes.tsx:354-370`; `wiom-hub/src/constants/Menus.tsx:844-865,934-951`.
 
 ## Steps
@@ -170,7 +170,7 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 - First plan by group: `BS/service/impl/CreatePlanService.java:36-39,53-125,196-216,276-308,328-340`; groups `BS/domain/enums/BookingGroupName.java:9,78,185`; ungrouped `CJ/service/impl/InternetActivationService.java:172-197,306-332`; start now :252-255.
 - Legacy first-recharge release: `CJ/service/impl/InternetPlanProcessor.java:963-995`.
 - Install seed and confirmation: `RV/application/impl/RechargeValidationServiceImpl.java:177-250`; route `RV/api/RechargeWebhookController.java:82-88`; event subscriptions `OS/csp-rv-service/src/main/resources/application.yml:77-83`.
-- Install payout and pilot rate: `COMP/application/impl/CompensationEventProcessingServiceImpl.java:99-139`.
+- Installation ISP Renewal Payout and pilot rate: `COMP/application/impl/CompensationEventProcessingServiceImpl.java:99-139`.
 
 ### steps/02-customer-recharge.md
 - Intake: `CJ/service/listener/CustomerSqsListener.java:32-54`; `CJ/service/handler/CustomerSqsHandler.java:56-142`; `CJ/config/RabbitMQConsumerConfig.java:59-75`; `CJ/service/handler/UniversalMessageHandler.java:36-100`; `CJR/application-prod.yml:152-160,185,205-207,219-225`.
@@ -188,15 +188,15 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 - Inventory: `inventory-service/src/main/resources/application.yml:190-195`.
 - Gateway customer-recharge route: `GW/java/in/wiom/gateway/recharge/controller/CrvPaymentConfirmedController.java:12-45`.
 
-### steps/05-expiry-grace-lapse.md
+### steps/05-expiry-grace-period-lapse.md
 - Expiry poll: `CRV/application/impl/ExpiryPollServiceImpl.java:41-97`; public route `OS/csp-crv-service/src/main/resources/public-endpoints.yml:26-27`.
 - Lapse check: `CJ/service/processor/CustomerEventR15Processor.java:50-91`; `CJ/service/impl/RouterPickupService.java:76-180`.
-- Computed statuses: `CJ/service/impl/CoreCustomerService.java:72-480,2107-2290`; `CJ/service/impl/PlanService.java:426-480`; `CJ/service/impl/CustomerStateService.java:89-247`; grace days `CJ/util/Constants.java:24`.
+- Computed statuses: `CJ/service/impl/CoreCustomerService.java:72-480,2107-2290`; `CJ/service/impl/PlanService.java:426-480`; `CJ/service/impl/CustomerStateService.java:89-247`; grace period days `CJ/util/Constants.java:24-25`.
 - Session service only at start: `CJ/service/impl/UserService.java:318-323`.
 
 ### steps/06-isp-renewal-task.md
 - Sweeps: `RV/application/impl/RechargeSweepServiceImpl.java:47-138`; scheduler commented `RV/infrastructure/config/RechargeSweepScheduler.java:1-22`; public `OS/csp-rv-service/src/main/resources/public-endpoints.yml:26-30`; gateway `GW/java/in/wiom/gateway/recharge/controller/RechargeConfirmController.java:55-71`.
-- Attention framework name mismatch: `csp-attention-framework-service/registry.py:11-12`; seeds `csp-attention-framework-service/alembic/versions/c4e5f6a7b8c9_seed_attention_event_types.py:26-38`, `b2c4d6e8f0a1_seed_customer_recharge_confirmed_event_type.py:26-38`; banner threshold `csp-attention-framework-service/config.py:69`.
+- UAF name mismatch: `csp-attention-framework-service/registry.py:11-12`; seeds `csp-attention-framework-service/alembic/versions/c4e5f6a7b8c9_seed_attention_event_types.py:26-38`, `b2c4d6e8f0a1_seed_customer_recharge_confirmed_event_type.py:26-38`; banner threshold `csp-attention-framework-service/config.py:69`.
 - Gateway task routes public: `GW/resources/public-endpoints.yml:80-83`; controllers `GW/java/in/wiom/gateway/recharge/controller/CandidatesController.java`, `CandidatesV2Controller.java`; TAS V2 query `TASR/application/impl/TasCandidateQueryV2ServiceImpl.java:101-213`; internal token default `OS/csp-tas-service/src/main/resources/application.yml:850-851`.
 
 ### steps/07-csp-isp-renewal.md
@@ -223,7 +223,7 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 | 08 | IEP:840-900 |
 | 09 | `PermissionAspect.java:38-91`; `RV/api/RechargeWebhookController.java:70-127`; `CRV/api/CustomerRechargeWebhookController.java:37-41` |
 | 10 | `RV/infrastructure/config/RechargeSweepScheduler.java:1-22` |
-| 11 | `CRV/application/impl/ExpiryPollServiceImpl.java:41-97`; IEP:660-665; `CaeoParameters.java:21` |
+| 11 | `CRV/application/impl/ExpiryPollServiceImpl.java:41-97`; IEP:660-665; `CaeoParameters.java:21`; code default `OS/csp-customer-access-service/src/main/resources/application.yml:113` (`${GRACE_WINDOW:86400}`) |
 | 12 | IEP:461-463,83-109 |
 | 13 | `CRV/domain/service/CustomerRechargeGuards.java:94-103` |
 | 14 | `RA/verification/api/VerificationTimeoutController.java:25-58`; `VerificationOrchestratorService.java:165-167`; `wiom-hub/src/api/verificationReview.ts:154-197` |
@@ -238,10 +238,10 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 | 23 | `TASR/application/impl/InboundEventProcessingServiceImpl.java:410-450` |
 | 24 | `TasCandidateQueryV2ServiceImpl.java:181-213`; `CompensationEventProcessingServiceImpl.java:99-111` |
 | 25 | `RechargeValidationServiceImpl.java:164-173` |
-| 26 | `TASR/application/impl/InboundEventProcessingServiceImpl.java:224-226`; `application-prod.yml:40` |
+| 26 | `TASR/application/impl/InboundEventProcessingServiceImpl.java:224-226` |
 | 27 | `csp-attention-framework-service/registry.py:11-12` |
 | 28 | `BillSummaryViewModel.kt:284,469-485`; `RenewalPaymentViewModel.kt:114-120`; `BookingRepository.kt:1053-1062`; `RenewalQrPaymentScreen.kt:81-84` |
-| 29 | `CJ/service/impl/CustomerServiceV2.java:1023-1046,1121-1131` |
+| 29 | `CJ/service/impl/CustomerServiceV2.java:1002-1047` (no plan → grace :1022-1026; error → grace :1044-1047; grace end computed :1036-1038), `:1096-1102` (pickup days, else `Constants.java:25`, 15), `:1116-1145` (grace end never compared; plan-window order values :76-80); app reader `CustomerApp-KOTLIN/.../ChatViewModel.kt:705-712` |
 | 30 | `OS/csp-tas-service/src/main/resources/application.yml` (offsets); `RechargeValidationServiceImpl.java:105` |
 | 31 | `BillSummaryViewModel.kt:388-393`; `CouponsScreen.kt:128-135`; `FreeTrialViewModel.kt:58-70` |
 | 32 | `ExpiryJob.java:21`; `RecoveryJob.java:40` |
@@ -268,7 +268,7 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 - Settled CSP throws (ISS-53): `CompensationEventProcessingServiceImpl.java:91-94`; `COMP/domain/service/CompensationGuards.java:20-23`.
 - Suppression and allocation cache never fed (ISS-49): `TASR/application/impl/InboundEventProcessingServiceImpl.java:89-95,340-396`; `OS/csp-tas-service/src/main/resources/application.yml:224-275` (registered, install handlers) vs :738-768 (unregistered); `OS/csp-tas-service/src/main/java/io/wiom/csp/tas/install/api/InboundEventController.java:115-128`; `TASR/api/InboundEventController.java:70-90`.
 - Expiry acts only on enabled records (ISS-50): IEP:630-643.
-- First plan before the Handshake: `OS/csp-tas-service/src/main/java/io/wiom/csp/tas/install/domain/model/InstallStepName.java:6-13`; `BookingInstallationEventBridge.java:414-453`; `BS/service/impl/CreateAccountService.java:61-63,164-196`; `QueueConsumerService.java:132-139`; `CRV/domain/service/CustomerRechargeGuards.java:94-103`; IEP:461-463.
+- First plan before the task completion handshake: `OS/csp-tas-service/src/main/java/io/wiom/csp/tas/install/domain/model/InstallStepName.java:6-13`; `BookingInstallationEventBridge.java:414-453`; `BS/service/impl/CreateAccountService.java:61-63,164-196`; `QueueConsumerService.java:132-139`; `CRV/domain/service/CustomerRechargeGuards.java:94-103`; IEP:461-463.
 - Claim window fixed at creation, past windows re-paused (ISS-51): `TASR/application/impl/InboundEventProcessingServiceImpl.java:160-173`; `RV/application/impl/RechargeValidationServiceImpl.java:49-55,80-85`; `RV/infrastructure/persistence/RechargeGateRepository.java:30-37`; CLI:552-560,614-660.
 - Gateway sweep and poll triggers open: `GW/java/in/wiom/gateway/recharge/controller/RechargeConfirmController.java:55-71`; `CrvPaymentConfirmedController.java:29-33`; `GW/java/in/wiom/gateway/infra/security/UserAuthContextWebFilter.java` (filter: no bearer header passes); `GW/resources/application.yml:305-330`.
 - Install card amount: `RA/verification/application/VerificationPayoutService.java:31-50`; first window start `RV/application/impl/RechargeValidationServiceImpl.java:192-198`.
@@ -316,7 +316,7 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 
 ## Cross-folder pass (2026-10-09)
 
-- Recharge closes legacy records in the tickets service (the legacy system), pickups as retained: `CJ/service/impl/TaskExecutionService.java:521-535`; `tickets-service-net/i2e1-tickets/Tickets/StartUpClass/BootsStrapServices.cs:255-287`.
+- Recharge closes legacy records in the legacy tickets service, pickups as retained: `CJ/service/impl/TaskExecutionService.java:521-535`; `tickets-service-net/i2e1-tickets/Tickets/StartUpClass/BootsStrapServices.cs:255-287`.
 - Bulk route on CLOSED: IEP:813-890.
 - Paused rescue opens reactive obligation: IEP:369-409.
 
@@ -363,7 +363,7 @@ below were opened by the author unless marked "(notes)".
 - No role reference in the ISP renewal features: search of `wiom-csp-app/feature/recharge` and `feature/recharge-automation` for role names (none).
 - Wallet: drawer `wiom-csp-app/core/common/src/main/java/com/wiom/csp/core/common/composables/WiomDrawer.kt:92` (opened); install card link `wiom-csp-app/app/src/main/java/com/wiom/csp/navigation/AppNavGraph.kt:499-503` (opened); recharge filter excludes install references `csp-os-yaml/services/csp-payment-settlement-service/.../WalletLedgerQueryServiceImpl.java:202-218` (notes E); chip copy `wiom-csp-app/app/src/main/assets/assurance_strip_labels_v1.0_hi_en.json:628`.
 - Wiom Hub CSP pending tab status: `csp-tas-service/.../recharge/application/impl/TasCandidateQueryV2ServiceImpl.java:136-177` (CLAIMED or DISBURSED).
-- Orphans: `RechargeAutomationProgressScreen` has no caller (search); CSP app S15 pass-through `wiom-csp-app/feature/installation/.../navigation/InstallationNavGraph.kt:367-371` (notes D); Technician's app PayG brief `Technician-App/feature/installation/.../ui/screens/PaygSystemInfoScreen.kt:58-70,160-170`, route `.../navigation/InstallationNavGraph.kt:202-211` (opened).
+- Orphans: `RechargeAutomationProgressScreen` has no caller (search); CSP app S15 pass-through `wiom-csp-app/feature/installation/.../navigation/InstallationNavGraph.kt:367-371` (notes D); Technician App PayG brief `Technician-App/feature/installation/.../ui/screens/PaygSystemInfoScreen.kt:58-70,160-170`, route `.../navigation/InstallationNavGraph.kt:202-211` (opened).
 
 ### Booking seam
 - First plan request for grouped bookings names the booking payment, nothing paid: `booking-service-java/src/main/java/com/wiom/service/impl/CreatePlanService.java:186-200,309-332` (opened).
@@ -377,7 +377,7 @@ below were opened by the author unless marked "(notes)".
 - Refund keeps days (ISS-44): `customer-java/.../service/impl/PlanRefundService.java:338-393,908-933`; no refund-started handler `customer-java/.../service/handler/CustomerSqsHandler.java:56-142` (checker; consistent with notes F4).
 - Migration: `csp-tas-service/.../customer_migration/application/impl/CustomerMigrationServiceImpl.java:206-301`; receivers `csp-connection-lifecycle-service/.../api/ConnectionMigrationController.java:24-26`, `csp-customer-access-service/.../api/CustomerAccessMigrationController.java:14-18`; bulk window import referenced only in `csp-rv-service/.../api/RechargeWebhookController.java` (search).
 - Dominance read at seed: `csp-rv-service/.../application/impl/RechargeValidationServiceImpl.java:177-198`.
-- Photo reading: `csp-recharge-automation-service/.../verification/domain/enums/AiReadStatus.java`; writers `.../application/VerificationReviewService.java:562-596,622-669`; `.../application/AiReadOrchestrator.java:58-110`; switch `application.yml:118-119`, `application-prod.yml:37`; migration `V10__add_ai_read_columns.sql`.
+- Photo reading: `csp-recharge-automation-service/.../verification/domain/enums/AiReadStatus.java`; writers `.../application/VerificationReviewService.java:562-596,622-669`; `.../application/AiReadOrchestrator.java:58-110`; switch `application.yml:118-119`; migration `V10__add_ai_read_columns.sql`.
 
 ## Cross-folder fix pass (2026-10-10)
 
@@ -397,3 +397,7 @@ below were opened by the author unless marked "(notes)".
 - Restore notice: `csp-gateway-service/.../restore/service/IssueTypeLabels.java:29-41`, `RestoreFacadeService.java:180-186`; CSP app `core/model/.../TaskDetail.kt:117-119`, `RestoreDrilldownContent.kt:244-258`, label `notice.plan_inactive`; no such field in `Technician-App` (search).
 - Low balance by family: `csp-recharge-automation-service/.../executor/weebo/v1/WeeboV1RenewalExecutor.java:134-147,282-292`; app mapping by sub-status `RechargeAutomationInProgressScreen.kt:186-195`.
 - Refund reasons and dates: `wiom-hub/src/containers/cx-module/refund-requests/helper.ts:1-9`; `customer-java/.../PlanRefundService.java:296-305,653-682`; `RefundRequestDetail.tsx:227-228`.
+
+## Rulings pass (2026-10-14)
+- Production configuration removed (TEMPLATE rule (4)); code defaults cited instead: base payout rate has no code default `OS/csp-compensation-service/src/main/resources/application.yml:159` (`${BASE_PAYOUT_RATE_PAISE}`); dispatcher token empty by default `OS/csp-recharge-automation-service/src/main/resources/application.yml:117`.
+- Q4, first plan with no group: `booking-service-java/src/main/java/com/wiom/service/impl/CreatePlanService.java:212` (message sent after activation), `:276-300` (`FREE_PLAN_DAYS` for no group); `booking-service-java/src/main/java/com/wiom/domain/enums/BookingGroupName.java:14-22,83-91,191-199` (null group: not grouped, no plan activation); polygon plan `customer-java/src/main/java/com/wiom/service/impl/InternetActivationService.java:172-197`. The app read always sends a group (compiled default J5N, `CustomerApp-KOTLIN/core/data/src/main/java/com/wiom/core/data/ab/Experiments.kt:363`): `CustomerApp-KOTLIN/feature/booking/src/main/java/com/wiom/feature/booking/viewmodel/BookingViewModel.kt:503-514`.

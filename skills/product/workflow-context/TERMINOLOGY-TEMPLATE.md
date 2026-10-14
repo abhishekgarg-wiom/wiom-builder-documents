@@ -15,7 +15,7 @@ the code identifier behind it.
 - Anything that needs more than one line. It belongs in the core or a step.
 
 **Owner-ruled terms:** give each term the owner has ruled on for this workflow its row in §1–3, with "never for: …"
-in the Meaning where it is easy to misuse (extra internet days, never for service-failure compensation). Check every
+in the Meaning where it is easy to misuse (grace period, never for the access cut-off delay). Check every
 use before you reply.
 
 The author writes it with the folder and keeps it in step: a word the folder uses that isn't in a global file

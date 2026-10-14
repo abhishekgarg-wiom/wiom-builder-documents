@@ -26,7 +26,7 @@ Workflow step 5 of 8 · Status: DRAFT · As of: 2026-10-07
   IDLE in [02-lifecycles.md](../02-lifecycles.md#netbox).
 - **Who owns the truth here:** Connection Lifecycle OS owns the connection and its stored reason. Customer Access
   Entitlement OS owns the rescue intent. The Renewal Validator owns the ISP renewal window. Asset Custody OS owns
-  custody and binding. TAS owns the task. The customer profile service owns the order. The legacy system owns the
+  custody and binding. TAS owns the task. The customer profile service owns the order. The legacy tickets service owns the
   legacy pickup record.
 
 ## 2. Flow
@@ -39,7 +39,7 @@ sequenceDiagram
   participant CA as customer app
   participant CB as customer backend
   participant CPS as customer profile service
-  participant LEG as legacy system
+  participant LEG as legacy tickets service
   participant BR as bridge service
   participant CRV as Customer Recharge Validator
   participant CAEO as Customer Access Entitlement OS
@@ -138,7 +138,7 @@ Actions:
 1. **The customer** takes Customer app: recharge ([01-actions.md](../01-actions.md#customer)).
 2. **The customer backend** creates the plan and makes Customer security deposit order: CREATED, PROCESSING,
    FAILED, SUCCESSFUL, ROUTER_PICKED_BUT_NO_UPI → CLOSED.
-3. **The customer backend** asks the legacy system to close the open legacy pickup record, and any
+3. **The customer backend** asks the legacy tickets service to close the open legacy pickup record, and any
    cash-collection record, of the recharged connection's NAS ID (Legacy pickup record: OPEN → CLOSED, resolution
    retained). Records on the account's other connections stay open.
 4. **The bridge service** passes the recharge to Customer Recharge Validator, which picks the customer's newest
@@ -218,7 +218,7 @@ Business branches:
 | Staff cancel reason | customer request only; code | Engineering | Which starts a cancel can reverse |
 | Recharge close keys | order by customer account, legacy record by the recharged NAS ID; code | Engineering | Which records a recharge on another connection leaves open |
 | Plan check on cancel | plan end in the future; a lookup error counts as ended; code | Engineering | Who can call off a pickup by cancelling |
-| Install-form custody states | CSP app five states, Technician's app two; app code | Engineering, by app release | Who can redeploy a Netbox under recovery |
+| Install-form custody states | CSP app five states, Technician App two; app code | Engineering, by app release | Who can redeploy a Netbox under recovery |
 | Write-off reversal | Asset Custody OS requests it on rescue, not on bind; code | Engineering | No money moves, since Payment Settlement OS holds no due for a write-off |
 
 ## 5. Upstream, downstream and interfaces

@@ -4,7 +4,8 @@ Workflow step 5 of 7 · Status: DRAFT · As of: 2026-10-09
 
 ## 1. Boundary
 
-**Entry.** Install task: ARRIVED_AT_SITE; Booking status: INSTALLATION_ROHIT_ARRIVED ([step 4](04-technician-and-arrival.md)).
+* *Entry.** Install task: ARRIVED_AT_SITE; Booking status: INSTALLATION_ROHIT_ARRIVED ([step
+  4](04-technician-and-arrival.md)).
 
 | Exit | Install task (TAS) | Install deposit (TAS) | Booking status | Booking payment status | Next |
 |---|---|---|---|---|---|
@@ -24,7 +25,7 @@ the first plan once created.
 ```mermaid
 sequenceDiagram
     participant TECH as Technician
-    participant TAPP as Technician's app
+    participant TAPP as Technician App
     participant TAS
     participant CU as Customer
     participant CAPP as Customer app
@@ -32,7 +33,7 @@ sequenceDiagram
     participant BS as Booking service
     participant ACO as Asset Custody OS
     participant CB as Customer backend
-    TECH->>TAPP: Technician's app: take the selfie, then capture Aadhaar
+    TECH->>TAPP: Technician App: take the selfie, then capture Aadhaar
     TAS->>TAS: Install task: ARRIVED_AT_SITE → INSTALLATION_IN_PROGRESS_PRE_FEE → FEE_COLLECTION_PENDING
     TAS->>TAS: Install deposit: NOT_APPLICABLE → PENDING
     CU->>CAPP: Customer app: pay the deposit or installation payment
@@ -44,18 +45,18 @@ sequenceDiagram
     Note over TAPP: the payment page asks TAS every 10 seconds until paid
     BS->>CAPP: naming ask, if the Wi-Fi has no name yet
     CU->>CAPP: Customer app: name the Wi-Fi and set the password
-    TECH->>TAPP: Technician's app: choose how the ISP account is made
-    TECH->>TAPP: Technician's app: set up and bind the Netbox
+    TECH->>TAPP: Technician App: choose how the ISP account is made
+    TECH->>TAPP: Technician App: set up and bind the Netbox
     TAS->>ACO: Netbox bound to the connection (no custody state moves)
-    TECH->>TAPP: Technician's app: take Netbox photos, then run the speed test
+    TECH->>TAPP: Technician App: take Netbox photos, then run the speed test
     TAS->>TAS: Install task: INSTALLATION_IN_PROGRESS_POST_FEE → AWAITING_CUSTOMER_OTP
     TAS->>BS: create account
     BS->>BS: Booking status: INSTALLATION_ROHIT_ARRIVED → DEVICE_ALLOTED
     BS->>CB: activate the first plan, no charge
     BS->>BS: Booking status: DEVICE_ALLOTED → NETBOX_CONFIGURED
     BS->>CAPP: Netbox ready message; name and password pushed towards the Netbox
-    Note over BS: live groups: the 24-hour Handshake auto-verify starts here (step 6)
-    TECH->>CU: Technician's app: show the recharge information
+    Note over BS: live groups: the 24-hour happy code auto-verify starts here (step 6)
+    TECH->>CU: Technician App: show the recharge information
 ```
 
 Actions:
@@ -72,14 +73,14 @@ Actions:
 5. At the speed test TAS asks the booking service to create the account. The booking service moves Booking status:
    INSTALLATION_ROHIT_ARRIVED → DEVICE_ALLOTED, asks the customer backend for the first plan and moves DEVICE_ALLOTED →
    NETBOX_CONFIGURED. The first plan is the hand-off to `recharge-to-isp-renewal`.
-6. The Technician's app plays the recharge-information page → [step 6](06-handshake-and-completion.md).
+6. The Technician App plays the recharge-information page → [step 6](06-handshake-and-completion.md).
 
 Business branches, by booking group (the groups are defined in `booking-fee-to-address`):
-- **Deposit group, legacy standard bookings, group G**: pay the customer security deposit on install day. The naming
+- **Group I3, legacy standard bookings, group G**: pay the customer security deposit on install day. The naming
   ask follows the deposit.
-- **Pay-at-install groups**: pay their first plan as an installation payment (the bill reads as a recharge). The
+- **The J4 and J5 groups**: pay their first plan as an installation payment (the bill reads as a recharge). The
   booking service refuses to create the account until that payment lands. The naming ask follows the payment.
-- **Plan-at-booking group**: nothing to pay. TAS stamped Install deposit: NOT_APPLICABLE → PAID when it made the task,
+- **Group J3**: nothing to pay. TAS stamped Install deposit: NOT_APPLICABLE → PAID when it made the task,
   and the booking service marks Booking payment status received at arrival with no money. The identity step goes
   straight on to INSTALLATION_IN_PROGRESS_POST_FEE and both apps skip the payment pages. The naming ask came at arrival.
 - **Group H**: pays deposit and first plan together.
@@ -87,8 +88,8 @@ Business branches, by booking group (the groups are defined in `booking-fee-to-a
   the Technician's payment page waits on a paid customer. A payment after the CSP's first act but before the identity
   step is kept and the payment page is skipped.
 - **The customer has not named the Wi-Fi** (or, for the live groups, not set its password). The CSP app holds the
-  setup at the payment page and repeats the naming ask; the Technician's app does not. At the rating, a still-unnamed live booking gets the naming ask instead of the
-  Handshake code ([step 6](06-handshake-and-completion.md)).
+  setup at the payment page and repeats the naming ask; the Technician App does not. At the rating, a still-unnamed
+  live booking gets the naming ask instead of the happy code ([step 6](06-handshake-and-completion.md)).
 - **The customer does not pay.** The CSP can still report it cannot be done until the payment lands
   ([step 7](07-failure-and-cancellation.md)); otherwise the install deadline cancels the task, because the
   connection-info step cannot come before payment.
@@ -102,17 +103,25 @@ Business branches, by booking group (the groups are defined in `booking-fee-to-a
   through the legacy payment service. The booking service stores what was paid as the deposit amount. At account
   creation it is copied to the customer backend's customer record, where `netbox-recovery`'s refund order later reads
   it.
-- **What each person sees about money.** The customer: the bill's amounts from the phone. The Technician: a fixed
-  ₹300 on the pay-as-you-go and payment pages; the task's deposit amount (₹300 when the booking had none) and a
-  extra-internet-days count of 14 or 2 after the identity step. The CSP: no amount. Nobody sees the booking's recorded amount.
+- **What each person sees about money.** The customer: the bill's amounts from the phone. The Technician: a fixed ₹300
+  on the pay-as-you-go and payment pages; the task's deposit amount (₹300 when the booking had none) and an
+  extra-internet-days count of 14 or 2 after the identity step. The CSP: no amount. Nobody sees the booking's recorded
+  amount.
 - **No payment, no setup.** TAS refuses the ISP account step until Install deposit reads PAID. Failure reports follow
   the task state, not the deposit: TAS accepts them up to FEE_COLLECTION_PENDING and refuses them from
   INSTALLATION_IN_PROGRESS_POST_FEE on.
 - **Account creation needs the install-day payment recorded**; the move to DEVICE_ALLOTED needs Booking payment status
   to read INSTALLATION_PAYMENT_RECEIVED exactly.
 - **The first plan** is activated at no charge with the plan on the booking (the money, where any, was paid at booking
-  or on install day). Its recharge confirmation reaches Customer Access Entitlement OS before the access record exists
+  or on install day). For group I3 (and the older I and I1) it is free: the Acquisition Offer, an entitlement
+  extension given as extra internet days. For a booking with no group the booking service names no plan, the customer
+  backend picks the first plan at activation, and the messages after install quote its days; nothing in the code read
+  commits those days at booking. Its recharge confirmation reaches Customer Access Entitlement OS before the access record exists
   and is dropped (ISS-RECHARGE-12, [step 6](06-handshake-and-completion.md)).
+- **Plan validity starts at the activation call, not on first ping.** The intent is that plan validity starts on
+  first ping (Operational Terminology). The customer backend starts the first plan when the booking service's
+  activation call runs at the speed test, before the task completion handshake and whatever the Netbox's ping, so
+  the plan's days start running before the install completes.
 - **Wi-Fi credentials** reach the Netbox only by a push the booking service sends when the password is saved after
   account creation, and again at first-plan activation; no push is acknowledged, and "Netbox ready" goes out before
   the activation push.
@@ -123,21 +132,21 @@ Business branches, by booking group (the groups are defined in `booking-fee-to-a
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | Deposit amount per location | polygon deposit config, read at booking | Engineering (no Wiom Hub screen) | What the customer pays on install day |
-| Which groups pay what on install day | booking group rules (code); TAS's no-deposit set is only the plan-at-booking group | Product and engineering | Deposit, installation payment, or nothing |
+| Which groups pay what on install day | booking group rules (code); TAS's no-deposit set is only group J3 | Product and engineering | Deposit, installation payment, or nothing |
 | Payment before setup | TAS step rule | Engineering | Whether a Technician can set up an unpaid home |
 | Wi-Fi name before setup | CSP app gate on the booking's Wi-Fi ready flag | App release | Whether the CSP can set up before the customer names the Wi-Fi |
-| Extra-internet-days count shown | CSP gateway constant: 14 for the older deposit groups, 2 otherwise | Engineering | What the customer is told about when to recharge |
+| Extra-internet-days count shown | CSP gateway constant: 14 for groups I and I1, 2 otherwise | Engineering | What the customer is told about when to recharge |
 | Optical-power range that blocks setup | −25 to −8 dBm, in both apps; TAS only records it | App release | Whether a Technician can finish on a weak line |
-| Recharge-information and ISP renewal audio pages | shown in the Technician's app; removed in code in the CSP app | App release | Whether the customer is taught to recharge at install |
+| Recharge-information and ISP renewal audio pages | shown in the Technician App; removed in code in the CSP app | App release | Whether the customer is taught to recharge at install |
 
 ## 5. Upstream, downstream and interfaces
 
 - **Feeds it:** step 4's arrival; the booking's group; the CSP's Netbox stock (`netbox-stock-order`).
 - **Why it exists:** setup, money and the first plan must all be in before the customer confirms.
 - **Depends on it:** step 6; `recharge-to-isp-renewal` (the first plan); `netbox-recovery` (the deposit amount and the
-  bound Netbox); the install payout (step 6).
-- **Systems touched:** Technician's app, CSP app, customer app, legacy payment service, booking service, TAS, Asset
-  Custody OS, customer backend, message orchestrator, the Netbox-side remote service (outside the snapshot).
+  bound Netbox); the Installation ISP Renewal Payout (step 6).
+- **Systems touched:** Technician App, CSP app, customer app, legacy payment service, booking service, TAS, Asset
+  Custody OS, customer backend, message orchestrator, the Netbox remote service (outside the snapshot).
 - **Other workflows:** `install-execution-wizard`, `install-security-fee-payment`.
 
 ## 6. Design hazards

@@ -9,7 +9,7 @@ Workflow step 3 of 8 · Status: DRAFT · As of: 2026-10-09
 - **What feeds it:** a mandate set up by an older client or another caller (the current app cannot set one up).
 - **Exit, debited:** a new plan queued from the current end, as in [step 2](02-customer-recharge.md), and *recharge
   paid* to the CSP platform.
-- **Exit, failed:** up to three attempts a day apart; then the lapse chain of [step 5](05-expiry-grace-lapse.md).
+- **Exit, failed:** up to three attempts a day apart; then the lapse chain of [step 5](05-expiry-grace-period-lapse.md).
 - **Exit, stopped:** Autopay mandate: ACTIVE → REVOKED or EXPIRED; the next cycle is manual.
 - **Who owns the truth here:** the payment gateway owns the mandate; the customer backend owns its copy, the debit
   schedule and the plan.
@@ -102,9 +102,9 @@ Business branches:
 
 - **Fed by:** a mandate made outside the current app; [step 2](02-customer-recharge.md) (a payment with the opt-in).
 - **Why it exists** (`inferred`): to keep monthly customers from lapsing.
-- **Feeds:** [step 4](04-recharge-validated.md) through *recharge paid*; [step 5](05-expiry-grace-lapse.md) on failure.
+- **Feeds:** [step 4](04-recharge-validated.md) through *recharge paid*; [step 5](05-expiry-grace-period-lapse.md) on failure.
 - **Other workflows:** netbox-recovery revokes the mandate when the Netbox is collected; a daily job (on by code
-  default; prod UNKNOWN) moves every customer whose mandate is expired or revoked, and none active, to the PayG plan
+  default) moves every customer whose mandate is expired or revoked, and none active, to the PayG plan
   setting on their Netbox, telling the customer nothing; so a gateway revoke silently turns the customer into a PayG
   customer.
 - **Precedents:** the manual recharge path of [step 2](02-customer-recharge.md) does the side effects this path skips.
@@ -119,4 +119,3 @@ Business branches:
 
 - Who still sets up mandates, and how many customers have one (mandate data).
 - What source text the payment service puts on autopay debits, and whether it also sends *payment captured* for them.
-- Whether the daily PayG migration job for expired autopay customers is on in prod (it is on by code default).

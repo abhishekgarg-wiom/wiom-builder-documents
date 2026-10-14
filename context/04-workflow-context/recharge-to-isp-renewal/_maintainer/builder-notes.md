@@ -6,16 +6,16 @@ implementation stage. Code locations are in `sources.md`.
 ## Wiring and routing
 
 - The customer app hands the legacy payment service a queue address for the captured payment (`customer.fifo` in one
-  region); the customer backend's listener default is a different queue name and region, with the prod value in a
-  secrets store. A second intake on the message topic (`customer.payment.renewal`) is also live in prod config. Which
-  carries prod traffic is UNKNOWN (core §9).
+  region); the customer backend's listener code default is a different queue name and region. The customer backend
+  also has a second intake on the message topic (`customer.payment.renewal`). Which queue and topic the legacy payment
+  service sends to is UNKNOWN (core §9).
 - The bridge service's queue is named for ISP renewals (`isp.renewal.request.queue`) but carries customer recharges.
 - The payments service in the snapshot defines a `renewal-payment` intent that no caller uses; customer recharges
   still go through the legacy payment service.
 - TAS registers its ISP renewal subscriptions under two prefixes; only the top-level registry block is registered at
   start-up. The routing registry stores one row per service and event type, so the second block could not coexist
   anyway.
-- The attention framework subscribes to `SupplyRechargeNeeded` and `CustomerRechargeConfirmed` (PascalCase); the
+- The Unified Attention Framework (UAF) subscribes to `SupplyRechargeNeeded` and `CustomerRechargeConfirmed` (PascalCase); the
   producers emit upper-snake names, so nothing arrives. Its seeded bell items would open `/earnings/recharge`.
 - The CSP gateway serves the older ISP renewal path (`/es-recharge/**`) as public ("authorization deferred"); the
   newer `/v2/es-recharge/**` and `/api/es-recharge/**` paths pass through the gateway's token parse only. Every gateway
@@ -60,9 +60,10 @@ implementation stage. Code locations are in `sources.md`.
   earnings credited once resolved; nothing retries.
 - Automation errors: insufficient wallet balance, customer not found, subscriber inactive, plan selection required,
   system issue, unknown. Low balance sheet: "{count} customer recharges are stuck on this ISP".
-- Install proof copy: "₹{amount} ready to claim", "Add photo of 3-month ISP renewal" (dominance) or "1-month"
-  (standard), "Proof is being verified · Result within 48 hours", fault reasons with detail (unreadable photo, field
-  missing, wrong page, wrong connection, duration short, already claimed), "₹{amount} has been added to your wallet".
+- Installation ISP renewal proof copy: "₹{amount} ready to claim", "Add photo of 3-month ISP renewal" (dominance) or
+  "1-month" (standard), "Proof is being verified · Result within 48 hours", fault reasons with detail (unreadable photo,
+  field missing, wrong page, wrong connection, duration short, already claimed), "₹{amount} has been added to your
+  wallet".
 - Display enums `RechargeStatus`, `RechargeUiState`, `RechargeDialogState`, `RechargeProgressState` are display only.
 - `ReleaseCommissionResult.isSuccess` is always true; any 200 shows success.
 - The app polls TAS 24 times at 5-second intervals after an automation run.
@@ -91,7 +92,7 @@ implementation stage. Code locations are in `sources.md`.
 - Booking writes `NETBOX_CONFIGURED` after the first plan; proactive recharge-nudge scheduling there is removed in code.
 - The customer backend's computed status thresholds: wallet policy (paid until 2 days before the latest end, overdue
   with interest from about day 6, disconnected about day 22); active-plan view (due within 10 days before, overdue to
-  day 6, overdue with interest to day 21); customer state (15 pickup grace days).
+  day 6, overdue with interest to day 21); customer state (a 15-day grace period).
 - Customer backend config commits default credentials (booking service key, CSP lifecycle token, a third-party token,
   an analytics passcode); see ISS-RECHARGE-33.
 
@@ -116,19 +117,17 @@ implementation stage. Code locations are in `sources.md`.
 
 ## Least-sure facts
 
-- Whether the Renewal Validator's window sweeps and the expiry poll have an outside caller in prod (nothing in the
-  snapshot; both are reachable through public routes).
-- The prod values of the grace window, install verification switch, base payout rate and automatic approval.
 - Whether a stored Customer status overwrite from any value is intended as a transition (the writer overwrites
   whatever is there; the "next cycle" rows in the lifecycle are inferred from that).
-- Whether the install's first ISP renewal payout is an ISP renewal payout or a separate install payout (owner question).
+- Answered (owner, 2026-10-13): the install's first ISP renewal payout is the Installation ISP Renewal Payout, a kind of
+  ISP renewal payout. Compensation OS credits it at the pilot rate or its base rate (earnings).
 - The late-claim re-pause chain (ISS-RECHARGE-51) is inferred from the code paths and needs the sweeps to run.
 
 ## Revise pass (2026-10-09 scope, written 2026-10-10)
 
-- **Scope:** the install verification's money and the install payout's release are earnings' (no folder); this
-  folder keeps the proof and its review by the Wiom Ops team, because the first ISP renewal window waits on it. The
-  Install verification lifecycle stays because the first window depends on its outcome.
+- **Scope:** the install verification's money and the Installation ISP Renewal Payout's release are earnings' (no
+  folder); this folder keeps the proof and its review by the Wiom Ops team, because the first ISP renewal window waits
+  on it. The Install verification lifecycle stays because the first window depends on its outcome.
 - **Customer app payment screens:** the kit screen is only a spinner; a 30-second safety net clears the kit payload;
   scan-to-pay offers a WhatsApp share to a friend ("I'll return the amount to you later via cash or UPI"); the
   WhatsApp waiting screen checks once per tap. The success screen's date is the phone's.

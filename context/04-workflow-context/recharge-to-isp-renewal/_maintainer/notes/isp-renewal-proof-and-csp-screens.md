@@ -79,7 +79,7 @@ All paths below are relative to that root. `RA` = `csp-os-yaml/services/csp-rech
 - Config `timeoutHours` = 48 (`VerificationProperties.java:15`; `application.yml:109`) — not read by any method in the files read.
 - `handleTimeout(verificationId)` `VerificationOrchestratorService.java:173-200`: if still PENDING → RELEASED_UNVERIFIED, releasePath "TIMEOUT", publishes `VerificationStatusUpdated(RELEASED_UNVERIFIED,"TIMEOUT")` and `InstallationSeedRequested` `:186-196`.
 - Its only caller is the `POST /internal/verification/timeout` handler, which is **inside a block comment** — `RA/api/VerificationTimeoutController.java:25-56` ("DISABLED: No longer creating EventBridge timeout timers. All verifications now require explicit human approval - no auto-release." `:26-27`). The class still exists with `@RequestMapping("/internal/verification")` and no active methods `:16-20`.
-- `EventBridgeVerificationScheduler.scheduleTimeout` exists `RA/application/EventBridgeVerificationScheduler.java:32-80` but has **no caller** (grep for `scheduleTimeout` in `src/main/java` finds only the definition). It is injected into the orchestrator (`VerificationOrchestratorService.java:44`) and not called. No `@Scheduled` method in the verification package. Prod sets `VERIFICATION_SCHEDULER_ENABLED: true` (`src/main/resources/application-prod.yml:47`) — only gates `scheduleTimeout`, which nobody calls.
+- `EventBridgeVerificationScheduler.scheduleTimeout` exists `RA/application/EventBridgeVerificationScheduler.java:32-80` but has **no caller** (grep for `scheduleTimeout` in `src/main/java` finds only the definition). It is injected into the orchestrator (`VerificationOrchestratorService.java:44`) and not called. No `@Scheduled` method in the verification package. `VERIFICATION_SCHEDULER_ENABLED` only gates `scheduleTimeout`, which nobody calls.
 - `/internal/verification/timeout` is still listed in `public-endpoints.yml:71-73`; `SchedulerAuthFilter` bearer-checks `/internal/**` (`RA/config/SchedulerAuthFilter.java:21`, `:35-57`).
 - `verification_window_end` on the server: written null at intake (above); read only to copy into responses (`VerificationProofService.java:186`, `VerificationReviewService.java:257`, `:301`, `:403`, `:1066`, `:1279`) and for deadline sorts (`:1209-1210`, `:1301-1302`). No server logic gates on it.
 
@@ -100,7 +100,7 @@ All paths below are relative to that root. `RA` = `csp-os-yaml/services/csp-rech
 
 ---
 
-## B. Server — TAS side of the install proof, and the gateway mapping
+## B. Server — TAS side of the Installation ISP renewal proof, and the gateway mapping
 
 `TAS` = `csp-os-yaml/services/csp-tas-service/src/main`; `GW` = `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway`.
 

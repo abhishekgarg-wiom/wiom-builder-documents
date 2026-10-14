@@ -9,7 +9,7 @@ facts for these screens were already established in `wiom-hub-1.md` and are not 
 ## Rows
 
 ### Interface: Wiom Hub — Offer Engine → Offer Detail dialog (full)
-- **Reached from:** row click in the Welcome Offers list (see `wiom-hub-1.md`); unchanged.
+- **Reached from:** row click in the "Welcome Offers" list (the offer engine's list) (see `wiom-hub-1.md`); unchanged.
 - **Shows, and what decides it:** `getOffer(offerId)` populates the dialog
   (`OfferDetailDialog.tsx:76-95`). Offer Information: Name, Sub Title, Description, Offer Type label,
   Credit Type chip, Offer Window (`fmtDateTime(start_at)`–`fmtDateTime(end_at)`), Created By

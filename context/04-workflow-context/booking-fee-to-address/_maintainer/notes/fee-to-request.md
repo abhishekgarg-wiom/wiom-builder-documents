@@ -69,7 +69,7 @@ E = `CustomerApp-KOTLIN/core/data/src/main/java/com/wiom/core/data/ab/Experiment
 - E:38-133 — `sealed class CostBreakdownFlow(key)`: C, D, E, F, G, H, I, I1, J2, I3, J3, J4N, J4R, J5N, J5R.
 - E:147-148 — `isSduiJourney` = J2, I3, J3, J4N, J4R, J5N, J5R.
 - E:160 — `isZeroSdFlow` = J2, J3, J4N, J4R, J5N, J5R (I3 not zero-SD).
-- E:186 — pay-at-install family predicate = J4N, J4R, J5N, J5R; E:194 `isJ5Family`.
+- E:186 — `isPayAtInstallFunnel` predicate = J4N, J4R, J5N, J5R; E:194 `isJ5Family`.
 - E:217-237 — `fromOrNull` recognises all 15 keys; E:260-261 `from(key) = fromOrNull(key) ?: J5N`.
 - E:349-409 — `Configs.COST_BREAKDOWN_FLOW`: `key = "cost_breakdown_flow"`, E:363 `defaultVariantKey = J5N`, E:364-365 `RemoteConfigSplit(weightsKey = SplitKey.BOOKING_FLOW)`, E:382-406 `allowedVariantKeys` = I3, J3, `J4`, J4N, J4R, `J5`, J5N, J5R; E:407 `deepLinkParam = WIOM_FLOW_PARAM`.
 - E:441-447 — `canonicalBookingFlowKey`: uppercase, apply `RETIRED_ARM_FOLD`, keep only allowed keys.
@@ -105,7 +105,7 @@ E = `CustomerApp-KOTLIN/core/data/src/main/java/com/wiom/core/data/ab/Experiment
 
 ### Booking-service consumers (paths under `booking-service-java/src/main/`)
 - `java/com/wiom/listeners/SqsBookingListener.java:24-28` — `@SqsListener("${app.booking.sqs-queue-name}")` → `queueConsumerService.handleMessage`.
-- `resources/booking-configuration.yml:7` — `sqs-queue-name: "booking.fifo"`; `resources/application.yml:67-69` SQS endpoint `.../booking.fifo`, `enabled: ${SQS_ENABLED:false}`; `resources/application-qa.yml:114`, `resources/application-prod.yml:122` `SQS_ENABLED: true`.
+- `resources/booking-configuration.yml:7` — `sqs-queue-name: "booking.fifo"`; `resources/application.yml:67-69` SQS endpoint `.../booking.fifo`, `enabled: ${SQS_ENABLED:false}` (code default off).
 - `java/com/wiom/listeners/TaskQueueListener.java:12-21` — `microMessageConsumer` (RabbitMQ) also → `handleMessage`; bound `resources/application.yml:141-145` (`booking-installation.events` / `booking-installation.queue`) and `:242-249` routing key `${DEPLOYED_ON}.booking.installation.success`.
 
 ### QueueConsumerService (Q = `booking-service-java/src/main/java/com/wiom/service/impl/QueueConsumerService.java`)
@@ -219,7 +219,7 @@ SC = `booking-service-java/src/main/java/com/wiom/service/impl/SlotConfirmationH
 - A:1200-1288 — `sendConnectionRequestEventForG2`: needs mobile; `resolveOrCreateAccountId` (A:1297-1314, creates home-router account via user registry if missing; null → return); if both rank lists empty and coordinates → Genie `createAndPersist` backfill; `candidateCsps = rankOrderPartners`, `candidateCspsWithRadius` from `rankOrderPartnersRadius`; `serviceAddress(line1 = address, city, postalCode = pincode)` only if address object; event: `eventType CONNECTION_REQUEST`, `sourceOs/sourceSurface = "CUSTOMER_APP"`, `eventVersion "1.5"`, `customerId = accountId`, `planId = paygPlanIdString ("22")`, `bookingFeeConfirmed(false)`, lat, lng; all exceptions caught ("fire-and-forget").
 - `booking-service-java/src/main/java/com/wiom/domain/constants/ApplicationConstants.java:11-14` — `paygPlanIdString = "22"`, `CSP_SOURCE_OS = "CUSTOMER_APP"`, `CSP_SOURCE_SURFACE = "CUSTOMER_APP"`, `CSP_API_EVENT_VERSION = "1.5"`.
 - `booking-service-java/src/main/java/com/wiom/service/impl/CspConnectionService.java:36-52` — `sendConnectionRequest`: Feign call; any exception logged at WARN "booking will continue"; response status/requestId only logged; nothing written back to the booking.
-- `booking-service-java/src/main/java/com/wiom/client/cspconnection/CspConnectionClient.java:15-29` — Feign `POST /events/connection-request`, base `${app.client.config.csp-connection.base-url}`; `booking-service-java/src/main/resources/client-config.yml:48-49` → `${CSP_CONNECTION_SVC_BASE_URL}`; `application-qa.yml:72` `http://csp-connection-lifecycle-service.qa-ecs:8080`, `application-prod.yml:79` `http://csp-connection-lifecycle-service.prod-ecs:8080`.
+- `booking-service-java/src/main/java/com/wiom/client/cspconnection/CspConnectionClient.java:15-29` — Feign `POST /events/connection-request`, base `${app.client.config.csp-connection.base-url}`; `booking-service-java/src/main/resources/client-config.yml:48-49` → `${CSP_CONNECTION_SVC_BASE_URL}`.
 
 ### Receiver (CL = `csp-os-yaml/services/csp-connection-lifecycle-service/src/main/java/io/wiom/csp/connection_lifecycle/`)
 - CL `api/InboundEventController.java:28-46` — `POST /events/connection-request`; `@CheckPermission` commented out ("Re-enable once customer-app sends Authorization header"); returns `ConnectionRequestResponse(connectionId)`.
@@ -231,7 +231,7 @@ SC = `booking-service-java/src/main/java/com/wiom/service/impl/SlotConfirmationH
 - On a 422 the booking-service side only logs (CspConnectionService.java:47-51); `g2TriggeredTime` was already set at A:1164 after the call returned (handleG2TriggerRouting swallows errors), so the latch is set whether or not CL accepted.
 - CL `infrastructure/messaging/EventSender.java:20-26` — `ClConnectionRequested` → outbox (`BEFORE_COMMIT`), partition key per customer.
 - CL `infrastructure/scheduling/ConnectionTimeoutScheduler.java:17-30,46,53-54,79,144` — AFTER_COMMIT listener on `ConnectionStateChanged`; entering REQUESTED schedules EventBridge one-shot `cl-p75` → `/internal/task/process-request-expiry` after `p75RequestExpiry`.
-- CL `infrastructure/config/ConnectionLifecycleParameters.java:24` — default `p75RequestExpiry = 7 days`; `csp-connection-lifecycle-service/src/main/resources/application.yml:165` `p75-request-expiry: ${P75_REQUEST_EXPIRY}` (no default in file; `application-local.yml:43` `P7D`). NOT FOUND: QA/prod value of `P75_REQUEST_EXPIRY` (searched service resources).
+- CL `infrastructure/config/ConnectionLifecycleParameters.java:24` — default `p75RequestExpiry = 7 days`; `csp-connection-lifecycle-service/src/main/resources/application.yml:165` `p75-request-expiry: ${P75_REQUEST_EXPIRY}` (no default in file; `application-local.yml:43` `P7D`).
 - CL `application/impl/SchedulingServiceImpl.java:41-51` — P75 fire: only if still REQUESTED → `REQUEST_EXPIRED`; CL `InboundEventProcessingServiceImpl.java:934-982` REQUESTED → DEACTIVATED (`REQUEST_EXPIRED`), `raiseBookingClosure(CONNECTION_DEACTIVATED_P75)`.
 
 ## 7. Messages the customer gets in this span
@@ -287,7 +287,7 @@ LS = `booking-service-java/src/main/java/com/wiom/service/impl/BookingLifecycleS
 - P `constants/BookingFeeConstants.java` — `DEFAULT_REGION_ID = -1L` (`:17`), `DEFAULT_SOURCE = "default"` (`:19`), `DEFAULT_FEE_VALUE = 10.00` (`:25`), max 1000.00 (`:30`).
 - P `enums/BookingFeeGroupName.java:6-23` — `C, D, E, F, I, I1, I3, J3, J4`; no `J5` value, so `groupName=J5` → `fromString` null → base fee path (`BookingFeeResolutionService.java:397-401`).
 - P `repositories/RegionExperimentFeeRepository.java:30-50` — active rows filtered by `minAppVersion`/`maxAppVersion` (null = unbounded); enforced query ignores group.
-- `polygon/src/main/resources/application.yml:19` `bagra-polygon-id: -1`; `application-qa.yml:15` 14; `application-prod.yml:15` 8.
+- `polygon/src/main/resources/application.yml:19` `bagra-polygon-id: -1` (code default).
 - NOT FOUND: per-region fee rows / category values — DB data, not in repo.
 
 ### Where the app gets the fee

@@ -16,7 +16,7 @@ resolution picked. The CSP's payout and charges move separately: see [step 6](06
   retained releases nothing. No pickup task outcome and no custody state reaches the order.
 - **Who owns the truth:** the customer profile service owns the order, its amounts and the UPI ID. The payments
   service owns the payout. The customer backend owns the customer's state and archival. The Polygon service's
-  config owns the pickup charge and late-fee tiers. The legacy system and Kapture own "picked".
+  config owns the pickup charge and late-fee tiers. The legacy tickets service and Kapture own "picked".
 
 ## 2. Flow
 
@@ -64,7 +64,7 @@ sequenceDiagram
   actor C as Customer
   participant APP as Customer app
   actor CX as Wiom CX team
-  participant LEG as Legacy system
+  participant LEG as Legacy tickets service
   participant CB as Customer backend
   participant CPS as Customer profile service
   participant PAY as Payments service
@@ -153,7 +153,7 @@ Business branches:
 - **Payout:** above ₹0 and at most ₹500 (code constant), sent in one piece. The payments service keys the payout
   on the order: a repeat for the same order pays nothing and replays the stored status; a new order is a new key.
   Its per-customer duplicate checks are removed in code.
-- **Release:** only a close with resolution picked that the legacy system reports to the customer backend releases
+- **Release:** only a close with resolution picked that the legacy tickets service reports to the customer backend releases
   the refund. A close-all message for a connection (sender UNKNOWN) writes resolution picked without that report,
   so it releases nothing.
 - **Result:** failure sends nothing and nothing retries.
@@ -163,7 +163,7 @@ Business branches:
   loses the refund; a closed SUCCESSFUL order lets a later return request open a new order with a new payout key.
 - **No retry by re-release:** a second release of the same order replays the stored payout and pays nothing; a
   retry needs a new order key.
-- **After release:** the customer backend archives the customer 30 minutes later (code default; prod UNKNOWN).
+- **After release:** the customer backend archives the customer 30 minutes later (code default).
 - **Caller checks:** neither the customer profile service nor the customer backend checks who calls. Wiom Hub's
   waiver and UPI ID reminder go straight to the customer profile service; only the screen checks permission, and
   the order records the waiver's reason, not who waived. The customer profile service checks a UPI ID's format
@@ -173,14 +173,14 @@ Business branches:
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| Pickup charge, late-fee tiers | Polygon service config by location; prod UNKNOWN | Polygon service config route (caller UNKNOWN); an edit makes a new config, and an open order keeps its stored config identifier | What is deducted |
+| Pickup charge, late-fee tiers | Polygon service config by location | Polygon service config route (caller UNKNOWN); an edit makes a new config, and an open order keeps its stored config identifier | What is deducted |
 | Late-fee basis and freeze | Days since the order opened; frozen by a UPI ID, a waiver or leaving CREATED (code) | Code release | Which customers can lose money to delay |
 | Payout cap | ₹500, code constant | Code release | Larger refunds refused |
 | Per-customer payout checks | Removed in code | Code release | Whether a second order pays again |
 | Release trigger | Legacy close with resolution picked, reported to the customer backend (code) | Code release | Whether a CSP-platform recovery refunds |
 | Closing on recharge | Any plan activation closes the open order (code) | Code release | Whether recharge forfeits an owed refund, and whether a paid order stays guarded |
 | Detached-Netbox rule | Lookup error = attached; no result = detached (code) | Code release | When the app says the refund is complete |
-| Archival delay | 30 min (code default; prod UNKNOWN) | Config | When archival runs |
+| Archival delay | 30 min (code default) | Config | When archival runs |
 | Late-fee waiver | Once per order, while CREATED or ROUTER_PICKED_BUT_NO_UPI | Wiom Hub user | Late fee to ₹0 |
 
 ## 5. Upstream, downstream and interfaces
@@ -227,12 +227,12 @@ Business branches:
 
 ## 7. Unknowns
 
-- Does anything call the customer backend's picked route? Routing subscriptions and prod logs settle it.
+- Does anything call the customer backend's picked route? No caller is in the code read; its owners and logs
+  settle it.
 - Who sends the legacy task-side "recovered" message and the close-all message, and how often does the Wiom CX team
-  close with resolution picked in Kapture? Legacy system and Kapture data settle it.
+  close with resolution picked in Kapture? Legacy tickets service and Kapture data settle it.
 - Live deposit, pickup charge and tiers; how many refunds fall at ₹0 or below, or above ₹500? Polygon service
   config and order data settle it.
 - Do step-up events land in prod? Customer backend logs settle it.
 - Can an archived customer still add a UPI ID to an order in ROUTER_PICKED_BUT_NO_UPI? Prod behaviour settles it.
-- Does the customer gateway bind the caller to the account? Network policy settles it.
 - How many orders sit in PROCESSING, FAILED or ROUTER_PICKED_BUT_NO_UPI? Order data settles it.

@@ -6,7 +6,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/Technici
 
 ## Rows
 
-### Interface: Technician app — Customer Details (S11, install wizard)
+### Interface: Technician App — Customer Details (S11, install wizard)
 - **Reached from:** Install wizard route `s11` (`InstallationScreen.kt:14`), positioned right before
   `s15` in the fixed `flowOrder` (`InstallationScreen.kt:39-43`). No role gating in this file beyond
   being on the active install task.
@@ -32,7 +32,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/Technici
 - **Failure and status screens; polling:** none on this screen itself.
 - **Ends as:** not design-level: an install wizard step owned by address-to-install
 
-### Interface: Technician app — ISP Recharge Brief (S15, install wizard, "PayG education #2")
+### Interface: Technician App — ISP Recharge Brief (S15, install wizard, "PayG education #2")
 - **Reached from:** Opened as an overlay by the previous row's "Create ISP Account" CTA
   (`CustomerDetailsScreen.kt:279,291-301`); also a standalone wizard route `s15`
   (`InstallationScreen.kt:18`, ordered right after `s11` at `:40-41`). `RouteScreenMapper` names this
@@ -55,9 +55,9 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/Technici
   (`:71-84`); if it throws, `mp` is `null`, the completion listener never fires, `audioComplete`
   stays `false`, and the "Got it" CTA never appears — no explicit error UI, retry, or timeout
   fallback for this case (`:70-88,132-169`).
-- **Ends as:** action: Technician's app: play the ISP renewal brief
+- **Ends as:** action: Technician App: play the ISP renewal brief
 
-### Interface: Technician app — Restore ticket drilldown, Connection-details section (service ticket)
+### Interface: Technician App — Restore ticket drilldown, Connection-details section (service ticket)
 - **Reached from:** Home task-list card tap on a RESTORE/service ticket → route
   `restore_drilldown/{taskId}/{unseenCount}` (`TechnicianNavHost.kt:84,117`); named
   `restore_drilldown` for analytics (`RouteScreenMapper.kt:28,56`). No extra role gating seen beyond
@@ -101,14 +101,14 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/Technici
   than surfacing an error; no retry and no polling for this section specifically.
 - **Ends as:** not design-level: a restore task screen owned by service-task-to-resolution
 
-### Interface: Technician app — PayG brief (install wizard) (added by the author, 2026-10-10)
+### Interface: Technician App — PayG brief (install wizard) (added by the author, 2026-10-10)
 - **Reached from:** the install wizard's PayG step before the payment checklist (`InstallationNavGraph.kt:202-211`).
 - **Shows, and what decides it:** an audio brief and "{N} days of net starting now", N from the install task's free-internet days, 2 if missing; the deposit amount, ₹300 if missing (`PaygSystemInfoScreen.kt:58-70,160-170`).
 - **Actions: button → handler → call:** "Got it" after the audio → the payment checklist.
 - **Defaults and ranges:** 2 days and ₹300 (code defaults).
 - **Messages:** "N days of net starting now" — **states what the system does**; the first plan's length comes from the booking service, not this field.
 - **Failure and status screens; polling:** none.
-- **Ends as:** action: Technician's app: play the PayG brief
+- **Ends as:** action: Technician App: play the PayG brief
 
 ## Not this workflow
 - `IvrFeatureFlag.kt` (`core/network/.../ivr/IvrFeatureFlag.kt` and

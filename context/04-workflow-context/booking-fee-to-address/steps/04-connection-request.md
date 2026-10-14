@@ -4,10 +4,26 @@ Workflow step 4 of 6 · Status: DRAFT · As of: 2026-10-09
 
 ## 1. Boundary
 
-**Entry.** For a slot-first group, the moment the booking holds Booking status: CUSTOMER_SLOT_CONFIRMED (or
+**Entry.** For an I or J group, the moment the booking holds Booking status: CUSTOMER_SLOT_CONFIRMED (or
 CX_CONFIRMED_BUT_SLOT_BREACHED), an address with a street, coordinates, and no earlier request: whichever of the
-payment (step 1), the date pick (step 2) or the address save (step 3) completes the set fires it. For legacy groups,
+payment (step 1), the date pick (step 2) or the address save (step 3) completes the set fires it. For groups C to H,
 the address save with Booking status below G2_TRIGGERED and the payment recorded.
+
+**Booking Confirmed.** A booking is Booking Confirmed when its payment is complete, its install date selected and
+its address entered; it is then sent as the connection request. The code marks that moment here, on both paths: the
+booking service treats sending the request as Booking Confirmed and moves Customer booking state to
+AWAITING_CSP_ACTION. The order of payment, date and address, and whether the date comes before the request, differ
+by booking flow: a design choice of the flow; may change. How each flow reaches the request:
+- **Payment.** The request trigger stands in for "payment complete" by reading Booking status, not Booking payment
+  status, so a booking can be sent with its payment unrecorded (ISS-BOOKING-69).
+- **Date, live J groups (J3, J4N, J4R, J5N, J5R).** The trigger does not wait for a date: a design choice of the
+  flow; may change. These groups reach
+  CUSTOMER_SLOT_CONFIRMED at the payment, so a booking whose address is on file before the date pick is sent at the
+  payment (or the address save) with no date; the date follows later and TAS parks it until a task exists. I3
+  reaches CUSTOMER_SLOT_CONFIRMED only at the date pick, so its request always carries a date.
+- **Date, groups C to H.** No date is selected before the request: the legacy address gate sends it at the address
+  save, and the CSP proposes the date afterwards (`address-to-install`). A design choice of the flow; may change.
+- **The "booking confirmed" message** can go without a request (terminology file §4).
 
 | Exit | Connection | Customer booking state | Next |
 |---|---|---|---|
@@ -44,7 +60,7 @@ sequenceDiagram
     alt inside a zone
         CC-->>CL: zone
         CL->>CL: Connection: (new) → REQUESTED, request expiry armed
-        CL->>DA: connection requested, with candidate CSPs
+        CL->>DA: connection requested, with the ranked CSP list
         Note over DA: allocation and routing (address-to-install)
     else outside every zone
         CC-->>CL: none
@@ -64,7 +80,7 @@ Actions:
 
 Business branches:
 - **Outside every zone.** Connection Lifecycle OS refuses; the booking service only logs it. The customer has been
-  told "confirmed" and "finding an engineer". The timers armed for a sent request still run: on the install date the
+  told "booking confirmed" and "finding an engineer". The timers armed for a sent request still run: on the install date the
   slot-day check-ins tell the customer a Technician is pending; at the end of that day the confirmed-date breach moves
   Booking status: CUSTOMER_SLOT_CONFIRMED → CX_CONFIRMED_BUT_SLOT_BREACHED and sends a delay message (cancel popup
   hidden); at 48 hours the zero-action message. A date the chat then offers to re-pick moves the status back to
@@ -72,7 +88,7 @@ Business branches:
   refund end it → [step 5](05-cancellation.md).
 - **The call fails** (network, service down). The same as above: no retry, the latch is set.
 - **An open connection exists** for the customer. Connection Lifecycle OS returns it and creates nothing.
-- **Payment not recorded.** The trigger reads Booking status, not the payment: a zero-deposit live booking dated
+- **Payment not recorded.** The trigger reads Booking status, not the payment: a live J group booking dated
   before its payment was recorded is sent as if paid. With no first-payment time there is no 14-day cap; if the
   payment then lands, it resets Customer booking state to PAID_NOT_CONFIRMED and arms a day-5 auto-close against the
   requested booking ([step 1](01-booking-fee-paid.md)).

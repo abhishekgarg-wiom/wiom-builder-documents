@@ -98,7 +98,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → ACTIVE | Every plan slice schedules the set from the new plan end; chain events schedule the next one | customer backend | The set and offsets are in [step 5](steps/05-expiry-grace-lapse.md) | — | 2, 5 |
+| (new) → ACTIVE | Every plan slice schedules the set from the new plan end; chain events schedule the next one | customer backend | The set and offsets are in [step 5](steps/05-expiry-grace-period-lapse.md) | — | 2, 5 |
 | INACTIVE → ACTIVE | The same scheduling, by name | customer backend | Fixed-name events (expiry, day-15 lapse check, day-24) are moved to the new time | — | 2 |
 | ACTIVE → INACTIVE | Every plan slice, before it reschedules | customer backend | All of the account's events except archival, autopay cancel and the plan-expiry event (that one is excluded by an exact name its dated copies never match, so it is cancelled too) | The recharge pushes the lapse clock out by the new plan | 2 |
 | ACTIVE → INACTIVE | Customer app: restart autopay (removes the queued cancel); the PayG new-user invalidation route | customer backend | Restart has no route in the customer backend today | — | 3 |
@@ -150,8 +150,9 @@ A second status field on the request: whether the money went back.
 
 ### Reward · customer offer service
 
-Free days a customer earns on a recharge that carried an offer, or at a booking. Redeeming a reward makes the
-customer backend create a free plan, which then runs the same path as a paid recharge.
+An entitlement extension, given as extra internet days, that a customer earns on a recharge that carried an offer, or at
+a booking (the Acquisition Offer). Redeeming a reward makes the customer backend create a free plan, which then runs the
+same path as a paid recharge.
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
@@ -176,18 +177,17 @@ stateDiagram-v2
 
 ### Recharge offer · customer offer service
 
-A campaign that adds free days to chosen plans, made and published in Wiom Hub's offer engine. Two offer types share
-the field: recharge offers (this workflow) and booking offers (the first-recharge offer on a booking,
-booking-fee-to-address). A recharge offer reaches a customer only while it is LIVE **and** the time is inside its
-start and end, and only for customers whose days since the plan end (negative while the plan still runs) fall inside
-its audience window. Nothing refuses negative values, so a window can target customers who still have days; Wiom Hub
-describes the window as days until the plan ends.
-Both tests are computed on each read and move no state.
+A campaign that adds extra internet days to chosen plans, made and published in Wiom Hub's offer engine. Two offer types
+share the field: recharge offers (this workflow) and booking offers (the Acquisition Offer, booking-fee-to-address). A
+recharge offer reaches a customer only while it is LIVE **and** the time is inside its start and end, and only for
+customers whose days since the plan end (negative while the plan still runs) fall inside its audience window. Nothing
+refuses negative values, so a window can target customers who still have days; Wiom Hub describes the window as days
+until the plan ends. Both tests are computed on each read and move no state.
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
 | DRAFT | Being set up; content can change | No | 2 |
-| PUBLISH_BLOCKED | A publish failed its guards (for a recharge offer: no audience window, or one that overlaps another live recharge offer's; an end not after the start; no reward rule, or one with no free days or a wrong reward expiry); content can change | No | 2 |
+| PUBLISH_BLOCKED | A publish failed its guards (for a recharge offer: no audience window, or one that overlaps another live recharge offer's; an end not after the start; no reward rule, or one with no extra internet days or a wrong reward expiry); content can change | No | 2 |
 | LIVE | Published. Shown to customers only between its start and end | No | 2 |
 | ENDED | Ended by hand in Wiom Hub | Yes | 2 |
 
@@ -262,7 +262,7 @@ stateDiagram-v2
   CAEO_STATE_BLOCKED_BY_SUPPLY --> CAEO_STATE_BLOCKED : resume after entitlement ended
   CAEO_STATE_ENABLED --> CAEO_STATE_BLOCKED_BY_SUPPLY : connection paused
   CAEO_STATE_BLOCKED --> CAEO_STATE_BLOCKED_BY_SUPPLY : connection paused, or recharge while paused
-  CAEO_STATE_ENABLED --> CAEO_STATE_BLOCKED : entitlement expired, grace over
+  CAEO_STATE_ENABLED --> CAEO_STATE_BLOCKED : entitlement expired, access cut-off delay over
   CLOSED --> CAEO_STATE_BLOCKED_BY_SUPPLY : bulk obligation route
   CAEO_STATE_ENABLED --> CLOSED : connection deactivated
   CAEO_STATE_BLOCKED --> CLOSED : connection deactivated
@@ -280,7 +280,7 @@ stateDiagram-v2
 | CAEO_STATE_ENABLED, CAEO_STATE_BLOCKED → CAEO_STATE_BLOCKED_BY_SUPPLY | Connection Lifecycle OS's *connection paused* (Connection: ACTIVE → PAUSED, the ISP renewal window expired), or *rescued* landing PAUSED | Customer Access Entitlement OS | Not CLOSED | Records the earlier state and the supply loss start; Connection copy: ACTIVE, PENDING_DEACTIVATION → PAUSED; if the customer entitlement end is in the future, Supply obligation: (new) → OPEN (reactive), or an open one turns reactive | 8 |
 | CAEO_STATE_BLOCKED → CAEO_STATE_BLOCKED_BY_SUPPLY | *Recharge confirmed* | Customer Access Entitlement OS | Connection Lifecycle OS, asked live, says PAUSED | Stores the new customer entitlement end; Supply obligation: (new) → OPEN (reactive), or the open one turns reactive | 4 |
 | CAEO_STATE_ENABLED, CAEO_STATE_BLOCKED, CLOSED → CAEO_STATE_BLOCKED_BY_SUPPLY | The internal bulk obligation route | Customer Access Entitlement OS | No guard against CLOSED, but Connection Lifecycle OS must say PAUSED, so a closed record moves only when the two disagree. Connection Lifecycle OS says PAUSED, customer entitlement in the future, no open obligation. Skips the state machine, writes no earlier state, sends no access change (ISS-RECHARGE-08) | Connection copy set to PAUSED; Supply obligation: (new) → OPEN (reactive) | 8 |
-| CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED | Customer Recharge Validator's *customer entitlement expired* | Customer Access Entitlement OS | Only from CAEO_STATE_ENABLED: an expiry on a blocked or blocked-by-supply record changes nothing, so a reactive obligation is never dissolved this way. The stored end plus the grace window has passed when the event arrives. If not, the handler returns and nothing re-sends it. The event comes only from the expiry poll, which nothing schedules | Supply obligation: OPEN → DISSOLVED (customer expired); a block-access signal nobody receives | 5 |
+| CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED | Customer Recharge Validator's *customer entitlement expired* | Customer Access Entitlement OS | Only from CAEO_STATE_ENABLED: an expiry on a blocked or blocked-by-supply record changes nothing, so a reactive obligation is never dissolved this way. The stored end plus the access cut-off delay has passed when the event arrives. If not, the handler returns and nothing re-sends it. The event comes only from the expiry poll, which nothing schedules | Supply obligation: OPEN → DISSOLVED (customer expired); a block-access signal nobody receives | 5 |
 | CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED | *Payment reversed* | Customer Access Entitlement OS | The stored payment reference matches. Nothing calls the reversal route | Clears the customer entitlement end | none |
 | CAEO_STATE_ENABLED, CAEO_STATE_BLOCKED, CAEO_STATE_BLOCKED_BY_SUPPLY → CLOSED | Connection Lifecycle OS's *connection deactivated* | Customer Access Entitlement OS | — | Connection copy: ACTIVE, PAUSED, PENDING_DEACTIVATION → DEACTIVATED. An open supply obligation is left OPEN | reached in other workflows |
 
@@ -365,7 +365,7 @@ The connection, with its own copy of the ISP renewal window end (the latest end 
 
 ```mermaid
 stateDiagram-v2
-  PENDING_INSTALL --> ACTIVE : install Handshake
+  PENDING_INSTALL --> ACTIVE : task completion handshake
   ACTIVE --> PAUSED : ISP renewal window expired
   PAUSED --> ACTIVE : ISP renewal confirmed
   ACTIVE --> PENDING_DEACTIVATION : day-15 lapse check
@@ -377,7 +377,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| PENDING_INSTALL → ACTIVE | The customer's install Handshake (address-to-install) | Connection Lifecycle OS | Install checks owned by address-to-install. No ISP renewal window is stored at install | *Connection activated* (first): Customer access: (new) → CAEO_STATE_BLOCKED | 1 |
+| PENDING_INSTALL → ACTIVE | The install's task completion handshake, by happy code (address-to-install) | Connection Lifecycle OS | Install checks owned by address-to-install. No ISP renewal window is stored at install | *Connection activated* (first): Customer access: (new) → CAEO_STATE_BLOCKED | 1 |
 | ACTIVE → PAUSED | The Renewal Validator's *ISP renewal window expired* | Connection Lifecycle OS | Source field reads the Renewal Validator (caller-supplied, ISS-RECHARGE-09); the stored window end is not later than the expiry (else discarded as stale); only from ACTIVE (other states: no change) | Pause reason ISP renewal window expired; pause count up; *connection paused*: Customer access: CAEO_STATE_ENABLED, CAEO_STATE_BLOCKED → CAEO_STATE_BLOCKED_BY_SUPPLY; TAS logs it only | 8 |
 | PAUSED → ACTIVE | *ISP renewal confirmed* (Renewal Validator, or TAS's older release route, ISS-RECHARGE-03) | Connection Lifecycle OS | Source field reads the Renewal Validator; a reference is present; only from PAUSED or ACTIVE (other states refuse) | Stores the later window end; *connection activated* (resume): Customer access: CAEO_STATE_BLOCKED_BY_SUPPLY → CAEO_STATE_ENABLED or CAEO_STATE_BLOCKED; Supply obligation: OPEN → RESOLVED or DISSOLVED | 8 |
 | ACTIVE, PAUSED → PENDING_DEACTIVATION | The customer backend's deactivation request at the day-15 lapse check | Connection Lifecycle OS | Stored as a customer request from the customer app | Netbox recovery starts (netbox-recovery step 1); Connection copy: ACTIVE, PAUSED → PENDING_DEACTIVATION | 5 |
@@ -434,12 +434,12 @@ stateDiagram-v2
 
 ### Install verification · recharge automation
 
-The check that the CSP bought the first ISP plan for a new connection. address-to-install sends the request at the
-Handshake; this workflow owns the proof and its review by the Wiom Ops team. Its outcome decides when the Renewal
-Validator opens the first ISP renewal window, and with it when Compensation OS credits the install payout (earnings'
-work, no folder: this folder stops at the credit). The track (dominance or flagged standard) and a payout amount for
-display are set when it is created: the pilot plan's rate from the Renewal Validator (₹750 or ₹1,000) on the
-dominance track, else ₹300 (code default).
+The check that the CSP bought the first ISP plan for a new connection. address-to-install sends the request at the task
+completion handshake; this workflow owns the Installation ISP renewal proof and its review by the Wiom Ops team. Its
+outcome decides when the Renewal Validator opens the first ISP renewal window, and with it when Compensation OS credits
+the Installation ISP Renewal Payout (earnings' work, no folder: this folder stops at the credit). The track (dominance
+or flagged standard) and a payout amount for display are set when it is created: the pilot plan's rate from the Renewal
+Validator (₹750 or ₹1,000) on the dominance track, else ₹300 (code default).
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
@@ -450,21 +450,21 @@ dominance track, else ₹300 (code default).
 
 ```mermaid
 stateDiagram-v2
-  [*] --> PENDING : install Handshake, CSP on the verification list
-  [*] --> SKIPPED : install Handshake, CSP not on the list
+  [*] --> PENDING : task completion handshake, CSP on the verification list
+  [*] --> SKIPPED : task completion handshake, CSP not on the list
   PENDING --> VERIFIED : reviewer or automatic approval
   PENDING --> RELEASED_UNVERIFIED : timeout, removed in code
 ```
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → PENDING | TAS's *install verification requested* at the install Handshake (address-to-install) | recharge automation | Install verification on in TAS (on, code default; prod UNKNOWN) and the CSP on the verification list: the dominance track if it also opted in, else flagged standard. A CSP off the list and not opted in is also asked when "verify all opted-out CSPs" is on (off, code default). One record per install task | The install task card shows the proof request; Proof review waits for photos | 1 |
+| (new) → PENDING | TAS's *install verification requested* at the install's task completion handshake (address-to-install) | recharge automation | Install verification on in TAS (on, code default) and the CSP on the verification list: the dominance track if it also opted in, else flagged standard. A CSP off the list and not opted in is also asked when "verify all opted-out CSPs" is on (off, code default). One record per install task | The install task card shows the proof request; Proof review waits for photos | 1 |
 | (new) → SKIPPED | The same request | recharge automation | The CSP is off the verification list: not opted in (flagged standard, release path opt-out) or opted in (dominance track, release path opt-in) | *Install seed requested* with no window: the Renewal Validator opens the first window from now for the plan's days | 1 |
-| PENDING → VERIFIED | Proof review: PENDING → ACCEPTED | recharge automation | — | *Install seed requested* with window start at activation and end at activation plus 89 days (dominance track) or 29 days (flagged standard), code default; the Renewal Validator opens the first window and confirms it, and Compensation OS credits the install payout (step 1; earnings) | 1 |
+| PENDING → VERIFIED | Proof review: PENDING → ACCEPTED | recharge automation | — | *Install seed requested* with window start at activation and end at activation plus 89 days (dominance track) or 29 days (flagged standard), code default; the Renewal Validator opens the first window and confirms it, and Compensation OS credits the Installation ISP Renewal Payout (step 1; earnings) | 1 |
 | PENDING → RELEASED_UNVERIFIED | The verification timeout | recharge automation | Removed in code: the route is commented out, the scheduler that would call it is never called, and the deadline field is always empty | — | none |
 
 When install verification is off in TAS, TAS asks the Renewal Validator for the first window directly at the
-Handshake and no Install verification record exists.
+task completion handshake and no Install verification record exists.
 
 ### Proof review · recharge automation
 
@@ -484,7 +484,7 @@ Wiom Hub (only an admin pass, an admin decision or an automatic approval writes 
 |---|---|---|---|---|---|
 | (new) → PENDING | CSP app: send ISP renewal proof | recharge automation | Install verification: PENDING (a VERIFIED one is refused as already paid); up to five stored photo links. The CSP gateway checks only that a bearer token is present (ISS-RECHARGE-63) | Photo reading: (new) → RUNNING | 1 |
 | PENDING → SUPERSEDED | CSP app: send ISP renewal proof again | recharge automation | — | A new Proof review: (new) → PENDING | 1 |
-| PENDING → ACCEPTED | Wiom Hub: confirm proof; or automatic approval | recharge automation | Install verification not already VERIFIED. Automatic approval needs a top-confidence reading (expiry, identifier match, length at least 89 or 29 days) and the CSP on the autonomous list, both off by code default (prod UNKNOWN). An admin approval route exists but no Wiom Hub page calls it. No route checks a permission (ISS-RECHARGE-63) | Install verification: PENDING → VERIFIED; TAS's install card shows the proof approved | 1 |
+| PENDING → ACCEPTED | Wiom Hub: confirm proof; or automatic approval | recharge automation | Install verification not already VERIFIED. Automatic approval needs a top-confidence reading (expiry, identifier match, length at least 89 or 29 days) and the CSP on the autonomous list, both off by code default. An admin approval route exists but no Wiom Hub page calls it. No route checks a permission (ISS-RECHARGE-63) | Install verification: PENDING → VERIFIED; TAS's install card shows the proof approved | 1 |
 | PENDING → REJECTED | Wiom Hub: fault proof (with a reason) | recharge automation | Install verification not already VERIFIED | Install verification stays PENDING; TAS raises the install card so the CSP sees the reason and "Resend Photo" (no push) | 1 |
 
 **Stays in step by:** the reviewer's action writes both records together. A pass to an admin (never offered by
@@ -494,7 +494,7 @@ Wiom Hub) would leave Proof review: PENDING with an admin marker that no Wiom Hu
 
 A third status field on the review row: the automatic reading of the proof photos (expiry, length, the connection's
 identifier), whose result can approve a proof by itself when automatic approval is on. It stays empty while the
-reading's setting is off (off, code default; on in prod config).
+reading's setting is off (off, code default).
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
@@ -518,7 +518,7 @@ says the reading is pending, so the Wiom Ops team decides without it.
 ### Dominance choice · Renewal Validator
 
 Whether a CSP opted into the install pilot. It sets the first ISP renewal window's length (30, 90 or 120 days) and the
-install payout rate, and puts the CSP on the dominance verification track.
+Installation ISP Renewal Payout rate, and puts the CSP on the dominance verification track.
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
@@ -597,7 +597,7 @@ A third status field: the attention badge. It changes only what the CSP app show
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → NORMAL | ISP renewal task: (new) → ACTION_REQUIRED | TAS | — | — | 6 |
-| NORMAL → URGENT | The urgent timer | TAS | Never scheduled: a to-do at task creation, and TAS's scheduler is off in prod config | — | none |
+| NORMAL → URGENT | The urgent timer | TAS | Never scheduled: the code leaves it as a to-do at task creation | — | none |
 | NORMAL, URGENT → OVERDUE | The overdue timer | TAS | As above | — | none |
 
 **Stays in step by:** TAS writes all three fields on the same row. They disagree routinely: a task can read
@@ -686,14 +686,15 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → PENDING | The install's *ISP renewal confirmed* (its reference marks an install) | Compensation OS | Coverage longer than one 30-day month; one row per later month; runs apart from the install payout | — | 1 |
+| (new) → PENDING | The install's *ISP renewal confirmed* (its reference marks an install) | Compensation OS | Coverage longer than one 30-day month; one row per later month; runs apart from the Installation ISP Renewal Payout | — | 1 |
 
 ## Measures and clocks
 
 **Records with no status field:**
 - **Plan rows** (customer backend): one row per plan slice of up to 28 days, with start and end. The customer's
   plan end is the latest end of any row, queued plans included. A recharge starts at the current plan end, or now
-  if it has passed. The plan's days start at activation; no first-ping logic exists.
+  if it has passed. Plan validity is meant to start on first ping (Operational Terminology §6); in code the plan's
+  days start at activation, and no first-ping logic exists.
 - **ISP renewal window** (Renewal Validator): one row per confirmation per connection, with window start and end, the
   CSP named, a reference (install or task) and two flags (approaching sent, expired sent). Connection Lifecycle OS
   keeps the latest end.
@@ -708,9 +709,9 @@ stateDiagram-v2
 | Clock | Owner | Runs from | Moves | Value |
 |---|---|---|---|---|
 | Pre-expiry, expiry and post-expiry messages | customer backend (timeline events) | Plan end | Messages only | 2 and 1 days before (only for plans longer than 2 days, at 05:30 India time), 4 hours before, at the end, days 1, 2, 5 and 8 after (code default and a database setting). A 2-day plan's first warning is the one 4 hours before the end |
-| Day-15 lapse check | customer backend | Plan end | Connection: ACTIVE, PAUSED → PENDING_DEACTIVATION, unless the computed status reads paid | 15 days, code default |
+| Day-15 lapse check | customer backend | Plan end | Connection: ACTIVE, PAUSED → PENDING_DEACTIVATION, unless the computed status reads paid | 15 days, code default: the end of the grace period, as set today (the netbox-recovery folder's issue on the configurable grace period) |
 | Autopay debit | customer backend | Plan end | A debit attempt 37 hours before the end (plans of 28 days or more only) | code default |
-| Grace window | Customer Access Entitlement OS | Customer entitlement end | Customer access: CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED, checked once when the expiry arrives | About 86 seconds as written (a bare number read as milliseconds); prod UNKNOWN |
+| Access cut-off delay | Customer Access Entitlement OS | Customer entitlement end | Customer access: CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED, checked once when the expiry arrives | Meant as a day; its code default is a bare number that the code reads as milliseconds, about 86 seconds |
 | Window approaching | Renewal Validator | ISP renewal window end | Supply obligation: (new) → OPEN, if a sweep runs | 48 hours before the end, code default |
 | Window expired | Renewal Validator | ISP renewal window end | Connection: ACTIVE → PAUSED, if a sweep runs | At the end |
 | First window | Renewal Validator | The seed: activation after an accepted proof; otherwise when the Renewal Validator processes the seed | The first expiry | 30 days standard; 90 or 120 for the pilot; or activation plus 89 or 29 days after a proof review, code default |

@@ -20,7 +20,7 @@ Snapshot: `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Paths belo
 - `CLOS/infrastructure/scheduling/ConnectionTimeoutScheduler.java:53-71` — AFTER_COMMIT listener on state change: cancels the timer of the state left, schedules the timer of the state entered (EventBridge one-shot). Failures logged only.
 - `…ConnectionTimeoutScheduler.java:74-79,138` — only REQUESTED arms a timer (`cl-p75` → `/internal/task/process-request-expiry`). PENDING_INSTALL (P74), PAUSED (P76) and PENDING_DEACTIVATION (P77) mappings are commented out (de-wired), :80-137.
 - `CLOS/infrastructure/config/ConnectionLifecycleParameters.java:23-27` — Java defaults: P74 install window 72h, P75 request expiry 7 days, P77 deactivation timeout 30 days, P78 install retry max 3.
-- `csp-os-yaml/services/csp-connection-lifecycle-service/src/main/resources/application.yml:164-168` — P74/P75/P77/P78 bound from env vars `${P75_REQUEST_EXPIRY}`, `${P78_INSTALL_RETRY_MAX}` etc. with no default in yml. NOT SETTLED: deployed P75/P78 values — no env/helm file for them in the snapshot outside PRD yaml (PRD not used).
+- `csp-os-yaml/services/csp-connection-lifecycle-service/src/main/resources/application.yml:164-168` — P74/P75/P77/P78 bound from env vars `${P75_REQUEST_EXPIRY}`, `${P78_INSTALL_RETRY_MAX}` etc. with no default in yml.
 
 ### Booking service — sender
 - `BKG/service/impl/CspConnectionService.java:36-52` — `sendConnectionRequest`: Feign call to CLOS inside try/catch; any exception is logged as warn and swallowed ("fire-and-forget… booking will continue"). No retry, no persisted marker of failure.
@@ -61,7 +61,7 @@ Snapshot: `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Paths belo
 
 ### Parameters
 - `DAS/infrastructure/config/DemandAllocationParameters.java:34-36` P41 acceptance window default 2h; `:46-47` timer tolerance 60s; `:55` working-hours gating default false; `:81-83` P50 max routing attempts default 5; `:85-87` P51 decline cooldown default 4h; `:126-129` P195 same-connection limit default 1 (comment: a CSP that fails/declines/times out is excluded from that connection); `:109-115` P191 held-allocation max age 168h; `:187,193,204` distance ranking/banding default off, cutoff 50 m.
-- `csp-os-yaml/services/csp-demand-allocation-service/src/main/resources/application.yml:56,63,77,79,104` — P41, P50, P51, P195 bound from env with no yml default (working-hours gating defaults false). NOT SETTLED: deployed values.
+- `csp-os-yaml/services/csp-demand-allocation-service/src/main/resources/application.yml:56,63,77,79,104` — P41, P50, P51, P195 bound from env with no yml default (working-hours gating defaults false).
 - `DAS/application/impl/P41DeadlineCalculator.java:30-36` — deadline = assignedAt + P41 hours, or working-hours projection from the gateway when gating is on.
 
 ### Acceptance window timer
@@ -117,7 +117,7 @@ Snapshot: `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Paths belo
 
 ### Acceptance rollout setting
 - `TAS/infrastructure/config/InstallationParameters.java:35-46` — `cspAcceptanceRolloutMode` default OFF (comment: needs restart; enabling is explicit).
-- `csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:362-370` — `csp-acceptance-rollout-mode: ${ES_INSTALL_CSP_ACCEPTANCE_ROLLOUT_MODE:OFF}`; OFF/PILOT/ALL meanings in comment. NOT SETTLED: deployed value per env (Parameter Store, not in snapshot).
+- `csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:362-370` — `csp-acceptance-rollout-mode: ${ES_INSTALL_CSP_ACCEPTANCE_ROLLOUT_MODE:OFF}`; OFF/PILOT/ALL meanings in comment; code default OFF.
 - `TAS/domain/model/CspAcceptanceRolloutMode.java:12-29` — OFF, PILOT (table `install_csp_acceptance_rollout`), ALL.
 - `TAS/domain/service/CspAcceptanceRolloutPolicy.java:41-61` — OFF→false, ALL→true, PILOT→`rolloutRepository.isEnrolled(cspId)`; blank cspId or lookup error → false (legacy path).
 - Migration `csp-os-yaml/services/csp-tas-service/src/main/resources/db/migration/V099__install_csp_acceptance_rollout.sql` creates the enrolment table.
@@ -195,7 +195,7 @@ Snapshot: `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Paths belo
 - `HVM:2077-2083` — NetBox-held sheet: submit exit then navigate to NetBox order.
 - `BK/BookingViewModel.kt:398-442` — post-accept exit: ROLLOUT → reschedule nudge ("If the day is the only problem, change the day. Your quality won't be affected." `…json:404-420`); LEGACY → free-date-change reminder or quality warning.
 
-### Accept (full-page push, drilldown overlay)
+### Accept (FPN, drilldown overlay)
 - `UI/BookingFpnOverlay.kt:58-80,346-366` — overlay for AWAITING_CSP_ACCEPTANCE: map, landmark/address, nearby row, dominance banner, accept "I can install this connection" / decline "Can't install". No date or countdown rendered in this file. `:398-405` — dominance banner amount = payoutPaise or fallback 75000 paise (₹750).
 - `wiom-csp-app/app/src/main/java/com/wiom/csp/MainActivity.kt:799-800,857-869` — push host: both accept and decline only navigate to the drilldown (`onFpnScheduleClick`); no accept/decline API call. `:897-915` — × opens dismiss sheet; "can't install" navigates to drilldown.
 - `BK/BookingFlowContent.kt:89-127` — drilldown overlay: accept → `BookingViewModel.acceptBooking()`; decline → `onRequestExitSheet()`.
@@ -265,7 +265,7 @@ Snapshot: `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Paths belo
 - `BKG/service/impl/BookingLifecycleService.java:429-475` — `onTechnicianChanged`: no comms if lifecycle terminal; if `technicianNamedToCustomer` already true → TECHNICIAN_CHANGED workflow ("T8", new name only); else TECHNICIAN_ASSIGNED workflow ("T17") and sets the flag; vars technicianName, technicianNumber, confirmedInstallationDate; lifecycle state unchanged.
 - `BKG/service/impl/QueueConsumerService.java:960-981` — ROHIT_ARRIVED / AADHAR_VERIFIED / INSTALLATION_STARTED: `bookingService.updateIntegrationPoint`, then `refundService.updateBookingStateAndScheduleRefundEvent(ROHIT_ARRIVED)` for all three keys; on ROHIT_ARRIVED cancels IVR/auto-confirm schedules.
 - `BKG/service/impl/BookingService.java:2136-2207` — `updateIntegrationPoint`: no status guard; sets status INSTALLATION_ROHIT_ARRIVED (40) on ROHIT_ARRIVED **or** AADHAR_VERIFIED; zero-deposit payment mark on arrival; arrival → `triggerTechnicianArrived` (J slot-proposer groups get TECHNICIAN_ARRIVED_J2 chat, :2209-2226); AADHAR → ADHAR_VERIFIED_NOTIFICATION push.
-- `BKG/service/impl/QueueConsumerService.java:123-127` — AADHAR also → `aadharVerificationService.handleAadharVerified` (KYC save to user registry).
+- `BKG/service/impl/QueueConsumerService.java:123-127` — AADHAR also → `aadharVerificationService.handleAadharVerified` (KYC save to legacy user registry).
 
 ## 7. Customer slot confirmation reaching TAS; breach timers; legacy proposal path
 
@@ -379,7 +379,7 @@ Snapshot: `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Paths belo
 - `QS/java/io/wiom/csp/quality/application/impl/InboundEventProcessingServiceImpl.java:325-336` — `DECLINE_PATTERN` from DAS (decline and P41 timeout) is logged and marked processed only; no metric change.
 - `…:261-281` — `CL_INSTALLATION_QUALITY_SIGNAL` increments installation-integrity rework metric when `reworkRequired`.
 
-## 10. Wiom Hub, attention framework and new-lead push
+## 10. Wiom Hub, UAF and new-lead push
 
 ### Wiom Hub — Booking Detail
 - `wiom-hub/src/containers/user-search/customer/booking-detail/BookingDetailContent.tsx:168-197` — "CSP & Slot" accordion lazily calls CL `GET /api/connections/customer/{accountId}` (`wiom-hub/src/api/csp-connection-lifecycle-service.ts:27-31`), takes `connections[0].csp_id`, then gateway partners list for the name.
@@ -399,15 +399,14 @@ Snapshot: `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Paths belo
 - `csp-attention-framework-service/admin_routes.py:212-215` + `services.py:1201-1231` — deactivate allowed for any lifetime class except BELIEF_BREAK; only ACTIVE events; sets RESOLVED and archives the bell item. No call to TAS/CL — the install candidate is unaffected.
 - `wiom-hub/src/containers/csp/manual-send/ManualSend.tsx:343,368-380` — create → `POST /admin/manual-send`; stop batch → `POST /admin/manual-send/{id}/deactivate` (`wiom-hub/src/api/csp.ts:455-500`); `csp-attention-framework-service/admin_routes.py:254-286`.
 
-### Attention framework and push for install events
+### UAF and push for install events
 - `csp-attention-framework-service/registry.py:10-31` — subscribes to ES_INSTALL_ACCEPTED, SLOT_SELECTED, CUSTOMER_SLOT_CONFIRMED, SLOT_AUTO_CONFIRMED, TECHNICIAN_ASSIGNED, ARRIVED_AT_SITE, FEE_PAYMENT_CONFIRMED, OTP_ISSUED, CUSTOMER_INSTALLATION_CONFIRMED and the six terminal ES_INSTALL events; **not** ES_INSTALL_CANDIDATE_CREATED.
 - `csp-attention-framework-service/alembic/versions/a5b6c7d8e9f0_es_install_terminal_types_permanent_guidance.py:17-40` — the six terminal install types set to PERMANENT_GUIDANCE.
-- `csp-os-yaml/services/csp-notification-service/src/main/resources/application.yml:49-52,204` — notification service subscribes to ES_INSTALL_CANDIDATE_CREATED and fans out to OWNER/MANAGER_PLUS/MANAGER; `…/translate/EventTranslator.java:88` deep link INSTALL_TASK_DRILLDOWN. (This is the new-booking push path; the full-page push handling in the app is in section 4.)
+- `csp-os-yaml/services/csp-notification-service/src/main/resources/application.yml:49-52,204` — CSP notification service subscribes to ES_INSTALL_CANDIDATE_CREATED and fans out to OWNER/MANAGER_PLUS/MANAGER; `…/translate/EventTranslator.java:88` deep link INSTALL_TASK_DRILLDOWN. (This is the new-booking push path; the FPN handling in the app is in section 4.)
 
 ---
 
 ## Open items (NOT SETTLED)
-- Deployed values of P75 (request expiry), P78 (install retries), P41 (acceptance window), P50, P51, P195, `ES_INSTALL_CSP_ACCEPTANCE_ROLLOUT_MODE`, Remote Config `booking_decision` — only code defaults/env bindings are in the snapshot.
 - Whether the running TAS reason sheet reads `install_reason_capture_point` (V098) or `install_reason_capture_point_v2` (V100).
 - Any live sender of CL `DEACTIVATION_COMPLETE` after the P77 de-wire.
 - Any client that calls TAS `cancel-onsite` (none in `wiom-csp-app` or `Technician-App`).

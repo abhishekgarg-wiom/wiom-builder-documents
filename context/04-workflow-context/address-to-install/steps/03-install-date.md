@@ -70,7 +70,7 @@ sequenceDiagram
     TAS->>BS: slot proposal
     BS->>BS: Booking status: G2_TRIGGERED → SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED
     BS->>CAPP: chat card with the date
-    BS->>IVR: Slot confirmation call: (new) → ACTIVE, up to 4 tries
+    BS->>IVR: Slot confirmation call: (new) → ACTIVE, up to 6 tries
     alt customer confirms in the app, picks another date, or presses 1
         CU->>CAPP: Customer app: confirm the proposed date
         CAPP->>BS: date accepted
@@ -97,9 +97,9 @@ Actions (main path):
 Business branches:
 - **A live-group date that arrives after the request.** The date reaches TAS as *slot confirmed*. A task still waiting
   for a date (Install task: AWAITING_SLOT_PROPOSAL) moves to SLOT_CONFIRMED_BY_CUSTOMER and on to
-  AWAITING_TECHNICIAN_ASSIGNMENT. If no task exists yet, TAS parks the message and retries every 5 minutes, up to 288 tries (about a
-  day; code default). A rollout task still at AWAITING_CSP_ACCEPTANCE drops a date that arrives later as a no-op, so
-  after the accept the task waits for a date that never comes.
+  AWAITING_TECHNICIAN_ASSIGNMENT. If no task exists yet, TAS parks the message and retries every 5 minutes, up to 288
+  tries (about a day; code default). A rollout task still at AWAITING_CSP_ACCEPTANCE drops a date that arrives later
+  as a no-op, so after the accept the task waits for a date that never comes.
 - **The customer re-picks after a breach** (Customer app: choose another date). The booking stores the new date and
   moves back to CUSTOMER_SLOT_CONFIRMED; TAS drops it because its task already has a date. The record splits
   (ISS-INSTALL-05).
@@ -126,9 +126,9 @@ Business branches:
 - **The install deadline** runs from the end of the date on the task, or from task creation before a date; if the
   connection-info step is not done 72 hours after that, TAS cancels the task and reports an install failure
   ([step 7](07-failure-and-cancellation.md)).
-- **Who is told what.** The customer sees the date in chat, a date-changed message after a CSP change, breach
-  messages from the booking's own date, and IVR calls on the legacy path. The CSP sees its own date and is never told
-  about calls, callbacks or breaches. A proposed date and the customer's confirmation are TAS events the notification
+- **Who is told what.** The customer sees the date in chat, a date-changed message after a CSP change, breach messages
+  from the booking's own date, and IVR calls on the legacy path. The CSP sees its own date and is never told about
+  calls, callbacks or breaches. A proposed date and the customer's confirmation are TAS events the CSP notification
   service passes to the push provider for the owner and Admins; a CSP date change and an automatic re-date send it
   nothing ([01-actions.md](../01-actions.md#csp-owner)).
 - **Money.** Group G's first plan is paid here (legacy).
@@ -140,9 +140,9 @@ Business branches:
 | CSP date changes | 1 change, to a day from tomorrow to 3 days after the current date (code default) | Engineering | CSP flexibility on any date |
 | Date-changed message to the customer | booking service setting, on (code default) | Engineering | Whether the customer hears of a CSP date change |
 | Dates the CSP app offers a proposal | today or tomorrow, noon (app code) | App release | How soon a legacy install can be |
-| Dates the customer can pick instead of a proposal | the proposed date (or today) to today + 0 planning days + 1 buffer day (code default; prod UNKNOWN) | Engineering | Whether "choose another date" is a real choice |
+| Dates the customer can pick instead of a proposal | the proposed date (or today) to today + 0 planning days + 1 buffer day (code default) | Engineering | Whether "choose another date" is a real choice |
 | Automatic re-dates | 2 per connection, same-day cutoff 16:00 (code default) | Engineering | What happens to a date already past |
-| IVR tries | 4 (prod config) | Engineering | How hard a legacy customer is chased |
+| IVR tries | 6 (code default) | Engineering | How hard a legacy customer is chased |
 | Working hours end | 21:00 India time (code default) | Engineering | When breach timers fire |
 
 ## 5. Upstream, downstream and interfaces

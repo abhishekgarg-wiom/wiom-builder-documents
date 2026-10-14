@@ -191,7 +191,7 @@ for f in files + ([register] if os.path.exists(register) else []):
             if m.group(0) not in keep_words and m.group(0) not in all_states: out('ABBREV', f, i, f'{m.group(0)}: no terminology file defines it (define it in the folder terminology file, or spell it out)')
 
 # ---------- IDENT: code identifiers live once, in the terminology file
-labels_ok = {'UNKNOWN', 'inferred', 'code default', 'prod config'}
+labels_ok = {'UNKNOWN', 'inferred', 'code default'}
 ident = re.compile(r'`([^`]+)`')
 for f in [core, actions, lifec] + steps:
     if not os.path.exists(f): continue
@@ -231,8 +231,15 @@ if lifecycles:
 sw = re.compile(r'\b(switched off|turned off|disabled)\b', re.I)
 for f in files:
     for i, l in prose_lines(f):
-        if sw.search(l) and not re.search(r'removed in code|build flag|remote flag|off in prod config', l, re.I):
+        if sw.search(l) and not re.search(r'removed in code|build flag|remote flag', l, re.I):
             out('SWITCH', f, i, sw.search(l).group(0))
+
+# ---------- PRODCONFIG: production configuration is out of scope (TEMPLATE.md rule (4), owner 2026-10-14)
+pc = re.compile(r'prod UNKNOWN|prod(uction)? config|off in prod|on in prod|in production config|application-prod|set in production|production (value|setting|env)', re.I)
+for f in files + ([register] if os.path.exists(register) else []):
+    for i, l in enumerate(open(f, encoding='utf-8'), 1):
+        if pc.search(l) and not re.search(r'out of scope|rule \(4\)', l):
+            out('PRODCONFIG', f, i, f'"{pc.search(l).group(0)}": production configuration is out of scope (TEMPLATE.md rule (4))')
 
 # ---------- HEADING
 step_heads = ['Boundary', 'Flow', 'Rules, timers and money', 'Levers',
@@ -387,7 +394,7 @@ for f in files:
             if not os.path.exists(tgt): out('LINK', f, i, m.group(1))
 
 # ---------- LABEL
-ok = {'UNKNOWN', 'inferred', 'code default', 'prod config'}
+ok = {'UNKNOWN', 'inferred', 'code default'}
 for f in files:
     for i, l in enumerate(open(f, encoding='utf-8'), 1):
         for m in re.finditer(r'`(implement\w*|infer\w*|deliberat\w*|accident\w*|intent[^`]*|code default[^`]*|prod config[^`]*|reported[^`]*)`', l):

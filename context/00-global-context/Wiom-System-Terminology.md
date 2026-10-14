@@ -4,7 +4,7 @@
 
 **Use it when.** Working on or writing about the platform — deciding where a concept lives, naming a service, reading an acronym in a spec, or checking whether a system is still active.
 
-**Status.** v0.6, 13 October 2026 (customer-side OSs and their abbreviations added the same day) (owner's terminology review, `context/_maintainer/TERMINOLOGY-REVIEW.md`), versioned in step with the operational terminology. Older systems still in use are in section 9, Legacy systems; open unknowns are tracked in `context/_maintainer/UNKNOWNS.md`. Business and product vocabulary is not defined here: the operational terminology governs it and outranks this file on any word the two share. On system facts the order is a human ruling, then code, then this file. Terms in section 7 are undefined and must not be expanded.
+**Status.** v0.7, 14 October 2026 (v0.6 on 13 October: owner's terminology review, `context/_maintainer/TERMINOLOGY-REVIEW.md`, and the customer-side OSs; v0.7: rulings on the terminology pass's questions, `context/_maintainer/runs/2026-10-13-terminology-pass/conflicts.md`), versioned in step with the operational terminology. Older systems still in use are in section 9, Legacy systems; open unknowns are tracked in `context/_maintainer/UNKNOWNS.md`. Business and product vocabulary is not defined here: the operational terminology governs it and outranks this file on any word the two share. On system facts the order is a human ruling, then code, then this file. Terms in section 7 are undefined and must not be expanded.
 
 ---
 
@@ -128,9 +128,9 @@ Terms the platform owns and the operational terminology does not define.
 | **Push provider** | The outside service (CleverTap) that receives notification events; its campaigns, set outside the code, decide which become pushes and their words. | Outside Wiom |
 | **CSP gateway** | The CSP platform's edge for the CSP app and the Technician App: builds the home feed and install detail from TAS, checks members on assignment, passes commands to TAS. | CSP platform |
 | **Bridge service** | The bridge between the customer side and the CSP platform. | CSP platform |
-| **Connection Verification Service** | Checks whether the ping for a connection has been received, to verify that a restore task is resolved. | Support Resolution OS |
+| **Connection Verification Service** | Checks whether the ping for a connection has been received, to verify that a restore task is resolved. The code calls it the connection validation service (`connection-validation-service`, `CVS_SERVICE_URL`); write the canonical name in prose (v0.7). | Support Resolution OS |
 | **Chat intent classifier** | Classifies each customer chat message for the booking service's chat. Live (v0.6). | Customer side |
-| **Netbox remote service** | Receives the booking service's Wi-Fi name and password pushes for a Netbox (code not in the snapshot). | Outside the snapshot |
+| **Netbox remote service** | Holds Netbox and NAS device records at `remote.i2e1.in` (code not in the snapshot). Callers: the booking service (device and NAS lookups, Wi-Fi name and password pushes), the customer backend (marking a device free, lost-device moves, router cache resets), the CSP gateway (router checks at install), Asset Custody OS (Netbox swap) and Wiom Hub (admin lookups); TAS, inventory and IVR carry its address in config with no call found (v0.7). | Outside the snapshot |
 | **Portal run** | Recharge automation renewing an ISP plan on the CSP's ISP portal with the CSP's saved login. | Recharge automation |
 | **Supply obligation** | Customer Access Entitlement OS's record that an ISP renewal is owed for a connection whose customer still has days. | Customer Access Entitlement OS |
 | **Banner** | A persistent in-app message stating something structurally true. | Banner service |
@@ -165,7 +165,7 @@ State vocabulary as people discuss it. These are the words, not the implementati
 | **SPR** | System Parameter Registry | The registry of platform parameters. |
 | **ESR** | Event Schema Registry | The canonical event contracts. |
 | **CAEO** | Customer Access Entitlement OS | Owner ruling 2026-10-06. Prefer the OS's name in prose. |
-| **FPN** | Full-page push | A push that takes over the CSP app's screen. **Never expand in prose**: write FPN (v0.6). |
+| **FPN** | Full-page push | A push that takes over the CSP app's or the Technician App's screen (v0.7). **Never expand in prose**: write FPN (v0.6). |
 | **UAF** | Unified Attention Framework | Either form (v0.6). |
 | **OTP** | One-time password | Used for the happy code (operational terminology). |
 | **IVR** | The masked-calling and call system | **Never expand** (owner ruling 2026-10-06); write "IVR", "IVR call", "IVR PIN". |
@@ -232,7 +232,7 @@ see section 3. The message orchestrator still owns chat **suggestions**, which a
 
 Older systems still in use, most with a newer system replacing them. Name them as below; never plan new work against
 them without saying so; and say which of a pair a fact is about. Evidence is the repository's last commit as of
-13 October 2026 (owner ruling: legacy systems are kept here, v0.6).
+13 October 2026 (owner ruling: legacy systems are kept here, v0.6); the rating, incentive and ISP integration rows were added 14 October 2026 (v0.7).
 
 | Canonical name | Repository | Replaced by | What still depends on it | Last commit |
 |---|---|---|---|---|
@@ -243,3 +243,6 @@ them without saying so; and say which of a pair a fact is about. Evidence is the
 | **Legacy captive portal** | `wiomnet-service` | Wiomnet core (`wiomnet-core`) | Secondary router plans, plan extension | 2026-06-22 |
 | **Slot service** | `partner-slot` | — (Slot itself is live in the booking service and TAS) | Older pickup photo rows that Wiom Hub's "Pickup Tickets" approves; slot availability configuration; network user accounts | 2026-03-31 |
 | **Legacy task service** | UNKNOWN (served at `task.i2e1.in`) | — | Receives the slot service's pickup photo verdicts | UNKNOWN |
+| **Legacy rating service** | `rating-microservice`, serving `rating.i2e1.in` | Not replaced: the customer backend sends every visit rating both here and, through the CSP gateway, to Quality OS | Customer visit ratings | 2026-05-17 |
+| **Legacy incentive service** | `incentivize-and-penalize-service` (.NET), reached through the `incentiveAndPenalization.fifo` queue and a function in `tickets-service-net` | UNKNOWN | The customer backend's first-recharge commission release (`CALCULATE_AND_RELEASE_COMMISSION`) | 2026-02-09 |
+| **Legacy ISP integration service** | `partner-isp-integration-service`, serving `partner-isp-integration-service.i2e1.in` | Partly: the CSP app's own calls to it are dead code, but TAS's commission calculation and release still call it | TAS's ISP renewal commission calculation and release, pending claims, ISP portal details | 2026-06-19 |

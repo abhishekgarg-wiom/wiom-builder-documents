@@ -17,7 +17,7 @@ connection ends while the task is open.
 The legacy service record does not move in any of these exits unless the Wiom CX team resolves it in Kapture.
 
 **Owners of the truth here.** Support Resolution OS decides resolution and sends the quality signal; TAS follows;
-Quality OS scores; the legacy system and Kapture hold what the customer sees, and nothing joins them to the service
+Quality OS scores; the legacy tickets service and Kapture hold what the customer sees, and nothing joins them to the service
 task's close.
 
 ## 2. Flow
@@ -25,12 +25,12 @@ task's close.
 ```mermaid
 sequenceDiagram
     participant ACT as CSP or Technician
-    participant APP as CSP app or Technician's app
+    participant APP as CSP app or Technician App
     participant TAS
     participant SR as Support Resolution OS
-    participant CHK as Connection check service
+    participant CHK as Connection Verification Service
     participant QO as Quality OS
-    participant LG as Legacy system
+    participant LG as Legacy tickets service
     participant CU as Customer
     ACT->>APP: Resolve
     APP->>TAS: system check action, through the CSP gateway
@@ -65,7 +65,7 @@ sequenceDiagram
 ```
 
 Actions:
-1. The CSP or Technician takes CSP app: Resolved or Technician's app: Resolve
+1. The CSP or Technician takes CSP app: Resolved or Technician App: Resolve
    ([01-actions.md](../01-actions.md#csp-owner)). TAS moves the restore task to AWAITING_VERIFICATION and calls
    Support Resolution OS in the same request.
 2. Support Resolution OS runs the connection check for the two no-internet subtypes and records "not run" for the
@@ -108,7 +108,7 @@ Business branches:
 - **Money.** No payout or charge per service task. Quality OS's resolution-timeliness, long-open and
   customer-rating metrics are three of four in the CSP's quality verdict, which sets bonus eligibility in Compensation
   OS ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)); the rating comes only after the legacy record
-  resolves ([step 7](07-reopen-and-after.md)). The Technician's app tells the Technician each Resolve earns ₹20,
+  resolves ([step 7](07-reopen-and-after.md)). The Technician App tells the Technician each Resolve earns ₹20,
   which nothing in the code read pays ([01-actions.md](../01-actions.md#technician)). Customer compensation
   follows the legacy record, not this step ([step 7](07-reopen-and-after.md)).
 
@@ -120,16 +120,16 @@ Business branches:
 | Check result gates resolution | No (rule in Support Resolution OS) | Code change | Whether a failed check keeps the task open |
 | States Resolve is allowed from | Four, including PENDING_ACCEPTANCE (rule in TAS) | Code change | Whether a visit must precede Resolve |
 | Quality pass marks | 80% within turnaround time, at least 10 due; long-open 48 hours, at most 2 (code defaults) | Deploy setting, Quality OS | How resolutions turn into the quality verdict |
-| Direct-close subtypes excluded from scoring | Three subtypes (prod config) | Deploy setting, Quality OS | Which tasks count |
-| Resolution message to the legacy system | None today | Code change | Whether the customer hears a CSP resolution |
+| Direct-close subtypes excluded from scoring | Three subtypes (code default) | Deploy setting, Quality OS | Which tasks count |
+| Resolution message to the legacy tickets service | None today | Code change | Whether the customer hears a CSP resolution |
 
 ## 5. Upstream, downstream and interfaces
 
 - **Feeds it:** steps 3 and 6; Kapture; Connection Lifecycle OS.
 - **Why it exists** (`inferred`): to close the case and score the CSP on time to fix.
 - **Depends on it:** step 7 (reopens and the rating), Quality OS, Compensation OS through the quality verdict.
-- **Systems touched:** CSP app, Technician's app, CSP gateway, TAS, Support Resolution OS, the connection check
-  service (not in the snapshot), Quality OS, CSP notification service, legacy system, Kapture, newer record service.
+- **Systems touched:** CSP app, Technician App, CSP gateway, TAS, Support Resolution OS, the Connection
+  Verification Service (not in the snapshot), Quality OS, CSP notification service, legacy tickets service, Kapture, newer record service.
 - **Other workflows:** CSP quality and earnings (bonus); the Netbox recovery folder's deactivations end open service
   tasks. Full list: core §8.
 - **Precedents.** The Netbox recovery folder's photo review completes a pickup only on a Wiom Ops verdict; install
@@ -150,5 +150,5 @@ Business branches:
 
 - Whether the newer record service carries every Kapture closure, and whether anything tells the legacy record of a
   CSP resolve: [core §9](../00-core.md).
-- What the connection check service checks and how often it answers. Settles: that service's code and its logs.
+- What the Connection Verification Service checks and how often it answers. Settles: that service's code and its logs.
 - How many closes are CSP Resolves against Kapture closures. Settles: the resolver field on restore tasks.

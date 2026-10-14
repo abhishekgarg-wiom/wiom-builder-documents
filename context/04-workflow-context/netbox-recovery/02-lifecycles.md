@@ -70,10 +70,10 @@ stateDiagram-v2
 |---|---|---|---|---|---|
 | DEPLOYED → CUSTOMER_RECOVERY_PENDING | Connection Lifecycle OS's *deactivation started*, after Connection: ACTIVE, PAUSED → PENDING_DEACTIVATION | Asset Custody OS | The Netbox is linked to that connection. Any Netbox swap in flight fails first | Pickup task: (new) → PENDING_PICKUP, for the connection's CSP, never compared with the holder; stamps the ₹200 non-recovery value and the recovery start; asks for a loss timer | 1 |
 | LOST, WRITTEN_OFF → CUSTOMER_RECOVERY_PENDING | Wiom Hub: confirm a Blocked pickup correction | Asset Custody OS | Connection: PENDING_DEACTIVATION, no open pickup task, the same customer and the same CSP | Pickup task: (new) → PENDING_PICKUP; a fresh recovery start and ₹200 value; no loss timer of its own; no reversal of the earlier loss charge | 2 |
-| CUSTOMER_RECOVERY_PENDING → IDLE | *Recovery confirmed* from TAS (CSP app or Technician's app: scan; Wiom Hub: approve photos), from an internal recovery call, or CSP app: custody scan | Asset Custody OS | Only from CUSTOMER_RECOVERY_PENDING; the holder never changes; the method and CSP come from the caller. A custody scan needs a where-found note and a state token from its own resolve call, and records the method CSP pickup | Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → COMPLETED (TAS first for a scan; on Asset Custody OS's signal for a custody scan); Carry fee: (new) → WITHIN_THRESHOLD for a Netbox ever deployed; Compensation OS decides the recovery payout | 3, 4, 6 |
-| CUSTOMER_RECOVERY_PENDING → LOST | CSP app or Technician's app: report unable (via Pickup task: PENDING_PICKUP, IN_PROGRESS → CANCELLED); or the loss sweep at the loss deadline | Asset Custody OS | Loss reason not recovered from customer. Report unable acts only on that cancel reason. The sweep takes every Netbox past the deadline | Compensation OS prices Path B for the recorded holder; Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → FAILED (sweep only); Outstanding Netbox Count falls by one; the loss timer is cancelled; carry fee stops; IDLE is recorded as the state to restore if the Netbox turns up | 2, 3, 6 |
+| CUSTOMER_RECOVERY_PENDING → IDLE | *Recovery confirmed* from TAS (CSP app or Technician App: scan; Wiom Hub: approve photos), from an internal recovery call, or CSP app: custody scan | Asset Custody OS | Only from CUSTOMER_RECOVERY_PENDING; the holder never changes; the method and CSP come from the caller. A custody scan needs a where-found note and a state token from its own resolve call, and records the method CSP pickup | Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → COMPLETED (TAS first for a scan; on Asset Custody OS's signal for a custody scan); Carry fee: (new) → WITHIN_THRESHOLD for a Netbox ever deployed; Compensation OS decides the recovery payout | 3, 4, 6 |
+| CUSTOMER_RECOVERY_PENDING → LOST | CSP app or Technician App: report unable (via Pickup task: PENDING_PICKUP, IN_PROGRESS → CANCELLED); or the loss sweep at the loss deadline | Asset Custody OS | Loss reason not recovered from customer. Report unable acts only on that cancel reason. The sweep takes every Netbox past the deadline | Compensation OS prices Path B for the recorded holder; Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → FAILED (sweep only); Outstanding Netbox Count falls by one; the loss timer is cancelled; carry fee stops; IDLE is recorded as the state to restore if the Netbox turns up | 2, 3, 6 |
 | CUSTOMER_RECOVERY_PENDING, LOST, WRITTEN_OFF → DEPLOYED | Connection Lifecycle OS's *rescued* (after Connection: PENDING_DEACTIVATION → ACTIVE or PAUSED), or a later activation of the same connection | Asset Custody OS | Last connection and CSP both match; a CSP mismatch restores nothing | Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → CANCELLED (reason rescued); from LOST or WRITTEN_OFF, a loss reversal request; Outstanding Netbox Count rises by one from LOST or WRITTEN_OFF | 5 |
-| CUSTOMER_RECOVERY_PENDING, LOST, WRITTEN_OFF → DEPLOYED | The install signal of an install on a new connection, at the Handshake (address-to-install) | Asset Custody OS | The install's CSP holds the Netbox. The install's earlier bind, at its connection-info step, moves no state: it links the Netbox to the new connection and, only from CUSTOMER_RECOVERY_PENDING, sends *Netbox rescued* | The bind's *Netbox rescued* moves Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → CANCELLED (reason rescued); the install signal itself tells TAS nothing. From LOST, a loss reversal request; from WRITTEN_OFF, none; Outstanding Netbox Count rises by one from LOST or WRITTEN_OFF | 5 |
+| CUSTOMER_RECOVERY_PENDING, LOST, WRITTEN_OFF → DEPLOYED | The install signal of an install on a new connection, at the task completion handshake (happy code; address-to-install) | Asset Custody OS | The install's CSP holds the Netbox. The install's earlier bind, at its connection-info step, moves no state: it links the Netbox to the new connection and, only from CUSTOMER_RECOVERY_PENDING, sends *Netbox rescued* | The bind's *Netbox rescued* moves Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → CANCELLED (reason rescued); the install signal itself tells TAS nothing. From LOST, a loss reversal request; from WRITTEN_OFF, none; Outstanding Netbox Count rises by one from LOST or WRITTEN_OFF | 5 |
 | CUSTOMER_RECOVERY_PENDING, LOST, WRITTEN_OFF → RETRIEVAL_PENDING | CSP app: accept a self-drop | Asset Custody OS | Finds the Netbox by identifier alone; refuses DEPLOYED; passes through IDLE inside one transaction; marks a system return, so no cancel. Also accepted from RETRIEVAL_PENDING | No payout, no reversal; the pickup task stays open; a carry-fee spell opens and closes in the same pass | 3, 8 |
 | LOST, WRITTEN_OFF → IDLE | CSP app: custody scan of a lost or written-off Netbox | Asset Custody OS | A where-found note and a live scan session | *Custody reconfirmed*: Payment Settlement OS reverses a due only when the Netbox was LOST (CSP due: PENDING, SETTLED → REVERSED); from WRITTEN_OFF nothing moves. The event carries no connection for a Netbox lost through this workflow (the link was cleared when recovery started), so Connection Lifecycle OS does nothing and the connection stays PENDING_DEACTIVATION, still rescuable. A reversal push | 6 |
 | LOST → CUSTODIED | CSP app: custody scan | Asset Custody OS | The Netbox was CUSTODIED before it was lost | As above | 6 |
@@ -89,7 +89,7 @@ stateDiagram-v2
 | RETRIEVAL_PENDING, CUSTOMER_RECOVERY_PENDING, IDLE, LOST, WRITTEN_OFF, DEPLOYED, CUSTODIED → RETURNED | Warehouse return: the inventory system's message, through the bridge service | Asset Custody OS | Accepted from every state except RETURNED; flags anomalies, never rejects; an unknown returner type counts as the CSP | Connection: PENDING_DEACTIVATION → DEACTIVATED; from CUSTOMER_RECOVERY_PENDING, a recovery payout to the holder; Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → COMPLETED; the carry-fee spell closes; writes the custody episode's close record (liability disposition lost for a third-party return) | 8 |
 | IDLE, CUSTODIED → DEPLOYED | Install on a new connection | Asset Custody OS | The install's CSP holds the Netbox | Carry fee spell closes | 8 |
 | DEPLOYED → DEPLOYED | The install signal for a Netbox already deployed on another connection (address-to-install) | Asset Custody OS | The install's CSP holds the Netbox. The bind refuses DEPLOYED, so the record takes the new connection and customer but keeps its current-connection link to the first connection | The first connection does not end. A deactivation start on the first connection still sends this Netbox into recovery; one on the second finds no Netbox and starts no pickup task | 1 |
-| IDLE, CUSTODIED, RETRIEVAL_PENDING, CUSTOMER_RECOVERY_PENDING → LOST | Wiom Hub: mark lost | Asset Custody OS | The state is in the mark-lost states (prod UNKNOWN; the test config lists IDLE, CUSTODIED and RETRIEVAL_PENDING); a fresh quote | Loss reason Wiom Ops loss; Compensation OS prices Path A; TAS ignores it, so an open pickup task stays open; the carry-fee value is left in place, not closed | 6 |
+| IDLE, CUSTODIED, RETRIEVAL_PENDING, CUSTOMER_RECOVERY_PENDING → LOST | Wiom Hub: mark lost | Asset Custody OS | The state is in the mark-lost states (set at deployment, no code default; the test settings file lists IDLE, CUSTODIED and RETRIEVAL_PENDING); a fresh quote | Loss reason Wiom Ops loss; Compensation OS prices Path A; TAS ignores it, so an open pickup task stays open; the carry-fee value is left in place, not closed | 6 |
 | IDLE, CUSTODIED, RETRIEVAL_PENDING, CUSTOMER_RECOVERY_PENDING → LOST | CSP app: mark as lost | Asset Custody OS | The app offers it on IDLE, CUSTODIED and RETRIEVAL_PENDING; the route also accepts CUSTOMER_RECOVERY_PENDING | Loss reason CSP custody loss; Compensation OS prices Path A on the declaring CSP; TAS ignores it, so an open pickup task stays open; carry fee closes; Outstanding Netbox Count falls by one | 6, 8 |
 | RETRIEVAL_PENDING → DAMAGED | Condition classification on Asset Custody OS's classify route | Asset Custody OS | No readable caller; the route's named-permission check passes any token | Compensation OS prices one of three tiers: minor, repairable (capped at the Netbox's remaining value) or non-repairable (the ₹200 non-recovery value, code default). Payment Settlement OS collects it from the wallet, then future payouts, then the Security Deposit | none |
 | LOST → RECOVERY_HOLD | Late recovery | Asset Custody OS | Nothing calls it | — | none |
@@ -104,18 +104,18 @@ no carry fee is tracked.
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
-| WITHIN_THRESHOLD | In grace after arriving in stock | No | 8 |
+| WITHIN_THRESHOLD | Inside the Carry Fee Idle Days Threshold after arriving in stock | No | 8 |
 | EXEMPT | Inside the CSP's free allowance | No | 8 |
-| PENDING_CADENCE | Grace over; carry fee starts on the next charge date | No | 8 |
+| PENDING_CADENCE | Carry Fee Idle Days Threshold passed; carry fee starts on the next charge date | No | 8 |
 | CARRY_FEE_ACTIVE | Charged on each charge date | No | 8 |
 | HARD_CAP_REACHED | The cap is reached; the Netbox is recalled | Yes | 8 |
 | PAUSED | Frozen during a CSP-started return | No | 8 |
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → WITHIN_THRESHOLD | Netbox custody: CUSTOMER_RECOVERY_PENDING → IDLE, or any other arrival in stock | Asset Custody OS | The Netbox was ever deployed | Starts the grace clock | 3, 8 |
-| WITHIN_THRESHOLD → EXEMPT | Daily carry-fee run | Asset Custody OS | Grace over, with a free slot in the CSP's allowance | — | 8 |
-| WITHIN_THRESHOLD, EXEMPT → PENDING_CADENCE | Daily carry-fee run | Asset Custody OS | Grace over with no free slot, or displaced from the allowance | — | 8 |
+| (new) → WITHIN_THRESHOLD | Netbox custody: CUSTOMER_RECOVERY_PENDING → IDLE, or any other arrival in stock | Asset Custody OS | The Netbox was ever deployed | Starts the Carry Fee Idle Days Threshold clock | 3, 8 |
+| WITHIN_THRESHOLD → EXEMPT | Daily carry-fee run | Asset Custody OS | Carry Fee Idle Days Threshold passed, with a free slot in the CSP's allowance | — | 8 |
+| WITHIN_THRESHOLD, EXEMPT → PENDING_CADENCE | Daily carry-fee run | Asset Custody OS | Carry Fee Idle Days Threshold passed with no free slot, or displaced from the allowance | — | 8 |
 | PENDING_CADENCE → CARRY_FEE_ACTIVE | Daily carry-fee run on a charge date | Asset Custody OS | Still in stock | A carry-fee charge | 8 |
 | CARRY_FEE_ACTIVE → HARD_CAP_REACHED | Daily carry-fee run | Asset Custody OS | This charge reaches the cap | Netbox custody: IDLE, CUSTODIED → RETRIEVAL_PENDING (cap recall, a system return) | 8 |
 | WITHIN_THRESHOLD, EXEMPT, PENDING_CADENCE, CARRY_FEE_ACTIVE → PAUSED | CSP app: return this Netbox | Asset Custody OS | A CSP-started return | — | 8 |
@@ -128,8 +128,8 @@ no carry fee is tracked.
 **Stays in step by:** Asset Custody OS writes it in the same transaction as each custody move. A warehouse return,
 an install, an accepted self-drop, exit retrieval, a write-off, the CSP's mark as lost, the hand-back sweep and a
 reallocation clear it. A committed Netbox swap does not: it zeroes accrual on the new Netbox but leaves the value,
-so when that Netbox next reaches stock, carry fee resumes at the old value with no new grace. A cap recall leaves it at HARD_CAP_REACHED. A Wiom Ops mark lost leaves the value on
-the LOST record, and a later custody scan back to IDLE resumes it with no new grace. Its clock runs from the stock
+so when that Netbox next reaches stock, carry fee resumes at the old value with no new Carry Fee Idle Days Threshold. A cap recall leaves it at HARD_CAP_REACHED. A Wiom Ops mark lost leaves the value on
+the LOST record, and a later custody scan back to IDLE resumes it with no new Carry Fee Idle Days Threshold. Its clock runs from the stock
 arrival, not from the recovery start.
 
 ## Pickup task
@@ -168,11 +168,11 @@ stateDiagram-v2
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → PENDING_PICKUP | Asset Custody OS's *Netbox entered recovery* | TAS | No open task for the same Netbox and connection (a repeat is dropped). An open task on an older connection is superseded first | Photo check: (new) → NONE; Pickup badge: (new) → NORMAL; a new-pickup push to the Owner, Manager Plus and Manager | 2 |
-| PENDING_PICKUP → IN_PROGRESS | CSP app: start or name a member (both acknowledge); Technician's app: start | TAS | Only from PENDING_PICKUP; records no acting member | — | 2, 3 |
-| IN_PROGRESS → VERIFICATION_PENDING | CSP app or Technician's app: send photos | TAS | Attempts below the cap; passes through PROOF_SUBMITTED in memory | Photo check: NONE, REJECTED → PENDING; one attempt counted | 4 |
+| PENDING_PICKUP → IN_PROGRESS | CSP app: start or name a member (both acknowledge); Technician App: start | TAS | Only from PENDING_PICKUP; records no acting member | — | 2, 3 |
+| IN_PROGRESS → VERIFICATION_PENDING | CSP app or Technician App: send photos | TAS | Attempts below the cap; passes through PROOF_SUBMITTED in memory | Photo check: NONE, REJECTED → PENDING; one attempt counted | 4 |
 | VERIFICATION_PENDING → IN_PROGRESS | A rejection from the photo verifier, Wiom Hub: reject, or the verdict timer | TAS | At the cap, TAS also sets the task not actionable by the CSP (the final rejection) | Photo check: PENDING, APPROVED → REJECTED | 4 |
-| PENDING_PICKUP, IN_PROGRESS → CANCELLED | CSP app or Technician's app: report unable | TAS | Cancel reason CSP reported unable; refused under VERIFICATION_PENDING | Netbox custody: CUSTOMER_RECOVERY_PENDING → LOST | 2, 3 |
-| PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → COMPLETED | CSP app or Technician's app: scan (recovery confirmation); Wiom Hub: approve photos; Asset Custody OS's *recovery confirmed* (custody scan) or warehouse return | TAS | The request's CSP equals the task's CSP and the Netbox matches; proof optional; TAS completes before custody acts | Photo check: NONE, PENDING, REJECTED → APPROVED (scan and approval); Netbox custody: CUSTOMER_RECOVERY_PENDING → IDLE | 3, 4, 8 |
+| PENDING_PICKUP, IN_PROGRESS → CANCELLED | CSP app or Technician App: report unable | TAS | Cancel reason CSP reported unable; refused under VERIFICATION_PENDING | Netbox custody: CUSTOMER_RECOVERY_PENDING → LOST | 2, 3 |
+| PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → COMPLETED | CSP app or Technician App: scan (recovery confirmation); Wiom Hub: approve photos; Asset Custody OS's *recovery confirmed* (custody scan) or warehouse return | TAS | The request's CSP equals the task's CSP and the Netbox matches; proof optional; TAS completes before custody acts | Photo check: NONE, PENDING, REJECTED → APPROVED (scan and approval); Netbox custody: CUSTOMER_RECOVERY_PENDING → IDLE | 3, 4, 8 |
 | PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → CANCELLED | Asset Custody OS's *Netbox rescued* (sent on a rescue, on a later activation of the connection, and when an install binds a Netbox in CUSTOMER_RECOVERY_PENDING), or a supersede | TAS | Cancel reason rescued, for all of them | — | 5 |
 | PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → FAILED | Asset Custody OS moves the Netbox to LOST with loss reason not recovered from customer | TAS | TAS ignores any other loss reason, and every other custody move except RETURNED | — | 2, 6 |
 
@@ -190,7 +190,7 @@ A second status field on the task: the photo verdict.
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → NONE | The task opens | TAS | — | — | 2 |
-| NONE, REJECTED → PENDING | CSP app or Technician's app: send photos | TAS | As for Pickup task: IN_PROGRESS → VERIFICATION_PENDING | — | 4 |
+| NONE, REJECTED → PENDING | CSP app or Technician App: send photos | TAS | As for Pickup task: IN_PROGRESS → VERIFICATION_PENDING | — | 4 |
 | PENDING → APPROVED | The photo verifier approves | TAS | Advisory only: it cancels the verdict timer, and the task stays VERIFICATION_PENDING | — | 4 |
 | NONE, PENDING, REJECTED → APPROVED | A recovery confirmation or Wiom Hub: approve photos | TAS | — | Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → COMPLETED | 3, 4 |
 | PENDING, APPROVED → REJECTED | Any rejection | TAS | TAS checks the task state only, so a rejection after a verifier approval still reopens the task | Pickup task: VERIFICATION_PENDING → IN_PROGRESS | 4 |
@@ -200,7 +200,8 @@ Photo check: APPROVED while Pickup task: VERIFICATION_PENDING.
 
 ### Pickup badge · TAS
 
-A third status field on the task: the attention badge. It changes only what the CSP app shows.
+A third status field on the task: the attention badge. It changes only what the CSP app shows: the task's tint,
+and whether the Unified Attention Framework's overdue banner counts the pickup (step 2).
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
@@ -211,11 +212,11 @@ A third status field on the task: the attention badge. It changes only what the 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → NORMAL | The task opens | TAS | — | — | 2 |
-| NORMAL → URGENT | The urgent timer | TAS | Timers arm only when TAS's scheduler runs (off in prod config); counted from task creation | — | 2 |
+| NORMAL → URGENT | The urgent timer | TAS | Timers arm only while TAS's scheduler flag is on (off by code default); counted from task creation | — | 2 |
 | NORMAL, URGENT → OVERDUE | The overdue timer | TAS | As above | — | 2 |
 
 **Stays in step by:** timers set at task creation, never reset; a closed task suppresses them. With the scheduler
-off, the badge stays NORMAL while the deadline passes.
+flag off, its code default, the badge stays NORMAL while the deadline passes.
 
 ## Connection
 
@@ -312,7 +313,7 @@ stateDiagram-v2
 
 ## Legacy pickup record
 
-### Legacy pickup record · legacy system
+### Legacy pickup record · legacy tickets service
 
 The older pickup record that drives what the customer sees and releases the refund. Its resolution type (picked,
 retained, migrated, shifting completed) is a condition on the close, not a state.
@@ -332,11 +333,11 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → OPEN | The customer backend raises a pickup (return request, lapse check, legacy pickup-created message) | legacy system | One OPEN record per NAS ID under 50 days old; a newer request closes the older one with resolution retained first | — | 1 |
-| OPEN → CLOSED | Resolution picked: the legacy task side, or the Wiom CX team in Kapture | legacy system | A pickup record goes through RESOLVED in the same update | The customer backend frees the Netbox in the legacy inventory, revokes autopay, marks the whole account removed (Customer status: PAID, DUE_ON, OVERDUE, OVERDUE_INTEREST, INTERNET_STOPPED, DISCONNECTED → REMOVED), schedules archival 30 minutes later, and releases the refund (Customer security deposit order: CREATED → PROCESSING or ROUTER_PICKED_BUT_NO_UPI) | 7 |
-| OPEN → CLOSED | Resolution retained: a recharge on this NAS ID, a customer cancel on a running plan (it reuses the recharge close), a newer request, or the Wiom CX team in Kapture | legacy system | A recharge closes only the recharged connection's records | Nothing is released | 1, 5, 7 |
-| OPEN → CLOSED | A close-all message for a connection (sender UNKNOWN), or the legacy system's admin bulk close, resolution picked | legacy system | Both write picked without the report to the customer backend (the bulk close passes "do not notify") | Nothing is released | 5, 7 |
-| CLOSED → OPEN | Wiom CX team reopens in Kapture | legacy system | — | No other record moves | 5 |
+| (new) → OPEN | The customer backend raises a pickup (return request, lapse check, legacy pickup-created message) | legacy tickets service | One OPEN record per NAS ID under 50 days old; a newer request closes the older one with resolution retained first | — | 1 |
+| OPEN → CLOSED | Resolution picked: the legacy task side, or the Wiom CX team in Kapture | legacy tickets service | A pickup record goes through RESOLVED in the same update | The customer backend frees the Netbox in the Netbox remote service, revokes autopay, marks the whole account removed (Customer status: PAID, DUE_ON, OVERDUE, OVERDUE_INTEREST, INTERNET_STOPPED, DISCONNECTED → REMOVED), schedules archival 30 minutes later, and releases the refund (Customer security deposit order: CREATED → PROCESSING or ROUTER_PICKED_BUT_NO_UPI) | 7 |
+| OPEN → CLOSED | Resolution retained: a recharge on this NAS ID, a customer cancel on a running plan (it reuses the recharge close), a newer request, or the Wiom CX team in Kapture | legacy tickets service | A recharge closes only the recharged connection's records | Nothing is released | 1, 5, 7 |
+| OPEN → CLOSED | A close-all message for a connection (sender UNKNOWN), or the legacy tickets service's admin bulk close, resolution picked | legacy tickets service | Both write picked without the report to the customer backend (the bulk close passes "do not notify") | Nothing is released | 5, 7 |
+| CLOSED → OPEN | Wiom CX team reopens in Kapture | legacy tickets service | — | No other record moves | 5 |
 
 ### Legacy photo check · slot service
 
@@ -547,10 +548,10 @@ today.**
 
 | Clock | Owner | Runs from | Moves | Value |
 |---|---|---|---|---|
-| Pickup deadline | TAS | Recovery start | Nothing: it is shown with the pickup and cuts the reward line off; badges run on their own timers from task creation | Pickup window, prod UNKNOWN |
+| Pickup deadline | TAS | Recovery start | Nothing: it is shown with the pickup and cuts the reward line off; badges run on their own timers from task creation | Pickup window, set at deployment, no code default |
 | Payout cut-off | Compensation OS | Recovery start | A late recovery payout becomes ₹0, only where the confirmation carries the start | 30 days, code default |
-| Loss deadline | Asset Custody OS | Recovery start | Netbox custody: CUSTOMER_RECOVERY_PENDING → LOST, through the global loss sweep | prod UNKNOWN |
-| Hand-back window | Asset Custody OS | Hand-back start | Netbox custody: RETRIEVAL_PENDING → LOST | prod UNKNOWN |
+| Loss deadline | Asset Custody OS | Recovery start | Netbox custody: CUSTOMER_RECOVERY_PENDING → LOST, through the global loss sweep | Set at deployment, no code default |
+| Hand-back window | Asset Custody OS | Hand-back start | Netbox custody: RETRIEVAL_PENDING → LOST | Set at deployment, no code default |
 
-The write-off window (Netbox custody: RETRIEVAL_PENDING → WRITTEN_OFF) and the carry-fee grace and cap (Carry fee)
+The write-off window (Netbox custody: RETRIEVAL_PENDING → WRITTEN_OFF) and the Carry Fee Idle Days Threshold and the carry-fee cap (Carry fee)
 also move states; their values are in [step 8](steps/08-after-recovery.md).

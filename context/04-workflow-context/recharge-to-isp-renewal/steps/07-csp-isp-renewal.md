@@ -149,7 +149,7 @@ Business branches:
 - **The batch** is one transaction: one failure refuses all.
 - **Automation:** one connection at a time; the app polls for 2 minutes; the portal login is found by portal id alone.
 - **Money:** the CSP pays its ISP from its own ISP portal wallet; Wiom pays the CSP the ISP renewal payout in
-  [step 8](08-isp-renewal-outcome.md). The CSP is told TAS's shown payout ([step 6](06-isp-renewal-task.md)); Compensation OS pays its base rate (prod UNKNOWN).
+  [step 8](08-isp-renewal-outcome.md). The CSP is told TAS's shown payout ([step 6](06-isp-renewal-task.md)); Compensation OS pays its base rate (no code default).
 
 ## 4. Levers
 
@@ -167,14 +167,14 @@ Business branches:
   how the platform learns it happened.
 - **Feeds:** [step 8](08-isp-renewal-outcome.md).
 - **Other workflows:** earnings (the payout and the Bonus count); the CSP's wallet.
-- **Precedents:** the install proof of [step 1](01-first-plan-at-install.md) asks for photo proof of an ISP renewal and a
-  review. Portal automation already stores ISP-side evidence for each run: the portal's plan expiry before and after,
-  and whether it renewed or found no renewal needed; TAS keeps the latest run's reference, status and sub-status on the
-  task, so automation collects can already be joined to that evidence through the task. A bypass run that renewed
-  nothing (ISS-RECHARGE-54) stores no such reading. The
-  wallet's "Recharge" filter is the CSP's only record of paid ISP renewals (Owner and Manager Plus only,
-  [01-actions.md](../01-actions.md#csp-owner)). An ISP renewal history screen exists in the CSP app with fixed sample
-  rows, a to-do in place of its data call, and no way to reach it; it must not ship as it is.
+- **Precedents:** the Installation ISP renewal proof of [step 1](01-first-plan-at-install.md) asks for photo proof of an
+  ISP renewal and a review. Portal automation already stores ISP-side evidence for each run: the portal's plan expiry
+  before and after, and whether it renewed or found no renewal needed; TAS keeps the latest run's reference, status and
+  sub-status on the task, so automation collects can already be joined to that evidence through the task. A bypass run
+  that renewed nothing (ISS-RECHARGE-54) stores no such reading. The wallet's "Recharge" filter is the CSP's only record
+  of paid ISP renewals (Owner and Manager Plus only, [01-actions.md](../01-actions.md#csp-owner)). An ISP renewal
+  history screen exists in the CSP app with fixed sample rows, a to-do in place of its data call, and no way to reach
+  it; it must not ship as it is.
 
 ## 6. Design hazards
 
@@ -196,5 +196,4 @@ Business branches:
 
 - How often CSPs claim without renewing, or renew without claiming (ISP portal data against claims).
 - What the legacy ISP integration service does on TAS's older release route, and whether anything still calls it.
-- The base payout rate in prod (Parameter Store).
 - How many CSPs are on the automation flow, and which portals they use.

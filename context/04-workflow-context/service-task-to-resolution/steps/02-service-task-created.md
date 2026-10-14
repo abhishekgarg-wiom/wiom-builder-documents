@@ -4,7 +4,7 @@ Workflow step 2 of 7 · Status: DRAFT · As of: 2026-10-08
 
 ## 1. Boundary
 
-**Entry.** The legacy system sends an intake notice for a record in the CSP queue (step 1), or a reopen (step 7);
+**Entry.** The legacy tickets service sends an intake notice for a record in the CSP queue (step 1), or a reopen (step 7);
 or the newer record service sends a title change for a record with no service task.
 
 | Exit | Who acts | Service task (Support Resolution OS) | Next |
@@ -21,7 +21,7 @@ OS names the connection and the CSP; TAS owns the restore task the CSP will see.
 
 ```mermaid
 sequenceDiagram
-    participant LG as Legacy system
+    participant LG as Legacy tickets service
     participant SR as Support Resolution OS
     participant CLO as Connection Lifecycle OS
     participant TAS
@@ -55,7 +55,7 @@ sequenceDiagram
 ```
 
 Actions:
-1. The legacy system posts the record identifier, the customer and the title to Support Resolution OS (no channel,
+1. The legacy tickets service posts the record identifier, the customer and the title to Support Resolution OS (no channel,
    no connection).
 2. Support Resolution OS asks Connection Lifecycle OS for the customer's newest connection, in any state, and takes
    its zone and CSP.
@@ -72,7 +72,7 @@ Business branches:
   platform branch.
 - **Reopen inside the window** → a new task linked to the earlier one; its own deadline; [step 7](07-reopen-and-after.md).
 - **Same record already live** → nothing new.
-- **Duplicate check in the legacy system** → a record the Wiom CX team puts in the CSP queue can be diverted to the
+- **Duplicate check in the legacy tickets service** → a record the Wiom CX team puts in the CSP queue can be diverted to the
   duplicate queue before any intake notice ([02-lifecycles.md](../02-lifecycles.md)); no service task.
 - **Title change with no task** → the newer record service creates one the same way, as call-centre intake.
 
@@ -81,17 +81,18 @@ Business branches:
 - **Who is the CSP.** The CSP on the customer's newest connection, whatever its state; a connection already ended
   still routes to its CSP.
 - **Class from title.** Fixed title texts (the internet-issue dispositions) and a database list for the three
-  direct-close subtypes map to a problem; anything else becomes "other", the request class (while shadow mode is
-  on, prod config). No title reaches the installation-defect class: Kapture's "Others | Improper installation" (named
+  direct-close subtypes map to a problem; anything else becomes "other", the request class, while shadow mode is
+  on; with it off, intake refuses the title. No title reaches the installation-defect class: Kapture's "Others | Improper installation" (named
   in a code comment as already handled) is not in the map, so such a task is redirected, and a retitle of a live task
   to it changes nothing.
 - **Executor.** Service issue and installation defect go to the CSP; system anomaly goes to the platform.
 - **De-duplication.** Only field intake (a connection identifier sent) is checked against the window; call-centre
   intake, which is every legacy notice, is not.
-- **Deadline.** Per subtype ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)): 4 working hours for no
-  internet, 24 calendar hours for most others.
-- **Timers armed.** First-response (tier 0) and deadline (tier 1) timers on the task scheduler, off in prod config;
-  the TAT breach timer on the callback scheduler, on, for seven class and subtype pairs with a CSP executor.
+- **Deadline.** Per subtype ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)): a configured window and
+  clock basis for each service-issue subtype, with no code default.
+- **Timers armed.** First-response (tier 0) and deadline (tier 1) timers on the task scheduler (on by code
+  default); the TAT breach timer on the callback scheduler (off by code default), for seven class and subtype pairs
+  with a CSP executor. With a scheduler's setting off, the code arms none of its timers.
 - **Customer access.** Read as enabled in code; blocked customers are not redirected. A connection PAUSED for a
   missed ISP renewal therefore becomes a restore task for the same CSP that holds the open ISP renewal task, with
   nothing linking the two (recharge-to-isp-renewal, step 8).
@@ -102,12 +103,12 @@ Business branches:
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | Title map | Fixed texts in code plus a database list of three | Code or data change | Which titles reach a CSP |
-| Shadow mode | On (prod config) | Deploy setting, Support Resolution OS | Unknown titles redirected instead of refused |
+| Shadow mode | No code default | Deploy setting, Support Resolution OS | On: unknown titles redirected; off: refused |
 | Per-subtype deadline | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | The deadline, escalation timing, the turnaround flag |
 | First-response window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | When tier 0 fires |
 | De-duplication window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | Field intake only |
 | Reopen window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | Which intakes become reopens |
-| Task scheduler | Off (prod config); the parameter store may override | Deploy setting | Whether any escalation timer exists |
+| Task scheduler | On (code default) | Deploy setting | Whether any escalation timer exists |
 | Class to executor | Code | Code change | Which cases reach a CSP |
 
 ## 5. Upstream, downstream and interfaces
@@ -115,22 +116,22 @@ Business branches:
 - **Feeds it:** step 1 and step 7 (intake notices); the newer record service (title changes).
 - **Why it exists** (`inferred`): to give each problem one owner, class and deadline that quality can score.
 - **Depends on it:** steps 3, 4 and 5; Quality OS (the TAT breach signal).
-- **Systems touched:** legacy system, Support Resolution OS, Connection Lifecycle OS, TAS, CSP notification
-  service, the IVR service (calling codes; the caller that allocates them is UNKNOWN).
+- **Systems touched:** legacy tickets service, Support Resolution OS, Connection Lifecycle OS, TAS, CSP notification
+  service, the IVR service (IVR PINs; the caller that allocates them is UNKNOWN).
 - **Other workflows:** shifting shares the intake (records with shifting titles) and the restore task's family; it
   has no folder. Full list: core §8.
-- **Precedents.** The install task's creation in TAS uses the same candidate pattern, with a member check this
-  module lacks.
+- **Precedents.** TAS creates the install task the same way it creates the restore task, with a member check
+  the restore task lacks.
 
 ## 6. Design hazards
 
 - ISS-SERVICE-02 · Support Resolution OS's intake and every other route accept any caller · must not treat an
-  intake as coming from the legacy system, or add money-moving intake without an identity check.
-- ISS-SERVICE-09 · the legacy system's routes that feed intake take no identity · must not trust a record as the
+  intake as coming from the legacy tickets service, or add money-moving intake without an identity check.
+- ISS-SERVICE-09 · the legacy tickets service's routes that feed intake take no identity · must not trust a record as the
   customer's.
 
 ## 7. Unknowns
 
-- Whether the newer record service also sends intake notices, and the live windows and scheduler setting: [core §9](../00-core.md).
-- Who allocates calling codes for restore tasks in prod: [step 3](03-csp-works-task.md).
+- Whether the newer record service also sends intake notices: [core §9](../00-core.md).
+- Who allocates IVR PINs for restore tasks: [step 3](03-csp-works-task.md).
 - How often titles fall through to "other". Settles: Support Resolution OS's logs.
