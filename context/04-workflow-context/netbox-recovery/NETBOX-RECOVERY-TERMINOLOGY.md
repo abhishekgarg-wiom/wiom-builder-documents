@@ -48,7 +48,8 @@ call "the legacy system"), **slot service**, **legacy task service**.
 | rescued, CSP reported unable | Pickup task cancel reasons (TAS); a supersede also writes rescued | `RESCUED`, `CSP_REPORTED_UNABLE` |
 | CSP-started return, system return | Who started a hand-back (Asset Custody OS); only a CSP-started return can be cancelled | `CSP`, `SYSTEM` |
 | not actionable by the CSP | A flag TAS sets at the final photo rejection | — |
-| resolution picked, retained | Resolution types on a closed legacy pickup record; only picked releases the refund | `ROUTER_PICKED`, `RECOVERED` |
+| resolution picked, retained | Resolution types on a closed legacy pickup record; a close as picked, reported to the customer backend, is one of its two refund-release doors (the picked route is the other); retained releases nothing | `ROUTER_PICKED`, `RECOVERED` |
+| report-unable reasons | The five reasons the CSP app offers on report unable: customer unreachable, customer refused, address not found, Netbox damaged, other | `CUSTOMER_UNREACHABLE`, `CUSTOMER_REFUSED`, `ADDRESS_NOT_FOUND`, `DEVICE_DAMAGED`, `OTHER` |
 | daily deduction notice | The CSP app's once-a-day warning of money about to be deducted, behind a remote flag (off by code default); its carry-fee line uses a remote-config daily rate (200 paise, code default) | `deduction_education_show`, `deduction_education_daily_carry_fee_paise` |
 
 ## 2. Business branches and actions
@@ -71,7 +72,8 @@ call "the legacy system"), **slot service**, **legacy task service**.
 | exit retrieval | Asset Custody OS, at CSP exit: S5 | Sends an exiting CSP's Netboxes to hand-back | `EXIT_STAGE_CHANGED`, `EXIT_TRIGGERED_RETRIEVAL` |
 | deactivation started, connection deactivated | Connection Lifecycle OS | see `recharge-to-isp-renewal` terminology. Here: *deactivation started* fails any live Netbox swap, then sends the connection's Netbox into recovery; Connection Lifecycle OS sends *connection deactivated* when a warehouse return, or a custody scan that names the connection, ends it; it closes the customer access record, makes open service tasks on it unresolvable and ends an open shifting request | `CL_DEACTIVATION_INITIATED`, `CL_CONNECTION_DEACTIVATED` |
 | Netbox entered recovery | Asset Custody OS | The signal that opens a pickup task | `DEVICE_ENTERED_CUSTOMER_RECOVERY` |
-| recovery confirmed | TAS, then Asset Custody OS | The signal that pays a recovery payout | `ES_NBREC_DEVICE_RECOVERY_CONFIRMED`, `DEVICE_RECOVERY_CONFIRMED` |
+| recovery confirmed | TAS, then Asset Custody OS | The signal that pays a recovery payout. TAS's version, which this folder calls TAS's customer-addressed recovery event, goes out on every move to Pickup task: COMPLETED and carries the customer id when TAS's lookup finds one; its fields match the picked route's request. Asset Custody OS's version names the connection, not the customer | `ES_NBREC_DEVICE_RECOVERY_CONFIRMED` (TAS), `DEVICE_RECOVERY_CONFIRMED` (Asset Custody OS) |
+| picked route | Customer backend | The customer backend's second refund-release door: given a customer id and a Netbox, it frees the Netbox, revokes autopay, marks the whole account removed, schedules archival and releases the refund, the same release as a close as picked. It never reads or closes the legacy pickup record, checks no caller, and answers every failure with a success status. No subscription to it is in the code read | `POST /RouterPickup/ProcessRouterPicked` |
 | loss reversal request, liability settled | Asset Custody OS | Ask Payment Settlement OS to reverse or close a loss charge | `CUSTODY_LOSS_LIABILITY_REVERSAL_REQUESTED`, `ASSET_LIABILITY_SETTLED` |
 | CSP pickup, self-drop, warehouse return, internal team | Recovery method · Asset Custody OS | How a Netbox left CUSTOMER_RECOVERY_PENDING; the first three can pay | `CSP_PICKUP`, `CUSTOMER_RETURN`, `RETURNED_TO_WAREHOUSE`, `INTERNAL_TEAM`, `INTERNAL_TEAM_DIRECT` |
 | by CSP, by third party | Warehouse returner type · inventory system and Asset Custody OS | Who handed the Netbox in | `RETURNED_BY_PARTNER` and `CSP`; `RETURNED_BY_RA` and `3PL` |
@@ -83,7 +85,8 @@ call "the legacy system"), **slot service**, **legacy task service**.
 
 | Plain name | Owner | Meaning | Identifier |
 |---|---|---|---|
-| legacy pickup record | Legacy tickets service | The older pickup record that drives what the customer sees and releases the refund | record type `ROUTER_PICKUP` |
+| legacy pickup record | Legacy tickets service | The older pickup record that drives what the customer sees; its close as picked releases the refund | record type `ROUTER_PICKUP` |
+| missing-Netbox charge list, pickup charge list | CSP gateway, from Payment Settlement OS's dues | The CSP app's two lists behind the Netbox tab's missing-Netbox and Netbox pickup cards, one per loss path (Path A, Path B). Each has a "Deduction upcoming" tab (dues collecting on the next collection date, each Netbox with its amount, under "{amt} will be deducted on {date}") and a "Deducted" tab (dues already collected) | `GET /netbox/missing`, `GET /netbox/pickup-cohorts` |
 | customer security deposit order | Customer profile service | One customer's refund: deposit, late fee, pickup charge, UPI ID, self-drop choice | — |
 | CSP due | Payment Settlement OS | One loss charge to collect from a CSP | — |
 | Netbox credit | Asset Custody OS | Ordering room: the Netboxes the Security Deposit covers, less the Outstanding Netbox Count | `sd_backed_device_ceiling` |

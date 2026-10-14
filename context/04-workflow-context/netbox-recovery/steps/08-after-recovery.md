@@ -196,8 +196,10 @@ Business branches:
   committed Netbox swap (service-task-to-resolution), whose old Netbox enters hand-back here.
 - **Why it exists** (`inferred`): one warehouse return closes custody, ends the connection and lowers the CSP's
   Outstanding Netbox Count ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)).
-- **Depends on it:** step 6 (payout, Path A), ordering, re-dispatch and CSP exit: S6. The refund in
-  [step 7](07-customer-refund.md) never hears of a warehouse return.
+- **Depends on it:** step 6 (payout, Path A), ordering, re-dispatch and CSP exit: S6. A warehouse return reaches
+  the refund in [step 7](07-customer-refund.md) only when a pickup task is still open: TAS then completes it and
+  emits its customer-addressed recovery event, which releases the refund only if it is routed to the customer
+  backend's picked route (UNKNOWN).
 - **Interfaces** (no folder yet): out to `netbox-warehouse-return`, which owns hand-back and collection; shared
   with `netbox-stock-order` (free stock, re-dispatch), `carry-fee-accrual` (spell, recall) and `shifting-flow`
   (the open connection); in from `csp-exit-journey` and `platform-initiated-exit` (offboarding retrieval,

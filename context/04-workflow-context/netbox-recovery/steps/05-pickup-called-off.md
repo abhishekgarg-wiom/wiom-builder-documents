@@ -18,7 +18,9 @@ Workflow step 5 of 8 · Status: DRAFT · As of: 2026-10-14
 - **Exit, not called off:** the call-off fails a gate, and the recovery carries on. After a recharge the customer
   backend has already closed the order and, when the recharge is on this connection, closed the legacy record with
   resolution retained, and never learns the outcome: the customer has paid, the CSP still collects, and a later
-  collection never releases the refund.
+  collection never releases the refund. If TAS's customer-addressed recovery event is routed to the customer
+  backend's picked route (UNKNOWN), that collection marks the paying customer's account removed and archives it
+  (ISS-NBREC-27 (Critical), [step 7](07-customer-refund.md)).
 - **Exit, too late:** a recharge after the CSP already holds the Netbox (Netbox custody: IDLE or RETRIEVAL_PENDING)
   still revives the connection, which stays PENDING_DEACTIVATION until a warehouse return. Asset Custody OS
   restores nothing, so the connection goes live with no Netbox, the CSP's payout stands and the refund is gone.
@@ -172,7 +174,8 @@ Business branches:
 - **Recharge after the CSP holds the Netbox** → the connection revives with no Netbox; the payout stands; the order
   and legacy record are already closed, so no refund follows.
 - **Recharge whose rescue fails a gate** → the pickup goes on while the customer side reads retained; a later
-  collection releases no refund.
+  collection releases no refund, and may remove the account through the picked route (see "Exit, not called
+  off").
 - **Plan on another connection of the same account** → the account's order closes, but the old Netbox's legacy
   record and pickup task stay open. If that record later closes with resolution picked, the release's
   account-wide effects (Legacy pickup record: OPEN → CLOSED in [02-lifecycles.md](../02-lifecycles.md#legacy-pickup-record)) hit

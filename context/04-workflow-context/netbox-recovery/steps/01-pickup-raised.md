@@ -211,8 +211,10 @@ Business branches:
   (Connection copy: ACTIVE, PAUSED → PENDING_DEACTIVATION). An open supply obligation and its ISP renewal task stay
   open: TAS's handler that would cancel the task has no registered subscription. So the CSP can still be asked to
   renew the ISP plan of a connection whose Netbox it is collecting (recharge-to-isp-renewal).
-- **Two chains start here and never meet:** the CSP-platform chain (connection, custody, task) and the
-  customer-side chain (legacy record, order). Only the customer backend writes to both.
+- **Two chains start here:** the CSP-platform chain (connection, custody, task) and the customer-side chain
+  (legacy record, order). Only the customer backend writes to both. They meet again only if TAS's
+  customer-addressed recovery event is routed to the customer backend's picked route (UNKNOWN;
+  [step 7](07-customer-refund.md)).
 - **Precedent:** Exit OS already raises system-started pickups under its own reason, which the rescue refuses. A
   lapse start could carry a system reason the same way.
 

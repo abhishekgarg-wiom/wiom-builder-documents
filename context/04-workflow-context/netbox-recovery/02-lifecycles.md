@@ -173,7 +173,7 @@ stateDiagram-v2
 | IN_PROGRESS → VERIFICATION_PENDING | CSP app or Technician App: send photos | TAS | Attempts below the cap; passes through PROOF_SUBMITTED in memory | Photo check: NONE, REJECTED → PENDING; one attempt counted | 4 |
 | VERIFICATION_PENDING → IN_PROGRESS | A rejection from the photo verifier, Wiom Hub: reject, or the verdict timer; after a verifier approval, only a second verifier rejection | TAS | At the cap, TAS also sets the task not actionable by the CSP (the final rejection) | Photo check: PENDING → REJECTED, or APPROVED → REJECTED (verifier only) | 4 |
 | PENDING_PICKUP, IN_PROGRESS → CANCELLED | CSP app: report unable | TAS | Cancel reason CSP reported unable; refused under VERIFICATION_PENDING. Nothing in the Technician App opens its report-unable dialog (ISS-NBREC-261 (Medium)) | Netbox custody: CUSTOMER_RECOVERY_PENDING → LOST | 2, 3 |
-| PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → COMPLETED | CSP app or Technician App: scan (recovery confirmation); Wiom Hub: approve photos; Asset Custody OS's *recovery confirmed* (custody scan) or warehouse return | TAS | The request's CSP equals the task's CSP and the Netbox matches; proof optional; TAS completes before custody acts | Photo check: NONE, PENDING, REJECTED → APPROVED (scan and approval); Netbox custody: CUSTOMER_RECOVERY_PENDING → IDLE | 3, 4, 8 |
+| PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → COMPLETED | CSP app or Technician App: scan (recovery confirmation); Wiom Hub: approve photos; Asset Custody OS's *recovery confirmed* (custody scan) or warehouse return | TAS | The request's CSP equals the task's CSP and the Netbox matches; proof optional; TAS completes before custody acts | Photo check: NONE, PENDING, REJECTED → APPROVED (scan and approval); Netbox custody: CUSTOMER_RECOVERY_PENDING → IDLE. On every one of these moves TAS emits the customer-addressed recovery event, with the customer id when its lookup finds one; the customer backend's picked route would run the refund release on it, if the routing registry lists that route (UNKNOWN; [step 7](steps/07-customer-refund.md), ISS-NBREC-27 (Critical)) | 3, 4, 7, 8 |
 | PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → CANCELLED | Asset Custody OS's *Netbox rescued* (sent on a rescue, on a later activation of the connection, and when an install binds a Netbox in CUSTOMER_RECOVERY_PENDING), or a supersede | TAS | Cancel reason rescued, for all of them | — | 5 |
 | PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → FAILED | Asset Custody OS moves the Netbox to LOST with loss reason not recovered from customer | TAS | TAS ignores any other loss reason, and every other custody move except RETURNED | — | 2, 6 |
 
@@ -301,13 +301,13 @@ stateDiagram-v2
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → CREATED | Customer app: return request; or the customer backend at a lapse check | customer profile service | No order other than CLOSED for the account (else the open one is updated); a non-blank name; a lapse needs a deposit or migrated status | The customer backend raises the pickup first (Legacy pickup record: (new) → OPEN); late-fee step-ups scheduled | 1, 7 |
-| CREATED → PROCESSING | The customer backend releases the refund after Legacy pickup record: OPEN → CLOSED with resolution picked | customer profile service | A UPI ID on the order, and the payout request accepted. If the payments service refuses it (a refund above ₹500, or of ₹0 or less: ISS-NBREC-23 (High)) or cannot be reached, the customer profile service writes FAILED, then throws, and the transaction rolls back: the order stays CREATED and nothing records the failure (ISS-NBREC-24 (High)) | One payout to the UPI ID, asked of the payments service and keyed on the order | 7 |
+| CREATED → PROCESSING | The customer backend releases the refund: after Legacy pickup record: OPEN → CLOSED with resolution picked, or when its picked route takes a call (TAS's customer-addressed recovery event, if routed there: UNKNOWN) | customer profile service | A UPI ID on the order, and the payout request accepted. If the payments service refuses it (a refund above ₹500, or of ₹0 or less: ISS-NBREC-23 (High)) or cannot be reached, the customer profile service writes FAILED, then throws, and the transaction rolls back: the order stays CREATED and nothing records the failure (ISS-NBREC-24 (High)) | One payout to the UPI ID, asked of the payments service and keyed on the order | 7 |
 | CREATED → ROUTER_PICKED_BUT_NO_UPI | The same release | customer profile service | No UPI ID | A message asking for one | 7 |
 | ROUTER_PICKED_BUT_NO_UPI → PROCESSING | Customer app: add a UPI ID | customer profile service | The payout request accepted; a refused or failed request rolls back as above, so the order stays ROUTER_PICKED_BUT_NO_UPI and the rollback drops the new UPI ID (ISS-NBREC-24 (High)) | One payout to the UPI ID | 7 |
 | PROCESSING → SUCCESSFUL | The payments service's payout result, relayed by the customer backend | customer profile service | — | A paid message | 7 |
 | PROCESSING → FAILED | The same result, failed | customer profile service | — | Nothing tells the customer; nothing retries | 7 |
-| FAILED → PROCESSING | A second release (another close with resolution picked) | customer profile service | The order is still the account's open one | The payments service replays the stored payout for the same order key: no money moves and no new result arrives, so the order stays PROCESSING | 7 |
-| SUCCESSFUL → PROCESSING | A re-close with resolution picked after a Kapture reopen | customer profile service | As above | As above: nothing pays and the order stays PROCESSING | 7 |
+| FAILED → PROCESSING | A second release (another close with resolution picked, or a picked-route call) | customer profile service | The order is still the account's open one | The payments service replays the stored payout for the same order key: no money moves and no new result arrives, so the order stays PROCESSING | 7 |
+| SUCCESSFUL → PROCESSING | A re-close with resolution picked after a Kapture reopen, or a picked-route call after a legacy release | customer profile service | As above | As above: nothing pays and the order stays PROCESSING | 7 |
 | CREATED, PROCESSING, FAILED, SUCCESSFUL, ROUTER_PICKED_BUT_NO_UPI → CLOSED | The customer backend after any plan activation (keyed by account), paid or not: a bulk outage-compensation plan closes it too; or after a customer cancel on a running plan | customer profile service | Any status except CLOSED | Closing a SUCCESSFUL order removes the only "already refunded" check | 5, 7 |
 | CLOSED → SUCCESSFUL | A payout result arriving after the close | customer profile service | The result handler does not read the status, so a result also overwrites CREATED, FAILED or ROUTER_PICKED_BUT_NO_UPI | — | 7 |
 | CREATED, FAILED, ROUTER_PICKED_BUT_NO_UPI → SUCCESSFUL | A payout result for the order, whatever its status | customer profile service | As above | — | 7 |
@@ -317,8 +317,9 @@ stateDiagram-v2
 
 ### Legacy pickup record · legacy tickets service
 
-The older pickup record that drives what the customer sees and releases the refund. Its resolution type (picked,
-retained, migrated, shifting completed) is a condition on the close, not a state.
+The older pickup record that drives what the customer sees. Its close as picked is one of the customer backend's two
+refund-release doors; the other, the picked route, never reads or closes this record ([step 7](steps/07-customer-refund.md)).
+Its resolution type (picked, retained, migrated, shifting completed) is a condition on the close, not a state.
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
@@ -464,16 +465,16 @@ plan dates when they run; this workflow writes only REMOVED.
 
 ```mermaid
 stateDiagram-v2
-  PAID --> REMOVED : close with resolution picked
-  DUE_ON --> REMOVED : close with resolution picked
-  OVERDUE --> REMOVED : close with resolution picked
-  DISCONNECTED --> REMOVED : close with resolution picked
-  OVERDUE_INTEREST --> REMOVED : close with resolution picked
+  PAID --> REMOVED : close as picked, or picked route
+  DUE_ON --> REMOVED : close as picked, or picked route
+  OVERDUE --> REMOVED : close as picked, or picked route
+  DISCONNECTED --> REMOVED : close as picked, or picked route
+  OVERDUE_INTEREST --> REMOVED : close as picked, or picked route
 ```
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| PAID, DUE_ON, OVERDUE, OVERDUE_INTEREST, DISCONNECTED → REMOVED | Legacy pickup record: OPEN → CLOSED with resolution picked, reported to the customer backend | customer backend | Keyed by the whole account, not the returned Netbox's connection. The close writes REMOVED whatever the earlier value | The release's other effects: Legacy pickup record: OPEN → CLOSED | 7 |
+| PAID, DUE_ON, OVERDUE, OVERDUE_INTEREST, DISCONNECTED → REMOVED | Legacy pickup record: OPEN → CLOSED with resolution picked, reported to the customer backend; or a call to the customer backend's picked route (TAS's customer-addressed recovery event, if routed there: UNKNOWN) | customer backend | Keyed by the whole account, not the returned Netbox's connection. Either door writes REMOVED whatever the earlier value | The release's other effects: Legacy pickup record: OPEN → CLOSED | 7 |
 
 ## Customer access record
 

@@ -4303,3 +4303,27 @@ failure text; the Agent Visit sheet's days-left line is commented out pending a 
 Request list (Netbox ordering) shows no error on a failed load.
 
 **Exit timers:** see `sources.md` ("Exit OS timers (units)"); no value is stated in the folder, so no unit claim.
+
+## Fix pass 3 (2026-10-15) · round 1 grader leads
+
+**The picked route (ISS-NBREC-27, ISS-NBREC-267).** Earlier entries in this file that say the customer backend's
+completion route "has no caller", "only Asset Custody OS subscribes" or "the scan releases no refund" (the pre-v4
+copies of ISS-NBREC-27 and the v5 card tables) are superseded: the route's request is TAS's customer-addressed
+recovery event, field for field, and whether the routing registry lists the route is registry data. Implementation
+notes that change no design:
+- The route frees the Netbox by the id in the call (TAS's custody Netbox id); the legacy door frees it by the id the
+  Netbox remote service returns for the customer's NAS ID. Whether the two ids are the same for every Netbox is
+  UNKNOWN; if not, the picked route's Netbox release does nothing.
+- The route ignores the call's recovery method, CSP id, task id and time; only the customer id and Netbox id are read.
+- A test fixture in the Unified Attention Framework's repo (`csp-attention-framework-service/tests/test_datadog_schema_discovery.py:15-29`)
+  quotes a log line of TAS dispatching this event to the route. That is not code truth; settle the routing from
+  the registry's list of routes for the event.
+- TAS's approval path sends the event with no proof reference and no causation id; the scan path sends the proof
+  reference (a blank image, ISS-NBREC-41). The customer backend reads neither.
+
+**Report-unable reason (ISS-NBREC-268).** The chosen reason survives only in TAS's application log and in the CSP
+app's analytics event `recovery_unable_reported` (property for the reason code; the text only for "other").
+
+**Charge lists (ISS-NBREC-269).** The gateway comment beside the pickup list's charged tab says its upcoming row
+label follows a design note; the missing-Netbox list's charged tab sends no label and so reads "charged so far".
+Payment Settlement OS returns each row's scheduled and collected dates; the gateway drops them.

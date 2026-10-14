@@ -7,7 +7,9 @@
 Netbox Recovery brings a Wiom-owned Netbox back from a home whose connection is ending, pays or charges the CSP,
 and refunds the customer security deposit by UPI ID. Two pickup systems run side by side, and nothing
 reconciles them: the CSP-platform chain (Connection Lifecycle OS → Asset Custody OS → a TAS pickup task) and a
-legacy pickup record, which drives what the customer sees and when the refund is released.
+legacy pickup record, which drives what the customer sees and whose close as picked releases the refund. The one
+link in code, TAS's customer-addressed recovery event to the customer backend's picked route, which also releases
+the refund, has unknown wiring.
 
 **Working looks like:** the customer asks once (or lapses), hands over or self-drops the Netbox, and gets the
 customer security deposit back less the charges shown; a customer who recharges or cancels keeps service. The CSP gets one pickup
@@ -85,6 +87,7 @@ flowchart LR
   ACO -- "Netbox returned, custody reconfirmed" --> CL
   KAP -- "close as picked" --> LEG
   LEG -- "pickup record closed" --> CB
+  TAS -. "customer-addressed recovery event, routing UNKNOWN" .-> CB
   CPS -- "Unified Payments Interface payout" --> PAY[Payments service]
   PAY -- "payout result" --> CB
   CPS -- "refund messages" --> MSG[Message orchestrator]
@@ -133,6 +136,7 @@ flowchart TD
   J8 -->|exit completes| WOFF([Written off])
   J1 -->|customer security deposit order| J7[7 Deposit refund]
   LEGCLOSE([Legacy record closed as picked]) --> J7
+  J8 -.->|TAS completion event to the picked route, routing UNKNOWN| J7
   J5 -->|recharge or cancel closes the order| UNPAID([Order closed, unpaid])
   LEGRET([Legacy record closed as retained]) -.->|releases nothing| J7
   J7 --> PAID([Refund paid])
@@ -140,7 +144,8 @@ flowchart TD
   J7 --> NOUPI([Waiting for a UPI ID])
 ```
 
-Steps 6 and 7 never link: what that lets happen is in [step 7](steps/07-customer-refund.md).
+Steps 6 and 7 never link through money, and their one completion link has unknown wiring: what that lets happen
+is in [step 7](steps/07-customer-refund.md).
 
 ## 5. Problem router
 
@@ -154,7 +159,7 @@ Steps 6 and 7 never link: what that lets happen is in [step 7](steps/07-customer
 | Photos sent and no verdict, or rejected twice, then silence | [Technician](01-actions.md#technician) | Pickup task, Photo check | 4, 3 |
 | The customer recharged, yet the CSP was sent to collect | [Customer](01-actions.md#customer) | Connection, Customer access, Connection copy, Legacy pickup record | 5, 1 |
 | A return request, but no CSP pickup appeared | [Customer](01-actions.md#customer) | Connection, Netbox custody | 1, 2 |
-| The deposit refund never came or nobody knows when; a refund paid twice or to someone else's UPI ID; what the customer can see of their return and its history | [Customer](01-actions.md#customer) | Customer security deposit order, Legacy pickup record, Customer status | 7, 8 |
+| The deposit refund never came or nobody knows when; a refund paid twice or to someone else's UPI ID; an account removed after a collection; what the customer can see of their return and its history | [Customer](01-actions.md#customer) | Customer security deposit order, Legacy pickup record, Customer status, Pickup task | 7, 8, 3 |
 | The refund amount, late fee or pickup charge looks wrong | [Wiom Hub user with customer permissions](01-actions.md) | Customer security deposit order | 7, 1 |
 | The CSP was charged for a Netbox it returned, never held or couldn't reach, or full price because nobody came to collect | [CSP owner](01-actions.md#csp-owner) | Netbox custody, CSP due | 3, 6, 8 |
 | A pickup open for weeks: when Wiom acts, what the deadline means | [Wiom Ops user](01-actions.md#wiom-ops-user) | Pickup task, Pickup badge | 2, 6 |
@@ -208,9 +213,11 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 9. **Thin payout gates.** A warehouse return of a Netbox still in Netbox custody: CUSTOMER_RECOVERY_PENDING pays the holder, third-party
    returns included (ISS-NBREC-13), and
    the main route skips the payout cut-off (ISS-NBREC-47). See [step 06](steps/06-csp-money.md).
-10. **The refund follows the legacy record, not the Netbox.** Only a close as picked releases it, and a recharge closes
-    the open order whatever its status; only a payout already in flight still lands. A refused payout request (above
-    ₹500, say) rolls back and leaves the order looking unreleased, with no failure recorded. See [step 07](steps/07-customer-refund.md).
+10. **The refund has two release doors.** A legacy close as picked releases it. So does the customer backend's
+    picked route, built for TAS's completion event, which rests on the caller's word; whether the routing registry
+    sends that event there is UNKNOWN (ISS-NBREC-27). A recharge closes the open order whatever its status; only a payout already
+    in flight still lands. A refused payout request (above ₹500, say) rolls back and leaves the order looking
+    unreleased, with no failure recorded. See [step 07](steps/07-customer-refund.md).
 11. **Information gaps.** The customer is never told whether a CSP is coming, or why a refund stalled. The CSP is
     not told why a pickup started or ended, and is shown a fixed credit at success, whatever Compensation OS decides. A Technician is
     shown success on a failed scan, and has no way to give a pickup up. Nothing gives the Wiom Ops team a queue or an alert. [01-actions.md](01-actions.md) holds the
@@ -231,7 +238,7 @@ then the inventory slugs it covers here. The other workflows have no folder yet;
 | In | address-to-install (`install-security-fee-payment`) | The customer security deposit amount, copied to the customer record at install, that step 7 refunds | Customer record (customer backend) | 7 |
 | In | `csp-exit-journey`, `platform-initiated-exit` | Pickups started by an integrity exit (or by the reallocation timeout, which Exit OS arms only when an environment sets it: empty `code default`); a voluntary or system-viability exit starts none on the main path; offboarding hand-back; write-off at exit end | Exit case (Exit OS); custody | 1, 8 |
 | Shared | service-task-to-resolution (`netbox-swap`) | A committed swap sends the old Netbox to hand-back with a fresh hand-back clock, so the hand-back sweep's Path A loss and the write-off reach the CSP; that commit decides which Netbox a later pickup names. A deactivation start fails a live swap first. Wiom Hub's change-device action (through the inventory system) swaps the Netbox at the home without telling custody, so a later pickup names the removed one (ISS-SERVICE-65 (Critical, service-task-to-resolution)) | Custody (Asset Custody OS) | 1, 3, 8 |
-| Out | service-task-to-resolution (`restore-flow`) | A warehouse return ends the connection, and *connection deactivated* makes every open service task on it unresolvable | Connection (Connection Lifecycle OS); service task (Support Resolution OS) | 8 |
+| Out | service-task-to-resolution (`restore-flow`) | A warehouse return ends the connection, and *connection deactivated* makes every open service task on it unresolvable, each a long-open breach against the CSP (ISS-SERVICE-66 (Critical), service-task-to-resolution) | Connection (Connection Lifecycle OS); service task (Support Resolution OS) | 8 |
 | Out | `shifting-flow` | The same connection: an open shifting request survives a pickup start and ends only on *connection deactivated* | Connection; shifting service task (Support Resolution OS) | 1, 8 |
 | Shared | Wiom Net (no slug; Wiomnet core) | Each Netbox also sells Wiom Net. A monthly recharge schedules a coupon for the home customer worth half the month's Wiom Net sales on their Netbox above a discount (₹150 code default), paid only while the home plan is active. A customer who keeps a Netbox without a plan earns nothing from it; a recovered Netbox stops selling | Coupon (customer backend) | 1, 7 |
 | Shared | `task-delegation`, `threshold-attention-ladder` | Naming a member; badges, and the Unified Attention Framework's home-screen banners that count pickups by them | Pickup task (TAS); banners (Unified Attention Framework) | 2 |
@@ -249,7 +256,7 @@ an inventory ledger that keeps its own Netbox status beside custody.
 | Unknown | What it would change | Who or what settles it |
 |---|---|---|
 | Do late-fee step-ups land? (ISS-NBREC-252) | What lapse customers lose | Scheduler logs |
-| Does anything call the customer backend's recovery-completion route? No caller is in the code read | Whether a scan-only recovery can ever refund | Its owners; logs |
+| Does the routing registry send TAS's customer-addressed recovery event to the customer backend's picked route? No subscription to it is in the code read | Whether a recovery only the CSP platform records refunds the customer, and removes and archives the account on an unchecked confirmation (ISS-NBREC-27 (Critical)), or never refunds | The registry's list of routes for the event |
 | Is the legacy task service live, does anything still send legacy photo attempts, and does an approval on Wiom Hub's older Pickup Tickets screen lead to a close with resolution picked? | Whether a second Hub approval can release a refund and remove an account while custody reads CUSTOMER_RECOVERY_PENDING | Legacy task service code and logs; slot service records |
 | Who collects returns, and which return type the warehouse logs | Delay charged to CSPs; third-party payouts | Warehouse data |
 | Does a return request cut access before plan end? | What a return costs the customer | Session data |

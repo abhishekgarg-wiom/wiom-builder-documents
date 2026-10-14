@@ -131,7 +131,8 @@ Business branches:
 - **Why it exists** (`inferred`): proof for the payout when a scan can't match the Netbox.
 - **Depends on** the external verifier, the TAS scheduler and Wiom Ops attention.
 - **Depends on it:** step 6 (payout, or the ₹200 if the case ends in report unable or a loss), step 8 (a Netbox in
-  IDLE), step 3 (retry). Step 5 can end the task mid-review.
+  IDLE), step 3 (retry), and step 7 if TAS's customer-addressed recovery event, sent on a Wiom Ops approval as on
+  a scan, is routed to the customer backend's picked route (UNKNOWN). Step 5 can end the task mid-review.
 - **Systems touched:** the CSP app, the Technician App, TAS, the external photo verifier, Wiom Hub, the CSP
   gateway, Asset Custody OS, Compensation OS.
 - **Other workflows:** the CSP app's older pickup flow sends photos on the same task. Full list: core §8.

@@ -151,7 +151,9 @@ Business branches:
   CSP the confirmation names. When the task's CSP is not the holder, one CSP is paid and another holds the Netbox.
 - **Who pays the charge.** Compensation OS charges the CSP that Asset Custody OS records as holder, not the user who
   reported, and not necessarily the task's CSP ([step 1](01-pickup-raised.md)). The reason chosen does not change
-  the charge.
+  the charge, and no Wiom record keeps it. TAS stores only the text typed for "other", as the task's cancellation
+  note, and writes the chosen reason to a log line. Its cancelled event carries the note, not the reason. The CSP
+  app's analytics event to the push provider is the only other copy (ISS-NBREC-268 (Low)).
 - **Self-drop accepted.** TAS ignores this custody move.
 - **Identity.** TAS checks only the CSP identifier, as for every pickup command ([step 2](02-pickup-assignment.md)).
 - **Money.** A scan earns the CSP the recovery payout; report unable costs it the Path B charge. Amounts, gates and
@@ -175,7 +177,9 @@ Business branches:
 - **Feeds it:** step 2's task, holder and delegate; step 1's Netbox identifier and customer.
 - **Why it exists:** the scan is the main check that the Netbox came back before money moves.
 - **Depends on it:** step 4 (photos), step 6 (payout or charge), step 8 (a Netbox in IDLE goes back to the
-  warehouse). Step 5 can end the task at any point here.
+  warehouse), and possibly step 7: every completion emits TAS's customer-addressed recovery event, which releases
+  the customer's refund and removes the account if it is routed to the customer backend's picked route (UNKNOWN).
+  Step 5 can end the task at any point here.
 - **Systems touched:** the CSP app, the Technician App, the CSP gateway, IVR, TAS, Asset Custody OS, Compensation
   OS, and Payment Settlement OS (charge collection, step 6).
 - **Other workflows:** install and service tasks share masked calling. The CSP app's older pickup flow sends the
@@ -194,6 +198,9 @@ Business branches:
   CSP's pickup · must not rely on a path CSP id, or on a completed task, as proof of who acted.
 - ISS-NBREC-19 · scan, report unable and custody scan run with no working permission check, as in
   [step 2](02-pickup-assignment.md) · must not count one as access control.
+- ISS-NBREC-27 · a completion here, on the caller's word and a blank proof, may also release the customer's
+  refund and remove the account ([step 7](07-customer-refund.md)) · must not route TAS's customer-addressed recovery
+  event to the customer side without a customer-bound caller check and a check that custody accepted the recovery.
 - ISS-NBREC-63 · any member can scan or report unable on a pickup named to another, as in step 2 · must not rely on
   naming to limit who acts.
 - ISS-NBREC-254 · report unable charges the recorded holder, who may not be the task's CSP

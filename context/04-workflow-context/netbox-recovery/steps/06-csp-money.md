@@ -217,6 +217,11 @@ Business branches:
   payout, because they act on the whole wallet it lands in: a frozen payout posture holds the wallet, and a
   Fundamental Principles Violation hold reserves against its balance. The Wiom Finance team's adjustment batch
   corrects money by hand, outside this workflow.
+  - **Telling the CSP before collection:** the CSP app's missing-Netbox and pickup charge lists already show, per
+    path and per Netbox, the dues that collect on the next collection date, with the amount and the date, and the
+    dues already collected ([01-actions.md](../01-actions.md#csp-owner)). They lack the cause, the pickup and a
+    per-row date, though each CSP due stores its loss detection time. A design that explains charges
+    before collection can extend these rows rather than build a new notice.
 
 ## 6. Design hazards
 
