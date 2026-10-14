@@ -91,3 +91,25 @@ Launch readers in batches of 12 (agent budget); check each has a row or reason f
   `inventory/netbox-changed-since-provenance.txt` (csp-os-yaml 38 files, customer app 91, CSP app 42, customer backend
   61, booking 23, IVR 11, polygon 1). Author prompts filled (`tools/fill_author.py`); service author waits for the
   `csp-app-7` follow-up.
+- 2026-10-14: netbox presenters (7 rows; possible defect: the home feed's install-proof status block doesn't check the
+  task family, so a pickup card can take install copy) and csp-app-2 (9 rows: pickup help steps, deposit history and
+  detail, depreciation sheet, dispute form and pending (mostly hard-coded), escalation notice (debug entry only),
+  missing-Netbox list; the deposit history's Netbox credit tab switcher is commented out) done. Note for the author: a
+  reader quoted "404s on QA" from a code comment: an environment fact, out of scope (rule (4)).
+- 2026-10-14: netbox csp-app-3 done (5 rows from the pickup flow: OTP (code generated on the phone, never by the
+  server), verification pending (no polling; label says "pickup completed" at proof submitted), success, reward (₹50
+  default per a backend TODO); submit errors never rendered).
+- 2026-10-14: netbox csp-app-5 done (20 rows: home card, action sheet, accept return (hard-coded off at both call
+  sites), pickup ticket and steps, scanner, executor sheet, cohort list, agent visit, mark lost, deduction card, four
+  custody screens, settlement, carry fee, the CSP's own Security Deposit profile and top-up, exit settlement). Its "Not
+  read": NetBox, custody and pickup view models, device detail, Netbox home, pickup drilldown, task drilldown, label
+  files → one netbox follow-up reader after csp-app-1 and -4 report (whatever they don't cover).
+- 2026-10-14: netbox csp-app-1 done (13 rows: connections drilldown pickup row, batch return, device condition, four
+  custody confirm rows, missing and pickup cohort lists, pickup group list, the live pickup/return drilldown, earnings
+  pickup and carry-fee blocks). The NBREC drilldown is dead (call site commented out); the live one is
+  `PickupDrilldownContent`, which folds acknowledge into assigning an executor. Its "Not read" (photo wizard,
+  `feature/pickup` device pickup flow, `BatchBlockCard`, Netbox home V2, device detail, inventory, carry-fee detail,
+  wallet ledger, earnings drilldown rest, `RecoveryListScreen`) joins csp-app-5's for the netbox follow-up.
+- 2026-10-14: service csp-app-7 follow-up done (20 sections: English text for every cited message key, swap view model
+  handlers (three dead), restore drilldown sections; settled: `RestoreViewModel` is never instantiated (dead), and
+  `SwapStep.SCAN_NEW_SUCCESS` is never set). Service inventory closed: 16 files, about 80 rows. Service author launched.
