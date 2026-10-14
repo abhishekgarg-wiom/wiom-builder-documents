@@ -26,7 +26,7 @@ no longer exists, and is revised to 2026-10-08 next). Change table: `prompts/cha
 | netbox-recovery | running | |
 | service-task-to-resolution | done, lint 0 | 258659a |
 | booking-fee-to-address + address-to-install | running | |
-| recharge-to-isp-renewal | running | |
+| recharge-to-isp-renewal | done, lint 0 | 0986563 |
 
 ## Log
 - 2026-10-14: netbox's old evidence files deleted (D9, 8c2f81e). lint-terms accepts a link or a stated distinction;
