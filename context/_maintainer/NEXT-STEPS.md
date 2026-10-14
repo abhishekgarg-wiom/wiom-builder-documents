@@ -5,7 +5,7 @@ Status: DRAFT for the owner · Written 2026-10-06, updated 2026-10-09 · Not pub
 What a solving agent still needs beyond what exists today, and how we recommend building each piece. It replaces
 the forward steps of the archived workflow-context plan.
 
-**The concrete backlog** (owner reviews, folder fixes, production checks, engineering hand-offs) is in
+**The concrete backlog** (owner reviews, folder fixes, facts outside the code, engineering hand-offs) is in
 `OPEN-ITEMS.md`; this file is the longer-term plan.
 
 **Contents:** [Where we are](#where-we-are) · [The list](#the-list) · [Recommended order](#recommended-order) ·
@@ -198,21 +198,12 @@ time window → what it can't tell you. A last section lists the questions no me
    data.
 4. Point the guide's Q6 and Q9 rows at the file.
 
-## 7. Production settings
+## 7. Production settings (dropped)
 
-**What:** the production values of the settings the folders mark "code default; prod UNKNOWN": amounts, timers,
-schedulers, switches. Many of netbox-recovery's unknowns are only this.
-
-**How:** read the System Parameter Registry's production values and the deployed configuration for each setting a
-folder's levers tables name. Record them in one dated file per workflow next to the data context, not in the
-folder, because they change without a code release. Refresh it with the data context.
-
-**Owed from the 2026-10-08 run:** the production split of the live booking groups (I3, J3, J4, J5; remote config,
-code default sends all to J5); whether the Wiom Hub ISP proof review is enabled for every CSP; Customer Access
-Entitlement OS's grace window as configured (about 86 seconds); which record service is live for service tasks (the
-legacy tickets service, ticket-service-java, or both); and the schedulers each folder's unknowns name.
-
-**Decision:** who can grant read access to production settings.
+Dropped by the owner on 2026-10-14: production configuration is an implementation detail, not relevant to the
+context and not reliably apparent from source. The folders describe what the code does and its code defaults, and
+never what an environment sets (skill `TEMPLATE.md` rule (4)). The items once owed here (the live booking-group
+split, the Wiom Hub proof review switch, the access cut-off delay as configured, the schedulers) are not pursued.
 
 ## 8. Hand-off to implementation
 

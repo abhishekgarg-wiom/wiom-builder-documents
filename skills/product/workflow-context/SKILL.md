@@ -183,7 +183,7 @@ then a fresh author in revise mode limited to the new rows, a checker pass on th
 - **`context/context-index.md`:** a "Start here" row and a row in the `04-workflow-context/` table.
 - **`v1/context/registry.json`:** the next free `S` id, pointing at the folder's `00-core.md`.
 - **`v1/context/INDEX.md`:** list the folder in the "Existing workflow" row.
-- **`context/_maintainer/NEXT-STEPS.md`:** log open items (production checks, owner decisions, terminology updates).
+- **`context/_maintainer/NEXT-STEPS.md`:** log open items (facts outside the code, owner decisions, terminology updates).
 
 ### 9. Ship
 `main` is protected: push the branch and `gh pr create --base main`. Merging redeploys `serve/`, which publishes

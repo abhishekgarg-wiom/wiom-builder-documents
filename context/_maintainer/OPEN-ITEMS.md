@@ -97,18 +97,20 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
       "empty scaffold"; csp-spr-service only on `origin/spr-qa`; the CSP app's production branch is `master`.
 - [ ] **Data context and production settings** (`NEXT-STEPS.md` §6, §7).
 
-## Production checks (code can't settle these)
+## Outside the code (code can't settle these)
 
-- [ ] Remote-config split of the live booking groups (`cost_breakdown_flow`, code default J5N); `renewal_flow_type`
-      per CSP (database default manual claim flow); `netbox_swap_enabled` (code default false).
-- [ ] Whether `VERIFICATION_DISPATCHER_TOKEN` is set in production (ISS-RECHARGE-63).
+Production configuration is out of scope for the context (owner, 2026-10-14; skill `TEMPLATE.md` rule (4)): what an
+environment sets, and whether a timer, scheduler or check runs in production, is not recorded or checked. Dropped on
+that ruling: the remote-config split of the live booking groups and per-CSP flow settings; whether
+`VERIFICATION_DISPATCHER_TOKEN` is set (ISS-RECHARGE-63); who calls the validators' sweeps and expiry poll from
+outside the code (ISS-RECHARGE-10, 11); `NEXT-STEPS.md` §7.
+
 - [ ] What AWS EventBridge does with a schedule time already past, and whether the user registry returns the same
       account for the same mobile number (ISS-BOOKING-76).
-- [ ] Who calls the Renewal Validator's sweeps and the Customer Recharge Validator's expiry poll (ISS-RECHARGE-10, 11).
-- [ ] Who sends the Netbox-side BOOKING_CREATE_SIGNAL, and whether it can arrive after the Handshake (ISS-INSTALL-56).
-- [ ] Which CleverTap campaigns turn the notification service's install events into pushes.
+- [ ] Who sends the Netbox-side BOOKING_CREATE_SIGNAL, and whether it can arrive after the task completion handshake
+      (ISS-INSTALL-56).
+- [ ] Which CleverTap campaigns turn the CSP notification service's install events into pushes.
 - [ ] Which record service is live for service tasks (the legacy tickets service, ticket-service-java, or both).
-- [ ] The items already listed in `NEXT-STEPS.md` §7.
 
 ## For engineering (Critical defects found in code)
 
