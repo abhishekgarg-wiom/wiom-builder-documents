@@ -92,6 +92,8 @@ flowchart LR
   ACO -- "reversal push" --> NOTIF
   PSO -- "deduction and top-up pushes" --> NOTIF
   TAS -- "new pickup and naming pushes" --> NOTIF
+  GW -- "home-screen banners" --> UAF[Unified Attention Framework]
+  UAF -- "reads the home feed" --> GW
 ```
 
 ## 4. Journey
@@ -228,7 +230,7 @@ then the inventory slugs it covers here. The other workflows have no folder yet;
 | Out | service-task-to-resolution (`restore-flow`) | A warehouse return ends the connection, and *connection deactivated* makes every open service task on it unresolvable | Connection (Connection Lifecycle OS); service task (Support Resolution OS) | 8 |
 | Out | `shifting-flow` | The same connection: an open shifting request survives a pickup start and ends only on *connection deactivated* | Connection; shifting service task (Support Resolution OS) | 1, 8 |
 | Shared | Wiom Net (no slug; Wiomnet core) | Each Netbox also sells Wiom Net. A monthly recharge schedules a coupon for the home customer worth half the month's Wiom Net sales on their Netbox above a discount (₹150 code default), paid only while the home plan is active. A customer who keeps a Netbox without a plan earns nothing from it; a recovered Netbox stops selling | Coupon (customer backend) | 1, 7 |
-| Shared | `task-delegation`, `threshold-attention-ladder` | Naming a member; badges | Pickup task (TAS) | 2 |
+| Shared | `task-delegation`, `threshold-attention-ladder` | Naming a member; badges, and the Unified Attention Framework's home-screen banners that count pickups by them | Pickup task (TAS); banners (Unified Attention Framework) | 2 |
 | Shared | `device-pickup-return`; `technician-job-execution` (pickup part; its install part is in address-to-install, its service part in service-task-to-resolution) | The CSP app's older pickup flow; the Technician App | Pickup task (TAS) | 3, 4 |
 | Shared | `device-loss-liability`, `carry-fee-accrual` | Loss price, payout, reversals; carry fee on held stock | Entitlement (Compensation OS); dues; custody | 6, 8 |
 | Out | `netbox-warehouse-return`, `netbox-stock-order` | Hand-back and the warehouse return; free stock and ordering room | Custody; inventory system | 2, 8 |

@@ -171,6 +171,7 @@ Business branches:
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | Day-15 lapse check offset | Plan expiry plus 15 days (code default) | Customer backend release | When a lapse becomes a pickup |
+| Grace period shown | Per plan, else 15 days (code default); a second default of 21 is declared and read nowhere; no zone input | Plan data; customer backend release | What the customer is told; not when the pickup starts, which the day-15 lapse check fixes |
 | Day-7 and day-11 reminder gaps | 4 days each, monthly autopay version-two customers only (code default) | Customer backend release | When the day-15 lapse check fires after an unpaid lapse |
 | Reason stored for customer-keyed starts | Always customer request (code default) | Release of both the customer backend and Connection Lifecycle OS | Whether the rescue in step 5 accepts a lapse pickup |
 | Order on a lapse | Only with a deposit or migrated status (code default) | Customer backend release | Which lapse pickups get a refund order |
@@ -230,3 +231,6 @@ Business branches:
 - Do day-25 lapse check events still sit queued? Changes whether the hold-date branch matters. (Customer backend
   schedule table.)
 - Prod loss deadline, and whether its timer ever arms: see the core's unknowns.
+- Do any prod plans set a grace period other than 15 days, and which zones should differ? The grace period is a
+  configurable parameter that may differ by zone (owner, 2026-10-14), but the code reads it per plan only and ends
+  it with the day-15 lapse check whatever the plan says. (Prod plan data; the owner.)

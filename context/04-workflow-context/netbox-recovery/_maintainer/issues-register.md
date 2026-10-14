@@ -1,6 +1,6 @@
 # Netbox Recovery · Issues register
 
-**Status:** DRAFT · **As of:** 2026-10-06. Every known defect, for the implementation stage. Ids are kept for life and never reused. Critical entries are the source of the workflow steps' design hazards (§7 of each step file); no other defect appears in the folder. Fuller pre-v4 wording of most entries sits verbatim in `builder-notes.md` ("Pre-v4 issues.md, verbatim").
+**Status:** DRAFT · **As of:** 2026-10-14. Every known defect, for the implementation stage. Ids are kept for life and never reused. Critical entries are the source of the workflow steps' design hazards (§7 of each step file); no other defect appears in the folder. Fuller pre-v4 wording of most entries sits verbatim in `builder-notes.md` ("Pre-v4 issues.md, verbatim").
 
 Fields: severity · status · home workflow step. Severity: Critical (trust or permission gap, money paid wrongly or twice, corrupted record), High (flow breaks, stalls or misleads), Medium (real defect, narrow reach or a workaround), Low (minor gap).
 
@@ -863,10 +863,16 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Risk to a solution:** Must not widen mark-lost states without closing the pickup task.
 
 ### ISS-NBREC-258 · A Wiom Ops loss leaves the carry-fee state behind · Medium · confirmed · step 08-after-recovery
-- **Symptom:** After Wiom Ops marks a Netbox lost and the CSP later finds it by a custody scan, carry fee resumes at its old stage with no new carry-fee grace.
+- **Symptom:** After Wiom Ops marks a Netbox lost and the CSP later finds it by a custody scan, carry fee resumes at its old stage with no new Carry Fee Idle Days Threshold.
 - **Cause:** Wiom Ops mark lost stops accrual but never clears the carry-fee state; the custody scan back to stock sees tracking still open and skips the fresh start. The CSP's own loss declaration and the hand-back sweep do clear it.
 - **Effect:** The CSP pays carry fee sooner than a fresh spell would allow.
 - **Risk to a solution:** Must not assume every loss ends the carry-fee spell; close it on every path into lost.
+
+### ISS-NBREC-260 · The grace period has no zone setting and two code defaults · Medium · confirmed · step 01-pickup-raised
+- **Symptom:** The grace period is 15 days as set today, and the owner treats it as a configurable parameter that may differ by zone (ruling of 2026-10-14). The code has no zone input for it, and the customer backend carries two different defaults.
+- **Cause:** The customer backend reads the grace period per plan (`routerPickupDaysAfterExpiry`), falling back to 15 (`Constants.ROUTER_PICKUP_DAYS_AFTER_EXPIRY`). A second default of 21 (`PlanConstants.DEFAULT_ROUTER_PICKUP_DAYS`) is declared and read nowhere. The day-15 lapse check that ends the grace period is hard-coded at plan expiry plus 15 and reads neither (ISS-NBREC-110).
+- **Effect:** No zone can have its own grace period today. A plan value other than 15 moves only what the customer is shown, not when the pickup starts. The unused 21 is a second answer to "what is the default" waiting to be wired in.
+- **Risk to a solution:** Treat 15 as today's value, not a constant. A per-zone grace period needs a zone input and must move the day-15 lapse check, the day-11 reminder and the per-plan value together; settle which default stands (15 or 21) and remove the other. Cited by recharge-to-isp-renewal where it states the 15 days.
 
 ## Low
 

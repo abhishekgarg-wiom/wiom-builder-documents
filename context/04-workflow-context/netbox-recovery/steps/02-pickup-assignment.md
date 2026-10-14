@@ -15,7 +15,8 @@ Workflow step 2 of 8 · Status: DRAFT · As of: 2026-10-07
   Pickup task: PENDING_PICKUP → FAILED (the timed loss), or Pickup task: PENDING_PICKUP → COMPLETED (a warehouse
   return or custody scan): see [step 3](03-field-recovery.md) and [step 8](08-after-recovery.md).
 - **Who owns the truth here:** TAS (task state, deadline, named member, badge); Asset Custody OS (recovery start,
-  ₹200 value, loss clock); Compensation OS (the payout the task shows); the CSP gateway (what each app may see).
+  ₹200 value, loss clock); Compensation OS (the payout the task shows); the CSP gateway (what each app may see);
+  the Unified Attention Framework (the home-screen banners).
 
 ## 2. Flow
 
@@ -133,6 +134,12 @@ Business branches:
 - **Acknowledgement:** no service listens for its event.
 - **Two clocks:** the deadline runs from the recovery start; the badge timers run from task creation. Badges send
   no push. With TAS's scheduler off in prod config, no badge timer arms.
+- **Home screen:** the CSP gateway shows the CSP's pickups as one Netbox pickup group, with a line that counts a
+  pickup overdue once its badge reads OVERDUE or its deadline has passed. The Unified Attention Framework builds
+  the home-screen banners from that same feed on every load: its overdue banner counts a pickup only by the badge,
+  from one overdue item, and its unseen-updates banner adds the group's unseen count once the total passes 10
+  (code default). With the badge stuck at NORMAL, pickups past their deadline show as overdue in the group but
+  never raise the overdue banner. A dismissed banner stays hidden until the set it counted changes.
 - **Timed loss:** Asset Custody OS owns it, at the loss deadline. See [step 6](06-csp-money.md).
 - **Blocked pickup:** its conditions and knock-ons sit on Netbox custody: LOST, WRITTEN_OFF →
   CUSTOMER_RECOVERY_PENDING. The loss sweep is global: any other Netbox's timer, or an outside caller, sweeps every
@@ -148,6 +155,7 @@ Business branches:
 | Pickup window | Prod UNKNOWN; no config fallback (an unused field holds 7 days) | TAS prod config | The deadline, and when the payout line disappears |
 | Badge thresholds (urgent, overdue) | Prod UNKNOWN; no config fallback (unused fields hold 120 h and 168 h) | TAS prod config | When badges would turn, if timers armed |
 | TAS scheduler | Off in prod config; Parameter Store may override (UNKNOWN) | Deployment config | Whether badge timers arm |
+| Task banners | On in prod config; unseen threshold 10 (code default, editable while running) | Unified Attention Framework config | Whether pickups count in the home-screen overdue and unseen-updates banners |
 | New-pickup push recipients | Owner, Manager Plus, Manager (code default) | CSP notification service config | Who hears of a new pickup |
 | Member push | Named member only (code default) | CSP notification service release | Who hears of a naming |
 | Who may act | CSP id match only (code default) | TAS and CSP gateway release | Which callers can act on a pickup |
@@ -164,7 +172,7 @@ Business branches:
 - **Who listens to pickup events:** only Asset Custody OS and the CSP notification service. Lateness touches no
   quality or allocation record (`inferred`).
 - **Workflows touched:** `task-delegation` (shared member roster and member push);
-  `threshold-attention-ladder` (badges, display only); CSP exit (no task move); Netbox ordering (Outstanding
+  `threshold-attention-ladder` (badges, display only, and the Unified Attention Framework's banners built on them); CSP exit (no task move); Netbox ordering (Outstanding
   Netbox Count).
 - **Precedents:** TAS's install-day reminder runs as a daily job outside the per-task scheduler flag and sends one
   summary push per CSP. Support Resolution OS hands a stalled task to the platform. The restore task lets a CSP

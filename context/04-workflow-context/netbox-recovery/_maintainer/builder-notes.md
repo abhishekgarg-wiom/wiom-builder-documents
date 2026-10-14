@@ -1727,7 +1727,7 @@ Netbox Recovery (NBREC) · stage 8 of 8 · Status: DRAFT
 
 | Write-off window `write-off-window-days` | no code default; prod UNKNOWN  | Engineering | Hand-back → written off | intent unknown |
 | Shown date `retrieval-deadline-days` | 7, code default  | Engineering | Recall date shown | intent unknown |
-| Carry-fee grace `idle-threshold-days` | 7, code default; prod UNKNOWN  | Engineering | When stock costs | deliberate |
+| Carry Fee Idle Days Threshold `idle-threshold-days` | 7, code default; prod UNKNOWN  | Engineering | When stock costs | deliberate |
 | Carry-fee cap `carry-fee-hard-cap` | 25, code default; prod UNKNOWN  | Engineering | Cap, then recall | deliberate |
 | Free-stock threshold | 10 per type, prod yml  | Engineering | Hoarding path | deliberate |
 | Unknown returner = CSP | rule  | Engineering | Payout, disposition | deliberate (comment: "defensive") |
@@ -1863,7 +1863,7 @@ This page groups issues by severity: Critical, High and Medium entries, then a L
 ###### ISS-NBREC-55 · An internal-team Netbox recovery starts carry fee on a CSP that never held the Netbox (latent: no caller sends it today) · Critical · confirmed · 08-after-recovery
 - **Symptom:** When Asset Custody OS confirms a Netbox recovery by Wiom's internal team, it puts the Netbox in the CSP's stock and opens carry-fee tracking against the CSP, as if the CSP held it idle.
 - **Cause:** On every confirmed Netbox recovery, Asset Custody OS moves the Netbox from awaiting recovery to idle under its recorded CSP, resets the idle clock and opens carry-fee tracking. For the two internal-team methods it also records that the CSP never had custody (`csp_never_had_custody`). Neither the carry-fee open step nor the eligibility check (status, deployment history, idle days) reads that flag; only episode records copy or clear it. `deliberate` for a fresh spell after a CSP's own recovery (a code comment: every arrival at idle is a fresh spell); `accidental` for the internal case (Asset Custody OS writes the flag for this case, and nothing that charges reads it). No readable code sends an internal-team method today: TAS sends pickup or warehouse return, and the internal-recovery route has no caller in code (ISS-NBREC-163). The routed recovery-confirmed route takes the method as free text from the caller, so any caller could send one (ISS-NBREC-20 (Critical)).
-- **Effect:** Once something uses the route and the idle threshold passes (7 days, code default; prod UNKNOWN), the CSP accrues carry fee for a Netbox it does not hold and cannot return. The CSP can do nothing to stop it (`inferred`). Whether anything calls the route in prod needs logs.
+- **Effect:** Once something uses the route and the Carry Fee Idle Days Threshold passes (7 days, code default; prod UNKNOWN), the CSP accrues carry fee for a Netbox it does not hold and cannot return. The CSP can do nothing to stop it (`inferred`). Whether anything calls the route in prod needs logs.
 - **Risk to a solution:** Must not assume "never had custody" already exempts a Netbox from carry fee; nothing reads it. Must not build a "Wiom collects it directly" option on this route until charging reads the flag, both where tracking opens and in the eligibility check. The route's missing caller check is ISS-NBREC-59.
 - **Merged (2026-10-02):** absorbs ISS-NBREC-128, which recorded the same defect. That id now points here.
 
@@ -2748,7 +2748,7 @@ Each line is the text before the edit; the step now holds a shorter form or the 
 - From steps/08-after-recovery.md: | Hand-back window `max-retrieval-window-days` | no config fallback (unused field: 30 days); prod UNKNOWN |
 - From steps/08-after-recovery.md: | Write-off window `write-off-window-days` | no code default; prod UNKNOWN |
 - From steps/08-after-recovery.md: | Shown date `retrieval-deadline-days` | 7, code default |
-- From steps/08-after-recovery.md: | Carry-fee grace `idle-threshold-days` | 7, code default; prod UNKNOWN |
+- From steps/08-after-recovery.md: | Carry Fee Idle Days Threshold `idle-threshold-days` | 7, code default; prod UNKNOWN |
 - From steps/08-after-recovery.md: | Carry-fee cap `carry-fee-hard-cap` | 25, code default; prod UNKNOWN |
 - From steps/08-after-recovery.md: | Any time | Wiom Ops team | Asset Ledger: state, days in state | Mark lost | Anomalies, return events | Sees no visits, anomalies, dropped returns or stuck exits |
 - From steps/08-after-recovery.md: | Return cuts a revived connection | Customer | Nothing | — | Connection deactivated | **Nothing tells** the customer |
@@ -3828,7 +3828,7 @@ Actions:
 | Hand-back window | no config fallback (unused field: 30 days); prod UNKNOWN | Engineering | Hand-back → lost | intent unknown |
 | Write-off window | no code default; prod UNKNOWN | Engineering | Hand-back → written off | intent unknown |
 | Shown recall date | 7, code default | Engineering | Recall date shown | intent unknown |
-| Carry-fee grace | 7 days, code default; prod UNKNOWN | Engineering | When stock costs | deliberate |
+| Carry Fee Idle Days Threshold | 7 days, code default; prod UNKNOWN | Engineering | When stock costs | deliberate |
 | Carry-fee cap | 25, code default; prod UNKNOWN | Engineering | Cap, then recall | deliberate |
 | Free-stock threshold | 10 per type, prod config | Engineering | Hoarding path | deliberate |
 | Unknown returner = CSP | rule | Engineering | Payout, disposition | deliberate (comment: "defensive") |
@@ -4241,3 +4241,19 @@ Leads N1 to N8 from the cross-folder checker, all fixed from the 2026-10-08 snap
   formerly booking-to-install's ISS-BOOKING-09, a retired folder) reaches step 1 here: the pickup follows the first
   connection. The lint now accepts a sibling folder's Critical id, so step 1 cites it as a design hazard (2026-10-10);
   no NBREC entry mirrors it.
+
+## Owner rulings pass (2026-10-14)
+
+Rulings N1, N3, N4 and S3 from `context/_maintainer/runs/2026-10-13-terminology-pass/prompts/rulings-2026-10-14.md`.
+- **N1** · "carry-fee grace", "idle threshold" and bare carry-fee "grace" now read **Carry Fee Idle Days Threshold**;
+  "top-up grace deadline" and "grace deadline" now read **Top Up Deadline**. The two folder rows went (global v0.7
+  rows cover them); the clash row now points to the global names.
+- **N3** · ISS-NBREC-260 (Medium): the grace period has no zone input and two code defaults (15 read, 21 declared
+  and read nowhere). Step 1 gained a lever row and an unknown. recharge-to-isp-renewal cites the issue.
+- **N4** · UAF's `NETBOX_PICKUP` family is the home feed's pickup group as UAF reads it to build the home-screen
+  task banners. New action row "CSP app: open the home screen"; step 2 rule, lever and owner line; core §3 edges
+  and §8 row; Pickup badge intro. Main finding: the overdue banner counts a pickup only by its badge (passed
+  through by the gateway, never promoted from the deadline), so with TAS's scheduler off pickups never raise it,
+  while the group line does count them overdue from the deadline. Not raised as an issue (display divergence of
+  the same kind as ISS-NBREC-101 and ISS-NBREC-207; owner may want one).
+- **S3** · not applicable: the folder names only the IVR PIN the CSP app holds; the customer's PIN never appears.

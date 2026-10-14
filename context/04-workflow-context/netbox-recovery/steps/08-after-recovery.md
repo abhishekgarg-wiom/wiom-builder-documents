@@ -151,7 +151,7 @@ Business branches:
 - **Money:** a return of a Netbox in CUSTOMER_RECOVERY_PENDING pays the holding CSP's recovery payout, whoever
   returned it, if inside the payout cut-off (30 days, code default). A return from any other state pays nothing
   and reverses no loss charge or write-off.
-- **Carry fee:** a spell opens when the Netbox reaches IDLE (carry-fee grace 7 days and cap 25 units, code defaults; prod
+- **Carry fee:** a spell opens when the Netbox reaches IDLE (Carry Fee Idle Days Threshold 7 days and cap 25 units, code defaults; prod
   from Parameter Store). The spell's states are the Carry fee lifecycle in
   [02-lifecycles.md](../02-lifecycles.md#netbox), which also lists what closes it.
 - **Inventory system:** a by-CSP return raises the CSP's eligible stock limit when the Netbox's earlier status
@@ -181,7 +181,7 @@ Business branches:
 | Hand-back window | Parameter Store, no code default; prod UNKNOWN | Engineering | When Netbox custody: RETRIEVAL_PENDING → LOST fires, Path A |
 | Write-off window | Parameter Store, no code default; prod UNKNOWN | Engineering | When Netbox custody: RETRIEVAL_PENDING → WRITTEN_OFF fires |
 | Shown hand-back date | 7 days, CSP gateway code default | Engineering | The deadline the CSP believes |
-| Carry-fee grace | 7 days, code default; prod UNKNOWN | Engineering | When stock starts to cost the CSP |
+| Carry Fee Idle Days Threshold | 7 days, code default; prod UNKNOWN | Engineering | When stock starts to cost the CSP |
 | Carry-fee cap | 25 units, code default; prod UNKNOWN | Engineering | Cap, then recall |
 | Free-stock threshold | 10 per Netbox type, prod config | Engineering | Ordering room taken by held stock |
 | Returner type | Chosen per batch at the warehouse | Warehouse staff | Payout, disposition, loss log |

@@ -912,7 +912,7 @@ Citations removed from the main documentation and archived here for maintainer r
 **Line 62:** | Hand-back window `max-retrieval-window-days` | no code default; prod UNKNOWN [[src: csp-asset-custody-service/src/main/resources/application.yml:209]] | Engineering | Hand-back → lost | intent un...
 **Line 63:** | Write-off window `write-off-window-days` | no code default; prod UNKNOWN [[src: csp-asset-custody-service/src/main/resources/application.yml:205]] | Engineering | Hand-back → written off | intent...
 **Line 64:** | Shown date `retrieval-deadline-days` | 7, code default [[src: csp-gateway-service/src/main/resources/application.yml:291]] | Engineering | Recall date shown | intent unknown |
-**Line 65:** | Carry-fee grace `idle-threshold-days` | 7, code default; prod UNKNOWN [[src: csp-asset-custody-service/src/main/resources/application.yml:171]] | Engineering | When stock costs | deliberate |
+**Line 65:** | Carry Fee Idle Days Threshold `idle-threshold-days` | 7, code default; prod UNKNOWN [[src: csp-asset-custody-service/src/main/resources/application.yml:171]] | Engineering | When stock costs | deliberate |
 **Line 66:** | Carry-fee cap `carry-fee-hard-cap` | 25, code default; prod UNKNOWN [[src: csp-asset-custody-service/src/main/resources/application.yml:172]] | Engineering | Cap, then recall | deliberate |
 **Line 67:** | Free-stock threshold | 10 per type, prod yml [[src: csp-asset-custody-service/src/main/resources/application-prod.yml:53-55]] | Engineering | Hoarding path | deliberate |
 **Line 68:** | Unknown returner = CSP | rule [[src: csp-asset-custody-service/.../application/impl/CustodyStateServiceImpl.java:493]] | Engineering | Payout, disposition | deliberate (comment: "defensive") |
@@ -1771,7 +1771,7 @@ Checked in the snapshot `scratchpad/src` (csp-os-yaml main 13c9695a6; wiom-csp-a
 - Path B ₹200 flat → CompensationParameters.java:150-152; CompensationEventProcessingServiceImpl.java:1161-1166
 - Collection rules; Path A before Path B; Path A never deposit, Path B never wallet → ReconciliationServiceImpl.java:195-206, 428-445, 517-529
 - Go-live; self-heal re-dating → PSO InboundEventProcessingServiceImpl.java:991-1016; ReconciliationServiceImpl.java:232-240
-- Top-up and top-up grace deadline → ReconciliationServiceImpl.java:541-555; PSO/src/main/resources/application.yml:186
+- Top-up and Top Up Deadline → ReconciliationServiceImpl.java:541-555; PSO/src/main/resources/application.yml:186
 - Two reversal routes → PSO InboundEventProcessingServiceImpl.java:1081-1160, 1164-1257; RecoverableDueRepository.java:97-100
 - Dispute and review untouched; no code sets disputed or ends review → PSO InboundEventProcessingServiceImpl.java:1103-1106, 1208-1212; earlier evidence _maintainer/sources.md steps/06 line 56 and ISS-NBREC-243 (grep for writers not repeated this pass)
 - Write-off reversal moves no money → PSO InboundEventProcessingServiceImpl.java:1077-1095; RecoverableDueRepository.java:97-100
@@ -2012,7 +2012,7 @@ Checked in the SRC snapshot (pinned refs). ACO = csp-os-yaml/services/csp-asset-
 - "No readable service reads the flags" → CSI:400-414 (written to return event and audit only)
 - "pays the holding CSP's recovery payout … inside the payout cut-off (30 days, code default)" → CSI:447-451; CompensationEventProcessingServiceImpl.java:1039-1049
 - "A return from any other state pays nothing and reverses no loss charge or write-off" → NetboxCustodyStateMachine.java:145; CSI:445-452
-- "a spell opens when the Netbox reaches CSP stock (carry-fee grace 7, cap 25 code defaults)" → AIE:954-955; csp-asset-custody-service/src/main/resources/application.yml:167-172
+- "a spell opens when the Netbox reaches CSP stock (Carry Fee Idle Days Threshold 7, cap 25 code defaults)" → AIE:954-955; csp-asset-custody-service/src/main/resources/application.yml:167-172
 - "A CSP return pauses it and a cancel resumes it" → CSI:295-296, 2375-2384
 - "warehouse return, install, system return, cap recall, write-off and exit retrieval close it" → CSI:382, 1059, 690; AIE:352, 412
 - "by-CSP raises the eligible stock limit when the earlier status allows; by-RA logs a loss" → INV/services/impl/InventoryServiceImpl.java:445-455, 493-510
@@ -2215,3 +2215,21 @@ Code read at the 2026-10-08 snapshot (`/Users/dmw/Claude/.workflow-context-runs/
 - ISS-NBREC-196 raised to Critical (matches ISS-SERVICE-42): deactivation handler finds the Netbox by current connection and fails any in-flight swap before the state check, `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/InboundEventProcessingServiceImpl.java:44-70`; the failure only marks the swap FAILED and emits it (no remote reversal, no custody move), `.../application/impl/DeviceSwapSagaServiceImpl.java:325-331, 420-437`; the custody flip happens only at commit, `DeviceSwapSagaServiceImpl.java:346-383`; remote replace before PROVISIONAL, `:136-144`.
 - Connection meanings (REQUESTED until *allocation accepted*, then PENDING_INSTALL): `csp-os-yaml/services/csp-connection-lifecycle-service/src/main/java/io/wiom/csp/connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:239-270`.
 - A booking cancel moves REQUESTED → DEACTIVATED and PENDING_INSTALL → PENDING_DEACTIVATION: same file `:1026-1124`. Core §8 and step 1 name booking-fee-to-address (the cancel) and address-to-install (install failures, the bind, the deposit amount on the customer record), per those folders' §8 rows; ISS-INSTALL-07 is "formerly ISS-BOOKING-09" in `address-to-install/_maintainer/issues-register.md:68`.
+
+## Owner rulings pass (2026-10-14)
+
+Read from the 2026-10-08 snapshot (`/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`).
+- Grace period defaults (step 1 lever and unknown; ISS-NBREC-260): `customer-java/src/main/java/com/wiom/util/Constants.java:24-25` (15);
+  `customer-java/src/main/java/com/wiom/util/PlanConstants.java:9` (21, no reader anywhere in the repo);
+  `customer-java/src/main/java/com/wiom/service/impl/CustomerStateService.java:109-114`, `CustomerServiceV2.java:1096-1101`,
+  `CoreCacheHelper.java:302-305` (per plan, else 15); `customer-java/src/main/java/com/wiom/entity/shard/PlanSpecsEntity.java:45-46` (no zone).
+- Home screen and task banners (01-actions "CSP app: open the home screen"; step 2 §3 and levers; core §3 and §8):
+  `csp-attention-framework-service/homefeed.py:12-31, 72-104, 132-219` (families, overdue by badge only, unseen rollup, ISP renewal batches to the pending-items banner only);
+  `csp-attention-framework-service/services.py:1562-1574, 1661-1680` (read on every banner load; overdue above 0, unseen above `banner_unseen_threshold`);
+  `csp-attention-framework-service/config.py:61-65` (switch default off, threshold 10); `deployment/ecs/csp-attention-framework-service-prod-task-def.json:76-82` (switch on in prod);
+  `csp-attention-framework-service/alembic/versions/c8e2f5a1b6d4_seed_tas_derived_banner_types.py:30-90` (copy, severity, dismissible);
+  `csp-attention-framework-service/API_GUIDE.md:116-167` (dismissal by counted set);
+  `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/attention/controller/AttentionController.java:48-60`, `attention/client/AttentionClient.java:61-79` (token forwarded);
+  `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/feed/service/HomeFeedService.java:77-93, 718-813` (pickup group; member badge passed through, not promoted);
+  `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/feed/service/NbrecBatchLineComposer.java:144-176` (group line: badge OVERDUE or deadline past);
+  `wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/HomeScreen.kt:118-135, 520-540` (one banner, "+N more", counting banner opens its cards).

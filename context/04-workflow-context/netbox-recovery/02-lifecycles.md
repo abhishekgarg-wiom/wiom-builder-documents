@@ -104,18 +104,18 @@ no carry fee is tracked.
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
-| WITHIN_THRESHOLD | In carry-fee grace after arriving in stock | No | 8 |
+| WITHIN_THRESHOLD | Inside the Carry Fee Idle Days Threshold after arriving in stock | No | 8 |
 | EXEMPT | Inside the CSP's free allowance | No | 8 |
-| PENDING_CADENCE | Carry-fee grace over; carry fee starts on the next charge date | No | 8 |
+| PENDING_CADENCE | Carry Fee Idle Days Threshold passed; carry fee starts on the next charge date | No | 8 |
 | CARRY_FEE_ACTIVE | Charged on each charge date | No | 8 |
 | HARD_CAP_REACHED | The cap is reached; the Netbox is recalled | Yes | 8 |
 | PAUSED | Frozen during a CSP-started return | No | 8 |
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → WITHIN_THRESHOLD | Netbox custody: CUSTOMER_RECOVERY_PENDING → IDLE, or any other arrival in stock | Asset Custody OS | The Netbox was ever deployed | Starts the carry-fee grace clock | 3, 8 |
-| WITHIN_THRESHOLD → EXEMPT | Daily carry-fee run | Asset Custody OS | Carry-fee grace over, with a free slot in the CSP's allowance | — | 8 |
-| WITHIN_THRESHOLD, EXEMPT → PENDING_CADENCE | Daily carry-fee run | Asset Custody OS | Carry-fee grace over with no free slot, or displaced from the allowance | — | 8 |
+| (new) → WITHIN_THRESHOLD | Netbox custody: CUSTOMER_RECOVERY_PENDING → IDLE, or any other arrival in stock | Asset Custody OS | The Netbox was ever deployed | Starts the Carry Fee Idle Days Threshold clock | 3, 8 |
+| WITHIN_THRESHOLD → EXEMPT | Daily carry-fee run | Asset Custody OS | Carry Fee Idle Days Threshold passed, with a free slot in the CSP's allowance | — | 8 |
+| WITHIN_THRESHOLD, EXEMPT → PENDING_CADENCE | Daily carry-fee run | Asset Custody OS | Carry Fee Idle Days Threshold passed with no free slot, or displaced from the allowance | — | 8 |
 | PENDING_CADENCE → CARRY_FEE_ACTIVE | Daily carry-fee run on a charge date | Asset Custody OS | Still in stock | A carry-fee charge | 8 |
 | CARRY_FEE_ACTIVE → HARD_CAP_REACHED | Daily carry-fee run | Asset Custody OS | This charge reaches the cap | Netbox custody: IDLE, CUSTODIED → RETRIEVAL_PENDING (cap recall, a system return) | 8 |
 | WITHIN_THRESHOLD, EXEMPT, PENDING_CADENCE, CARRY_FEE_ACTIVE → PAUSED | CSP app: return this Netbox | Asset Custody OS | A CSP-started return | — | 8 |
@@ -128,8 +128,8 @@ no carry fee is tracked.
 **Stays in step by:** Asset Custody OS writes it in the same transaction as each custody move. A warehouse return,
 an install, an accepted self-drop, exit retrieval, a write-off, the CSP's mark as lost, the hand-back sweep and a
 reallocation clear it. A committed Netbox swap does not: it zeroes accrual on the new Netbox but leaves the value,
-so when that Netbox next reaches stock, carry fee resumes at the old value with no new carry-fee grace. A cap recall leaves it at HARD_CAP_REACHED. A Wiom Ops mark lost leaves the value on
-the LOST record, and a later custody scan back to IDLE resumes it with no new carry-fee grace. Its clock runs from the stock
+so when that Netbox next reaches stock, carry fee resumes at the old value with no new Carry Fee Idle Days Threshold. A cap recall leaves it at HARD_CAP_REACHED. A Wiom Ops mark lost leaves the value on
+the LOST record, and a later custody scan back to IDLE resumes it with no new Carry Fee Idle Days Threshold. Its clock runs from the stock
 arrival, not from the recovery start.
 
 ## Pickup task
@@ -200,7 +200,8 @@ Photo check: APPROVED while Pickup task: VERIFICATION_PENDING.
 
 ### Pickup badge · TAS
 
-A third status field on the task: the attention badge. It changes only what the CSP app shows.
+A third status field on the task: the attention badge. It changes only what the CSP app shows: the task's tint,
+and whether the Unified Attention Framework's overdue banner counts the pickup (step 2).
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
@@ -552,5 +553,5 @@ today.**
 | Loss deadline | Asset Custody OS | Recovery start | Netbox custody: CUSTOMER_RECOVERY_PENDING → LOST, through the global loss sweep | prod UNKNOWN |
 | Hand-back window | Asset Custody OS | Hand-back start | Netbox custody: RETRIEVAL_PENDING → LOST | prod UNKNOWN |
 
-The write-off window (Netbox custody: RETRIEVAL_PENDING → WRITTEN_OFF) and the carry-fee grace and cap (Carry fee)
+The write-off window (Netbox custody: RETRIEVAL_PENDING → WRITTEN_OFF) and the Carry Fee Idle Days Threshold and the carry-fee cap (Carry fee)
 also move states; their values are in [step 8](steps/08-after-recovery.md).

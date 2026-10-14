@@ -1,16 +1,17 @@
 # Netbox Recovery: terminology
 
-Status: DRAFT · As of: 2026-10-13 (terminology pass, global files v0.6) · Read with `../USING-WORKFLOW-CONTEXT.md`
+Status: DRAFT · As of: 2026-10-14 (terminology pass and the owner's rulings of 2026-10-14, global files v0.7) · Read with `../USING-WORKFLOW-CONTEXT.md`
 
 The words this workflow uses that the global terminology files don't define. Business and platform words:
 `../../00-global-context/Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md`; they win on any
 clash. Each identifier appears here once; the rest of the folder uses only the plain name. States are in
 `02-lifecycles.md`, under their code values.
 
-Words this folder uses that the global files now define (v0.6), so they have no row here. Operational:
-**Outstanding Netbox Count**, **UPI ID**, **grace period**, **IVR PIN**, **Technician App**. System: **IVR**,
+Words this folder uses that the global files now define (v0.7), so they have no row here. Operational:
+**Outstanding Netbox Count**, **UPI ID**, **grace period**, **IVR PIN**, **Technician App**, **Carry Fee Idle Days
+Threshold** (`IDLE_THRESHOLD_DAYS`), **Top Up Deadline** (`topup_grace_deadline`). System: **IVR**,
 **Customer Access Entitlement OS**, **bridge service**, **CSP notification service**, **Netbox remote service**, the
-CSP exit stage names, and the legacy systems in its section 9: **legacy tickets service** (which this folder used to
+CSP exit stage names, **Unified Attention Framework** (UAF), **Home feed**, and the legacy systems in its section 9: **legacy tickets service** (which this folder used to
 call "the legacy system"), **slot service**, **legacy task service**.
 
 ## 1. Rules and timers
@@ -37,8 +38,7 @@ call "the legacy system"), **slot service**, **legacy task service**.
 | non-recovery value | The ₹200 Asset Custody OS stamps and TAS shows | `CUSTOMER_NON_RECOVERY_SD_DEDUCTION_PAISE` |
 | recovery payout amount | Compensation OS's payout rate | `RECOVERY_PAYOUT_AMOUNT_PAISE` |
 | mark-lost states | The custody states Wiom Ops may mark lost | `OPS_CUSTODY_LOSS_STATES` |
-| carry-fee grace | Days in IDLE before carry fee starts. Not the grace period | `IDLE_THRESHOLD_DAYS` |
-| top-up grace deadline | Payment Settlement OS's deadline for the CSP to top up the Security Deposit after a loss charge leaves it under its minimum (14 days, code default). Not the grace period | `topup_grace_deadline` |
+| grace period defaults | The customer backend's grace period: a per-plan value, else 15 days; a second default of 21 is declared and read nowhere | `routerPickupDaysAfterExpiry`, `ROUTER_PICKUP_DAYS_AFTER_EXPIRY`, `DEFAULT_ROUTER_PICKUP_DAYS` |
 | Path B | A flat loss charge from the Security Deposit, for not recovered from customer | — |
 | Path A | An age-band loss price, wallet first, for any other loss reason | — |
 | rescue gate | Connection Lifecycle OS's checks before a rescue: PENDING_DEACTIVATION, a rescue-eligible reason, a prior customer-access state | — |
@@ -90,6 +90,10 @@ call "the legacy system"), **slot service**, **legacy task service**.
 | Wiom Net coupon | Customer backend | Half of a month's Wiom Net sales on the Netbox above a discount | coupon type `pmwani` |
 | compensation posture | Compensation OS | The CSP's payout standing, moved in other workflows; a frozen payout posture holds the wallet, and an exit-settled CSP gets no new credits | `COMP_STATE_PAYOUT_FROZEN`, `COMP_STATE_SETTLED` |
 | custody episode close record | Asset Custody OS | Written once when an episode ends, with a liability disposition (lost for a third-party return) | — |
+| Netbox pickup group | CSP gateway, from TAS | The home feed's one card holding all the CSP's pickups, with a line counting them by what is due | task family `NETBOX_PICKUP` |
+| overdue banner | Unified Attention Framework | Home-screen banner "{count} tasks overdue"; counts pickups whose Pickup badge reads OVERDUE | `TAS_OVERDUE_EXISTS` |
+| unseen-updates banner | Unified Attention Framework | Home-screen banner "{count} unseen updates"; adds the Netbox pickup group's unseen count | `TAS_HIGH_UNSEEN` |
+| task banners switch, unseen threshold | Unified Attention Framework | Turn the two banners on; the count the unseen-updates banner must pass | `DERIVED_TASK_BANNERS_ENABLED`, `banner_unseen_threshold` |
 
 ## 4. Words that clash
 
@@ -103,7 +107,7 @@ A code word that means something else in this workflow, or two codes for one thi
 | `RESCUED` on a supersede | A newer start, not a customer staying | rescued (and say when a supersede caused it) |
 | "exposure" in `CSP_EXPOSURE_CHANGED` | A count of Netboxes in six custody states (CUSTODIED, DEPLOYED, IDLE, CUSTOMER_RECOVERY_PENDING, RETRIEVAL_PENDING, RECOVERY_HOLD), not money | Outstanding Netbox Count |
 | `GRACE` (customer status) | The customer backend's status after plan expiry while the Netbox is attached. Meant to last the grace period; in code it never ends | grace period status |
-| "grace" in carry-fee and top-up identifiers | A wait before a CSP charge, not the customer's grace period | carry-fee grace; top-up grace deadline |
+| "grace" in carry-fee and top-up identifiers | A wait before a CSP charge, not the customer's grace period | Carry Fee Idle Days Threshold; Top Up Deadline |
 | `SD` in identifiers | The CSP's Security Deposit | Security Deposit |
 
 ## 5. Proposed terms
