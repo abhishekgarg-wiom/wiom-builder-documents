@@ -1,6 +1,6 @@
 # Service Task to Resolution: terminology
 
-Status: DRAFT · As of: 2026-10-08 (terms brought to the v0.6 global files on 2026-10-13) · Read with `../USING-WORKFLOW-CONTEXT.md`
+Status: DRAFT · As of: 2026-10-08 (terms brought to the v0.6 global files on 2026-10-13, and to the v0.7 rulings on 2026-10-14) · Read with `../USING-WORKFLOW-CONTEXT.md`
 
 The words this workflow uses that the global terminology files don't define. Business and platform words:
 `../../00-global-context/Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md`; they win on any
@@ -88,7 +88,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | resolver | TAS | Who resolved: owner, Technician, other, or the Wiom CX team | `resolved_by_actor_type` |
 | legacy service record | Legacy tickets service | The older record the customer and Kapture see | `Ticket` with type `SERVICE` or `OTHERS`, subtype `INTERNET_SUPPLY_DOWN` or `FREQUENT_DISCONNECTION`, assignee `PARTNER` |
 | chat session | Booking service | The customer's chat problem flow | `ComplaintFlowSession`, `COMPLAINT_SESSION:{accountId}` |
-| IVR PIN | IVR service | A six-digit PIN that connects a masked call; one pair per restore task, one for the customer and one for the CSP side (Operational Terminology §7.5, v0.6) | `ivr_pin_registry`, `pin_status` |
+| IVR PIN | IVR service | A six-digit PIN that connects a masked call; one pair per restore task, one for the customer and one for the CSP side; both are IVR PINs (Operational Terminology §7.5, v0.7) | `ivr_pin_registry`, `pin_status` |
 | Netbox swap | Asset Custody OS | One swap of a customer's Netbox | `device_swap`; `SwapState` |
 | swap check result | Asset Custody OS | The last liveness check | `last_vl_result` |
 | class | Support Resolution OS | Service issue, installation defect, system anomaly, request; shifting stored outside the enum | `primary_class`: `SERVICE_ISSUE`, `INSTALLATION_DEFECT`, `SYSTEM_ANOMALY`, `REQUEST`, `SHIFTING` |
@@ -118,7 +118,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | `RESOLVED` display state in the apps | Shown for COMPLETED and for CANCELLED | say which stored state |
 | "technician card" | Carries the CSP Admin's or owner's number, not a Technician's | contact card |
 | `candidate` in TAS's identifiers | TAS's record of one task | restore task |
-| `CVS`; "connection validation service" in the code's comments and address | The Connection Verification Service | Connection Verification Service, in full |
+| `CVS`; "connection validation service", the code's name for it: its repository name (in System Terminology §3 and `_maintainer/sources.md`), its address `CVS_SERVICE_URL` and its comments | The Connection Verification Service (System Terminology §3, v0.7) | Connection Verification Service, in full |
 | "grace" in `OVERDUE_GRACE_HOURS` | Hours past the deadline before TAS marks a restore task overdue; not the grace period or the access cut-off delay | overdue margin |
 
 ## 5. Proposed terms

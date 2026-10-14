@@ -199,7 +199,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 ### ISS-SERVICE-24 · Swap commit leaves carry-fee state and audit unwritten · Medium · confirmed · step 06-netbox-swap
 - **Symptom:** The new Netbox keeps its earlier carry-fee state value after it is deployed; neither Netbox gets a custody audit row or custody-changed event.
 - **Cause:** The swap commit clears the carry-fee flags by hand and skips the shared carry-fee close and the audit write that the older swap handler runs.
-- **Effect:** Carry fee never charges a deployed Netbox (accrual reads only IDLE and CUSTODIED custody), but the stale state keeps the Netbox on the CSP's carry-fee summary and, when it next turns IDLE, the open step sees tracking already set and skips a fresh idle threshold (the days in IDLE before carry fee starts). Audit trails disagree with custody for swapped Netboxes.
+- **Effect:** Carry fee never charges a deployed Netbox (accrual reads only IDLE and CUSTODIED custody), but the stale state keeps the Netbox on the CSP's carry-fee summary and, when it next turns IDLE, the open step sees tracking already set and skips a fresh Carry Fee Idle Days Threshold (the days in IDLE before carry fee starts). Audit trails disagree with custody for swapped Netboxes.
 - **Risk to a solution:** Account for it when reading carry fee after a swap.
 
 ### ISS-SERVICE-25 · Customer access is hard-coded as enabled at intake · Medium · confirmed · step 02-service-task-created

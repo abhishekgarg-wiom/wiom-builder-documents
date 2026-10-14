@@ -224,3 +224,7 @@ directly.
 - Core §8: the recharge-to-isp-renewal row split into Out (the chat's plan-expired gate, step 1) and In (recharge subtypes, the recharge message), matching that folder's §8; the after-install row names address-to-install and the legacy service record the chat creates (02-lifecycles Legacy service record, (new) → OPEN).
 - Connection meanings (REQUESTED until *allocation accepted*, then PENDING_INSTALL): `csp-os-yaml/services/csp-connection-lifecycle-service/src/main/java/io/wiom/csp/connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:239-270`.
 - Actor renamed Wiom CX team (shared naming decision, 2026-10-10).
+
+## Terminology rulings, part 2 (2026-10-14)
+- S1, Connection Verification Service: the code's repository is `connection-validation-service`; Support Resolution OS reads its address from `CVS_SERVICE_URL` (`csp-os-yaml/services/csp-support-resolution-service/src/main/resources/application.yml:203`, `application-qa.yml:36`: `http://connection-validation-service.qa-ecs:8080`). The repository name is kept here, not in the terminology file, because the folder lint reports a repository name in a main file as `CODEREF:`.
+- N1, Carry Fee Idle Days Threshold: Asset Custody OS binds it from `IDLE_THRESHOLD_DAYS`, code default 7 (`csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:171`).
