@@ -41,7 +41,7 @@ flowchart LR
 
 Interfaces: the CSP app (home screen and its pickup group, the pickup list, the pickup detail with its scan and
 photo screens, the older pickup flow, the Connections list, the Netbox tab with each Netbox's detail and the custody
-scan, earnings, the wallet) and phone calls to the customer.
+scan, earnings, the wallet, the exit status) and phone calls to the customer.
 
 ```mermaid
 flowchart LR
@@ -68,6 +68,7 @@ flowchart LR
   OK --> IN[CSP app: install on a new connection]
   W[CSP app: check the wallet and dues] --> fin([Paid or charged])
   W --> DB[CSP app: open a deduction breakdown]
+  EX[CSP app: open the exit status] --> FS([Final status shown])
   DN[CSP app: see the daily deduction notice] --> NB
 ```
 
@@ -95,7 +96,8 @@ flowchart LR
 | CSP app: install on a new connection | The install form accepts Netbox custody: CUSTODIED, IDLE, CUSTOMER_RECOVERY_PENDING, LOST or WRITTEN_OFF | On binding a Netbox under recovery: Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → CANCELLED; at install completion: Netbox custody: CUSTOMER_RECOVERY_PENDING, LOST, WRITTEN_OFF → DEPLOYED or IDLE, CUSTODIED → DEPLOYED | The cancelled pickup shows no next step | The Netbox stays CUSTOMER_RECOVERY_PENDING, with its loss clock running, until the install completes | 5, 8 |
 | CSP app: open a deduction breakdown | From a deduction push, which carries the run's batch identifier and a link | No state change | One row per deducted Netbox, with its identifier and amount, in two lists: wallet deductions (Path A) and Security Deposit deductions headed "pickup failed" (Path B), with a total and, for the wallet, what was taken now and what carries to the next payment. A link opens the matching list on the Netbox tab. An empty set shows an empty message, not "0 Netboxes" | Rows carry no pickup task, loss reason or date, so the CSP cannot tell which pickup, or which day, a charge came from | 6 |
 | CSP app: see the daily deduction notice | Behind a remote flag, off by code default, so the main path shows no notice. With the flag on: the first app open each day, while the server allows pending deductions to be shown and some amount is above ₹0 | No state change | "Money will be deducted on {date}", with lines for carry fee, lost Netboxes and failed pickups, a total, and "Return the netboxes to Wiom today and save this money" | The carry-fee line is the app's own projection: a rate from remote config (₹2 a day, code default) times the Netboxes about to start carry fee, not a server figure | 6, 8 |
-| CSP app: check the wallet and dues | Always | No state change | Wallet credits; earnings by month with a pickup count, the rate and the carry fee; a payout push for the pickup method only; one deduction push per path per collection run; a top-up request that comes again each date; at CSP exit: S5, an exit-stage push | Nothing says why a payout was ₹0. The upcoming-charge list shows only dues collecting on the next date; undated, held and never-collectable dues do not show. The deposit history shows money entries alone: its Netbox-credit list is removed in code. No push for a warehouse return or the payout it earns, and none for a reversal on the rescue or reinstall route. At exit the Netboxes read as plain returns while the write-off can follow on the same event | 6, 8 |
+| CSP app: check the wallet and dues | Always | No state change | Wallet credits; earnings by month with a pickup count, the rate and the carry fee; a payout push for the pickup method only; one deduction push per path per collection run; a top-up request that comes again each date, and a minimum-breach push once the Top Up Deadline passes; at exit start and each exit stage, a push naming only the stage | Nothing says why a payout was ₹0. The upcoming-charge list shows only dues collecting on the next date; undated, held and never-collectable dues do not show. The deposit history shows money entries alone: its Netbox-credit list is removed in code. No push for a warehouse return or the payout it earns, and none for a reversal on the rescue or reinstall route. At exit the Netboxes read as plain returns while the write-off can follow on the same event | 6, 8 |
+| CSP app: open the exit status | CSP exit: S1, S2, S3, S4, S5 or S6. Reached from the voluntary-exit entry, which sits behind a remote flag (off by code default), or from a link to the exit status | No state change | The exit's stages as a timeline. At CSP exit: S6, a final-status line the CSP gateway renders from Exit financial status: "Final status: clean", "…: dues outstanding" or "…: waived", and the note "You have been removed from the system · accounts may continue" | Every exit that reaches S6 reads "waived" (Exit financial status: WRITTEN_OFF), while Payment Settlement OS may have computed a residual and collection runs still send top-up requests for open Path B dues (ISS-NBREC-271 (High), ISS-NBREC-270 (Medium)). The screen names no Netbox, pickup or due | 6, 8 |
 
 ## Admin
 

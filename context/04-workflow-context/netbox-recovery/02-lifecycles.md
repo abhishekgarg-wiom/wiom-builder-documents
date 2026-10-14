@@ -173,8 +173,9 @@ stateDiagram-v2
 | IN_PROGRESS → VERIFICATION_PENDING | CSP app or Technician App: send photos | TAS | Attempts below the cap; passes through PROOF_SUBMITTED in memory | Photo check: NONE, REJECTED → PENDING; one attempt counted | 4 |
 | VERIFICATION_PENDING → IN_PROGRESS | A rejection from the photo verifier, Wiom Hub: reject, or the verdict timer; after a verifier approval, only a second verifier rejection | TAS | At the cap, TAS also sets the task not actionable by the CSP (the final rejection) | Photo check: PENDING → REJECTED, or APPROVED → REJECTED (verifier only) | 4 |
 | PENDING_PICKUP, IN_PROGRESS → CANCELLED | CSP app: report unable | TAS | Cancel reason CSP reported unable; refused under VERIFICATION_PENDING. Nothing in the Technician App opens its report-unable dialog (ISS-NBREC-261 (Medium)) | Netbox custody: CUSTOMER_RECOVERY_PENDING → LOST | 2, 3 |
-| PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → COMPLETED | CSP app or Technician App: scan (recovery confirmation); Wiom Hub: approve photos; Asset Custody OS's *recovery confirmed* (custody scan) or warehouse return | TAS | The request's CSP equals the task's CSP and the Netbox matches; proof optional; TAS completes before custody acts | Photo check: NONE, PENDING, REJECTED → APPROVED (scan and approval); Netbox custody: CUSTOMER_RECOVERY_PENDING → IDLE. On every one of these moves TAS emits the customer-addressed recovery event, with the customer id when its lookup finds one; the customer backend's picked route would run the refund release on it, if the routing registry lists that route (UNKNOWN; [step 7](steps/07-customer-refund.md), ISS-NBREC-27 (Critical)) | 3, 4, 7, 8 |
+| PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → COMPLETED | CSP app or Technician App: scan (recovery confirmation); Wiom Hub: approve photos; Asset Custody OS's *recovery confirmed* (custody scan) or warehouse return | TAS | The order depends on the route. Scan and Wiom Hub approval: the request's CSP equals the task's CSP and the Netbox matches; proof optional; TAS completes and emits first, and Asset Custody OS moves custody after. Custody scan and warehouse return: Asset Custody OS moves custody first, then TAS completes the open task for that Netbox on its signal, with no CSP check | Photo check: NONE, PENDING, REJECTED → APPROVED (scan and approval); Netbox custody: CUSTOMER_RECOVERY_PENDING → IDLE after a scan or approval, if the Netbox is still CUSTOMER_RECOVERY_PENDING (a custody scan or a warehouse return has already moved it). On every one of these moves TAS emits the customer-addressed recovery event, with the customer id when its lookup finds one; the customer backend's picked route would run the refund release on it, if the routing registry lists that route (UNKNOWN; [step 7](steps/07-customer-refund.md), ISS-NBREC-27 (Critical)) | 3, 4, 7, 8 |
 | PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → CANCELLED | Asset Custody OS's *Netbox rescued* (sent on a rescue, on a later activation of the connection, and when an install binds a Netbox in CUSTOMER_RECOVERY_PENDING), or a supersede | TAS | Cancel reason rescued, for all of them | — | 5 |
+| PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → CANCELLED | Asset Custody OS moves the Netbox to RETRIEVAL_PENDING with the retrieval reason exit during recovery | TAS | Cancel reason exit escalation. Nothing sends it: Asset Custody OS's custody change event has no retrieval-reason field, and its state rules have no move from CUSTOMER_RECOVERY_PENDING to RETRIEVAL_PENDING ([step 8](steps/08-after-recovery.md), ISS-NBREC-37 (High)) | — | 8 |
 | PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → FAILED | Asset Custody OS moves the Netbox to LOST with loss reason not recovered from customer | TAS | TAS ignores any other loss reason, and every other custody move except RETURNED | — | 2, 6 |
 
 ### Photo check · TAS
@@ -425,9 +426,9 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| S3 → S4 | Exit OS's restriction timer, or a Wiom Ops stage move | Exit OS | — | Payment Settlement OS settles the wallet: pays out its balance; collection runs then skip the CSP | 6 |
-| S4 → S5 | Exit OS's execution timer, or a Wiom Ops stage move | Exit OS | — | Netbox custody: IDLE, CUSTODIED → RETRIEVAL_PENDING and DEPLOYED → RETRIEVAL_PENDING (exit retrieval); Exit Netbox gate: (new) → PENDING; Payment Settlement OS releases the Security Deposit balance without netting open dues, closes the wallet and sends *exit completed* (Netbox custody: RETRIEVAL_PENDING → WRITTEN_OFF) | 6, 8 |
-| S5 → S6 | The completion gate (Exit Netbox gate past PENDING and settlement complete; a Wiom Ops stage move checks the same gate), or the offboarding absolute cap forcing closure | Exit OS | The gate cannot pass today (see Exit Netbox gate), so only the forced closure ends an exit. Exit OS arms it only when an environment sets the cap; its `code default` is empty, so with no cap the exit stays at S5. Exit OS reads a bare number for the cap as milliseconds | — | 8 |
+| S3 → S4 | Exit OS's restriction timer, or a Wiom Ops stage move | Exit OS | — | Payment Settlement OS moves the wallet to settling and pays out its balance. Collection runs skip the CSP only while the wallet is settling, so until CSP exit: S5 | 6 |
+| S4 → S5 | Exit OS's execution timer, or a Wiom Ops stage move | Exit OS | — | Netbox custody: IDLE, CUSTODIED → RETRIEVAL_PENDING and DEPLOYED → RETRIEVAL_PENDING (exit retrieval); Exit Netbox gate: (new) → PENDING; Payment Settlement OS releases the Security Deposit balance without netting open dues, closes the wallet and sends *exit completed* with its own financial status and residual (Netbox custody: RETRIEVAL_PENDING → WRITTEN_OFF; what Exit OS keeps of it: Exit financial status). From then on collection runs take the CSP up again ([step 6](steps/06-csp-money.md)). Compensation OS moves the CSP's compensation posture to exit-settled: connection credits and carry-fee charges stop, while the recovery payout and loss pricing carry on | 6, 8 |
+| S5 → S6 | The completion gate (Exit Netbox gate past PENDING and settlement complete; a Wiom Ops stage move checks the same gate), or the offboarding absolute cap forcing closure | Exit OS | The gate cannot pass today (see Exit Netbox gate), so only the forced closure ends an exit. Exit OS arms it only when an environment sets the cap; its `code default` is empty, so with no cap the exit stays at S5. Exit OS reads a bare number for the cap as milliseconds | Exit financial status: (new) → CLEAN, RESIDUAL_DUE or WRITTEN_OFF | 8 |
 
 ### Exit Netbox gate · Exit OS
 
@@ -445,6 +446,30 @@ A second status field on the exit record: whether the CSP's Netboxes are resolve
 | PENDING → RESOLVED | A custody confirmation of the exit-release type | Exit OS | Nothing sends that type: Asset Custody OS never does | CSP exit: S5 → S6 | 8 |
 
 **Stays in step by:** nothing; it never follows Netbox custody, so it reads PENDING after every Netbox is written off.
+
+### Exit financial status · Exit OS
+
+A third status field on the exit record: how the exit ended for money. Exit OS writes it once, at CSP exit: S5 → S6.
+
+| State | Meaning | End state? | Steps |
+|---|---|---|---|
+| CLEAN | Netboxes resolved and settlement complete | Yes | 6, 8 |
+| RESIDUAL_DUE | Forced closure with a residual on the exit record | Yes | 6, 8 |
+| WRITTEN_OFF | Forced closure with no residual on the exit record; the CSP app reads it as waived | Yes | 6, 8 |
+
+| From → To | Trigger | System | Condition | Also moves | Step |
+|---|---|---|---|---|---|
+| (new) → CLEAN | CSP exit: S5 → S6 through the completion gate | Exit OS | Exit Netbox gate past PENDING and settlement complete. The gate cannot pass today, so nothing reaches this | — | 8 |
+| (new) → RESIDUAL_DUE | CSP exit: S5 → S6 by the forced closure | Exit OS | The exit record's residual is above zero. Nothing in Exit OS writes that residual, so nothing reaches this | — | 6, 8 |
+| (new) → WRITTEN_OFF | CSP exit: S5 → S6 by the forced closure | Exit OS | No residual on the exit record, which is always so. Every exit that completes today records WRITTEN_OFF, whatever the CSP still owes | — | 6, 8 |
+
+**Stays in step by:** nothing. At CSP exit: S4 → S5 Payment Settlement OS works out its own status, CLEAN or RESIDUAL_DUE, and a
+residual equal to the CSP's liability balance (loss excess, carry-fee overflow and the other liability entries). Open
+Path A and Path B dues are separate records, so the residual leaves them out. It sends both on *exit completed*.
+Exit OS reads that event only to mark settlement complete and drops the status and the residual. So the two can
+disagree: Payment Settlement OS can compute RESIDUAL_DUE while Exit OS records WRITTEN_OFF. Exit OS serves the field
+as the exit's final status to the CSP app's exit status ([01-actions.md](01-actions.md#csp-owner)). Exit OS's
+re-entry route checks outstanding liability against the same unwritten residual, so that check never refuses.
 
 ## Customer
 

@@ -184,7 +184,7 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 | Customer security deposit order | [Customer security deposit order](02-lifecycles.md#customer-security-deposit-order) (customer profile service) | 1, 5, 7 |
 | Legacy pickup record | [Legacy pickup record](02-lifecycles.md#legacy-pickup-record) (legacy tickets service) · Legacy photo check (slot service) | 1, 4, 5, 7 |
 | CSP due | [CSP due](02-lifecycles.md#csp-due) (Payment Settlement OS) | 5, 6 |
-| CSP exit | [CSP exit](02-lifecycles.md#csp-exit) · Exit Netbox gate (Exit OS) | 1, 6, 8 |
+| CSP exit | [CSP exit](02-lifecycles.md#csp-exit) · Exit Netbox gate · Exit financial status (Exit OS) | 1, 6, 8 |
 | Customer | [Customer status](02-lifecycles.md#customer) (customer backend) | 7 |
 | Customer access record | [Customer access](02-lifecycles.md#customer-access-record) · Connection copy (Customer Access Entitlement OS) | 1, 5, 8 |
 

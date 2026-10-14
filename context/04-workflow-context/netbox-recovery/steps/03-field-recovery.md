@@ -139,8 +139,11 @@ Business branches:
 - **Transition conditions:** acknowledge, recovery confirmation, report unable, custody scan and accept a
   self-drop each carry their conditions and knock-ons in [02-lifecycles.md](../02-lifecycles.md#pickup-task)
   (Pickup task) and [02-lifecycles.md](../02-lifecycles.md#netbox) (Netbox custody).
-- **Order of records.** TAS completes the task and emits *recovery confirmed* first. Asset Custody OS then moves
-  the Netbox only if it is still CUSTOMER_RECOVERY_PENDING.
+- **Order of records.** It depends on the route. After a scan, TAS completes the task and emits *recovery
+  confirmed* first; Asset Custody OS then moves the Netbox only if it is still CUSTOMER_RECOVERY_PENDING. After a
+  custody scan the order runs the other way: Asset Custody OS moves the Netbox first, and TAS completes the open
+  task for that Netbox on its signal, with no CSP check. A warehouse return runs in the same order as a custody
+  scan ([step 8](08-after-recovery.md)).
 - **Proof.** Neither app sends a picture of the Netbox as scan proof: both upload a blank one-pixel image and send
   its link. The CSP app also sends the real frame to TAS's scan-attempt log, apart from the task; the Technician's
   app keeps no frame. So a scan-completed task carries no image evidence, and photo review

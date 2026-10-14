@@ -334,9 +334,9 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 
 ### ISS-NBREC-37 · Exit retrieval skips Netboxes mid-recovery · High · confirmed · step 01-pickup-raised
 - **Symptom:** A Netbox awaiting recovery stays with an exiting CSP.
-- **Cause:** At the exit's offboarding stage, Asset Custody OS cannot move awaiting recovery to awaiting hand-back, so it skips it. Its single-Netbox exit retrieval would throw on it, but nothing sends that event, so the path is dead.
-- **Effect:** The loss clock runs on; the Netbox can go lost after exit.
-- **Risk to a solution:** Must not assume an exit retrieves every Netbox a CSP holds.
+- **Cause:** At the exit's offboarding stage, Asset Custody OS cannot move awaiting recovery to awaiting hand-back, so it skips it. A half-built path for exactly these Netboxes exists and none of it runs: (1) Asset Custody OS's single-Netbox exit retrieval, which would cancel the loss timer of a Netbox awaiting recovery, has no sender in any readable service, and its state rules have no move from awaiting recovery to awaiting hand-back, so it would throw on such a Netbox; (2) TAS cancels an open pickup task with reason exit escalation when a custody change to awaiting hand-back carries the retrieval reason exit during recovery, but Asset Custody OS's custody change event has no retrieval-reason field and no Asset Custody OS code writes that reason (both exit moves name their trigger, exit stage changed or exit-triggered retrieval, as the transition trigger). Read both sides 2026-10-15 (round 2 grade lead P3-L3).
+- **Effect:** The loss clock runs on; the Netbox can go lost after exit, priced as Path B on the exited CSP; the pickup task stays open with the exiting CSP.
+- **Risk to a solution:** Must not assume an exit retrieves every Netbox a CSP holds. A transfer at exit is partly built: the custody move, the timer cancel and TAS's exit cancel exist and need a state edge, a sender and a reason the event can carry, not a new design.
 
 ### ISS-NBREC-38 · TAS marks a pickup complete before custody agrees · High · confirmed · step 04-photo-review
 - **Symptom:** A task reads completed in TAS while Asset Custody OS holds the Netbox unrecovered, unpaid.
@@ -560,6 +560,12 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Cause:** The app picks the failed-pickup banner, guidance and footer only when the loss reason equals the literal `PICKUP_FAILED` (`wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/NetBoxStateBanner.kt:55,322-371`; `.../ui/DeviceDetailScreen.kt:1574-1617,1645-1657`). The CSP gateway passes Asset Custody OS's loss reason through (`csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/netbox/service/NetboxFacadeService.java:935`). Asset Custody OS writes `NOT_RECOVERED_FROM_CUSTOMER` (`csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/InboundEventProcessingServiceImpl.java:816`, `CustodyStateServiceImpl.java:1941`); nothing in its code writes `PICKUP_FAILED`. The gateway never asks for a Path B collection status and keeps the self-revert action on every Path B LOST Netbox (`NetboxFacadeService.java:715-720,892-894,1004-1006`), so the app always takes its "recovery pending" branch; that branch looks only for the wallet loss-recovery card, not the gateway's Security Deposit card (`DeviceDetailScreen.kt:703-745`; `NetboxOutcomesBuilder.java:99-111`), and the deduction date comes only from custody-loss (Path A) dues (`NetboxFacadeService.java:670-680`).
 - **Effect:** The CSP is never told on the Netbox's detail that ₹200 came from its Security Deposit; the screen reads as a wallet loss still pending. The deduction breakdown's "pickup failed" list and the deduction push still name the Security Deposit.
 - **Risk to a solution:** Must not assume the failed-pickup copy reaches CSPs. Aligning the loss-reason value between Asset Custody OS, the gateway and the app turns on copy that already exists.
+
+### ISS-NBREC-271 · Exit OS drops Payment Settlement OS's exit financial status, so every completed exit reads written off · High · confirmed · step 06-csp-money
+- **Symptom:** Every exit that reaches CSP exit: S6 records financial status WRITTEN_OFF; the CSP app's exit status shows "Final status: waived", whatever the CSP owes.
+- **Cause:** At S5 Payment Settlement OS computes CLEAN or RESIDUAL_DUE and a residual (the liability balance only: loss excess, carry-fee overflow and other liability entries; open Path A and Path B dues are not counted) and sends them on exit completed. Exit OS reads that event only to set settlement complete and drops both. At S6 Exit OS writes CLEAN only through the completion gate, which cannot pass (the Exit Netbox gate); on the forced closure it writes RESIDUAL_DUE only when the exit record's residual is above zero, and nothing in Exit OS writes that residual, so it writes WRITTEN_OFF. Exit OS's re-entry route checks outstanding liability against the same unwritten residual. Both sides read 2026-10-15 (round 2 grade lead P3-L2).
+- **Effect:** The exit record says money was waived while Payment Settlement OS keeps collection runs, loss excess and top-up requests going for the same CSP (ISS-NBREC-270); a re-entry is never refused for money owed.
+- **Risk to a solution:** Must not read the exit's financial status as the CSP's debt. An exit status and a residual already exist: a design needs Exit OS to keep Payment Settlement OS's status and a residual that counts open Netbox dues, not a new record.
 
 ## Medium
 
@@ -888,6 +894,12 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Cause:** The detail screen declares a report-unable dialog with five reasons and its warning, but nothing ever sets it open; the two state bodies that would show its link are defined and never drawn (`NetboxDrilldownScreen.kt:250,276-286,311-354,671-693`). Only the CSP app's pickup detail offers report unable (overflow, while Pickup task: PENDING_PICKUP or IN_PROGRESS). Supersedes the withdrawn ISS-NBREC-208.
 - **Effect:** A named Technician's dead-end pickup stays open until the owner or an Admin reports unable in the CSP app, a rescue, a warehouse return or the loss deadline. Nothing tells the owner the Technician is stuck.
 - **Risk to a solution:** Must not assume a Technician can hand a pickup back. A Technician-side give-up would inherit report unable's immediate ₹200 charge to the recorded holder (ISS-NBREC-05) unless the charge changes too.
+
+### ISS-NBREC-270 · After CSP exit: S5, collection runs chase the exited CSP for top-ups · Medium · confirmed · step 06-csp-money
+- **Symptom:** A CSP that has left gets a top-up request on each collection date, then a minimum-breach notice, for a Path B charge on a Netbox it can no longer collect.
+- **Cause:** Payment Settlement OS skips a CSP in a collection run only while its wallet is settling (S4 to S5). At S5 it closes the wallet, and the run's roster takes every CSP with a pending due. A Path B due still open at exit, or priced after it (Compensation OS prices a loss with no exit check), finds the deposit released, so each run rolls the due on and sends a top-up request, and once the Top Up Deadline passes, a minimum-breach event. The CSP notification service pushes both to the owner and Manager Plus. A Path A due goes whole to loss excess. Both sides read 2026-10-15 (round 2 grade lead P3-L1).
+- **Effect:** Pushes to a departed partner for money Wiom cannot collect through the deposit; the due never settles.
+- **Risk to a solution:** An exit statement that ends dues must also stop collection runs and top-up requests for a CSP past S5.
 
 ## Low
 

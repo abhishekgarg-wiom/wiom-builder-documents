@@ -46,6 +46,7 @@ call "the legacy system"), **slot service**, **legacy task service**.
 | not recovered from customer, hand-back timeout, Wiom Ops loss, CSP custody loss | Loss reasons on a LOST Netbox (Asset Custody OS); the first prices Path B, the others Path A | `NOT_RECOVERED_FROM_CUSTOMER`, `RETRIEVAL_TIMEOUT`, `OPS_MARKED_LOST`, `CSP_CUSTODY_LOST` |
 | failed-pickup loss reason | The loss-reason value the CSP app's Netbox detail waits for before it shows its Security Deposit copy; the CSP gateway also reads it as Path B. Nothing in Asset Custody OS writes it | `PICKUP_FAILED` |
 | rescued, CSP reported unable | Pickup task cancel reasons (TAS); a supersede also writes rescued | `RESCUED`, `CSP_REPORTED_UNABLE` |
+| exit escalation, exit during recovery | A Pickup task cancel reason (TAS), and the custody retrieval reason TAS waits for to write it. Asset Custody OS's custody change event has no retrieval-reason field, so neither is ever written | `EXIT_ESCALATION`, `EXIT_DURING_RECOVERY` |
 | CSP-started return, system return | Who started a hand-back (Asset Custody OS); only a CSP-started return can be cancelled | `CSP`, `SYSTEM` |
 | not actionable by the CSP | A flag TAS sets at the final photo rejection | — |
 | resolution picked, retained | Resolution types on a closed legacy pickup record; a close as picked, reported to the customer backend, is one of its two refund-release doors (the picked route is the other); retained releases nothing | `ROUTER_PICKED`, `RECOVERED` |
@@ -96,7 +97,7 @@ call "the legacy system"), **slot service**, **legacy task service**.
 | loss excess | Payment Settlement OS | The part of a Path A price the wallet couldn't cover, taken from later credits | — |
 | custody episode | Asset Custody OS | One spell of a Netbox with a CSP, from dispatch to return | — |
 | Wiom Net coupon | Customer backend | Half of a month's Wiom Net sales on the Netbox above a discount | coupon type `pmwani` |
-| compensation posture | Compensation OS | The CSP's payout standing, moved in other workflows; a frozen payout posture holds the wallet, and an exit-settled CSP gets no new credits | `COMP_STATE_PAYOUT_FROZEN`, `COMP_STATE_SETTLED` |
+| compensation posture | Compensation OS | The CSP's payout standing, moved in other workflows; a frozen payout posture holds the wallet; an exit-settled CSP (from CSP exit: S5) gets no new connection credits or carry-fee charges, though the recovery payout and loss pricing still run | `COMP_STATE_PAYOUT_FROZEN`, `COMP_STATE_SETTLED` |
 | custody episode close record | Asset Custody OS | Written once when an episode ends, with a liability disposition (lost for a third-party return) | — |
 | Netbox pickup group | CSP gateway, from TAS | The home feed's one card holding all the CSP's pickups, with a line counting them by what is due | task family `NETBOX_PICKUP` |
 | overdue banner | Unified Attention Framework | Home-screen banner "{count} tasks overdue"; counts pickups whose Pickup badge reads OVERDUE | `TAS_OVERDUE_EXISTS` |

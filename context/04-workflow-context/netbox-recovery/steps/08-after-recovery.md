@@ -164,11 +164,20 @@ Business branches:
   Netbox custody: RETRIEVAL_PENDING → IDLE and Netbox custody: IDLE, CUSTODIED → RETRIEVAL_PENDING in
   [02-lifecycles.md](../02-lifecycles.md#netbox).
 - **Exit:** at CSP exit: S5 Asset Custody OS moves every Netbox with a legal move to RETRIEVAL_PENDING, skipping
-  CUSTOMER_RECOVERY_PENDING, LOST and WRITTEN_OFF. On the same move, Payment Settlement OS completes the exit, and
-  Asset Custody OS writes off every Netbox then in RETRIEVAL_PENDING. Exit OS's own Netbox gate never passes (the
-  Exit Netbox gate lifecycle), so only the forced closure takes an exit to S6. Exit OS arms that closure only when an
-  environment sets its offboarding absolute cap, whose `code default` is empty: with no cap, the exit stays at S5.
-  Exit OS reads a bare number for the cap as milliseconds.
+  CUSTOMER_RECOVERY_PENDING, LOST and WRITTEN_OFF. For a skipped Netbox in CUSTOMER_RECOVERY_PENDING the pickup task
+  stays open with the exiting CSP, and the loss timer runs on.
+- **Half-built exit path for Netboxes in recovery:** it exists in code, and none of it runs (ISS-NBREC-37 (High)).
+  Asset Custody OS has a per-Netbox exit retrieval that would also cancel the loss timer of a Netbox in
+  CUSTOMER_RECOVERY_PENDING. No readable service sends it, and its state rules have no move from
+  CUSTOMER_RECOVERY_PENDING to RETRIEVAL_PENDING, so it would refuse such a Netbox. TAS cancels an open pickup task
+  with reason exit escalation on a custody move to RETRIEVAL_PENDING that carries the retrieval reason exit during
+  recovery. Asset Custody OS's custody change event has no field for that reason, so TAS never meets it.
+- **Exit completion:** on the same move, Payment Settlement OS completes the exit, and Asset Custody OS writes off
+  every Netbox then in RETRIEVAL_PENDING. Exit OS's own Netbox gate never passes (the Exit Netbox gate lifecycle), so
+  only the forced closure takes an exit to S6. Exit OS arms that closure only when an environment sets its
+  offboarding absolute cap, whose `code default` is empty: with no cap, the exit stays at S5. Exit OS reads a bare
+  number for the cap as milliseconds. An exit that does reach S6 records Exit financial status: WRITTEN_OFF
+  ([02-lifecycles.md](../02-lifecycles.md#csp-exit), ISS-NBREC-271 (High)).
 - **Connection end:** Connection Lifecycle OS's deactivation timer is removed in code, and no readable service
   sends the completion that would close a pending deactivation. For a recovered connection, a warehouse return is
   the one readable path that deactivates it; for the custody scan, see Netbox custody: LOST, WRITTEN_OFF → IDLE

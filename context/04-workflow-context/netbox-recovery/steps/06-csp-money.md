@@ -117,6 +117,11 @@ sequenceDiagram
   PSO->>PSO: wallet settling, pays out the balance, collection runs skip this CSP
   EXIT->>PSO: CSP exit: S4 → S5
   PSO->>PSO: releases the deposit balance without netting open dues, closes the wallet
+  PSO->>EXIT: exit completed, with a status and residual Exit OS drops
+  opt Path B due on a later collection date
+    PSO->>NS: top-up needed, then breach after the Top Up Deadline
+    NS->>CSP: top-up request and breach push, though the CSP has left
+  end
 ```
 
 Actions:
@@ -151,8 +156,8 @@ Business branches:
   ([step 5](05-pickup-called-off.md)).
 - **Blocked pickup correction** → Wiom Ops sends a LOST or WRITTEN_OFF Netbox back to CUSTOMER_RECOVERY_PENDING with
   no reversal of the first charge.
-- **CSP exits** → at CSP exit: S4 the wallet pays out and collection stops; at CSP exit: S5 Payment Settlement OS
-  releases the deposit and closes the wallet.
+- **CSP exits** → at CSP exit: S4 the wallet pays out and collection pauses; at CSP exit: S5 Payment Settlement OS
+  releases the deposit and closes the wallet, and collection runs take the CSP up again.
 
 ## 3. Rules, timers and money
 
@@ -179,10 +184,21 @@ Business branches:
 - **Dispute and review.** Neither route touches a due in MANUAL_REVIEW_REQUIRED. No CSP-platform code writes
   DISPUTED_PENDING_REVIEW or moves a due out of MANUAL_REVIEW_REQUIRED.
 - **Write-off.** A WRITTEN_OFF Netbox has no due, so a reversal for it moves no money.
-- **Exit.** At CSP exit: S4 Payment Settlement OS moves the wallet to settling and pays out its balance; collection
-  runs then skip that CSP. At CSP exit: S5 it releases the deposit's ledger balance without netting open dues and
-  closes the wallet. Compensation OS still prices a later Path B loss with no exit check, and collection then finds
-  nothing to take.
+- **Exit.** At CSP exit: S4 Payment Settlement OS moves the wallet to settling and pays out its balance. Collection
+  runs skip a CSP only while its wallet is settling. At CSP exit: S5 Payment Settlement OS releases the deposit's
+  ledger balance without netting open dues and closes the wallet. From then on, each run takes the exited CSP up
+  again whenever it has an open due. Compensation OS moves the CSP's compensation posture to exit-settled at S5,
+  which stops connection credits and carry-fee charges, but not the recovery payout or loss pricing.
+- **After exit.** Compensation OS still prices a later loss with no exit check. A Path A due collected after S5
+  finds the wallet paid out at S4; what the wallet can't cover goes to loss excess, which Payment Settlement OS takes
+  from later credits. A Path B due, open at exit or priced after it, finds an empty deposit. On each collection date the due
+  rolls on and Payment Settlement OS sends a top-up request. Once the Top Up Deadline passes with the deposit still
+  short, the next run sends a minimum-breach notice and clears the deadline, so the cycle starts again. The CSP
+  notification service pushes both to the owner and Manager Plus. So Wiom keeps asking a CSP that has left to top
+  up for a Netbox it can no longer collect (ISS-NBREC-270 (Medium)).
+- **Exit financial status.** Payment Settlement OS's own status and residual for the exit, and what Exit OS
+  records instead (WRITTEN_OFF for every exit that completes today): the Exit financial status lifecycle in
+  [02-lifecycles.md](../02-lifecycles.md#csp-exit).
 - **Carry fee.** A recovered Netbox in IDLE can start carry fee: [step 8](08-after-recovery.md).
 
 ## 4. Levers

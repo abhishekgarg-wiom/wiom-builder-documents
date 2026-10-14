@@ -326,6 +326,15 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   entry/retry.
 - **Ends as:** action: CSP app: open the Netbox tab
 
+### Interface: CSP app — Exit status (timeline) — added by the author, 2026-10-15
+- **Reached from:** route `EXIT_STATUS` (`wiom-csp-app/app/src/main/java/com/wiom/csp/navigation/AppNavGraph.kt:860-890`): from the voluntary-exit entry when an exit is already in progress or just declared (`AppNavGraph.kt:811-856`; that entry sits behind the remote flag `exit_os_enabled`, false by code default, `core/data/.../featureflags/ExitFeatureFlag.kt`), or the deep link `exit/status` (`core/common/.../navigation/DeepLinkRouter.kt:405-414`), which no flag gates. Listed under "Not this workflow" by the pass-1 reader; added because at S6 it states what happened to the CSP's money (round 2 grade lead P3-L2).
+- **Shows, and what decides it:** class, headline, the S0–S6 timeline and, at S6, a final-status line (`feature/home/.../ui/ExitStatusScreen.kt:87-125`). All text is server-rendered: Exit OS's app status (`csp-exit-service/.../api/ExitController.java:89-94`, any exit not at S0; `api/status/ExitStatusViewMapper.java:18-24`, final status only at S6) rendered by the CSP gateway from fixtures (`csp-gateway-service/src/main/java/in/wiom/gateway/exit/status/ExitStatusRenderer.java:35-38, 70-79`; `src/main/resources/exit-status/EXIT_COMPLETE.json`): CLEAN "फाइनल स्टेटस: क्लीन", RESIDUAL_DUE "फाइनल स्टेटस: बकाया", WRITTEN_OFF "फाइनल स्टेटस: माफ" (waived); the S6 step note "आप सिस्टम से हटा दिए गए हैं · हिसाब-किताब जारी रह सकता है" (removed from the system; accounts may continue).
+- **Actions: button → handler → call:** abort, only while the exit is abortable (`ExitStatusScreen.kt:132-138, 263-277`), an exit-workflow action; back.
+- **Defaults and ranges:** none.
+- **Messages:** the final-status line; Exit OS writes WRITTEN_OFF for every exit that completes today (`csp-exit-service/.../application/impl/ExitServiceImpl.java:580-600`).
+- **Failure and status screens; polling:** a not-found answer (no exit, or aborted) sends the CSP back or home (`AppNavGraph.kt:866-882`). No polling read.
+- **Ends as:** action: CSP app: open the exit status
+
 ## Not this workflow
 - `DeclineConfirmedScreen.kt` (`feature/home/.../drilldowns/install/`) — install-booking
   decline/cancel confirmation ("S4 · Exit recorded" for a booking, not a device); address-to-install,
@@ -345,7 +354,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   **platform exit** (Exit OS S0–S6 offboarding, abort window, timeline). A CSP exit is one of the
   triggers this workflow's pickup task can follow, but these two screens show only the exit process
   itself (consequences, double opt-in, S0–S6 timeline, abort) — no netbox/pickup content appears on
-  either.
+  either. (Author, 2026-10-15: `ExitStatusScreen` is now a row above, for its S6 final-status line.)
 - `ExitReasonSheet.kt` (`feature/home/.../drilldowns/install/`) — despite the name, this is the
   install-booking **decline-reason** sheet (`GET /install/candidates/{id}/decline-reasons`), not a
   CSP-exit or netbox screen.

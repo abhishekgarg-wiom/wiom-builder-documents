@@ -125,7 +125,7 @@ Business branches:
 - **One open task per Netbox:** a database rule in TAS backs it; the transition conditions are in
   [02-lifecycles.md](../02-lifecycles.md#pickup-task).
 - **The task's CSP:** TAS sets it once, from the signal, and nothing moves it. TAS has a cancel path for an exit,
-  but no Asset Custody OS code sends the reason it waits for.
+  but Asset Custody OS's custody change event cannot carry the reason it waits for ([step 8](08-after-recovery.md)).
 - **Who may act:** TAS checks only that the CSP id the CSP gateway passes matches the task. The CSP gateway takes
   that id from the request path before the token. TAS's named-permission check is removed in code. Its only
   member-aware check, for photo sends, has no caller; acknowledge, name, report unable and confirm have none.
