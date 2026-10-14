@@ -81,7 +81,8 @@ Business branches:
   maximum escalation count, closes the assignment and gives the case to the platform. Nothing else reaches tier 2
   ([02-lifecycles.md](../02-lifecycles.md#service-task)).
 - **Reclassify to the platform** → a CSP route with evidence, inside the reclassification window; no caller in the
-  code read.
+  code read. It is no quality correction: a breach already recorded stays on the CSP, and Quality OS skips the
+  platform's later resolution (ISS-SERVICE-33 (Medium)).
 - **System anomaly at intake** → the platform executor from the start; TAS creates nothing. No sender in the code
   read produces this class ([step 2](02-service-task-created.md)), so on the main path no case reaches the platform
   executor at all (ISS-SERVICE-13 (High)).
@@ -114,7 +115,8 @@ Business branches:
   holds a resolution score row for it, and an open task gets one only from the TAT breach signal. Under the code
   default, then, a task left with nobody costs the CSP nothing in Quality OS while it stays open
   (ISS-SERVICE-62 (High)). It costs a long-open breach once it resolves more than 48 hours after classification, or as soon as a
-  connection deactivation ends it unresolvable and those 48 hours have passed (ISS-SERVICE-66, below;
+  connection deactivation ends it unresolvable and those 48 hours have passed, unless its subtype is on Quality OS's
+  exclusion list (ISS-SERVICE-66, below;
   [02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)).
 
 ## 4. Levers
@@ -146,7 +148,8 @@ Business branches:
 - ISS-SERVICE-02 · the timer routes accept any caller with no token set (the code default), and the shared permission check
   passes any token · must not let a design depend on escalation timers being genuine.
 - ISS-SERVICE-66 · a task the ladder leaves with nobody counts as a long-open breach against the CSP once
-  Connection Lifecycle OS deactivates its connection, whatever the cause · must not treat long-open as a count of stalled work, or end
+  Connection Lifecycle OS deactivates its connection, whatever the cause, unless its subtype is on Quality OS's
+  exclusion list · must not treat long-open as a count of stalled work, or end
   stalled tasks unresolvable, without keeping unresolvable ends out of long-open.
 
 ## 7. Unknowns

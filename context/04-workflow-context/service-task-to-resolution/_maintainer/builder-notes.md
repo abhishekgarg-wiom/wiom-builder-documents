@@ -20,7 +20,7 @@ As of 2026-10-14 (revise at the 2026-10-08 snapshot). Detail that changes no des
 - `INCOMPLETE_INSTALLATION` / "Improper installation" is not in the title map; installation defects need a problem type sent explicitly.
 - The live-task-per-record guard returns an existing live service task for the same legacy record (2026-09-14 fix comments).
 - Shifting intake uses its own de-duplication window and deadlines (no code defaults).
-- The health-window evaluation and still-open-at-cycle-end snapshots are triggered by an external caller of an internal route; they feed Quality OS's long-open metric.
+- The health-window evaluation and its still-open-at-cycle-end messages are triggered by an external caller of an internal route. Quality OS stores what they carry (a pipeline-health flag and a still-open flag on the resolution score row), but no live metric reads either flag, so they move no score (fix pass 4, 2026-10-15; earlier this note said they fed long-open).
 - TAS's exit list is per instance and lost on restart.
 
 ## Step 3 · CSP works the task

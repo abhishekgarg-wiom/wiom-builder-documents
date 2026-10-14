@@ -32,7 +32,7 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 | Actor | Interfaces | What they gain or lose |
 |---|---|---|
 | [Customer](01-actions.md#customer) | Customer app chat and rating screen; helpline call; IVR call with an IVR PIN; messages | Internet back; an apology quoting extra internet hours for the service failure, which no code in the snapshot applies (the only compensation route in the code read is staff's bulk outage-compensation plan, in plan days: [step 7](steps/07-reopen-and-after.md)); loses time when the case reaches nobody |
-| [CSP owner](01-actions.md#csp-owner) | CSP app (home feed card, restore drilldown, team sheet, Netbox swap screens, Help page); pushes; calls | No payout per task; its quality verdict counts resolutions within turnaround time, long-open tasks (unresolvable ends included) and customer ratings, and sets its tier band: one failing metric loses the cycle's bonus |
+| [CSP owner](01-actions.md#csp-owner) | CSP app (home feed card, restore drilldown, team sheet, Netbox swap screens, Help page, quality screen); pushes; calls | No payout per task; its quality verdict counts resolutions within turnaround time, long-open tasks (a connection deactivation's ends included, outside the excluded subtypes) and customer ratings, and sets its tier band: one failing metric loses the cycle's bonus once the verdict reaches Compensation OS. The quality screen shows the counts, never which tasks |
 | [Admin](01-actions.md#admin) (manager, manager plus) | CSP app, as the owner | None of its own: acts for the owner |
 | [Technician](01-actions.md#technician) | Technician App (feed, restore drilldown, swap screens); pushes; calls | Nothing recorded; a celebration screen on Resolve |
 | [Wiom CX team](01-actions.md#wiom-cx-team) | Kapture; calls; Wiom Hub's customer detail page: network diagnostics, the customer's chat and the Netbox swap (which team uses them is UNKNOWN) | — |
@@ -87,7 +87,8 @@ flowchart LR
   AC -- "swap committed" --> QO
   CLO -- "connection deactivated" --> SR
   CLO -- "deactivation started" --> AC
-  QO -- "quality verdict" --> COMP[Compensation OS]
+  QO -. "cycle verdict and tier band, only with the emission switch on" .-> COMP[Compensation OS]
+  GW -- "latest daily quality snapshot" --> QO
   CSPAPP --> GW[CSP gateway]
   TAPP --> GW
   GW -- "accept, name, take back, Resolve, reads" --> TAS
@@ -146,7 +147,7 @@ flowchart TD
 | A problem raised that never reached any CSP, duplicate records or tasks, or many records in an area outage | [Wiom CX team](01-actions.md#wiom-cx-team) | Legacy service record, Chat session, Service task | 2, 1 |
 | The customer cannot reach whoever is coming, or numbers are exposed | [Customer](01-actions.md#customer) | IVR PIN, Restore task | 3, 1 |
 | A Netbox swap: "escalated to Wiom ops" with nobody holding it, stuck or not verified, committed but not working, self-attested, the old Netbox's hand-back, or a swap done in Wiom Hub that custody and a later pickup never saw | [CSP owner](01-actions.md#csp-owner), [Technician](01-actions.md#technician), [Wiom CX team](01-actions.md#wiom-cx-team) | Netbox swap, Swap check result, Swap mirror, Netbox custody | 6, 5 |
-| A CSP's quality verdict, tier band, breach count, customer rating or bonus moved by service tasks; a stalled task that counts against no one; a task ended by a deactivation that counts against the CSP | [CSP owner](01-actions.md#csp-owner) | Service task | 4, 5, 7 |
+| A CSP's quality verdict, tier band, breach count, customer rating or bonus moved by service tasks; a stalled task that counts against no one; a task ended by a deactivation that counts against the CSP; whether a correction can still reach a cycle's bonus; what the CSP sees of its quality | [CSP owner](01-actions.md#csp-owner) | Service task | 4, 5, 7 |
 | The customer was promised extra hours that never came | [Customer](01-actions.md#customer) | Legacy service record | 7 |
 | A reopen refused, a fresh task instead of the old one, or a "still facing the issue" tap that changed nothing | [Customer](01-actions.md#customer) | Chat session, Legacy service record, Service task | 7, 1 |
 | A lapsed plan, an ended connection, a missed ISP renewal or an expired recharge still sends the CSP, with or without a "visit anyway" notice | [CSP owner](01-actions.md#csp-owner) | Connection, Chat session, Service task | 2, 1, 3 |
@@ -195,9 +196,10 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
    path an unknown title gets no service task, and nothing tells anyone. See [step 2](steps/02-service-task-created.md).
 7. **Money flows only through quality.** No payout or charge per task. The turnaround flag and breach signal feed two
    of four quality metrics, and the customer's rating of the legacy record feeds a third; the verdict sets the tier
-   band, and one failing metric loses the cycle's bonus. A task counts in the first two only once a signal has made its
+   band, and one failing metric loses the cycle's bonus, provided Quality OS sends the verdict to Compensation OS (a
+   remote flag, off by `code default`). A task counts in the first two only once a signal has made its
    row, so under the code default a task that stays open costs the CSP nothing, while one a connection deactivation
-   ends unresolvable counts as a long-open breach whoever caused it (ISS-SERVICE-66). A CSP's Resolve produces no rating link, so only Kapture-resolved records
+   ends unresolvable counts as a long-open breach whoever caused it, unless Quality OS excludes its subtype (ISS-SERVICE-66). A verdict and its bonus are final once a verdict day takes them. A CSP's Resolve produces no rating link, so only Kapture-resolved records
    are rated; the customer backend takes a rating's account from the request, counts every post and credits the
    customer's current CSP (ISS-SERVICE-61). Customer compensation follows the legacy record: the customer backend
    announces it, and no code in the snapshot applies the hours it quotes. The only route in the code read that gives a
@@ -234,7 +236,7 @@ inventory slug.
 | Shared | `netbox-recovery` (folder) | A committed app swap sends the old Netbox to hand-back; a deactivation start fails a live swap and starts a pickup; a Wiom Hub swap leaves custody, and so a later pickup, on the removed Netbox; a connection deactivated makes open service tasks unresolvable; both use the legacy tickets service and Kapture | Netbox custody (Asset Custody OS); inventory system's device records and swap audit; connection (Connection Lifecycle OS); legacy records | 4, 6 |
 | Shared | `task-delegation`, `threshold-attention-ladder`, `attention-ack` | Naming a member; urgent and overdue marks; unread counts | Restore task (TAS) | 3 |
 | Shared | `technician-work-delivery` | The Technician's feed and pushes for restore tasks | Restore task (TAS) | 3, 4 |
-| Out | `quality-compliance-ladder`, `bonus-qualification-window`, `earnings-cycle-payout` | The quality and breach signals create the rows resolution timeliness and long-open count (an open task only once breached; an unresolvable end always, as a long-open breach); long-open runs on Quality OS's own 48-hour clock from classification; the customer rating feeds the rating metric, credited to the customer's current CSP; all part of the quality verdict, which sets the tier band Compensation OS pays the bonus on. Quality OS takes the verdict on its configured verdict days from that day's snapshot of the rows as they stand, so a row rewritten before then counts in that cycle | Resolution score row (Quality OS); CSP entitlement (Compensation OS) | 4, 5, 7 |
+| Out | `quality-compliance-ladder`, `bonus-qualification-window`, `earnings-cycle-payout` | The quality and breach signals create the rows resolution timeliness and long-open count (an open task only once breached; a deactivation's unresolvable end, as a long-open breach, unless Quality OS excludes its subtype; an unresolved close never, since Quality OS excludes its three subtypes by `code default`); long-open runs on Quality OS's own 48-hour clock from classification; the customer rating feeds the rating metric, credited to the customer's current CSP; all part of the quality verdict, which sets the tier band Compensation OS pays the bonus on. Quality OS takes the verdict on its configured verdict days from that day's snapshot of the rows as they stand, so a row rewritten before then counts in that cycle. Each verdict is taken once and never re-taken, and Compensation OS keeps one Bonus per CSP per earning period, so a later change reaches only later verdicts, while the row stays inside the metric's lookback (measured from each snapshot, not the cycle). Quality OS sends the verdict to Compensation OS only while its cycle-closed emission switch is on (remote flag, off by `code default`) | Resolution score row (Quality OS); CSP entitlement (Compensation OS) | 4, 5, 7 |
 | In | address-to-install (folder; `install-task-lifecycle`) | After install, an internet problem in chat starts step 1's intake (address-to-install holds the chat's after-install view); installation defects exist as a class with a 24-hour deadline, but no title maps to it today | Chat session; Legacy service record (legacy tickets service) | 1, 2 |
 | Shared | recharge-to-isp-renewal (folder; ISP renewal) | A connection PAUSED after a missed ISP renewal reads to the customer as supply down. Intake routes it to the same CSP as a restore task (access is read as enabled), beside the open ISP renewal task, and nothing links the two | Connection (Connection Lifecycle OS); customer access (Customer Access Entitlement OS); service task | 1, 2 |
 | Out | `netbox-stock-order`, `carry-fee-accrual` | The new Netbox comes from the CSP's stock; its carry-fee state is left as it was | Netbox custody | 6 |

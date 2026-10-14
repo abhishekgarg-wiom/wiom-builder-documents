@@ -58,7 +58,7 @@ sequenceDiagram
     end
     opt connection deactivated
         SR->>QO: unresolvable signal
-        Note over QO: row with no resolution time: a long-open breach 48 hours after classification
+        Note over QO: row with no resolution time: a long-open breach 48 hours after classification, unless its subtype is excluded
         Note over SR: Service task: ASSIGNED → UNRESOLVABLE on delivery
         SR->>TAS: unresolvable
         Note over TAS: Restore task: ACCEPTED → CANCELLED
@@ -84,11 +84,12 @@ Business branches:
   though most are closed without asking the customer.
 - **Connection deactivated** → every open service task on the connection gets an unresolvable signal; its assignment
   closes and TAS cancels the restore task (the CSP's drilldown shows it as resolved). Quality OS scores the row as
-  a long-open breach once 48 hours have passed since classification, whoever caused the deactivation
-  (ISS-SERVICE-66).
+  a long-open breach once 48 hours have passed since classification, whoever caused the deactivation, unless the
+  subtype is on its exclusion list (ISS-SERVICE-66).
 - **Direct-close subtypes** (television or camera, adapter, recharge expired) → TAS has a direct close with no
   check, and an unresolved close with a reason; no live app sends either, so these subtypes resolve through Resolve
-  like the rest. Quality OS excludes them from scoring.
+  like the rest. Quality OS excludes them from scoring (`code default`), so neither close of these subtypes, nor a
+  deactivation of one, counts in any quality metric.
 - **Customer verification** → the route that waits for the customer has no caller, and what sits behind it is not
   a working loop: the telemetry step always records inconclusive, the customer prompt is only a log line, silence
   resolves the task, and its timers need the task scheduler that also runs tier 0
@@ -111,7 +112,11 @@ Business branches:
 - **Money.** No payout or charge per service task. Quality OS's resolution-timeliness, long-open and
   customer-rating metrics are three of four in the CSP's quality verdict; one failing metric sets the tier band to
   none, and with it the cycle's bonus is lost ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)). A late
-  resolution and an unresolvable end both count in long-open; an unresolvable end never counts as on time. The rating comes only after the legacy record
+  resolution and a deactivation's end both count in long-open (an unresolved close never does: Quality OS
+  excludes its subtypes); an unresolvable end never counts as on time. A verdict, and the Bonus it decides, are final once a
+  verdict day has taken them; a later change to a row reaches only later verdicts, while the row stays inside the
+  metric's lookback. Under the `code default` Quality OS does not send the verdict to Compensation OS at all
+  ([Bonus hand-off](../02-lifecycles.md#measures-and-clocks)). The rating comes only after the legacy record
   resolves, and is credited to whichever CSP holds the customer then ([step 7](07-reopen-and-after.md),
   ISS-SERVICE-61 (Critical)). The Technician App tells the Technician each Resolve earns ₹20,
   which nothing in the code read pays ([01-actions.md](../01-actions.md#technician)). Customer compensation
@@ -125,8 +130,10 @@ Business branches:
 | Check result gates resolution | No (rule in Support Resolution OS) | Code change | Whether a failed check keeps the task open |
 | States Resolve is allowed from | Four, including PENDING_ACCEPTANCE (rule in TAS) | Code change | Whether a visit must precede Resolve |
 | Quality pass marks | 80% within turnaround time, at least 10 due; long-open 48 hours, at most 2, judged from 10 tasks; four metrics passing for compliant (code defaults) | Deploy setting, Quality OS | How resolutions turn into the quality verdict |
-| Direct-close subtypes excluded from scoring | Three subtypes (code default) | Deploy setting, Quality OS | Which tasks count |
-| Unresolvable ends in long-open | Counted as breaches: long-open reads only the resolution time (rule in Quality OS) | Code change, Quality OS | Whether a deactivation, or any new unresolvable end, costs the CSP its bonus |
+| Scoring exclusion list | Television camera, adapter, recharge expired (`code default`) | Deploy setting, Quality OS | Which tasks count; any unresolvable end of a listed subtype costs nothing |
+| Unresolvable ends in long-open | Counted as breaches unless excluded: long-open reads only the resolution time (rule in Quality OS) | Code change, Quality OS | Whether a deactivation, or any new unresolvable end for a scored subtype, costs the CSP its bonus |
+| Metric lookbacks | Resolution timeliness and long-open each count back a configured number of days from each daily snapshot (no `code default`) | Deploy setting, Quality OS | How many verdicts one late or long-open task can count in |
+| Cycle-closed emission switch | Off (`code default`; remote flag) | Deploy setting, Quality OS | Whether any verdict reaches Compensation OS and so the Bonus |
 | Resolution message to the legacy tickets service | None today | Code change | Whether the customer hears a CSP resolution |
 
 ## 5. Upstream, downstream and interfaces
@@ -151,8 +158,8 @@ Business branches:
   external-time path.
 - ISS-SERVICE-02 · Support Resolution OS's closure and system-check routes accept any caller · must not add
   closures without an identity check.
-- ISS-SERVICE-66 · an unresolvable end (a connection deactivated) counts as a long-open breach against the CSP 48
-  hours after classification, whatever the cause · must not add an unresolvable end for a scored subtype (customer
+- ISS-SERVICE-66 · a connection deactivation's unresolvable end counts as a long-open breach against the CSP 48
+  hours after classification, whatever the cause, for every subtype outside the exclusion list · must not add an unresolvable end for a scored subtype (customer
   unreachable, say) without keeping such ends out of long-open.
 
 ## 7. Unknowns
