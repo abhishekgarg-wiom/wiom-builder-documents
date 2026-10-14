@@ -24,8 +24,8 @@ Owner, 2026-10-14: revise both folders (D1), at the 2026-10-08 snapshot (D2) —
 |---|---|---|
 | 2 clean `_maintainer/` (D9, stale paths) | done | done (nothing to clean) |
 | 3b candidates (`inventory/candidates-*.md`) | 283 candidates, 11 readers | 406 candidates, 15 readers |
-| 3b readers | 25 done; csp-app-4 running; follow-up for unread CSP app files next | done (16 files, closed) |
-| 4 author (revise) | pending | running (Opus, base 052c250) |
+| 3b readers | done (14 files, closed) | done (16 files, closed) |
+| 4 author (revise) | running (Opus) | running (Opus, base 052c250) |
 | 5 checker | pending | pending |
 | 6 fixes | pending | pending |
 | 6b cross-folder | pending | pending |
@@ -118,3 +118,10 @@ Launch readers in batches of 12 (agent budget); check each has a row or reason f
   dead: the NBREC drilldown and Netbox home V1; the attempts-remaining footnote's call site is commented out). It
   covers most of csp-app-1's and -5's "Not read". Two follow-up readers launched: `csp-app-6` (the Netbox, custody and
   pickup view models, inventory screen, the rest of earnings) and `csp-app-7` (English text for every cited key).
+- 2026-10-14: netbox csp-app-6 follow-up done (4 handler rows: device detail return/cancel, pickup confirm and condition
+  and mark-lost (a mark-lost failure is silent end to end; the pickup flow's result is ignored), the older scan path's
+  OCR confirm (no error branching, unlike the newer path), the earnings history card). Custody view model matches its
+  rows; inventory screen confirmed not this workflow. Netbox author waits for the label-text reader (csp-app-7).
+- 2026-10-14: netbox csp-app-7 label reader done (551 key references resolved to English text; 2 keys in no label file;
+  3 keys with different text in two label files: `drilldown.title.netbox_pickup`, `overflow.support`, `exit.title`).
+  Netbox inventory closed: 14 files, about 115 rows. Netbox author launched.
