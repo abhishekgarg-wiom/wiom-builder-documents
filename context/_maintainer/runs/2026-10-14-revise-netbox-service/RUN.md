@@ -29,7 +29,7 @@ Owner, 2026-10-14: revise both folders (D1), at the 2026-10-08 snapshot (D2) —
 | 5 checker | done: 0 critical, 2 major, 15 minor | done: 1 critical, 3 major, 12 minor (`leads/checker-service-task-to-resolution.md`) |
 | 6 fixes | done (0a5d809; lint 0) | done (342b57e; all 16 leads; lint 0) |
 | 6b cross-folder | done; fixes in (b24a801, 7c0050c) | done; fixes in |
-| 7 round 1 / round 2 | r1 PASS (0/1/2); r2 PASS (0/0/4) → PASSED; fix 4 done (c0d9f9e) | r1 FAIL (1/0/5); r2 PASS (0/0/4); fix 4 done; r3 running |
+| 7 round 1 / round 2 | r1 PASS (0/1/2); r2 PASS (0/0/4) → PASSED; fix 4 done (c0d9f9e) | r1 FAIL (1/0/5); r2 PASS (0/0/4); r3 FAIL (1/0/4); fix 5 running |
 | 8 record | pending | pending |
 
 ## Log
@@ -143,3 +143,4 @@ Launch readers in batches of 12 (agent budget); check each has a row or reason f
 - 2026-10-15: service round 2 PASS (0/0/4; regression fixed). Needs round 3 (two passes in a row). Fix 4 launched for the minor leads.
 - 2026-10-15: netbox fix 4 done: ISS-NBREC-270 (Medium: a departed CSP is chased by collection runs), 271 (High: Exit OS drops the exit's financial status, every exit records WRITTEN_OFF, the re-entry liability check never refuses), 37 extended (half-built exit retrieval). Owner question: stop chasing a departed CSP (option 1, recommended) or show the debt. Netbox waits for step 8 (record) with service.
 - 2026-10-15: service fix 4 done: the quality cycle-closed emission switch is off by code default (spot-checked: no fallback), so no verdict reaches Compensation OS on the main path; owner question: is sending the verdict the main path (recommended) or not. Round 3 launched (three new problems).
+- 2026-10-15: service round 3 FAIL (1 critical: a Wiom Hub swap with an idle ever-installed Netbox from stock charges the CSP carry fee daily for a Netbox at a home, recalled at the cap, possibly a Path A loss — confirmed in code by the orchestrator (carry fee opens for IDLE ever-deployed); 4 minor). Under RUBRIC "Stop" (4 rounds), round 4 can't make two passes in a row: owner decision needed. Fix 5 launched.
