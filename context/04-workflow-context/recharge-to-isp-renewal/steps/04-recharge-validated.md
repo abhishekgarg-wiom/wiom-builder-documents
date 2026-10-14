@@ -14,8 +14,8 @@ Workflow step 4 of 8 · Status: DRAFT · As of: 2026-10-09
   CAEO_STATE_BLOCKED_BY_SUPPLY and an ISP renewal task opens for the CSP ([step 6](06-isp-renewal-task.md)).
 - **Exit, rescued:** the connection was pending deactivation after the day-15 lapse check; the rescue intent hands the
   case to netbox-recovery step 5.
-- **Exit, lost:** applied to the wrong connection, or arriving before the access record exists (or lost in transit;
-  see the issues register). The customer backend still has the plan; nothing compares the two sides.
+- **Exit, lost:** applied to the wrong connection, or arriving before the access record exists (or lost in transit,
+  ISS-RECHARGE-21 (Medium)). The customer backend still has the plan; nothing compares the two sides.
 - **Who owns the truth here:** Customer Recharge Validator owns the check, Customer Access Entitlement OS the customer
   entitlement and access state, Connection Lifecycle OS the connection.
 

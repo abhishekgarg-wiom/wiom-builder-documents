@@ -120,7 +120,7 @@ Business branches:
   change the code ([01-actions.md](../01-actions.md#technician)). The install stays at AWAITING_CUSTOMER_OTP: the
   connection stays PENDING_INSTALL, the Netbox is not deployed, no Installation ISP Renewal Payout starts, and the
   install deadline no longer applies. Only the booking side's auto-verify, which TAS never hears of, moves anything.
-- **The booking side auto-verifies.** 24 hours after the first plan (live groups and other slot-first bookings with a
+- **The booking side auto-verifies.** 24 hours after the first plan (live groups and other I and J group bookings with a
   date) or after the password is saved with the Netbox linked (others), with no act by anyone, the booking service
   writes INSTALLED and sends its own "auto-confirmed" message. TAS does not hear of it; the Technician's next code,
   whatever it is, passes. The timer reads no Booking status and no cancel disarms it or clears the code, so a booking
@@ -138,7 +138,7 @@ Business branches:
   reads VERIFY_HAPPY_CODE; it reads neither Booking status nor the happy code flag. The customer keeps internet on a
   connection that reads DEACTIVATED.
 - **The install marker moves back.** A Netbox-side signal (its sender is outside the snapshot) or a password save
-  with the Netbox linked writes Booking install marker: VERIFY_HAPPY_CODE → BOOKING_CREATE_SIGNAL, with no check. The
+  with the Netbox linked writes Install marker: VERIFY_HAPPY_CODE → BOOKING_CREATE_SIGNAL, with no check. The
   customer app's banner drops to "Setup pending". If the Netbox had read unbound, the request expiry then cancels the
   booking as UNSERVICEABLE_V2 and refunds the booking fee, installation payment and deposit to a served customer.
   Whether the signal arrives after the task completion handshake is UNKNOWN.
@@ -233,7 +233,7 @@ Business branches:
   records and data.
 - How many installs stay at RATING_PENDING, or locked after three wrong codes. Settles: TAS data.
 - Whether IVR's post-install call list is in use, and which team calls it. Settles: the owner and the Wiom CX team.
-- Whether anything acts on the block-access signal Customer Access Entitlement OS sends (no consumer in the
+- Whether anything acts on the block-access signal Customer Access Entitlement OS sends (no listener in the
   snapshot). Settles: the platform's subscriptions and the Netbox-side services.
 - Whether Connection Lifecycle OS's binding check passes when the Netbox identifier was already on the task before
   the connection-info step, so no bind was sent. Settles: Asset Custody OS's other writers of the connection link.

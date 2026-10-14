@@ -33,7 +33,7 @@ Pointers for most items are in `notes/on-site-install.md` and `notes/allocation-
 
 - The two "Help" buttons and the optical-power help dial the PTL Trustline number with ACTION_DIAL; no server call.
 - The pay-as-you-go page is latch-once and skipped on resume once accepted.
-- A failed mark-arrived, a failed selfie capture and a failed device-photo upload are all silent; the device-photo step
+- A failed mark-arrived, a failed selfie capture and a failed Netbox photo upload are all silent; the Netbox photo step
   closes only at the speed-test page, after the Netbox ping.
 - The router-configuration budget is 298 seconds, then a 2-minute fallback, then a browser-based manual setup (TP-Link
   devices use basic authentication instead of injected credentials); a failed page load shows an endless spinner.
@@ -53,7 +53,7 @@ Pointers for most items are in `notes/on-site-install.md` and `notes/allocation-
 
 ## Booking service
 
-- Every queue handler swallows exceptions; the Technician-assigned consumer logs failures at debug level.
+- Every queue handler swallows exceptions; the Technician-assigned handler logs failures at debug level.
 - A shared cancel always sends a customer cancellation to Connection Lifecycle OS, even when a closure from Connection
   Lifecycle OS triggered it (the call is refused and the error swallowed).
 - The 24-hour auto-verify sends its own "auto-confirmed" message.

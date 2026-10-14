@@ -1,14 +1,14 @@
 # Recharge to ISP Renewal · Builder notes
 
-**As of:** 2026-10-09. Detail that changes no design (copy, routing, field names, analytics), kept for the
+**As of:** 2026-10-14. Detail that changes no design (copy, routing, field names, analytics), kept for the
 implementation stage. Code locations are in `sources.md`.
 
 ## Wiring and routing
 
-- The customer app hands the legacy payment service a queue address for the captured payment (`customer.fifo` in one
-  region); the customer backend's listener code default is a different queue name and region. The customer backend
-  also has a second intake on the message topic (`customer.payment.renewal`). Which queue and topic the legacy payment
-  service sends to is UNKNOWN (core §9).
+- The customer app hands the legacy payment service a queue address for the captured payment, from its per-build
+  config; the customer backend's queue listener has its own setting (`code default` `customer-v3.fifo`). The customer
+  backend also has a second intake on the message topic (`customer.payment.renewal`). Which of the two the legacy
+  payment service, which is not in the repos read, sends to is UNKNOWN (core §9).
 - The bridge service's queue is named for ISP renewals (`isp.renewal.request.queue`) but carries customer recharges.
 - The payments service in the snapshot defines a `renewal-payment` intent that no caller uses; customer recharges
   still go through the legacy payment service.
@@ -58,7 +58,7 @@ implementation stage. Code locations are in `sources.md`.
 - Automation success: "Recharges: {count}", "Total share: ₹{amount}", "Collect your share"; collect leads to "₹X" and
   "₹Y total earnings till today" (the app session's sum). Technical-issue screen promises the recharge will be done and
   earnings credited once resolved; nothing retries.
-- Automation errors: insufficient wallet balance, customer not found, subscriber inactive, plan selection required,
+- Automation errors: insufficient wallet balance, customer not found, customer inactive on the portal, plan selection required,
   system issue, unknown. Low balance sheet: "{count} customer recharges are stuck on this ISP".
 - Installation ISP renewal proof copy: "₹{amount} ready to claim", "Add photo of 3-month ISP renewal" (dominance) or
   "1-month" (standard), "Proof is being verified · Result within 48 hours", fault reasons with detail (unreadable photo,
@@ -83,7 +83,7 @@ implementation stage. Code locations are in `sources.md`.
   DUPLICATE, FAILED (only PROCESSED written).
 - The Renewal Validator's bulk window import route writes windows with no event.
 - The Renewal Validator's `/recharge/expired` route discards whatever it receives.
-- `recharge_period_days` on a claimed window is always the configured 30, whatever the window.
+- `recharge_period_days` on a claimed window is always 30, the period setting's `code default`, whatever the window.
 - TAS sets `speed_limit` 100 on every new ISP renewal task.
 - Customer Access Entitlement OS's `prior_access_state`, `supply_disruption_start` and cumulative counters are written
   on supply moves; no reader matters to this workflow.
@@ -93,6 +93,13 @@ implementation stage. Code locations are in `sources.md`.
 - The customer backend's computed status thresholds: wallet policy (paid until 2 days before the latest end, overdue
   with interest from about day 6, disconnected about day 22); active-plan view (due within 10 days before, overdue to
   day 6, overdue with interest to day 21); customer state (a 15-day grace period).
+- Customer Access Entitlement OS's access cut-off delay: the base config's fallback is `${GRACE_WINDOW:86400}`, bound to
+  a `Duration` with no unit, so 86,400 milliseconds (86 seconds, the folder's `code default`); the field's source
+  literal is `Duration.ZERO`. The guard adds the delay's whole seconds to the customer entitlement end. Its extension
+  threshold (`${EXTENSION_THRESHOLD:3600}`, read as 3,600 milliseconds, 3.6 seconds; source literal 30 minutes) is
+  marked dormant in code and nothing reads it.
+- Customer Recharge Validator's expiry check interval (`${CRV_EXPIRY_CHECK_INTERVAL:60000}`, 60 seconds; literal 60
+  seconds) has no reader: nothing schedules the expiry poll.
 - Customer backend config commits default credentials (booking service key, CSP lifecycle token, a third-party token,
   an analytics passcode); see ISS-RECHARGE-33.
 

@@ -173,7 +173,7 @@ Business branches:
   record and pickup task stay open. If that record later closes with resolution picked, the release's
   account-wide effects (Legacy pickup record: OPEN → CLOSED in [02-lifecycles.md](../02-lifecycles.md#legacy-pickup-record)) hit
   a customer live on the new connection, and the refund release finds no open order and fails, untold.
-- **Bind:** an installer names a Netbox in CUSTOMER_RECOVERY_PENDING, LOST or WRITTEN_OFF on a new install in the
+- **Bind:** the CSP or a Technician names a Netbox in CUSTOMER_RECOVERY_PENDING, LOST or WRITTEN_OFF on a new install in the
   CSP app → TAS cancels the pickup, and Asset Custody OS makes the Netbox DEPLOYED on the new connection when the
   customer gives the install code.
 - **Supersede:** see Pickup task: (new) → PENDING_PICKUP in [02-lifecycles.md](../02-lifecycles.md#pickup-task). A CSP exit's

@@ -4,14 +4,14 @@ Workflow step 4 of 7 · Status: DRAFT · As of: 2026-10-08
 
 ## 1. Boundary
 
-**Entry.** A CSP owner, Admin or Technician taps Resolve (step 3); or the Wiom CX team resolves in Kapture; or the
-connection ends while the task is open.
+**Entry.** A CSP owner, Admin or Technician taps Resolve (step 3); or the Wiom CX team resolves in Kapture; or
+Connection Lifecycle OS deactivates the connection while the service task stays open.
 
 | Exit | Who acts | Service task (Support Resolution OS) | Next |
 |---|---|---|---|
 | Resolved by the CSP | CSP or Technician, then Support Resolution OS | Service task: ASSIGNED, ESCALATED → RESOLVED, then RESOLVED → CLOSED | step 7 |
 | Resolved by the Wiom CX team | Wiom CX team, through the newer record service | Service task: ASSIGNED, ESCALATED → RESOLVED, then CLOSED | step 7 |
-| Connection ended | Connection Lifecycle OS | Service task: ASSIGNED, ESCALATED → UNRESOLVABLE | ends |
+| Connection deactivated | Connection Lifecycle OS | Service task: ASSIGNED, ESCALATED → UNRESOLVABLE | ends |
 | Unresolved close (direct-close subtypes) | No live app; any caller through the CSP gateway | Service task: ASSIGNED, ESCALATED → UNRESOLVABLE | ends |
 
 The legacy service record does not move in any of these exits unless the Wiom CX team resolves it in Kapture.
@@ -56,7 +56,7 @@ sequenceDiagram
         LG-->>SR: closure, only through the newer record service, at the agent's time
         Note over SR: Service task: ASSIGNED → RESOLVED, restore task completed
     end
-    opt connection ends
+    opt connection deactivated
         SR->>QO: unresolvable signal
         Note over SR: Service task: ASSIGNED → UNRESOLVABLE on delivery
         SR->>TAS: unresolvable
@@ -81,7 +81,7 @@ Business branches:
   RESOLVED and the customer is told. The service task resolves at the agent's closing time only if the newer record
   service sends the closure; the CSP's card then reads "Customer says internet is working" for every agent closure,
   though most are closed without asking the customer.
-- **Connection ended** → every open service task on the connection gets an unresolvable signal; its assignment
+- **Connection deactivated** → every open service task on the connection gets an unresolvable signal; its assignment
   closes and TAS cancels the restore task (the CSP's drilldown shows it as resolved).
 - **Direct-close subtypes** (television or camera, adapter, recharge expired) → TAS has a direct close with no
   check, and an unresolved close with a reason; no live app sends either, so these subtypes resolve through Resolve

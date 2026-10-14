@@ -1,6 +1,6 @@
 # Service Task to Resolution: terminology
 
-Status: DRAFT · As of: 2026-10-08 (terms brought to the v0.6 global files on 2026-10-13, and to the v0.7 rulings on 2026-10-14) · Read with `../USING-WORKFLOW-CONTEXT.md`
+Status: DRAFT · As of: 2026-10-08 (terms brought to the v0.6 global files on 2026-10-13, to the v0.7 rulings on 2026-10-14, and swept on 2026-10-14 for shared words and duration units) · Read with `../USING-WORKFLOW-CONTEXT.md`
 
 The words this workflow uses that the global terminology files don't define. Business and platform words:
 `../../00-global-context/Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md`; they win on any
@@ -23,11 +23,11 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | reopen window | Time after a resolution within which a new intake for the same connection, class and subtype is a reopen | `REOPEN_LINEAGE_WINDOW` (`P_SR_REOPEN_WINDOW`) |
 | reclassification window | Time after assignment within which a CSP may move a case to the platform | `RECLASSIFICATION_WINDOW` |
 | TAT breach timer | Fires at the deadline for seven class and subtype pairs and sends the breach signal to Quality OS | `COMPLAINT_SLA_BREACHED`; pairs `breachCohort` |
-| task scheduler | Support Resolution OS's scheduler for escalation, hand-off, verification and swap-timeout timers | `AWS_SCHEDULER_ENABLED` |
+| task scheduler | Support Resolution OS's scheduler for escalation, hand-off, verification and swap-timeout timers. The same variable name also switches TAS's own scheduler, a different setting: see `recharge-to-isp-renewal` terminology ("TAS scheduler") | `AWS_SCHEDULER_ENABLED` |
 | callback scheduler | Support Resolution OS's and Asset Custody OS's second scheduler: the TAT breach timer and the swap timers | `CALLBACK_SCHEDULER_ENABLED` |
 | shadow mode | While on, an unknown title becomes the request class instead of being refused | `DIRECT_RESOLUTION_REGISTRY_SHADOW_MODE` |
-| urgent buffer | Hours before the deadline at which TAS marks a restore task urgent | `URGENT_BUFFER_HOURS` |
-| Overdue Time Buffer | Defined in Operational Terminology §4 (v0.7): the time past the deadline before TAS marks a restore task overdue. Never "grace" | `OVERDUE_GRACE_HOURS` |
+| urgent buffer | The time before the deadline at which TAS marks a restore task urgent; read with no unit, so a bare number is milliseconds | `URGENT_BUFFER_HOURS` |
+| Overdue Time Buffer | Defined in Operational Terminology §4 (v0.7): the time past the deadline before TAS marks a restore task overdue; read with no unit, so a bare number is milliseconds. Never "grace" | `OVERDUE_GRACE_HOURS` |
 | nudges | TAS's 30-minute (still pending) and 15-minute (working) reminders on the card | `PENDING_ACCEPTANCE_NUDGE_30MIN`, `WORKING_NUDGE_15MIN` |
 | deadline warning push | A push to the CSP 30 minutes before the deadline | `restore_sla_warning` |
 | liveness check | Asset Custody OS's check that the connection pinged after a swap (it checks the connection, not the new Netbox) | `VL` (validation layer); `SWAP_VL_FIRST_CHECK_DELAY`, `SWAP_VL_PING_CADENCE`, `SWAP_VL_PING_LOOKBACK` (unused) |
@@ -61,7 +61,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | send to team, change the member, take back | CSP owner or Admin | Accept, name a Technician, or take the task back | `ACCEPT_TASK`, `ASSIGN_TECHNICIAN`, `RECALL_TASK` |
 | start work, escalate, diagnose, customer check | CSP or Technician | TAS actions no live app sends | `START_WORK`, `ESCALATE_ISSUE`, `DIAGNOSE_FAULT`, `TRIGGER_CUSTOMER_VERIFICATION` |
 | direct close | CSP or Technician | Resolves, or ends as unresolved with a reason, a task of a direct-close subtype with no check | `SUBMIT_RESOLUTION`, `SUBMIT_UNRESOLVED_RESOLUTION`; reasons `UnresolvedReasonCode` |
-| direct-close subtypes | — | Television or camera, adapter, recharge expired | `TV_CAMERA`, `ADAPTER`, `RECHARGE_EXPIRED` |
+| direct-close subtypes | — | Television or camera, adapter, recharge expired. Here `RECHARGE_EXPIRED` is Support Resolution OS's subtype for a record titled "recharge expired"; the same name in `recharge-to-isp-renewal` is a different thing, the end of a CSP's ISP renewal window | `TV_CAMERA`, `ADAPTER`, `RECHARGE_EXPIRED` |
 | first-response miss | Support Resolution OS | Tier 0 escalation | `FIRST_RESPONSE_MISSED` |
 | auto-reassignment | Support Resolution OS | Takes the case off the executor with no new one named | `TASK_AUTO_REASSIGNED` |
 | platform takeover | Support Resolution OS | At the hand-off limit, the platform becomes the executor (tier 2 would do the same, but nothing reaches it) | `PLATFORM_TAKEOVER_INITIATED` |
@@ -70,8 +70,8 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | title change | Wiom CX team, through the newer record service | Re-classifies, revives or creates a service task from a new title | `TICKET_TITLE_CHANGED` |
 | duplicate check, duplicate queue | Legacy tickets service | Diverts a new record in the CSP queue when another open record of the customer has a live legacy task; no intake notice | `checkIfPartnerTicketAlreadyOpen`; queue `DPT` |
 | card retirement | Support Resolution OS | Asks TAS to close a card whose service task already ended; TAS does not subscribe | `SRS_CARD_RETIREMENT_REQUESTED` |
-| connection ended | Connection Lifecycle OS | Makes open service tasks unresolvable | `CL_CONNECTION_DEACTIVATED`; reason `CONNECTION_INACTIVE` |
-| deactivation started | Connection Lifecycle OS | Fails a live swap before custody moves | `CL_DEACTIVATION_INITIATED` |
+| connection deactivated | Connection Lifecycle OS | See `recharge-to-isp-renewal` terminology. Here: makes open service tasks unresolvable | `CL_CONNECTION_DEACTIVATED`; reason `CONNECTION_INACTIVE` |
+| deactivation started | Connection Lifecycle OS | See `recharge-to-isp-renewal` terminology. Here: fails a live swap before custody moves | `CL_DEACTIVATION_INITIATED` |
 | gate check, confirm the swap, retry, self-attest, abandon | CSP or Technician | The swap steps | swap steps `S1`–`S7`; `/netbox-swap`, `confirm-physical`, `retry`, `self-confirm` |
 | verified, CSP override, automatic override | Asset Custody OS | Commit reasons of a swap | `VL_VALIDATED`, `CSP_OVERRIDE`, `AUTO_OVERRIDE` |
 | swap request | Support Resolution OS | Starts the swap in Asset Custody OS | `DEVICE_SWAP` |
@@ -80,16 +80,16 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 
 | Plain name | Owner | Meaning | Identifier |
 |---|---|---|---|
-| service task | Support Resolution OS | The case: one per problem, with lineage for reopens | `complaints`; `ComplaintStatus` |
+| service task | Support Resolution OS | Defined in Operational Terminology §4. Here: the case, one per problem, with lineage for reopens | `complaints`; `ComplaintStatus` |
 | assignment | Support Resolution OS | One row per executor handed the case | `complaint_tasks`; `TaskStatus` |
 | swap mirror | Support Resolution OS | The service task's copy of the swap state | `device_swap_state` |
-| restore task | TAS | TAS's copy of a service task given to a CSP: the card and drilldown (Operational Terminology §4, v0.6). Never for: the service task itself | `restore_execution_candidates`; `CandidateState` |
+| restore task | TAS | Defined in Operational Terminology §4 (v0.6), under service task: TAS's copy, the card and drilldown. Never for: the service task itself | `restore_execution_candidates`; `CandidateState` |
 | restore urgency | TAS | Urgent or overdue mark on the restore task | `threshold_state` |
 | system check result, customer check result | TAS | Results copied onto the restore task | `system_verification_result`, `customer_verification_result` |
 | resolver | TAS | Who resolved: owner, Technician, other, or the Wiom CX team | `resolved_by_actor_type` |
 | legacy service record | Legacy tickets service | The older record the customer and Kapture see | `Ticket` with type `SERVICE` or `OTHERS`, subtype `INTERNET_SUPPLY_DOWN` or `FREQUENT_DISCONNECTION`, assignee `PARTNER` |
 | chat session | Booking service | The customer's chat problem flow | `ComplaintFlowSession`, `COMPLAINT_SESSION:{accountId}` |
-| IVR PIN | IVR service | A six-digit PIN that connects a masked call; one pair per restore task, one for the customer and one for the CSP side; both are IVR PINs (Operational Terminology §7.5, v0.7) | `ivr_pin_registry`, `pin_status` |
+| IVR PIN | IVR service | Defined in Operational Terminology §7.5 (v0.7). Here: six digits; one pair per restore task, the customer's and the CSP side's | `ivr_pin_registry`, `pin_status` |
 | Netbox swap | Asset Custody OS | One swap of a customer's Netbox | `device_swap`; `SwapState` |
 | swap check result | Asset Custody OS | The last liveness check | `last_vl_result` |
 | class | Support Resolution OS | Service issue, installation defect, system anomaly, request; shifting stored outside the enum | `primary_class`: `SERVICE_ISSUE`, `INSTALLATION_DEFECT`, `SYSTEM_ANOMALY`, `REQUEST`, `SHIFTING` |
@@ -101,7 +101,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | resolution ledger | Quality OS | One row per service task, from the quality signal | `complaint_resolution_ledger` |
 | reopen lineage | Support Resolution OS | Links a reopen to its first task and its parent | `lineage_id`, `reopen_of_complaint_id` |
 | Kapture status | Legacy tickets service | Kapture's own status codes, mirrored on the legacy record | `sub_status`; codes `OP`, `RS`, `CO`, `CL`, `NE`, `US`, `ROC`, `IP` |
-| newer record service | Not in the snapshot | The legacy tickets service's active successor (System Terminology §9; Support Resolution OS's code names it as the sender): sends title changes and Kapture closures to Support Resolution OS and passes IVR half-records on to Kapture | — |
+| newer record service | Not in the snapshot | The legacy tickets service's active successor (System Terminology §9; Support Resolution OS's code names it as the sender): sends title changes and Kapture closures to Support Resolution OS and passes IVR half-records on to Kapture. Name kept by owner ruling (2026-10-14) until it has a canonical one | `ticket-service-java` |
 
 ## 4. Words that clash
 
@@ -120,11 +120,11 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | "technician card" | Carries the CSP Admin's or owner's number, not a Technician's | contact card |
 | `candidate` in TAS's identifiers | TAS's record of one task | restore task |
 | `CVS` | The Connection Validation Service (System Terminology §3; code names in §3 above, "system check") | Connection Validation Service, in full; never the abbreviation |
-| "grace" in `OVERDUE_GRACE_HOURS` | Hours past the deadline before TAS marks a restore task overdue; not the grace period or the access cut-off delay | Overdue Time Buffer |
+| "grace" in `OVERDUE_GRACE_HOURS` | The time past the deadline before TAS marks a restore task overdue; not the grace period or the access cut-off delay | Overdue Time Buffer |
+| "hours" in `URGENT_BUFFER_HOURS`, `OVERDUE_GRACE_HOURS` | TAS reads each as a duration with no unit, so a bare number is milliseconds, not hours | the value with its unit |
 
 ## 5. Proposed terms
 
 | Term | Meaning | For which file | Status |
 |---|---|---|---|
 | Platform executor | The executor Support Resolution OS names when a case leaves the CSP (system anomaly, hand-off limit, reclassification). Who works it is UNKNOWN by owner ruling 2026-10-08 | Wiom-System-Terminology.md | Proposed 2026-10-08 |
-| Newer record service | The legacy tickets service's active successor, named as sender of closures and title changes | Wiom-System-Terminology.md | The system is settled (System Terminology §9 lists the successor by repository); its plain name is still proposed |

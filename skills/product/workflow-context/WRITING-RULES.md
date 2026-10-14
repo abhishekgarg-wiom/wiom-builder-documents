@@ -28,8 +28,10 @@ that reads two folders never meets two names for one thing.
 **Shared words.** A word two folders use has **one home**: the upstream folder, by the direction of core §8's
 hand-off (the folder that hands the case on). The other folder's terminology row gives the plain name and "see
 `<folder>` terminology" instead of a definition, so the two can't drift apart. One identifier gets the same plain
-name in every folder; `scripts/lint-terms.py` reports a split as `TERMSPLIT:`. If two folders already disagree,
-don't pick: ask the owner.
+name in every folder; `scripts/lint-terms.py` reports a split as `TERMSPLIT:`. If two folders already disagree:
+where the names are wordings of one meaning, the home folder's name wins and the other row links to it; where the
+identifier is a different thing in each folder (two services' flags of one name), each row says so and names the
+other folder; where the two names are both reasonable and mean the same, ask the owner.
 
 Owner rulings that are not terms (scope, what counts as a defect, how a flow is described) are in
 `context/_maintainer/RULINGS.md`. They bind every folder.

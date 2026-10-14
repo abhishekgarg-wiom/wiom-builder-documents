@@ -155,6 +155,4 @@ Business branches:
 
 - Which verdicts does the external verifier send? Its code is not in the snapshot; a TAS code comment reports
   that its rejections carried a blank reason. Settles: the verifier's owners and TAS's verification records.
-- Does anything in front of Wiom Hub's backend check the user before the CSP gateway? Settles: network and gateway
-  config.
 - Is the legacy photo path still live? See core §9.

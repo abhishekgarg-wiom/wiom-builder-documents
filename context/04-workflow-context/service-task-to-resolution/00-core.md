@@ -109,9 +109,9 @@ flowchart TD
   S3 -.->|escalation timers fire| S5[5 Escalation and takeover]
   S5 -->|reassigned, card cancelled| ORPH([Nobody works it])
   S5 -.->|hand-off limit, only if set to 2 or less| PLAT
-  ORPH -.->|Kapture closure or connection ended| S4
-  PLAT -.->|Kapture closure or connection ended| S4
-  S4 -->|connection ended| UNR([Unresolvable])
+  ORPH -.->|Kapture closure or connection deactivated| S4
+  PLAT -.->|Kapture closure or connection deactivated| S4
+  S4 -->|connection deactivated| UNR([Unresolvable])
   S4 --> CLOSED([Service task closed, legacy record may stay open])
   CLOSED --> S7[7 Reopen, rating, after close]
   S7 -->|reopen| S2
@@ -206,7 +206,7 @@ inventory slug.
 | In | recharge-to-isp-renewal (folder; `renewal-recharge-habit`) | Recharge-done and recharge-expired problems arrive as subtypes. The recharge message in the snapshot closes only pickup and cash-collection records; the older message that would close service records has no sender in the snapshot | Legacy service record (legacy tickets service) | 2, 4, 7 |
 | Out | `outage-flow` | Nothing today: no gate reads an outage, so each customer in an area outage raises a record; network-outage and telemetry subtypes, if a title carried them, go to the platform executor | Service task (Support Resolution OS) | 1, 2 |
 | Shared | `shifting-flow` (no folder) | The same intake, service task lifecycle and restore task states; shifting ends unresolvable instead of going to the platform | Service task; restore task (TAS) | 2, 5 |
-| Shared | `netbox-recovery` (folder) | A committed swap sends the old Netbox to hand-back; a deactivation start fails a live swap and starts a pickup; a connection ending makes open service tasks unresolvable; both use the legacy tickets service and Kapture | Netbox custody (Asset Custody OS); connection (Connection Lifecycle OS); legacy records | 4, 6 |
+| Shared | `netbox-recovery` (folder) | A committed swap sends the old Netbox to hand-back; a deactivation start fails a live swap and starts a pickup; a connection deactivated makes open service tasks unresolvable; both use the legacy tickets service and Kapture | Netbox custody (Asset Custody OS); connection (Connection Lifecycle OS); legacy records | 4, 6 |
 | Shared | `task-delegation`, `threshold-attention-ladder`, `attention-ack` | Naming a member; urgent and overdue marks; unread counts | Restore task (TAS) | 3 |
 | Shared | `technician-work-delivery` | The Technician's feed and pushes for restore tasks | Restore task (TAS) | 3, 4 |
 | Out | `quality-compliance-ladder`, `bonus-qualification-window`, `earnings-cycle-payout` | The quality and breach signals feed resolution timeliness; long-open runs on Quality OS's own 48-hour clock from classification; the customer rating feeds the rating metric; all part of the quality verdict that sets bonus eligibility | Resolution ledger (Quality OS); CSP entitlement (Compensation OS) | 4, 5 |

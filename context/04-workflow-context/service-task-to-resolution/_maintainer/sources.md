@@ -77,7 +77,7 @@ directly.
 - `threshold_state` `ExecutionCandidateEntity.java:73`; values `TAS/domain/model/ThresholdState.java:4-6`; check `V008…sql:41`; writes `RestoreCandidateServiceImpl.java:464,498` only.
 - `system_verification_result` `:116`; values `TAS/domain/model/VerificationResult.java:4-9`; check widened `TASR/db/migration/V071…sql:10-11`; coercion `InboundEventProcessingServiceImpl.java:30-31,126-134`.
 - `customer_verification_result` `:119`; check `TASR/db/migration/V040__restore_v1_2_schema_changes.sql:19-20`.
-- Timer values: `TAS/infrastructure/config/EsRestoreParameters.java:26-29`; `TASR/application.yml:543-546, 680-683`.
+- Timer values: `TAS/infrastructure/config/EsRestoreParameters.java:26-29` (urgent buffer `Duration.ofHours(1)`, Overdue Time Buffer `Duration.ZERO`, `Duration` fields with no unit annotation); `TASR/application.yml:543-546, 680-683` (buffers bound with no fallback). Read by `TAS/application/impl/RestoreCandidateServiceImpl.java:113-120` (creation) and `:377-389` (return to IN_PROGRESS: overdue at once when the deadline has passed, else the timers re-armed); marks written in `:446-509`, guarded on PENDING_ACCEPTANCE or a working state.
 
 ### Legacy service record · legacy tickets service (report, spot-checked)
 - Status values: `TSN/Models/Ticket.cs:97-102` (read). Types `:131-139`; subtypes `:141-156`; assignees `:111-129`.
@@ -227,5 +227,12 @@ directly.
 - Actor renamed Wiom CX team (shared naming decision, 2026-10-10).
 
 ## Terminology rulings, part 2 (2026-10-14)
-- S1, Connection Validation Service: the code's repository is `connection-validation-service`; Support Resolution OS reads its address from `CVS_SERVICE_URL` (`csp-os-yaml/services/csp-support-resolution-service/src/main/resources/application.yml:203`, `application-qa.yml:36`: `http://connection-validation-service.qa-ecs:8080`). The repository name is kept here, not in the terminology file, because the folder lint reports a repository name in a main file as `CODEREF:`.
+- S1, Connection Validation Service: the code's repository is `connection-validation-service`; Support Resolution OS reads its address from `CVS_SERVICE_URL` (`csp-os-yaml/services/csp-support-resolution-service/src/main/resources/application.yml:203`). The repository name now sits in the terminology file's Identifier column (owner D3, 2026-10-14).
 - N1, Carry Fee Idle Days Threshold: Asset Custody OS binds it from `IDLE_THRESHOLD_DAYS`, code default 7 (`csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:171`).
+
+## Sweep (2026-10-14)
+- Urgent buffer and Overdue Time Buffer units and `code default`: as "Restore urgency" above (`EsRestoreParameters.java:26-27`; `TASR/application.yml:680-681`; `RestoreCandidateServiceImpl.java:113-120, 377-389`).
+- Customer-rating pass mark 4.3: `csp-os-yaml/services/csp-quality-service/src/main/java/io/wiom/csp/quality/infrastructure/config/QualityParameters.java:76`; bound with no fallback at `csp-os-yaml/services/csp-quality-service/src/main/resources/application.yml:190`; read in `DailyMetricSnapshotServiceImpl.java:260, 468`.
+- Task scheduler and TAS's scheduler share a variable name: `SRSR/application.yml:261` (`AWS_SCHEDULER_ENABLED:true`); `TASR/application.yml:536` (`AWS_SCHEDULER_ENABLED:false`), a different setting (recharge-to-isp-renewal's "TAS scheduler"). TAS's restore timers check only `RESTORE_SCHEDULER_ENABLED` (`TASR/application.yml:543`; `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/restore/infrastructure/scheduling/EventBridgeThresholdScheduler.java:61`).
+- The swap fails on a deactivation start, not on the connection deactivated: as "Netbox swap" above (`ACS/application/impl/InboundEventProcessingServiceImpl.java:50-81`).
+- Newer record service = `ticket-service-java` (System Terminology §9; owner T24, TP-S4).

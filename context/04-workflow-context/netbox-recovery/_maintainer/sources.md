@@ -1,6 +1,6 @@
 # Netbox Recovery · Evidence sources
 
-> **Production configuration is out of scope (owner, 2026-10-14; `TEMPLATE.md` rule (4)).** Older sections of this file quote production profile files (`application-prod.yml`, production task definitions), Parameter Store values and "off/on in prod config". Those are kept as a record of earlier passes only: they are not facts for the folder, back no current claim, and must not be copied forward. Quote the code and its code default instead. ISS-NBREC-01 and ISS-NBREC-127 are withdrawn on this ruling.
+> **Production configuration is out of scope (owner, 2026-10-14; `TEMPLATE.md` rule (4)).** Older sections of this file quoted production and QA profile files, production task definitions and Parameter Store values. On 2026-10-14 those quotes were cut or restated as the code and its code default, and their citations now point at the base config (`application.yml`). Quote the code and its code default. ISS-NBREC-01 and ISS-NBREC-127 are withdrawn on this ruling.
 
 *v4 restructure (2026-10-03):* `stages/` is now `steps/` (same file names); `issues.md` is split into `issues/NN-<step>.md`. Section headings below follow the new paths; older line numbers predate the moves.
 
@@ -20,7 +20,7 @@ Citations removed from the main documentation and archived here for maintainer r
 *2026-10-02 merge pass:* ISS-NBREC-128 now lives in ISS-NBREC-55 (the "Line 171" citations below back its Cause), ISS-NBREC-232 in ISS-NBREC-125, ISS-NBREC-215 in ISS-NBREC-29, ISS-NBREC-212 in ISS-NBREC-44, and ISS-NBREC-249 in ISS-NBREC-03. Line numbers below predate the merge. ISS-NBREC-55's flag write and carry-fee open were re-read at csp-os-yaml main@13c9695a6: `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/InboundEventProcessingServiceImpl.java:936-955`; the internal-team methods: `.../asset_custody/domain/model/RecoveryMethod.java:11-14`.
 
 **Line 165:** - **Cause:** Compensation OS pays after checking only the return method and the 30-day window (code default) [[src: csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensat...
-**Line 166:** - **Effect:** Wiom credits ₹50 per Netbox (code default; prod UNKNOWN [[src: csp-os-yaml/services/csp-compensation-service/src/main/resources/application.yml:172]]) to a CSP whose exit settlement a...
+**Line 166:** - **Effect:** Wiom credits ₹50 per Netbox (code default [[src: csp-os-yaml/services/csp-compensation-service/src/main/resources/application.yml:172]]) to a CSP whose exit settlement a...
 **Line 171:** - **Cause:** Asset Custody OS moves the Netbox from awaiting recovery to idle under the same CSP, marks "CSP never had custody" for the internal-team methods, then opens carry-fee tracking [[src: c...
 **Line 177:** - **Cause:** Wiom Hub shows the menu to a user holding any one of six permissions, including the general CSP list [[src: wiom-hub/src/constants/Menus.tsx:827-840]]. The route carries no permission ...
 **Line 183:** - **Cause:** the customer profile service stores the config id on the order when it creates it [[src: customer-profile-service/src/main/java/com/wiom/plan_recommondation_service/service/impl/Securi...
@@ -94,7 +94,7 @@ Citations removed from the main documentation and archived here for maintainer r
 **Line 20:** 2. The customer profile service updates an open order, raising nothing. With none open, it asks the customer backend to raise the pickup, then builds a customer SD order as created (`CREATED`). [[s...
 **Line 21:** 3. The customer backend queues a legacy pickup record keyed by NAS ID, then sends Connection Lifecycle OS a customer-keyed deactivation request. [[src: customer-java/src/main/java/com/wiom/service/...
 **Line 22:** 4. Connection Lifecycle OS moves the customer's one active or paused connection to pending deactivation, storing the reason customer request (`USER_DEACTIVATION_REQUEST`) and the connection's CSP. ...
-**Line 23:** 5. Asset Custody OS fails any Netbox swap in flight. For a deployed Netbox, it moves it to awaiting recovery, stamps a ₹200 non-recovery value, asks for a loss timer (off in prod config, ISS-NBREC-...
+**Line 23:** 5. Asset Custody OS fails any Netbox swap in flight. For a deployed Netbox, it moves it to awaiting recovery, stamps a ₹200 non-recovery value, asks for a loss timer (Asset Custody OS's scheduler flag, on by code default, ISS-NBREC-...
 **Line 26:** 1. At each recharge, the customer backend schedules R15 for 15 days after the customer's plan ends. [[src: customer-java/src/main/java/com/wiom/service/impl/InternetPlanProcessor.java:864-875]]
 **Line 27:** 2. When R15 fires and the customer is not "paid", the customer backend runs steps 3 to 5, asking for an order. [[src: customer-java/src/main/java/com/wiom/service/processor/CustomerEventR15Processo...
 **Line 28:** 3. With no open order, the profile service raises the pickup through the customer backend before it builds the order. R15's own deactivation then arrives second; Connection Lifecycle OS refuses it,...
@@ -115,11 +115,11 @@ Citations removed from the main documentation and archived here for maintainer r
 **Line 56:** - **R15 timing:** plan-end date (UTC) at the recharge's time of day, plus 15 days. [[src: customer-java/src/main/java/com/wiom/service/impl/InternetPlanProcessor.java:865-869]] R25 honours a custom...
 **Line 57:** - **Customer SD order:** the customer backend asks for one on R15 and R25 alone (the app path builds its own), if the customer has a deposit or is migrated. R15 writes self-drop false. The profile ...
 **Line 58:** - **Order of calls:** order, legacy record, deactivation, each best effort; nothing retries. [[src: customer-java/src/main/java/com/wiom/service/impl/RouterPickupService.java:137-179]]
-**Line 59:** - **Money:** Asset Custody OS stamps ₹200 as the non-recovery value (prod config). Stage 6 decides the charge. [[src: csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application-p...
+**Line 59:** - **Money:** Asset Custody OS stamps the non-recovery value (a deploy setting with no code default). Stage 6 decides the charge. [[src: csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:254]]
 **Line 60:** - **Duplicates:** one open order per customer, by check then insert (ISS-NBREC-68). One open legacy record per NAS ID under 50 days old; the legacy tickets service closes an older one as `RECOVERED` (ISS-NB...
 **Line 67:** | Customer-keyed reason | Always customer request (code default) | Code change | Rescue eligibility | `accidental` (a comment expects system-raised pickups refused on cancel, yet none is stored so;...
-**Line 69:** | `recovery-max-window-seconds` | No code default; prod UNKNOWN [[src: csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:216]] | Asset Custody config | When the Netb...
-**Line 70:** | `AWS_SCHEDULER_ENABLED` (Asset Custody) | false (prod config) [[src: csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application-prod.yml:15]] | Deployment config | Loss timer n...
+**Line 69:** | `recovery-max-window-seconds` | No code default [[src: csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:216]] | Asset Custody config | When the Netb...
+**Line 70:** | `AWS_SCHEDULER_ENABLED` (Asset Custody) | true (code default) [[src: csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:272]] | Deployment config | Whether the loss timer arms |
 **Line 71:** | Pause timer | Removed in code [[src: csp-os-yaml/services/csp-connection-lifecycle-service/src/main/java/io/wiom/csp/connection_lifecycle/infrastructure/scheduling/ConnectionTimeoutScheduler.java...
 **Line 80:** - **No NAS ID:** the legacy tickets service drops the record; the customer cannot cancel (ISS-NBREC-84). [[src: tickets-service-net/i2e1-tickets/Tickets/StartUpClass/BootsStrapServices.cs:301-305]]
 **Line 82:** - **Zone supply exhausted (no id yet; extends ISS-NBREC-46):** Exit OS sends a zone-wide deactivation naming no connection or CSP; Connection Lifecycle OS refuses it. `accidental` (an Exit OS comme...
@@ -157,7 +157,7 @@ Citations removed from the main documentation and archived here for maintainer r
   - `csp-os-yaml/services/csp-connection-lifecycle-service/src/main/java/io/wiom/csp/connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:1022,1221-1247`
   - `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/InboundEventProcessingServiceImpl.java:59-60`
   - `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/DeviceSwapSagaServiceImpl.java:325-332`
-  - `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application-prod.yml:58`
+  - `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:254`
   - `tickets-service-net/i2e1-tickets/Tickets/StartUpClass/BootsStrapServices.cs:301-305`
   - `CustomerApp-KOTLIN/feature/renewal/src/main/java/com/wiom/feature/renewal/viewmodel/RouterRecoveryUpiViewModel.kt:86-91`
   - `customer-profile-service/src/main/java/com/wiom/plan_recommondation_service/controller/SecurityDepositController.java:35`
@@ -194,7 +194,7 @@ Citations removed from the main documentation and archived here for maintainer r
   - `CustomerApp-KOTLIN/feature/renewal/src/main/java/com/wiom/feature/renewal/viewmodel/RouterRecoveryUpiViewModel.kt:106-111`
   - `customer-profile-service/src/main/java/com/wiom/plan_recommondation_service/service/impl/SecurityDepositServiceImpl.java:166-181`
   - `customer-profile-service/src/main/java/com/wiom/plan_recommondation_service/service/impl/SecurityDepositServiceImpl.java:261-285`
-  - `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application-prod.yml:15`
+  - `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:272`
   - `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:216`
 
 ## steps/02-pickup-assignment.md
@@ -207,7 +207,7 @@ Citations removed from the main documentation and archived here for maintainer r
 **Line 16:** 1. TAS looks up the customer once, best effort, through Connection Lifecycle OS and the customer backend; on failure the place is "UNKNOWN". [[src: csp-os-yaml/services/csp-tas-service/.../netbox_r...
 **Line 17:** 2. TAS opens the task with the deadline and the ₹200 line from the signal, marked unseen. [[src: csp-os-yaml/services/csp-tas-service/.../netbox_recovery/application/impl/InboundEventProcessingServ...
 **Line 18:** 3. TAS emits *pickup task created*. The CSP notification service pushes it through CleverTap to the CSP's Owner, Manager Plus and Manager users. [[src: csp-os-yaml/services/csp-notification-service...
-**Line 19:** 4. TAS asks for urgent and overdue badge timers. Its scheduler is off in prod config, so it skips them. [[src: csp-os-yaml/services/csp-tas-service/.../netbox_recovery/application/impl/InboundEvent...
+**Line 19:** 4. TAS asks for urgent and overdue badge timers. Its scheduler flag is off by code default, so it skips them. [[src: csp-os-yaml/services/csp-tas-service/.../netbox_recovery/application/impl/InboundEvent...
 **Line 20:** 5. The CSP or an Admin opens the pickup; TAS clears the unseen mark for the whole CSP. [[src: csp-os-yaml/services/csp-tas-service/.../netbox_recovery/api/AttentionAckController.java:31-44]]
 **Line 21:** 6. They take it: the CSP app acknowledges, then opens the scan. [[src: wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/HomeViewModel.kt:3219-3246]] Or they name a member...
 **Line 22:** 7. The CSP notification service pushes to the named member alone. [[src: csp-os-yaml/services/csp-notification-service/src/main/java/io/wiom/csp/notification/inbound/InboundEventProcessingService.j...
@@ -223,12 +223,12 @@ Citations removed from the main documentation and archived here for maintainer r
 **Line 43:** - **Naming a member** changes no state; TAS allows it in pending or under way and counts reassignments. [[src: csp-os-yaml/services/csp-tas-service/.../netbox_recovery/application/impl/CandidateCom...
 **Line 44:** - **Acknowledgement** works only from pending, records no acting member (ISS-NBREC-210), and its event has no subscriber (ISS-NBREC-153). [[src: csp-os-yaml/services/csp-tas-service/.../netbox_reco...
 **Line 45:** - **Two clocks:** the deadline runs from the recovery start, badge timers from task creation (ISS-NBREC-96). [[src: csp-os-yaml/services/csp-tas-service/.../netbox_recovery/infrastructure/schedulin...
-**Line 46:** - **The 30-day loss** belongs to Asset Custody OS, whose scheduler is off in prod config; its batch entry point has no known caller (stage 6). [[src: csp-os-yaml/services/csp-asset-custody-service/...
-**Line 47:** - **Money.** None moves here. The ₹200 line is Asset Custody OS's 20000 paise (`prod config`), which TAS copies as sent. [[src: csp-os-yaml/services/csp-asset-custody-service/src/main/resources/app...
+**Line 46:** - **The 30-day loss** belongs to Asset Custody OS, whose scheduler flag is on by code default; its batch entry point has no known caller (stage 6). [[src: csp-os-yaml/services/csp-asset-custody-service/...
+**Line 47:** - **Money.** None moves here. The non-recovery line is Asset Custody OS's value (a deploy setting with no code default), which TAS copies as sent. [[src: csp-os-yaml/services/csp-asset-custody-service/src/main/resources/app...
 **Line 48:** - **Report unable** (pending or under way) makes Asset Custody OS move the Netbox to *lost* at once, not after 30 days. [[src: csp-os-yaml/services/csp-tas-service/.../netbox_recovery/application/i...
-**Line 54:** | Recovery window (`recovery-window-days`) | Prod UNKNOWN; no config fallback, so the 7-day field value does not apply (`inferred`) [[src: csp-os-yaml/services/csp-tas-service/src/main/resources/ap...
-**Line 55:** | Urgent and overdue thresholds | Prod UNKNOWN; no config fallback, so the 120 h and 168 h field values do not apply (`inferred`) [[src: csp-os-yaml/services/csp-tas-service/src/main/resources/appl...
-**Line 56:** | TAS scheduler (`AWS_SCHEDULER_ENABLED`) | false, off in prod config; Parameter Store may override (UNKNOWN) [[src: csp-os-yaml/services/csp-tas-service/src/main/resources/application-prod.yml:6, ...
+**Line 54:** | Recovery window (`recovery-window-days`) | no config fallback, so the 7-day field value does not apply (`inferred`) [[src: csp-os-yaml/services/csp-tas-service/src/main/resources/ap...
+**Line 55:** | Urgent and overdue thresholds | no config fallback, so the 120 h and 168 h field values do not apply (`inferred`) [[src: csp-os-yaml/services/csp-tas-service/src/main/resources/appl...
+**Line 56:** | TAS scheduler (`AWS_SCHEDULER_ENABLED`) | false (code default) [[src: csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:536]] |
 **Line 57:** | Push recipients | New pickup: Owner, Manager Plus, Manager; naming: the member only [[src: csp-os-yaml/services/csp-notification-service/src/main/resources/application.yml:225; csp-os-yaml/servic...
 **Line 66:** - **Half done.** If the acknowledge succeeds and the naming fails, the task is under way with no member. [[src: wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/HomeViewM...
 **Line 68:** - **Blocked pickup refused** unless the Netbox is lost or written off and its connection pending deactivation; also when a task exists or the customer or CSP differs. [[src: csp-os-yaml/services/cs...
@@ -249,7 +249,7 @@ Citations removed from the main documentation and archived here for maintainer r
   - `wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/HomeViewModel.kt:1989-2001`
   - `csp-os-yaml/services/csp-tas-service/.../netbox_recovery/application/impl/InboundEventProcessingServiceImpl.java:80-100, :402-417`
   - `wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/HomeViewModel.kt:1989-2008`
-  - `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application-prod.yml:58; csp-os-yaml/services/csp-tas-service/.../netbox_recovery/application/impl/InboundEventProcessingServiceImpl.java:136-137`
+  - `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:254; csp-os-yaml/services/csp-tas-service/.../netbox_recovery/application/impl/InboundEventProcessingServiceImpl.java:136-137`
   - `wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/HomeViewModel.kt:3241`
   - `csp-os-yaml/services/csp-tas-service/.../netbox_recovery/application/impl/CandidateCommandServiceImpl.java:257-261`
   - `csp-os-yaml/services/csp-tas-service/.../netbox_recovery/application/impl/InboundEventProcessingServiceImpl.java:89-95`
@@ -259,7 +259,7 @@ Citations removed from the main documentation and archived here for maintainer r
   - `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:149, :161; csp-os-yaml/services/csp-notification-service/src/main/resources/application.yml:80, :126`
   - `csp-os-yaml/services/csp-tas-service/.../netbox_recovery/application/impl/InboundEventProcessingServiceImpl.java:116`
   - `csp-os-yaml/services/csp-tas-service/.../netbox_recovery/domain/event/inbound/CustodyStateChanged.java:44-45`
-  - `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application-prod.yml:15; csp-os-yaml/services/csp-asset-custody-service/.../api/BatchTriggerController.java:100`
+  - `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:272; csp-os-yaml/services/csp-asset-custody-service/.../api/BatchTriggerController.java:100`
   - `csp-os-yaml/services/csp-tas-service/.../netbox_recovery/infrastructure/scheduling/EventBridgeThresholdTimerScheduler.java:39-50`
   - `csp-os-yaml/services/csp-tas-service/.../netbox_recovery/application/impl/ThresholdTimerServiceImpl.java:54-56, :71-73`
   - `csp-os-yaml/services/csp-tas-service/.../netbox_recovery/domain/service/CandidateGuards.java:41-45`
@@ -275,7 +275,7 @@ Citations removed from the main documentation and archived here for maintainer r
   - `csp-os-yaml/services/csp-tas-service/.../netbox_recovery/application/impl/InboundEventProcessingServiceImpl.java:105-108, :130`
   - `csp-os-yaml/services/csp-tas-service/.../netbox_recovery/application/impl/InboundEventProcessingServiceImpl.java:113-150`
   - `csp-os-yaml/services/csp-notification-service/src/main/resources/application.yml:80, :225; csp-os-yaml/services/csp-notification-service/src/main/java/io/wiom/csp/notification/inbound/InboundEventProcessingService.java:241-245`
-  - `csp-os-yaml/services/csp-tas-service/.../netbox_recovery/application/impl/InboundEventProcessingServiceImpl.java:168-169; csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/infrastructure/scheduling/EventBridgeTaskScheduler.java:50-53; csp-os-yaml/services/csp-tas-service/src/main/resources/application-prod.yml:40`
+  - `csp-os-yaml/services/csp-tas-service/.../netbox_recovery/application/impl/InboundEventProcessingServiceImpl.java:168-169; csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/infrastructure/scheduling/EventBridgeTaskScheduler.java:50-53; csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:536`
   - `csp-os-yaml/services/csp-tas-service/.../netbox_recovery/api/AttentionAckController.java:31-44`
   - `wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/HomeViewModel.kt:3219-3246`
   - `csp-os-yaml/services/csp-tas-service/.../netbox_recovery/application/impl/CandidateCommandServiceImpl.java:251-283`
@@ -291,7 +291,7 @@ Citations removed from the main documentation and archived here for maintainer r
   - `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:161; csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/InboundEventProcessingServiceImpl.java:788-793`
   - `wiom-hub/src/containers/csp-asset/netbox-pickup-tickets/NetboxPickupTicketsTable.tsx:27-124`
   - `wiom-hub/src/containers/csp-asset/netbox-pickup-tickets/helper.ts:52-57`
-  - `csp-os-yaml/services/csp-tas-service/src/main/resources/application-prod.yml:6, :34-40`
+  - `csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:536`
   - `csp-os-yaml/services/csp-notification-service/src/main/java/io/wiom/csp/notification/translate/EventTranslator.java:151-166`
   - `csp-os-yaml/services/csp-notification-service/src/main/java/io/wiom/csp/notification/translate/EventTranslator.java:171-178`
   - `csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:460-461; csp-os-yaml/services/csp-tas-service/.../netbox_recovery/infrastructure/config/NbrecParameters.java:29-30`
@@ -309,7 +309,7 @@ Citations removed from the main documentation and archived here for maintainer r
 **Line 26:** 6. If scans keep failing, the CSP sends two photos (card 4). [[src: CandidateCommandServiceImpl.java:87-147]]
 **Line 27:** 7. If the CSP gives up, they pick one of five reasons. TAS cancels the task, Asset Custody OS moves the Netbox to lost, Compensation OS charges a flat amount. [[src: csp-tas-service/…/api/dto/Repor...
 **Line 29:** A delegated Technician runs the same steps from the Technician App with the same commands; TAS logs none of its scans. [[src: Technician-App/feature/home/…/netbox/data/api/NbrecApiService.kt:12-4...
-**Line 35:** | (a) Call | CSP, Technician | A call action, not whether the bridge hides their number | Call from own phone | The calling service bridges only under the global flag (off in prod config) or for IV...
+**Line 35:** | (a) Call | CSP, Technician | A call action, not whether the bridge hides their number | Call from own phone | The calling service bridges only under the global flag (a deploy setting with no code default) or for IV...
 **Line 37:** | (b) Visit | CSP | Name and address copied at task creation | Go or not | No slot, arrival or location on the task | Only CleverTap holds the member's location, kept off Wiom backends by design [[...
 **Line 38:** | (c) Scan | CSP, Technician | Match, or one "try again" for every cause | Retry, send photos, give up | TAS logs CSP-app attempts with 7-day frame links; Technician attempts leave nothing [[src: S...
 **Line 39:** | (c) Result | CSP, Technician | Success; the CSP app adds an amount (₹50 if none sent) | Leave | TAS may have refused, or completed after the app gave up [[src: NbrecOcrViewModel.kt:80-108; wiom-c...
@@ -320,10 +320,10 @@ Citations removed from the main documentation and archived here for maintainer r
 **Line 48:** - **Recovery confirmation:** from any active state, photo review included; proof optional; TAS checks only the path CSP id and the Netbox id. [[src: CandidateStateMachine.java:84-87; CandidateComma...
 **Line 49:** - **Order:** TAS looks the customer up synchronously, then commits completion and its event. Asset Custody OS checks later and refuses unless the Netbox awaits recovery. [[src: CandidateCommandServ...
 **Line 50:** - **Report unable:** only from pending or under way, `deliberate` per a code comment. [[src: CandidateStateMachine.java:95-99; CandidateCommandServiceImpl.java:153-158]] TAS keeps the optional text...
-**Line 51:** - **Money:** ₹200 non-recovery charge (**code default**; prod UNKNOWN), category `CUSTOMER_NONRECOVERY`, against the CSP's Security Deposit. [[src: csp-compensation-service/…/infrastructure/config/...
-**Line 59:** | Non-recovery charge | ₹200 code default; prod UNKNOWN | Engineering | Cost of giving up | `deliberate`: a comment calls it "operational friction, not replacement economics" [[src: CompensationEve...
-**Line 60:** | `MAX_VERIFICATION_ATTEMPTS` | no code default; prod UNKNOWN [[src: csp-tas-service/src/main/resources/application.yml:463]] | Engineering (env) | Photo tries; once spent, the CSP app also blocks ...
-**Line 61:** | `IVR_USER_CONNECTION_ENABLED`, IVR cohort; app IVR flag | off in prod config, a secrets import may override (UNKNOWN); app flag is a remote flag, prod UNKNOWN [[src: ivr-service/src/main/resource...
+**Line 51:** - **Money:** ₹200 non-recovery charge (**code default**), category `CUSTOMER_NONRECOVERY`, against the CSP's Security Deposit. [[src: csp-compensation-service/…/infrastructure/config/...
+**Line 59:** | Non-recovery charge | ₹200 code default | Engineering | Cost of giving up | `deliberate`: a comment calls it "operational friction, not replacement economics" [[src: CompensationEve...
+**Line 60:** | `MAX_VERIFICATION_ATTEMPTS` | no code default [[src: csp-tas-service/src/main/resources/application.yml:463]] | Engineering (env) | Photo tries; once spent, the CSP app also blocks ...
+**Line 61:** | `IVR_USER_CONNECTION_ENABLED`, IVR cohort; app IVR flag | global flag: a deploy setting with no code default; app flag is a remote flag [[src: ivr-service/src/main/resource...
 **Line 62:** | Label-text check | 25% of 27 words; build flag | App release | Rejects matched barcodes | `deliberate` (anti-fraud comment); the custody scanner's comment rejects it [[src: RouterTextVerifier.kt:...
 **Line 63:** | CSP id source | path over token | Engineering | Who can act | intent unknown: class and method comments conflict [[src: NbrecController.java:32-33, 183]] |
 **Line 64:** | Assignee check | written, never called | Engineering | Would bind commands to the member | `accidental`: no command calls it [[src: CandidateGuards.java:64-100; CandidateCommandServiceImpl.java:9...
@@ -372,7 +372,7 @@ Citations removed from the main documentation and archived here for maintainer r
   - `Technician-App/feature/home/…/netbox/data/api/NbrecApiService.kt:12-45; NetboxDrilldownViewModel.kt:101-116; NetboxPhotoViewModel.kt:119`
   - `CandidateStateMachine.java:84-92`
   - `csp-tas-service/…/domain/service/CandidateStateMachine.java:73-99; csp-tas-service/…/application/impl/CandidateCommandServiceImpl.java:96-101; csp-asset-custody-service/…/application/impl/InboundEventProcessingServiceImpl.java:787-826, 921-935`
-  - `ivr-service/…/service/impl/CallServiceImpl.java:57-62, 115-124; ivr-service/src/main/resources/application-prod.yml:43`
+  - `ivr-service/…/service/impl/CallServiceImpl.java:57-62, 115-124; ivr-service/src/main/resources/application.yml:199`
   - `wiom-csp-app/core/data/…/location/PartnerLocationSnapshot.kt:34-35`
   - `NbrecOcrViewModel.kt:80-108; wiom-csp-app/core/data/…/NbrecRepository.kt:152-166; HomeViewModel.kt:3238-3241`
   - `ScanAttemptLogServiceImpl.java:30-31`
@@ -385,7 +385,7 @@ Citations removed from the main documentation and archived here for maintainer r
   - `NbrecController.java:32-33, 183`
   - `RouterTextVerifier.kt:5-10; wiom-csp-app/feature/netbox/…/custody/CustodyScanAnalyzer.kt:119-127`
   - `CompensationEventProcessingServiceImpl.java:1161`
-  - `ivr-service/src/main/resources/application-prod.yml:6, 43`
+  - `ivr-service/src/main/resources/application.yml:199`
   - `CallServiceImpl.java:58-61; wiom-csp-app/core/data/…/ivr/IvrService.kt:168-170`
   - `csp-tas-service/src/main/resources/application.yml:463`
   - `HomeViewModel.kt:3210-3217`
@@ -418,12 +418,12 @@ Citations removed from the main documentation and archived here for maintainer r
 **Line 50:** - **Verdict intake.** TAS drops repeated callbacks and discards a verdict once the task has left review. [[src: csp-tas-service/.../netbox_recovery/application/impl/VerificationCallbackServiceImpl....
 **Line 51:** - **Who rejected.** TAS records SYSTEM only when it fills a blank verifier reason; every other rejection, timeout included, reads OPS. [[src: csp-tas-service/.../netbox_recovery/application/impl/Ve...
 **Line 52:** - **Wiom Ops decision.** TAS accepts it only while the photo check reads pending, on an open task. [[src: csp-tas-service/.../netbox_recovery/application/impl/VerificationCallbackServiceImpl.java:1...
-**Line 53:** - **Timeout.** The verdict timer needs the TAS scheduler, which is off in prod config. [[src: csp-tas-service/src/main/resources/application-prod.yml:40]] [[src: csp-tas-service/.../install/infrast...
-**Line 60:** | Attempt cap | no config default; 2 in an unused field; prod UNKNOWN [[src: csp-tas-service/src/main/resources/application.yml:463]] | deploy setting | retry or final | `deliberate`: a comment rec...
-**Line 61:** | Verdict timeout | no config default; 48 h unused field; prod UNKNOWN [[src: csp-tas-service/src/main/resources/application.yml:462]] | deploy setting | automatic rejection | `intent unknown` |
-**Line 62:** | TAS scheduler | off in prod config [[src: csp-tas-service/src/main/resources/application-prod.yml:35-40]] | deploy setting | whether timeouts exist | `deliberate`: a comment waits on infrastructu...
+**Line 53:** - **Timeout.** The verdict timer needs the TAS scheduler, which is off by code default. [[src: csp-tas-service/src/main/resources/application.yml:536]] [[src: csp-tas-service/.../install/infrast...
+**Line 60:** | Attempt cap | no config default; 2 in an unused field [[src: csp-tas-service/src/main/resources/application.yml:463]] | deploy setting | retry or final | `deliberate`: a comment rec...
+**Line 61:** | Verdict timeout | no config default; 48 h unused field [[src: csp-tas-service/src/main/resources/application.yml:462]] | deploy setting | automatic rejection | `intent unknown` |
+**Line 62:** | TAS scheduler | off (code default) [[src: csp-tas-service/src/main/resources/application.yml:536]] | deploy setting | whether timeouts exist | `deliberate`: a comment waits on infrastructu...
 **Line 63:** | Reject reason length | 10–500, code default [[src: csp-tas-service/src/main/resources/application.yml:464-465]] | deploy setting | Wiom Ops reject refused | `deliberate` |
-**Line 64:** | Verifier address and key | local fallback, empty key (code default); prod UNKNOWN [[src: csp-tas-service/src/main/resources/application.yml:482-483]] | deploy setting | whether a verifier exists ...
+**Line 64:** | Verifier address and key | local fallback, empty key (code default) [[src: csp-tas-service/src/main/resources/application.yml:482-483]] | deploy setting | whether a verifier exists ...
 **Line 65:** | Verifier approval is advisory | rule | code change | approval never completes | `deliberate`: a comment gives completion to custody [[src: csp-tas-service/.../netbox_recovery/domain/service/Candi...
 **Line 66:** | Wiom Ops approval completes at once | rule | code change | skips custody's confirmation | `deliberate`: a comment says custody's event "may never arrive" [[src: csp-tas-service/.../netbox_recover...
 **Line 67:** | Scan blocked after a final rejection | rule | app release | CSP's task-level exit | `accidental`: the guard's comment names the photo wizard, yet it blocks the scan [[src: wiom-csp-app/feature/ho...
@@ -453,7 +453,7 @@ Citations removed from the main documentation and archived here for maintainer r
   - `csp-tas-service/.../restore/domain/service/RestoreCandidateStateMachine.java:21-23`
   - `csp-payment-settlement-service/.../infrastructure/persistence/RecoverableDueEntity.java:79-81`
   - `csp-tas-service/.../netbox_recovery/application/impl/InboundEventProcessingServiceImpl.java:225,267`
-  - `csp-tas-service/src/main/resources/application-prod.yml:40`
+  - `csp-tas-service/src/main/resources/application.yml:536`
   - `csp-tas-service/.../install/infrastructure/scheduling/EventBridgeTaskScheduler.java:50-52`
   - `csp-tas-service/.../netbox_recovery/application/impl/VerificationCallbackServiceImpl.java:73-89`
   - `csp-tas-service/.../netbox_recovery/application/impl/VerificationCallbackServiceImpl.java:81`
@@ -502,7 +502,7 @@ Citations removed from the main documentation and archived here for maintainer r
   - `Technician-App/feature/home/.../netbox/NetboxDrilldownScreen.kt:111`
   - `csp-tas-service/.../netbox_recovery/domain/service/CandidateStateMachine.java:82`
   - `wiom-csp-app/feature/home/.../viewmodel/HomeViewModel.kt:3210-3217`
-  - `csp-tas-service/src/main/resources/application-prod.yml:35-40`
+  - `csp-tas-service/src/main/resources/application.yml:536`
   - `wiom-hub/src/containers/csp-asset/netbox-pickup-tickets/netbox-pickup-ticket-detail/NetboxPickupTicketDetail.tsx:126-316`
   - `csp-tas-service/src/main/resources/application.yml:462`
   - `csp-tas-service/src/main/resources/application.yml:482-483`
@@ -658,25 +658,25 @@ Citations removed from the main documentation and archived here for maintainer r
 **Line 49:** - **Payout gates.** Method first. Compensation OS checks the window when the recovery start time comes with the event, and skips it otherwise. [[src: csp-os-yaml/services/csp-compensation-service/s...
 **Line 50:** - **No posture check.** The recovery payout skips the exited-CSP check that the connection credit runs. [[src: csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_s...
 **Line 51:** - **Once per event.** Compensation OS pays once per event, not once per Netbox (ISS-NBREC-115). [[src: csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_service/a...
-**Line 52:** - **Path A price.** Full cost × age-band rate, with a ₹300 floor (code default; prod UNKNOWN). [[src: csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_service/do...
+**Line 52:** - **Path A price.** Full cost × age-band rate, with a ₹300 floor (code default). [[src: csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_service/do...
 **Line 53:** - **Collection.** Payment Settlement OS collects a Path A or Path B due only in a run on a collection date, once the due's own date has come, after go-live and the cool-off. [[src: csp-os-yaml/serv...
 **Line 54:** - **Go-live.** With no go-live date, Payment Settlement OS leaves the due open and undated. It marks a due created before go-live never collectable. [[src: csp-os-yaml/services/csp-payment-settleme...
 **Line 55:** - **Two reversal routes.** The scan route takes the newest open or collected due for that Netbox, for any CSP or category, including an earlier reversal's own collected record (ISS-NBREC-16). [[src...
 **Line 56:** - **Dispute and review block a reversal.** [[src: csp-os-yaml/services/csp-payment-settlement-service/src/main/java/io/wiom/csp/payment_settlement/application/impl/InboundEventProcessingServiceImpl...
 **Line 57:** - **Exit.** At S4 Payment Settlement OS moves the wallet to settling and pays out its balance. [[src: csp-os-yaml/services/csp-payment-settlement-service/src/main/java/io/wiom/csp/payment_settlemen...
 **Line 58:** - **Carry fee.** When Asset Custody OS moves a recovered Netbox to in CSP stock, it opens a fresh carry-fee spell for any Netbox ever deployed, whatever the method (ISS-NBREC-55, -128). [[src: csp-...
-**Line 64:** | Recovery payout | no fallback; local ₹50; prod UNKNOWN [[src: csp-os-yaml/services/csp-compensation-service/src/main/resources/application.yml:172]] | Engineering | Payout and reward line | inten...
+**Line 64:** | Recovery payout | no fallback; local ₹50 [[src: csp-os-yaml/services/csp-compensation-service/src/main/resources/application.yml:172]] | Engineering | Payout and reward line | inten...
 **Line 65:** | Payout window | 30 days, code default [[src: csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_service/infrastructure/config/CompensationParameters.java:155]] |...
 **Line 66:** | Path B charge | ₹200, code default [[src: csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_service/infrastructure/config/CompensationParameters.java:152]] | En...
-**Line 67:** | Path B shown | ₹200, prod config [[src: csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application-prod.yml:58]] | Engineering | Amount shown (ISS-NBREC-53) | intent unknown |
-**Line 68:** | Cool-offs, collection dates | no fallback; prod UNKNOWN [[src: csp-os-yaml/services/csp-payment-settlement-service/src/main/resources/application.yml:178-180]] | Engineering | When dues collect |...
-**Line 69:** | Path A rates, full costs | no fallback; prod UNKNOWN [[src: csp-os-yaml/services/csp-compensation-service/src/main/resources/application.yml:196-205]] | Engineering | Path A amount | deliberate |
-**Line 70:** | Deposit minimum | ₹20,000, code default; prod UNKNOWN [[src: csp-os-yaml/services/csp-payment-settlement-service/src/main/resources/application.yml:186]] | Engineering | Top-up trigger | delibera...
+**Line 67:** | Path B shown | no code default [[src: csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:254]] | Engineering | Amount shown (ISS-NBREC-53) | intent unknown |
+**Line 68:** | Cool-offs, collection dates | no fallback [[src: csp-os-yaml/services/csp-payment-settlement-service/src/main/resources/application.yml:178-180]] | Engineering | When dues collect |...
+**Line 69:** | Path A rates, full costs | no fallback [[src: csp-os-yaml/services/csp-compensation-service/src/main/resources/application.yml:196-205]] | Engineering | Path A amount | deliberate |
+**Line 70:** | Deposit minimum | ₹20,000, code default [[src: csp-os-yaml/services/csp-payment-settlement-service/src/main/resources/application.yml:186]] | Engineering | Top-up trigger | delibera...
 **Line 71:** | CSP go-live date | per CSP, direct database update [[src: csp-os-yaml/services/csp-payment-settlement-service/src/main/java/io/wiom/csp/payment_settlement/application/impl/ReconciliationServiceIm...
-**Line 72:** | Collection-run schedule | off in prod config [[src: csp-os-yaml/services/csp-payment-settlement-service/src/main/resources/application-prod.yml:24]] | Engineering | Whether dues collect at all | ...
-**Line 73:** | 30-day loss sweep | off in prod config [[src: csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application-prod.yml:15]] | Engineering | Whether timed Path B starts | intent unkn...
-**Line 74:** | Tax register flags | off, code default; prod UNKNOWN [[src: csp-os-yaml/services/csp-payment-settlement-service/src/main/resources/application.yml:170-171]] | Wiom Ops team, after the Wiom Financ...
-**Line 75:** | States Wiom Ops can mark lost | no fallback; QA config in CSP stock, `CUSTODIED`, awaiting hand-back; prod UNKNOWN [[src: csp-os-yaml/services/csp-asset-custody-service/src/main/resources/applica...
+**Line 72:** | Collection-run schedule | on (code default) [[src: csp-os-yaml/services/csp-payment-settlement-service/src/main/resources/application.yml:215]] | Engineering | Whether dues collect at all | ...
+**Line 73:** | 30-day loss sweep | scheduler flag on (code default) [[src: csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:272]] | Engineering | Whether timed Path B starts | intent unkn...
+**Line 74:** | Tax register flags | off, code default [[src: csp-os-yaml/services/csp-payment-settlement-service/src/main/resources/application.yml:170-171]] | Wiom Ops team, after the Wiom Financ...
+**Line 75:** | States Wiom Ops can mark lost | no fallback [[src: csp-os-yaml/services/csp-asset-custody-service/src/main/resources/applica...
 **Line 80:** - **Exceptions.** For a deposit under ₹200, Payment Settlement OS moves the due to each next date, with no cap or escalation (ISS-NBREC-50). [[src: csp-os-yaml/services/csp-payment-settlement-servi...
 **Line 82:** - **Half-done.** A Blocked-pickup correction re-opens recovery but requests no reversal of the first charge (ISS-NBREC-11). [[src: csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wi...
 **Line 84:** - **Failure.** If nothing calls the collection run or the loss sweep, no timed Path B starts and no due collects. [[src: csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/ass...
@@ -729,10 +729,10 @@ Citations removed from the main documentation and archived here for maintainer r
   - `csp-os-yaml/services/csp-payment-settlement-service/src/main/java/io/wiom/csp/payment_settlement/application/impl/InboundEventProcessingServiceImpl.java:982-1015`
   - `csp-os-yaml/services/csp-payment-settlement-service/src/main/java/io/wiom/csp/payment_settlement/application/impl/ReconciliationServiceImpl.java:557-597`
   - `csp-os-yaml/services/csp-payment-settlement-service/src/main/java/io/wiom/csp/payment_settlement/application/impl/ReconciliationServiceImpl.java:456-502`
-  - `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application-prod.yml:15`
+  - `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:272`
   - `csp-os-yaml/services/csp-payment-settlement-service/src/main/java/io/wiom/csp/payment_settlement/application/impl/ReconciliationServiceImpl.java:232-234`
   - `csp-os-yaml/services/csp-payment-settlement-service/src/main/java/io/wiom/csp/payment_settlement/application/impl/ReconciliationServiceImpl.java:643-665`
-  - `csp-os-yaml/services/csp-payment-settlement-service/src/main/resources/application-prod.yml:24`
+  - `csp-os-yaml/services/csp-payment-settlement-service/src/main/resources/application.yml:215`
   - `csp-os-yaml/services/csp-payment-settlement-service/src/main/resources/application.yml:178-180`
   - `csp-os-yaml/services/csp-payment-settlement-service/src/main/resources/application.yml:186`
   - `csp-os-yaml/services/csp-payment-settlement-service/src/main/java/io/wiom/csp/payment_settlement/application/impl/LiabilityServiceImpl.java:207-215`
@@ -742,7 +742,7 @@ Citations removed from the main documentation and archived here for maintainer r
   - `csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_service/application/impl/CompensationEventProcessingServiceImpl.java:1181-1187`
   - `csp-os-yaml/services/csp-compensation-service/src/main/resources/application.yml:196-205`
   - `csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_service/infrastructure/config/CompensationParameters.java:152`
-  - `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application-prod.yml:58`
+  - `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:254`
   - `csp-os-yaml/services/csp-notification-service/src/main/java/io/wiom/csp/notification/translate/EventTranslator.java:288-290`
   - `csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_service/infrastructure/config/CompensationParameters.java:155`
   - `wiom-csp-app/app/src/main/assets/netbox_recovery_labels_hi_en.json:566-568`
@@ -785,12 +785,12 @@ Citations removed from the main documentation and archived here for maintainer r
 **Line 52:** - **Closing:** every successful plan activation closes any open order, paid or not. [[src: customer-java/src/main/java/com/wiom/service/impl/InternetPlanProcessor.java:592-598; customer-profile-ser...
 **Line 53:** - **Release:** in the customer backend, only a close as picked releases the refund. [[src: customer-java/src/main/java/com/wiom/service/impl/TicketService.java:297]] `RECOVERED` (here: the customer...
 **Line 54:** - **Caller checks:** the customer profile service checks no caller identity, and only a UPI ID's format (ISS-NBREC-146); protection rests on the customer gateway (UNKNOWN). [[src: customer-profile-...
-**Line 60:** | Pickup charge, late-fee tiers | Polygon config; prod UNKNOWN [[src: polygon/src/main/java/com/wiom/polygon/polygon_service/entities/SecurityDepositConfig.java:29-56]] | Polygon config API; caller...
+**Line 60:** | Pickup charge, late-fee tiers | Polygon config [[src: polygon/src/main/java/com/wiom/polygon/polygon_service/entities/SecurityDepositConfig.java:29-56]] | Polygon config API; caller...
 **Line 61:** | Payout cap | ₹500 (code default, a constant) | Code release | The payments service refuses larger amounts | Cap `deliberate` (a comment calls it a business decision); value `intent unknown` [[src...
 **Line 62:** | Per-customer payout checks | Removed in code (ISS-NBREC-69 (Critical)) | Code release | Wiom can pay one customer twice | `intent unknown` [[src: payments-service/src/main/java/com/wiom/payments/...
 **Line 63:** | Closing rules | Any plan activation closes; an active-plan cancel closes with no refund | Code release | A recharge forfeits an owed refund | Both `deliberate` (code comments); `intent unknown` f...
 **Line 64:** | Detached-Netbox rule | Lookup error = attached; no result = detached | Code release | Drives the refund-completed status | Error path `deliberate` (a comment); no-result path `intent unknown` [[s...
-**Line 65:** | Archival delay | 30 min (code default; prod UNKNOWN) | Config | When the customer backend archives the customer; the effect on add-UPI is UNKNOWN | `intent unknown` [[src: customer-java/src/main/...
+**Line 65:** | Archival delay | 30 min (code default) | Config | When the customer backend archives the customer; the effect on add-UPI is UNKNOWN | `intent unknown` [[src: customer-java/src/main/...
 **Line 71:** - **No payable order.** The customer profile service raises the pickup before building the order; a failed build strands the pickup (ISS-NBREC-32 (Critical)). [[src: customer-profile-service/src/ma...
 **Line 72:** - **Picked doesn't arrive.** A recovery only the CSP platform sees refunds nobody and leaves the customer not `REMOVED` (ISS-NBREC-27). A failed legacy Netbox lookup skips all picked handling (ISS-...
 **Line 73:** - **Payout failure.** A refused request writes failed, then the transaction rolls it back; on the add-UPI path it loses the new UPI ID too (ISS-NBREC-24). [[src: customer-profile-service/src/main/j...
@@ -800,7 +800,7 @@ Citations removed from the main documentation and archived here for maintainer r
 **Line 96:** - **Card 1** creates the order. On the lapse path, two services each send a pickup and a deactivation request; the legacy tickets service keeps one open record. [[src: customer-java/src/main/java/com/wiom/s...
 **Line 97:** - **Cards 3, 4, 8:** TAS emits a customer-addressed recovery event on all three completion paths; in repo config only Asset Custody OS subscribes. [[src: csp-os-yaml/services/csp-tas-service/src/ma...
 **Line 101:** - **Install security fee payment** picks the deposit config by location; the refund reads the config id on the customer. [[src: customer-java/src/main/java/com/wiom/client/polygon/PolygonClient.jav...
-**Line 102:** - **CSP wallet withdrawal** retries a failed payout once (code default on; prod UNKNOWN), then reverses the debit with a reason; the refund does neither. [[src: csp-os-yaml/services/csp-payment-set...
+**Line 102:** - **CSP wallet withdrawal** retries a failed payout once (code default on), then reverses the debit with a reason; the refund does neither. [[src: csp-os-yaml/services/csp-payment-set...
 **Line 103:** - **Asset Custody OS's recovery-confirmed event** fires when the Netbox reaches CSP stock and names the connection, not the customer. [[src: csp-os-yaml/services/csp-asset-custody-service/src/main/...
   - `customer-profile-service/src/main/java/com/wiom/plan_recommondation_service/service/impl/SecurityDepositServiceImpl.java:216-223`
   - `polygon/src/main/java/com/wiom/polygon/polygon_service/entities/SecurityDepositConfig.java:36-43`
@@ -911,12 +911,12 @@ Citations removed from the main documentation and archived here for maintainer r
 **Line 54:** - **Exit (c).** At S5, Asset Custody OS moves every Netbox with a legal move, deployed included, to awaiting hand-back. It skips awaiting recovery, lost and written off. [[src: csp-asset-custody-se...
 **Line 55:** - **Connection end.** Connection Lifecycle OS's timer finaliser: removed in code. Its completion route accepts one type, which nothing sends. [[src: csp-connection-lifecycle-service/.../infrastruct...
 **Line 56:** - **Free stock.** At 10 in-stock Netboxes of a type (prod yml), ordering puts the CSP on the hoarding path. [[src: csp-asset-custody-service/.../application/impl/ProvisioningEngineImpl.java:92, :12...
-**Line 62:** | Hand-back window `max-retrieval-window-days` | no code default; prod UNKNOWN [[src: csp-asset-custody-service/src/main/resources/application.yml:209]] | Engineering | Hand-back → lost | intent un...
-**Line 63:** | Write-off window `write-off-window-days` | no code default; prod UNKNOWN [[src: csp-asset-custody-service/src/main/resources/application.yml:205]] | Engineering | Hand-back → written off | intent...
+**Line 62:** | Hand-back window `max-retrieval-window-days` | no code default [[src: csp-asset-custody-service/src/main/resources/application.yml:209]] | Engineering | Hand-back → lost | intent un...
+**Line 63:** | Write-off window `write-off-window-days` | no code default [[src: csp-asset-custody-service/src/main/resources/application.yml:205]] | Engineering | Hand-back → written off | intent...
 **Line 64:** | Shown date `retrieval-deadline-days` | 7, code default [[src: csp-gateway-service/src/main/resources/application.yml:291]] | Engineering | Recall date shown | intent unknown |
-**Line 65:** | Carry Fee Idle Days Threshold `idle-threshold-days` | 7, code default; prod UNKNOWN [[src: csp-asset-custody-service/src/main/resources/application.yml:171]] | Engineering | When stock costs | deliberate |
-**Line 66:** | Carry-fee cap `carry-fee-hard-cap` | 25, code default; prod UNKNOWN [[src: csp-asset-custody-service/src/main/resources/application.yml:172]] | Engineering | Cap, then recall | deliberate |
-**Line 67:** | Free-stock threshold | 10 per type, prod yml [[src: csp-asset-custody-service/src/main/resources/application-prod.yml:53-55]] | Engineering | Hoarding path | deliberate |
+**Line 65:** | Carry Fee Idle Days Threshold `idle-threshold-days` | 7, code default [[src: csp-asset-custody-service/src/main/resources/application.yml:171]] | Engineering | When stock costs | deliberate |
+**Line 66:** | Carry-fee cap `carry-fee-hard-cap` | 25, code default [[src: csp-asset-custody-service/src/main/resources/application.yml:172]] | Engineering | Cap, then recall | deliberate |
+**Line 67:** | Free-stock threshold | per type, no code default [[src: csp-asset-custody-service/src/main/resources/application.yml:243-245]] | Engineering | Hoarding path | deliberate |
 **Line 68:** | Unknown returner = CSP | rule [[src: csp-asset-custody-service/.../application/impl/CustodyStateServiceImpl.java:493]] | Engineering | Payout, disposition | deliberate (comment: "defensive") |
 **Line 69:** | No charge reversal on return | rule [[src: csp-asset-custody-service/.../domain/service/NetboxCustodyStateMachine.java:145]] | Engineering | Charges stand | deliberate for 3PL; accidental for CSP...
 **Line 70:** | Retrieval only at S5 | rule [[src: csp-asset-custody-service/.../application/impl/InboundEventProcessingServiceImpl.java:328]] | Engineering | Exit hand-back start | deliberate (comment) |
@@ -938,7 +938,7 @@ Citations removed from the main documentation and archived here for maintainer r
   - `csp-asset-custody-service/.../application/impl/InboundEventProcessingServiceImpl.java:338-345`
   - `csp-payment-settlement-service/.../impl/InboundEventProcessingServiceImpl.java:353-362; csp-asset-custody-service/.../application/impl/InboundEventProcessingServiceImpl.java:195-210`
   - `csp-asset-custody-service/.../api/CustodyStateController.java:150-158`
-  - `csp-asset-custody-service/.../application/impl/ProvisioningEngineImpl.java:92, :122-124; csp-asset-custody-service/src/main/resources/application-prod.yml:53-55`
+  - `csp-asset-custody-service/.../application/impl/ProvisioningEngineImpl.java:92, :122-124; csp-asset-custody-service/src/main/resources/application.yml:243-245`
   - `csp-bridge-service/.../rabbitmq/InventoryDeviceReturnedConsumer.java:35-37; inventory-service/.../application/MessageProducer.java:27-33`
   - `inventory-service/.../application/InventoryRequestDomainEventListener.java:69-72; csp-asset-custody-service/.../application/impl/CustodyStateServiceImpl.java:339-343`
   - `csp-asset-custody-service/.../domain/service/NetboxCustodyStateMachine.java:166-169`
@@ -983,7 +983,7 @@ Citations removed from the main documentation and archived here for maintainer r
   - `csp-gateway-service/.../netbox/service/NetboxFacadeService.java:876-881, :1170-1174`
   - `csp-asset-custody-service/src/main/resources/application.yml:172`
   - `csp-asset-custody-service/src/main/resources/application.yml:171`
-  - `csp-asset-custody-service/src/main/resources/application-prod.yml:53-55`
+  - `csp-asset-custody-service/src/main/resources/application.yml:243-245`
   - `csp-asset-custody-service/src/main/resources/application.yml:209`
   - `csp-asset-custody-service/.../domain/service/NetboxCustodyStateMachine.java:145`
   - `csp-asset-custody-service/.../application/impl/InboundEventProcessingServiceImpl.java:328`
@@ -1005,7 +1005,7 @@ Paths under the snapshot `src/`. CPS = customer-profile-service/src/main/java/co
 - **ISS-NBREC-142:** customer-java RouterPickupController.java:43, 77-78; TicketService.java:287-347; tickets-service-net TicketService.cs:1117-1175.
 - **ISS-NBREC-69 / 64 / 25 / 66:** CPS SecurityDepositServiceImpl.java:73-162, 335-434, 937-961, 1432-1480; payments-service .../PayoutValidationService.java:41-52; .../PayoutService.java:60-137; customer-java InternetPlanProcessor.java:592-598; TicketService.java:290-336; ChatNavGraph.kt:186-187; ChatViewModel.kt:2030-2037.
 - **ISS-NBREC-10 / 191 (declare loss):** csp-gateway-service .../NetboxController.java:251-258, 312-322; NetboxFacadeService.java:1479-1513; csp-asset-custody-service CustodyStateServiceImpl.java:84-121, 229-273, 932-938; csp-compensation-service CompensationEventProcessingServiceImpl.java:1140, 1160-1204; TAS InboundEventProcessingServiceImpl.java:176-195.
-- **ISS-NBREC-11 / 112 (Blocked pickup):** csp-asset-custody-service BlockedPickupCorrectionServiceImpl.java:72-142, 174-191; CustodyStateServiceImpl.java:1334-1384, 1581-1646; infrastructure/client/TasProvisioningClient.java:45-61; infrastructure/config/EventBridgeTaskScheduler.java:25-28; application-prod.yml:15.
+- **ISS-NBREC-11 / 112 (Blocked pickup):** csp-asset-custody-service BlockedPickupCorrectionServiceImpl.java:72-142, 174-191; CustodyStateServiceImpl.java:1334-1384, 1581-1646; infrastructure/client/TasProvisioningClient.java:45-61; infrastructure/config/EventBridgeTaskScheduler.java:25-28; application.yml:272.
 - **ISS-NBREC-55 (latent):** csp-asset-custody-service CarryFeeLifecycleServiceImpl.java:35-51; InboundEventProcessingServiceImpl.java:930-955; InboundEventController.java:160-168; application.yml:149-151.
 - **Report unable charges the holder:** csp-asset-custody-service InboundEventProcessingServiceImpl.java:783-852 (cspId from entity at :805; no lost actor); CustodyStateServiceImpl.java:252, 642, 1523, 1944.
 - **ISS-NBREC-123 / card 5 write-off reversal:** csp-payment-settlement-service .../InboundEventProcessingServiceImpl.java:244-253, 1078, 1090-1095; DepositServiceImpl.java:229-271.
@@ -1015,7 +1015,7 @@ Paths under the snapshot `src/`. CPS = customer-profile-service/src/main/java/co
 - **Gateway batch routes:** csp-gateway-service/src/main/resources/application.yml:80-120, 337-344, 362-366; InternalTaskAuthFilter.java:35-61; csp-asset-custody-service api/BatchTriggerController.java:83, 100-121.
 - **Timer bindings (four clocks):** csp-asset-custody-service AssetCustodyParameters.java:139, 187, 198-202; application.yml:205, 209, 215-216; csp-tas-service application.yml:466; NbrecParameters.java:40; csp-compensation-service CompensationParameters.java:153-155; CompensationEventProcessingServiceImpl.java:1039-1049.
 - **Photo completion:** csp-tas-service VerificationCallbackServiceImpl.java:91-166; CandidateStateMachine.java:78-87; InternalNbrecQueryController.java:108-131.
-- **IVR override:** ivr-service/src/main/resources/application-prod.yml:4-6, 43; application.yml:198-199.
+- **IVR flag:** ivr-service/src/main/resources/application.yml:198-199 (no fallback).
 - **ISS-NBREC-78 (skipped ids published):** inventory-service .../InventoryServiceImpl.java:426-520, 536-566, 601+; csp-asset-custody-service CustodyStateServiceImpl.java:327-420, 2163-2166.
 - **Visibility OS projection:** csp-visibility-service application.yml:146-158; api/InboundEventController.java:174-187; application/impl/InboundEventProcessingServiceImpl.java:205-229, 350-377; CspViewController.java:50-55; OpsViewController.java:31-90.
 - **R15 re-arm:** customer-java InternetPlanProcessor.java:848-876; CustomerEventT24Processor.java:85-116; CustomerEventR7Processor.java:74-97; CustomerEventR11Processor.java:74-103; EventSchedulerService.java:37-61.
@@ -1197,7 +1197,7 @@ Short prefixes: CB = customer-java/src/main/java/com/wiom; CPS = customer-profil
 - "changes an open order instead of creating one … rewrites any open order that is not yet paid" → SecurityDepositServiceImpl.java:73-84
 - "Legacy record: one open per NAS ID under 50 days; older closed as retained; opens a fresh one" → tickets-service-net/i2e1-tickets/Tickets/StartUpClass/BootsStrapServices.cs:307-325
 - "Pause … removed in code" → CL/infrastructure/scheduling/ConnectionTimeoutScheduler.java:96-114
-- "₹200 non-recovery value (prod config)" → ACO/src/main/resources/application-prod.yml:58; ACO/.../InboundEventProcessingServiceImpl.java:75
+- "non-recovery value (no code default)" → ACO/src/main/resources/application.yml:254; ACO/.../InboundEventProcessingServiceImpl.java:75
 
 ##### §5 Levers
 
@@ -1205,9 +1205,9 @@ Short prefixes: CB = customer-java/src/main/java/com/wiom; CPS = customer-profil
 - "R7 and R11 re-arm gaps 4 days" → CustomerEventR7Processor.java:80; CustomerEventR11Processor.java:100
 - "Reason stored … both services" → RouterPickupService.java:167; CL/.../InboundEventProcessingServiceImpl.java:773
 - "Order on a lapse" → RouterPickupService.java:109
-- "Non-recovery value ₹200" → ACO/src/main/resources/application-prod.yml:58
+- "Non-recovery value, no code default" → ACO/src/main/resources/application.yml:254
 - "Loss deadline: no config fallback; unused field 30 days" → ACO/src/main/resources/application.yml:216 (`${RECOVERY_MAX_WINDOW_SECONDS}`, no default); ACO/src/main/java/io/wiom/csp/asset_custody/infrastructure/config/AssetCustodyParameters.java:202 (2592000)
-- "Asset Custody scheduler off in prod config" → ACO/src/main/resources/application-prod.yml:15
+- "Asset Custody scheduler on by code default" → ACO/src/main/resources/application.yml:272
 - "Pause timer removed in code" → ConnectionTimeoutScheduler.java:96-114
 - "Legacy record window 50 days" → BootsStrapServices.cs:314
 
@@ -1241,7 +1241,7 @@ Short prefixes: TASN = csp-os-yaml/services/csp-tas-service/src/main/java/io/wio
 - "one pickup task, pending (`PENDING_PICKUP`)" → TASN/domain/service/CandidateStateMachine.java:43-45; TASN/application/impl/InboundEventProcessingServiceImpl.java:125
 - "for the CSP the signal names" → TASN/application/impl/InboundEventProcessingServiceImpl.java:116
 - "badge normal (`NORMAL`), no member named" → InboundEventProcessingServiceImpl.java:139 (no assignee set in 113-149)
-- "deadline is the recovery start plus the pickup window (prod UNKNOWN)" → InboundEventProcessingServiceImpl.java:135; TAS/src/main/resources/application.yml:466 (`${RECOVERY_WINDOW_DAYS}`, no default); TAS/src/main/resources/application-prod.yml:1-42 (not set)
+- "deadline is the recovery start plus the pickup window " → InboundEventProcessingServiceImpl.java:135; TAS/src/main/resources/application.yml:466 (`${RECOVERY_WINDOW_DAYS}`, no default)
 - "acknowledges → under way (`IN_PROGRESS`)" → TASN/application/impl/CandidateCommandServiceImpl.java:60-69; CandidateStateMachine.java:70
 - "rescue or supersede cancels (`CANCELLED`, `RESCUED`)" → TASN/application/impl/InboundEventProcessingServiceImpl.java:361-389, 402-417; CandidateStateMachine.java:91
 - "report unable cancels it from pending" → CandidateStateMachine.java:98-99; CandidateCommandServiceImpl.java:150-185
@@ -1258,7 +1258,7 @@ Short prefixes: TASN = csp-os-yaml/services/csp-tas-service/src/main/java/io/wio
 - "opens pending task, deadline is recovery start plus window" → InboundEventProcessingServiceImpl.java:113-151, 135
 - "pickup task created" → InboundEventProcessingServiceImpl.java:157-166; NS/src/main/resources/application.yml:80-82
 - "one push to Owner, Manager Plus and Manager users" → NS/src/main/resources/application.yml:225; NS/src/main/java/io/wiom/csp/notification/inbound/InboundEventProcessingService.java:240-247
-- "asks for urgent and overdue badge timers, skipped while its scheduler is off" → InboundEventProcessingServiceImpl.java:168-169; TASN/infrastructure/scheduling/EventBridgeThresholdTimerScheduler.java:38-50; TAS/src/main/java/io/wiom/csp/tas/install/infrastructure/scheduling/EventBridgeTaskScheduler.java:50-53; TAS/src/main/resources/application-prod.yml:40
+- "asks for urgent and overdue badge timers, skipped while its scheduler is off" → InboundEventProcessingServiceImpl.java:168-169; TASN/infrastructure/scheduling/EventBridgeThresholdTimerScheduler.java:38-50; TAS/src/main/java/io/wiom/csp/tas/install/infrastructure/scheduling/EventBridgeTaskScheduler.java:50-53; TAS/src/main/resources/application.yml:536
 - "opens the pickup" / "task detail" → GW/home/service/HomeFacadeService.java:117-129
 - "payout amount" (gateway → Compensation OS) → HomeFacadeService.java:157-161 (compensationClient.getLossValuationParams)
 - "customer, place, deadline, payout line, ₹200 warning" → APP/ui/drilldowns/pickup/PickupDrilldownContent.kt:155-170 (payout and ₹200 lines), 173-174 (place), 241-248 (deadline)
@@ -1269,7 +1269,7 @@ Short prefixes: TASN = csp-os-yaml/services/csp-tas-service/src/main/java/io/wio
 - "push to the named member only" → NS/src/main/java/io/wiom/csp/notification/inbound/InboundEventProcessingService.java:82-104 (TEAM_MEMBER only)
 - Note "A Technician sees only pickups named to them" → GW/home/service/HomeFacadeService.java:121-127
 - else "report unable" / "task cancelled, CSP reported unable" / "Netbox to lost at once, step 6" → CandidateCommandServiceImpl.java:150-183; ACO/application/impl/InboundEventProcessingServiceImpl.java:782-830; ACOR/application.yml:161
-- else Note "Deadline passes. Badge stays normal. Nothing escalates." → InboundEventProcessingServiceImpl.java:139 (NORMAL), 168-169 (only the badge timers; nothing keyed to the deadline); application-prod.yml:40
+- else Note "Deadline passes. Badge stays normal. Nothing escalates." → InboundEventProcessingServiceImpl.java:139 (NORMAL), 168-169 (only the badge timers; nothing keyed to the deadline); TAS application.yml:536
 
 ##### §2 Diagram B
 
@@ -1306,7 +1306,7 @@ Short prefixes: TASN = csp-os-yaml/services/csp-tas-service/src/main/java/io/wio
 - "A Technician removed from the task hears nothing; taking it back yourself sends no push" → NS/src/main/java/io/wiom/csp/notification/inbound/InboundEventProcessingService.java:86-90
 - "the CSP app shows it" (deadline) → PickupDrilldownContent.kt:241-248
 - "overdue display needs TAS's overdue badge" → GW/home/service/NbrecStateSynthesizer.java:37-51
-- "no timer sets [it] while the scheduler is off" → EventBridgeTaskScheduler.java:50-53; TAS/src/main/resources/application-prod.yml:40
+- "no timer sets [it] while the scheduler is off" → EventBridgeTaskScheduler.java:50-53; TAS/src/main/resources/application.yml:536
 - "no push; leaves the open list; every cancel looks alike" → NS application.yml:80, 126; TASN/application/impl/InboundEventProcessingServiceImpl.java:375-378 (template cancelled_rescued), 402-406
 - "Wiom Hub lists pickups by Netbox, CSP, date added, state and photo status" → HUB/containers/csp-asset/netbox-pickup-tickets/NetboxPickupTicketsTable.tsx:27-103
 - "no pending filter" → HUB/containers/csp-asset/netbox-pickup-tickets/helper.ts:52-57
@@ -1330,23 +1330,23 @@ Short prefixes: TASN = csp-os-yaml/services/csp-tas-service/src/main/java/io/wio
 - "no service listens for its event" → TAS/src/main/resources/application.yml:81 (producer list); repo-wide grep of `ES_NBREC_` in *.yml outside TAS: NS application.yml:80, 126, 225 and ACOR/application.yml:149, 161 only
 - "Two clocks" → InboundEventProcessingServiceImpl.java:135 (deadline from recovery start); EventBridgeThresholdTimerScheduler.java:40, 47 (Instant.now())
 - "Badges send no push" → NS/src/main/resources/application.yml (grep for threshold, urgent, overdue: no match; no badge event subscribed)
-- "With TAS's scheduler off in prod config, no badge timer arms" → TAS/src/main/resources/application-prod.yml:40; EventBridgeTaskScheduler.java:50-53
-- "Timed loss … Asset Custody OS" → ACO/application/impl/InboundEventProcessingServiceImpl.java:87-94; ACOR/application-prod.yml:15
+- "With TAS's scheduler off (code default), no badge timer arms" → TAS/src/main/resources/application.yml:536; EventBridgeTaskScheduler.java:50-53
+- "Timed loss … Asset Custody OS" → ACO/application/impl/InboundEventProcessingServiceImpl.java:87-94; ACOR/application.yml:272
 - "Blocked pickup accepts only lost or written-off, connection pending deactivation, no open task, same customer and CSP" → BlockedPickupEvaluationServiceImpl.java:55-93
 - "stamps a fresh recovery start and the ₹200 value, and arms no loss timer" → BlockedPickupCorrectionServiceImpl.java:84-94, 138-142 (only the correction-window check is scheduled)
 - "The first loss charge stays" → BlockedPickupCorrectionServiceImpl.java:60-145 (no reversal request) — ISS-NBREC-11 register entry
-- "TAS copies the ₹200 value as Asset Custody OS sent it (prod config)" → InboundEventProcessingServiceImpl.java:136-137; ACOR/application-prod.yml:58
+- "TAS copies the non-recovery value as Asset Custody OS sent it (no code default)" → InboundEventProcessingServiceImpl.java:136-137; ACOR/application.yml:254
 
 ##### §5 Levers
 
 - "Pickup window … unused field holds 7 days" → TAS/src/main/resources/application.yml:466; TASN/infrastructure/config/NbrecParameters.java:40
 - "Badge thresholds … unused fields 120 h and 168 h" → TAS application.yml:460-461; NbrecParameters.java:29-30
-- "TAS scheduler off in prod config; Parameter Store may override" → TAS/src/main/resources/application-prod.yml:6, 40
+- "TAS scheduler off by code default" → TAS/src/main/resources/application.yml:536
 - "New-pickup push recipients" → NS/src/main/resources/application.yml:225
 - "Member push: named member only" → NS InboundEventProcessingService.java:86-90
 - "Who may act: CSP id match only" → CandidateGuards.java:41-45
 - "Payout line cut-off: the pickup deadline" → NbrecRecoveryRewardEnricher.java:48-50
-- "Blocked pickup check window: prod UNKNOWN; no config fallback" → ACOR/application.yml:252; ACO/infrastructure/config/AssetCustodyParameters.java:277-282; ACOR/application-prod.yml (not set)
+- "Blocked pickup check window: no config fallback" → ACOR/application.yml:252; ACO/infrastructure/config/AssetCustodyParameters.java:277-282
 
 ##### §6 Upstream, downstream and interfaces
 
@@ -1428,7 +1428,7 @@ Checked against the restored snapshot `scratchpad/src` (pinned refs in `_maintai
 - "five reasons: customer unreachable, customer refused, address not found, Netbox damaged, other" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/api/dto/ReportUnableReasonCode.java:10-16
 
 ##### §3 What each actor sees
-- "IVR service can hand back the customer's real number" → ivr-service/src/main/java/com/wiom/userconnection/application/service/impl/CallServiceImpl.java:114-128; ivr-service/src/main/resources/application-prod.yml:43
+- "IVR service can hand back the customer's real number" → ivr-service/src/main/java/com/wiom/userconnection/application/service/impl/CallServiceImpl.java:114-128; ivr-service/src/main/resources/application.yml:199
 - "nothing in the code read tells the customer when the visit will be" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/api/CandidateCommandController.java:31-89 (no visit or customer message command)
 - "same 'try again' as a wrong Netbox ... next exit offered is photos" → wiom-csp-app/feature/pickup/src/main/java/com/wiom/csp/feature/pickup/scanner/DeviceIdAnalyzer.kt:121-133; wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/NbrecOcrViewModel.kt:113-117; wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/drilldowns/netbox_recovery/NbrecOcrScanScreen.kt:400-411
 - "or ₹50 when the task carries none" → wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/HomeViewModel.kt:3241; wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/NbrecOcrViewModel.kt:47-48
@@ -1458,14 +1458,14 @@ Checked against the restored snapshot `scratchpad/src` (pinned refs in `_maintai
 - "TAS ignores this move" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/InboundEventProcessingServiceImpl.java:176-196
 - "TAS checks only the CSP id; no member check on these commands" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/domain/service/CandidateGuards.java:41-45, 70-102; csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/CandidateCommandServiceImpl.java:62, 89-92, 152, 191
 - "CSP gateway takes the CSP id from the request path when the path carries one, else from the token" → csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/home/controller/NbrecController.java:184-188
-- "Recovery payout ₹50 (local config; prod UNKNOWN)" → csp-os-yaml/services/csp-compensation-service/src/main/resources/application.yml:172; csp-os-yaml/services/csp-compensation-service/src/main/resources/application-local.yml:43
+- "Recovery payout ₹50 (local config)" → csp-os-yaml/services/csp-compensation-service/src/main/resources/application.yml:172; csp-os-yaml/services/csp-compensation-service/src/main/resources/application-local.yml:43
 - "paid only for CSP pickup, customer return or warehouse return" → csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_service/domain/model/RecoveryMethod.java:19-21; csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_service/application/impl/CompensationEventProcessingServiceImpl.java:1032
-- "Non-recovery charge ₹200 (code default; prod UNKNOWN)" → csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_service/infrastructure/config/CompensationParameters.java:152
+- "Non-recovery charge ₹200 (code default)" → csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_service/infrastructure/config/CompensationParameters.java:152
 - "Compensation OS credits and charges the CSP, never the Technician" → csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_service/application/impl/CompensationEventProcessingServiceImpl.java:1007-1010, 1052 (keyed on the event's cspId)
 - "TAS sets no timer on the visit itself" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/InboundEventProcessingServiceImpl.java:168-169 (urgent and overdue timers set at task creation only)
 
 ##### §5 Levers
-- "Masked-calling global flag off in prod config" → ivr-service/src/main/resources/application-prod.yml:43; cohort check ivr-service/src/main/java/com/wiom/userconnection/application/service/impl/CallServiceImpl.java:121
+- "Masked-calling global flag, no code default" → ivr-service/src/main/resources/application.yml:199; cohort check ivr-service/src/main/java/com/wiom/userconnection/application/service/impl/CallServiceImpl.java:121
 - "CSP app IVR flag, remote flag" → wiom-csp-app/core/data/src/main/java/com/wiom/csp/core/data/ivr/IvrService.kt:35; wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/HomeViewModel.kt:837
 - "25% of 27 label words, constant" → wiom-csp-app/feature/pickup/src/main/java/com/wiom/csp/feature/pickup/scanner/RouterTextVerifier.kt:17-45, 47
 - "7 seconds, no cap" → wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/drilldowns/netbox_recovery/NbrecOcrScanScreen.kt:102, 405
@@ -1515,7 +1515,7 @@ Checked against the restored snapshot `scratchpad/src` (pinned refs in `_maintai
 - "front and back photos" / "photos sent, through the CSP gateway" → wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/NbrecPhotoViewModel.kt:165-209; csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/home/controller/NbrecController.java:65-74; Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/netbox/NetboxPhotoViewModel.kt:104-140
 - "attempt counted, task under review, not actionable by the CSP" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/CandidateCommandServiceImpl.java:96-114
 - "both photos for checking, errors ignored" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/CandidateCommandServiceImpl.java:139-142; csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/infrastructure/adapter/HttpVerificationProviderAdapter.java:34-53
-- "verdict timer set, only if the TAS scheduler runs" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/CandidateCommandServiceImpl.java:144; csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/infrastructure/scheduling/EventBridgeThresholdTimerScheduler.java:52-57; csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/infrastructure/scheduling/EventBridgeTaskScheduler.java:50-52; csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:510; csp-os-yaml/services/csp-tas-service/src/main/resources/application-prod.yml:40
+- "verdict timer set, only if the TAS scheduler runs" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/CandidateCommandServiceImpl.java:144; csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/infrastructure/scheduling/EventBridgeThresholdTimerScheduler.java:52-57; csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/infrastructure/scheduling/EventBridgeTaskScheduler.java:50-52; csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:510; csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:536
 - "photos submitted, verification in progress, no deadline" → wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/drilldowns/pickup/PickupDrilldownContent.kt:471-476; wiom-csp-app/app/src/main/assets/netbox_recovery_labels_hi_en.json:46-52
 - "verifier approves" / "approved" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/api/InboundEventController.java:72-77; csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/VerificationCallbackServiceImpl.java:91-92
 - "photo check approved, task stays under review" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/VerificationCallbackServiceImpl.java:146-166
@@ -1538,7 +1538,7 @@ Checked against the restored snapshot `scratchpad/src` (pinned refs in `_maintai
 - "The Technician App still offers its scan, which TAS accepts" → Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/netbox/NetboxDrilldownScreen.kt:116; csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/domain/service/CandidateStateMachine.java:84-87
 
 ##### §3 What each actor sees
-- "no sign when nothing is checking them" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/infrastructure/adapter/HttpVerificationProviderAdapter.java:49-53; csp-os-yaml/services/csp-tas-service/src/main/resources/application-prod.yml:40
+- "no sign when nothing is checking them" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/infrastructure/adapter/HttpVerificationProviderAdapter.java:49-53; csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:536
 - "Wiom Hub shows approved with no decision offered" → wiom-hub/src/containers/csp-asset/netbox-pickup-tickets/netbox-pickup-ticket-detail/NetboxPickupTicketDetail.tsx:319 (buttons only while pending)
 - "lists pickups newest-created first with the CSP, Netbox id, attempt count and latest two photos" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/api/InternalNbrecQueryController.java:89; wiom-hub/src/containers/csp-asset/netbox-pickup-tickets/netbox-pickup-ticket-detail/NetboxPickupTicketDetail.tsx:91-92, 156, 178, 232-236
 - "no customer, address or capture place" → wiom-hub/src/containers/csp-asset/netbox-pickup-tickets/netbox-pickup-ticket-detail/NetboxPickupTicketDetail.tsx (no such fields rendered); wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/NbrecPhotoViewModel.kt:143-150 (capture location never set)
@@ -1558,14 +1558,14 @@ Checked against the restored snapshot `scratchpad/src` (pinned refs in `_maintai
 - "TAS records no approver" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/VerificationCallbackServiceImpl.java:107, 115-118; csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/api/InternalNbrecQueryController.java:120-132
 - "A verifier approval never completes the task; it only cancels the verdict timer" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/VerificationCallbackServiceImpl.java:146-166
 - "A Wiom Ops approval completes it at once through the same path as a scan, with no proof link" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/VerificationCallbackServiceImpl.java:124
-- "The verdict timer needs the TAS scheduler, which is off in prod config. When it fires, it files a rejection." → csp-os-yaml/services/csp-tas-service/src/main/resources/application-prod.yml:40; csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/ThresholdTimerServiceImpl.java:79-84
+- "The verdict timer needs the TAS scheduler, which is off by code default. When it fires, it files a rejection." → csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:536; csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/ThresholdTimerServiceImpl.java:79-84
 - "keeps the latest photo pair on the task and one record per attempt" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/CandidateCommandServiceImpl.java:103-104, 117-128
 - "Asset Custody OS never receives the photos" → csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/api/InboundEventController.java:145-157 (no photo fields)
 
 ##### §5 Levers
 - "Attempt cap ... no config default" → csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:463; csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/infrastructure/config/NbrecParameters.java:32
 - "Verdict timeout ... no config default" → csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:462; csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/infrastructure/config/NbrecParameters.java:31
-- "TAS scheduler off in prod config" → csp-os-yaml/services/csp-tas-service/src/main/resources/application-prod.yml:35-40; csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:510
+- "TAS scheduler off by code default" → csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:510
 - "Verifier address and key: local address and empty key" → csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:482-483
 - "Reject reason length 10 to 500" → csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:464-465
 - "Verifier approval is advisory" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/domain/service/CandidateStateMachine.java:27-30, 78-82
@@ -1587,7 +1587,7 @@ Checked against the restored snapshot `scratchpad/src` (pinned refs in `_maintai
 - ISS-NBREC-19 → csp-os-yaml/services/shared-libs/csp-auth-service/src/main/java/com/wiom/infra/security/PermissionAspect.java:39-67; csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/api/CandidateCommandController.java:40
 
 ##### §8 Unknowns
-- "A code comment reports that every provider rejection in prod and QA carried a blank reason" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/VerificationCallbackServiceImpl.java:47-53
+- "A code comment reports that every provider rejection carried a blank reason" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/VerificationCallbackServiceImpl.java:47-53
 - "Subscriptions register at run time" → csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:78-95
 
 ### steps/05-pickup-called-off.md (v5)
@@ -1785,13 +1785,13 @@ Checked in the snapshot `scratchpad/src` (csp-os-yaml main 13c9695a6; wiom-csp-a
 - Recovery payout amount → COMP/src/main/resources/application.yml:171-172; application-local.yml:43
 - Payout cut-off → CompensationParameters.java:153-155
 - Path B charge → CompensationParameters.java:150-152
-- Path B amount shown → ACO/src/main/resources/application-prod.yml:57-58
+- Path B amount shown → ACO/src/main/resources/application.yml:254 (no fallback)
 - Path A rates and full costs → COMP/src/main/resources/application.yml:196-205
 - Path A floor → CompensationParameters.java:123
-- Cool-offs and collection dates → PSO/src/main/resources/application.yml:176-180; PSO/src/main/resources/application-prod.yml:20-22 (from Parameter Store)
+- Cool-offs and collection dates → PSO/src/main/resources/application.yml:176-180 (no fallback)
 - Deposit minimum → PSO/src/main/resources/application.yml:183-186
 - CSP go-live date by direct database update → ReconciliationServiceImpl.java:232-234 (comment: "a direct SQL UPDATE with no application hook")
-- Schedulers → PSO/src/main/resources/application-prod.yml:24; ACO/src/main/resources/application-prod.yml:15
+- Schedulers → PSO/src/main/resources/application.yml:215; ACO/src/main/resources/application.yml:272 (both on by code default)
 - Tax register flags → PSO/src/main/resources/application.yml:170-171; PSO InboundEventProcessingServiceImpl.java:832-837, 856
 - States Wiom Ops can mark lost → ACO/src/main/resources/application.yml:322-327; CustodyStateServiceImpl.java:1499
 
@@ -1996,7 +1996,7 @@ Checked in the SRC snapshot (pinned refs). ACO = csp-os-yaml/services/csp-asset-
 - "Return of a Netbox still awaiting recovery → Compensation OS pays the holding CSP" → CSI:447-451 (ownerCspId)
 
 ##### §3 What each actor sees
-- "keeping it uses ordering room" → ACO/application/impl/ProvisioningEngineImpl.java:93-101; csp-asset-custody-service/src/main/resources/application-prod.yml:53-55
+- "keeping it uses ordering room" → ACO/application/impl/ProvisioningEngineImpl.java:93-101; csp-asset-custody-service/src/main/resources/application.yml:243-245
 - "days-left count runs on the hand-back window" → CSI:2336-2342
 - "deadline date shown is 7 days after the hand-back started (CSP gateway code default)" → GW/…/netbox/service/NetboxFacadeService.java:1170-1174; GW/…/netbox/config/NetboxProperties.java:45; GW/src/main/resources/application.yml:291
 - "exit-stage push" → csp-notification-service/src/main/resources/application.yml:149-150; …/InboundEventController.java:778-781
@@ -2033,8 +2033,8 @@ Checked in the SRC snapshot (pinned refs). ACO = csp-os-yaml/services/csp-asset-
 - "re-dispatches only a returned Netbox" → NetboxCustodyStateMachine.java:166-170; DeviceOrderServiceImpl.java:308-309
 
 ##### §5 Levers
-- "Hand-back window / write-off window: Parameter Store, no code default" → csp-asset-custody-service/src/main/resources/application.yml:205, 209 (not set in application-prod.yml)
-- "Free-stock threshold 10 per type, prod config" → application-prod.yml:53-55
+- "Hand-back window / write-off window: no code default" → csp-asset-custody-service/src/main/resources/application.yml:205, 209
+- "Free-stock threshold per type, no code default" → application.yml:243-245
 
 ##### §6 Upstream, downstream and interfaces
 - "count of the CSP's Netboxes custodied, deployed, in stock, awaiting recovery, awaiting hand-back or in late-recovery hold" → NetboxCustodyStateMachine.java:186-193
@@ -2078,7 +2078,7 @@ Paths are relative to the snapshot; `ACO`, `TAS` and `CPS` abbreviate the asset 
 - 01, 07 · raise and cancel by account query parameter: `customer-java/.../controller/SecurityDepositController.java:108-149`
 - 02 · reward line only while actionable: `csp-gateway-service/.../home/service/NbrecRecoveryRewardEnricher.java:44-51`
 - 02 · global loss sweep: `ACO/application/impl/CustodyStateServiceImpl.java:1930-1941`; `ACO/api/BatchTriggerController.java:100-104`
-- 02, 06 · mark lost reason and TAS ignoring it: `ACO/application/impl/CustodyStateServiceImpl.java:1499-1522`; `TAS/application/impl/InboundEventProcessingServiceImpl.java:176-196`; `csp-asset-custody-service/src/main/resources/application-qa.yml:78`
+- 02, 06 · mark lost reason and TAS ignoring it: `ACO/application/impl/CustodyStateServiceImpl.java:1499-1522`; `TAS/application/impl/InboundEventProcessingServiceImpl.java:176-196`; `csp-asset-custody-service/src/main/resources/application.yml:325` (no fallback)
 - 03 · success sheet from an empty commission: `csp-gateway-service/.../home/service/HomeFacadeService.java:436-437`; `wiom-csp-app/feature/home/.../viewmodel/HomeViewModel.kt:3239-3241`
 - 05 · recharge with the Netbox in CSP stock restores nothing: `ACO/application/impl/InboundEventProcessingServiceImpl.java:629-636,719-724`
 - 05 · ended-plan cancel answers cancelled: `customer-java/.../RouterPickupService.java:211-213,271-298`; `CustomerApp-KOTLIN/core/data/.../RenewalRepository.kt:539-545`
@@ -2148,7 +2148,7 @@ Actions' "offered when" come from the claims already sourced in the v5 and pass 
 ## v5 pass 7 (2026-10-07) · grader round 3 leads
 
 - Connections list: `wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/strip/drilldowns/ConnectionsDrilldown.kt:306-313,412-423`; `.../viewmodel/HomeViewModel.kt:3159-3189`; labels `wiom-csp-app/app/src/main/assets/assurance_strip_labels_v1.0_hi_en.json:6-9,22-25`; task ids stamped at load `csp-os-yaml/services/csp-gateway-service/.../assurance/service/AssuranceStripFacadeService.java:314-325`.
-- Legacy photo check: `partner-slot/src/main/java/wiom/api/slotservice/enums/RouterVerificationStatus.java`; `.../controller/RouterController.java:21-33`; `.../service/impl/RouterServiceImpl.java:175-226` (PENDING-only, no approver); `.../service/impl/TaskServiceImpl.java:27-71` (verdict and force-close to the legacy task service); `partner-slot/src/main/resources/application-prod.yml:19` (legacy task service address); Wiom Hub screen `wiom-hub/src/constants/Menus.tsx:249-257`, `wiom-hub/src/api/partner.ts:114-131`.
+- Legacy photo check: `partner-slot/src/main/java/wiom/api/slotservice/enums/RouterVerificationStatus.java`; `.../controller/RouterController.java:21-33`; `.../service/impl/RouterServiceImpl.java:175-226` (PENDING-only, no approver); `.../service/impl/TaskServiceImpl.java:27-71` (verdict and force-close to the legacy task service); Wiom Hub screen `wiom-hub/src/constants/Menus.tsx:249-257`, `wiom-hub/src/api/partner.ts:114-131`.
 - Kapture removes the legacy task: `tickets-service-net/i2e1-tickets/Tickets/Controllers/v1/KaptureTicketController.cs:1333-1365`.
 - Hub customer detail legacy fields: `wiom-hub/src/containers/user-search/customer/customer-detail/NetBoxReturnRequests.tsx:290-294,469-489`.
 - Chat cancel by customer state: `booking-service-java/src/main/java/com/wiom/config/workflow/CustomerStateIntentWorkflowMapping.java:51,72,94,109,121`; `.../domain/enums/CustomerWorkflows.java:65-69`.
@@ -2228,7 +2228,7 @@ Read from the 2026-10-08 snapshot (`/Users/dmw/Claude/.workflow-context-runs/202
 - Home screen and task banners (01-actions "CSP app: open the home screen"; step 2 §3 and levers; core §3 and §8):
   `csp-attention-framework-service/homefeed.py:12-31, 72-104, 132-219` (families, overdue by badge only, unseen rollup, ISP renewal batches to the pending-items banner only);
   `csp-attention-framework-service/services.py:1562-1574, 1661-1680` (read on every banner load; overdue above 0, unseen above `banner_unseen_threshold`);
-  `csp-attention-framework-service/config.py:61-65` (switch default off, threshold 10); `deployment/ecs/csp-attention-framework-service-prod-task-def.json:76-82` (switch on in prod);
+  `csp-attention-framework-service/config.py:61-65` (switch default off, threshold 10);
   `csp-attention-framework-service/alembic/versions/c8e2f5a1b6d4_seed_tas_derived_banner_types.py:30-90` (copy, severity, dismissible);
   `csp-attention-framework-service/API_GUIDE.md:116-167` (dismissal by counted set);
   `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/attention/controller/AttentionController.java:48-60`, `attention/client/AttentionClient.java:61-79` (token forwarded);

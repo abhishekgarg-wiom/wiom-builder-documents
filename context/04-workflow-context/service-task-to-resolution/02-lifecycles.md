@@ -26,7 +26,7 @@ A reopen is a new service task linked to the earlier one, not a move of the old 
 | PENDING_VERIFICATION | Waiting for the customer to confirm; nothing in the code read sets it | No | none |
 | RESOLVED | Resolved; waits for the quality signal to be delivered | No | 4, 6 |
 | CLOSED | Resolved and the quality signal delivered | Yes | 4, 7 |
-| UNRESOLVABLE | Ended without a fix: the connection ended, or the CSP's unresolved close | Yes | 4 |
+| UNRESOLVABLE | Ended without a fix: connection deactivated, or the CSP's unresolved close | Yes | 4 |
 | REDIRECTED | Not a CSP problem (the request class); no executor. A later title change can revive it | No | 2 |
 | RECLASSIFIED_TO_PLATFORM | Passed through when a CSP moves the case to the platform; nothing in the code read calls it | No | none |
 
@@ -43,8 +43,8 @@ stateDiagram-v2
   ASSIGNED --> RESOLVED : system check, direct close, agent closure or swap commit
   ESCALATED --> RESOLVED : system check, direct close, agent closure or swap commit
   RESOLVED --> CLOSED : quality signal delivered
-  ASSIGNED --> UNRESOLVABLE : connection ended or unresolved close
-  ESCALATED --> UNRESOLVABLE : connection ended or unresolved close
+  ASSIGNED --> UNRESOLVABLE : connection deactivated or unresolved close
+  ESCALATED --> UNRESOLVABLE : connection deactivated or unresolved close
   CLOSED --> RESOLVED : late swap commit
   UNRESOLVABLE --> RESOLVED : late swap commit
   ASSIGNED --> PENDING_VERIFICATION : task resolution, no caller
@@ -212,7 +212,7 @@ is UNRESOLVABLE (a late swap re-resolves only the service task), or CANCELLED wh
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | NORMAL → URGENT | Urgent timer, at the deadline less the urgent buffer | TAS | Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN or IN_PROGRESS | A reason line and an unread-count bump; no event | 3 |
-| NORMAL, URGENT → OVERDUE | Overdue timer, at the deadline plus the Overdue Time Buffer | TAS | As above | As above | 3, 5 |
+| NORMAL, URGENT → OVERDUE | Overdue timer, at the deadline plus the Overdue Time Buffer; or at once, with no buffer, when Restore task: AWAITING_VERIFICATION → IN_PROGRESS happens after the deadline | TAS | As above | As above | 3, 5 |
 
 **Stays in step by:** TAS's own timers, on its restore scheduler (on by code default). Nothing writes NORMAL
 again.
@@ -524,7 +524,7 @@ its own deadline, and ignores the reopen flag, the lineage and those minutes, so
 within turnaround time, over resolved tasks plus open tasks breached in the window; passes at 80% with at least 10
 due (code defaults). **Long-open** (Quality OS): tasks still unresolved 48 hours after opening, on Quality OS's own wall clock from classification, whatever Support Resolution OS's deadline or breach signal says; passes at 2 or fewer
 (code defaults). **Customer rating** (Quality OS): the average of up to 500 customer ratings from the last 12
-months against the CSP's pass mark (no code default), counted from 25 ratings (code defaults); a customer's rating of a
+months against a pass mark of 4.3 (`code default`), counted from 25 ratings (code defaults); a customer's rating of a
 legacy record reaches it against the customer's current CSP and latest connection. These are three of the four
 metrics in the CSP's quality verdict, which sets bonus eligibility in Compensation OS. Platform-executor tasks and
 the three direct-close subtypes are excluded from the first two.
@@ -542,7 +542,7 @@ not the service task's deadline.
 | TAT breach timer | Support Resolution OS | Classification, seven class and subtype pairs, CSP executor | No state; a breach signal to Quality OS | The deadline; needs the callback scheduler (off by code default) |
 | De-duplication window | Support Resolution OS | Earlier intake | Skips field intake only | Code default 24 hours |
 | Reopen window | Support Resolution OS | Earlier resolution | Links a reopen | 48 hours (code default) |
-| Urgent and overdue timers | TAS | Creation | Restore urgency | Urgent buffer and Overdue Time Buffer (code defaults 1 hour and 0); TAS's restore scheduler (on by code default) |
+| Urgent and overdue timers | TAS | Creation; re-armed on Restore task: AWAITING_VERIFICATION → IN_PROGRESS | Restore urgency | Urgent buffer 1 hour and Overdue Time Buffer 0 (`code default`: the base config gives neither a fallback, so each takes TAS's own value). TAS reads both as durations with no unit, so a bare number an environment sets is milliseconds, not hours. TAS's restore scheduler (on by `code default`) |
 | Nudges | TAS | Creation; first working state | Reason line only | 30 and 15 minutes (code defaults) |
 | Deadline warning push | CSP notification service | Deadline less 30 minutes | No state | Code |
 | Liveness check and override | Asset Custody OS | Provisional swap | Netbox swap | First check delay, recheck interval, retry count and exhaust cap are configured, with no code default in Asset Custody OS; Support Resolution OS tells the apps 10 minutes, three retries and 20 minutes (its code defaults). Needs Asset Custody OS's callback scheduler (off by code default) |

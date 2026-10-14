@@ -11,7 +11,7 @@ Abbreviations used in paths only. App = `CustomerApp-KOTLIN`; BVM = `CustomerApp
 - `CustomerApp-KOTLIN/core/network/src/main/java/com/wiom/core/network/AppConfig.kt:93,96` — `QA_GATEWAY = "https://customer-gateway-service-qa.i2e1agents.in"`, `PROD_GATEWAY = "https://customer-gateway-service.i2e1.in"`.
 - `.../AppConfig.kt:159,182` — `payments = "$QA_GATEWAY/payment-old-service/"` / `"$PROD_GATEWAY/payment-old-service/"`.
 - `.../AppConfig.kt:165,188` — `paymentsUpi = ".../payment-new-service/"`; only used by `RenewalRepository.kt:62,389` (verifyVpa), not by booking payment.
-- `.../AppConfig.kt:170,193` — `bookingQueue` = `https://sqs.ap-south-2.amazonaws.com/099219084111/booking.fifo` (QA) / `https://sqs.ap-south-1.amazonaws.com/780604660019/booking.fifo` (prod).
+- `.../AppConfig.kt:170,193` — `bookingQueue`: the app names the booking service's `booking.fifo` queue as the payment's reply queue (one address per build; which build is live is out of scope, rule (4)).
 - `CustomerApp-KOTLIN/core/data/src/main/java/com/wiom/core/data/repository/BookingRepository.kt:1037-1064` — `createTransaction(mobile, amount, extraData, queue = AppConfig.current.bookingQueue, queueKeyName = "BOOKING_CAPTURE_PAYMENT")`; sends `CreateTransactionRequest(mobile, amount, queue, queueKeyName, extraData + hyperSdkVersion)`.
 - `.../BookingRepository.kt:1074-1092` — `updateTransaction(...)` always sends `amount = 0`, `udfParams(flow = "Booking", pay_via)`.
 - `.../BookingRepository.kt:1094-1100` — `checkPaymentStatus` returns `response.data?.status`.
@@ -185,7 +185,7 @@ SC = `booking-service-java/src/main/java/com/wiom/service/impl/SlotConfirmationH
 - CV:2973-3031 — `saveFullAddress()`: AddressBody incl. `street = landmark` (≤ MAX_LANDMARK_LENGTH) and `landMarkType`; edit mode → `changeAddress` (`PATCH Booking/address/change`) else `saveAddress` (`PUT Booking/address/save`); success → `ADDRESS_CONFIRMED`, `trackBookingConfirmedOnAddressExit()`, session copy, clear safe states, `addressSaved`.
 - NG:1070-1104 + `CustomerApp-KOTLIN/feature/chat/src/main/java/com/wiom/feature/chat/ui/AddressConfirmScreen.kt:86-115` — wrong-address confirm → `saveAddressWithLocation(lat, lng)`.
 - CV:3182-3220 — `saveAddressWithLocation`: lat/lng non-zero → `updateBookingAddressWithLocation` (`PATCH Booking/address/change`, `BookingApiService.kt:130-133` "deprecated older api"); else `changeAddress` (same route).
-- NG:1139 — cancellation reason "wrong address" → `WrongAddressLocationCheck`; NG:1254-1310 and 1315-1360 — location check / at-home screens call `checkServiceabilityForWrongAddress`; on `serviceabilityCheckSuccess` → `SaveAddress(isFromWrongAddress = true, lat, lng)`.
+- NG:1139 — cancellation reason "wrong address" → `WrongAddressLocationCheck`; NG:1254-1310 and 1315-1360 — stage-G1 serviceability check / at-home screens call `checkServiceabilityForWrongAddress`; on `serviceabilityCheckSuccess` → `SaveAddress(isFromWrongAddress = true, lat, lng)`.
 - CV:3150-3172 — `checkServiceabilityForWrongAddress`: `repository.checkServiceability(lat, lng)` (`GET Booking/serviceability`); sets `serviceabilityCheckSuccess = true` on any successful response — the returned `serviceable` boolean is not read here.
 - `CustomerApp-KOTLIN/core/data/src/main/java/com/wiom/core/data/repository/BookingRepository.kt:116-136` — returns `response.serviceable`.
 - CV:2577-2600 — `onLocationReceivedForG2` → `serviceabilityAllocate` (`POST Booking/serviceability/allocate`).

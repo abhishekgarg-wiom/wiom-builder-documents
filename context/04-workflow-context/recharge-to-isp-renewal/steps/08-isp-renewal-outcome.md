@@ -45,7 +45,7 @@ sequenceDiagram
         CAEO->>CAEO: Customer access: CAEO_STATE_BLOCKED_BY_SUPPLY → CAEO_STATE_BLOCKED, obligation dissolved
       end
     end
-    CAEO->>TAS: supply renewal resolved
+    CAEO->>TAS: ISP renewal no longer needed
     TAS->>TAS: ISP renewal task: ACTION_REQUIRED → RESOLVED
     RV->>COMP: ISP renewal confirmed
     COMP->>COMP: ISP renewal payout credit, full rate
@@ -60,7 +60,7 @@ sequenceDiagram
       CLO->>CAEO: connection paused
       CAEO->>CAEO: Customer access → CAEO_STATE_BLOCKED_BY_SUPPLY
       opt customer entitlement left
-        CAEO->>TAS: supply renewal needed, reactive
+        CAEO->>TAS: ISP renewal needed, reactive
         Note over TAS: a new task, or the open one kept
       end
     else a later window stored, or not ACTIVE

@@ -44,3 +44,11 @@ the expansion of "CVS"; which record service is live; "calling code".
 
 **Cross-folder check (2026-10-09):** 0 critical / 3 major / 3 minor for this folder; all fixed (ISS-54; §8 names the
 new folders); not re-tested.
+
+## Sweep, 2026-10-14
+
+Mode `MODES.md#sweep` (run `context/_maintainer/runs/2026-10-14-sweep/`, change table `prompts/change-table.md`,
+K1–K9), skill at `95d534a`, code `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Author commit `258659a`.
+Words and issue format only, plus the duration-unit facts (K5); no test round (no ruling changed a design hazard, state, transition or hand-off; MODES.md
+step 8). Status unchanged.
+Terminology: v0.7

@@ -35,7 +35,7 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 
 | Actor | Interfaces | What they gain or lose |
 |---|---|---|
-| [Customer](01-actions.md#customer) | Customer app (chat and banner, Wi-Fi naming, install-day bill and payment, connect page, rating sheet); chat messages; IVR calls (legacy groups) | Gains internet and a first plan; pays the install-day payment by group; gets install-day money back when an install fails, less on some paths |
+| [Customer](01-actions.md#customer) | Customer app (chat and banner, Wi-Fi naming, install-day bill and payment, connect page, rating sheet); chat messages; IVR calls (groups C to H) | Gains internet and a first plan; pays the install-day payment by group; gets install-day money back when an install fails, less on some paths |
 | [CSP owner](01-actions.md#csp-owner) | CSP app (pushes, among them the FPN for a new booking; home feed, bell inbox, install detail, on-site steps, masked calls) | Gains a connection and the Installation ISP Renewal Payout; loses the booking on a decline, a timeout or a failure. A decline or a reported failure adds a permanent refusal for that connection |
 | [Admin](01-actions.md#admin) (Manager, Manager Plus) | CSP app | None of its own: acts for the owner |
 | [Technician](01-actions.md#technician) | Technician App (home feed of their own tasks, install detail, on-site steps, notifications) | No per-install money record; the app shows fixed per-task copy |
@@ -74,7 +74,7 @@ flowchart LR
   GW -- "commands and steps" --> TAS
   GW -- "home feed and detail, from TAS" --> CSPAPP
   TAS -- "slot proposal, Technician assigned, arrival, identity step, create account, task cancelled, date moved" --> BS
-  BS -- "slot confirmed, fee paid" --> TAS
+  BS -- "slot-confirmed message, fee paid" --> TAS
   BS -- "date calls, legacy" --> IVR
   IVR -- "press 1, 2 or 9" --> BS
   CAPP -- "install-day payment" --> PAY[Legacy payment service]
@@ -95,7 +95,7 @@ flowchart LR
   CL -- "closure, connection deactivated" --> BS
   CL -- "deactivation, retry" --> TAS
   TAS -- "install outcome" --> QO[Quality OS]
-  TAS -- "install verification" --> RA[Recharge automation]
+  TAS -- "install verification requested" --> RA[Recharge automation]
   RA -- "install seed" --> RV[Renewal Validator]
   TAS -- "install seed, when its verification switch is off" --> RV
   RV -- "ISP renewal confirmed, first window" --> COMP[Compensation OS]
@@ -118,7 +118,7 @@ flowchart TD
   J2 -->|decline or window passes| J2
   J2 -->|no CSP findable| J7
   J2 -->|date on the task| J4[4 Technician named and arrival]
-  J2 -.->|no date yet, or legacy group| J3[3 The install date after the request]
+  J2 -.->|no date yet, or groups C to H| J3[3 The install date after the request]
   J3 -.-> J4
   J4 -.->|CSP moves the date, or a breach| J3
   J4 -->|CSP reports it cannot, or the deadline passes| J7
@@ -135,7 +135,7 @@ flowchart TD
   DONE --> NEXT([First plan: recharge-to-isp-renewal; Installation ISP Renewal Payout: earnings; internet problems: service-task-to-resolution])
 ```
 
-Solid lines are the path a live-group booking takes; dashed lines are the date branches, the legacy groups and
+Solid lines are the path a live-group booking takes; dashed lines are the date branches, groups C to H and
 cancels.
 
 ## 5. Problem router
@@ -160,7 +160,7 @@ cancels.
 | A CSP was told Wiom would call the customer, and nobody did; or told its quality would drop | [CSP owner](01-actions.md#csp-owner) | Install task | 7, 2 |
 | The CSP or Technician was not told of a new booking, a cancel, a date or today's installs; bell items cleared or pushed by hand | [CSP owner](01-actions.md#csp-owner); [Technician](01-actions.md#technician); [Wiom staff (team UNKNOWN)](01-actions.md#wiom-staff-team-unknown) | Install task | 2, 4, 7 |
 | An Admin or the owner doing the install themself | [Admin](01-actions.md#admin) | Install task | 4, 5 |
-| A customer's own history: what they were told about the CSP, date and Technician | [Customer](01-actions.md#customer) | Customer booking state, Booking install marker | 4, 3 |
+| A customer's own history: what the booking service told them about the CSP, date and Technician | [Customer](01-actions.md#customer) | Customer booking state, Install marker | 4, 3 |
 | A CSP's own past installs, or a Technician's tasks | [CSP owner](01-actions.md#csp-owner); [Technician](01-actions.md#technician) | Install task, Install task status | 2, 6 |
 | Where a booking's or install's history is | [Wiom CX team](01-actions.md#wiom-cx-team) | Booking status, Install task, Connection, Allocation, Netbox custody | 2, 7 |
 
@@ -170,7 +170,7 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 
 | Entity | Status fields (owning system) | Steps |
 |---|---|---|
-| Booking | [Booking status](02-lifecycles.md#booking) · Booking payment status · Customer booking state · Booking install marker · Booking refund timer (booking service) | 1 to 7 |
+| Booking | [Booking status](02-lifecycles.md#booking) · Booking payment status · Customer booking state · Install marker · Booking refund timer (booking service) | 1 to 7 |
 | Slot confirmation call | [Slot confirmation call](02-lifecycles.md#slot-confirmation-call) (booking service) | 3, 4, 5, 7 |
 | Slot callback request | [Slot callback request](02-lifecycles.md#slot-callback-request) (booking service) | 3, 7 |
 | Connection | [Connection](02-lifecycles.md#connection) (Connection Lifecycle OS) | 1 to 7 |
@@ -224,7 +224,7 @@ other rows name inventory slugs.
 | Direction | Other workflow | What crosses | Record and owner | Step |
 |---|---|---|---|---|
 | In | `booking-fee-to-address` | The connection request after the address: the booking with its group, deposit amount, date (if picked), address, location and ranked CSP list; Customer booking state: AWAITING_CSP_ACTION | Booking (booking service); Connection (Connection Lifecycle OS) | 1 |
-| In | `booking-fee-to-address` | A date the customer picks after the request reaches TAS as slot confirmed | Booking (booking service); Install task (TAS) | 3 |
+| In | `booking-fee-to-address` | A date the customer picks after the request reaches TAS as the slot-confirmed message | Booking (booking service); Install task (TAS) | 3 |
 | Out | `booking-fee-to-address` | Every cancellation after the request (the customer's cancel, the 14-day cap, closures) refunds the booking fee there; this folder refunds the deposit and installation payment | Booking payment status (booking service) | 7 |
 | In | `booking-fee-to-address` | The customer's cancel, the 14-day cap, and the day-5 auto-close after a late booking payment end the connection and the install task, even mid-install | Connection; Install task; Customer booking state (booking service) | 7 |
 | In | `csp-exit-journey`, `platform-initiated-exit` | A CSP-wide deactivation ends the exiting CSP's open installs; the booking service is not told and the booking waits for the 14-day cap | Connection (Connection Lifecycle OS); Install task (TAS) | 7 |

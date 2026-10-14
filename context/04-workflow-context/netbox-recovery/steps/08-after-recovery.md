@@ -166,7 +166,9 @@ Business branches:
 - **Exit:** at CSP exit: S5 Asset Custody OS moves every Netbox with a legal move to RETRIEVAL_PENDING, skipping
   CUSTOMER_RECOVERY_PENDING, LOST and WRITTEN_OFF. On the same move, Payment Settlement OS completes the exit, and
   Asset Custody OS writes off every Netbox then in RETRIEVAL_PENDING. Exit OS's own Netbox gate never passes (the
-  Exit Netbox gate lifecycle), so only the forced closure takes an exit to S6.
+  Exit Netbox gate lifecycle), so only the forced closure takes an exit to S6. Exit OS arms that closure only when an
+  environment sets its offboarding absolute cap, whose `code default` is empty: with no cap, the exit stays at S5.
+  Exit OS reads a bare number for the cap as milliseconds.
 - **Connection end:** Connection Lifecycle OS's deactivation timer is removed in code, and no readable service
   sends the completion that would close a pending deactivation. For a recovered connection, a warehouse return is
   the one readable path that deactivates it; for the custody scan, see Netbox custody: LOST, WRITTEN_OFF → IDLE
@@ -228,4 +230,4 @@ Business branches:
 
 - Who collects a Netbox, who schedules the visit, and which returner type the warehouse logs for a Wiom agent.
   Warehouse data settles it.
-- Whether exits reach CSP exit: S6 other than by forced closure. Exit OS data settles it.
+- How many exits sit at CSP exit: S5 with no way on. Exit OS data settles it.
