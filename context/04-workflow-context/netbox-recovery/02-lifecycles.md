@@ -89,7 +89,7 @@ stateDiagram-v2
 | RETRIEVAL_PENDING, CUSTOMER_RECOVERY_PENDING, IDLE, LOST, WRITTEN_OFF, DEPLOYED, CUSTODIED → RETURNED | Warehouse return: the inventory system's message, through the bridge service | Asset Custody OS | Accepted from every state except RETURNED; flags anomalies, never rejects; an unknown returner type counts as the CSP | Connection: PENDING_DEACTIVATION → DEACTIVATED; from CUSTOMER_RECOVERY_PENDING, a recovery payout to the holder; Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → COMPLETED; the carry-fee spell closes; writes the custody episode's close record (liability disposition lost for a third-party return) | 8 |
 | IDLE, CUSTODIED → DEPLOYED | Install on a new connection | Asset Custody OS | The install's CSP holds the Netbox | Carry fee spell closes | 8 |
 | DEPLOYED → DEPLOYED | The install signal for a Netbox already deployed on another connection (address-to-install) | Asset Custody OS | The install's CSP holds the Netbox. The bind refuses DEPLOYED, so the record takes the new connection and customer but keeps its current-connection link to the first connection | The first connection does not end. A deactivation start on the first connection still sends this Netbox into recovery; one on the second finds no Netbox and starts no pickup task | 1 |
-| IDLE, CUSTODIED, RETRIEVAL_PENDING, CUSTOMER_RECOVERY_PENDING → LOST | Wiom Hub: mark lost | Asset Custody OS | The state is in the mark-lost states (set at deployment, no code default; the test settings file lists IDLE, CUSTODIED and RETRIEVAL_PENDING); a fresh quote | Loss reason Wiom Ops loss; Compensation OS prices Path A; TAS ignores it, so an open pickup task stays open; the carry-fee value is left in place, not closed | 6 |
+| IDLE, CUSTODIED, RETRIEVAL_PENDING, CUSTOMER_RECOVERY_PENDING → LOST | Wiom Hub: mark lost | Asset Custody OS | The state is in the mark-lost states (set at deployment, no code default); a fresh quote | Loss reason Wiom Ops loss; Compensation OS prices Path A; TAS ignores it, so an open pickup task stays open; the carry-fee value is left in place, not closed | 6 |
 | IDLE, CUSTODIED, RETRIEVAL_PENDING, CUSTOMER_RECOVERY_PENDING → LOST | CSP app: mark as lost | Asset Custody OS | The app offers it on IDLE, CUSTODIED and RETRIEVAL_PENDING; the route also accepts CUSTOMER_RECOVERY_PENDING | Loss reason CSP custody loss; Compensation OS prices Path A on the declaring CSP; TAS ignores it, so an open pickup task stays open; carry fee closes; Outstanding Netbox Count falls by one | 6, 8 |
 | RETRIEVAL_PENDING → DAMAGED | Condition classification on Asset Custody OS's classify route | Asset Custody OS | No readable caller; the route's named-permission check passes any token | Compensation OS prices one of three tiers: minor, repairable (capped at the Netbox's remaining value) or non-repairable (the ₹200 non-recovery value, code default). Payment Settlement OS collects it from the wallet, then future payouts, then the Security Deposit | none |
 | LOST → RECOVERY_HOLD | Late recovery | Asset Custody OS | Nothing calls it | — | none |
@@ -335,7 +335,7 @@ stateDiagram-v2
 |---|---|---|---|---|---|
 | (new) → OPEN | The customer backend raises a pickup (return request, lapse check, legacy pickup-created message) | legacy tickets service | One OPEN record per NAS ID under 50 days old; a newer request closes the older one with resolution retained first | — | 1 |
 | OPEN → CLOSED | Resolution picked: the legacy task side, or the Wiom CX team in Kapture | legacy tickets service | A pickup record goes through RESOLVED in the same update | The customer backend frees the Netbox in the Netbox remote service, revokes autopay, marks the whole account removed (Customer status: PAID, DUE_ON, OVERDUE, OVERDUE_INTEREST, INTERNET_STOPPED, DISCONNECTED → REMOVED), schedules archival 30 minutes later, and releases the refund (Customer security deposit order: CREATED → PROCESSING or ROUTER_PICKED_BUT_NO_UPI) | 7 |
-| OPEN → CLOSED | Resolution retained: a recharge on this NAS ID, a customer cancel on a running plan (it reuses the recharge close), a newer request, or the Wiom CX team in Kapture | legacy tickets service | A recharge closes only the recharged connection's records | Nothing is released | 1, 5, 7 |
+| OPEN → CLOSED | Resolution retained: a recharge on this NAS ID, a customer cancel on a running plan (it reuses the legacy record close on recharge), a newer request, or the Wiom CX team in Kapture | legacy tickets service | A recharge closes only the recharged connection's records | Nothing is released | 1, 5, 7 |
 | OPEN → CLOSED | A close-all message for a connection (sender UNKNOWN), or the legacy tickets service's admin bulk close, resolution picked | legacy tickets service | Both write picked without the report to the customer backend (the bulk close passes "do not notify") | Nothing is released | 5, 7 |
 | CLOSED → OPEN | Wiom CX team reopens in Kapture | legacy tickets service | — | No other record moves | 5 |
 
@@ -417,14 +417,14 @@ A CSP's exit, in stages. The code names them only in comments.
 stateDiagram-v2
   S3 --> S4 : restriction timer or stage move
   S4 --> S5 : execution timer or stage move
-  S5 --> S6 : completion gate or offboarding timer
+  S5 --> S6 : completion gate or absolute cap
 ```
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | S3 → S4 | Exit OS's restriction timer, or a Wiom Ops stage move | Exit OS | — | Payment Settlement OS settles the wallet: pays out its balance; collection runs then skip the CSP | 6 |
 | S4 → S5 | Exit OS's execution timer, or a Wiom Ops stage move | Exit OS | — | Netbox custody: IDLE, CUSTODIED → RETRIEVAL_PENDING and DEPLOYED → RETRIEVAL_PENDING (exit retrieval); Exit Netbox gate: (new) → PENDING; Payment Settlement OS releases the Security Deposit balance without netting open dues, closes the wallet and sends *exit completed* (Netbox custody: RETRIEVAL_PENDING → WRITTEN_OFF) | 6, 8 |
-| S5 → S6 | The completion gate (Exit Netbox gate past PENDING and settlement complete), or the offboarding timer forcing closure | Exit OS | The gate cannot pass today (see Exit Netbox gate), so only the forced closure ends an exit | — | 8 |
+| S5 → S6 | The completion gate (Exit Netbox gate past PENDING and settlement complete; a Wiom Ops stage move checks the same gate), or the offboarding absolute cap forcing closure | Exit OS | The gate cannot pass today (see Exit Netbox gate), so only the forced closure ends an exit. Exit OS arms it only when an environment sets the cap; its `code default` is empty, so with no cap the exit stays at S5. Exit OS reads a bare number for the cap as milliseconds | — | 8 |
 
 ### Exit Netbox gate · Exit OS
 

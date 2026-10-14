@@ -190,7 +190,7 @@ Business branches:
 | Recovery payout amount | set at deployment, no code default (only the local-run settings file sets ₹50) | Engineering | Payout, and the reward line the CSP sees |
 | Payout cut-off | 30 days, code default | Engineering | A late confirmation on routes carrying the start time pays ₹0 |
 | Path B charge | ₹200, code default | Engineering | Amount charged |
-| Path B amount shown | ₹200, an Asset Custody OS deploy setting with no code default, held apart from the charge | Engineering | Amount the warning shows the CSP |
+| Path B amount shown | The non-recovery value, an Asset Custody OS deploy setting with no code default, held apart from the ₹200 charge | Engineering | Amount the warning shows the CSP |
 | Path A rates and full costs | set at deployment, no code default | Engineering | Path A amount |
 | Path A floor | ₹300, code default | Engineering | Lowest Path A amount |
 | Cool-offs and collection dates | set at deployment, no code default | Engineering | When dues collect |
@@ -198,7 +198,7 @@ Business branches:
 | CSP go-live date | per CSP, set by direct database update | Wiom Ops team | Whether dues get a date or are NOT_COLLECTABLE |
 | Collection-run and loss-sweep schedulers | each service's scheduler flag, on by code default: Payment Settlement OS schedules its collection run at start-up, and Asset Custody OS arms a loss timer per Netbox that runs the global loss sweep. The CSP gateway also routes the loss sweep for an outside caller, as it does the hand-back sweep | Engineering | Whether dues collect and timed Path B starts |
 | Tax register flags | two remote flags, off by code default | Wiom Ops team, after the Wiom Finance team confirms | A tax entry per credit |
-| States Wiom Ops can mark lost | set at deployment, no code default (the test settings file leaves out CUSTOMER_RECOVERY_PENDING) | Engineering | Whether Wiom Ops can mark a Netbox in CUSTOMER_RECOVERY_PENDING lost at the Path A price, leaving its pickup task open ([step 2](02-pickup-assignment.md)) |
+| States Wiom Ops can mark lost | set at deployment, no code default | Engineering | Whether Wiom Ops can mark a Netbox in CUSTOMER_RECOVERY_PENDING lost at the Path A price, leaving its pickup task open ([step 2](02-pickup-assignment.md)) |
 
 ## 5. Upstream, downstream and interfaces
 

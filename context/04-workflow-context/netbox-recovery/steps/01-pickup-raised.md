@@ -6,13 +6,13 @@ Workflow step 1 of 8 · Status: DRAFT · As of: 2026-10-07
 
 - **Entry:** Connection: ACTIVE or Connection: PAUSED, with Netbox custody: DEPLOYED on that connection.
 - **Four doors in:** a return request from the customer app (the Manage page or a chat link); the day-15 lapse
-  check; the legacy pickup-created message; a CSP exit. The day-25 lapse check also raises a pickup, but only from
-  day-25 lapse check events queued before the day-15 lapse check replaced it: no code schedules the day-20 lapse
+  check; the legacy pickup-created message; a CSP exit. The day-25 lapse event also raises a pickup, but only from
+  day-25 lapse events queued before the day-15 lapse check replaced it: no code schedules the day-20 lapse
   event that starts its chain.
 - **Exit:** Connection: PENDING_DEACTIVATION and Netbox custody: CUSTOMER_RECOVERY_PENDING; Asset Custody OS emits
   *Netbox entered recovery* to TAS. Step 2 follows.
 - **Records written, by door:** a return request writes Legacy pickup record: (new) → OPEN and Customer security
-  deposit order: (new) → CREATED. The day-15 and day-25 lapse checks write both when the customer has a deposit or
+  deposit order: (new) → CREATED. The day-15 lapse check and the day-25 lapse event write both when the customer has a deposit or
   is migrated, else only the legacy record. The legacy message writes only the legacy record. A CSP exit writes
   neither.
 - **Not doors:** a booking cancel after a CSP accepted, and install retry exhaustion, move a never-installed
@@ -20,7 +20,7 @@ Workflow step 1 of 8 · Status: DRAFT · As of: 2026-10-07
   Netbox in the Netbox remote service; it starts no recovery. At CSP exit: S5, Asset Custody OS sends an exiting CSP's held
   Netboxes to Netbox custody: RETRIEVAL_PENDING with no pickup task: see [step 8](08-after-recovery.md).
 - **Who owns the truth here:** Connection Lifecycle OS (connection state, stored reason, the connection's CSP);
-  Asset Custody OS (custody state, recovery start, the ₹200 non-recovery value); the customer profile service
+  Asset Custody OS (custody state, recovery start, the non-recovery value); the customer profile service
   (the order, self-drop choice, late-fee clock); the legacy tickets service (the legacy pickup record, which drives what the
   customer sees); the customer backend (the day-15 lapse check).
 
@@ -76,7 +76,7 @@ sequenceDiagram
   participant CLO as Connection Lifecycle OS
   participant ACO as Asset Custody OS
   CB->>CB: at each recharge, arms the day-15 lapse check for plan expiry plus 15 days
-  CB->>CB: monthly recharge with autopay on the version-two offering only, the day-7 and day-11 reminders re-arm it
+  CB->>CB: monthly recharge with autopay on the version-two offering only, the day-7 and day-11 lapse events re-arm it
   CB->>CB: the day-15 lapse check fires and reads the customer status
   alt status reads paid
     CB->>CB: does nothing
@@ -112,7 +112,7 @@ Actions (return request):
    request keyed by customer.
 5. Connection Lifecycle OS makes Connection: ACTIVE, PAUSED → PENDING_DEACTIVATION and stores the reason customer
    request with the connection's CSP.
-6. Asset Custody OS makes Netbox custody: DEPLOYED → CUSTOMER_RECOVERY_PENDING, stamps the ₹200 value, asks for a
+6. Asset Custody OS makes Netbox custody: DEPLOYED → CUSTOMER_RECOVERY_PENDING, stamps the non-recovery value, asks for a
    loss timer and emits *Netbox entered recovery*. Step 2 follows.
 
 Business branches:
@@ -125,9 +125,9 @@ Business branches:
   With a deposit and no open order, the customer profile service's raise already sends the legacy record and the
   deactivation; the day-15 lapse check then sends both again, and the legacy window and Connection Lifecycle OS
   refuse the repeat.
-- **Day-25 lapse check with a hold date:** the day-25 lapse check re-arms itself to a later hold date instead of
+- **Day-25 lapse event with a hold date:** the day-25 lapse event re-arms itself to a later hold date instead of
   raising the pickup.
-- **No deposit, not migrated:** the day-15 and day-25 lapse checks raise the pickup with no order.
+- **No deposit, not migrated:** the day-15 lapse check and the day-25 lapse event raise the pickup with no order.
 - **Legacy pickup-created message:** the customer backend raises the pickup with no order.
 - **CSP exit:** Exit OS sends one CSP-wide deactivation. Every pickup goes to the exiting CSP, under an exit
   reason that the rescue in [step 5](05-pickup-called-off.md) refuses. No customer-side service hears of it.
@@ -149,11 +149,11 @@ Business branches:
   is the holder, so the deposit at stake is its own.
 - **Day-15 lapse check timing:** each recharge arms the day-15 lapse check at the plan-expiry date plus 15 days
   (Coordinated Universal Time). Only a monthly recharge with autopay active on the version-two offering also arms
-  the day-7 reminder (about expiry plus 7 days); the day-7 reminder arms the day-11 reminder four days later, and
-  the day-11 reminder re-arms the day-15 lapse check four days after that. Every other customer keeps the day-15
+  the day-7 lapse event (about expiry plus 7 days); the day-7 lapse event arms the day-11 lapse event four days later, and
+  the day-11 lapse event re-arms the day-15 lapse check four days after that. Every other customer keeps the day-15
   lapse check armed at recharge. The customer backend keeps one day-15 lapse check per customer; a later arm
-  replaces the earlier one. The day-15 lapse check ignores a hold date; the day-25 lapse check honours it.
-- **The order:** the return request builds its own. The day-15 and day-25 lapse checks ask for one only when the
+  replaces the earlier one. The day-15 lapse check ignores a hold date; the day-25 lapse event honours it.
+- **The order:** the return request builds its own. The day-15 lapse check and the day-25 lapse event ask for one only when the
   customer has a deposit or is migrated, always as home pickup with no UPI ID. The customer profile service
   refuses a blank name, takes the pickup charge from the deposit config, drops it on self-drop, and starts the
   late-fee clock when it creates the order. Amounts: [step 7](07-customer-refund.md).
@@ -163,7 +163,7 @@ Business branches:
   (new) → OPEN in [02-lifecycles.md](../02-lifecycles.md#legacy-pickup-record).
 - **Pause:** Connection Lifecycle OS no longer ends a paused connection on a timer (removed in code). It ends only
   on a recharge or a deactivation request.
-- **Money:** none moves here. Asset Custody OS stamps the ₹200 non-recovery value on the Netbox (a deploy setting with no code
+- **Money:** none moves here. Asset Custody OS stamps the non-recovery value on the Netbox (a deploy setting with no code
   default, set apart from Compensation OS's ₹200 charge); TAS
   shows it in [step 2](02-pickup-assignment.md) and [step 6](06-csp-money.md) decides any charge.
 
@@ -173,7 +173,7 @@ Business branches:
 |---|---|---|---|
 | Day-15 lapse check offset | Plan expiry plus 15 days (code default) | Customer backend release | When a lapse becomes a pickup |
 | Grace period shown | Per plan, else 15 days (code default); a second default of 21 is declared and read nowhere; no zone input | Plan data; customer backend release | What the customer is told; not when the pickup starts, which the day-15 lapse check fixes |
-| Day-7 and day-11 reminder gaps | 4 days each, monthly autopay version-two customers only (code default) | Customer backend release | When the day-15 lapse check fires after an unpaid lapse |
+| Day-7 and day-11 lapse event gaps | 4 days each, monthly autopay version-two customers only (code default) | Customer backend release | When the day-15 lapse check fires after an unpaid lapse |
 | Reason stored for customer-keyed starts | Always customer request (code default) | Release of both the customer backend and Connection Lifecycle OS | Whether the rescue in step 5 accepts a lapse pickup |
 | Order on a lapse | Only with a deposit or migrated status (code default) | Customer backend release | Which lapse pickups get a refund order |
 | Non-recovery value | Set at deployment, no code default; Compensation OS's ₹200 Path B charge is a separate code default | Asset Custody OS deploy setting | Amount shown on the task; the Path B charge (step 6) |
@@ -189,7 +189,7 @@ Business branches:
 - **Why it exists:** Wiom owns the Netbox, and the customer security deposit refund waits on its return
   (`inferred`).
 - **Depends on it:** step 2 (the task, its CSP, Netbox and recovery start); step 5 (stored reason, legacy record);
-  step 6 (₹200 value, loss timer); step 7 (order, pickup charge, late-fee clock); step 8 (Connection:
+  step 6 (non-recovery value, loss timer); step 7 (order, pickup charge, late-fee clock); step 8 (Connection:
   PENDING_DEACTIVATION until a warehouse return).
 - **Workflows touched:** recharge and lapse (recharge-to-isp-renewal); CSP exit (`csp-exit-journey`,
   `platform-initiated-exit`); Netbox swap (service-task-to-resolution); the booking cancel (booking-fee-to-address) and
@@ -205,7 +205,7 @@ Business branches:
 
 ## 6. Design hazards
 
-- ISS-NBREC-30 · the day-15 and day-25 lapse checks rewrite an open self-drop order to home pickup and re-add the
+- ISS-NBREC-30 · the day-15 lapse check and the day-25 lapse event rewrite an open self-drop order to home pickup and re-add the
   pickup charge, untold · must not let a lapse-timed step overwrite the customer's choice or an amount already
   sent, or read the order's amount as the payout.
 - ISS-NBREC-81 · Connection Lifecycle OS stores every customer-backend start, the day-15 lapse check included, as a
@@ -225,11 +225,11 @@ Business branches:
 ## 7. Unknowns
 
 - Who sends the legacy pickup-created message, and do records the Wiom CX team makes in Kapture reach it? Settles
-  whether a door exists outside the customer's control. (Legacy tickets service and Kapture configuration.)
+  whether a door exists outside the customer's control. (Legacy tickets service code and Kapture records.)
 - Does a return request cut service before plan expiry? Changes what a return costs the customer. (Session data.)
 - Does Connection Lifecycle OS accept Exit OS's CSP-wide deactivation? Code suggests yes: it ignores the extra
   fields Exit OS sends. (Event history.)
-- Do day-25 lapse check events still sit queued? Changes whether the hold-date branch matters. (Customer backend
+- Do day-25 lapse events still sit queued? Changes whether the hold-date branch matters. (Customer backend
   schedule table.)
 - Does any plan set a grace period other than 15 days, and which zones should differ? The grace period is a
   configurable parameter that may differ by zone (owner, 2026-10-14), but the code reads it per plan only and ends

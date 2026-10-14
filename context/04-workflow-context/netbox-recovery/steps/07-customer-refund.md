@@ -7,7 +7,7 @@ Workflow step 7 of 8 · Status: DRAFT · As of: 2026-10-07
 This workflow step pays the customer security deposit back to a UPI ID after the legacy pickup record closes with
 resolution picked. The CSP's payout and charges move separately: see [step 6](06-csp-money.md).
 
-- **Entry:** Customer security deposit order: CREATED. An app return request or a day-15 or day-25 lapse check
+- **Entry:** Customer security deposit order: CREATED. An app return request, the day-15 lapse check or a day-25 lapse event
   opens it ([step 1](01-pickup-raised.md)). A pickup started by a CSP exit opens no order, so that customer has
   nothing to refund through.
 - **Exits:** Customer security deposit order: SUCCESSFUL, FAILED, ROUTER_PICKED_BUT_NO_UPI or PROCESSING; or
@@ -37,7 +37,7 @@ sequenceDiagram
     APP->>CPS: return request with UPI ID and choice
     CPS->>CB: raise the pickup (step 1)
     CPS->>CPS: Customer security deposit order: (new) → CREATED, deposit less pickup charge, late fee usually 0
-  else Lapse at a day-15 or day-25 lapse check
+  else Lapse at the day-15 lapse check or a day-25 lapse event
     CB->>CPS: return request, no UPI ID, self-drop off
     CPS->>CPS: Customer security deposit order: (new) → CREATED, with the pickup charge
     CPS-->>C: message quoting the refund
@@ -218,7 +218,7 @@ Business branches:
 - ISS-NBREC-143 · No deposit config identifier means no deductions at all · must not assume every order has a
   deduction config.
 - ISS-NBREC-252 · Step-up events are stored under a truncated account identifier and likely never land · must not
-  price on stepped-up fees until prod logs show them processed.
+  price on stepped-up fees until logs show them processed.
 - ISS-NBREC-250 · Neither refund service checks the caller, so any caller can redirect a refund, raise or cancel
   any customer's pickup, or waive a fee unrecorded · must not trust a request's account or UPI ID, or add refund,
   UPI ID, return or close actions without a customer-bound caller check.
@@ -231,8 +231,9 @@ Business branches:
   settle it.
 - Who sends the legacy task-side "recovered" message and the close-all message, and how often does the Wiom CX team
   close with resolution picked in Kapture? Legacy tickets service and Kapture data settle it.
-- Live deposit, pickup charge and tiers; how many refunds fall at ₹0 or below, or above ₹500? Polygon service
-  config and order data settle it.
-- Do step-up events land in prod? Customer backend logs settle it.
-- Can an archived customer still add a UPI ID to an order in ROUTER_PICKED_BUT_NO_UPI? Prod behaviour settles it.
+- How many refunds fall at ₹0 or below, or above ₹500? Order data settles it.
+- Do step-up events land? The caller that fires stored events is outside the code read; customer backend logs
+  settle it.
+- Can an archived customer still add a UPI ID to an order in ROUTER_PICKED_BUT_NO_UPI? A test of the archived
+  account against both refund services settles it.
 - How many orders sit in PROCESSING, FAILED or ROUTER_PICKED_BUT_NO_UPI? Order data settles it.
