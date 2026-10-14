@@ -96,7 +96,7 @@ register, then `02-lifecycles.md`, then the terminology file (identifiers may ap
 workflow steps (each with its sequence diagram), then the core (with its systems map,
 journey and router). While files are still missing, run `bash /Users/dmw/Claude/wiom-builder-documents-revise/skills/product/workflow-context/scripts/lint-folder.sh --partial /Users/dmw/Claude/wiom-builder-documents-revise/context/04-workflow-context/service-task-to-resolution`;
 at the end run it without `--partial` and fix until it reports 0 errors. Then run the lint with
-`--review --since 47864edec075cb8639d6f92d4eb3cd9db9255f85` once at the end and fix review lines in text you wrote.
+`--review --since 57da65b492ce2d4be34940c53a4795fcaaade89f` once at the end and fix review lines in text you wrote.
 
 ## Write scope
 You may create or edit ONLY these, inside `/Users/dmw/Claude/wiom-builder-documents-revise/context/04-workflow-context/service-task-to-resolution`: `00-core.md`, `01-actions.md`, `02-lifecycles.md`,
