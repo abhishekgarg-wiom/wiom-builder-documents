@@ -19,6 +19,12 @@ to apply.
 | Reviewer: coherence, cost, clarity (Opus) | done (C1–C29) | `review-coherence.md` |
 | Reviewer: lessons to changes (Opus) | done (P1–P15) | `review-lessons.md` |
 | Synthesis | done | `PROPOSAL.md` |
+| Owner decisions | done: A–D approved; D1 revise, D2 2026-10-08, D3 terminology file; D4–D9 as recommended | `APPLY.md` |
+| Part 1 SKILL structure (Opus) | running | SKILL.md, MODES.md, HISTORY.md, prompts/PLACEHOLDERS.md |
+| Part 2 scripts (Opus) | running | lint-folder.sh, interfaces.py, lint-terms.py, duration-bindings.py |
+| Part 3 rules and prompts (Opus) | running | TEMPLATE, WRITING-RULES, RUBRIC, TERMINOLOGY-TEMPLATE, prompts, guide |
+| Part 4 rulings ledger (Sonnet) | running | context/_maintainer/RULINGS.md |
+| Consistency review | pending | |
 
 ## Next action
-Owner decides D1–D9 and which bundles (A–D) to apply in `PROPOSAL.md`.
+Wait for parts 1–4; scope-check (each part only its files); commit per part; one fresh consistency reviewer over the whole skill; fix; lint all five folders and record the new error counts for the follow-up sweep; open the PR.
