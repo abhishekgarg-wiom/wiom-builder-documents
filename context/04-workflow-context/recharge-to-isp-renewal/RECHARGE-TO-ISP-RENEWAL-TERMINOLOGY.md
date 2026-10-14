@@ -1,6 +1,6 @@
 # Recharge to ISP Renewal: terminology
 
-Status: DRAFT · As of: 2026-10-13 · Read with `../USING-WORKFLOW-CONTEXT.md`
+Status: DRAFT · As of: 2026-10-14 · Read with `../USING-WORKFLOW-CONTEXT.md`
 
 The words this workflow uses that the global terminology files don't define. Business and platform words:
 `../../00-global-context/Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md`; they win on any
@@ -16,11 +16,12 @@ canonical words.
 
 | Plain name | Meaning | Identifier |
 |---|---|---|
-| I, I1, I3 | Booking groups whose first plan is the free 14-day plan when the booking carries none (the booking service's "free plan days" groups); those days are the Acquisition Offer, given as extra internet days (owner ruling, 2026-10-14). The booking folders say what else each does | `I`, `I1`, `I3` |
+| I, I1, I3 | Booking groups whose first plan is the free 14-day plan when the booking carries none (the booking service's "free plan days" groups); those days are the Acquisition Offer, given as extra internet days (owner ruling, 2026-10-14). What else each does: see `booking-fee-to-address` terminology | `I`, `I1`, `I3` |
 | E | An older booking group whose first plan is the 2-day plan when the booking carries none | `E` |
-| J2 | An older group (July to August 2026 bookings); the one zero-deposit group whose booking payment is not all booking fee. The booking folders define it | `J2` |
-| J4N, J4R, J5N, J5R | The pay-at-install booking groups: the customer picks and pays the first plan during the install (address-to-install). The booking folders define them | `J4N`, `J4R`, `J5N`, `J5R` |
-| zero-deposit booking groups | Booking groups with no customer security deposit. By owner ruling (2026-10-09), in all of them but J2 the whole booking payment is the booking fee and the first plan is separate | — |
+| J2 | An older group (July to August 2026 bookings), folded into J3; as in J3, its booking payment is the first plan's price, booking fee 0 (owner rulings OQ-R3, OQ-R4). See `booking-fee-to-address` terminology; `address-to-install` says how its install runs | `J2` |
+| J3 | The live group whose booking payment is the price of the first plan the customer picks, booking fee 0, with no deposit. See `booking-fee-to-address` terminology; `address-to-install` says how its install runs | `J3` |
+| J4N, J4R, J5N, J5R | The pay-at-install booking groups: the customer picks and pays the first plan during the install (address-to-install). See `booking-fee-to-address` terminology | `J4N`, `J4R`, `J5N`, `J5R` |
+| zero-deposit booking groups | Booking groups with no customer security deposit. In J2 and J3 the booking payment is the first plan's price, booking fee 0 (owner ruling OQ-R4, 2026-10-10); in the others the whole booking payment is the booking fee and the first plan is separate (owner ruling, 2026-10-09). See `booking-fee-to-address` terminology | — |
 | plan slice | The customer backend splits a plan into slices of up to 28 days, one plan row each | `NORMAL_PLAN_DAYS_COUNT` |
 | queued plan | A recharge before expiry starts at the current plan end; after expiry it starts now | — |
 | timeline event | A scheduled message or check per customer account, fired by an outside executor through an internal route | `/internal/events/scheduled/execute` |
@@ -43,7 +44,7 @@ canonical words.
 | archival | Archives the customer after the Netbox comes back | `CUSTOMER_ARCHIVAL` |
 | ISP coverage flag | The customer backend's own guess that the CSP's ISP plan needs renewing, 30 days at a time | `rechargeISP`, `expiryForInernetFromISP`, `ISP_DAYS_COUNT` |
 | grace period days | The grace period's length in the customer backend: days after plan end before it expects a pickup (15, the value set today; the netbox-recovery folder's issue on the configurable grace period) | `ROUTER_PICKUP_DAYS_AFTER_EXPIRY` |
-| access cut-off delay setting | Customer Access Entitlement OS's access cut-off delay: its wait after the customer entitlement end before blocking (meant as a day; its code default, a bare number, is read as milliseconds: about 86 seconds) | `GRACE_WINDOW` |
+| access cut-off delay setting | The setting behind Customer Access Entitlement OS's access cut-off delay (Operational Terminology §5.2). Meant as a day; its `code default` is 86400 with no unit, which the code reads as 86,400 milliseconds, 86 seconds | `GRACE_WINDOW` |
 | window approaching lead | How long before the ISP renewal window end the Renewal Validator warns | `RV_RECHARGE_PROACTIVE_WINDOW` |
 | default window length | The Renewal Validator's window when none is sent: a 30-day period, and an end 29 days after the start | `RV_RECHARGE_WINDOW_DAYS`, `RV_DEFAULT_WINDOW_END_DAYS` |
 | claim window | TAS's window for a new ISP renewal, fixed when the task is made (offsets in `02-lifecycles.md`, Measures and clocks) | `ES_RECHARGE_OBLIGATION_WINDOW_START_OFFSET_DAYS`, `ES_RECHARGE_OBLIGATION_WINDOW_END_OFFSET_DAYS` |
@@ -52,7 +53,7 @@ canonical words.
 | base payout rate | What Compensation OS credits per ISP renewal confirmed, when the event carries no rate | `BASE_PAYOUT_RATE_PAISE` |
 | install plan codes | The first window's plan: standard (30 days), 90-day and 120-day pilot plans, with their payout rates | `STANDARD`, `BOOST_90`, `BOOST_120` |
 | proof card amount and first window | Amount shown on the install card: the dominance plan's rate from the Renewal Validator, else ₹300 (the dominance setting is never read); first window activation plus 89 or 29 days | `VERIFICATION_PAYOUT_BAU_FLAGGED`, `VERIFICATION_PAYOUT_DOMINANCE` (unread), `VERIFICATION_PLAN_VALIDITY_DAYS` |
-| install verification switch | TAS's switch between asking for Installation ISP renewal proof and seeding the Renewal Validator directly | `ES_INSTALL_VERIFICATION_ENABLED` |
+| install verification switch | See `address-to-install` terminology | `ES_INSTALL_VERIFICATION_ENABLED` |
 | verify all opted-out CSPs | Also asks proof from CSPs off the verification list | `VERIFICATION_VERIFY_ALL_OPT_OUT` |
 | automatic approval | Accepts a top-confidence photo reading for listed CSPs | `VERIFICATION_AUTONOMOUS_ENABLED`, `VERIFICATION_AUTONOMOUS_CSP_IDS` |
 | verification timeout | The removed 48-hour release; its deadline field is always empty | `VERIFICATION_TIMEOUT_HOURS`, `verification_window_end` |
@@ -61,7 +62,7 @@ canonical words.
 | payment check | The customer app's check of a payment's status with the legacy payment service, every 5 seconds | `checkPaymentStatus` |
 | window sweeps | The Renewal Validator's runs that send window approaching and window expired | `trigger-approaching-sweep`, `trigger-expired-sweep` |
 | expiry poll | Customer Recharge Validator's run that sends customer entitlement expired | `trigger-expiry-poll` |
-| TAS scheduler | The timer service TAS needs for badges; off by code default | `AWS_SCHEDULER_ENABLED` |
+| TAS scheduler | TAS's own flag for the timer service its badges need; off by `code default`. A different thing from Support Resolution OS's flag of the same name, on by `code default` (`service-task-to-resolution` terminology) | `AWS_SCHEDULER_ENABLED` |
 | batch banner threshold | Pending ISP renewal tasks at which the home feed shows a banner | `banner_batch_threshold` |
 | rescue gate | Connection Lifecycle OS's checks before a rescue (netbox-recovery) | — |
 
@@ -77,10 +78,11 @@ canonical words.
 | legacy first-recharge release | Customer backend | Asks the legacy incentive service to pay the CSP on a first plan of 30 days or less | `CALCULATE_AND_RELEASE_COMMISSION` |
 | ISP integration commit | Customer backend | Removed in code | `COMMIT_RECHARGE` |
 | legacy record close on recharge | Customer backend | Asks the legacy tickets service to close open cash-collection and pickup records, pickups as retained | `CUSTOMER_RECHARGED_V2` |
-| first plan request | Booking service | Asks the customer backend to activate the first plan at install | `BOOKING_CREATE_ACCOUNT`, `BOOKING_CREATE_PLAN`, `ActivateInternet` |
+| create account, create plan | TAS, then booking service | See `address-to-install` terminology | `BOOKING_CREATE_ACCOUNT`, `BOOKING_CREATE_PLAN`, `ActivateInternet` |
 | first-plan days message | Booking service | Tells the new customer the first plan's days: the Acquisition Offer's extra internet days for I, I1 and I3; with no group, extra internet days announced only after install (not committed at booking in the code read, so not the Acquisition Offer); first-recharge days for the other groups | `FREE_PLAN_DAYS`, `FIRST_RECHARGE_DAYS` |
 | reward plan | Customer offer service | Asks the customer backend for a free plan | `ActivateRewardPlan` |
-| lapse deactivation request | Customer backend | Sent at the day-15 lapse check, labelled a customer request from the customer app | `CUSTOMER_DEACTIVATION_REQUEST`, `USER_DEACTIVATION_REQUEST`, `CUSTOMER_APP` |
+| lapse deactivation request | Customer backend | Sent at the day-15 lapse check, with the reason customer request and the source customer app | `CUSTOMER_DEACTIVATION_REQUEST` |
+| customer request | Customer backend; stored by Connection Lifecycle OS | The deactivation reason and source every lapse carries. See `netbox-recovery` terminology | `USER_DEACTIVATION_REQUEST`, `CUSTOMER_APP` |
 | recharge confirmed | Customer Recharge Validator | A customer recharge on the CSP platform | `CUSTOMER_RECHARGE_CONFIRMED` |
 | customer entitlement expired | Customer Recharge Validator | Sent by the expiry poll | `CUSTOMER_RECHARGE_EXPIRED` |
 | payment reversed | Customer Recharge Validator | No caller | `CUSTOMER_PAYMENT_REVERSED` |
@@ -88,25 +90,25 @@ canonical words.
 | rescue intent | Customer Access Entitlement OS | Asks Connection Lifecycle OS to rescue a connection pending deactivation | `CAEO_RESCUE_INTENT` |
 | block-access and enable-access signals | Customer Access Entitlement OS | Sent; nothing subscribes | `CAEO_TRIGGER_BLOCK_ACCESS`, `CAEO_TRIGGER_ENABLE_ACCESS` |
 | access changed | Customer Access Entitlement OS | Read by the visibility and support services | `CAEO_ACCESS_STATE_CHANGED` |
-| supply renewal needed, supply renewal resolved | Customer Access Entitlement OS | Open and close the CSP's ISP renewal task | `SUPPLY_RECHARGE_NEEDED`, `SUPPLY_RECHARGE_RESOLVED` |
+| ISP renewal needed, ISP renewal no longer needed | Customer Access Entitlement OS | Open the CSP's ISP renewal task when a supply obligation opens; close it when Customer Access Entitlement OS resolves or dissolves the obligation | `SUPPLY_RECHARGE_NEEDED`, `SUPPLY_RECHARGE_RESOLVED` |
 | bulk obligation route | Any caller | Forces records to blocked by supply | `/internal/obligations/bulk-create` |
 | ISP renewal window approaching | Renewal Validator | 48 hours before the window end | `RECHARGE_WINDOW_APPROACHING` |
-| ISP renewal window expired | Renewal Validator | At the window end; also the stored pause reason | `RECHARGE_EXPIRED` |
+| ISP renewal window expired | Renewal Validator | At the window end; also the stored pause reason. A different thing from the service task subtype of the same name, a customer's expired recharge (`service-task-to-resolution` terminology) | `RECHARGE_EXPIRED` |
 | ISP renewal confirmed | Renewal Validator (also forged by TAS's older release route) | An ISP renewal accepted for a connection | `RECHARGE_CONFIRMED` |
 | install seed requested | Recharge automation | Asks the Renewal Validator to open the first window | `INSTALLATION_SEED_REQUESTED`, `/recharge/installation-seed` |
-| install verification requested | TAS | Sent at the install's task completion handshake (happy code) | `ES_INSTALL_VERIFICATION_REQUESTED` |
+| install verification requested | TAS | Sent at the install's task completion handshake (happy code). See `address-to-install` terminology | `ES_INSTALL_VERIFICATION_REQUESTED` |
 | verification status update | Recharge automation | Tells TAS the proof state for the install card | `VERIFICATION_STATUS_UPDATE` |
 | connection activated (first, resume, ISP renewal) | Connection Lifecycle OS | Carries its source | `CL_CONNECTION_ACTIVATED`, `INITIAL`, `RESUME`, `RENEWAL` |
 | connection paused | Connection Lifecycle OS | After an ISP renewal window expired | `CL_CONNECTION_PAUSED` |
-| rescued | Connection Lifecycle OS | A pending deactivation reversed | `CL_CONNECTION_RESCUED` |
-| deactivation started, connection deactivated | Connection Lifecycle OS | — | `CL_DEACTIVATION_INITIATED`, `CL_CONNECTION_DEACTIVATED` |
+| rescue | Connection Lifecycle OS | A pending deactivation reversed. See `netbox-recovery` terminology | `CL_CONNECTION_RESCUED` |
+| deactivation started, connection deactivated | Connection Lifecycle OS | Sent when Connection Lifecycle OS starts a deactivation and when it completes one (`service-task-to-resolution` links here) | `CL_DEACTIVATION_INITIATED`, `CL_CONNECTION_DEACTIVATED` |
 | ISP renewal task created, resolved, cancelled | TAS | — | `ES_RECHARGE_CANDIDATE_CREATED`, `ES_RECHARGE_CANDIDATE_RESOLVED`, `ES_RECHARGE_CANDIDATE_CANCELLED` |
 | inactivity flag | TAS | Never fires | `ES_RECHARGE_CSP_INACTIVITY_FLAGGED` |
-| payout credit issued | Compensation OS | One per base payout credit | `COMP_CONNECTION_CREDIT_ISSUED`, `CONNECTION_ENTITLEMENT` |
+| payout credit issued | Compensation OS | One per base payout credit; for the install's credit, see `address-to-install` terminology | `COMP_CONNECTION_CREDIT_ISSUED`, `CONNECTION_ENTITLEMENT` |
 | manual claim | CSP or Admin | Mark connections renewed, see the amount, claim; sent to the Renewal Validator in a batch | `/v2/es-recharge/csp/{cspId}/candidates`, `commission/calculate`, the Renewal Validator's batch confirm route |
 | older release route | Any caller | TAS's release that confirms straight to Connection Lifecycle OS and Compensation OS | `/es-recharge/csp/{cspId}/commission/release` |
 | automation run | CSP or Admin | TAS starts a portal run; the result comes back to TAS only | `renewal/trigger`, `RENEWAL_TRIGGER`, `/es-recharge/internal/renewal/callback` |
-| suspended-subscriber retry | CSP or Admin | Re-runs a portal run allowing an inactive subscriber | `allowSuspendedRenewal` |
+| suspended-customer retry | CSP or Admin | Re-runs a portal run, allowing a customer the ISP portal shows as suspended or inactive | `allowSuspendedRenewal` |
 | collect | CSP or Admin | After a portal run succeeds, sends the claim for that connection | — |
 | manual claim flow, automation flow | CSP gateway | Which ISP renewal screens a CSP gets; set per CSP outside the code | `STANDARD_FLOW`, `AUTO_RECHARGE_FLOW`, `renewal_flow_type` |
 | customer migration into TAS | Other Wiom staff | Inserts ISP renewal tasks for migrated customers | TAS's recharge migration route |
@@ -116,7 +118,9 @@ canonical words.
 | win-back message | Customer backend | Tells the customer the offer's extra internet days and the new end; the offer-expired version is not wired | `WinBackOfferApplied`, `win_back_offer_expired` |
 | payment kit result | Payment kit on the phone | The online payment's own result, read by the app before any server check | `charged`, `authorizing`, `pending_vbv` |
 | proof fault reasons | Wiom Ops team | Photo unreadable, field missing, wrong page, wrong connection, duration too short, already claimed | `PHOTO_UNREADABLE`, `FIELD_MISSING`, `WRONG_PAGE`, `WRONG_CONNECTION`, `DURATION_SHORT`, `ALREADY_CLAIMED` |
-| recharge refund | Wiom CX team | Raise a refund by payment or for the active plan, then approve or reject | `RefundByTransaction`, `RequestRefund`, `ApproveRefund`, `RejectRefund`, `REFUND_TRANSACTION`, `CUSTOMER_PARTIAL_REFUND` |
+| recharge refund | Wiom CX team | Raise a refund for the active plan, or by payment, then approve or reject | `RequestRefund`, `ApproveRefund`, `RejectRefund` |
+| plan refund by transaction | Wiom CX team | Wiom Hub's per-bill refund on Plan & Billing, raised as a recharge refund. `booking-fee-to-address` uses the same name | `RefundByTransaction` |
+| refund message | Customer backend | What an approved recharge refund sends to the legacy payment service. The booking service sends the same message type for booking refunds, which `booking-fee-to-address` calls the refund request; here it is not the Recharge refund request record | `REFUND_TRANSACTION`, `CUSTOMER_PARTIAL_REFUND` |
 
 ## 3. Records and measures
 
@@ -137,14 +141,15 @@ canonical words.
 | obligation reasons | Customer Access Entitlement OS | Proactive (window approaching), reactive (access blocked by supply) | `PROACTIVE`, `REACTIVE` |
 | resolution reasons | Customer Access Entitlement OS | Supply restored, customer expired, proactive ISP renewal confirmed | `SUPPLY_RESTORED`, `CUSTOMER_EXPIRED`, `PROACTIVE_RENEWAL_CONFIRMED` |
 | ISP renewal task reasons | TAS | Proactive, reactive, urgent, overdue, inactive, supply restored, customer expired, reactivated, CSP exited, reassigned, deactivated, claimed | `SUPPLY_RECHARGE_NEEDED_PROACTIVE`, `SUPPLY_RECHARGE_NEEDED_REACTIVE`, `URGENT_WINDOW_APPROACHING`, `OVERDUE_WINDOW_PASSED`, `CSP_INACTIVE_ON_OVERDUE_RECHARGE`, `CONNECTION_REACTIVATED`, `CSP_EXITED`, `CSP_REASSIGNED`, `CONNECTION_DEACTIVATED`, `COMMISSION_CLAIMED` |
-| portal run reasons | Recharge automation | About 30 sub-statuses: wallet balance too low, customer not found, subscriber inactive, plan choice needed, ISP plan did not need renewing, renewal skipped on an unknown portal, login failed… | `INSUFFICIENT_WALLET_BALANCE`, `USER_NOT_FOUND`, `SUBSCRIBER_INACTIVE`, `USER_NOT_ACTIVE`, `PLAN_SELECTION_REQUIRED`, `PLAN_NOT_AVAILABLE`, `RENEWAL_NOT_REQUIRED`, `RENEWAL_SKIPPED_DUE_TO_ERROR`, `INVALID_CREDENTIALS` |
+| portal run reasons | Recharge automation | About 30 sub-statuses: wallet balance too low, customer not found, customer inactive on the portal, plan choice needed, ISP plan did not need renewing, ISP renewal skipped on an unknown portal, login failed… | `INSUFFICIENT_WALLET_BALANCE`, `USER_NOT_FOUND`, `SUBSCRIBER_INACTIVE`, `USER_NOT_ACTIVE`, `PLAN_SELECTION_REQUIRED`, `PLAN_NOT_AVAILABLE`, `RENEWAL_NOT_REQUIRED`, `RENEWAL_SKIPPED_DUE_TO_ERROR`, `INVALID_CREDENTIALS` |
 | saved ISP portal login | Recharge automation | A CSP's ISP portal address, user name and stored password | `portalId` |
 | verification list | Recharge automation | CSPs whose installs need photo proof | `enabled-csps` |
-| verification tracks | Recharge automation | Dominance (opted-in and listed) and flagged standard (listed, not opted in) | `DOMINANCE`, `BAU_FLAGGED` |
+| verification tracks | Recharge automation | A proof review's track: dominance (opted in and listed) or flagged standard (listed, not opted in). Not the dominance pilot itself, which `address-to-install` terminology names with these identifiers | `DOMINANCE`, `BAU_FLAGGED` |
 | release paths | Recharge automation | Why an install verification ended; a fault sends a reason on the event only | `OPT_OUT`, `OPT_IN`, `REVIEW_CONFIRMED`, `ADMIN_APPROVED`, `AI_AUTO_CONFIRMED`, `TIMEOUT`, `REVIEW_FAULTED`, `ADMIN_REJECTED` |
 | install card proof status | Recharge automation, through the CSP gateway | The CSP app's view of the latest proof review: under review, confirmed, rejected | `recharge_proof.state`, `UNDER_REVIEW`, `CONFIRMED` |
-| install card amount | CSP gateway | The amount on the install card, the stored display amount or ₹750 when none | `commission_display` |
-| ISP renewal payout entry | Compensation OS | A base payout credit with the window's reference | `BASE_PAYOUT_CREDIT` |
+| payout line | CSP gateway | The amount on the install card. See `address-to-install` terminology | `commission_display` |
+| ISP renewal payout entry | Compensation OS | A base payout credit with the window's reference. The Installation ISP Renewal Payout's entry is the same kind: see `address-to-install` terminology | `BASE_PAYOUT_CREDIT` |
+| dominance month credit | Compensation OS | Under the dominance pilot, one credit per 30-day month of the first window after the install month, paid with the Bonus at that month's cycle close (earnings) | `dominance_recharge`, `DominanceRechargeStatus`, `PREPAID_MONTH_UNIT_DAYS` |
 | legacy ISP renewal task | Customer backend | Older CSP task row per plan slice | `RECHARGE_ISP` |
 | batch key | TAS | Groups a CSP's ISP renewal tasks into one home card | `batch_key` |
 
@@ -167,6 +172,8 @@ canonical words.
 | `Customer Recharge Validator` | Customer side; checks customer recharges | Customer Recharge Validator |
 | `entitlement`, `CAEO_ENTITLEMENT_REFRESHED`, `CONNECTION_ENTITLEMENT` | The first two: the customer entitlement. The third: a Compensation OS credit type | customer entitlement; payout credit |
 | `subscription` | Autopay | autopay |
+| `dominance_recharge`, `PREPAID_MONTH_UNIT_DAYS`, "prepaid month" (code comments) | A dominance month credit: a CSP payout for a month of the first window, not a customer recharge and not a PayG plan | dominance month credit |
+| `SUBSCRIBER_INACTIVE`, `allowSuspendedRenewal` | A customer the ISP portal shows as inactive or suspended | customer inactive on the portal |
 | `PAYG` | The PayG plans | PayG |
 | `FREE_PLAN_DAYS`, `freeInternetForDays` | Extra internet days on the first plan (owner ruling); for I, I1 and I3 they are the Acquisition Offer (owner ruling, 2026-10-14) | extra internet days; Acquisition Offer |
 | `extraInternetInHours` | Entitlement extension, a service-failure compensation, not extra internet days | entitlement extension |

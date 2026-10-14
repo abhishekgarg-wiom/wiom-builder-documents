@@ -73,14 +73,14 @@ flowchart LR
   BR -- "payment confirmed" --> CRV[Customer Recharge Validator]
   POLL[Expiry poll caller, none in the code read] -. "expiry poll" .-> CRV
   CRV -- "recharge confirmed, entitlement expired" --> CAEO[Customer Access Entitlement OS]
-  CLO -- "activated, paused, rescued, deactivated" --> CAEO
+  CLO -- "activated, paused, rescue, deactivated" --> CAEO
   CAEO -- "rescue intent" --> CLO
-  CLO -- "rescued" --> ACO[Asset Custody OS]
+  CLO -- "rescue" --> ACO[Asset Custody OS]
   CAEO -- "entitlement refreshed" --> RV[Renewal Validator]
   SWEEP[Sweep caller, none in the code read] -. "window sweeps" .-> RV
   RV -- "window approaching" --> CAEO
   RV -- "ISP renewal confirmed, window expired" --> CLO
-  CAEO -- "supply renewal needed or resolved" --> TAS
+  CAEO -- "ISP renewal needed, or no longer needed" --> TAS
   TAS -- "task created" --> NOT[CSP notification service]
   NOT -- "push" --> CSPAPP
   CSPAPP --> GW[CSP gateway]
@@ -158,7 +158,7 @@ flowchart TD
 | A refund or CSP deduction dispute: did the customer have service, did the CSP renew, in what order (the connection's history) | [Wiom CX team](01-actions.md#wiom-cx-team) | ISP renewal task, Connection | 8, 7, 2 |
 | A recharge offer reached the wrong customers | [Other Wiom staff (team UNKNOWN)](01-actions.md#other-wiom-staff-team-unknown) | Recharge offer | 2 |
 | Which CSPs must send proof | [Wiom Ops team](01-actions.md#wiom-ops-team) | Install verification | 1 |
-| A CSP's dominance enrolment, its first window length or pilot rate | [Wiom Ops team](01-actions.md#wiom-ops-team) | Dominance choice, Prepaid month credit | 1 |
+| A CSP's dominance enrolment, its first window length or pilot rate | [Wiom Ops team](01-actions.md#wiom-ops-team) | Dominance choice, Dominance month credit | 1 |
 | A Wiom Hub user's own past changes (offers, coupons, migrations) | [Other Wiom staff (team UNKNOWN)](01-actions.md#other-wiom-staff-team-unknown) | Recharge offer, ISP renewal task | 2, 6 |
 | An ISP renewal card's urgency never changes, or Customer Access Entitlement OS's copy of the connection disagrees with the connection | [CSP owner](01-actions.md#csp-owner) | ISP renewal task badge, Connection copy | 6, 4 |
 | A proof approved by the photo reading, or the reading missing from the review | [Wiom Ops team](01-actions.md#wiom-ops-team) | Photo reading, Proof review | 1 |
@@ -186,7 +186,7 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 | ISP renewal task | [ISP renewal task](02-lifecycles.md#isp-renewal-task) · ISP renewal payout claim · ISP renewal task badge (TAS) | 6, 7, 8 |
 | Portal run | [Portal run](02-lifecycles.md#portal-run) (recharge automation) | 7 |
 | Legacy ISP renewal task | [Legacy ISP renewal task](02-lifecycles.md#legacy-isp-renewal-task) (customer backend) | 1, 2 |
-| Prepaid month credit | [Prepaid month credit](02-lifecycles.md#prepaid-month-credit) (Compensation OS) | 1 |
+| Dominance month credit | [Dominance month credit](02-lifecycles.md#dominance-month-credit) (Compensation OS) | 1 |
 
 Plan rows, the ISP renewal window and the customer entitlement end have no status field; see
 [Measures and clocks](02-lifecycles.md#measures-and-clocks).
@@ -216,7 +216,7 @@ Plan rows, the ISP renewal window and the customer entitlement end have no statu
    clears any correction debt by as much (ISS-RECHARGE-48). The CSP pays its ISP from its own portal wallet. See
    [step 8](steps/08-isp-renewal-outcome.md).
 7. **Nothing read switches internet.** The customer backend writes plan ends; Customer Access Entitlement OS's block
-   and enable signals have no subscriber; a paused connection has no known effect on service. See
+   and enable signals reach no service; a paused connection has no known effect on service. See
    [step 5](steps/05-expiry-grace-period-lapse.md).
 8. **Information gaps.** Nothing tells the customer about the CSP's ISP renewal, how many days are left, or that an
    offer's extra internet days were refused; the app can say "success" or "failed" against the truth. Nothing tells the
@@ -235,9 +235,9 @@ booking-to-install) have folders; earnings and the others have none yet.
 
 | Direction | Other workflow | What crosses | Record and owner | Step |
 |---|---|---|---|---|
-| In | address-to-install (`install-task-lifecycle`, `install-execution-wizard`) | The first plan request at the speed test; the task completion handshake (happy code) that activates the connection; the install verification request; the install card that shows the proof state; the first recharge chosen and paid during the install on the pay-at-install booking groups (J4N, J4R, J5N, J5R), whose refund address-to-install owns (owner ruling, 2026-10-10); plan refunds after that are this workflow's | Plan rows (customer backend); Connection (Connection Lifecycle OS); Install verification (recharge automation) | 1 |
+| In | address-to-install (`install-task-lifecycle`, `install-execution-wizard`) | The create plan call at the speed test; the task completion handshake (happy code) that activates the connection; the install verification request; the install card that shows the proof state; the first recharge chosen and paid during the install on the pay-at-install booking groups (J4N, J4R, J5N, J5R), whose refund address-to-install owns (owner ruling, 2026-10-10); plan refunds after that are this workflow's | Plan rows (customer backend); Connection (Connection Lifecycle OS); Install verification (recharge automation) | 1 |
 | In | booking-fee-to-address (`customer-acquisition-booking`) | The booking group and plan that pick the first plan; a booking offer's reward, redeemed after install; the booking's payment transaction, which grouped bookings' first plan carries, so a plan refund here can refund money a booking cancel there already refunded (ISS-RECHARGE-69, ISS-BOOKING-22) | Booking (booking service); Reward (customer offer service); Recharge refund request (customer backend) | 1, 2 |
-| Out | earnings (no folder; `installation-payout-credit`, `bonus-qualification-window`, `earnings-cycle-payout`, `csp-wallet-withdrawal`) | The Installation ISP Renewal Payout's verification and release; each ISP renewal payout credit; prepaid month credits; their count towards the Bonus | Payout entries and Prepaid month credit (Compensation OS); wallet (Payment Settlement OS) | 1, 8 |
+| Out | earnings (no folder; `installation-payout-credit`, `bonus-qualification-window`, `earnings-cycle-payout`, `csp-wallet-withdrawal`) | The Installation ISP Renewal Payout's verification and release; each ISP renewal payout credit; dominance month credits; their count towards the Bonus | Payout entries and Dominance month credit (Compensation OS); wallet (Payment Settlement OS) | 1, 8 |
 | Out | netbox-recovery (`netbox-recovery`) | The day-15 lapse check starts a pickup; a recharge rescues it; every plan closes the deposit order; a recharge closes the legacy pickup records | Connection; Netbox custody; Customer security deposit order; legacy pickup record | 2, 4, 5 |
 | In | netbox-recovery (`netbox-recovery`) | A rescue that lands PAUSED moves Customer access to CAEO_STATE_BLOCKED_BY_SUPPLY and opens a reactive supply obligation, which is ISP renewal work for the CSP | Customer access; Supply obligation (Customer Access Entitlement OS) | 4, 6 |
 | Shared | service-task-to-resolution (`restore-flow`) | After install, internet problems go there and plan and recharge questions come here; a connection paused for a missed ISP renewal looks like a supply fault to a customer who calls | Connection; Customer access | 8 |
@@ -259,7 +259,7 @@ platform reads.
 |---|---|---|
 | Who fires the customer backend's timeline events, and how late | Every reminder and the day-15 lapse check | Infrastructure owners; executor logs |
 | What stops or restores a customer's internet | Whether lapses and pauses matter to the customer. Daily data use per connection is already visible in Wiom Hub's network diagnostics, so whether service continued can be checked per case | Network and session service owners; the data-usage aggregator |
-| Which queue and topic carry captured payments, and whether both do | Double plans | Legacy payment service owners |
+| Whether the legacy payment service, which is not in the repos read, sends a captured payment to the customer backend's queue, its message topic or both | Double plans (ISS-RECHARGE-34) | Legacy payment service owners |
 | What the legacy payment service does with a refund message, and with a payment the app called failed | Whether refunds and "refunded within 4-7 days" happen | Legacy payment service owners |
 | Which CSPs are on the automation flow, and who sets it outside the code | Who can use portal automation | CSP gateway data |
 | Whether the legacy first-recharge release and TAS's older release route still pay | Legacy money paths | Legacy incentive service and legacy ISP integration service owners |

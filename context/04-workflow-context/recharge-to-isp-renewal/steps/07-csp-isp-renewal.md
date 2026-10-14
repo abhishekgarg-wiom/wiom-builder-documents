@@ -104,7 +104,7 @@ Actions, automation flow:
 1. **The CSP** saves the ISP portal login once; recharge automation checks it.
 2. **The CSP** runs automation on one connection. **TAS** moves the payout claim to in progress, asks Customer Access
    Entitlement OS for the customer entitlement end and asks recharge automation to run.
-3. **Recharge automation** logs in to the portal with the saved login, finds the subscriber by PPPoE ID, fixed internet
+3. **Recharge automation** logs in to the portal with the saved login, finds the customer by PPPoE ID, fixed internet
    address or hardware address, renews the ISP plan and reports the result to TAS.
 4. **The CSP app** polls TAS and shows success or the failure reason. On success **the CSP** collects, which sends the
    same claim as the manual flow for that connection.
@@ -114,7 +114,7 @@ Business branches:
 - **Low ISP wallet balance or no plan selected** → Portal run: PROCESSING → PARTNER_ACTION_REQUIRED (one portal family
   writes SYSTEM_ACTION_REQUIRED for a low balance; the screen follows the sub-status either way); ISP renewal payout
   claim: IN_PROGRESS → FAILED. The CSP tops up or picks a plan on the portal and ticks, which starts a new run.
-- **Subscriber suspended on the portal** → the CSP can retry, allowing an inactive subscriber.
+- **Customer suspended on the portal** → the CSP can retry, allowing a customer the portal shows as inactive.
 - **Customer not found on the portal** → "Change portal" returns to the list, but the failed row only shows the error
   again.
 - **Any other reason** (wrong login, locked or deactivated account, unregistered or wrong portal address, several
@@ -144,7 +144,7 @@ Business branches:
   days.
 - **Payout per window covered** (owner ruling, 2026-10-10): the ISP renewal payout pays for each window the CSP's ISP
   plan covers, not for a purchase. A window the CSP's existing ISP plan already covers (a portal run that finds no
-  renewal needed, then a collect) is paid like one renewed in it. The run itself pays nothing; the collect sends the
+  ISP renewal needed, then a collect) earns the same payout as one renewed in it. The run itself pays nothing; the collect sends the
   same claim as a manual mark-done, and nothing downstream reads the run's sub-status.
 - **The batch** is one transaction: one failure refuses all.
 - **Automation:** one connection at a time; the app polls for 2 minutes; the portal login is found by portal id alone.
@@ -169,7 +169,7 @@ Business branches:
 - **Other workflows:** earnings (the payout and the Bonus count); the CSP's wallet.
 - **Precedents:** the Installation ISP renewal proof of [step 1](01-first-plan-at-install.md) asks for photo proof of an
   ISP renewal and a review. Portal automation already stores ISP-side evidence for each run: the portal's plan expiry
-  before and after, and whether it renewed or found no renewal needed; TAS keeps the latest run's reference, status and
+  before and after, and whether it renewed or found no ISP renewal needed; TAS keeps the latest run's reference, status and
   sub-status on the task, so automation collects can already be joined to that evidence through the task. A bypass run
   that renewed nothing (ISS-RECHARGE-54) stores no such reading. The wallet's "Recharge" filter is the CSP's only record
   of paid ISP renewals (Owner and Manager Plus only, [01-actions.md](../01-actions.md#csp-owner)). An ISP renewal
