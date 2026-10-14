@@ -1,0 +1,3 @@
+- No major lead for this folder. 8 minor leads in your section of the leads file (defects registered in two folders; Customer status's INTERNET_STOPPED; rescue's home; hand-off row wording).
+- A defect registered in two folders keeps one home, where its cause lives; the other folder cites it with its severity. The leads say which pairs.
+- The leads file's "Owner questions" are for the owner: don't decide them.
