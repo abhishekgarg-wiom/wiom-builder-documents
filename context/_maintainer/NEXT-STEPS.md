@@ -68,7 +68,6 @@ us whether the format works end to end before we spend on more folders. Data con
 |---|---|---|
 | **ISS-NBREC-259:** is the legacy task service (task.i2e1.in) still live, and does it treat a Wiom Hub "Pickup Tickets" photo approval as a recovery? | If yes, a photo approval could close the legacy pickup record as picked, which releases the customer security deposit refund and removes and archives the customer account, with no Netbox confirmed back. The issue becomes Critical. | Engineering, from production logs or the legacy service's code (not in the snapshot) |
 | **ISS-NBREC-254 and 257** need production data: how often the pickup task's CSP differs from the recorded holder, and whether a second booking reuses a customer account | Both are Critical; their reach decides how urgent a fix is | Data team |
-| Production values for the settings the folder marks "code default; prod UNKNOWN", including whether the loss timer runs (the grader found its scheduler off in production config) | Many amounts and timers, and whether the ₹200 timed loss ever fires | See 7 |
 
 ## 2. The solving agent
 

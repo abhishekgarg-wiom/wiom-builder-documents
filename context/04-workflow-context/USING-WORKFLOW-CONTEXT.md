@@ -94,8 +94,7 @@ Other global files, when needed:
 |---|---|---|
 | `UNKNOWN` | Code doesn't settle it | Ask, or query data. Never fill it with a default. |
 | `inferred` | The folder's author reasoned it from code | A hypothesis: check it before it carries weight |
-| `code default` | A value in code; production may differ | Confirm the live value from data |
-| `prod config` | A value from a production config file in the repo | Can still be overridden at run time |
+| `code default` | A value in code. The folders never state what production sets (owner, 2026-10-14: production configuration is out of scope) | Treat it as the code's value, not the live one |
 
 Unlabelled facts are what the code shows at the date read. The folder never says what is fixed: decide that from
 the files named under Q3.
