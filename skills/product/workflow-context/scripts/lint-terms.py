@@ -11,8 +11,10 @@ Usage:  lint-terms.py [--review] [--since <git ref>] <04-workflow-context dir>
 
 Output: one tagged line per finding, `<TAG>: <folder>/<file>:<line>: <message>`.
   Errors (exit 1 if any):
-    TERMSPLIT: one backticked identifier given different plain names in two folders' terminology files. Pick one
-               name; the folder that is not the word's home links to the home (WRITING-RULES.md, "Which file wins").
+    TERMSPLIT: one backticked identifier given different plain names in two folders' terminology files, where
+               neither row names the other folder. Pick one name and link the other row to the word's home; or, if
+               the identifier is a different thing in each folder (two services' flags of one name), say so in
+               both rows and name the other folder (WRITING-RULES.md, "Which file wins").
     LEGACY:    a "legacy … service / registry / portal" phrase that System Terminology §9 doesn't name.
   Review (printed with --review):
     TERMDUP:   one plain name defined in two folders, where neither row links to the other folder. A word two
@@ -106,7 +108,7 @@ def main():
             continue
         for i, name, ids, row in term_rows(tf):
             for x in ids:
-                by_id.setdefault(x, {}).setdefault(d, []).append((name, tf, i))
+                by_id.setdefault(x, {}).setdefault(d, []).append((name, tf, i, row))
             by_name.setdefault(name.lower(), {}).setdefault(d, []).append((tf, i, row))
     def words(n):
         # a row may name several words ("14-day cap, day-5 auto-close"); a bracketed note is not part of a name
@@ -117,14 +119,18 @@ def main():
         # a value of three characters or fewer (`CSP`, `E`, `J4N`) names different things in different fields
         if len(per) < 2 or len(x) <= 3:
             continue
-        names = {d: set().union(*[words(n) for n, _, _ in v]) for d, v in per.items()}
+        names = {d: set().union(*[words(n) for n, _, _, _ in v]) for d, v in per.items()}
         ds = sorted(names)
-        # a split: two folders whose rows for this identifier share no name
-        if all(names[a] & names[b] for k, a in enumerate(ds) for b in ds[k + 1:]):
+
+        def settled(a, b):
+            # same name; or a row of one folder names the other folder: a link to the word's home ("see `<folder>`
+            # terminology"), or a stated distinction (the identifier is a different thing there)
+            return bool(names[a] & names[b]) or any(b in r for _, _, _, r in per[a]) or any(a in r for _, _, _, r in per[b])
+        if all(settled(a, b) for k, a in enumerate(ds) for b in ds[k + 1:]):
             continue
-        shown = '; '.join(f'{d}: "{" / ".join(sorted({n for n, _, _ in per[d]}))}"' for d in sorted(per))
+        shown = '; '.join(f'{d}: "{" / ".join(sorted({n for n, _, _, _ in per[d]}))}"' for d in sorted(per))
         first = sorted(per)[0]
-        _, p, i = per[first][0]
+        _, p, i, _ = per[first][0]
         print(f'TERMSPLIT: {rel(p)}:{i}: `{x}` has different plain names: {shown}')
         errors += 1
     for name in sorted(by_name):
