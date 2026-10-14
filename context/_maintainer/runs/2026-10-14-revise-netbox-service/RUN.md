@@ -84,3 +84,10 @@ Launch readers in batches of 12 (agent budget); check each has a row or reason f
   dead code: swap bridge screen, resume banner, diagnosis sheet; the back button never calls the abandon endpoint; the
   manual-entry photo is never used). Follow-up reader `csp-app-7` launched for the CSP app's unread label files, the
   swap view model, the restore drilldown sections, and whether `RestoreViewModel` is reachable.
+- 2026-10-14: netbox wiom-hub (8 rows: newer and older pickup ticket screens on different backends, blocked-pickup
+  recovery, asset ledger, mark lost, return requests tab), technician-app-1 (0 rows: all swap; several label sets with
+  no callers), technician-app-2 (7 rows: pickup drilldown, scan, photos) done. Follow-up reader `wiom-hub-2` launched
+  for pass-2 Hub screens (refund requests, raise exit, order request). Netbox code moved since its refs:
+  `inventory/netbox-changed-since-provenance.txt` (csp-os-yaml 38 files, customer app 91, CSP app 42, customer backend
+  61, booking 23, IVR 11, polygon 1). Author prompts filled (`tools/fill_author.py`); service author waits for the
+  `csp-app-7` follow-up.
