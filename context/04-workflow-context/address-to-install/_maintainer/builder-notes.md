@@ -97,7 +97,7 @@ rows; `wiom-hub.md`'s Booking Detail Search, Booking Fee Config (both tabs) and 
 - **CSP app push routing.** The app routes a new-task push to the FPN and a payout push to the wallet; the
   celebratory payout dialog was parked on 2026-08-18. A payout push
   missing its amount or Netbox falls back to a plain notification.
-- **Technician App overlay.** The full-screen overlay (`rohit_new_install`) is fed only by the legacy installation
+- **Technician App FPN.** The Technician App's FPN (`rohit_new_install`) is fed only by the legacy installation
   service; TAS-era installs reach the Technician App as plain push-provider notifications, if a campaign exists.
 - **CSP app payment page variants.** S12 copy varies by group (deposit I, I1, I3; recharge J4R, J4N; already paid J1,
   J2, J3; generic for the rest, J5N and J5R included); the amount card is commented out. The folder's claim (no
@@ -106,6 +106,6 @@ rows; `wiom-hub.md`'s Booking Detail Search, Booking Fee Config (both tabs) and 
   decline cohort) and only after acceptance; legacy CSPs go straight to the exit.
 - **Checker leads rejected in part.** Lead 2 named the install deadline among the upstream cancels that reach the CSP
   notification service; the deadline's failure emits only a timeout event routed to IVR. Lead 6 called the
-  Technician's full-screen overlay the receiving side of the Technician-assigned event; push-provider pushes are drawn
-  as plain notifications, and the overlay's only sender is the legacy installation service. Lead 4 called the
+  Technician App's FPN the receiving side of the Technician-assigned event; push-provider pushes are drawn
+  as plain notifications, and the FPN's only sender is the legacy installation service. Lead 4 called the
   install-photos dialog a working view; at these refs it calls a TAS route that does not exist (ISS-INSTALL-60).

@@ -1,6 +1,6 @@
 # Booking fee to address: terminology
 
-Status: DRAFT · As of: 2026-10-13 · Read with `../USING-WORKFLOW-CONTEXT.md`
+Status: DRAFT · As of: 2026-10-14 · Read with `../USING-WORKFLOW-CONTEXT.md`
 
 The words this workflow uses that the global terminology files don't define. Business and platform words:
 `../../00-global-context/Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md`; they win on any
@@ -11,7 +11,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 
 | Plain name | Meaning | Identifier |
 |---|---|---|
-| request trigger | The booking service's check that sends the connection request for an I or J group once Booking status reads CUSTOMER_SLOT_CONFIRMED or CX_CONFIRMED_BUT_SLOT_BREACHED and the address has a street; runs once per booking. The code treats it as the booking's confirmation (Booking Confirmed: [step 4](steps/04-connection-request.md)) | `triggerJGroupAllocationIfReady`, latch `g2TriggeredTime`; `onBookingConfirmed`, `publishBookingConfirmedEvent` |
+| request trigger | The booking service's check that sends the connection request for an I or J group once Booking status reads CUSTOMER_SLOT_CONFIRMED or CX_CONFIRMED_BUT_SLOT_BREACHED and the address has a street; runs once per booking. The code treats sending the request as Booking Confirmed without checking the date ([step 4](steps/04-connection-request.md)) | `triggerJGroupAllocationIfReady`, latch `g2TriggeredTime`; `onBookingConfirmed`, `publishBookingConfirmedEvent` |
 | legacy address gate | The older check that sends the connection request on an address save when the status is below G2_TRIGGERED and the booking is paid (or group G or H) | `triggerG2AfterAddressSubmission`, `evaluateG2ReadinessConditions` |
 | paid-not-confirmed reminders | Reminder messages while Customer booking state reads PAID_NOT_CONFIRMED | `PAID_NOT_CONFIRMED_REMINDER` (`C-08`) |
 | day-5 auto-close | Cancel with refund a set number of days after the first-payment time on the customer account's record, if Customer booking state still reads PAID_NOT_CONFIRMED | `PAID_NOT_CONFIRMED_AUTO_CLOSE` (`C-09`) |
@@ -70,7 +70,7 @@ customer app settles it (identifiers: `group_name`; app experiment `cost_breakdo
 
 | Code | New bookings? | What it does |
 |---|---|---|
-| I3 | Live (August 2026) | Booking fee at booking; the customer picks the date right after paying; customer security deposit on install day; the first plan given as extra internet days. Shares J3's server-driven journey and differs from it only in the deposit |
+| I3 | Live (August 2026) | Booking fee at booking; the customer picks the date right after paying; customer security deposit on install day; the first plan free, given as extra internet days: the Acquisition Offer. Shares J3's server-driven journey and differs from it only in the deposit |
 | J3 | Live (August 2026) | The booking payment is the price of the first plan the customer picks (booking fee 0); no deposit; the customer picks the date right after paying |
 | J4N | Live (September 2026) | Booking fee at booking; no deposit; the first plan picked and paid on install day; an itemised checkout. For new customers: an offers page shows the Acquisition Offer before checkout |
 | J4R | Live (September 2026) | J4N for existing Wiom customers: a price list in place of the offers page |
@@ -84,12 +84,13 @@ customer app settles it (identifiers: `group_name`; app experiment `cost_breakdo
 | G, H | Older bookings and app builds | F's education flow with no payment before the Wi-Fi name; nothing paid at booking; the ranked CSP list made at booking. G pays its first plan once the date is agreed (the date is held until then); H pays the deposit and the first plan together on install day |
 | C, D, E, F | Older bookings and app builds | Booking fee at booking, customer security deposit on install day, the CSP proposes the date. C and D test the cost breakdown page; E skips it, with an offer popup and a pre-selected offer plan; F shows the full first-plan choice |
 
-Sets of groups the folder names:
+Sets of groups the folder names. Each set is defined by the codes it contains. The codes are how flows are counted
+for measurement, so a sentence about one group's behaviour names that group's code, not a set.
 
 | Set | Codes | What they share |
 |---|---|---|
 | live groups | I3, J3, J4N, J4R, J5N, J5R | What every new booking runs today: pay first, then pick the date |
-| I groups | I, I1, I3 | Charge a customer security deposit |
+| I groups | I, I1, I3 | Charge a customer security deposit; the first plan is free, given as extra internet days: the Acquisition Offer |
 | J groups | J2, J3, J4N, J4R, J5N, J5R (and J1) | No customer security deposit; the success screen says "Recharge successful!" |
 | live J groups | J3, J4N, J4R, J5N, J5R | Reach CUSTOMER_SLOT_CONFIRMED at the payment, with no date yet |
 | J4 and J5 groups | J4N, J4R, J5N, J5R | Pay the first plan on install day; the code calls them the J4 family |
@@ -107,14 +108,14 @@ Sets of groups the folder names:
 | `G1`, `postBookingG1`, `isServiceableAtG1` | The serviceability check before the booking payment, and its Genie promise that fills the ranked CSP list | stage-G1 serviceability check |
 | `CUSTOMER_SLOT_CONFIRMED` | For the live J groups: payment recorded, date maybe not; read as "paid" by the request trigger | CUSTOMER_SLOT_CONFIRMED, saying whether a date exists |
 | `RECHARGE` in SLOT_CONFIRMED_RECHARGE_PENDING | Held until any qualifying payment, not only a first plan | date held for payment |
-| "booking confirmed" message | Sent at the connection request or the address save, whether or not Connection Lifecycle OS accepted it. Not Booking Confirmed itself | booking-confirmed message |
-| "booking confirmation" in code comments | The request trigger: sending the request. It reads Booking status as the payment and does not check the date (step 4) | Booking Confirmed, with that gap |
+| "booking confirmed" message | The customer's chat message (for groups I, I1, I3 and J1 to J5R, the confirmation card sent at the address save) is meant to mark Booking Confirmed: payment complete, install date selected, address entered, and the booking sent as the connection request. Where the code sends it without a connection request going, that is the divergence: the location-change route sends it and no request; the card goes at every address save with a street whatever the request trigger did, and nothing follows when the request is refused or fails | booking-confirmed message |
+| "booking confirmation" in code comments | The request trigger: sending the request, which the code treats as Booking Confirmed. It reads Booking status as the payment and does not check the date (step 4) | Booking Confirmed, with that gap |
 | `UNSERVICEABLE_V2` | Every system cancel, whatever the cause | system cancel |
 | `COMPLETED_REFUND` | Also written by the customer cancel before any refund | refund recorded as completed |
 | `ROHIT` | The Technician | Technician |
 | "recharge" for the booking payment (app's "Recharge successful!") | The J groups' booking payment | booking payment |
-| `FREE_PLAN_DAYS`, `usesFreePlanDays` in message variables and code | The I groups' first plan, given as extra internet days: an entitlement extension | extra internet days |
-| "welcome" in code names: `WelcomeOfferRewardService`, `triggerJ4OfferOnAddressSaved`, `BOOKING_OFFER_DAYS` | The Acquisition Offer: credited at the booking payment, redeemed when the first plan is activated; for the J4 and J5 groups also announced at the address save | Acquisition Offer |
+| `FREE_PLAN_DAYS`, `usesFreePlanDays` in message variables and code | The free first plan of groups I, I1 and I3, given as extra internet days: the Acquisition Offer (an entitlement extension) | Acquisition Offer (extra internet days) |
+| "welcome" in code names: `WelcomeOfferRewardService`, `triggerJ4OfferOnAddressSaved`, `BOOKING_OFFER_DAYS` | The Acquisition Offer chosen at booking: credited at the booking payment, redeemed when the first plan is activated; for the J4 and J5 groups also announced at the address save. Groups I, I1 and I3 also get theirs as the free first plan (row above) | Acquisition Offer |
 | `isJ4Family` | J4N, J4R, J5N and J5R, not J4 alone | J4 and J5 groups |
 | `VERIFY_HAPPY_CODE` install marker | The task completion handshake recorded, by happy code | task completion handshake (happy code) |
 | `REFUND_IN_PROCESS` chat banner | A Netbox-return refund after install, not a booking refund | (not this workflow) |

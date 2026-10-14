@@ -9,12 +9,19 @@ CX_CONFIRMED_BUT_SLOT_BREACHED), an address with a street, coordinates, and no e
 payment (step 1), the date pick (step 2) or the address save (step 3) completes the set fires it. For groups C to H,
 the address save with Booking status below G2_TRIGGERED and the payment recorded.
 
-**Booking Confirmed.** This step is where a booking becomes Booking Confirmed: payment complete and all details,
-such as the address, entered. The code marks that moment here, on both paths: the booking service treats sending
-the request as the booking's confirmation and moves Customer booking state to AWAITING_CSP_ACTION. The gap: the
-request trigger stands in for "payment complete" by reading Booking status, and checks the street and coordinates,
-not Booking payment status and not the date. So a booking can be treated as Booking Confirmed with its payment
-unrecorded (ISS-BOOKING-69), or with no date when the address came before the payment.
+**Booking Confirmed.** A booking is Booking Confirmed when its payment is complete, its install date selected and
+its address entered; it is then sent as the connection request. The code marks that moment here, on both paths: the
+booking service treats sending the request as Booking Confirmed and moves Customer booking state to
+AWAITING_CSP_ACTION. Where the code differs:
+- **Payment.** The request trigger stands in for "payment complete" by reading Booking status, not Booking payment
+  status, so a booking can be sent with its payment unrecorded (ISS-BOOKING-69).
+- **Date, live J groups (J3, J4N, J4R, J5N, J5R).** The trigger never checks the date. These groups reach
+  CUSTOMER_SLOT_CONFIRMED at the payment, so a booking whose address is on file before the date pick is sent at the
+  payment (or the address save) with no date; the date follows later and TAS parks it until a task exists. I3
+  reaches CUSTOMER_SLOT_CONFIRMED only at the date pick, so its request always carries a date.
+- **Date, groups C to H.** No date is selected before the request: the legacy address gate sends it at the address
+  save, and the CSP proposes the date afterwards (`address-to-install`).
+- **The "booking confirmed" message** can go without a request (terminology file §4).
 
 | Exit | Connection | Customer booking state | Next |
 |---|---|---|---|

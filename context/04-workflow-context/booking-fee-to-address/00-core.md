@@ -6,8 +6,8 @@
 
 Booking fee to address takes a customer whose booking payment has just succeeded to the moment the booking service
 asks the CSP platform for a connection: the install date (picked right after paying, for every live group), the
-address, and the connection request, the point where the booking is Booking Confirmed (payment complete and all
-details entered; how the code marks it: [step 4](steps/04-connection-request.md)). It also owns the booking fee's refund whenever the customer, a timer or a closure cancels the
+address, and the connection request, the point where the booking is Booking Confirmed (payment complete, install date
+selected and address entered; how the code marks it, and where it differs: [step 4](steps/04-connection-request.md)). It also owns the booking fee's refund whenever the customer, a timer or a closure cancels the
 booking, before or after that request; a cancel or closure raised in `address-to-install` hands its refund back here.
 
 The booking's **group** decides what the customer pays at booking and on install day ([step 1](steps/01-booking-fee-paid.md)).
@@ -80,7 +80,7 @@ flowchart TD
   J1 -.->|address before payment| J4
   J3 --> J4[4 Connection request]
   J4 --> HANDOFF([Connection REQUESTED: address-to-install])
-  J4 -->|outside every zone or the call fails| WAIT([Told booking confirmed; waits for the 14-day cap])
+  J4 -->|outside every zone or the call fails| WAIT([Sent the booking-confirmed message; waits for the 14-day cap])
   WAIT --> J5
   J2 -->|no date, no address for 5 days| J5[5 Cancellation]
   J3 -->|no address for 5 days| J5

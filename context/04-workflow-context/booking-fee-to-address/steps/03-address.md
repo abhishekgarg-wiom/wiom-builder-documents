@@ -72,8 +72,10 @@ Business branches:
   an alert and sends nothing.
 - **No stage-G2 serviceability check here.** The address pages do not check coverage. The location check on the
   wrong-address path calls the booking service's serviceability check in its stage-G1 form and ignores its answer.
-- **Messages.** The confirmation card carries the date, the booking fee, the deposit amount and the extra internet days; its
-  wording is outside the code read. It goes whether or not a request was sent or accepted.
+- **Messages.** The confirmation card carries the date, the booking fee, the deposit amount and the first plan's days
+  (for group I3, the Acquisition Offer's extra internet days); its wording is outside the code read. It is the
+  "booking confirmed" message, meant to mark Booking Confirmed, but it goes whether or not a request was sent or
+  accepted.
 - **Timers.** The address save cancels the address reminder ladder (which sends nothing anyway). The paid-not-confirmed
   reminders stop only when the request is sent.
 - **Money.** None moves.

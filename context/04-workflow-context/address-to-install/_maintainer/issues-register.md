@@ -114,10 +114,10 @@ Step slugs: 01-connection-request · 02-csp-allocation · 03-install-date · 04-
 - **Effect:** Customers lose the deposit on some paths; nobody sees whether a deposit or installation refund ever started.
 - **Risk to a solution:** Must not read the stored deposit refund amount as money sent, or the booking as the record of an install-day refund.
 
-### ISS-INSTALL-14 · Deposit payments from the zero-deposit groups are taken and recorded nowhere · Critical (formerly ISS-BOOKING-11)
+### ISS-INSTALL-14 · Deposit payments from the customer-slot groups are taken and recorded nowhere · Critical (formerly ISS-BOOKING-11)
 - **Status:** confirmed in the booking service, re-checked 2026-10-09; whether the payment service refunds on its own is UNKNOWN · **Step:** 05-on-site-setup
-- **Symptom:** A customer in a zero-deposit group pays a deposit; the booking shows nothing paid.
-- **Cause:** The booking service rejects a deposit payment for the customer-slot groups and leaves the payment record in the payment service "for reconciliation", with no refund and no message (`booking-service-java/src/main/java/com/wiom/service/impl/SdPaymentService.java:84-96`). Nothing in the snapshot reconciles it. The J4 and J5 groups' deposit key is rewritten to an installation payment first (`QueueConsumerService.java:262-302`), so the reach is group J3 and older customer-slot groups.
+- **Symptom:** A customer in a customer-slot group (J1 to J5R) pays a deposit; the booking shows nothing paid.
+- **Cause:** The booking service rejects a deposit payment for the customer-slot groups and leaves the payment record in the payment service "for reconciliation", with no refund and no message (`booking-service-java/src/main/java/com/wiom/service/impl/SdPaymentService.java:84-96`). Nothing in the snapshot reconciles it. The J4 and J5 groups' deposit key is rewritten to an installation payment first (`QueueConsumerService.java:262-302`), so the reach is groups J1, J2 and J3.
 - **Effect:** Money taken and held with no owner.
 - **Risk to a solution:** Must not assume every captured payment is recorded on the booking.
 
@@ -299,9 +299,9 @@ Step slugs: 01-connection-request · 02-csp-allocation · 03-install-date · 04-
 - **Cause:** The Technician App's deposit and recharge-information screens show "N days of internet", where N comes from a CSP gateway constant: 14 for groups I and I1, 2 for every other group (`csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/home/dto/response/InstallDetails.java:150-159`; `Technician-App/.../PaygSystemInfoScreen.kt:65-67`).
 - **Effect:** The customer is taught the wrong date to recharge by. `recharge-to-isp-renewal` records the customer-facing side as ISS-RECHARGE-58.
 
-### ISS-INSTALL-34 · Zero-deposit groups can be sent a blank happy code · Medium (formerly ISS-BOOKING-60)
+### ISS-INSTALL-34 · The customer-slot groups can be sent a blank happy code · Medium (formerly ISS-BOOKING-60)
 - **Status:** confirmed (carried) · **Step:** 06-handshake-and-completion
-- **Cause:** The rating's code reveal skips the "no code yet" hold for the zero-deposit groups (`booking-service-java/src/main/java/com/wiom/service/impl/RatingService.java:80-103`).
+- **Cause:** The rating's code reveal skips the "no code yet" hold for the customer-slot groups, J1 to J5R (`booking-service-java/src/main/java/com/wiom/service/impl/RatingService.java:80-103`).
 - **Effect:** The customer has no code to give; the install waits for a repeat rating or the auto-verify.
 
 ### ISS-INSTALL-35 · The CSP card's colour and the install timeline misstate urgency and who acted · Medium (formerly ISS-BOOKING-56)

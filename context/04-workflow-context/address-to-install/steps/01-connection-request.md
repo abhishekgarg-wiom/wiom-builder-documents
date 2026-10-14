@@ -8,6 +8,12 @@ Workflow step 1 of 7 · Status: DRAFT · As of: 2026-10-09
 G2_TRIGGERED (legacy groups) or CUSTOMER_SLOT_CONFIRMED (live groups, with or without a date on the booking), and
 Customer booking state: PAID_NOT_CONFIRMED → AWAITING_CSP_ACTION in the same moment.
 
+**Booking Confirmed.** Payment complete, install date selected and address entered; the booking is then sent as the
+connection request, and the code treats the send as Booking Confirmed. It never checks the date: for the legacy
+groups the CSP proposes the date after the request ([step 3](03-install-date.md)), and for groups J3, J4N, J4R,
+J5N and J5R a booking whose address is on file before the date pick is sent with no date. Where the code
+differs, and why: `booking-fee-to-address`, step 4.
+
 | Exit | Connection (Connection Lifecycle OS) | Allocation (Demand Allocation OS) | Next |
 |---|---|---|---|
 | Request accepted | (new) → REQUESTED | (new) → UNASSIGNED, routed at once | [step 2](02-csp-allocation.md) |
@@ -30,7 +36,7 @@ sequenceDiagram
     participant DA as Demand Allocation OS
     participant CU as Customer
     BS->>BS: Customer booking state: PAID_NOT_CONFIRMED → AWAITING_CSP_ACTION
-    BS->>CU: booking confirmed message (sent by booking-fee-to-address)
+    BS->>CU: booking-confirmed message (sent by booking-fee-to-address)
     BS->>CL: connection request with location and ranked CSP list, sent once
     CL->>CL: source must read the customer app; reuse any open connection
     CL->>CC: which zone holds this location?
@@ -43,7 +49,7 @@ sequenceDiagram
     else outside every zone
         CC-->>CL: none
         CL-->>BS: refused; the booking service only logs it
-        Note over CU: told "confirmed"; nothing changes until the 14-day cap
+        Note over CU: sent "booking confirmed"; nothing changes until the 14-day cap
     end
     Note over BS: zero-action window (48 hours) and date-day check-ins armed
 ```
@@ -58,8 +64,8 @@ Actions:
 Business branches:
 - **A date picked before any task exists.** For the live groups the date can come after the request. The booking
   service sends it to TAS anyway; TAS parks it and retries until a task exists ([step 3](03-install-date.md)).
-- **Outside every zone.** The request is refused and the refusal reaches nobody. The customer has been told the
-  booking is confirmed; the booking waits for the 48-hour delay message (sent only inside working hours) and the
+- **Outside every zone.** The request is refused and the refusal reaches nobody. The customer has been sent the
+  "booking confirmed" message; the booking waits for the 48-hour delay message (sent only inside working hours) and the
   14-day cap's cancel and refund.
 - **The send fails.** The same as outside every zone: nothing retries it.
 - **A second request** for a customer with an open connection returns that connection and creates nothing.

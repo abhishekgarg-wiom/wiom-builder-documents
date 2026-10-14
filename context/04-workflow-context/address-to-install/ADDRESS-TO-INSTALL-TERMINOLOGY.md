@@ -1,13 +1,14 @@
 # Address to Install: terminology
 
-Status: DRAFT · As of: 2026-10-09 · Read with `../USING-WORKFLOW-CONTEXT.md`
+Status: DRAFT · As of: 2026-10-14 · Read with `../USING-WORKFLOW-CONTEXT.md`
 
 The words this workflow uses that the global terminology files don't define. Business and platform words:
 `../../00-global-context/Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md`; they win on any
 clash. Each identifier appears here once; the rest of the folder uses only the plain name. States are in
 `02-lifecycles.md`, under their code values. Words owned by `booking-fee-to-address` (the booking fee, its refund,
 the booking payment, the address and the request trigger) are defined in that folder's terminology file; the rows
-below repeat only the ones this folder uses. Booking groups are written by their codes (§3).
+below repeat only the ones this folder uses. Booking groups are written by their codes, and sets of them by the set
+names in §3, each defined by the codes it contains.
 
 ## 1. Rules and timers
 
@@ -40,7 +41,7 @@ below repeat only the ones this folder uses. Booking groups are written by their
 | verification list | The recharge automation service's list of CSPs whose Installation ISP Renewal Payout waits for an ISP renewal photo; "verify all opted-out CSPs" off | enabled-CSP list, `verify-all-opt-out` |
 | closure switch | Connection Lifecycle OS switch for the two newer closures (tries exhausted, no CSP findable); default on | `EXHAUSTION_CLOSURE_SIGNAL_ENABLED` |
 | optical-power range | The range the apps require before the speed test: −25 to −8 dBm | `optical.min`, `optical.max` |
-| extra-internet-days count | The extra internet days the install screens state (owner ruling: `freeInternetForDays` is extra internet days): 14 for groups I and I1, 2 for every other group (CSP gateway constant) | `freeInternetForDays` |
+| extra-internet-days count | The extra internet days the install screens state (owner ruling: `freeInternetForDays` is extra internet days): 14 for groups I and I1, 2 for every other group, I3 included (CSP gateway constant). For groups I, I1 and I3 the free first plan is the Acquisition Offer; this count is a constant, not that plan's length | `freeInternetForDays` |
 | deposit pending countdown | The customer app's 5-minute wait on an unconfirmed install-day payment, after which it shows "failed" | `SecurityDepositPending` timer (300 seconds) |
 
 ## 2. Business branches and actions
@@ -58,7 +59,7 @@ below repeat only the ones this folder uses. Booking groups are written by their
 | new-task, cancel and date events | TAS to the CSP notification service | Install task events the CSP notification service passes to the push provider for the owner, Manager Plus and Manager: a new task, a customer cancel, an upstream cancel (acceptance window, reallocation, supersede, routing failure, deactivation, enforcement, exit; not the install deadline), a customer-confirmed date; also the slot-selected event above. The Technician-assigned event above goes to the named person, except one who named themself | `ES_INSTALL_CANDIDATE_CREATED`, `ES_INSTALL_CANCELLED_BY_CUSTOMER`, `ES_INSTALL_CANCELLED_BY_UPSTREAM`, `ES_INSTALL_CUSTOMER_SLOT_CONFIRMED`; push-provider events `install_task_created`, `install_task_assigned`, `install_cancelled_by_customer`, `install_cancelled_by_upstream`, `install_slot_selected`, `install_customer_slot_confirmed`, `install_day_reminder`, `install_day_executor_reminder` |
 | Installation ISP Renewal Payout push | Compensation OS, through the CSP notification service | The push to the owner and Manager Plus after the Installation ISP Renewal Payout is credited, carrying the credited amount; the CSP app shows it as a notification that opens the wallet | push type of the same name as the Installation ISP Renewal Payout event below |
 | Netbox-side signal | A sender outside the snapshot (the Netbox side) | A queue message that makes the booking service re-push the saved Wi-Fi name and password and set the install marker | queue key of the same name as the Wi-Fi password saved marker; handler `bookingCreateSignal` |
-| Technician App FPN | The legacy installation service | A full-screen overlay in the Technician App for a new install; push-provider pushes are shown as plain notifications instead | `rohit_new_install`, `FpnPayload.Type.NEW_INSTALL` |
+| Technician App FPN | The legacy installation service | The FPN the Technician App shows for a new install; its only sender is the legacy installation service, and push-provider pushes are shown as plain notifications instead | `rohit_new_install`, `FpnPayload.Type.NEW_INSTALL` |
 | coverage assist | CSP app | A second sheet for some decline reasons, listing the CSP's nearby connections and splitters before it confirms | `triggersCoverageAssist`, `CoverageAssistSheet`, `RolloutCoverageAssistSheet` |
 | cancel on site | Nobody (no app sends it) | Ends an install at the home | `CANCEL_ONSITE` |
 | supersede | TAS | A new install task on a connection cancels the open one | reason `REASSIGNED_…` |
@@ -95,15 +96,12 @@ below repeat only the ones this folder uses. Booking groups are written by their
 | Plain name | Owner | Meaning | Identifier |
 |---|---|---|---|
 | booking group | Booking service; drawn by the customer app | The global term. The groups are defined in `booking-fee-to-address`; this folder writes them by their codes, below. Here a group decides the install-day payment and which naming and payment screens run | `group_name`; app experiment `cost_breakdown_flow`, split key `BOOKING_FLOW_SPLIT_I3J4J5`, app default `J5N` |
-| I3 | Booking service | Live group: booking fee at booking, customer security deposit on install day | `I3` |
-| I1 | Booking service | Older deposit-group bookings, written "groups I and I1"; folded into I3 for new bookings and run here as I3 does, except that the install screens state 14 extra internet days | `I`, `I1` |
+| I3 | Booking service | Live group: booking fee at booking, customer security deposit on install day; the first plan free, given as extra internet days: the Acquisition Offer | `I3` |
+| I1 | Booking service | Older deposit-group bookings, written "groups I and I1"; folded into I3 for new bookings and run here as I3 does (their free first plan is the Acquisition Offer too), except that the install screens state 14 extra internet days | `I`, `I1` |
 | J3 | Booking service | Live group whose booking payment is its first plan (booking fee 0; owner ruling 2026-10-10: code governs); no deposit; TAS stamps its deposit paid | `J3` |
 | J2 | Booking service | An older group, July to August 2026 bookings only, folded into group J3 and no longer assigned; the booking service treats it like group G (the booking payment is the first plan; owner ruling 2026-10-10). In this folder it runs as group J3 does: TAS stamps its deposit paid | `J2` |
 | J4N, J4R, J5N, J5R (families J4, J5) | Booking service | Live groups, written "the J4 and J5 groups": booking fee at booking, first plan as an installation payment on install day, no deposit. J5N is the customer app's code default | `J4N`, `J4R`, `J5N`, `J5R` (families `J4`, `J5`) |
-| legacy standard bookings | Booking service | Older bookings: booking fee, then the CSP proposes the date | no group, `C`, `D`, `E`, `F` |
 | group G, group H | Booking service | Older bookings with no booking fee; the CSP proposes the date. G pays its first plan after the date; H pays deposit and first plan together | `G`, `H` |
-| customer-slot groups (J1 to J5R) | Booking service | Groups whose customer picks the date and that never record a deposit | `J1` to `J5R` (`isCustomerSlotProposer`); J1 has no live bookings and collects on site like a legacy group |
-| slot-first groups | Booking service | Groups where the customer picks the date; some booking service rules still use this set | `I`, `I1`, `I3`, `J1` to `J5R` |
 | happy code record | Booking service | The happy code as the booking service keeps it: 4 digits, made when the customer saves the Wi-Fi password; the flag records that the booking service's check passed | `otp`, flag `is_verify_happy_code` |
 | install task record | TAS | TAS's record of one install task, for one allocation | execution `candidate` |
 | Booking install marker | Booking service | The last install signal on the booking | `integration_point` |
@@ -114,6 +112,18 @@ below repeat only the ones this folder uses. Booking groups are written by their
 | deposit amount | TAS | The deposit the install task carries: the booking's, 0 for group J3, ₹300 when the booking has none | `sd_amount`, `DEFAULT_SD_AMOUNT` |
 | total paid | Booking service | Booking payment plus deposit plus first-plan amount, quoted at closure | — |
 | red card | CSP gateway | The CSP app card shown overdue once the task's deadline passes, worked out at each read; the Technician App, matching only uppercase, never shows it | `timer_state` `overdue` |
+
+Sets of groups the folder names. Each set is defined by the codes it contains. The codes are how flows are counted
+for measurement, so a sentence about one group's behaviour names that group's code, not a set.
+
+| Set | Codes | What they share |
+|---|---|---|
+| live groups | I3, J3, J4N, J4R, J5N, J5R | What every new booking runs today: pay first, then the customer picks the date |
+| J4 and J5 groups | J4N, J4R, J5N, J5R (families J4, J5) | The first plan as an installation payment on install day; no deposit |
+| customer-slot groups (J1 to J5R) | J1, J2, J3, J4, J4N, J4R, J5, J5N, J5R (`isCustomerSlotProposer`) | The customer picks the date; never record a deposit. J1 has no live bookings and collects on site like a legacy group |
+| slot-first groups | I, I1, I3 and the customer-slot groups (`isSlotFirst`) | The customer picks the date; some booking service rules still use this set |
+| legacy groups | no group, C, D, E, F, G, H | The CSP proposes the date after the request; `booking-fee-to-address` writes them "groups C to H" |
+| legacy standard bookings | no group, C, D, E, F | The legacy groups that pay a booking fee |
 
 ## 4. Words that clash
 
@@ -127,7 +137,7 @@ below repeat only the ones this folder uses. Booking groups are written by their
 | `G2`, `G2_TRIGGERED` | The address saved and the connection request sent | address saved |
 | `RECHARGE` in `SLOT_CONFIRMED_RECHARGE_PENDING` | Held until any qualifying payment, not only a first plan | date held for payment |
 | `CONNECTION_ACTIVE` (install task) | The CSP rated the customer; not Connection: ACTIVE | Install task: CONNECTION_ACTIVE |
-| "booking confirmed" message | Sent when the connection request goes to the CSP side. Booking Confirmed (global) is payment complete and all details entered; whether the two are the same moment for every group is `booking-fee-to-address`'s to line up | booking sent to the CSP side |
+| "booking confirmed" message | The customer's chat message (for groups I, I1, I3 and J1 to J5R, the confirmation card sent at the address save) is meant to mark Booking Confirmed: payment complete, install date selected, address entered, and the booking sent as the connection request. Where the code sends it without a connection request going, that is the divergence: the location-change route sends it and no request; the card goes at every address save with a street whatever the request trigger did, and nothing follows when the request is refused or fails | booking-confirmed message |
 | `RECHARGE_CONFIRMED` (Renewal Validator) | The CSP's ISP renewal for the connection confirmed; here the first ISP renewal window at install. Not a customer recharge | ISP renewal confirmed |
 | The Technician App audio and the CSP app's proof copy that call the CSP's work a "recharge" (`isp_recharge.mp3`, "Recharge proof") | The CSP's ISP renewal of the customer's ISP account | ISP renewal |
 | `CUSTOMER_SLOT_CONFIRMED` (Booking status) | For group J3 and the J4 and J5 groups, written at payment before any date exists | CUSTOMER_SLOT_CONFIRMED, saying whether a date exists |

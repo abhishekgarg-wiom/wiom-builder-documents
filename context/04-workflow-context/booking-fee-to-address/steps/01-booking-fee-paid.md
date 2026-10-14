@@ -97,7 +97,7 @@ table. What each group code does is in the terminology file.
 
 | Group | New bookings today? | Paid at booking | Who picks the date | Paid on install day | First plan |
 |---|---|---|---|---|---|
-| I3 | Yes | Booking fee | The customer, right after paying | Customer security deposit | Extra internet days |
+| I3 | Yes | Booking fee | The customer, right after paying | Customer security deposit | Free: the Acquisition Offer, given as extra internet days |
 | J3 | Yes | Its first plan: the payment is the price of the plan the customer picks, with the booking fee at 0; the booking service stores that amount as the fee, and the first plan is later activated on the same transaction (owner ruling 2026-10-10: the code governs) | The customer, right after paying | Nothing; TAS treats the install-day payment as made | The plan picked at booking |
 | J4N, J4R, J5N, J5R (J4R and J5R for existing customers) | Yes; J5N is the compiled default | Booking fee | The customer, right after paying | The first plan, picked on the day | The plan paid on install day |
 | J2 (July to August 2026 bookings only; folded into J3, no longer assigned) | No | Its first plan (the booking payment is the first recharge, as for group G) | The customer, before paying; the date is held until the payment lands | Nothing | The plan paid at booking |

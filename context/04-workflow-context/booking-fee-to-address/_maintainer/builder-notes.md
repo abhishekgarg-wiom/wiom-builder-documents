@@ -21,6 +21,13 @@
 - The accept also: cancels scheduled IVR calls, writes the refund-timer stage, cancels the proposed-date breach timer,
   arms the confirmed-date breach timer, and publishes analytics with the source.
 - `SD_PAYMENT_NUDGE` is armed for an unpaid I-group date pick (older path), 240 minutes default.
+- **Stale code comments (owner ruling 2026-10-14, B5).** Comments on the date hold for groups I, I1 and I3 say the
+  date waits for the "₹300 SD payment" (`BookingGroupName.java:127-131`, `SlotConfirmationHandler.java:119-124`,
+  `SdPaymentService.java:120-126`, `PartnerDelayedService.java:169-172`, `BookingWorkflowStateService.java:75-78`).
+  They are stale: the customer security deposit is paid on install day. What the code does: the hold applies only
+  while no deposit is collected and Booking payment status is below BOOKING_AMOUNT_VERIFIED
+  (`SlotConfirmationHandler.java:114-118`), so on the live path it holds the date for the booking payment, which
+  releases it (step 2; `02-lifecycles.md`, Booking status). The main files describe that behaviour, not the comments.
 
 ## Address
 - The first address save (house, street, locality) goes through the save route with no street; the second carries
