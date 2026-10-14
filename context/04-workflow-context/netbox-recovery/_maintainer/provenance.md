@@ -7,7 +7,7 @@ does not yet justify) handing it to a solving agent. See `skills/product/workflo
 | | |
 |---|---|
 | **Run** | Workflow-context v2 **restructure** of `netbox-recovery`, launched 2026-10-01 against the v1 evidence base (`skills/product/workflow-context/_archive/PLAN-v2.md` D10). |
-| **Status** | DRAFT. Evaluation loop stopped at the round cap, **NOT PASSED** (§5). Per the owner's instruction, the folder stays under `context/02-workflow-context/netbox-recovery/` — it is **not** moved or published to V1 until the owner has reviewed it. |
+| **Status** | DRAFT. Evaluation loop stopped at the round cap, **NOT PASSED** (§5). Per the owner's instruction, the folder stays under `context/04-workflow-context/netbox-recovery/` — it is **not** moved or published to V1 until the owner has reviewed it. |
 | **Intent sources** | **Code only**, for both the v1 evidence base and this restructure. No OS doc, PRD YAML or other spec file was used to decide `deliberate` / `accidental` / `intent unknown` anywhere in this folder (`skills/product/workflow-context/_archive/PLAN-v2.md` D3; `catalog.md`'s scope note repeats this). A spec is cited only to label a place where it diverges from code, never as a source of intent. |
 | **Code read at** | csp-os-yaml `main@13c9695a6` · CustomerApp-KOTLIN `main@6905e1155` · CSP app (wiom-csp-app) `development@8b27cdebe` · booking-service-java `main@0aa6793b9` · customer-java `main@6799ce2fc` · customer-profile-service `main@a4643b840` · inventory-service `main@bc0b020c9` · ivr-service `main@37723bf7b` · wiom-hub `main@3b7a4ec84` · Technician-App `main@da3d45530` · partner-slot `main@c525cef31` · payments-service `main@6fdd43387` · polygon `main@68e848c08` · message-orchestrator-service `main@630c1cad1` · tickets-service-net `main@abd00372c` |
 
@@ -204,7 +204,7 @@ Cards loaded: `USING-WORKFLOW-CONTEXT,00-core,02,06(§3,4,params),issues(stage2/
 **Result: NOT PASSED.** 4 of 4 evaluation rounds failed the `RUBRIC.md` v2 pass condition. The folder is not
 yet in a state to hand to a solving agent: §6's R7 and R9 failures, carried in every round, are the two to fix
 first, followed by the round-4 critical defect. Per the owner's standing instruction, this file and the rest of
-`netbox-recovery/` stay under `context/02-workflow-context/` — not moved to V1 — until the owner has reviewed
+`netbox-recovery/` stay under `context/04-workflow-context/` — not moved to V1 — until the owner has reviewed
 the output, and the workflow-context skill itself (`TEMPLATE.md`, `RUBRIC.md`, the generator script, `SKILL.md`)
 is updated only after that review (`skills/product/workflow-context/_archive/PLAN-v2.md` §7).
 
@@ -387,7 +387,7 @@ step, and the folder's §5/§6 above still record the un-fixed 3-round numbers);
 grading against the *already-applied* round 1–3 fixes already present in this folder, so some of the 126 may
 already be stale; and it did not touch anything outside `generate-workflow-context.js`, `TEMPLATE.md`,
 `RUBRIC.md`, the new `scripts/lint-folder.sh`, `SKILL.md` and this file. Per the owner's standing instruction,
-`netbox-recovery/` stays DRAFT and under `context/02-workflow-context/` — not promoted — until reviewed.
+`netbox-recovery/` stays DRAFT and under `context/04-workflow-context/` — not promoted — until reviewed.
 
 ## Round 5: Migrate evaluation run (2026-10-02)
 
