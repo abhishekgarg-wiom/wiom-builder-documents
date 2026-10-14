@@ -12,7 +12,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** resumable steps (local session persisted, see below) are `PHYSICAL_SETUP`, `PROCESSING`, `VERIFYING`, `NOT_VERIFIED` only (`NetBoxSwapSession.kt:230-236`); every other step restarts at `INTRO` on next entry.
 - **Messages:** none of its own — pure routing.
 - **Failure and status screens; polling:** on `NetBoxSwapViewModel` construction, if resuming at `NOT_VERIFIED` the escalation timer restarts, and if resuming at `VERIFYING` the remaining VL countdown is recomputed from `startedAtIso` (not the stale saved value) and polling restarts (`NetBoxSwapViewModel.kt:80-98`, formula at `:574-589`). Persistence is local-only: `NetBoxSwapSession` (`NetBoxSwapSession.kt:21-100`) stores one `PersistedSwapSession` per `taskId` in `SharedPreferences` ("`wiom_swap_sessions`"); the backend's own S3 list (`GET /netbox/swap?status=in_progress`) is the source of truth and would overwrite this on hydration (`hydrateFromBackend`, `:72-88`), though no candidate screen here calls it directly (owned by `SwapResumeViewModel`, not a candidate).
-- **Ends as:**
+- **Ends as:** action: Technician App: leave or continue the swap
 
 ### Interface: Technician App — NetBox swap: start
 - **Reached from:** `NetBoxSwapHostScreen` at `SwapStep.INTRO` (see switchboard row) — the first screen of every fresh swap.
@@ -21,7 +21,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none on this screen.
 - **Messages:** `swap.intro.heading`/`.subtitle`/`.cta` (`app/src/main/assets/netbox_swap_labels_hi_en.json:18-29`).
 - **Failure and status screens; polling:** none.
-- **Ends as:**
+- **Ends as:** action: Technician App: start a Netbox swap; action: Technician App: ask for help during a swap
 
 ### Interface: Technician App — NetBox swap: reason picker (sheet)
 - **Reached from:** the start screen's CTA (previous row), shown as a `ModalBottomSheet` over `NetBoxSwapIntroScreen` while `state.showReasonSheet` is true (`NetBoxSwapIntroScreen.kt:97-104`).
@@ -30,7 +30,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none pre-selected (`selectedReasonId` starts null).
 - **Messages:** `swap.reason.sheetTitle`/`.sheetSubtitle` (`netbox_swap_labels_hi_en.json:30-37`); row labels `swap.reason.deviceHardware`/`.deviceSoftware`/`.deviceConnectivity` (`:38-49`).
 - **Failure and status screens; polling:** none; `getSwapReasons()` always returns `Result.success` in the real repository (no failure path reachable from this sheet).
-- **Ends as:**
+- **Ends as:** action: Technician App: start a Netbox swap
 
 ### Interface: Technician App — NetBox swap: physical setup handoff
 - **Reached from:** after a new device is scanned (or manually entered/photographed) — `onNewDeviceScanned`/`onManualEntryConfirmed` advance to `SwapStep.PHYSICAL_SETUP` (`NetBoxSwapViewModel.kt:227-233,268-275`).
@@ -39,7 +39,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** diagnosis-outcome field starts empty and is optional (not validated before the CTA is enabled — the CTA has no `enabled=` gate in this file).
 - **Messages:** `swap.physicalSetup.heading`/`.subtitle`/`.step1`-`.step4`/`.diagnosisOutcome`/`.ackCta` (`netbox_swap_labels_hi_en.json:218-249`).
 - **Failure and status screens; polling:** none on this screen itself — a gate-check rejection surfaces on the next screen (`SwapStep.ERROR`, not a candidate here) with `errorReturnStep = PHYSICAL_SETUP` so "retry" returns here (`NetBoxSwapViewModel.kt:304-311`).
-- **Ends as:**
+- **Ends as:** action: Technician App: confirm the Netbox is swapped
 
 ### Interface: Technician App — NetBox swap: initiating (processing)
 - **Reached from:** the physical-setup acknowledgement (previous row), while the S1 gate check and S2 confirm-physical calls run.
@@ -48,7 +48,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none shown; backend-config fallbacks used only until the real response lands: `maxRetries=3`, `exhaustCapSeconds=1200`, `firstCheckDelaySeconds=600`, `pingLookbackSeconds=600` (all `code default`, `SwapModels.kt:163-172`).
 - **Messages:** `swap.processing.title`/`.subtitle` (`netbox_swap_labels_hi_en.json:250-257`).
 - **Failure and status screens; polling:** no polling on this screen (the single gate-check + confirm-physical pair runs once); failure routes to the blocking-error screen (not a candidate here), success to Verifying.
-- **Ends as:**
+- **Ends as:** action: Technician App: confirm the Netbox is swapped
 
 ### Interface: Technician App — NetBox swap: verifying
 - **Reached from:** a successful S2 confirm-physical (previous row), or resumed directly here on relaunch if the session was mid-poll (switchboard row).
@@ -57,7 +57,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** poll interval 5000 ms (`POLL_INTERVAL_MS`, code default, `NetBoxSwapViewModel.kt:564`); the first-check delay shown in the countdown comes from the backend's `SwapConfig.firstCheckDelaySeconds` (fallback 600 s if the field were ever absent).
 - **Messages:** `swap.verifying.title` (`netbox_swap_labels_hi_en.json:182-185`).
 - **Failure and status screens; polling:** three terminal outcomes end the poll: `state=="COMMITTED"` or `vlResult=="CONFIRMED"` → Success; `state=="FAILED"` → non-retryable Failed screen; `vlResult` in `{"NOT_CONFIRMED","NO_DATA"}` → Not-verified screen (next row) — any other combination (`PENDING`/`REQUESTED`/`PROVISIONAL`, or a failed poll request) just continues polling silently, with no on-screen indication of a transient network failure (`NetBoxSwapViewModel.kt:361-399`).
-- **Ends as:**
+- **Ends as:** action: Technician App: confirm the Netbox is swapped
 
 ### Interface: Technician App — NetBox swap: not verified
 - **Reached from:** a `VERIFYING` poll resolving to `NOT_CONFIRMED`/`NO_DATA` (previous row), or a failed manual retry from this same screen.
@@ -66,7 +66,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** `maxRetries=3`, `exhaustCapSeconds=1200` (both `code default`, same `SwapConfig` fallbacks as above); CTA is disabled while `isBusy` (`NetBoxSwapNotVerifiedScreen.kt:41`, during an in-flight retry/self-confirm call).
 - **Messages:** `swap.notVerified.title`, `.body.notConfirmed`/`.body.noData`, `.retryCta`, `.selfConfirmCta` (`netbox_swap_labels_hi_en.json:186-205`) — `.selfConfirmCta` ("मेरी तरफ से हो गया" / "Done from my side") **states what the system will record**: a CSP-side override, not an actual verified ping.
 - **Failure and status screens; polling:** also runs a silent escalation timer from first entry: once `exhaustCapSeconds` elapses since the first `NOT_VERIFIED` without the technician acting, `canSelfConfirm` flips to true automatically, with no toast or message telling the technician this happened (`startEscalationTimer`, `NetBoxSwapViewModel.kt:437-453`) — the CTA's wording just silently changes under them.
-- **Ends as:**
+- **Ends as:** action: Technician App: retry the check; action: Technician App: self-attest
 
 ### Interface: Technician App — NetBox swap: manual-entry photo education
 - **Reached from:** the device picker's "ID खुद डालें या फोटो लें" manual-entry sheet confirming a typed device id — `onManualEntryConfirmed` sets `SwapStep.PHOTO_EDU` (`NetBoxSwapViewModel.kt:227-233`; the device picker/manual-entry sheets themselves are not candidates here).
@@ -75,7 +75,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none.
 - **Messages:** `swap.photoEdu.heading`, `.goodCaption`, `.badCaption`, `.cta` (`netbox_swap_labels_hi_en.json:314-329`).
 - **Failure and status screens; polling:** none.
-- **Ends as:**
+- **Ends as:** action: Technician App: start a Netbox swap
 
 ### Interface: Technician App — NetBox swap: manual-entry photo capture
 - **Reached from:** the photo-education screen's CTA (previous row).
@@ -84,7 +84,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** capture frame fixed at 350dp (`CAPTURE_FRAME_SIZE`).
 - **Messages:** `swap.camera.instruction`, `.permissionRequired`, `.grantPermission`, `swap.scan.cancel` (close icon's content description) (`netbox_swap_labels_hi_en.json:82-85,106-117`).
 - **Failure and status screens; polling:** no explicit "permission permanently denied" branch (unlike the install wizard's equivalent prompt elsewhere) — a denial just leaves the permission-required copy and grant button showing indefinitely.
-- **Ends as:**
+- **Ends as:** action: Technician App: start a Netbox swap
 
 ### Interface: Technician App — NetBox swap: manual-entry photo confirm
 - **Reached from:** the photo-capture screen's shutter (previous row).
@@ -93,7 +93,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none.
 - **Messages:** `swap.photoConfirm.heading`/`.subtitle`/`.submit`/`.retake` (`netbox_swap_labels_hi_en.json:330-345`).
 - **Failure and status screens; polling:** none — submit cannot fail on this screen (no network call here; the actual validation happens later at the S1 gate check on `PHYSICAL_SETUP`'s acknowledgement).
-- **Ends as:**
+- **Ends as:** action: Technician App: start a Netbox swap
 
 ### Interface: Technician App — NetBox swap: new-device scan success (transient)
 - **Reached from:** `SwapStep.SCAN_NEW_SUCCESS`, set after a successful scan on the (non-candidate) scanner screen — brief green-check overlay before `PHYSICAL_SETUP`.
@@ -102,7 +102,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none.
 - **Messages:** `swap.scanSuccess.new` (`netbox_swap_labels_hi_en.json:66-69`).
 - **Failure and status screens; polling:** none.
-- **Ends as:**
+- **Ends as:** not design-level: no code sets this step, so the screen never shows
 
 ### Interface: Technician App — NetBox swap: success
 - **Reached from:** `VERIFYING` resolving to `CONFIRMED`, or a successful self-confirm from `NOT_VERIFIED` (both rows above).
@@ -111,7 +111,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none.
 - **Messages:** `swap.success.title`/`.subtitle`/`.returnReminder`/`.cta` (`netbox_swap_labels_hi_en.json:346-361`) — `.subtitle` ("नया नेट बॉक्स चालू है। अब सर्विस टिकट रिज़ॉल्व करें।" / "The new NetBox is live. Now resolve the service ticket.") **states that the new device is live**, which is true only to the extent the VL check (or a CSP self-confirm override) says so.
 - **Failure and status screens; polling:** none — terminal screen.
-- **Ends as:**
+- **Ends as:** action: Technician App: confirm the Netbox is swapped; action: Technician App: self-attest
 
 ### Interface: Technician App — NetBox swap: bridge screen (dead code)
 - **Reached from:** nowhere in this snapshot. The file's own doc comment: "Generic reusable 'bridge' screen... Not directly routed by the host but kept as a reusable in-flow handoff surface" (`NetBoxSwapBridgeScreen.kt:37-41`). Checked against the host's exhaustive `when(state.step)` (switchboard row, `NetBoxSwapHostScreen.kt:44-166`): no `SwapStep` branch renders `NetBoxSwapBridgeScreen`, and no other file calls it.
@@ -120,7 +120,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none.
 - **Messages:** `swap.bridge.cta` (`netbox_swap_labels_hi_en.json:70-73`) plus whatever `headingKey`/`subtitleKey`/`capturedDeviceLabelKey` a (nonexistent) caller would supply.
 - **Failure and status screens; polling:** n/a — unreachable.
-- **Ends as:**
+- **Ends as:** not design-level: no caller
 
 ### Interface: Technician App — NetBox swap: resume banner (dead code)
 - **Reached from:** nowhere in this snapshot. Doc comment: "Resume banner shown on the NetBox home / drilldown when a swap is mid-flow. Tapping it re-enters the swap flow" (`NetBoxSwapResumeBanner.kt:30-32`), but a repo-wide search for its call site (`NetBoxSwapResumeBanner(`) finds none outside its own file. The actual "continue swap" mechanism that ships is a different, inline CTA override on the Restore drilldown's sticky button (`RestoreDrilldownScreen.kt:548-560`, `activeSwapTaskIds` from `SwapResumeViewModel`), not this banner.
@@ -129,7 +129,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none.
 - **Messages:** `swap.resumeBanner.title`/`.subtitle` (`netbox_swap_labels_hi_en.json:362-369`; a third key, `.timer` = "48 घंटे"/"48 hrs", is defined at `:370-373` but not read anywhere in this file).
 - **Failure and status screens; polling:** n/a — unreachable.
-- **Ends as:**
+- **Ends as:** not design-level: no caller
 
 ### Interface: Technician App — Debug menu (NetBox Swap test launcher)
 - **Reached from:** the technician drawer's "Debug" item, visible only on debug/non-prod builds (`DebugDrawerVisible = BuildConfig.DEBUG || BuildConfig.ENVIRONMENT != "prod"`, `DebugScreen.kt:74-75`) → `TechnicianRoutes.DEBUG` (`app/src/main/java/com/wiom/technician/navigation/TechnicianNavHost.kt:334-336,341`).
@@ -138,7 +138,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** fixed `taskId="debug-swap-task"`, no `oldDeviceId`.
 - **Messages:** plain hardcoded strings, not `WiomLabels` keys ("NetBox Swap flow (mock)", `DebugScreen.kt:166-170`).
 - **Failure and status screens; polling:** none on this screen.
-- **Ends as:**
+- **Ends as:** not design-level: debug and non-production builds only
 
 ### Interface: Technician App — Resolve confirmation sheet
 - **Reached from:** the Restore (service-ticket) drilldown's sticky CTA when the computed action is `RESOLVE` — sets `showResolveSheet = true` (`RestoreDrilldownScreen.kt:556-558`, not itself a candidate here; already covered as part of the Restore row in `_maintainer/interfaces/technician-app-2.md`). Documented here as its own row because `ResolveConfirmSheet.kt` is this reader's candidate.
@@ -147,7 +147,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none.
 - **Messages:** `restore.resolve_confirm.heading` (templated, `{service}`), `.subtitle`, `.cta` (`app/src/main/assets/technician_labels_hi_en.json:55-57`).
 - **Failure and status screens; polling:** none on the sheet itself; see the Restore row (technician-app-2) for what happens if the backend verification call the confirm triggers actually fails (nothing — it's only logged, the celebration has already shown).
-- **Ends as:**
+- **Ends as:** action: Technician App: Resolve
 
 ### Interface: Technician App — Diagnose fault sheet (dead code)
 - **Reached from:** nowhere in this snapshot. A repo-wide search for its call site (`DiagnoseFaultSheet(`) finds none outside its own definition (`DiagnoseFaultSheet.kt`). The sibling `technician-app-2.md` row independently confirms the matching ViewModel method, `RestoreDrilldownViewModel.submitDiagnosis(deviceId, faultCode)`, is likewise never called from any screen. A planning doc lists wiring it up as still-open work: "`DiagnoseFaultSheet`, `GuidedProofFlow`, and proof step submissions are built" but not wired (`docs/COMPLETION_PLAN.md:66`).
@@ -156,7 +156,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none pre-filled.
 - **Messages:** `diagnose.title`, `.device_label`, `.device_placeholder`, `.system_will_verify`, `cta.submit_diagnosis`, `fault.DEVICE_MALFUNCTION`/`.POWER_FAILURE`/`.PHYSICAL_DAMAGE`/`.FIRMWARE_ISSUE` (`app/src/main/assets/restore_labels_v1.0_hi_en.json:178-217,366-368,454-457`).
 - **Failure and status screens; polling:** n/a — unreachable.
-- **Ends as:**
+- **Ends as:** not design-level: no caller
 
 ### Interface: Technician App — Home feed task card
 - **Reached from:** the Home feed list (`FeedScreen.kt:170-184`, one `TaskCard` per item in `FeedUiState.Success.tasks`, deduped by `authorityEntityId`) — the shared entry card for **every** task family, not specific to this workflow.
@@ -165,7 +165,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** unseen-count badge caps its displayed text at "9+" past 9 (`TaskCard.kt:127-130`); short-id suffix is the last 4 characters of `authorityEntityId`'s segment after the last "-" (`:97-98`).
 - **Messages:** `card.typeLabelKey` is itself a label key supplied per-card by the backend/mapper, not a fixed string in this file; no other fixed copy.
 - **Failure and status screens; polling:** none — purely a list-item renderer; the feed's own load/refresh/error states belong to `FeedScreen.kt`, not a candidate here.
-- **Ends as:**
+- **Ends as:** action: Technician App: open the restore task
 
 ## Not this workflow
 

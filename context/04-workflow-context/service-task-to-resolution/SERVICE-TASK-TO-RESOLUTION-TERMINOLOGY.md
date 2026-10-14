@@ -1,6 +1,6 @@
 # Service Task to Resolution: terminology
 
-Status: DRAFT · As of: 2026-10-08 (terms brought to the v0.6 global files on 2026-10-13, to the v0.7 rulings on 2026-10-14, and swept on 2026-10-14 for shared words and duration units) · Read with `../USING-WORKFLOW-CONTEXT.md`
+Status: DRAFT · As of: 2026-10-14 (revised at the 2026-10-08 snapshot) · Read with `../USING-WORKFLOW-CONTEXT.md`
 
 The words this workflow uses that the global terminology files don't define. Business and platform words:
 `../../00-global-context/Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md`; they win on any
@@ -25,7 +25,8 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | TAT breach timer | Fires at the deadline for seven class and subtype pairs and sends the breach signal to Quality OS | `COMPLAINT_SLA_BREACHED`; pairs `breachCohort` |
 | task scheduler | Support Resolution OS's scheduler for escalation, hand-off, verification and swap-timeout timers. The same variable name also switches TAS's own scheduler, a different setting: see `recharge-to-isp-renewal` terminology ("TAS scheduler") | `AWS_SCHEDULER_ENABLED` |
 | callback scheduler | Support Resolution OS's and Asset Custody OS's second scheduler: the TAT breach timer and the swap timers | `CALLBACK_SCHEDULER_ENABLED` |
-| shadow mode | While on, an unknown title becomes the request class instead of being refused | `DIRECT_RESOLUTION_REGISTRY_SHADOW_MODE` |
+| shadow mode | While on, an unknown title becomes the request class; while off (its `code default`), intake refuses it with a "ticket type not registered" error and writes nothing | `DIRECT_RESOLUTION_REGISTRY_SHADOW_MODE`; `UNREGISTERED_TICKET_TYPE` |
+| title map, partner-category title list | The title map is Support Resolution OS's fixed list of Kapture titles and problem names that set a class and subtype; the partner-category title list is its database list of Kapture titles for the three direct-close subtypes, read after the title map | `ticket_type_registry` (the list); `WOULD_REJECT_UNREGISTERED_TICKET_TYPE` (the shadow-mode log line) |
 | urgent buffer | The time before the deadline at which TAS marks a restore task urgent; read with no unit, so a bare number is milliseconds | `URGENT_BUFFER_HOURS` |
 | Overdue Time Buffer | Defined in Operational Terminology §4 (v0.7): the time past the deadline before TAS marks a restore task overdue; read with no unit, so a bare number is milliseconds. Never "grace" | `OVERDUE_GRACE_HOURS` |
 | nudges | TAS's 30-minute (still pending) and 15-minute (working) reminders on the card | `PENDING_ACCEPTANCE_NUDGE_30MIN`, `WORKING_NUDGE_15MIN` |
@@ -38,9 +39,12 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | ping recency | How recent the Netbox's last ping must be for the chat to skip "is the Netbox on?" | `ping-recency-threshold-minutes`; `ping-mode` |
 | chat version gate | The lowest customer app version that gets the chat problem flow | `VERSION_GATE_INTERNET_COMPLAINT` |
 | customer-facing turnaround time | 4 hours (service type) or 24 hours (others type) shown to the customer and checked once by the legacy tickets service | `tatEndDate_Time_Stamp`; `TICKET_TAT_BREACH_CHECK` |
-| IVR connection flag | Shows IVR PINs only when on, or for CSPs in a test cohort | `IVR_USER_CONNECTION_ENABLED`; `ivr_csp_cohort` |
+| IVR connection flag | The IVR service's switch: while on, or for a CSP in the test cohort, IVR PINs are shown and sent and CSP calls are bridged; off by `code default`, so other CSPs' IVR PINs read back empty and their calls go to the customer's own number | `IVR_USER_CONNECTION_ENABLED`; `ivr_csp_cohort` |
+| app IVR flag | The CSP app's and the Technician App's switch for fetching an IVR PIN and asking for a masked number before a call; on by `code default` | `ivr_enable` |
 | masked number flag | The customer app's switch for masked calls to the executor | `MASKED_NUMBER_ENABLED` |
-| swap flag | Shows the Netbox swap entry in the CSP app and the Technician App | `netbox_swap_enabled` |
+| swap flag | Shows the Netbox swap entry in the restore drilldown's menu of the CSP app and the Technician App; a remote flag, off by `code default` | `netbox_swap_enabled` |
+| enhanced chat | The booking service's chat pipeline that classifies free text with a language model before the problem flow; on by `code default` | `ENHANCED_CHAT_ENABLED` |
+| older-work window | Cards whose last update is older than this leave the CSP app's feed for its archive: 7 days (`code default`). TAS keeps closed restore tasks in the list for 30 days (`code default`) | `gateway.feed.inline-window`; `tas.parameters.terminal-retention` |
 | resolution timeliness, long-open, customer rating | The three Quality OS metrics fed by service tasks and their ratings, with their pass marks | `QU_M03_TAT_PASS_THRESHOLD`; `QU_M3_BREACH_HOURS`, `QU_M3_BREACH_THRESHOLD`; `QU_M4_RATING_CAP`, `QU_M4_MAX_AGE_MONTHS`, `QU_M4_MIN_RATINGS`, `CE_RATING_THRESHOLD`; domains `SERVICE_RESOLUTION`, `COMPLAINT_EXPERIENCE` |
 | resolution bucket | The customer backend's table from resolution hours to extra internet hours and an apology coupon | `t_ticket_resolution_bucket`, `extra_internet_in_hours` |
 
@@ -72,7 +76,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | card retirement | Support Resolution OS | Asks TAS to close a card whose service task already ended; TAS does not subscribe | `SRS_CARD_RETIREMENT_REQUESTED` |
 | connection deactivated | Connection Lifecycle OS | See `recharge-to-isp-renewal` terminology. Here: makes open service tasks unresolvable | `CL_CONNECTION_DEACTIVATED`; reason `CONNECTION_INACTIVE` |
 | deactivation started | Connection Lifecycle OS | See `recharge-to-isp-renewal` terminology. Here: fails a live swap before custody moves | `CL_DEACTIVATION_INITIATED` |
-| gate check, confirm the swap, retry, self-attest, abandon | CSP or Technician | The swap steps | swap steps `S1`–`S7`; `/netbox-swap`, `confirm-physical`, `retry`, `self-confirm` |
+| start a Netbox swap, confirm the Netbox is swapped, retry the check, self-attest, leave or continue the swap, ask for help during a swap | CSP or Technician | The swap steps. "Confirm the Netbox is swapped" sends the gate check and, when it passes, the swap request, in one tap. The abandon route has no caller in either app | swap steps `S1`–`S7`; gate check `/netbox-swap`, swap request `confirm-physical`, `retry`, `self-confirm`, abandon `DELETE netbox/swap/{taskId}` |
 | verified, CSP override, automatic override | Asset Custody OS | Commit reasons of a swap | `VL_VALIDATED`, `CSP_OVERRIDE`, `AUTO_OVERRIDE` |
 | swap request | Support Resolution OS | Starts the swap in Asset Custody OS | `DEVICE_SWAP` |
 
@@ -92,6 +96,9 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | IVR PIN | IVR service | Defined in Operational Terminology §7.5 (v0.7). Here: six digits; one pair per restore task, the customer's and the CSP side's | `ivr_pin_registry`, `pin_status` |
 | Netbox swap | Asset Custody OS | One swap of a customer's Netbox | `device_swap`; `SwapState` |
 | swap check result | Asset Custody OS | The last liveness check | `last_vl_result` |
+| plan-inactive notice, kit list | CSP gateway | Lines the CSP app's restore drilldown shows from a fixed map by subtype: "Customer's recharge has expired — visit anyway" for recharge expired; an adapter and a Netbox to carry for adapter. The Technician App shows neither | `planInactiveNotice` (`notice.plan_inactive`), `kitRequired` |
+| celebration screen | Technician App | The two-page screen the Technician App opens on every Resolve tap | `LOTTERY_SUNSET_VIEWED` (its analytics event) |
+| older work (archive) | CSP gateway | The CSP app's list of cards past the older-work window, live or closed | `/home/v2/archive` |
 | class | Support Resolution OS | Service issue, installation defect, system anomaly, request; shifting stored outside the enum | `primary_class`: `SERVICE_ISSUE`, `INSTALLATION_DEFECT`, `SYSTEM_ANOMALY`, `REQUEST`, `SHIFTING` |
 | subtype | Support Resolution OS | The problem within the class (no internet, slow speed and others) | `secondary_subtype` (`SecondarySubtype`) |
 | executor | Support Resolution OS | Who holds the case: the connection's CSP, or the platform | `executor_type`: `CSP`, `PLATFORM`; `executor_id` |
@@ -119,6 +126,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | `RESOLVED` display state in the apps | Shown for COMPLETED and for CANCELLED | say which stored state |
 | "technician card" | Carries the CSP Admin's or owner's number, not a Technician's | contact card |
 | `candidate` in TAS's identifiers | TAS's record of one task | restore task |
+| "support chat" in the customer app | Its support-chat icon, switched per screen by remote config, opens the pre-booking support chat on booking screens; it is not the chat where an installed customer raises an internet problem | pre-booking support chat |
 | `CVS` | The Connection Validation Service (System Terminology §3; code names in §3 above, "system check") | Connection Validation Service, in full; never the abbreviation |
 | "grace" in `OVERDUE_GRACE_HOURS` | The time past the deadline before TAS marks a restore task overdue; not the grace period or the access cut-off delay | Overdue Time Buffer |
 | "hours" in `URGENT_BUFFER_HOURS`, `OVERDUE_GRACE_HOURS` | TAS reads each as a duration with no unit, so a bare number is milliseconds, not hours | the value with its unit |

@@ -38,7 +38,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   `WiomLabels` (see "Shows"); no literal copy owned by this screen for RESTORE/SHIFTING.
 - **Failure and status screens; polling:** none on the feed itself; a failed drilldown load is
   handled by the drilldown screen, not here.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the restore task
 
 ### Interface: CSP app — Task Drilldown host (routing, overflow menu, resolve dialog, swap entry)
 - **Reached from:** Home feed task-card tap, for `taskFamily` RESTORE / SHIFTING / NETBOX_PICKUP /
@@ -81,7 +81,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   label files were not part of csp-app-5's candidates).
 - **Failure and status screens; polling:** none in this host file; failures are shown inside the
   family-specific content composable it hosts.
-- **Ends as:**
+- **Ends as:** action: CSP app: Resolved; action: CSP app: start a Netbox swap
 
 ### Interface: CSP app — Restore Drilldown
 - **Reached from:** Task Drilldown host for `taskFamily=="RESTORE"` (`RestoreDrilldownContent.kt`,
@@ -126,7 +126,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
 - **Failure and status screens; polling:** `DrilldownLoadState.Error` shows a generic
   "error.load_failed" message with a retry button calling `onRetryLoad` (`:126-146`); no automatic
   retry or polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the restore task; action: CSP app: call the customer; action: CSP app: call the executor; action: CSP app: leave or continue the swap
 
 ### Interface: CSP app — Shifting Drilldown
 - **Reached from:** Task Drilldown host for `taskFamily=="SHIFTING"`
@@ -158,7 +158,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   and only renders once `currentState` is actually `RESOLVED` or `isTerminal`.
 - **Failure and status screens; polling:** `DrilldownLoadState.Error` → generic retry, same pattern
   as Restore (`:94-113`); no polling.
-- **Ends as:**
+- **Ends as:** not design-level: the shifting task family, a shared hand-off with no folder (core §8); this folder carries only the intake and lifecycles it shares
 
 ### Interface: CSP app — NetBox Swap, Physical Setup step
 - **Reached from:** `NetBoxSwapHostScreen` when `state.step == SwapStep.PHYSICAL_SETUP`
@@ -180,7 +180,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   `.ackCta`, `swap.help`, `swap.scan.cancel`. Label-file path:line not opened (outside this
   candidate batch).
 - **Failure and status screens; polling:** none on this screen.
-- **Ends as:**
+- **Ends as:** action: CSP app: confirm the Netbox is swapped; action: CSP app: ask for help during a swap
 
 ### Interface: CSP app — NetBox Swap, Error screen
 - **Reached from:** `NetBoxSwapHostScreen` when `state.step == SwapStep.ERROR`
@@ -200,7 +200,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   not opened (outside this candidate batch).
 - **Failure and status screens; polling:** this screen is itself the failure/terminal surface for
   the swap flow's hard-stop errors; no polling, no auto-retry.
-- **Ends as:**
+- **Ends as:** action: CSP app: confirm the Netbox is swapped; action: CSP app: self-attest
 
 ### Interface: CSP app — NetBox Swap, Failed screen
 - **Reached from:** `NetBoxSwapHostScreen` when `state.step == SwapStep.FAILED`
@@ -222,7 +222,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   or "fixed" wording is used.
 - **Failure and status screens; polling:** this is the dead-end failure surface itself (no retry,
   no polling) — the ticket's own resolution is left pending Wiom-side follow-up.
-- **Ends as:**
+- **Ends as:** action: CSP app: confirm the Netbox is swapped
 
 ### Interface: CSP app — NetBox Swap, step host/controller
 - **Reached from:** `TaskDrilldownScreen`'s kebab "NetBox बदलना है" item (`onNavigateToSwap`, see
@@ -256,7 +256,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   `totalSeconds` countdown passed straight through from view-model state (`:115-123`) — the actual
   polling/timeout logic lives in the view-model, not opened. `NOT_VERIFIED`, `FAILED` and `ERROR`
   are the three terminal-failure steps this host can land on.
-- **Ends as:**
+- **Ends as:** action: CSP app: leave or continue the swap
 
 ### Interface: CSP app — Home Debug Panel (not design-level)
 - **Reached from:** a debug-build-only bug icon on Home (`BuildConfig.DEBUG`, not shown to real

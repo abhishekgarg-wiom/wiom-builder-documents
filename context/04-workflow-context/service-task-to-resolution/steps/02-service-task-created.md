@@ -11,7 +11,7 @@ or the newer record service sends a title change for a record with no service ta
 |---|---|---|---|
 | Handed to the CSP | Support Resolution OS, TAS | Service task: CLASSIFIED → ASSIGNED; Restore task: (new) → PENDING_ACCEPTANCE | step 3 |
 | Handed to the platform | Support Resolution OS | Service task: CLASSIFIED → ASSIGNED, platform executor; no restore task | step 5 (no work surface) |
-| Refused (unknown title) | Support Resolution OS | none: nothing is written | ends; nobody is told |
+| Refused (unknown title) | Support Resolution OS | none: it writes nothing | ends; nothing tells anyone |
 | Redirected (blank title, or shadow mode on) | Support Resolution OS | Service task: INTAKE → REDIRECTED | waits for a title change |
 | Joined to an earlier task | Support Resolution OS | none; the earlier task is returned | that task's step |
 
@@ -63,17 +63,17 @@ Actions:
    no connection).
 2. Support Resolution OS asks Connection Lifecycle OS for the customer's newest connection, in any state, and takes
    its zone and CSP.
-3. It maps the title to a class and subtype, refusing an unknown title before anything is written.
+3. It maps the title to a class and subtype, and refuses an unknown title before it writes anything.
 4. It returns an existing live task for the same record. Otherwise it creates the service task, marking it a
    reopen when a task for the same connection, class and subtype was resolved inside the reopen window; then it
    sets the deadline, picks the executor, creates the assignment and arms its timers.
 5. For a CSP executor, TAS creates the restore task with the same deadline; the CSP owner and Admins get a push.
 
 Business branches:
-- **Unknown title** → refused before anything is written, while shadow mode is off (its `code default`); the
-  legacy tickets service only logs it and the record reaches no CSP (ISS-SERVICE-26 (Medium)). With shadow mode on,
-  the title becomes the request class instead: Service task: INTAKE → REDIRECTED, no executor, nobody told. A blank
-  title is redirected in both modes. A later title change in Kapture can revive a redirected task: Service task:
+- **Unknown title** → Support Resolution OS refuses it before writing anything, while shadow mode is off (its `code
+  default`); the legacy tickets service only logs it and the record reaches no CSP (ISS-SERVICE-26 (Medium)). With
+  shadow mode on, the title becomes the request class instead: Service task: INTAKE → REDIRECTED, no executor, and
+  nothing tells anyone. Support Resolution OS redirects a blank title in both modes. A later title change in Kapture can revive a redirected task: Service task:
   REDIRECTED → CLASSIFIED.
 - **System anomaly** (network outage or telemetry subtypes) → the platform executor; TAS creates nothing → step 5's
   platform branch.
@@ -88,11 +88,11 @@ Business branches:
 - **Who is the CSP.** The CSP on the customer's newest connection, whatever its state; a connection already ended
   still routes to its CSP.
 - **Class from title.** Fixed title texts (the internet-issue dispositions) and a database list for the three
-  direct-close subtypes map to a problem. Any other title is refused while shadow mode is off (its `code default`),
-  and becomes "other", the request class, while it is on. No title reaches the installation-defect class: Kapture's
-  "Others | Improper installation" (named in a code comment as already handled) is not in the map, so such a record
-  is refused (or, in shadow mode, redirected), and a retitle of a live task to it is refused (or, in shadow mode,
-  changes nothing).
+  direct-close subtypes map to a problem. Support Resolution OS refuses any other title while shadow mode is off
+  (its `code default`), and maps it to "other", the request class, while it is on. No title reaches the
+  installation-defect class: Kapture's "Others | Improper installation" (named in a code comment as already handled)
+  is not in the map, so Support Resolution OS refuses such a record (or, in shadow mode, redirects it), and refuses a
+  retitle of a live task to it (or, in shadow mode, changes nothing).
 - **Executor.** Service issue and installation defect go to the CSP; system anomaly goes to the platform.
 - **De-duplication.** Only field intake (a connection identifier sent) is checked against the window; call-centre
   intake, which is every legacy notice, is not.

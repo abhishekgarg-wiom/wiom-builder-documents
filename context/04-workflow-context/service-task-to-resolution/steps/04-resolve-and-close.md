@@ -1,6 +1,6 @@
 # Step 4 · Resolve and close
 
-Workflow step 4 of 7 · Status: DRAFT · As of: 2026-10-08
+Workflow step 4 of 7 · Status: DRAFT · As of: 2026-10-14
 
 ## 1. Boundary
 

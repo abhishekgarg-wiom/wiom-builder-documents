@@ -1,6 +1,6 @@
 # Step 7 · Reopen, rating and after close
 
-Workflow step 7 of 7 · Status: DRAFT · As of: 2026-10-08
+Workflow step 7 of 7 · Status: DRAFT · As of: 2026-10-14
 
 ## 1. Boundary
 
@@ -72,6 +72,8 @@ Business branches:
   open record and shows it, so the customer cannot raise a new one ([step 1](01-problem-raised.md)).
 - **Reopen after 48 hours from chat** → refused with a message; the customer must raise a new problem.
 - **Direct reopen button** → sends no source; the legacy tickets service's default source carries the same 48-hour window.
+- **"Still facing the issue" button** → posts the customer's reply and asks for a message workflow; nothing in the
+  code read reopens the record (ISS-SERVICE-59 (Medium)).
 - **Customer recharges** → no service record closes: the recharge message in the snapshot closes only pickup and
   cash-collection records (an older message that would close all records of a type has no sender in the snapshot).
 
@@ -83,7 +85,7 @@ Business branches:
 - **A reopen is a new service task.** It gets its own deadline and executor; its resolution minutes count from the
   first task's intake. The old task's state does not move.
 - **Every reopen reaches Support Resolution OS**, whatever the record's type or queue, as call-centre intake.
-- **Rating.** Required: a star and a reason. The customer backend forwards it to Quality OS without the record or
+- **Rating.** Required: a star and a reason. The close that follows takes a record in any status but CLOSED. The customer backend forwards it to Quality OS without the record or
   task, against the customer's current CSP and latest connection; it counts in the CSP's customer-rating metric, part
   of the quality verdict that sets bonus eligibility.
 - **Compensation.** On a service-type record resolving, the customer backend matches the hours from creation to
@@ -131,3 +133,5 @@ Business branches:
 - The bucket values. Settles: the customer backend's and the legacy system's data.
 - Does the legacy rating service change the record? Settles: that service's code (not in the snapshot).
 - How often the legacy record stays OPEN after a CSP resolve. Settles: legacy records joined to service tasks.
+- Which chat messages carry the reopen and rating buttons, and what the "still facing the issue" workflow sends:
+  [core §9](../00-core.md).

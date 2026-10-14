@@ -11,7 +11,7 @@ Candidates from `_maintainer/runs/2026-10-14-revise-netbox-service/inventory/par
 - **Defaults and ranges:** no field pre-filled; no fault pre-selected.
 - **Messages:** `diagnose.title` (`restore_labels_v1.0_hi_en.json:230`); `diagnose.device_label` (`restore_labels_v1.0_hi_en.json:510`); `diagnose.device_placeholder` (`restore_labels_v1.0_hi_en.json:386`, duplicated at `home_labels_hi_en.json:486`); `fault.DEVICE_MALFUNCTION` / `fault.POWER_FAILURE` / `fault.PHYSICAL_DAMAGE` / `fault.FIRMWARE_ISSUE` (`restore_labels_v1.0_hi_en.json:234-249`); `diagnose.system_will_verify` (`restore_labels_v1.0_hi_en.json:250`, states the system — not the CSP — will verify the diagnosis); `cta.submit_diagnosis` (`restore_labels_v1.0_hi_en.json:198`).
 - **Failure and status screens; polling:** none on the sheet itself — no loading state on the submit CTA, no error path, since the wired `onSubmit` never calls a backend and cannot fail.
-- **Ends as:**
+- **Ends as:** not design-level: no live control opens it (the drilldown never calls its open handler) and its submit only closes the sheet; the only caller of the diagnose route sits in a view model nothing creates
 
 ### Interface: CSP app — NetBox Swap — Intro / dashboard
 - **Reached from:** overflow (⋮) menu item "NetBox बदलना है" on the Restore task drilldown, gated by `swapEnabled = homeViewModel.isSwapEnabled && liveTask.taskFamily == "RESTORE"` (`AppNavGraph.kt:493-497`, `TaskDrilldownScreen.kt:748-763`) → `onNavigateToSwap(task.swapTaskId ?: task.authorityEntityId, task.deviceId)` → `navController.navigate(AppRoutes.netboxSwapFlow(taskId, oldDeviceId))` (`AppNavGraph.kt:493-494`) → top-level route `AppRoutes.NETBOX_SWAP_FLOW` (`AppNavGraph.kt:1425-1439`, registered outside the NetBox module's own nav graph so it reaches across from Home/Restore) → `NetBoxSwapHostScreen`, which renders this screen while `state.step == SwapStep.INTRO` (`NetBoxSwapHostScreen.kt:43-58`). `taskId`/`oldDeviceId` travel as nav args read from `SavedStateHandle` in `NetBoxSwapViewModel.kt:45-46`.
@@ -20,7 +20,7 @@ Candidates from `_maintainer/runs/2026-10-14-revise-netbox-service/inventory/par
 - **Defaults and ranges:** none.
 - **Messages:** `swap.intro.heading` (`netbox_swap_labels_hi_en.json:10`); `swap.intro.subtitle` (`netbox_swap_labels_hi_en.json:14`); `swap.intro.cta` (`netbox_swap_labels_hi_en.json:18`); `swap.help` (`netbox_swap_labels_hi_en.json:6`); `swap.scan.cancel` (`netbox_swap_labels_hi_en.json:146`, the close icon's content description, reused verbatim across every swap screen).
 - **Failure and status screens; polling:** none on this screen; no polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: start a Netbox swap; action: CSP app: ask for help during a swap; action: CSP app: leave or continue the swap
 
 ### Interface: CSP app — NetBox Swap — reason sheet
 - **Reached from:** Intro screen's primary CTA (`onStart`/`openReasonSheet`, above); only reachable while `step == SwapStep.INTRO` (`NetBoxSwapViewModel.kt:106-108`).
@@ -29,7 +29,7 @@ Candidates from `_maintainer/runs/2026-10-14-revise-netbox-service/inventory/par
 - **Defaults and ranges:** none.
 - **Messages:** `swap.reason.sheetTitle` (`netbox_swap_labels_hi_en.json:22`); `swap.reason.sheetSubtitle` (`netbox_swap_labels_hi_en.json:26`); `swap.reason.deviceHardware` / `swap.reason.deviceSoftware` / `swap.reason.deviceConnectivity` (`netbox_swap_labels_hi_en.json:30-41`), resolved via `WiomLabels.tryResolve` so an unrecognised future reason key still renders rather than failing (`SwapReasonSheet.kt:131`).
 - **Failure and status screens; polling:** none; reasons are never empty in practice since the list is built from a fixed client-side enum, not a server response that could fail.
-- **Ends as:**
+- **Ends as:** action: CSP app: start a Netbox swap
 
 ### Interface: CSP app — NetBox Swap — new-device photo (manual-entry fallback camera)
 - **Reached from:** the manual-entry sheet opened after 3 failed OCR scan attempts on the real device scanner (`MAX_SCAN_ATTEMPTS = 3`, `SwapModels.kt:48`; `NetBoxSwapViewModel.onScanFailed`, `NetBoxSwapViewModel.kt:156-177`) or a scanner-unavailable signal (`onScannerUnavailable`, `NetBoxSwapViewModel.kt:286-288`) → manual device-ID entry (`onManualEntryConfirmed`) advances `step` to `PHOTO_EDU` (`NetBoxSwapViewModel.kt:254-260`) → that screen's continue CTA advances to `PHOTO_CAPTURE`, rendered as this screen (`NetBoxSwapHostScreen.kt:129-135`).
@@ -38,7 +38,7 @@ Candidates from `_maintainer/runs/2026-10-14-revise-netbox-service/inventory/par
 - **Defaults and ranges:** fixed 350dp square capture frame (`CAPTURE_FRAME_SIZE`, `NetBoxSwapCameraScreen.kt:53`); no flash control (unlike the install wizard's photo screens).
 - **Messages:** `swap.scan.cancel` (close icon description); `swap.camera.instruction` (`netbox_swap_labels_hi_en.json:390`); `pickup.scan.cameraPermissionRequired` / `pickup.scan.grantPermission` (shared with the pickup module's own scanner, not located in the files read here).
 - **Failure and status screens; polling:** camera-permission denial replaces the shutter with a permission-request prompt (`NetBoxSwapCameraScreen.kt:163-186`); no capture-failure path is handled — `onCaptured` is always invoked with whatever `previewView?.bitmap` returns, including `null` if the preview wasn't ready, and the confirm screen below renders a placeholder icon rather than retrying automatically for a `null` photo.
-- **Ends as:**
+- **Ends as:** action: CSP app: start a Netbox swap
 
 ### Interface: CSP app — NetBox Swap — review captured photo
 - **Reached from:** the camera screen's shutter (`onCaptured`/`onPhotoCaptured`, above); only reachable from the manual-entry fallback, never from the real OCR scanner path (which calls `onNewDeviceScanned` directly into `PHYSICAL_SETUP`, see Bridge screen below).
@@ -47,7 +47,7 @@ Candidates from `_maintainer/runs/2026-10-14-revise-netbox-service/inventory/par
 - **Defaults and ranges:** none.
 - **Messages:** `swap.photoConfirm.heading` (`netbox_swap_labels_hi_en.json:394`); `swap.photoConfirm.subtitle` (`netbox_swap_labels_hi_en.json:398`); `swap.photoConfirm.retake` (`netbox_swap_labels_hi_en.json:406`); `swap.photoConfirm.submit` (`netbox_swap_labels_hi_en.json:402`).
 - **Failure and status screens; polling:** none; submit cannot fail client-side since it makes no network call.
-- **Ends as:**
+- **Ends as:** action: CSP app: start a Netbox swap
 
 ### Interface: CSP app — NetBox Swap — photo-taking education
 - **Reached from:** manual device-ID entry sheet's confirm (`onManualEntryConfirmed`, `NetBoxSwapViewModel.kt:254-260`) — i.e. only on the manual-entry fallback path, before the camera screen.
@@ -56,7 +56,7 @@ Candidates from `_maintainer/runs/2026-10-14-revise-netbox-service/inventory/par
 - **Defaults and ranges:** none.
 - **Messages:** `swap.photoEdu.heading` (`netbox_swap_labels_hi_en.json:374`); `swap.photoEdu.goodCaption` (`netbox_swap_labels_hi_en.json:378`); `swap.photoEdu.badCaption` (`netbox_swap_labels_hi_en.json:382`); `swap.photoEdu.cta` (`netbox_swap_labels_hi_en.json:386`).
 - **Failure and status screens; polling:** none.
-- **Ends as:**
+- **Ends as:** action: CSP app: start a Netbox swap
 
 ### Interface: CSP app — NetBox Swap — scan-success acknowledgement
 - **Reached from:** auto-shown by the host for `step == SwapStep.SCAN_NEW_SUCCESS` (`NetBoxSwapHostScreen.kt:102-105`) — but no code read in this flow ever sets that step. `activeCellIndex()` maps `SCAN_NEW_SUCCESS` to progress-cell index 1 alongside `PHYSICAL_SETUP` (`SwapModels.kt:86-87`), and the file's own doc comment describes it as shown "for 2s after the new device is captured" with the auto-advance timing "controlled by the state machine" (`NetBoxSwapScanSuccessScreen.kt:42-51`) — but `NetBoxSwapViewModel.kt` never assigns `SwapStep.SCAN_NEW_SUCCESS` anywhere (`onNewDeviceScanned` goes straight from `SCAN_NEW` to `PHYSICAL_SETUP`, `NetBoxSwapViewModel.kt:339-349`). This screen's host wiring (`NetBoxSwapHostScreen.kt:102-105`) passes it a hardcoded `messageKey = "swap.scanSuccess.new"`, but the step that would render it is unreachable from any code path read.
@@ -65,7 +65,7 @@ Candidates from `_maintainer/runs/2026-10-14-revise-netbox-service/inventory/par
 - **Defaults and ranges:** animation timings are fixed constants (spring physics for the circle, 220ms/180ms-delay tween for the check, 260ms/320ms-delay tween for the text, `NetBoxSwapScanSuccessScreen.kt:59-76`).
 - **Messages:** the `messageKey` passed in is literally `"swap.scanSuccess.new"` — not found as a key in `netbox_swap_labels_hi_en.json` in the 119 `swap.*` lines grepped from that file, so this screen would render whatever `WiomLabels.get` falls back to for a missing key if it were ever reached.
 - **Failure and status screens; polling:** none.
-- **Ends as:**
+- **Ends as:** not design-level: no code sets this step, so the screen never shows
 
 ### Interface: CSP app — NetBox Swap — physical-setup acknowledgement bridge
 - **Reached from:** `onNewDeviceScanned` after either the real OCR scanner succeeds on `SCAN_NEW` or the manual-photo fallback's submit (`onPhotoSubmit`), both landing on `step = PHYSICAL_SETUP` (`NetBoxSwapViewModel.kt:339-349,280-284`). Rendered by the host as `NetBoxSwapPhysicalSetupScreen`, a differently-named composable from the generic `NetBoxSwapBridgeScreen` read as the candidate (`NetBoxSwapHostScreen.kt:106-113`) — `NetBoxSwapBridgeScreen.kt` itself (the candidate file) is a reusable, parameterised acknowledgement template (heading/subtitle/captured-ID chip passed in by the caller) that the doc comment says is "kept generic... for any future bridge step"; no call site in `NetBoxSwapHostScreen.kt` actually instantiates `NetBoxSwapBridgeScreen` directly — only `NetBoxSwapPhysicalSetupScreen` (a file outside this candidate set) is wired in. The progress-cell semantics described in `NetBoxSwapBridgeScreen.kt`'s own doc comment (step completed → active) match `SwapStep.PHYSICAL_SETUP`'s cell index 1 (`SwapModels.kt:87`).
@@ -74,7 +74,7 @@ Candidates from `_maintainer/runs/2026-10-14-revise-netbox-service/inventory/par
 - **Defaults and ranges:** none in this file.
 - **Messages:** `swap.bridge.cta` (`netbox_swap_labels_hi_en.json:82`); `swap.help`; `swap.scan.cancel`.
 - **Failure and status screens; polling:** none in this file; the gate-check failure/retry path lives in `NetBoxSwapErrorScreen` (not a candidate).
-- **Ends as:**
+- **Ends as:** action: CSP app: confirm the Netbox is swapped
 
 ### Interface: CSP app — NetBox Swap — gate-check / initiation wait
 - **Reached from:** `onPhysicalSetupAcknowledged` (above) immediately sets `step = PROCESSING` before the S1/S2 calls resolve (`NetBoxSwapViewModel.kt:358-363`); also reached when the Error screen's retry targets `PROCESSING` (`onErrorRetry`, `NetBoxSwapViewModel.kt:573-580`).
@@ -83,7 +83,7 @@ Candidates from `_maintainer/runs/2026-10-14-revise-netbox-service/inventory/par
 - **Defaults and ranges:** none in this file (the countdown/retry parameters belong to the backend-sent `SwapConfig`, consumed by the next screen).
 - **Messages:** `swap.processing.title` (`netbox_swap_labels_hi_en.json:302`); `swap.processing.subtitle` (`netbox_swap_labels_hi_en.json:306`).
 - **Failure and status screens; polling:** no polling on this screen itself (the S4 poll starts only after it auto-advances to VERIFYING); no failure UI — a confirm-physical failure skips straight to the Failed screen rather than showing anything here.
-- **Ends as:**
+- **Ends as:** action: CSP app: confirm the Netbox is swapped
 
 ### Interface: CSP app — NetBox Swap — VL verification countdown
 - **Reached from:** `confirmPhysicalSwap()` success (above), or on resume: `NetBoxSwapViewModel.init` restarts the countdown/poll if the saved session snapshot has `step == VERIFYING` (`NetBoxSwapViewModel.kt:97-101`); also reached from the not-verified screen's manual retry (`onNotVerifiedRetry`, below).
@@ -92,7 +92,7 @@ Candidates from `_maintainer/runs/2026-10-14-revise-netbox-service/inventory/par
 - **Defaults and ranges:** polling interval fixed at 5s client-side (`POLL_INTERVAL_MS = 5_000L`); the countdown total and the retry/exhaust thresholds used on the next screen are all server-sent via `SwapConfig`, never hardcoded (per the doc comment on `SwapConfig`, `SwapModels.kt:155-169`).
 - **Messages:** `swap.verifying.title` (`netbox_swap_labels_hi_en.json:206`); `swap.confirm.oldLabel` (`netbox_swap_labels_hi_en.json:90`); `swap.confirm.newLabel` (`netbox_swap_labels_hi_en.json:86`).
 - **Failure and status screens; polling:** polling stops the moment a terminal state arrives — `COMMITTED`/`vlResult=CONFIRMED` → Success; `state=FAILED` → Failed; `vlResult` `NOT_CONFIRMED` or `NO_DATA` → Not-Verified; anything else (`PENDING`/`REQUESTED`/`PROVISIONAL`) keeps polling (`NetBoxSwapViewModel.kt:436-484`). No visible error state on this screen itself if a single poll request fails — `statusResult.isSuccess` false just lets the loop continue to the next 5s tick (`NetBoxSwapViewModel.kt:437-483`) with no CSP-visible indication of the failed attempt.
-- **Ends as:**
+- **Ends as:** action: CSP app: confirm the Netbox is swapped
 
 ### Interface: CSP app — NetBox Swap — not verified
 - **Reached from:** the S4 poll resolving `vlResult` to `NOT_CONFIRMED` or `NO_DATA` (`enterNotVerified`, `NetBoxSwapViewModel.kt:466-479,498-514`), or on resume if the saved session snapshot has `step == NOT_VERIFIED` (restarts the escalation timer, `NetBoxSwapViewModel.kt:93-96`).
@@ -101,7 +101,7 @@ Candidates from `_maintainer/runs/2026-10-14-revise-netbox-service/inventory/par
 - **Defaults and ranges:** `maxRetries` default 3, `exhaustCapSeconds` default 1200 (20 min) — both overridable by the server via `SwapConfig` (`code default`, `SwapModels.kt:161,163`).
 - **Messages:** `swap.notVerified.title` (`netbox_swap_labels_hi_en.json:234`); `swap.notVerified.body.notConfirmed` (`netbox_swap_labels_hi_en.json:238`); `swap.notVerified.body.noData` (`netbox_swap_labels_hi_en.json:242`); `swap.notVerified.retryCta` (`netbox_swap_labels_hi_en.json:246`); `swap.notVerified.selfConfirmCta` (`netbox_swap_labels_hi_en.json:250`, states the CSP — not the system — is confirming the connection works despite the platform's own check failing).
 - **Failure and status screens; polling:** this screen is itself the "not confirmed" status screen; it does not poll on its own (polling resumes only via the retry CTA or by re-entering VERIFYING).
-- **Ends as:**
+- **Ends as:** action: CSP app: retry the check; action: CSP app: self-attest
 
 ### Interface: CSP app — NetBox Swap — success
 - **Reached from:** S4 poll resolving `state=="COMMITTED"` or `vlResult=="CONFIRMED"` (`NetBoxSwapViewModel.kt:441-455`), or the not-verified screen's self-confirm succeeding (`NetBoxSwapViewModel.kt:547-560`).
@@ -110,7 +110,7 @@ Candidates from `_maintainer/runs/2026-10-14-revise-netbox-service/inventory/par
 - **Defaults and ranges:** none.
 - **Messages:** `swap.success.title` (`netbox_swap_labels_hi_en.json:438`); `swap.success.subtitle` (`netbox_swap_labels_hi_en.json:442`); `swap.success.returnReminder` (`netbox_swap_labels_hi_en.json:446`, states the device must be returned); `swap.success.cta` (`netbox_swap_labels_hi_en.json:450`); `swap.confirm.oldLabel` / `swap.confirm.newLabel`.
 - **Failure and status screens; polling:** none — terminal success screen, no polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: confirm the Netbox is swapped; action: CSP app: self-attest
 
 ### Interface: CSP app — NetBox Swap — resume banner (dead code)
 - **Reached from:** nothing. `grep` for `NetBoxSwapResumeBanner(` across the whole app (outside its own definition file) returns no call site. The in-progress-swap resume affordance that actually ships is not this banner but a CTA-label swap inside the Restore drilldown's bottom bar: `RestoreDrilldownContent.kt:489-495` overrides the primary CTA to `cta.continue_swap` and routes its click to `onContinueSwap` whenever `swapInProgress` is true, where `swapInProgress = (liveTask.swapTaskId ?: liveTask.authorityEntityId) in activeSwapTaskIds` (`AppNavGraph.kt:496`, backed by `SwapResumeViewModel.activeTaskIds`, `AppNavGraph.kt:305-308`). The component documented as the resume surface in this file's own doc comment ("shown on the NetBox home when an incomplete swap exists", `NetBoxSwapResumeBanner.kt:32-38`) is therefore unreachable from any screen read in this app.
@@ -119,7 +119,7 @@ Candidates from `_maintainer/runs/2026-10-14-revise-netbox-service/inventory/par
 - **Defaults and ranges:** the file's doc comment notes a "48 hr badge" was retired and is not rendered (`NetBoxSwapResumeBanner.kt:36-38`).
 - **Messages:** `swap.resumeBanner.title` (`netbox_swap_labels_hi_en.json:410`); `swap.resumeBanner.subtitle` (`netbox_swap_labels_hi_en.json:414`); `swap.resumeBanner.timer` (`netbox_swap_labels_hi_en.json:418`, unused per the retired-badge comment).
 - **Failure and status screens; polling:** none; not reachable at all.
-- **Ends as:**
+- **Ends as:** not design-level: no caller; the live resume is the drilldown's continue button
 
 ## Not this workflow
 

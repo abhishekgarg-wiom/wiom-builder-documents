@@ -55,8 +55,8 @@ Heading: `### ISS-SERVICE-NN · <title> · <Severity> · <status> · step <NN-sl
 - **Risk to a solution:** Must not rely on naming a Technician to limit who acts, or on the path CSP id for reads.
 
 ### ISS-SERVICE-09 · Legacy-side routes on the customer path take no identity · Critical · confirmed · step 01-problem-raised
-- **Symptom:** The legacy tickets service's resolve route, the Kapture webhook and status route, the open-record fetch and the IVR PIN trigger accept any caller. The booking service's reopen route reopens any legacy record identifier for any account. The IVR service has no authentication on any route, including IVR PIN allocation and resolution.
-- **Cause:** No authentication attribute on those controller actions; the booking reopen never compares the legacy record with the account; the IVR service has no security layer, only an open cross-origin filter.
+- **Symptom:** The legacy tickets service's resolve route, the Kapture webhook and status route, the open-record fetch and the IVR PIN trigger accept any caller. The booking service's reopen route reopens any legacy record identifier for any account. The customer app's direct reopen and close calls need only a signed-in caller: the legacy tickets service never compares the record's customer with the caller, and the close accepts a record in any status but CLOSED. The IVR service has no authentication on any route, including IVR PIN allocation and resolution.
+- **Cause:** No authentication attribute on those controller actions; the booking reopen never compares the legacy record with the account; the legacy reopen and close check that a token exists, not whose record it is (the close only skips a log line for another account's record); the IVR service has no security layer, only an open cross-origin filter.
 - **Effect:** A caller can resolve or reopen a customer's legacy record (a reopen opens a new service task for the CSP), read customers' open records, or connect calls through IVR PINs.
 - **Risk to a solution:** Must not add actions to these routes without an identity check, or treat a legacy status change as the customer's act.
 
@@ -295,11 +295,29 @@ Heading: `### ISS-SERVICE-NN · <title> · <Severity> · <status> · step <NN-sl
 - **Effect:** The Technician loses the task from their feed and gets no push (ISS-SERVICE-53); the CSP believes only the Resolve failed. Two labels share the failure key, so the exact wording depends on which label file loads last.
 - **Risk to a solution:** Account for it when reading take-backs as the CSP's choice.
 
-### ISS-SERVICE-58 · The CSP app's swap can stop on a screen with no way forward · Medium · confirmed · step 06-netbox-swap
-- **Symptom:** When the phone's scanning module is not ready, the CSP app's swap shows a scanner with no camera and no footer, and nothing to type the new Netbox's ID. When the old Netbox's ID is unknown, the swap stops on "Initiating swap" for good. Only the phone's back button leaves either screen.
-- **Cause:** The scanner-unavailable signal opens a manual-entry sheet that the CSP app's swap host never mounts (the Technician App mounts it). The gate check returns silently when the old Netbox ID is missing from both the navigation and the swap context, after the screen has moved to "Initiating swap", which has no close or help.
-- **Effect:** The CSP cannot swap from that phone or that task; nothing tells the CSP why. The task stays with the CSP.
+### ISS-SERVICE-57 · The Technician App shows neither the recharge-expired notice nor the kit list · Medium · confirmed · step 03-csp-works-task
+- **Symptom:** On a restore task whose subtype is "recharge expired", the CSP app's drilldown says "Customer's recharge has expired — visit anyway"; on an adapter task it lists what to carry (an adapter and a Netbox). The Technician named to the same task sees neither.
+- **Cause:** The CSP gateway adds both from a fixed map keyed by the subtype to the task detail it serves. The CSP app reads and shows them; the Technician App's detail model has no such fields and its drilldown renders only the issue label.
+- **Effect:** The member who makes the visit is not told to visit despite the lapsed plan, or what to carry, unless the CSP passes it on; the deadline runs for the CSP either way.
+- **Risk to a solution:** A design that relies on these lines reaching whoever visits must add them to the Technician App.
+
+### ISS-SERVICE-58 · A swap can stop on a screen with no way forward · Medium · confirmed · step 06-netbox-swap
+- **Symptom:** When the phone's scanning module is not ready, the CSP app's swap shows a scanner with no camera and no footer, and nothing to type the new Netbox's ID. In both apps, when the old Netbox's ID is unknown, the swap stops on "Initiating swap" for good. Only the phone's back button leaves either screen.
+- **Cause:** The scanner-unavailable signal opens a manual-entry sheet that the CSP app's swap host never mounts (the Technician App mounts it). Both apps' gate check returns silently when the old or new Netbox ID or the reason is missing (the old ID comes from the navigation or the swap context), after the screen has moved to "Initiating swap", which has no close or help.
+- **Effect:** The CSP or Technician cannot swap from that phone or that task; nothing says why. The task stays with the CSP.
 - **Risk to a solution:** Note it when reading swap start counts against completions.
+
+### ISS-SERVICE-59 · The chat's "still facing the issue" button reopens nothing in code · Medium · suspected · step 07-reopen-and-after
+- **Symptom:** A customer who taps the chat button whose action is "still facing issue" on a message about an earlier record posts that reply and gets whatever messages a "reopen initiated" workflow holds. No record is reopened by anything in the code read.
+- **Cause:** The customer app's handler only triggers a message-orchestrator workflow by name; no service in the snapshot handles that name, and the legacy tickets service declares the name without using it. The workflow's messages and buttons are data, not code.
+- **Effect:** Unless the workflow's data offers a working reopen button, the customer believes the problem was raised again while no service task or restore task exists.
+- **Risk to a solution:** Check the workflow's data before relying on this button as a reopen path.
+
+### ISS-SERVICE-60 · A failed record creation in chat tells the customer nothing · Medium · confirmed · step 01-problem-raised
+- **Symptom:** When the legacy tickets service fails to create the record, the customer gets no confirmation and no error in chat.
+- **Cause:** The booking service answers with a failure flag; the customer app reads a different field, which defaults to success, so it never triggers its "creation error" workflow. The "record created" message comes only from the legacy tickets service on success. (An expired chat session is the exception: the booking service sends its own "expired" message.)
+- **Effect:** The customer waits for a visit no CSP was ever sent.
+- **Risk to a solution:** Note it when reading chat drop-offs between the problem choice and a record.
 
 ## Low
 

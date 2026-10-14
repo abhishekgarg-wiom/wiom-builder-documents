@@ -70,7 +70,7 @@ and the (out-of-scope) Netbox pickup flow.
   button while the API call is in flight (it is always `enabled`, same gap as the Install
   drilldown's `ExecutorAssignmentSheet`); the sheet has already closed by the time the result is
   known (`onAssign` dismisses synchronously at the call site). No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: send to team, picking self; action: CSP app: send to team, picking a member; action: CSP app: change the member
 
 ### Interface: CSP app — Netbox Swap — Scan the new NetBox
 - **Reached from:** a RESTORE task's overflow (⋮) menu item "NetBox बदलना है"
@@ -139,7 +139,7 @@ and the (out-of-scope) Netbox pickup flow.
   (`logScanAttempt`/`NbrecScanAttemptRequest`, `NetBoxSwapViewModel.kt:294-331`); a logging
   failure never blocks the scan itself. No polling once a result (success or final failure) is
   reached.
-- **Ends as:**
+- **Ends as:** action: CSP app: start a Netbox swap
 
 ## Not this workflow
 

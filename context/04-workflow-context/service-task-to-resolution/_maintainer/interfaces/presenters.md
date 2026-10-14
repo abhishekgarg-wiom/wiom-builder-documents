@@ -56,7 +56,7 @@ the repo named at each row's first mention, under the snapshot `~/Claude/.workfl
   zone-name lookup failure for a card's `locality` silently keeps the raw zone id
   (`HomeFeedService.java:216-221`); a banner-resolution failure defaults to an empty banner
   (`HomeFeedService.java:148-150, 310-311`); no client polling interval is set server-side.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the restore task; action: CSP app: see older work
 
 ### Interface: CSP app — Service task detail (drilldown)
 - **Reached from:** tapping a RESTORE card whose `drilldown_available` is true (row above);
@@ -110,7 +110,7 @@ the repo named at each row's first mention, under the snapshot `~/Claude/.workfl
   timeline-fetch failure is swallowed into an empty timeline, not surfaced as an error
   (`RestoreFacadeService.java:107-110`); the masked-call action always 501s until a telephony service is
   wired in (`RestoreFacadeService.java:63-70`).
-- **Ends as:**
+- **Ends as:** action: CSP app: open the restore task; action: CSP app: Resolved
 
 ## Not this workflow
 

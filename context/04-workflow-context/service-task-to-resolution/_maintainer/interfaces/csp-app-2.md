@@ -75,7 +75,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   `CircularProgressIndicator` at the list's end while `isLoadingMore` is true
   (`DevicePickerSheet.kt:207-221`); there is no auto-refresh/polling — each search or page is a
   single one-shot call triggered by a keystroke or a scroll event.
-- **Ends as:**
+- **Ends as:** action: CSP app: start a Netbox swap
 
 ## Not this workflow
 - `BookingCancelConfirmSheet.kt` (`feature/home/.../drilldowns/install/`) — install-booking

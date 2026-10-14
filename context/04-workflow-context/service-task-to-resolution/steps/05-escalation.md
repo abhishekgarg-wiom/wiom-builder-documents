@@ -1,6 +1,6 @@
 # Step 5 · Escalation and platform takeover
 
-Workflow step 5 of 7 · Status: DRAFT · As of: 2026-10-08
+Workflow step 5 of 7 · Status: DRAFT · As of: 2026-10-14
 
 ## 1. Boundary
 

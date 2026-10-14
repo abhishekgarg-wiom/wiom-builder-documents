@@ -6,7 +6,14 @@ reasons below. No rows written.
 
 ## Rows
 
-None.
+### Interface: Customer app — support-chat icon and pre-booking support chat (added by the author, 2026-10-14)
+- **Reached from:** the app bar's call icon on screens that name themselves (`LocalSupportChatPageName`); all such screens are in `BookingNavGraph`. `AppBarViewModel` shows the support-chat entry when `showCallButton` is set or the screen's name is in `supportChatAvailableScreens` (`SUPPORT_CHAT_AVAILABILITY`; `code default` = the booking-screen set in `SupportChatPagesDefaultConfig`). Pointers: `notes/chat-raised-problem.md` §1 (`AppRemoteConfig.kt:9`, `SupportChatPagesDefaultConfig.kt:3-28`, `AppBarViewModel.kt:18-56`, `WiomTopAppBar.kt:63-136`, `BookingNavGraph.kt:5105-5131`).
+- **Shows, and what decides it:** `SupportChatScreen` (module `feature/support_chat`), not the `ChatScreen` where installed customers raise problems; its welcome workflow is `support_chat_welcome_message`; typed text goes to booking-service `chat/send/pre-booking` with the page name.
+- **Actions: button → handler → call:** its CTAs are `callRohit`, `understood`, `openQrPage`, `openPlansPage`, `loginWithSsidPassword`; no complaint or record action (`SupportChatViewModel.kt:266-328`). Installation and renewal screens and `ExistingConnectionScreen` provide no page name, so the list never shows the entry there.
+- **Defaults and ranges:** the default set replaces wholesale when remote config sends the key (`RemoteConfigManager.kt:169-176`).
+- **Messages:** server-sent (message orchestrator data).
+- **Failure and status screens; polling:** none read.
+- **Ends as:** not design-level: the remote-configured support chat is the pre-booking chat on booking screens; it has no problem flow and is not an entry to this workflow (traced for the author prompt's lead)
 
 ## Not this workflow
 

@@ -1,6 +1,6 @@
 # Step 1 · Problem raised
 
-Workflow step 1 of 7 · Status: DRAFT · As of: 2026-10-08
+Workflow step 1 of 7 · Status: DRAFT · As of: 2026-10-14
 
 ## 1. Boundary
 
@@ -14,7 +14,7 @@ helpline, or the Wiom CX team takes it on a call and logs it in Kapture.
 | Plan expired | Booking service | none; the session is deleted | recharge (other workflow) |
 | An open record found | Booking service | none; the customer is shown the open record | waits on that record (steps 3, 4) |
 | Fixed by self-help, or the session runs out | Customer | none | ends |
-| A helpline call | IVR service, Kapture, legacy tickets service | Legacy service record: (new) → OPEN through the Kapture webhook | step 2 only in the CSP queue |
+| A helpline call | IVR service, Kapture, legacy tickets service | Legacy service record: (new) → OPEN through the Kapture webhook | step 2 only in the CSP queue, with a title in the title map |
 
 **Owners of the truth here.** The booking service owns the chat session; the legacy tickets service owns the record and
 mirrors it in Kapture. Support Resolution OS knows nothing until step 2.
@@ -94,8 +94,10 @@ Business branches:
 
 ## 3. Rules, timers and money
 
-- **Who gets the chat flow.** The internet-problem intent, a customer state of active, active with a pickup
-  raised, or inactive after expiry, and an app at or above the chat version gate.
+- **Who gets the chat flow.** Free text goes through the booking service's enhanced chat (on by `code default`),
+  which classifies it with a language model; the internet-problem intent, a customer state of active, active with a
+  pickup raised, or inactive after expiry, and an app at or above the chat version gate start the flow. Any later
+  free text ends the flow: the booking service deletes the session.
 - **Gate order.** Plan active, then open record, then recently resolved, then ping, then problem choice. The flow
   stops at the first gate that sends a message.
 - **Open record.** The legacy tickets service returns the newest record that is open, or resolved within 2 days; the gate
@@ -105,6 +107,8 @@ Business branches:
   queue. Only the CSP queue sends an intake notice.
 - **Customer turnaround time.** 4 hours (service type) or 24 hours (others type), shown at creation; the legacy
   system sends one TAT breach message if the record is still OPEN then. It is not the service task's deadline.
+- **IVR PIN.** The legacy tickets service sends the open-record message's IVR PIN only when the IVR connection flag is on (off by `code
+  default`) or the CSP is in the test cohort; otherwise the customer gets only the contact card with a real number.
 - **Session.** 60 minutes after the last update (code default); free text, a gate stop or a created record deletes
   it.
 - **Money.** None moves in this step.
@@ -114,6 +118,8 @@ Business branches:
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | Chat version gate | 3042 (code default) | Deploy setting, booking service | Which apps get the flow |
+| Enhanced chat | On (`code default`) | Deploy setting, booking service | Whether a language model classifies free text first |
+| IVR connection flag | Off (`code default`); the test cohort gets IVR PINs either way | Deploy setting, IVR service | Whether the customer gets an IVR PIN or only a real number |
 | Recently-resolved window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, booking service | Whether "same issue?" is offered |
 | Ping recency | [clocks](../02-lifecycles.md#measures-and-clocks); ping mode actual (code default), or set to force a pass or a fail | Deploy setting, booking service | Which customers get the Netbox question |
 | Chat session life | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, booking service | When an idle flow expires |

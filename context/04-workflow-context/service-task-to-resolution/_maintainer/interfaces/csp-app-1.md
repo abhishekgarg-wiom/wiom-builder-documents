@@ -35,7 +35,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   (`CachingTaskRepository.kt:1229-1231`). A code comment records the gateway does not yet read the
   `cursor`/`limit` query params — today it always answers one full page with `has_more=false`
   (`HomeApiService.kt:53-56`).
-- **Ends as:**
+- **Ends as:** action: CSP app: see older work
 
 ### Interface: CSP app — Home, Banner Tasks screen ("the cards behind a counting banner")
 - **Reached from:** tapping a counting banner (on Home or inside the All Banners sheet) whose
@@ -65,7 +65,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   held; it is recomputed whenever the home feed refreshes underneath it
   (`AppNavGraph.kt:603-606`). An empty resolved list draws nothing, not an empty-state message
   (`BannerTasksScreen.kt:99-104`, by design per its own doc comment).
-- **Ends as:**
+- **Ends as:** action: CSP app: open the restore task
 
 ### Interface: CSP app — Home, All Banners sheet / Banner Detail sheet
 - **Reached from:** All Banners sheet — the "+N more" tap on the Home runtime-banner slot or the
@@ -96,7 +96,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   `banner.dismiss` "Dismiss" (`:246-249`, used as the dismiss icon's content description).
 - **Failure and status screens; polling:** none — sheets render whatever banner state Home
   already holds.
-- **Ends as:**
+- **Ends as:** not design-level: a generic banner channel; no restore or escalation banner is coded, and its counting banners lead to the card list rowed as an entry to opening the restore task
 
 ## Not this workflow
 - `AadhaarCaptureScreen.kt` — install wizard step S06/S07 (Aadhaar front/back capture during

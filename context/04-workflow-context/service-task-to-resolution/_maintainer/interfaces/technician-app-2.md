@@ -12,7 +12,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none hardcoded on this screen; everything is server- or config-driven. `ivrService.isIvrEnabled` defaults `true` (`core/network/.../ivr/IvrFeatureFlag.kt:29`, Firebase Remote Config key `ivr_enable`, prefs `wiom_ivr`). `viewModel.isSwapEnabled` defaults `false` (`core/network/.../featureflags/SwapFeatureFlag.kt:29`, RC key `netbox_swap_enabled`, prefs `wiom_swap_flag`) — the whole swap entry point is hidden until this flag is on.
 - **Messages:** `restore.cta.resolve` (sticky CTA when resolve-eligible) vs `cta.continue_swap` (when `swapInProgress`); banners per state — `restore.banner.new`/`banner.new_task_sub`, `banner.in_progress`, `banner.overdue`/`banner.overdue_sub`, `restore.banner.respond_now`, `restore.banner.assigned`, `restore.banner.working`, `restore.banner.escalated` ("Restore: ESCALATED_CSP_ACTIVE"), `restore.banner.platform_takeover` ("Restore: ESCALATED_PLATFORM_TAKEOVER"), `restore.banner.denied`, `banner.verification`, `restore.banner.resolved` — **states what the system has done**, `restore.banner.reclassified` (`RestoreDrilldownScreen.kt:587-601`). Resolve sheet: `restore.resolve_confirm.heading` ("{service} का काम आपको दिया गया था।", templated with the resolved issue-type label), `restore.resolve_confirm.subtitle` ("क्या आपने ठीक कर दिया है?"), `restore.resolve_confirm.cta` ("हाँ ठीक कर दिया है") (`ResolveConfirmSheet.kt:56-90`). Contact section: `contact.call_action`, `contact.ivr_code_hint` (templated with `{code}`), `contact.completed`/`contact.not_available` depending on closure state. Past issues: `restore.past_issues.label`, `restore.past_issues.row` (templated). Schedule: `restore.fix_by` (templated with a 12-hour IST clock time), `schedule.not_decided`. Connection details: `connection.label.deviceId`/`phone`/`username`/`macId`/`ipAddress`/`ispId`, placeholder `connection.value.pending`.
 - **Failure and status screens; polling:** load failure (non-404) → full-screen error text from the thrown exception's message, no retry CTA on screen (only a debug-build "DEBUG: अगली स्थिति →" reload link, `:529-537`). Any `executeAction`/`diagnoseFault`/`ackAttention` failure is caught and only logged (`RestoreDrilldownViewModel.kt:88,101,187,206,233,253`) — the UI always proceeds as if the call succeeded except for `startWork`/`onProofStepAction`, which reload detail regardless of outcome. `submitDiagnosis(deviceId, faultCode)` and the `DiagnoseFaultSheet` composable it would back are both unreachable dead code: no call site anywhere in `feature/installation` or `feature/home` opens `DiagnoseFaultSheet(` or calls `viewModel.submitDiagnosis(` outside their own definitions (`RestoreDrilldownViewModel.kt:213-245`, `DiagnoseFaultSheet.kt`). No polling on this screen itself (polling lives in the NetBox swap flow, documented separately in `_maintainer/interfaces/` for the Restore-to-swap hand-off).
-- **Ends as:**
+- **Ends as:** action: Technician App: open the restore task; action: Technician App: Resolve; action: Technician App: call the customer; action: Technician App: tap a proof step; action: Technician App: start a Netbox swap; action: Technician App: leave or continue the swap
 
 ### Interface: Technician App — NetBox swap: scan new device
 - **Reached from:** the Restore drilldown's "नेट बॉक्स बदलना है" overflow action (feature-flag gated, see above) → NetBox swap flow INTRO screen → "start" opens a reason bottom sheet (`NetBoxSwapViewModel.openReasonSheet/onReasonSelected`, `NetBoxSwapViewModel.kt:103-135`) → 250 ms tap-feedback delay → `SwapStep.SCAN_NEW` (`NetBoxSwapHostScreen.kt:57-92` renders `NetBoxSwapScannerScreen`). Also reached mid-flow from the device picker's "manual entry" declined path re-arming the scanner, and from a scan-fail retry.
@@ -21,7 +21,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** scan timeout 7000 ms (`SCAN_TIMEOUT_MS`, code default); max scan attempts before fallback = 3 (`MAX_SCAN_ATTEMPTS`, `SwapModels.kt:51`); mock auto-success delay 800 ms (`:124`).
 - **Messages:** `swap.scanner.title`, `swap.scanner.instruction`, `swap.scanner.startScan`, `swap.camera.permissionRequired`/`.grantPermission`, `swap.scan.cancel` (close icon's content description).
 - **Failure and status screens; polling:** no on-screen error state of its own — failures route to the scan-fail modal, device picker, or manual-entry sheet (all overlays on this same screen, not separate full screens); no network polling.
-- **Ends as:**
+- **Ends as:** action: Technician App: start a Netbox swap
 
 ### Interface: Technician App — NetBox swap: blocking error
 - **Reached from:** any gate-check failure during `PHYSICAL_SETUP`→`PROCESSING` (S1 `checkGate`, returns to `PHYSICAL_SETUP` on retry) or a failed self-confirm from `NOT_VERIFIED` (returns to `NOT_VERIFIED` on retry) — `SwapStep.ERROR` with `errorReturnStep` recording where "retry" should land (`NetBoxSwapViewModel.kt:304-317, 475-484`; rendered by `NetBoxSwapHostScreen.kt:161-165`).
@@ -30,7 +30,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none.
 - **Messages:** per-error title/body key pairs — `swap.error.newInvalid.*`, `swap.error.ticketNotActionable.*`, `swap.error.invalidFaultType.*`, `swap.error.replacementInvalid.*`, `swap.error.deviceNotLinked.*`, `swap.error.swapInProgress.*`, `swap.error.generic.*`; `swap.error.retryCta`.
 - **Failure and status screens; polling:** this screen *is* the failure screen; no further nested failure state; no polling.
-- **Ends as:**
+- **Ends as:** action: Technician App: confirm the Netbox is swapped; action: Technician App: self-attest
 
 ### Interface: Technician App — NetBox swap: non-retryable failure
 - **Reached from:** a post-confirm failure that is explicitly not retryable — `confirmPhysical` (S2) failing, or the S4 poll loop returning `state == "FAILED"` (`NetBoxSwapViewModel.kt:320-331, 374-381` — both set `SwapStep.FAILED` with `error = SwapError.SwapFailed`; rendered by `NetBoxSwapHostScreen.kt:159`). Doc comment calls this "Ops escalation; ticket stays open" (`SwapModels.kt:42-44`).
@@ -39,7 +39,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none.
 - **Messages:** `swap.failed.title`, `swap.failed.body`, `swap.failed.closeCta`.
 - **Failure and status screens; polling:** this screen is itself the terminal failure state; no polling, no nested error.
-- **Ends as:**
+- **Ends as:** action: Technician App: confirm the Netbox is swapped
 
 ### Interface: Technician App — Lottery-sunset celebration
 - **Reached from:** the Restore drilldown's Resolve-confirm sheet confirming "हाँ ठीक कर दिया है" (`onResolveTriggered` → `TechnicianRoutes.lotterySunset(flow = "restore", taskId)`, popping up to Home so the back stack is HOME → LOTTERY_SUNSET, `TechnicianNavHost.kt:456-465`). Navigation fires immediately on the tap — before `triggerVerification()`'s backend call is known to succeed. (Also reached, out of scope for this workflow, after INSTALL completion and after a NETBOX_PICKUP photo submit — same shared screen, three different `flow` values for analytics.)
@@ -48,7 +48,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none.
 - **Messages:** page 1 — "लॉटरी नहीं, अब फिक्स रकम मिलेगी"/"No more lottery — now you'll get a fixed amount.", "लॉटरी अभी रोक दी गई है।"/"The lottery has been paused for now.", "महीने के अंत में आपको काम के हिसाब से एक फिक्स रकम मिलेगी।"/"...you'll receive a fixed amount based on your work.", "यह रकम अगले दो महीने मिलेगी, जो 1 जून और 1 जुलाई को आपके अकाउंट में आ जाएगी।"/"...credited...on 1st June and 1st July.", "अगस्त से आपका पेमेंट CSP की तरफ से आएगा।"/"From August onwards, your payment will come from your CSP." (`LotterySunsetScreen.kt:120-150`) — all of these **state what the system will do**, as fixed future-tense copy, not data read from any payout record. Page 2 — "फिक्स रकम कैसे तय होगी?"/"How is the fixed amount calculated?", "तय समय में पूरा किए गए हर टास्क पर ₹20 मिलेंगे।"/"You'll get ₹20 for every task completed within the defined time.", "महीने के अंत में आपके सफल टास्क की गिनती होगी..."/"At month-end, your completed tasks will be counted...", "ध्यान रखें: हर टास्क तय समय में पूरा करना ज़रूरी है।"/"Note: Make sure to complete each task within the defined time." (`:211-234`). CTAs: "ठीक है"/"Okay", "समझ गया"/"Got It".
 - **Failure and status screens; polling:** none — no network call on this screen at all.
-- **Ends as:**
+- **Ends as:** action: Technician App: Resolve
 
 ## Not this workflow
 

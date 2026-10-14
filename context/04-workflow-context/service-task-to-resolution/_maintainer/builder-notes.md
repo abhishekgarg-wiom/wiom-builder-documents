@@ -1,6 +1,6 @@
 # Service Task to Resolution · Builder notes
 
-As of 2026-10-08. Detail that changes no design, for the implementation stage. Code references are in `sources.md`.
+As of 2026-10-14 (revise at the 2026-10-08 snapshot). Detail that changes no design, for the implementation stage. Code references are in `sources.md`.
 
 ## Step 1 · Problem raised
 - The customer app has no problem-report screen: every step is a server-driven chat message with buttons; message text and buttons live in the message orchestrator's workflow table, not in code.
@@ -8,7 +8,7 @@ As of 2026-10-08. Detail that changes no design, for the implementation stage. C
 - Unused booking-service objects: `ComplaintGateRequest`, `ComplaintOpenTicketResponse`, `ComplaintResolvedTicketResponse`; commented-out pin enrichment in the open-record gate.
 - Three clocks for "recently resolved": legacy fetch (resolution time, 2 days local), booking (modified time, 48 hours), reopen (resolution time, 48 hours).
 - The open-record gate's turnaround time is created + 4 hours for any type; the 24-hour others value is unreachable there.
-- Session record key comment says mobile; it is the account. Effective life 60 minutes; comments say 15.
+- Session record key comment says mobile; it is the account. The base config's fallback is 60 minutes (the folder's `code default`); the source literal and its comments say 15.
 - The chat intent model's code default is a third-party Llama model; "engineer nahi aaya" and "call karo" go to the help intent.
 - Router outage detection sends WhatsApp outage and resolution notices (templates 8006904, 8006905) to customers; thresholds: 10 devices for small portfolios, 10% for large.
 - Kapture webhook create skips sub-status ROC, CO, RS; moves archived customers and some inactive-plan cases to the TECH queue; rewrites some CSP-queue titles to a CX return queue.
@@ -84,3 +84,22 @@ As of 2026-10-08. Detail that changes no design, for the implementation stage. C
 - The swap countdown uses Support Resolution OS's first-check setting (code default 10 minutes); Asset Custody OS uses its own (no code default).
 - Swap polling ignores network errors and continues indefinitely while the swap reads requested or provisional.
 - Swap resume hydration runs once at launch and only adds sessions; a not-verified session is never cleared.
+
+## Revise 2026-10-14
+- Chat: the enhanced pipeline's repetition breaker sends a help workflow instead when the same workflow would run a fourth time in a row (`RepetitionBreakerService`, threshold 4); its window takes the first three history entries, whatever the comment says. Angry sentiment is ignored for internet problems.
+- Chat: the customer app reads a `status` field the booking service's create response does not carry, so it defaults to success (ISS-SERVICE-60). The booking service's reopen response is not read by the app at all.
+- Chat CTA names that only trigger message-orchestrator workflows (no server code): problem choice, Netbox-off steps, "is it working", "works now", "still facing issue". Workflow content is database data.
+- Customer app: `createNewTicket` opens the dialler on the helpline number; the call icon and `callRohit` resolve through `resolveDialNumber`.
+- Customer rating: the customer backend sends the record identifier to the CSP gateway; the gateway drops it before Quality OS (ISS-SERVICE-41).
+- CSP app: `toast.action_failed` and `toast.resolve_submitted` each have two English texts in two label files; the merge order of label files decides which shows.
+- CSP app: the executor sheet's optimistic morph and toast fire before the calls; on failure only the feed is refreshed.
+- CSP app: the device picker's row label is the device's raw state code; a failed search becomes an empty page. The pickup flow's scanner labels are reused on the swap.
+- CSP app: the incident card is never populated by the server; two of its class labels are missing from the label files.
+- CSP app: archive paging parameters are not read by the gateway (one page, no more).
+- CSP app: the diagnose sheet's open handler is a parameter `RestoreDrilldownContent` never calls; its submit only closes the sheet. `RestoreViewModel` (with the real diagnose call) is never created. Technician App: its diagnose sheet and `submitDiagnosis` have no caller.
+- Technician App: the swap success pops to the pickup drilldown route, which is not on the stack, so it falls back to one pop (the stale restore drilldown). Swap screens are missing from the analytics route map. `IvrFeatureFlag` is declared twice, in two packages.
+- Technician App: the drilldown's load step is named "auto-accept" but only acknowledges attention.
+- Gateway: `/home/tasks/{id}` refuses a Technician a task not named to them; the restore detail and action routes check only the CSP.
+- IVR PIN reads for a hidden pair return an empty string, which both apps treat as no PIN. No code in the snapshot calls the allocate route.
+- Wiom Hub: the welcome-call disposition screen's route, menu and route constant are removed in code; its submit would call the customer backend's outbound disposition route.
+- Swap gate check returns silently, leaving "Initiating swap", when the old or new Netbox ID or the reason is missing (both apps; ISS-SERVICE-58).

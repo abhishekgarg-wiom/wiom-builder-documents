@@ -54,7 +54,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   failure emits `toast.diagnosis_denied`, "Diagnosis not confirmed" (`:358-361`). Both are moot while the
   ViewModel is unreachable.
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** not design-level: label text for a sheet no live control opens; the view model with the real diagnose call is never created
 
 ### Interface: CSP app — Restore Drilldown (supplement to `csp-app-5.md`)
 - **Reached from:** no change.
@@ -155,7 +155,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   | `error.retry` | "Retry" | `netbox_recovery_labels_hi_en.json:94-97` |
 
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the restore task; action: CSP app: call the executor
 
 ### Interface: CSP app — Task Drilldown host (supplement to `csp-app-5.md`, swap/resolve keys only)
 - **Reached from / Shows / Actions / Defaults:** no change. (`pickup.overflow.resolve` and
@@ -169,7 +169,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   | `cta.resolve` | "Resolved" | `restore_labels_v1.0_hi_en.json:166-169` |
 
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** action: CSP app: Resolved; action: CSP app: start a Netbox swap
 
 ### Interface: CSP app — NetBox Swap, Intro / dashboard (supplement to `csp-app-6.md`)
 - **Reached from / Shows / Actions / Defaults:** no change.
@@ -184,7 +184,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   | `swap.scan.cancel` | "Cancel" (close-icon content description, reused on every swap screen) | `netbox_swap_labels_hi_en.json:146-149` |
 
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** action: CSP app: start a Netbox swap; action: CSP app: ask for help during a swap
 
 ### Interface: CSP app — NetBox Swap, reason sheet (supplement to `csp-app-6.md`)
 - **Reached from / Shows / Actions / Defaults:** no change.
@@ -199,7 +199,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   | `swap.reason.deviceConnectivity` | "Device connectivity issue" | `netbox_swap_labels_hi_en.json:38-41` |
 
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** action: CSP app: start a Netbox swap
 
 ### Interface: CSP app — Netbox Swap — Scan the new NetBox (supplement to `csp-app-4.md`)
 - **Reached from / Shows / Actions / Defaults:** no change (`swap.scanner.title`/`.instruction` already
@@ -217,7 +217,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   | `pickup.scan.startScanning` | "Start Scanning" | `pickup_labels_v1.0_hi_en.json:78-81` |
 
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** action: CSP app: start a Netbox swap
 
 ### Interface: CSP app — NetBox Swap, Physical Setup step (supplement to `csp-app-5.md`)
 - **Reached from:** no change.
@@ -252,7 +252,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   | `swap.scan.cancel` | "Cancel" | `netbox_swap_labels_hi_en.json:146-149` |
 
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** action: CSP app: confirm the Netbox is swapped
 
 ### Interface: CSP app — NetBox Swap, Error screen (supplement to `csp-app-5.md`)
 - **Reached from:** no change.
@@ -293,7 +293,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   (`NetBoxSwapViewModel.kt:662-670`) ever produces; `mapException`'s six exception branches plus the
   `else -> SwapError.Generic` fallback account for every value this screen can actually show.
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** action: CSP app: confirm the Netbox is swapped
 
 ### Interface: CSP app — NetBox Swap, Failed screen (supplement to `csp-app-5.md`)
 - **Reached from / Shows / Actions / Defaults:** no change.
@@ -307,7 +307,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   | `swap.scan.cancel` | "Cancel" | `netbox_swap_labels_hi_en.json:146-149` |
 
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** action: CSP app: confirm the Netbox is swapped
 
 ### Interface: CSP app — NetBox Swap — new-device photo / manual-entry fallback camera (supplement to `csp-app-6.md`)
 - **Reached from / Shows / Actions / Defaults:** no change.
@@ -321,7 +321,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   | `pickup.scan.grantPermission` | "Grant Permission" | `pickup_labels_v1.0_hi_en.json:298-301` |
 
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** action: CSP app: start a Netbox swap
 
 ### Interface: CSP app — NetBox Swap — review captured photo (supplement to `csp-app-6.md`)
 - **Reached from / Shows / Actions / Defaults:** no change.
@@ -335,7 +335,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   | `swap.photoConfirm.submit` | "Submit" | `netbox_swap_labels_hi_en.json:402-405` |
 
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** action: CSP app: start a Netbox swap
 
 ### Interface: CSP app — NetBox Swap — photo-taking education (supplement to `csp-app-6.md`)
 - **Reached from / Shows / Actions / Defaults:** no change.
@@ -349,7 +349,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   | `swap.photoEdu.cta` | "Take a clear NetBox photo" | `netbox_swap_labels_hi_en.json:386-389` |
 
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** action: CSP app: start a Netbox swap
 
 ### Interface: CSP app — NetBox Swap — scan-success acknowledgement (supplement to `csp-app-6.md`)
 - **Reached from:** **Settled from code.** A full read of `NetBoxSwapViewModel.kt` (all 690 lines) plus a
@@ -376,7 +376,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   `SwapModels.kt` says was removed — "the old device is already known from the ticket context" — so that
   key is orphaned too.)
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** not design-level: no code sets this step, so the screen never shows
 
 ### Interface: CSP app — NetBox Swap — physical-setup acknowledgement bridge (supplement to `csp-app-6.md`)
 - **Reached from / Shows:** no change.
@@ -394,7 +394,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   | `swap.bridge.cta` | "OK" | `netbox_swap_labels_hi_en.json:82-85` |
 
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** action: CSP app: confirm the Netbox is swapped
 
 ### Interface: CSP app — NetBox Swap, gate-check / initiation wait ("Processing", supplement to `csp-app-6.md`)
 - **Reached from / Shows / Actions:** no change.
@@ -406,7 +406,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   | `swap.processing.subtitle` | "Running gate checks and device validation. Don't close the app." | `netbox_swap_labels_hi_en.json:306-309` |
 
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** action: CSP app: confirm the Netbox is swapped
 
 ### Interface: CSP app — NetBox Swap — VL verification countdown ("Verifying", supplement to `csp-app-6.md`)
 - **Reached from / Shows / Actions / Defaults:** no change.
@@ -419,7 +419,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   | `swap.confirm.newLabel` | "New NetBox:" | `netbox_swap_labels_hi_en.json:86-89` |
 
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** action: CSP app: confirm the Netbox is swapped
 
 ### Interface: CSP app — NetBox Swap — not verified (supplement to `csp-app-6.md`)
 - **Reached from / Shows / Actions / Defaults:** no change.
@@ -438,7 +438,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   `notVerified` prefix). No code read in this or any sibling candidate batch references `swap.reversed.*`;
   it reads as a renamed-and-abandoned duplicate of `swap.notVerified.*`, not a second live surface.
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** action: CSP app: retry the check; action: CSP app: self-attest
 
 ### Interface: CSP app — NetBox Swap — success (supplement to `csp-app-6.md`)
 - **Reached from / Shows / Actions / Defaults:** no change.
@@ -452,7 +452,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   | `swap.success.cta` | "Open service ticket" | `netbox_swap_labels_hi_en.json:450-453` |
 
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** action: CSP app: self-attest
 
 ### Interface: CSP app — NetBox Swap — resume banner, dead code (supplement to `csp-app-6.md`)
 - **Reached from / Shows / Actions / Defaults:** no change — confirmed still unreachable; the component's
@@ -466,7 +466,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   | `swap.resumeBanner.timer` | "48 hrs" (unused per the retired-badge comment) | `netbox_swap_labels_hi_en.json:418-421` |
 
 - **Failure and status screens; polling:** no change.
-- **Ends as:**
+- **Ends as:** not design-level: no caller
 
 ### Interface: CSP app — NetBox Swap, step host/controller — `NetBoxSwapViewModel` handler map (supplement to `csp-app-5.md`)
 - **Reached from:** no change — this is the handler-level detail `csp-app-5.md` flagged as "none of that
@@ -508,7 +508,7 @@ section-composable reads add that the sibling row flagged as "not opened." **End
   `csp-app-2.md`/`csp-app-3.md`/`csp-app-6.md` — this row's purpose is the handler inventory, not a new
   screen.
 - **Messages:** none owned by this file directly (unchanged from the sibling row).
-- **Ends as:**
+- **Ends as:** action: CSP app: leave or continue the swap; action: CSP app: ask for help during a swap
 
 ## Not this workflow
 No candidate in this batch falls outside the workflow — all five (`restore_labels_v1.0_hi_en.json`,

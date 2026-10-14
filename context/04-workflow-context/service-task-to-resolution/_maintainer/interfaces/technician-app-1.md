@@ -55,7 +55,7 @@ only live entry point is the Restore drilldown's "नेट बॉक्स ब�
   बॉक्स नहीं मिला" / "No NetBox found") in place of the list (`DevicePickerSheet.kt:151-159`); there is no retry
   or refetch control on the sheet itself — the only way back to a fresh fetch is dismissing it and failing a
   scan again. No polling.
-- **Ends as:**
+- **Ends as:** action: Technician App: start a Netbox swap
 
 ### Interface: Technician App — NetBox swap: manual device-ID entry
 - **Reached from:** two paths, both from the swap flow's `SCAN_NEW` step — (1) the device picker's "ID खुद डालें
@@ -84,7 +84,7 @@ only live entry point is the Restore drilldown's "नेट बॉक्स ब�
 - **Failure and status screens; polling:** no validation feedback on this sheet beyond the length-gated CTA; the
   actual device-id check happens later, in the swap flow's gate check (documented as the "blocking error" screen
   in `technician-app-2.md`), not here. No polling.
-- **Ends as:**
+- **Ends as:** action: Technician App: start a Netbox swap
 
 ### Interface: Technician App — Home task feed
 - **Reached from:** app start / the `HOME` nav route (`TechnicianNavHost.kt:250-339`); also re-entered (and
@@ -134,7 +134,7 @@ only live entry point is the Restore drilldown's "नेट बॉक्स ब�
   text, no retry button (`FeedScreen.kt:139-150`); the only way to retry is pull-to-refresh once the list is
   non-empty, or leaving and re-entering Home. No periodic polling — refresh happens on open, on pull, on an FPN
   event, and on the `feed_needs_refresh`/`ack_task_id` saved-state signals above.
-- **Ends as:**
+- **Ends as:** action: Technician App: open the restore task
 
 ## Not this workflow
 

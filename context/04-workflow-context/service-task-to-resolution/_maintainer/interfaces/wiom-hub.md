@@ -79,7 +79,7 @@ under "Not this workflow" with reasons.
   without `/admin`), so even if the route were re-enabled this navigate target looks stale. On a
   thrown error, the dialog stays open (the catch block does not close it), so the user can retry
   Confirm Submit without re-filling the form.
-- **Ends as:**
+- **Ends as:** not design-level: its route and menu are removed in code, so no path reaches it; welcome calls are not this workflow
 
 ## Not this workflow
 

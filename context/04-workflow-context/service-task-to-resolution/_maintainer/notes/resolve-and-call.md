@@ -149,7 +149,6 @@ Path shorthands used below (expanded in full on first use in each section):
 
 ### ivr-service — `IVR_USER_CONNECTION_ENABLED` and cohort
 - `wiom.ivr.user-connection.enabled: ${IVR_USER_CONNECTION_ENABLED}` (no fallback value in the placeholder) — `ivr-service/src/main/resources/application.yml:198-199`
-- Set `IVR_USER_CONNECTION_ENABLED: false` in qa and prod profiles — `ivr-service/src/main/resources/application-qa.yml:67`, `ivr-service/src/main/resources/application-prod.yml:43`
 - Bound to `IvrRoutingProperties.enabled` (`boolean`) — `ivr-service/src/main/java/com/wiom/userconnection/application/config/IvrRoutingProperties.java:7-12`
 - At allocation: `boolean visible = ivrRoutingProperties.isEnabled() || cohortRepository.existsByCspId(request.getCspId())` — `ivr-service/src/main/java/com/wiom/userconnection/application/service/impl/PinRegistryServiceImpl.java:104`; stored as `.visible(visible)` on both CUSTOMER and CSP registry rows — PinRegistryServiceImpl.java:143-172
 - `visible` also gates the tickets-portal push (`pin(visible ? customerPin : null)`, `isPinApplicable`) — PinRegistryServiceImpl.java:174-185 — and the PIN notification send (`if (visible)`) — PinRegistryServiceImpl.java:187-200
@@ -175,3 +174,61 @@ Path shorthands used below (expanded in full on first use in each section):
 - So no button reaches TDS:1183; the lambda chain ends at an unused parameter.
 - Sheet render: `if (showDiagnoseSheet) DiagnoseFaultSheet(onDismiss = { showDiagnoseSheet = false }, onSubmit = { _, _ -> showDiagnoseSheet = false }, onSubmitTracked = {...})` — `onSubmit` makes no API call — TDS:1387-1393
 - A separate `RestoreViewModel.onDiagnoseClick()` sets its own `_showDiagnoseSheet` — `wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/drilldowns/restore/RestoreViewModel.kt:286-288`; no reference to `RestoreViewModel` outside its own file in app `src/main` (only a KDoc mention at `wiom-csp-app/core/data/src/main/java/com/wiom/csp/core/data/repository/RestoreRepository.kt:248`)
+
+---
+
+## 5. Technician feed filter vs. detail and action endpoints
+
+### Feed (confirmed)
+- `GET /home/feed` passes `extractCspId`, `extractRole` (first value of JWT `roles` claim) and `extractCspUserId` to `buildFeed` — `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/feed/controller/HomeFeedController.java:36-44`, HomeFeedController.java:84-87
+- `boolean isTechnician = "TECHNICIAN".equalsIgnoreCase(role); if (isTechnician && cspUserId != null) queue = queue.stream().filter(c -> cspUserId.equals(c.executorId())).toList();` — `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/feed/service/HomeFeedService.java:325-331`
+- Filter skipped when `cspUserId` is null — HomeFeedService.java:327
+
+### `/home/tasks/{id}` (used by Technician restore drilldown for connection info)
+- Technician restore VM fetches `repository.getConnectionInfo(taskId)` "from home drilldown API" in parallel with the restore detail — `Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/restore/RestoreDrilldownViewModel.kt:79-92`
+- `GET /home/tasks/{executionCandidateId}`: `cspUserId` set only for TECHNICIAN role — `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/home/controller/HomeController.java:38-48`
+- Ownership check: `if (technicianUserId != null && !technicianUserId.equals(card.executorId()))` → 403 `"TASK_NOT_ASSIGNED_TO_TECHNICIAN"`, applied on both live-queue and by-id fallback paths — `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/home/service/HomeFacadeService.java:96-129`
+
+### Restore drilldown detail `GET /service-resolution/{taskId}/detail`
+- Controller extracts only `cspId` from the token; no role / cspUserId read — `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/restore/controller/ServiceResolutionController.java:31-38`
+- `getTaskDetail(cspId, taskId, authToken)`: finds the candidate in `getCandidates(cspId)` (`/es-support-resolution/csp/{cspId}/candidates`) else falls back to `getDetailRaw(taskId)`; no executor/member comparison in the method — `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/restore/service/RestoreFacadeService.java:105-128`; client URLs `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/restore/client/TasRestoreClient.java:35-36`, TasRestoreClient.java:101-102
+- TAS by-id detail `GET /api/restore/candidates/{candidateId}/detail` takes no cspId and does `repository.findById(candidateId)` only; guarded by `@CheckPermission(action = "QUERY_CANDIDATES", resource = "RESTORE_FEED")` — `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/restore/api/RestoreCandidateDetailController.java:25-37`
+- So no technician-member check on this detail path in gateway code.
+
+### Restore action `POST /restore/candidates/{candidateId}/actions/{actionId}`
+- Gateway controller extracts only `cspId` and forwards — `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/restore/controller/RestoreController.java:44-53`; facade passes straight to client — RestoreFacadeService.java:40-42; client path `"/api/csp/" + cspId + "/candidates/" + candidateId + "/actions/" + actionId` — TasRestoreClient.java:59-60
+- TAS `CandidateCommandController.executeAction` with `@CheckPermission(action = "EXECUTE_ACTION", resource = "RESTORE_COMMAND")`; no member/executor parameter — `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/restore/api/CandidateCommandController.java:17-52`
+- TAS `loadAndValidate`: `findById`, `enforceNotTerminal`, and `if (cspId != null && !entity.getCspId().equals(cspId))` → `ACCESS_DENIED` — CSP-level only; no comparison with `assignedTechnicianId` or the caller's user id — `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/restore/application/impl/RestoreCandidateServiceImpl.java:716-725`
+- What `@CheckPermission` evaluates per role (Permit.io policy): not settled: policy data not in code root (searched only the annotation sites).
+- Server records actor role on TRIGGER_*_VERIFICATION (`ResolverActorType.fromJwtRole(CorrelationFilter.currentActorRole())`) but does not gate on it — RCS:192-199
+
+---
+
+## 6. NetBox swap: Help, and the physical-setup CTA chain
+
+### Help (`onHelp`) — wiom-csp-app
+- Host wires `onHelp = { viewModel.trackCallInitiated() }` on INTRO, PHYSICAL_SETUP, VERIFYING, PHOTO_EDU and SUCCESS — `wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/swap/NetBoxSwapHostScreen.kt:53`, :110, :122, :126, :147
+- Screens render `TextButton(onClick = onHelp)` with label `swap.help` — e.g. `wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/swap/NetBoxSwapIntroScreen.kt:85-87` (same pattern PhotoEdu :85, Success :89, PhysicalSetup :87, Verifying :92); English "Help" — `wiom-csp-app/app/src/main/assets/netbox_swap_labels_hi_en.json:6-9`
+- `trackCallInitiated()` body: `trackSwap(Events.CALL_INITIATED, mapOf(EventProps.TARGET to "support"))` — `wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/swap/NetBoxSwapViewModel.kt:639-641`; `trackSwap` only calls `analytics.track(...)` with MODULE NETBOX and EXECUTION_ID — NetBoxSwapViewModel.kt:624-633
+- So Help records an analytics event only; no dial, navigation or sheet in those lines.
+
+### Help (`onHelp`) — Technician-App
+- Host wires `onHelp = {}` (empty lambda) on INTRO, PHYSICAL_SETUP, VERIFYING, PHOTO_EDU, SUCCESS — `Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/netbox/swap/ui/NetBoxSwapHostScreen.kt:51`, :103, :117, :122, :146
+- Scaffolding shows the `swap.help` button whenever `onHelp != null` (`onHelp: (() -> Unit)? = null`) — `Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/netbox/swap/ui/SwapScaffolding.kt:32`, SwapScaffolding.kt:49-57; English "Help" — `Technician-App/app/src/main/assets/netbox_swap_labels_hi_en.json:14-17`
+- No `trackCallInitiated` in Technician `NetBoxSwapViewModel.kt` (grep count 0). Button is visible and does nothing.
+
+### Physical-setup CTA — wiom-csp-app (confirmed)
+- CTA `swap.physicalSetup.ackCta` ("I've swapped the NetBox") → `onClick = onAcknowledge` — `wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/swap/NetBoxSwapPhysicalSetupScreen.kt:156-160`; label `wiom-csp-app/app/src/main/assets/netbox_swap_labels_hi_en.json:298-300`; host `onAcknowledge = viewModel::onPhysicalSetupAcknowledged` — NetBoxSwapHostScreen.kt:112
+- `onPhysicalSetupAcknowledged()`: returns unless step is PHYSICAL_SETUP; `trackSwapPhysicalAcknowledged()`; step → PROCESSING; `performGateCheck()` — NetBoxSwapViewModel.kt:358-363
+- `performGateCheck()`: cancels `verificationJob`, launches one coroutine: `repository.checkGate(...)`; returns silently (`?: return@launch`) if `oldDeviceId`, `newDeviceId` or `confirmedReasonId` is null; on failure → `trackSwapFailureReported("error")`, step ERROR with `errorReturnStep = PHYSICAL_SETUP`; on success → `confirmPhysicalSwap()` in the same coroutine — NetBoxSwapViewModel.kt:367-393
+- `confirmPhysicalSwap()` (suspend): `repository.confirmPhysical(taskId)`; failure → `trackSwapFailureReported("failed")`, step FAILED, `SwapError.SwapFailed` ("Post-confirm failure is non-retryable"); success → step VERIFYING, `startPollingLoop` — NetBoxSwapViewModel.kt:395-421
+- Endpoints: gate `POST tasks/{taskId}/netbox-swap`, confirm `POST netbox/swap/{taskId}/confirm-physical` — `wiom-csp-app/core/network/src/main/java/com/wiom/csp/core/network/service/SwapApiService.kt:22-31`
+- `performGateCheck()` is also called from `onErrorRetry()` when the return step is PROCESSING — NetBoxSwapViewModel.kt:572-579
+
+### Physical-setup CTA — Technician-App (confirmed)
+- CTA `swap.physicalSetup.ackCta` → `onClick = onAcknowledge` — `Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/netbox/swap/ui/NetBoxSwapPhysicalSetupScreen.kt:95-98`; host `onAcknowledge = viewModel::onPhysicalSetupAcknowledged` — Technician NetBoxSwapHostScreen.kt:99-106; English "I've swapped the NetBox" — `Technician-App/app/src/main/assets/netbox_swap_labels_hi_en.json:246-248`
+- `onPhysicalSetupAcknowledged()`: step guard; step → PROCESSING; `performGateCheck()` (no analytics call here) — `Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/netbox/swap/NetBoxSwapViewModel.kt:284-288`
+- `performGateCheck()`: same structure — `checkGate`, null-guard `return@launch`, failure → log + ERROR (`errorReturnStep = PHYSICAL_SETUP`), success → `confirmPhysicalSwap()` in same coroutine — Technician NetBoxSwapViewModel.kt:292-318
+- `confirmPhysicalSwap()`: `confirmPhysical(taskId)`; failure → log + FAILED / `SwapError.SwapFailed`; success → VERIFYING + `startPollingLoop` — Technician NetBoxSwapViewModel.kt:320-346
+- Endpoints `POST tasks/{taskId}/netbox-swap`, `POST netbox/swap/{taskId}/confirm-physical` — `Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/netbox/swap/data/api/SwapApiService.kt:32-40`
+- Retry path: `if (target == SwapStep.PROCESSING) performGateCheck()` — Technician NetBoxSwapViewModel.kt:493

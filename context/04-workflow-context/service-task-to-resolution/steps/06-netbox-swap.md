@@ -16,7 +16,7 @@ CSP's stock: Netbox custody: CUSTODIED or IDLE.
 | Self-attested | CSP or Technician | Netbox swap: PROVISIONAL → COMMITTED | as above |
 | Automatic override | Asset Custody OS, at the exhaust cap | Netbox swap: PROVISIONAL → COMMITTED | as above |
 | Remote swap failed or a deactivation started | Asset Custody OS | Netbox swap: REQUESTED, PROVISIONAL → FAILED | back to step 3, though the apps say Wiom ops has it |
-| Gate rejected or abandoned | Support Resolution OS, CSP | no swap record | back to step 3 |
+| Gate rejected, or the CSP leaves before confirming | Support Resolution OS, CSP | no swap record | back to step 3 |
 
 **Owners of the truth here.** Asset Custody OS owns the swap and both Netboxes' custody; Support Resolution OS owns
 the gate, the lock and the service task; the remote router service moves the connection to the new Netbox.
@@ -117,6 +117,11 @@ Business branches:
 - **Eligibility.** No other live swap on either Netbox or the task; the old Netbox DEPLOYED on this connection; the
   new one CUSTODIED or IDLE; all on the same CSP.
 - **Liveness check.** Asks whether the connection pinged, not the new Netbox.
+- **Timers.** Asset Custody OS arms the liveness checks and the automatic override only while its callback
+  scheduler is on. With the scheduler off (its `code default`) it arms neither: the swap stays PROVISIONAL until a
+  deactivation start fails it, the apps' status poll never reaches a result, so retry and self-attest never appear,
+  and "continue swap" keeps Resolve hidden. Only a Kapture closure or a deactivation then ends the case; the
+  escalation ladder only takes the card away.
 - **Lock.** Only the apps keep Resolve away during a swap; the live Resolve path does not read the swap mirror, so a
   Resolve mid-swap is accepted and the later commit re-resolves the task.
 - **Custody.** Moves only at commit: the old Netbox to RETRIEVAL_PENDING (its hand-back clock starts), the new one
