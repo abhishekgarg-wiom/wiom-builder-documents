@@ -25,8 +25,8 @@ Owner, 2026-10-14: revise both folders (D1), at the 2026-10-08 snapshot (D2) —
 | 2 clean `_maintainer/` (D9, stale paths) | done | done (nothing to clean) |
 | 3b candidates (`inventory/candidates-*.md`) | 283 candidates, 11 readers | 406 candidates, 15 readers |
 | 3b readers | done (14 files, closed) | done (16 files, closed) |
-| 4 author (revise) | running (Opus) | running (Opus, base 052c250) |
-| 5 checker | pending | pending |
+| 4 author (revise) | running (Opus) | done (691d233; lint 0 with inventory) |
+| 5 checker | pending | running (Opus) |
 | 6 fixes | pending | pending |
 | 6b cross-folder | pending | pending |
 | 7 round 1 / round 2 | pending | pending |
@@ -125,3 +125,8 @@ Launch readers in batches of 12 (agent budget); check each has a row or reason f
 - 2026-10-14: netbox csp-app-7 label reader done (551 key references resolved to English text; 2 keys in no label file;
   3 keys with different text in two label files: `drilldown.title.netbox_pickup`, `overflow.support`, `exit.title`).
   Netbox inventory closed: 14 files, about 115 rows. Netbox author launched.
+- 2026-10-14: service author done: 01-actions rebuilt (82 rows ended); main path per D6/D7; new ISS-SERVICE-55..60.
+  Orchestrator checks: scope clean; lint 0 with --require-inventory; spot-checked shadow mode (no fallback, field
+  false → refused) and the IVR connection switch (no fallback) in code. Owner questions (not blocking): calls on real
+  numbers as the main path; the swap's dead end under its defaults stated as code behaviour; shifting drilldowns left
+  out (shared hand-off, no folder). Checker launched.
