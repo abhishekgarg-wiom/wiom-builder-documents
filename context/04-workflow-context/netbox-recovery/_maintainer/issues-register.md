@@ -508,11 +508,8 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Effect:** The home's Netbox reads as free stock, maybe with carry fee; the old one's scan completes the pickup (`inferred`).
 - **Risk to a solution:** Check the inventory service's swap audit before trusting custody's Netbox; route swaps through the saga or add a listener.
 
-### ISS-NBREC-208 · Technician's report unable charges the CSP silently · High · confirmed · step 03-field-recovery
-- **Symptom:** **The Technician sees** "the office will handle recovery"; a failed report returns silently.
-- **Cause:** The app skips the owner and ignores TAS's answer. TAS cancels (`CSP_REPORTED_UNABLE`), Asset Custody OS marks the Netbox lost, Compensation OS records ₹200 (**code default**). Any member may (ISS-NBREC-63).
-- **Effect:** The CSP pays while the Technician thinks Wiom took over.
-- **Risk to a solution:** Must not treat report unable as a hand-back; a send-back flow must change custody's and Compensation OS's handling of it.
+### ISS-NBREC-208 · Technician's report unable charges the CSP silently · High · step 03-field-recovery · withdrawn (author 2026-10-14: the Technician App never opens its report-unable dialog, so no Technician report reaches TAS; see ISS-NBREC-261)
+- Withdrawn on the 2026-10-14 revise. The Technician App's pickup detail declares a report-unable dialog and two bodies that hold its link, but nothing sets the dialog open and neither body is drawn (`Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/netbox/NetboxDrilldownScreen.kt:250,276-286,311-354,671-693`). The server side the entry described is unchanged and still bites through the CSP app: report unable is an immediate ₹200 Path B charge on the recorded holder (ISS-NBREC-05, ISS-NBREC-254). Earlier text: "The Technician sees 'the office will handle recovery'; a failed report returns silently."
 
 ### ISS-NBREC-213 · The older pickup flow says "pickup completed" too early · High · confirmed · step 03-field-recovery
 - **Symptom:** **The CSP sees** "pickup completed" before any server accepts the scan or photo; one door's photo path promises an unpaid ₹50.
@@ -871,6 +868,12 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Effect:** No zone can have its own grace period today. A plan value other than 15 moves only what the customer is shown, not when the pickup starts. The unused 21 is a second answer to "what is the default" waiting to be wired in.
 - **Risk to a solution:** Treat 15 as today's value, not a constant. A per-zone grace period needs a zone input and must move the day-15 lapse check, the day-11 lapse event and the per-plan value together; settle which default stands (15 or 21) and remove the other. Cited by recharge-to-isp-renewal where it states the 15 days.
 
+### ISS-NBREC-261 · A Technician cannot give up a pickup · Medium · confirmed · step 03-field-recovery
+- **Symptom:** **On the Technician App's pickup detail**, a Technician who cannot recover the Netbox (customer away, refused, wrong address) has no action: no report-unable link shows in any state, and the only buttons are start, complete pickup, resend photos and close.
+- **Cause:** The detail screen declares a report-unable dialog with five reasons and its warning, but nothing ever sets it open; the two state bodies that would show its link are defined and never drawn (`NetboxDrilldownScreen.kt:250,276-286,311-354,671-693`). Only the CSP app's pickup detail offers report unable (overflow, while Pickup task: PENDING_PICKUP or IN_PROGRESS). Supersedes the withdrawn ISS-NBREC-208.
+- **Effect:** A named Technician's dead-end pickup stays open until the owner or an Admin reports unable in the CSP app, a rescue, a warehouse return or the loss deadline. Nothing tells the owner the Technician is stuck.
+- **Risk to a solution:** Must not assume a Technician can hand a pickup back. A Technician-side give-up would inherit report unable's immediate ₹200 charge to the recorded holder (ISS-NBREC-05) unless the charge changes too.
+
 ## Low
 
 ### ISS-NBREC-39 · A report-unable reason code reaches no server record · Low · confirmed · step 03-field-recovery
@@ -1082,3 +1085,9 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 
 ### ISS-NBREC-246 · Every recovery payout is booked as a return · Low · confirmed · step 06-csp-money
 - Payment Settlement OS books every recovery payout as a return (`RECOVERY_RETURN`): Compensation OS never sends the pickup method value it expects. No money record tells pickup from return; the CSP app shows all as pickups. Count payouts by method (ISS-NBREC-13, ISS-NBREC-20) through Asset Custody OS.
+
+### ISS-NBREC-262 · A pickup waiting for a photo verdict can show the install task's claim line · Low · confirmed · step 04-photo-review
+- The CSP gateway's older home feed (the one the Technician App reads, and the CSP app's fallback for its pickup list) builds each pickup card with a branch meant for install proofs: whenever the card's photo status reads pending it replaces the pickup's reason line with the install line "Claim ₹{amount}" and leaves the amount blank, because the amount lookup runs for install tasks only (`csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/feed/service/HomeFeedService.java:571-597,690-703`). The CSP app prints the template with the placeholder unreplaced (`wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/feed/TaskCard.kt:551-554`); the Technician App's label files carry no such key. The newer feed groups pickups and builds members without this branch (`HomeFeedService.java:734,792-820`). Display only; no money moves.
+
+### ISS-NBREC-263 · A failed mark as lost tells the CSP nothing · Low · confirmed · step 06-csp-money
+- The CSP app's mark-as-lost sheet reads only whether the call is in flight; a refusal sets a failure the sheet is never given, so the spinner stops and the sheet stays open with no message (`wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/DeviceDetailScreen.kt:447-470`; `.../viewmodel/NetBoxViewModel.kt:2025-2069`). The full-screen condition report drops a failure the same way (`.../ui/ConditionReportScreen.kt:89-116`). The CSP cannot tell an unrecorded loss from a slow one; nothing is charged when the call fails.

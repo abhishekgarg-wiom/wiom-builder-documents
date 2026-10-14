@@ -13,7 +13,7 @@
 - **Defaults and ranges:** `initialFilters = {cspId:"",cspName:"",verificationStatus:"",deviceId:"",state:""}` (`helper.ts:12-18`); default page size 10 (`NetboxPickupTickets.tsx:30`); `cspId` takes precedence over `cspName` server-side (comment, `NetboxPickupTickets.tsx:52-54`; `csp-gateway-service.ts:480-481`). State options IN_PROGRESS/COMPLETED/FAILED/CANCELLED (`helper.ts:52-57`); Verification Status options PENDING/APPROVED/REJECTED/NONE (`helper.ts:27-32`). Filters persist to the URL query string only (`NetboxPickupTicketsFilters.tsx:90-97`), not localStorage.
 - **Messages:** toast fallback "Failed to fetch router pickup tickets" on load failure (`NetboxPickupTickets.tsx:70`); subtitle "View and manage netbox router pickup requests" (`NetboxPickupTickets.tsx:156-158`).
 - **Failure and status screens; polling:** a list-fetch failure clears the grid to empty and shows a toast with the server message or the fallback above (`NetboxPickupTickets.tsx:64-73`). No polling.
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: browse pickups
 
 ### Interface: Wiom Hub — Netbox Pickup Ticket Detail (dialog)
 - **Reached from:** the "view" icon on a Netbox Pickup Tickets row (`NetboxPickupTicketsTable.tsx:129-143` → `NetboxPickupTickets.tsx:102-105`).
@@ -27,7 +27,7 @@
 - **Defaults and ranges:** none beyond the PENDING-only gating above.
 - **Messages:** success toast `Ticket ${ticket_id} approved successfully!` (`NetboxPickupTickets.tsx:115`) and `Ticket ${ticket_id} rejected.` (`NetboxPickupTickets.tsx:135`) — both state what the system did. Toast fallbacks "Failed to approve ticket"/"Failed to reject ticket" (`NetboxPickupTickets.tsx:124,144`). Dialog copy "Are you sure you want to approve/reject this router pickup ticket?" (`NetboxPickupTicketDetail.tsx:374-376,420-421`).
 - **Failure and status screens; polling:** approve/reject failure shows a toast with the server message or the fallback above and leaves the detail dialog open with the ticket still PENDING (`NetboxPickupTickets.tsx:118-126,138-146`). No polling.
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: approve photos; action: Wiom Hub: reject photos
 
 ### Interface: Wiom Hub — Raise Blocked Pickup Recovery (dialog)
 - **Reached from:** "Raise Ticket" on the Netbox Pickup Tickets screen (`NetboxPickupTickets.tsx:160-168,200-204`), gated on `CSP_ASSET_NETBOX_PICKUP_EVALUATE_TICKET`.
@@ -44,7 +44,7 @@
 - **Defaults and ranges:** `POLL_INTERVAL_MS = 2000`, `MAX_POLL_ATTEMPTS = 15` — code constants, so up to 30s of polling (`RaiseBlockedPickupDialog.tsx:35-36`).
 - **Messages:** "Please enter a device ID" (`RaiseBlockedPickupDialog.tsx:139`); success toast "Pickup task raised for device {id}" (`RaiseBlockedPickupDialog.tsx:127`) — states what the system did; info toast "Another operator already completed this recovery — refreshing status" (`RaiseBlockedPickupDialog.tsx:169`) — states what happened. Outcome labels (`helper.ts:85-97`): "Device not recognised" (NOT_RECOGNISED), "Not actionable" (NOT_ACTIONABLE), "Closed — recovery not needed" (CLOSED_NOT_NEEDED), "Not eligible" (REFUSED), "Eligible for recovery" (ELIGIBLE), "Recovery confirmed — raising pickup task" (AWAITING_TASK), "Pickup task raised" (RAISED), "Corrected, but pickup task not raised" (CORRECTED_BUT_NOT_RAISED) — several of these state what the system did/decided. Reason labels (`helper.ts:99-111`) explain REFUSED/NOT_ACTIONABLE cases, e.g. "A pickup task already exists for this device", "Device is already back", "Customer has already paid again". "Waiting for the pickup task to be raised..." while polling (`RaiseBlockedPickupDialog.tsx:264-266`).
 - **Failure and status screens; polling:** evaluate/confirm/poll failures show a toast with the server message or a fallback ("Failed to evaluate device" / "Failed to confirm recovery" / "Failed to fetch recovery status") and leave the dialog on its current step (`RaiseBlockedPickupDialog.tsx:148-152,178-179,130-133`). Polling (see Actions) stops silently after 15 attempts even if still `AWAITING_TASK`, with no explicit "timed out" message — whatever was last fetched stays on screen (`RaiseBlockedPickupDialog.tsx:116-125`).
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: Blocked pickup correction
 
 ### Interface: Wiom Hub — Asset Ledger (list)
 - **Reached from:** Left nav → "CSP Asset" group → "Asset Ledger" (`Menus.tsx:811-819`), path `RoutesConstant.CSP_ASSET_LEDGER`, rendered via `ExternalModuleRoutes.tsx:126-128`. Gated on any of `CSP_LIST`, `CSP_ASSET_LEDGER_LIST`, `CSP_ASSET_LEDGER_MARK_LOST_DETAIL`, `CSP_ASSET_LEDGER_MARK_LOST` (`Menus.tsx:815-818`).
@@ -56,7 +56,7 @@
 - **Defaults and ranges:** `initialFilters = {deviceId:"",csp:null,status:null,deviceType:null}` (`AssetLedgerFilterContent.tsx:31-36`); status options list the full custody-state set (`AssetLedgerFilterContent.tsx:11-24`); deviceType options ROUTER/ONT (`AssetLedgerFilterContent.tsx:26-29`); default page size 10 (`AssetLedger.tsx:36`). Filters persist to and restore from `localStorage` key `FILTER_KEYS.CSP_ASSET_LEDGER.FILTER` on first load (`AssetLedger.tsx:85-93`).
 - **Messages:** warning banner "Rows without a recorded device type are excluded ({n} row(s) hidden) — device type is not yet populated on older devices. Clear the Device Type filter to see them." — shown only when a Device Type filter is active and the server's `excluded_no_type_count` is > 0 (`AssetLedger.tsx:128-134`; field at `csp-asset-custody-service.ts:190-191`).
 - **Failure and status screens; polling:** a fetch failure only `console.error`s — no toast, no banner, and the grid is left showing whatever it had before the failed call (`AssetLedger.tsx:76-78`). No polling.
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: browse the Asset Ledger
 
 ### Interface: Wiom Hub — Mark device lost (dialog)
 - **Reached from:** "Mark as lost" on an eligible Asset Ledger row (`AssetLedgerTable.tsx:163-174`).
@@ -70,7 +70,7 @@
 - **Defaults and ranges:** `REMARK_MAX_LENGTH = 500` (`MarkLostDialog.tsx:34`). A quote-validity window exists server-side (`OPS_CUSTODY_LOSS_QUOTE_VALIDITY_SECONDS`, comment says "5 minutes in QA/prod" — a live/environment value, out of scope here); confirming after it has lapsed returns 409 `MARK_LOST_QUOTE_STALE` (comment, `csp-asset-custody-service.ts:81-85`) — the code's behaviour on that response is handled regardless of the window's configured size.
 - **Messages:** success toast — undetermined-charge case: `${netbox_id} marked lost. The recovery charge to ${csp} will be decided after a manual review.`; otherwise `${netbox_id} marked lost.[ ₹X charged to ${csp}.]` (`MarkLostDialog.tsx:113-119`) — both state what the system did. Irreversible-action alert "This cannot be undone. Marking {device} lost removes it from {csp}'s live inventory and raises a recovery charge against them." (`MarkLostDialog.tsx:214-217`). On `MARK_LOST_QUOTE_STALE`: warning toast "The price quote expired — recomputing the charge. Nothing was recorded on that attempt." then inline info "This quote expired and has been recomputed. Review the amount below and confirm again." (`MarkLostDialog.tsx:126-129,209-212`) — states nothing was recorded. On `MARK_LOST_STATE_CHANGED` (phase "rejected"): "This marking was not recorded. {device} left the markable states while this screen was open — it is now {status}, caused by {actor}. No charge was recorded." (`MarkLostDialog.tsx:196-205`) — states what did not happen.
 - **Failure and status screens; polling:** other failures show a toast with the server message or "Failed to mark device lost" and re-enable Confirm (`MarkLostDialog.tsx:145-146`). `MARK_LOST_QUOTE_STALE` auto-recomputes the quote and returns to "ready" without a manual retry (above). `MARK_LOST_STATE_CHANGED` moves to a terminal "rejected" phase with only a close action. No polling.
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: mark lost
 
 ### Interface: Wiom Hub — Customer Details: Net Box Return Requests (tab)
 - **Reached from:** User Search → Customer → a customer's detail page → "Net Box Return Requests" tab (`CustomerDetails.tsx:86,106-108`); the same tab set is used for an archived customer (`CustomerDetails.tsx:32-43`; only Network Diagnostics is hidden there, line 95). Receives `accountId` from `CustomerModuleData` in `localStorage`, set when the customer record was opened (`CustomerDetails.tsx:31,93,107`).
@@ -81,7 +81,7 @@
 - **Defaults and ranges:** `UPI_REMINDER_COOLDOWN_MS` = 12 hours (`NetBoxReturnRequests.tsx:40`). `EMPTY_DEPOSIT` fallback (all amounts 0, `isUpiAdded` false, `orderStatus` 'CREATED') is used when the deposit fetch fails or returns no data (`NetBoxReturnRequests.tsx:31-38,176,193`).
 - **Messages:** "Customer account ID is required to load net-box return requests." when no `accountId` (`NetBoxReturnRequests.tsx:280-288`). "Net-box recovery (Status closed — Customer has already recharged)" (line 294) — states the workflow state. Waive-fee success: server `message` or fallback "Late fee updated" (line 233); UPI-reminder success: server `message` or fallback "UPI reminder sent" (line 260) — both state what happened. Generic failures surface the server's `response.data.message` or "Request failed" (lines 188-193,241-246,269-274). Cooldown tooltip: "You can send another UPI reminder 12 hours after the last successful send." (lines 424-426).
 - **Failure and status screens; polling:** `load()` failure falls back to `EMPTY_DEPOSIT`/`null` ticket details plus a toast (`NetBoxReturnRequests.tsx:187-197`); waive/reminder failures show a toast and leave state unchanged. No server polling; the UPI cooldown is a local countdown timer only (`setTimeout` re-render at expiry, `NetBoxReturnRequests.tsx:217-223`).
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: see refund details; action: Wiom Hub: waive the late fee; action: Wiom Hub: send a UPI ID reminder
 
 ### Interface: Wiom Hub — Pickup Tickets (legacy list, Inventory menu)
 - **Reached from:** Left nav → "Inventory" group → "Pickup Tickets" (`Menus.tsx:249-257`), path `RoutesConstant.PICKUP_TICKETS` = `/pickup-tickets` (`routes.ts:20,76`), rendered via `ExternalModuleRoutes.tsx:310-312`. Gated on `PICKUP_TICKET_LIST` or `PICKUP_TICKET_CHANGE_STATUS` (`Menus.tsx:255-256`). This is a separate, older screen from "Netbox Pickup Tickets" above: it calls a different backend, `partner` service path `/slot/api/v1/router` (`api/partner.ts:14`), instead of csp-gateway-service's `/api/internal/nbrec/router-tickets`. Both menu items and both backends are live in this snapshot — a duplicate-looking pair, not a mistake.
@@ -93,7 +93,7 @@
 - **Defaults and ranges:** `initialFilters = {deviceId:"",partnerId:"",status:"",partnerName:"",createdAtFrom:null,createdAtTo:null}` (`helper.ts:1-18`, pickup-tickets dir); default page size 10 (`PickupTickets.tsx:23`). `createdAtFrom` is normalised to 00:00:00 and `createdAtTo` to 23:59:59 of the picked day before being sent (`PickupTickets.tsx:55-64`).
 - **Messages:** toast fallback "Failed to fetch pickup tickets" (`PickupTickets.tsx:85`); subtitle "View and manage device pickup requests" (`PickupTickets.tsx:181-183`).
 - **Failure and status screens; polling:** a list-fetch failure clears the grid and shows a toast with the server message or the fallback above (`PickupTickets.tsx:79-88`). No polling.
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: approve on Pickup Tickets
 
 ### Interface: Wiom Hub — Pickup Ticket Detail (legacy dialog)
 - **Reached from:** the "view" icon on the legacy Pickup Tickets table above (`PickupTicketsTable.tsx:93-108` → `PickupTickets.tsx:120-123`).
@@ -106,7 +106,7 @@
 - **Defaults and ranges:** none beyond the PENDING-only gating above.
 - **Messages:** success toast `Ticket ${ticketId || id} approved successfully!` / `...rejected.` (`PickupTickets.tsx:136,153`); fallback toasts "Failed to approve ticket"/"Failed to reject ticket" (`PickupTickets.tsx:145,162`); dialog copy "Are you sure you want to approve this pickup ticket?" / "Enter a reason for rejecting this pickup ticket" (`PickupTicketDetail.tsx:401-403,447-449`).
 - **Failure and status screens; polling:** approve/reject failure shows a toast with the server message or the fallback above; the dialog stays open and the ticket stays PENDING (`PickupTickets.tsx:138-147,155-164`). No polling.
-- **Ends as:**
+- **Ends as:** action: Wiom Hub: approve on Pickup Tickets; action: Wiom Hub: reject on Pickup Tickets
 
 ## Not this workflow
 - `src/containers/enforcement/helper.ts` (`netbox, recovery` seeds) — `RECOVERY_SOURCES` lists `'NETBOX_DEPOSIT'` only as one of two funding sources (`WALLET`/`NETBOX_DEPOSIT`) for enforcement/FPV investigation charges (`helper.ts:2,11,49`). It names the netbox deposit as a money source for a different workflow's screens (FPV Investigations); it shows no screen belonging to netbox-recovery.

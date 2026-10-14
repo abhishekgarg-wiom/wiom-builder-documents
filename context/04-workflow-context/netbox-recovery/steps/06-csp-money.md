@@ -1,6 +1,6 @@
 # Step 6 · CSP payout and charges
 
-Workflow step 6 of 8 · Status: DRAFT · As of: 2026-10-07
+Workflow step 6 of 8 · Status: DRAFT · As of: 2026-10-14
 
 ## 1. Boundary
 

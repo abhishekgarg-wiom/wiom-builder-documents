@@ -1,6 +1,6 @@
 # Step 3 · Visit and scan
 
-Workflow step 3 of 8 · Status: DRAFT · As of: 2026-10-07
+Workflow step 3 of 8 · Status: DRAFT · As of: 2026-10-14
 
 ## 1. Boundary
 
@@ -121,7 +121,8 @@ Business branches:
   anyone to photos on its own.
 - **CSP reports unable** (customer unreachable, customer refused, address not found, Netbox damaged, other) → Pickup
   task: PENDING_PICKUP, IN_PROGRESS → CANCELLED and Netbox custody: CUSTOMER_RECOVERY_PENDING → LOST, then the ₹200
-  charge → [step 6](06-csp-money.md).
+  charge → [step 6](06-csp-money.md). Of the two apps, the CSP app alone offers it: nothing in the Technician App opens its
+  report-unable dialog, so a named Technician who can't recover the Netbox must ask the owner or an Admin (ISS-NBREC-261 (Medium)).
 - **Custody scan on the CSP app's Netbox tab** → Asset Custody OS confirms recovery itself, TAS completes the task,
   Compensation OS decides the payout → steps 6, 8.
 - **Customer hands the Netbox to the CSP**, and the CSP takes CSP app: accept a self-drop → Netbox custody:
@@ -176,7 +177,8 @@ Business branches:
 - **Systems touched:** the CSP app, the Technician App, the CSP gateway, IVR, TAS, Asset Custody OS, Compensation
   OS, and Payment Settlement OS (charge collection, step 6).
 - **Other workflows:** install and service tasks share masked calling. The CSP app's older pickup flow sends the
-  same commands on the same task, uploads the real camera frame and offers no report unable. Which Netbox the task
+  same commands on the same task, uploads the real camera frame and offers no report unable; it is still reached
+  from the Connections list's pickup button and from a Netbox's detail ([01-actions.md](../01-actions.md#csp-owner)). Which Netbox the task
   names comes from the last committed Netbox swap (service-task-to-resolution). Full list: core §8.
 - **Precedents.** Install tasks bind the acting Technician to a server-checked doorstep code; pickup tasks have
   none. A Netbox swap lets the CSP self-confirm after three failed retries, recorded as an override. Reporting a

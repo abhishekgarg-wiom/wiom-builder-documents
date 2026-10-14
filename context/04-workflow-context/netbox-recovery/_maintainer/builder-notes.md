@@ -4259,3 +4259,47 @@ Rulings N1, N3, N4 and S3 from `context/_maintainer/runs/2026-10-13-terminology-
   while the group line does count them overdue from the deadline. Not raised as an issue (display divergence of
   the same kind as ISS-NBREC-101 and ISS-NBREC-207; owner may want one).
 - **S3** · not applicable: the folder names only the IVR PIN the CSP app holds; the customer's PIN never appears.
+
+## Revise 2026-10-14 (fresh author, 2026-10-08 snapshot)
+
+**What changed in the main files.** `01-actions.md` rebuilt from the closed interface inventory (14 files): every
+row ends as an action or as "not design-level" with a reason. New action rows: Customer app: open the pickup
+summary; CSP app: open the pickup list; CSP app: work a pickup in the older pickup flow; CSP app: open the Netbox
+tab; CSP app: open a Netbox's detail; CSP app: see the daily deduction notice; Technician App: open a named pickup
+(was "see named pickups"). Removed: Technician App: report unable (the dialog never opens; ISS-NBREC-208 withdrawn,
+ISS-NBREC-261 added). Two rows added to the inventory by the author: the Unified Attention Framework's task banners
+(presenters) and Wiom Hub's customer exit request (wiom-hub-2). Router: history and past-work rows. Every As of now
+2026-10-14.
+
+**Code moved since the provenance refs:** see `sources.md`, "Revise 2026-10-14". Nothing in the moved code changes a
+design fact here. Detail: the customer backend's archival now marks the customer record `Archive` instead of
+suffixing the mobile number; ISS-NBREC-228 (suspected) still reads the same.
+
+**Screens with no live entry or debug-only (not design-level; kept for implementation):**
+- Dispute form and "dispute under review", escalation notice, the CSP's Security Deposit profile, settlement detail,
+  exit settlement, loss feed and the "+₹50 recovery" screen are reachable only from the Netbox debug panel (no
+  in-app caller, no deep link). Their figures are fixed text: a dispute "NB-00891 · ₹200", "15 May 2026", an
+  escalation "₹15,000". The dispute form submits nothing to any server. If one of these is wired up, every figure
+  must come from the server first.
+- The Netbox detail's pickup-executor sheet holds a fixed sample member list and no button opens it.
+- The walk-in "Accept Return" screen and the batch return (three or more) have no live entry: the older Netbox home
+  has no caller, the newer home's return section is commented out, and TAS never sends the task family whose group
+  card opens the batch screen. The Recovery List screen has no caller or deep link; its rows do nothing on tap.
+- The earlier pickup detail (the one built around the `nbrec.banner.*` keys) is commented out; the live detail folds
+  acknowledge into start and naming.
+- The deposit history's Netbox-credit list is commented out ("until BE ships credit event computation").
+
+**Older pickup flow, Netbox-detail door:** the flow runs with no view model, so it sends nothing during its steps;
+its photo path lands on a success screen and a ₹50 reward screen ("for successful pickup"); its end always calls
+the accept-customer-return route, whatever happened inside; that call's own failure is observed by no screen (a
+sheet built for it is never shown).
+
+**Labels:** three keys carry different English text in two label files (`drilldown.title.netbox_pickup`,
+`overflow.support`, `exit.title`); two cited keys exist in no label file (`return.batch.error`, `condition.error`),
+so the app shows "—" in release builds. Detail: `_maintainer/interfaces/csp-app-7.md`.
+
+**Display defects kept as notes:** the Netbox detail's skip-setup and revert-condition sheets show the return flow's
+failure text; the Agent Visit sheet's days-left line is commented out pending a server field; Wiom Hub's Order
+Request list (Netbox ordering) shows no error on a failed load.
+
+**Exit timers:** see `sources.md` ("Exit OS timers (units)"); no value is stated in the folder, so no unit claim.

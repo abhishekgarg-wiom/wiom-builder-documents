@@ -40,6 +40,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `empty.no_connections` | No connections yet | `app/src/main/assets/assurance_strip_labels_v1.0_hi_en.json:98` |
 | `connections.summary.total` | Your total connections {count} | `app/src/main/assets/assurance_strip_labels_v1.0_hi_en.json:1186` |
 
+- **Ends as:** action: CSP app: open the Connections list
+
 ### Interface: CSP app — NetBox batch return ("Surface 4 — Batch Selection")
 
 | Key | English text | path:line |
@@ -64,6 +66,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `return.batch.partialSuccess` | {n} returns started | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:314` |
 | `return.batch.error` | *(not found in any label file read)* | — |
 
+- **Ends as:** not design-level: no live entry: the Netbox home's batch-return button is commented out, the older home screen has no caller, and TAS never sends the task family whose group card opens it; a single return is CSP app: return this Netbox
+
 ### Interface: CSP app — Report device condition ("Surface 5 — Condition Report")
 
 | Key | English text | path:line |
@@ -78,6 +82,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `condition.result.success` | Report submitted | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:354` |
 | `condition.error` | *(not found in any label file read)* | — |
 
+- **Ends as:** action: CSP app: mark as lost
+
 ### Interface: CSP app — Confirm Device Custody: scan
 
 | Key | English text | path:line |
@@ -89,6 +95,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `custody.exhausted.supportCta` | Talk to Wiom support | `app/src/main/assets/custody_labels_hi_en.json:46` |
 | `custody.scanner.startCta` | Start scan | `app/src/main/assets/custody_labels_hi_en.json:14` |
 | `custody.error.generic` | Something went wrong, please try again | `app/src/main/assets/custody_labels_hi_en.json:174` |
+
+- **Ends as:** action: CSP app: custody scan
 
 ### Interface: CSP app — Confirm Device Custody: confirm sheet
 
@@ -107,6 +115,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `custody.bonus.default` | Recovery bonus | `app/src/main/assets/custody_labels_hi_en.json:110` |
 | `custody.error.generic` | Something went wrong, please try again | `app/src/main/assets/custody_labels_hi_en.json:174` |
 
+- **Ends as:** action: CSP app: custody scan
+
 ### Interface: CSP app — Confirm Device Custody: success
 
 | Key | English text | path:line |
@@ -115,6 +125,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `custody.success.verifyNote` | Wiom will verify {id} and return the deducted amount if it checks out | `app/src/main/assets/custody_labels_hi_en.json:130` |
 | `custody.success.deviceLine` | {id} is {state} in your inventory | `app/src/main/assets/custody_labels_hi_en.json:134` |
 | `custody.success.cta` | OK | `app/src/main/assets/custody_labels_hi_en.json:146` |
+
+- **Ends as:** action: CSP app: custody scan
 
 ### Interface: CSP app — Confirm Device Custody: blocked (cross-CSP device)
 
@@ -125,6 +137,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `custody.blocked.supportCta` | Talk to Wiom support | `app/src/main/assets/custody_labels_hi_en.json:158` |
 | `custody.blocked.deviceLabel` | Device ID | `app/src/main/assets/custody_labels_hi_en.json:162` |
 | `custody.blocked.referenceLabel` | Support reference | `app/src/main/assets/custody_labels_hi_en.json:166` |
+
+- **Ends as:** action: CSP app: custody scan
 
 ### Interface: CSP app — "गुम हुए नेटबॉक्स" (Missing/Lost NetBoxes) cohort list
 
@@ -141,6 +155,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `netbox.missing.row.charged` | {amt} charged so far | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:770` |
 | `device.carryFee.detailBack` | Back | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:738` |
 
+- **Ends as:** action: CSP app: open the Netbox tab
+
 ### Interface: CSP app — "नेटबॉक्स पिकअप" (NetBox Pickup) cohort list
 
 | Key | English text | path:line |
@@ -151,6 +167,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `netbox.missing.row.upcoming` | {amt} upcoming | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:766` |
 | `netbox.missing.row.charged` | {amt} charged so far | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:770` |
 
+- **Ends as:** action: CSP app: open the Netbox tab
+
 ### Interface: CSP app — NBREC pickup group list ("{n} पिकअप")
 
 | Key | English text | path:line |
@@ -160,6 +178,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `nbrec.search.empty` | No pickups found | `app/src/main/assets/netbox_recovery_labels_hi_en.json:430` |
 | `batch.netbox_pickup.title` | {n} pickups pending | `app/src/main/assets/home_labels_hi_en.json:802` |
 | `batch.nbrec.unassigned_today` | Assign {count} pickups today | `app/src/main/assets/home_labels_hi_en.json:1862` |
+
+- **Ends as:** action: CSP app: open the pickup list
 
 ### Interface: CSP app — NetBox pickup / return task drilldown (live)
 
@@ -204,6 +224,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `nbrec.resolved.close_cta` | OK | `app/src/main/assets/netbox_recovery_labels_hi_en.json:582` |
 | `nbrec.resolved.autoclose_note` | This ticket will close automatically in {hours} hours. | `app/src/main/assets/netbox_recovery_labels_hi_en.json:586` |
 
+- **Ends as:** action: CSP app: open the pickup
+
 ### Interface: CSP app — Earnings drilldown: pickup-fee / carry-fee blocks
 
 | Key | English text | path:line |
@@ -222,6 +244,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `earnings.carryFee.kabLagta.point3` | the carry fee stops as soon as you raise a return request | `app/src/main/assets/assurance_strip_labels_v1.0_hi_en.json:654` |
 | `earnings.lastEntry.viewAll.pickup` | View pickup transactions | `app/src/main/assets/home_labels_hi_en.json:958` |
 
+- **Ends as:** action: CSP app: check the wallet and dues
+
 ## csp-app-2.md
 
 ### Interface: CSP app — NetBox pickup: scan-failed help (step 1)
@@ -235,6 +259,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `pickup.legacy.help.instruction3` | Photo should not be blurry or taken in the dark | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:426` |
 | `pickup.legacy.help.takeClearPhoto` | Take a clear photo of the Net Box | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:430` |
 
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
+
 ### Interface: CSP app — NetBox pickup: sticker-ID help (step 2)
 
 | Key | English text | path:line |
@@ -246,12 +272,16 @@ declared, with different English text, in more than one file (flagged at the end
 | `pickup.legacy.help.stickerIncorrect` | Sticker ID should not be blurry or cut | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:450` |
 | `pickup.legacy.help.takeStickerPhoto` | Take a photo of the sticker ID | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:454` |
 
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
+
 ### Interface: CSP app — NetBox: deposit history (custody/SD ledger)
 
 | Key | English text | path:line |
 |---|---|---|
 | `deposit.history.title` | Deposit history | `app/src/main/assets/wallet_labels_v1.2_hi_en.json:686` |
 | `deposit.empty.subtitle` | Will appear when NetBox is issued | `app/src/main/assets/wallet_labels_v1.2_hi_en.json:110` |
+
+- **Ends as:** action: CSP app: check the wallet and dues
 
 ### Interface: CSP app — NetBox: deposit transaction detail
 
@@ -264,6 +294,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `deposit.txn.note.success` | This transaction is complete. | `app/src/main/assets/wallet_labels_v1.2_hi_en.json:710` |
 | `deposit.txn.note.pending` | This transaction is processing. It will complete within 24 hours. | `app/src/main/assets/wallet_labels_v1.2_hi_en.json:714` |
 | `deposit.txn.note.failed` | This transaction failed. No money was deducted. | `app/src/main/assets/wallet_labels_v1.2_hi_en.json:718` |
+
+- **Ends as:** action: CSP app: check the wallet and dues
 
 ### Interface: CSP app — NetBox device detail: depreciation-rate explainer (sheet)
 
@@ -280,6 +312,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `device.depreciation.band.2_3` | 2–3 years | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:3130` |
 | `device.depreciation.band.3plus` | 3+ years | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:3134` |
 
+- **Ends as:** action: CSP app: mark as lost
+
 ### Interface: CSP app — NetBox: raise a dispute (dispute form)
 
 | Key | English text | path:line |
@@ -294,6 +328,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `dispute.form.reason4` | Other (describe) | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:1998` |
 | `dispute.form.notice` | Dispute will be recorded. Excluded from settlement. Decision in 7 days. | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:2010` |
 | `dispute.form.cta` | Submit dispute | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:2014` |
+
+- **Ends as:** not design-level: reachable only from the debug panel and from screens that are themselves reachable only from it; it sends nothing to any server and shows a fixed example charge
 
 ### Interface: CSP app — NetBox: dispute under review
 
@@ -311,6 +347,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `dispute.pending.step2Time` | 15 May · 2:00 PM | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:2074` |
 | `dispute.pending.step3Title` | Decision · by 22 May at latest | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:2078` |
 
+- **Ends as:** not design-level: reached only after the debug-only dispute form; every value on it is fixed text
+
 ### Interface: CSP app — NetBox: risk-triggered escalation notice (F7 · W7)
 
 | Key | English text | path:line |
@@ -324,6 +362,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `escalation.row3` | New NetBox orders are paused | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:1950` |
 | `escalation.nextBody` | Top up within 15 days or run early settlement to clear dues. SD may be touched at settlement. | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:1958` |
 
+- **Ends as:** not design-level: reachable only from the debug panel; its figures are fixed text
+
 ### Interface: CSP app — NetBox: missing netboxes (गुम हुए नेटबॉक्स cohort list)
 
 | Key | English text | path:line |
@@ -331,6 +371,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `netbox.v2.lost.title` | Missing netboxes | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:2678` |
 | `netbox.cohort.error.title` | Could not load this list | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:3150` |
 | `netbox.cohort.error.subtitle` | Please try again in a moment | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:3154` |
+
+- **Ends as:** action: CSP app: open the Netbox tab
 
 ## csp-app-3.md
 
@@ -343,6 +385,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `pickup.legacy.otp.refundInfo` | Once OTP is verified, customer will get NetBox security refund information | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:394` |
 | `pickup.legacy.otp.customerEntered` | Customer has entered the OTP | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:398` |
 
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
+
 ### Interface: CSP app — Netbox pickup, Verification pending screen
 
 | Key | English text | path:line |
@@ -350,11 +394,15 @@ declared, with different English text, in more than one file (flagged at the end
 | `pickup.verification.pendingInfo` | Net Box pickup completed | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:578` |
 | `pickup.verification.close` | See other work | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:582` |
 
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
+
 ### Interface: CSP app — Netbox pickup, Success screen (no-photo / mock path)
 
 | Key | English text | path:line |
 |---|---|---|
 | `pickup.legacy.success.title` | Net Box pickup\ncompleted | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:402` |
+
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
 
 ### Interface: CSP app — Netbox pickup, Reward screen
 
@@ -362,6 +410,8 @@ declared, with different English text, in more than one file (flagged at the end
 |---|---|---|
 | `pickup.reward.subtitle` | For successful pickup | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:566` |
 | `pickup.reward.ok` | OK | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:570` |
+
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
 
 ## csp-app-4.md
 
@@ -387,6 +437,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `custody.scan.a11y` | Confirm custody | `app/src/main/assets/custody_labels_hi_en.json:2` |
 | `return.retry` | Retry | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:286` |
 
+- **Ends as:** action: CSP app: open the Netbox tab
+
 ### Interface: CSP app — Confirm Device Custody (scan step)
 
 | Key | English text | path:line |
@@ -399,12 +451,16 @@ declared, with different English text, in more than one file (flagged at the end
 | `custody.exhausted.supportCta` | Talk to Wiom support | `app/src/main/assets/custody_labels_hi_en.json:46` |
 | `custody.error.generic` | Something went wrong, please try again | `app/src/main/assets/custody_labels_hi_en.json:174` |
 
+- **Ends as:** action: CSP app: custody scan
+
 ### Interface: CSP app — Confirm Device Custody (confirm sheet / blocked / outcomes)
 
 | Key | English text | path:line |
 |---|---|---|
 | `custody.device.confirmCustodyCta` | This NetBox is with me | `app/src/main/assets/custody_labels_hi_en.json:170` |
 | `custody.error.noteRequired` | Please tell us where you found it | `app/src/main/assets/custody_labels_hi_en.json:178` |
+
+- **Ends as:** action: CSP app: custody scan
 
 ### Interface: CSP app — Device Detail (NetBox, recovery-relevant states)
 
@@ -431,6 +487,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `overflow.moreOptions` | More options | `app/src/main/assets/home_labels_hi_en.json:10` |
 | `device.carryFee.detailBack` | Back | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:738` |
 
+- **Ends as:** action: CSP app: open a Netbox's detail
+
 ### Interface: CSP app — NBREC OCR Device Scan (S11)
 
 | Key | English text | path:line |
@@ -445,6 +503,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `action.nbrec.ocr.needMoreHelp` | Upload NetBox photo | `app/src/main/assets/netbox_recovery_labels_hi_en.json:466` |
 | `nbrec.ocr.toast.authError` | Not authorized — try again | `app/src/main/assets/netbox_recovery_labels_hi_en.json:602` |
 
+- **Ends as:** action: CSP app: scan the Netbox
+
 ### Interface: CSP app — NBREC Manual-Photo Primer (S12)
 
 | Key | English text | path:line |
@@ -453,6 +513,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `nbrec.ocr.primer.goodTipCaption` | ID clear and fully visible | `app/src/main/assets/netbox_recovery_labels_hi_en.json:490` |
 | `nbrec.ocr.primer.badTipCaption` | Blurry or cropped ID | `app/src/main/assets/netbox_recovery_labels_hi_en.json:494` |
 | `action.nbrec.ocr.takePhoto` | Take photo | `app/src/main/assets/netbox_recovery_labels_hi_en.json:498` |
+
+- **Ends as:** action: CSP app: send photos
 
 ### Interface: CSP app — NBREC Photo Capture (S06 front / S07 back)
 
@@ -472,6 +534,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `action.nbrec.photo.retake` | Retake | `app/src/main/assets/netbox_recovery_labels_hi_en.json:510` |
 | `nbrec.drilldown.retry_reason_prefix` | Reason: | `app/src/main/assets/netbox_recovery_labels_hi_en.json:138` |
 
+- **Ends as:** action: CSP app: send photos
+
 ### Interface: CSP app — NBREC Review & Submit (S08)
 
 | Key | English text | path:line |
@@ -486,12 +550,16 @@ declared, with different English text, in more than one file (flagged at the end
 | `nbrec.submit.attempts_exhausted` | Attempts over — Wiom will follow up | `app/src/main/assets/netbox_recovery_labels_hi_en.json:82` |
 | `action.nbrec.review.retake` | Retake photo | `app/src/main/assets/netbox_recovery_labels_hi_en.json:514` |
 
+- **Ends as:** action: CSP app: send photos
+
 ### Interface: CSP app — NBREC Drilldown (dead code, not reachable)
 
 | Key | English text | path:line |
 |---|---|---|
 | `error.load_failed` | Failed to load details | `app/src/main/assets/netbox_recovery_labels_hi_en.json:90` |
 | `error.retry` | Retry | `app/src/main/assets/netbox_recovery_labels_hi_en.json:94` |
+
+- **Ends as:** not design-level: removed in code: its only call site is commented out; the live pickup detail is CSP app: open the pickup
 
 ### Interface: CSP app — Pickup Task Drilldown (NBREC recovery task)
 
@@ -522,6 +590,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `pickup.confirm.no` | No | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:42` |
 | `pickup.confirm.yes` | Yes | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:38` |
 
+- **Ends as:** action: CSP app: open the pickup
+
 ### Interface: CSP app — NBREC Report Unable (S09)
 
 | Key | English text | path:line |
@@ -540,6 +610,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `nbrec.report_unable.confirm` | Submit reason | `app/src/main/assets/netbox_recovery_labels_hi_en.json:226` |
 | `nbrec.toast.reported_unable` | Information sent — this task has been closed | `app/src/main/assets/netbox_recovery_labels_hi_en.json:66` |
 
+- **Ends as:** action: CSP app: report unable
+
 ### Interface: CSP app — NBREC Group Card (Home feed)
 
 | Key | English text | path:line |
@@ -547,6 +619,8 @@ declared, with different English text, in more than one file (flagged at the end
 | `nbrec.group.title` | {count} pickups | `app/src/main/assets/netbox_recovery_labels_hi_en.json:422` |
 | `nbrec.group.nearing` | {n} tickets nearing deadline | `app/src/main/assets/netbox_recovery_labels_hi_en.json:438` |
 | `nbrec.group.unassigned` | and {n} yet to assign | `app/src/main/assets/netbox_recovery_labels_hi_en.json:442` |
+
+- **Ends as:** action: CSP app: open the home screen
 
 ### Interface: CSP app — NBREC Task List (all pickups)
 
@@ -556,9 +630,12 @@ declared, with different English text, in more than one file (flagged at the end
 | `nbrec.search.hint` | Search NetBox ID | `app/src/main/assets/netbox_recovery_labels_hi_en.json:426` |
 | `nbrec.search.empty` | No pickups found | `app/src/main/assets/netbox_recovery_labels_hi_en.json:430` |
 
+- **Ends as:** action: CSP app: open the pickup list
+
 ### Interface: CSP app — Batch Block Card (Archive, NETBOX_PICKUP groups)
 
 No label keys cited by this row.
+- **Ends as:** action: CSP app: open the home screen
 
 ### Interface: CSP app — Deduction Breakdown ("कटौती का हिसाब")
 
@@ -571,6 +648,8 @@ No label keys cited by this row.
 | `deduction.breakdown.viewAllPickup` | View all Netboxes | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:2242` |
 | `deduction.breakdown.total` | Total deduction | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:2258` |
 | `deduction.breakdown.learnMore` | Learn more | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:2246` |
+
+- **Ends as:** action: CSP app: open a deduction breakdown
 
 ### Interface: CSP app — Daily Deduction Notice
 
@@ -585,6 +664,8 @@ No label keys cited by this row.
 | `netbox.deduction.line.lostNetbox` | Lost netbox | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:3194` |
 | `netbox.deduction.line.pickupFailed` | Pickup failed | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:3198` |
 
+- **Ends as:** action: CSP app: see the daily deduction notice
+
 ### Interface: CSP app — Pickup Executor Assignment sheet (NetBox device, CUSTOMER_RECOVERY_PENDING)
 
 | Key | English text | path:line |
@@ -594,6 +675,8 @@ No label keys cited by this row.
 | `executor.self` | I'll do it myself | `app/src/main/assets/install_labels_v1.4_hi_en.json:738` |
 | `cta.assign` | Send to team | `app/src/main/assets/restore_labels_v1.0_hi_en.json:222` |
 | `cta.assign` | Send to team | `app/src/main/assets/install_labels_v1.4_hi_en.json:302` |
+
+- **Ends as:** not design-level: no button opens it (the Netbox detail never calls its opener), and its member list is fixed sample data
 
 ### Interface: CSP app — NetBox State Banner (embedded component, recovery-relevant states)
 
@@ -614,11 +697,15 @@ No label keys cited by this row.
 | `detail.banner.recoveryHold.subtitle` | Wiom team handling recovery | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:1306` |
 | `device.markLost.sheet.deductionDate` | Money will be deducted from your wallet on {date} | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:3094` |
 
+- **Ends as:** action: CSP app: open a Netbox's detail
+
 ### Interface: CSP app — NetBox Home (V1, dead code)
 
 | Key | English text | path:line |
 |---|---|---|
 | `device.nav.acceptReturn` | Accept NetBox | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:890` |
+
+- **Ends as:** not design-level: no caller; the Netbox tab opens the newer home (CSP app: open the Netbox tab)
 
 ### Interface: CSP app — Recovery List (CUSTOMER_RECOVERY_PENDING devices, deep-link only)
 
@@ -628,6 +715,8 @@ No label keys cited by this row.
 | `netbox.v2.recovery.sub` | Recover from customer, else loss | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:2698` |
 | `netbox.v2.recovery.listSubtitle` | {n} NetBoxes to recover from customers | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:2702` |
 | `netbox.v2.recovery.empty` | Nothing to recover right now | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:2706` |
+
+- **Ends as:** not design-level: no in-app caller and no deep link reaches it; its rows do nothing on tap
 
 ### Interface: CSP app — Earnings Drilldown (NetBox pickup-fee and carry-fee sections only)
 
@@ -648,21 +737,27 @@ No label keys cited by this row.
 | `earnings.carryFee.loadMore` | Show more | `app/src/main/assets/assurance_strip_labels_v1.0_hi_en.json:642` |
 | `earnings.carryFee.viewDetails` | View Carry Fee Details | `app/src/main/assets/assurance_strip_labels_v1.0_hi_en.json:214` |
 
+- **Ends as:** action: CSP app: check the wallet and dues
+
 ### Interface: CSP app — Home feed (NETBOX_PICKUP grouping logic only)
 
 No label keys cited by this row.
+- **Ends as:** action: CSP app: open the home screen
 
 ### Interface: CSP app — Archive (NETBOX_PICKUP tasks/batches only)
 
 No label keys cited by this row.
+- **Ends as:** not design-level: the CSP gateway never puts pickups in the archive, so its pickup branches never fill
 
 ### Interface: CSP app — Home Debug panel (NBREC sections only)
 
 No label keys cited by this row.
+- **Ends as:** not design-level: debug builds only
 
 ### Interface: CSP app — NetBox Debug panel (recovery/pickup/carry-fee sections only)
 
 No label keys cited by this row.
+- **Ends as:** not design-level: debug builds only
 
 ### Interface: CSP app — Task Drilldown shell (NBREC/pickup wiring)
 
@@ -670,11 +765,14 @@ No label keys cited by this row.
 |---|---|---|
 | `pickup.overflow.resolve` | Resolve ticket | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:558` |
 
+- **Ends as:** action: CSP app: open the pickup; action: CSP app: start
+
 ## csp-app-5.md
 
 ### Interface: CSP app — Home, Task feed (NETBOX_PICKUP card)
 
 No label keys cited by this row.
+- **Ends as:** action: CSP app: open the pickup list
 
 ### Interface: CSP app — NetBox action sheet
 
@@ -685,6 +783,8 @@ No label keys cited by this row.
 | `device.action.batchSelect` | Return multiple | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:326` |
 | `sheet.batchSub` | Return multiple at once | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:850` |
 
+- **Ends as:** not design-level: its only host, the older Netbox home, has no caller, and both its call sites hard-code the return entry off
+
 ### Interface: CSP app — Accept Return (no ticket)
 
 | Key | English text | path:line |
@@ -694,6 +794,8 @@ No label keys cited by this row.
 | `inventory.search` | Search NetBox ID | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:902` |
 | `inventory.search.empty` | No NetBox found | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:986` |
 | `device.action.acceptReturn` | Take back NetBox | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:222` |
+
+- **Ends as:** not design-level: no live entry: the older Netbox home has no caller and the newer home's return button is commented out; the live self-drop runs through CSP app: accept a self-drop
 
 ### Interface: CSP app — Pickup Ticket (legacy TICKET_DETAILS step)
 
@@ -708,6 +810,8 @@ No label keys cited by this row.
 | `pickup.legacy.ticket.closeTicket` | Close Ticket | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:482` |
 | `pickup.legacy.ticket.customerRecharge` | Customer needs to recharge | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:486` |
 
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
+
 ### Interface: CSP app — Confirm return (dialog)
 
 | Key | English text | path:line |
@@ -715,6 +819,8 @@ No label keys cited by this row.
 | `pickup.legacy.ticket.confirmReturn` | Did you bring back the Net Box? | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:490` |
 | `pickup.confirm.no` | No | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:42` |
 | `pickup.confirm.yes` | Yes | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:38` |
+
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
 
 ### Interface: CSP app — Recharge info (overlay)
 
@@ -729,6 +835,8 @@ No label keys cited by this row.
 | `pickup.legacy.recharge.cashPayment` | can be scanned with help of a friend, family or shopkeeper to pay by cash | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:518` |
 | `pickup.legacy.recharge.ok` | OK | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:522` |
 
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
+
 ### Interface: CSP app — Pickup, Device condition step
 
 | Key | English text | path:line |
@@ -742,6 +850,8 @@ No label keys cited by this row.
 | `pickup.legacy.condition.adapterYes` | Yes, received | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:378` |
 | `pickup.legacy.condition.adapterNo` | Not received | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:382` |
 | `pickup.legacy.common.proceed` | Proceed | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:386` |
+
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
 
 ### Interface: CSP app — Pickup, Device scanner
 
@@ -761,6 +871,8 @@ No label keys cited by this row.
 | `pickup.scan.startScanning` | Start Scanning | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:78` |
 | `pickup.scan.failTitle` | Net Box ID didn't scan | `app/src/main/assets/pickup_labels_v1.0_hi_en.json:90` |
 
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
+
 ### Interface: CSP app — Executor assignment sheet (NBREC pickup/return)
 
 | Key | English text | path:line |
@@ -772,11 +884,15 @@ No label keys cited by this row.
 | `cta.assign` | Send to team | `app/src/main/assets/restore_labels_v1.0_hi_en.json:222` |
 | `cta.assign` | Send to team | `app/src/main/assets/install_labels_v1.4_hi_en.json:302` |
 
+- **Ends as:** action: CSP app: name a member
+
 ### Interface: CSP app — Pickup Cohort list (नेटबॉक्स पिकअप)
 
 | Key | English text | path:line |
 |---|---|---|
 | `netbox.v2.pickup.title` | Netbox pickup | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:2686` |
+
+- **Ends as:** action: CSP app: open the Netbox tab
 
 ### Interface: CSP app — Agent Visit sheet (एजेंट विज़िट)
 
@@ -788,6 +904,8 @@ No label keys cited by this row.
 | `netbox.error.deviceLoadFailed` | NetBox details could not be loaded. Try again. | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:978` |
 | `netbox.error.retry` | Try again | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:982` |
 
+- **Ends as:** action: CSP app: open the Netbox tab
+
 ### Interface: CSP app — Mark Lost confirm sheet
 
 | Key | English text | path:line |
@@ -796,6 +914,8 @@ No label keys cited by this row.
 | `device.markLost.sheet.subtitle` | Money will be deducted when the netbox is marked lost | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:3070` |
 | `device.markLost.sheet.confirm` | Yes, mark as lost | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:210` |
 | `device.markLost.sheet.cancel` | Wait | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:214` |
+
+- **Ends as:** action: CSP app: mark as lost
 
 ### Interface: CSP app — Deduction details card (shared component)
 
@@ -808,6 +928,8 @@ No label keys cited by this row.
 | `device.markLost.row.ageMonths` | {n} months | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:3086` |
 | `device.markLost.row.deduction` | Deduction based on netbox age | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:3090` |
 | `device.markLost.sheet.deductionDate` | Money will be deducted from your wallet on {date} | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:3094` |
+
+- **Ends as:** action: CSP app: mark as lost
 
 ### Interface: CSP app — Confirm Device Custody (confirm sheet)
 
@@ -822,9 +944,12 @@ No label keys cited by this row.
 | `custody.reversal.default` | Penalty reversal | `app/src/main/assets/custody_labels_hi_en.json:86` |
 | `custody.bonus.default` | Recovery bonus | `app/src/main/assets/custody_labels_hi_en.json:110` |
 
+- **Ends as:** action: CSP app: custody scan
+
 ### Interface: CSP app — Confirm Device Custody (route host / scan-step dispatch)
 
 No label keys cited by this row.
+- **Ends as:** action: CSP app: custody scan
 
 ### Interface: CSP app — Confirm Device Custody, blocked (cross-CSP device)
 
@@ -836,6 +961,8 @@ No label keys cited by this row.
 | `custody.blocked.deviceLabel` | Device ID | `app/src/main/assets/custody_labels_hi_en.json:162` |
 | `custody.blocked.referenceLabel` | Support reference | `app/src/main/assets/custody_labels_hi_en.json:166` |
 
+- **Ends as:** action: CSP app: custody scan
+
 ### Interface: CSP app — Confirm Device Custody, success
 
 | Key | English text | path:line |
@@ -844,6 +971,8 @@ No label keys cited by this row.
 | `custody.success.body` | You can now use this device on a connection | `app/src/main/assets/custody_labels_hi_en.json:126` |
 | `custody.success.verifyNote` | Wiom will verify {id} and return the deducted amount if it checks out | `app/src/main/assets/custody_labels_hi_en.json:130` |
 | `custody.success.deviceLine` | {id} is {state} in your inventory | `app/src/main/assets/custody_labels_hi_en.json:134` |
+
+- **Ends as:** action: CSP app: custody scan
 
 ### Interface: CSP app — Settlement Detail
 
@@ -870,6 +999,8 @@ No label keys cited by this row.
 | `settlement.nonRecoveryOnlyNote` | Non-recovery never touches wallet. Adjusted directly from SD. | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:2398` |
 | `settlement.disputeWindow` | Looks wrong? Raise a dispute within 7 days. | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:1862` |
 
+- **Ends as:** not design-level: reachable only from the debug panel and the debug-only Security Deposit and escalation screens; its figures are fixed examples
+
 ### Interface: CSP app — Carry Fee Detail
 
 | Key | English text | path:line |
@@ -880,6 +1011,8 @@ No label keys cited by this row.
 | `device.carryFee.empty.running.title` | No carry fee running | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:826` |
 | `device.carryFee.empty.running.subtitle` | No carry fee is running on any netbox right now | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:830` |
 | `device.carryFee.daily` | ₹{rate}/day | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:78` |
+
+- **Ends as:** action: CSP app: open the Netbox tab
 
 ### Interface: CSP app — Security Deposit (CSP SD) Profile
 
@@ -907,6 +1040,8 @@ No label keys cited by this row.
 | `sd.profile.whatIsTitle` | What this is | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:1714` |
 | `sd.profile.whatIsBody` | This security deposit covers Wiom's NetBox custody risk with you. Settlement happens on a scheduled cycle (every 3 months) or at partnership end. | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:1718` |
 
+- **Ends as:** not design-level: reachable only from the debug panel; its figures are illustrative
+
 ### Interface: CSP app — Security Deposit (CSP SD) Top-up
 
 | Key | English text | path:line |
@@ -923,6 +1058,8 @@ No label keys cited by this row.
 | `sdTopup.topupLabel` | Top-up amount | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:1902` |
 | `sdTopup.whyTitle` | Why this amount | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:1906` |
 | `sdTopup.whyBody` | Each new NetBox entering your custody carries a custody risk linked to the security deposit. After top-up, the capacity increase will proceed. | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:1910` |
+
+- **Ends as:** not design-level: reached here only from the debug-only profile and escalation screens; its other entry is Netbox ordering (netbox-stock-order)
 
 ### Interface: CSP app — Exit Settlement
 
@@ -946,6 +1083,8 @@ No label keys cited by this row.
 | `exit.refundValue` | ₹22,200 | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:2130` |
 | `exit.nextTitle` | What happens | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:2134` |
 | `exit.nextBody` | Funds reach your registered bank within 5 days. This is the only time money flows back during the partnership. | `app/src/main/assets/netbox_labels_v1.2_hi_en.json:2138` |
+
+- **Ends as:** not design-level: reachable only from the debug panel; fixed figures and no call
 
 ## Key collisions found while resolving these keys
 

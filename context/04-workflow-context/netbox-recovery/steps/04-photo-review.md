@@ -1,6 +1,6 @@
 # Step 4 · Photo review
 
-Workflow step 4 of 8 · Status: DRAFT · As of: 2026-10-07
+Workflow step 4 of 8 · Status: DRAFT · As of: 2026-10-14
 
 ## 1. Boundary
 

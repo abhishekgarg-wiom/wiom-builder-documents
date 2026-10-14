@@ -31,7 +31,7 @@ into one flat key→value map (every `*_hi_en.json` file found in `context.asset
   files); see `_maintainer/sources.md` follow-up.
 - **Failure and status screens; polling:** No candidate/task found → toast only, sheet stays open
   (`HomeViewModel.kt:3205-3208`); no retry button, no polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the Connections list
 
 ### Interface: CSP app — NetBox batch return ("Surface 4 — Batch Selection")
 - **Reached from:** `NetBoxHomeScreen`/`NetBoxHomeV2Screen` "Batch Return" CTA → `NetBoxRoutes.BATCH_SELECT`
@@ -66,7 +66,7 @@ into one flat key→value map (every `*_hi_en.json` file found in `context.asset
   thrown exception is the literal `"return.batch.error"` (`NetBoxViewModel.kt:1372,1405`), which has
   **no entry in any label asset file read** — `WiomLabels.get` on a missing key returns `[key]` in
   debug / `"—"` in release per `WiomLabels.kt:14-17`. No polling.
-- **Ends as:**
+- **Ends as:** not design-level: no live entry: the Netbox home's batch-return button is commented out, the older home screen has no caller, and TAS never sends the task family whose group card opens it; a single return is CSP app: return this Netbox
 
 ### Interface: CSP app — Report device condition ("Surface 5 — Condition Report")
 - **Reached from:** Device Detail screen's `"REPORT_CONDITION"` server-declared action (label
@@ -92,7 +92,7 @@ into one flat key→value map (every `*_hi_en.json` file found in `context.asset
   branches on `InProgress`/`Success` (`ConditionReportScreen.kt:89-116`) — a `Failure` state falls into
   the `else` branch, i.e. **the form simply redraws with no error shown at all**; `"condition.error"`
   has no entry in the label files read. No retry affordance, no polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: mark as lost
 
 ### Interface: CSP app — Confirm Device Custody: scan
 - **Reached from:** NetBox Home V2's custody CTA and Device Detail screen both navigate to
@@ -122,7 +122,7 @@ into one flat key→value map (every `*_hi_en.json` file found in `context.asset
 - **Failure and status screens; polling:** `Exhausted` is terminal — only "contact support" shown,
   whatever the camera is doing (`:322-328`). No polling; a dead read reports once via
   `onAttemptTimedOut`.
-- **Ends as:**
+- **Ends as:** action: CSP app: custody scan
 
 ### Interface: CSP app — Confirm Device Custody: confirm sheet
 - **Reached from:** Rendered on the Device Detail route itself (not the scan route) once
@@ -149,7 +149,7 @@ into one flat key→value map (every `*_hi_en.json` file found in `context.asset
 - **Failure and status screens; polling:** A server `errorLabelKey` renders inline below the note field
   via `serverLabel(key, "custody.error.generic")` (`:146-152`); sheet stays open, no auto-retry, no
   polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: custody scan
 
 ### Interface: CSP app — Confirm Device Custody: success
 - **Reached from:** Same Device Detail route, when `CustodyUiState.Success`
@@ -171,7 +171,7 @@ into one flat key→value map (every `*_hi_en.json` file found in `context.asset
   inside the sentence by locating the substring, not by splitting the template (`:153-159`) — a label
   that omits the id renders unemphasised rather than throwing.
 - **Failure and status screens; polling:** None on this screen (it only renders a confirmed result).
-- **Ends as:**
+- **Ends as:** action: CSP app: custody scan
 
 ### Interface: CSP app — Confirm Device Custody: blocked (cross-CSP device)
 - **Reached from:** `CustodyHostScreen` itself, when `CustodyUiState.Blocked`
@@ -190,7 +190,7 @@ into one flat key→value map (every `*_hi_en.json` file found in `context.asset
   `custody.blocked.deviceLabel`, `custody.blocked.referenceLabel`.
 - **Failure and status screens; polling:** This screen *is* the terminal/failure state for that scan
   attempt; no retry, no polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: custody scan
 
 ### Interface: CSP app — "गुम हुए नेटबॉक्स" (Missing/Lost NetBoxes) cohort list
 - **Reached from:** A "अभी ध्यान दें" attention card on NetBox Home V2 (`titleKey =
@@ -221,7 +221,7 @@ into one flat key→value map (every `*_hi_en.json` file found in `context.asset
   failure arm is the live path"); unhandled before this fix, the screen stayed on `Loading` forever
   (same comment). Error screen shows a retry button (`EmptyError`), not an empty-state message. No
   polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the Netbox tab
 
 ### Interface: CSP app — "नेटबॉक्स पिकअप" (NetBox Pickup) cohort list
 - **Reached from:** NetBox Home V2's third attention card (`titleKey = "netbox.v2.pickup.title"`,
@@ -244,7 +244,7 @@ into one flat key→value map (every `*_hi_en.json` file found in `context.asset
   `netbox.missing.row.upcoming/charged` templates as the Missing-NetBox screen (shared composable).
 - **Failure and status screens; polling:** `GET /netbox/pickup-cohorts` **is 404 on QA, same live
   failure path as Missing NetBoxes** (`NetBoxViewModel.kt:436-438`). No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the Netbox tab
 
 ### Interface: CSP app — NBREC pickup group list ("{n} पिकअप")
 - **Reached from:** Home feed's NBREC group card (`FeedEntry.NbrecGroup`, rendered only when
@@ -273,7 +273,7 @@ into one flat key→value map (every `*_hi_en.json` file found in `context.asset
 - **Failure and status screens; polling:** `pickupRepository.listCandidates()` failure is caught and
   logged only ("candidates API unavailable", `:5692`); no error UI, the list just stays as whatever it
   already had (possibly empty). No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the pickup list
 
 ### Interface: CSP app — NetBox pickup / return task drilldown (live)
 - **Reached from:** NBREC list row tap (above), Connections-drilldown pickup row (first row, under
@@ -335,7 +335,7 @@ into one flat key→value map (every `*_hi_en.json` file found in `context.asset
 - **Failure and status screens; polling:** Timeline "देखें और" / `onLoadMoreTimeline` paginates; no
   other retry affordance visible on this screen itself (drilldown load-state Loading/Error handling
   lives in the parent `TaskDrilldownScreen`, not read in this pass). No polling loop in this file.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the pickup
 
 ### Interface: CSP app — Earnings drilldown: pickup-fee / carry-fee blocks
 - **Reached from:** Home feed's "Earnings" chip opens a bottom sheet (`HomeScreen.kt:757-800`) →
@@ -364,7 +364,7 @@ into one flat key→value map (every `*_hi_en.json` file found in `context.asset
   `earnings.carryFee.kabLagta.title/.point1/.point2/.point3`, `earnings.lastEntry.viewAll.pickup`. All
   from `app/src/main/assets/assurance_strip_labels_v1.0_hi_en.json` despite that file's name.
 - **Failure and status screens; polling:** Not determined in this pass (section only).
-- **Ends as:**
+- **Ends as:** action: CSP app: check the wallet and dues
 
 ## Not this workflow
 

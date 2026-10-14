@@ -1,6 +1,6 @@
 # Netbox Recovery · Core
 
-**Status:** DRAFT · **As of:** 2026-10-09 · Read with `../USING-WORKFLOW-CONTEXT.md`.
+**Status:** DRAFT · **As of:** 2026-10-14 · Read with `../USING-WORKFLOW-CONTEXT.md`.
 
 ## 1. Purpose and outcomes
 
@@ -143,27 +143,25 @@ Steps 6 and 7 never link: what that lets happen is in [step 7](steps/07-customer
 | If the problem is about… | Actor section | Lifecycle | Read steps |
 |---|---|---|---|
 | The scan "worked" and showed ₹50, but the wallet disagrees | [CSP owner](01-actions.md#csp-owner) | Pickup task, Netbox custody | 3, 6 |
-| A pickup vanished from the CSP's list, with no reason | [CSP owner](01-actions.md#csp-owner) | Pickup task | 5, 2, 3 |
-| A closing connection says its Netbox needs pickup, but the button finds no pickup | [CSP owner](01-actions.md#csp-owner) | Connection, Pickup task | 1, 2, 8 |
+| A pickup vanished from the CSP's list with no reason, or a closing connection's pickup button finds no pickup | [CSP owner](01-actions.md#csp-owner) | Pickup task, Connection | 5, 2, 1 |
 | Wiom Hub shows the photos approved, but the pickup is still open | [Wiom Ops user](01-actions.md#wiom-ops-user) | Photo check, Legacy photo check, Pickup task | 4, 7 |
-| A recovery with no photo; who confirmed it; auditing payouts | [Wiom Ops user](01-actions.md#wiom-ops-user) | Pickup task, Photo check | 3, 4, 6 |
+| A pickup's history: who acknowledged, named, scanned, sent photos or approved; a recovery with no photo; auditing payouts | [Wiom Ops user](01-actions.md#wiom-ops-user) | Pickup task, Photo check | 3, 4, 2, 6 |
 | An Admin can't assign, take back or close a delegated or overdue pickup | [Admin](01-actions.md#admin) | Pickup task, Pickup badge | 2, 3 |
 | Photos sent and no verdict, or rejected twice, then silence | [Technician](01-actions.md#technician) | Pickup task, Photo check | 4, 3 |
-| The customer recharged, yet the CSP was sent to collect | [Customer](01-actions.md#customer) | Connection, Legacy pickup record | 5, 1 |
+| The customer recharged, yet the CSP was sent to collect | [Customer](01-actions.md#customer) | Connection, Customer access, Connection copy, Legacy pickup record | 5, 1 |
 | A return request, but no CSP pickup appeared | [Customer](01-actions.md#customer) | Connection, Netbox custody | 1, 2 |
-| The deposit refund never came, or nobody knows when | [Wiom CX team](01-actions.md#wiom-cx-team) | Customer security deposit order, Legacy pickup record | 7, 8 |
+| The deposit refund never came or nobody knows when; a refund paid twice or to someone else's UPI ID; what the customer can see of their return and its history | [Customer](01-actions.md#customer) | Customer security deposit order, Legacy pickup record, Customer status | 7, 8 |
 | The refund amount, late fee or pickup charge looks wrong | [Wiom Hub user with customer permissions](01-actions.md) | Customer security deposit order | 7, 1 |
-| A refund paid twice, or to someone else's UPI ID | [Customer](01-actions.md#customer) | Customer security deposit order | 7 |
-| The CSP was charged ₹200 for a Netbox it returned, never held or couldn't reach | [CSP owner](01-actions.md#csp-owner) | Netbox custody, CSP due | 3, 6, 8 |
-| The CSP was charged full price because nobody came to collect | [Collector and warehouse](01-actions.md#collector-and-warehouse) | Netbox custody, CSP due | 8, 6 |
+| The CSP was charged for a Netbox it returned, never held or couldn't reach, or full price because nobody came to collect | [CSP owner](01-actions.md#csp-owner) | Netbox custody, CSP due | 3, 6, 8 |
 | A pickup open for weeks: when Wiom acts, what the deadline means | [Wiom Ops user](01-actions.md#wiom-ops-user) | Pickup task, Pickup badge | 2, 6 |
 | No address on the pickup; reaching the customer; numbers exposed | [CSP owner](01-actions.md#csp-owner) | Pickup task | 2, 3 |
 | One CSP or member acting on another's pickup, or paid for it | [CSP owner](01-actions.md#csp-owner) | Pickup task, Netbox custody | 3, 2, 6 |
 | A CSP exits: its pickups, Netboxes and money | [CSP owner](01-actions.md#csp-owner) | CSP exit, Exit Netbox gate, Netbox custody | 8, 1, 6 |
-| The scan keeps failing on the right Netbox, or the camera won't open | [Technician](01-actions.md#technician) | Pickup task | 3 |
-| The warehouse has the Netbox, but records show it out | [Collector and warehouse](01-actions.md#collector-and-warehouse) | Netbox custody, Connection | 8 |
+| The scan keeps failing on the right Netbox, the camera won't open, or a Technician can't hand a pickup back | [Technician](01-actions.md#technician) | Pickup task | 3, 2 |
+| The warehouse has the Netbox, but records show it out; a Netbox's history of holders, losses and returns | [Collector and warehouse](01-actions.md#collector-and-warehouse) | Netbox custody, Connection | 8, 6 |
 | A carry fee on a recovered Netbox, or a recall | [CSP owner](01-actions.md#csp-owner) | Carry fee | 8 |
-| Dues parked with nobody working them | [Wiom Finance team](01-actions.md#wiom-finance-team) | CSP due | 6 |
+| Dues parked with nobody working them, or a CSP due's history | [Wiom Finance team](01-actions.md#wiom-finance-team) | CSP due | 6 |
+| What a CSP, Admin or Technician can see of their own past pickups, payouts and deductions | [CSP owner](01-actions.md#csp-owner) | Pickup task, CSP due | 2, 6, 3 |
 
 ## 6. Entities and their states
 
@@ -210,7 +208,7 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
     the open order whatever its status; only a payout already in flight still lands. See [step 07](steps/07-customer-refund.md).
 11. **Information gaps.** The customer is never told whether a CSP is coming, or why a refund stalled. The CSP is
     not told why a pickup started or ended, and is shown a fixed credit at success, whatever Compensation OS decides. A Technician is
-    shown success on a failed scan. Nothing gives the Wiom Ops team a queue or an alert. [01-actions.md](01-actions.md) holds the
+    shown success on a failed scan, and has no way to give a pickup up. Nothing gives the Wiom Ops team a queue or an alert. [01-actions.md](01-actions.md) holds the
     detail.
 
 ## 8. Hand-offs with other workflows

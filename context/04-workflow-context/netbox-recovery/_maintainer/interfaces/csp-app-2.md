@@ -41,7 +41,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   (`:430-433`). None state that the system has done or will do anything.
 - **Failure and status screens; polling:** none on this screen — it has no network call and no
   loading/failure state of its own.
-- **Ends as:**
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
 
 ### Interface: CSP app — NetBox pickup: sticker-ID help (step 2)
 - **Reached from:** same `DevicePickupFlow` host; rendered when `state.currentStep ==
@@ -86,7 +86,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   network call resolves; a failure surfaces later as `SubmitResult.Error` consumed by
   `DevicePickupFlow`'s `LaunchedEffect` (`PickupFlow.kt:85-99`), which sets `state.submitError` but by
   that point the CSP is already past this screen. No polling — one-shot upload + submit.
-- **Ends as:**
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
 
 ### Interface: CSP app — NetBox: deposit history (custody/SD ledger)
 - **Reached from:** Wallet Home → `WalletRoutes.DEPOSIT` CTA
@@ -123,7 +123,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   (`DepositHistoryScreen.kt:89-94`); `DepositUiState.Error` → same empty-state copy as a genuinely
   empty list, no retry CTA (`:96-98`); no polling — one `loadDeposit()` call on entry
   (`LaunchedEffect(Unit)`, `:59`).
-- **Ends as:**
+- **Ends as:** action: CSP app: check the wallet and dues
 
 ### Interface: CSP app — NetBox: deposit transaction detail
 - **Reached from:** a row tap on either the deposit-history screen above or `DepositDetailScreen`'s
@@ -151,7 +151,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
 - **Failure and status screens; polling:** `DepositUiState.Loading` → 2 shimmer cards (`:72-77`);
   `DepositUiState.Error` or entry-not-found → the same `NotFound()` empty copy (`:82,88,225-240`), no
   retry. No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: check the wallet and dues
 
 ### Interface: CSP app — NetBox device detail: depreciation-rate explainer (sheet)
 - **Reached from:** the "?" affordance inside `MarkLostConfirmSheet` (not itself one of this part's
@@ -180,7 +180,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   silently (`result.onSuccess` only, no `onFailure` arm, `NetBoxViewModel.kt:906-910`) `depreciationRates`
   simply stays at its empty default and the "?" affordance that would open this sheet never appears.
   No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: mark as lost
 
 ### Interface: CSP app — NetBox: raise a dispute (dispute form)
 - **Reached from:** `NetBoxRoutes.DISPUTE_FORM` (`"netbox_dispute_form"`, no path/query args,
@@ -217,7 +217,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   "Dispute will be recorded. Excluded from settlement. Decision in 7 days." (`:2010-2013`) — states
   what the system will do; `dispute.form.cta`: "Submit dispute" (`:2014-2017`).
 - **Failure and status screens; polling:** none — there is no network call to fail.
-- **Ends as:**
+- **Ends as:** not design-level: reachable only from the debug panel and from screens that are themselves reachable only from it; it sends nothing to any server and shows a fixed example charge
 
 ### Interface: CSP app — NetBox: dispute under review
 - **Reached from:** lands only after `DisputeFormScreen`'s submit, with `popUpTo(DISPUTE_FORM)` so
@@ -246,7 +246,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   days." (`:2054-2057`).
 - **Failure and status screens; polling:** none — static screen, no network call, no polling for an
   updated dispute outcome.
-- **Ends as:**
+- **Ends as:** not design-level: reached only after the debug-only dispute form; every value on it is fixed text
 
 ### Interface: CSP app — NetBox: risk-triggered escalation notice (F7 · W7)
 - **Reached from:** route `NetBoxRoutes.ESCALATION_NOTICE` (`NetBoxRoutes.kt:75`). **No production
@@ -280,7 +280,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   states system behaviour); `escalation.nextBody`: "Top up within 15 days or run early settlement to
   clear dues. SD may be touched at settlement." (all at `netbox_labels_v1.2_hi_en.json:1918-1969`).
 - **Failure and status screens; polling:** none — static screen, no network call, no polling.
-- **Ends as:**
+- **Ends as:** not design-level: reachable only from the debug panel; its figures are fixed text
 
 ### Interface: CSP app — NetBox: missing netboxes (गुम हुए नेटबॉक्स cohort list)
 - **Reached from:** the NetBox Home "lost" attention card, `onLost` →
@@ -324,7 +324,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   `MissingNetBoxScreen.kt:44`) — the comment at `CohortListScreen.kt:116-118` states this is "the arm
   a tester hits" since both cohort endpoints 404 on QA today. No polling — one fetch per screen
   entry/retry.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the Netbox tab
 
 ## Not this workflow
 - `DeclineConfirmedScreen.kt` (`feature/home/.../drilldowns/install/`) — install-booking

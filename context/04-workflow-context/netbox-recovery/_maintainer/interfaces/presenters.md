@@ -17,7 +17,7 @@
 - **Defaults and ranges:** The v2/archive split point is `gateway.feed.inline-window`, code default `Duration.ofDays(7)` — `in/wiom/gateway/feed/config/FeedWindowProperties.java:39` — also set explicitly to `7d` in `application.yml:360`. `NETBOX_PICKUP` (and `RECHARGE`) are permanently excluded from the archive regardless of age — `NEVER_ARCHIVED_FAMILIES`, `HomeFeedService.java:263`.
 - **Messages:** `task.type.netbox_pickup` (`TaskFamilyLabels.java:28`), `batch.netbox_pickup.title` (`:37`), `task.nbrec.delegated_not_started` / `_in_progress` / `_overdue` (`HomeFeedService.java:562-564`), CTA display "पिकअप करें" (ACKNOWLEDGE_PICKUP) and "नहीं कर सकता" (REPORT_UNABLE_TO_RECOVER) (`TaskFamilyLabels.java:62,66`). None of these state what the system has already done — they describe a pending or in-progress obligation, except the cross-family `task.install.verification_pending.credited` string that can land on a pickup card under the condition above, which does state a completed outcome ("credited").
 - **Failure and status screens; polling:** Executor and account lookups fail soft to empty results with a logged warning, not a user-facing error — `HomeFeedService.java:129-132,138-141`; a zone-name lookup failure for v2 locality leaves the raw zone id displayed — `HomeFeedService.java:216-219`. No polling/refresh interval is set server-side; the file does not show a client poll loop.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the home screen
 
 ### Interface: CSP app — Pickup task detail (drilldown)
 - **Reached from:** `GET /home/tasks/{executionCandidateId}` — `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/home/controller/HomeController.java:38`, served by `HomeFacadeService` (not itself a listed candidate, but it is the controller/view-model this run's `TaskFamilyLabels.java` and `TasQueueCardUpstream.java` feed) — `in/wiom/gateway/home/service/HomeFacadeService.java`.
@@ -26,7 +26,7 @@
 - **Defaults and ranges:** None specific to NETBOX_PICKUP found in the read portion of this file.
 - **Messages:** Reuses `task.type.netbox_pickup` (`TaskFamilyLabels.java:28`); the composed reason line comes from `nbrecReasonComposer.resolve(...)` (not a listed candidate) — `HomeFacadeService.java:448-449`.
 - **Failure and status screens; polling:** Not established from the lines read.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the pickup
 
 ### Interface: CSP app — Pickup batch detail (group page)
 - **Reached from:** `GET /home/batches/{batchKey}` — `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/home/controller/HomeController.java:51`.
@@ -35,7 +35,7 @@
 - **Defaults and ranges:** Default page `limit` is caller-supplied to `toBatchPage(card, cursor, limit)`; the cursor is a plain integer offset, `nextCursor` set only when more members remain — `HomeFacadeService.java:519-526`. The controller's own default value for `limit`/`cursor` was not read (outside the candidate list).
 - **Messages:** `batch.netbox_pickup.title` (`TaskFamilyLabels.java:37`).
 - **Failure and status screens; polling:** Not established from the lines read.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the pickup list
 
 ### Interface: CSP app — Netbox device detail (custody timeline)
 - **Reached from:** `GET /netbox/device/{netboxId}` — `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/netbox/controller/NetboxController.java:123-124`, served by `NetboxFacadeService.getDeviceDetail` — `in/wiom/gateway/netbox/service/NetboxFacadeService.java:635`.
@@ -44,7 +44,7 @@
 - **Defaults and ranges:** None found specific to the timeline labels.
 - **Messages:** `transition.reason.reportedLost` (`NetboxTimelineLabels.java:25`) — states what happened ("reported lost"), one of the messages the authoring rule flags for review.
 - **Failure and status screens; polling:** The whole timeline fetch fails soft to an empty list on error (`.onErrorResume(e -> Mono.just(List.of()))`) — `NetboxFacadeService.java:643-644`; an unmapped reason code is a silent fallback to raw text, not a visible failure state.
-- **Ends as:**
+- **Ends as:** action: CSP app: open a Netbox's detail
 
 ### Interface: CSP app — Mark-lost depreciation rate card ("?" explainer sheet)
 - **Reached from:** `GET /netbox/depreciation-rates` — `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/netbox/controller/NetboxController.java:86-87`; the code comment identifies it as "the age-band deduction rate card for the mark-lost '?' sheet" — `in/wiom/gateway/netbox/service/NetboxFacadeService.java:1698`. The same upstream shape also backs the `/custody-loss-quote` calculator used elsewhere (`NetboxFacadeService.java:1313`), so this rate card and a device's own loss charge on the device-detail screen are guaranteed to agree.
@@ -53,7 +53,7 @@
 - **Defaults and ranges:** On a fail-soft path (upstream error/degradation), the empty-card factory `CustodyLossRateCardUpstreamResponse.empty()` returns zero groups, which the comment says makes the app "hide the rate-card affordance" entirely rather than show an empty table — `CustodyLossRateCardUpstreamResponse.java:41-46`.
 - **Messages:** No `key: text` label strings in this file; device type is printed verbatim (e.g. "ONT"/"ROUTER") and the app itself composes the `"{type} (MRP {mrp})"` line — `NetboxFacadeService.java:1723-1724`.
 - **Failure and status screens; polling:** Upstream failure/degradation yields the empty card described above; no retry or polling logic in this file.
-- **Ends as:**
+- **Ends as:** action: CSP app: mark as lost
 
 ### Interface: CSP app — Confirm Device Custody (scan / confirm)
 - **Reached from:** `POST /netbox/custody/resolve` and `POST /netbox/custody/confirm` — `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/netbox/controller/NetboxCustodyController.java:43-59`. Gating is JWT-only (`AuthGatewayFilter`); the class comment states explicitly that **no `netbox/*` endpoint enforces per-action authorization today** — `NetboxCustodyController.java:30-32`.
@@ -65,7 +65,7 @@
 - **Defaults and ranges:** None found in this facade; attempt counts/limits and session expiry are ACS-authored and passed through (`attemptsAllowed/Used/Remaining`, `sessionExpiresAt`) — `NetboxCustodyFacadeService.java:46-51`.
 - **Messages:** The six `custody.consequence.*` / `custody.reversal.*` keys above. `custody.consequence.recovery` and `custody.consequence.lost` and `custody.reversal.liabilityCleared` each state a system outcome (pickup closed / loss reversed / liability cleared) rather than a pending state.
 - **Failure and status screens; polling:** A `CustodyResolveResponse.BlockInfo` (`flagId`, `supportReference`) is returned when the scan is blocked — `NetboxCustodyFacadeService.java:71-80` — no retry/polling logic shown.
-- **Ends as:**
+- **Ends as:** action: CSP app: custody scan
 
 ### Interface: CSP app — Wallet (Home / Ledger / Deposit) — shared presenter, netbox-recovery subset
 - **Reached from:** `GET /wallet/home`, `GET /wallet/ledger`, `GET /wallet/ledger/entries`, `GET /wallet/deposit` — `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/wallet/controller/WalletController.java:47,55,80,105`.
@@ -74,7 +74,16 @@
 - **Defaults and ranges:** `GET /wallet/ledger` defaults `limit=20` when the caller omits it — `WalletController.java:58`.
 - **Messages:** Not label *text* — this file only renames label *keys*; the English copy lives in the app's own label bundle, which is out of scope (server code only).
 - **Failure and status screens; polling:** None — unmapped keys simply pass through unchanged, which is the file's only "failure" behaviour, and it is explicitly non-failing by design — `WalletLabelKeyTranslator.java:20-21,67`.
-- **Ends as:**
+- **Ends as:** action: CSP app: check the wallet and dues
+
+### Interface: CSP app — Home-screen task banners (Unified Attention Framework) — added by the author, 2026-10-14
+- **Reached from:** the CSP app's home screen banner slot, served by the Unified Attention Framework's banner feed; it reads the CSP's home feed through the CSP gateway on every banner request (`csp-attention-framework-service/homefeed.py:59-80`). Missed by the candidate search (a Python presenter outside the CSP gateway); added by the author, as the previous run's owner-ruling pass described it (`builder-notes.md`, "Owner rulings pass (2026-10-14)", N4).
+- **Shows, and what decides it:** three task banners (`TAS_OVERDUE_EXISTS`, `TAS_HIGH_UNSEEN`, `TAS_BATCH_LARGE`, `homefeed.py:12-20`). Pickups (`FAMILY_NETBOX_PICKUP`) count toward the overdue and unseen-updates banners, never the batch-size one, which takes ISP renewal batches only (`homefeed.py:22-31`). Unseen threshold 10 (`config.py:65`).
+- **Actions: button → handler → call:** tapping a banner opens the cards it counted (app side, as `01-actions.md` states); dismissing hides it until the counted set changes (fingerprint of the candidate ids, `homefeed.py:37-50`).
+- **Defaults and ranges:** the whole projection is off unless `derived_task_banners_enabled` is true (`config.py:61`, code default false) and a gateway address is set (`homefeed.py:68-70`).
+- **Messages:** "{count} tasks overdue", "{count} unseen updates" (banner registry seed, `alembic/versions/c8e2f5a1b6d4_seed_tas_derived_banner_types.py:26-60`).
+- **Failure and status screens; polling:** any failure resolves to no task banners, never an error (`homefeed.py:59-66`).
+- **Ends as:** action: CSP app: open the home screen
 
 ## Not this workflow
 - `CapacityOfferLabels.java` (`csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/netbox/service/CapacityOfferLabels.java`) — feeds `CapacityOfferFacadeService.getCapacityOffer` → `GET /netbox/capacity-offer` (`in/wiom/gateway/netbox/service/CapacityOfferFacadeService.java:34-48`), the device-ordering/capacity-increase flow (confirm a capacity batch, top up wallet/UPI to fund it). It mentions "custody" only as a blocking precondition — its `UNDEPLOYED_CUSTODIED` blocker text says capacity cannot increase while devices sit in custody, undeployed (`CapacityOfferLabels.java:18-22`) — but the screen itself is about ordering/allocating new capacity, not about recovering devices already out with a customer. Not a netbox-recovery screen.

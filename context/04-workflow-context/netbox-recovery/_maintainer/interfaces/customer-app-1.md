@@ -23,7 +23,7 @@
   - `cancelRouterReturn.dialogConfirm: "Yes"` / hi "हाँ"; `dialogDismiss: "No"` / hi "नहीं" (`RenewalStrings.kt:1049-1050` / `707-708`).
   - `cancelRouterReturn.error: "Something went wrong, please try again"` / hi "कुछ गलत हुआ, फिर कोशिश करें" (`RenewalStrings.kt:1050` / `709`) — shown as a snackbar (see Failure below). States a failure, not a system action.
 - **Failure and status screens; polling:** `LaunchedEffect(uiState.cancelRouterReturnFailed)` shows the snackbar with `cancelRouterReturn.error` and then calls `viewModel.clearCancelRouterReturnError()` (`ManageScreen.kt:95-100`). `ManageViewModel.cancelRouterReturn` guards re-entry with `isCancellingRouterReturn` (`ManageViewModel.kt:137`), blocks the screen with the global `AppLoader` while in flight (`ManageViewModel.kt:139,144,150`), and on failure sets `cancelRouterReturnFailed = true` plus tracks `Events.CANCEL_RETURN_NETBOX_FAILED` with `reason = e.message` (`ManageViewModel.kt:149-157`). On success it tracks `Events.CANCEL_RETURN_NETBOX_SUCCESS` and calls `onSuccess()`, which navigates to chat (`ManageScreen.kt:112`, `RenewalNavGraph.kt:165-169`). No polling.
-- **Ends as:**
+- **Ends as:** action: Customer app: ask for a return; action: Customer app: cancel the return
 
 ### Interface: Customer app — Choose net-box return method (RouterRecoveryScreen)
 - **Reached from:** `RenewalRoute.RouterRecovery`, reached either from the Manage menu (above) or from the chat CTAs `dropPickupSelectionPage` / `netboxReturnMethodPage` (`ChatViewModel.kt:2169-2173` → `ChatNavigationEvent.OpenRouterRecovery` → `ChatNavGraph.kt:534-536`). On arrival the screen tracks `Events.NETBOX_PICKUP_METHOD_PAGE_LOADED` (`RenewalNavGraph.kt:239-241`).
@@ -39,7 +39,7 @@
 - **Defaults and ranges:** No defaults/ranges beyond the server-sourced deposit amount and pickup charge; these numbers come from `SecurityDepositModel` fields (`securityDepositAmount`, `pickUpCharge`) fetched by `getSecurityDeposit()`, not hardcoded.
 - **Messages:** `routerRecoverySelfDropNote: "You'll need to return the net-box at a Wiom Care Center"` (en `RenewalStrings.kt:923`) — states what the customer must do, not a system action. `routerRecoveryRefundWithAmount` / `routerRecoveryRewardWithAmount` (`RenewalStrings.kt:926-927`) are parameterized by the amount and state "will be credited when the Net-Box is returned" / "is refunded when the Net-Box is returned" — future-tense promises, not completed actions.
 - **Failure and status screens; polling:** No explicit failure UI is shown here if `getSecurityDeposit()` fails — `RouterRecoveryViewModel.fetchSecurityDeposit` (`RouterRecoveryViewModel.kt:50-68`) just leaves `isLoading = false` and the deposit at its default-constructed zero values; the screen renders with `₹0` rather than an error state. No polling.
-- **Ends as:**
+- **Ends as:** action: Customer app: ask for a return
 
 ### Interface: Customer app — Net-box pickup summary (RouterPickupSummaryScreen)
 - **Reached from:** `RenewalRoute.RouterPickupSummary`, reached from the chat CTA `mapScreen` (`ChatViewModel.kt:2175-2179` → `ChatNavigationEvent.OpenRouterPickupSummary` → `ChatNavGraph.kt:466-468`). Also reachable from `PickupBottomSheet`'s pickup-confirm path is NOT this screen (it goes straight to the UPI screen) — this screen is chat-only. On arrival tracks `Events.PICKUP_FULL_DETAILS_PAGE_LOADED` (`RenewalNavGraph.kt:284-286`).
@@ -48,7 +48,7 @@
 - **Defaults and ranges:** None beyond the server-sourced deposit/charge figures.
 - **Messages:** `routerPickupSummaryNote: "Refund as soon as Net-Box is returned"` (`RenewalStrings.kt:944`) — future-tense promise, not a completed action.
 - **Failure and status screens; polling:** None on this screen itself (depends on the same `RouterRecoveryViewModel` fetch as the previous screen). No polling.
-- **Ends as:**
+- **Ends as:** action: Customer app: open the pickup summary
 
 ### Interface: Customer app — Submit net-box here (WhereToSubmitRouterScreen)
 - **Reached from:** `RenewalRoute.WhereToSubmitRouter`. A `ChatNavigationEvent.OpenWhereToSubmitRouter` and its nav-graph wiring exist (`ChatViewModel.kt:362`, `ChatNavGraph.kt:470-472`, `RenewalNavGraph.kt:262-277`), but grepping the whole `ChatViewModel.kt` `onCtaClick` body finds no `action` branch that sends `OpenWhereToSubmitRouter` — the CTA action literally named `"whereToSubmitRouter"` instead calls `addReplyAndSave` + `repository.triggerWorkflow(workflowName = "router_pickup_self_drop_locations_shown", ...)` (`ChatViewModel.kt:2088-2097`), a server-side workflow trigger, not a navigation. **This screen currently has no code path that opens it** — flag for the author; it may be dead code or reached only via a route this reader could not find.
@@ -57,7 +57,7 @@
 - **Defaults and ranges:** None.
 - **Messages:** `whereToSubmitSubtitle: "Visit a nearby Wiom Care Center to submit your Net-Box."` (`RenewalStrings.kt:940`) — instructional, not a state claim.
 - **Failure and status screens; polling:** None observed; no polling.
-- **Ends as:**
+- **Ends as:** not design-level: nothing opens it: the chat button of that name sends a server message instead
 
 ### Interface: Customer app — Enter UPI ID for net-box refund (RouterRecoveryUpiScreen)
 - **Reached from:** `RenewalRoute.RouterRecoveryUpi(selfDrop: Boolean)`, reached from: (a) the chat CTAs `enterUPIID` / `enterUPIId` with `selfDrop = false` always (`ChatViewModel.kt:2181-2185` → `ChatNavigationEvent.OpenRouterRecoveryUpi` → `ChatNavGraph.kt:506-508`); (b) `RouterRecoveryScreen`'s self-drop confirm (`selfDrop = true`) or pickup confirm (`selfDrop = false`); (c) `RouterPickupSummaryScreen`'s submit button (`selfDrop = false`); (d) `WhereToSubmitRouterScreen`'s confirm (`selfDrop = false`). On arrival tracks `Events.ENTER_UPI_CLICKED` (`RenewalNavGraph.kt:313-315`).
@@ -68,7 +68,7 @@
 - **Defaults and ranges:** UPI ID field starts empty; no length/format validation client-side beyond `.trim().isEmpty()` guard before submit (`RouterRecoveryUpiViewModel.kt:74-75`) — actual validity is decided server-side by `verifyVpa`.
 - **Messages:** `upiVerified: "Verified"` — states a completed system check (used both inline and in the success dialog). `upiInvalid: "This UPI ID is invalid"`. `upiAppSelectionNote` (`RenewalStrings.kt:946-947`) — informational.
 - **Failure and status screens; polling:** A full-screen semi-opaque loader (Lottie `loader_infinity`) covers the screen while `uiState.isLoading`, spanning both the `verifyVpa` and `saveSecurityDeposit` calls (`RouterRecoveryUpiScreen.kt:259-276`). On `verifyVpa` returning non-`VALID`, on `verifyVpa` failure, or on `saveSecurityDeposit` failure, `isInvalid = true` is set and the red "invalid" message shows — the customer can edit the field and retry (editing clears `isInvalid`/`isVerified`, `RouterRecoveryUpiViewModel.kt:63-70`). On success, `isVerified = true`, then after a `delay(500)` a non-dismissible `UpiSuccessDialog` appears (`dismissOnBackPress = false, dismissOnClickOutside = false`, `RouterRecoveryUpiScreen.kt:343-348`) showing a Lottie checkmark; once that animation's `progress == 1f` it waits `delay(1500)` then calls `onSuccessDialogComplete()` automatically (`RouterRecoveryUpiScreen.kt:335-341`, `RouterRecoveryUpiViewModel.kt:131-136`), which sends `savedEvent` → `ChatNavGraph.kt:305-311` navigates back to `ChatRoute.ChatScreen`, popping the whole stack (`popUpTo(0) { inclusive = true }`). No polling.
-- **Ends as:**
+- **Ends as:** action: Customer app: add or change the UPI ID
 
 ### Interface: Customer app — Chat thread (netbox-recovery entry points and status)
 - **Reached from:** The chat screen (`ChatRoute.ChatScreen`) is the customer's home screen once renewed/installed; this row documents only the parts of it that belong to netbox-recovery.
@@ -85,7 +85,7 @@
 - **Defaults and ranges:** None specific to netbox-recovery beyond what each destination screen defines.
 - **Messages:** CTA/message text for these specific actions is server-authored (not found in any app string file); the only app-owned text touching this flow is the sticky banner strings quoted above (`ChatScreen.kt:778,786`).
 - **Failure and status screens; polling:** `"CancelPUT"`'s failure path is described above (CTA stays tappable, no error bubble shown in-thread beyond the analytics event — no visible failure message was found for this action). No polling; new messages arrive via a Firestore listener (`ChatViewModel.kt:837-880`), unrelated to this workflow specifically.
-- **Ends as:**
+- **Ends as:** action: Customer app: check the refund; action: Customer app: cancel the return
 
 ## Not this workflow
 

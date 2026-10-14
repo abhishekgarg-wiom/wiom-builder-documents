@@ -13,7 +13,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none hardcoded on this screen; reward amount falls back to "₹50" when `detail.commissionDisplay` is blank (`:293,817`); IVR call target falls back to the customer's raw mobile number when `ivrService.isIvrEnabled` is false or no PIN was fetched (`NetboxDrilldownViewModel.kt:208-214`).
 - **Messages:** banner pairs per surface — `nbrec.banner.pending_pickup.title`/`.subtitle` ("Pickup pending"/"Start the device pickup"), `nbrec.banner.in_progress.title`/`.subtitle` ("Pickup in progress"/"Take photos and submit"), `nbrec.banner.retry.title`/`.subtitle` ("Photo rejected"/"Retake and resubmit photos"), `nbrec.banner.submitted.title`/`.subtitle` ("Photo submitted"/"Verification in progress — no action needed" — **states a system process as happening**), `nbrec.reward.title` ("NetBox pickup successful") and `nbrec.banner.submitted.subtitle` reused for the S06 banner subtitle (`netbox_recovery_labels_hi_en.json:2-32,338-349,482-485`). Device info: `drilldown.briefing_question` ("Key Info", `app/src/main/assets/technician_labels_hi_en.json:26` — duplicated in `install_labels_v1.4_hi_en.json:6`), `nbrec.drilldown.connection_id` ("Connection ID", `netbox_recovery_labels_hi_en.json:90-93`). Location: `drilldown.location_question` ("Where to go?", `technician_labels_hi_en.json:27`), `drilldown.location_short` and `nbrec.drilldown.address_unavailable` ("Address unavailable", `netbox_recovery_labels_hi_en.json:78-81`). Contact: `drilldown.contact_question`, `contact.call_action`, `contact.ivr_code_hint`, `contact.completed` (`install_labels_v1.4_hi_en.json:14-22,50-53`), `toast.call_connecting` (`home_labels_hi_en.json:258-261`). Schedule: `drilldown.schedule_question`, `schedule.not_decided` (`install_labels_v1.4_hi_en.json:30-33,62-65`), `threshold.normal`/`.urgent`/`.overdue` (`netbox_recovery_labels_hi_en.json:206-217`). Reward dialog: `nbrec.reward.title` ("NetBox pickup successful"), `nbrec.reward.subtitle` ("NetBox {netboxId} pickup complete — nothing more to do." — **states the system has finished the pickup**), `nbrec.reward.cta` ("OK") (`netbox_recovery_labels_hi_en.json:482-492`). Bottom CTAs: `action.nbrec.acknowledge` ("Start pickup"), `action.nbrec.submit_front_photo` ("Complete pickup"), `action.nbrec.resubmit` ("Resubmit photos"), `nbrec.resolved.close_cta` ("OK") (`netbox_recovery_labels_hi_en.json:94-105,506-509`). Report-unable dialog: `nbrec.report_unable.title`, `.warning` ("This task will be cancelled and the office will handle recovery" — **states a consequence as certain**), the 5 reason labels, `.cancel`, `.confirm` (`:166-205`). A defined-but-unused label, `nbrec.resolved.autoclose_note` ("This ticket will close automatically in {hours} hours", `netbox_recovery_labels_hi_en.json:510-513`), is never referenced by any `WiomLabels.get`/`.format` call in `NetboxDrilldownScreen.kt` — the code comment at `:343` describes the same auto-close behaviour but nothing renders this string on screen.
 - **Failure and status screens; polling:** initial-load failure → full-screen centered text of the thrown exception's message, no retry button on screen (`NetboxDrilldownScreen.kt:196-205`, `NetboxDrilldownViewModel.kt:92-95`). `onAcknowledge` and `onReportUnable` show a loading state (`actionInProgress`) but don't branch on failure — both proceed as if the call succeeded (acknowledge re-fetches or mock-morphs regardless; report-unable always navigates back). `ackAttention` (marking unseen updates as seen) is fire-and-forget; its failure is only logged (`NetboxDrilldownViewModel.kt:88-90`). No polling on this screen; it reloads once on `onReturnFromPhotoFlow`/`onReturnFromSwap` call-backs from the nav host.
-- **Ends as:**
+- **Ends as:** action: Technician App: open a named pickup; action: Technician App: start
 
 ### Interface: Technician App — NBREC OCR device scan
 
@@ -23,7 +23,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** OCR scan timeout 7000 ms (`OCR_TIMEOUT_MS`, `NbrecOcrScanScreen.kt:79`, code default). Reward amount defaults to "₹50" when the `commission` nav arg is blank (`NbrecOcrViewModel.kt:60-61`).
 - **Messages:** `nbrec.ocr.scan.pillReady`/`.pillScanning`, `action.nbrec.ocr.startScan`. Fail modal: `nbrec.ocr.fail.title`, `.tip1`, `.tip2`, `action.nbrec.ocr.scanAgain`, `action.nbrec.ocr.needMoreHelp` (`netbox_recovery_labels_hi_en.json:370-401`). Scan-success sheet: `nbrec.scan_success.title` ("NetBox pickup successful" — **states the pickup as done**), `.subtitle` ("NetBox {netboxId} pickup complete."), `.cta` ("OK") (`:470-480`). Close icon content description: `netbox.camera.close_confirm.cancel` (reused from the camera screen's label set, `NbrecOcrScanScreen.kt:202`).
 - **Failure and status screens; polling:** Failed state is an overlaid modal, not a separate screen (described above); AuthError/StateMismatch show nothing on screen — they pop silently. No network polling; the 7-second scan window is a local timer, not a server poll.
-- **Ends as:**
+- **Ends as:** action: Technician App: scan the Netbox
 
 ### Interface: Technician App — NBREC manual-photo primer
 
@@ -33,7 +33,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none.
 - **Messages:** `nbrec.ocr.primer.title` ("Verify Device ID and QR via photo"), `.goodTipCaption`, `.badTipCaption`, `action.nbrec.ocr.takePhoto` (`netbox_recovery_labels_hi_en.json:410-423`).
 - **Failure and status screens; polling:** none — no network call on this screen at all.
-- **Ends as:**
+- **Ends as:** action: Technician App: send photos
 
 ### Interface: Technician App — NetBox photo capture (front / back)
 
@@ -43,7 +43,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** camera always opens back-facing (`CameraSelector.DEFAULT_BACK_CAMERA`, `:133`); JPEG compression quality 85 (code default, `:159-161`).
 - **Messages:** `netbox.camera.front.title`/`.hint`, `netbox.camera.back.title`/`.hint`, `netbox.camera.permission_required`, `netbox.camera.close_confirm.title`/`.body`/`.confirm`/`.cancel` (`netbox_recovery_labels_hi_en.json` has the parallel `nbrec.camera.*` keys at `:258-294`; this screen's own call sites use the `netbox.camera.*` prefix, e.g. `NetboxCameraScreen.kt:99-109` — these did not resolve to a line in the one label file inventoried for this reader; likely defined in the companion `technician-app-1` candidate set's `netbox_labels_v1.2_hi_en.json`, out of this reader's scope). `action.nbrec.photo.saveAndNext` ("Save and take back photo"), `.save` ("Save"), `.retake` ("Retake") (`netbox_recovery_labels_hi_en.json:454-465`).
 - **Failure and status screens; polling:** no camera permission → a full-black screen with `netbox.camera.permission_required` text, no retry affordance beyond re-opening the screen (`:112-117`). Image-capture errors are swallowed (no on-screen message). No polling.
-- **Ends as:**
+- **Ends as:** action: Technician App: send photos
 
 ### Interface: Technician App — NetBox photo review
 
@@ -53,7 +53,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** JPEG compression quality 85 (code default, `NetboxPhotoViewModel.kt:153`).
 - **Messages:** `netbox.review.title`, `.prompt` ("Are both photos correct?"), `.front`/`.back` (thumbnail labels), `netbox.submit.cta` ("Submit"), `.error` ("Failed to submit"), `.retry` ("Try again") — note `netbox.review.*`/`netbox.submit.*` keys weren't found in `netbox_recovery_labels_hi_en.json` (which instead has a parallel `nbrec.review.*`/`nbrec.submit.*` set at `:238-257,222-237`); the keys this screen actually calls likely live in the companion reader's `netbox_labels_v1.2_hi_en.json`, out of this candidate set. `action.nbrec.review.retake` ("Retake photo", `netbox_recovery_labels_hi_en.json:466-469`).
 - **Failure and status screens; polling:** on `SubmitState.Error`, an inline red banner with retry text stays on this same screen (not a separate failure screen) — the technician can retry indefinitely by tapping Submit again (`:82-92`). No polling.
-- **Ends as:**
+- **Ends as:** action: Technician App: send photos
 
 ### Interface: Technician App — Lottery-sunset celebration (NETBOX_PICKUP flow)
 
@@ -63,7 +63,7 @@ Code paths are relative to `Technician-App/` under the read-only snapshot
 - **Defaults and ranges:** none.
 - **Messages:** page 1 — "लॉटरी नहीं, अब फिक्स रकम मिलेगी"/"No more lottery — now you'll get a fixed amount." (heading), "लॉटरी अभी रोक दी गई है।"/"The lottery has been paused for now.", "महीने के अंत में आपको काम के हिसाब से एक फिक्स रकम मिलेगी।"/"At the end of every month, you'll receive a fixed amount based on your work.", "यह रकम अगले दो महीने मिलेगी..."/"This amount will be paid for the next 2 months — credited to your account on 1st June and 1st July.", "अगस्त से आपका पेमेंट CSP की तरफ से आएगा।"/"From August onwards, your payment will come from your CSP." (`LotterySunsetScreen.kt:120-150`) — all **state future system/payment behaviour** as fixed copy, not data read from any payout record. Page 2 — "फिक्स रकम कैसे तय होगी?"/"How is the fixed amount calculated?", "तय समय में पूरा किए गए हर टास्क पर ₹20 मिलेंगे।"/"You'll get ₹20 for every task completed within the defined time.", "महीने के अंत में..."/"At month-end, your completed tasks will be counted and the total amount credited to your account.", "ध्यान रखें..."/"Note: Make sure to complete each task within the defined time." (`:211-234`). CTAs: "ठीक है"/"Okay", "समझ गया"/"Got It".
 - **Failure and status screens; polling:** none — no network call on this screen.
-- **Ends as:**
+- **Ends as:** action: Technician App: send photos
 
 ## Not this workflow
 

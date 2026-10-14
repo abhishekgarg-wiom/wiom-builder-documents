@@ -55,7 +55,7 @@ that snapshot root.
   fails after OTP is tapped, `isSubmitting` simply flips back to `false` (`PickupFlow.kt:96-99`) and the
   CSP is left on the OTP screen with the spinner gone and no message; re-tapping the same CTA re-fires
   `onVerified` → `submitPickup` again, since `state.photoUri` is unchanged. No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
 
 ### Interface: CSP app — Netbox pickup, Verification pending screen
 - **Reached from:** `PickupStep.VERIFICATION_PENDING` in `DevicePickupFlow`, entered three ways:
@@ -89,7 +89,7 @@ that snapshot root.
   when the user leaves and the next `/home/feed` call lands (`VerificationPendingScreen.kt:44-48`); a
   second comment marks the real fix as pending — "TODO A2-G08/A3-Q15: switch to FCM-push-triggered
   refresh" (`VerificationPendingScreen.kt:46`).
-- **Ends as:**
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
 
 ### Interface: CSP app — Netbox pickup, Success screen (no-photo / mock path)
 - **Reached from:** `PickupStep.SUCCESS` — reached only from two `else` branches that fire when either
@@ -111,7 +111,7 @@ that snapshot root.
   states the pickup is completed, on a path where (per "Reached from") no actual submission to the
   server occurred.
 - **Failure and status screens; polling:** none; there is no failure path into this screen.
-- **Ends as:**
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
 
 ### Interface: CSP app — Netbox pickup, Reward screen
 - **Reached from:** `PickupStep.REWARD`, auto-entered from the Success screen above after its 1200ms
@@ -134,7 +134,7 @@ that snapshot root.
 - **Messages:** `pickup.reward.subtitle` "For successful pickup" (`app/src/main/assets/pickup_labels_v1.0_hi_en.json:566-569`);
   `pickup.reward.ok` "OK" (`:570-573`).
 - **Failure and status screens; polling:** none.
-- **Ends as:**
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
 
 ## Not this workflow
 

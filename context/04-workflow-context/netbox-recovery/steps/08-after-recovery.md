@@ -1,6 +1,6 @@
 # Step 8 · Netbox back to Wiom: CSP stock, hand-back, warehouse return and end states
 
-Workflow step 8 of 8 · Status: DRAFT · As of: 2026-10-07
+Workflow step 8 of 8 · Status: DRAFT · As of: 2026-10-14
 
 ## 1. Boundary
 

@@ -9,7 +9,7 @@
 - **Defaults and ranges:** None specific to netbox-recovery; order-tracker stepper (`OrderTrackerStepperCard`) is a different workflow (device ordering), shown above the attention section when `tracker != null`.
 - **Messages:** `netbox.v2.heroLabel: "कुल नेटबॉक्स"/"Total NetBox"` (`app/src/main/assets/netbox_labels_v1.2_hi_en.json:2630`); `netbox.v2.seeAll: "सभी नेटबॉक्स देखें"/"See all NetBox"` (`:2646`); `netbox.v2.sectionAttention: "अभी ध्यान दें"/"Needs attention now"` (`:2650`); `netbox.v2.carryFee.title: "नेटबॉक्स वापस करे"/"Return netboxes"` (`:2662`); `netbox.v2.carryFee.sub` / `.activeOnly` / `.pendingOnly` (two-clause money sentence, `:2666-2677`); `netbox.v2.lost.title: "गुम हुए नेटबॉक्स"/"Missing netboxes"` (`:2678`); `netbox.v2.lost.sub` **states a system action "about to be deducted"** (`:2682`, `3142`); `netbox.v2.pickup.title: "नेटबॉक्स पिकअप"/"Netbox pickup"` (`:2686`); `netbox.v2.pickup.sub` likewise **states a pending deduction** (`:2690`, `3146`); `netbox.v2.attention.badge.upcomingDeduction: "पैसे कटने वाले हैं"/"Upcoming Deduction"` (`:3158`); `netbox.v2.agentVisit.overline: "वापसी में"/"In return"` (`:3162`); `netbox.v2.agentVisit.strip: "व्योम एजेंट को ये {n} नेटबॉक्स दें"/"Hand these {n} Netboxes to Wiom agent"` (`:3166`); `menu.netbox` title key (`app/src/main/assets/home_labels_hi_en.json:530`); `custody.scan.a11y` content-description key (`app/src/main/assets/custody_labels_hi_en.json:2`); `return.retry: "फिर कोशिश करें"/"Retry"` (`netbox_labels_v1.2_hi_en.json:286`).
 - **Failure and status screens; polling:** `NetBoxHomeUiState.Loading` → centred spinner; `NetBoxHomeUiState.Error(message)` → centred error text (raw `it.message ?: "Unknown error"`, not a label) with a `return.retry` button calling `viewModel.refreshHome()` (`NetBoxHomeV2Screen.kt:1376-1387`, viewmodel `:2169`). No polling; state is fetched once on `init { loadData() }` and on explicit refresh.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the Netbox tab
 
 ### Interface: CSP app — Confirm Device Custody (scan step)
 - **Reached from:** Scan icon in NetBox Home's top bar (`NetBoxHomeV2Screen.kt:449-455`) → one-shot `CustodyScanEducation` overlay → `NetBoxRoutes.CUSTODY_SCAN`, which renders `CustodyHostScreen` (`.../ui/custody/CustodyHostScreen.kt:16-65`). `CustodyHostScreen` shows `CustodyScanScreen` only while `CustodyViewModel.uiState` is `CustodyUiState.Scan` (`:33-44`); other states (Confirm, Success, Blocked, OpenDevice) resolve elsewhere (device-detail screen or a blocked screen). No role gating beyond being a logged-in CSP.
@@ -18,7 +18,7 @@
 - **Defaults and ranges:** Read window is a fixed 5000 ms local camera-loop timeout (`READ_WINDOW_MS`, `CustodyScanScreen.kt:518`) — explicitly "a camera-loop timeout, not attempt policy" and decides nothing about whether a retry is offered. Scan-frame JPEG quality fixed at 60 (`:522`). C-01 (attempts allowed per sitting) is entirely server-held; the app only echoes `attemptsRemaining`/`attemptsAllowed` it is given.
 - **Messages:** `custody.scanner.hint: "डिवाइस ID को स्कैनर के बीच में रखें"/"Place the device ID inside the scanner frame"` (`app/src/main/assets/custody_labels_hi_en.json:10`); `custody.scanner.startCta: "स्कैन शुरू करें"/"Start scan"` (`:14`); `custody.scanner.resolving: "डिवाइस ID की जांच हो रही है"/"Checking device ID"` (`:18`); `custody.scanError.title: "स्कैन ढंग से नहीं हो पाया"/"Couldn't read the device"` (`:22`); `custody.exhausted.scanNote: "{max} बार में स्कैन फेल हो गया wiom सपोर्ट से बात करें"/"Scan failed all {max} times — talk to Wiom support"` (`:42`); `custody.exhausted.supportCta: "Wiom सपोर्ट से बात करें"/"Talk to Wiom support"` (`:46`); `custody.error.generic: "कुछ गड़बड़ हुई, फिर से कोशिश करें"/"Something went wrong, please try again"` (`:174`, fallback error key `CustodyViewModel.kt:342`). An `errorLabelKey` sent fresh by the gateway (newer than this build) resolves via `serverLabel(key, "custody.error.generic")`, falling back to the generic string if unknown.
 - **Failure and status screens; polling:** No polling. On a session-expiry error from `resolve` or `confirm` (`CustodyException.isSessionExpired`), the ViewModel silently starts a brand-new sitting (`startNewSitting()`, clears `sessionId`/`scanPhotoUrl`, bumps `attemptKey`) and shows the generic/server error label on the scan screen rather than surfacing a distinct "session expired" screen (`CustodyViewModel.kt:136-146`, `:330-338`). Any other resolve failure re-shows the scan screen with `errorLabelKey` set and a bumped `attemptKey` (retryable). `Exhausted` is terminal within the sitting — only support contact exits it; reopening the scanner (`onScannerOpened()`) starts a fresh sitting and attempt count.
-- **Ends as:**
+- **Ends as:** action: CSP app: custody scan
 
 ### Interface: CSP app — Confirm Device Custody (confirm sheet / blocked / outcomes)
 - **Reached from:** Same `CustodyViewModel` instance as the scan screen (graph-scoped). The confirm sheet (`CustodyConfirmSheet`) and the success screen (`CustodySuccessScreen`) are composed from the `DEVICE_DETAIL` route, not from the scanner route (`NetBoxNavGraph.kt:169-218`) — "the design puts the confirm sheet on the device screen, not on the scanner" (`CustodyViewModel.kt:69-71`). `CustodyUiState.Blocked` is rendered by `CustodyHostScreen` itself via `CustodyBlockedScreen` while still on the scanner route (`CustodyHostScreen.kt:50-54`).
@@ -27,7 +27,7 @@
 - **Defaults and ranges:** `confirmToken` (UUID) is held for the life of one confirm sheet, not one tap, so a retry after a network failure reuses it — "a single CSP decision can never pay a bonus or credit twice" (`:52-56`).
 - **Messages:** `custody.device.confirmCustodyCta: "यह नेटबॉक्स मेरे पास है"/"This NetBox is with me"` (`custody_labels_hi_en.json`, line ~`:` around confirm block); `custody.error.noteRequired: "कृपया बताएं डिवाइस कहां मिला"/"Please tell us where you found it"` (`custody_labels_hi_en.json:177` region). Not read: `CustodyConfirmSheet.kt`, `CustodySuccessScreen.kt`, `CustodyOutcomeScreen.kt` as standalone files (not separate inventory candidates) — their exact label keys/lines were not opened in this pass; cited above only where the ViewModel/route surfaced them.
 - **Failure and status screens; polling:** On confirm failure: `isNoteRequired` → reopens sheet asking for the note (no new sitting); `isNotYourDevice` → re-maps to `Blocked` (cross-CSP block, not retryable); `isSessionExpired` or `requiresRescan` → `startNewSitting()`, sending the CSP back to a fresh scan; any other failure → sheet stays open with `errorLabelKey` and `isSubmitting = false` (retryable in place). `StateChanged` on confirm (T13 — device moved between scan and tap) → re-dispatches on the new server facts rather than forcing a rescan (`:293-299`). No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: custody scan
 
 ### Interface: CSP app — Device Detail (NetBox, recovery-relevant states)
 - **Reached from:** NetBox Home attention cards, "नेटबॉक्स पिकअप"/"गुम हुए नेटबॉक्स" cohort lists, the एजेंट विज़िट sheet, Recovery List, Inventory, custody flow `OpenDevice` outcomes, and task drilldown — all via `NetBoxRoutes.deviceDetail(deviceId)` → `DEVICE_DETAIL` route (`NetBoxNavGraph.kt:169-218`). One shared screen for all 11 device states (`DeviceDetailScreen.kt:107-612`); this row covers only the states this workflow touches: `CUSTOMER_RECOVERY_PENDING`, `LOST`, `RETRIEVAL_PENDING`, `RECOVERY_HOLD`, and the `CONFIRM_CUSTODY` action shared with custody. Other states (`DEPLOYED`, `IDLE`, `CUSTODIED`, `DAMAGED`, `WRITTEN_OFF`, `RETURNED`, `PENDING_CSP_RECEIPT`) belong to other workflows (custody intake, device ordering, damage claims) and are not detailed here.
@@ -36,7 +36,7 @@
 - **Defaults and ranges:** None workflow-specific beyond the amounts the server sends (`recoveryRewardDisplay`, `sdDeductionDisplay`, `deductionDate`) — all server-sourced, no local computation of money or windows (explicit design rule, e.g. `:1178-1187` "the derivation... that explain how the figure was reached... server order preserved").
 - **Messages:** `device.action.markLost: "गुम हो गया"/"Mark as Lost"` (`app/src/main/assets/netbox_labels_v1.2_hi_en.json:178`); `device.action.broughtBack: "यह नेटबॉक्स मैं वापस ले आया"/"I have collected this NetBox"` (`:182`); `device.action.foundIt: "नेट बॉक्स मिल गया"/"I found it"` (`:186`); `device.action.returnNetbox: "वापस करें"/"Return Netbox"` (`:190`); `detail.guidance.recoveryPending` **states a system promise** ("...get {amount} instantly", `:1182`); `detail.guidance.recoveryPending.consequence` **states what the system will do** ("will be deducted from the security deposit", `:1186`); `detail.guidance.lost` (`:1246`); `detail.guidance.lost.settled` **states money already deducted and refund condition** (`:1250`); `detail.guidance.lost.pickupFailed` (`:1270`); `detail.lost.pickupFailed.footerNote` (`:1274`); `detail.guidance.lost.noWindow` / `detail.lost.footerNote` (adjacent, `:1254-1266`, legacy variants still in the catalogue); `device.markLost.row.deductionAmount: "₹{amt}"` (`:3138`); `netbox.error.deviceLoadFailed` / `netbox.error.retry` (device-load error + retry, `:978,982`); `overflow.cancelReturn` (`:3010`); `overflow.support` (`:1394`, also `home_labels_hi_en.json:2`); `overflow.moreOptions` (`home_labels_hi_en.json:10`); `device.carryFee.detailBack` (back-arrow a11y, `netbox_labels_v1.2_hi_en.json:738`).
 - **Failure and status screens; polling:** `DeviceDetailUiState.Loading` → spinner; `DeviceDetailUiState.Error(messageLabelKey)` → label text + `netbox.error.retry` button calling `loadDeviceDetail(deviceId)` again — but **only replaces the screen if no override is held**; a failed reconcile after an optimistic action leaves the seeded (override) content on screen rather than blanking it (`NetBoxViewModel.kt:1231-1238`). `markLostPreviewState is Unavailable` (preview endpoint not live on QA) silently falls back to opening the condition-report picker instead of leaving the "गुम हो गया" tap dead (`:191-199` in the screen, `loadMarkLostPreview`/`MarkLostPreviewState` in the viewmodel). No polling on this screen.
-- **Ends as:**
+- **Ends as:** action: CSP app: open a Netbox's detail
 
 ### Interface: CSP app — NBREC OCR Device Scan (S11)
 - **Reached from:** Task-drilldown "submit photos"/start-work CTA on a `NETBOX_PICKUP` recovery task → `HomeViewModel.onNbrecStartWork(taskId, deviceId, reasonCode)` (`feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/HomeViewModel.kt:3219-3267`) emits `NbrecStartWorkNav.ToOcr(taskId, deviceId, commission)` **unless** `reasonCode == NbrecReasonCodes.VERIFICATION_REJECTED_RETRY`, in which case it emits `ToPhotoWizard` instead, skipping straight to the manual photo flow — so a CSP retrying after a rejected submission never sees the OCR scanner again. Navigates to `AppRoutes.NBREC_OCR_GRAPH` (`app/.../navigation/AppNavGraph.kt:1261-1339`), start destination `NBREC_OCR_SCAN`, rendering `NbrecOcrScanScreen` (`feature/home/.../drilldowns/netbox_recovery/NbrecOcrScanScreen.kt:111-440`). A task whose photo-verification attempts are exhausted is blocked at the viewmodel layer before this screen is ever reached ("last guard", `HomeViewModel.kt:3227-3234`).
@@ -45,7 +45,7 @@
 - **Defaults and ranges:** `OCR_TIMEOUT_MS = 7000L` fixed read-window per attempt (`NbrecOcrScanScreen.kt:102`); camera JPEG capture quality 60 (`:163`); `commission` display amount defaults to "₹50" if the task's `commissionDisplay` is blank (`NbrecOcrViewModel.kt:47-48`, and `HomeViewModel.kt:3257-3258`).
 - **Messages:** `nbrec.ocr.scan.pillReady: "स्कैन तैयार"/"Ready to scan"` (`app/src/main/assets/netbox_recovery_labels_hi_en.json:522`); `nbrec.ocr.scan.pillScanning: "स्कैन हो रहा है..."/"Scanning..."` (`:518`); `action.nbrec.ocr.startScan: "स्कैन शुरू करें"/"Start scan"` (`:446`); `nbrec.ocr.fail.title: "स्कैन पूरा नहीं हो पाया, फिर से कोशिश करें"/"Scan didn't complete, try again"` (`:450`); `nbrec.ocr.fail.tip1` / `.tip2` (lighting/barcode visibility tips, `:454,458`); `action.nbrec.ocr.scanAgain: "दोबारा स्कैन करें"/"Scan again"` (`:462`); `action.nbrec.ocr.needMoreHelp: "नेट बॉक्स की फ़ोटो अपलोड करें"/"Upload NetBox photo"` (`:466`); `nbrec.ocr.toast.authError: "अनुमति नहीं है — दोबारा कोशिश करें"/"Not authorized — try again"` (`:602`, shown on ACS HTTP 403).
 - **Failure and status screens; polling:** No polling (local OCR, single request on match). ACS failure codes map directly to screen/flow outcomes with no retry-same-screen option for two of the three: HTTP 403 → `OcrScanState.AuthError` → toast `nbrec.ocr.toast.authError` then **pop to the drilldown** (not retryable in place); HTTP 409 → `OcrScanState.StateMismatch` → refresh the whole task feed and **pop all the way to Home** (the device's state changed elsewhere); any other exception (including S3 upload failure) → `OcrScanState.Failed`, same retryable fail-modal as a no-match timeout. A debug-only bug-report icon (`BuildConfig.DEBUG`) opens a sheet to force success/fail locally, with no backend effect.
-- **Ends as:**
+- **Ends as:** action: CSP app: scan the Netbox
 
 ### Interface: CSP app — NBREC Manual-Photo Primer (S12)
 - **Reached from:** "नेट बॉक्स की फ़ोटो अपलोड करें"/Upload NetBox photo on the OCR fail modal (`onOcrFailed`) → `AppRoutes.NBREC_OCR_PRIMER` within the `NBREC_OCR_GRAPH` (`AppNavGraph.kt:1322-1338`), rendering `NbrecManualPhotoPrimerScreen` (`.../drilldowns/netbox_recovery/NbrecManualPhotoPrimerScreen.kt:62-149`). Explicitly a pure interstitial: code comment "INV-NBREC-OCR-06: No server interaction, no state change" (`:56-60`).
@@ -54,7 +54,7 @@
 - **Defaults and ranges:** None.
 - **Messages:** `nbrec.ocr.primer.title: "नेटबॉक्स की फ़ोटो कैसे लेनी है"/"How to take the NetBox photo"` (`app/src/main/assets/netbox_recovery_labels_hi_en.json:486`); `nbrec.ocr.primer.goodTipCaption: "ID साफ़ और पूरी दिखे"/"ID clear and fully visible"` (`:490`); `nbrec.ocr.primer.badTipCaption: "धुंधली या कटी हुई ID"/"Blurry or cropped ID"` (`:494`); `action.nbrec.ocr.takePhoto: "फोटो लें"/"Take photo"` (`:498`).
 - **Failure and status screens; polling:** None — static screen, no network calls, no polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: send photos
 
 ### Interface: CSP app — NBREC Photo Capture (S06 front / S07 back)
 - **Reached from:** Two entry points — (a) the OCR primer's "फोटो लें" CTA, and (b) directly on retry after a rejected submission (`reasonCode == VERIFICATION_REJECTED_RETRY` short-circuits the OCR scan entirely, per `HomeViewModel.onNbrecStartWork`). Route `AppRoutes.NBREC_PHOTO_GRAPH` (`"nbrec_photo_graph/{taskId}"`), start destination `NBREC_PHOTO_FRONT`, both front and back steps rendered by the same `NbrecCameraScreen` composable with `isFrontPhoto` toggled (`AppNavGraph.kt:1168-1222`; `NbrecCameraScreen.kt:80-363`). `NbrecPhotoViewModel` is graph-scoped so it holds both bitmaps across the three screens.
@@ -63,7 +63,7 @@
 - **Defaults and ranges:** Captured JPEG compressed at quality 85 when later converted to a file for upload (`NbrecPhotoViewModel.bitmapToFile`, quality 85) — note this differs from the OCR scan's own frame-capture quality (60). A retake into an already-populated slot is itself counted as a retake (`captureFrontPhoto`/`captureBackPhoto`, `:109-125`); the submitted retake count is carried on the eventual submission event, never logged as a separate event (PRD "R5 must-not b").
 - **Messages:** `nbrec.camera.front.title` / `nbrec.camera.back.title` (`app/src/main/assets/netbox_recovery_labels_hi_en.json:286,294`); `nbrec.camera.front.hint` / `.back.hint` (`:290,298`); `nbrec.camera.permission_required` (`:306`); `nbrec.camera.close_confirm.title/body/confirm/cancel` (`:310-325`); `action.nbrec.photo.saveAndNext` (`:502`); `action.nbrec.photo.save` (`:506`); `action.nbrec.photo.retake` (`:510`); `nbrec.drilldown.retry_reason_prefix` (`:138`).
 - **Failure and status screens; polling:** Camera permission denied → full-screen fallback text (`nbrec.camera.permission_required`), no camera shown, no retry button (relies on the OS permission re-prompt via `LaunchedEffect(Unit)` on screen entry). `takePicture`'s `onError` only logs (`log.e("capture failed"...)`) — the shutter silently produces nothing and the CSP can just press it again; no error UI. No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: send photos
 
 ### Interface: CSP app — NBREC Review & Submit (S08)
 - **Reached from:** Back-photo step's Save CTA → `AppRoutes.NBREC_PHOTO_REVIEW` within `NBREC_PHOTO_GRAPH`, rendering `NbrecReviewScreen` (`.../netbox_recovery/NbrecReviewScreen.kt:59-207`), sharing the same graph-scoped `NbrecPhotoViewModel`.
@@ -72,7 +72,7 @@
 - **Defaults and ranges:** None beyond the JPEG quality already noted.
 - **Messages:** `nbrec.review.title` (`app/src/main/assets/netbox_recovery_labels_hi_en.json:266`); `nbrec.review.prompt` (`:270`); `nbrec.submit.cta` (`:246`); `nbrec.submit.uploading` (`:250`); `nbrec.submit.error` (`:254`); `nbrec.submit.retry` (`:258`); `nbrec.submit.back_to_task` (`:262`); `nbrec.submit.attempts_exhausted` (`:82`); `action.nbrec.review.retake` (`:514`).
 - **Failure and status screens; polling:** On any upload/submit exception (including S3 failure for either photo) → `SubmitState.Error`, rendered as an inline red banner with a `nbrec.submit.retry` link that calls `viewModel.resetSubmitState()` (back to Idle, stays on this screen — retryable in place). On a **409 "verification attempts exhausted"** response (`NbrecRepository.NbrecAttemptsExhaustedException`) → `SubmitState.AttemptsExhausted`: the task is morphed to `VERIFICATION_REJECTED_FINAL` and the screen shows a **terminal** banner with only a "वापस टास्क पर जाएँ"/back-to-task link — explicitly never a retry option (code comment "BE contract §3.4... Terminal: no retry is offered", `:240-250`; PRD rule "G3" referenced again in the screen file at `:153-154`). No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: send photos
 
 ### Interface: CSP app — NBREC Drilldown (dead code, not reachable)
 - **Reached from:** Nowhere in the live app. `TaskDrilldownScreen.kt:997-1025` has the `"NETBOX_PICKUP" -> { NbrecDrilldownContent(...) }` branch entirely commented out, with the instruction "REVERT: To restore `NbrecDrilldownContent` for `NETBOX_PICKUP`, uncomment the block below and remove the `PickupDrilldownContent` block" (`:997-998`). The live `"NETBOX_PICKUP"` branch (`:1026-1055`) renders `PickupDrilldownContent` instead (its own row, below). `grep` confirms the only non-definition callers of `NbrecDrilldownContent(` are that commented block and the file's own preview/definition — no other caller exists in `app/` or `feature/`.
@@ -81,7 +81,7 @@
 - **Defaults and ranges:** Not applicable — dead code.
 - **Messages:** Not catalogued — since this screen cannot currently be reached, its label keys (`nbrec.banner.*`) are not verified against the live catalogue in this pass; an author relying on this flow should first confirm with the owner why it was reverted before restoring any of its copy.
 - **Failure and status screens; polling:** `DrilldownLoadState.Loading` → `ShimmerLoading()`; `.Error` → generic retry button (`error.load_failed` / `error.retry`, generic non-NBREC-specific keys, `NbrecDrilldownContent.kt:88-98`). Not applicable in practice — dead code.
-- **Ends as:**
+- **Ends as:** not design-level: removed in code: its only call site is commented out; the live pickup detail is CSP app: open the pickup
 
 ### Interface: CSP app — Pickup Task Drilldown (NBREC recovery task)
 - **Reached from:** Home feed task cards for a `NETBOX_PICKUP` task family (and also `NETBOX_RETURN`, a different task type reusing the same composable with a different `onStartPickup` wiring — see `TaskDrilldownScreen.kt:1026-1079`) → `TaskDrilldownScreen`'s `"NETBOX_PICKUP"` branch → `PickupDrilldownContent` (`.../drilldowns/pickup/PickupDrilldownContent.kt:77-337`). This is the **live** replacement for the commented-out `NbrecDrilldownContent` (see that row above).
@@ -90,7 +90,7 @@
 - **Defaults and ranges:** Auto-close window defaults to 48 hours when `task.pickupAutoCloseHours` is absent (mock placeholder, `:310`) — explicitly noted as backend-driven in production.
 - **Messages:** `nbrec.banner.pending_pickup.title` (`app/src/main/assets/netbox_recovery_labels_hi_en.json:2`); `nbrec.banner.in_progress.title` (`:18`); `nbrec.banner.delegated.title` (`:378`); `nbrec.banner.dns_self.title` (`:10`); `nbrec.banner.final.title` (`:34`); `nbrec.banner.retry.title` (`:26`); `nbrec.banner.delegated_overdue.title` (`:386`); `nbrec.banner.submitted.title` (`:46`); `nbrec.banner.verified.title` (`:526`); `nbrec.banner.resolved.title` / `.title_with_amount` (`:394,398`); `nbrec.banner.cancelled.title` (`:542`); `nbrec.banner.unknown.title` (`:54`); `nbrec.banner.reason_unavailable` (`:42`); `action.nbrec.resubmit` (`:126`); `nbrec.cta.assign_team` (`:406`); `nbrec.resolved.autoclose_note` **states a future system action** (`:586`); `nbrec.resolved.close_cta` (`:582`); `nbrec.drilldown.attempts` / `nbrec.banner.final.followup` (defined but currently unused — footnote call commented out, `:142,38`); `pickup.cta.startPickup`, `pickup.legacy.ticket.confirmReturn`, `pickup.confirm.no/yes` (`app/src/main/assets/pickup_labels_v1.0_hi_en.json:18,490,42,38`).
 - **Failure and status screens; polling:** No explicit error/loading state inside this composable itself (the caller, `TaskDrilldownScreen`, owns `DrilldownLoadState`). No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the pickup
 
 ### Interface: CSP app — NBREC Report Unable (S09)
 - **Reached from:** The 3-dot overflow menu on the Pickup Task Drilldown (`TaskDrilldownScreen.kt`, not from inside `PickupDrilldownContent` itself), item "wiom को वापस भेजें" (`nbrec.action.returnToWiom`) — **framed as the outcome, not the problem** (code comment: "Figma 10486:4048... framed as the outcome ('wiom को वापस भेजें'), not the problem ('वापसी नहीं हो पा रही?')", `:681-684`). Gated by `showReportUnableInOverflow = task.taskFamily == "NETBOX_PICKUP" && task.currentState in setOf("PENDING_PICKUP", "IN_PROGRESS")` (`TaskDrilldownScreen.kt:449-450`). Opens `ReportUnableSheet` (`.../drilldowns/netbox_recovery/ReportUnableSheet.kt:56-87`) with `deductionAmount = task.sdDeductionDisplay` (`TaskDrilldownScreen.kt:1468-1469`).
@@ -99,7 +99,7 @@
 - **Defaults and ranges:** `OTHER_TEXT_MIN_LENGTH = 3`, `OTHER_TEXT_MAX_LENGTH = 200` (`ReportUnableSheet.kt:103-104`).
 - **Messages:** `nbrec.action.returnToWiom` (`app/src/main/assets/netbox_recovery_labels_hi_en.json:622`); `nbrec.report_unable.heading` (`:630`); `nbrec.report_unable.title` (`:190`); the five reason labels (`:194-210`); `nbrec.report_unable.other_label` (`:214`); `nbrec.report_unable.warning` (`:218`); `nbrec.report_unable.cancel` / `.confirm` (`:222,226`); `nbrec.toast.reported_unable` **states what the system did** ("reported unable" toast after confirm, `:66`).
 - **Failure and status screens; polling:** No failure/retry UI inside the sheet itself (the handler is fire-and-forget from the caller's perspective — `onConfirm` dismisses the sheet immediately, before the network call resolves). No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: report unable
 
 ### Interface: CSP app — NBREC Group Card (Home feed)
 - **Reached from:** Rendered inline in the Home screen's feed `LazyColumn` when a `FeedEntry.NbrecGroup` entry is present (`HomeScreen.kt:601-609`) — one card aggregating all of a CSP's `NETBOX_PICKUP` tasks, used instead of one `TaskCard` per pickup once there is more than one (and also in `ArchiveScreen` for a closed/archived batch, `AppNavGraph.kt:690-697`). Not itself a full screen — a feed card.
@@ -108,7 +108,7 @@
 - **Defaults and ranges:** Summary-message rotation interval fixed at 3000ms (`NbrecGroupCard.kt:129`).
 - **Messages:** `nbrec.group.title` (`app/src/main/assets/netbox_recovery_labels_hi_en.json:422`); `nbrec.group.nearing` (`:438`); `nbrec.group.unassigned` (`:442`).
 - **Failure and status screens; polling:** None — pure presentational card over data the Home feed already loaded. No polling of its own.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the home screen
 
 ### Interface: CSP app — NBREC Task List (all pickups)
 - **Reached from:** Tapping the NBREC Group Card (above) or an archived `NETBOX_PICKUP` batch card in Archive → `AppRoutes.NBREC_LIST` (`AppNavGraph.kt:716-755`), rendering `NbrecListScreen` (`feature/home/src/main/java/com/wiom/csp/feature/home/ui/NbrecListScreen.kt:64-226`). Notably **not** the netbox feature's `RecoveryListScreen` (a different, CSP-app `csp-netbox` module screen covering `CUSTOMER_RECOVERY_PENDING` devices directly, no longer linked from NetBox Home either — see that row below): this is the Home/task-feed's own list of `NETBOX_PICKUP` tickets.
@@ -117,7 +117,7 @@
 - **Defaults and ranges:** None.
 - **Messages:** `nbrec.group.title` (`app/src/main/assets/netbox_recovery_labels_hi_en.json:422`); `nbrec.search.hint` (`:426`); `nbrec.search.empty` (`:430`).
 - **Failure and status screens; polling:** No explicit error state in this screen; an empty filtered list shows `nbrec.search.empty`. The list is seeded from the Home feed's already-loaded `NETBOX_PICKUP` tasks and then refetched via `homeViewModel.loadNbrecList(feedNbrecTasks)` because "NETBOX_PICKUP is served only as the batch card... tasks[] no longer carries the members" on the current gateway (`AppNavGraph.kt:722-726`); the feed rows are passed as a seed so an older (v1) gateway that still sends members inline shows them immediately without waiting on the network. No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the pickup list
 
 ### Interface: CSP app — Batch Block Card (Archive, NETBOX_PICKUP groups)
 - **Reached from:** A shared feed-card component (`feature/home/src/main/java/com/wiom/csp/feature/home/ui/feed/BatchBlockCard.kt:76-265`) used for several task families (`RECHARGE`, `NETBOX_RETURN`, `NETBOX_PICKUP`, and any other batched family). In the **live Home feed**, `NETBOX_PICKUP` tasks are rendered exclusively through the client-derived `FeedEntry.NbrecGroup` → `NbrecGroupCard` (its own row above) — `FeedOrder.kt:37-45,68-73` builds a dedicated `NbrecGroup` entry separately from `batches`. This card's `NETBOX_PICKUP` branch is reached in the **Archive** screen instead, where closed/archived `NETBOX_PICKUP` groups render as `FeedEntry.Batch` → `BatchBlockCard` (`ArchiveScreen.kt:159`; note `ArchiveScreen.kt:169`: `is FeedEntry.NbrecGroup -> Unit`, i.e. Archive explicitly renders nothing for that entry type and relies on the Batch path instead).
@@ -126,7 +126,7 @@
 - **Defaults and ranges:** None beyond the shared 6-item inline/drilldown threshold, which never applies to this family (always collapsed).
 - **Messages:** Reuses `batch.titleKey`/`reasonLabelKey` resolved via `WiomLabels.format`/`.tryResolve` — dynamic, server-named keys rather than fixed strings; no NBREC-specific literal keys live in this file.
 - **Failure and status screens; polling:** None — presentational only, no network calls of its own.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the home screen
 
 ### Interface: CSP app — Deduction Breakdown ("कटौती का हिसाब")
 - **Reached from:** The "N NetBoxes Found Lost" push's `page_name` deep link, and the bell inbox (code comment `DeductionBreakdownScreen.kt:70-74`); also `NetBoxHomeV2Screen`'s pending-deduction push deep link resolves here first before any other NetBox screen is on the back stack (per `NetBoxNavGraph.kt:84-86`). Route `NetBoxRoutes.DEDUCTION_BREAKDOWN` with optional `kind` (`null` = wallet recovery; `"PICKUP_FAILED"` = security-deposit variant) and `batchId` (settlement batch from the push payload; null = current unsettled set) — `NetBoxNavGraph.kt:87-110`. Rendered by `DeductionBreakdownScreen` (`feature/netbox/.../ui/DeductionBreakdownScreen.kt:92-364`), backed by `NetBoxViewModel.loadDeductionBreakdown(kind, batchId)` (`viewmodel/NetBoxViewModel.kt:1955-1971`).
@@ -135,7 +135,7 @@
 - **Defaults and ranges:** None device-specific; all money and counts are server-aggregated, never client-computed (explicit repeated rule in this file).
 - **Messages:** `deduction.breakdown.title` (`app/src/main/assets/netbox_labels_v1.2_hi_en.json:2214`); `deduction.breakdown.empty.title` / `.empty.subtitle` (`:2250,2254`); `deduction.breakdown.viewAllLost` / `.viewAllPickup` (`:2238,2242`); `deduction.breakdown.total` (`:2258`); `deduction.breakdown.learnMore` (`:2246`).
 - **Failure and status screens; polling:** `Loading` → spinner; `Error(messageLabelKey)` → centered label text, **no retry button on this screen** (unlike NetBox Home / Device Detail). **Empty result** (`items.isEmpty() && deviceCount == 0`) is handled as a distinct state, not the ordinary empty-list rendering: showing the normal layout here would print "0 नेटबॉक्स गुम मार्क किए गए" over an empty card and a total of "-₹0", which "reads as a broken screen rather than an empty one" — so headline/card/footer are all withheld and only an `EmptyStateMessage` (`deduction.breakdown.empty.title/subtitle`) shows. Code comment notes this was **the live staging response as of 2026-09-11, while the backend settlement lags the push that deep-links here** (`:158-166`) — i.e. a real production race, not a hypothetical. No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: open a deduction breakdown
 
 ### Interface: CSP app — Daily Deduction Notice
 - **Reached from:** Pushed by `MainActivity` on the first app open of each IST calendar day, gated by `DeductionNoticeGate.isDueToday()` (`core/data/src/main/java/com/wiom/csp/core/data/netbox/DeductionNoticeGate.kt:130-157`) — **never from a menu**, and also reachable directly from the NetBox debug panel for review (`:34-36`). Route `NetBoxRoutes.DEDUCTION_NOTICE`, sits on top of `HOME` rather than inside a NetBox journey (`NetBoxNavGraph.kt:518-535`). Screen: `DeductionNoticeScreen` (`feature/netbox/.../ui/DeductionNoticeScreen.kt:74-185`), its own `DeductionNoticeViewModel` (not the shared graph-scoped `NetBoxViewModel`, "it reads a different source and must not drag the whole netbox home fetch along with it on app open" — code comment at the nav-graph call site).
@@ -144,7 +144,7 @@
 - **Defaults and ranges:** Gated by Remote Config flag `deduction_education_show` (`DeductionEducationFlag.kt`), **code default `false`** — the screen never opens on app start on a fresh install or Remote Config outage, "this is the one surface that interrupts a CSP who did not ask for it... must fail to 'stay quiet', never to 'interrupt'" (explicit design rule, `:25-28`). The per-box daily carry-fee rate used for the projection is Remote Config key `deduction_education_daily_carry_fee_paise`, **code default 200 paise (₹2/day)**, falling back to that default whenever the key is unset, non-positive, or the Remote-Config read returns a static/placeholder source (`DeductionEducationFlag.kt` lines as above).
 - **Messages:** `netbox.deduction.title` (`app/src/main/assets/netbox_labels_v1.2_hi_en.json:3170`); `netbox.deduction.title.noDate` (`:3174`); `netbox.deduction.total` (`:3178`); `netbox.deduction.banner` (`:3182`); `netbox.deduction.cta` (`:3186`); `netbox.deduction.line.carryFee` / `.lostNetbox` / `.pickupFailed` (`:3190,3194,3198`). An unrecognised line label key resolves via `WiomLabels.tryResolve` rather than `.get` — "a readable English line beats '—' on a money row" (`DeductionNoticeScreen.kt:288-290`).
 - **Failure and status screens; polling:** A failed `netbox/home` call makes the gate return `null` **silently** — "the honest response to 'we don't know' is to say nothing rather than to show an error they did not go looking for" (`DeductionNoticeGate.kt:64-67`) — so the notice simply never opens that day, with no error screen. While `notice == null` the content shows a spinner (this also covers the one-frame window before an `Empty` state triggers auto-dismiss, `DeductionNoticeScreen.kt:84-86,147-157`). No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: see the daily deduction notice
 
 ### Interface: CSP app — Pickup Executor Assignment sheet (NetBox device, CUSTOMER_RECOVERY_PENDING)
 - **Reached from:** Device Detail's `CUSTOMER_RECOVERY_PENDING` CTA bar, "टीम असाइन करें" path → `onAssignPickup` → `viewModel.showPickupExecutorSheet(deviceId)` (`NetBoxViewModel.kt:1706-1710`) → `PickupExecutorSheet` (`feature/netbox/.../ui/PickupExecutorSheet.kt:44-113`, labeled in code "for CUSTOMER_RECOVERY_PENDING state"). Note this is the **netbox-feature** executor sheet, distinct from the Home-feature NBREC executor sheet reached from the Pickup Task Drilldown's "टीम असाइन करें" (both ultimately assign who collects the device, but are two separate implementations on two separate data paths — device-centric here vs. task-centric there).
@@ -153,7 +153,7 @@
 - **Defaults and ranges:** None beyond the mock executor list noted above.
 - **Messages:** `recovery.executor.title` (`app/src/main/assets/netbox_labels_v1.2_hi_en.json:1342`); `executor.self` (shared key, `restore_labels_v1.0_hi_en.json:206` / `install_labels_v1.4_hi_en.json:738`); `cta.assign` (shared key, `restore_labels_v1.0_hi_en.json:222` / `install_labels_v1.4_hi_en.json:302`).
 - **Failure and status screens; polling:** None — the assignment is applied locally with no network call in the current (mock) implementation, so there is no failure path to show. No polling.
-- **Ends as:**
+- **Ends as:** not design-level: no button opens it (the Netbox detail never calls its opener), and its member list is fixed sample data
 
 ### Interface: CSP app — NetBox State Banner (embedded component, recovery-relevant states)
 - **Reached from:** Not an independent screen — rendered as §1 of Device Detail (`DeviceDetailContent`, `DeviceDetailScreen.kt:676-678`) for every device state. Covered here only for the states this workflow touches.
@@ -162,13 +162,13 @@
 - **Defaults and ranges:** None locally computed; every date/threshold is server-sourced as stated above.
 - **Messages:** `detail.banner.recoveryPending.title` / `.subtitle` (`app/src/main/assets/netbox_labels_v1.2_hi_en.json:1174,1178`); `detail.banner.lost.title` (`:1146`); `detail.banner.lost.settled.title` / `.subtitle` (`:1158,1162`); `detail.banner.lost.pickupFailed.title` / `.subtitle` (`:1262,1266`); `detail.banner.retrievalPending.title` / `.subtitle` (`:1098,1102`); `.maxFee.title` (`:1106`); `.maxHold.title` (`:1114`); `detail.banner.recoveryHold.title` / `.subtitle` (`:1302,1306`); `device.markLost.sheet.deductionDate` (`:3094`).
 - **Failure and status screens; polling:** Not applicable — presentational only.
-- **Ends as:**
+- **Ends as:** action: CSP app: open a Netbox's detail
 
 ### Interface: CSP app — NetBox Home (V1, dead code)
 - **Reached from:** Nowhere. `grep -rn "NetBoxHomeScreen("` across the whole app finds no caller except the function's own definition (`feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/NetBoxHomeScreen.kt:79`); `NetBoxRoutes.HOME` is wired to `NetBoxHomeV2Route`/`NetBoxHomeV2Screen` instead (`NetBoxNavGraph.kt:73-82`). Comments elsewhere confirm it is the superseded predecessor: `NetBoxHomeV2Screen.kt:279-280` ("that flag already drives the V1 NetBoxHomeScreen sheet"), `core/common/.../Maestro.kt:84` ("NetBox home screen — the V1 NetBoxHomeScreen.kt 'More' menu...").
 - **Shows, and what decides it (as last written):** "Surface 1 — NetBox Home (Action Window)" per its own doc comment (`:74-77`): a summary bar, a carry-fee strip, up to 10 action cards, and an overflow "More" bottom sheet including an "Accept Return" tile (`device.nav.acceptReturn`, gated on server `acceptReturnVisible`) and a "Request New" order tile. Not recovery-specific — this screen was the order/inventory/custody home, not a dedicated recovery surface; the recovery-specific attention cards live only in V2.
 - **Actions / Defaults / Messages / Failure states:** Not catalogued — dead code; an author reviving it must re-verify every label and handler against the current `NetBoxViewModel` contract rather than trusting anything here.
-- **Ends as:**
+- **Ends as:** not design-level: no caller; the Netbox tab opens the newer home (CSP app: open the Netbox tab)
 
 ### Interface: CSP app — Recovery List (CUSTOMER_RECOVERY_PENDING devices, deep-link only)
 - **Reached from:** Route `NetBoxRoutes.RECOVERY_LIST` (`"netbox_recovery_list"`) is registered in the nav graph (`NetBoxNavGraph.kt:125-128`) but, per `grep`, has **no in-app `navigate()` caller anywhere** — the NetBox Home "नेटबॉक्स पिकअप" card was repointed to the pickup-cohorts screen instead, and the code comment at that call site says explicitly: "The Recovery List screen it used to open keeps its own labels and is still reachable by deep link; it no longer has a home entry point" (`NetBoxHomeV2Screen.kt:1404-1406`). So this screen is live code, reachable only by an external deep link, not from any button inside the app today.
@@ -177,7 +177,7 @@
 - **Defaults and ranges:** None.
 - **Messages:** `netbox.v2.recovery.title` (`app/src/main/assets/netbox_labels_v1.2_hi_en.json:2694`); `netbox.v2.recovery.sub` (`:2698`); `netbox.v2.recovery.listSubtitle` (`:2702`); `netbox.v2.recovery.empty` (`:2706`).
 - **Failure and status screens; polling:** `RecoveryListUiState.Error` → shows the raw `state.message` (an exception message or fallback string "recovery.error" — **not resolved through `WiomLabels`**, unlike every other screen's error path in this pack) with no retry button. No polling.
-- **Ends as:**
+- **Ends as:** not design-level: no in-app caller and no deep link reaches it; its rows do nothing on tap
 
 ### Interface: CSP app — Earnings Drilldown (NetBox pickup-fee and carry-fee sections only)
 - **Reached from:** The Home screen's money-strip header, "earnings" entry (`HomeScreen.kt:757-760`), opening `EarningsDrilldown` (`feature/home/.../ui/strip/drilldowns/EarningsDrilldown.kt`, 1957 lines total). This is a general monthly-earnings summary spanning installation commission, recharge commission, bonus, pickup fee and carry fee — **only the latter two are netbox-recovery money**; the rest of the screen (installation/recharge/bonus sections, "अब तक की कमाई" monthly history card) is out of scope for this workflow and not detailed here.
@@ -186,7 +186,7 @@
 - **Defaults and ranges:** Carry-fee entries page 5 at a time (`CARRY_FEE_PAGE_SIZE`, `:1288`).
 - **Messages:** `earnings.row.pickup: "नेट-बॉक्स पिकअप ({count})"/"Net-box pickup ({count})"` (`app/src/main/assets/assurance_strip_labels_v1.0_hi_en.json:590`); `earnings.row.carryFee` (`:598`); `earnings.pickup.title` (`:506`); `earnings.pickup.detail` (`:510`); `earnings.pickup.howEarn` (`:630`); `earnings.lastEntry.viewAll.pickup` (`home_labels_hi_en.json:958`); `earnings.carryFee.title` (`:518`); `earnings.carryFee.entry.formula` (`:638`); `earnings.carryFee.kabLagta.title/.point1/.point2/.point3` (`:634,646,650,654`); `earnings.carryFee.loadMore` (`:642`); `earnings.carryFee.viewDetails` (`:214`).
 - **Failure and status screens; polling:** Not examined for this section (out of the scoped read); the screen is only opened once `state.earningsData != null` (`HomeScreen.kt:757`), i.e. the host screen gates on data presence rather than this drilldown owning its own loading/error state.
-- **Ends as:**
+- **Ends as:** action: CSP app: check the wallet and dues
 
 ### Interface: CSP app — Home feed (NETBOX_PICKUP grouping logic only)
 - **Reached from:** `AppRoutes.HOME`, the app's main screen (`feature/home/src/main/java/com/wiom/csp/feature/home/ui/HomeScreen.kt`) — a large shared screen covering every task family. This row documents only the `NETBOX_PICKUP` grouping decision; everything else (install/restore/recharge/shifting cards, the money strip, other debug panels) is out of scope.
@@ -195,7 +195,7 @@
 - **Defaults and ranges:** None specific.
 - **Messages:** None specific beyond those already cited in the NbrecGroupCard/BatchBlockCard rows.
 - **Failure and status screens; polling:** Not examined (out of scope for this pass — general Home-feed loading/error states belong to other workflows too).
-- **Ends as:**
+- **Ends as:** action: CSP app: open the home screen
 
 ### Interface: CSP app — Archive (NETBOX_PICKUP tasks/batches only)
 - **Reached from:** `AppRoutes.ARCHIVE` → `ArchiveScreen` (`feature/home/src/main/java/com/wiom/csp/feature/home/ui/ArchiveScreen.kt:1-250`), loaded via `homeViewModel.loadArchive()` (`GET /home/v2/archive`). A general "work older than the inline window" screen covering every task family; only its `NETBOX_PICKUP` handling is in scope here.
@@ -204,7 +204,7 @@
 - **Defaults and ranges:** None specific.
 - **Messages:** Not catalogued beyond what's already cited above.
 - **Failure and status screens; polling:** Not examined for this pass (general Archive loading/pagination applies to every family, not netbox-recovery-specific).
-- **Ends as:**
+- **Ends as:** not design-level: the CSP gateway never puts pickups in the archive, so its pickup branches never fill
 
 ### Interface: CSP app — Home Debug panel (NBREC sections only)
 - **Reached from:** Debug-only panel in the Home feature (`feature/home/src/main/java/com/wiom/csp/feature/home/ui/debug/HomeDebugScreen.kt`). Covers every task family's mock scenarios; only the NBREC-specific sections are in scope here.
@@ -213,7 +213,7 @@
 - **Defaults and ranges:** None.
 - **Messages:** None label-catalogued — this screen uses literal debug strings, not `WiomLabels` keys.
 - **Failure and status screens; polling:** Not applicable — debug tooling only.
-- **Ends as:**
+- **Ends as:** not design-level: debug builds only
 
 ### Interface: CSP app — NetBox Debug panel (recovery/pickup/carry-fee sections only)
 - **Reached from:** Debug bug-report icon on NetBox Home → `NetBoxRoutes.DEBUG`, shares the graph-scoped `NetBoxViewModel` (`feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/NetBoxDebugScreen.kt`, 940 lines). General QA panel for the whole netbox module, including the F1–F11 SD-amendment overlay (out of scope); only sections touching this workflow are listed.
@@ -222,7 +222,7 @@
 - **Defaults and ranges:** None beyond the fixed option lists above.
 - **Messages:** None label-catalogued — literal debug strings, not `WiomLabels` keys.
 - **Failure and status screens; polling:** Not applicable — debug tooling only.
-- **Ends as:**
+- **Ends as:** not design-level: debug builds only
 
 ### Interface: CSP app — Task Drilldown shell (NBREC/pickup wiring)
 - **Reached from:** `AppRoutes.taskDrilldown(id, taskFamily, state, ...)`, the shared router for every task family's drilldown (`feature/home/src/main/java/com/wiom/csp/feature/home/ui/TaskDrilldownScreen.kt`, 1848 lines). For `taskFamily == "NETBOX_PICKUP"` and `"NETBOX_RETURN"` it renders `PickupDrilldownContent` (own row above); the `NbrecDrilldownContent` branch is commented out (own row above). This row covers only the pieces this shell itself owns for NBREC, beyond what's already described in the Pickup-Drilldown and Report-Unable rows.
@@ -231,7 +231,7 @@
 - **Defaults and ranges:** None specific beyond what's cited in the Pickup-Drilldown row.
 - **Messages:** `pickup.overflow.resolve` (`app/src/main/assets/pickup_labels_v1.0_hi_en.json:558`).
 - **Failure and status screens; polling:** Owned per-family by `DrilldownLoadState`, passed through to `PickupDrilldownContent`/the (dead) `NbrecDrilldownContent`.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the pickup; action: CSP app: start
 
 
 ## Not this workflow

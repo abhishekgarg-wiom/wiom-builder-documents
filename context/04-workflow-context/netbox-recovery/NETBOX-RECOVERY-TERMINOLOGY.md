@@ -48,6 +48,7 @@ call "the legacy system"), **slot service**, **legacy task service**.
 | CSP-started return, system return | Who started a hand-back (Asset Custody OS); only a CSP-started return can be cancelled | `CSP`, `SYSTEM` |
 | not actionable by the CSP | A flag TAS sets at the final photo rejection | — |
 | resolution picked, retained | Resolution types on a closed legacy pickup record; only picked releases the refund | `ROUTER_PICKED`, `RECOVERED` |
+| daily deduction notice | The CSP app's once-a-day warning of money about to be deducted, behind a remote flag (off by code default); its carry-fee line uses a remote-config daily rate (200 paise, code default) | `deduction_education_show`, `deduction_education_daily_carry_fee_paise` |
 
 ## 2. Business branches and actions
 
@@ -73,6 +74,7 @@ call "the legacy system"), **slot service**, **legacy task service**.
 | CSP pickup, self-drop, warehouse return, internal team | Recovery method · Asset Custody OS | How a Netbox left CUSTOMER_RECOVERY_PENDING; the first three can pay | `CSP_PICKUP`, `CUSTOMER_RETURN`, `RETURNED_TO_WAREHOUSE`, `INTERNAL_TEAM`, `INTERNAL_TEAM_DIRECT` |
 | by CSP, by third party | Warehouse returner type · inventory system and Asset Custody OS | Who handed the Netbox in | `RETURNED_BY_PARTNER` and `CSP`; `RETURNED_BY_RA` and `3PL` |
 | legacy record close on recharge | Customer backend | see `recharge-to-isp-renewal` terminology. Here: after a plan activation it closes the legacy record by NAS ID, while the order closes by customer account | `CUSTOMER_RECHARGED_V2` |
+| older pickup flow | CSP or Admin | The CSP app's earlier pickup screens (details, scanner, photos, condition, a 4-digit code, a waiting screen), still reached from the Connections list's pickup button and from a Netbox's detail; it sends to the same TAS routes as the pickup detail | app-side task family `NETBOX_RETURN`, which TAS never sends |
 
 ## 3. Records and measures
 

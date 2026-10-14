@@ -2255,3 +2255,104 @@ steps 1, 2, 3, 4, 6, 7, 8 levers; issues ISS-NBREC-01, -04, -06, -34, -43, -89, 
   IVR bridge flag `ivr-service/src/main/resources/application.yml:199`.
 - Unified Attention Framework task-banner switch, off by code default; unseen threshold 10:
   `csp-attention-framework-service/config.py:58-65`.
+
+## Revise 2026-10-14 (2026-10-08 snapshot; refs as in the run's author prompt)
+
+Paths are relative to `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Each claim new or changed in this
+revise, with the lines read. Interface pointer rows are in `_maintainer/interfaces/`; their **Ends as** lines map each
+row to the action below.
+
+**Code moved since the provenance refs (2026-10-01 → 2026-10-08):** diffed with `git diff` in the local clones
+(`~/Claude/csp-os-yaml`, `~/Claude/.wiom-map-repos/customer-java`, `~/Claude/CustomerApp-KOTLIN`,
+`~/Claude/wiom-csp-app-apr09`, `~/Claude/.wiom-map-repos/ivr-service`). None changes a fact in this folder:
+- Connection Lifecycle OS: an ISP-plan expiry event on a connection that is not ACTIVE (PENDING_DEACTIVATION
+  included) is now a recorded no-op, not a refusal (`csp-os-yaml/services/csp-connection-lifecycle-service/src/main/java/io/wiom/csp/connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:561-575`). recharge-to-isp-renewal's subject.
+- TAS: outbound HTTP clients now time out (`csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:10-34`);
+  a duplicate ISP renewal candidate is a no-op (`.../tas/recharge/application/impl/InboundEventProcessingServiceImpl.java:98-109`).
+- Customer backend: SQL Server tables retired; archival now marks the customer record's status `Archive` in the
+  customer store instead of suffixing the mobile (`customer-java/src/main/java/com/wiom/service/processor/CustomerArchivalProcessor.java:113-121`,
+  `customer-java/src/main/java/com/wiom/dao/dynamodb/MCustomerDao.java:155-220`); the customer-exit "already exited" check
+  reads that status (`customer-java/src/main/java/com/wiom/service/impl/CustomerExitService.java:417-428`). Plan refunds
+  (recharge-to-isp-renewal) lost their auto-approval. Timing and effects of archival in this folder are unchanged.
+- CSP app: the install full-page push bubble (address-to-install); no pickup screen changed.
+
+**01-actions.md (rebuilt from the interface inventory)**
+- Customer Manage menu gates (deposit above ₹0, status active or grace, recovery-info flag failing open, order lookup
+  deciding): `CustomerApp-KOTLIN/feature/renewal/.../ManageViewModel.kt:80-98`, `ManageScreen.kt:181-244`; cancel dialog,
+  snackbar on a failed call: `ManageScreen.kt:95-119`, `ManageViewModel.kt:137-157`; the reply body is never read:
+  `CustomerApp-KOTLIN/core/data/src/main/java/com/wiom/core/data/repository/RenewalRepository.kt:539-556`,
+  `CustomerApp-KOTLIN/core/network/src/main/java/com/wiom/core/network/CustomerApiService.kt:117-119`.
+- Return-method page amounts, ₹0 on a failed lookup: `RouterRecoveryViewModel.kt:18-68`, `RouterRecoveryScreen.kt:164-222,362-382,541-584`;
+  self-drop note: `RenewalStrings.kt:923`. Pickup summary from chat only, its late line and refund:
+  `ChatViewModel.kt:2175-2179`, `RouterPickupSummaryScreen.kt:44-87,150-203`. UPI ID page: four senders, save after
+  the check, non-dismissible success, any failure shown as invalid: `ChatViewModel.kt:2181-2185`,
+  `RouterRecoveryUpiViewModel.kt:63-136`, `RouterRecoveryUpiScreen.kt:137-166,219-235,335-348`. "Where to submit" has
+  no sender: `ChatViewModel.kt:362,2088-2097`. Chat banner: `ChatViewModel.kt:705-712`, `ChatScreen.kt:778,786`.
+- CSP app pickup group always grouped; client card's rotating line: `wiom-csp-app/feature/home/.../ui/HomeScreen.kt:557-608`,
+  `NbrecGroupCard.kt:129` (and csp-app-4's row). Pickups never archived: `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/feed/service/HomeFeedService.java:246-263`.
+- Pickup list (server order, open count, search): `wiom-csp-app/feature/home/.../ui/NbrecListScreen.kt:53-102,203`.
+- Live pickup detail: banners, shared reward and warning lines, tries-left footnote commented out, CTA bar:
+  `wiom-csp-app/feature/home/.../drilldowns/pickup/PickupDrilldownContent.kt:124,150-170,251-301,394-545`; label text:
+  `wiom-csp-app/app/src/main/assets/netbox_labels_v1.2_hi_en.json:1182-1186`.
+- Start: possession question, acknowledge-then-scan, retry to photos, attempts guard, acknowledge failure toast:
+  `wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/HomeViewModel.kt:3218-3265`;
+  overflow "resolve": `.../ui/TaskDrilldownScreen.kt:449-458,706-714`.
+- Name a member: preselection and rollback: `.../drilldowns/install/ExecutorAssignmentSheet.kt:79-102`,
+  `TaskDrilldownScreen.kt:1413-1432`, `HomeViewModel.kt:1947-2015`.
+- Scan: 7-second window, blank one-pixel frame, ₹50 fallback, refusal handling, ignored failure Result:
+  `.../drilldowns/netbox_recovery/NbrecOcrScanScreen.kt:102,140-185`, `.../viewmodel/NbrecOcrViewModel.kt:40-110`,
+  `wiom-csp-app/core/data/src/main/java/com/wiom/csp/core/data/repository/NbrecRepository.kt:140-168`; TAS route:
+  `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/api/CandidateCommandController.java:65-73`;
+  gateway empty commission for pickups: `HomeFeedService.java:573`, `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/home/service/HomeFacadeService.java:436-443`.
+- Report unable: overflow gate, sheet, toast before the call, error toast: `TaskDrilldownScreen.kt:449-450,681-684,1468-1469`,
+  `.../drilldowns/netbox_recovery/ReportUnableSheet.kt:56-122`, `HomeViewModel.kt:3272-3290`; display states that hide it
+  (team-member pickups, self pickups in progress past overdue): `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/home/service/NbrecStateSynthesizer.java:36-70`;
+  label text: `wiom-csp-app/app/src/main/assets/netbox_recovery_labels_hi_en.json:66,190,218,622`.
+- Older pickup flow: doors `wiom-csp-app/app/src/main/java/com/wiom/csp/navigation/AppNavGraph.kt:447-449,1115-1165`,
+  `HomeViewModel.kt:3181-3209`, `wiom-csp-app/feature/netbox/.../ui/DeviceDetailScreen.kt:576-611`; steps, scan
+  confirm and fallback to photos: `wiom-csp-app/feature/pickup/src/main/java/com/wiom/csp/feature/pickup/PickupFlow.kt:60-110,170-240,280-342`;
+  4-digit code made on the phone: `.../pickup/PickupState.kt:34,40`; reward ₹50 fallback: `PickupFlow.kt:336-340`;
+  TAS family `NETBOX_RETURN` has no TAS sender (grep of `csp-os-yaml/services/csp-tas-service/src/main`: no match).
+- Accept a self-drop's live door and its local morph; walk-in screen without entry: `DeviceDetailScreen.kt:800-826`,
+  `wiom-csp-app/feature/netbox/.../viewmodel/NetBoxViewModel.kt:1747-1776`, `NetBoxHomeV2Screen.kt:555-580,1409`,
+  `NetBoxHomeScreen.kt:135,453,483` (no caller of the older home, csp-app-4 row).
+- Custody scan entries, windows, messages: csp-app-1, -4, -5 rows; `wiom-csp-app/app/src/main/assets/custody_labels_hi_en.json`;
+  gateway consequence key: `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/netbox/service/CustodyLabelKeys.java:16-33`.
+- Netbox tab cards and agent strip text: `NetBoxHomeV2Screen.kt:188-189,333-354,1511-1515`; labels
+  `netbox_labels_v1.2_hi_en.json:2682,2690,3166` and the agent sheet subtitle.
+- Netbox detail per state: `DeviceDetailScreen.kt:780-981,1574-1617`; gateway allowed actions per state:
+  `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/netbox/service/ActionWindowBuilder.java:92-114`,
+  `NetboxFacadeService.java:996-1012`; history reasons: `NetboxTimelineLabels.java:9-36`; labels
+  `netbox_labels_v1.2_hi_en.json:1246-1276`.
+- Mark as lost: `DeviceDetailScreen.kt:445-470,836-883`, `NetBoxViewModel.kt:2025-2069`; condition report:
+  `ConditionReportScreen.kt:86-118`; damaged → return: `NetboxFacadeService.java:1488-1504`.
+- Cancel the return preview and too-late: `DeviceDetailScreen.kt:1802-1986`, `NetBoxViewModel.kt:1851-1866,2083-2142`.
+- Daily deduction notice: `wiom-csp-app/core/data/src/main/java/com/wiom/csp/core/data/featureflags/DeductionEducationFlag.kt:15-33,70-80`,
+  `wiom-csp-app/core/data/src/main/java/com/wiom/csp/core/data/netbox/DeductionNoticeGate.kt:91-98,121-157,184-228`.
+- Wallet: deposit history's Netbox-credit tab commented out: `wiom-csp-app/feature/wallet/.../DepositHistoryScreen.kt:61-63,78-86,100-102`.
+- Technician App: report-unable dialog never opened, bodies never drawn; surfaces; final rejection shows the start
+  CTA for delegated pickups: `Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/netbox/NetboxDrilldownScreen.kt:86-122,236-354,671-693`;
+  acknowledge and report unable ignore failures: `.../NetboxDrilldownViewModel.kt:88-135`; scan refusals close silently:
+  `.../NbrecOcrScanScreen.kt:110-121`; pay notice after photos: `Technician-App/app/src/main/java/com/wiom/technician/navigation/TechnicianNavHost.kt:705-737`.
+- Wiom Hub pickups list filters, detail, Blocked pickup polling, Asset Ledger, mark lost, return requests tab:
+  rows in `_maintainer/interfaces/wiom-hub.md` (each with its `path:line`); state filter options
+  `wiom-hub/src/containers/csp-asset/netbox-pickup-tickets/helper.ts:52-57`; polling constants
+  `RaiseBlockedPickupDialog.tsx:35-36,116-135`; refund status labels `NetBoxReturnRequests.tsx:73-87`.
+
+**Issues register:** ISS-NBREC-208 withdrawn and ISS-NBREC-261 added (Technician App lines above); ISS-NBREC-262:
+`HomeFeedService.java:571-597,690-703,734,792-820`, `wiom-csp-app/feature/home/.../ui/feed/TaskCard.kt:551-554`,
+`csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/aggregation/service/CandidateCollector.java:316-317`,
+app label `wiom-csp-app/app/src/main/assets/home_labels_hi_en.json:2198-2201`; Technician App reads the older feed:
+`Technician-App/core/network/src/main/java/com/wiom/technician/core/network/service/HomeApiService.kt:17`;
+the CSP app's fallback: `wiom-csp-app/core/data/src/main/java/com/wiom/csp/core/data/repository/CachingTaskRepository.kt:1263`.
+ISS-NBREC-263: lines in the mark-as-lost bullet above.
+
+**02-lifecycles.md:** report unable now names the CSP app alone (Technician App lines above). Every state list re-checked
+against its enum: `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/domain/model/CandidateState.java`,
+`csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/domain/model/CustodyStatus.java:3-16`; unchanged.
+
+**Exit OS timers (units):** the restriction, execution and offboarding timers bind `Duration` fields from environment
+values with no fallback, so a bare number set there reads as milliseconds; the folder states no value for them, and
+the offboarding absolute cap's empty default keeps an exit at S5 (`csp-os-yaml/services/csp-exit-service/src/main/resources/application.yml:140-147`,
+`.../exit/infrastructure/config/ExitParameters.java:20-29`, `.../exit/application/impl/ExitServiceImpl.java:560-578`,
+`.../exit/application/impl/ExitTimerSweepService.java:60-90`).

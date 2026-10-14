@@ -9,7 +9,7 @@
 - **Defaults and ranges:** none specific to NETBOX_PICKUP beyond the countdown gate above.
 - **Messages:** none owned directly — card text is server template (`reasonDisplayTemplate`) resolved through `WiomLabels`/`tryResolve` (`TaskCard.kt:497-578`), same mechanism as every other family.
 - **Failure and status screens; polling:** none on the card itself.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the pickup list
 
 ### Interface: CSP app — NetBox action sheet
 - **Reached from:** NetBox Home's quick-actions grid and its overflow bottom sheet (`wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/components/NetBoxBottomSheet.kt`); hosted by `NetBoxHomeScreen.kt` (not a candidate in this batch, grepped only).
@@ -18,7 +18,7 @@
 - **Defaults and ranges:** none.
 - **Messages:** `device.nav.acceptReturn` + `sheet.acceptSub` (primary row); `device.action.batchSelect` + `sheet.batchSub`. Label-file path:line not opened (label files were not candidates in this batch).
 - **Failure and status screens; polling:** none on the sheet itself.
-- **Ends as:**
+- **Ends as:** not design-level: its only host, the older Netbox home, has no caller, and both its call sites hard-code the return entry off
 
 **Dead-code note (both call sites of this sheet):** `NetBoxHomeScreen.kt` passes `acceptReturnVisible = false` hard-coded at both its call sites — the quick-actions grid (`:453`, comment `"नेट बॉक्स वापस लें" (Accept Return) hidden — feature paused per product`) and this bottom sheet (`:483`, comment `Accept Return hidden everywhere — feature paused per product`). This is a literal in code, not a remote flag, so there is no "live value" to abstract away: as the code stands today, neither entry point ever shows the row, and no other caller of `NetBoxRoutes.ACCEPT_RETURN` was found in this batch. The Accept Return screen below is therefore currently unreachable from any UI surface this batch opened.
 
@@ -29,7 +29,7 @@
 - **Defaults and ranges:** none.
 - **Messages:** `acceptReturn.title`; `acceptReturn.confirm` (`{device}` template); `inventory.search`, `inventory.search.empty`; `device.action.acceptReturn`. Label-file path:line not opened (not a candidate in this batch).
 - **Failure and status screens; polling:** `ActionResultState.InProgress` → centred spinner over the whole screen; `ActionResultState.Success` → centred success message (server `messageLabelKey`), then auto-pops after a 1.5 s delay (`AcceptReturnScreen.kt:179-184`). No retry surface is shown for a failure state in this file (not observed in the states switched on here).
-- **Ends as:**
+- **Ends as:** not design-level: no live entry: the older Netbox home has no caller and the newer home's return button is commented out; the live self-drop runs through CSP app: accept a self-drop
 
 ### Interface: CSP app — Pickup Ticket (legacy TICKET_DETAILS step)
 - **Reached from:** `DevicePickupFlow`'s `PickupStep.TICKET_DETAILS` state — the entry step of the netbox-pickup execution flow (`wiom-csp-app/feature/pickup/src/main/java/com/wiom/csp/feature/pickup/PickupFlow.kt:167-172`, screen in `.../screens/TicketScreen.kt`). `DevicePickupFlow` itself is rendered as an overlay (not a nav route) by its host (not opened in this batch) once a NETBOX_PICKUP/NETBOX_RETURN task's "start pickup" action fires.
@@ -38,7 +38,7 @@
 - **Defaults and ranges:** none.
 - **Messages:** every string on this screen is under the `pickup.legacy.*` key namespace (e.g. `pickup.legacy.ticket.returnNetbox`, `.billDueDate`, `.youAreWorking`, `.dateStart/.dateEnd/.completeBy`, `.closeTicket`, `.customerRecharge`) — the `legacy` segment marks this as an older copy set, distinct from the `netbox.v2.*`/`device.*` keys used on the newer custody/carry-fee screens. Label-file path:line not opened (not a candidate in this batch).
 - **Failure and status screens; polling:** none on this screen; it has no loading/error state of its own.
-- **Ends as:**
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
 
 ### Interface: CSP app — Confirm return (dialog)
 - **Reached from:** `PickupTicketScreen`'s "Close ticket" CTA, hosted inline by `DevicePickupFlow` (`PickupConfirmSheet` in `TicketScreen.kt:232-269`, shown by `PickupFlow.kt:345-353`).
@@ -47,7 +47,7 @@
 - **Defaults and ranges:** none.
 - **Messages:** `pickup.legacy.ticket.confirmReturn`, `pickup.confirm.no`, `pickup.confirm.yes`.
 - **Failure and status screens; polling:** none.
-- **Ends as:**
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
 
 ### Interface: CSP app — Recharge info (overlay)
 - **Reached from:** `PickupTicketScreen`'s "Customer recharge" CTA, shown as a slide-up overlay by `DevicePickupFlow` (`RechargeInfoScreen` in `TicketScreen.kt:272-386`, animated in/out at `PickupFlow.kt:367-375`).
@@ -56,7 +56,7 @@
 - **Defaults and ranges:** none.
 - **Messages:** `pickup.legacy.recharge.help`, `.wiomQr`, `.title`, `.noUpi`, `.customerPrefix`, `.wiomAppQr`, `.cashPayment`, `.ok`.
 - **Failure and status screens; polling:** none.
-- **Ends as:**
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
 
 ### Interface: CSP app — Pickup, Device condition step
 - **Reached from:** `DevicePickupFlow`'s `PickupStep.CONDITION` — reached after a successful scan and photo flow, or from the help flow (`NetBoxConditionScreen` in `wiom-csp-app/feature/pickup/src/main/java/com/wiom/csp/feature/pickup/screens/ConditionScreen.kt`, wired at `PickupFlow.kt:299-306`).
@@ -65,7 +65,7 @@
 - **Defaults and ranges:** both selections default to unset (`-1`); the CTA is withheld until both are made.
 - **Messages:** `pickup.legacy.condition.title/.subtitle/.good/.minorDamage/.broken/.adapterTitle/.adapterYes/.adapterNo`, `pickup.legacy.common.proceed`.
 - **Failure and status screens; polling:** none.
-- **Ends as:**
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
 
 ### Interface: CSP app — Pickup, Device scanner
 - **Reached from:** `DevicePickupFlow`'s `PickupStep.SCANNER` (`DeviceScannerScreen` in `wiom-csp-app/feature/pickup/src/main/java/com/wiom/csp/feature/pickup/screens/ScannerScreen.kt`, wired at `PickupFlow.kt:174-217`); also the scan step of the Help ("can't find a working label") sub-flow via the same composable.
@@ -74,7 +74,7 @@
 - **Defaults and ranges:** 8-second per-attempt scan timeout (`RealDeviceScannerScreen`, `:201-230`); dialog/fail threshold is `scanAttempts >= 2` (i.e. the 3rd attempt, `:227`).
 - **Messages:** `pickup.legacy.scanner.title/.scanning/.placeInCenter/.scanFailed/.ensureCorrect/.idMustBeVisible/.rescan/.needMoreHelp`; `pickup.scan.cameraPermissionRequired/.grantPermission/.scanAgain/.startScanning/.failTitle`.
 - **Failure and status screens; polling:** `ScanFailedDialog` (modal, non-dismissible by outside tap — the scrim's `clickable {}` is a no-op) offers "फिर से स्कैन करें"-equivalent retry (`onRetry`, clears `showScanFailDialog`) or "need more help" (`onHelp` → `DevicePickupFlow` enters the help/manual-photo sub-flow, `PickupFlow.kt:360-364`). No automatic retry/polling elsewhere on this screen.
-- **Ends as:**
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
 
 ### Interface: CSP app — Executor assignment sheet (NBREC pickup/return)
 - **Reached from:** the `PickupDrilldownContent` host for a `NETBOX_PICKUP`/`NETBOX_RETURN` task's "Assign"/"Change executor" action (`TaskDrilldownScreen.kt:1041-1048,1065-1072`, which sets `showNbrecExecutorSheet = true` after `onRequestNbrecExecutors()`), rendering the shared `ExecutorAssignmentSheet` with `titleKey = "nbrec.executor.title"` and `preferSelf = false` (`TaskDrilldownScreen.kt:1413-1432`). The same composable file (`wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/drilldowns/install/ExecutorAssignmentSheet.kt`) is also used, with different `titleKey`/`ctaKey`/`preferSelf`, for INSTALL and booking-flow executor assignment — that usage belongs to address-to-install, not this workflow.
@@ -83,7 +83,7 @@
 - **Defaults and ranges:** default selection logic above; `preferSelf=false` is the NBREC-specific default (install/booking usage defaults `preferSelf=true`).
 - **Messages:** `nbrec.executor.title` (header); `executor.self`; `executor.add_new`; CTA defaults to `cta.assign` (NBREC usage does not override `ctaKey`). Label-file path:line not opened (not a candidate in this batch).
 - **Failure and status screens; polling:** none in this file; any assignment-call failure/retry would live in the caller (not opened).
-- **Ends as:**
+- **Ends as:** action: CSP app: name a member
 
 ### Interface: CSP app — Pickup Cohort list (नेटबॉक्स पिकअप)
 - **Reached from:** a cohort attention card on NetBox Home (per this file's own doc comment, "cohort list behind the home attention card"; the NetBox Home candidate — csp-app-4 — documents that card's tap target as `NetBoxRoutes.pickupCohorts()`). Route `NetBoxRoutes.PICKUP_COHORTS = "netbox_pickup_cohorts?tab={tab}"` (grepped, `NetBoxRoutes.kt:25`). `PickupCohortScreen` in `wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/PickupCohortScreen.kt`.
@@ -92,7 +92,7 @@
 - **Defaults and ranges:** none beyond the tab-hiding rule above.
 - **Messages:** `netbox.v2.pickup.title` (shared with the NetBox Home card that opens this screen, by design — "so they cannot drift apart"). Cohort/device copy itself arrives as server label keys (`CohortListScreen`, not opened).
 - **Failure and status screens; polling:** `viewModel.loadPickupCohorts()` calls `repository.getPickupCohorts()`, whose own comment states **`GET /netbox/pickup-cohorts` returns 404 on QA** (`NetBoxViewModel.kt:428-429`) — i.e. this screen's data call is not deployed in that environment as of this snapshot. On failure the state becomes `CohortListUiState.Error` (renderer not opened). No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the Netbox tab
 
 ### Interface: CSP app — Agent Visit sheet (एजेंट विज़िट)
 - **Reached from:** the "एजेंट विज़िट" amber strip on NetBox Home, shown only when `retrievalPendingCount > 0` (documented in the sibling csp-app-4 Home row); tapping it opens this bottom sheet (`wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/components/AgentVisitSheet.kt`), which fetches its own device list on open rather than reusing the home payload's capped `action_window` list (`AgentVisitSheet.kt:51-70`, "that list is capped at 10 and ranked by carry-fee urgency, and these boxes carry no fee, so none of them appear").
@@ -101,7 +101,7 @@
 - **Defaults and ranges:** list fetch page size 100; list height cap 320dp (both above).
 - **Messages:** `netbox.v2.agentVisit.sheet.title` (`{n}` = count), `.subtitle`, `.cta`; `netbox.error.deviceLoadFailed`, `netbox.error.retry`. Label-file path:line not opened (not a candidate in this batch).
 - **Failure and status screens; polling:** `AgentVisitDevicesState.Error` → error text + retry button; `Loading` → spinner, showing any `seed` rows (from the home payload) immediately above it so the sheet never flashes empty; `Idle` is unreachable in practice (rendered as a spinner defensively). No automatic polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the Netbox tab
 
 ### Interface: CSP app — Mark Lost confirm sheet
 - **Reached from:** the device detail screen's "mark lost" action (`DeviceDetailScreen.kt:340-341`, `NetBoxRoutes.deviceDetail`; file not a candidate in this batch, grepped only) calling `viewModel.loadMarkLostPreview(deviceId)`, which on success renders `MarkLostConfirmSheet` (`wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/components/MarkLostConfirmSheet.kt`), wired at `DeviceDetailScreen.kt:447-470`.
@@ -110,7 +110,7 @@
 - **Defaults and ranges:** none of its own; CTA enabled/disabled state is entirely server-driven (`preview.markable`).
 - **Messages:** `device.markLost.sheet.title/.subtitle/.confirm/.cancel`. Label-file path:line not opened (not a candidate in this batch).
 - **Failure and status screens; polling:** CTAs disable while `isSubmitting`; no explicit failure surface inside this file (a confirm failure would resurface through the caller's `ActionResultState`, not opened for this exact path). No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: mark as lost
 
 ### Interface: CSP app — Deduction details card (shared component)
 - **Reached from:** not a screen of its own — a shared card rendered inside the Mark Lost confirm sheet above (`showDeductionDate=true`) and, per its own doc comment, inside "the LOST · recovery-pending device screen" (`DeviceDetailScreen.kt`, not a candidate in this batch) with `showDeductionDate=false` (the LOST screen moves that sentence into its own banner instead).
@@ -119,7 +119,7 @@
 - **Defaults and ranges:** none.
 - **Messages:** `device.markLost.sheet.detailTitle`; `device.markLost.row.type/.id/.age/.ageMonths/.deduction`; `device.markLost.sheet.deductionDate`.
 - **Failure and status screens; polling:** none (pure presentational component).
-- **Ends as:**
+- **Ends as:** action: CSP app: mark as lost
 
 ### Interface: CSP app — Confirm Device Custody (confirm sheet)
 - **Reached from:** the device detail screen's confirm-custody CTA, once a scan from `CustodyHostScreen`'s scan step (below) has resolved to `Confirmable` — per the sibling csp-app-4 read of `CustodyViewModel`, this sheet is composed from the `DEVICE_DETAIL` route, not the scanner route (`wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/custody/CustodyConfirmSheet.kt`).
@@ -128,7 +128,7 @@
 - **Defaults and ranges:** minimum note-field height 88dp (`FIELD_MIN_HEIGHT`, `:255`); the confirm CTA is only reachable once the resolve payload carrying the state has rendered — "structural here" (`:50-53`).
 - **Messages:** `custody.confirm.noteLabel/.notePlaceholder/.noteError/.cancelCta/.confirmCta`; fallback keys `custody.consequence.default/.reversal.default/.bonus.default` used only when the server omits those fields. Server-sent `consequence.labelKey`/`bonusPreview.labelKey` strings are not static keys in this file. Label-file path:line not opened (not a candidate in this batch).
 - **Failure and status screens; polling:** `state.errorLabelKey`, when set, renders inline above the CTAs via `serverLabel(key, "custody.error.generic")` — i.e. falls back to a generic error string for an unrecognised key rather than rendering nothing. No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: custody scan
 
 ### Interface: CSP app — Confirm Device Custody (route host / scan-step dispatch)
 - **Reached from:** the NetBox Home scan icon (per the sibling csp-app-4 Home read) → `NetBoxRoutes.CUSTODY_SCAN` (`wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/custody/CustodyHostScreen.kt`).
@@ -137,7 +137,7 @@
 - **Defaults and ranges:** none of its own.
 - **Messages:** none owned by this file.
 - **Failure and status screens; polling:** delegates entirely to the child screens; no behaviour of its own.
-- **Ends as:**
+- **Ends as:** action: CSP app: custody scan
 
 ### Interface: CSP app — Confirm Device Custody, blocked (cross-CSP device)
 - **Reached from:** `CustodyHostScreen` when the custody resolve result is `Blocked` (T3 — the device is mapped to another CSP) (`wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/custody/CustodyOutcomeScreen.kt`, function `CustodyBlockedScreen`).
@@ -146,7 +146,7 @@
 - **Defaults and ranges:** none.
 - **Messages:** `custody.blocked.title/.body/.supportCta/.deviceLabel/.referenceLabel`.
 - **Failure and status screens; polling:** this screen is itself the terminal state for this outcome; no retry possible from here (correctly — there is nothing to retry).
-- **Ends as:**
+- **Ends as:** action: CSP app: custody scan
 
 ### Interface: CSP app — Confirm Device Custody, success
 - **Reached from:** a successful `onConfirm` on the Confirm Custody sheet above, on the device-detail route (`wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/custody/CustodySuccessScreen.kt`).
@@ -155,7 +155,7 @@
 - **Defaults and ranges:** none.
 - **Messages:** `custody.success.cta/.body`; `custody.success.verifyNote` (`{id}`); `custody.success.deviceLine` (`{id}`, `{state}` resolved via `custodyStateLabelKey`, helper not opened).
 - **Failure and status screens; polling:** none — this is itself a terminal success screen.
-- **Ends as:**
+- **Ends as:** action: CSP app: custody scan
 
 ### Interface: CSP app — Settlement Detail
 - **Reached from:** SD Profile's "dues" card (`onDuesClick` → `NetBoxRoutes.SETTLEMENT_DETAIL`, see the SD Profile row below) (`wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/SettlementDetailScreen.kt`).
@@ -164,7 +164,7 @@
 - **Defaults and ranges:** the screen's figures in this file are illustrative constants wired to `waterfall`/`lossPath` (e.g. `−₹400`/`−₹200`/`−₹600`, `₹24,000` cushion) rather than live server amounts — this file renders `AmendmentSnapshot`'s string enum fields, not raw money fields, so whether production actually supplies the money figures through this same model was not established from this file alone.
 - **Messages:** `settlement.title` (`{period}`); `.disputeCta`; `.successEyebrow/.successBody/.successBodySdTouched`; `.duesTitle/.duesRowNotRecovered/.duesRowDamage/.duesRowDamageMeta/.duesTotal`; `.sourceTitle/.sourceWallet/.sourceWalletCustody/.sourceSd/.sourceSdNonRecovery/.sourceSdUnchanged/.sourceSdAfter/.splitNote/.nonRecoveryOnlyNote`; `.disputeWindow` (states a 7-day dispute window). None of these messages assert a completed system action beyond what the waterfall itself already shows as settled.
 - **Failure and status screens; polling:** none in this file.
-- **Ends as:**
+- **Ends as:** not design-level: reachable only from the debug panel and the debug-only Security Deposit and escalation screens; its figures are fixed examples
 
 ### Interface: CSP app — Carry Fee Detail
 - **Reached from:** the carry-fee attention card on NetBox Home (per the sibling csp-app-4 Home row) and the Earnings "view carry fee details" CTA (comment, `CarryFeeDetailScreen.kt:80-82`), both of which can pass a landing `initialTabKey` (`wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/CarryFeeDetailScreen.kt`).
@@ -173,7 +173,7 @@
 - **Defaults and ranges:** none beyond the server-declared tab/row shapes above.
 - **Messages:** `netbox.v2.carryFee.title` (shared, by design, with the Home card that opens this screen — "titles this screen with the card that opens it, so they cannot drift apart", `:98-100`); empty-state keys `device.carryFee.empty.startingSoon.title/.subtitle` and `.running.title/.subtitle`; header keys are server-supplied `titleKey`/`bodyKey`/`captionKey` strings, not hardcoded here; `device.carryFee.daily` (rate suffix).
 - **Failure and status screens; polling:** `CarryFeeDetailUiState.Loading` → spinner; `.Success` with an empty active cohort → the kind-specific empty state described above. No explicit `.Error` state branch was found in this file's `when` — only `Loading`/`Success` are switched on (`:128-220`); an error path, if any, is not visible here. No polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: open the Netbox tab
 
 ### Interface: CSP app — Security Deposit (CSP SD) Profile
 - **Reached from:** not established within this candidate batch — this is the hub screen itself, and its own inbound navigation (menu entry, wallet card, or deep link) was not opened. Note: this `SD` is the **CSP's own partnership security deposit** held against netbox custody/loss and carry-fee recovery — a different payer from the "customer security deposit refund" named in this workflow's scope, which is a customer-side concept handled on the customer app, not here (`wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/SdProfileScreen.kt`).
@@ -182,7 +182,7 @@
 - **Defaults and ranges:** `LegacyBelow`'s top-up CTA pre-fills the label with a fixed `"8,000"` shortfall amount (`:113`); `AtMin`'s CTA carries no amount in its own label (amount lives on the next screen).
 - **Messages:** `sd.profile.title/.topupCta/.topupCtaWithAmount({n})/.heroEyebrow/.minRequired({n})/.minRequiredShortfall({n},{s})/.cushionAbove({n})/.devicesInCustody({n})/.duesTitle/.duesNextSettlement({date})/.duesRowNotRecovered({n})/.duesRowDamage({n})/.duesTotalLabel/.duesFootnote.split/.legacyBelow.needed/.legacyBelow.noPanic/.deviceStatusTitle/.deviceStatusWithYou/.deviceStatusReturned/.whatIsTitle/.whatIsBody`.
 - **Failure and status screens; polling:** none in this file (no loading/error branch shown — `snapshot` is read synchronously off the ViewModel's state flow).
-- **Ends as:**
+- **Ends as:** not design-level: reachable only from the debug panel; its figures are illustrative
 
 ### Interface: CSP app — Security Deposit (CSP SD) Top-up
 - **Reached from:** the SD Profile screen's top-up CTA above (`NetBoxRoutes.SD_TOPUP`), and also — per this file's own doc comment — from "Growth Intent State C" (device-ordering capacity top-up) and an "Escalation Notice" CTA (`wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/SdTopUpScreen.kt:50-56`). This screen is shared between netbox-recovery (restoring the CSP's SD after it has fallen to/below the floor, which can happen from a custody-loss deduction) and the device-ordering/capacity-growth domain (out of scope here, see the `GrowthIntentScreen` entry under "Not this workflow").
@@ -191,7 +191,7 @@
 - **Defaults and ranges:** ₹2,000 vs ₹8,000 top-up amount, by `sdFloor`, as above; minimum required SD is a fixed ₹20,000 literal in this screen.
 - **Messages:** `sdTopup.title/.cta({n})/.bannerTitle({n})/.bannerSub/.whatHappens/.whatHappensBody/.currentLabel/.minRequiredLabel/.deficitLabel/.topupLabel/.whyTitle/.whyBody`.
 - **Failure and status screens; polling:** none in this file — no payment-failure or pending branch is shown here (unlike `AddFundsFlowScreen`'s explicit FAILURE/PENDING steps); whether `confirmCapacitySdTopup` can itself fail, and what the CSP then sees, is not visible in this file.
-- **Ends as:**
+- **Ends as:** not design-level: reached here only from the debug-only profile and escalation screens; its other entry is Netbox ordering (netbox-stock-order)
 
 ### Interface: CSP app — Exit Settlement
 - **Reached from:** not established within this candidate batch (likely a CSP-exit flow screen, out of scope for this batch's candidates) — `wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/ExitSettlementScreen.kt`. The file's own doc comment frames it as "the ONLY moment SD money flows back to the CSP… exit reconciles, doesn't reveal" (`:46-51`), i.e. every figure shown here should already be familiar from SD Profile and Settlement Detail.
@@ -200,7 +200,7 @@
 - **Defaults and ranges:** none.
 - **Messages:** `exit.title/.cta/.heroEyebrow/.heroBody/.heroAmount/.breakdownTitle/.depositLabel/.depositValue/.lossLabel/.lossValue/.nonRecoveryLabel/.nonRecoveryValue/.refundLabel/.refundValue/.nextTitle/.nextBody`. None of these state a completed action beyond the already-settled refund the screen is displaying.
 - **Failure and status screens; polling:** none in this file.
-- **Ends as:**
+- **Ends as:** not design-level: reachable only from the debug panel; fixed figures and no call
 
 ## Not this workflow
 - `RouteScreenMapper.kt` — a pure analytics route→(screen,module) name-mapping utility (`core/data/src/main/java/com/wiom/csp/core/data/analytics/RouteScreenMapper.kt`), not a screen. It does map `nbrec_*`/`pickup_flow`/`ci_detail` routes to `Module.NBREC`/`Module.PICKUP` for event tagging, which is why it surfaced as a candidate, but it renders nothing and makes no decisions a design would need.

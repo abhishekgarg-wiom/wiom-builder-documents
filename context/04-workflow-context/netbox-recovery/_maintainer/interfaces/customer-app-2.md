@@ -13,7 +13,7 @@ match). Code read under the snapshot `~/Claude/.workflow-context-runs/2026-10-08
 - **Defaults and ranges:** No pre-selected option between self-drop and pickup. Amounts are server-sourced, not configured; see Failure for the no-data case.
 - **Messages:** `routerRecoveryTitle`, `routerRecoverySelfDrop/SubtitleWithAmount/Refund/Reward/Note`, `routerRecoveryPickup/Subtitle/RefundNote`, `routerRecoveryRefundWithAmount`/`RewardWithAmount` (future-tense: "will be credited/refunded when the Net-Box is returned") — keys at `RenewalStrings.kt:184-203`, Hindi values `:576-595`, English values `:917-936`.
 - **Failure and status screens; polling:** If `getSecurityDeposit()` fails, `RouterRecoveryViewModel.fetchSecurityDeposit` (`:50-68`) only clears `isLoading`; no error state is shown and the screen renders the zero-valued default `SecurityDepositModel()` (₹0 amounts, `RouterRecoveryUiState()` default, `:18-23`). Not retried automatically. No polling.
-- **Ends as:**
+- **Ends as:** action: Customer app: ask for a return
 
 ### Interface: Customer app — Where to submit the net-box (`WhereToSubmitRouterScreen`)
 - **Reached from:** `RenewalRoute.WhereToSubmitRouter` (`RenewalNavGraph.kt:262-277`). A `ChatNavigationEvent.OpenWhereToSubmitRouter` is declared and has nav-graph wiring (`ChatViewModel.kt:362`, `ChatNavGraph.kt:470-472`), but a full scan of `ChatViewModel.kt`'s `onCtaClick` `when` block finds no `action` branch that sends it. A similarly-named CTA, `"whereToSubmitRouter"`, exists but does something else entirely: it calls `addReplyAndSave` and `repository.triggerWorkflow(workflowName = "router_pickup_self_drop_locations_shown", ...)` — a server-side workflow trigger, not a navigation (`ChatViewModel.kt:2088-2097`). Grepping the whole snapshot for `RenewalRoute.WhereToSubmitRouter`/`OpenWhereToSubmitRouter` turns up no other sender. **No live caller exists in the code read** for this screen's navigation event.
@@ -22,7 +22,7 @@ match). Code read under the snapshot `~/Claude/.workflow-context-runs/2026-10-08
 - **Defaults and ranges:** None.
 - **Messages:** `whereToSubmitTitle/Subtitle/CareCenter/Button` — keys `RenewalStrings.kt:215-218`, Hindi `:607-610`, English `:948-951`.
 - **Failure and status screens; polling:** None drawn; no polling.
-- **Ends as:**
+- **Ends as:** not design-level: nothing opens it: the chat button of that name sends a server message instead
 
 ### Interface: Customer app — Net-box pickup summary (`RouterPickupSummaryScreen`)
 - **Reached from:** `RenewalRoute.RouterPickupSummary` (`RenewalNavGraph.kt:279-296`). One live sender found: the chat CTA `mapScreen` (`ChatViewModel.kt:2175-2179` → `ChatNavigationEvent.OpenRouterPickupSummary` → `ChatNavGraph.kt:466-468`). The pickup path from `RouterRecoveryScreen`'s own sheet does **not** pass through this screen — it goes straight to the UPI screen (see row above); this screen is reached from chat only. On arrival tracks `Events.PICKUP_FULL_DETAILS_PAGE_LOADED` (`RenewalNavGraph.kt:284-286`).
@@ -31,7 +31,7 @@ match). Code read under the snapshot `~/Claude/.workflow-context-runs/2026-10-08
 - **Defaults and ranges:** None beyond the server-sourced figures.
 - **Messages:** `routerPickupSummaryTitle/SecurityDeposit/PickupCharge/LateCharge/Refund/Note/Button` — keys `RenewalStrings.kt:206-212`, Hindi `:598-604`, English `:939-945`. `routerPickupSummaryNote` ("Refund as soon as Net-Box is returned") is a future-tense promise, not a claim the refund already happened.
 - **Failure and status screens; polling:** None drawn on this screen itself (depends on the same upstream `getSecurityDeposit()` fetch as the row above — same no-error-shown behaviour). No polling.
-- **Ends as:**
+- **Ends as:** action: Customer app: open the pickup summary
 
 ### Interface: Customer app — Enter UPI ID for net-box refund (`RouterRecoveryUpiScreen`)
 - **Reached from:** `RenewalRoute.RouterRecoveryUpi(selfDrop: Boolean)` (`RenewalNavGraph.kt:298-324`). Four live senders: (a) chat CTAs `enterUPIID`/`enterUPIId`, always `selfDrop = false` (`ChatViewModel.kt:2181-2185` → `ChatNavigationEvent.OpenRouterRecoveryUpi` → `ChatNavGraph.kt:506-508`); (b) `RouterRecoveryScreen`'s self-drop confirm (`selfDrop = true`) and pickup confirm (`selfDrop = false`); (c) `RouterPickupSummaryScreen`'s submit button (`selfDrop = false`); (d) `WhereToSubmitRouterScreen`'s confirm (`selfDrop = false`). `DefaultBackHandler` is registered for this destination (`RenewalNavGraph.kt:299`) — a workaround for a nav-compose back/pop race (`DefaultBackHandler.kt:8-24`), functionally equivalent to a normal back-pop. On arrival tracks `Events.ENTER_UPI_CLICKED` (`RenewalNavGraph.kt:313-315`).
@@ -40,7 +40,7 @@ match). Code read under the snapshot `~/Claude/.workflow-context-runs/2026-10-08
 - **Defaults and ranges:** UPI-ID field starts empty, no pre-fill; `selfDrop` is a required route param with no default, carried from whichever screen navigated here. No client-side format validation beyond a `.trim().isEmpty()` guard before submit (`RouterRecoveryUpiViewModel.kt:74-75`) — validity is decided server-side by `verifyVpa`.
 - **Messages:** `upiInputHint/InputExample/Verified/Invalid/SaveButton/AppSelectionTitle/AppSelectionNote/HelpText` — keys `RenewalStrings.kt:221-228`, Hindi `:613-620`, English `:954-961`. `upiVerified` ("Verified") states a completed server check and is reused both inline and in the success dialog.
 - **Failure and status screens; polling:** A full-screen semi-opaque Lottie loader (`loader_infinity`) covers the screen while `uiState.isLoading`, spanning both the `verifyVpa` and `saveSecurityDeposit` calls (`:259-276`). On `verifyVpa` returning non-`"VALID"`, on `verifyVpa` failing, or on `saveSecurityDeposit` failing, `isInvalid = true` is set and the red message shows; the field stays editable and the Save button reappears on any edit (editing clears both `isInvalid` and `isVerified`, `RouterRecoveryUpiViewModel.kt:63-70,106-127`) — retryable. On success, `isVerified = true`, then after `delay(500)` a non-dismissible `UpiSuccessDialog` appears (`dismissOnBackPress = false, dismissOnClickOutside = false`, `:343-348`) with a Lottie checkmark; once its animation reaches `progress == 1f` it waits `delay(1500)` and calls `onSuccessDialogComplete()` automatically (`:335-341`, `RouterRecoveryUpiViewModel.kt:131-136`), sending `savedEvent`, which `RenewalNavGraph.kt:305-311` turns into `navController.navigate(ChatRoute.ChatScreen)` with `popUpTo(0){inclusive=true}` — the flow always ends back in chat. No polling beyond the one-shot loader.
-- **Ends as:**
+- **Ends as:** action: Customer app: add or change the UPI ID
 
 ## Not this workflow
 

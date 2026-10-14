@@ -9,7 +9,16 @@
 - **Defaults and ranges:** `initialFilters = {orderId:"", csp:null, status:null}` (`OrderRequestFilterContent.tsx:19-23`); Status options REQUESTED/FULFILLED/REJECTED/APPROVED/DISPATCHED — a superset of the three colours the table actually maps (`OrderRequestFilterContent.tsx:11-17`); default page size 10 (`OrderRequest.tsx:37`). Filters persist to and restore from `localStorage` key `FILTER_KEYS.CSP_ORDER_REQUEST.FILTER` (and a separate `.COUNT` key for the active-filter badge) on first load (`OrderRequestFilterContent.tsx:53-67`; `OrderRequest.tsx:81-89`).
 - **Messages:** none — no empty-state, subtitle beyond "Order requests raised against CSPs" (`OrderRequest.tsx:118-120`), and no success/failure toast anywhere in this screen.
 - **Failure and status screens; polling:** a list-fetch failure (`fetchNetboxOrders` or the CSP-name-map call) only `console.error`s — no toast, no banner — and the grid is left showing whatever it had before the failed call (`OrderRequest.tsx:49,73-77`; the name-map promise itself swallows its own failure to `{}`, `OrderRequest.tsx:28`). No polling.
-- **Ends as:**
+- **Ends as:** not design-level: Netbox ordering for CSPs (netbox-stock-order); no pickup, custody-loss or refund field
+
+### Interface: Wiom Hub — Raise exit request (customer exit) — added by the author, 2026-10-14
+- **Reached from:** Wiom Hub's customer exit screen (`wiom-hub/src/containers/customer-exit/RaiseExitRequest.tsx`). The pass-2 reader filed it under "Not this workflow" because it runs after a return; the author keeps it, since an approved exit archives the customer and frees the Netbox with no recovery behind it (ISS-NBREC-33).
+- **Shows, and what decides it:** a fixed warning to confirm "the Netbox has been collected and all required exit formalities have been completed before proceeding" (`RaiseExitRequest.tsx:166-169`); no Netbox, custody or pickup field (`api/customerExit.ts:106-122,175-186`).
+- **Actions: button → handler → call:** raise or bulk-raise an exit request (`api/customerExit.ts:106-122,175-186`); approval runs the customer backend's exit, which archives the customer and frees the Netbox in the Netbox remote service (`customer-java/src/main/java/com/wiom/service/impl/CustomerExitService.java`).
+- **Defaults and ranges:** none.
+- **Messages:** the warning above, which nothing checks.
+- **Failure and status screens; polling:** not read in this pass.
+- **Ends as:** action: Wiom Hub: approve a customer exit
 
 ## Not this workflow
 - **Refund Requests (list, detail, preview, raise, by transaction, table, filters, helper)** — `wiom-hub/src/containers/cx-module/refund-requests/` (`helper.ts`, `RaiseRefundModal.tsx`, `RefundByTransactionModal.tsx`, `RefundPreviewDetails.tsx`, `RefundRequestDetail.tsx`, `RefundRequests.tsx`, `RefundRequestsFilters.tsx`, `RefundRequestsTable.tsx`). All eight files back one screen family calling `/PlanRefund/*` (`api/refund.ts:1-5`): a pro-rated refund of unused recharge days on a plan, keyed by `nasId`/`transactionId`/`planId`, with fields Plan Name, Total Days, Days Consumed/Remaining, Recharge Amount, Per Day Amount (`RefundRequestDetail.tsx:221-236`; `api/refund.ts:38-60`). This is the recharge/plan refund, not the customer security deposit refund on a Netbox return — no field, endpoint or status in any of these eight files mentions a Netbox, device, custody or security deposit.

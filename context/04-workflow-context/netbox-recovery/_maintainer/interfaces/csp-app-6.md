@@ -79,7 +79,7 @@ repeated here.
   csp-app-4 already described for `loadDeviceDetail`'s anti-flicker rule — restoring the backend as
   authoritative; the comment ties this directly to issue #1357 (a stale hand-written action list used to
   shadow the server's real answer for the rest of the session).
-- **Ends as:**
+- **Ends as:** action: CSP app: return this Netbox; action: CSP app: cancel the return
 
 ### Interface: CSP app — Device Detail (NetBox, recovery-relevant states): handlers — pickup confirmation, condition report, mark-lost confirm
 - **Reached from:** Same screen. Covers the handlers behind the "यह नेटबॉक्स मैं वापस ले आया" pickup-confirm
@@ -142,7 +142,7 @@ repeated here.
   consumer (`DevicePickedUpSheet`) is dead code, and `confirmMarkLost`'s consumer (`MarkLostConfirmSheet`)
   is never given the failure state. No polling on any of these paths; every success calls
   `delayedRefreshHome()` (1800 ms, not a poll) as in the row above.
-- **Ends as:**
+- **Ends as:** action: CSP app: accept a self-drop; action: CSP app: mark as lost
 
 ### Interface: CSP app — Pickup, Device scanner: handlers — `confirmOcrRecovery` (ACS fast-path)
 - **Reached from:** Same screen as csp-app-5's "Pickup, Device scanner" row — a successful real-camera scan
@@ -182,7 +182,7 @@ repeated here.
   fire-and-forget accuracy-logging call made by the scanner on every attempt (match or not) — "G1: never
   affects the scan" — wrapped in a bare `try/catch` that discards every exception silently; not observed by
   any UI, exists purely for offline analytics on scan accuracy.
-- **Ends as:**
+- **Ends as:** action: CSP app: work a pickup in the older pickup flow
 
 ### Interface: CSP app — Earnings Drilldown (NetBox pickup-fee and carry-fee sections only): handlers — lifetime monthly history
 - **Reached from:** Same screen as csp-app-1/csp-app-4's "Earnings Drilldown" rows, which both explicitly
@@ -212,7 +212,7 @@ repeated here.
   the host screen gates on data presence rather than this drilldown owning a loading/error state); an empty
   `cumulativeMonthly` list simply shows no month rows under the header, with no empty-state message. No
   polling.
-- **Ends as:**
+- **Ends as:** action: CSP app: check the wallet and dues
 
 ## Not this workflow
 
