@@ -28,7 +28,7 @@ sequenceDiagram
     participant APP as CSP app or Technician App
     participant TAS
     participant SR as Support Resolution OS
-    participant CHK as Connection Verification Service
+    participant CHK as Connection Validation Service
     participant QO as Quality OS
     participant LG as Legacy tickets service
     participant CU as Customer
@@ -129,7 +129,7 @@ Business branches:
 - **Why it exists** (`inferred`): to close the case and score the CSP on time to fix.
 - **Depends on it:** step 7 (reopens and the rating), Quality OS, Compensation OS through the quality verdict.
 - **Systems touched:** CSP app, Technician App, CSP gateway, TAS, Support Resolution OS, the Connection
-  Verification Service (not in the snapshot), Quality OS, CSP notification service, legacy tickets service, Kapture, newer record service.
+  Validation Service (not in the snapshot), Quality OS, CSP notification service, legacy tickets service, Kapture, newer record service.
 - **Other workflows:** CSP quality and earnings (bonus); the Netbox recovery folder's deactivations end open service
   tasks. Full list: core §8.
 - **Precedents.** The Netbox recovery folder's photo review completes a pickup only on a Wiom Ops verdict; install
@@ -150,5 +150,5 @@ Business branches:
 
 - Whether the newer record service carries every Kapture closure, and whether anything tells the legacy record of a
   CSP resolve: [core §9](../00-core.md).
-- What the Connection Verification Service checks and how often it answers. Settles: that service's code and its logs.
+- What the Connection Validation Service checks and how often it answers. Settles: that service's code and its logs.
 - How many closes are CSP Resolves against Kapture closures. Settles: the resolver field on restore tasks.
