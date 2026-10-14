@@ -1,5 +1,4 @@
-# Exit OS — v1.11.1 (Locked) + Amendments Merged
-### Draft for human review and locking — prepared by Agent 12.9 (rerun 2026-09-10)
+# Exit OS — v2.0 (Locked) + Amendments Merged
 
 > **What this document is:** the current locked Exit OS doc (v1.11.1), merged with every
 > amendment found in `working_amendments/` for this OS, presented in the doc's own original
@@ -8,58 +7,6 @@
 > this agent cannot determine the right call from source content alone, is marked inline
 > with **[FOR HUMAN REVIEW — see #N]** and listed at the end. Nothing ambiguous has been
 > silently resolved.
->
-> Sources: Agent 1.9 (locked-doc read, rerun 2026-09-10 — now a full section-by-section
-> transcription of the locked doc, superseding the 2026-09-07 metadata-only pass) and
-> Agent 2.9 (amendment mapping, 2026-09-07, confirmed no pending amendment for this OS —
-> that confirmation was relied on as-is for this rerun, per Agent 2.9's own status note).
-> This agent does not re-read source repos itself — it works only from what Agents 1.9 and
-> 2.9 recorded.
->
-> **What changed in this rerun:** the prior draft (2026-09-07) carried §1–§3 and §5–§12 as
-> disclosed content gaps because Agent 1.9's source context.md at that time held only
-> document-level metadata. Agent 1.9 has since been re-run and its context.md now contains
-> full section-by-section transcribed content for all 13 sections. This draft replaces every
-> prior placeholder with that real content. The two pre-existing `[REQUIRES HUMAN DECISION]`
-> gaps (RECON FIX-CRIT-022, RECON FIX-CRIT-024) are preserved below, now with their full
-> surrounding context.
-
----
-
-## Document header (as carried in the locked doc)
-
-- **OS:** Exit OS
-- **Version:** v1.11.1
-- **Status:** LOCKED — April 6, 2026 (per the doc's own header)
-- **Version-history note:** the doc's own Version History table lists its *own* v1.11.1
-  entry as dated **2026-04-14** ("OS Reconciliation fix phase") — eight days after the
-  header's stated lock date of April 6, 2026. This is an internal dating inconsistency in
-  the locked doc itself, not something introduced by this merge. **[FOR HUMAN REVIEW — see
-  #1]**
-- **Lineage:** Steps 1–7 (Jan–Feb 2026) through v1.11.1 (2026-04-14), 15 dated entries
-  total — this OS has already been through multiple internal "RECON" (reconciliation)
-  passes prior to this draft.
-- **Section shape:** 13 §-numbered sections, §1 Objective through §13 Version History —
-  this is the OS's own house format, distinct from the OSTF Template v1 mandated 13-section
-  shape (per Agent 1.9's read). No cross-OS format standardization is applied here; this
-  draft keeps Exit OS's own shape.
-- **Upstream inputs per header:** Quality OS v1.15, Enforcement OS v1.10, Compensation OS
-  v2.5, Asset Custody OS v1.11, Demand & Allocation OS v1.9, Capacity & Coverage OS v1.9,
-  Connection Lifecycle OS v1.7.
-- **Downstream consumers per header:** Payment OS v3.4, Asset Custody OS v1.11, Demand &
-  Allocation OS v1.9, Compensation OS v2.5, Capacity & Coverage OS v1.9, Data Access &
-  Dashboard OS, Connection Lifecycle OS v1.7.
-
-## Amendment status for this merge
-
-**Confirmed: no pending amendment exists for Exit OS.** Agent 2.9 checked the full
-`working_amendments/` tree by content, plus a repo-wide search for "Exit OS"/"Exit_OS";
-every hit found was an incidental phrase match in unrelated files (e.g. "exit settlement" in
-Payment SD drafts), not a real Exit OS amendment. Consequently **this merge has nothing to
-fold in** — the sections below reproduce the locked v1.11.1 content as Agent 1.9 read it (now
-fully transcribed), with no amendment-driven changes anywhere in the document.
-
----
 
 ## §1 — Objective
 
@@ -244,7 +191,7 @@ is disabled.
 
 ### 4.11 — S5 completion gate and forced closure
 
-S5→S6 fires via the **primary path** — CUSTODY_CONFIRMED from Asset Custody OS v1.11
+S5→S6 fires via the **primary path** — CUSTODY_CONFIRMED from Asset Custody OS v2.0
 filtered on custody_type == "EXIT_RELEASE" (all devices terminal) AND settlement complete
 (Tranche 1 + Tranche 2) — or the **forced closure path (BDN-EX-05)**: after P36, S6 fires
 regardless of settlement completion.
@@ -339,17 +286,17 @@ Single verified artifact, immediate escalation, no batch delay.
 Wave 2 (Levers + Lifecycle); can operate in degraded mode with pre-defined fallback
 playbooks until Allocation and Coverage lock.
 
-**Upstream (6.2):** Quality OS v1.15 — SLA state (locked); Enforcement OS v1.10 — FPV
-verified signal for B2 (locked); Asset Custody OS v1.11 — CUSTODY_CONFIRMED filtered on
-custody_type == "EXIT_RELEASE", the S5 gate (locked); Payment OS v3.4 — settlement-complete
+**Upstream (6.2):** Quality OS v2.0 — SLA state (locked); Enforcement OS v2.0 — FPV
+verified signal for B2 (locked); Asset Custody OS v2.0 — CUSTODY_CONFIRMED filtered on
+custody_type == "EXIT_RELEASE", the S5 gate (locked); Payment OS v4.0 — settlement-complete
 signal, the other S5 gate (locked, but see the FIX-CRIT-024 gap above — the signal itself is
 undefined); Demand & Allocation OS — routing failure count, zone supply (pending); Capacity &
-Coverage OS — alternate partner availability (pending); CI OS v1.6 — CI_EXIT_RECOMMENDED,
+Coverage OS — alternate partner availability (pending); CI OS v2.0 — CI_EXIT_RECOMMENDED,
 CI_TERMINATED_BY_EXIT (locked).
 
 **Downstream (6.3):** D&A OS reads routing reduce/freeze/reroute triggers; Compensation OS
-v2.5 reads the exit-settlement trigger; Asset Custody OS v1.11 reads the exit-triggered
-retrieval trigger; Payment OS v3.4 reads EXIT_TRIGGER_SETTLEMENT (TRANCHE_1/TRANCHE_2 via
+v2.5 reads the exit-settlement trigger; Asset Custody OS v2.0 reads the exit-triggered
+retrieval trigger; Payment OS v4.0 reads EXIT_TRIGGER_SETTLEMENT (TRANCHE_1/TRANCHE_2 via
 discriminator) plus T_offboard extension; Capacity & Coverage OS reads the supply-graph
 removal trigger; Data Access & Dashboard OS reads visibility restrictions; Connection
 Lifecycle OS v1.7 reads user state changes (U0/U1/U2), SYSTEM_DEACTIVATION, EXIT_INITIATED.
@@ -360,17 +307,17 @@ This is the section Payment Settlement OS and others depend on.
 
 ### 7.1 — Reads-from
 
-Quality OS v1.15 — QUAL_STATE_NON_COMPLIANT sustained (B1 capability trigger),
+Quality OS v2.0 — QUAL_STATE_NON_COMPLIANT sustained (B1 capability trigger),
 QUAL_STATE_AT_RISK sustained (B1 early warning), QUAL_STATE_INSUFFICIENT_DATA (excluded from
 sustained NON_COMPLIANT window counting — skipped, not counted as compliant or
-non-compliant). Enforcement OS v1.10 — ENFORCEMENT_POSTURE_UPDATED (B2 trigger; Exit OS
+non-compliant). Enforcement OS v2.0 — ENFORCEMENT_POSTURE_UPDATED (B2 trigger; Exit OS
 derives its PRE_EXIT trigger from the event's `posture_state` + `dominant_track` fields).
 Demand & Allocation OS — ALLOC_STATE_ROUTING_FAILURE (B1 routing trigger),
 ALLOC_STATE_ZONE_SUPPLY (zone routing assessment condition). Capacity & Coverage OS —
 COVERAGE_STATE_ALTERNATE_AVAILABLE (re-routing eligibility condition at S4). Asset Custody OS
 v1.11 — CUSTODY_CONFIRMED with custody_type == "EXIT_RELEASE" (S5 gate: confirms device
-custody resolved). Payment OS v3.4 — settlement-complete signal **[EVENT NAME UNDEFINED —
-RECON FIX-CRIT-024, see #3]** (S5 gate). CI OS v1.6 — CI_EXIT_RECOMMENDED (input: CI
+custody resolved). Payment OS v4.0 — settlement-complete signal **[EVENT NAME UNDEFINED —
+RECON FIX-CRIT-024, see #3]** (S5 gate). CI OS v2.0 — CI_EXIT_RECOMMENDED (input: CI
 recommends exit initiation), CI_TERMINATED_BY_EXIT (input: CI acknowledges exit-driven
 termination).
 
@@ -398,11 +345,11 @@ The emissions Payment OS and other downstream OSes consume:
   removing the partner from the supply graph.
 - Data Access & Dashboard OS: EXIT_STAGE_CHANGED on S3 entry (R1: aggregate visibility) or
   R2 (none) — RMS derives visibility restriction adjustment.
-- CL OS v1.7: EXIT_TRIGGER_USER_STATE_CHANGE on S3 or S4 (U0/U1/U2 updates); SYSTEM_
+- CL OS v2.0: EXIT_TRIGGER_USER_STATE_CHANGE on S3 or S4 (U0/U1/U2 updates); SYSTEM_
   DEACTIVATION on S4 reroute failure or B2 immediate (per-connection deactivation).
 - D&A, Capacity, Visibility: EXIT_ABORTED on B1 abort before S4 — restores routing, capacity,
   visibility status (no upside restore; upside concept removed per B-CO-1/B-CO-2).
-- CI OS v1.6: EXIT_INITIATED on S1 entry — notifies CI OS that exit has been declared.
+- CI OS v2.0: EXIT_INITIATED on S1 entry — notifies CI OS that exit has been declared.
 - Onboarding Service: CSP_REENTRY_EVALUATED, CSP_REENTRY_APPROVED, CSP_REENTRY_DENIED on
   re-entry evaluation.
 - XS: REALLOCATION_TIMEOUT_REACHED on S3 timeout — forces S4 progression.
@@ -563,11 +510,11 @@ Key structural milestones:
   EXIT_TRIGGER_* → EXIT_STAGE_CHANGED) and removed the B1 economic-viability trigger
   (COMP_STATE_CONTRIBUTION_MARGIN, i.e. P39).
 
-**Cross-OS version dependency table confirms:** Quality OS v1.15 (SLA for B1), Enforcement
-OS v1.10 (FPV for B2), Compensation OS v2.5 (reads margin for B1, receives exit settlement),
-Payment OS v3.4 (receives Tranche 1/2, provides settlement as S5 gate), Asset Custody OS
+**Cross-OS version dependency table confirms:** Quality OS v2.0 (SLA for B1), Enforcement
+OS v1.10 (FPV for B2), Compensation OS v3.0 (reads margin for B1, receives exit settlement),
+Payment OS v4.0 (receives Tranche 1/2, provides settlement as S5 gate), Asset Custody OS
 v1.11 (receives retrieval, provides custody confirmation — write-off satisfies the gate),
-SPR v1.1 (all timers P23-P39+), D&A OS v1.9, Capacity & Coverage OS v1.9, CL OS v1.7.
+SPR v1.1 (all timers P23-P39+), D&A OS v2.0, Capacity & Coverage OS v2.0, CL OS v2.0.
 
 **Appendices referenced but not embedded in the locked doc:** Appendix A Exit Playbooks
 v1.2, Appendix B Partner-Facing Exit Policies v1.1, Appendix C User Continuity Protocols

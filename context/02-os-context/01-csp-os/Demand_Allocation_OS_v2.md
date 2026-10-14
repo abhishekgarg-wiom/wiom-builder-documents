@@ -1,11 +1,9 @@
-# Demand & Allocation OS — v1.9.1 (Locked) + Amendments Merged
-### Draft for human review and locking — prepared by Agent 12.7
+# Demand & Allocation OS — v2.0 (Locked) + Amendments Merged
 
 > **What this document is:** the current locked Demand & Allocation OS doc (v1.9.1),
 > merged with every amendment found in `working_amendments/` for this OS, reproduced in
 > the doc's own original section format (§1–§12 + Appendices A–E + Version History) — not
-> a review report. This is a **mechanical merge**, not an OSTF-rubric review: there is no
-> scoring, no compliance verdict, no synthesis section. All three known pending amendments
+> a review report. 
 > (Gate 3i, Install-Failure Cooloff, Rescue trigger-move) are **PENDING, not merged** —
 > none has been applied to the locked doc as of this read, so none of their content is
 > folded into the base prose as settled fact. Each is inserted at the point in the document
@@ -15,40 +13,6 @@
 > don't cleanly combine, or where this agent cannot determine the right call from source
 > content alone, is marked inline with **[FOR HUMAN REVIEW — see #N]** and listed at the
 > end. Nothing ambiguous has been silently resolved.
->
-> Sources: Agent 1.7 (locked doc read — **rerun 2026-09-10**, replacing an earlier
-> 2026-09-07 read that had captured only lock-status inconsistencies and pre-existing open
-> items with no primitive/state/invariant/parameter content; the rerun added full
-> section-by-section transcribed content, which this draft now reflects. Locked doc itself
-> last dated 2026-04-14/2026-04-07 per its own Version History and Lock Status) and Agent
-> 2.7 (amendment mapping, 2026-09-07, content-verified against the three amendment files in
-> `working_amendments/`). This agent does not re-read source repos itself; it works only
-> from Agent 1.7's and Agent 2.7's findings (plus the verbatim source text those two agents
-> already certified as read, retrieved once to make the merge concrete). Agent 4.7's
-> OSTF-rubric review is explicitly **not** an input to this document, per corrected project
-> design.
->
-> **Invariant numbering — verified against the rerun:** Agent 1.7's 2026-09-10 full read
-> confirms the locked baseline contains INV-DAO-01 through INV-DAO-18, consecutively
-> numbered, with **no gap**. The numbering jump visible below in §8 (Gate 3i's pending
-> INV-DAO-21/22/23, skipping 19/20) exists **only** in that one pending amendment's own
-> draft — it is not a defect in the locked v1.9.1 baseline itself. Do not read the locked
-> document as having a pre-existing invariant gap.
->
-> **Note on naming:** the locked doc calls itself "Demand & Allocation OS" / "D&A OS"
-> throughout, not the canonical "Demand Allocation OS" used elsewhere in this project.
-> Preserved verbatim below, as Agent 1.7 did.
-
----
-
-**Wave:** 2
-**Status:** LOCKED — April 7, 2026
-**Depends On:** Quality OS v1.15, Enforcement & FPV OS v1.9, Exit OS v1.10, Asset Custody OS v1.8, Compensation OS v2.3, SPR v1.21, CI OS v1.6
-**Depended On By:** Exit OS, Compensation OS, Capacity & Coverage OS, Data Access & Dashboard OS, Connection Lifecycle OS v1.5
-
-**[PENDING AMENDMENT — Cooloff]** proposes bumping this entire header block to: `# Demand & Allocation OS v1.10.0 (LOCKED)`, Status `LOCKED — May 8, 2026`, Depends On → Quality OS v1.15, Enforcement & FPV OS v1.10, Exit OS v1.11, Asset Custody OS v1.11, Compensation OS v2.5, SPR v1.21, CI OS v1.6, Depended On By → ...Connection Lifecycle OS v1.7. **[FOR HUMAN REVIEW — see #6]** and **[FOR HUMAN REVIEW — see #7]** — this version bump cannot be verified or applied in isolation from source content alone.
-
----
 
 ## §1 Objective
 
@@ -313,7 +277,7 @@ ELSE:
 #### Stage 1 — Zone Resolution
 
 ```
-zone_id = connection.zone_id  // immutable per CL OS v1.7 §2.2
+zone_id = connection.zone_id  // immutable per CL OS v2.0 §2.2
 zone_classification = Capacity_OS.get_effective_classification(zone_id)  // ZC-A, ZC-B, or ZC-C
 zone_version = Capacity_OS.get_zone_version(zone_id)
 ```
@@ -680,13 +644,13 @@ This OS was deferred from Wave 1 because it depends on the governance spine (Qua
 
 | Source OS | Signal Consumed | Purpose |
 |---|---|---|
-| Quality OS v1.15 | SLA State (COMPLIANT / AT_RISK / NON_COMPLIANT) per CSP | Determines Exposure Band |
+| Quality OS v2.0 | SLA State (COMPLIANT / AT_RISK / NON_COMPLIANT) per CSP | Determines Exposure Band |
 | Enforcement & FPV OS v1.9 | Suspension state, routing restriction signals | Sets INELIGIBLE_ENFORCEMENT |
 | Exit OS v1.10 | Exit state (S0–S6), Risk overlay (R0–R2) | Sets INELIGIBLE_EXIT; triggers reallocation |
 | Asset Custody OS v1.8 | Device availability, custody state | Capacity constraint input |
 | Capacity & Coverage OS (pending) | Zone definitions, CSP zone eligibility, coverage state, Zone Classification (ZC-A/B/C) | Zone-level routing scope + redundancy escalation timing (P59) |
 | Connection Lifecycle OS v1.5 | Connection request events, reschedule events | Allocation event triggers |
-| CI OS v1.6 | CI_ROUTING_TAPER_ACTIVE, CI_ROUTING_TAPER_LIFTED | Zone-scoped routing taper for capability intervention |
+| CI OS v2.0 | CI_ROUTING_TAPER_ACTIVE, CI_ROUTING_TAPER_LIFTED | Zone-scoped routing taper for capability intervention |
 | SPR v1.21 | Parameters P40–P54, P59, P138–P143, P187, P191, P193–P196, P199–P200 (excluding retired P47/P48) | Parameter governance |
 
 **[PENDING AMENDMENT — Gate 3i]** would add a row here: `Capacity & Coverage OS v1.10` — Point-level serviceability (§2.16) — used by Gate 3i in §4.3 to filter zone-authorized CSPs by point-level reach; CCS is sole authority. As noted at **[FOR HUMAN REVIEW — see #5]**, this dependency targets a CCS version and feature that is itself not yet locked per the "Capacity & Coverage OS (pending)" row already in this table.
@@ -701,7 +665,7 @@ This OS was deferred from Wave 1 because it depends on the governance spine (Qua
 | Exit OS v1.10 | `ALLOC_STATE_ZONE_SUPPLY` | Zone supply critically low (S4 condition input) |
 | Compensation OS v2.3 | Connection count changes per CSP | Stock change → income recalculation |
 | Compensation OS v2.3 | Reallocation events (CSP gained/lost connection) | Settlement trigger for outgoing CSP |
-| Quality OS v1.15 | `DECLINE_PATTERN` | Decline/timeout event signal for pattern evaluation. Dynamic identifier (csp_id) is a payload field per ESR Section 2 normalization. |
+| Quality OS v2.0 | `DECLINE_PATTERN` | Decline/timeout event signal for pattern evaluation. Dynamic identifier (csp_id) is a payload field per ESR Section 2 normalization. |
 | Enforcement OS v1.9 | `DECLINE_PATTERN` | Decline/timeout event signal for participation pattern evaluation under P6. Dynamic identifier (csp_id) is a payload field per ESR Section 2 normalization. |
 | Enforcement OS v1.9 | `LOW_CONVERSION_PATTERN_DETECTED` | CSP conversion rate below threshold for sustained sample |
 | Data Access & Dashboard OS (pending) | Exposure State per CSP | CSP-facing visibility |
@@ -732,7 +696,7 @@ The following signals are defined in interface contract but source OS is not yet
 | Source | Signal / Data | Binding | Frequency |
 |---|---|---|---|
 | Enforcement OS v1.9 | `ENFORCEMENT_POSTURE_UPDATED` (posture_state: ACTIVE / RESTRICTED / SUSPENDED / TERMINATED) | At allocation event | Per event |
-| Exit OS v1.11 | `EXIT_STAGE_CHANGED` | new_stage IN ["S3", "S4", "S5"] — stages that require reallocation action | Triggers device reallocation on exit progression |
+| Exit OS v2.0 | `EXIT_STAGE_CHANGED` | new_stage IN ["S3", "S4", "S5"] — stages that require reallocation action | Triggers device reallocation on exit progression |
 
 > [REQUIRES HUMAN DECISION: Confirm which exit stages trigger reallocation.] **[FOR HUMAN REVIEW — see #2]** — pre-existing in the locked doc itself, not introduced by this merge; carried forward unresolved because no amendment addresses it.
 
@@ -741,16 +705,16 @@ The following signals are defined in interface contract but source OS is not yet
 | Capacity & Coverage OS | `ZONE_CLASSIFICATION` (ZC-A/B/C) | At cycle boundary | Per cycle (governs P59 multiplier for INV-DAO-16 escalation). Dynamic identifier (zone_id) is a payload field per ESR Section 2 normalization. |
 | Connection Lifecycle OS v1.5 | Connection request event | Event-driven push | On demand |
 | Connection Lifecycle OS v1.5 | `CL_DEACTIVATION_INITIATED` | Event-driven push | On customer deactivation — triggers reallocation/custody update |
-| CI OS v1.6 | `CI_ROUTING_TAPER_ACTIVE` | Event-driven push | On capability intervention start |
-| CI OS v1.6 | `CI_ROUTING_TAPER_LIFTED` | Event-driven push | On capability intervention end |
+| CI OS v2.0 | `CI_ROUTING_TAPER_ACTIVE` | Event-driven push | On capability intervention start |
+| CI OS v2.0 | `CI_ROUTING_TAPER_LIFTED` | Event-driven push | On capability intervention end |
 | SPR v1.21 | Parameters P40–P54, P59, P138–P143, P187, P191, P193–P196, P199–P200 (excluding retired P47/P48) | At event timestamp | Per event |
 
 **[PENDING AMENDMENT — Rescue]** would split the `CL_DEACTIVATION_INITIATED` row above and add a new row, as follows:
 
 | Source | Signal / Data | Binding | Frequency | Effect (PENDING, per Rescue amendment) |
 |---|---|---|---|---|
-| Connection Lifecycle OS v1.7.1 (or later) | `CL_DEACTIVATION_INITIATED` | Event-driven push | On entry to PENDING_DEACTIVATION | **State-tracking only.** Records that the connection is now in PENDING_DEACTIVATION. Does NOT release allocation, does NOT decrement CSP connection count, does NOT notify Compensation OS — a change from current behavior (see §7.2 note below). |
-| Connection Lifecycle OS v1.7.1 (or later) | `CL_CONNECTION_DEACTIVATED` (**new consumption**) | Event-driven push | On terminal DEACTIVATED | Triggers allocation release, CSP connection count decrement, Compensation OS notification — i.e., the three actions currently triggered by `CL_DEACTIVATION_INITIATED` move here. |
+| Connection Lifecycle OS v2.0 (or later) | `CL_DEACTIVATION_INITIATED` | Event-driven push | On entry to PENDING_DEACTIVATION | **State-tracking only.** Records that the connection is now in PENDING_DEACTIVATION. Does NOT release allocation, does NOT decrement CSP connection count, does NOT notify Compensation OS — a change from current behavior (see §7.2 note below). |
+| Connection Lifecycle OS v2.0 (or later) | `CL_CONNECTION_DEACTIVATED` (**new consumption**) | Event-driven push | On terminal DEACTIVATED | Triggers allocation release, CSP connection count decrement, Compensation OS notification — i.e., the three actions currently triggered by `CL_DEACTIVATION_INITIATED` move here. |
 
 Rationale given: today, `CL_DEACTIVATION_INITIATED` fires the release 30 days (P77) before terminal `DEACTIVATED`; moving release to the terminal event keeps allocation (and Quality OS's measurement count) correctly reflecting the CSP as "on the hook" throughout the P77 wind-down window, and — as a side effect — means D&A needs no rescue-specific consumer for CL's pending rescue mechanism (T_RESCUE: PENDING_DEACTIVATION → PAUSED), since an allocation that was never released needs no restoring. The amendment's own consumer audit (§6 of the amendment) found no existing downstream consumer relied on the early-release timing. **[FOR HUMAN REVIEW — see #8]** — this amendment depends on CL OS's own T_RESCUE mechanism actually existing, which the amendment's source package states is contingent on an unresolved founder decision (reconsidering CL OS's TRD-CLO-06).
 
@@ -802,7 +766,7 @@ Both tapers may be active simultaneously. Effective rate = min(CI_taper_cap, Enf
 |---|---|---|---|
 | Exit OS v1.10 | `ALLOC_STATE_ROUTING_FAILURE` | No eligible CSP found after N_retry_max attempts | Boolean per connection + zone context |
 | Exit OS v1.10 | `ALLOC_STATE_ZONE_SUPPLY` | Eligible CSPs in zone < P52 | Boolean per zone + CSP count |
-| Quality OS v1.15 | `DECLINE_PATTERN` | On each decline or timeout event | Event type (decline/timeout) + connection ID + timestamp. Quality OS evaluates pattern. Dynamic identifier (csp_id) is a payload field per ESR Section 2 normalization. |
+| Quality OS v2.0 | `DECLINE_PATTERN` | On each decline or timeout event | Event type (decline/timeout) + connection ID + timestamp. Quality OS evaluates pattern. Dynamic identifier (csp_id) is a payload field per ESR Section 2 normalization. |
 | Enforcement OS v1.9 | `DECLINE_PATTERN` | On each decline or timeout event | Same signal as Quality OS. Enforcement OS evaluates under P6 for participation pattern. Dynamic identifier (csp_id) is a payload field per ESR Section 2 normalization. |
 | Enforcement OS v1.9 | `LOW_CONVERSION_PATTERN_DETECTED` | On eval window close when conversion rate below threshold | csp_id, zone_id, window_id, offers_claimed, installs_confirmed, conversion_rate. Consumed by Enforcement OS pattern engine. |
 | Data Access & Dashboard OS | `EXPOSURE_STATE` | On exposure recalculation | Exposure band (no numeric score). Dynamic identifiers (csp_id, zone_id) are payload fields per ESR Section 2 normalization. |
@@ -814,7 +778,7 @@ Both tapers may be active simultaneously. Effective rate = min(CI_taper_cap, Enf
 | Data Access & Dashboard OS | `EMERGENCY_OVERRIDE_ACTIVATED` | On emergency override activation | scope, reason, expires_at, approved_by. |
 | Data Access & Dashboard OS | `EMERGENCY_OVERRIDE_EXPIRED` | On emergency override auto-expiration | Normal routing resumed. |
 | Data Access & Dashboard OS | `EMERGENCY_OVERRIDE_WATCHDOG_FIRED` | On watchdog timer P_DA_OVERRIDE_EXPIRY firing (fail-safe) | Watchdog forced reversion to normal routing. Primary auto-expire failed or was bypassed. |
-| Quality OS v1.15 | `ALLOC_CONNECTION_COUNT_UPDATED` | Per Quality measurement cycle | csp_id, active_connection_count, observed_at. Cadence aligned to Quality measurement cycle. |
+| Quality OS v2.0 | `ALLOC_CONNECTION_COUNT_UPDATED` | Per Quality measurement cycle | csp_id, active_connection_count, observed_at. Cadence aligned to Quality measurement cycle. |
 
 **[PENDING AMENDMENT — Rescue]** note: this table's targets and contracts are unchanged; what moves (per §7.1 above) is *when* the "Connection count changes per CSP" / "Reallocation events" downstream effects on Compensation OS (§6.3) fire relative to `CL_DEACTIVATION_INITIATED` vs. `CL_CONNECTION_DEACTIVATED` — the amendment's own consumer audit found the Compensation OS effect only "favourably" affected (more accurate timing), not broken.
 
@@ -1342,7 +1306,7 @@ This appendix classifies all signals emitted by D&A OS §7.2 as either **canonic
 
 ---
 
-*Demand & Allocation OS v1.9.1 LOCKED | April 7, 2026 | Wiom Internal — merged with pending amendments per this draft, prepared by Agent 12.7 — rerun 2026-09-10 against Agent 1.7's full-content reread*
+*Demand & Allocation OS v2.0 LOCKED | Oct 10, 2026 | Wiom Internal — merged with pending amendments per this draft, prepared by Agent 12.7 — rerun 2026-09-10 against Agent 1.7's full-content reread*
 
 ---
 

@@ -1,5 +1,4 @@
-# Customer Access Entitlement OS — v1.3.1 (Locked) + Amendments Merged
-### Draft for human review and locking — prepared by Agent 12.6 (rerun)
+# Customer Access Entitlement OS — v2.0 (Locked) + Amendments Merged
 
 > **What this document is:** the current locked Customer Access Entitlement OS doc
 > (v1.3.1), merged with every amendment found in `working_amendments/` for this OS, laid
@@ -7,40 +6,6 @@
 > the locked text and an amendment don't cleanly combine, or where this agent cannot
 > determine the right call from source content alone, is marked inline with **[FOR HUMAN
 > REVIEW — see #N]** and listed at the end. Nothing ambiguous has been silently resolved.
->
-> Sources: Agent 1.6 (locked doc read, re-run 2026-09-10 — now a full-text transcription
-> of the locked v1.3.1 document) and Agent 2.6 (amendment mapping, 2026-09-07,
-> content-verified). This agent does not re-read source repos itself and does not use
-> Agent 4.6's output.
->
-> **Rerun note:** the previous version of this draft (2026-09-10, earlier same-day run)
-> carried mostly placeholder "not captured at prose level" gaps because Agent 1.6's prior
-> read of the locked doc was structural/summary-level only. Agent 1.6 has since re-read the
-> full document text; this rerun replaces every placeholder with the actual locked content
-> and re-checks the pending amendments (unchanged since Agent 2.6's mapping) against that
-> real content — surfacing one additional genuine conflict (see review item #6) that the
-> prior placeholder-level draft had no way to detect.
-
----
-
-## Document status (header/footer/version-history)
-
-- **Version:** v1.3.1. **Owned By:** Founder. **Cluster:** Customer Operations.
-  **Architecture Reference:** Wiom System Architecture Reference v1.1.4.
-- **Binding Decision BDN-SYSTEM-01:** "CSP recharge governs connection lifecycle;
-  customer recharge governs customer access entitlement on an active connection." This is
-  the doc's foundational separation: CL OS (fed by CSP recharge via RECHARGE_VALIDATOR)
-  decides whether a connection *exists/is supplied*; CAEO (fed by customer recharge via
-  CUSTOMER_RECHARGE_VALIDATOR) decides whether the *customer* on that connection has paid
-  access. INV-CAEO-02, -03, -05, and -08 all anchor directly to this decision.
-- The document carries three different dates for what should be one lock event: header
-  "Lock Date: March 19, 2026" (= v1.0's date), footer "LOCKED — April 11, 2026" (= v1.3's
-  date), and the Version History table's own v1.3.1 row dated "2026-04-14" (the actual
-  latest revision — an "OS Reconciliation fix phase: event payload schemas
-  added/corrected, cross-OS event registrations, parameter fixes, version reference
-  sweep," authored by Claude/RECON fix phase). Each date is individually correct for the
-  version it describes; the header and footer simply were not updated when the doc was
-  re-locked at v1.3.1. **[FOR HUMAN REVIEW — see #1]**
 
 ---
 
@@ -306,7 +271,7 @@ new-event rows are a drafting gap, not a conflict, and are not separately number
 ## Section 8 — Cross-OS Interfaces
 
 **Reads-from:**
-- CL OS v1.7: `CL_CONNECTION_ACTIVATED` (Fact) -> T1/T1-edge instantiation;
+- CL OS v2.0: `CL_CONNECTION_ACTIVATED` (Fact) -> T1/T1-edge instantiation;
   `CL_CONNECTION_PAUSED` (Fact) -> T4; `CL_CONNECTION_ACTIVATED` (activation_source=RESUME)
   -> T5a/T5b; **`CL_DEACTIVATION_INITIATED`** (Fact) -> T8.
 - CUSTOMER_RECHARGE_VALIDATOR (named surface, no state store):
@@ -324,7 +289,7 @@ new-event rows are a drafting gap, not a conflict, and are not separately number
 - SR OS v1.4 (SRS): `CAEO_ACCESS_STATE_CHANGED` on every transition — mandatory
   classification input; SR OS classification engine retains final categorization
   authority.
-- Visibility OS v1.4 (RMS): `CAEO_ACCESS_STATE_CHANGED` (service status rendering) and
+- Visibility OS v2.0 (RMS): `CAEO_ACCESS_STATE_CHANGED` (service status rendering) and
   `CUSTOMER_ENTITLEMENT_EXTENDED` (updated plan end date).
 - TAS (Task Allocation Service): `SUPPLY_RECHARGE_NEEDED` (proactive from
   `RECHARGE_WINDOW_APPROACHING` or reactive from BLOCKED_BY_SUPPLY entry) creates/updates
@@ -502,7 +467,7 @@ unmerged.)
 
 N/A — CAEO generates no CSP-visible communication or policy. CSPs are not informed of
 individual customer access states; the domains are kept strictly separate. CSP operational
-surface area belongs to Visibility OS v1.4 and CL OS v1.7. If future product needs surface
+surface area belongs to Visibility OS v2.0 and CL OS v2.0. If future product needs surface
 CSP visibility into customer recharge patterns (e.g. retention), this section would need
 amendment — until then, strict separation.
 
@@ -512,7 +477,7 @@ amendment — until then, strict separation.
 
 ## Section 12 — Non-Goals
 
-Does not: define connection lifecycle (CL OS v1.7); define CSP recharge validation
+Does not: define connection lifecycle (CL OS v2.0); define CSP recharge validation
 (RECHARGE_VALIDATOR); define CSP economics (Compensation OS v2.3); define SLA
 measurement/scope (Quality OS v1.12 — CAEO never writes to Quality OS or asserts scope
 changes); define complaint classification logic (SR OS v1.4 — CAEO is a mandatory input,
@@ -643,7 +608,7 @@ timestamps, and cumulative disruption tracking.
 - OI-CAEO-02 — SR OS v1.4 amendment needed to add CAEO_ACCESS_STATE_CHANGED as a
   reads-from dependency, wording must preserve SR OS's final-categorization authority.
   **Blocking** SR OS integration.
-- OI-CAEO-03 — Visibility OS v1.4 amendment needed for the two consumer events feeding
+- OI-CAEO-03 — Visibility OS v2.0 amendment needed for the two consumer events feeding
   customer app rendering. **Blocking** customer app.
 - OI-CAEO-04 — the device/network enforcement layer that actually executes captive-portal
   blocking/rendering is undefined (ACS extension? separate surface? device-mgmt spec?);

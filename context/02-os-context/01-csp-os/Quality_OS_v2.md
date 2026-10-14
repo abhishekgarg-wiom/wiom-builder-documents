@@ -1,5 +1,4 @@
-# Quality OS — v1.15.1 (Locked) + v1.16.3 Amendment Merged
-### Draft for human review and locking — prepared by Agent 12.11
+# Quality OS — v2.0 (Locked) + v1.16.3 Amendment Merged
 
 > **What this document is:** the current locked Quality OS doc (v1.15.1), merged with the
 > one genuinely pending amendment found in `working_amendments/` for this OS (v1.16.3,
@@ -9,12 +8,6 @@
 > don't cleanly combine, or where this agent cannot determine the right call from source
 > content alone, is marked inline with **[FOR HUMAN REVIEW — see #N]** and listed at the
 > end. Nothing ambiguous has been silently resolved.
->
-> Sources: Agent 1.11 (locked doc read, 2026-09-07) and Agent 2.11 (amendment mapping,
-> 2026-09-07, content-verified). This agent does not re-read source repos itself and does
-> not use Agent 4.11's OSTF-rubric review as an input.
-
----
 
 ## Section 1 — Objective
 

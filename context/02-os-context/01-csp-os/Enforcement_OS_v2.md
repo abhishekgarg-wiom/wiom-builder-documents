@@ -1,5 +1,4 @@
-# WIOM Enforcement & FPV Operating System — v1.10.1 (Locked) + Amendments Merged
-### Draft for human review and locking — prepared by Agent 12.8 (rerun 2026-09-10)
+# WIOM Enforcement & FPV Operating System — v2.0 (Locked) + Amendments Merged
 
 > **What this document is:** the current locked Enforcement (& FPV) OS document (v1.10.1),
 > merged with the amendment content that bears on Enforcement OS found in
@@ -9,55 +8,6 @@
 > locked text and an amendment don't cleanly combine, or where this agent cannot determine
 > the right call from source content alone, is marked inline with **[FOR HUMAN REVIEW — see
 > #N]** and listed at the end. Nothing ambiguous has been silently resolved.
->
-> **Sources:** Agent 1.8 (locked-doc read, re-read complete 2026-09-10 — full section-by-section
-> transcription of all 13 OSTF sections, the Parameter Table, Version History, and Document
-> Certification, 431 lines, no truncation) and Agent 2.8 (amendment mapping, complete
-> 2026-09-07, content-verified — corrected from an earlier "no amendment" finding after a full
-> content re-check). This agent does not re-read `wiom-os-docs` or `csp-os-yaml` itself, and
-> does not take anything from Agent 4.8's OSTF-rubric review — only 1.8 + 2.8 feed this draft.
->
-> **Rerun note (2026-09-10):** the prior version of this draft (2026-09-07) carried a disclosed
-> gap: most of the OS's own sections were not transcribed verbatim because Agent 1.8's original
-> read captured only document-hygiene findings, not section content. Agent 1.8 has since been
-> re-read in full and this draft has been rebuilt against that complete transcription. The old
-> item #12 ("multiple sections not transcribed verbatim — whole document") is retired; every
-> other previously flagged item is preserved below, renumbered, with its full surrounding
-> content now present instead of a placeholder.
-
----
-
-## Parameter Table (Calibration Mode)
-
-All parameters use symbolic IDs; numeric values are set during calibration, not hardcoded in
-the OS document. Enforcement's own evaluation cadence is **not independently set** — it is
-derived from Quality OS parameters (Enforcement never evaluates faster than Quality; it reads
-new Quality state only when Quality publishes one).
-
-| Param ID | Name | Description | Value |
-|---|---|---|---|
-| E01 | Pattern Watch Entry | PATTERN_WATCH enters immediately on the first QUAL_STATE_AT_RISK evaluation window. Structural, not tunable. | 1 (fixed) |
-| E02 | Restriction Entry | Number of consecutive evaluation windows at QUAL_STATE_NON_COMPLIANT before escalation from PATTERN_WATCH to RESTRICTED. | `[___]` windows (calibration-set) |
-| E03 | Pre-Exit Entry | Number of consecutive evaluation windows at QUAL_STATE_NON_COMPLIANT beyond RESTRICTED before the PRE_EXIT signal fires. | `[___]` windows (calibration-set) |
-| E04 | FPV Investigation Window | Maximum duration an FPV investigation may run before resolution is required (days). | `[___]` days (calibration-set) |
-| E05 | FPV Suspension Auto-Trigger | Whether FPV_FLAGGED auto-escalates to SUSPENDED once E04 expires without resolution. | `true` (mandatory, non-configurable) — FPV investigations must always terminate; auto-escalation on E04 expiry is unconditional |
-| E06 | Recovery Freeze Behavior | On QUAL_STATE_RECOVERY: Enforcement holds current posture, no further escalation, no rollback. | HOLD (structural) |
-| E07 | Recovery Clear Behavior | On QUAL_STATE_COMPLIANT: Enforcement auto-clears to ENF_STATE_CLEAR, no manual reset, no probation. | AUTO_CLEAR (structural) |
-| P_FPV_EVIDENCE_WINDOW | FPV Evidence Window | Time window for collecting evidence per the FPV Classification Rules (§3.2) before an FPV determination is made. | TBD |
-| P_FPV_APPEAL_WINDOW | FPV Appeal Window | Time window for a CSP to submit new evidence for re-evaluation (one appeal only). | TBD |
-
-**OS-local vs. canonical IDs:** E01–E07 and P_FPV_* are OS-local shorthand keys used only
-inside this document's prose. The canonical SPR-registered parameter IDs are **P06–P08, P15,
-P162–P163** — code and any cross-OS reference must use the SPR canonical P-numbers, not the
-local E/P_FPV labels. Confirmed unchanged by the current SPR v1.22 amendment (Quality OS
-v1.16.3 + Compensation OS v2.6 scope, 24 new params / 8 retirements, none touching this range).
-
-**Parameter Constraint:** Enforcement evaluation cadence is not independent of Quality. When
-Quality updates state per QUAL P01 (Quality's own evaluation-cycle parameter), Enforcement
-reads the new state on that same cycle boundary. Enforcement never evaluates faster than
-Quality — there is no separate Enforcement polling clock.
-
----
 
 ## Section 1 — Objective
 
@@ -337,12 +287,12 @@ logic themselves as an invariant, not merely as a convention.
 | Source OS | What Is Read | Interface Type | Frequency |
 |---|---|---|---|
 | Quality OS | QUAL_STATE_COMPLIANT, AT_RISK, NON_COMPLIANT, RECOVERY, INSUFFICIENT_DATA | State subscription | Per cycle |
-| Quality OS v1.15 | EVALUATION_CYCLE_CLOSED | Cycle-boundary event | Per evaluation cycle — a cycle-boundary summary carrying the composite plus domain states. |
+| Quality OS v2.0 | EVALUATION_CYCLE_CLOSED | Cycle-boundary event | Per evaluation cycle — a cycle-boundary summary carrying the composite plus domain states. |
 | Telemetry / Audit | FPV events per the FPV Classification Rules (§3.2) | Event-driven | As detected |
 | Quality OS (mediated) | Verified complaints flagged as integrity violations. Enforcement no longer reads Support OS directly for this — Quality OS now mediates, per INV-SR-18 / decision B-SR-6 (this superseded a prior direct Support-OS read). | Event-driven | As flagged |
 | CI OS | CI_RECOVERY_CONFIRMED | Event-driven | On CI recovery |
 | D&A OS | LOW_CONVERSION_PATTERN_DETECTED | Event-driven | On detection |
-| CI OS v1.6 | CI_TERMINATED_BY_EXIT | Event-driven | Per event — triggers cleanup of active enforcement state on CSP exit: close any open FPV investigation, emit ENFORCEMENT_POSTURE_UPDATED with `reason_code = "CI_TERMINATED_BY_EXIT"`. |
+| CI OS v2.0 | CI_TERMINATED_BY_EXIT | Event-driven | Per event — triggers cleanup of active enforcement state on CSP exit: close any open FPV investigation, emit ENFORCEMENT_POSTURE_UPDATED with `reason_code = "CI_TERMINATED_BY_EXIT"`. |
 
 **QUAL_STATE_INSUFFICIENT_DATA handling:** treated as a measurement gap, not a quality state.
 Enforcement excludes an INSUFFICIENT_DATA window entirely from the E02/E03 consecutive

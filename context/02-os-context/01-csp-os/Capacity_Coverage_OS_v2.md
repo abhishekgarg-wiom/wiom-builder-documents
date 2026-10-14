@@ -1,5 +1,4 @@
-# Capacity Coverage OS — v1.9.1 (Locked) + Amendments Merged
-### Draft for human review and locking — prepared by Agent 12.3 (rerun 2026-09-10)
+# Capacity Coverage OS — v2.0 (Locked) + Amendments Merged
 
 > **What this document is:** the current locked Capacity Coverage OS doc (v1.9.1),
 > merged with every amendment found in `working_amendments/` that belongs to this OS, in
@@ -12,21 +11,6 @@
 > itself already uses for its one native open item in §7.2 — rendered here as
 > `[PENDING AMENDMENT — <name>, not yet merged]`.
 >
-> **Rerun note (2026-09-10):** this replaces the 2026-09-07 draft, which was built from a
-> thin Agent 1.3 read (dependency lists and open items only, no transcribed section
-> content) and therefore carried placeholder gaps everywhere the locked text needed to
-> actually appear. Agent 1.3 has since been re-run against the full 838-line locked
-> document; this draft folds that real content — full §1–§13 prose, invariant text,
-> parameter values, state mechanics — into the same merge design used before. Agent 2.3's
-> amendment mapping is unchanged since 2026-09-07 and is reused as-is.
->
-> Sources: Agent 1.3 (locked-doc read, rewritten 2026-09-10, full 838-line document, two
-> passes) and Agent 2.3 (amendment mapping, 2026-09-07, content-verified against a formal
-> verification report, a founder approval brief, and an engineering handoff doc). This
-> agent does not re-read source repos itself and does not use Agent 4.3's OSTF-rubric
-> review as an input.
-
----
 
 ## §1 — Objective
 
@@ -436,8 +420,8 @@ parameters: `P_COVERAGE_INITIAL_RADIUS`, `P_COVERAGE_SHRINK_EVAL_WINDOW`,
 **Wave 2** — Levers & Lifecycle, drafted after D&A OS v1.1 (locked) since D&A OS defines
 the interface contracts this OS must satisfy.
 
-**Upstream (reads from):** Quality OS v1.15 (SLA state, pattern history), Enforcement OS
-v1.10 (suspension state), Exit OS v1.11 (exit state S0-S6, exiting CSP connection count),
+**Upstream (reads from):** Quality OS v2.0 (SLA state, pattern history), Enforcement OS
+v1.10 (suspension state), Exit OS v2.0 (exit state S0-S6, exiting CSP connection count),
 D&A OS v1.7 (ZONE_DEMAND_PRESSURE, zone share + connection stock, P46_BREACH_BY_CONTINUITY,
 ZONE_SUPPLY_DEFICIT_SIGNAL), Asset Custody OS v1.8 (device custody confirmation), Connection
 Lifecycle OS v1.5 (activation/pause/deactivation events for the P46 load ratio),
@@ -447,7 +431,7 @@ Strategy/Onboarding NS5 (ZONE_PIPELINE_STATUS), SPR v1.2 (parameters P60-P73+).
 CSP_ZONE_ELIGIBILITY, P46 per CSP per zone, CROSS_ZONE_DIRECTIVE,
 ZONE_REDUNDANCY_PRESSURE/CRITICAL, CAPACITY_BREACH_CRITICAL,
 ZONE_CAPACITY_DEFICIT_CONFIRMED, ZONE_SUPPLY_RECOVERY_DETECTED, OPERATIONAL_HOLD_
-APPLIED/LIFTED); Exit OS v1.11 (COVERAGE_STATE_ALTERNATE_AVAILABLE); Dashboard OS (zone
+APPLIED/LIFTED); Exit OS v2.0 (COVERAGE_STATE_ALTERNATE_AVAILABLE); Dashboard OS (zone
 topology, eligibility maps, cap history, redundancy state); Strategy layer
 (ZONE_SUPPLY_PRESSURE, ZONE_VIABILITY); Strategy & Operations NS5
 (ZONE_SUPPLY_ACTION_REQUIRED); Strategy + Dashboard OS (STRUCTURAL_NON_COMPLIANCE); D&A +
@@ -462,9 +446,9 @@ cross-OS event traffic (see §7).
 ## §7 — Interface Contract
 
 ### 7.1 Reads-from
-Quality OS v1.15 `EVALUATION_CYCLE_CLOSED` (per CSP at cycle boundary) and
-`QUAL_PATTERN_DETECTED`; Enforcement OS v1.10 `ENFORCEMENT_POSTURE_UPDATED`; Exit OS v1.11
-`EXIT_STAGE_CHANGED` (schema pinned to Exit OS v1.11 §7.2.1, inlined from ESR v2.26); D&A OS
+Quality OS v2.0 `EVALUATION_CYCLE_CLOSED` (per CSP at cycle boundary) and
+`QUAL_PATTERN_DETECTED`; Enforcement OS v2.0 `ENFORCEMENT_POSTURE_UPDATED`; Exit OS v2.0
+`EXIT_STAGE_CHANGED` (schema pinned to Exit OS v2.0 §7.2.1, inlined from ESR v2.26); D&A OS
 v1.7 `ZONE_DEMAND_PRESSURE`, zone share + connection stock, `P46_BREACH_BY_CONTINUITY`,
 `ZONE_SUPPLY_DEFICIT_SIGNAL`; Asset Custody OS v1.8 `CUSTODY_STATE_CHANGED`; CL OS v1.5
 connection-state events; Strategy/Onboarding NS5 `ZONE_PIPELINE_STATUS`; SPR v1.2

@@ -1,5 +1,4 @@
-# Capability Intervention OS — v1.6.1 (Locked) + Amendments Merged
-### Draft for human review and locking — prepared by Agent 12.2 (rerun 2026-09-10)
+# Capability Intervention OS — v2.0 (Locked) + Amendments Merged
 
 > **What this document is:** the current locked Capability Intervention OS doc (v1.6.1),
 > merged with every amendment found in `working_amendments/` for this OS, in the doc's own
@@ -9,29 +8,6 @@
 > **[FOR HUMAN REVIEW — see #N]** and listed at the end. Nothing ambiguous has been
 > silently resolved.
 >
-> Sources: Agent 1.2 (locked doc read, re-run 2026-09-10, now full section-by-section
-> transcription) and Agent 2.2 (amendment mapping, 2026-09-07, content-verified against the
-> full `working_amendments/` tree). This agent does not re-read source repos itself, and —
-> per the corrected 2026-09-10 design for Agent 12.N — does not use Agent 4.2's OSTF-rubric
-> review as an input.
->
-> **Amendment status for this OS (per Agent 2.2): no pending amendment.** The
-> `working_amendments/` tree contains nothing that maps to Capability Intervention OS by
-> content (folder names in that tree do not map 1:1 to OS names, so this was confirmed by
-> reading candidate files, not by folder name). This draft therefore carries forward the
-> locked doc's own content unchanged — there is nothing pending to fold in.
->
-> **Rerun note (2026-09-10):** the prior version of this draft carried placeholders through
-> most sections because Agent 1.2's original read captured only headline structural facts.
-> Agent 1.2 has since been re-run against the same source file and now provides full
-> section-by-section prose (primitive definitions, complete transition logic, full parameter
-> table, full invariant text INV-CI-01 through INV-CI-13, trade-offs, structural assumptions,
-> feedback loops, failure modes, and version history). This rewrite replaces every prior
-> placeholder with that content. Two genuine review items survive from the original pass
-> (the stale lock-date banner and the Amendment Cover retention question); the third
-> (completeness gap) is resolved by this rerun and has been removed from the review list.
-
----
 
 ## §1 — Objective
 
@@ -331,7 +307,7 @@ only blocks its own backend service (B5); the economic spine can be built while 
 in consultant review.
 
 **Upstream dependencies:**
-- **Enforcement OS v1.10:** CAPABILITY_RESET_TRIGGERED (authoritative trigger). CI OS emits
+- **Enforcement OS v2.0:** CAPABILITY_RESET_TRIGGERED (authoritative trigger). CI OS emits
   CI_RECOVERY_CONFIRMED → Enforcement OS consumes and emits RESET_CLEARED (CI OS never emits
   RESET_CLEARED directly).
 - **Quality OS v1.12:** QUAL_STATE_AT_RISK / NON_COMPLIANT / COMPLIANT, consumed to
@@ -592,9 +568,9 @@ integrity.
 
 ## §10 — Structural Assumptions (SA-CI-01 through 06, full text)
 
-- **SA-CI-01:** Enforcement OS v1.10 can emit CAPABILITY_RESET_TRIGGERED with trigger_reason
+- **SA-CI-01:** Enforcement OS v2.0 can emit CAPABILITY_RESET_TRIGGERED with trigger_reason
   and trigger_source_state as specified in §7.1. *Risk if wrong:* CI OS never activates.
-  *Mitigation:* validate Enforcement OS v1.10 interface contract before build spec lock; may
+  *Mitigation:* validate Enforcement OS v2.0 interface contract before build spec lock; may
   need an Enforcement OS amendment note.
 - **SA-CI-02:** Quality OS v1.12 emits QUAL_STATE_COMPLIANT/AT_RISK/NON_COMPLIANT with
   csp_id and sla_domain consistently. *Risk if wrong:* recovery measurement breaks.
@@ -746,7 +722,7 @@ Amendment Cover as a deliberate governance upgrade, not a simplification shortcu
 
 | OI | Description | Blocking? | Owner |
 |---|---|---|---|
-| OI-CI-01 | Validate Enforcement OS v1.10 can emit CAPABILITY_RESET_TRIGGERED with trigger_reason/trigger_source_state as specified; may need amendment. | Yes — blocks lock | SD2 + Enforcement OS owner |
+| OI-CI-01 | Validate Enforcement OS v2.0 can emit CAPABILITY_RESET_TRIGGERED with trigger_reason/trigger_source_state as specified; may need amendment. | Yes — blocks lock | SD2 + Enforcement OS owner |
 | OI-CI-02 | Validate Compensation OS v2.3 special disbursement record type exists or can be added via amendment. | Yes — blocks lock | SD2 + Compensation OS owner |
 | OI-CI-03 | Validate D&A OS v1.7 consumes CI_ROUTING_TAPER_ACTIVE (zone-scoped) and applies routing_exposure_cap_ratio. | Yes — blocks lock | SD2 |
 | OI-CI-04 | Confirm compliant_bonus_ceiling is derivable from Compensation OS. | Yes — blocks lock | SD2 |

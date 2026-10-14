@@ -108,19 +108,19 @@ In the `00-` tier, unnumbered files are cross-cutting and load first. Workflow f
 
 | File | What it holds |
 |---|---|
-| `Asset_Custody_OS_First_Human_Reviewed_Draft` | Asset Custody OS (v1.11.1 locked, amendments merged): Netbox custody, device orders, returns, swaps, custody loss, asset liability. |
-| `Capability_Intervention_OS_Final_Locked` | Capability Intervention OS (v1.6.1): intervention plans for underperforming CSPs, routing taper, relapse. |
-| `Capacity_Coverage_OS_Final_Locked_Draft` | Capacity Coverage OS (v1.9.1): zones, capacity caps, coverage. |
-| `Compensation_OS_Human_Verified_V1` | Compensation OS (v2.5.1): CSP payouts, Bonus, CSP entitlement, carry fee. |
-| `Connection_Lifecycle_OS_Final_Locked_Draft` | Connection Lifecycle OS (v1.7.1): connection states, activation, pause, deactivation, CSP reassignment. |
-| `Customer_Access_Entitlement_OS_Final_Locked_Draft` | Customer Access Entitlement OS (v1.3.1): customer access, supply obligations. |
-| `Demand_Allocation_OS_Final_Locked_Draft` | Demand & Allocation OS (v1.9.1): allocation, Demand Exposure Band, allocation taper. |
-| `Enforcement_OS_Final_Locked_Draft` | Enforcement & FPV OS (v1.10.1): enforcement posture, restriction, FPV, contest. |
-| `Exit_OS_human_verified_v1` | Exit OS (v1.11.1): CSP exit, exit risk, reentry, settlement on exit. |
-| `Payment_Settlement_OS_First_Human_Reviewed_Draft` | Payment Settlement OS (v3.4.1): wallet, Security Deposit, withdrawal, reconciliation. |
-| `Quality_OS_Final_Locked_Draft` | Quality OS (v1.15.1 with the v1.16.3 amendment): quality state, evaluation cycle, tier band. |
-| `Support_Resolution_OS_Final_Locked_Draft` | Support & Resolution OS (v1.6.1): service tasks, escalation, TAT breach. |
-| `Visibility_OS_Final_Locked_Draft` | Visibility OS (v1.4.1): read models and role-scoped views. |
+| `Asset_Custody_OS_v2` | Asset Custody OS (v2.0 locked, amendments merged): Netbox custody, device orders, returns, swaps, custody loss, asset liability. |
+| `Capability_Intervention_OS_v2` | Capability Intervention OS (v2.0): intervention plans for underperforming CSPs, routing taper, relapse. |
+| `Capacity_Coverage_OS_v2` | Capacity Coverage OS (v2.0): zones, capacity caps, coverage. |
+| `Compensation_OS_v3` | Compensation OS (v3.0): CSP payouts, Bonus, CSP entitlement, carry fee. |
+| `Connection_Lifecycle_OS_v2` | Connection Lifecycle OS (v2.0): connection states, activation, pause, deactivation, CSP reassignment. |
+| `Customer_Access_Entitlement_OS_v2` | Customer Access Entitlement OS (v2.0): customer access, supply obligations. |
+| `Demand_Allocation_OS_v2` | Demand & Allocation OS (v2.0): allocation, Demand Exposure Band, allocation taper. |
+| `Enforcement_OS_v2` | Enforcement & FPV OS (v2.0): enforcement posture, restriction, FPV, contest. |
+| `Exit_OS_v2` | Exit OS (v2.0): CSP exit, exit risk, reentry, settlement on exit. |
+| `Payment_Settlement_OS_v4` | Payment Settlement OS (v4.0): wallet, Security Deposit, withdrawal, reconciliation. |
+| `Quality_OS_v2` | Quality OS (v2.0 with the v1.16.3 amendment): quality state, evaluation cycle, tier band. |
+| `Support_Resolution_OS_v2` | Support & Resolution OS (v2.0): service tasks, escalation, TAT breach. |
+| `Visibility_OS_v2` | Visibility OS (v2.0): read models and role-scoped views. |
 
 **`02-os-context/02-customer-os/`** (customer side; governance rules; **all work in progress and prone to change**)
 

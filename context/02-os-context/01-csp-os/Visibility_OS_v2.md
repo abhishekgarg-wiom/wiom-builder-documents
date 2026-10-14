@@ -1,5 +1,4 @@
-# Visibility OS v1.4.1 — Locked + Amendments Merged
-### Draft for human review and locking — prepared by Agent 12.13
+# Visibility OS v2.0 — Locked + Amendments Merged
 
 > **What this document is:** the current locked Visibility OS doc (v1.4.1), merged with
 > every amendment identified for this OS, in the doc's own original section format (§1–§13
@@ -7,50 +6,7 @@
 > cleanly hold together, or where this agent cannot determine the right call from source
 > content alone, is marked inline with **[FOR HUMAN REVIEW — see #N]** and listed at the
 > end. Nothing ambiguous has been silently resolved.
->
-> Sources: Agent 1.13 (locked doc read, re-run 2026-09-10, now containing full
-> section-by-section transcribed content — all 8 primitives, LIVE/STALE/UNAVAILABLE state
-> logic with the P84 tier-relative formula, the full Signal Visibility Matrix, all 13
-> invariants, and the full interface contract) and Agent 2.13 (amendment mapping,
-> 2026-09-07, confirmed complete, re-checked and still valid at this rerun). Agent 2.13
-> found **no pending amendment** for Visibility OS in `working_amendments/` — the same
-> "nothing here" result as Capability Intervention OS and Exit OS. Consequently there is
-> nothing to fold in or mark PENDING from an amendment-merge standpoint; this draft
-> reproduces the locked doc's own content using 1.13 + 2.13 content only, and the items
-> flagged below are internal inconsistencies within the locked doc itself, surfaced by
-> Agent 1.13's (now rich) intake read or by this agent's mechanical pass over that content.
-> **This rerun corrects a prior scope violation:** an earlier pass of this agent had to
-> fetch the locked source document directly because 1.13's context.md was then too thin
-> (version/date facts only) to reproduce the doc faithfully. 1.13 has since been re-run with
-> a full re-read, and this rerun reproduces the document from 1.13 + 2.13 content alone —
-> no direct source repo fetch was performed by this agent. This agent does not draw on
-> Agent 4.13's OSTF review (out of scope for this role by design).
 
----
-
-# Visibility OS v1.4.1
-
-**Wave:** 2
-**Status:** LOCKED
-**Lock Date:** April 6, 2026
-**Previously called:** Data Access & Dashboard OS (renamed for architectural precision)
-**Depends On:** Connection Lifecycle OS v1.7, Demand & Allocation OS v1.7, Quality OS v1.12, Enforcement & FPV OS v1.9, Compensation OS v2.3, Payment & Settlement OS v3.4, Exit OS v1.11, Capacity & Coverage OS v1.6, SPR v1.17, CAEO v1.2
-**Depended On By:** CSP App (execution surface), Ops Dashboard (execution surface), Read Model Service (Runtime Architecture v1.2 RMS)
-**Architecture Reference:** Wiom System Architecture Reference v1.1.4 — this OS sits in the Authority Stack (Level 3 — OS Universe), governs the read-model layer across all execution pathways.
-
-**[FOR HUMAN REVIEW — see #1]** This header's "Depends On" line does not list Asset Custody
-OS, even though §6.2 below lists Asset Custody OS v1.8 as an upstream Reads-From source
-(device custody state feeding `CSP_CONNECTION_VIEW`). Flagged at intake by Agent 1.13.
-
-**[FOR HUMAN REVIEW — see #2]** This header cites **SPR v1.17** as a dependency, but every
-reference to SPR inside the body of this document (§5, §6.2, §7.4, §10 ASM-VIS-03) cites
-**SPR v1.2** as the governing registration authority for the P81–P90 parameter series.
-
-**[FOR HUMAN REVIEW — see #3]** This header cites **Connection Lifecycle OS v1.7**, but the
-§6.2 upstream-dependency table cites **Connection Lifecycle OS v1.5** as the source of all
-`CL_*` events. One of the two version references is stale.
-
----
 
 ## §1 Objective
 
@@ -365,7 +321,7 @@ Visibility OS must be locked before engineering builds the Read Model Service (R
 | Enforcement & FPV OS v1.9 | Enforcement posture events | `CSP_ENFORCEMENT_VIEW` |
 | Compensation OS v2.3 | Compensation outbound events | `CSP_EARNINGS_VIEW` |
 | Payment & Settlement OS v3.4 | Settlement state events | `CSP_EARNINGS_VIEW` (payment status) *(Settlement state events are stale — superseded by Payment OS v3.4 per-event credit model)* |
-| Exit OS v1.11 | EXIT_STAGE_CHANGED | Triggers visibility restrictions for exiting CSPs. Filter: new_stage >= S2 (specific stage filter [REQUIRES HUMAN DECISION]). |
+| Exit OS v2.0 | EXIT_STAGE_CHANGED | Triggers visibility restrictions for exiting CSPs. Filter: new_stage >= S2 (specific stage filter [REQUIRES HUMAN DECISION]). |
 
 > **Note (RECON FIX-CRIT-032):** EXIT_TRIGGER_VISIBILITY_RESTRICT is deprecated. Exit OS v1.11 canonicalized all EXIT_TRIGGER_* signals to EXIT_STAGE_CHANGED. Previous behavior (suppressing forward-looking signals such as exposure band direction and zone eligibility to prevent gaming during exit) is now triggered by filtering EXIT_STAGE_CHANGED on the appropriate stage.
 
@@ -544,7 +500,7 @@ new entry to add to this table.*
 
 ---
 
-*Visibility OS v1.4.1 — LOCKED — April 6, 2026 — Wiom Internal*
+*Visibility OS v2.0 — LOCKED — Oct 10, 2026 — Wiom Internal*
 
 ---
 

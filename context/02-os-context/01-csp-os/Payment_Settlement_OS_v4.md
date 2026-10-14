@@ -1,5 +1,4 @@
-# Payment Settlement OS — v3.4.1 (Locked) + Amendments Merged
-### Draft for human review and locking — prepared by Agent 12.10
+# Payment Settlement OS — v4.0 (Locked) + Amendments Merged
 
 > **What this document is:** the current locked Payment Settlement OS doc (v3.4.1, locked
 > 2026-04-14), merged with the amendment found for this OS in `working_amendments/`, in the
@@ -8,51 +7,6 @@
 > cannot determine the right call from source content alone, is marked inline with **[FOR
 > HUMAN REVIEW — see #N]** and listed at the end. Nothing ambiguous has been silently
 > resolved, and nothing pending has been treated as merged.
->
-> Sources: Agent 1.10 (locked doc read, 2026-05-30 commit check, content as of v3.4.1) and
-> Agent 2.10 (amendment mapping, confirmed by content + commit-date checks, 2026-09-07).
-> This agent does not re-read source repos itself and does not use Agent 4.10's OSTF-rubric
-> review as an input.
-
----
-
-## Human Reviewer 1 — Feedback for Review (added 2026-09-10, before locking)
-
-The points below are Vaibhav's first-pass review of this draft. Please read these alongside
-the agent's own **[FOR HUMAN REVIEW — see #N]** markers throughout the document and the
-consolidated list at the end — several of these directly overlap with, correct, or override
-specific numbered items below (cross-references noted where applicable).
-
-1. **SD-empty scenario is undefined.** If there's no money in the Security Deposit wallet
-   when a deduction is due, does the shortfall get recorded as an SD liability? Nothing in
-   this OS currently addresses this. (Relates to #5, #7, #10 below.)
-2. **Missing ledger entry type.** The canonical wallet ledger entry-type enum (§4.4) is
-   missing an `ADHOC` entry type — needs to be added.
-3. **Correction to the CSP-caused-loss path (§4.4).** This should be wallet → payout →
-   **liability**, not wallet → payout → SD. A CSP-caused loss (device lost/damaged by the
-   CSP) should never touch the Security Deposit at all. This corrects the current text of
-   §4.4, which describes CSP-caused loss as settling from the wallet consistent with the
-   existing waterfall (implying SD as an eventual backstop).
-4. **Remove the top-up-or-breach mechanism entirely.** The proposed flow (notify CSP of an
-   SD shortfall, give a grace period, then automatically force the breach) should not be
-   built. (Directly affects §4.4, §4.6, §5, #7, #10, #11 below — all reference this
-   mechanism and will need to be revisited if it's removed.)
-5. **No treatment of SD liability anywhere in this OS.** Payment Settlement OS does not say
-   what happens when a deduction is due but the SD does not have the funds to cover it —
-   where does that pending amount get recorded, and when does it get executed? This needs
-   to be explicitly defined. (Relates to #1 above.)
-6. **Missing entry type in Compensation OS.** A "lost" entry type does not currently exist
-   in Compensation OS — needs to be checked and added if this OS's design depends on it.
-7. **Correction to the intended event flow for a lost device.** The "lost" event should go
-   to Compensation OS first; Compensation OS is what tells Payment OS which entry type to
-   deduct under. Payment OS should not be deciding this on its own.
-8. **Ownership split for SD credit/debit.** The Security Deposit wallet credit and debit
-   entries (including the value/amount) should be decided and emitted by Compensation OS.
-   Payment OS should only execute whatever Compensation OS sends it, consistent with §2's
-   "Payment OS moves money, it does not decide money" boundary — it should not be deciding
-   SD amounts or entry types itself.
-
----
 
 ## §1 — Objective
 
@@ -248,7 +202,7 @@ value once decided.
 
 ## §6 — Dependencies
 
-**Upstream:** Compensation OS v2.3 (per-event credit + posture), Exit OS v1.11
+**Upstream:** Compensation OS v2.3 (per-event credit + posture), Exit OS v2.0
 (`EXIT_STAGE_CHANGED`, S4/S5), Asset Custody OS v1.8 (custody confirmation, carry fee,
 write-off). All Enforcement-originated freeze signals route through Compensation OS posture
 only — Payment OS never reads directly from Enforcement OS (`INV-PAY-11`).

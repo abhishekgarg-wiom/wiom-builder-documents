@@ -1,5 +1,4 @@
-# Compensation OS — v2.5.1 (Locked) + Amendments Merged
-### Draft for human review and locking — prepared by Agent 12.4
+# Compensation OS — v3.0 (Locked) + Amendments Merged
 
 > **What this document is:** the current locked Compensation OS doc (v2.5.1), merged with
 > every amendment found in `working_amendments/` that belongs to this OS, in the doc's own
@@ -11,21 +10,6 @@
 > (their headers say "pending review (not yet locked)"; §6.6 of the v2.6 amendment is
 > explicitly self-marked "PROPOSED, not LOCKED") — this draft carries that same **PENDING**
 > / **PROPOSED, not LOCKED** labeling inline wherever unmerged content is placed.
->
-> Sources: Agent 1.4 (locked-doc read, **rerun 2026-09-10** — now full section-by-section
-> verbatim content, replacing the earlier ID-only capture) and Agent 2.4 (amendment mapping,
-> 2026-09-07, content-verified in full for all three candidate amendment files). This agent
-> does not re-read source repos itself and does not consult Agent 4.4.
->
-> **Rerun note (2026-09-10):** Agent 1.4 was re-run after §2 was found to be recorded only as
-> a bare primitive-ID list with no descriptive text — the same shallow-read gap previously
-> found and fixed for Asset Custody OS's Agent 1.1 and Support Resolution OS's Agent 1.12.
-> This draft is rebuilt from that richer read; Agent 2.4's amendment mapping is unchanged and
-> was not rerun. Every section below now carries full verbatim locked-doc content instead of
-> ID/name summaries. The human-review list is unchanged in substance (still 10 items) — the
-> rerun did not surface new ambiguities, only replaced shorthand with real text.
-
----
 
 ## §1 — Objective
 
@@ -304,7 +288,7 @@ here.
 | Recharge Validation System | Valid recharge events. Recharge reversals. | Event stream | Per event (real-time) |
 | Rate Card Governance | Active rate card version. Effective date. C01, C03-x, C04 values. | Version subscription | Per version change |
 | CI OS (CIS) | CI_SUPPORT_DISBURSEMENT_APPROVED | Event bus | Per event |
-| CI OS v1.6 | CI_TERMINATED_BY_EXIT | Event bus | Per event. Triggers cleanup of active compensation state on CSP exit; close open intervention records; cease disbursements. |
+| CI OS v2.0 | CI_TERMINATED_BY_EXIT | Event bus | Per event. Triggers cleanup of active compensation state on CSP exit; close open intervention records; cease disbursements. |
 
 **QUAL_STATE_INSUFFICIENT_DATA handling:** excluded from bonus eligibility evaluation; bonus
 tier uses last evaluated (non-INSUFFICIENT_DATA) state; base payout unaffected (unconditional
@@ -529,9 +513,9 @@ downstream precedence; Autonomous Mode dual-gated (own 6 cycles + Quality OS Aut
 
 | Dependency | Status |
 |---|---|
-| Quality OS v1.15 (SLA states, bonus eligibility, Internet Quality metrics) | Locked |
-| Enforcement OS v1.10 (triggers, downstream precedence) | Locked |
-| CI OS v1.6 (intervention support disbursement; P103 consumed from CI OS) | Locked |
+| Quality OS v2.0 (SLA states, bonus eligibility, Internet Quality metrics) | Locked |
+| Enforcement OS v2.0 (triggers, downstream precedence) | Locked |
+| CI OS v2.0 (intervention support disbursement; P103 consumed from CI OS) | Locked |
 | CAEO v1.2 (customer access — boundary separation) | Locked |
 | Asset Recovery OS (idle NetBox status for carry fee) | Pending — interface defined, OS not yet drafted |
 | Payment & Settlement OS (cash execution) | Locked |

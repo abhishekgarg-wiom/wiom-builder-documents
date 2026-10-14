@@ -1,5 +1,4 @@
-# Connection Lifecycle OS — v1.7.1 (Locked) + Amendments Merged
-### Draft for human review and locking — prepared by Agent 12.5
+# Connection Lifecycle OS — v2.0 (Locked) + Amendments Merged
 
 > **What this document is:** the current locked Connection Lifecycle OS doc (v1.7.1),
 > merged with every amendment found in `working_amendments/` for this OS, in the doc's own
@@ -7,11 +6,6 @@
 > the locked text and an amendment don't cleanly combine, or where this agent cannot
 > determine the right call from source content alone, is marked inline with **[FOR HUMAN
 > REVIEW — see #N]** and listed at the end. Nothing ambiguous has been silently resolved.
->
-> Sources: Agent 1.5 (locked doc read, 2026-09-07) and Agent 2.5 (amendment mapping,
-> 2026-09-07, content-verified). This agent does not re-read source repos itself.
-
----
 
 ## S1 — Objective
 

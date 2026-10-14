@@ -1,5 +1,4 @@
-# Asset Custody OS — v1.11.1 (Locked) + Amendments Merged
-### Draft for human review and locking — prepared by Agent 12.1 (rerun)
+# Asset Custody OS — v2.0 (Locked) + Amendments Merged
 
 > **What this document is:** the current locked Asset Custody OS doc (v1.11.1, LOCKED,
 > April 2026), merged with every amendment found in `working_amendments/` for this OS, laid
@@ -7,70 +6,7 @@
 > Every place where the locked text and an amendment don't cleanly combine, or where this
 > agent cannot determine the right call from source content alone, is marked inline with
 > **[FOR HUMAN REVIEW — see #N]** and listed at the end. Nothing ambiguous has been silently
-> resolved. None of the three amendments found are marked MERGED by Agent 2.1 — all three
-> are still DRAFT/pending, so every amendment below appears using the **PENDING** convention,
-> inserted at the point in the locked structure it would occupy if merged.
->
-> **This is a rerun.** The previous pass of this document (2026-09-10, first run) carried 11
-> review items, several of which existed only because Agent 1.1's prior read captured
-> primitive/invariant/parameter *IDs only*, not full text. Agent 1.1 has since been re-run
-> against the same source commit and now provides full section-by-section content. This
-> rerun replaces every ID-list placeholder with real text and re-checks each of the 11 prior
-> review items against that real content — several are now mechanically resolvable and have
-> been folded into prose; one new item surfaced that the placeholder text had obscured. See
-> the "Rerun changelog" note at the end of the review list for the full before/after mapping.
->
-> Sources: Agent 1.1 (locked-doc read, source commit `9bbb1348904b9301ccd0e771fcfa4bed8d66e17e`,
-> confirmed unchanged 2026-09-10) and Agent 2.1 (amendment mapping, read complete, amendments
-> dated 2026-05-14 through 2026-07-10). This agent does not re-read source repos itself and
-> does not consult Agent 4.1's OSTF review.
-
----
-
-## Human Reviewer 1 — Feedback for Review (added 2026-09-10, before locking)
-
-This draft was checked against Reviewer 1's own review comments on the Agent 4.1
-`Asset_Custody_OS_Updated_Combined_V2.docx` (rounds dated 2026-09-04 and 2026-09-07 — note
-that docx follows OSTF Template v1's section order, not this document's own house format, so
-the mapping below is by topic, not by matching section number).
-
-**Already decided by Human Reviewer 1 and now applied in this draft** (previously missing —
-this rerun corrects them):
-1. **RETURNED_FAULTY is not a separate state.** T_FAULT_02 (§4.2) now points
-   FAULTY_RETURN_PENDING → RETURNED, with "faulty" recorded only as a label — not a distinct
-   terminal state.
-2. **Invariant renaming to this doc's own INV-ACO- convention.** `INV-ACS-CUSTOMER-01`,
-   `INV-ACS-OWN-CSP-01`, and `INV-ACS-AGENT-01/02/03` (all from the CSP Bounded Agent
-   amendment) are renamed to `INV-ACO-CUSTOMER-01`, `INV-ACO-OWN-CSP-01`, and
-   `INV-ACO-AGENT-01/02/03` throughout §3, §4.4, and §8.
-3. **`INV-SD-REPLACEMENT-01` renamed to `INV-ACO-REPLACEMENT-01`** (§8) — the ID is a proposed
-   default, not yet separately confirmed; the *homing* question (should this invariant live in
-   Asset Custody OS or Payment OS at all) is still open as review item #8 below.
-
-**Not yet reflected in this draft — added below as new review items** (items #11–19 in the
-"For human review" list at the end; please read these alongside the agent's original 10):
-4. TRD-ACO-03 is stale against the Faulty Device Amendment's FAULT/DAMAGE/LOSS split, and five
-   new trade-offs implied by the amendments have no formal code yet (item #11).
-5. INV-ACO-07 ("no auto-classification") vs. the Faulty Device Amendment's age-based
-   auto-approve path — flagged as needing a named reviewer's sign-off before treating as
-   settled (item #12).
-6. INV-ACO-11 (custody confirmation completeness) is not reconciled against LOST-can-reverse
-   under the CRS Amendment (item #13).
-7. INV-ACO-REC-04 ("not CSP-held") vs. the SD Amendment's exposure table treating
-   CUSTOMER_RECOVERY_PENDING as "in exposure" — likely two different concepts needing explicit
-   reconciliation (item #14).
-8. Six of nine primitive codes in §3 (P5, E1, E2, E3, F1, F4) reuse a company-wide code for an
-   unrelated, OS-specific meaning (item #15).
-9. `INV-ACO-SD-05` appears to duplicate locked `INV-ACO-03` — recommend consolidating
-   (item #16).
-10. CSP Dashboard has no surface for the new exposure concept, new states, or the CRS
-    correction flow — decide if in scope for this merge (item #17).
-11. "PUT creation" (the term tied to the 21-day payout window) is undefined anywhere in
-    source — needs a plain-language definition (item #18).
-12. Structural gaps (Message Block Hooks section, Determinism Certification) remain open
-    regardless of any amendment decision (item #19).
-
----
+> resolved. 
 
 ## §1 — Objective
 

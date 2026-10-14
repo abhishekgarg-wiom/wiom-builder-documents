@@ -1,5 +1,4 @@
-# Support & Resolution OS — v1.6.1 (Locked) + Amendments Merged
-### Draft for human review and locking — prepared by Agent 12.12 (rerun 2026-09-10)
+# Support & Resolution OS — v2.0 (Locked) + Amendments Merged
 
 > **What this document is:** the current locked Support Resolution OS doc (v1.6.1, LOCKED
 > April 14, 2026), merged with every amendment found in `working_amendments/` that Agent
@@ -9,44 +8,6 @@
 > source content alone, is marked inline with **[FOR HUMAN REVIEW — see #N]** and listed at
 > the end. Nothing ambiguous has been silently resolved, and no OSTF-rubric scoring or
 > verdict language is used anywhere in this document — this is a mechanical merge only.
->
-> **Rerun note:** this replaces the prior version of this draft, which carried a disclosed
-> verbatim-prose gap across seven of thirteen sections because Agent 1.12's earlier pass had
-> only recorded state names, invariant counts, and open-item labels for this OS — not the
-> underlying section prose. Agent 1.12 has since re-read the locked file in full (973 lines,
-> re-fetched 2026-09-10) and this draft now reproduces the real section content throughout.
-> That resolves the old item #2 (verbatim-prose gap) and item #7 (inferred pending-marker
-> convention placeholder) from the prior draft's review list. One new item surfaced on this
-> pass: an internal version-reference inconsistency inside the locked doc itself (see #6
-> below).
->
-> **Sources:** Agent 1.12 (locked-doc read, re-read 2026-09-10, full depth pass) and Agent
-> 2.12 (amendment mapping, 2026-09-07, content-verified). This agent does not re-read source
-> repos itself and does not use Agent 4.12's review at all, per the Part A design (Agent
-> 12.N depends only on Agent 1.N + Agent 2.N).
-
----
-
-## Document header (as in the locked file)
-
-**Version / Lock Date:** v1.6.1, LOCKED April 14, 2026 (Draft Date March 15, 2026). Wave 3.
-
-**Locked doc's own title:** "Support & Resolution OS" — the canonical name used everywhere
-else in this project is "Support Resolution OS" (no ampersand). **[FOR HUMAN REVIEW — see
-#1]**
-
-**Depends on (as stated in the doc's own header):** Connection Lifecycle OS **v1.5**,
-Quality OS v1.12, Demand & Allocation OS v1.7, Enforcement OS v1.9, CAEO v1.2. **The doc's
-own §6 body cites Connection Lifecycle OS as v1.7 throughout** — the header and body
-versions disagree within the locked source itself. **[FOR HUMAN REVIEW — see #6]**
-
-**Depended on by:** Quality OS v1.12 (Service Resolution domain, via
-`COMPLAINT_RESOLUTION_SIGNAL`).
-
-**Service name:** the Support & Resolution Service is abbreviated **SRS** (distinct from
-CLS, Connection Lifecycle Service) — sole authoritative emitter of every event in §7.2.
-
----
 
 ## §1 Objective
 
@@ -360,7 +321,7 @@ Wave 1/2 build. Backend build begins after Gate 1 (backbone operational) and aft
 locks.
 
 **Upstream:**
-- **CL OS v1.7:** connection_id, connection state (ACTIVE/PAUSED/DEACTIVATED) for routing
+- **CL OS v2.0:** connection_id, connection state (ACTIVE/PAUSED/DEACTIVATED) for routing
   and UNRESOLVABLE triggers. **This body reference (v1.7) conflicts with the document
   header's own "Connection Lifecycle OS v1.5" dependency line — an internal inconsistency in
   the locked source, not introduced by this merge.** **[FOR HUMAN REVIEW — see #6]**
@@ -374,7 +335,7 @@ locks.
   BLOCKED_BY_SUPPLY) — mandatory classification input; SR OS classification engine retains
   sole authority over final categorization.
 
-**Downstream:** Quality OS v1.12 (signal per closed complaint); CL OS v1.7
+**Downstream:** Quality OS v1.12 (signal per closed complaint); CL OS v2.0
 (`RESTORATION_TASK_CREATED`); D&A OS v1.7 (`COMPLAINT_TASK_ASSIGNED`, both v2-deferred per
 §7.2).
 
@@ -399,7 +360,7 @@ REVIEW — see #4]**
 | `CL_CONNECTION_DEACTIVATED` | CL OS | Triggers UNRESOLVABLE for open complaints on that connection — **[PENDING — v1.7 removes this event's role as the eligibility/closure trigger entirely, replacing it with `EXITED_FINAL` from Customer Exit OS; see §4]** |
 | `REALLOCATION_INITIATED` | D&A OS | CSP reassignment — updates task routing if CSP changes (renamed from ALLOCATION_UPDATED, D5) |
 | `CAEO_ACCESS_STATE_CHANGED` | CAES | Resolved access state — mandatory classification context, not sole classifier |
-| `DEVICE_SWAP_COMPLETED` | Asset Custody OS v1.11 | Triggers swap completion flow (FM-SR-SWAP-03) and state update |
+| `DEVICE_SWAP_COMPLETED` | Asset Custody OS v2.0 | Triggers swap completion flow (FM-SR-SWAP-03) and state update |
 | `EXITED_FINAL` | Customer Exit OS v1.1 | **[PENDING — v1.7]** New eligibility/closure gate input, replacing `CL_CONNECTION_DEACTIVATED`'s current role; carries the `open_obligations` guard for `OBLIGATION_POST_EXIT`-subtyped complaints. |
 
 ### 7.2 Outbound events (SRS is sole authoritative emitter)
