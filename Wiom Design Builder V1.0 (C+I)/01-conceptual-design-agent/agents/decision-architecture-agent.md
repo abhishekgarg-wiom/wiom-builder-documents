@@ -53,7 +53,7 @@ Write `RUN_DIR/EVIDENCE_<topic>.md`. Every line must trace to a cell (`tab, ID`)
 | `inventory` | For each tab: row count (compare with the counts in sources.md §1 and flag any difference); counts by Layer, Category and Source status; rows with an overlap; rows typed I |
 | `classes` | For each of the 85 Design Tradeoffs rows: a proposed class (1 foundational, 2 commercial, 3 experience principle, 4 implementation standard, 5 process), a one-line reason, and a confidence of high or low. List the low-confidence rows first, because those are what the owner must look at |
 | `principles` | For each candidate principle (seed P1–P8, or the list given): the Design Tradeoffs rows that follow, the builder rows linked through the Overlaps column (count plus five sample IDs), and the source files that state it, each with its status. Then the rows that fit no principle, grouped |
-| `conflicts` | Every pair or group of rules that point opposite ways. Start from the seed list in sources.md §5, then scan the Notes column for "conflict", "tension", "supersede", "override", "downgrade" and "vs". Give each: the rules on both sides with their status, and which outranks which by status. Propose a resolution only if a principle already confirmed in RUN_LOG settles it; otherwise mark "needs owner: <who>" |
+| `conflicts` | Return one table the owner can accept in a single turn. Mark the 2–4 conflicts most likely to be contested. Cover every pair or group of rules that point opposite ways. Start from the seed list in sources.md §5, then scan the Notes column for "conflict", "tension", "supersede", "override", "downgrade" and "vs". Give each: the rules on both sides with their status, and which outranks which by status. Propose a resolution only if a principle already confirmed in RUN_LOG settles it; otherwise mark "needs owner: <who>" |
 | `expectations` | For customer and CSP, the rules that fill Understand, Decide, Accomplish, Verify and When it goes wrong, and the lifecycle stages with no rules (Document 1 notes that coverage is mostly acquisition) |
 | `measurement` | Builder rows in the Measurement category; the existing events, funnels and comprehension gates; which of them are diagnostic signals and which are evidence of success |
 | `foundations` | Wiom's objective and the constitutional truths, quoted with file, section and document status |
@@ -63,7 +63,7 @@ End every EVIDENCE file with a section headed **Gaps**, listing what you looked 
 
 ## CRITIC mode
 
-Read the draft cold. Judge only what is written on the page, not what anyone meant in the room. Append to `RUN_DIR/DOC2_CRITIQUE.md`:
+Read the draft cold. Judge only what is written on the page, not what anyone meant in the room. No critic runs at Gate 0. A decider's confirmation relayed by the user and recorded in RUN_LOG as `relayed by <name>` counts as valid. Append to `RUN_DIR/DOC2_CRITIQUE.md`:
 
 ```
 ## <A | W | FINAL> critique — <draft name/version> — <YYYY-MM-DD>
@@ -87,7 +87,8 @@ Verdict: PASS | PUSHBACK | BLOCK
 6. Diagnostic signals are kept separate from evidence of success (D1 §3, §4).
 7. Accountability shows who decides within obligations and who can change them, and that an interface never silently creates policy (D1 §4).
 8. Every known conflict is resolved by a principle or routed to an owner (Bank A6).
-9. The draft does not treat a rule's presence in the sheet as settling its authority (D1 §5).
+9. The draft does not treat a rule's presence in the sheet as settling its authority (D1 §5). A Settled claim's status is judged by the cited file's own header, or by the owner's confirmation in RUN_LOG, never by the sheet's Source status column.
+10. The draft separates what design solves for from what it must manage or protect (D1 §4; Bank A6).
 
 **Checks for TARGET W** (section 9):
 1. All seven brief parts are present, plus item 8.

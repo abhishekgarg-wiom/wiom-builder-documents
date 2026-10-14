@@ -121,6 +121,41 @@ Still open: whether the CSP stance rows (CSP-01..06, "CSP viability as a floor")
 - Monthly-equivalent prices: PFD-11 against the PAYG anchor.
 - Terminology precedence (Operational Terminology against glossary.md): never ruled.
 
+**Expectations table, seed for A5.** Each cell gives the expectation, then the rows it comes from.
+
+| | Customer | CSP |
+|---|---|---|
+| Understand | Wiom's way of buying (CX-01, CX-02), by looking (CX-30) | The money question, before he asks (CSP-14); outcomes and causes, not the formula (CSP-17) |
+| Decide | One question per screen (CX-28); nothing new at payment (CX-32) | Structured choices (CSP-11); the system decides price and terms (CSP-07) |
+| Accomplish | First recharge as the adoption goal (CX-12); a way forward when not serviceable (CX-34) | The work, in the order of his day (CSP-02, CSP-13) |
+| Verify | Understanding checked before payment (CX-26) | Proof he can show the customer (CSP-16); only what the system actually did (CSP-15) |
+| When it goes wrong | Clarify and continue, never block (CX-27) | Stalls stated as plain fact (CSP-34); explanations, not appeals (CSP-35) |
+
+**Measurement chain, seed for A7:**
+1. Expectation
+2. Evidence of success: an observed outcome, never a diagnostic signal
+3. Diagnostic signals (taps, time on screen, drop-off): used to find failures, never as proof of success
+4. Guardrails: rights, refunds, calls, complaints
+5. Baseline: value, date and denominator, measured before shipping
+6. Benchmark: only with a baseline or a stated precedent
+
+**Decision rights, seed for A8.** Columns run design / journey owner / OS owner / founder.
+
+| Decision | Design | Journey owner | OS owner | Founder |
+|---|---|---|---|---|
+| Which barrier to work on | proposes with evidence | decides priority | consulted if a right is affected | escalation only |
+| Experience expectations | drafts | approves | confirms obligations | — |
+| Interface decision within obligations | decides | consulted | — | — |
+| Change to a rule, right or OS state | flags the gap | raises it | decides | aligns on class 1 |
+| Success measure and guardrails | drafts | approves and owns the result | sets the rights guardrails | — |
+| After-release review | runs the analysis | owns keep / change / roll back | consulted | — |
+
+**Routing already in the sheets:** CXB-C108 sends doctrine conflicts to Ashish, and OS conflicts to Satyam or Adit Goel. Propose this routing at S1b.
+
+**Known source problems:**
+- No file in either builder matches the sheet's L3.4 and L3.5 codes. Ask the user where they live (S4).
+- The Source status column in the Builder Rules tabs sometimes says Locked where the file header says DRAFT (for example, CXB-I178). Trust the header, or the owner's confirmation.
+
 **Proposed worked-example journey:** Welcome Internet to First Recharge. Workflow context: `recharge-to-isp-renewal` steps 01–02. Live violations the builders flag:
 - the M:SS countdown on the payment screen
 - the grace-period copy that opens with "अरे!" (CAF §3)

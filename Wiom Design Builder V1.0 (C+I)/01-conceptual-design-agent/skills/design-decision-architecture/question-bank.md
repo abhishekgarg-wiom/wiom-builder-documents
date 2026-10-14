@@ -7,7 +7,7 @@ This file is **the only place the questions live**. The skill reads it fresh on 
 ## Contents
 
 - How this file works
-- **S · Setup** (Gate 0): S1–S6
+- **S · Setup** (Gate 0): S1, S1b, S2–S6
 - **A · The architecture** (Gate A): A1–A9
 - **W · The worked example** (Gate W): W1–W8
 - **C · Close** (Gate F): C1–C4
@@ -44,7 +44,9 @@ Each question is one block. Its fields:
 | **Derived** | Reasoned from settled sources, and confirmed by the owner as the proposal |
 | **Open** | Needs an upstream decision. Name the owner |
 
-**Gates.** Gate 0, Gate A, Gate W and Gate F each need the decider's explicit confirmation (S1 names the decider), after a CRITIC pass.
+**Gates.** Gate 0 needs only the owner's confirmation; no critic runs at Gate 0. Gates A, W and F each need a CRITIC pass, then the decider's confirmation (S1 names the decider). If the decider is not in the conversation, the user may relay the confirmation. Record it as `relayed by <name>`, and the critic treats it as valid.
+
+**Pace.** Ask one question per turn, or one tight group of questions that share a table (S1 with S1b, for example). Never ask a whole bank section at once.
 
 ---
 
@@ -57,6 +59,19 @@ Each question is one block. Its fields:
 - **Good answer:** One named owner, any co-drafters, and the decider (by default Satyam, who commissioned it).
 - **Push back when:** The owner is "the team" or "both"; or the user is not the owner and has not checked with them.
 - **Doc section:** Status.
+
+### S1b — Owner roster (asked once, up front)
+- **Ask:** Before we start, who owns each of these? Leave any you don't know as "don't know"; I'll mark it OPEN.
+  - Wiom's objective and the constitution (the founder, by name)
+  - The Customer OS and the CSP OS
+  - Commercial policy
+  - Doctrines and the glossary: the Customer Adoption Doctrine, Recharge Belief, Payment Flows, the glossary lock
+  - Data and baselines
+  - Each customer lifecycle stage (discovery, onboarding, use, recharge, help, closure)
+- **Why:** Almost every OPEN item needs an owner. Asking once here saves asking again in A2, A6, A7 and A8, and stops the critic from flagging the same missing owner four times.
+- **Pre-load:** Routing already stated in the sheets, for example CXB-C108: doctrine conflicts go to Ashish; OS conflicts go to Satyam or Adit Goel. Propose those owners and ask the user to confirm them.
+- **Good answer:** A name for each owner, or "don't know", which becomes OPEN. Later questions reuse this roster.
+- **Doc section:** Accountability; Open items.
 
 ### S2 — Deadline, consumer, run folder
 - **Ask:** When is the draft due, and who or what consumes it? Where should the working files go?
@@ -75,12 +90,21 @@ Each question is one block. Its fields:
 ### S4 — Sources in scope
 - **Ask:** Do we use the Rules & Tradeoffs sheet as listed, plus the OS documents in the builders? Is there other evidence I should read: tickets, funnel data, research?
 - **Why:** The brief says to use the rule sheet as input. Evidence about real users comes from outside the sheet.
+- **Order:** ask S4 only after S1, S1b and S2 are answered, so the owner is known before any loading starts.
 - **Pre-load:**
-  - Export the sheet tabs (`references/sources.md` §4).
+  - Export all four sheet tabs, including Open Questions (`references/sources.md` §4).
   - Report the row count for each tab.
   - Pull the builders.
   - Launch the agent in EVIDENCE mode on "inventory": status counts, overlaps and conflicts.
-- **Good answer:** The confirmed list of sources, and any extra evidence with its location.
+- **Also ask:** Is each key doctrine actually locked? List each with the status its file header gives:
+  - Customer Adoption Doctrine
+  - Recharge Belief Doctrine
+  - Payment Flows Doctrine
+  - Unified Attention Framework v1.5
+  - CSP and Customer OS Principles
+  
+  Also ask where the L3.4 and L3.5 principle documents live. The sheet cites them, but no file in the builders matches.
+- **Good answer:** The confirmed list of sources, and any extra evidence with its location. Each key doctrine's real status, confirmed by its owner where the file header disagrees with the sheet.
 - **Push back when:** Counts differ from the last run and nobody knows why. Ask before you proceed.
 - **Doc section:** Status (Inputs).
 
@@ -102,7 +126,7 @@ Each question is one block. Its fields:
 - **Good answer:** The format or formats, and whether to post. Posting needs a separate yes at the time.
 - **Doc section:** none.
 
-**Gate 0:** S1–S6 are ANSWERED or OPEN. A missing owner (S1) or journey (S5) blocks the gate.
+**Gate 0:** S1–S6 and S1b are ANSWERED or OPEN, and the owner confirms. No critic runs at Gate 0. A missing owner (S1) or journey (S5) blocks the gate.
 
 ---
 
@@ -134,7 +158,7 @@ Each question is one block. Its fields:
 - **Good answer:**
   - The classes confirmed or edited, each with a change-owner.
   - Every Design Tradeoffs row assigned to a class, or marked OPEN.
-  - The Builder Rules defaulted by Layer and Category: Implementation → class 4; Process → class 5.
+  - The Builder Rules defaulted by Layer and Category: Implementation → class 4; Process → class 5. Other Conceptual rows default to class 3 (experience principle), unless the row cites a commercial or OS source. Those rows are proposed as class 1 or 2 for the owner to confirm.
 - **Push back when:** A class has no change-owner. A commercial policy is filed as a principle, which would make it unchangeable by accident.
 - **Doc section:** Rule hierarchy.
 
@@ -183,7 +207,7 @@ Each question is one block. Its fields:
 - **Pre-load:**
   - The six-level precedence from `references/sources.md` §5.
   - Re-run EVIDENCE mode on "conflicts" to refresh the list, including any new conflict noted in the sheets' Notes column.
-  - Ask about the conflicts one at a time. Use AskUserQuestion with options: resolve via principle Pn, route to an owner, or not a real conflict.
+  - Show **all** conflicts in one table, each with its proposed handling: resolve via a principle, route to the owner from S1b, or not a real conflict. Ask the user to accept the table. Then use AskUserQuestion only on the 2–4 conflicts they contest. Never ask one turn per conflict; there can be 15 or more.
 - **Good answer:**
   - The order confirmed.
   - Every conflict either resolved, with the principle that resolves it and the winning rule, or OPEN, with the decision owner and the decision it affects.
@@ -191,6 +215,9 @@ Each question is one block. Its fields:
   - A resolution changes a Locked doctrine without its owner.
   - "It depends", with no condition stated.
   - Rights are ranked below efficiency.
+- **Also ask (Document 1 §4):** Which outcomes does design *solve for*, and which must it only *manage or protect*? Examples of the second kind are rights, CSP viability as a floor, and operating efficiency.
+  - Propose a two-column split from the precedence order: levels 3–4 are solved for; levels 1, 2 and 5 are protected.
+  - Ask the owner to confirm the split.
 - **Doc section:** Trade-off principles.
 
 ### A7 — Measurement and benchmarks

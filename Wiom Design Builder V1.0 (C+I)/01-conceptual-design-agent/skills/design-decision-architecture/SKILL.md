@@ -51,7 +51,7 @@ It cannot talk to the user. You put its questions to them.
 ```mermaid
 flowchart TD
   U([User asks to draft, continue or finish Document 2]) --> R[Read all files in §2]
-  R --> S[S · Setup: S1–S6<br/>owner, decider, deadline, draft, sources, journey, format]
+  R --> S[S · Setup: S1, S1b, S2–S6<br/>owner, roster, deadline, draft, sources, journey, format]
   S --> G0{{Gate 0: owner and journey set}}
   G0 --> EV1[agent · EVIDENCE: inventory, classes,<br/>principle links, conflicts]
   EV1 --> A[A · Architecture: A1–A9, one section per turn<br/>propose → ask → record → write]
@@ -77,7 +77,7 @@ flowchart TD
 The quality of Document 2 depends on how you interview, so take care here.
 
 - **Propose, then ask.** People correct a concrete proposal faster and better than they fill a blank. Run each question's Pre-load first, then show the proposal with its sources and ask the user to confirm, change or reject it. Mark the proposal PROPOSED in RUN_LOG until they do.
-- **One section per turn.** Ask the questions of one bank section together, then stop and wait. Twenty questions at once get shallow answers.
+- **One question per turn**, or one tight group that shares a table (S1 + S1b, or the conflicts table in A6). Then stop and wait. Twenty questions at once get shallow answers. AskUserQuestion and open questions in chat cannot share one turn, so give each its own.
 - **Use AskUserQuestion when there are real options**, at most four, with your recommendation first and labelled "(Recommended)". Use it, for example, to choose the journey, to resolve a conflict ("resolve via P2 / route to owner / not a real conflict"), or to keep or merge a principle. Ask open questions in plain chat when the answer is the user's own knowledge: evidence, owners, purpose.
 - **Push back once, kindly, with the reason**, using the question's own *Push back when* test. For example: "That's a target with no baseline. The brief rules out invented benchmarks, so shall I mark it OPEN with the data owner?" If the user holds their position, record it under Stances in RUN_LOG and move on. It is their document.
 - **"I don't know" is a good answer.** Turn it into OPEN with the gap, the owner needed, and the decision it affects. Document 1 says open policies do not block the architecture.
@@ -91,16 +91,20 @@ The quality of Document 2 depends on how you interview, so take care here.
   - Shared doc: if a Claude Docs connector is available, create Document 2 there. Follow that connector's own instructions: skeleton first, then one section per update. If S3 named an existing draft, continue it instead of creating a new one.
   - Otherwise, write `DOCUMENT_2.md` in the run folder.
   - Either way, export `DOCUMENT_2.md` at Gate F.
-- **Label every claim** Settled, Derived or Open, and cite every Settled claim. If you cannot cite it, it is not Settled.
+- **Label every claim** Settled, Derived or Open, and cite every Settled claim. If you cannot cite it, it is not Settled. Judge status by the **cited file's own header**, or by the owner's confirmation at S4, never by the sheet's Source status column. That column records how an extractor read the file, and it sometimes says Locked where the file header says DRAFT.
 - **Write only confirmed content.** The 14 Oct seed in `references/sources.md` §5 can be proposed, but it is never written into the document until the owner confirms it.
 
 ## 6. The gates
 
-A gate passes only when **all** of these hold:
+**Gate 0** needs only the owner's confirmation of S1–S6 and S1b; no critic runs there. **Gates A, W and F** pass only when **all** of these hold:
 
 1. Every question in its section is ANSWERED, OPEN or N/A. Nothing is still PROPOSED.
 2. The agent in CRITIC mode, run in the foreground on the current version, returns PASS. A PUSHBACK can pass only if the owner has answered each item or recorded it as a Stance.
-3. The **decider named in S1** confirms in this conversation. If the user is not the decider, prepare a short summary for them to take to the decider, and wait. Never treat silence or a reaction emoji as confirmation.
+3. The **decider named in S1** confirms. Confirmation can come in one of two ways:
+   - The decider writes it directly in this conversation.
+   - The user relays it ("Satyam confirmed"). Record it as `relayed by <name>`.
+   
+   If neither has happened, prepare a short summary for the user to take to the decider, and wait. Never treat silence or a reaction emoji as confirmation.
 
 Record each gate in RUN_LOG with the critic verdict, who confirmed, and the date.
 
