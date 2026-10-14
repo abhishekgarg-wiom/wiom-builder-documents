@@ -8,7 +8,9 @@ A customer's internet problem, raised in the customer app's chat, by a helpline 
 becomes a service task for the connection's CSP; the CSP or a Technician works it, may swap the Netbox, and
 resolves it, or the case escalates (and passes to the platform only with a hand-off limit of 2 or less). This folder covers the inventory slugs
 `restore-flow`, `restore-escalation-ladder`, `netbox-swap`, `swap-self-attestation-escape` and the service part of
-`technician-job-execution`. Outage detection is out, except where it touches one customer's request (§8).
+`technician-job-execution`. Outage detection is out, except where it touches one customer's request (§8). Staff can
+also swap a customer's Netbox from Wiom Hub; that swap sits outside the service task and outside Netbox custody
+([step 6](steps/06-netbox-swap.md)).
 
 Three records hold one problem and nothing reconciles them: the **legacy service record** (legacy tickets service, mirrored
 in Kapture: what the customer and the Wiom CX team see), the **service task** (Support Resolution OS: the case, its
@@ -29,11 +31,11 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 
 | Actor | Interfaces | What they gain or lose |
 |---|---|---|
-| [Customer](01-actions.md#customer) | Customer app chat and rating screen; helpline call; IVR call with an IVR PIN; messages | Internet back; an apology quoting extra internet hours for the service failure, which no code in the snapshot applies; loses time when the case reaches nobody |
+| [Customer](01-actions.md#customer) | Customer app chat and rating screen; helpline call; IVR call with an IVR PIN; messages | Internet back; an apology quoting extra internet hours for the service failure, which no code in the snapshot applies (the only compensation route in the code read is staff's bulk outage-compensation plan, in plan days: [step 7](steps/07-reopen-and-after.md)); loses time when the case reaches nobody |
 | [CSP owner](01-actions.md#csp-owner) | CSP app (home feed card, restore drilldown, team sheet, Netbox swap screens, Help page); pushes; calls | No payout per task; its quality verdict, and so bonus eligibility, counts resolutions within turnaround time, long-open tasks and customer ratings |
 | [Admin](01-actions.md#admin) (manager, manager plus) | CSP app, as the owner | None of its own: acts for the owner |
 | [Technician](01-actions.md#technician) | Technician App (feed, restore drilldown, swap screens); pushes; calls | Nothing recorded; a celebration screen on Resolve |
-| [Wiom CX team](01-actions.md#wiom-cx-team) | Kapture; calls; Wiom Hub's customer detail tabs for network diagnostics and the customer's chat (which team uses them is UNKNOWN) | — |
+| [Wiom CX team](01-actions.md#wiom-cx-team) | Kapture; calls; Wiom Hub's customer detail page: network diagnostics, the customer's chat and the Netbox swap (which team uses them is UNKNOWN) | — |
 | [Platform executor](01-actions.md#platform-executor) (team UNKNOWN) | None; no case reaches it on the main path | — |
 
 ## 3. Systems and interfaces
@@ -49,6 +51,9 @@ flowchart LR
   HUB -- "chat messages, read only" --> MSG
   HUB -- "Netbox ping status" --> PING
   HUB -- "device data, speed test, Wi-Fi switches" --> RM
+  HUB -- "Netbox swap, typed identifiers" --> INV[Inventory system]
+  INV -- "change the Netbox" --> RM
+  INV -- "device swapped" --> LIN[Legacy installation service]
 
   CAPP -- "chat text, create, same issue" --> BK[Booking service]
   BK -- "classify chat text" --> CLS[Chat intent classifier]
@@ -77,7 +82,7 @@ flowchart LR
   SR -- "quality signal, breach signal" --> QO[Quality OS]
   SR -- "swap request, status, retry, self-attest" --> AC[Asset Custody OS]
   AC -- "swap committed or failed" --> SR
-  AC -- "replace the Netbox" --> RM[Remote router service]
+  AC -- "replace the Netbox" --> RM[Netbox remote service]
   AC -- "liveness check" --> CHK
   AC -- "swap committed" --> QO
   CLO -- "connection deactivated" --> SR
@@ -112,6 +117,7 @@ flowchart TD
   S2 -->|exiting CSP: no restore task| ORPH
   S2 --> S3[3 CSP works the task]
   S3 -.->|faulty Netbox, swap flag on| S6[6 Netbox swap]
+  S3 -.->|staff swap in Wiom Hub, no flag| HUBSW([Netbox changed; custody and task unchanged])
   S6 -->|committed| S4[4 Resolve and close]
   S6 -->|failed or rejected| S3
   S3 --> S4
@@ -139,7 +145,7 @@ flowchart TD
 | The Wiom CX team closed it in Kapture, but a Technician was still sent | [Wiom CX team](01-actions.md#wiom-cx-team) | Service task, Legacy service record | 4, 1 |
 | A problem raised that never reached any CSP, duplicate records or tasks, or many records in an area outage | [Wiom CX team](01-actions.md#wiom-cx-team) | Legacy service record, Chat session, Service task | 2, 1 |
 | The customer cannot reach whoever is coming, or numbers are exposed | [Customer](01-actions.md#customer) | IVR PIN, Restore task | 3, 1 |
-| A Netbox swap: "escalated to Wiom ops" with nobody holding it, stuck or not verified, committed but not working, self-attested, or the old Netbox's hand-back | [CSP owner](01-actions.md#csp-owner), [Technician](01-actions.md#technician) | Netbox swap, Swap check result, Swap mirror, Netbox custody | 6, 5 |
+| A Netbox swap: "escalated to Wiom ops" with nobody holding it, stuck or not verified, committed but not working, self-attested, the old Netbox's hand-back, or a swap done in Wiom Hub that custody and a later pickup never saw | [CSP owner](01-actions.md#csp-owner), [Technician](01-actions.md#technician), [Wiom CX team](01-actions.md#wiom-cx-team) | Netbox swap, Swap check result, Swap mirror, Netbox custody | 6, 5 |
 | A CSP's quality verdict, breach count, customer rating or bonus moved by service tasks, or a stalled task that counts against no one | [CSP owner](01-actions.md#csp-owner) | Service task | 4, 5, 7 |
 | The customer was promised extra hours that never came | [Customer](01-actions.md#customer) | Legacy service record | 7 |
 | A reopen refused, a fresh task instead of the old one, or a "still facing the issue" tap that changed nothing | [Customer](01-actions.md#customer) | Chat session, Legacy service record, Service task | 7, 1 |
@@ -178,7 +184,7 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 3. **The ladder rides on schedulers with on-off settings.** Every escalation timer sits on Support Resolution OS's
    task scheduler (on by code default) and the TAT breach timer on its callback scheduler (off by code default);
    with a scheduler's setting off, the code arms none of its timers. TAS's card marks run on TAS's own restore
-   scheduler. See [step 5](steps/05-escalation.md).
+   scheduler (on by code default), not on the TAS scheduler other task families' badges need. See [step 5](steps/05-escalation.md).
 4. **When it runs, the ladder takes work away and gives it to nobody.** First response never reaches Support
    Resolution OS, so tier 0 fires on any unresolved task; auto-reassignment cancels the CSP's card and names no
    one; the platform executor has no surface, and on the main path nothing reaches it: no sender produces the
@@ -193,12 +199,15 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
    that stays open costs the CSP nothing. A CSP's Resolve produces no rating link, so only Kapture-resolved records
    are rated; the customer backend takes a rating's account from the request, counts every post and credits the
    customer's current CSP (ISS-SERVICE-61). Customer compensation follows the legacy record: the customer backend
-   announces it, and no code in the snapshot applies it. See [step 4](steps/04-resolve-and-close.md), [step 5](steps/05-escalation.md),
-   [step 7](steps/07-reopen-and-after.md).
-8. **A swap is a resolution.** A committed swap resolves the task; it commits on a ping, on the CSP's
-   self-attestation, or automatically at the exhaust cap, and it moves custody of two Netboxes. The swap entry is a
-   remote flag, off by `code default`, and the checks behind every commit run on Asset Custody OS's callback
-   scheduler, also off by `code default`. See [step 6](steps/06-netbox-swap.md).
+   announces it, and no code in the snapshot applies the hours it quotes. The only route in the code read that gives a
+   customer compensation is staff's bulk outage-compensation plan: free plan days, tied to no legacy record or service task. See
+   [step 4](steps/04-resolve-and-close.md), [step 5](steps/05-escalation.md), [step 7](steps/07-reopen-and-after.md).
+8. **Two swaps; only the app swap is a resolution.** A committed app swap resolves the task; it commits on a ping,
+   on the CSP's self-attestation, or automatically at the exhaust cap, and it moves custody of two Netboxes. Its entry
+   is a remote flag, off by `code default`, and the checks behind every commit run on Asset Custody OS's callback
+   scheduler, also off by `code default`. Wiom Hub's swap needs only a staff permission, so on the main path it is the
+   only swap; it resolves nothing and never reaches Asset Custody OS, so custody and a later pickup keep the removed
+   Netbox (ISS-SERVICE-65). See [step 6](steps/06-netbox-swap.md).
 9. **Most routes take the caller's word.** Support Resolution OS, TAS, the CSP gateway's restore reads, the legacy
    system and the IVR service check little or no identity (ISS-SERVICE-02, ISS-SERVICE-08, ISS-SERVICE-09).
 10. **Information gaps.** The customer is never told who is coming, when, or that the CSP resolved; the CSP is never
@@ -219,9 +228,9 @@ inventory slug.
 |---|---|---|---|---|
 | Out | recharge-to-isp-renewal (folder; `renewal-recharge-habit`) | The chat's plan-expired gate sends a customer who raises a problem to recharge, with no record | Chat session | 1 |
 | In | recharge-to-isp-renewal (folder; `renewal-recharge-habit`) | Recharge-done and recharge-expired problems arrive as subtypes; a recharge-expired task tells the CSP app, not the Technician App, to visit anyway. The recharge message in the snapshot closes only pickup and cash-collection records; the older message that would close service records has no sender in the snapshot | Legacy service record (legacy tickets service) | 2, 4, 7 |
-| Out | `outage-flow` | Nothing today: no gate reads an outage, so each customer in an area outage raises a record; the network-outage and telemetry subtypes, which would go to the platform executor, have no sender | Service task (Support Resolution OS) | 1, 2 |
+| Out | `outage-flow` | Nothing from a service task: no gate reads an outage, so each customer in an area outage raises a record; the network-outage and telemetry subtypes, which would go to the platform executor, have no sender. Separately, staff can give listed customers a bulk outage-compensation plan (free plan days, defined in netbox-recovery's terminology), tied to no record or task | Service task (Support Resolution OS); plan (customer backend) | 1, 2, 7 |
 | Shared | `shifting-flow` (no folder) | The same intake, service task lifecycle and restore task states; shifting ends unresolvable instead of going to the platform | Service task; restore task (TAS) | 2, 5 |
-| Shared | `netbox-recovery` (folder) | A committed swap sends the old Netbox to hand-back; a deactivation start fails a live swap and starts a pickup; a connection deactivated makes open service tasks unresolvable; both use the legacy tickets service and Kapture | Netbox custody (Asset Custody OS); connection (Connection Lifecycle OS); legacy records | 4, 6 |
+| Shared | `netbox-recovery` (folder) | A committed app swap sends the old Netbox to hand-back; a deactivation start fails a live swap and starts a pickup; a Wiom Hub swap leaves custody, and so a later pickup, on the removed Netbox; a connection deactivated makes open service tasks unresolvable; both use the legacy tickets service and Kapture | Netbox custody (Asset Custody OS); inventory system's device records and swap audit; connection (Connection Lifecycle OS); legacy records | 4, 6 |
 | Shared | `task-delegation`, `threshold-attention-ladder`, `attention-ack` | Naming a member; urgent and overdue marks; unread counts | Restore task (TAS) | 3 |
 | Shared | `technician-work-delivery` | The Technician's feed and pushes for restore tasks | Restore task (TAS) | 3, 4 |
 | Out | `quality-compliance-ladder`, `bonus-qualification-window`, `earnings-cycle-payout` | The quality and breach signals create the rows resolution timeliness and long-open count (an open task only once breached); long-open runs on Quality OS's own 48-hour clock from classification; the customer rating feeds the rating metric, credited to the customer's current CSP; all part of the quality verdict that sets bonus eligibility | Resolution score row (Quality OS); CSP entitlement (Compensation OS) | 4, 5, 7 |
@@ -248,4 +257,4 @@ closure by the Wiom CX team.
 
 Step-level unknowns live in each step's §7: the ping route ([step 1](steps/01-problem-raised.md)); IVR PIN
 allocation and repointing ([step 3](steps/03-csp-works-task.md)); the connection check ([step 4](steps/04-resolve-and-close.md));
-the remote router service after a failed swap ([step 6](steps/06-netbox-swap.md)); compensation buckets ([step 7](steps/07-reopen-and-after.md)).
+the Netbox remote service after a failed swap ([step 6](steps/06-netbox-swap.md)); compensation buckets ([step 7](steps/07-reopen-and-after.md)).

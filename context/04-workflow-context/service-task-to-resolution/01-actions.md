@@ -162,8 +162,8 @@ flowchart LR
 ## Wiom CX team
 
 Interfaces: Kapture (a third-party tool for customer support, mirrored by the legacy tickets service), calls from
-customers, and two tabs of Wiom Hub's customer detail page, Network Diagnostics and Customer Chat (which team uses
-them is UNKNOWN in code). Wiom Hub has no service-task page. Kapture keeps the team's own past records; it shows
+customers, and Wiom Hub's customer detail page: its Network Diagnostics and Customer Chat tabs, and the Netbox swap
+on its Customer Info tab (which team uses them is UNKNOWN in code). Wiom Hub has no service-task page. Kapture keeps the team's own past records; it shows
 nothing of the service task.
 
 ```mermaid
@@ -175,6 +175,7 @@ flowchart LR
   RS --> END([Legacy record resolved])
   ND[Wiom Hub: run network diagnostics]
   CH[Wiom Hub: read the customer's chat]
+  SW[Wiom Hub: swap the Netbox] --> SWE([Netbox changed at the home, custody unchanged])
 ```
 
 | Interface: action | Offered when | Triggers | What the actor sees next | Where that differs from the truth | Step |
@@ -184,6 +185,7 @@ flowchart LR
 | Kapture: change the title | An open record | Through the newer record service: Service task: REDIRECTED → CLASSIFIED (a revival), an in-place class change when the deadline window is the same, or a new service task when none exists | The new title | A change to a different deadline window does nothing to the service task. Support Resolution OS refuses a title outside the title map, as at intake. The legacy tickets service alone sends no title change | 2 |
 | Kapture: resolve | An open record | Legacy service record: OPEN → RESOLVED; through the newer record service, Service task: ASSIGNED, ESCALATED → RESOLVED at the agent's closing time and the restore task completes | The record resolved; the customer gets a "resolved" message and a rating link | If the newer record service does not carry it, the CSP's restore task stays open (ISS-SERVICE-17 (High)) | 4 |
 | Wiom Hub: run network diagnostics | The customer detail page of a customer not archived | No state change in this workflow's records: shows the Netbox's latest device data, its ping status and the last speed test; a live speed test, when the last one is over 6 hours old and the Netbox pings, sends a remote speed test to the Netbox and reads the result again 2 minutes later; two switches, each behind its own permission, queue band steering or channel optimisation on the customer's Netbox | The readings, and "request queued" or "enabled" after a switch | Nothing ties a reading or a switch to a legacy record or a service task, and nothing tells the CSP or the customer. The page refuses channel optimisation unless the speed is below 70 Mbps and the optical power reading is between -25 and -7 dBm | 1, 3 |
+| Wiom Hub: swap the Netbox | The customer detail page of a customer not archived, for staff with the change-device permission. Needs no service task and no swap flag | No transition in this workflow's lifecycles. The inventory system asks the Netbox remote service to change the old Netbox for the new one (that service's code is outside the snapshot), marks the new Netbox installed and the old one idle in its own records, writes its swap audit and emits *device swapped*, which only the legacy installation service reads (it closes an open older pickup task for the old Netbox). Netbox custody, Netbox swap, the service task and the restore task do not move | "NAS swap completed successfully", or the inventory system's refusal (the same Netbox twice, an unknown Netbox, a new one in transit, two CSPs) | The page sends the two typed identifiers, not the customer's own Netbox, and the server checks neither Netbox's status, so a typo can act on another home's Netbox. Custody keeps the old Netbox DEPLOYED on the connection and the new one in the CSP's stock, so a later pickup names the removed Netbox (ISS-SERVICE-65 (Critical)). Nothing tells the CSP or the customer, and an open restore task stays open | 6 |
 | Wiom Hub: read the customer's chat | Always, on the customer detail page | No state change: pages through the customer's chat messages from the message orchestrator, with each message's buttons shown greyed | What the chat told the customer, including the problem flow's gate messages | Read-only: staff cannot answer the customer or press a button from it | 1, 7 |
 | Kapture: reopen | A resolved or closed record | Legacy service record: RESOLVED, CLOSED → OPEN; Service task: (new) → INTAKE | The record open, priority high | — | 7 |
 

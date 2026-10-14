@@ -108,6 +108,24 @@ under "Not this workflow" with reasons.
 - **Actions: button → handler → call:** a language toggle only (`:176`); no send or act control.
 - **Ends as:** action: Wiom Hub: read the customer's chat
 
+### Interface: Wiom Hub — Customer Detail, Customer Info tab, Change Device (Swap NAS) (row added by the author, fix pass 2, 2026-10-14, cross-folder lead)
+- **Reached from:** the "Change Device" button beside the NAS ID field of the customer detail page's Customer Info tab,
+  hidden for archived customers and behind permission `CUSTOMER_MODULE_CHANGE_DEVICE`
+  (`wiom-hub/src/containers/user-search/customer/customer-detail/CustomerInfo.tsx:936-958, 1082`;
+  `wiom-hub/src/constants/appPermissions.ts:42, 502`). Which team holds the permission is UNKNOWN in code.
+- **Shows, and what decides it:** a "Swap Nas" dialog with three typed fields, old ("faulty") Netbox identifier, the
+  same again, new Netbox identifier (`CustomerInfo.tsx:1137-1256`); then a "Swap Device" dialog asking for a fault
+  reason and the word "yes" (`:1257-1380`). Nothing is pre-filled from the customer's own Netbox.
+- **Actions: button → handler → call:** SWAP → `handleSwapClick` (fields filled, old identifier typed twice the same,
+  `:430-445`) → Confirm → `handleConfirmSwap` (`:454-491`) → `swapRouterDevice` (`wiom-hub/src/api/customer.ts:434-445`),
+  `POST {inventory}/api/v1/partners/{customerId}/devices/swap` with old and new identifiers, reason and the staff
+  email. Server side: `inventory-service/src/main/java/com/wiom/inventory/application/services/DeviceSwapService.java:38-89`.
+- **Messages:** "NAS swap completed successfully" on HTTP 200 (`:478`); the server's refusal or "Failed to swap NAS"
+  otherwise (`:484, 487`). The success message is true of the inventory system's records; Asset Custody OS is never
+  told (ISS-SERVICE-65).
+- **Failure and status screens; polling:** none; on success the page re-reads the customer.
+- **Ends as:** action: Wiom Hub: swap the Netbox
+
 ## Not this workflow
 
 - `EventTypeRegistry.tsx` (`wiom-hub/src/containers/csp/event-type-registry/EventTypeRegistry.tsx:1-1777`)

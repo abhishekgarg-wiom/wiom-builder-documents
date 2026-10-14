@@ -126,7 +126,12 @@ Business branches:
   Quality OS, Support Resolution OS, the message orchestrator.
 - **Other workflows:** recharge (closes open records; entitlement extension belongs with customer access, which no
   service-task code calls). Full list: core §8.
-- **Precedents.** The Netbox recovery folder's legacy pickup record has the same reopen-in-Kapture path. The customer backend's per-plan-cycle
+- **Precedents.** Staff's bulk outage-compensation plan (netbox-recovery terminology) is the one route in the code
+  read that gives a customer compensation: free plan days for an outage, through the same plan activation as a
+  recharge, tied to no legacy record or service task. It gives days, not the resolution bucket's hours, so the
+  apology's hours stay unapplied (ISS-SERVICE-23 (High)); a design that applies them could reuse that activation.
+  Which folder owns the route is an open owner question. The Netbox recovery folder's legacy pickup record has the
+  same reopen-in-Kapture path. The customer backend's per-plan-cycle
   count of service-type records is the only repeat-fault count in the code read.
 
 ## 6. Design hazards

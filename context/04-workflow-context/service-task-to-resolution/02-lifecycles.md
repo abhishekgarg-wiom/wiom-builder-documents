@@ -392,14 +392,16 @@ bridging a CSP's masked call, unless the CSP is in the test cohort.
 
 ### Netbox swap · Asset Custody OS
 
-The main lifecycle. One record per swap of a customer's Netbox during a service task, holding both Netboxes, the
-CSP, the service task, retries, the commit reason (verified, CSP override, automatic override) and the attestation.
-No other record holds the swap's history, and no interface in the inventory shows it once the swap screens close.
+The main lifecycle. One record per app swap of a customer's Netbox during a service task, holding both Netboxes,
+the CSP, the service task, retries, the commit reason (verified, CSP override, automatic override) and the
+attestation. On the CSP platform no other record holds an app swap's history, and no interface in the inventory
+shows it once the swap screens close. Wiom Hub's swap creates no record here: only the inventory system's swap
+audit holds it, and Netbox custody never moves (Wiom Hub: swap the Netbox; ISS-SERVICE-65 (Critical)).
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
 | REQUESTED | Accepted for a swap; written and replaced within one request | No | 6 |
-| PROVISIONAL | The remote service has moved the connection to the new Netbox; custody has not moved | No | 6 |
+| PROVISIONAL | The Netbox remote service has moved the connection to the new Netbox; custody has not moved | No | 6 |
 | COMMITTED | Custody moved; the service task resolves | Yes | 6 |
 | FAILED | Ended without a swap | Yes | 6 |
 
@@ -415,8 +417,8 @@ stateDiagram-v2
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → REQUESTED | Support Resolution OS's swap request, after Swap mirror: (new) → REQUESTED | Asset Custody OS | No other swap live on either Netbox or the task; the old Netbox DEPLOYED on this connection; the new one CUSTODIED or IDLE; all three on the same CSP. A refusal creates no record and sends no failure | — | 6 |
-| REQUESTED → PROVISIONAL | Same request: the remote router service confirms the swap | Asset Custody OS | — | Arms the first liveness check and the automatic override at the exhaust cap, on the callback scheduler; what happens under its `code default` (off): [step 6](steps/06-netbox-swap.md#3-rules-timers-and-money) | 6 |
-| REQUESTED → FAILED | Same request: the remote service refuses, or no answer | Asset Custody OS | — | Swap mirror: REQUESTED → FAILED | 6 |
+| REQUESTED → PROVISIONAL | Same request: the Netbox remote service confirms the swap | Asset Custody OS | — | Arms the first liveness check and the automatic override at the exhaust cap, on the callback scheduler; what happens under its `code default` (off): [step 6](steps/06-netbox-swap.md#3-rules-timers-and-money) | 6 |
+| REQUESTED → FAILED | Same request: the Netbox remote service refuses, or no answer | Asset Custody OS | — | Swap mirror: REQUESTED → FAILED | 6 |
 | PROVISIONAL → COMMITTED | A liveness check (a recurring timer, or CSP app: retry) answers yes | Asset Custody OS | The connection pinged; it checks the connection, not the new Netbox | Netbox custody: DEPLOYED → RETRIEVAL_PENDING (old); Netbox custody: CUSTODIED, IDLE → DEPLOYED (new); Swap mirror: REQUESTED → COMMITTED; Service task: ASSIGNED, ESCALATED → RESOLVED; Quality OS updates the connection's Netbox type | 6 |
 | PROVISIONAL → COMMITTED | CSP app or Technician App: self-attest | Asset Custody OS | At least three checks missed; the caller's CSP is stored, never compared (ISS-SERVICE-05 (Critical)) | As above, commit reason CSP override | 6 |
 | PROVISIONAL → COMMITTED | Automatic override timer | Asset Custody OS | Still PROVISIONAL at the exhaust cap; no check | As above, commit reason automatic override | 6 |
@@ -448,8 +450,9 @@ The last liveness check on a provisional swap. The CSP sees "not verified" on an
 
 ### Netbox custody · Asset Custody OS
 
-The same lifecycle as in the Netbox recovery folder. This workflow moves it only through a committed swap, and
-reacts to a deactivation start, which fails a swap first.
+The same lifecycle as in the Netbox recovery folder, its home. This workflow moves it only through a committed
+app swap, and reacts to a deactivation start, which fails a swap first. Wiom Hub's swap changes the Netbox at the
+home without moving this lifecycle, so after it custody names the wrong Netbox (ISS-SERVICE-65 (Critical)).
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
@@ -460,8 +463,8 @@ reacts to a deactivation start, which fails a swap first.
 | CUSTOMER_RECOVERY_PENDING | Still at a home after a deactivation started | No | 6 |
 | RETRIEVAL_PENDING | Going back to the warehouse (hand-back) | No | 6 |
 | RECOVERY_HOLD | A lost Netbox found late | No | reached in other workflows |
-| RETURNED | Back in the warehouse | Yes | reached in other workflows |
-| DAMAGED | Classed damaged on return | Yes | reached in other workflows |
+| RETURNED | Back in the warehouse; ends the custody episode | Yes | reached in other workflows |
+| DAMAGED | Classed damaged on return; only a warehouse return moves it on (netbox-recovery) | No | reached in other workflows |
 | LOST | Declared lost | No | reached in other workflows |
 | WRITTEN_OFF | Written off | No | reached in other workflows |
 | WIOM_INVENTORY | Parked with Wiom between custody episodes | No | reached in other workflows |

@@ -118,7 +118,7 @@ Business branches:
 |---|---|---|---|
 | Urgent buffer, Overdue Time Buffer | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, TAS | When the card turns urgent or overdue |
 | Nudges | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, TAS | Card reminders |
-| Restore scheduler | On (code default) | Deploy setting, TAS | Whether urgency timers fire at all |
+| Restore scheduler | On (code default); a different flag from TAS's per-task scheduler, off by code default, that other task families' badges need (terminology) | Deploy setting, TAS | Whether urgency timers fire at all |
 | IVR connection flag | Off (`code default`); the test cohort gets IVR PINs either way | Deploy setting, IVR service | Whether IVR PINs and masked calls work |
 | App IVR flag | On (`code default`), in both apps | Remote config | Whether the apps ask for an IVR PIN at all |
 | One-tap accept and resolve | Rule in the CSP app | App release | The easiest path is to resolve without a visit |
