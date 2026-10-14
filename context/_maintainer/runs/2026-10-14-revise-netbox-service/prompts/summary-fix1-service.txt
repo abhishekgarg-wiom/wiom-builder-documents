@@ -1,0 +1,5 @@
+- Critical (lead 1): the customer backend's rating route takes the sender account from the request body and forwards every rating to Quality OS even when the rating save failed, each with a new event id; the rating counts against the customer's current CSP and moves a bonus-eligibility metric. The folder shows no design hazard; the register has ISS-SERVICE-41 (Low).
+- Major (lead 2): with the deadline-breach scheduler off by code default, a task never resolved never reaches Quality OS; the folder says long-open works whatever the breach signal says.
+- Major (lead 3): nothing on the main path reaches the platform executor (no title maps to the system-anomaly class; takeover needs a hand-off limit of 2 or less; reclassification has no caller); the journey, steps 2 and 5 and the actions file show it as a live branch.
+- Major (lead 4): the legacy tickets service's compensation path has no caller; step 7 says it extends the plan for single-record cases.
+- 12 minor leads: see the leads file.
