@@ -12,7 +12,7 @@ Workflow step 6 of 7 · Status: DRAFT · As of: 2026-10-08
 | Verified | Asset Custody OS's liveness check | Netbox swap: PROVISIONAL → COMMITTED | service task resolved (step 4's tail) |
 | Self-attested | CSP or Technician | Netbox swap: PROVISIONAL → COMMITTED | as above |
 | Automatic override | Asset Custody OS, at the exhaust cap | Netbox swap: PROVISIONAL → COMMITTED | as above |
-| Remote swap failed or the connection ended | Asset Custody OS | Netbox swap: REQUESTED, PROVISIONAL → FAILED | back to step 3, though the apps say Wiom ops has it |
+| Remote swap failed or a deactivation started | Asset Custody OS | Netbox swap: REQUESTED, PROVISIONAL → FAILED | back to step 3, though the apps say Wiom ops has it |
 | Gate rejected or abandoned | Support Resolution OS, CSP | no swap record | back to step 3 |
 
 **Owners of the truth here.** Asset Custody OS owns the swap and both Netboxes' custody; Support Resolution OS owns

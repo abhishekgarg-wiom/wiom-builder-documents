@@ -74,7 +74,7 @@ Business branches:
 - **Change the member or take back** → Restore task: ASSIGNED_TECHNICIAN → ACCEPTED, and a new member if picked.
 - **Netbox is faulty** → [step 6](06-netbox-swap.md).
 - **No action until the first-response window** → [step 5](05-escalation.md).
-- **Kapture closure, a connection ending, or a reopen of the same record** → [step 4](04-resolve-and-close.md).
+- **Kapture closure, connection deactivated, or a reopen of the same record** → [step 4](04-resolve-and-close.md).
 
 ## 3. Rules, timers and money
 
@@ -85,9 +85,11 @@ Business branches:
   timer counts as if nothing happened. Both ends are built (TAS declares the event, Support Resolution OS subscribes,
   stamps it and skips tier 0 on it); only TAS's outbox listener for it is missing.
 - **Urgency.** TAS marks URGENT at the deadline less the urgent buffer and OVERDUE at the deadline plus the Overdue
-  Time Buffer (code defaults 1 hour and 0), and never marks normal again. Nudges at 30 minutes (pending) and 15
-  minutes (working) (code defaults) change only the card line. All run on TAS's restore scheduler (on by code
-  default).
+  Time Buffer: 1 hour and 0 (`code default`), so a task turns overdue at the deadline itself. TAS reads both values
+  as durations with no unit: a bare number an environment sets is milliseconds, not hours. A task that returns to
+  work after the deadline turns overdue at once, whatever the buffer. Once marked, a restore task keeps its mark:
+  TAS has no path back to Restore urgency: NORMAL in the code read. Nudges at 30 minutes (pending) and 15 minutes
+  (working) (code defaults) change only the card line. All run on TAS's restore scheduler (on by code default).
 - **Not live in the apps.** Start work, diagnose, escalate and the customer check exist in TAS but no live app
   sends them. Diagnose is allowed only from IN_PROGRESS (which no live app reaches) and takes a Netbox and one of
   four Netbox fault codes (malfunction, power failure, physical damage, firmware); TAS stores them and emits an event

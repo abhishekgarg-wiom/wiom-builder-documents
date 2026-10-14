@@ -1,8 +1,8 @@
 # Service Task to Resolution · Issues register
 
-**Status:** DRAFT · **As of:** 2026-10-08. Every known defect, for the implementation stage. Ids are kept for life and never reused. Critical entries are the source of the workflow steps' design hazards (§6 of each step file); no other defect appears in the folder. Code references for each entry are in `sources.md` under "issues-register.md".
+**Status:** DRAFT · **As of:** 2026-10-08 (headings brought to the 2026-10-14 format). Every known defect, for the implementation stage. Ids are kept for life and never reused. Critical entries are the source of the workflow steps' design hazards (§6 of each step file); elsewhere a main file may cite any entry by id with its severity, "ISS-SERVICE-12 (High)", but never a withdrawn one. Code references for each entry are in `sources.md` under "issues-register.md".
 
-Fields: severity · status · home workflow step. Severity: Critical (trust or permission gap, money paid wrongly or twice, corrupted record), High (flow breaks, stalls or misleads), Medium (real defect, narrow reach or a workaround), Low (minor gap). Status: confirmed (read in code), suspected (the code read shows the cause, but code outside the snapshot or data may settle it otherwise), withdrawn (kept for its id only).
+Heading: `### ISS-SERVICE-NN · <title> · <Severity> · <status> · step <NN-slug>`; a withdrawn entry ends `· withdrawn (<who> <date>: <reason>)` in place of the status. Severity: Critical (trust or permission gap, money paid wrongly or twice, corrupted record), High (flow breaks, stalls or misleads), Medium (real defect, narrow reach or a workaround), Low (minor gap). Status: `confirmed` (both sides read in code), `suspected` (one side read, or reasoned; code outside the snapshot may settle it), `needs data` (only a count or frequency settles its reach; never a value an environment sets: `TEMPLATE.md` rule (4)), `withdrawn` (kept for its id only).
 
 ## Critical
 
@@ -55,14 +55,14 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Risk to a solution:** Must not rely on naming a Technician to limit who acts, or on the path CSP id for reads.
 
 ### ISS-SERVICE-09 · Legacy-side routes on the customer path take no identity · Critical · confirmed · step 01-problem-raised
-- **Symptom:** The legacy tickets service's resolve route, the Kapture webhook and status route, the open-ticket fetch and the IVR PIN trigger accept any caller. The booking service's reopen route reopens any ticket identifier for any account. The IVR service has no authentication on any route, including IVR PIN allocation and resolution.
-- **Cause:** No authentication attribute on those controller actions; the booking reopen never compares the ticket with the account; the IVR service has no security layer, only an open cross-origin filter.
+- **Symptom:** The legacy tickets service's resolve route, the Kapture webhook and status route, the open-record fetch and the IVR PIN trigger accept any caller. The booking service's reopen route reopens any legacy record identifier for any account. The IVR service has no authentication on any route, including IVR PIN allocation and resolution.
+- **Cause:** No authentication attribute on those controller actions; the booking reopen never compares the legacy record with the account; the IVR service has no security layer, only an open cross-origin filter.
 - **Effect:** A caller can resolve or reopen a customer's legacy record (a reopen opens a new service task for the CSP), read customers' open records, or connect calls through IVR PINs.
 - **Risk to a solution:** Must not add actions to these routes without an identity check, or treat a legacy status change as the customer's act.
 
 ### ISS-SERVICE-10 · The customer's raw phone number reaches the CSP app and the Technician App as a "masked" field · Critical · confirmed · step 03-csp-works-task
 - **Symptom:** The drilldown's masked-phone field carries the customer's real number; the app masks it only on screen. When the IVR flag is off or no IVR PIN exists, the call button dials the real number.
-- **Cause:** The CSP gateway fills the masked field with the raw mobile number ("app masks on render"); both apps fall back to the direct number. The customer app's open-ticket card gives the customer the CSP Admin's or owner's real number.
+- **Cause:** The CSP gateway fills the masked field with the raw mobile number ("app masks on render"); both apps fall back to the direct number. The customer app's open-record card gives the customer the CSP Admin's or owner's real number.
 - **Effect:** Masked calling hides no number from a CSP that reads the response; customers and CSPs can contact each other outside the platform.
 - **Risk to a solution:** Must not assume masked calling protects either party's number today.
 
@@ -86,8 +86,8 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Effect:** After an Asset Custody OS refusal (no swap record) the apps show Resolve again and the server accepts it; any caller that skips the app can resolve mid-swap.
 - **Risk to a solution:** Must not rely on the server to keep Resolve and a swap from both resolving the task.
 
-### ISS-SERVICE-11 · Prod config turns off the escalation and verification timers · High · needs prod data · step 05-escalation · Withdrawn (owner 2026-10-14: production configuration is out of scope)
-- **Status:** withdrawn: its cause lay outside the code. What the code does is in step 05: every escalation, hand-off, verification and swap-timeout timer rides Support Resolution OS's task scheduler (on by code default), and the TAT breach timer its callback scheduler (off by code default).
+### ISS-SERVICE-11 · The escalation and verification timers may not run · High · step 05-escalation · withdrawn (owner 2026-10-14: what an environment sets is out of scope)
+- **Why withdrawn:** its cause lay outside the code: whether the timers' scheduler runs is set by an environment. What the code does is in step 05: every escalation, hand-off, verification and swap-timeout timer rides Support Resolution OS's task scheduler (on by code default), and the TAT breach timer its callback scheduler (off by code default).
 
 ### ISS-SERVICE-12 · Auto-reassignment names no new executor and orphans the case · High · confirmed · step 05-escalation
 - **Symptom:** After a first-response miss, the CSP's restore task is cancelled, no other CSP gets one, and the service task goes back to ASSIGNED with no open assignment.
@@ -109,21 +109,21 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 
 ### ISS-SERVICE-15 · The customer verification path is dead · High · confirmed · step 04-resolve-and-close
 - **Symptom:** No service task ever waits for the customer to confirm; a restore task that asks for customer verification sticks in AWAITING_VERIFICATION.
-- **Cause:** Nothing in the code read calls Support Resolution OS's task-resolution route (which sets PENDING_VERIFICATION) or its verification-response route. TAS calls two routes that do not exist (customer verification and complaint resolution under the complaint path) and swallows the error. Customer denial, its escalation and tier 2 are therefore unreachable. The path behind it is not a working loop: the telemetry step is a stub that always records inconclusive, the customer prompt is a log line, the customer-verification timeout resolves the task as customer unverified, and both timers ride the task scheduler that also runs tier 0.
+- **Cause:** Nothing in the code read calls Support Resolution OS's task-resolution route (which sets PENDING_VERIFICATION) or its verification-response route. TAS calls two routes that do not exist (customer verification and resolution submission, under Support Resolution OS's service-task path) and swallows the error. Customer denial, its escalation and tier 2 are therefore unreachable. The path behind it is not a working loop: the telemetry step is a stub that always records inconclusive, the customer prompt is a log line, the customer-verification timeout resolves the task as customer unverified, and both timers ride the task scheduler that also runs tier 0.
 - **Effect:** The customer is never asked whether the internet works; a restore task sent down the customer path leaves AWAITING_VERIFICATION only on an outside event.
 - **Risk to a solution:** A design that adds customer confirmation must build the caller and the route, not assume either exists.
 
 ### ISS-SERVICE-16 · Nothing tells the legacy record or the customer when the CSP resolves · High · suspected · step 04-resolve-and-close
 - **Symptom:** After the CSP resolves, the legacy service record stays OPEN; the customer gets no "resolved" message and no rating prompt from that event.
 - **Cause:** Support Resolution OS calls only Connection Lifecycle OS and Asset Custody OS; nothing in the code read sends a resolution to the legacy tickets service. Its resolve route has no caller in the code read. The "resolved" message and the rating link come from the legacy tickets service's own resolve paths (Kapture). The newer record service, which may carry this, is not in the snapshot.
-- **Effect:** The customer side and the CSP side can disagree for good: the CSP's card is complete while the customer's record is open, and the open-ticket check keeps showing it.
+- **Effect:** The customer side and the CSP side can disagree for good: the CSP's card is complete while the customer's record is open, and the open-record gate keeps showing it.
 - **Risk to a solution:** Must not assume the customer hears about a CSP resolution.
 
 ### ISS-SERVICE-17 · A Kapture closure reaches Support Resolution OS only through a service not in the snapshot · High · suspected · step 04-resolve-and-close
 - **Symptom:** When the Wiom CX team resolves in Kapture, the legacy record turns RESOLVED but the CSP's restore task may stay open.
 - **Cause:** The legacy tickets service's Kapture webhook marks the record RESOLVED and does not call Support Resolution OS. The closure and title-change routes in Support Resolution OS name the newer record service as their sender; its code is not in the snapshot. A code comment measures about 5,500 such closures a month that never reached Support Resolution OS before that sync.
 - **Effect:** CSPs and Technicians can be sent to faults already closed.
-- **Risk to a solution:** Must establish which ticket service is live before relying on closure sync.
+- **Risk to a solution:** Must establish which record service is live before relying on closure sync.
 
 ### ISS-SERVICE-18 · The CSP app and the Technician App show a cancelled restore task as resolved · High · confirmed · step 05-escalation
 - **Symptom:** After a platform takeover, reassignment, reclassification or unresolvable close, the drilldown banner reads "Issue resolved / Connection is back online". Any unknown state shows "Verification in progress".
@@ -168,7 +168,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Risk to a solution:** Must not read self-attest or override shares as Technician behaviour without this.
 
 ### ISS-SERVICE-48 · The Technician's Resolve shows a money promise no code keeps · High · confirmed · step 04-resolve-and-close
-- **Symptom:** On every Resolve tap, whatever the server answers, the Technician App shows a hard-coded screen: the lottery is paused, a fixed monthly amount will be credited "on 1st June and 1st July", and "You'll get ₹20 for every task completed within the defined time".
+- **Symptom:** On every Resolve tap, whatever the server answers, the Technician App shows a hard-coded screen: "The lottery has been paused for now.", a fixed monthly amount will be credited "on 1st June and 1st July", and "You'll get ₹20 for every task completed within the defined time".
 - **Cause:** The screen opens on tap, before the request returns; nothing in the platform code read computes a per-task Technician credit, and the gateway's Technician wallet credit route has no caller. The dates have passed.
 - **Effect:** Technicians are told each Resolve earns ₹20, which rewards fast Resolve taps (ISS-SERVICE-01) whether or not anything is paid.
 - **Risk to a solution:** Must establish whether any payment exists before designing Technician incentives.
@@ -229,7 +229,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Effect:** Old or non-CSP records can come back as restore tasks; channel reports are wrong.
 - **Risk to a solution:** Account for it when counting reopens.
 
-### ISS-SERVICE-30 · The open-ticket gate misses open records · Medium · confirmed · step 01-problem-raised
+### ISS-SERVICE-30 · The open-record gate misses open records · Medium · confirmed · step 01-problem-raised
 - **Symptom:** A customer with an open record can create a second one in chat.
 - **Cause:** The legacy fetch returns only the newest qualifying record (a newer resolved one hides an older open one), and the gate matches only two subtypes or titles, so open records from IVR or the Wiom CX team with other titles pass. The legacy create route has no one-open-record check.
 - **Effect:** Duplicate records; call-centre intake skips Support Resolution OS's de-duplication, so duplicate service tasks follow.
@@ -238,7 +238,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 ### ISS-SERVICE-31 · The single-Netbox ping in chat depends on an endpoint not in any snapshot · Medium · suspected · step 01-problem-raised
 - **Symptom:** The booking service's ping gate calls a device-data route that no snapshot repo defines; on any error the customer is asked whether the Netbox is on.
 - **Cause:** The router outage detection snapshot exposes no such route; the deployed branch may differ.
-- **Effect:** If no deployed service serves the route, every chat complaint takes the "Netbox off" path first.
+- **Effect:** If no deployed service serves the route, every chat problem report takes the "Netbox off" path first.
 - **Risk to a solution:** Confirm which service serves the route before designing on the ping gate.
 
 ### ISS-SERVICE-32 · The CSP app's restore code is half wired · Medium · confirmed · step 03-csp-works-task

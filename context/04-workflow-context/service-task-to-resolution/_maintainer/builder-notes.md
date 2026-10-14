@@ -3,7 +3,7 @@
 As of 2026-10-08. Detail that changes no design, for the implementation stage. Code references are in `sources.md`.
 
 ## Step 1 · Problem raised
-- The customer app has no complaint screen: every step is a server-driven chat message with buttons; message text and buttons live in the message orchestrator's workflow table, not in code.
+- The customer app has no problem-report screen: every step is a server-driven chat message with buttons; message text and buttons live in the message orchestrator's workflow table, not in code.
 - The ping recheck's response body (`pingResult`, `ssid`, `isRechargeActive`) is discarded by the app; ssid and recharge flag are always null on success.
 - Unused booking-service objects: `ComplaintGateRequest`, `ComplaintOpenTicketResponse`, `ComplaintResolvedTicketResponse`; commented-out pin enrichment in the open-record gate.
 - Three clocks for "recently resolved": legacy fetch (resolution time, 2 days local), booking (modified time, 48 hours), reopen (resolution time, 48 hours).
@@ -33,6 +33,7 @@ As of 2026-10-08. Detail that changes no design, for the implementation stage. C
 - The Unified Attention Framework (UAF) has no restore event types; restore cards count only in two generic banners (overdue tasks, unseen updates).
 - TAS's allowed-actions list is display only; the server enforces only the state map. Guards 06 and 07 are defined and never called. Escalate and diagnose skip the state map.
 - Null-role tokens make TAS throw on Resolve (`fromJwtRole(null).name()`).
+- Urgency buffers (sweep 2026-10-14): TAS's base config binds `urgent-buffer-hours: ${URGENT_BUFFER_HOURS}` and `overdue-grace-hours: ${OVERDUE_GRACE_HOURS}` with no fallback, so the `code default` is the field literal, `Duration.ofHours(1)` and `Duration.ZERO`. Both fields are `Duration` with no `@DurationUnit`: a bare number in either variable is read as milliseconds (2 is 2 ms), whatever the "hours" in the name; a unit-bearing value (`PT2H`, `2h`) is read as given. The reason codes the urgent mark writes are named for one hour (`PENDING_ACCEPTANCE_PRE_DEADLINE_1HR`, `WORKING_PRE_DEADLINE_1HR`) whatever the buffer.
 
 ## Step 4 · Resolve and close
 - `customer_verification_result` database check allows four values while the enum has six.
@@ -41,6 +42,7 @@ As of 2026-10-08. Detail that changes no design, for the implementation stage. C
 - High-priority internet-down records get Kapture auto-closed after a ping check (2 hours, then 24 hours); only Kapture status changes.
 - The call-centre queue auto-closes at 2 hours for some dispositions (Kapture completed and legacy CLOSED).
 - Quality OS's `tat_window_hours` is informational (24 for installation defect, else 4).
+- The customer-rating pass mark (sweep 2026-10-14): the base config binds `ce-rating-threshold: ${CE_RATING_THRESHOLD}` with no fallback; the `code default` is the field literal 4.3.
 
 ## Step 5 · Escalation
 - Escalation idempotency keys are per tier; hand-off keys per tier.
