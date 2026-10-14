@@ -9,8 +9,7 @@ As of 2026-10-08. Detail that changes no design, for the implementation stage. C
 - Three clocks for "recently resolved": legacy fetch (resolution time, 2 days local), booking (modified time, 48 hours), reopen (resolution time, 48 hours).
 - The open-record gate's turnaround time is created + 4 hours for any type; the 24-hour others value is unreachable there.
 - Session record key comment says mobile; it is the account. Effective life 60 minutes; comments say 15.
-- Test environment forces the ping gate to pass.
-- The chat intent model default is a third-party Llama model, overridden by a secret; "engineer nahi aaya" and "call karo" go to the help intent.
+- The chat intent model's code default is a third-party Llama model; "engineer nahi aaya" and "call karo" go to the help intent.
 - Router outage detection sends WhatsApp outage and resolution notices (templates 8006904, 8006905) to customers; thresholds: 10 devices for small portfolios, 10% for large.
 - Kapture webhook create skips sub-status ROC, CO, RS; moves archived customers and some inactive-plan cases to the TECH queue; rewrites some CSP-queue titles to a CX return queue.
 - The legacy create route requires mobile and customer name for the CSP task payload; it throws otherwise.
@@ -20,7 +19,7 @@ As of 2026-10-08. Detail that changes no design, for the implementation stage. C
 - Cash-collection and pickup records assigned to the CSP queue are also sent to intake; they redirect.
 - `INCOMPLETE_INSTALLATION` / "Improper installation" is not in the title map; installation defects need a problem type sent explicitly.
 - The live-task-per-record guard returns an existing live service task for the same legacy record (2026-09-14 fix comments).
-- Shifting intake uses its own de-duplication window (24 hours, prod config) and 96-hour calendar deadlines.
+- Shifting intake uses its own de-duplication window and deadlines (no code defaults).
 - The health-window evaluation and still-open-at-cycle-end snapshots are triggered by an external caller of an internal route; they feed Quality OS's long-open metric.
 - TAS's exit list is per instance and lost on restart.
 
@@ -54,7 +53,6 @@ As of 2026-10-08. Detail that changes no design, for the implementation stage. C
 - `SWAP_PROVISIONAL` has no subscriber. `P_VL_PING_LOOKBACK` is bound but unused.
 - The app's swap flow: reason sheet (hardware, software, connectivity), new Netbox by scan, stock list or manual entry with a photo, countdown from the first-check delay, polling every 5 seconds; a confirm failure goes to a failed screen with no retry.
 - The app does not chain Resolve after a swap; the backend resolves on commit.
-- The test environment has the callback scheduler off, so no liveness polling or automatic override there.
 
 ## Step 7 · Reopen and after close
 - The legacy reopen controller returns success with null data on failure; booking treats null as failure.
@@ -81,6 +79,6 @@ As of 2026-10-08. Detail that changes no design, for the implementation stage. C
 - The CSP app's restore timeline gets no row on completion (except a Wiom CX closure) or cancellation.
 - The connection-details "Not available yet — refreshing" line never refreshes.
 - Technician labels from several files merge into one map; duplicate keys depend on asset listing order.
-- The swap countdown uses Support Resolution OS's first-check setting; Asset Custody OS uses its own; both 10 minutes today.
+- The swap countdown uses Support Resolution OS's first-check setting (code default 10 minutes); Asset Custody OS uses its own (no code default).
 - Swap polling ignores network errors and continues indefinitely while the swap reads requested or provisional.
 - Swap resume hydration runs once at launch and only adds sessions; a not-verified session is never cleared.

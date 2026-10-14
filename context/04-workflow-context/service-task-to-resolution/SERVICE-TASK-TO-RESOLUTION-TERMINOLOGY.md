@@ -26,7 +26,8 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | task scheduler | Support Resolution OS's scheduler for escalation, hand-off, verification and swap-timeout timers | `AWS_SCHEDULER_ENABLED` |
 | callback scheduler | Support Resolution OS's and Asset Custody OS's second scheduler: the TAT breach timer and the swap timers | `CALLBACK_SCHEDULER_ENABLED` |
 | shadow mode | While on, an unknown title becomes the request class instead of being refused | `DIRECT_RESOLUTION_REGISTRY_SHADOW_MODE` |
-| urgent buffer, overdue margin | Hours before and after the deadline at which TAS marks a restore task urgent or overdue. Never "grace": not the grace period or the access cut-off delay | `URGENT_BUFFER_HOURS`, `OVERDUE_GRACE_HOURS` |
+| urgent buffer | Hours before the deadline at which TAS marks a restore task urgent | `URGENT_BUFFER_HOURS` |
+| Overdue Time Buffer | Defined in Operational Terminology §4 (v0.7): the time past the deadline before TAS marks a restore task overdue. Never "grace" | `OVERDUE_GRACE_HOURS` |
 | nudges | TAS's 30-minute (still pending) and 15-minute (working) reminders on the card | `PENDING_ACCEPTANCE_NUDGE_30MIN`, `WORKING_NUDGE_15MIN` |
 | deadline warning push | A push to the CSP 30 minutes before the deadline | `restore_sla_warning` |
 | liveness check | Asset Custody OS's check that the connection pinged after a swap (it checks the connection, not the new Netbox) | `VL` (validation layer); `SWAP_VL_FIRST_CHECK_DELAY`, `SWAP_VL_PING_CADENCE`, `SWAP_VL_PING_LOOKBACK` (unused) |
@@ -119,7 +120,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | "technician card" | Carries the CSP Admin's or owner's number, not a Technician's | contact card |
 | `candidate` in TAS's identifiers | TAS's record of one task | restore task |
 | `CVS`; "connection validation service", the code's name for it: its repository name (in System Terminology §3 and `_maintainer/sources.md`), its address `CVS_SERVICE_URL` and its comments | The Connection Verification Service (System Terminology §3, v0.7) | Connection Verification Service, in full |
-| "grace" in `OVERDUE_GRACE_HOURS` | Hours past the deadline before TAS marks a restore task overdue; not the grace period or the access cut-off delay | overdue margin |
+| "grace" in `OVERDUE_GRACE_HOURS` | Hours past the deadline before TAS marks a restore task overdue; not the grace period or the access cut-off delay | Overdue Time Buffer |
 
 ## 5. Proposed terms
 

@@ -58,14 +58,14 @@ stateDiagram-v2
 |---|---|---|---|---|---|
 | (new) → INTAKE | The legacy tickets service's new-record or reopen notice (a record assigned to the CSP queue), or the newer record service's title change when no service task exists for the record | Support Resolution OS | The customer's latest connection in any state names a CSP (Connection Lifecycle OS). Skipped and the earlier task returned when: a task not yet RESOLVED, CLOSED or UNRESOLVABLE (REDIRECTED counts as live) exists for the same record, so a reopen of a redirected record creates nothing; or, for field intake only, a live task for the same connection, class and subtype opened inside the de-duplication window. A resolved or closed task for the same connection, class and subtype inside the reopen window makes this one a reopen, linked to the earlier task | — | 2, 7 |
 | INTAKE → CLASSIFIED | Same request | Support Resolution OS | The title (or the problem type sent) maps to a service-issue, installation-defect or system-anomaly class | Sets the deadline from intake (see Measures and clocks) | 2 |
-| INTAKE → REDIRECTED | Same request | Support Resolution OS | The title maps to the request class: plan change, name update, "other", or any unknown title while shadow mode is on (prod config) | No executor, no restore task; nobody is told | 2 |
+| INTAKE → REDIRECTED | Same request | Support Resolution OS | The title maps to the request class: plan change, name update, "other", or any unknown title while shadow mode is on (a setting with no code default; with it off, intake refuses an unknown title) | No executor, no restore task; nobody is told | 2 |
 | REDIRECTED → CLASSIFIED | The newer record service's title change | Support Resolution OS | The new title maps to a problem; the deadline still counts from the first intake | Then CLASSIFIED → ASSIGNED as below | 2 |
 | CLASSIFIED → ASSIGNED | Same request | Support Resolution OS | Service issue and installation defect go to the connection's CSP; system anomaly goes to the platform executor | Assignment: (new) → OPEN; for a CSP, Restore task: (new) → PENDING_ACCEPTANCE; arms the first-response timer, the deadline timer and (for seven class and subtype pairs, CSP only) the TAT breach timer | 2 |
-| ASSIGNED → ESCALATED | First-response timer, at intake plus the first-response window | Support Resolution OS | Still ASSIGNED and no first response stamped (the stamp never arrives from TAS). Needs the task scheduler, off in prod config | Tier 0; Assignment: OPEN → REASSIGNED; Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED with no replacement; arms the hand-off timer | 5 |
+| ASSIGNED → ESCALATED | First-response timer, at intake plus the first-response window | Support Resolution OS | Still ASSIGNED and no first response stamped (the stamp never arrives from TAS). Needs the task scheduler (on by code default) | Tier 0; Assignment: OPEN → REASSIGNED; Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED with no replacement; arms the hand-off timer | 5 |
 | ASSIGNED → ESCALATED | Deadline timer, at the deadline | Support Resolution OS | Escalation count below the maximum (code default 3); task scheduler as above | Tier 1; TAS bumps the restore task's unread count, or moves Restore task: AWAITING_VERIFICATION → IN_PROGRESS; arms the hand-off timer | 5 |
 | ESCALATED → ESCALATED | Deadline timer, at the deadline | Support Resolution OS | As above, while still escalated from tier 0 | Tier 1, as above | 5 |
 | ESCALATED → ASSIGNED | Hand-off timer, at escalation plus the hand-off window | Support Resolution OS | Below the hand-off limit (code default 3): the same executor, with no open assignment left | Assignment: REASSIGNED → REASSIGNED (count up); TAS gets another reassignment with no executor | 5 |
-| ESCALATED → ASSIGNED | Hand-off timer | Support Resolution OS | At the hand-off limit: the executor becomes the platform (the zone as placeholder). Each tier's hand-off fires once and only tiers 0 and 1 are armed, so with the code-default limit (3) the count reaches 3 only on the last hand-off, which takes the row above; takeover needs a live limit of 2 or less | Platform takeover: Assignment: (new) → OPEN for the platform; Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED (if one is still live); TAS creates nothing for the platform | 5 |
+| ESCALATED → ASSIGNED | Hand-off timer | Support Resolution OS | At the hand-off limit: the executor becomes the platform (the zone as placeholder). Each tier's hand-off fires once and only tiers 0 and 1 are armed, so with the code-default limit (3) the count reaches 3 only on the last hand-off, which takes the row above; takeover needs a limit set to 2 or less | Platform takeover: Assignment: (new) → OPEN for the platform; Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED (if one is still live); TAS creates nothing for the platform | 5 |
 | ASSIGNED, ESCALATED → RESOLVED | The system check, from TAS's Resolve | Support Resolution OS | Not already RESOLVED, CLOSED, UNRESOLVABLE or REDIRECTED. Runs the connection check only for the no-internet subtypes; any result resolves (ISS-SERVICE-01) | Turnaround flag from resolution time against the deadline; Restore task: AWAITING_VERIFICATION → COMPLETED with the check result; Assignment stays OPEN; the quality signal goes out | 4 |
 | ASSIGNED, ESCALATED → RESOLVED | TAS's restore task completed | Support Resolution OS | Not already terminal (it usually is, from the system check) | Assignment: OPEN → RESOLVED; quality signal | 4 |
 | ASSIGNED, ESCALATED → RESOLVED | TAS's direct close of a television-camera, adapter or recharge-expired task | Support Resolution OS | One of those three subtypes; not already terminal | Assignment: OPEN → RESOLVED; quality signal, which Quality OS excludes from scoring | 4 |
@@ -74,7 +74,7 @@ stateDiagram-v2
 | CLOSED, UNRESOLVABLE → RESOLVED | Asset Custody OS's swap committed, late | Support Resolution OS | No status guard (ISS-SERVICE-04) | A second resolved event and quality signal; the record stays RESOLVED | 6 |
 | RESOLVED → CLOSED | Delivery of the quality signal | Support Resolution OS | First delivery only | Quality OS writes the resolution ledger row (platform-executor tasks excluded) | 4 |
 | ASSIGNED, ESCALATED → UNRESOLVABLE | Delivery of an unresolvable quality signal | Support Resolution OS | Signal sent after Connection Lifecycle OS's connection deactivated, or TAS's unresolved close of a direct-close subtype with one of ten reasons | Assignment: OPEN → CLOSED_BY_ESCALATION; Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED | 4 |
-| ASSIGNED, ESCALATED → PENDING_VERIFICATION | The task-resolution route | Support Resolution OS | Nothing in the code read calls it | Arms a telemetry timer and a customer-verification timer, both on the task scheduler that also runs tier 0 (off in prod config). The telemetry step is a stub that always records inconclusive; the customer prompt is a log line, so nothing reaches the customer | none |
+| ASSIGNED, ESCALATED → PENDING_VERIFICATION | The task-resolution route | Support Resolution OS | Nothing in the code read calls it | Arms a telemetry timer and a customer-verification timer, both on the task scheduler that also runs tier 0. The telemetry step is a stub that always records inconclusive; the customer prompt is a log line, so nothing reaches the customer | none |
 | PENDING_VERIFICATION → RESOLVED | Customer confirms on the verification-response route, or the customer-verification timer | Support Resolution OS | Nothing calls the route. With no answer the timer resolves the task, recorded as customer unverified: silence counts as resolved | Assignment: OPEN → RESOLVED; quality signal | none |
 | PENDING_VERIFICATION → ESCALATED | Customer denies on the verification-response route | Support Resolution OS | Nothing calls it; would reach tier 2, the only path to tier 2 | Tier 2 would cancel the restore task and create a platform assignment | none |
 | ASSIGNED, ESCALATED → RECLASSIFIED_TO_PLATFORM | The reclassify route, with evidence, inside the reclassification window | Support Resolution OS | Nothing in the code read calls it | Assignment: OPEN → DIAGNOSED_NOT_CSP; cancels the TAT breach timer | none |
@@ -207,15 +207,15 @@ is UNRESOLVABLE (a late swap re-resolves only the service task), or CANCELLED wh
 |---|---|---|---|
 | NORMAL | No deadline crossing yet | No | 3 |
 | URGENT | Within the urgent buffer before the deadline | No | 3 |
-| OVERDUE | Past the deadline plus the overdue margin | No | 3, 5 |
+| OVERDUE | Past the deadline plus the Overdue Time Buffer | No | 3, 5 |
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | NORMAL → URGENT | Urgent timer, at the deadline less the urgent buffer | TAS | Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN or IN_PROGRESS | A reason line and an unread-count bump; no event | 3 |
-| NORMAL, URGENT → OVERDUE | Overdue timer, at the deadline plus the overdue margin | TAS | As above | As above | 3, 5 |
+| NORMAL, URGENT → OVERDUE | Overdue timer, at the deadline plus the Overdue Time Buffer | TAS | As above | As above | 3, 5 |
 
-**Stays in step by:** TAS's own timers. Nothing writes NORMAL again. Whether the timers fire in
-prod is UNKNOWN: the restore scheduler is on by code default, but its target is set only in the test environment.
+**Stays in step by:** TAS's own timers, on its restore scheduler (on by code default). Nothing writes NORMAL
+again.
 
 ### System check result · TAS
 
@@ -307,8 +307,8 @@ changes from the newer record service. The two disagree for good after a CSP res
 
 ### Chat session · booking service
 
-The customer's in-chat problem flow, held as a short-lived record (60 minutes after the last update, prod
-config) per customer account. It is deleted, not ended in a state, when a gate stops the flow, a record is
+The customer's in-chat problem flow, held as a short-lived record (60 minutes after the last update, code
+default) per customer account. It is deleted, not ended in a state, when a gate stops the flow, a record is
 created, the customer types free text, the flow restarts or the time runs out.
 
 | State | Meaning | End state? | Steps |
@@ -347,9 +347,9 @@ stateDiagram-v2
 | (new) → A | Chat: an internet problem | booking service | The chat intent is internet issue; the customer state is active or inactive after expiry; app version at or above the gate (3042, code default) | — | 1 |
 | A → B | Same request | booking service | Not inactive after expiry (else a recharge prompt and the session is deleted) | — | 1 |
 | B → C | Same request | booking service | No open service-type or others-type record with an internet subtype among the legacy tickets service's latest (else the open-record message, the IVR PIN trigger, and the session is deleted) | — | 1 |
-| C → C_ASK_SAME | Same request | booking service | A record resolved within 48 hours (prod config) | The "same issue?" message | 1, 7 |
+| C → C_ASK_SAME | Same request | booking service | A record resolved within 48 hours (code default) | The "same issue?" message | 1, 7 |
 | C → D | Same request | booking service | None | — | 1 |
-| D → E | Same request | booking service | The Netbox's last ping within 10 minutes (prod config) | The problem-choice message | 1 |
+| D → E | Same request | booking service | The Netbox's last ping within 10 minutes (code default) | The problem-choice message | 1 |
 | D → D_ASK_NETBOX | Same request | booking service | No recent ping, or any error | The "is the Netbox on?" message | 1 |
 | C_ASK_SAME → TICKET_CREATE | Customer app chat: same issue | booking service | Session alive | Legacy service record: RESOLVED, CLOSED → OPEN; the session is deleted | 7 |
 | D_ASK_NETBOX, E → TICKET_CREATE | Customer app chat: create the record | booking service | Session alive; the app sends the problem it holds, supply down if none | Legacy service record: (new) → OPEN; the session is deleted | 1 |
@@ -378,9 +378,9 @@ stateDiagram-v2
 | (new) → ALLOCATED | The allocate route | IVR service | Caller UNKNOWN in the code read; a restore task reuses the pair already held for the same record | The legacy tickets service sends the customer the IVR PIN and a contact card | 2 |
 | ALLOCATED → DEALLOCATED | The delete or recycle route | IVR service | No scheduled caller ("todo"); nothing frees an IVR PIN when a task completes | — | none |
 
-Naming or taking back a Technician repoints the customer's IVR PIN without changing its state; whether those events
-reach the IVR service in prod is UNKNOWN. IVR PINs are shown only when the IVR connection flag is on (off in prod
-config) or the CSP is in the test cohort.
+Naming or taking back a Technician repoints the customer's IVR PIN without changing its state. The IVR service has a
+route for this, but whether TAS's events reach it is UNKNOWN (no subscription in the code read). IVR PINs are shown
+only when the IVR connection flag is on (no code default) or the CSP is in the test cohort.
 
 ## Netbox swap
 
@@ -408,9 +408,9 @@ stateDiagram-v2
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → REQUESTED | Support Resolution OS's swap request, after Swap mirror: (new) → REQUESTED | Asset Custody OS | No other swap live on either Netbox or the task; the old Netbox DEPLOYED on this connection; the new one CUSTODIED or IDLE; all three on the same CSP. A refusal creates no record and sends no failure | — | 6 |
-| REQUESTED → PROVISIONAL | Same request: the remote router service confirms the swap | Asset Custody OS | — | Arms the first liveness check (10 minutes, prod config) and the automatic override (20 minutes, prod config) | 6 |
+| REQUESTED → PROVISIONAL | Same request: the remote router service confirms the swap | Asset Custody OS | — | Arms the first liveness check and the automatic override at the exhaust cap, on the callback scheduler (see Measures and clocks) | 6 |
 | REQUESTED → FAILED | Same request: the remote service refuses, or no answer | Asset Custody OS | — | Swap mirror: REQUESTED → FAILED | 6 |
-| PROVISIONAL → COMMITTED | A liveness check (timer every 5 minutes, or CSP app: retry) answers yes | Asset Custody OS | The connection pinged; it checks the connection, not the new Netbox | Netbox custody: DEPLOYED → RETRIEVAL_PENDING (old); Netbox custody: CUSTODIED, IDLE → DEPLOYED (new); Swap mirror: REQUESTED → COMMITTED; Service task: ASSIGNED, ESCALATED → RESOLVED; Quality OS updates the connection's Netbox type | 6 |
+| PROVISIONAL → COMMITTED | A liveness check (a recurring timer, or CSP app: retry) answers yes | Asset Custody OS | The connection pinged; it checks the connection, not the new Netbox | Netbox custody: DEPLOYED → RETRIEVAL_PENDING (old); Netbox custody: CUSTODIED, IDLE → DEPLOYED (new); Swap mirror: REQUESTED → COMMITTED; Service task: ASSIGNED, ESCALATED → RESOLVED; Quality OS updates the connection's Netbox type | 6 |
 | PROVISIONAL → COMMITTED | CSP app or Technician App: self-attest | Asset Custody OS | At least three checks missed; the caller's CSP is stored, never compared (ISS-SERVICE-05) | As above, commit reason CSP override | 6 |
 | PROVISIONAL → COMMITTED | Automatic override timer | Asset Custody OS | Still PROVISIONAL at the exhaust cap; no check | As above, commit reason automatic override | 6 |
 | PROVISIONAL → FAILED | Connection Lifecycle OS's deactivation started (through custody) | Asset Custody OS | A swap live on either Netbox | Swap mirror: REQUESTED → FAILED; the remote mapping is not reversed | 6 |
@@ -429,7 +429,7 @@ The last liveness check on a provisional swap. The CSP sees "not verified" on an
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → CONFIRMED | First liveness check | Asset Custody OS | Yes | Netbox swap: PROVISIONAL → COMMITTED | 6 |
-| (new) → NOT_CONFIRMED | First liveness check | Asset Custody OS | High-confidence no | Retry count up; next check in 5 minutes | 6 |
+| (new) → NOT_CONFIRMED | First liveness check | Asset Custody OS | High-confidence no | Retry count up; next check at the recheck interval | 6 |
 | (new) → NO_DATA | First liveness check | Asset Custody OS | Anything else | As above | 6 |
 | NOT_CONFIRMED, NO_DATA → CONFIRMED | Timer check or CSP app: retry | Asset Custody OS | Yes; a CSP retry needs fewer than three retries | Netbox swap: PROVISIONAL → COMMITTED | 6 |
 | NOT_CONFIRMED → NO_DATA | As above | Asset Custody OS | — | Retry count up | 6 |
@@ -510,9 +510,10 @@ stateDiagram-v2
 ## Measures and clocks
 
 **Deadline** (Support Resolution OS, copied to the restore task): intake (classification) plus the subtype's window.
-Prod config: 4 working hours for no internet and recharge done but no internet; 24 calendar hours for slow speed,
-frequent disconnection, optical power out of range, television camera, adapter and recharge expired; 24 calendar
-hours for installation defects; any other subtype 4 working hours (code default). Working hours are 11:00 to 21:00
+No internet, recharge done but no internet, slow speed, frequent disconnection, optical power out of range,
+television camera, adapter and recharge expired each take a configured window and clock basis (working or calendar
+hours) with no code default. Installation defects take 24 calendar hours and any other
+subtype 4 working hours (code defaults). Working hours are 11:00 to 21:00
 India time, every day (code default). A reopen keeps its own deadline, but its resolution minutes count from the
 first task's intake. Quality OS reads neither: it scores each task only on its own turnaround flag, computed against
 its own deadline, and ignores the reopen flag, the lineage and those minutes, so a recurrence scores as a new fault.
@@ -523,7 +524,7 @@ its own deadline, and ignores the reopen flag, the lineage and those minutes, so
 within turnaround time, over resolved tasks plus open tasks breached in the window; passes at 80% with at least 10
 due (code defaults). **Long-open** (Quality OS): tasks still unresolved 48 hours after opening, on Quality OS's own wall clock from classification, whatever Support Resolution OS's deadline or breach signal says; passes at 2 or fewer
 (code defaults). **Customer rating** (Quality OS): the average of up to 500 customer ratings from the last 12
-months against the CSP's pass mark (env, UNKNOWN), counted from 25 ratings (code defaults); a customer's rating of a
+months against the CSP's pass mark (no code default), counted from 25 ratings (code defaults); a customer's rating of a
 legacy record reaches it against the customer's current CSP and latest connection. These are three of the four
 metrics in the CSP's quality verdict, which sets bonus eligibility in Compensation OS. Platform-executor tasks and
 the three direct-close subtypes are excluded from the first two.
@@ -534,17 +535,17 @@ not the service task's deadline.
 
 | Clock | Owner | Runs from | Moves | Value |
 |---|---|---|---|---|
-| First-response timer (tier 0) | Support Resolution OS | Classification | Service task: ASSIGNED → ESCALATED | First-response window, env; code default 4 hours; needs the task scheduler (off in prod config) |
+| First-response timer (tier 0) | Support Resolution OS | Classification | Service task: ASSIGNED → ESCALATED | First-response window, code default 4 hours; needs the task scheduler (on by code default) |
 | Deadline timer (tier 1) | Support Resolution OS | Fires at the deadline | Service task: ASSIGNED, ESCALATED → ESCALATED | As the deadline; same scheduler |
-| Hand-off timer | Support Resolution OS | Each escalation | Service task: ESCALATED → ASSIGNED | Hand-off window, env; code default 2 hours; limit code default 3 |
-| Telemetry and customer-verification timers | Support Resolution OS | Service task: ASSIGNED, ESCALATED → PENDING_VERIFICATION | Service task: PENDING_VERIFICATION → RESOLVED on silence | Env (code defaults 24 and 48 hours); task scheduler; no caller reaches them |
-| TAT breach timer | Support Resolution OS | Classification, seven class and subtype pairs, CSP executor | No state; a breach signal to Quality OS | The deadline; callback scheduler on in prod config |
-| De-duplication window | Support Resolution OS | Earlier intake | Skips field intake only | Env; code default 24 hours |
-| Reopen window | Support Resolution OS | Earlier resolution | Links a reopen | 48 hours, prod config |
-| Urgent and overdue timers | TAS | Creation | Restore urgency | Urgent buffer and overdue margin from env (UNKNOWN; code defaults 1 hour and 0) |
-| Nudges | TAS | Creation; first working state | Reason line only | 30 and 15 minutes (prod config) |
+| Hand-off timer | Support Resolution OS | Each escalation | Service task: ESCALATED → ASSIGNED | Hand-off window, code default 2 hours; limit code default 3 |
+| Telemetry and customer-verification timers | Support Resolution OS | Service task: ASSIGNED, ESCALATED → PENDING_VERIFICATION | Service task: PENDING_VERIFICATION → RESOLVED on silence | Code defaults 24 and 48 hours; task scheduler; no caller reaches them |
+| TAT breach timer | Support Resolution OS | Classification, seven class and subtype pairs, CSP executor | No state; a breach signal to Quality OS | The deadline; needs the callback scheduler (off by code default) |
+| De-duplication window | Support Resolution OS | Earlier intake | Skips field intake only | Code default 24 hours |
+| Reopen window | Support Resolution OS | Earlier resolution | Links a reopen | 48 hours (code default) |
+| Urgent and overdue timers | TAS | Creation | Restore urgency | Urgent buffer and Overdue Time Buffer (code defaults 1 hour and 0); TAS's restore scheduler (on by code default) |
+| Nudges | TAS | Creation; first working state | Reason line only | 30 and 15 minutes (code defaults) |
 | Deadline warning push | CSP notification service | Deadline less 30 minutes | No state | Code |
-| Liveness check and override | Asset Custody OS | Provisional swap | Netbox swap | First check 10 minutes, then every 5; three retries; override at 20 minutes (prod config) |
-| Chat session life | booking service | Last update | Deletes the session | 60 minutes (prod config) |
-| Recently-resolved window | booking service and legacy tickets service | Resolution | Chat session: C → C_ASK_SAME | 48 hours (prod config); the legacy fetch uses 2 days and the reopen 48 hours |
-| Ping recency | booking service | Last ping | Chat session: D → E | 10 minutes (prod config) |
+| Liveness check and override | Asset Custody OS | Provisional swap | Netbox swap | First check delay, recheck interval, retry count and exhaust cap are configured, with no code default in Asset Custody OS; Support Resolution OS tells the apps 10 minutes, three retries and 20 minutes (its code defaults). Needs Asset Custody OS's callback scheduler (off by code default) |
+| Chat session life | booking service | Last update | Deletes the session | 60 minutes (code default) |
+| Recently-resolved window | booking service and legacy tickets service | Resolution | Chat session: C → C_ASK_SAME | 48 hours (code default); the legacy fetch uses 2 days and the reopen 48 hours |
+| Ping recency | booking service | Last ping | Chat session: D → E | 10 minutes (code default) |

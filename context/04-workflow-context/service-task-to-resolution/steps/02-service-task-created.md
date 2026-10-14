@@ -81,17 +81,18 @@ Business branches:
 - **Who is the CSP.** The CSP on the customer's newest connection, whatever its state; a connection already ended
   still routes to its CSP.
 - **Class from title.** Fixed title texts (the internet-issue dispositions) and a database list for the three
-  direct-close subtypes map to a problem; anything else becomes "other", the request class (while shadow mode is
-  on, prod config). No title reaches the installation-defect class: Kapture's "Others | Improper installation" (named
+  direct-close subtypes map to a problem; anything else becomes "other", the request class, while shadow mode is
+  on; with it off, intake refuses the title. No title reaches the installation-defect class: Kapture's "Others | Improper installation" (named
   in a code comment as already handled) is not in the map, so such a task is redirected, and a retitle of a live task
   to it changes nothing.
 - **Executor.** Service issue and installation defect go to the CSP; system anomaly goes to the platform.
 - **De-duplication.** Only field intake (a connection identifier sent) is checked against the window; call-centre
   intake, which is every legacy notice, is not.
-- **Deadline.** Per subtype ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)): 4 working hours for no
-  internet, 24 calendar hours for most others.
-- **Timers armed.** First-response (tier 0) and deadline (tier 1) timers on the task scheduler, off in prod config;
-  the TAT breach timer on the callback scheduler, on, for seven class and subtype pairs with a CSP executor.
+- **Deadline.** Per subtype ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)): a configured window and
+  clock basis for each service-issue subtype, with no code default.
+- **Timers armed.** First-response (tier 0) and deadline (tier 1) timers on the task scheduler (on by code
+  default); the TAT breach timer on the callback scheduler (off by code default), for seven class and subtype pairs
+  with a CSP executor. With a scheduler's setting off, the code arms none of its timers.
 - **Customer access.** Read as enabled in code; blocked customers are not redirected. A connection PAUSED for a
   missed ISP renewal therefore becomes a restore task for the same CSP that holds the open ISP renewal task, with
   nothing linking the two (recharge-to-isp-renewal, step 8).
@@ -102,12 +103,12 @@ Business branches:
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | Title map | Fixed texts in code plus a database list of three | Code or data change | Which titles reach a CSP |
-| Shadow mode | On (prod config) | Deploy setting, Support Resolution OS | Unknown titles redirected instead of refused |
+| Shadow mode | No code default | Deploy setting, Support Resolution OS | On: unknown titles redirected; off: refused |
 | Per-subtype deadline | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | The deadline, escalation timing, the turnaround flag |
 | First-response window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | When tier 0 fires |
 | De-duplication window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | Field intake only |
 | Reopen window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | Which intakes become reopens |
-| Task scheduler | Off (prod config); the parameter store may override | Deploy setting | Whether any escalation timer exists |
+| Task scheduler | On (code default) | Deploy setting | Whether any escalation timer exists |
 | Class to executor | Code | Code change | Which cases reach a CSP |
 
 ## 5. Upstream, downstream and interfaces
@@ -131,6 +132,6 @@ Business branches:
 
 ## 7. Unknowns
 
-- Whether the newer record service also sends intake notices, and the live windows and scheduler setting: [core §9](../00-core.md).
-- Who allocates IVR PINs for restore tasks in prod: [step 3](03-csp-works-task.md).
+- Whether the newer record service also sends intake notices: [core §9](../00-core.md).
+- Who allocates IVR PINs for restore tasks: [step 3](03-csp-works-task.md).
 - How often titles fall through to "other". Settles: Support Resolution OS's logs.

@@ -120,7 +120,7 @@ Business branches:
 | Check result gates resolution | No (rule in Support Resolution OS) | Code change | Whether a failed check keeps the task open |
 | States Resolve is allowed from | Four, including PENDING_ACCEPTANCE (rule in TAS) | Code change | Whether a visit must precede Resolve |
 | Quality pass marks | 80% within turnaround time, at least 10 due; long-open 48 hours, at most 2 (code defaults) | Deploy setting, Quality OS | How resolutions turn into the quality verdict |
-| Direct-close subtypes excluded from scoring | Three subtypes (prod config) | Deploy setting, Quality OS | Which tasks count |
+| Direct-close subtypes excluded from scoring | Three subtypes (code default) | Deploy setting, Quality OS | Which tasks count |
 | Resolution message to the legacy tickets service | None today | Code change | Whether the customer hears a CSP resolution |
 
 ## 5. Upstream, downstream and interfaces

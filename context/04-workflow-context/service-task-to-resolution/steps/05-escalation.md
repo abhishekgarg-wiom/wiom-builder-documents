@@ -5,13 +5,14 @@ Workflow step 5 of 7 · Status: DRAFT · As of: 2026-10-08
 ## 1. Boundary
 
 **Entry.** Service task: ASSIGNED with its first-response or deadline timer armed (step 2), and no resolution yet.
-Every timer in this step runs on Support Resolution OS's task scheduler, which is off in prod config; if nothing
-overrides that, this step does not happen, and only the TAT breach signal and TAS's urgency marks remain.
+Every timer in this step runs on Support Resolution OS's task scheduler (on by code default); with its setting off,
+the code arms none of them and this step does not happen. The TAT breach timer runs on the separate callback
+scheduler (off by code default).
 
 | Exit | Who acts | Service task (Support Resolution OS) | Next |
 |---|---|---|---|
 | Back with the same CSP, no restore task | Support Resolution OS | Service task: ESCALATED → ASSIGNED | waits (nobody works it) |
-| Platform takeover (needs a live hand-off limit of 2 or less) | Support Resolution OS | Service task: ESCALATED → ASSIGNED, platform executor | waits (no work surface) |
+| Platform takeover (needs a hand-off limit set to 2 or less) | Support Resolution OS | Service task: ESCALATED → ASSIGNED, platform executor | waits (no work surface) |
 | Resolved meanwhile | as step 4 | Service task: ASSIGNED, ESCALATED → RESOLVED | step 4 |
 
 **Owners of the truth here.** Support Resolution OS owns the ladder; TAS reacts by cancelling or bumping the
@@ -42,7 +43,7 @@ sequenceDiagram
             SR->>TAS: task created for the platform, refused
         end
     end
-    Note over SR,QO: TAT breach timer runs on the callback scheduler, on in prod config
+    Note over SR,QO: TAT breach timer runs on the callback scheduler (off by code default)
     SR->>QO: breach signal at the deadline, if still open with a CSP executor
     TM->>SR: deadline timer (tier 1)
     alt below the maximum escalation count
@@ -84,11 +85,11 @@ Business branches:
 - **Hand-off.** Below the limit, nothing changes but the status; at the limit, the platform takes over. Each
   tier's hand-off fires once and only tiers 0 and 1 are armed, so with the code-default limit (3) no hand-off ever
   reaches the limit: the ladder ends with the case ASSIGNED to the same CSP, no open assignment and the card
-  cancelled. Takeover needs a live limit of 2 or less.
+  cancelled. Takeover needs a limit set to 2 or less.
 - **Tier 1.** At the deadline, below the maximum escalation count; at the maximum, nothing happens and no end state
   is set.
 - **TAT breach signal.** Once per task, at the deadline, for seven class and subtype pairs with a CSP executor. It
-  is the one escalation-related signal that runs in prod config.
+  runs on the callback scheduler, not the task scheduler, so it fires or not independently of the ladder.
 - **What the CSP sees.** An unread bump only; no push for escalation, breach, reassignment, takeover or
   cancellation. After auto-reassignment the card line reads "Reassigned" ("given to someone else") though nobody
   else holds it, and the drilldown reads "Issue resolved".
@@ -99,12 +100,13 @@ Business branches:
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| Task scheduler | Off (prod config); Parameter Store may override | Deploy setting | Whether the ladder runs |
+| Task scheduler | On (code default) | Deploy setting | Whether the ladder runs |
+| Callback scheduler | Off (code default) | Deploy setting | Whether the TAT breach signal fires |
 | First-response window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | When tier 0 fires |
 | Hand-off window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | When the hand-off check runs |
 | Hand-off limit | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | Whether takeover is reachable |
-| Maximum escalation count | Env; code default 3 | Deploy setting | When the deadline timer stops |
-| Breach pairs | Seven class and subtype pairs (code default; Parameter Store may override) | Deploy setting | Which tasks send the breach signal |
+| Maximum escalation count | Code default 3 | Deploy setting | When the deadline timer stops |
+| Breach pairs | Seven class and subtype pairs (code default) | Deploy setting | Which tasks send the breach signal |
 | New executor on reassignment | None named (rule in Support Resolution OS) | Code change | Whether another CSP ever gets the case |
 | Platform work surface | None | Product change | Whether a platform task is worked |
 
@@ -120,10 +122,11 @@ Business branches:
 
 ## 6. Design hazards
 
-- ISS-SERVICE-02 · the timer routes accept any caller when no token is configured, and the shared permission check
+- ISS-SERVICE-02 · the timer routes accept any caller with no token set (the code default), and the shared permission check
   passes any token · must not let a design depend on escalation timers being genuine.
 
 ## 7. Unknowns
 
-- Whether the task scheduler is on, the live windows and limits, and who works a platform task: [core §9](../00-core.md).
-- Does anything else send the reallocation event in prod? Settles: the routing registry's data.
+- Who works a platform task: [core §9](../00-core.md).
+- Does code outside the snapshot send the reallocation event? Nothing in the code read does. Settles: the routing
+  registry's data.

@@ -100,12 +100,12 @@ Business branches:
   stops at the first gate that sends a message.
 - **Open record.** The legacy tickets service returns the newest record that is open, or resolved within 2 days; the gate
   counts it only for the service or others type and one of two internet subtypes.
-- **Ping.** The Netbox's last ping within the ping recency (10 minutes, prod config). Any error counts as no ping.
+- **Ping.** The Netbox's last ping within the ping recency (10 minutes, code default). Any error counts as no ping.
 - **Record type.** Supply down is the service type; frequent disconnection is the others type. Both go to the CSP
   queue. Only the CSP queue sends an intake notice.
 - **Customer turnaround time.** 4 hours (service type) or 24 hours (others type), shown at creation; the legacy
   system sends one TAT breach message if the record is still OPEN then. It is not the service task's deadline.
-- **Session.** 60 minutes after the last update (prod config); free text, a gate stop or a created record deletes
+- **Session.** 60 minutes after the last update (code default); free text, a gate stop or a created record deletes
   it.
 - **Money.** None moves in this step.
 
@@ -115,7 +115,7 @@ Business branches:
 |---|---|---|---|
 | Chat version gate | 3042 (code default) | Deploy setting, booking service | Which apps get the flow |
 | Recently-resolved window | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, booking service | Whether "same issue?" is offered |
-| Ping recency | [clocks](../02-lifecycles.md#measures-and-clocks); ping mode actual in prod, forced to pass in the test environment | Deploy setting, booking service | Which customers get the Netbox question |
+| Ping recency | [clocks](../02-lifecycles.md#measures-and-clocks); ping mode actual (code default), or set to force a pass or a fail | Deploy setting, booking service | Which customers get the Netbox question |
 | Chat session life | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, booking service | When an idle flow expires |
 | Gate messages and buttons | Rows in the message orchestrator's workflow table (UNKNOWN in code) | Data change | What the customer is told and offered |
 | Customer turnaround time | 4 or 24 hours (code) | Code change, legacy tickets service | What the customer is promised |
@@ -143,9 +143,8 @@ Business branches:
 
 ## 7. Unknowns
 
-- Which route serves the ping gate in prod (no snapshot repo defines it)? Settles: the deployed router outage
+- Which service serves the ping gate's route (no snapshot repo defines it)? Settles: the deployed router outage
   detection branch.
 - The helpline half-record's title, folder and queue per call queue, and what the newer record service does with
   it on the way to Kapture. Settles: the IVR service's queue data and the newer record service's code.
 - The message wording and buttons for each gate. Settles: the message orchestrator's workflow table.
-- Which chat intent model runs in prod. Settles: the classifier's secret settings.

@@ -78,7 +78,7 @@ Business branches:
 ## 3. Rules, timers and money
 
 - **Reopen window.** 48 hours from the legacy record's resolution for chat and internal sources (code); Support
-  Resolution OS's own reopen window is 48 hours from the last service task's resolution (prod config), and only
+  Resolution OS's own reopen window is 48 hours from the last service task's resolution (code default), and only
   then links the new task.
 - **A reopen is a new service task.** It gets its own deadline and executor; its resolution minutes count from the
   first task's intake. The old task's state does not move.
@@ -91,8 +91,8 @@ Business branches:
   can issue a coupon. It counts the customer's service-type records in the current plan cycle: one record picks the
   single-record buckets, more than one the repeat buckets, and the count also decides whether another apology coupon
   is given. Its entitlement-extension call (a plan extension in code) is commented out, so it adds no days. The
-  legacy tickets service has its own entitlement-extension path, for a single record in the plan cycle and under 29 days in total; which path runs in prod is
-  UNKNOWN. Either follows the legacy record, not the service task.
+  legacy tickets service has its own entitlement-extension path, for a single record in the plan cycle and under 29 days in total. Both paths are in the code read;
+  either follows the legacy record, not the service task.
 - **Quality.** Each service task, reopens included, gets its own ledger row scored only on its own turnaround flag;
   Quality OS ignores the reopen flag and lineage ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)).
 
@@ -128,7 +128,6 @@ Business branches:
 
 ## 7. Unknowns
 
-- Which compensation path runs in prod, and the bucket values. Settles: the customer backend's and the legacy
-  system's data.
+- The bucket values. Settles: the customer backend's and the legacy system's data.
 - Does the legacy rating service change the record? Settles: that service's code (not in the snapshot).
 - How often the legacy record stays OPEN after a CSP resolve. Settles: legacy records joined to service tasks.

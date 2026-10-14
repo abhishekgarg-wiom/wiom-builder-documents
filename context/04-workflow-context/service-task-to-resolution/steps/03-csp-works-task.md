@@ -73,7 +73,7 @@ Actions:
 Business branches:
 - **Change the member or take back** → Restore task: ASSIGNED_TECHNICIAN → ACCEPTED, and a new member if picked.
 - **Netbox is faulty** → [step 6](06-netbox-swap.md).
-- **No action until the first-response window** → [step 5](05-escalation.md), if the timers run.
+- **No action until the first-response window** → [step 5](05-escalation.md).
 - **Kapture closure, a connection ending, or a reopen of the same record** → [step 4](04-resolve-and-close.md).
 
 ## 3. Rules, timers and money
@@ -84,14 +84,16 @@ Business branches:
   Resolve), but never sends it out, so Support Resolution OS keeps the service task ASSIGNED and its first-response
   timer counts as if nothing happened. Both ends are built (TAS declares the event, Support Resolution OS subscribes,
   stamps it and skips tier 0 on it); only TAS's outbox listener for it is missing.
-- **Urgency.** TAS marks URGENT at the deadline less the urgent buffer and OVERDUE at the deadline plus the overdue
-  margin (both env values, UNKNOWN), and never marks normal again. Nudges at 30 minutes (pending) and 15 minutes (working)
-  change only the card line. Whether these timers fire in prod is UNKNOWN.
+- **Urgency.** TAS marks URGENT at the deadline less the urgent buffer and OVERDUE at the deadline plus the Overdue
+  Time Buffer (code defaults 1 hour and 0), and never marks normal again. Nudges at 30 minutes (pending) and 15
+  minutes (working) (code defaults) change only the card line. All run on TAS's restore scheduler (on by code
+  default).
 - **Not live in the apps.** Start work, diagnose, escalate and the customer check exist in TAS but no live app
   sends them. Diagnose is allowed only from IN_PROGRESS (which no live app reaches) and takes a Netbox and one of
   four Netbox fault codes (malfunction, power failure, physical damage, firmware); TAS stores them and emits an event
   nothing consumes. It has no wiring or installation fault and moves nothing in Support Resolution OS.
-- **Calls.** Masked only when the IVR flag is on and an IVR PIN exists; otherwise the direct number.
+- **Calls.** Masked only when an IVR PIN exists and the IVR connection flag is on or the CSP is in the test cohort;
+  otherwise the direct number.
 - **Money.** None. No per-task payout exists; only the quality verdict, through bonus eligibility, depends on this
   work ([step 4](04-resolve-and-close.md)).
 
@@ -99,10 +101,10 @@ Business branches:
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| Urgent buffer, overdue margin | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, TAS | When the card turns urgent or overdue |
+| Urgent buffer, Overdue Time Buffer | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, TAS | When the card turns urgent or overdue |
 | Nudges | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, TAS | Card reminders |
-| Restore timer target | Set only in the test environment; prod UNKNOWN | Deploy setting, TAS | Whether urgency timers fire at all |
-| IVR connection flag | Off (prod config) | Deploy setting, IVR service | Whether IVR PINs and masked calls work |
+| Restore scheduler | On (code default) | Deploy setting, TAS | Whether urgency timers fire at all |
+| IVR connection flag | No code default; the test cohort gets IVR PINs either way | Deploy setting, IVR service | Whether IVR PINs and masked calls work |
 | One-tap accept and resolve | Rule in the CSP app | App release | The easiest path is to resolve without a visit |
 | Member check on restore actions | None (rule in TAS) | Code change | Who can act on a named task |
 
@@ -126,6 +128,7 @@ Business branches:
 
 ## 7. Unknowns
 
-- Do TAS's urgency timers fire in prod, and with what urgent buffer and overdue margin? Settles: TAS's prod settings.
-- Does the IVR service receive member-named and take-back events in prod? Settles: the routing registry's data.
-- How many CSPs are in the IVR test cohort? Settles: the IVR service's data.
+- Does the IVR service receive member-named and take-back events? It has a route for them, but no subscription is in
+  the code read. Settles: the routing registry's data.
+- Who allocates IVR PINs for restore tasks? Nothing in the code read calls the IVR service's allocate route.
+  Settles: code outside the snapshot.

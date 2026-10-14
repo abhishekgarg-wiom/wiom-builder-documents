@@ -11,7 +11,7 @@ Workflow step 6 of 7 · Status: DRAFT · As of: 2026-10-08
 |---|---|---|---|
 | Verified | Asset Custody OS's liveness check | Netbox swap: PROVISIONAL → COMMITTED | service task resolved (step 4's tail) |
 | Self-attested | CSP or Technician | Netbox swap: PROVISIONAL → COMMITTED | as above |
-| Automatic override | Asset Custody OS, at 20 minutes | Netbox swap: PROVISIONAL → COMMITTED | as above |
+| Automatic override | Asset Custody OS, at the exhaust cap | Netbox swap: PROVISIONAL → COMMITTED | as above |
 | Remote swap failed or the connection ended | Asset Custody OS | Netbox swap: REQUESTED, PROVISIONAL → FAILED | back to step 3, though the apps say Wiom ops has it |
 | Gate rejected or abandoned | Support Resolution OS, CSP | no swap record | back to step 3 |
 
@@ -42,7 +42,7 @@ sequenceDiagram
         AC->>RM: replace the Netbox on the connection
         alt remote swap succeeded
             Note over AC: Netbox swap: REQUESTED → PROVISIONAL
-            loop every 5 minutes from 10 minutes, or the CSP retries
+            loop at the recheck interval from the first-check delay, or the CSP retries
                 AC->>CHK: did the connection ping?
                 CHK-->>AC: yes, no or no data
             end
@@ -53,7 +53,7 @@ sequenceDiagram
                 APP->>SR: self-confirm
                 SR->>AC: self-attest, with the caller's CSP
                 Note over AC: Netbox swap: PROVISIONAL → COMMITTED, CSP override
-            else 20 minutes pass
+            else the exhaust cap passes
                 Note over AC: Netbox swap: PROVISIONAL → COMMITTED, automatic override
             end
             Note over AC: Netbox custody: DEPLOYED → RETRIEVAL_PENDING (old); Netbox custody: IDLE → DEPLOYED (new)
@@ -79,7 +79,9 @@ Actions:
    show "continue swap" instead of Resolve while Asset Custody OS reports the swap live. Asset
    Custody OS checks again, asks the remote router service to move the connection, and on success marks the swap
    PROVISIONAL.
-4. Asset Custody OS checks the connection's ping at 10 minutes and then every 5 minutes. The app counts down, then
+4. Asset Custody OS checks the connection's ping after the first-check delay and then at each recheck interval, on
+   its callback scheduler (off by code default; see [clocks](../02-lifecycles.md#measures-and-clocks)). The app
+   counts down the first-check delay Support Resolution OS reports (code default 10 minutes), then
    polls until the first result; after a first miss it shows "Swap not verified" and stops checking, offering retry
    and then self-attestation ([01-actions.md](../01-actions.md#csp-owner)). A later verification or the automatic
    override never reaches that screen.
@@ -92,7 +94,7 @@ Business branches:
   direct confirm still sends the swap request past Support Resolution OS's own checks.
 - **Self-attestation escape** → after three missed checks (the CSP can force them with retries) the CSP confirms
   the customer's internet works with no proof; the swap commits as a CSP override.
-- **Automatic override** → at 20 minutes a still-provisional swap commits with no check.
+- **Automatic override** → at the exhaust cap a still-provisional swap commits with no check.
 - **Remote swap fails** → FAILED; the task returns to step 3 with the same CSP, while both apps tell the CSP or
   Technician the swap "has been escalated to the Wiom ops team". Nothing is escalated.
 - **Connection deactivation starts mid-swap** → Asset Custody OS fails the swap, then moves the old Netbox to
@@ -123,11 +125,11 @@ Business branches:
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| Swap flag | Remote flag in the apps; prod UNKNOWN | Remote config | Whether CSPs can swap at all |
+| Swap flag | Remote flag in the apps; off until the remote value arrives (code default) | Remote config | Whether CSPs can swap at all |
 | First check, cadence | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, Asset Custody OS | When a swap can verify |
 | Retries before self-attest | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | When the escape opens |
 | Exhaust cap | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting | When the automatic override commits |
-| Callback scheduler | On (prod config) | Deploy setting | Whether checks and the override fire |
+| Callback scheduler | Off (code default) | Deploy setting | Whether checks and the override fire |
 | Swap resolves the task | Rule in Support Resolution OS | Code change | Whether a swap is itself a resolution |
 | Ownership checks on swap steps | None (rule) | Code change | Who can drive a swap |
 
@@ -161,6 +163,5 @@ Business branches:
 
 ## 7. Unknowns
 
-- The swap flag's prod value. Settles: the apps' remote config.
 - How often the automatic override commits against a verified commit. Settles: commit reasons on swap records.
 - Whether the remote router service reverses a mapping on its own after a failure. Settles: that service's code.

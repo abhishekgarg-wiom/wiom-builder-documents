@@ -106,7 +106,7 @@ flowchart TD
   S6 -->|committed| S4[4 Resolve and close]
   S6 -->|failed or rejected| S3
   S3 --> S4
-  S3 -.->|timers, if they run| S5[5 Escalation and takeover]
+  S3 -.->|escalation timers fire| S5[5 Escalation and takeover]
   S5 -->|reassigned, card cancelled| ORPH([Nobody works it])
   S5 -.->|hand-off limit, only if set to 2 or less| PLAT
   ORPH -.->|Kapture closure or connection ended| S4
@@ -167,8 +167,10 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 2. **Resolution is the CSP's word.** Resolve resolves whatever the connection check says, checks only two subtypes,
    and is allowed straight from a new task; every close is recorded as system verified (ISS-SERVICE-01,
    ISS-SERVICE-07). See [step 4](steps/04-resolve-and-close.md).
-3. **The ladder may not run.** Every escalation timer sits on a scheduler that prod config turns off; only the
-   TAT breach signal and TAS's card marks are certain. See [step 5](steps/05-escalation.md).
+3. **The ladder rides on schedulers with on-off settings.** Every escalation timer sits on Support Resolution OS's
+   task scheduler (on by code default) and the TAT breach timer on its callback scheduler (off by code default);
+   with a scheduler's setting off, the code arms none of its timers. TAS's card marks run on TAS's own restore
+   scheduler. See [step 5](steps/05-escalation.md).
 4. **When it runs, the ladder takes work away and gives it to nobody.** First response never reaches Support
    Resolution OS, so tier 0 fires on any unresolved task; auto-reassignment cancels the CSP's card and names no
    one; the platform executor has no surface, and with the code-default hand-off limit no hand-off reaches it. See [step 5](steps/05-escalation.md).
@@ -182,7 +184,7 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
    announced but not applied by the customer backend. See [step 4](steps/04-resolve-and-close.md),
    [step 7](steps/07-reopen-and-after.md).
 8. **A swap is a resolution.** A committed swap resolves the task; it commits on a ping, on the CSP's
-   self-attestation, or automatically at 20 minutes, and it moves custody of two Netboxes. See
+   self-attestation, or automatically at the exhaust cap, and it moves custody of two Netboxes. See
    [step 6](steps/06-netbox-swap.md).
 9. **Most routes take the caller's word.** Support Resolution OS, TAS, the CSP gateway's restore reads, the legacy
    system and the IVR service check little or no identity (ISS-SERVICE-02, ISS-SERVICE-08, ISS-SERVICE-09).
@@ -223,13 +225,10 @@ side ever hears of a closure by the Wiom CX team.
 
 | Unknown | What it would change | Who or what settles it |
 |---|---|---|
-| Is Support Resolution OS's task scheduler on in prod (Parameter Store can override prod config)? | Whether the escalation ladder and platform takeover happen at all | Parameter Store; the scheduler's schedule group |
-| The live first-response window, hand-off window, hand-off limit, maximum escalations and de-duplication window | When tier 0 fires and whether takeover is reachable | Parameter Store |
 | Who works a platform-executor task (owner ruling: UNKNOWN) | Whether takeover is a hand-off or a dead end | The owner |
 | Is the newer record service live (System Terminology §9 lists the legacy tickets service's successor as active, from its commit history), and does it send every Kapture closure and title change? | Whether CSPs are sent to closed faults | Its code, routing and logs |
 | Does anything tell the legacy record or the customer when a CSP resolves? | Whether the customer can rate or reopen after a CSP close | The newer record service's code |
-| Can outside callers reach Support Resolution OS, TAS, the legacy tickets service and the IVR service? | How far every trust gap reaches | Network policy |
 
-Step-level unknowns live in each step's §7: the ping route ([step 1](steps/01-problem-raised.md)); urgency timers
-and IVR PINs ([step 3](steps/03-csp-works-task.md)); the connection check ([step 4](steps/04-resolve-and-close.md));
-the swap flag ([step 6](steps/06-netbox-swap.md)); compensation ([step 7](steps/07-reopen-and-after.md)).
+Step-level unknowns live in each step's §7: the ping route ([step 1](steps/01-problem-raised.md)); IVR PIN
+allocation and repointing ([step 3](steps/03-csp-works-task.md)); the connection check ([step 4](steps/04-resolve-and-close.md));
+the remote router service after a failed swap ([step 6](steps/06-netbox-swap.md)); compensation buckets ([step 7](steps/07-reopen-and-after.md)).
