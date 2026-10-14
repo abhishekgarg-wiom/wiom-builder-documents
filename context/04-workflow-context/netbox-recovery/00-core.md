@@ -67,6 +67,8 @@ flowchart LR
   SLOT -- "verdict" --> LTS[Legacy task service]
   LTS -. "recovered, UNKNOWN" .-> LEG
   HUB -- "late-fee waiver, reminder to add a UPI ID" --> CPS
+  HUB -- "customer exit approval" --> CB
+  CB -- "free the Netbox" --> REM[Netbox remote service]
   GW -- "acknowledge, name, scan, photos, report unable, verdict" --> TAS
   GW -- "custody scan, accept return, return request, mark as lost" --> ACO
   GW -- "masked call" --> IVR[IVR]
@@ -205,7 +207,8 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
    returns included (ISS-NBREC-13), and
    the main route skips the payout cut-off (ISS-NBREC-47). See [step 06](steps/06-csp-money.md).
 10. **The refund follows the legacy record, not the Netbox.** Only a close as picked releases it, and a recharge closes
-    the open order whatever its status; only a payout already in flight still lands. See [step 07](steps/07-customer-refund.md).
+    the open order whatever its status; only a payout already in flight still lands. A refused payout request (above
+    ₹500, say) rolls back and leaves the order looking unreleased, with no failure recorded. See [step 07](steps/07-customer-refund.md).
 11. **Information gaps.** The customer is never told whether a CSP is coming, or why a refund stalled. The CSP is
     not told why a pickup started or ended, and is shown a fixed credit at success, whatever Compensation OS decides. A Technician is
     shown success on a failed scan, and has no way to give a pickup up. Nothing gives the Wiom Ops team a queue or an alert. [01-actions.md](01-actions.md) holds the
@@ -219,12 +222,12 @@ then the inventory slugs it covers here. The other workflows have no folder yet;
 | Direction | Other workflow | What crosses | Record and owner | Step |
 |---|---|---|---|---|
 | In | CSP reassignment (no slug) | Nothing today. Connection Lifecycle OS moves a connection to another CSP only while ACTIVE or PAUSED, and no code sends the reassignment or reallocation event. Asset Custody OS ignores a connection's CSP change and cannot reassign a Netbox in CUSTOMER_RECOVERY_PENDING. So a reassignment neither strands a pickup nor moves the recorded holder | Connection (Connection Lifecycle OS); custody | 1 |
-| In | recharge-to-isp-renewal (`renewal-recharge-habit`) | The day-15 lapse check starts a pickup and an order; a recharge rescues. Every plan the customer backend creates (recharge, autopay, first plan, reward plan) closes the open deposit order, and a recharge closes that NAS ID's legacy pickup record as retained | Plan (customer backend); connection; customer access record; Customer security deposit order (customer profile service); legacy pickup record (legacy tickets service) | 1, 5, 7 |
+| In | recharge-to-isp-renewal (`renewal-recharge-habit`) | The day-15 lapse check starts a pickup and an order; a recharge rescues. Every plan the customer backend creates (recharge, autopay, first plan, reward plan) closes the open deposit order, and a recharge closes that NAS ID's legacy pickup record as retained. A bulk outage-compensation plan that staff give without payment does the same and runs the same rescue | Plan (customer backend); connection; customer access record; Customer security deposit order (customer profile service); legacy pickup record (legacy tickets service) | 1, 5, 7 |
 | Out | recharge-to-isp-renewal (ISP renewal) | A rescue that lands PAUSED opens ISP renewal work. A pickup start closes no open ISP renewal work: the CSP can still be asked to renew the ISP plan of a connection whose Netbox it is collecting | Customer access record; supply obligation (Customer Access Entitlement OS); ISP renewal task (TAS) | 1, 5 |
 | In | booking-fee-to-address (`customer-acquisition-booking`) | A booking cancel after a CSP accepted ends a never-installed connection, which then looks like a closing with no Netbox to recover | Connection (Connection Lifecycle OS) | 1 |
 | In | address-to-install (`install-task-lifecycle`) | Install tries exhausted and a CSP-wide deactivation end never-installed connections the same way; a new install's bind cancels a pickup | Connection; install task (TAS); custody | 1, 5 |
 | In | address-to-install (`install-security-fee-payment`) | The customer security deposit amount, copied to the customer record at install, that step 7 refunds | Customer record (customer backend) | 7 |
-| In | `csp-exit-journey`, `platform-initiated-exit` | Pickups started by an exit; offboarding hand-back; write-off at exit end | Exit case (Exit OS); custody | 1, 8 |
+| In | `csp-exit-journey`, `platform-initiated-exit` | Pickups started by an integrity exit (or by the reallocation timeout, which Exit OS arms only when an environment sets it: empty `code default`); a voluntary or system-viability exit starts none on the main path; offboarding hand-back; write-off at exit end | Exit case (Exit OS); custody | 1, 8 |
 | Shared | service-task-to-resolution (`netbox-swap`) | A committed swap sends the old Netbox to hand-back with a fresh hand-back clock, so the hand-back sweep's Path A loss and the write-off reach the CSP; it also decides which Netbox a later pickup names. A deactivation start fails a live swap first | Custody (Asset Custody OS) | 1, 3, 8 |
 | Out | service-task-to-resolution (`restore-flow`) | A warehouse return ends the connection, and *connection deactivated* makes every open service task on it unresolvable | Connection (Connection Lifecycle OS); service task (Support Resolution OS) | 8 |
 | Out | `shifting-flow` | The same connection: an open shifting request survives a pickup start and ends only on *connection deactivated* | Connection; shifting service task (Support Resolution OS) | 1, 8 |

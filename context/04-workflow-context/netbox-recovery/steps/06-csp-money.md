@@ -43,7 +43,7 @@ sequenceDiagram
         COMP->>COMP: ₹0, late
       else Within the cut-off, or no start time sent
         COMP->>PSO: recovery payout
-        PSO->>PSO: credits the wallet, then CSP due: PENDING → SETTLED for what the CSP owes
+        PSO->>PSO: sweeps carry-fee overflow dues, credits the rest, then takes loss excess; Path A and Path B dues stay PENDING
         COMP->>NS: payout issued
         opt CSP pickup method
           NS->>CSP: payout push
@@ -99,7 +99,7 @@ sequenceDiagram
     ACO->>PSO: custody reconfirmed
     PSO->>PSO: picks the newest PENDING or SETTLED due for the Netbox, any CSP or kind
     ACO->>NS: custody reconfirmed
-    NS->>CSP: reversal push
+    NS->>CSP: push by what was collected: recovered with no amount, or refund scheduled to the wallet or Security Deposit; none for a written-off Netbox
   else Rescued or reinstalled
     ACO->>PSO: loss reversal request
     PSO->>PSO: picks the newest loss due for this CSP and Netbox
@@ -124,7 +124,9 @@ Actions:
 1. **Asset Custody OS** confirms the Netbox recovery and names a method.
 2. **Compensation OS** pays for a CSP pickup, a self-drop or a warehouse return, at its set rate; it decides ₹0 for
    internal-team and unknown methods, and for a late confirmation on a route that carries the start time.
-3. **Payment Settlement OS** credits the wallet, then deducts from the credit what the CSP still owes.
+3. **Payment Settlement OS** first uses the credit to settle carry-fee overflow dues (carry-fee-accrual), credits the
+   rest to the wallet, then takes any loss excess from it. A Path A or Path B due is never settled by a credit: it
+   waits for a collection run, so a payout can land while a ₹200 Path B due stays PENDING.
 4. **Compensation OS** prices a loss: ₹200 for Path B, an age-band price for Path A. **Payment Settlement OS** makes
    CSP due: (new) → PENDING and dates it to the first collection date after its cool-off.
 5. On that date, **Payment Settlement OS** takes a Path A price from the wallet and books any rest as loss excess,

@@ -96,8 +96,10 @@ Business branches:
 
 - **Attempts.** TAS counts an attempt when the photos arrive. A rejection is final when attempts reach the cap.
 - **Verdict intake.** TAS drops any verdict on a task that has left VERIFICATION_PENDING. The rest of the verdict
-  conditions sit on Pickup task: VERIFICATION_PENDING → IN_PROGRESS and Photo check: PENDING, APPROVED → REJECTED
-  in [02-lifecycles.md](../02-lifecycles.md#pickup-task).
+  conditions sit on Pickup task: VERIFICATION_PENDING → IN_PROGRESS, Photo check: PENDING → REJECTED and Photo check:
+  APPROVED → REJECTED in [02-lifecycles.md](../02-lifecycles.md#pickup-task). After a verifier approval only a
+  second verifier rejection can reopen the task: Wiom Hub refuses a verdict once the photo check has left PENDING,
+  and the approval cancelled the verdict timer.
 - **Who rejected.** TAS records the source as system only when it fills a blank verifier reason with stock text.
   Every other rejection, the timer's included, reads as Wiom Ops.
 - **Wiom Ops decision.** When it is offered and what it records: [01-actions.md](../01-actions.md#wiom-ops-user).

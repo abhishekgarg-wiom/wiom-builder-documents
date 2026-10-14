@@ -48,7 +48,7 @@ sequenceDiagram
     end
     CSP->>CU: call, then visit
     CSP->>APP: CSP app: start
-    APP->>TAS: acknowledge, only if the app copy still reads PENDING_PICKUP
+    APP->>TAS: acknowledge, unless the task's reason reads acknowledged or photo-rejected
     TAS->>TAS: Pickup task: PENDING_PICKUP → IN_PROGRESS
     alt scan path: barcode or label text matches the task Netbox
         APP->>TAS: CSP app: scan the Netbox, recovery confirmation with a blank one-pixel image
@@ -108,8 +108,10 @@ Actions:
 1. The CSP (owner or Admin) or the delegated Technician takes CSP app: call the customer
    ([01-actions.md](../01-actions.md#csp-owner)).
 2. The CSP or Technician calls and visits. TAS holds no visit slot, arrival or customer confirmation.
-3. On CSP app: start, the app acknowledges if its copy still reads PENDING_PICKUP, and TAS makes Pickup task:
-   PENDING_PICKUP → IN_PROGRESS.
+3. On CSP app: start, the app acknowledges unless the task's reason reads acknowledged or photo-rejected, and TAS
+   makes Pickup task: PENDING_PICKUP → IN_PROGRESS. The app decides by the reason, not the state, so the overflow's
+   "Resolve ticket" under photo review, or on a closed pickup, sends an acknowledge that TAS refuses, and the CSP
+   sees only "Acknowledgment failed, try again" (ISS-NBREC-266 (Low)).
 4. CSP app: scan the Netbox reads the Netbox identifier from the barcode or the label text, in timed attempts. A
    read that matches the task's Netbox passes only if enough label words also show.
 5. On a match, TAS makes Pickup task: IN_PROGRESS → COMPLETED and emits *recovery confirmed*; Asset Custody OS

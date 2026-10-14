@@ -86,16 +86,21 @@ sequenceDiagram
       C->>APP: Customer app: add or change the UPI ID
       APP->>CPS: UPI ID
     end
-    CPS->>CPS: Customer security deposit order: CREATED → PROCESSING, or ROUTER_PICKED_BUT_NO_UPI → PROCESSING
     CPS->>PAY: one payout to the UPI ID, keyed on the order
-    CPS-->>C: refund started message
-    PAY->>CB: payout succeeded or failed
-    CB->>CPS: payout result
-    alt Paid
-      CPS->>CPS: Customer security deposit order: PROCESSING → SUCCESSFUL
-      CPS-->>C: refund paid message
-    else Failed
-      CPS->>CPS: Customer security deposit order: PROCESSING → FAILED
+    alt Request refused (above ₹500, ₹0 or less) or the payments service unreachable
+      CPS->>CPS: writes FAILED, throws, and the whole release rolls back
+      Note over CPS: the order stays CREATED or ROUTER_PICKED_BUT_NO_UPI, a new UPI ID is dropped, nobody is told
+    else Request accepted
+      CPS->>CPS: Customer security deposit order: CREATED → PROCESSING, or ROUTER_PICKED_BUT_NO_UPI → PROCESSING
+      CPS-->>C: refund started message
+      PAY->>CB: payout succeeded, or failed or reversed
+      CB->>CPS: payout result
+      alt Paid
+        CPS->>CPS: Customer security deposit order: PROCESSING → SUCCESSFUL
+        CPS-->>C: refund paid message
+      else Failed or reversed, even after a success
+        CPS->>CPS: Customer security deposit order: PROCESSING → FAILED (or SUCCESSFUL → FAILED)
+      end
     end
   end
   opt The customer recharges at any point
@@ -114,8 +119,10 @@ Actions:
    resolution picked.
 5. **The customer backend** runs the release and its account-wide effects (Legacy pickup record: OPEN → CLOSED in
    [02-lifecycles.md](../02-lifecycles.md#legacy-pickup-record)), ignoring any failure of the refund call.
-6. **The customer profile service** makes Customer security deposit order: CREATED → PROCESSING, asks the payments
-   service for one payout to the UPI ID and sends a refund-started message.
+6. **The customer profile service** writes PROCESSING and asks the payments service for one payout to the UPI ID.
+   If the payments service accepts, Customer security deposit order: CREATED → PROCESSING holds and a
+   refund-started message goes out. If the payments service refuses it or the call fails, the customer profile
+   service writes FAILED, throws, and the whole release rolls back.
 7. **The payments service** sends the result to the customer backend, which passes it on; **the customer profile
    service** makes Customer security deposit order: PROCESSING → SUCCESSFUL, with a message, or PROCESSING →
    FAILED, with none.
@@ -131,7 +138,12 @@ Business branches:
 - **Resolution retained** → no release; nothing on this path closes the order.
 - **Customer recharges or cancels** → the order goes CLOSED, unpaid ([step 5](05-pickup-called-off.md)).
 - **Wiom Hub user waives** → late fee to ₹0, once per order, while CREATED or ROUTER_PICKED_BUT_NO_UPI.
-- **Payout fails** → FAILED; it ends there.
+- **Payout request refused or failed** → the release rolls back: the order stays CREATED, or
+  ROUTER_PICKED_BUT_NO_UPI with a UPI ID just added dropped, and nothing records the failure. Every refund above
+  ₹500 or of ₹0 or less takes this path, as does a payments service outage (ISS-NBREC-23 (High), ISS-NBREC-24 (High)).
+  The customer backend ignores the error, so the account is still removed and archived.
+- **Payout result failed or reversed** → FAILED; it ends there. A failure result can also turn a SUCCESSFUL order
+  FAILED (ISS-NBREC-65 (High)).
 - **Close with resolution picked on an account with another live connection** → the release marks the whole account
   removed and archives it, and finds no open order if a plan on the other connection already closed it
   ([step 5](05-pickup-called-off.md)).
@@ -156,7 +168,8 @@ Business branches:
 - **Release:** only a close with resolution picked that the legacy tickets service reports to the customer backend releases
   the refund. A close-all message for a connection (sender UNKNOWN) writes resolution picked without that report,
   so it releases nothing.
-- **Result:** failure sends nothing and nothing retries.
+- **Result:** a failed result sends nothing and nothing retries. FAILED comes only from a payout result; a refused
+  or failed request leaves no FAILED order to find, so a retry or alert keyed on FAILED misses those refunds.
 - **Closing:** the close, the late result that overwrites it and the lost "already refunded" check sit on the
   Customer security deposit order rows in [02-lifecycles.md](../02-lifecycles.md#customer-security-deposit-order).
   The money effect: an order already PROCESSING still pays; a CREATED, ROUTER_PICKED_BUT_NO_UPI or FAILED order
@@ -236,4 +249,5 @@ Business branches:
   settle it.
 - Can an archived customer still add a UPI ID to an order in ROUTER_PICKED_BUT_NO_UPI? A test of the archived
   account against both refund services settles it.
-- How many orders sit in PROCESSING, FAILED or ROUTER_PICKED_BUT_NO_UPI? Order data settles it.
+- How many orders sit in PROCESSING, FAILED or ROUTER_PICKED_BUT_NO_UPI, and how many still read CREATED after
+  their legacy record closed with resolution picked (the rolled-back releases)? Order data settles it.

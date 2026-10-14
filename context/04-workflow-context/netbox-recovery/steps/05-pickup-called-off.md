@@ -6,7 +6,7 @@ Workflow step 5 of 8 · Status: DRAFT · As of: 2026-10-14
 
 - **Entry:** Connection: PENDING_DEACTIVATION, with Netbox custody: CUSTOMER_RECOVERY_PENDING, LOST or WRITTEN_OFF.
   The pickup task is open, or [step 3](03-field-recovery.md) or [step 4](04-photo-review.md) closed it.
-- **What feeds it:** a customer recharge; a customer cancel of the return; an install of the same Netbox on a new
+- **What feeds it:** a customer recharge, or a plan staff give without payment; a customer cancel of the return; an install of the same Netbox on a new
   connection; a new recovery start for the same Netbox ([step 1](01-pickup-raised.md)).
 - **Exit, rescued:** Connection: PENDING_DEACTIVATION → ACTIVE or PAUSED; Netbox custody: CUSTOMER_RECOVERY_PENDING,
   LOST, WRITTEN_OFF → DEPLOYED on its last connection; Pickup task: PENDING_PICKUP, IN_PROGRESS,
@@ -155,6 +155,10 @@ Actions:
 
 Business branches:
 
+- **A plan given without payment** → a bulk outage-compensation plan, which staff give through the customer
+  backend, runs the same plan activation as a paid recharge: it closes the order and the recharged connection's
+  legacy record, publishes the same recharge event to the bridge service, and runs actions 4 to 9. The free-trial
+  and free-plan claims written beside it have no caller in the code read.
 - **Customer cancels, plan running** → the customer backend calls Connection Lifecycle OS's staff cancel route,
   which skips Customer Access Entitlement OS and runs actions 6 to 9. The customer backend then closes the order
   with no refund and closes the legacy record.

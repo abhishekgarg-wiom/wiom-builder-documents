@@ -87,6 +87,13 @@
 - **Failure and status screens; polling:** `"CancelPUT"`'s failure path is described above (CTA stays tappable, no error bubble shown in-thread beyond the analytics event — no visible failure message was found for this action). No polling; new messages arrive via a Firestore listener (`ChatViewModel.kt:837-880`), unrelated to this workflow specifically.
 - **Ends as:** action: Customer app: check the refund; action: Customer app: cancel the return
 
+### Interface: Customer app — App links handled on the chat screen (added by the author, fix pass 1)
+- **Reached from:** a deep link the app receives (`DeepLinkManager.setPendingRoute`, written from the app's link callbacks, `CustomerApp-KOTLIN/core/data/src/main/java/com/wiom/core/data/deeplink/DeepLinkManager.kt:19-39`), consumed once chat data has loaded (`CustomerApp-KOTLIN/feature/chat/src/main/java/com/wiom/feature/chat/navigation/ChatNavGraph.kt:178-191`). Sender of the links: UNKNOWN.
+- **Shows, and what decides it:** `returnboxpage` opens the return-method page only when the customer status is ACTIVE or GRACE and no pickup record exists (`ChatNavGraph.kt:231-237`). `addupipage` opens the UPI ID page when the deposit is above 0, a pickup record exists and no UPI ID is on file, with `selfDrop = canRenew` (status ACTIVE or GRACE) (`ChatNavGraph.kt:238-246`). Otherwise the link is ignored and chat stays.
+- **Actions: button → handler → call:** none on this router; the opened pages carry the actions (rows above).
+- **Messages:** none.
+- **Ends as:** action: Customer app: ask for a return; action: Customer app: add or change the UPI ID
+
 ## Not this workflow
 
 - `AppRemoteConfig.kt`, `ExperimentConfig.kt`, `Experiments.kt`, `FeatureFlags.kt`, `RemoteConfigManager.kt`, `SduiRemoteConfigLoader.kt` — always-listed config scaffolding. Grepped for `router|netbox|recovery|pickup|upi` (case-insensitive): zero matches in all six files. No experiment arm or remote-config value in this set touches netbox-recovery.

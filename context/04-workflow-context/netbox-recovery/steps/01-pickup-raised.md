@@ -76,7 +76,7 @@ sequenceDiagram
   participant CLO as Connection Lifecycle OS
   participant ACO as Asset Custody OS
   CB->>CB: at each recharge, arms the day-15 lapse check for plan expiry plus 15 days
-  CB->>CB: monthly recharge with autopay on the version-two offering only, the day-7 and day-11 lapse events re-arm it
+  CB->>CB: any monthly recharge left unpaid, the day-24 event's chain reaches the day-7 and day-11 lapse events, which re-arm it
   CB->>CB: the day-15 lapse check fires and reads the customer status
   alt status reads paid
     CB->>CB: does nothing
@@ -94,7 +94,7 @@ sequenceDiagram
     CB->>CLO: deactivation request for the customer
   end
   opt CSP exit
-    EXO->>CLO: CSP-wide deactivation at an integrity exit start or the reallocation timeout
+    EXO->>CLO: CSP-wide deactivation at an integrity exit start (the reallocation timeout too, only when set)
     CLO->>CLO: Connection: REQUESTED, PENDING_INSTALL, ACTIVE, PAUSED → PENDING_DEACTIVATION, exit reason
     Note over Cu: Told nothing. No order, no legacy record.
   end
@@ -129,8 +129,12 @@ Business branches:
   raising the pickup.
 - **No deposit, not migrated:** the day-15 lapse check and the day-25 lapse event raise the pickup with no order.
 - **Legacy pickup-created message:** the customer backend raises the pickup with no order.
-- **CSP exit:** Exit OS sends one CSP-wide deactivation. Every pickup goes to the exiting CSP, under an exit
-  reason that the rescue in [step 5](05-pickup-called-off.md) refuses. No customer-side service hears of it.
+- **CSP exit:** Exit OS sends one CSP-wide deactivation at an integrity exit start, or at the reallocation timeout
+  when an environment sets one (its `code default` is empty, so on the main path Exit OS never arms it). Every pickup goes to the
+  exiting CSP, under an exit reason that the rescue in [step 5](05-pickup-called-off.md) refuses. No customer-side
+  service hears of it. A voluntary or system-viability exit sends no deactivation on the main path: its customers
+  keep service, and their Netboxes go to exit retrieval and write-off at CSP exit: S5 instead
+  ([step 8](08-after-recovery.md), ISS-NBREC-188 (Critical)).
 - **No linked DEPLOYED Netbox:** Asset Custody OS starts nothing; no task follows.
 
 ## 3. Rules, timers and money
@@ -148,10 +152,12 @@ Business branches:
   disagreed, most likely from their two separate migration loads (`inferred`). In the normal case the task's CSP
   is the holder, so the deposit at stake is its own.
 - **Day-15 lapse check timing:** each recharge arms the day-15 lapse check at the plan-expiry date plus 15 days
-  (Coordinated Universal Time). Only a monthly recharge with autopay active on the version-two offering also arms
-  the day-7 lapse event (about expiry plus 7 days); the day-7 lapse event arms the day-11 lapse event four days later, and
-  the day-11 lapse event re-arms the day-15 lapse check four days after that. Every other customer keeps the day-15
-  lapse check armed at recharge. The customer backend keeps one day-15 lapse check per customer; a later arm
+  (Coordinated Universal Time). A monthly recharge also arms the day-24 event, which leads to the day-7 lapse event
+  (about expiry plus 7 days) for every monthly recharge: straight away when autopay is on the version-two offering,
+  otherwise through the due chain while the customer stays unpaid (recharge-to-isp-renewal). The day-7 lapse event
+  arms the day-11 lapse event four days later, and the day-11 lapse event re-arms the day-15 lapse check four days
+  after that, each only while the status does not read paid. A non-monthly recharge keeps the day-15 lapse check
+  armed at recharge. The pickup starts at about expiry plus 15 days either way. The customer backend keeps one day-15 lapse check per customer; a later arm
   replaces the earlier one. The day-15 lapse check ignores a hold date; the day-25 lapse event honours it.
 - **The order:** the return request builds its own. The day-15 lapse check and the day-25 lapse event ask for one only when the
   customer has a deposit or is migrated, always as home pickup with no UPI ID. The customer profile service
@@ -173,12 +179,13 @@ Business branches:
 |---|---|---|---|
 | Day-15 lapse check offset | Plan expiry plus 15 days (code default) | Customer backend release | When a lapse becomes a pickup |
 | Grace period shown | Per plan, else 15 days (code default); a second default of 21 is declared and read nowhere; no zone input | Plan data; customer backend release | What the customer is told; not when the pickup starts, which the day-15 lapse check fixes |
-| Day-7 and day-11 lapse event gaps | 4 days each, monthly autopay version-two customers only (code default) | Customer backend release | When the day-15 lapse check fires after an unpaid lapse |
+| Day-7 and day-11 lapse event gaps | 4 days each, for every monthly recharge left unpaid (code default) | Customer backend release | When the day-15 lapse check fires after an unpaid monthly lapse: changing a gap moves the pickup date for all monthly customers |
 | Reason stored for customer-keyed starts | Always customer request (code default) | Release of both the customer backend and Connection Lifecycle OS | Whether the rescue in step 5 accepts a lapse pickup |
 | Order on a lapse | Only with a deposit or migrated status (code default) | Customer backend release | Which lapse pickups get a refund order |
 | Non-recovery value | Set at deployment, no code default; Compensation OS's ₹200 Path B charge is a separate code default | Asset Custody OS deploy setting | Amount shown on the task; the Path B charge (step 6) |
 | Loss deadline | Set at deployment, no code default (an unused field holds 30 days) | Asset Custody OS deploy setting | When Netbox custody: CUSTOMER_RECOVERY_PENDING → LOST fires (step 6) |
 | Asset Custody scheduler flag | On (code default) | Asset Custody OS deploy setting | Whether the loss timer arms at all |
+| Exit reallocation timeout | Empty (`code default`): Exit OS arms no timeout, so only an integrity exit start sends the CSP-wide deactivation | Exit OS deploy setting | Whether a voluntary or system-viability exit starts pickups or leaves its customers in service |
 | Pause timer | Removed in code | Connection Lifecycle OS release | A paused connection ends only on a recharge or a request |
 | Legacy record window | 50 days (code default) | Legacy tickets service release | When a new request replaces an open legacy record |
 

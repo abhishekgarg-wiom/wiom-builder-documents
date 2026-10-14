@@ -21,8 +21,8 @@ call "the legacy system"), **slot service**, **legacy task service**.
 | day-15 lapse check | see `recharge-to-isp-renewal` terminology. Here: it raises a pickup unless the customer status reads paid | `CUSTOMER_TIMELINE_R15` |
 | day-25 lapse event | see `recharge-to-isp-renewal` terminology. Here: an older lapse check that honours a hold date; only events queued before the day-15 lapse check replaced it | `CUSTOMER_TIMELINE_R25` |
 | day-20 lapse event | see `recharge-to-isp-renewal` terminology. Here: it starts the day-25 chain, and no code schedules it | `CUSTOMER_TIMELINE_R20` |
-| day-7 and day-11 lapse events | see `recharge-to-isp-renewal` terminology. Here: they re-arm the day-15 lapse check; the customer backend arms them for monthly recharges with autopay on the version-two offering, and for no other plan | `CUSTOMER_TIMELINE_R7`, `CUSTOMER_TIMELINE_R11` |
-| day-24 event | see `recharge-to-isp-renewal` terminology. Here: scheduled on monthly recharges, it arms the day-7 lapse event | `CUSTOMER_TIMELINE_T24` |
+| day-7 and day-11 lapse events | see `recharge-to-isp-renewal` terminology. Here: they re-arm the day-15 lapse check for any monthly recharge left unpaid; the day-24 event leads to them straight away for autopay on the version-two offering, and through the due chain for every other monthly recharge | `CUSTOMER_TIMELINE_R7`, `CUSTOMER_TIMELINE_R11` |
+| day-24 event | see `recharge-to-isp-renewal` terminology. Here: scheduled on monthly recharges, it leads to the day-7 lapse event, directly or through the due chain | `CUSTOMER_TIMELINE_T24` |
 | day-16 and day-19 lapse messages | Messages that quote a late fee | `PAYG_RENEWAL_POST_EXPIRY_R16_NEW_USER_EVENT`, `PAYG_RENEWAL_POST_EXPIRY_R19_NEW_USER_EVENT` (and the old-user pair) |
 | version-two offering | An offering value on the customer's plan policy | `V2` |
 | day-18 coupon event | see `recharge-to-isp-renewal` terminology. Here: monthly, it pays the home customer a share of Wiom Net sales on their Netbox | `CUSTOMER_TIMELINE_T18` |
@@ -44,6 +44,7 @@ call "the legacy system"), **slot service**, **legacy task service**.
 | rescue gate | Connection Lifecycle OS's checks before a rescue: PENDING_DEACTIVATION, a rescue-eligible reason, a prior customer-access state | — |
 | customer request, pause exceeded | Connection deactivation reasons (Connection Lifecycle OS); the two a rescue accepts. Connection Lifecycle OS stores customer request for every start the customer backend sends, lapses included. The stored reason, not the request: the lapse deactivation request that carries it is in `recharge-to-isp-renewal` terminology | `USER_DEACTIVATION_REQUEST`, `PAUSE_DURATION_EXCEEDED` |
 | not recovered from customer, hand-back timeout, Wiom Ops loss, CSP custody loss | Loss reasons on a LOST Netbox (Asset Custody OS); the first prices Path B, the others Path A | `NOT_RECOVERED_FROM_CUSTOMER`, `RETRIEVAL_TIMEOUT`, `OPS_MARKED_LOST`, `CSP_CUSTODY_LOST` |
+| failed-pickup loss reason | The loss-reason value the CSP app's Netbox detail waits for before it shows its Security Deposit copy; the CSP gateway also reads it as Path B. Nothing in Asset Custody OS writes it | `PICKUP_FAILED` |
 | rescued, CSP reported unable | Pickup task cancel reasons (TAS); a supersede also writes rescued | `RESCUED`, `CSP_REPORTED_UNABLE` |
 | CSP-started return, system return | Who started a hand-back (Asset Custody OS); only a CSP-started return can be cancelled | `CSP`, `SYSTEM` |
 | not actionable by the CSP | A flag TAS sets at the final photo rejection | — |
@@ -54,7 +55,7 @@ call "the legacy system"), **slot service**, **legacy task service**.
 
 | Plain name | Who acts | Meaning | Identifier |
 |---|---|---|---|
-| report unable | CSP, Admin or Technician | Gives up a pickup; Netbox custody turns LOST at once | `CSP_REPORTED_UNABLE` |
+| report unable | CSP or Admin (TAS would take it from a Technician, but nothing in the Technician App opens its dialog) | Gives up a pickup; Netbox custody turns LOST at once | `CSP_REPORTED_UNABLE` |
 | rescue | Customer, through a recharge or cancel | Moves the connection back to ACTIVE or PAUSED and the Netbox back to DEPLOYED. Connection Lifecycle OS's event is *rescued* in `recharge-to-isp-renewal` terminology. Asset Custody OS sends the same Netbox signal for a second purpose, a bind of a Netbox under recovery (bind in `address-to-install` terminology); TAS cancels the pickup on either | `CL_CONNECTION_RESCUED`, `DEVICE_RESCUED` |
 | bind | CSP or Technician | see `address-to-install` terminology. Here: naming a Netbox under recovery on a new install cancels its pickup | `DEVICE_BOUND_TO_CONNECTION` |
 | supersede | TAS | A new recovery start for the same Netbox cancels the older pickup task. Not the install supersede in `address-to-install` terminology, which cancels an install task | — |
@@ -73,6 +74,7 @@ call "the legacy system"), **slot service**, **legacy task service**.
 | loss reversal request, liability settled | Asset Custody OS | Ask Payment Settlement OS to reverse or close a loss charge | `CUSTODY_LOSS_LIABILITY_REVERSAL_REQUESTED`, `ASSET_LIABILITY_SETTLED` |
 | CSP pickup, self-drop, warehouse return, internal team | Recovery method · Asset Custody OS | How a Netbox left CUSTOMER_RECOVERY_PENDING; the first three can pay | `CSP_PICKUP`, `CUSTOMER_RETURN`, `RETURNED_TO_WAREHOUSE`, `INTERNAL_TEAM`, `INTERNAL_TEAM_DIRECT` |
 | by CSP, by third party | Warehouse returner type · inventory system and Asset Custody OS | Who handed the Netbox in | `RETURNED_BY_PARTNER` and `CSP`; `RETURNED_BY_RA` and `3PL` |
+| bulk outage-compensation plan | Staff (team UNKNOWN), through the customer backend | A staff route that gives listed customers a free plan as outage compensation, through the same plan activation as a recharge, so it closes the order and the legacy record and runs the rescue chain. The free-trial and free-plan claims beside it have no caller in the code read | `bulkClaimFreeTrial` (`claimFreeTrial`, `claimFreePlan`) |
 | legacy record close on recharge | Customer backend | see `recharge-to-isp-renewal` terminology. Here: after a plan activation it closes the legacy record by NAS ID, while the order closes by customer account | `CUSTOMER_RECHARGED_V2` |
 | older pickup flow | CSP or Admin | The CSP app's earlier pickup screens (details, scanner, photos, condition, a 4-digit code, a waiting screen), still reached from the Connections list's pickup button and from a Netbox's detail; it sends to the same TAS routes as the pickup detail | app-side task family `NETBOX_RETURN`, which TAS never sends |
 

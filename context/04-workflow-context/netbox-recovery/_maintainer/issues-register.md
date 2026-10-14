@@ -116,8 +116,8 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Risk to a solution:** Must not rely on the payments service to stop a second payout; check the customer's earlier payouts first, and stop the close from clearing a paid order.
 
 ### ISS-NBREC-72 · One chat entry silently waives the pickup charge · Critical · confirmed · step 07-customer-refund
-- **Symptom:** One chat link waives the pickup charge; a CSP still collects.
-- **Cause:** On this link only, the customer app sets self-drop from customer status, nearly always active or grace period (ISS-NBREC-147); the customer profile service zeroes the charge. Link sender: UNKNOWN.
+- **Symptom:** One app link waives the pickup charge; a CSP still collects.
+- **Cause:** The customer app's "add UPI ID" deep link (a link opened in the app, handled once the chat screen loads) opens the UPI ID page when the deposit is above ₹0, a pickup record exists and no UPI ID is on file. On this door only, the app sets self-drop from customer status: on while the status reads active or grace period, nearly always the case (ISS-NBREC-147); the customer profile service zeroes the charge (`CustomerApp-KOTLIN/feature/chat/src/main/java/com/wiom/feature/chat/navigation/ChatNavGraph.kt:184-191,237-246`). Link sender: UNKNOWN.
 - **Effect:** Wiom refunds a charge for a real visit.
 - **Risk to a solution:** Must not derive self-drop from status, or read the order's flag as the customer's choice.
 
@@ -265,8 +265,8 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Risk to a solution:** Fee or deposit changes must keep refunds under the cap, or add a split.
 
 ### ISS-NBREC-24 · Failed refund leaves no record; new UPI ID dropped · High · confirmed · step 07-customer-refund
-- **Symptom:** A failed payout leaves no failure on the order; on the path that adds one the new UPI ID is lost too.
-- **Cause:** The customer profile service writes failed, then throws, rolling back both writes. The customer backend only logs.
+- **Symptom:** A refused or failed payout request leaves no failure on the order: it stays CREATED, or ROUTER_PICKED_BUT_NO_UPI, and on the path that adds a UPI ID the new UPI ID is lost too.
+- **Cause:** The release is one transaction. On any error from the payout request (the payments service refuses a refund above ₹500 or of ₹0 or less, or cannot be reached) the customer profile service writes FAILED, then throws, rolling back the FAILED write, the PROCESSING write and a UPI ID added in the same call (`customer-profile-service/src/main/java/com/wiom/plan_recommondation_service/service/impl/SecurityDepositServiceImpl.java:333-433,465-513`; `payments-service/src/main/java/com/wiom/payments/application/usecase/PayoutValidationService.java:62-79`). FAILED is reached only by a later payout result. The customer backend only logs.
 - **Effect:** Nobody sees or retries it; the refund message already went out.
 - **Risk to a solution:** Record failures outside the rolled-back transaction. A retry needs a new payout reference (ISS-NBREC-25).
 
@@ -546,6 +546,12 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Cause:** The slot service checks only that its own row is PENDING, records no approver, and sends the verdict to the legacy task service, whose code is not in the snapshot. Nothing links it to TAS or Asset Custody OS. A Kapture resolution removes the legacy task but leaves the row approvable.
 - **Effect:** Two "approved" signals on two unlinked records. If the legacy task service turns an approval into a "recovered" report, the legacy record closes with resolution picked: the refund is released and the account removed and archived while the Netbox is still at the home.
 - **Risk to a solution:** Must not read either approval as the recovery fact. Becomes Critical (money paid and a record corrupted) if the legacy task service is live and reports an approval as recovered.
+
+### ISS-NBREC-264 · The CSP app never shows its failed-pickup Netbox screen; a Path B loss reads like a wallet loss · High · confirmed · step 06-csp-money
+- **Symptom:** On a Netbox lost after a report unable or the loss sweep, the CSP app's Netbox detail shows the generic "Netbox has been marked lost", "If the netbox is found, share its details with us. Once verified, your money will be refunded" and an "I found it" button, with no amount and no word of the Security Deposit. The failed-pickup copy ("{amount} deducted from Security Deposit", "Nothing for you to do now…") never shows.
+- **Cause:** The app picks the failed-pickup banner, guidance and footer only when the loss reason equals the literal `PICKUP_FAILED` (`wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/NetBoxStateBanner.kt:55,322-371`; `.../ui/DeviceDetailScreen.kt:1574-1617,1645-1657`). The CSP gateway passes Asset Custody OS's loss reason through (`csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/netbox/service/NetboxFacadeService.java:935`). Asset Custody OS writes `NOT_RECOVERED_FROM_CUSTOMER` (`csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/InboundEventProcessingServiceImpl.java:816`, `CustodyStateServiceImpl.java:1941`); nothing in its code writes `PICKUP_FAILED`. The gateway never asks for a Path B collection status and keeps the self-revert action on every Path B LOST Netbox (`NetboxFacadeService.java:715-720,892-894,1004-1006`), so the app always takes its "recovery pending" branch; that branch looks only for the wallet loss-recovery card, not the gateway's Security Deposit card (`DeviceDetailScreen.kt:703-745`; `NetboxOutcomesBuilder.java:99-111`), and the deduction date comes only from custody-loss (Path A) dues (`NetboxFacadeService.java:670-680`).
+- **Effect:** The CSP is never told on the Netbox's detail that ₹200 came from its Security Deposit; the screen reads as a wallet loss still pending. The deduction breakdown's "pickup failed" list and the deduction push still name the Security Deposit.
+- **Risk to a solution:** Must not assume the failed-pickup copy reaches CSPs. Aligning the loss-reason value between Asset Custody OS, the gateway and the app turns on copy that already exists.
 
 ## Medium
 
@@ -1091,3 +1097,10 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 
 ### ISS-NBREC-263 · A failed mark as lost tells the CSP nothing · Low · confirmed · step 06-csp-money
 - The CSP app's mark-as-lost sheet reads only whether the call is in flight; a refusal sets a failure the sheet is never given, so the spinner stops and the sheet stays open with no message (`wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/DeviceDetailScreen.kt:447-470`; `.../viewmodel/NetBoxViewModel.kt:2025-2069`). The full-screen condition report drops a failure the same way (`.../ui/ConditionReportScreen.kt:89-116`). The CSP cannot tell an unrecorded loss from a slow one; nothing is charged when the call fails.
+
+### ISS-NBREC-265 · A Wiom Ops loss records no earlier state, so a found Netbox returns to IDLE · Low · confirmed · step 06-csp-money
+- Wiom Hub's mark lost writes no earlier state (`csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/CustodyStateServiceImpl.java:1474-1561`); the CSP's own mark as lost and the hand-back sweep do (`:247,638`). A custody scan or the self-revert restores the recorded earlier state, or IDLE when there is none (`:1583,2475`). So a CUSTODIED Netbox that Wiom Ops marked lost comes back IDLE, and a carry-fee spell opens on it (`:1608-1612`) under IDLE's rules rather than CUSTODIED's allowance.
+
+### ISS-NBREC-266 · The pickup overflow's "Resolve ticket" shows under photo review and after closure, and only fails · Low · confirmed · step 03-field-recovery
+- The CSP app shows the overflow item on a pickup in every display state except resolved and spent photo tries (`wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/TaskDrilldownScreen.kt:449-458,697-714`). Its handler sends an acknowledge unless the task's reason code reads acknowledged or photo-rejected, whatever the state (`.../viewmodel/HomeViewModel.kt:3236-3245`). Under photo review (reason photos uploaded) or on a CANCELLED or FAILED task, TAS refuses it, since it acknowledges only from PENDING_PICKUP (`csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/CandidateCommandServiceImpl.java:60-66`), and the CSP sees "Acknowledgment failed, try again", which no retry can fix. Nothing moves.
+
