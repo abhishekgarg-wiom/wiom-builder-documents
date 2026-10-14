@@ -206,7 +206,7 @@ Business branches:
   commits (service-task-to-resolution). Wiom Hub's change-device action on a customer's detail goes through the
   inventory system, which has the Netbox remote service change the Netbox; nothing in the code read tells Asset
   Custody OS. After it, the pickup names the removed Netbox, and nobody asks for the one at the home
-  (ISS-NBREC-195 (High)).
+  (ISS-SERVICE-65 (Critical, service-task-to-resolution)).
 - **ISP renewal work left open.** A pickup start moves only Customer Access Entitlement OS's Connection copy
   (Connection copy: ACTIVE, PAUSED → PENDING_DEACTIVATION). An open supply obligation and its ISP renewal task stay
   open: TAS's handler that would cancel the task has no registered subscription. So the CSP can still be asked to

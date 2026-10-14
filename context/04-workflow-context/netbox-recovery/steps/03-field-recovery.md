@@ -183,7 +183,7 @@ Business branches:
   from the Connections list's pickup button and from a Netbox's detail ([01-actions.md](../01-actions.md#csp-owner)). Which Netbox the task
   names comes from custody: an app swap moves it when it commits (service-task-to-resolution), while nothing in the code
   read carries a Wiom Hub swap to custody, so the task can name the removed Netbox ([step 1](01-pickup-raised.md),
-  ISS-NBREC-195 (High)). Full list: core §8.
+  ISS-SERVICE-65 (Critical, service-task-to-resolution)). Full list: core §8.
 - **Precedents.** Install tasks bind the acting Technician to a server-checked doorstep code; pickup tasks have
   none. A Netbox swap lets the CSP self-confirm after three failed retries, recorded as an override. Reporting a
   held Netbox damaged turns into a return to the warehouse.
