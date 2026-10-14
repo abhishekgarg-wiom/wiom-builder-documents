@@ -69,6 +69,8 @@ flowchart LR
   HUB -- "late-fee waiver, reminder to add a UPI ID" --> CPS
   HUB -- "customer exit approval" --> CB
   CB -- "free the Netbox" --> REM[Netbox remote service]
+  HUB -- "Netbox swap" --> INV
+  INV -- "change the Netbox" --> REM
   GW -- "acknowledge, name, scan, photos, report unable, verdict" --> TAS
   GW -- "custody scan, accept return, return request, mark as lost" --> ACO
   GW -- "masked call" --> IVR[IVR]
@@ -228,7 +230,7 @@ then the inventory slugs it covers here. The other workflows have no folder yet;
 | In | address-to-install (`install-task-lifecycle`) | Install tries exhausted and a CSP-wide deactivation end never-installed connections the same way; a new install's bind cancels a pickup | Connection; install task (TAS); custody | 1, 5 |
 | In | address-to-install (`install-security-fee-payment`) | The customer security deposit amount, copied to the customer record at install, that step 7 refunds | Customer record (customer backend) | 7 |
 | In | `csp-exit-journey`, `platform-initiated-exit` | Pickups started by an integrity exit (or by the reallocation timeout, which Exit OS arms only when an environment sets it: empty `code default`); a voluntary or system-viability exit starts none on the main path; offboarding hand-back; write-off at exit end | Exit case (Exit OS); custody | 1, 8 |
-| Shared | service-task-to-resolution (`netbox-swap`) | A committed swap sends the old Netbox to hand-back with a fresh hand-back clock, so the hand-back sweep's Path A loss and the write-off reach the CSP; it also decides which Netbox a later pickup names. A deactivation start fails a live swap first | Custody (Asset Custody OS) | 1, 3, 8 |
+| Shared | service-task-to-resolution (`netbox-swap`) | A committed swap sends the old Netbox to hand-back with a fresh hand-back clock, so the hand-back sweep's Path A loss and the write-off reach the CSP; that commit decides which Netbox a later pickup names. A deactivation start fails a live swap first. Wiom Hub's change-device action (through the inventory system) swaps the Netbox at the home without telling custody, so a later pickup names the removed one (ISS-NBREC-195 (High)) | Custody (Asset Custody OS) | 1, 3, 8 |
 | Out | service-task-to-resolution (`restore-flow`) | A warehouse return ends the connection, and *connection deactivated* makes every open service task on it unresolvable | Connection (Connection Lifecycle OS); service task (Support Resolution OS) | 8 |
 | Out | `shifting-flow` | The same connection: an open shifting request survives a pickup start and ends only on *connection deactivated* | Connection; shifting service task (Support Resolution OS) | 1, 8 |
 | Shared | Wiom Net (no slug; Wiomnet core) | Each Netbox also sells Wiom Net. A monthly recharge schedules a coupon for the home customer worth half the month's Wiom Net sales on their Netbox above a discount (₹150 code default), paid only while the home plan is active. A customer who keeps a Netbox without a plan earns nothing from it; a recovered Netbox stops selling | Coupon (customer backend) | 1, 7 |

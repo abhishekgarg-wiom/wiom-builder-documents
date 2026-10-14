@@ -201,6 +201,12 @@ Business branches:
 - **Workflows touched:** recharge and lapse (recharge-to-isp-renewal); CSP exit (`csp-exit-journey`,
   `platform-initiated-exit`); Netbox swap (service-task-to-resolution); the booking cancel (booking-fee-to-address) and
   install failures (address-to-install), through the lookalike deactivations; the Wiom Hub customer exit.
+- **Which Netbox the pickup names.** Asset Custody OS sends into recovery the Netbox that custody links to the
+  connection. Two swaps change the Netbox at a home. The app swap through Asset Custody OS moves custody when it
+  commits (service-task-to-resolution). Wiom Hub's change-device action on a customer's detail goes through the
+  inventory system, which has the Netbox remote service change the Netbox; nothing in the code read tells Asset
+  Custody OS. After it, the pickup names the removed Netbox, and nobody asks for the one at the home
+  (ISS-NBREC-195 (High)).
 - **ISP renewal work left open.** A pickup start moves only Customer Access Entitlement OS's Connection copy
   (Connection copy: ACTIVE, PAUSED → PENDING_DEACTIVATION). An open supply obligation and its ISP renewal task stay
   open: TAS's handler that would cancel the task has no registered subscription. So the CSP can still be asked to
@@ -222,9 +228,9 @@ Business branches:
 - ISS-NBREC-250 · the raise route takes the account from the request with no caller check, so any caller can end
   a customer's service and start a pickup · must not add return actions on these routes without a
   customer-bound caller check ([step 7](07-customer-refund.md)).
-- ISS-NBREC-196 · a deactivation start fails a swap the network already made, then sends the old Netbox into
-  recovery, so custody, the pickup and its charges name the wrong Netbox (ISS-SERVICE-42 in
-  service-task-to-resolution) · must not read custody as truth after a failed swap.
+- ISS-SERVICE-42 (service-task-to-resolution) · a deactivation start fails a swap the network already made, then
+  sends the old Netbox into recovery, so custody, the pickup and its charges name the wrong Netbox · must not read
+  custody as truth after a failed swap.
 - ISS-INSTALL-07 (address-to-install) · a Netbox already deployed can be installed at a second home, and custody
   keeps its current-connection link to the first connection · must not assume a deactivation start on either
   connection names the Netbox at that home ([02-lifecycles.md](../02-lifecycles.md#netbox)).

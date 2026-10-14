@@ -38,7 +38,7 @@ call "the legacy system"), **slot service**, **legacy task service**.
 | non-recovery value | The amount Asset Custody OS stamps on the Netbox and TAS shows (a deploy setting with no code default); not Compensation OS's ₹200 Path B charge | `CUSTOMER_NON_RECOVERY_SD_DEDUCTION_PAISE` |
 | recovery payout amount | Compensation OS's payout rate | `RECOVERY_PAYOUT_AMOUNT_PAISE` |
 | mark-lost states | The custody states Wiom Ops may mark lost | `OPS_CUSTODY_LOSS_STATES` |
-| grace period defaults | The customer backend's grace period: a per-plan value, else 15 days; a second default of 21 is declared and read nowhere | `routerPickupDaysAfterExpiry`, `ROUTER_PICKUP_DAYS_AFTER_EXPIRY`, `DEFAULT_ROUTER_PICKUP_DAYS` |
+| grace period days | see `recharge-to-isp-renewal` terminology. Here: a per-plan value, else 15 days (`code default`), with a second default of 21 declared and read nowhere; it sets the grace period the customer backend reports, never when the pickup starts, which the day-15 lapse check fixes at plan expiry plus 15 days | `routerPickupDaysAfterExpiry`, `ROUTER_PICKUP_DAYS_AFTER_EXPIRY`, `DEFAULT_ROUTER_PICKUP_DAYS` |
 | Path B | A flat loss charge from the Security Deposit, for not recovered from customer | — |
 | Path A | An age-band loss price, wallet first, for any other loss reason | — |
 | rescue gate | Connection Lifecycle OS's checks before a rescue: PENDING_DEACTIVATION, a rescue-eligible reason, a prior customer-access state | — |
@@ -69,6 +69,7 @@ call "the legacy system"), **slot service**, **legacy task service**.
 | staff cancel | Customer backend | Cancels a pending deactivation for the customer, skipping the customer-access checks | — |
 | carry-fee cap recall | Asset Custody OS | Sends a Netbox to hand-back when its carry fee reaches the cap | — |
 | exit retrieval | Asset Custody OS, at CSP exit: S5 | Sends an exiting CSP's Netboxes to hand-back | `EXIT_STAGE_CHANGED`, `EXIT_TRIGGERED_RETRIEVAL` |
+| deactivation started, connection deactivated | Connection Lifecycle OS | see `recharge-to-isp-renewal` terminology. Here: *deactivation started* fails any live Netbox swap, then sends the connection's Netbox into recovery; Connection Lifecycle OS sends *connection deactivated* when a warehouse return, or a custody scan that names the connection, ends it; it closes the customer access record, makes open service tasks on it unresolvable and ends an open shifting request | `CL_DEACTIVATION_INITIATED`, `CL_CONNECTION_DEACTIVATED` |
 | Netbox entered recovery | Asset Custody OS | The signal that opens a pickup task | `DEVICE_ENTERED_CUSTOMER_RECOVERY` |
 | recovery confirmed | TAS, then Asset Custody OS | The signal that pays a recovery payout | `ES_NBREC_DEVICE_RECOVERY_CONFIRMED`, `DEVICE_RECOVERY_CONFIRMED` |
 | loss reversal request, liability settled | Asset Custody OS | Ask Payment Settlement OS to reverse or close a loss charge | `CUSTODY_LOSS_LIABILITY_REVERSAL_REQUESTED`, `ASSET_LIABILITY_SETTLED` |

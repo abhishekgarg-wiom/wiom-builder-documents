@@ -117,7 +117,7 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 
 ### ISS-NBREC-72 · One chat entry silently waives the pickup charge · Critical · confirmed · step 07-customer-refund
 - **Symptom:** One app link waives the pickup charge; a CSP still collects.
-- **Cause:** The customer app's "add UPI ID" deep link (a link opened in the app, handled once the chat screen loads) opens the UPI ID page when the deposit is above ₹0, a pickup record exists and no UPI ID is on file. On this door only, the app sets self-drop from customer status: on while the status reads active or grace period, nearly always the case (ISS-NBREC-147); the customer profile service zeroes the charge (`CustomerApp-KOTLIN/feature/chat/src/main/java/com/wiom/feature/chat/navigation/ChatNavGraph.kt:184-191,237-246`). Link sender: UNKNOWN.
+- **Cause:** The customer app's "add UPI ID" deep link (a link opened in the app, handled once the chat screen loads) opens the UPI ID page when the deposit is above ₹0, a pickup record exists and no UPI ID is on file. On this door only, the app sets self-drop from customer status: on while the status reads active or grace period status, nearly always the case, since the grace period status never ends (ISS-RECHARGE-29 (High), recharge-to-isp-renewal); the customer profile service zeroes the charge (`CustomerApp-KOTLIN/feature/chat/src/main/java/com/wiom/feature/chat/navigation/ChatNavGraph.kt:184-191,237-246`). Link sender: UNKNOWN.
 - **Effect:** Wiom refunds a charge for a real visit.
 - **Risk to a solution:** Must not derive self-drop from status, or read the order's flag as the customer's choice.
 
@@ -130,7 +130,7 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 ### ISS-NBREC-81 · System pickups recorded as customer requests · Critical · confirmed · step 01-pickup-raised
 - **Symptom:** Connection Lifecycle OS stores every customer-backend start, the day-15 lapse check included, as a customer request.
 - **Cause:** The customer backend always sends `USER_DEACTIVATION_REQUEST`; Connection Lifecycle OS hard-codes that reason in both handlers anyway.
-- **Effect:** Nonpayment reads as a customer leaving: every such start passes the rescue and cancel gates, untimed, and churn data misreads it. recharge-to-isp-renewal records the same defect as ISS-RECHARGE-39 (Critical); both folders rate it a corrupted record the gates trust.
+- **Effect:** Nonpayment reads as a customer leaving: every such start passes the rescue and cancel gates, untimed, and churn data misreads it. A corrupted record the gates trust. This entry is the defect's one home: recharge-to-isp-renewal withdrew its twin, ISS-RECHARGE-39, in its favour (cross-folder fix, 2026-10-15) and cites ISS-NBREC-81.
 - **Risk to a solution:** Must not rely on the stored reason or initiator, or widen the gates on it. A fix needs both services, not the customer backend alone.
 
 ### ISS-NBREC-136 · Wiom Hub's pickup screen is open to broad staff · Critical · confirmed · step 04-photo-review
@@ -163,7 +163,8 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Effect:** The holder's carry fee pauses; a deployed Netbox gets no pickup and can turn lost. **Nothing tells** the holder.
 - **Risk to a solution:** Must not reuse the state read as an ownership check, or open these actions without a holder check.
 
-### ISS-NBREC-196 · Mid-swap deactivation names the removed Netbox · Critical · confirmed · step 01-pickup-raised
+### ISS-NBREC-196 · Mid-swap deactivation names the removed Netbox · Critical · step 01-pickup-raised · withdrawn (author 2026-10-15: same defect as ISS-SERVICE-42 (Critical), which keeps the one home in service-task-to-resolution, where its cause, the swap's failure handling, lives; step 1 §6 cites that id)
+- **Withdrawn:** one defect, two registers (cross-folder lead, 2026-10-14 run). Re-read on both sides: the deactivation-start handler fails any live swap on the Netbox it finds by current connection, then moves that Netbox to recovery (`csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/InboundEventProcessingServiceImpl.java:46-79`); the swap failure only marks the swap FAILED, with no remote reversal and no custody move (`.../application/impl/DeviceSwapSagaServiceImpl.java:310-332`). The body below is kept as it stood.
 - **Symptom:** The pickup names the old Netbox, which the CSP already holds, while the new one serves the home.
 - **Cause:** Asset Custody OS has the remote router service move the connection to the new Netbox, then waits up to a set cap (a deploy setting with no code default) to move custody. A deactivation start fails the swap first: Asset Custody OS only marks it FAILED and emits the failure, with no remote reversal and no custody move. The same handler then sends the old Netbox, still DEPLOYED on the connection in custody, into recovery.
 - **Effect:** Both Netboxes' custody records are wrong: the new one reads CUSTODIED or IDLE in the CSP's stock. The pickup, the ₹200 loss charge, the Security Deposit deduction and the carry fee act on the wrong Netbox; **nobody** asks for the one at the home. Scanning the old one pays (`inferred`). Same defect as service-task-to-resolution's ISS-SERVICE-42 (Critical), seen from the swap side.
@@ -504,8 +505,9 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 
 ### ISS-NBREC-195 · Wiom Hub swap never reaches custody · High · confirmed · step 01-pickup-raised
 - **Symptom:** After a Wiom Hub swap, custody keeps the old Netbox; a later pickup names it.
-- **Cause:** The inventory service never calls Asset Custody OS, whose swap saga serves only Support Resolution. Its in-use checks are commented out.
-- **Effect:** The home's Netbox reads as free stock, maybe with carry fee; the old one's scan completes the pickup (`inferred`).
+- **Cause:** Wiom Hub's customer detail offers a change-device action (permission-gated, hidden for archived customers) that posts to the inventory service's swap route. The inventory service has the remote router service change the Netbox, updates its own ledger, writes a swap audit row and publishes *device swapped*, whose only consumer is the legacy installation tasks service. Nothing calls Asset Custody OS, whose swap saga serves only Support Resolution OS, so custody keeps the old Netbox DEPLOYED on the connection and the new one in the CSP's stock. The inventory service's in-use checks are commented out. Both sides read 2026-10-15: `wiom-hub/src/containers/user-search/customer/customer-detail/CustomerInfo.tsx:416-421,454-490,940-945`; `wiom-hub/src/api/customer.ts:434-437`; `inventory-service/src/main/java/com/wiom/inventory/infra/controller/PartnerDeviceController.java:64-68`; `inventory-service/src/main/java/com/wiom/inventory/application/services/DeviceSwapService.java:38-89`; only consumer `installation/I2E1-WEB/Tasks/Constants/Constants.cs:474`; deactivation start finds the Netbox by current connection, `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/InboundEventProcessingServiceImpl.java:50-79`.
+- **Effect:** The home's Netbox reads as free stock, maybe with carry fee; a later deactivation start sends the removed Netbox into recovery, so the pickup, its charges and the loss clock name it, and the old one's scan completes the pickup (`inferred`).
+- **Home:** the swap is service-task-to-resolution's (`netbox-swap`), and the cause lives there. If that folder registers this defect, this entry is withdrawn in its favour and the main files here cite its id.
 - **Risk to a solution:** Check the inventory service's swap audit before trusting custody's Netbox; route swaps through the saga or add a listener.
 
 ### ISS-NBREC-208 · Technician's report unable charges the CSP silently · High · step 03-field-recovery · withdrawn (author 2026-10-14: the Technician App never opens its report-unable dialog, so no Technician report reaches TAS; see ISS-NBREC-261)
@@ -724,7 +726,8 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Effect:** The breach notice precedes the last date shown.
 - **Risk to a solution:** Repeated pushes are not new shortfalls. Fix stored and shown deadlines together.
 
-### ISS-NBREC-147 · Customer status reads grace period forever · Medium · confirmed · step 05-pickup-called-off
+### ISS-NBREC-147 · Customer status reads grace period forever · Medium · step 05-pickup-called-off · withdrawn (author 2026-10-15: same defect as ISS-RECHARGE-29 (High), whose home is recharge-to-isp-renewal by owner ruling TP-Q2; this folder's effect, the Manage menu's return row staying offered, is stated in 01-actions.md and cites that id)
+- **Withdrawn:** one defect, two registers, two severities (cross-folder lead, 2026-10-14 run). Re-read: the status route computes the grace period end and hands it to the attached-Netbox check, which never compares today with it, and answers grace on no plan found and on any error (`customer-java/src/main/java/com/wiom/service/impl/CustomerServiceV2.java:1021-1046,1094-1131`); the customer app offers the return row while the status reads active or grace (`CustomerApp-KOTLIN/feature/renewal/src/main/java/com/wiom/feature/renewal/viewmodel/ManageViewModel.kt:82-94`). The body below is kept as it stood.
 - **Symptom:** After plan expiry, with the Netbox attached, the customer backend reports the grace period status (`GRACE`) with no end.
 - **Cause:** It computes the grace period end but never reads it; any error also returns `GRACE`.
 - **Effect:** With no order or a closed one, the app's return option stays open forever (a created order swaps it for a cancel option). Anything keyed on the end of the grace period never fires.

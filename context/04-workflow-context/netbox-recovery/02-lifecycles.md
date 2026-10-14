@@ -69,7 +69,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| DEPLOYED → CUSTOMER_RECOVERY_PENDING | Connection Lifecycle OS's *deactivation started*, after Connection: ACTIVE, PAUSED → PENDING_DEACTIVATION | Asset Custody OS | The Netbox is linked to that connection. Any Netbox swap in flight fails first | Pickup task: (new) → PENDING_PICKUP, for the connection's CSP, never compared with the holder; stamps the ₹200 non-recovery value and the recovery start; asks for a loss timer | 1 |
+| DEPLOYED → CUSTOMER_RECOVERY_PENDING | Connection Lifecycle OS's *deactivation started*, after Connection: ACTIVE, PAUSED → PENDING_DEACTIVATION | Asset Custody OS | The Netbox custody links to that connection, which after a Wiom Hub swap is the removed Netbox (ISS-NBREC-195 (High)). Asset Custody OS fails any Netbox swap in flight first, with no remote reversal, so it names the removed Netbox (ISS-SERVICE-42 (Critical)) | Pickup task: (new) → PENDING_PICKUP, for the connection's CSP, never compared with the holder; stamps the non-recovery value (a deploy setting with no `code default`) and the recovery start; asks for a loss timer | 1 |
 | LOST, WRITTEN_OFF → CUSTOMER_RECOVERY_PENDING | Wiom Hub: confirm a Blocked pickup correction | Asset Custody OS | Connection: PENDING_DEACTIVATION, no open pickup task, the same customer and the same CSP | Pickup task: (new) → PENDING_PICKUP; a fresh recovery start and ₹200 value; no loss timer of its own; no reversal of the earlier loss charge | 2 |
 | CUSTOMER_RECOVERY_PENDING → IDLE | *Recovery confirmed* from TAS (CSP app or Technician App: scan; Wiom Hub: approve photos), from an internal recovery call, or CSP app: custody scan | Asset Custody OS | Only from CUSTOMER_RECOVERY_PENDING; the holder never changes; the method and CSP come from the caller. A custody scan needs a where-found note and a state token from its own resolve call, and records the method CSP pickup | Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → COMPLETED (TAS first for a scan; on Asset Custody OS's signal for a custody scan); Carry fee: (new) → WITHIN_THRESHOLD for a Netbox ever deployed; Compensation OS decides the recovery payout | 3, 4, 6 |
 | CUSTOMER_RECOVERY_PENDING → LOST | CSP app: report unable (via Pickup task: PENDING_PICKUP, IN_PROGRESS → CANCELLED); or the loss sweep at the loss deadline | Asset Custody OS | Loss reason not recovered from customer. Report unable acts only on that cancel reason. The sweep takes every Netbox past the deadline | Compensation OS prices Path B for the recorded holder; Pickup task: PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING → FAILED (sweep only); Outstanding Netbox Count falls by one; Asset Custody OS cancels the loss timer; carry fee stops; IDLE is recorded as the state to restore if the Netbox turns up | 2, 3, 6 |
@@ -336,7 +336,7 @@ stateDiagram-v2
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → OPEN | The customer backend raises a pickup (return request, lapse check, legacy pickup-created message) | legacy tickets service | One OPEN record per NAS ID under 50 days old; a newer request closes the older one with resolution retained first | — | 1 |
-| OPEN → CLOSED | Resolution picked: the legacy task side, or the Wiom CX team in Kapture | legacy tickets service | A pickup record goes through RESOLVED in the same update | The customer backend frees the Netbox in the Netbox remote service, revokes autopay, marks the whole account removed (Customer status: PAID, DUE_ON, OVERDUE, OVERDUE_INTEREST, INTERNET_STOPPED, DISCONNECTED → REMOVED), schedules archival 30 minutes later, and releases the refund (Customer security deposit order: CREATED → PROCESSING or ROUTER_PICKED_BUT_NO_UPI) | 7 |
+| OPEN → CLOSED | Resolution picked: the legacy task side, or the Wiom CX team in Kapture | legacy tickets service | A pickup record goes through RESOLVED in the same update | The customer backend frees the Netbox in the Netbox remote service, revokes autopay, marks the whole account removed (Customer status: PAID, DUE_ON, OVERDUE, OVERDUE_INTEREST, DISCONNECTED → REMOVED), schedules archival 30 minutes later, and releases the refund (Customer security deposit order: CREATED → PROCESSING or ROUTER_PICKED_BUT_NO_UPI) | 7 |
 | OPEN → CLOSED | Resolution retained: a recharge on this NAS ID (including a plan given without payment through the same plan activation, such as a bulk outage-compensation plan, which then runs the same rescue chain), a customer cancel on a running plan (it reuses the legacy record close on recharge), a newer request, or the Wiom CX team in Kapture | legacy tickets service | A recharge closes only the recharged connection's records | Nothing is released | 1, 5, 7 |
 | OPEN → CLOSED | A close-all message for a connection (sender UNKNOWN), or the legacy tickets service's admin bulk close, resolution picked | legacy tickets service | Both write picked without the report to the customer backend (the bulk close passes "do not notify") | Nothing is released | 5, 7 |
 | CLOSED → OPEN | Wiom CX team reopens in Kapture | legacy tickets service | — | No other record moves | 5 |
@@ -458,8 +458,8 @@ plan dates when they run; this workflow writes only REMOVED.
 | DUE_ON | Payment due | No | reached in other workflows |
 | OVERDUE | Payment overdue | No | reached in other workflows |
 | OVERDUE_INTEREST | Overdue with interest | No | reached in other workflows |
-| INTERNET_STOPPED | Service stopped | No | reached in other workflows |
-| DISCONNECTED | Disconnected | No | reached in other workflows |
+| INTERNET_STOPPED | Service stopped. Defined; nothing in the code read writes it | No | none |
+| DISCONNECTED | Disconnected. In the code read, the day-23 lapse event is its one writer; the day-20 lapse event is the one scheduler of that, and nothing schedules the day-20 event | No | none |
 | REMOVED | Removed after the Netbox came back; archival follows | Yes | 7 |
 
 ```mermaid
@@ -469,12 +469,11 @@ stateDiagram-v2
   OVERDUE --> REMOVED : close with resolution picked
   DISCONNECTED --> REMOVED : close with resolution picked
   OVERDUE_INTEREST --> REMOVED : close with resolution picked
-  INTERNET_STOPPED --> REMOVED : close with resolution picked
 ```
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| PAID, DUE_ON, OVERDUE, OVERDUE_INTEREST, INTERNET_STOPPED, DISCONNECTED → REMOVED | Legacy pickup record: OPEN → CLOSED with resolution picked, reported to the customer backend | customer backend | Keyed by the whole account, not the returned Netbox's connection | The release's other effects: Legacy pickup record: OPEN → CLOSED | 7 |
+| PAID, DUE_ON, OVERDUE, OVERDUE_INTEREST, DISCONNECTED → REMOVED | Legacy pickup record: OPEN → CLOSED with resolution picked, reported to the customer backend | customer backend | Keyed by the whole account, not the returned Netbox's connection. The close writes REMOVED whatever the earlier value | The release's other effects: Legacy pickup record: OPEN → CLOSED | 7 |
 
 ## Customer access record
 
