@@ -709,7 +709,7 @@ stateDiagram-v2
 | Clock | Owner | Runs from | Moves | Value |
 |---|---|---|---|---|
 | Pre-expiry, expiry and post-expiry messages | customer backend (timeline events) | Plan end | Messages only | 2 and 1 days before (only for plans longer than 2 days, at 05:30 India time), 4 hours before, at the end, days 1, 2, 5 and 8 after (code default and a database setting). A 2-day plan's first warning is the one 4 hours before the end |
-| Day-15 lapse check | customer backend | Plan end | Connection: ACTIVE, PAUSED → PENDING_DEACTIVATION, unless the computed status reads paid | 15 days, code default: the end of the grace period |
+| Day-15 lapse check | customer backend | Plan end | Connection: ACTIVE, PAUSED → PENDING_DEACTIVATION, unless the computed status reads paid | 15 days, code default: the end of the grace period, as set today (the netbox-recovery folder's issue on the configurable grace period) |
 | Autopay debit | customer backend | Plan end | A debit attempt 37 hours before the end (plans of 28 days or more only) | code default |
 | Access cut-off delay | Customer Access Entitlement OS | Customer entitlement end | Customer access: CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED, checked once when the expiry arrives | Meant as a day; about 86 seconds as configured (a bare number read as milliseconds); prod UNKNOWN |
 | Window approaching | Renewal Validator | ISP renewal window end | Supply obligation: (new) → OPEN, if a sweep runs | 48 hours before the end, code default |

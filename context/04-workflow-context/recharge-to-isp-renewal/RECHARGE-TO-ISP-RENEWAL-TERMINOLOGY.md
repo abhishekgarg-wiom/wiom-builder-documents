@@ -16,7 +16,7 @@ canonical words.
 
 | Plain name | Meaning | Identifier |
 |---|---|---|
-| I, I1, I3 | Booking groups whose first plan is the free 14-day plan when the booking carries none (the booking service's "free plan days" groups). The booking folders say what else each does | `I`, `I1`, `I3` |
+| I, I1, I3 | Booking groups whose first plan is the free 14-day plan when the booking carries none (the booking service's "free plan days" groups); those days are the Acquisition Offer, given as extra internet days (owner ruling, 2026-10-14). The booking folders say what else each does | `I`, `I1`, `I3` |
 | E | An older booking group whose first plan is the 2-day plan when the booking carries none | `E` |
 | J2 | An older group (July to August 2026 bookings); the one zero-deposit group whose booking payment is not all booking fee. The booking folders define it | `J2` |
 | J4N, J4R, J5N, J5R | The pay-at-install booking groups: the customer picks and pays the first plan during the install (address-to-install). The booking folders define them | `J4N`, `J4R`, `J5N`, `J5R` |
@@ -42,7 +42,7 @@ canonical words.
 | queued autopay cancel | A cancel the customer backend holds on the mandate | `CUSTOMER_CANCEL_AUTOPAY_EXECUTION` (never scheduled), `JOB_ID` |
 | archival | Archives the customer after the Netbox comes back | `CUSTOMER_ARCHIVAL` |
 | ISP coverage flag | The customer backend's own guess that the CSP's ISP plan needs renewing, 30 days at a time | `rechargeISP`, `expiryForInernetFromISP`, `ISP_DAYS_COUNT` |
-| grace period days | The grace period's length in the customer backend: days after plan end before it expects a pickup (15) | `ROUTER_PICKUP_DAYS_AFTER_EXPIRY` |
+| grace period days | The grace period's length in the customer backend: days after plan end before it expects a pickup (15, the value set today; the netbox-recovery folder's issue on the configurable grace period) | `ROUTER_PICKUP_DAYS_AFTER_EXPIRY` |
 | access cut-off delay setting | Customer Access Entitlement OS's access cut-off delay: its wait after the customer entitlement end before blocking (meant as a day; about 86 seconds as configured) | `GRACE_WINDOW` |
 | window approaching lead | How long before the ISP renewal window end the Renewal Validator warns | `RV_RECHARGE_PROACTIVE_WINDOW` |
 | default window length | The Renewal Validator's window when none is sent: a 30-day period, and an end 29 days after the start | `RV_RECHARGE_WINDOW_DAYS`, `RV_DEFAULT_WINDOW_END_DAYS` |
@@ -78,7 +78,7 @@ canonical words.
 | ISP integration commit | Customer backend | Removed in code | `COMMIT_RECHARGE` |
 | legacy record close on recharge | Customer backend | Asks the legacy tickets service to close open cash-collection and pickup records, pickups as retained | `CUSTOMER_RECHARGED_V2` |
 | first plan request | Booking service | Asks the customer backend to activate the first plan at install | `BOOKING_CREATE_ACCOUNT`, `BOOKING_CREATE_PLAN`, `ActivateInternet` |
-| first-plan days message | Booking service | Tells the new customer the first plan's days: extra internet days for I, I1 and I3, first-recharge days for the other groups | `FREE_PLAN_DAYS`, `FIRST_RECHARGE_DAYS` |
+| first-plan days message | Booking service | Tells the new customer the first plan's days: the Acquisition Offer's extra internet days for I, I1 and I3 (extra internet days too with no group), first-recharge days for the other groups | `FREE_PLAN_DAYS`, `FIRST_RECHARGE_DAYS` |
 | reward plan | Customer offer service | Asks the customer backend for a free plan | `ActivateRewardPlan` |
 | lapse deactivation request | Customer backend | Sent at the day-15 lapse check, labelled a customer request from the customer app | `CUSTOMER_DEACTIVATION_REQUEST`, `USER_DEACTIVATION_REQUEST`, `CUSTOMER_APP` |
 | recharge confirmed | Customer Recharge Validator | A customer recharge on the CSP platform | `CUSTOMER_RECHARGE_CONFIRMED` |
@@ -168,7 +168,7 @@ canonical words.
 | `entitlement`, `CAEO_ENTITLEMENT_REFRESHED`, `CONNECTION_ENTITLEMENT` | The first two: the customer entitlement. The third: a Compensation OS credit type | customer entitlement; payout credit |
 | `subscription` | Autopay | autopay |
 | `PAYG` | The PayG plans | PayG |
-| `FREE_PLAN_DAYS`, `freeInternetForDays` | Extra internet days on the first plan (owner ruling) | extra internet days |
+| `FREE_PLAN_DAYS`, `freeInternetForDays` | Extra internet days on the first plan (owner ruling); for I, I1 and I3 they are the Acquisition Offer (owner ruling, 2026-10-14) | extra internet days; Acquisition Offer |
 | `extraInternetInHours` | Entitlement extension, a service-failure compensation, not extra internet days | entitlement extension |
 | `GRACE`, `gracePeriodEnd` (customer backend) vs `GRACE_WINDOW`, `graceWindow` (Customer Access Entitlement OS) | The customer backend's grace status is meant as the grace period (its computed end, plan end plus 15 days, is never used, so the status never ends); Customer Access Entitlement OS's grace window is the access cut-off delay | grace period; access cut-off delay |
 | `Welcome Offers`, `WelcomeOffers`, `welcome-offers` (Wiom Hub offer engine page) | The list of recharge offers and booking offers | offer engine |

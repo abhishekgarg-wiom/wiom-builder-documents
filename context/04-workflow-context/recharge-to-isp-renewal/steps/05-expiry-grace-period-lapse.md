@@ -97,8 +97,9 @@ Business branches:
   days before the latest end of any plan row (queued plans count), then due, overdue, overdue with interest from about
   day 6, disconnected from about day 22.
 - **Status stored:** written only by the due chain; never set back to paid.
-- **Grace period:** 15 days from the plan end, code default; the day-15 lapse check ends it by starting netbox
-  recovery.
+- **Grace period:** 15 days from the plan end, the value set today (code default); the day-15 lapse check ends it by
+  starting netbox recovery. The grace period is a configurable parameter that may differ by zone, and the customer
+  backend holds two defaults (the netbox-recovery folder's issue on the configurable grace period).
 - **Access cut-off delay on the CSP platform:** meant as a day; about 86 seconds as configured (a bare number read as
   milliseconds); checked once.
 - **Internet:** the customer backend writes plan ends and tells the Netbox's session service only when a plan starts;
@@ -110,7 +111,7 @@ Business branches:
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | Message days | database setting; defaults 2 and 1 before, 1, 2, 5, 8 after | Wiom Product team (UNKNOWN) | Reminder cadence |
-| Day-15 lapse check | 15 days, code default | Engineering | When a pickup starts |
+| Day-15 lapse check | 15 days, code default; configurable by zone (the netbox-recovery folder's issue on the configurable grace period) | Engineering | When a pickup starts |
 | Access cut-off delay | about 86 seconds as configured; prod UNKNOWN | Engineering, by config | When the CSP platform blocks a lapsed customer |
 | Expiry poll caller | none in the repos read; the CSP gateway exposes the trigger with no token | Engineering | Whether the CSP platform learns of lapses |
 | Due chain | plans of 28 days or more only; code | Engineering | Stored status for PayG plans never moves |

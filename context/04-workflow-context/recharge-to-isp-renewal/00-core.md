@@ -34,7 +34,7 @@ What each actor can do, when, and what they are told: [01-actions.md](01-actions
 
 | Actor | Interfaces | What they gain or lose |
 |---|---|---|
-| [Customer](01-actions.md#customer) | Customer app (chat banner, plans, bill, payment screens, My Rewards, My Coupons, AutoPay, payment history); chat messages and pushes | Days of internet per recharge; extra internet days at install; an offer's extra internet days (an entitlement extension); an autopay discount. Loses the Netbox and any deposit refund after the day-15 lapse check |
+| [Customer](01-actions.md#customer) | Customer app (chat banner, plans, bill, payment screens, My Rewards, My Coupons, AutoPay, payment history); chat messages and pushes | Days of internet per recharge; the Acquisition Offer's extra internet days at install (groups I, I1, I3); an offer's extra internet days (an entitlement extension); an autopay discount. Loses the Netbox and any deposit refund after the day-15 lapse check |
 | [CSP owner](01-actions.md#csp-owner) | CSP app (install card proof, home feed card, ISP renewal list or automation screens, Connections, wallet); pushes | + ISP renewal payout per confirmed ISP renewal, which also counts towards the Bonus; + the Installation ISP Renewal Payout once the proof is accepted (earnings); − the ISP plan's cost on its own ISP portal |
 | [Admin](01-actions.md#admin) (Manager Plus, Manager) | CSP app; pushes | None of its own: acts for the owner |
 | [Technician](01-actions.md#technician) | Technician App, during the install | Nothing in this workflow; tells the customer about the first plan's days |
@@ -264,6 +264,6 @@ platform reads.
 | What the legacy payment service does with a refund message, and with a payment the app called failed | Whether refunds and "refunded within 4-7 days" happen | Legacy payment service owners |
 | The base payout rate, access cut-off delay, install verification switch, automatic approval and the review routes' dispatcher token in prod | Payouts, blocks, who must send proof, who can decide one | Parameter Store |
 | Which CSPs are on the automation flow, and who sets it outside the code | Who can use portal automation | CSP gateway data |
-| Whether the legacy first-recharge release and TAS's older release route still pay | Legacy money paths | Legacy incentive and ISP integration service owners |
+| Whether the legacy first-recharge release and TAS's older release route still pay | Legacy money paths | Legacy incentive service and legacy ISP integration service owners |
 | Who holds the Wiom Hub permissions for coupons, the plan setting, offers and migration | Who owns those levers | Wiom Hub permissions |
 | The message texts for reminders, success and offers | What the customer is told | Message templates |

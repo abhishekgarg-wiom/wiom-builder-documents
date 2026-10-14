@@ -50,7 +50,7 @@ sequenceDiagram
     CB->>CB: legacy first-recharge release to the legacy incentive service
   end
   Note over CB: payment-success text for ₹0, per plan slice
-  BS->>MO: Netbox configured message, extra internet days (I, I1, I3) or first-recharge days
+  BS->>MO: Netbox configured message, the Acquisition Offer's extra internet days (I, I1, I3) or first-recharge days
   BR->>CRV: payment confirmed
   CRV->>CAEO: recharge confirmed, the customer's newest connection
   Note over CAEO: no access record yet, dropped
@@ -151,13 +151,14 @@ Business branches:
 
   | Booking group | First plan |
   |---|---|
-  | I, I1 or I3 with no plan on the booking | the free 14-day plan |
+  | I, I1 or I3 with no plan on the booking | the free 14-day plan (the Acquisition Offer) |
   | E with no plan on the booking | the 2-day plan (priced at the booking fee on the booking side only) |
   | Any other group | the plan on the booking |
   | No group | the first activation plan for the location, from the polygon service |
 
-  The plan's length comes from the customer backend's plan catalogue, not the booking. For I, I1, I3 and no group these
-  are **extra internet days**. For every other group the plan is the booking's plan, recorded against the booking's
+  The plan's length comes from the customer backend's plan catalogue, not the booking. For I, I1 and I3 these days are
+  the **Acquisition Offer**, an entitlement extension given as extra internet days; with no group they are extra
+  internet days too. For every other group the plan is the booking's plan, recorded against the booking's
   payment transaction with nothing paid, and the messages call its days first-recharge days. Which payment covered it is
   the booking folders' fact: by owner ruling, in every zero-deposit group but J2 the whole booking payment is the
   booking fee and the first plan is separate. The customer backend sends its payment-success text for ₹0 on every first
@@ -177,14 +178,14 @@ Business branches:
 - **Money:** the first plan costs the customer nothing at this step. The Installation ISP Renewal Payout is Compensation
   OS's credit on the install's *ISP renewal confirmed* (earnings: its rate, release and verification are outside this
   folder). The amount the install card shows was set when the verification was made (the pilot rate or ₹300, or ₹750
-  when none). **Legacy first-recharge release:** the customer backend's message to a legacy incentive service for a
+  when none). **Legacy first-recharge release:** the customer backend's message to the legacy incentive service for a
   first plan of 30 days or less, when its ISP coverage flag is set; its consumer is not in the repos read.
 
 ## 4. Levers
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| First plan per booking group | booking service code | Engineering | Extra internet days per segment |
+| First plan per booking group | booking service code | Engineering | The Acquisition Offer's extra internet days (I, I1, I3) and the first plan of every other group |
 | Install verification switch | on, code default; prod UNKNOWN | Engineering, by config | Proof before the first window, or none |
 | Verification list | Wiom Hub: enable a CSP for verification | Wiom Ops team | Which CSPs must send proof |
 | Verify all opted-out CSPs | off, code default | Engineering, by config | Proof from CSPs off the list too |
