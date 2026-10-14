@@ -39,3 +39,48 @@ Owner, 2026-10-14: revise both folders (D1), at the 2026-10-08 snapshot (D2) —
 
 ## Next action
 Launch readers in batches of 12 (agent budget); check each has a row or reason for every candidate.
+- 2026-10-14: readers done: service customer-app-1, -2 (0 rows each: module expansion pulled in booking, login and
+  payment screens; every candidate given a reason). Lead for the service author: `AppRemoteConfig`
+  `supportChatAvailableScreens` (`SUPPORT_CHAT_AVAILABILITY`) decides which customer app screens show the support
+  chat entry; trace it into chat-raised problems.
+- 2026-10-14: service customer-app-3 (1 row: rate ticket screen; both calls fail silently) and customer-app-4 (1 row:
+  the chat surface, `ChatViewModel.onCtaClick` is the home of the customer's complaint actions; two different reopen
+  endpoints; "create new ticket" only opens the dialer) done. Lead for the netbox author: the chat CTAs
+  `dropPickupSelectionPage`, `netboxReturnMethodPage`, `mapScreen`, `enterUPIID`, `CancelPUT` belong to netbox (passed
+  to the netbox customer-app readers).
+- 2026-10-14: service csp-app-5 done (9 rows: home feed, task drilldown, restore and shifting drilldowns, Netbox swap
+  steps; 2 debug-only). Its "Not read": the Netbox swap host's ~10 child screens and `NetBoxSwapViewModel`, and the
+  label files → follow-up reader after the batch (step 3b.3). Swap entry `swapEnabled`: code default false (D7: main
+  path has no swap entry; the live value is out of scope).
+- 2026-10-14: service technician-app-2 done (5 rows: restore drilldown with resolve and proof steps, three Netbox swap
+  screens, the celebration after Resolve). Readers disagree on shifting: csp-app-5 wrote a shifting drilldown row,
+  technician-app-2 filed shifting as "not this workflow". The folder's core §8 has shifting as a shared hand-off
+  (`shifting-flow`, no folder): the author decides. Restore view model's diagnosis sheet is dead code.
+- 2026-10-14: service csp-app-1 (3 rows: home archive, banner tasks, banner sheets; "Not read": 7 label files no
+  screen in its batch reads), csp-app-2 (1 row: swap device picker; a failed search shows as "no Netbox found"),
+  csp-app-3 (2 rows: incident card never populated by the server; manual ID-entry sheet never mounted), csp-app-6
+  (13 rows: diagnose fault sheet and the 12 swap screens, which covers csp-app-5's "Not read" swap children),
+  wiom-hub (1 row: welcome-call disposition screen, its route and menu removed in code — evidence for UNKNOWNS U11),
+  presenters (2 rows: CSP gateway's restore card and task detail; the masked-call action returns 501 in code) done.
+  Open for the author: is `RestoreViewModel` (the only caller of diagnose-fault) reachable; `SwapStep.SCAN_NEW_SUCCESS`
+  never assigned; swap resume banner and abandon unreachable.
+- 2026-10-14: service csp-app-4 (2 rows: restore executor sheet; swap new-device scanner) and technician-app-1 (3 rows:
+  swap device picker, manual ID sheet, home feed's restore slice) done. Seam: the Netbox swap screens are claimed by
+  both folders' candidate lists; code shows the swap's only entry is the restore drilldown (service). Netbox author:
+  link to service for the swap, don't redescribe it. All 26 readers launched.
+- 2026-10-14: netbox customer-app-1 done (7 rows: Manage menu return entry, return method, pickup summary, where to
+  submit (possibly unreachable), UPI ID entry, the chat banner and seven netbox chat CTAs). The candidate list missed
+  `RouterRecovery*`, `RouterPickupSummary`, `WhereToSubmitRouter` (each holds one seed, under --min-hits 2); the reader
+  found them by following the chat lead. Skill note: seed "router" for netbox; a reader should follow navigation out of
+  a kept screen (S-candidate for the next skill review).
+- 2026-10-14: netbox customer-app-2 done (4 rows, overlapping customer-app-1's: return method, where to submit (no live
+  sender), pickup summary, UPI entry; the author merges). Pass-2 candidate search (`inventory/candidates-netbox-recovery-
+  pass2.md`, seeds incl. router, refund, return): 156 new, mostly noise ("router" and "return" match React Router and
+  JavaScript `return`). Real gaps it shows in Wiom Hub: `pickup-tickets/*` (the older Pickup Tickets screen),
+  `cx-module/refund-requests/*`, `customer-exit/RaiseExitRequest`, customer Plan and Billing, `csp-asset/order-request`.
+  After the netbox Wiom Hub reader reports, launch one follow-up reader for whatever it didn't cover. Skill note:
+  interfaces.py should ignore seeds that are programming keywords (router, return).
+- 2026-10-14: all 15 service readers done (61 rows across 15 files). technician-app-3: 18 rows (the swap step machine;
+  dead code: swap bridge screen, resume banner, diagnosis sheet; the back button never calls the abandon endpoint; the
+  manual-entry photo is never used). Follow-up reader `csp-app-7` launched for the CSP app's unread label files, the
+  swap view model, the restore drilldown sections, and whether `RestoreViewModel` is reachable.
