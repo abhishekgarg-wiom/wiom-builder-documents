@@ -211,6 +211,9 @@ Business branches:
 
 ## 6. Design hazards
 
+- ISS-SERVICE-66 · the warehouse return ends the connection, and each open service task it makes unresolvable
+  counts in Quality OS as a long-open breach against the CSP (service-task-to-resolution) · must not end a
+  connection's service tasks this way, or read those breaches as the CSP's.
 - ISS-NBREC-13 · A third-party return of a Netbox in CUSTOMER_RECOVERY_PENDING pays the holding CSP · must not
   treat this payout as proof of a CSP recovery; gate on return type.
 - ISS-NBREC-79 · A failed hand-off between the inventory system, the bridge service and Asset Custody OS is logged
