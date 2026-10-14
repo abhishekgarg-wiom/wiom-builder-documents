@@ -1,0 +1,4 @@
+- The refs moved from the 2026-10-01 provenance to the 2026-10-08 snapshot (`inventory/netbox-changed-since-provenance.txt` in the run folder): check that no claim still rests on the older code, especially in csp-os-yaml, the customer backend (archival now marks the record "Archive") and the customer app.
+- Check the author's settled doubts on both sides: a Technician cannot report unable (and ISS-NBREC-208's withdrawal); the scan proof is a blank one-pixel image in both apps; no self-revert on a LOST Netbox in the CSP app; the live self-drop door; the customer's cancel ignoring the server's failure flag.
+- Check the new issues ISS-NBREC-261 to 263 and the seam with service-task-to-resolution (the Netbox swap is service's; this folder links).
+- Check the "Ends as" of a sample of 15 inventory rows across the apps and Wiom Hub against 01-actions.md.
