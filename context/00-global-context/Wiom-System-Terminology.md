@@ -4,7 +4,7 @@
 
 **Use it when.** Working on or writing about the platform — deciding where a concept lives, naming a service, reading an acronym in a spec, or checking whether a system is still active.
 
-**Status.** v0.6, 13 October 2026 (customer-side OSs and their abbreviations added the same day) (owner's terminology review, `context/_maintainer/TERMINOLOGY-REVIEW.md`), versioned in step with the operational terminology. Older systems still in use are in section 9, Legacy systems; open unknowns are tracked in `context/_maintainer/UNKNOWNS.md`. Business and product vocabulary is not defined here: the operational terminology governs it and outranks this file on any word the two share. On system facts the order is a human ruling, then code, then this file. Terms in section 7 are undefined and must not be expanded.
+**Status.** v0.7, 14 October 2026 (v0.6 on 13 October: owner's terminology review, `context/_maintainer/TERMINOLOGY-REVIEW.md`, and the customer-side OSs; v0.7: rulings on the terminology pass's questions, `context/_maintainer/runs/2026-10-13-terminology-pass/conflicts.md`), versioned in step with the operational terminology. Older systems still in use are in section 9, Legacy systems; open unknowns are tracked in `context/_maintainer/UNKNOWNS.md`. Business and product vocabulary is not defined here: the operational terminology governs it and outranks this file on any word the two share. On system facts the order is a human ruling, then code, then this file. Terms in section 7 are undefined and must not be expanded.
 
 ---
 
@@ -128,7 +128,7 @@ Terms the platform owns and the operational terminology does not define.
 | **Push provider** | The outside service (CleverTap) that receives notification events; its campaigns, set outside the code, decide which become pushes and their words. | Outside Wiom |
 | **CSP gateway** | The CSP platform's edge for the CSP app and the Technician App: builds the home feed and install detail from TAS, checks members on assignment, passes commands to TAS. | CSP platform |
 | **Bridge service** | The bridge between the customer side and the CSP platform. | CSP platform |
-| **Connection Verification Service** | Checks whether the ping for a connection has been received, to verify that a restore task is resolved. | Support Resolution OS |
+| **Connection Verification Service** | Checks whether the ping for a connection has been received, to verify that a restore task is resolved. The code calls it the connection validation service (`connection-validation-service`, `CVS_SERVICE_URL`); write the canonical name in prose (v0.7). | Support Resolution OS |
 | **Chat intent classifier** | Classifies each customer chat message for the booking service's chat. Live (v0.6). | Customer side |
 | **Netbox remote service** | Receives the booking service's Wi-Fi name and password pushes for a Netbox (code not in the snapshot). | Outside the snapshot |
 | **Portal run** | Recharge automation renewing an ISP plan on the CSP's ISP portal with the CSP's saved login. | Recharge automation |
@@ -165,7 +165,7 @@ State vocabulary as people discuss it. These are the words, not the implementati
 | **SPR** | System Parameter Registry | The registry of platform parameters. |
 | **ESR** | Event Schema Registry | The canonical event contracts. |
 | **CAEO** | Customer Access Entitlement OS | Owner ruling 2026-10-06. Prefer the OS's name in prose. |
-| **FPN** | Full-page push | A push that takes over the CSP app's screen. **Never expand in prose**: write FPN (v0.6). |
+| **FPN** | Full-page push | A push that takes over the CSP app's or the Technician App's screen (v0.7). **Never expand in prose**: write FPN (v0.6). |
 | **UAF** | Unified Attention Framework | Either form (v0.6). |
 | **OTP** | One-time password | Used for the happy code (operational terminology). |
 | **IVR** | The masked-calling and call system | **Never expand** (owner ruling 2026-10-06); write "IVR", "IVR call", "IVR PIN". |

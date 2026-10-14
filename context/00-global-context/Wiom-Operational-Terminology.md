@@ -4,7 +4,7 @@
 
 **Use it when.** Before writing anything about Wiom, and whenever a term's meaning or spelling is in doubt. Check it before using an acronym, before expanding one, and before resolving a word that could mean two things.
 
-**Status.** v0.6, 13 October 2026 (owner's terminology review, `context/_maintainer/TERMINOLOGY-REVIEW.md`), versioned in step with the **Wiom System Terminology**, which holds the platform vocabulary. Terms in section 10 are UNRESOLVED and need a human ruling; every open unknown is tracked in `context/_maintainer/UNKNOWNS.md`. Metric definitions are not governed here — see section 11.
+**Status.** v0.7, 14 October 2026 (owner's terminology review of 13 October, `context/_maintainer/TERMINOLOGY-REVIEW.md`, and rulings on the terminology pass's questions, `context/_maintainer/runs/2026-10-13-terminology-pass/conflicts.md`), versioned in step with the **Wiom System Terminology**, which holds the platform vocabulary. Terms in section 10 are UNRESOLVED and need a human ruling; every open unknown is tracked in `context/_maintainer/UNKNOWNS.md`. Metric definitions are not governed here — see section 11.
 
 ---
 
@@ -118,13 +118,14 @@ Write the team or user in full. Use **team** when the acting party is the functi
 | **Plan** | The named product the customer buys. Distinct from the **ISP plan** the CSP buys upstream. | — | Never conflate the two — name whose plan it is. Banned: package, pack. |
 | **Legacy plan** | Pre-PayG pricing. | M+ (data layer only) | Write "legacy" in prose; **M+** only when quoting a column or query — the general case is rule 9 in section 1. Banned: old plan, monthly plan. |
 | **Customer entitlement** | The promise of N days of usable internet, created by a recharge. Distinct from the plan that produced it. | — | Never write bare "entitlement" — **CSP entitlement** (section 5.4) is a different thing. Distinct also from an **entitlement extension**, a grant of extra days on top of it. Banned: plan, validity, subscription. |
-| **Grace period** | The 15 days from plan expiry until the Netbox recovery (pickup) is triggered. A recharge inside it keeps the connection. | — | v0.6 meaning. Not the **access cut-off delay**, and not an **entitlement extension**. Never write bare "grace". Banned: buffer, extension. |
+| **Grace period** | The days from plan expiry until the Netbox recovery (pickup) is triggered: 15 as set today. The number is a configurable parameter and may differ by zone. A recharge inside it keeps the connection. | — | v0.6 meaning; configurable, v0.7. Not the **access cut-off delay**, and not an **entitlement extension**. Never write bare "grace". Banned: buffer, extension. |
 | **Access cut-off delay** | The short wait after a customer entitlement ends before Customer Access Entitlement OS blocks access. Meant as a day; as configured it is about 86 seconds, because the bare number is read as milliseconds (a defect, ISS-RECHARGE-11). | — | v0.6. Never call it grace or a grace period. |
 | **Entitlement extension** | Extra days added to a customer entitlement, for any reason: the **Acquisition Offer** at booking, a **reward**, or compensation for a service failure. | — | v0.6: the action, whatever the reason; name the reason. Not a grace period. Banned: extension (bare), credit. |
 | **Extra internet days** | The days of internet by which an entitlement extension is given. Other means may exist. | — | Use for the days themselves; for the grant write **entitlement extension**. Banned: free days. |
 | **Booking fee** | What a customer pays to secure a booking. Varies by location. | — | Banned: deposit, joining fee. |
 | **Customer security deposit** | A deposit placed by the customer, with late-fee and refund handling. | customer SD | Always name the payer — the CSP's deposit is a different thing (section 5.4). |
-| **Acquisition Offer** | The entitlement extension committed to a customer at booking to drive conversion, given as extra internet days on the first plan or first recharges. | — | **Deprecated: Welcome offer, Welcome internet** (v0.6). Code identifiers keep their "welcome" names (rule 9). Banned: joining bonus, intro offer. |
+| **Acquisition Offer** | The entitlement extension committed to a customer at booking to drive conversion, given as extra internet days on the first plan or first recharges. The free first-plan days of booking groups I, I1 and I3 are an Acquisition Offer (v0.7). | — | **Deprecated: Welcome offer, Welcome internet** (v0.6). Code identifiers keep their "welcome" names (rule 9). Banned: joining bonus, intro offer. |
+| **Migration coupon** | The coupon a customer eligible for the move to PayG pricing receives when the free-trial carousel opens. | — | v0.7. Code: `assignMigrationCoupon`. **Deprecated: welcome coupon.** |
 | **Reward** | Bonus days or credit granted to a customer. Bonus days are an entitlement extension. | — | Customer side only. The CSP equivalent is **Bonus** (section 5.4). |
 | **Install-day payment** | What a customer pays on install day: the customer security deposit or, for some booking groups, the first plan. | — | v0.6. Name which it is. |
 | **Segment** | A customer grouping used to target plans and offers. | — | Banned: cohort (when segment is meant), bucket. |
@@ -155,6 +156,8 @@ Write the team or user in full. Use **team** when the acting party is the functi
 | **Installation ISP Renewal Payout** | The ISP renewal payout on a new connection's first ISP renewal, at install. | — | v0.6. Always the full term. **Deprecated: install payout.** |
 | **Bonus** | CSP earnings tied to quality compliance and to the CSP's quality tier band. | — | **CSPs only. Technicians do not receive a bonus.** Not tied to task completion — never describe it as per-task. **Deprecated: Lottery**, the retired Technician bonus. Banned: incentive, commission, payout. |
 | **Carry fee** | Accrual against a CSP holding idle Netboxes. | — | Banned: idle fee, holding charge. |
+| **Carry Fee Idle Days Threshold** | The days a Netbox can sit idle with a CSP before the carry fee starts on it. A configurable parameter. | — | v0.7. Code: `IDLE_THRESHOLD_DAYS` (Asset Custody OS). Never "grace". |
+| **Top Up Deadline** | The date by which a CSP whose Security Deposit has fallen below the minimum must top it up; once it passes, Payment Settlement OS executes the minimum breach. | — | v0.7. Code: `topup_grace_deadline`. Never "grace". |
 | **Outstanding Netbox Count** | The number of Netboxes outstanding with a CSP, across the six custody states that count. | — | v0.6 (owner, 2026-10-06). The count, never the rupee value — that is Netbox Risk Exposure. |
 | **Netbox Risk Exposure** | Financial exposure from Netboxes outstanding with a CSP, net of the Security Deposit held against them. More deposit means less exposure. | — | Never confuse with **Demand Exposure Band**. Never write "exposure" alone. Sign convention UNRESOLVED — state which you mean. Banned: risk, liability. |
 | **Demand Exposure Band** | The band a CSP sits in, determining how many new connections and install tasks they receive. | — | Never shorten to "exposure", and never merge with Netbox Risk Exposure. Never write bare "tier" for it — that names the quality tier band. Banned: bucket, zone exposure. |
@@ -201,7 +204,7 @@ Write the team or user in full. Use **team** when the acting party is the functi
 
 | Canonical term | Definition | Also called | Usage rule |
 |---|---|---|---|
-| **Booking Confirmed** | A booking whose payment is complete and whose details, such as the address, are all entered. | — | v0.6. Write **Booking Confirmed**, never bare "confirmed". **Deprecated: Confirm** (v0.6). Banned: acceptance, agreement. |
+| **Booking Confirmed** | A booking whose payment is complete, whose install date the customer has selected and whose address is entered. It is then sent as the connection request. | — | v0.6; the install date counts (v0.7). The customer's "booking confirmed" message is meant to mark this moment. Write **Booking Confirmed**, never bare "confirmed". **Deprecated: Confirm** (v0.6). Banned: acceptance, agreement. |
 | **Connection request** | The booking sent to the CSP platform to create a connection, once it is Booking Confirmed. | — | v0.6. |
 | **Booking group** | The variant a booking runs: who picks the install date, what the customer pays when, and the first plan. | — | v0.6. Groups are written by their codes (J2, J3, I3…); each folder's terminology file says what each code does. |
 | **Slot** | The committed install window. The SLA attaches to the slot. | — | Banned: appointment, time, samay. |
@@ -226,7 +229,7 @@ Write the team or user in full. Use **team** when the acting party is the functi
 |---|---|---|---|
 | **Captive portal** | The Wi-Fi sign-in surface, including PM WANI compliance. | — | Banned: login page, splash page. |
 | **IVR call** | An automated inbound or outbound customer call. | — | Banned: robocall, auto-dial. |
-| **IVR PIN** | The PIN a customer enters on an IVR call to reach the person working their task. | — | v0.6. **Deprecated: calling code.** |
+| **IVR PIN** | The PIN entered on an IVR call to reach the other party on a task. A restore task has two: the customer's and the CSP side's; both are IVR PINs. | — | v0.6; both sides, v0.7. **Deprecated: calling code.** |
 | **Masked calling** | Connecting two parties without exposing either number. | — | Banned: proxy call. |
 | **Call disposition** | The recorded outcome of a call. | — | Banned: call status, outcome code. |
 | **Message template** | The reusable content of a customer message. | — | Banned: canned message. |
@@ -258,6 +261,7 @@ Every retired term has a replacement. Never reintroduce the left column.
 | Confirm (as a funnel stage; the verb is fine) | **Booking Confirmed** | 7.2 | v0.6 |
 | Handshake code | **Happy code** | 7.1 | v0.6 |
 | Calling code | **IVR PIN** | 7.5 | v0.6 |
+| Welcome coupon | **Migration coupon** | 5.2 | v0.7 |
 | P1–P5 prioritisation | The four release lenses: **Completeness**, **Trust-builders**, **Serviceability**, **Safeguards**. Note "Serviceability" here names a release lens, not the serviceability check in section 7.1. | — | Jun 2026 |
 | 30 June success marker | No replacement — retired outright, not superseded | — | Jun 2026 |
 

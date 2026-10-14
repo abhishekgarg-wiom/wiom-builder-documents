@@ -110,7 +110,7 @@ Business branches:
 - **Fed by:** steps 1 to 3.
 - **Why it exists** (`inferred`): the CSP platform keeps its own customer entitlement to decide when supply work is
   owed and when a lapse can be undone.
-- **Feeds:** [step 5](05-expiry-grace-lapse.md) (the expiry row), [step 6](06-isp-renewal-task.md) (window
+- **Feeds:** [step 5](05-expiry-grace-period-lapse.md) (the expiry row), [step 6](06-isp-renewal-task.md) (window
   approaching again, reactive obligations), [step 8](08-isp-renewal-outcome.md) (the blind-window expiry);
   netbox-recovery (rescue).
 - **Other workflows:** the inventory system reads *recharge paid*; the Unified Attention Framework (UAF) means to show

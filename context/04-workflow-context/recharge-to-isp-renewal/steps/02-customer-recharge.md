@@ -6,7 +6,7 @@ Workflow step 2 of 8 · Status: DRAFT · As of: 2026-10-09
 
 - **Entry:** a customer with a plan, before or after its end, opens plans from the chat banner, a chat message or a
   push link. Also entered by a reward redeemed into a free plan.
-- **What feeds it:** the reminders of [step 5](05-expiry-grace-lapse.md); plan recommendations; recharge offers
+- **What feeds it:** the reminders of [step 5](05-expiry-grace-period-lapse.md); plan recommendations; recharge offers
   (Recharge offer: LIVE, inside its time and audience window); coupons.
 - **Exit, normal:** the customer backend has new plan rows queued after the current plan end (or from now after a
   lapse), the timeline events moved to the new end, and *recharge paid* sent to the CSP platform
@@ -138,10 +138,10 @@ Business branches:
 
 ## 5. Upstream, downstream and interfaces
 
-- **Fed by:** [step 5](05-expiry-grace-lapse.md) (reminders and the banner), [step 1](01-first-plan-at-install.md)
+- **Fed by:** [step 5](05-expiry-grace-period-lapse.md) (reminders and the banner), [step 1](01-first-plan-at-install.md)
   (the plan that is ending).
 - **Why it exists** (`inferred`): PayG pays for short plans one at a time.
-- **Feeds:** [step 4](04-recharge-validated.md) (*recharge paid*); [step 5](05-expiry-grace-lapse.md) (new lapse
+- **Feeds:** [step 4](04-recharge-validated.md) (*recharge paid*); [step 5](05-expiry-grace-period-lapse.md) (new lapse
   clock); netbox-recovery (records closed, deposit order closed, rescue).
 - **Other workflows:** netbox-recovery reads the closed deposit order and the closed pickup records; the inventory
   system also reads *recharge paid*.

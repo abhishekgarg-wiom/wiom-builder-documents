@@ -199,7 +199,7 @@ Plan rows, the ISP renewal window and the customer entitlement end have no statu
 2. **Clocks may not tick.** The window sweeps' scheduler is removed in code, the expiry poll has no caller, the access
    cut-off delay is checked once, the timeline executor is outside the repos, and TAS's ISP renewal timers are never set. Without
    outside callers (UNKNOWN), no proactive task, no pause and no block happens; the CSP gateway exposes the sweeps and
-   the expiry poll with no token, a possible caller path. See [step 5](steps/05-expiry-grace-lapse.md).
+   the expiry poll with no token, a possible caller path. See [step 5](steps/05-expiry-grace-period-lapse.md).
 3. **One message joins the customer side to the CSP platform, and nothing reconciles them.** A recharge can be
    dropped, applied to the wrong connection or arrive before the access record (every install's first plan,
    ISS-RECHARGE-12); the customer backend still has the plan. See [step 4](steps/04-recharge-validated.md).
@@ -217,13 +217,13 @@ Plan rows, the ISP renewal window and the customer entitlement end have no statu
    [step 8](steps/08-isp-renewal-outcome.md).
 7. **Nothing read switches internet.** The customer backend writes plan ends; Customer Access Entitlement OS's block
    and enable signals have no subscriber; a paused connection has no known effect on service. See
-   [step 5](steps/05-expiry-grace-lapse.md).
+   [step 5](steps/05-expiry-grace-period-lapse.md).
 8. **Information gaps.** Nothing tells the customer about the CSP's ISP renewal, how many days are left, or that an
    offer's extra internet days were refused; the app can say "success" or "failed" against the truth. Nothing tells the
    CSP that a customer recharged; the CSP app shows a fixed amount, a countdown that moves nothing, cards for ended
    connections, and a promise that Wiom will finish failed portal runs. [01-actions.md](01-actions.md) holds the detail.
 9. **Four status computations.** The customer backend's wallet-policy, active-plan, customer-state and app status
-   each answer "paid?" differently; the stored Customer status lags. See [step 5](steps/05-expiry-grace-lapse.md).
+   each answer "paid?" differently; the stored Customer status lags. See [step 5](steps/05-expiry-grace-period-lapse.md).
 10. **Two flows and two task systems.** A per-CSP setting picks manual claims or portal automation; its default is
     manual and no code writes it. Automation success confirms nothing until the CSP collects. TAS's ISP renewal task
     runs beside a legacy task row nothing reads. See [step 7](steps/07-csp-isp-renewal.md).

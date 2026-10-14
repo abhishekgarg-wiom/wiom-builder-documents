@@ -12,7 +12,7 @@ Workflow step 1 of 8 · Status: DRAFT · As of: 2026-10-09
 - **Exit, normal:** the customer has a first plan in the customer backend; the Renewal Validator has opened the first
   ISP renewal window and confirmed it. That confirmation also makes Compensation OS credit the Installation ISP Renewal
   Payout, whose verification and release are earnings' work (no folder). The connection now runs on two clocks: the
-  customer's plan end ([step 5](05-expiry-grace-lapse.md)) and the ISP renewal window end
+  customer's plan end ([step 5](05-expiry-grace-period-lapse.md)) and the ISP renewal window end
   ([step 6](06-isp-renewal-task.md)).
 - **Exit, waiting on proof:** for a CSP on the verification list, Install verification: PENDING until the Wiom Ops
   team accepts the photos. Until then there is no ISP renewal window, so no ISP renewal clock runs.
@@ -198,7 +198,7 @@ Business branches:
   request); the booking folders (the booking group and plan).
 - **Why it exists** (`inferred`): to give the customer a first plan while the CSP proves it bought the ISP plan, and
   to start both clocks.
-- **Feeds:** [step 4](04-recharge-validated.md) (the first recharge confirmed), [step 5](05-expiry-grace-lapse.md) (the
+- **Feeds:** [step 4](04-recharge-validated.md) (the first recharge confirmed), [step 5](05-expiry-grace-period-lapse.md) (the
   plan end), [step 6](06-isp-renewal-task.md) (the first window's end); earnings (Installation ISP Renewal Payout,
   prepaid months).
 - **Other workflows:** address-to-install owns the install task and its card; earnings verifies and releases the

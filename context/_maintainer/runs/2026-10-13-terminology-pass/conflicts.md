@@ -65,3 +65,30 @@ terminology files or the folder's terminology file, and the folders follow.
 - **Booking Confirmed needs the install date?** B1, A3.
 - **Missing §9 legacy names:** S6, R1 (legacy rating, incentive, ISP integration services); S4 (the active successor
   to the legacy tickets service).
+
+## Owner rulings, 2026-10-14
+
+| Id | Ruling | Applied in |
+|---|---|---|
+| N1 | "Carry Fee Idle Days Threshold" and "Top Up Deadline" | Operational v0.7; folders |
+| N2 | OK (the Netbox remote service has more callers) | System §3 row |
+| N3 | Record as an issue: 15 is what is set, but it is a configurable parameter that may change by zone | Operational v0.7 (Grace period); netbox issue |
+| N4 | Update the folder | netbox |
+| S1 | Follow the ruling; note the code's name in the terminology file | System §3 row; service |
+| S2 | Pending: the owner asked how TAS's overdue timer works first | — |
+| S3 | IVR PIN for both | Operational v0.7 |
+| S4 | OK | — |
+| S5 | Fix the template example; "never for service-failure compensation" is wrong | TERMINOLOGY-TEMPLATE.md |
+| S6, R1 | Add to System §9 Legacy systems | System v0.7 |
+| R2, B4, A4 | Yes: the free first-plan days of I, I1 and I3 are the Acquisition Offer | Operational v0.7; folders |
+| R3 | Owner asked for an explanation (no change yet) | — |
+| R4 | "Migration coupon" is correct | Operational v0.7 (welcome coupon deprecated) |
+| R5 | Rename the step file | `steps/05-expiry-grace-period-lapse.md` |
+| B1 | Yes: the customer selects the date and enters the address before the connection request | Operational v0.7 (Booking Confirmed) |
+| B2 | OK | — |
+| B3, A5 | Orchestrator's recommendation: keep set names, each defined by its codes; name the code for one group's behaviour (letters enumerate flows for measurement) | folders |
+| B5 | The deposit is paid on install day | booking-fee builder notes |
+| A1 | Yes: FPN covers the Technician App | System v0.7 |
+| A2 | OK | UNKNOWNS U10 |
+| A3 | Settled: the "booking confirmed" message is meant to mark Booking Confirmed; sending it without a connection request is the divergence (ISS-BOOKING-70) | Operational v0.7; booking folders |
+| A6 | Owner asked what the welcome journey and welcome call are (no change yet) | — |

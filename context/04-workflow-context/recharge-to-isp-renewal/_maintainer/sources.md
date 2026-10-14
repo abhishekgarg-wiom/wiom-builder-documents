@@ -188,7 +188,7 @@ Prefixes: `OS/` = `csp-os-yaml/services/`; `CJ/` = `customer-java/src/main/java/
 - Inventory: `inventory-service/src/main/resources/application.yml:190-195`.
 - Gateway customer-recharge route: `GW/java/in/wiom/gateway/recharge/controller/CrvPaymentConfirmedController.java:12-45`.
 
-### steps/05-expiry-grace-lapse.md
+### steps/05-expiry-grace-period-lapse.md
 - Expiry poll: `CRV/application/impl/ExpiryPollServiceImpl.java:41-97`; public route `OS/csp-crv-service/src/main/resources/public-endpoints.yml:26-27`.
 - Lapse check: `CJ/service/processor/CustomerEventR15Processor.java:50-91`; `CJ/service/impl/RouterPickupService.java:76-180`.
 - Computed statuses: `CJ/service/impl/CoreCustomerService.java:72-480,2107-2290`; `CJ/service/impl/PlanService.java:426-480`; `CJ/service/impl/CustomerStateService.java:89-247`; grace period days `CJ/util/Constants.java:24-25`.

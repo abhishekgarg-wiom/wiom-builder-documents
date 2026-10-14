@@ -98,7 +98,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → ACTIVE | Every plan slice schedules the set from the new plan end; chain events schedule the next one | customer backend | The set and offsets are in [step 5](steps/05-expiry-grace-lapse.md) | — | 2, 5 |
+| (new) → ACTIVE | Every plan slice schedules the set from the new plan end; chain events schedule the next one | customer backend | The set and offsets are in [step 5](steps/05-expiry-grace-period-lapse.md) | — | 2, 5 |
 | INACTIVE → ACTIVE | The same scheduling, by name | customer backend | Fixed-name events (expiry, day-15 lapse check, day-24) are moved to the new time | — | 2 |
 | ACTIVE → INACTIVE | Every plan slice, before it reschedules | customer backend | All of the account's events except archival, autopay cancel and the plan-expiry event (that one is excluded by an exact name its dated copies never match, so it is cancelled too) | The recharge pushes the lapse clock out by the new plan | 2 |
 | ACTIVE → INACTIVE | Customer app: restart autopay (removes the queued cancel); the PayG new-user invalidation route | customer backend | Restart has no route in the customer backend today | — | 3 |
