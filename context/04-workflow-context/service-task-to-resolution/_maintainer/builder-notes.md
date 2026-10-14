@@ -103,3 +103,10 @@ As of 2026-10-14 (revise at the 2026-10-08 snapshot). Detail that changes no des
 - IVR PIN reads for a hidden pair return an empty string, which both apps treat as no PIN. No code in the snapshot calls the allocate route.
 - Wiom Hub: the welcome-call disposition screen's route, menu and route constant are removed in code; its submit would call the customer backend's outbound disposition route.
 - Swap gate check returns silently, leaving "Initiating swap", when the old or new Netbox ID or the reason is missing (both apps; ISS-SERVICE-58).
+
+## Fix pass 1 of the revise (2026-10-14)
+- CSP app Help page: the trust-line number is a constant in the app (`PTL_SUPPORT_PHONE`); "Report a problem" opens a hosted page at a fixed URL with a TODO to move it to remote config. The menu label reads "Help" in the home label file and "Support" in the netbox label file.
+- Wiom Hub Network Diagnostics: the live speed test shows the last result when under 6 hours old, else checks the ping first; it waits a fixed 2 minutes before re-reading. Band steering and channel optimisation switches are optimistic and revert on failure.
+- Wiom Hub Customer Chat: buttons on each message render disabled; a language toggle switches the message text.
+- Customer backend rating forward: the comment at the save call names a fallback for "when the old rating service goes down" (commented out); the forward to the CSP gateway runs in a try/catch that only logs.
+- Escalation: the tier-1 timer returns early, doing nothing, when it fires before the stored deadline.

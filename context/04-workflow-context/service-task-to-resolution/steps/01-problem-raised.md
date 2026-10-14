@@ -47,7 +47,7 @@ sequenceDiagram
             LG->>CU: IVR PIN (if IVR PINs are shown) and a contact card
         else none open
             BK->>LG: record resolved in the last 2 days
-            alt resolved within 48 hours
+            alt resolved record updated within 48 hours
                 BK->>CU: same issue? (step 7)
             else none
                 BK->>PG: last ping of the Netbox
@@ -82,7 +82,7 @@ Actions:
 Business branches:
 - **Plan expired** → a recharge prompt; no record. The customer's recharge belongs to other workflows.
 - **Open record found** → the customer sees it, with the CSP's contact; no new record.
-- **Resolved in the last 48 hours** → "same issue?" → [step 7](07-reopen-and-after.md).
+- **Resolved record updated in the last 48 hours** → "same issue?" → [step 7](07-reopen-and-after.md).
 - **Fixed by self-help** → no record.
 - **Wiom CX team logs it in Kapture** → Kapture: create an internet-problem record, then Kapture: move to the CSP
   queue ([01-actions.md](../01-actions.md#wiom-cx-team)); the intake notice goes out on the move → step 2.
@@ -107,8 +107,8 @@ Business branches:
   queue. Only the CSP queue sends an intake notice.
 - **Customer turnaround time.** 4 hours (service type) or 24 hours (others type), shown at creation; the legacy
   system sends one TAT breach message if the record is still OPEN then. It is not the service task's deadline.
-- **IVR PIN.** The legacy tickets service sends the open-record message's IVR PIN only when the IVR connection flag is on (off by `code
-  default`) or the CSP is in the test cohort; otherwise the customer gets only the contact card with a real number.
+- **IVR PIN.** The open-record message carries an IVR PIN only when one is shown ([IVR PIN](../02-lifecycles.md#ivr-pin)); otherwise the
+  customer gets only the contact card with a real number.
 - **Session.** 60 minutes after the last update (code default); free text, a gate stop or a created record deletes
   it.
 - **Money.** None moves in this step.

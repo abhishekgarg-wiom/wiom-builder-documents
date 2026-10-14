@@ -105,7 +105,7 @@ Business branches:
   Technician the swap "has been escalated to the Wiom ops team". Nothing is escalated.
 - **Connection deactivation starts mid-swap** → Asset Custody OS fails the swap, then moves the old Netbox to
   CUSTOMER_RECOVERY_PENDING. After the provisional step the new Netbox serves the home while custody keeps it in the
-  CSP's stock, and the pickup names the old Netbox the CSP holds (ISS-SERVICE-42).
+  CSP's stock, and the pickup names the old Netbox the CSP holds (ISS-SERVICE-42 (Critical)).
 - **Asset Custody OS refuses the request** → no swap record and no failure; the swap mirror stays REQUESTED, so a
   new confirm returns the stuck request and the swap cannot restart. The apps read Asset Custody OS and offer Resolve
   again, which the server accepts.
@@ -155,7 +155,10 @@ Business branches:
 - **Other workflows:** netbox-recovery (the old Netbox's hand-back, carry fee), netbox stock (the new Netbox came
   from the CSP's stock). Full list: core §8.
 - **Precedents.** The Netbox recovery folder's custody scan moves custody on a scan; this swap moves it on a ping
-  or the CSP's word.
+  or the CSP's word. The only way a CSP stuck on a swap reaches Wiom from the app is the restore drilldown's Help
+  item (CSP app: open Help from the task); the swap screens' Help does nothing. Wiom Hub's Network Diagnostics tab
+  already reads a Netbox's ping and runs a remote speed test (Wiom Hub: run network diagnostics), a precedent for
+  checking a Netbox from outside the visit.
 
 ## 6. Design hazards
 
@@ -174,5 +177,4 @@ Business branches:
 
 ## 7. Unknowns
 
-- How often the automatic override commits against a verified commit. Settles: commit reasons on swap records.
 - Whether the remote router service reverses a mapping on its own after a failure. Settles: that service's code.

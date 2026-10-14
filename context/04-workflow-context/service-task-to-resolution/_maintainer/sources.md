@@ -297,3 +297,61 @@ Rows built from the interface inventory (`interfaces/*.md`, each row's **Ends as
 - Timeline in both apps: `Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/restore/RestoreDrilldownScreen.kt:302-320` (read); past-issues field sent by no gateway code (search of the CSP gateway for it).
 - Service task logs: `SRS/infrastructure/persistence/EscalationLogEntity.java`, `SRS/infrastructure/persistence/VerificationLogEntity.java` (exist); no interface reads them (interface inventory; Wiom Hub search for a service-task page).
 - Swap screens: interface rows in `interfaces/csp-app-2.md` to `-7.md`, `technician-app-1.md` to `-3.md`; Help and one-tap chain (notes §6) as "CSP app swap" above; Technician App manual photo always empty `Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/netbox/swap/ui/NetBoxSwapCameraScreen.kt` (`lastBitmap` never written, interface row); photo never sent `NetBoxSwapViewModel.kt:280-284` (CSP app).
+
+## Fix pass 1 of the revise (2026-10-14, checker leads)
+
+All read directly by the author in the snapshot. Prefixes as at the top.
+
+### Rating path (lead 1; ISS-SERVICE-61, ISS-SERVICE-41; 01-actions Customer: rate the resolution; 02-lifecycles Measures; step 7 §3, §6; core §7 item 7)
+- Sender account, record and stars from the body; no token read: `CJ/controller/RatingController.java:26-52`. Only filters: `CJ/filter/FilterConfig.java:11-19` (path rewrite), `CJ/config/WebConfig.java:46-60` (CORS); a search of `customer-java/src` for security filter chains, interceptors and once-per-request filters finds none.
+- Forward after the save whatever its result, fresh event id, current CSP from the customer record: `CJ/service/impl/PartnerRatingService.java:41-54` (forward outside the success check `:47-51`), `:89-112` (`UUID.randomUUID()` `:99`, `getLcoAccountId()` `:94-96`, record id sent `:102`); client `CJ/client/cspquality/CspQualityServiceClient.java:15-16`.
+- CSP gateway: request type has no record field `GW/qualityrating/dto/ForwardRequest.java:7-13`; CSP from the CSP id, latest connection, forward `GW/qualityrating/service/QualityRatingForwardService.java:45-108`; route `GW/qualityrating/controller/QualityRatingController.java:14-26`.
+- Quality OS: dedupe on event id only, one stored row per rating `Q/application/impl/InboundEventProcessingServiceImpl.java:293-325`; average of the latest 500 `Q/infrastructure/persistence/CustomerRatingRecordRepository.java:22-36`.
+- App: rating screen opens for any message's record id `APP/feature/chat/src/main/java/com/wiom/feature/chat/viewmodel/ChatViewModel.kt:2467-2476`; account from the session `APP/core/data/src/main/java/com/wiom/core/data/repository/RenewalRepository.kt:418-438`; route `APP/core/network/src/main/java/com/wiom/core/network/CustomerApiService.kt:145-148`.
+
+### Resolution score rows (lead 2; ISS-SERVICE-62; 02-lifecycles Measures; step 5 §3, §4; core §7 item 7, §8)
+- Row from the quality signal (platform excluded): `Q/application/impl/InboundEventProcessingServiceImpl.java:100-160`; row from the breach signal ("the only inbound event that fires while a complaint is still open"): `:688-725`; still-open correction needs a row: `:390-406`; reclassification nulls an existing row: `:219-237`. No other creator (search of `csp-quality-service/src/main/java` for the entity's constructor and `save`).
+- Every metric query reads only these rows: `Q/infrastructure/persistence/ComplaintResolutionLedgerRepository.java:56-128` (timeliness denominator `:59-73`, numerator `:76-87`, long-open `:96-109`, window count `:112-123`).
+- Breach timer armed only for the cohort pairs with a CSP executor, on the callback scheduler: `SRS/application/impl/ComplaintServiceImpl.java:502-514`; `SRSR/application.yml:273` (`CALLBACK_SCHEDULER_ENABLED:false`).
+
+### Platform executor reach (lead 3; ISS-SERVICE-13; core §1, §2, §4, §5, §7 item 4, §8; step 2 §1–§3; step 5 §2; 01-actions Platform executor; 02-lifecycles Service task)
+- Title map has no outage or telemetry entry: `SRS/application/KaptureProblemMapper.java:38-57`; registry then refusal or "other": `:66-93`. Seeds: `SRSR/db/migration/V19__create_ticket_type_registry.sql:23-30`.
+- Problem type used only when sent: `SRS/application/impl/ComplaintServiceImpl.java:164-195`; the class map naming the two system-anomaly problem types: `:69-92`.
+- The only intake sender sends a problem type only for shifting: `TSN/Utilities/Utils.cs:556-609`; URL `:533-539`. Search of the snapshot's code (not specs) for the intake route: only `Utils.cs`; TAS's adapter calls other routes (`csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/restore/infrastructure/adapter/HttpSrOsAdapter.java:25, 39, 48`).
+- Reclassify route has no caller: `SRS/api/TaskController.java:62-65`; search of every snapshot repo for "reclassify" outside Support Resolution OS (none).
+
+### Legacy compensation path (lead 4; ISS-SERVICE-23; step 7 §3, §4; core §2, §7 item 7; 01-actions Messages; 02-lifecycles Legacy service record)
+- Older path on the older record model: `tickets-service-net/i2e1-tickets/i2e1-core/services/CoreTicketService.cs:28-62` (10-minute queue), `:65-128` (`VerifyTicket` → benefits for the older inactive-NAS type), `:130-175` (`assignBenefitsToCustomerAndSendNotification`), `:278-287` (queue seeded from older-model records), `:604, 788-790, 1035-1066` (`UpdateTicket` → `OnUpdation` → `OnResolution`).
+- No caller: search of `tickets-service-net/i2e1-tickets/Tickets/` for `CoreTicketService` (none) and of `i2e1-core` for other callers of `UpdateTicket`/`OnResolution` (only the same file). The current record is the DynamoDB `Ticket` (e.g. `TSN/Services/TicketService.cs:797-815`).
+- Customer backend's call commented out: `CJ/service/impl/TicketService.java:147-151` (`extendPlanIfEligible` commented at `:148`).
+
+### Hand-off auto-reassigns (lead 5; ISS-SERVICE-12; step 5 §2, §3; 02-lifecycles Service task, Assignment, Restore task)
+- Tier 0 needs ASSIGNED: `SRS/application/impl/EscalationServiceImpl.java:98-104`; tier 1 skips before the deadline and at the maximum, else ESCALATED from any active status `:183-200`.
+- Hand-off below the limit calls the auto-reassign routine: `:280-346` (`:333-337`); the routine marks REASSIGNED from any task status, counts and emits with no executor: `:415-450`.
+- TAS cancels the CSP's live restore task and creates none without a CSP executor type: `TAS/application/impl/InboundEventProcessingServiceImpl.java:229-267`.
+
+### Help page (lead 6; 01-actions CSP owner; step 3 §2; step 6 §5; ISS-SERVICE-56; interfaces `csp-app-5.md`)
+- Menu item: `CSPA/feature/home/src/main/java/com/wiom/csp/feature/home/ui/TaskDrilldownScreen.kt:766-783`; navigation `CSPA/app/src/main/java/com/wiom/csp/navigation/AppNavGraph.kt:481`; Help page `CSPA/feature/support/src/main/java/com/wiom/csp/feature/support/ui/SupportHomeScreen.kt:78-97`; graph and hosted page `CSPA/feature/support/src/main/java/com/wiom/csp/feature/support/navigation/SupportNavGraph.kt:23-39`; labels `CSPA/app/src/main/assets/home_labels_hi_en.json:2-5, 110-113, 146-153` ("Help"; the netbox label file has "Support" at `netbox_labels_v1.2_hi_en.json:1394-1397`).
+- Technician App restore drilldown has no Help or support item: search of `TECH/RestoreDrilldownScreen.kt`.
+
+### Wiom Hub customer detail tabs (lead 7; 01-actions Wiom CX team; core §2, §3, §9; step 6 §5; interfaces `wiom-hub.md`)
+- Tabs: `wiom-hub/src/containers/user-search/customer/customer-detail/CustomerDetails.tsx:80-106`.
+- Network Diagnostics: `.../NetworkDiagnostics.tsx:37-39` (permissions), `:150-195` (live speed test), `:203-235` (band steering), `:241-275` (channel optimisation, eligibility); calls `wiom-hub/src/api/customer.ts:501-503, 516-518, 529-531, 543-556, 574, 588-590`.
+- Customer Chat: `.../CustomerChat.tsx:67, 84, 176, 337-353`; `wiom-hub/src/api/messageOrchestrator.ts:112-118`.
+
+### Add a team member (lead 8; 01-actions CSP owner; step 3 §2; interfaces `csp-app-4.md`, `csp-app-5.md`)
+- `CSPA/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/HomeViewModel.kt:1672-1712`; sheet `CSPA/feature/home/src/main/java/com/wiom/csp/feature/home/ui/drilldowns/restore/RestoreExecutorSheet.kt:56-71` (pre-select the new member), `:122-133`; drilldown inline link `.../RestoreDrilldownContent.kt:415-418` (`onAddMemberClick`); `TaskDrilldownScreen.kt:1404-1407`; repository `CSPA/core/data/src/main/java/com/wiom/csp/core/data/repository/RealTeamRepository.kt:40-48`; labels `restore_labels_v1.0_hi_en.json:218-221`, `team_labels_hi_en.json:226-229`.
+
+### Rating closes an open record (lead 9; 02-lifecycles Legacy service record; step 7 §1, §2; 01-actions rate row)
+- Close takes any status but CLOSED: `TSN/Services/TicketService.cs:1070-1084`; route `TSN/Controllers/v1/TicketController.cs:892-939`; rating opened from any message `ChatViewModel.kt:2467-2476`.
+
+### Two 48-hour clocks (lead 10; ISS-SERVICE-63; 02-lifecycles Chat session, Measures; 01-actions; steps 1 and 7; terminology)
+- Gate C from the last modified time: `BSJ/service/complaint/impl/ComplaintGateOrchestrationService.java:204-215, 366-375`. Legacy reopen from the resolution time: `TSN/Services/TicketService.cs:1388-1399`.
+
+### Exiting CSP (lead 11; ISS-SERVICE-64; step 2 §1, §2; step 5; core §4, §8; 02-lifecycles Service task, Restore task)
+- TAS refuses: `TAS/application/impl/RestoreCandidateServiceImpl.java:58-64`; handler propagates the refusal `TAS/application/impl/InboundEventProcessingServiceImpl.java:40-44`; exit list in memory `TAS/infrastructure/adapter/InMemoryExitStateAdapter.java:9-23`, filled by exit-stage changes `TAS/application/impl/InboundEventProcessingServiceImpl.java:299-310`.
+- Support Resolution OS assigns before and regardless: `SRS/application/impl/ComplaintServiceImpl.java:475-500`.
+
+### IVR PIN take-back hedge (lead 12): `ivr-service/src/main/java/com/wiom/userconnection/infra/PinRegistryController.java:98-120` (route); no subscription in `ivr-service/src/main/resources/application.yml`.
+
+### Lead 13 (severities on cited ids), lead 14 (frequency unknowns removed from steps 2, 4, 6, 7), lead 15 (one home: shadow mode in 02-lifecycles Service task; IVR connection flag in 02-lifecycles IVR PIN; swap callback dead end in step 6 §3), lead 16 (resolution score row): no new code read beyond the above.

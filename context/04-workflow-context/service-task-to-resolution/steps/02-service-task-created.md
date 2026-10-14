@@ -10,8 +10,9 @@ or the newer record service sends a title change for a record with no service ta
 | Exit | Who acts | Service task (Support Resolution OS) | Next |
 |---|---|---|---|
 | Handed to the CSP | Support Resolution OS, TAS | Service task: CLASSIFIED → ASSIGNED; Restore task: (new) → PENDING_ACCEPTANCE | step 3 |
-| Handed to the platform | Support Resolution OS | Service task: CLASSIFIED → ASSIGNED, platform executor; no restore task | step 5 (no work surface) |
+| Handed to the platform (system anomaly; no sender produces it) | Support Resolution OS | Service task: CLASSIFIED → ASSIGNED, platform executor; no restore task | step 5 (no work surface) |
 | Refused (unknown title) | Support Resolution OS | none: it writes nothing | ends; nothing tells anyone |
+| Held by an exiting CSP | Support Resolution OS, TAS | Service task: CLASSIFIED → ASSIGNED; no restore task | step 5 (nobody works it) |
 | Redirected (blank title, or shadow mode on) | Support Resolution OS | Service task: INTAKE → REDIRECTED | waits for a title change |
 | Joined to an earlier task | Support Resolution OS | none; the earlier task is returned | that task's step |
 
@@ -47,10 +48,14 @@ sequenceDiagram
             SR->>SR: first-response, deadline and TAT breach timers
             alt executor is the CSP
                 SR->>TAS: task created, with the deadline
-                Note over TAS: Restore task: (new) → PENDING_ACCEPTANCE
-                TAS->>NT: restore task created
-                NT->>CSP: new restore task push
-            else executor is the platform
+                alt CSP not on TAS's exit list
+                    Note over TAS: Restore task: (new) → PENDING_ACCEPTANCE
+                    TAS->>NT: restore task created
+                    NT->>CSP: new restore task push
+                else CSP exiting
+                    TAS->>TAS: refused, no restore task, nothing sent back
+                end
+            else executor is the platform (system anomaly, no sender today)
                 SR->>TAS: task created for the platform
                 TAS->>TAS: refused, no restore task
             end
@@ -70,13 +75,16 @@ Actions:
 5. For a CSP executor, TAS creates the restore task with the same deadline; the CSP owner and Admins get a push.
 
 Business branches:
-- **Unknown title** → Support Resolution OS refuses it before writing anything, while shadow mode is off (its `code
-  default`); the legacy tickets service only logs it and the record reaches no CSP (ISS-SERVICE-26 (Medium)). With
-  shadow mode on, the title becomes the request class instead: Service task: INTAKE → REDIRECTED, no executor, and
-  nothing tells anyone. Support Resolution OS redirects a blank title in both modes. A later title change in Kapture can revive a redirected task: Service task:
-  REDIRECTED → CLASSIFIED.
-- **System anomaly** (network outage or telemetry subtypes) → the platform executor; TAS creates nothing → step 5's
-  platform branch.
+- **Unknown title** → refused, no service task, nobody told (shadow mode off, the main path); with shadow mode on,
+  Service task: INTAKE → REDIRECTED. Support Resolution OS redirects a blank title in both modes. The condition and what each side
+  does: [Service task](../02-lifecycles.md#service-task), (new) → INTAKE. A later title change in Kapture can revive
+  a redirected task: Service task: REDIRECTED → CLASSIFIED.
+- **Exiting CSP** → Support Resolution OS assigns the task to the CSP as usual, but TAS refuses the restore task
+  while the CSP is on its exit list: the task sits ASSIGNED with nobody working it until the ladder, a Kapture
+  closure or a deactivation moves it (ISS-SERVICE-64 (High)) → [step 5](05-escalation.md).
+- **System anomaly** (network outage or telemetry subtypes) → would go to the platform executor, with no restore
+  task. No sender in the code read produces this class (no title maps to it, and the only intake sender sends a
+  problem type only for shifting), so on the main path no case takes this branch (ISS-SERVICE-13 (High)).
 - **Reopen inside the window** → a new task linked to the earlier one; its own deadline; [step 7](07-reopen-and-after.md).
 - **Same record already live** → nothing new.
 - **Duplicate check in the legacy tickets service** → a record the Wiom CX team puts in the CSP queue can be diverted to the
@@ -87,13 +95,15 @@ Business branches:
 
 - **Who is the CSP.** The CSP on the customer's newest connection, whatever its state; a connection already ended
   still routes to its CSP.
-- **Class from title.** Fixed title texts (the internet-issue dispositions) and a database list for the three
-  direct-close subtypes map to a problem. Support Resolution OS refuses any other title while shadow mode is off
-  (its `code default`), and maps it to "other", the request class, while it is on. No title reaches the
-  installation-defect class: Kapture's "Others | Improper installation" (named in a code comment as already handled)
-  is not in the map, so Support Resolution OS refuses such a record (or, in shadow mode, redirects it), and refuses a
-  retitle of a live task to it (or, in shadow mode, changes nothing).
-- **Executor.** Service issue and installation defect go to the CSP; system anomaly goes to the platform.
+- **Class from title.** Fixed title texts (the internet-issue dispositions and shifting) and a database list for
+  the three direct-close subtypes map to a problem; any other title takes the unknown-title branch above. No title
+  reaches the installation-defect class: Kapture's "Others | Improper installation" (named in a code comment as
+  already handled) is not in the map, so such a record, and a retitle of a live task to it, take the unknown-title
+  branch too. No title reaches the system-anomaly class either: the map has no outage or telemetry entry, and the
+  seeded database list holds only the three direct-close subtypes. A problem type sent with the intake would bypass
+  the map, but the legacy tickets service sends one only for shifting records.
+- **Executor.** Service issue and installation defect go to the CSP; system anomaly would go to the platform, which
+  nothing reaches today.
 - **De-duplication.** Only field intake (a connection identifier sent) is checked against the window; call-centre
   intake, which is every legacy notice, is not.
 - **Deadline.** Per subtype ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)): a configured window and
@@ -142,4 +152,3 @@ Business branches:
 
 - Whether the newer record service also sends intake notices: [core §9](../00-core.md).
 - Who allocates IVR PINs for restore tasks: [step 3](03-csp-works-task.md).
-- How often titles fall through to "other". Settles: Support Resolution OS's logs.

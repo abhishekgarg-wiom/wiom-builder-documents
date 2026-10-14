@@ -81,6 +81,33 @@ under "Not this workflow" with reasons.
   Confirm Submit without re-filling the form.
 - **Ends as:** not design-level: its route and menu are removed in code, so no path reaches it; welcome calls are not this workflow
 
+### Interface: Wiom Hub — Customer Detail, Network Diagnostics tab (row added by the author, fix pass 1, 2026-10-14)
+- **Reached from:** the customer detail page's "Network Diagnostics" tab, shown only for a customer not archived
+  (`wiom-hub/src/containers/user-search/customer/customer-detail/CustomerDetails.tsx:81-83, 94-98`). Which team
+  uses it is UNKNOWN in code.
+- **Shows, and what decides it:** the Netbox's latest device data from the remote router service
+  (`wiom-hub/src/api/customer.ts:501-503`), its ping status from router outage detection's device-status route
+  (`customer.ts:516-518`), the last speed test (`customer.ts:529-531`), a usage chart.
+- **Actions: button → handler → call:** live speed test (`NetworkDiagnostics.tsx:150-195`): shows the last test when
+  under 6 hours old; else checks the ping, then `submitDeviceOperation` (`customer.ts:543-556`), waits 2 minutes and
+  re-reads. Band steering switch (`NetworkDiagnostics.tsx:203-235`, behind `CUSTOMER_MODULE_UPDATE_BAND_STEERING`,
+  `:37-39`) → `updateBandSteering` (`customer.ts:574`). Channel optimisation switch (`NetworkDiagnostics.tsx:241-275`,
+  behind `CUSTOMER_MODULE_UPDATE_CHANNEL_OPTIMISATION`) → `updateChannelOptimisation` (`customer.ts:588-590`); the
+  page refuses to enable it unless speed is below 70 Mbps and the optical power reading is between -25 and -7 dBm.
+- **Messages:** "Band steering … request queued. It may take a few minutes to reflect on the device."; "Channel
+  optimisation enabled successfully."; "Device ping failed, showing last available speed test data".
+- **Failure and status screens; polling:** a toast on failure; the switch reverts.
+- **Ends as:** action: Wiom Hub: run network diagnostics
+
+### Interface: Wiom Hub — Customer Detail, Customer Chat tab (row added by the author, fix pass 1, 2026-10-14)
+- **Reached from:** the customer detail page's "Customer Chat" tab (`CustomerDetails.tsx:85, 103-105`).
+- **Shows, and what decides it:** the customer's chat messages, paged from the message orchestrator
+  (`wiom-hub/src/containers/user-search/customer/customer-detail/CustomerChat.tsx:67, 84`;
+  `wiom-hub/src/api/messageOrchestrator.ts:112-118`), with sender labels (customer, Wiom) and each message's buttons
+  rendered disabled (`CustomerChat.tsx:337-353`).
+- **Actions: button → handler → call:** a language toggle only (`:176`); no send or act control.
+- **Ends as:** action: Wiom Hub: read the customer's chat
+
 ## Not this workflow
 
 - `EventTypeRegistry.tsx` (`wiom-hub/src/containers/csp/event-type-registry/EventTypeRegistry.tsx:1-1777`)
@@ -126,7 +153,7 @@ under "Not this workflow" with reasons.
   (`deposit?.orderStatus === 'CLOSED'` → "customer has already recharged", `:290-298`). This is the
   exit/recovery flow's Netbox-return ticket, not a Netbox swap performed as part of resolving an
   active service task; no code here creates, escalates or resolves a service task.
-- `NetworkDiagnostics.tsx` (`wiom-hub/src/containers/user-search/customer/customer-detail/NetworkDiagnostics.tsx:1-766`)
+- *(Moved to a row above in fix pass 1, 2026-10-14: the tab acts on the customer's Netbox, which a design for remote diagnosis needs; the reader's note below is kept.)* `NetworkDiagnostics.tsx` (`wiom-hub/src/containers/user-search/customer/customer-detail/NetworkDiagnostics.tsx:1-766`)
   — the "Network Diagnostics" tab of Customer Detail (`CustomerDetails.tsx:95-98`, gated
   `!isArchivedCustomer`): live ping/connected-devices/band-steering/channel-optimisation/speed-test
   panel plus a usage chart. Checked both seed hits directly: "diagnos" only matches the component's

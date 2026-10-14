@@ -47,7 +47,7 @@ sequenceDiagram
     Note over TAS: Restore task: AWAITING_VERIFICATION → COMPLETED
     TAS-->>ACT: completed push (the CSP and every Technician)
     SR->>QO: quality signal, with the turnaround flag
-    QO->>QO: resolution ledger row
+    QO->>QO: resolution score row
     Note over SR: Service task: RESOLVED → CLOSED on delivery
     Note over LG,CU: legacy record stays OPEN; nothing tells the customer
     opt Wiom CX team resolves in Kapture
@@ -74,7 +74,7 @@ Actions:
 3. TAS completes the restore task with the check result and the resolver; the CSP and all its Technicians get a
    push.
 4. When the quality signal is delivered, Support Resolution OS closes the service task; Quality OS writes the
-   ledger row.
+   resolution score row.
 
 Business branches:
 - **Kapture closure** → Kapture: resolve ([01-actions.md](../01-actions.md#wiom-cx-team)). The legacy record turns
@@ -108,7 +108,8 @@ Business branches:
 - **Money.** No payout or charge per service task. Quality OS's resolution-timeliness, long-open and
   customer-rating metrics are three of four in the CSP's quality verdict, which sets bonus eligibility in Compensation
   OS ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)); the rating comes only after the legacy record
-  resolves ([step 7](07-reopen-and-after.md)). The Technician App tells the Technician each Resolve earns ₹20,
+  resolves, and is credited to whichever CSP holds the customer then ([step 7](07-reopen-and-after.md),
+  ISS-SERVICE-61 (Critical)). The Technician App tells the Technician each Resolve earns ₹20,
   which nothing in the code read pays ([01-actions.md](../01-actions.md#technician)). Customer compensation
   follows the legacy record, not this step ([step 7](07-reopen-and-after.md)).
 
@@ -150,5 +151,4 @@ Business branches:
 
 - Whether the newer record service carries every Kapture closure, and whether anything tells the legacy record of a
   CSP resolve: [core §9](../00-core.md).
-- What the Connection Validation Service checks and how often it answers. Settles: that service's code and its logs.
-- How many closes are CSP Resolves against Kapture closures. Settles: the resolver field on restore tasks.
+- What the Connection Validation Service checks. Settles: that service's code.

@@ -68,8 +68,9 @@ sequenceDiagram
 Actions:
 1. The CSP owner or an Admin opens the restore task from the card or the push
    ([01-actions.md](../01-actions.md#csp-owner)).
-2. With a team, they take CSP app: send to team and pick themselves or a member; a solo CSP sees only
-   CSP app: Resolved, which accepts and resolves in one tap (step 4).
+2. With a team, they take CSP app: send to team and pick themselves or a member; a solo CSP's main button is
+   CSP app: Resolved, which accepts and resolves in one tap (step 4), but it can also take CSP app: add a team
+   member from the task and then send the task to that member.
 3. A named Technician sees the card in the Technician App and can resolve from there
    ([01-actions.md](../01-actions.md#technician)).
 4. The CSP or Technician calls the customer; the customer can call back with the IVR PIN.
@@ -80,6 +81,8 @@ Business branches:
 - **Netbox is faulty** → [step 6](06-netbox-swap.md).
 - **No action until the first-response window** → [step 5](05-escalation.md).
 - **Kapture closure, connection deactivated, or a reopen of the same record** → [step 4](04-resolve-and-close.md).
+- **The CSP needs Wiom** → CSP app: open Help from the task: a trust-line call or a report page outside the code
+  read; nothing ties either to the task.
 
 ## 3. Rules, timers and money
 
@@ -103,10 +106,9 @@ Business branches:
   TAS allows diagnose only from IN_PROGRESS (which no live app reaches); it takes a Netbox and one of
   four Netbox fault codes (malfunction, power failure, physical damage, firmware); TAS stores them and emits an event
   nothing consumes. It has no wiring or installation fault and moves nothing in Support Resolution OS.
-- **Calls.** Both apps ask for an IVR PIN while their app IVR flag is on (`code default`); the IVR service hands
-  one back only while its IVR connection flag is on (off by `code default`) or the CSP is in the test cohort. On the
-  main path, then, both apps dial the customer's own number, and the IVR service also bypasses its bridge for the
-  customer's calls.
+- **Calls.** Both apps ask for an IVR PIN while their app IVR flag is on (`code default`), and get one only where
+  IVR PINs are shown ([IVR PIN](../02-lifecycles.md#ivr-pin)). On the main path, then, both apps dial the customer's own number, and the
+  customer's calls are not bridged.
 - **Money.** None. No per-task payout exists; only the quality verdict, through bonus eligibility, depends on this
   work ([step 4](04-resolve-and-close.md)).
 

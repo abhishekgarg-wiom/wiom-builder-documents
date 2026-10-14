@@ -13,7 +13,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 |---|---|---|
 | deadline | When a service task should be resolved: intake plus its subtype's window; copied to the restore task | `sla_at`; windows `SR_SLA_<SUBTYPE>` with `_BASIS`, `RESOLUTION_SLA_STANDARD`, `RESOLUTION_SLA_INSTALLATION` |
 | working hours | The clock some deadlines count on: 11:00 to 21:00 India time, every day | `WORKING`, `CALENDAR` (clock basis); `WORKING_WINDOW_OPEN`, `WORKING_WINDOW_CLOSE` |
-| within turnaround time | Resolved at or before the deadline; Quality OS takes it as given | `within_tat` (signal field `within_tat`, ledger `resolved_within_tat`) |
+| within turnaround time | Resolved at or before the deadline; Quality OS takes it as given | `within_tat` (signal field `within_tat`; resolution score row field `resolved_within_tat`) |
 | first-response window | Time from intake to the first-response check (tier 0) | `FIRST_RESPONSE_SLA` (`P_SR_RESPONSE_WINDOW`) |
 | first-response stamp | When the CSP first acted, as Support Resolution OS records it | `first_response_at` |
 | hand-off window, hand-off limit | Time from an escalation to the hand-off check; reassignments allowed before the platform takes over | `ESCALATION_HANDOFF_WINDOW`; `MAX_AUTO_REASSIGNMENT_ATTEMPTS` (`P_SR_MAX_HANDOFF_COUNT`) |
@@ -35,7 +35,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | swap retries, exhaust cap | Checks missed before self-attestation unlocks; time after which the swap commits with no check | `SWAP_MAX_RETRIES`, `SWAP_EXHAUST_CAP` |
 | swap timeout | Support Resolution OS's timer that only logs a swap with no outcome | `SWAP_COMPLETION_TIMEOUT` |
 | chat session life | How long the chat session lives after its last update | `COMPLAINT_FLOW_SESSION_TTL_MINUTES` |
-| recently-resolved window | How far back the chat looks for a resolved record to offer "same issue?" | `COMPLAINT_RESOLVED_TICKET_WINDOW_HOURS` |
+| recently-resolved window | How far back, counted from the record's last update, the chat looks for a resolved record to offer "same issue?" | `COMPLAINT_RESOLVED_TICKET_WINDOW_HOURS` |
 | ping recency | How recent the Netbox's last ping must be for the chat to skip "is the Netbox on?" | `ping-recency-threshold-minutes`; `ping-mode` |
 | chat version gate | The lowest customer app version that gets the chat problem flow | `VERSION_GATE_INTERNET_COMPLAINT` |
 | customer-facing turnaround time | 4 hours (service type) or 24 hours (others type) shown to the customer and checked once by the legacy tickets service | `tatEndDate_Time_Stamp`; `TICKET_TAT_BREACH_CHECK` |
@@ -105,7 +105,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | intake channel | Support Resolution OS | Inferred from the payload: call centre or field | `intake_channel` |
 | verification method | Support Resolution OS | How a resolution was checked; "system verified" also labels closes with no check | `verification_method`: `SYSTEM_VERIFIED`, `CUSTOMER_CONFIRMED`, `TIMEOUT_AUTO_RESOLVED` |
 | quality signal | Support Resolution OS | The resolution message Quality OS scores | `COMPLAINT_RESOLUTION_SIGNAL` |
-| resolution ledger | Quality OS | One row per service task, from the quality signal | `complaint_resolution_ledger` |
+| resolution score row | Quality OS | One row per service task, created by the quality signal or the TAT breach signal; the rows the resolution-timeliness and long-open metrics count. A plain description until the owner names it (the code's word clashes with the wallet's Ledger, §4) | `complaint_resolution_ledger` |
 | reopen lineage | Support Resolution OS | Links a reopen to its first task and its parent | `lineage_id`, `reopen_of_complaint_id` |
 | Kapture status | Legacy tickets service | Kapture's own status codes, mirrored on the legacy record | `sub_status`; codes `OP`, `RS`, `CO`, `CL`, `NE`, `US`, `ROC`, `IP` |
 | newer record service | Not in the snapshot | The legacy tickets service's active successor (System Terminology §9; Support Resolution OS's code names it as the sender): sends title changes and Kapture closures to Support Resolution OS and passes IVR half-records on to Kapture. Name kept by owner ruling (2026-10-14) until it has a canonical one | `ticket-service-java` |
@@ -129,6 +129,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | "support chat" in the customer app | Its support-chat icon, switched per screen by remote config, opens the pre-booking support chat on booking screens; it is not the chat where an installed customer raises an internet problem | pre-booking support chat |
 | `CVS` | The Connection Validation Service (System Terminology §3; code names in §3 above, "system check") | Connection Validation Service, in full; never the abbreviation |
 | "grace" in `OVERDUE_GRACE_HOURS` | The time past the deadline before TAS marks a restore task overdue; not the grace period or the access cut-off delay | Overdue Time Buffer |
+| "ledger" in `complaint_resolution_ledger` | Quality OS's per-task score rows; not the wallet's Ledger (Operational Terminology §5) | resolution score row |
 | "hours" in `URGENT_BUFFER_HOURS`, `OVERDUE_GRACE_HOURS` | TAS reads each as a duration with no unit, so a bare number is milliseconds, not hours | the value with its unit |
 
 ## 5. Proposed terms

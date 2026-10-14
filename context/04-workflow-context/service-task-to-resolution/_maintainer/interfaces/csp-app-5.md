@@ -81,7 +81,7 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
   label files were not part of csp-app-5's candidates).
 - **Failure and status screens; polling:** none in this host file; failures are shown inside the
   family-specific content composable it hosts.
-- **Ends as:** action: CSP app: Resolved; action: CSP app: start a Netbox swap
+- **Ends as:** action: CSP app: Resolved; action: CSP app: start a Netbox swap; action: CSP app: open Help from the task
 
 ### Interface: CSP app — Restore Drilldown
 - **Reached from:** Task Drilldown host for `taskFamily=="RESTORE"` (`RestoreDrilldownContent.kt`,
@@ -126,7 +126,19 @@ Code read from `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/wiom-csp
 - **Failure and status screens; polling:** `DrilldownLoadState.Error` shows a generic
   "error.load_failed" message with a retry button calling `onRetryLoad` (`:126-146`); no automatic
   retry or polling.
-- **Ends as:** action: CSP app: open the restore task; action: CSP app: call the customer; action: CSP app: call the executor; action: CSP app: leave or continue the swap
+- **Ends as:** action: CSP app: open the restore task; action: CSP app: call the customer; action: CSP app: call the executor; action: CSP app: leave or continue the swap; action: CSP app: add a team member
+
+### Interface: CSP app — Help page, from the task drilldown's menu (row added by the author, fix pass 1, 2026-10-14)
+- **Reached from:** the task drilldown's menu, last item ("Help" / "Support" in two label files) for every family
+  but a rollout install booking (`wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/TaskDrilldownScreen.kt:766-783`);
+  `onSupportClick` navigates to the support graph (`wiom-csp-app/app/src/main/java/com/wiom/csp/navigation/AppNavGraph.kt:481`).
+- **Shows, and what decides it:** two rows (`wiom-csp-app/feature/support/src/main/java/com/wiom/csp/feature/support/ui/SupportHomeScreen.kt:78-97`):
+  "Talk to Trust Line" and "Report a problem" (`wiom-csp-app/app/src/main/assets/home_labels_hi_en.json:146-153`).
+- **Actions: button → handler → call:** "Talk to Trust Line" → the phone dialler with the PTL support number
+  (`wiom-csp-app/core/common/src/main/java/com/wiom/csp/core/common/WiomConstants.kt:4`); "Report a problem" → a web
+  view of a hosted complaint page (`wiom-csp-app/feature/support/src/main/java/com/wiom/csp/feature/support/navigation/SupportNavGraph.kt:23-39`),
+  outside the code read. Nothing passes the task.
+- **Ends as:** action: CSP app: open Help from the task
 
 ### Interface: CSP app — Shifting Drilldown
 - **Reached from:** Task Drilldown host for `taskFamily=="SHIFTING"`
