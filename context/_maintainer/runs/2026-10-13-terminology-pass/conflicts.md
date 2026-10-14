@@ -122,3 +122,12 @@ terminology files or the folder's terminology file, and the folders follow.
 | Q5 | Don't assume which timers are on or off in production config: an implementation detail, not relevant, and not clearly apparent in source. Update the skill and remove such issues | Skill (TEMPLATE rule (4), WRITING-RULES, RUBRIC, SKILL, author prompt, lint PRODCONFIG); all folders |
 | Q6 | Both are UX and design nuances of the different flows, subject to change; record them as such | Operational v0.7 (Booking Confirmed); booking folders |
 | Q7 | OK | UNKNOWNS U2 |
+
+## After part 3 (2026-10-14)
+- Withdrawn as production configuration: ISS-NBREC-01 (timers in production), ISS-NBREC-127 (tax withholding on
+  remote flags), ISS-SERVICE-11 (escalation timers). Restated from code: about 55 issues across the folders; one
+  severity changed (ISS-INSTALL-59, High to Medium) and one raised (ISS-RECHARGE-29, Medium to High, Q2).
+- A changed number: IVR slot-call tries are now the code default 6 (the config file's fallback), not the 4 the
+  production profile set.
+- Q8 (open). Network and gateway policy (can outside callers reach an endpoint): the service author deleted that
+  unknown as production configuration; the netbox author kept it (ISS-NBREC-250). One ruling for both.

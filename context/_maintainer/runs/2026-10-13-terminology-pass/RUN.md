@@ -22,7 +22,7 @@ Applies the 2026-10-13 terminology rulings (global files v0.6) to `context/04-wo
 
 ## Next action
 
-Owner answers Q1–Q6 in `conflicts.md` ("New questions from the rulings pass"); then apply them.
+Owner: one question open in `conflicts.md` ("After part 3"); then merge PR #71.
 
 ## Log
 - 2026-10-13: five authors launched in parallel from `prompts/common.md`, each with a folder note (main items).
@@ -31,3 +31,4 @@ Owner answers Q1–Q6 in `conflicts.md` ("New questions from the rulings pass");
 - 2026-10-13: booking-fee-to-address done; conflicts B1–B5.
 - 2026-10-13: address-to-install done; conflicts A1–A6. All five folders done, lint 0. PR opened.
 - 2026-10-14: owner ruled on N1–A6; global files v0.7 (Operational, System incl. three §9 rows and Netbox remote service callers), template example fixed, recharge step 5 renamed; part 2 (`prompts/rulings-2026-10-14.md`) applied by four authors, all five folders lint 0. New questions Q1–Q7.
+- 2026-10-14: owner ruled Q1–Q7, including production configuration out of scope (skill TEMPLATE rule (4), lint PRODCONFIG). Part 3 (`prompts/rulings-2026-10-14b.md`) applied by four authors; withdrawn ISS-NBREC-01, ISS-NBREC-127, ISS-SERVICE-11; all five folders lint 0.
