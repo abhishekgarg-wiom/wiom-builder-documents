@@ -24,7 +24,7 @@ no longer exists, and is revised to 2026-10-08 next). Change table: `prompts/cha
 | Folder(s) | State | Commit |
 |---|---|---|
 | netbox-recovery | running | |
-| service-task-to-resolution | running | |
+| service-task-to-resolution | done, lint 0 | 258659a |
 | booking-fee-to-address + address-to-install | running | |
 | recharge-to-isp-renewal | running | |
 
