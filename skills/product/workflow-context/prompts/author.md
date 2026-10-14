@@ -66,7 +66,8 @@ All paths below are absolute.
   one-sided: a guard on a route nothing calls, a field nobody reads, an amount computed and never used.
 - **Follow what new cases do today.** Where an A/B experiment or remote config picks the path, the main path is the
   one new cases are assigned now (read the assignment code and its defaults); older paths are marked branches; the
-  production split is an unknown.
+  production split, like all production configuration, is out of scope (`TEMPLATE.md` rule (4)): describe what
+  the code does and its defaults, never what an environment sets.
 - **Open the code yourself; helpers write pointers.** Read state machines, enums and the central services whole,
   yourself (every state list built that way held). If you use helpers: at most two at a time, sliced by an
   end-to-end flow (not by repo), each writing `{{FOLDER}}/_maintainer/notes/<flow>.md` with `path:line` for every

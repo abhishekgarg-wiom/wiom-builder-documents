@@ -21,6 +21,7 @@ it.
 | U8 | CBS, ACS, the ES prefix, the quality domain codes II/SS/SR/CE, P-numbers, the CSP exit stage names S0–S6 | Owner, platform team | System Terminology §7; `netbox-recovery` (exit stages) | System §7 |
 | U9 | Who holds the permissions for Wiom Hub's Enable CSPs, Dominance Opt-In and offer screens | Engineering | `recharge-to-isp-renewal` `01-actions.md` | 2026-10-09 run |
 | U10 | Which user registry serves `user-registry.i2e1.in` in production: the .NET legacy user registry or its Java port | Engineering | `address-to-install`; System Terminology §9 (legacy user registry) | 2026-10-13 terminology pass (A2) |
+| U11 | Whether the post-install welcome call is in place: IVR builds a list of newly installed customers for staff to call (code exists), but whether anyone calls it, and which team, is unknown | Owner, Wiom CX team | `address-to-install` (out-of-scope hand-off row, step 6) | Owner, 2026-10-14 (Q3) |
 
 ## Production values (code can't settle these)
 

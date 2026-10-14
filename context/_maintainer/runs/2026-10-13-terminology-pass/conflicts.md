@@ -110,3 +110,15 @@ terminology files or the folder's terminology file, and the folders follow.
   accepted exception?
 - Q7 (U2). The CSP app's `isp/api` calls are probably an older version of the legacy ISP integration service, but
   unconfirmed (no gateway route matches). Kept in UNKNOWNS.md.
+
+### Owner rulings on Q1–Q7, 2026-10-14
+
+| Id | Ruling | Applied in |
+|---|---|---|
+| Q1 | "Overdue Time Buffer" | Operational v0.7; service |
+| Q2 | Log the never-ending grace status as an issue | recharge |
+| Q3 | Not canonical; "Welcome offer" stays retired. Whether the welcome call is in place is unknown | UNKNOWNS U11; address |
+| Q4 | Yes: committed days are the Acquisition Offer, whatever the group | Operational v0.7; folders |
+| Q5 | Don't assume which timers are on or off in production config: an implementation detail, not relevant, and not clearly apparent in source. Update the skill and remove such issues | Skill (TEMPLATE rule (4), WRITING-RULES, RUBRIC, SKILL, author prompt, lint PRODCONFIG); all folders |
+| Q6 | Both are UX and design nuances of the different flows, subject to change; record them as such | Operational v0.7 (Booking Confirmed); booking folders |
+| Q7 | OK | UNKNOWNS U2 |

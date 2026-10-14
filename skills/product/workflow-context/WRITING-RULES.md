@@ -158,8 +158,7 @@ Use only these, exactly as spelled:
 |---|---|
 | `UNKNOWN` | Code doesn't settle it. List it in the step's or the core's unknowns, with who or what can settle it. |
 | `inferred` | The author reasoned it from code rather than seeing it directly. Use sparingly. |
-| `code default` | A value set in code; production may differ |
-| `prod config` | A value read from a production config file in the repo |
+| `code default` | A value set in code. What production sets is out of scope (`TEMPLATE.md` rule (4)) |
 
 Everything else in the folder is what the code shows at the refs read; it needs no label. Never write a number
 that only data can give. Never write that behaviour is "fixed" or "required": the global context decides real
@@ -187,8 +186,7 @@ Use exactly one of these when something is not active:
 |---|---|
 | **removed in code** | The code is deleted or commented out; turning it on needs a release |
 | **build flag** | A value fixed when the app or service is built |
-| **remote flag** | A value set at run time from outside; give the prod value or write UNKNOWN |
-| **off in prod config** | A production config file in the repo turns it off |
+| **remote flag** | A value set at run time from outside; its live value is out of scope (`TEMPLATE.md` rule (4)) |
 
 Never write a bare "switched off", "disabled" or "turned off".
 

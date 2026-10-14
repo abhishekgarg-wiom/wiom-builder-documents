@@ -108,7 +108,9 @@ the mode (see [Modes](#modes)): **generate** if no folder exists, **restructure*
    one path while older paths stay in the code (on 2026-10-08 only four booking groups were assigned to new
    bookings; the author's first draft followed a legacy one). Read where the apps assign experiments and remote
    config, and the code defaults. The folder's main path follows what new cases do; older paths are marked
-   branches; the production split goes to the core's unknowns.
+   branches; the production split is out of scope (`TEMPLATE.md` rule (4)).
+   **Production configuration is out of scope:** never state what an environment sets, whether a timer or scheduler
+   runs in production, or raise an issue on it (owner, 2026-10-14).
 7. **Pick the issue id prefix:** the workflow's acronym in the System Terminology file (NBREC), or else a short word
    in capitals that names it (RESTORE, INSTALL). It must differ from every other folder's prefix (`grep -h '^### ISS-'
    context/04-workflow-context/*/_maintainer/issues-register.md`).

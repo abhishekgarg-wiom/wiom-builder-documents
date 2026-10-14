@@ -25,7 +25,8 @@ the one home of the lead severities and the pass and stop rules.
    - **sibling folder:** the fact belongs to another workflow named in the core's hand-offs table and that folder
      holds it (doesn't count; if this folder's hand-off row is missing or wrong, that is a minor lead);
    - **out of scope:** what `TEMPLATE.md`'s "What goes in" leaves out (mind its three exceptions, which are in
-     scope).
+     scope), including production configuration (rule (4)): what an environment sets, or whether a timer runs in
+     production, is never a lead.
 
    Before calling something missing, search the folder for it and say what you searched.
 3. **Severity** for each folder fault:

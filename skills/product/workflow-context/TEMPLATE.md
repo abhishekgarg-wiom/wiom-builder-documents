@@ -39,9 +39,16 @@ detail. Actions, lifecycles and steps link to each other instead of copying.
 | Workflow steps and **business branches** | Core §4 diagram; steps | Exceptions, abuse, half-done states; failure handling (except **(2)** what each actor is told on failure, and who holds the case after); races (except **(3)** one that drops or corrupts a record) |
 | Rules, timers, money with its source; levers | Steps | How a rule is coded; effort, cost |
 | Design hazards (trust or permission gaps, money paid wrongly or twice, corrupted records) | Steps | All other defects (`_maintainer/issues-register.md`) |
-| Unknowns that change a design | Core §9; steps | Production values, frequencies |
+| Unknowns that change a design | Core §9; steps | Production values, frequencies; **production configuration** (**(4)**, below) |
 
-This table is the one home of the inclusion test and its three exceptions **(1)–(3)**; other files point here. A
+**(4) Production configuration is out of scope** (owner, 2026-10-14). What an environment sets (environment values,
+production profile files, the live value of a remote flag, whether a scheduler or timer runs in production) is an
+implementation detail and is not reliably apparent from source. Don't state it as a fact, don't raise an issue on
+it and don't list it as an unknown. Describe what the code does and its code defaults; a code defect whose effect
+depends on a configured value (a unit-less number read as milliseconds, say) is stated as the code's behaviour,
+without asserting the production value.
+
+This table is the one home of the inclusion test and its three exceptions **(1)–(3)**, and of rule **(4)**; other files point here. A
 failure screen's message once parked as "failure handling" was a test's critical lead.
 
 **Sources:** code and config at pinned commits, from snapshots of deployed branches. Never specs, operating specs, product requirement
@@ -108,7 +115,7 @@ sections, in this order:
    crosses | Record and owner | Step`. Say when the other workflow has no folder yet. This table's shape is fixed:
    the interdependence context will join folders on it. *(Q4)*
 9. **Unknowns, and where reality may differ:** `Unknown | What it would change | Who or what settles it`, including
-   production settings that may turn behaviour off and systems that run side by side. *(Q2)*
+   systems that run side by side (not production configuration, rule (4)). *(Q2)*
 
 ## 01-actions.md
 
