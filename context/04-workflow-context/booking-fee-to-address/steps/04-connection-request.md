@@ -12,15 +12,17 @@ the address save with Booking status below G2_TRIGGERED and the payment recorded
 **Booking Confirmed.** A booking is Booking Confirmed when its payment is complete, its install date selected and
 its address entered; it is then sent as the connection request. The code marks that moment here, on both paths: the
 booking service treats sending the request as Booking Confirmed and moves Customer booking state to
-AWAITING_CSP_ACTION. Where the code differs:
+AWAITING_CSP_ACTION. The order of payment, date and address, and whether the date comes before the request, differ
+by booking flow: a design choice of the flow; may change. How each flow reaches the request:
 - **Payment.** The request trigger stands in for "payment complete" by reading Booking status, not Booking payment
   status, so a booking can be sent with its payment unrecorded (ISS-BOOKING-69).
-- **Date, live J groups (J3, J4N, J4R, J5N, J5R).** The trigger never checks the date. These groups reach
+- **Date, live J groups (J3, J4N, J4R, J5N, J5R).** The trigger does not wait for a date: a design choice of the
+  flow; may change. These groups reach
   CUSTOMER_SLOT_CONFIRMED at the payment, so a booking whose address is on file before the date pick is sent at the
   payment (or the address save) with no date; the date follows later and TAS parks it until a task exists. I3
   reaches CUSTOMER_SLOT_CONFIRMED only at the date pick, so its request always carries a date.
 - **Date, groups C to H.** No date is selected before the request: the legacy address gate sends it at the address
-  save, and the CSP proposes the date afterwards (`address-to-install`).
+  save, and the CSP proposes the date afterwards (`address-to-install`). A design choice of the flow; may change.
 - **The "booking confirmed" message** can go without a request (terminology file §4).
 
 | Exit | Connection | Customer booking state | Next |

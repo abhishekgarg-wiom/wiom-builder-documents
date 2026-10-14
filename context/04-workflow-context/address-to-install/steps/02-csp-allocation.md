@@ -140,9 +140,9 @@ Business branches:
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| Acceptance window; working-hours gating | 2 hours, gating off (code default; prod UNKNOWN) | Engineering | How long a CSP holds an offer |
-| Acceptance rollout mode | off, pilot, all (code default off; prod UNKNOWN) | Engineering | Whether accepting is an explicit act, and which decline screens the CSP sees |
-| CSP app booking-decision flag | remote flag, global or a CSP list, code default off (prod UNKNOWN) | Engineering | Date screen after acceptance; assignment blocked before it. On for a CSP outside the acceptance rollout, it stops that CSP taking any customer-dated booking |
+| Acceptance window; working-hours gating | 2 hours, gating off (code default) | Engineering | How long a CSP holds an offer |
+| Acceptance rollout mode | off, pilot, all (code default off) | Engineering | Whether accepting is an explicit act, and which decline screens the CSP sees |
+| CSP app booking-decision flag | remote flag, global or a CSP list, code default off | Engineering | Date screen after acceptance; assignment blocked before it. On for a CSP outside the acceptance rollout, it stops that CSP taking any customer-dated booking |
 | Decline cooldown; same-connection limit; routing failure limit | 4 hours; 1; 5 (code default) | Engineering | How fast a booking finds the next CSP, and when it gives up |
 | Distance ranking and banding | off (code default) | Engineering | Whether nearer CSPs are preferred |
 | Zero-action window | 48 hours (code default) | Engineering | When the customer hears of a delay |
@@ -168,7 +168,5 @@ Business branches:
 
 ## 7. Unknowns
 
-- The live acceptance rollout mode and pilot list, the booking-decision flag, and the acceptance window in prod.
-  Settles: the TAS and Demand Allocation OS parameter stores and the CSP app's remote config.
 - How often bookings end as "no CSP findable", and how long the customer waited. Settles: Connection Lifecycle OS
   closure data.

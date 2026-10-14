@@ -106,7 +106,7 @@ table. What each group code does is in the terminology file.
 - **Which group a new booking gets.** The customer app settles it at the serviceability page (the stage-G1
   serviceability check) from four sources in order: a link's forced group, the polygon service's answer, the
   remote-config weights, then the compiled default (J5N). The remote-config default is empty, so with no weights every
-  new booking runs the default (prod weights UNKNOWN). Retired groups are folded onto their live counterpart (J2 onto J3; I and I1 onto I3).
+  new booking runs the default. Retired groups are folded onto their live counterpart (J2 onto J3; I and I1 onto I3).
 - **The fee for a location** comes from the polygon service: an enforced region row, a region-and-group row, a
   default-region row, the base category fee, else ₹10 (code default).
 - **Timers armed here:** the older 14-day refund entry at every booking payment; the reminders, the day-5 auto-close
@@ -114,7 +114,10 @@ table. What each group code does is in the terminology file.
   booking payment, not this booking's), only when the booking has a customer account. Values: [02-lifecycles.md](../02-lifecycles.md#measures-and-clocks).
 - **Money.** The legacy payment service holds the booking payment. An Acquisition Offer chosen at booking (an
   entitlement extension given as extra internet days) is credited on this payment and redeemed when the first plan
-  is activated (customer offer service). The first plan's refund is `recharge-to-isp-renewal`'s.
+  is activated (customer offer service). For a booking with no group, nothing in the code read commits extra days at
+  booking: only the messages after install quote the activated first plan's days, in the value the code names free
+  plan days; their wording is outside the code read (`address-to-install`).
+  The first plan's refund is `recharge-to-isp-renewal`'s.
 - **What the customer is told.** The checkout promises the fee back if no net is installed; the success screen says
   "Recharge successful!" to every J group, J4N, J4R, J5N and J5R included, though they paid only the booking fee.
 
@@ -125,7 +128,7 @@ table. What each group code does is in the terminology file.
 | Group weights | customer app remote config, default empty; compiled default J5N | Engineering (remote config) | Which money model and journey new bookings run |
 | Booking fee per location | polygon tables; ₹10 fallback (code default) | Wiom CX team (categories and groups); region rows: engineering (no screen) | The price of entry |
 | Payment purpose, amount and group | set by the customer app | Engineering | What the booking service records the payment as |
-| Day-5 auto-close; 14-day cap; reminders | values in [02-lifecycles.md](../02-lifecycles.md#measures-and-clocks) (code default, environment variables) | Engineering | When an unfinished booking is cancelled and refunded |
+| Day-5 auto-close; 14-day cap; reminders | values in [02-lifecycles.md](../02-lifecycles.md#measures-and-clocks) (code default) | Engineering | When an unfinished booking is cancelled and refunded |
 | Retired refund timers | Wiom Hub's Booking Refund Config | Wiom CX team | None today |
 
 ## 5. Upstream, downstream and interfaces
@@ -157,7 +160,6 @@ table. What each group code does is in the terminology file.
 
 ## 7. Unknowns
 
-- The live group weights in prod. Settles: the customer app's remote config.
 - What the legacy payment service checks before it posts a payment (amount, purpose, duplicates), and whether it
   refunds a payment the app called failed. Settles: its code and records.
 - Whether anything outside the code (a push campaign on the payment event) tells an I3 customer the payment

@@ -10,8 +10,7 @@ steps' design hazards; no other defect appears in the folder. Code references ar
 
 Fields: severity · status · home workflow step · the other records it changes. Severity: Critical (trust or
 permission gap, money paid wrongly or twice, corrupted record), High (flow breaks, stalls or misleads), Medium
-(real defect, narrow reach or a workaround), Low (minor gap). Status: confirmed (read in code), needs prod data
-(code shows it; whether it fires depends on live settings or traffic), suspected (reasoned from code, one link
+(real defect, narrow reach or a workaround), Low (minor gap). Status: confirmed (read in code), suspected (reasoned from code, one link
 unread).
 
 Step files: 01-booking-fee-paid, 02-install-date, 03-address, 04-connection-request, 05-cancellation, 06-refund.
@@ -69,7 +68,7 @@ Step files: 01-booking-fee-paid, 02-install-date, 03-address, 04-connection-requ
 - **Risk to a solution:** Must not treat the app's "failed" as no payment, or add retries without one payment record per purpose.
 
 ### ISS-BOOKING-69 · For the live J groups, the date accept marks the booking paid-and-dated without checking payment, and the request trigger reads that as paid · Critical
-- **Status:** confirmed in the booking service; how often a booking reaches it unpaid needs prod data · **Step:** 02-install-date (also 04)
+- **Status:** confirmed in the booking service · **Step:** 02-install-date (also 04)
 - **Symptom:** A booking with no booking payment on record is sent to the CSP side as a connection request.
 - **Cause:** The date accept route has no payment check; for every I and J group outside the deferred set (the live J groups, J1, which never had a live booking, and paid I-group bookings) it writes CUSTOMER_SLOT_CONFIRMED (`controller/SlotController.java:71-92`; `SlotConfirmationHandler.java:114-123, 199-254`). The request trigger treats CUSTOMER_SLOT_CONFIRMED or CX_CONFIRMED_BUT_SLOT_BREACHED as "paid" and checks only the address and its latch, never Booking payment status (`AddressService.java:1120-1180`). The app reaches the date page as soon as its own check says paid, including the payment library's "charged", before any server records the payment (`ui/PaymentProcessingScreen.kt:62-93`; `BookingNavGraph.kt:5917-5978`).
 - **Changes other records:** Connection: (new) → REQUESTED for an unpaid booking; Customer booking state: AWAITING_CSP_ACTION with no first-payment time, so no 14-day cap is armed until a payment is recorded (`BookingLifecycleService.java:106-140`); if the payment then lands, ISS-BOOKING-24 resets the state and arms a day-5 cancel against the requested booking; the install task (TAS) for J3, which TAS treats as prepaid.
@@ -99,7 +98,7 @@ Step files: 01-booking-fee-paid, 02-install-date, 03-address, 04-connection-requ
 - **Changes other records:** Booking status, Customer booking state, Connection, the install task.
 
 ### ISS-BOOKING-24 · A booking payment recorded after the connection request resets Customer booking state, and the day-5 auto-close then cancels a booking a CSP is working · High
-- **Status:** confirmed in code; how often a payment lands after the address needs prod data · **Step:** 01-booking-fee-paid (bites in 04 and in `address-to-install`)
+- **Status:** confirmed in code · **Step:** 01-booking-fee-paid (bites in 04 and in `address-to-install`)
 - **Symptom:** A booking whose connection request already went gets "booking incomplete" reminders and, five days after the payment was recorded, is cancelled and refunded, its connection parked and its install task cancelled, even with a Technician named.
 - **Cause:** The booking-payment handler runs the group routing first and the first-payment step last (`QueueConsumerService.java:306-345`). The first-payment step writes PAID_NOT_CONFIRMED with no check on the current value and arms the reminders, the day-5 auto-close and the 14-day cap (`BookingLifecycleService.java:77-101`). When the payment is recorded after the request: (a) live J groups: the date pick and the address save already sent the request on status CUSTOMER_SLOT_CONFIRMED (ISS-BOOKING-69's order, which the app produces whenever it moves on before the server records the payment); the late payment keeps the status (`QueueConsumerService.java:372-386`), re-sends the date to TAS and runs the latched trigger (`:493-534`), then overwrites AWAITING_CSP_ACTION; (b) the I groups: a date picked before the payment is recorded parks at SLOT_CONFIRMED_RECHARGE_PENDING (`SlotConfirmationHandler.java:114-125`, a live path), the late payment releases it and fires the request (`QueueConsumerService.java:541-560`), then overwrites the same way; (c) any booking whose address came first. Nothing moves Customer booking state back to AWAITING_CSP_ACTION: CSP acceptance, Technician naming and arrival set only flags (`BookingLifecycleService.java:541-562`; callers `QueueConsumerService.java:950, 1097-1103`). The day-5 auto-close's guards are only the state, a non-negative status and status below NETBOX_CONFIGURED (`:149-200`).
 - **Changes other records:** Customer booking state; then Booking status → UNSERVICEABLE_V2, refunds, and a system cancellation that moves Connection: PENDING_INSTALL → PENDING_DEACTIVATION and cancels the install task.
@@ -111,7 +110,7 @@ Step files: 01-booking-fee-paid, 02-install-date, 03-address, 04-connection-requ
 - **Changes other records:** none; the customer decides on the wrong money outcome.
 
 ### ISS-BOOKING-35 · Full-row saves with no version lose concurrent booking updates · High
-- **Status:** suspected (frequency needs prod data) · **Step:** 01-booking-fee-paid
+- **Status:** suspected · **Step:** 01-booking-fee-paid
 - **Cause:** Booking writes read the whole row and write it back; queue consumers run in parallel; the cancel deletes and re-inserts the row (`BookingRepository.java:40-158`; `MBookingDao.java:59-100`; `BookingService.java:1645-1646`).
 - **Changes other records:** Booking status, Booking payment status, address and date can each vanish.
 

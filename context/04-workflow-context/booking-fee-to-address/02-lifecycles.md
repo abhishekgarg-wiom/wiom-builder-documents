@@ -267,7 +267,7 @@ the day-5 auto-cancel message. It can differ from the refund requested.
 
 Every system path (timers, closures, request expiry, mark-unserviceable) is a full refund.
 
-**Clocks** (code default unless marked; prod values UNKNOWN unless marked). This table is the one home of the
+**Clocks** (code default unless marked). This table is the one home of the
 timer values; other files link here:
 
 | Clock | Owner | Runs from | Moves | Value |
@@ -278,6 +278,6 @@ timer values; other files link here:
 | Older 14-day refund entry | booking service | Every booking payment | Booking status: → UNSERVICEABLE_V2 with a full refund. If the install marker shows the install under way, it re-arms once for 24 hours; the second firing cancels with a full refund unless the install is done or the Netbox signal exists (then it stops for good) | 14 days, then 24 hours once |
 | Zero-action window | booking service | The connection request | Customer booking state delay values (`address-to-install`) | 48 hours |
 | Slot-day check-ins | booking service | The connection request, when a date exists | Messages only | 09:00 and 15:00 India time on the date |
-| Request expiry | Connection Lifecycle OS | Connection: REQUESTED | Connection: REQUESTED → DEACTIVATED and a closure | 7 days (code default; the prod setting has no default in config) |
+| Request expiry | Connection Lifecycle OS | Connection: REQUESTED | Connection: REQUESTED → DEACTIVATED and a closure | 7 days (code default) |
 | Retired refund timers | booking service | Each Booking refund timer stage | Nothing | Days per stage from Wiom Hub |
 | Address and date reminders ("journey guardian") | booking service | Payment without an address; address without a date | Nothing: the send is removed in code | 60 minutes, 6 hours, 24 hours for the live groups |

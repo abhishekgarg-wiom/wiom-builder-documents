@@ -239,27 +239,25 @@ other rows name inventory slugs.
 | Out | `netbox-recovery` | The bound and deployed Netbox; the deposit amount copied to the customer record, refunded at exit; a bind that cancels a pickup | Netbox custody (Asset Custody OS); customer record (customer backend) | 5, 6 |
 | Out | Quality (no slug) | The install's final outcome with its on-time flag, and no-shows after the install deadline | Install outcome (Quality OS) | 6, 7 |
 | Out | `service-task-to-resolution` | After install, "net not working" in chat starts the service-request intake; when the customer-status lookup fails the chat sends no reply. Per `service-task-to-resolution`, installation defects exist as a class with a 24-hour deadline, but no title maps to it today | Legacy service record (legacy tickets service); chat session (booking service) | 6 |
-| Out | Welcome journey (no slug; no folder) | The day-3, 7 and 25 events, which send nothing today; a staff welcome-call entry in IVR | Customer backend timers; IVR | 6 |
+| Out | After-install customer contact (no slug; no folder) | The customer-timeline events on days 3, 7 and 25 after install, which send nothing today; IVR's post-install call list, which the install adds the customer to (whether that list is in use is UNKNOWN) | Customer backend timers; IVR | 6 |
 
 ## 9. Unknowns, and where reality may differ
 
 Two older systems still run beside the new ones: the legacy payment service (code not in the snapshot), which takes
-every payment and refund, and the Netbox remote service, which receives the Wi-Fi credentials. Several key settings
-live in parameter stores the repos do not show. The CSP app was read at its `development` snapshot; production builds
+every payment and refund, and the Netbox remote service, which receives the Wi-Fi credentials.
+The CSP app was read at its `development` snapshot; production builds
 from `master`.
 
 | Unknown | What it would change | Who or what settles it |
 |---|---|---|
-| The live acceptance rollout mode and pilot list, the CSP app's booking-decision flag, the acceptance window, the install deadline and install tries | When a CSP must act, which screens it sees, and when bookings move or end; the flag on for a CSP outside the rollout stops it taking customer-dated bookings | TAS and Demand Allocation OS parameter stores; CSP app remote config |
-| The live groups' shares (the app's code default sends every new booking to J5N) | Which install-day money model most customers run | Customer app remote config; booking data by group |
 | Whether the legacy payment service refuses duplicate refunds, and which message it sends for an on-site payment | Whether the double-refund hazards cost money; whether on-site payments reach TAS | Legacy payment service code and records |
 | How many installs complete by the 24-hour auto-verify | How often the task completion handshake is skipped | Booking data |
-| Which CSPs are on the verification list in prod | Whose Installation ISP Renewal Payout waits for an ISP renewal photo | Recharge automation settings |
+| Which CSPs are on the verification list | Whose Installation ISP Renewal Payout waits for an ISP renewal photo | The recharge automation service's list records |
 | How many requests are refused or lost before any CSP sees them | The size of the silent-wait problem | Booking data joined to Connection Lifecycle OS |
-| Installation ISP Renewal Payout rate in prod | What the CSP earns per install | Compensation OS settings |
 | Whether anything acts on Customer access: CAEO_STATE_BLOCKED for a new customer | Whether new customers lose internet after install | Platform subscriptions; Netbox-side services |
 | The words of the chat messages and the IVR calls | What the customer is told at each step | Message orchestrator templates (edited in Wiom Hub); the IVR provider's flow |
-| Quality OS's no-show go-live setting, and its counted reasons | Whether an install deadline miss, or an "unreachable" exit, counts against the CSP | Quality OS settings and its reason table |
+| Quality OS's counted no-show reasons | Whether an install deadline miss, or an "unreachable" exit, counts against the CSP | Quality OS's reason table |
 | Which of the CSP notification service's events the push provider turns into pushes, and their words | Whether the CSP and Technician hear of cancels, dates, assignment, today's installs and the Installation ISP Renewal Payout credit | Push provider campaigns |
 | Whether the Netbox-side signal can arrive after the task completion handshake | Whether the booking service cancels and refunds an installed customer at the request expiry | The Netbox remote service's code; booking data |
+| Whether IVR's post-install call list is in use, and which team calls it | Whether anyone speaks to the customer after install | Owner; Wiom CX team |
 | Whether a cancel is reachable once the booking service arms the 24-hour auto-verify | Whether the booking service completes a refunded booking and redeems its Acquisition Offer | Chat templates' cancel buttons; callers of the Wiom-side cancel routes |

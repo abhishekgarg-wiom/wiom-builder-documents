@@ -9,10 +9,11 @@ G2_TRIGGERED (legacy groups) or CUSTOMER_SLOT_CONFIRMED (live groups, with or wi
 Customer booking state: PAID_NOT_CONFIRMED → AWAITING_CSP_ACTION in the same moment.
 
 **Booking Confirmed.** Payment complete, install date selected and address entered; the booking is then sent as the
-connection request, and the code treats the send as Booking Confirmed. It never checks the date: for the legacy
-groups the CSP proposes the date after the request ([step 3](03-install-date.md)), and for groups J3, J4N, J4R,
-J5N and J5R a booking whose address is on file before the date pick is sent with no date. Where the code
-differs, and why: `booking-fee-to-address`, step 4.
+connection request, and the code treats the send as Booking Confirmed. Whether the date comes before the request
+differs by booking flow, a design choice of the flow; may change: for the legacy groups the CSP proposes the date
+after the request ([step 3](03-install-date.md)), and for groups J3, J4N, J4R, J5N and J5R a booking whose address
+is on file before the date pick is sent with no date. How each flow reaches the request: `booking-fee-to-address`,
+step 4.
 
 | Exit | Connection (Connection Lifecycle OS) | Allocation (Demand Allocation OS) | Next |
 |---|---|---|---|
@@ -86,7 +87,7 @@ Business branches:
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| Request expiry | 7 days (code default; prod UNKNOWN) | Engineering | How long a connection can wait for a CSP before it ends with a refund |
+| Request expiry | 7 days (code default) | Engineering | How long a connection can wait for a CSP before it ends with a refund |
 | Zones | Capacity Coverage OS | Wiom Ops team (other workflows) | Which requests are accepted |
 | Retry of a failed request | none in code | Engineering | Whether a lost request is ever re-sent |
 
@@ -110,4 +111,3 @@ Business branches:
 
 - How many requests are refused or lost, and how long those customers wait. Settles: booking data joined to
   Connection Lifecycle OS data.
-- The request expiry value in prod. Settles: Connection Lifecycle OS's parameter store.

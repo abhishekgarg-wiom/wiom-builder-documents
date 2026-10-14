@@ -102,8 +102,8 @@ Actions:
 2. The customer reads the code to the Technician, who enters it ([01-actions.md](../01-actions.md#technician)). TAS
    asks the booking service whether it matches.
 3. On a match the booking service writes Customer booking state: → INSTALLED, marks the account installed, sends the
-   "code submitted" and installation-completed messages, redeems any Acquisition Offer, and schedules the day-3, 7 and
-   25 events. TAS moves Install task: AWAITING_CUSTOMER_OTP → RATING_PENDING and signals the install.
+   "code submitted" and installation-completed messages, redeems any Acquisition Offer, and schedules the customer-timeline
+   events on days 3, 7 and 25 after install. TAS moves Install task: AWAITING_CUSTOMER_OTP → RATING_PENDING and signals the install.
 4. Asset Custody OS moves the Netbox to DEPLOYED; Connection Lifecycle OS moves Connection: PENDING_INSTALL → ACTIVE;
    Demand Allocation OS moves Allocation: ACCEPTED → ACTIVE; Customer Access Entitlement OS creates Customer access:
    (new) → CAEO_STATE_BLOCKED; Quality OS records the install outcome.
@@ -141,7 +141,7 @@ Business branches:
   with the Netbox linked writes Booking install marker: VERIFY_HAPPY_CODE → BOOKING_CREATE_SIGNAL, with no check. The
   customer app's banner drops to "Setup pending". If the Netbox had read unbound, the request expiry then cancels the
   booking as UNSERVICEABLE_V2 and refunds the booking fee, installation payment and deposit to a served customer.
-  Whether the signal arrives after the task completion handshake in production is UNKNOWN.
+  Whether the signal arrives after the task completion handshake is UNKNOWN.
 - **An upstream cancel after the task completion handshake.** From RATING_PENDING, a newer task on the connection, an
   exit, an enforcement or a system deactivation still closes the install task as CANCELLED_BY_UPSTREAM, though the
   connection is active and the Installation ISP Renewal Payout chain has started. A customer cancel cannot reach the
@@ -162,16 +162,17 @@ Business branches:
   handshake; the install task closes at the CSP's rating; the Installation ISP Renewal Payout follows the verification.
 - **Quality.** TAS's install outcome counts as on time when the connection went live by the confirmed date, late
   otherwise.
-- **Installation ISP Renewal Payout.** Compensation OS pays its base rate per install, ₹300 (code default; prod
-  UNKNOWN), or a pilot rate, credited after the Renewal Validator confirms the first ISP renewal window. The CSP app
+- **Installation ISP Renewal Payout.** Compensation OS pays its base rate per install, ₹300 (code
+  default), or a pilot rate, credited after the Renewal Validator confirms the first ISP renewal window. The CSP app
   shows the review's figure (₹750 for the dominance pilot, ₹300 otherwise). After the credit, Compensation OS's credit
   event goes to the push provider for the owner and Manager Plus with the credited amount
   ([01-actions.md](../01-actions.md#csp-owner)). For a listed CSP the wait has no timer, and a rejected photo sends
   the CSP back to upload again. Correction debts are forgiven, not deducted (ISS-RECHARGE-48).
 - **What the customer hears next.** Installation-completed and code-submitted messages; any Acquisition Offer, an
   entitlement extension given as extra internet days in a further plan (whether its recharge confirmation reaches
-  Customer Access Entitlement OS after the access record exists is UNKNOWN); a staff welcome-call entry in IVR (also
-  on a wrong code). The day-3, 7 and 25 events send nothing to the customer. The chat then switches to the
+  Customer Access Entitlement OS after the access record exists is UNKNOWN); an entry on IVR's post-install call list (also
+  on a wrong code; whether that list is in use is UNKNOWN). The customer-timeline events on days 3, 7 and 25 after
+  install send nothing to the customer. The chat then switches to the
   after-install view ([01-actions.md](../01-actions.md#customer)).
 
 ## 4. Levers
@@ -182,7 +183,7 @@ Business branches:
 | Happy code auto-verify | 24 hours (code default) | Engineering | Whether the booking side completes without the customer |
 | Happy code follow-up clock | off (code default); 24 hours after the install deadline's anchor plus 72 hours | Engineering | When on, raises the CSP's badge and emits an internal follow-up issue when no task completion handshake has passed; nothing subscribes to that issue today ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)) |
 | When the code is sent | after the customer's rating, and after naming | Engineering | What the customer must do before the task completion handshake |
-| Install verification switch (TAS) and verification list (recharge automation) | switch on (configuration default); list and "verify all opted-out CSPs" (off) in recharge automation settings, prod UNKNOWN | Engineering; the list in `recharge-to-isp-renewal` | Which CSPs' Installation ISP Renewal Payouts wait for an ISP renewal photo and a person |
+| Install verification switch (TAS) and verification list (recharge automation) | switch on (code default); the list in the recharge automation service's records; "verify all opted-out CSPs" off (code default) | Engineering; the list in `recharge-to-isp-renewal` | Which CSPs' Installation ISP Renewal Payouts wait for an ISP renewal photo and a person |
 | Installation ISP Renewal Payout rate | ₹300 base (code default) or a pilot rate | Engineering (Compensation OS settings) | What the CSP earns per install |
 | Rating and optical-power check | rating 4 or more and optical power in range | Engineering | Nothing today: nobody reads it |
 
@@ -228,9 +229,10 @@ Business branches:
 - Whether a customer or Wiom-side cancel is reachable after the booking service arms the auto-verify and before the
   task completion handshake; if it is, the booking service completes a refunded booking and redeems its Acquisition
   Offer. Settles: the chat templates' cancel buttons and the Wiom-side cancel routes' callers.
-- Which CSPs are on the verification list in prod, and how long a review takes. Settles: recharge automation settings
-  and data.
+- Which CSPs are on the verification list, and how long a review takes. Settles: the recharge automation service's
+  records and data.
 - How many installs stay at RATING_PENDING, or locked after three wrong codes. Settles: TAS data.
+- Whether IVR's post-install call list is in use, and which team calls it. Settles: the owner and the Wiom CX team.
 - Whether anything acts on the block-access signal Customer Access Entitlement OS sends (no consumer in the
   snapshot). Settles: the platform's subscriptions and the Netbox-side services.
 - Whether Connection Lifecycle OS's binding check passes when the Netbox identifier was already on the task before

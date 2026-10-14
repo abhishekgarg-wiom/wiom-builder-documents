@@ -70,7 +70,7 @@ sequenceDiagram
     TAS->>BS: slot proposal
     BS->>BS: Booking status: G2_TRIGGERED → SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED
     BS->>CAPP: chat card with the date
-    BS->>IVR: Slot confirmation call: (new) → ACTIVE, up to 4 tries
+    BS->>IVR: Slot confirmation call: (new) → ACTIVE, up to 6 tries
     alt customer confirms in the app, picks another date, or presses 1
         CU->>CAPP: Customer app: confirm the proposed date
         CAPP->>BS: date accepted
@@ -140,9 +140,9 @@ Business branches:
 | CSP date changes | 1 change, to a day from tomorrow to 3 days after the current date (code default) | Engineering | CSP flexibility on any date |
 | Date-changed message to the customer | booking service setting, on (code default) | Engineering | Whether the customer hears of a CSP date change |
 | Dates the CSP app offers a proposal | today or tomorrow, noon (app code) | App release | How soon a legacy install can be |
-| Dates the customer can pick instead of a proposal | the proposed date (or today) to today + 0 planning days + 1 buffer day (code default; prod UNKNOWN) | Engineering | Whether "choose another date" is a real choice |
+| Dates the customer can pick instead of a proposal | the proposed date (or today) to today + 0 planning days + 1 buffer day (code default) | Engineering | Whether "choose another date" is a real choice |
 | Automatic re-dates | 2 per connection, same-day cutoff 16:00 (code default) | Engineering | What happens to a date already past |
-| IVR tries | 4 (prod config) | Engineering | How hard a legacy customer is chased |
+| IVR tries | 6 (code default) | Engineering | How hard a legacy customer is chased |
 | Working hours end | 21:00 India time (code default) | Engineering | When breach timers fire |
 
 ## 5. Upstream, downstream and interfaces

@@ -85,7 +85,7 @@ Business branches:
   tries remain.
 - **The install deadline passes** before the connection-info step → TAS cancels the task and reports a failure →
   step 7. After a Technician was named, Quality OS counts it against the CSP as a no-show once its
-  go-live setting has passed (prod value UNKNOWN).
+  go-live time setting has passed (the setting has no code default).
 
 ## 3. Rules, timers and money
 

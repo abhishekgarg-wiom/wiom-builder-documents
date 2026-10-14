@@ -7,12 +7,13 @@
 Booking fee to address takes a customer whose booking payment has just succeeded to the moment the booking service
 asks the CSP platform for a connection: the install date (picked right after paying, for every live group), the
 address, and the connection request, the point where the booking is Booking Confirmed (payment complete, install date
-selected and address entered; how the code marks it, and where it differs: [step 4](steps/04-connection-request.md)). It also owns the booking fee's refund whenever the customer, a timer or a closure cancels the
+selected and address entered; how the code marks it, and how the order differs by flow: [step 4](steps/04-connection-request.md)). It also owns the booking fee's refund whenever the customer, a timer or a closure cancels the
 booking, before or after that request; a cancel or closure raised in `address-to-install` hands its refund back here.
 
 The booking's **group** decides what the customer pays at booking and on install day ([step 1](steps/01-booking-fee-paid.md)).
 Every new booking runs a live group, pays first and picks its date after paying; older bookings and app builds
-still run groups C to H, in which the CSP proposes the date after the request.
+still run groups C to H, in which the CSP proposes the date after the request. Each flow's order of payment, date
+and address is a design choice of the flow; may change.
 
 Two worlds meet at the end of this workflow. The **booking service** holds the booking, its money record and the
 chat; the **CSP platform** (Connection Lifecycle OS onward) holds the connection. One message crosses, once, and
@@ -174,15 +175,13 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 
 ## 9. Unknowns, and where reality may differ
 
-The legacy payment service (code not in the snapshot) takes every payment and refund. Message wording and several
-settings live in databases and environments the repos do not show.
+The legacy payment service (code not in the snapshot) takes every payment and refund. Message wording lives in
+databases the repos do not show.
 
 | Unknown | What it would change | Who or what settles it |
 |---|---|---|
 | Whether the legacy payment service refuses a second refund of one transaction, and refunds a payment the app called failed | Whether the refund hazards cost money | Its code and refund records |
-| The live group weights in prod (the code default sends every new booking to J5N) | Which money model most customers run | The customer app's remote config |
 | The wording of every chat message the booking service sends | What customers are told at payment, address, cancel and refund | The message orchestrator's templates |
-| Prod values of the date window, the day-5 and 14-day timers, and the request expiry | When bookings are dated, cancelled or expired | Booking service and Connection Lifecycle OS environments |
 | How many paid bookings never get a connection, and how many reach a CSP unpaid | The size of the silent-wait and unpaid-request problems | Booking data joined to Connection Lifecycle OS data |
 | Who sends the mark-cancel and mark-unserviceable messages | Whether Wiom staff (team UNKNOWN) can cancel through them | Queue producers outside the snapshot |
 | Who answers customers who phone to cancel or chase a refund, and who works call requests | Whether a team covers the missing tools | Wiom CX team |

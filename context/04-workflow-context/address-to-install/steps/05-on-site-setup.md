@@ -114,7 +114,9 @@ Business branches, by booking group (the groups are defined in `booking-fee-to-a
   to read INSTALLATION_PAYMENT_RECEIVED exactly.
 - **The first plan** is activated at no charge with the plan on the booking (the money, where any, was paid at booking
   or on install day). For group I3 (and the older I and I1) it is free: the Acquisition Offer, an entitlement
-  extension given as extra internet days. Its recharge confirmation reaches Customer Access Entitlement OS before the access record exists
+  extension given as extra internet days. For a booking with no group the booking service names no plan, the customer
+  backend picks the first plan at activation, and the messages after install quote its days; nothing in the code read
+  commits those days at booking. Its recharge confirmation reaches Customer Access Entitlement OS before the access record exists
   and is dropped (ISS-RECHARGE-12, [step 6](06-handshake-and-completion.md)).
 - **Plan validity starts at the activation call, not on first ping.** The intent is that plan validity starts on
   first ping (Operational Terminology). The customer backend starts the first plan when the booking service's

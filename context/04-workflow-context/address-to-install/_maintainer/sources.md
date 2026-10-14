@@ -76,7 +76,7 @@ resources; `DA/` = `csp-os-yaml/services/csp-demand-allocation-service/src/main/
 ### Slot confirmation call, Slot callback request
 - `BS/domain/enums/IvrCallScheduleStatus.java`; `BS/service/impl/IvrCallSchedulerService.java:258-317` (AutoConfirmed
   after max tries) **(note)**; cancels `SdPaymentService.java:166-170` **(read)**, `QueueConsumerService.java:686-692`
-  **(read)**; callback `IvrQueueMessageHandler.java:160-204` **(note)**; tries `BSR/application-prod.yml:36, 48-52` (carried).
+  **(read)**; callback `IvrQueueMessageHandler.java:160-204` **(note)**; tries `BSR/handshake-config.yml:20` (code default 6; the Java field default 4 is overridden) **(read)**.
 - Callback screen removed in code: `HUB/routes/ExternalModuleRoutes.tsx:58, 301-304`; `HUB/constants/Menus.tsx:887-898` (staging inventory row).
 
 ### Connection

@@ -20,7 +20,7 @@ Snapshot: `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Paths belo
 - `CLOS/infrastructure/scheduling/ConnectionTimeoutScheduler.java:53-71` — AFTER_COMMIT listener on state change: cancels the timer of the state left, schedules the timer of the state entered (EventBridge one-shot). Failures logged only.
 - `…ConnectionTimeoutScheduler.java:74-79,138` — only REQUESTED arms a timer (`cl-p75` → `/internal/task/process-request-expiry`). PENDING_INSTALL (P74), PAUSED (P76) and PENDING_DEACTIVATION (P77) mappings are commented out (de-wired), :80-137.
 - `CLOS/infrastructure/config/ConnectionLifecycleParameters.java:23-27` — Java defaults: P74 install window 72h, P75 request expiry 7 days, P77 deactivation timeout 30 days, P78 install retry max 3.
-- `csp-os-yaml/services/csp-connection-lifecycle-service/src/main/resources/application.yml:164-168` — P74/P75/P77/P78 bound from env vars `${P75_REQUEST_EXPIRY}`, `${P78_INSTALL_RETRY_MAX}` etc. with no default in yml. NOT SETTLED: deployed P75/P78 values — no env/helm file for them in the snapshot outside PRD yaml (PRD not used).
+- `csp-os-yaml/services/csp-connection-lifecycle-service/src/main/resources/application.yml:164-168` — P74/P75/P77/P78 bound from env vars `${P75_REQUEST_EXPIRY}`, `${P78_INSTALL_RETRY_MAX}` etc. with no default in yml.
 
 ### Booking service — sender
 - `BKG/service/impl/CspConnectionService.java:36-52` — `sendConnectionRequest`: Feign call to CLOS inside try/catch; any exception is logged as warn and swallowed ("fire-and-forget… booking will continue"). No retry, no persisted marker of failure.
@@ -61,7 +61,7 @@ Snapshot: `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Paths belo
 
 ### Parameters
 - `DAS/infrastructure/config/DemandAllocationParameters.java:34-36` P41 acceptance window default 2h; `:46-47` timer tolerance 60s; `:55` working-hours gating default false; `:81-83` P50 max routing attempts default 5; `:85-87` P51 decline cooldown default 4h; `:126-129` P195 same-connection limit default 1 (comment: a CSP that fails/declines/times out is excluded from that connection); `:109-115` P191 held-allocation max age 168h; `:187,193,204` distance ranking/banding default off, cutoff 50 m.
-- `csp-os-yaml/services/csp-demand-allocation-service/src/main/resources/application.yml:56,63,77,79,104` — P41, P50, P51, P195 bound from env with no yml default (working-hours gating defaults false). NOT SETTLED: deployed values.
+- `csp-os-yaml/services/csp-demand-allocation-service/src/main/resources/application.yml:56,63,77,79,104` — P41, P50, P51, P195 bound from env with no yml default (working-hours gating defaults false).
 - `DAS/application/impl/P41DeadlineCalculator.java:30-36` — deadline = assignedAt + P41 hours, or working-hours projection from the gateway when gating is on.
 
 ### Acceptance window timer
@@ -117,7 +117,7 @@ Snapshot: `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Paths belo
 
 ### Acceptance rollout setting
 - `TAS/infrastructure/config/InstallationParameters.java:35-46` — `cspAcceptanceRolloutMode` default OFF (comment: needs restart; enabling is explicit).
-- `csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:362-370` — `csp-acceptance-rollout-mode: ${ES_INSTALL_CSP_ACCEPTANCE_ROLLOUT_MODE:OFF}`; OFF/PILOT/ALL meanings in comment. NOT SETTLED: deployed value per env (Parameter Store, not in snapshot).
+- `csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:362-370` — `csp-acceptance-rollout-mode: ${ES_INSTALL_CSP_ACCEPTANCE_ROLLOUT_MODE:OFF}`; OFF/PILOT/ALL meanings in comment; code default OFF.
 - `TAS/domain/model/CspAcceptanceRolloutMode.java:12-29` — OFF, PILOT (table `install_csp_acceptance_rollout`), ALL.
 - `TAS/domain/service/CspAcceptanceRolloutPolicy.java:41-61` — OFF→false, ALL→true, PILOT→`rolloutRepository.isEnrolled(cspId)`; blank cspId or lookup error → false (legacy path).
 - Migration `csp-os-yaml/services/csp-tas-service/src/main/resources/db/migration/V099__install_csp_acceptance_rollout.sql` creates the enrolment table.
@@ -407,7 +407,6 @@ Snapshot: `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Paths belo
 ---
 
 ## Open items (NOT SETTLED)
-- Deployed values of P75 (request expiry), P78 (install retries), P41 (acceptance window), P50, P51, P195, `ES_INSTALL_CSP_ACCEPTANCE_ROLLOUT_MODE`, Remote Config `booking_decision` — only code defaults/env bindings are in the snapshot.
 - Whether the running TAS reason sheet reads `install_reason_capture_point` (V098) or `install_reason_capture_point_v2` (V100).
 - Any live sender of CL `DEACTIVATION_COMPLETE` after the P77 de-wire.
 - Any client that calls TAS `cancel-onsite` (none in `wiom-csp-app` or `Technician-App`).

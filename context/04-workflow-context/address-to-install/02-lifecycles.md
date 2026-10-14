@@ -277,7 +277,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → ACTIVE | TAS's slot-proposal message | booking service | One record per try; up to 4 tries (prod config) | IVR places a broadcast call that names the day | 3 |
+| (new) → ACTIVE | TAS's slot-proposal message | booking service | One record per try; up to 6 tries (code default) | IVR places a broadcast call that names the day | 3 |
 | ACTIVE → RESCHEDULED | A newer slot proposal | booking service | — | New tries scheduled | 3 |
 | ACTIVE → COMPLETED | Any date accept: Customer app: confirm the proposed date, IVR call: answer the date call (press 1) | booking service | — | Booking status: SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED → CUSTOMER_SLOT_CONFIRMED | 3 |
 | ACTIVE → CALLBACK | IVR call: answer the date call (press 9) | booking service | — | Slot callback request: (new) → SCHEDULED | 3 |
@@ -469,7 +469,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → AWAITING_CSP_ACCEPTANCE | Demand Allocation OS's *allocation assigned* | TAS | The CSP is in the acceptance rollout (TAS setting off, pilot or all; code default off; prod UNKNOWN). A customer date on the booking is parked on the task | A home-feed card; the acceptance window shown as a countdown | 2 |
+| (new) → AWAITING_CSP_ACCEPTANCE | Demand Allocation OS's *allocation assigned* | TAS | The CSP is in the acceptance rollout (TAS setting off, pilot or all; code default off). A customer date on the booking is parked on the task | A home-feed card; the acceptance window shown as a countdown | 2 |
 | (new) → AWAITING_SLOT_PROPOSAL | *Allocation assigned* | TAS | Not in the rollout; the booking read carries no date (or the read failed) | Home-feed card; the slot-proposal badge timer | 2 |
 | (new) → AWAITING_TECHNICIAN_ASSIGNMENT | *Allocation assigned* | TAS | Not in the rollout; the booking carries a date. Passes through AWAITING_CUSTOMER_SCHEDULE and SLOT_CONFIRMED_BY_CUSTOMER in one transaction; a dead date is moved on (at most twice per connection) | Install deadline anchored on the date; the Technician-assignment badge timer. The allocation stays ASSIGNED until the CSP names a Technician, so the acceptance window keeps running | 2 |
 | AWAITING_CSP_ACCEPTANCE → AWAITING_TECHNICIAN_ASSIGNMENT | CSP app: accept the booking | TAS | A date parked on the task | Allocation: ASSIGNED → ACCEPTED | 2 |
@@ -571,7 +571,7 @@ proof of the Netbox install.
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → PENDING | Install task: AWAITING_CUSTOMER_OTP → RATING_PENDING | TAS | TAS's verification switch on (configuration default on; prod UNKNOWN). When off, no value is written and TAS asks the Renewal Validator for the install seed at once | A verification request to the recharge automation service | 6 |
+| (new) → PENDING | Install task: AWAITING_CUSTOMER_OTP → RATING_PENDING | TAS | TAS's verification switch on (code default on). When off, no value is written and TAS asks the Renewal Validator for the install seed at once | A verification request to the recharge automation service | 6 |
 | PENDING → SKIPPED | The recharge automation service's status message | TAS | The CSP is not on the verification list | The recharge automation service seeds the Renewal Validator at once | 6 |
 | PENDING → VERIFIED | The same message, after a reviewer accepts the photo (in `recharge-to-isp-renewal`) | TAS | No timer ends the wait | The Renewal Validator's first ISP renewal window, then Compensation OS's Installation ISP Renewal Payout | 6 |
 | PENDING → RELEASED_UNVERIFIED | Verification timeout | TAS | Nothing sends it: the timeout route is removed in code | — | none |
@@ -684,7 +684,7 @@ Connection goes back to REQUESTED, which sends no event this copy reads, so it k
 **Total paid** (booking service): booking payment plus deposit plus first-plan amount, quoted in closure messages; it
 can differ from what is refunded.
 
-**Clocks** (all code default unless marked; prod values UNKNOWN unless marked):
+**Clocks** (all code default unless marked):
 
 | Clock | Owner | Runs from | Moves | Value |
 |---|---|---|---|---|
@@ -699,7 +699,7 @@ can differ from what is refunded.
 | Breach timers | booking service | Slot proposal, accept, assignment | Booking status breach values; Customer booking state breach values | End of working hours on the date (21:00 India time) |
 | Date-day check-ins | booking service | The connection request | Messages only | 09:00 and 15:00 India time |
 | Happy code auto-verify | booking service | The customer's password save with the Netbox linked, or the first plan for a slot-first booking with a date; some bookings are never armed | Customer booking state: → INSTALLED; Booking install marker: → VERIFY_HAPPY_CODE. No cancel disarms it and it reads no Booking status | 24 hours |
-| IVR slot calls | booking service | Slot proposal | Slot confirmation call values | 4 tries (prod config) |
+| IVR slot calls | booking service | Slot proposal | Slot confirmation call values | 6 tries |
 | Install badges | TAS | Slot proposal; Technician assignment; arrival with fee unpaid; speed test | Install badge: NORMAL → URGENT | 1 hour; 1 hour; 2 hours; 4 hours |
 | CSP date changes | TAS | A date on the task | Allowed once, to a day from tomorrow to 3 days after the current date | 1 |
 | Automatic re-dates | TAS | A dead date (past, or today after the same-day cutoff) on the task | Moves TAS's date on without telling the customer | At most 2 per connection; cutoff 16:00 |

@@ -35,7 +35,7 @@ names in §3, each defined by the codes it contains.
 | task expiry | A TAS timer that would end an on-site install; never scheduled | `TIMER_TASK_EXPIRED`, `TASK_EXPIRED`, `task-expiry-days` |
 | CSP date change limit | One CSP date change per install, to a day from tomorrow to 3 days after the current date | `cspRescheduleMax`, `dateChangesMax` |
 | automatic re-date | TAS moves a dead date (past, or today after the same-day cutoff) on, at most twice per connection | `BOOKING_SLOT_AUTO_REDATED`, `staleMaxAutoRedates`, cutoff 16:00 |
-| IVR slot-call tries | Calls the booking service places to confirm a proposed date; 4 in prod config | `HANDSHAKE_ATTEMPTS_MAX` |
+| IVR slot-call tries | Calls the booking service places to confirm a proposed date; 6 (code default) | `HANDSHAKE_ATTEMPTS_MAX` |
 | rating and optical-power check | TAS check at the Technician's rating: rating of 4 or more and optical power from −25 to −8 dBm; read by nothing | `ES_INSTALL_INCENTIVE_EVALUATED`, `customerRatingEligibilityMin` |
 | install verification switch | TAS switch that sends each install to the recharge automation service for the ISP renewal photo check before the Installation ISP Renewal Payout; configuration default on | `ES_INSTALL_VERIFICATION_ENABLED` |
 | verification list | The recharge automation service's list of CSPs whose Installation ISP Renewal Payout waits for an ISP renewal photo; "verify all opted-out CSPs" off | enabled-CSP list, `verify-all-opt-out` |
@@ -78,7 +78,7 @@ names in §3, each defined by the codes it contains.
 | naming ask | Booking service | A chat message asking the customer to name the Wi-Fi: at arrival, after the deposit or installation payment, or at the rating, by group | `NETBOX_NAMING_ASK` |
 | create account, create plan | TAS, then booking service | At the speed-test step: the customer account, then the first plan | `BOOKING_CREATE_ACCOUNT`, `BOOKING_CREATE_PLAN`, first-plan call `ActivateInternet` |
 | Wi-Fi password saved | Customer | Makes the happy code and can arm the auto-verify | `BOOKING_CREATE_SIGNAL` |
-| Netbox ready message | Booking service | Chat message after the first plan, with a connect button | `NETBOX_READY_CONNECT`, `NETBOX_CONFIGURATION_COMPLETED` |
+| Netbox ready message | Booking service | Chat message after the first plan, with a connect button. For a booking with no group it, and the code-submitted message, carry the activated first plan's days in the free-plan-days value; nothing in the code read commits those days at booking, so the code only announces them after install | `NETBOX_READY_CONNECT`, `NETBOX_CONFIGURATION_COMPLETED` |
 | task-cancelled message | TAS to booking service | An install ended; a missing "further attempts" flag reads as final | `BOOKING_INSTALL_TASK_CANCELLED`, `furtherAttemptsExpected` |
 | closure | Connection Lifecycle OS to booking service | Close the booking with a full refund | `BOOKING_INSTALL_CLOSURE_EXHAUSTED`, `BOOKING_CONNECTION_DEACTIVATED`; reasons `CL_CLOSURE_ATTEMPTS_EXHAUSTED`, `CL_CLOSURE_NO_CSP_FINDABLE` |
 | bind | CSP or Technician (connection-info step) | Names the Netbox on the connection | `DEVICE_BOUND_TO_CONNECTION`; from a Netbox under recovery, `DEVICE_RESCUED` |

@@ -76,7 +76,7 @@ Business branches:
 ## 3. Rules, timers and money
 
 - **Dates offered.** The booking service builds the list from the calendar alone: from today (before 12:00 India
-  time) or tomorrow, to today + 3 (picker planning days 2 plus buffer days 1, code default, environment variables).
+  time) or tomorrow, to today + 3 (picker planning days 2 plus buffer days 1, code default).
   It marks every date open, so the "full" style never shows. No CSP's capacity is consulted.
 - **What the date pick does not check.** It does not check that the booking payment was recorded. For the
   live J groups it writes CUSTOMER_SLOT_CONFIRMED whatever the status, and the request trigger reads that
@@ -94,7 +94,7 @@ Business branches:
 
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
-| Install dates offered | the window in §3 (code default, environment variables) | Engineering | How soon and how far ahead a customer can book |
+| Install dates offered | the window in §3 (code default) | Engineering | How soon and how far ahead a customer can book |
 | Capacity on the date page | none: every date open | Engineering | Whether a customer can pick a day no CSP can serve |
 | Payment check on the date pick | none | Engineering | Whether an unpaid booking can be dated and reach a CSP |
 | Order of date and address | date first in the app for live groups | Engineering (app) | Whether the request goes at the address save or at the date pick |
@@ -119,7 +119,4 @@ Business branches:
 
 ## 7. Unknowns
 
-- The prod values of the picker planning and buffer days. Settles: the booking service's environment.
 - How often customers leave the date page and come back. Settles: app analytics.
-- How long TAS keeps retrying a parked date in prod (code default: every 5 minutes, 288 tries, about 24 hours). Settles:
-  TAS environment.
