@@ -26,8 +26,8 @@ Owner, 2026-10-14: revise both folders (D1), at the 2026-10-08 snapshot (D2) —
 | 3b candidates (`inventory/candidates-*.md`) | 283 candidates, 11 readers | 406 candidates, 15 readers |
 | 3b readers | done (14 files, closed) | done (16 files, closed) |
 | 4 author (revise) | done (01cfc8a; lint 0 with inventory) | done (691d233; lint 0 with inventory) |
-| 5 checker | running (Opus) | done: 1 critical, 3 major, 12 minor (`leads/checker-service-task-to-resolution.md`) |
-| 6 fixes | pending | done (342b57e; all 16 leads; lint 0) |
+| 5 checker | done: 0 critical, 2 major, 15 minor | done: 1 critical, 3 major, 12 minor (`leads/checker-service-task-to-resolution.md`) |
+| 6 fixes | fix 1 running (fresh Opus) | done (342b57e; all 16 leads; lint 0) |
 | 6b cross-folder | pending | pending |
 | 7 round 1 / round 2 | pending | pending |
 | 8 record | pending | pending |
@@ -133,3 +133,4 @@ Launch readers in batches of 12 (agent budget); check each has a row or reason f
 - 2026-10-14: service checker done (1 critical: the rating route trusts the body's account and forwards to Quality OS even when the save failed — confirmed in code by the orchestrator; 3 major: breach scheduler off so stuck tasks never reach Quality OS, no main-path route to the platform executor, the legacy compensation path has no caller; 12 minor incl. two uninventoried screens and Wiom Hub's diagnostics and chat tabs). Fix 1 launched with a fresh author.
 - 2026-10-14: netbox author done: 01-actions rebuilt (about 190 rows ended); moved code changes no design fact; ISS-NBREC-208 withdrawn by the author (owner to confirm), new 261 (Medium: a Technician can't hand a pickup back), 262, 263 (Low). Orchestrator: scope clean, lint 0 with inventory, spot-checked report unable (dialog never opened). Owner questions (not blocking): Technician hand-back options; confirm 208's withdrawal; the daily deduction notice off on the main path. Checker launched.
 - 2026-10-14: service fix 1 done: ISS-SERVICE-61 (Critical, rating), 62 (High), 63 (Medium), 64 (High); platform executor has no sender today; Help, add-member, Wiom Hub diagnostics and chat added. Owner questions (not blocking): a name for Quality OS's per-task score rows ("resolution score row" for now; the code's "ledger" clashes); should a case that stays open count against the CSP; which team uses Wiom Hub's diagnostics and chat tabs. Service waits for step 6b (after the netbox checker leads are fixed).
+- 2026-10-15: netbox checker done (2 major: the failed-pickup Netbox screen never shows because the app waits for a reason no service writes; a failed payout request leaves no FAILED order (rollback) — contradicting the folder's own ISS-NBREC-24; 15 minor). Author's settled doubts all hold. Netbox fix 1 launched. Cross-folder prompt ready (`prompts/cross-folder.md`), to run once netbox fix 1 is in.
