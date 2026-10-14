@@ -24,8 +24,8 @@ Owner, 2026-10-14: revise both folders (D1), at the 2026-10-08 snapshot (D2) —
 |---|---|---|
 | 2 clean `_maintainer/` (D9, stale paths) | done | done (nothing to clean) |
 | 3b candidates (`inventory/candidates-*.md`) | 283 candidates, 11 readers | 406 candidates, 15 readers |
-| 3b readers | pending | pending |
-| 4 author (revise) | pending | pending |
+| 3b readers | 25 done; csp-app-4 running; follow-up for unread CSP app files next | done (16 files, closed) |
+| 4 author (revise) | pending | running (Opus, base 052c250) |
 | 5 checker | pending | pending |
 | 6 fixes | pending | pending |
 | 6b cross-folder | pending | pending |
