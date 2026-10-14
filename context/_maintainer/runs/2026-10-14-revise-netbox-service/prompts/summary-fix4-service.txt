@@ -1,0 +1,5 @@
+- No critical or major lead (round 2 passed). 4 minor leads, all on P1, in the grade file:
+  - P1-L1: a cycle's verdict and Bonus are final once taken (one verdict per date and CSP; one Bonus per period, FINAL); metric windows are rolling lookbacks from each daily snapshot, so a row can count in more than one cycle.
+  - P1-L2: the round 1 fix overshoots: the unresolved close exists only for three subtypes that Quality OS excludes by default, so in code only connection-deactivation ends count as long-open (core §8 row and 02-lifecycles).
+  - P1-L3: reclassification clears the turnaround flag but not the resolution time in Quality OS, so a breached task stays a miss and a long-open breach.
+  - P1-L4: the CSP app's quality screen (verdict and the counts behind the two time metrics, not which tasks) is undescribed (app side read only).

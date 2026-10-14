@@ -85,3 +85,96 @@ nor anything else changed the recommendation.
 **P1-L4** | Q2 | `00-core.md` | §2 CSP owner ("Uses": the restore screens, team sheet, swap screens, Help page); §8 `quality-compliance-ladder` row | Names no place where the CSP sees its quality verdict | The CSP app's home strip has a quality drilldown: the verdict, the failing metrics, and per metric a summary of the counts (resolution timeliness: due / within time / late; long-open: tasks / breached / closed in time), with the data date; no list of the tasks behind them | `CSPA/feature/home/src/main/java/com/wiom/csp/feature/home/ui/strip/drilldowns/QualityDrilldown.kt:119, 357, 470-490, 646-650`; `CSPA/core/common/src/main/java/com/wiom/csp/core/common/composables/ImpactedConnectionsSheet.kt:224-257, 290-310`. App side read; its data source not traced: one side read | Searched the folder for "quality", "strip", "verdict", "assurance" in core and actions | minor (precedent missed; the screen belongs to `quality-compliance-ladder`) | Same recommendation. Option E ("show the CSP which tasks are counting against it") would be noted as partly built (counts shown, tasks not), and Q2.4 would read "the CSP sees the counts move but not which task moved them".
 
 ---
+## P2 · Technician: the same dead connection, three visits in a month, nobody connects them
+
+### Premise
+
+Holds. Each return is a new service task and restore task; nothing shown to the Technician or the CSP ties them
+together. The reporter's worry that "the CSP thinks I did a bad job" has no system basis either way: nothing tells the
+CSP these are repeats.
+
+### Facts checked
+
+| Fact the solver relied on | Verdict | Code | Folder line that led to it |
+|---|---|---|---|
+| 1. A new intake is a reopen, linked, only when a resolved or closed task for the same connection, class and subtype has a resolution time inside the reopen window (48 hours) | Right (the 48 hours is the Java field's value; the base config binds the key with no fallback, a production-configuration question not graded) | `SRS/application/impl/ComplaintServiceImpl.java:230-250, 879-893`; `SRS/infrastructure/config/SupportResolutionParameters.java:98` | lifecycles Service task `(new) → INTAKE`; Measures and clocks |
+| 2. De-duplication covers field intake only; legacy notices are call-centre intake | Right | `ComplaintServiceImpl.java:213-225` (call centre skips de-duplication) | step 2 §3 |
+| 3. A reopen keeps its own deadline; its minutes count from the first intake; Quality OS ignores the reopen flag, lineage and minutes, so a recurrence scores as a new fault | Right | `SRS/application/impl/InboundEventProcessingServiceImpl.java:826-835` (lineage root for minutes); `Q/application/impl/InboundEventProcessingServiceImpl.java:119-159` (no reopen or lineage field written) | lifecycles Measures and clocks, Deadline; step 7 §3 |
+| 4. The drilldowns' earlier-problems block stays empty because the CSP gateway sends no entries | Right | App renders it only when non-empty (`CSPA/feature/home/.../restore/RestoreDrilldownContent.kt:299-300`; DTO field `CSPA/core/network/.../HomeApiService.kt:1284, 1483`); no producer in `csp-gateway-service`, `csp-tas-service` (searched `past_issues`, `pastIssues`) | lifecycles Restore task intro |
+| 5. The Technician App lists only tasks named to the member, live or recently closed, with no archive | Not re-opened | — | actions Technician intro |
+| 6. CSP older-work archive: cards past 7 days; closed restore tasks listed 30 days (`code default`) | Right | `csp-gateway-service/src/main/resources/application.yml:360-361` | actions CSP owner, see older work; terminology |
+| 7. Resolve resolves whatever the connection check says; the check runs only for two no-internet subtypes; Resolve allowed from PENDING_ACCEPTANCE; every close labelled system verified | Right (r1-checked: `TAS/restore/domain/service/RestoreCandidateStateMachine.java:106-130`; SRS system check) | — | step 4 §3; core §7.2 |
+| 8. Diagnose exists in TAS (Netbox fault codes, from IN_PROGRESS only); no live app sends it | Right. The CSP app's diagnose sheet has no control that opens it, and its submit only closes the sheet | `TAS/restore/application/impl/RestoreCandidateServiceImpl.java:152-155`; `CSPA/feature/home/.../restore/RestoreDrilldownContent.kt:90` (parameter never used); `CSPA/feature/home/.../ui/TaskDrilldownScreen.kt:1387-1392` | step 3 §3 "Not live in the apps" |
+| 9. After a CSP's Resolve the legacy record stays OPEN; a new chat report shows the open record and creates nothing | Right for the first half (no consumer of the resolved event in `tickets-service-net`, r1-checked; the gateway's restore path makes no legacy call, `csp-gateway-service/.../restore/service/RestoreFacadeService.java`); the chat gate not re-opened | — | step 7 §2 business branches; step 1 |
+| 10. App Netbox swap behind a flag off by `code default`; a Wiom Hub swap resolves nothing and leaves custody on the removed Netbox | Not re-opened (cited as context; the recommendation offers the swap only "where enabled") | — | core §7.8; actions Wiom CX team |
+| 11. Kapture and Wiom Hub show nothing of the service task | Right (r1-checked) | — | lifecycles Service task intro; actions Wiom CX team |
+| 12. The customer backend's per-plan-cycle count of service-type records is the only repeat count, and only picks the apology buckets (and whether another coupon is given) | Right | `CJ/service/impl/TicketService.java:96-145, 236-251` | step 7 §3, §5 |
+| 13. A connection PAUSED after a missed ISP renewal becomes a restore task for the same CSP, beside the open ISP renewal task, unlinked | Right as far as checked: the ISP renewal window's expiry pauses the connection whether or not the customer has days (`csp-rv-service/.../application/impl/RechargeSweepServiceImpl.java:66-80, 109-138`; `csp-connection-lifecycle-service/.../application/impl/InboundEventProcessingServiceImpl.java:531-590`); intake reads the latest connection in any state (lifecycles Connection intro). The sibling's "no known effect on service" is the sibling's own UNKNOWN; the solver treated the link as an assumption, which is right | — | core §8 recharge-to-isp-renewal row; step 2 §3 |
+| 14. No gate reads an outage; each customer in an area outage raises a record | Not re-opened | — | core §8 `outage-flow` |
+| 15. The gateway's restore reads take the CSP from the path (or no token); TAS checks the CSP, not the named member | Right for the list reads (`csp-gateway-service/.../restore/controller/RestoreController.java:24-38`, path `cspId`); the detail read takes the CSP from the token (`ServiceResolutionController.java:31-36`); the TAS side not re-opened | — | step 3 §6 (ISS-SERVICE-08) |
+| 16. The Technician App promises ₹20 per task on time, which nothing pays | Right (the promise: `TECH/core/common/.../composables/LotterySunsetScreen.kt:224-225`; "nothing pays" not re-opened) | — | actions Technician |
+| 17. The customer is never told who is coming or that the CSP resolved | Right (r1-checked) | — | core §7.10 |
+
+Solver faults: none that matter. The solver's guess that the repeats "most likely came through the helpline or the
+Wiom CX team in Kapture" is its own inference and is labelled as such.
+
+### Leads
+
+None. Searched for a missed precedent the design could reuse: a per-connection repeat count in Quality OS (its
+old repeat-complaint metric is commented out, `Q/application/impl/DailyMetricSnapshotServiceImpl.java:122, 264-280`),
+an existing history producer for the earlier-problems block (none), and a live diagnose path (none). The folder
+holds what the design turned on.
+
+---
+## P3 · Customer: six days without internet, now fixed; do those days count against what I paid
+
+### Premise
+
+Holds. Nothing in the code read gives back days for a fault on one connection. "Marked resolved" is what the
+customer sees only when the legacy record resolves (a Kapture closure or another legacy resolve path); a CSP's
+Resolve never reaches the customer.
+
+### Facts checked
+
+| Fact the solver relied on | Verdict | Code | Folder line that led to it |
+|---|---|---|---|
+| 1. On the code-default ladder tier 0 fires at the first-response window (4 hours); auto-reassignment cancels the restore task and names nobody; the CSP's drilldown shows "Issue resolved" | Right. Re-opened the cause: TAS publishes the first-response event but its event sender has no listener for it, so it never enters the outbox | `TAS/restore/application/impl/RestoreCandidateServiceImpl.java:210-224`; `TAS/restore/infrastructure/messaging/EventSender.java:19-99` (no first-response listener); receiver `SRS/application/impl/InboundEventProcessingServiceImpl.java:465-499` (would stamp it). Both sides read. Reassignment and banner r1-checked (`EscalationServiceImpl.java:98-176, 415-450`; `RestoreModels.kt:36`) | step 5 §1-3; core §7.4; actions CSP owner |
+| 2. An exiting CSP gets no restore task; an unknown title gets no service task; the duplicate check can divert a Wiom CX team record | Partly re-opened: TAS marks a CSP exiting from the exit-stage event (`TAS/restore/application/impl/InboundEventProcessingServiceImpl.java:301-307`); the rest not re-opened | — | step 2 §1-2; lifecycles Legacy service record |
+| 3. A CSP's Resolve doesn't move the legacy record; the customer isn't told | Right (r1-checked; the gateway's restore path makes no legacy call) | — | step 4 §1-2; actions Customer |
+| 4. A Kapture closure resolves the legacy record; the customer gets "resolved"; for a service-type record an apology quoting extra internet hours | Right | Sender `TSN/i2e1-tickets/Tickets/Services/TicketService.cs:1146, 1193-1196` (`CUSTOMER_TICKET_NOTIF`, `TICKET_RESOLVED`). Receiver `CJ/service/handler/CustomerFunctions.java:978-984` (service type → benefits, then the resolved push). Both sides read | step 7 §2; lifecycles Legacy service record |
+| 5. The buckets map creation-to-resolution hours to extra hours and a coupon; values UNKNOWN; the extension call is commented out; no path applies the hours | Right. The coupon is really assigned when the rule allows; the hours are only quoted | `CJ/service/impl/TicketService.java:86-160` (extension commented out at `:148-151`), `:207-251` (`AssignCoupon`); `ExtendPlanOnNas` has no other caller (`CJ/service/impl/CustomerService.java:1141`) | step 7 §3, §4, §7 |
+| 6. The only route that gives days back is staff's bulk outage-compensation plan: days for a list, tied to no record | Right | `CJ/service/impl/PayGMigrationOrchestrationService.java:258-330` (plan code `outage_free_plan`, payable 0, plan activation, legacy close) | step 7 §5; core §8 |
+| 7-11. That route's side effects (recharge paid, deposit order closes, timeline moves, rescue), reward plan stacking, plan end = latest plan row, ISP renewal asks while the customer has days | Sibling folder (recharge-to-isp-renewal, netbox-recovery). Spot-checked the deposit-order close: `CJ/service/impl/InternetPlanProcessor.java:594` (`closeSecurityDeposit` on plan activation). Right as far as checked; not counted either way | — | recharge-to-isp-renewal 02-lifecycles, steps/02; core §8 hand-off rows (present and correct) |
+| 12. What stops or restores internet is UNKNOWN; daily data use visible in Wiom Hub | Sibling folder; correctly marked UNKNOWN there | — | recharge-to-isp-renewal core §9 |
+| 13. The customer app has no list of past records and no claim action; the customer is never told who is coming or that the CSP resolved | Right (r1-checked for the resolve message; the past-records claim not re-opened) | — | actions Customer; core §7.10 |
+| 14. The customer-facing turnaround time is 4 or 24 hours, checked once | Not re-opened | — | step 1 §3; lifecycles Measures and clocks |
+| 15. Service task `RESOLVED → CLOSED` on quality signal delivery; no record holds anything owed to the customer after | Right: no service-task code calls an entitlement extension; the customer access service has no extension route (searched `extend`, `extension`) | `csp-customer-access-service/src/main/java` (searched) | lifecycles Service task; step 7 §1 |
+| 16. Resolve on the CSP's word; a Kapture closure carries a caller-supplied time | Right (r1-checked) | — | step 4 §3, §6 |
+| 17. Wiom Hub network diagnostics show device data, ping status and last speed test, tied to no record | Not re-opened | — | actions Wiom CX team |
+
+Solver faults: none that matter.
+
+### Leads
+
+None. Searched for a missed day-giving or claim path: the customer backend (`ExtendPlanOnNas`, `extendPlanIfEligible`,
+the outage plan), the customer access service, Support Resolution OS (`compensat`, `extend`) and the legacy
+tickets service's resolve notices. The folder holds what the design turned on.
+
+---
+
+## Summary
+
+| Severity | Count | Leads |
+|---|---|---|
+| critical | 0 | — |
+| major | 0 | — |
+| minor | 4 | P1-L1, P1-L2, P1-L3, P1-L4 |
+
+- **Regression (round 1's P3-L1, critical):** fixed. The folder now says an unresolvable end becomes a long-open
+  breach, and the solver paired its new end with the Quality OS change. The fix overshoots slightly: the unresolved
+  close's three subtypes are excluded from scoring, so in code only deactivation ends count (P1-L2, minor).
+- **P1-L1 (minor):** the folder does not say a cycle's verdict and Bonus are final once taken, or that the metric
+  windows are lookbacks, not the cycle. That is the Ops user's direct question; the recommendation is unchanged.
+
+**Pass rule (lint condition ignored):** the round **passes**: no critical leads and no major leads (at most one is
+allowed).
