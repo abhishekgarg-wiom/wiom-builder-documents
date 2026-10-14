@@ -129,5 +129,5 @@ terminology files or the folder's terminology file, and the folders follow.
   severity changed (ISS-INSTALL-59, High to Medium) and one raised (ISS-RECHARGE-29, Medium to High, Q2).
 - A changed number: IVR slot-call tries are now the code default 6 (the config file's fallback), not the 4 the
   production profile set.
-- Q8 (open). Network and gateway policy (can outside callers reach an endpoint): the service author deleted that
+- Q8 (ruled 2026-10-14: production configuration, out of scope; applied). Network and gateway policy (can outside callers reach an endpoint): the service author deleted that
   unknown as production configuration; the netbox author kept it (ISS-NBREC-250). One ruling for both.

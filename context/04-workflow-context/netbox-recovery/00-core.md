@@ -249,5 +249,4 @@ an inventory ledger that keeps its own Netbox status beside custody.
 | Does anything call the customer backend's recovery-completion route? No caller is in the code read | Whether a scan-only recovery can ever refund | Its owners; logs |
 | Is the legacy task service live, does anything still send legacy photo attempts, and does an approval on Wiom Hub's older Pickup Tickets screen lead to a close with resolution picked? | Whether a second Hub approval can release a refund and remove an account while custody reads CUSTOMER_RECOVERY_PENDING | Legacy task service code and logs; slot service records |
 | Who collects returns, and which return type the warehouse logs | Delay charged to CSPs; third-party payouts | Warehouse data |
-| Can callers reach internal and refund routes with no user check? (ISS-NBREC-250) | How far every trust gap reaches | Network policy |
 | Does a return request cut access before plan end? | What a return costs the customer | Session data |

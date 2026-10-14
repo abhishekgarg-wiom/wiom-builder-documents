@@ -16,7 +16,7 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Symptom:** Any caller that can reach Support Resolution OS can create service tasks, change their titles, close them, trigger the system check, or drive Netbox swap steps.
 - **Cause:** Its web security permits every request. The shared permission check has its Permit.io call removed in code and decodes the bearer token without checking the signature, so any token with a readable payload passes. Intake, title change and Kapture closure routes are listed as public on purpose ("no auth infrastructure" in the producer). The internal timer routes check a token only when one is set; the code default sets none. The same shared check guards TAS's verification callback route, which completes a restore task on a posted pass.
 - **Effect:** A forged closure resolves a task and scores the CSP; a forged intake opens work for any connection; a forged timer call escalates or hands off a task.
-- **Risk to a solution:** Must not count a named permission on these routes as access control, or add money- or score-moving actions behind them without an identity check. Whether the network keeps outside callers away is UNKNOWN.
+- **Risk to a solution:** Must not count a named permission on these routes as access control, or add money- or score-moving actions behind them without an identity check. Network and gateway access policy is out of scope (production configuration, owner 2026-10-14).
 
 ### ISS-SERVICE-03 · Kapture closure scores the turnaround time on a caller-supplied time · Critical · confirmed · step 04-resolve-and-close
 - **Symptom:** When a Kapture closure arrives, the service task is resolved "at" the closing time in the message, not when Support Resolution OS hears it.

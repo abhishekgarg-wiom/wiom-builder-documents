@@ -42,7 +42,8 @@ detail. Actions, lifecycles and steps link to each other instead of copying.
 | Unknowns that change a design | Core §9; steps | Production values, frequencies; **production configuration** (**(4)**, below) |
 
 **(4) Production configuration is out of scope** (owner, 2026-10-14). What an environment sets (environment values,
-production profile files, the live value of a remote flag, whether a scheduler or timer runs in production) is an
+production profile files, the live value of a remote flag, whether a scheduler or timer runs in production, network and gateway access
+policy) is an
 implementation detail and is not reliably apparent from source. Don't state it as a fact, don't raise an issue on
 it and don't list it as an unknown. Describe what the code does and its code defaults; a code defect whose effect
 depends on a configured value (a unit-less number read as milliseconds, say) is stated as the code's behaviour,

@@ -235,5 +235,4 @@ Business branches:
   config and order data settle it.
 - Do step-up events land in prod? Customer backend logs settle it.
 - Can an archived customer still add a UPI ID to an order in ROUTER_PICKED_BUT_NO_UPI? Prod behaviour settles it.
-- Does the customer gateway bind the caller to the account? Network policy settles it.
 - How many orders sit in PROCESSING, FAILED or ROUTER_PICKED_BUT_NO_UPI? Order data settles it.

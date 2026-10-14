@@ -175,9 +175,9 @@ Fields: severity · status · home workflow step. Severity: Critical (trust or p
 - **Effect:** The connection stays open, and the timeout can charge the CSP. **Nothing tells** anyone.
 - **Risk to a solution:** Must not extend warehouse returns as a trigger without a unique id per message (sibling of ISS-NBREC-79).
 
-### ISS-NBREC-250 · Refund routes check no caller · Critical · needs prod data · step 07-customer-refund
+### ISS-NBREC-250 · Refund routes check no caller · Critical · confirmed · step 07-customer-refund
 - **Symptom:** Any caller reaching either refund service can start a payout, set a waiting order's UPI ID, or archive any customer. The same routes raise a return for any account, which ends that customer's service and starts a pickup, and cancel any customer's pickup and close their order. Wiom Hub's late-fee waiver and reminder to add a UPI ID reach the customer profile service the same way; only the screen checks permission, and the order records a reason but no actor.
-- **Cause:** Neither the customer profile service nor the customer backend checks identity: the profile service takes the account from the body, the customer backend's raise and cancel routes from a query parameter. Whether the customer gateway binds token to account: UNKNOWN.
+- **Cause:** Neither the customer profile service nor the customer backend checks identity: the profile service takes the account from the body, the customer backend's raise and cancel routes from a query parameter. Network and gateway access policy is out of scope (production configuration, owner 2026-10-14).
 - **Effect:** A caller can redirect a refund, end any customer's service or stop any pickup, unrecorded.
 - **Risk to a solution:** Must not trust a request's account or UPI ID, or add refund, Unified Payments Interface or close actions without a customer-bound caller check.
 
