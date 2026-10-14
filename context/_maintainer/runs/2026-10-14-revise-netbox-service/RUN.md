@@ -26,8 +26,8 @@ Owner, 2026-10-14: revise both folders (D1), at the 2026-10-08 snapshot (D2) —
 | 3b candidates (`inventory/candidates-*.md`) | 283 candidates, 11 readers | 406 candidates, 15 readers |
 | 3b readers | done (14 files, closed) | done (16 files, closed) |
 | 4 author (revise) | running (Opus) | done (691d233; lint 0 with inventory) |
-| 5 checker | pending | running (Opus) |
-| 6 fixes | pending | pending |
+| 5 checker | pending | done: 1 critical, 3 major, 12 minor (`leads/checker-service-task-to-resolution.md`) |
+| 6 fixes | pending | fix 1 running (fresh Opus, `prompts/fix1-*.md`) |
 | 6b cross-folder | pending | pending |
 | 7 round 1 / round 2 | pending | pending |
 | 8 record | pending | pending |
@@ -130,3 +130,4 @@ Launch readers in batches of 12 (agent budget); check each has a row or reason f
   false → refused) and the IVR connection switch (no fallback) in code. Owner questions (not blocking): calls on real
   numbers as the main path; the swap's dead end under its defaults stated as code behaviour; shifting drilldowns left
   out (shared hand-off, no folder). Checker launched.
+- 2026-10-14: service checker done (1 critical: the rating route trusts the body's account and forwards to Quality OS even when the save failed — confirmed in code by the orchestrator; 3 major: breach scheduler off so stuck tasks never reach Quality OS, no main-path route to the platform executor, the legacy compensation path has no caller; 12 minor incl. two uninventoried screens and Wiom Hub's diagnostics and chat tabs). Fix 1 launched with a fresh author.
