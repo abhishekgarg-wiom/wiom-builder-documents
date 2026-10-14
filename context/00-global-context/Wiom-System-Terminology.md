@@ -66,7 +66,7 @@ Which system owns which concept. Where a term below is business or product vocab
 | Captive portal · Wiom Net | Wiomnet core |
 | IVR call · IVR PIN · Masked calling · Call disposition | IVR service |
 | Chat intent classification | Chat intent classifier |
-| Connection verification (a restore task's resolution) | Connection Verification Service |
+| Connection validation (a restore task's resolution) | Connection Validation Service |
 | Message template | Message orchestrator |
 
 ### 2.3 Customer-side OSs
@@ -128,7 +128,7 @@ Terms the platform owns and the operational terminology does not define.
 | **Push provider** | The outside service (CleverTap) that receives notification events; its campaigns, set outside the code, decide which become pushes and their words. | Outside Wiom |
 | **CSP gateway** | The CSP platform's edge for the CSP app and the Technician App: builds the home feed and install detail from TAS, checks members on assignment, passes commands to TAS. | CSP platform |
 | **Bridge service** | The bridge between the customer side and the CSP platform. | CSP platform |
-| **Connection Verification Service** | Checks whether the ping for a connection has been received, to verify that a restore task is resolved. The code calls it the connection validation service (`connection-validation-service`, `CVS_SERVICE_URL`); write the canonical name in prose (v0.7). | Support Resolution OS |
+| **Connection Validation Service** | Checks whether the ping for a connection has been received, to validate that a restore task is resolved. The name follows the code (`connection-validation-service`, `CVS_SERVICE_URL`); write it in full in prose (v0.7, corrected by the owner 2026-10-14). | Support Resolution OS |
 | **Chat intent classifier** | Classifies each customer chat message for the booking service's chat. Live (v0.6). | Customer side |
 | **Netbox remote service** | Holds Netbox and NAS device records at `remote.i2e1.in` (code not in the snapshot). Callers: the booking service (device and NAS lookups, Wi-Fi name and password pushes), the customer backend (marking a device free, lost-device moves, router cache resets), the CSP gateway (router checks at install), Asset Custody OS (Netbox swap) and Wiom Hub (admin lookups); TAS, inventory and IVR carry its address in config with no call found (v0.7). | Outside the snapshot |
 | **Portal run** | Recharge automation renewing an ISP plan on the CSP's ISP portal with the CSP's saved login. | Recharge automation |
@@ -181,7 +181,7 @@ State vocabulary as people discuss it. These are the words, not the implementati
 | **NBREC** | The Netbox recovery flow | — |
 | **OS** | A governed domain system | Never the generic sense — write "operating system" in full. |
 
-CSP, SD, TAT and BDO are business acronyms, governed by the operational terminology. **CVS** is resolved (v0.6): write **Connection Verification Service** in full, never CVS.
+CSP, SD, TAT and BDO are business acronyms, governed by the operational terminology. **CVS** is resolved: write **Connection Validation Service** in full, never CVS (owner, 2026-10-14; it replaces v0.6's "Connection Verification Service").
 
 ---
 
@@ -189,6 +189,7 @@ CSP, SD, TAT and BDO are business acronyms, governed by the operational terminol
 
 | Retired name | Use instead |
 |---|---|
+| Connection Verification Service | **Connection Validation Service**, the code's name (owner, 2026-10-14) |
 | Connectivity Service Provider · Channel Service Partner · Channel Sales Partner · Customer Service Provider | **CSP**, unexpanded |
 | Tenant App Spec · Task Aggregation Service | **TAS**, unexpanded |
 | Service Parameter Repository | **System Parameter Registry** |

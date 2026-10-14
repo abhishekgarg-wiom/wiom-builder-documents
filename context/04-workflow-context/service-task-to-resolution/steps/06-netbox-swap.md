@@ -27,7 +27,7 @@ sequenceDiagram
     participant SR as Support Resolution OS
     participant AC as Asset Custody OS
     participant RM as Remote router service
-    participant CHK as Connection Verification Service
+    participant CHK as Connection Validation Service
     ACT->>APP: reason, new Netbox, "I have swapped it"
     APP->>SR: gate check, through the CSP gateway
     SR->>SR: saves the diagnosis and "device replaced" first
@@ -140,7 +140,7 @@ Business branches:
 - **Depends on it:** step 4 (resolution), the Netbox recovery folder's hand-back of the old Netbox, Quality OS
   (records the connection's new Netbox type).
 - **Systems touched:** CSP app, Technician App, CSP gateway, Support Resolution OS, Asset Custody OS, the remote
-  router service, the Connection Verification Service, TAS, Quality OS.
+  router service, the Connection Validation Service, TAS, Quality OS.
 - **Other workflows:** netbox-recovery (the old Netbox's hand-back, carry fee), netbox stock (the new Netbox came
   from the CSP's stock). Full list: core §8.
 - **Precedents.** The Netbox recovery folder's custody scan moves custody on a scan; this swap moves it on a ping

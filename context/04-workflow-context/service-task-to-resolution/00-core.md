@@ -65,7 +65,7 @@ flowchart LR
   SR -- "latest connection" --> CLO[Connection Lifecycle OS]
   SR -- "task created, resolved, escalated, reassigned, takeover" --> TAS[TAS]
   TAS -- "system check, restore task completed" --> SR
-  SR -- "connection check" --> CHK[Connection Verification Service]
+  SR -- "connection check" --> CHK[Connection Validation Service]
   SR -- "quality signal, breach signal" --> QO[Quality OS]
   SR -- "swap request, status, retry, self-attest" --> AC[Asset Custody OS]
   AC -- "swap committed or failed" --> SR

@@ -227,5 +227,5 @@ directly.
 - Actor renamed Wiom CX team (shared naming decision, 2026-10-10).
 
 ## Terminology rulings, part 2 (2026-10-14)
-- S1, Connection Verification Service: the code's repository is `connection-validation-service`; Support Resolution OS reads its address from `CVS_SERVICE_URL` (`csp-os-yaml/services/csp-support-resolution-service/src/main/resources/application.yml:203`, `application-qa.yml:36`: `http://connection-validation-service.qa-ecs:8080`). The repository name is kept here, not in the terminology file, because the folder lint reports a repository name in a main file as `CODEREF:`.
+- S1, Connection Validation Service: the code's repository is `connection-validation-service`; Support Resolution OS reads its address from `CVS_SERVICE_URL` (`csp-os-yaml/services/csp-support-resolution-service/src/main/resources/application.yml:203`, `application-qa.yml:36`: `http://connection-validation-service.qa-ecs:8080`). The repository name is kept here, not in the terminology file, because the folder lint reports a repository name in a main file as `CODEREF:`.
 - N1, Carry Fee Idle Days Threshold: Asset Custody OS binds it from `IDLE_THRESHOLD_DAYS`, code default 7 (`csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:171`).

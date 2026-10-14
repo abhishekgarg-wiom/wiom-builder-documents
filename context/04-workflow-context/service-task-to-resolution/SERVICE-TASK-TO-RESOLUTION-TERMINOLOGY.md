@@ -57,7 +57,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | IVR PIN trigger | Booking service, legacy tickets service | Sends the customer their IVR PIN and the contact card | `ConnectToEngineerWithPin`, `TriggerIvrPin`; workflows `ivr_pin_message`, `call_technician_card` |
 | intake notice | Legacy tickets service | Sends a new or reopened record to Support Resolution OS | `NotifyComplaint`, `NotifyReopenComplaint` |
 | Resolve | CSP or Technician | Asks Support Resolution OS for the system check; resolves the service task whatever the result | `TRIGGER_SYSTEM_VERIFICATION` |
-| system check | Support Resolution OS | The Connection Verification Service's connection check, run at Resolve, only for the no-internet subtypes | `/verification/system`; `CVS` (the Connection Verification Service); workflow `NO_INTERNET_TICKET` |
+| system check | Support Resolution OS | The Connection Validation Service's connection check, run at Resolve, only for the no-internet subtypes | `/verification/system`; `CVS`, `connection-validation-service`, `CVS_SERVICE_URL` (the Connection Validation Service); workflow `NO_INTERNET_TICKET` |
 | send to team, change the member, take back | CSP owner or Admin | Accept, name a Technician, or take the task back | `ACCEPT_TASK`, `ASSIGN_TECHNICIAN`, `RECALL_TASK` |
 | start work, escalate, diagnose, customer check | CSP or Technician | TAS actions no live app sends | `START_WORK`, `ESCALATE_ISSUE`, `DIAGNOSE_FAULT`, `TRIGGER_CUSTOMER_VERIFICATION` |
 | direct close | CSP or Technician | Resolves, or ends as unresolved with a reason, a task of a direct-close subtype with no check | `SUBMIT_RESOLUTION`, `SUBMIT_UNRESOLVED_RESOLUTION`; reasons `UnresolvedReasonCode` |
@@ -119,7 +119,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | `RESOLVED` display state in the apps | Shown for COMPLETED and for CANCELLED | say which stored state |
 | "technician card" | Carries the CSP Admin's or owner's number, not a Technician's | contact card |
 | `candidate` in TAS's identifiers | TAS's record of one task | restore task |
-| `CVS`; "connection validation service", the code's name for it: its repository name (in System Terminology §3 and `_maintainer/sources.md`), its address `CVS_SERVICE_URL` and its comments | The Connection Verification Service (System Terminology §3, v0.7) | Connection Verification Service, in full |
+| `CVS` | The Connection Validation Service (System Terminology §3; code names in §3 above, "system check") | Connection Validation Service, in full; never the abbreviation |
 | "grace" in `OVERDUE_GRACE_HOURS` | Hours past the deadline before TAS marks a restore task overdue; not the grace period or the access cut-off delay | Overdue Time Buffer |
 
 ## 5. Proposed terms
