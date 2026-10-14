@@ -1,0 +1,4 @@
+
+r1 N1: Technician: I've been sent to a customer's house to collect the Netbox because they've stopped paying, but when I get there the family won't hand it over — they say someone already took it, or that it's broken and not theirs to give 
+r1 N2: CSP owner: My wallet keeps showing deductions tied to Netboxes — money taken against devices I don't even remember still holding, or ones I'm sure I already handed back. Each time it happens the amount is just there, already subtract
+r1 N3: Customer: I handed back the Netbox when I stopped using Wiom, and it's been weeks with no sign of my security deposit coming back. There's nothing telling me whether it's being processed, rejected, or just forgotten, and I don't know
