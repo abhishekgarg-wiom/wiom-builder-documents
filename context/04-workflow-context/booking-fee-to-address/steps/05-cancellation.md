@@ -130,7 +130,8 @@ Business branches (the nine paths, and one that is not):
 - **Systems touched:** customer app, booking service, legacy payment service, Connection Lifecycle OS, TAS,
   message orchestrator.
 - **Other workflows:** `address-to-install` raises closures and owns the install task's cancel; `netbox-recovery`
-  refunds the deposit at a later exit, not here.
+  gets *deactivation started* for a cancel after acceptance and starts no recovery (the connection never had a Netbox installed), and
+  refunds a deposit only at a later exit, not here.
 
 ## 6. Design hazards
 

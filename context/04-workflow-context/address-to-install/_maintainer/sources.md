@@ -402,3 +402,10 @@ Paths relative to the run snapshot. NS = `csp-os-yaml/services/csp-notification-
   back to the copy's street); Technician App `HomeApiService.kt:99-130` (address line from the copy; pin live);
   Connection Lifecycle OS writes its address only at creation and by a migration tool
   (`ConnectionLifecycleServiceImpl.java:39-47`, `InboundEventProcessingServiceImpl.java:125`, `ConnectionMigrationService.java:52`).
+
+## Cross-folder fix pass (2026-10-15)
+
+- Core §8 Out · netbox-recovery, never-installed connection ends: tries exhausted `csp-os-yaml/services/csp-connection-lifecycle-service/src/main/java/io/wiom/csp/connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:455-483,1240-1272`; cancel after acceptance `:1026-1076`; CSP-wide deactivation `:817-875`; each publishes *deactivation started*. Receiver: Asset Custody OS `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/InboundEventProcessingServiceImpl.java:46-66` (no Netbox linked: unlinked-signal error, logged; linked but not DEPLOYED: logged and returned, link kept); the bind sets the link without a state move `:465-505`.
+- Netbox custody → DEPLOYED, count and reversal: `.../asset_custody/application/impl/InboundEventProcessingServiceImpl.java:437-459` (Outstanding Netbox Count up from LOST or WRITTEN_OFF; loss-charge reversal request from LOST only).
+- DAMAGED not an end state: `.../asset_custody/domain/service/NetboxCustodyStateMachine.java:121-133,136-153`; caller `.../application/impl/CustodyStateServiceImpl.java:356`. Home: netbox-recovery.
+- Chat banner copy: `CustomerApp-KOTLIN/feature/chat/src/main/java/com/wiom/feature/chat/ui/ChatScreen.kt:776-787` ("Net inactive"; Hindi "नेट रुका हुआ है"). Never-ending status: recharge-to-isp-renewal ISS-RECHARGE-29.

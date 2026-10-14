@@ -92,7 +92,7 @@ implementation stage. Code locations are in `sources.md`.
 - Booking writes `NETBOX_CONFIGURED` after the first plan; proactive recharge-nudge scheduling there is removed in code.
 - The customer backend's computed status thresholds: wallet policy (paid until 2 days before the latest end, overdue
   with interest from about day 6, disconnected about day 22); active-plan view (due within 10 days before, overdue to
-  day 6, overdue with interest to day 21); customer state (a 15-day grace period).
+  day 6, overdue with interest to day 21); customer state (the plan's grace period days, else 15).
 - Customer Access Entitlement OS's access cut-off delay: the base config's fallback is `${GRACE_WINDOW:86400}`, bound to
   a `Duration` with no unit, so 86,400 milliseconds (86 seconds, the folder's `code default`); the field's source
   literal is `Duration.ZERO`. The guard adds the delay's whole seconds to the customer entitlement end. Its extension

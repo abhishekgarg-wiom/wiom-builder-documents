@@ -30,7 +30,7 @@ canonical words.
 | expiry message | At plan end; reschedules itself while a queued plan pushes the end out | `RENEWAL_EXPIRY_EVENT` |
 | post-expiry messages | Scheduled days 1 to 10 after the end; sent only on the days in a database setting (default 1, 2, 5, 8). A second half is never scheduled | `RENEWAL_FIRST_HALF_POST_EXPIRY_EVENT`, `FIRST_HALF_POST_EXPIRY`, `RENEWAL_SECOND_HALF_POST_EXPIRY_EVENT` |
 | PayG lapse messages | Days 0, 11, 15, 16 and 19 after the end, for PayG plans; new-user and migrated-user versions | `PAYG_RENEWAL_R0_EXPIRED_NEW_USER_EVENT`, `PAYG_RENEWAL_POST_EXPIRY_R11_NEW_USER_EVENT` and the `R15`, `R16`, `R19` and `OLD_USER` versions |
-| day-15 lapse check | Fires 15 days after plan end; unless the computed status reads paid, starts netbox recovery | `CUSTOMER_TIMELINE_R15` |
+| day-15 lapse check | Fires 15 days after the plan-end date, a number written in the code (not the grace period days); unless the computed status reads paid, starts netbox recovery | `CUSTOMER_TIMELINE_R15` |
 | day-24 event | Day 24 of a plan of 28 days or more; starts the autopay debit, or the due chain | `CUSTOMER_TIMELINE_T24` |
 | day-18 coupon event | Day 18 of a long plan; a Wiom Net coupon | `CUSTOMER_TIMELINE_T18` |
 | day-26 reminder | Two days before the end; writes due | `CUSTOMER_TIMELINE_T26` |
@@ -43,7 +43,7 @@ canonical words.
 | queued autopay cancel | A cancel the customer backend holds on the mandate | `CUSTOMER_CANCEL_AUTOPAY_EXECUTION` (never scheduled), `JOB_ID` |
 | archival | Archives the customer after the Netbox comes back | `CUSTOMER_ARCHIVAL` |
 | ISP coverage flag | The customer backend's own guess that the CSP's ISP plan needs renewing, 30 days at a time | `rechargeISP`, `expiryForInernetFromISP`, `ISP_DAYS_COUNT` |
-| grace period days | The grace period's length in the customer backend: days after plan end before it expects a pickup (15, the value set today; the netbox-recovery folder's issue on the configurable grace period) | `ROUTER_PICKUP_DAYS_AFTER_EXPIRY` |
+| grace period days | The customer backend's grace period length: a per-plan value, else 15 (`code default`). It sets only the grace period end the customer backend computes for its status and the customer state; the day-15 lapse check never reads it, so it does not move the pickup start (ISS-NBREC-260 (Medium)). The code also declares a second default of 21 and reads it nowhere. `netbox-recovery` links here | `ROUTER_PICKUP_DAYS_AFTER_EXPIRY`, `routerPickupDaysAfterExpiry`, `DEFAULT_ROUTER_PICKUP_DAYS` |
 | access cut-off delay setting | The setting behind Customer Access Entitlement OS's access cut-off delay (Operational Terminology §5.2). Meant as a day; its `code default` is 86400 with no unit, which the code reads as 86,400 milliseconds, 86 seconds | `GRACE_WINDOW` |
 | window approaching lead | How long before the ISP renewal window end the Renewal Validator warns | `RV_RECHARGE_PROACTIVE_WINDOW` |
 | default window length | The Renewal Validator's window when none is sent: a 30-day period, and an end 29 days after the start | `RV_RECHARGE_WINDOW_DAYS`, `RV_DEFAULT_WINDOW_END_DAYS` |
@@ -177,7 +177,7 @@ canonical words.
 | `PAYG` | The PayG plans | PayG |
 | `FREE_PLAN_DAYS`, `freeInternetForDays` | Extra internet days on the first plan (owner ruling); for I, I1 and I3 they are the Acquisition Offer (owner ruling, 2026-10-14) | extra internet days; Acquisition Offer |
 | `extraInternetInHours` | Entitlement extension, a service-failure compensation, not extra internet days | entitlement extension |
-| `GRACE`, `gracePeriodEnd` (customer backend) vs `GRACE_WINDOW`, `graceWindow` (Customer Access Entitlement OS) | The customer backend's grace status is meant as the grace period (its computed end, plan end plus 15 days, is never used, so the status never ends); Customer Access Entitlement OS's grace window is the access cut-off delay | grace period; access cut-off delay |
+| `GRACE`, `gracePeriodEnd` (customer backend) vs `GRACE_WINDOW`, `graceWindow` (Customer Access Entitlement OS) | The customer backend's grace status is meant as the grace period (its computed end, plan end plus the grace period days, is never used, so the status never ends); Customer Access Entitlement OS's grace window is the access cut-off delay | grace period; access cut-off delay |
 | `Welcome Offers`, `WelcomeOffers`, `welcome-offers` (Wiom Hub offer engine page) | The list of recharge offers and booking offers | offer engine |
 | `ES_RECHARGE_CANDIDATE_*`, `candidates`, `executionCandidateId` | TAS's record of one ISP renewal task (or install task) | ISP renewal task; install task |
 | `customer` on CSP screens | A connection | connection |

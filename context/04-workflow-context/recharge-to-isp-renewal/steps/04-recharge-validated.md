@@ -4,8 +4,8 @@ Workflow step 4 of 8 · Status: DRAFT · As of: 2026-10-09
 
 ## 1. Boundary
 
-- **Entry:** the customer backend publishes *recharge paid* for a payment, an autopay debit, the install's first plan
-  or a reward plan.
+- **Entry:** the customer backend publishes *recharge paid* for a payment, an autopay debit, the install's first plan,
+  a reward plan or a free outage-compensation plan ([step 2](02-customer-recharge.md)).
 - **What feeds it:** [step 1](01-first-plan-at-install.md), [step 2](02-customer-recharge.md),
   [step 3](03-autopay.md).
 - **Exit, enabled:** Customer access: CAEO_STATE_ENABLED with the new customer entitlement end; the Renewal Validator

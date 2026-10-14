@@ -170,7 +170,7 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
 | Shared | `address-to-install` | The customer's cancel at any stage: this folder owns the action and its refund; `address-to-install` owns what it does to the connection, the install task and the CSP | Booking (booking service); Connection; install task (TAS) | 5 |
 | Shared | `address-to-install` | The customer security deposit refund on a failed install, sent by this workflow's cancel routine | Booking payment status (booking service) | 6 |
 | Out | `recharge-to-isp-renewal` | J3's first plan, paid at booking (the first plan of J4N, J4R, J5N and J5R is paid on install day, through `address-to-install`), and its refunds; the Acquisition Offer (an entitlement extension given as extra internet days) credited at payment; Wiom Hub's plan refunds, which can reach the booking transaction once the first plan exists | Plan and Recharge refund request (customer backend); Reward (customer offer service) | 1, 6 |
-| Out | `netbox-recovery` | Nothing here: a deposit paid on install day is refunded at a later exit there | Customer security deposit order (customer profile service) | 6 |
+| Out | `netbox-recovery` | A cancel after a CSP accepted ends a never-installed connection (Connection: PENDING_INSTALL → PENDING_DEACTIVATION) with *deactivation started*; Asset Custody OS finds no installed Netbox and starts no recovery. No deposit crosses from here: a deposit paid on install day reaches netbox-recovery from `address-to-install`, which refunds it at a later exit | Connection (Connection Lifecycle OS) | 5 |
 | In | `serviceability-waitlist` (no folder) | Nothing: a paid booking outside every zone is not handed over | — | 4 |
 
 ## 9. Unknowns, and where reality may differ
