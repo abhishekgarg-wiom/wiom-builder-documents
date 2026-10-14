@@ -1,0 +1,96 @@
+Skills loaded this session
+
+  skill                                              source                    context  7d tokens   uses  last used
+  dependency-analyser                                userSettings                 ~110          -     0×  never
+  workflow-context                                   userSettings                 ~260          -     0×  never
+  wiom-mission                                       projectSettings              ~110          -     0×  never
+  commit-commands:clean_gone                         commit-commands               ~60          -     0×  never
+  commit-commands:commit-push-pr                     commit-commands               ~20          -     0×  never
+  slack:draft-announcement                           slack                         ~30          -     0×  never
+  slack:find-discussions                             slack                         ~30          -     0×  never
+  slack:standup                                      slack                         ~30          -     0×  never
+  slack:summarize-channel                            slack                         ~20          -     0×  never
+  slack:block-kit                                    slack                        ~180          -     0×  never
+  slack:create-slack-app                             slack                        ~120          -     0×  never
+  slack:slack-api                                    slack                        ~170          -     0×  never
+  slack:slack-cli                                    slack                        ~120          -     0×  never
+  slack:slack-search                                 slack                        ~130          -     0×  never
+  slack:test-slack-app                               slack                        ~160          -     0×  never
+  mattpocock-skills:ask-matt                         mattpocock-skills               -          -     0×  never
+  mattpocock-skills:diagnosing-bugs                  mattpocock-skills             ~60          -     0×  never
+  mattpocock-skills:grill-with-docs                  mattpocock-skills               -          -     0×  never
+  mattpocock-skills:triage                           mattpocock-skills               -          -     0×  never
+  mattpocock-skills:improve-codebase-architecture    mattpocock-skills               -          -     0×  never
+  mattpocock-skills:tdd                              mattpocock-skills             ~60          -     0×  never
+  mattpocock-skills:to-spec                          mattpocock-skills               -          -     0×  never
+  mattpocock-skills:to-tickets                       mattpocock-skills               -          -     0×  never
+  mattpocock-skills:wayfinder                        mattpocock-skills               -          -     0×  never
+  mattpocock-skills:implement                        mattpocock-skills               -          -     0×  never
+  mattpocock-skills:prototype                        mattpocock-skills             ~70          -     0×  never
+  mattpocock-skills:research                         mattpocock-skills             ~90          -     0×  never
+  mattpocock-skills:domain-modeling                  mattpocock-skills             ~60          -     0×  never
+  mattpocock-skills:codebase-design                  mattpocock-skills            ~100          -     0×  never
+  mattpocock-skills:code-review                      mattpocock-skills            ~150          -     0×  never
+  mattpocock-skills:resolving-merge-conflicts        mattpocock-skills             ~40          -     0×  never
+  mattpocock-skills:wizard                           mattpocock-skills            ~110          -     0×  never
+  mattpocock-skills:grill-me                         mattpocock-skills               -          -     0×  never
+  mattpocock-skills:grilling                         mattpocock-skills             ~60          -     0×  never
+  mattpocock-skills:handoff                          mattpocock-skills               -          -     0×  never
+  mattpocock-skills:teach                            mattpocock-skills               -          -     0×  never
+  mattpocock-skills:to-questionnaire                 mattpocock-skills               -          -     0×  never
+  mattpocock-skills:wait-what                        mattpocock-skills               -          -     0×  never
+  mattpocock-skills:writing-for-agents               mattpocock-skills             ~50          -     0×  never
+  cowork-plugin-management:cowork-plugin-customizer  cowork-plugin-management     ~110          -     0×  never
+  cowork-plugin-management:create-cowork-plugin      cowork-plugin-management     ~130          -     0×  never
+  anthropic-skills:algorithmic-art                   claude.ai sync               ~120          -     0×  never
+  anthropic-skills:built-in-browser                  claude.ai sync               ~290          -     0×  never
+  anthropic-skills:canvas-design                     claude.ai sync               ~110          -     0×  never
+  anthropic-skills:chrome-browser                    claude.ai sync               ~260          -     0×  never
+  anthropic-skills:computer-use                      claude.ai sync               ~320          -     0×  never
+  anthropic-skills:deep-research                     claude.ai sync               ~200          -     0×  never
+  anthropic-skills:doc-coauthoring                   claude.ai sync               ~160          -     0×  never
+  anthropic-skills:docs                              claude.ai sync               ~340          -     0×  never
+  anthropic-skills:docx                              claude.ai sync               ~320          -     0×  never
+  anthropic-skills:google-workspace                  claude.ai sync               ~330          -     0×  never
+  anthropic-skills:import-memory                     claude.ai sync                ~60          -     0×  never
+  anthropic-skills:internal-comms                    claude.ai sync               ~120          -     0×  never
+  anthropic-skills:jtbd-creator                      claude.ai sync               ~170          -     0×  never
+  anthropic-skills:learn                             claude.ai sync               ~340          -     0×  never
+  anthropic-skills:mcp-builder                       claude.ai sync               < 20          -     0×  never
+  anthropic-skills:morning                           claude.ai sync               < 20          -     0×  never
+  anthropic-skills:pdf                               claude.ai sync               < 20          -     0×  never
+  anthropic-skills:pptx                              claude.ai sync               < 20          -     0×  never
+  anthropic-skills:skill-creator                     claude.ai sync               < 20          -     0×  never
+  anthropic-skills:slack-gif-creator                 claude.ai sync               < 20          -     0×  never
+  anthropic-skills:theme-factory                     claude.ai sync               < 20          -     0×  never
+  anthropic-skills:web-artifacts-builder             claude.ai sync               < 20          -     0×  never
+  anthropic-skills:wiom-problem-diagnosis            claude.ai sync               < 20          -     0×  never
+  anthropic-skills:xlsx                              claude.ai sync               < 20          -     0×  never
+  slack:slack-messaging                              slack                        ~130          -     1×  137 days
+  tldraw-offline                                     userSettings                  ~70          -     1×  76 days
+  slack:channel-digest                               slack                         ~30          -     1×  76 days
+  use-railway                                        userSettings                 ~340          -     1×  56 days
+  slack:slack-docs                                   slack                         ~90          -     1×  49 days
+  commit-commands:commit                             commit-commands              < 20          -     2×  48 days
+  anthropic-skills:wiom-prd-gen                      claude.ai sync               < 20          -     6×  29 days
+  csp-qa-uat                                         userSettings                 ~330          -     1×  27 days
+  mattpocock-skills:setup-matt-pocock-skills         mattpocock-skills               -          -     1×  19 days
+  wiom-map-refresh                                   userSettings                 ~110          -     6×  15 days
+  define-objective                                   userSettings                 ~120      10.8m     1×  5 days
+  wiom-analyst                                       userSettings                 ~520        21m     4×  5 days
+  skill-creator:skill-creator                        skill-creator                ~120         8m     2×  today
+
+  context = this skill's one-line listing in the system prompt, included every turn
+  (dash = not in the current listing, costs nothing; full SKILL.md loads only when it runs)
+  7d tokens = tokens attributed to the skill over the last 7 days of sessions on this machine
+
+3 skills loaded but never invoked. Each one adds to the system prompt every turn. Disable in /skills, or remove from .claude/skills.
+24 skills synced from claude.ai loaded but never invoked. Each one adds to the system prompt every turn. Disable in /skills, or turn them off on claude.ai — a deleted synced copy is re-downloaded on the next sync.
+2 plugin skills loaded but never invoked, from cowork-plugin-management. Each one adds to the system prompt every turn. Plugin skills can't be turned off individually — disable the plugin in /plugin.
+
+Plugins not used recently
+
+  commit-commands  last used 48 days ago
+  mattpocock-skills  last used 19 days ago
+
+  Manage these in /plugin
