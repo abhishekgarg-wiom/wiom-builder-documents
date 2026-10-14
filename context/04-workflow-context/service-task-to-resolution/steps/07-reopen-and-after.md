@@ -92,7 +92,7 @@ Business branches:
 - **Rating.** Required: a star and a reason. The close that follows takes a record in any status but CLOSED. The
   customer backend takes the account and the record from the request, and forwards every post to Quality OS, saved
   or not, without the record or task, against the customer's current CSP and latest connection. Each post counts
-  once more in the CSP's customer-rating metric, part of the quality verdict that sets bonus eligibility
+  once more in the CSP's customer-rating metric, part of the quality verdict that sets the tier band and so the bonus
   (ISS-SERVICE-61 (Critical)).
 - **Compensation.** On a service-type record resolving, the customer backend matches the hours from creation to
   resolution against the resolution buckets (database data) and sends an apology quoting extra internet hours, and

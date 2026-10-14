@@ -18,7 +18,8 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | first-response stamp | When the CSP first acted, as Support Resolution OS records it | `first_response_at` |
 | hand-off window, hand-off limit | Time from an escalation to the hand-off check; reassignments allowed before the platform takes over | `ESCALATION_HANDOFF_WINDOW`; `MAX_AUTO_REASSIGNMENT_ATTEMPTS` (`P_SR_MAX_HANDOFF_COUNT`) |
 | maximum escalation count | Escalations after which a deadline timer does nothing | `MAX_ESCALATION_COUNT` |
-| tier 0, tier 1, tier 2 | Escalation tiers: a first-response miss; the deadline reached; a tier that hands the case to the platform (reached only through a customer denial) | `escalation_tier` |
+| tier 0, tier 1, tier 2 | Escalation tiers: a first-response miss; the deadline reached; a tier that hands the case to the platform (reached only through a customer denial of a task already at tier 1) | `escalation_tier` |
+| intervention window | Time after a customer denial before the escalation check at the new tier: 4 hours (`code default`) | `ESCALATION_INTERVENTION_WINDOW` |
 | de-duplication window | Time within which a field intake for the same connection, class and subtype returns the earlier task | `INTAKE_DEDUP_WINDOW` |
 | reopen window | Time after a resolution within which a new intake for the same connection, class and subtype is a reopen | `REOPEN_LINEAGE_WINDOW` (`P_SR_REOPEN_WINDOW`) |
 | reclassification window | Time after assignment within which a CSP may move a case to the platform | `RECLASSIFICATION_WINDOW` |
@@ -46,7 +47,8 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | swap flag | Shows the Netbox swap entry in the restore drilldown's menu of the CSP app and the Technician App; a remote flag, off by `code default` | `netbox_swap_enabled` |
 | enhanced chat | The booking service's chat pipeline that classifies free text with a language model before the problem flow; on by `code default` | `ENHANCED_CHAT_ENABLED` |
 | older-work window | Cards whose last update is older than this leave the CSP app's feed for its archive: 7 days (`code default`). TAS keeps closed restore tasks in the list for 30 days (`code default`) | `gateway.feed.inline-window`; `tas.parameters.terminal-retention` |
-| resolution timeliness, long-open, customer rating | The three Quality OS metrics fed by service tasks and their ratings, with their pass marks | `QU_M03_TAT_PASS_THRESHOLD`; `QU_M3_BREACH_HOURS`, `QU_M3_BREACH_THRESHOLD`; `QU_M4_RATING_CAP`, `QU_M4_MAX_AGE_MONTHS`, `QU_M4_MIN_RATINGS`, `CE_RATING_THRESHOLD`; domains `SERVICE_RESOLUTION`, `COMPLAINT_EXPERIENCE` |
+| resolution timeliness, long-open, customer rating | The three Quality OS metrics fed by service tasks and their ratings, with their pass marks | `QU_M03_TAT_PASS_THRESHOLD`, `QU_M03_MIN_DUE_TICKETS` (also long-open's floor); `QU_M3_BREACH_HOURS`, `QU_M3_BREACH_THRESHOLD`; `QU_M4_RATING_CAP`, `QU_M4_MAX_AGE_MONTHS`, `QU_M4_MIN_RATINGS`, `CE_RATING_THRESHOLD`; domains `SERVICE_RESOLUTION`, `COMPLAINT_EXPERIENCE` |
+| quality verdict, verdict days | Quality OS's verdict from the four metrics (compliant, at risk, non-compliant, in recovery), taken on the days configured for verdicts from that day's metric snapshot; a verdict other than compliant or in recovery sets the tier band to none | `CompositeSlaState`; `QU_VERDICT_PASS_COMPLIANT_MIN`, `QU_VERDICT_PASS_AT_RISK_MIN`, `QU_INSUFFICIENT_DATA_DEFAULT`; `QU_CYCLE_BOUNDARY_DAYS`; daily snapshot `daily_metric_snapshots`; tier band `tier_band` (`NONE`); Compensation OS's `BONUS_ELIGIBLE_VERDICTS` |
 | resolution bucket | The customer backend's table from resolution hours to extra internet hours and an apology coupon | `t_ticket_resolution_bucket`, `extra_internet_in_hours` |
 
 ## 2. Business branches and actions
@@ -69,7 +71,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | direct-close subtypes | — | Television or camera, adapter, recharge expired. Here `RECHARGE_EXPIRED` is Support Resolution OS's subtype for a record titled "recharge expired"; the same name in `recharge-to-isp-renewal` is a different thing, the end of a CSP's ISP renewal window | `TV_CAMERA`, `ADAPTER`, `RECHARGE_EXPIRED` |
 | first-response miss | Support Resolution OS | Tier 0 escalation | `FIRST_RESPONSE_MISSED` |
 | auto-reassignment | Support Resolution OS | Takes the case off the executor with no new one named | `TASK_AUTO_REASSIGNED` |
-| platform takeover | Support Resolution OS | At the hand-off limit, the platform becomes the executor (tier 2 would do the same, but nothing reaches it) | `PLATFORM_TAKEOVER_INITIATED` |
+| platform takeover | Support Resolution OS | At the hand-off limit, the platform becomes the executor (tier 2 would do the same, but nothing in the code read reaches it) | `PLATFORM_TAKEOVER_INITIATED` |
 | reclassify to the platform | CSP, with evidence | Moves the case to the platform; no caller in the code read | `/reclassify`; `COMPLAINT_RECLASSIFIED_TO_PLATFORM` |
 | Kapture closure | Wiom CX team, through the newer record service | Resolves the service task at the agent's closing time | `KAPTURE_TICKET_CLOSED`; actor `CC_AGENT` |
 | title change | Wiom CX team, through the newer record service | Re-classifies, revives or creates a service task from a new title | `TICKET_TITLE_CHANGED` |
@@ -108,7 +110,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | intake channel | Support Resolution OS | Inferred from the payload: call centre or field | `intake_channel` |
 | verification method | Support Resolution OS | How a resolution was checked; "system verified" also labels closes with no check | `verification_method`: `SYSTEM_VERIFIED`, `CUSTOMER_CONFIRMED`, `TIMEOUT_AUTO_RESOLVED` |
 | quality signal | Support Resolution OS | The resolution message Quality OS scores | `COMPLAINT_RESOLUTION_SIGNAL` |
-| resolution score row | Quality OS | One row per service task, created by the quality signal or the TAT breach signal; the rows the resolution-timeliness and long-open metrics count. A plain description until the owner names it (the code's word clashes with the wallet's Ledger, §4) | `complaint_resolution_ledger` |
+| resolution score row | Quality OS | One row per service task, created by the quality signal or the TAT breach signal and rewritten by any later signal for the task; the rows the resolution-timeliness and long-open metrics count. A plain description until the owner names it (the code's word clashes with the wallet's Ledger, §4) | `complaint_resolution_ledger` |
 | reopen lineage | Support Resolution OS | Links a reopen to its first task and its parent | `lineage_id`, `reopen_of_complaint_id` |
 | Kapture status | Legacy tickets service | Kapture's own status codes, mirrored on the legacy record | `sub_status`; codes `OP`, `RS`, `CO`, `CL`, `NE`, `US`, `ROC`, `IP` |
 | inventory system | — | The customer-side service holding Netbox stock records, warehouse returns and the Wiom Hub swap route, with its own swap audit. Not Asset Custody OS. Plain name as in `netbox-recovery`; System Terminology §8 lists warehouse inventory as out of scope, though the code read calls it (owner question) | `inventory-service`; swap audit `device_swap_audit` (`DeviceSwapAudit`) |

@@ -75,8 +75,11 @@ Actions:
 
 Business branches:
 - **CSP resolves before a timer** → the timer finds the task resolved and does nothing → step 4.
-- **Tier 2** → only through a customer denial, which nothing calls; it would close the assignment and create a
-  platform one.
+- **Customer denial** → only on the verification-response route, which nothing calls. It raises the tier by one
+  and arms the check at the new tier after the intervention window. From tier 0 it reaches tier 1 and the CSP keeps
+  the card; only a task already at tier 1 reaches tier 2, where TAS cancels the card and the tier-2 check, below the
+  maximum escalation count, closes the assignment and gives the case to the platform. Nothing else reaches tier 2
+  ([02-lifecycles.md](../02-lifecycles.md#service-task)).
 - **Reclassify to the platform** → a CSP route with evidence, inside the reclassification window; no caller in the
   code read.
 - **System anomaly at intake** → the platform executor from the start; TAS creates nothing. No sender in the code
@@ -109,8 +112,10 @@ Business branches:
   else holds it, and the drilldown reads "Issue resolved".
 - **Money.** None directly. A task counts in the CSP's resolution timeliness and long-open only once Quality OS
   holds a resolution score row for it, and an open task gets one only from the TAT breach signal. Under the code
-  default, then, a task left with nobody costs the CSP nothing in Quality OS until it resolves
-  ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks), ISS-SERVICE-62 (High)).
+  default, then, a task left with nobody costs the CSP nothing in Quality OS while it stays open
+  (ISS-SERVICE-62 (High)). It costs a long-open breach once it resolves more than 48 hours after classification, or as soon as a
+  connection deactivation ends it unresolvable and those 48 hours have passed (ISS-SERVICE-66, below;
+  [02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)).
 
 ## 4. Levers
 
@@ -140,6 +145,9 @@ Business branches:
 
 - ISS-SERVICE-02 · the timer routes accept any caller with no token set (the code default), and the shared permission check
   passes any token · must not let a design depend on escalation timers being genuine.
+- ISS-SERVICE-66 · a task the ladder leaves with nobody counts as a long-open breach against the CSP once
+  Connection Lifecycle OS deactivates its connection, whatever the cause · must not treat long-open as a count of stalled work, or end
+  stalled tasks unresolvable, without keeping unresolvable ends out of long-open.
 
 ## 7. Unknowns
 

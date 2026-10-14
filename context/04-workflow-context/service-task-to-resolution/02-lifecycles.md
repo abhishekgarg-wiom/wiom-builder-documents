@@ -75,10 +75,10 @@ stateDiagram-v2
 | ASSIGNED, ESCALATED → RESOLVED | Asset Custody OS's swap committed | Support Resolution OS | No status guard | Swap mirror: REQUESTED → COMMITTED; Restore task completes; quality signal | 6 |
 | CLOSED, UNRESOLVABLE → RESOLVED | Asset Custody OS's swap committed, late | Support Resolution OS | No status guard (ISS-SERVICE-04 (Critical)) | A second resolved event and quality signal; the record stays RESOLVED | 6 |
 | RESOLVED → CLOSED | Delivery of the quality signal | Support Resolution OS | First delivery only | Quality OS writes or completes the resolution score row (platform-executor tasks excluded) | 4 |
-| ASSIGNED, ESCALATED → UNRESOLVABLE | Delivery of an unresolvable quality signal | Support Resolution OS | Signal sent after Connection Lifecycle OS's connection deactivated, or TAS's unresolved close of a direct-close subtype with one of ten reasons | Assignment: OPEN → CLOSED_BY_ESCALATION; Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED | 4 |
+| ASSIGNED, ESCALATED → UNRESOLVABLE | Delivery of an unresolvable quality signal | Support Resolution OS | Signal sent after Connection Lifecycle OS's connection deactivated, or TAS's unresolved close of a direct-close subtype with one of ten reasons | Assignment: OPEN → CLOSED_BY_ESCALATION; Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED; Quality OS writes the resolution score row with no resolution time, which long-open counts as a breach 48 hours after classification (Measures and clocks; ISS-SERVICE-66 (Critical)) | 4 |
 | ASSIGNED, ESCALATED → PENDING_VERIFICATION | The task-resolution route | Support Resolution OS | Nothing in the code read calls it | Arms a telemetry timer and a customer-verification timer, both on the task scheduler that also runs tier 0. The telemetry step is a stub that always records inconclusive; the customer prompt is a log line, so nothing reaches the customer | none |
 | PENDING_VERIFICATION → RESOLVED | Customer confirms on the verification-response route, or the customer-verification timer | Support Resolution OS | Nothing calls the route. With no answer the timer resolves the task, recorded as customer unverified: silence counts as resolved | Assignment: OPEN → RESOLVED; quality signal | none |
-| PENDING_VERIFICATION → ESCALATED | Customer denies on the verification-response route | Support Resolution OS | Nothing calls it; would reach tier 2, the only path to tier 2 | Tier 2 would cancel the restore task and create a platform assignment | none |
+| PENDING_VERIFICATION → ESCALATED | Customer denies on the verification-response route | Support Resolution OS | Nothing calls it. The tier goes up by one from where it stood, and Support Resolution OS arms an escalation check at the new tier after the intervention window (4 hours, `code default`). From tier 0 (no deadline escalation yet) the task reaches tier 1; only a task already at tier 1 reaches tier 2, the only path to tier 2 | At tier 1 TAS keeps the card: Restore task: AWAITING_VERIFICATION → IN_PROGRESS, or an unread bump; the tier-1 check then does nothing before the deadline. At tier 2 TAS cancels the card (Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED); when the tier-2 check fires below the maximum escalation count, Assignment: OPEN → CLOSED_BY_ESCALATION and Assignment: (new) → OPEN for the platform (the service task back to ASSIGNED) | none |
 | ASSIGNED, ESCALATED → RECLASSIFIED_TO_PLATFORM | The reclassify route, with evidence, inside the reclassification window | Support Resolution OS | Nothing in the code read calls it | Assignment: OPEN → DIAGNOSED_NOT_CSP; cancels the TAT breach timer | none |
 | RECLASSIFIED_TO_PLATFORM → ASSIGNED | Same request | Support Resolution OS | As above | Assignment: (new) → OPEN for the platform; Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED | none |
 
@@ -535,20 +535,35 @@ Two events create it: the quality signal, when Support Resolution OS resolves th
 and the TAT breach signal, written to create the row because it is the only event that arrives while a task is
 still open. Support Resolution OS arms the breach timer only for seven class and subtype pairs with a CSP executor, on the
 callback scheduler (off by `code default`). So under the code default, and for any subtype outside the seven pairs, a task
-that is never resolved has no row and counts in neither metric; the still-open-at-cycle-end correction also needs
-a row (ISS-SERVICE-62 (High)).
+has no row while it stays open and counts in neither metric; the still-open-at-cycle-end correction also needs
+a row (ISS-SERVICE-62 (High)). The unresolvable signal (connection deactivated, or an unresolved close) writes the
+row with no resolution time. Quality OS keys the row by service task: any later signal for the task rewrites it in place
+(a late swap commit, ISS-SERVICE-04 (Critical); Support Resolution OS's recompute of a missing turnaround flag
+would too, but no code in the snapshot sends the event that asks for it).
 
-**Resolution timeliness** (Quality OS): the share of a CSP's resolved service-issue and installation-defect tasks
-within turnaround time, over resolved tasks plus open tasks breached in the window (an open task counts only once
-a breach signal has made its row); passes at 80% with at least 10 due (code defaults). **Long-open** (Quality OS):
-rows not resolved within 48 hours of opening, on Quality OS's own wall clock from classification rather than
-Support Resolution OS's deadline; passes at 2 or fewer (code defaults). It counts only
-tasks that have a row, so with no breach signal it counts only tasks that resolved late. **Customer rating**
+**Resolution timeliness** (Quality OS): the share of a CSP's service-issue and installation-defect tasks within
+turnaround time. It counts over resolved rows plus rows with no resolution time that a breach signal stamped in the
+window: an open task counts only once a breach signal has made its row, and an unresolvable row only if one stamped it
+first, as a miss. Passes at 80% with at least 10 due (code defaults). **Long-open** (Quality OS): rows opened at least
+48 hours ago whose resolution time is empty or more than 48 hours after opening, on Quality OS's own wall clock from
+classification rather than Support Resolution OS's deadline. It reads only the resolution time, never the outcome,
+so a row the unresolvable signal wrote counts as a breach exactly like a task still open (ISS-SERVICE-66 (Critical));
+a later resolution never removes a breach. Passes at 2 or fewer, judged only with at least 10 tasks in the window
+(code defaults). **Customer rating**
 (Quality OS): the average of up to 500 customer ratings from the last 12 months against a pass mark of 4.3 (`code
 default`), counted from 25 ratings (code defaults); a customer's rating of a legacy record reaches it against the
-customer's current CSP and latest connection, as often as anyone sends it (ISS-SERVICE-61 (Critical)). These are three
-of the four metrics in the CSP's quality verdict, which sets bonus eligibility in Compensation OS.
+customer's current CSP and latest connection, as often as anyone sends it (ISS-SERVICE-61 (Critical)).
 Platform-executor tasks and the three direct-close subtypes are excluded from the first two.
+
+**Quality verdict** (Quality OS): these are three of the four metrics in it. A metric short of data counts as
+passing; four passing make the CSP compliant, three at risk, fewer non-compliant (code defaults), with in recovery
+for a CSP coming back from either. Any verdict other than compliant or in recovery sets the evaluation cycle's tier
+band to none, and Compensation OS pays no bonus on a tier band of none; it also pays only on its own configured set
+of verdicts. So one failing metric costs the CSP the cycle's bonus. **When the verdict reads the rows:** Quality OS
+takes a snapshot of every metric each day, from a run called from outside it, recomputing each window over the rows
+as they stand; on the days configured for verdicts (no `code default`) it takes the verdict from that day's snapshot.
+A row written or rewritten before a verdict day's snapshot counts in that cycle. Nothing locks a row once a verdict
+has read it, and no route rewrites a row on request.
 
 **Customer-facing turnaround time** (legacy tickets service): 4 hours for service-type records, 24 for others-type (code), shown to the
 customer and checked once for the TAT breach message. A reopen neither restarts it nor schedules a new check. It is

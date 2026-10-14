@@ -109,8 +109,8 @@ Business branches:
 - **Calls.** Both apps ask for an IVR PIN while their app IVR flag is on (`code default`), and get one only where
   IVR PINs are shown ([IVR PIN](../02-lifecycles.md#ivr-pin)). On the main path, then, both apps dial the customer's own number, and the
   customer's calls are not bridged.
-- **Money.** None. No per-task payout exists; only the quality verdict, through bonus eligibility, depends on this
-  work ([step 4](04-resolve-and-close.md)).
+- **Money.** None. No per-task payout exists; only the quality verdict, through the tier band and so the bonus, depends on
+  this work ([step 4](04-resolve-and-close.md)).
 
 ## 4. Levers
 

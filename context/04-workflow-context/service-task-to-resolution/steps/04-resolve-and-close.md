@@ -58,6 +58,7 @@ sequenceDiagram
     end
     opt connection deactivated
         SR->>QO: unresolvable signal
+        Note over QO: row with no resolution time: a long-open breach 48 hours after classification
         Note over SR: Service task: ASSIGNED → UNRESOLVABLE on delivery
         SR->>TAS: unresolvable
         Note over TAS: Restore task: ACCEPTED → CANCELLED
@@ -82,7 +83,9 @@ Business branches:
   service sends the closure; the CSP's card then reads "Customer says internet is working" for every agent closure,
   though most are closed without asking the customer.
 - **Connection deactivated** → every open service task on the connection gets an unresolvable signal; its assignment
-  closes and TAS cancels the restore task (the CSP's drilldown shows it as resolved).
+  closes and TAS cancels the restore task (the CSP's drilldown shows it as resolved). Quality OS scores the row as
+  a long-open breach once 48 hours have passed since classification, whoever caused the deactivation
+  (ISS-SERVICE-66).
 - **Direct-close subtypes** (television or camera, adapter, recharge expired) → TAS has a direct close with no
   check, and an unresolved close with a reason; no live app sends either, so these subtypes resolve through Resolve
   like the rest. Quality OS excludes them from scoring.
@@ -106,8 +109,9 @@ Business branches:
   "not required", checked or not.
 - **Close on delivery.** CLOSED (or UNRESOLVABLE) follows only when the quality signal is delivered.
 - **Money.** No payout or charge per service task. Quality OS's resolution-timeliness, long-open and
-  customer-rating metrics are three of four in the CSP's quality verdict, which sets bonus eligibility in Compensation
-  OS ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)); the rating comes only after the legacy record
+  customer-rating metrics are three of four in the CSP's quality verdict; one failing metric sets the tier band to
+  none, and with it the cycle's bonus is lost ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)). A late
+  resolution and an unresolvable end both count in long-open; an unresolvable end never counts as on time. The rating comes only after the legacy record
   resolves, and is credited to whichever CSP holds the customer then ([step 7](07-reopen-and-after.md),
   ISS-SERVICE-61 (Critical)). The Technician App tells the Technician each Resolve earns ₹20,
   which nothing in the code read pays ([01-actions.md](../01-actions.md#technician)). Customer compensation
@@ -120,8 +124,9 @@ Business branches:
 | Subtypes checked | No internet and recharge done but no internet (code) | Code change, Support Resolution OS | Which resolutions get any check |
 | Check result gates resolution | No (rule in Support Resolution OS) | Code change | Whether a failed check keeps the task open |
 | States Resolve is allowed from | Four, including PENDING_ACCEPTANCE (rule in TAS) | Code change | Whether a visit must precede Resolve |
-| Quality pass marks | 80% within turnaround time, at least 10 due; long-open 48 hours, at most 2 (code defaults) | Deploy setting, Quality OS | How resolutions turn into the quality verdict |
+| Quality pass marks | 80% within turnaround time, at least 10 due; long-open 48 hours, at most 2, judged from 10 tasks; four metrics passing for compliant (code defaults) | Deploy setting, Quality OS | How resolutions turn into the quality verdict |
 | Direct-close subtypes excluded from scoring | Three subtypes (code default) | Deploy setting, Quality OS | Which tasks count |
+| Unresolvable ends in long-open | Counted as breaches: long-open reads only the resolution time (rule in Quality OS) | Code change, Quality OS | Whether a deactivation, or any new unresolvable end, costs the CSP its bonus |
 | Resolution message to the legacy tickets service | None today | Code change | Whether the customer hears a CSP resolution |
 
 ## 5. Upstream, downstream and interfaces
@@ -146,6 +151,9 @@ Business branches:
   external-time path.
 - ISS-SERVICE-02 · Support Resolution OS's closure and system-check routes accept any caller · must not add
   closures without an identity check.
+- ISS-SERVICE-66 · an unresolvable end (a connection deactivated) counts as a long-open breach against the CSP 48
+  hours after classification, whatever the cause · must not add an unresolvable end for a scored subtype (customer
+  unreachable, say) without keeping such ends out of long-open.
 
 ## 7. Unknowns
 
