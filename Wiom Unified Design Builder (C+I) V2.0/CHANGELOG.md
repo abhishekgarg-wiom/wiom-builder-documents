@@ -1,4 +1,4 @@
-# CHANGELOG — Wiom Design Builder V1.0 (C+I)
+# CHANGELOG — Wiom Unified Design Builder (C+I) V2.0
 
 ## 2026-10-15 — v1.0 DRAFT, built
 
@@ -16,3 +16,10 @@
 - The CSP builder moved from the folder's top level into `csp-design-builder/` as a pure rename (181 files, 100% similarity), so its git history follows it. Its contents did not change. It is no longer a copy; `sync-builders.sh` now checks only the Customer builder and Dhruv's skill.
 - Wording: "Unified folder" became "this folder" throughout; README decision 1 recorded as ruled.
 - Outside this folder: `skills/product/workflow-context/SKILL.md` now names both builders' `org-context` snapshots as derived copies.
+
+## 2026-10-15 — renamed to V2.0
+
+- The folder `Wiom Design Builder V1.0 (C+I)/` is renamed `Wiom Unified Design Builder (C+I) V2.0/` (a pure rename; contents and history unchanged). The two builders inside keep their own V1.0 names.
+- Titles, the router's and critic's status lines (now v2.0 DRAFT), and folder-name references updated; entries above keep the name in use at the time.
+- README: a note that this folder's V2.0 is not the builders' "V2 = Figma".
+- Outside this folder: `skills/product/workflow-context/SKILL.md` points at the new name.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify (default) or re-sync (--sync) the two copied parts of the Wiom Design Builder V1.0 (C+I)
+# Verify (default) or re-sync (--sync) the two copied parts of the Wiom Unified Design Builder (C+I) V2.0
 # folder against their sources. Run from anywhere inside a wiom-builder-documents clone.
 #
 #   ./sync-builders.sh                 verify: exit 0 if both copies are byte-identical

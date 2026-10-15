@@ -1,6 +1,8 @@
-# Wiom Design Builder V1.0 (C+I)
+# Wiom Unified Design Builder (C+I) V2.0
 
-**Status:** v1.0 DRAFT, awaiting Ashish Agrawal's lock · **Built:** 2026-10-15 · **To run it:** paste [`RUN_PROMPT.md`](RUN_PROMPT.md) to Claude with this folder's path and a problem statement.
+**Status:** v2.0 DRAFT, awaiting Ashish Agrawal's lock · **Built:** 2026-10-15 · **To run it:** paste [`RUN_PROMPT.md`](RUN_PROMPT.md) to Claude with this folder's path and a problem statement.
+
+**About "V2.0".** It is this folder's version: the two V1.0 builders plus the router. It is **not** the builders' own "V2 = Figma" (`90-later-versions/v2-figma/` in each builder), which stays parked. Inside each builder, V1 = visual designs, V2 = Figma, V3 = code, as before.
 
 One folder for both design builders, with one agent in front of them that decides which builder a problem belongs to.
 
@@ -88,7 +90,7 @@ design-runs/<problem-slug>-<csp|customer>/    only for the second side of a two-
 
 Each is reversible. None is locked until you say so.
 
-1. ~~Copies, or one home?~~ **Ruled 2026-10-15: one home.** This folder replaced the old top-level contents of `Wiom Design Builder V1.0 (C+I)/`. The CSP builder moved into `csp-design-builder/` as a pure rename, so its git history follows it. The Customer builder stays owned by Rukmum's repo and is copied in; `00-router/sync-builders.sh` checks the copy and re-syncs it, and Dhruv's skill the same way. Still open: whether the Customer builder should also make this folder its home.
+1. ~~Copies, or one home?~~ **Ruled 2026-10-15: one home.** This folder replaced the old top-level contents of `Wiom Design Builder V1.0 (C+I)/` (its name until the V2.0 rename). The CSP builder moved into `csp-design-builder/` as a pure rename, so its git history follows it. The Customer builder stays owned by Rukmum's repo and is copied in; `00-router/sync-builders.sh` checks the copy and re-syncs it, and Dhruv's skill the same way. Still open: whether the Customer builder should also make this folder its home.
 2. **The router is a skill, not a subagent.** It interviews the owner and holds a gate, which a subagent cannot do; this is the builders' own rule (*procedure = skill*). Its check, `routing-critic-agent`, is a subagent (*verification = independent agent*).
 3. **The side follows the broken step, not the sufferer.** When they differ, the side whose step is broken builds, and the sufferer is a stakeholder the concept must serve.
 4. **Two-sided problems run in sequence**: the side the owner ranks first runs to the end (Gate V, a HOLD or a pause), then the other starts, each in its own builder with its own gates. The alternative is to run both in parallel from Gate R.

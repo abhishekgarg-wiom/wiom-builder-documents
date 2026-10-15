@@ -1,4 +1,4 @@
-# MANIFEST — Wiom Design Builder V1.0 (C+I)
+# MANIFEST — Wiom Unified Design Builder (C+I) V2.0
 
 461 files: 8 new, 181 moved (the CSP builder), 272 copied byte-identical (the Customer builder and Dhruv's skill). The two builders' own `MANIFEST.md` files list every file inside them.
 
