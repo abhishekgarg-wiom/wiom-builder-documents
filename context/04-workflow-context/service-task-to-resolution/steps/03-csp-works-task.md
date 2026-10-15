@@ -134,7 +134,9 @@ Business branches:
 - **Systems touched:** CSP app, Technician App, CSP gateway, TAS, CSP notification service, IVR service.
 - **Other workflows:** delegation and badges are shared with pickup and install tasks; the Netbox recovery folder's
   step 2 describes the same naming pattern for pickups. Full list: core §8.
-- **Precedents.** The install module checks that the acting Technician is the named one; restore does not.
+- **Precedents.** The install module checks that the acting Technician is the named one; restore does not. The
+  install task's task completion handshake proves the visit with the customer's happy code; no restore path has one
+  ([step 4](04-resolve-and-close.md#5-upstream-downstream-and-interfaces)).
 
 ## 6. Design hazards
 

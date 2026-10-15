@@ -150,6 +150,14 @@ Business branches:
   recharge-done closures by the Netbox's ping, at resolve and 2 and 24 hours later, but only in Kapture's status: the
   legacy record and the service task do not wait for it
   ([Legacy service record](../02-lifecycles.md)). Support Resolution OS's own connection check runs at Resolve, for the no-internet subtypes only.
+- **Precedent for proving a visit.** The install task already proves a visit with the customer's word: the task
+  completion handshake. The customer reads the happy code to the Technician, who enters it in the Technician App or
+  the CSP app; TAS asks the booking service whether it matches, and only a match moves the install task on. When the
+  task names a Technician, TAS refuses any other Technician. The booking service makes the code, one per booking; TAS's
+  own issue step does nothing. So a restore visit would need its own code. The handshake's known weakness: after the
+  booking service's 24-hour auto-verify, any code passes (ISS-INSTALL-10 (Critical)). No restore path in TAS, the
+  CSP app or the Technician App asks for a code. Detail: the address-to-install folder's
+  [Technician actions](../../address-to-install/01-actions.md#technician).
 
 ## 6. Design hazards
 

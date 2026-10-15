@@ -68,7 +68,8 @@ flowchart LR
   LEG -- "records and status" --> KAP
   KAP -. "closure, title change, UNKNOWN path" .-> NEW[Newer record service]
   PHONE -- "internet down, IVR PIN" --> IVR
-  IVR -- "half-record for Kapture; caller's latest record" --> NEW
+  CPRV[Call provider] -. "internet-down conversion, by call id; caller UNKNOWN" .-> IVR
+  IVR -- "half-record for Kapture, and its internet-down conversion; caller's latest record" --> NEW
   IVR -. "Netbox ping and Outage flag, serving service UNKNOWN" .-> PING
   NEW -. "half-record, UNKNOWN path" .-> KAP
   LEG -- "intake notice for new and reopened records" --> SR[Support Resolution OS]

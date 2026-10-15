@@ -74,6 +74,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | direct reopen | Customer, in chat | A second reopen action that calls the legacy tickets service directly, with no source | action `reopenTicket`; `ReOpenTicket` |
 | rate the resolution | Customer | Rates and then closes the legacy record | `Rating/RatePartner`, `CloseTicket` |
 | IVR PIN trigger | Booking service, legacy tickets service | Sends the customer their IVR PIN and the contact card | `ConnectToEngineerWithPin`, `TriggerIvrPin`; workflows `ivr_pin_message`, `call_technician_card` |
+| internet-down conversion | A call provider (no caller in the code read), through the IVR service | Takes a call's id, finds the call's half-record id in the IVR service's call log and re-sends it to the newer record service with the first settings of the internet-supply-down queue-data row, status open, marked eligible for full conversion. No call-flow stage routes to that row | route `ameyo/ticket/internet-down` (`processInternetSupplyDownTicket`); body call id `crtId`; queue-data row `INTERNET_SUPPLY_DOWN`; sub-status `OP`; flags `isNotSendWebhook`, `eligibleForFullConversion`; newer record service route `half-ticket` |
 | intake notice | Legacy tickets service | Sends a new or reopened record to Support Resolution OS | `NotifyComplaint`, `NotifyReopenComplaint` |
 | Resolve | CSP or Technician | Asks Support Resolution OS for the system check; resolves the service task whatever the result | `TRIGGER_SYSTEM_VERIFICATION` |
 | system check | Support Resolution OS | The Connection Validation Service's connection check, run at Resolve, only for the no-internet subtypes | `/verification/system`; `CVS`, `connection-validation-service`, `CVS_SERVICE_URL` (the Connection Validation Service); workflow `NO_INTERNET_TICKET` |
@@ -105,6 +106,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 |---|---|---|---|
 | service task | Support Resolution OS | Defined in Operational Terminology §4. Here: the case, one per problem, with lineage for reopens | `complaints`; `ComplaintStatus` |
 | assignment | Support Resolution OS | One row per executor handed the case | `complaint_tasks`; `TaskStatus` |
+| service-task read routes | Support Resolution OS | One service task, a list (by connection, open only; by status; both; or all) and one assignment; no caller in the code read | `GET complaints/{complaintId}`, `GET complaints`, `GET tasks/{taskId}`; permissions `VIEW_COMPLAINT`, `LIST_COMPLAINTS`, `VIEW_TASK`; `ComplaintResponse`, `TaskResponse` |
 | swap mirror | Support Resolution OS | The service task's copy of the swap state | `device_swap_state` |
 | restore task | TAS | Defined in Operational Terminology §4 (v0.6), under service task: TAS's copy, the card and drilldown. Never for: the service task itself | `restore_execution_candidates`; `CandidateState` |
 | restore urgency | TAS | Urgent or overdue mark on the restore task | `threshold_state` |
@@ -122,6 +124,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | subtype | Support Resolution OS | The problem within the class (no internet, slow speed and others) | `secondary_subtype` (`SecondarySubtype`) |
 | executor | Support Resolution OS | Who holds the case: the connection's CSP, or the platform | `executor_type`: `CSP`, `PLATFORM`; `executor_id` |
 | intake channel | Support Resolution OS | Inferred from the payload: call centre or field | `intake_channel` |
+| call-centre queue, call-centre auto-close | Legacy tickets service | The Kapture queue for records the Wiom CX team holds; a record the Kapture webhook created there with Kapture status new, open or unassigned and an existing-customer disposition: the legacy tickets service closes it 2 hours later if all three still hold | queue `CC`; message `CC_TICKET_AUTO_CLOSURE` (`CheckAndScheduleCCTicketClosure`, `CCTicketAutoClosureHandler`); Kapture statuses `NE`, `OP`, `US`; disposition `Primary\|Existing` (`PRIMARY_EXISTINGCUSTOMER`) |
 | verification method | Support Resolution OS | How a resolution was checked; "system verified" also labels closes with no check | `verification_method`: `SYSTEM_VERIFIED`, `CUSTOMER_CONFIRMED`, `TIMEOUT_AUTO_RESOLVED` |
 | quality signal | Support Resolution OS | The resolution message Quality OS scores | `COMPLAINT_RESOLUTION_SIGNAL` |
 | resolution score row | Quality OS | One row per service task, created by the quality signal or the TAT breach signal and rewritten by any later signal for the task; the rows the resolution-timeliness and long-open metrics count. A plain description until the owner names it (the code's word clashes with the wallet's Ledger, §4) | `complaint_resolution_ledger` |

@@ -121,3 +121,8 @@ As of 2026-10-14 (revise at the 2026-10-08 snapshot). Detail that changes no des
 - IVR helpline call flow: the queue config picks its row by exact call count, else falls back to its last row. The same-day and lookback counts read the IVR service's own call log by calling number; the call being routed is not yet logged, so each threshold is compared against threshold minus one. The lookback window runs from the start of today minus 7 days (so up to 8 calendar dates). The CSP block status is cached for a configured number of minutes. The record fetch and the device-status route hosts are environment values.
 - IVR helpline call flow: a booking status other than install completed goes to its own flow (booking created, booked, cancelled, not verified, unregistered); only the install-completed flow is this workflow's.
 - Legacy reopen count: the intake notice to Support Resolution OS uses the record id plus this count as its idempotency key; Support Resolution OS decides reopen against fresh itself.
+
+## Fix pass 7 (2026-10-15)
+- Support Resolution OS's list route loads the whole service-task table into memory for a status filter (with or without a connection); only the connection-only filter is a database query.
+- The internet-down conversion takes the internet-supply-down row's first entry whatever the call count, sends none of the call's Netbox, CSP or plan details, and finds the call by the provider's call id field `crtId`, which must match the call id the helpline call log stores.
+- The call-centre auto-close is scheduled as a delayed Service Bus message at webhook create; the 2 hours are a literal in the legacy tickets service.

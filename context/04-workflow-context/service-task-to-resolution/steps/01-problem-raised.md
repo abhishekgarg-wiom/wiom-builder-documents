@@ -93,7 +93,19 @@ Business branches:
   stage but unregistered it raises a Kapture half-record through the newer record service; the legacy tickets
   service's Kapture webhook turns it into a legacy record like any other, and it reaches step 2 only in the CSP queue
   ([01-actions.md](../01-actions.md#customer)). A failed lookup routes the call as unregistered and raises nothing
-  (ISS-SERVICE-68 (Medium)).
+  (ISS-SERVICE-68 (Medium)). When the webhook creates a record in the call-centre queue with an existing-customer
+  disposition and it is still there 2 hours later, the legacy tickets service closes it with no service task, and
+  nothing tells the customer
+  ([Legacy service record](../02-lifecycles.md), OPEN → CLOSED).
+- **Internet-down conversion** → a second write for the same call, by settings, with no agent. The IVR service has a
+  route, named and shaped for a call provider, that takes a call's id; nothing in the code read calls it. It finds
+  that call in its call log, takes the record id the call's half-record got back, and sends the newer record service
+  a second half-record with that id: the title, folder and queue from the internet-supply-down row of the queue
+  data (its first entry, whatever the call count), status open, its do-not-send-webhook flag off, and marked
+  eligible for full conversion. No call-flow stage routes to that row; in the IVR service's code, only this route reads it. A call the log does not hold is
+  refused; a call with no half-record yet goes with no record id. What the newer record service does with either,
+  and whether that row names the CSP queue and a title in the title map, are UNKNOWN (§7). The route checks no caller
+  (ISS-SERVICE-09 (Critical)).
 
 ```mermaid
 sequenceDiagram
@@ -124,6 +136,10 @@ sequenceDiagram
     NR-->>KP: half-record (path UNKNOWN)
     KP->>LG: webhook
     Note over LG: Legacy service record: (new) → OPEN; only the CSP queue goes on to step 2
+    opt internet-down conversion (a call provider's route; caller UNKNOWN)
+        IVR->>NR: same record id, internet-supply-down settings, open, eligible for full conversion
+        Note over NR,LG: what follows is UNKNOWN; reaches step 2 only in the CSP queue with a mapped title
+    end
 ```
 
 - **Outage hand-off** → none. Router outage detection's Outage check works per CSP, not per zone: every 15
@@ -186,7 +202,9 @@ sequenceDiagram
 - **Precedents.** In the chat, the same-issue reopen and the open-record check are the only checks that stop a second
   record. The helpline counts repeats but stops no record: high-pain routing sends a caller with a fifth call today,
   a fifth call day in a week or an old open record to its own stage, counted per calling number over calls only, and
-  every call still raises a half-record (what the newer record service does with repeats is UNKNOWN). A design for
+  every call still raises a half-record (what the newer record service does with repeats is UNKNOWN). The
+  internet-down conversion (§2) already turns a call's half-record into an open record by settings, with no agent: a
+  design that raises a helpline record in the CSP queue would extend it rather than add a path. A design for
   repeat contacts would extend or reconcile that count, keyed per connection across chat, Kapture and calls.
   Support Resolution OS's reopen and submission counts, and the legacy reopen count, are the other repeat counts
   ([step 7](07-reopen-and-after.md#5-upstream-downstream-and-interfaces)). Router outage detection already keeps, per CSP, which Netboxes dropped together and messages
@@ -206,6 +224,9 @@ sequenceDiagram
 - The helpline half-record's title, folder and queue, and the call queue, for each call-flow stage, and what the
   newer record service does with it on the way to Kapture. Settles: the IVR service's queue data and the newer record
   service's code.
+- The internet-down conversion: which call provider calls it and on what event, what "full conversion" does to the
+  record, and whether the internet-supply-down row names the CSP queue and a title in the title map. Settles: the
+  call provider's set-up, the newer record service's code and the IVR service's queue data.
 - Which service serves the IVR service's device-status route, and how it decides an Outage flag and its size.
   Settles: that service's code.
 - The message wording and buttons for each gate. Settles: the message orchestrator's workflow table.
