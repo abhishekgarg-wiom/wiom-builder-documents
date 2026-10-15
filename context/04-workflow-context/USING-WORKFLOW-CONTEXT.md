@@ -46,11 +46,11 @@ the field.
 
 | Folder | Covers | Hands off to |
 |---|---|---|
-| `booking-fee-to-address/` | From the booking fee payment, through the install date (groups that pick it first) and the address, to the connection request; the booking fee refund on any cancel | the connection request → `address-to-install`; the plan-at-booking group's first plan → `recharge-to-isp-renewal` |
-| `address-to-install/` | From the connection request to the install completing (install payout triggered) or failing | a cancel's booking fee refund → `booking-fee-to-address`; the first plan → `recharge-to-isp-renewal`; the customer security deposit and the Netbox → `netbox-recovery`; problems after install → `service-task-to-resolution`; the install payout's verification and release → earnings (no folder) |
+| `booking-fee-to-address/` | From the booking fee payment, through the install date (groups that pick it first) and the address, to the connection request; the booking fee refund on any cancel | the connection request → `address-to-install`; J3's first plan, paid at booking, and the Acquisition Offer → `recharge-to-isp-renewal` |
+| `address-to-install/` | From the connection request to the install completing (Installation ISP Renewal Payout triggered) or failing | a cancel's booking fee refund → `booking-fee-to-address`; the first plan and the Installation ISP renewal proof → `recharge-to-isp-renewal`; the customer security deposit, the Netbox and a never-installed connection's end → `netbox-recovery`; problems after install → `service-task-to-resolution`; the Installation ISP Renewal Payout's verification and release → earnings (no folder) |
 | `recharge-to-isp-renewal/` | The first plan, every customer recharge, and the CSP's ISP renewal for the connection | a lapse (pickup) and a rescue → `netbox-recovery`; a connection paused for a missed ISP renewal → `service-task-to-resolution` |
-| `service-task-to-resolution/` | A customer's internet problem from intake to resolution, including escalation and a Netbox swap | a swapped-out Netbox → `netbox-recovery`; an expired plan → `recharge-to-isp-renewal` |
-| `netbox-recovery/` | Getting the Netbox back after a connection ends, the CSP's money for it, the customer security deposit refund | a recharge during a pickup (rescue) ↔ `recharge-to-isp-renewal` |
+| `service-task-to-resolution/` | A customer's internet problem from intake to resolution, including escalation and a Netbox swap (the app swap and Wiom Hub's swap) | a swapped-out Netbox, and a Wiom Hub swap's custody and carry-fee effects → `netbox-recovery`; an expired plan → `recharge-to-isp-renewal`; the quality and breach signals → Quality OS and earnings (no folder); shifting → `shifting-flow` (no folder) |
+| `netbox-recovery/` | Getting the Netbox back after a connection ends, the CSP's money for it, the customer security deposit refund | a lapse and a recharge during a pickup (rescue) ↔ `recharge-to-isp-renewal`; a deactivation or warehouse return ending open service tasks → `service-task-to-resolution`; CSP exits, carry fee, dues and the deposit at exit → exit and earnings (no folder) |
 
 `context/context-index.md` says each folder's status. A folder that did not pass its test is still the best map, but
 check a fine point against the code at the next stage before a design rests on it.
@@ -97,6 +97,10 @@ Other global files, when needed:
 | `UNKNOWN` | Code doesn't settle it | Ask, or query data. Never fill it with a default. |
 | `inferred` | The folder's author reasoned it from code | A hypothesis: check it before it carries weight |
 | `code default` | The value the service uses when no environment sets one. The folders never state what production sets: production configuration is out of scope | Treat it as the code's value, not the live one |
+
+**Main path.** Where a remote flag or an experiment picks the path, the folder describes the path the `code default`
+takes as the main path and the others as business branches (an owner ruling). A
+feature that exists in code but is off by default is a branch, not the norm: check which before a design rests on it.
 
 Unlabelled facts are what the code shows at the date read. The folder never says what is fixed: decide that from
 the files named under Q3.
