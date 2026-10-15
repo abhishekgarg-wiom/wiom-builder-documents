@@ -1,5 +1,8 @@
 # Netbox Recovery (NBREC) — Workflow Context
 
+> **STALE (2026-10-15).** This is an older derived copy. The current folder is `context/04-workflow-context/netbox-recovery/` (revised and passed its test on 2026-10-15). Don't rely on this copy; regenerate it from the folder.
+
+
 | | |
 |---|---|
 | **Status** | DRAFT, for human review. Not LOCKED. |
