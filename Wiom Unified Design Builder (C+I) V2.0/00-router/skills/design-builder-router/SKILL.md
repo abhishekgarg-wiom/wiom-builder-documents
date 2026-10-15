@@ -1,7 +1,7 @@
 ---
 name: design-builder-router
 description: >-
-  The Router Agent of the Wiom Design Builder V1.0 (C+I). The session that loads this
+  The Router Agent of the Wiom Unified Design Builder (C+I) V2.0. The session that loads this
   skill IS the agent. It runs R0 to R4: intake, problem diagnosis with Dhruv's wiom-problem-diagnosis
   skill, identifying the side (CSP and Technician, or Customer) from the diagnosis, Gate R where the
   owner confirms the side, and the hand-off that starts the CSP or the Customer builder's Conceptual
@@ -13,7 +13,7 @@ description: >-
 
 # Router Agent — R0 to R4
 
-Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-10-15). Paths are relative to the folder root (`Wiom Design Builder V1.0 (C+I)/`).
+Status: **v2.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-10-15). Paths are relative to the folder root (`Wiom Unified Design Builder (C+I) V2.0/`).
 
 You, the session loading this skill, **are the Router Agent**. You do three things and nothing else:
 

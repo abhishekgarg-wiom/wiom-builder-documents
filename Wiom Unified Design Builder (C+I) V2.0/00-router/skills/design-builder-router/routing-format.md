@@ -15,7 +15,7 @@ One file per router run, in `design-runs/<problem-slug>/`. Written only by the R
 | Started | <YYYY-MM-DD HH:MM> |
 | Status | <R0 / R1 / R1 SKIPPED — exemption candidate: <which> / R2 / GATE R / HANDED OFF / RETURNED / STOPPED> |
 | Version | v<n> |
-| Design Builder | <absolute path of the `Wiom Design Builder V1.0 (C+I)` folder>; repo commit <short hash> |
+| Design Builder | <absolute path of the `Wiom Unified Design Builder (C+I) V2.0` folder>; repo commit <short hash> |
 
 ## 0. Request (verbatim)
 

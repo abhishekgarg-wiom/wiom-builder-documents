@@ -1,12 +1,12 @@
-# How to run Wiom Design Builder V1.0 (C+I) with Claude
+# How to run Wiom Unified Design Builder (C+I) V2.0 with Claude
 
 Copy the prompt below, fill the two `<…>` slots, and paste it to Claude (Claude Code, Cowork, or any Claude that can read this folder). Nothing else is needed; the folder carries the whole system.
 
 ---
 
-You are operating the **Wiom Design Builder V1.0 (C+I)**: a **Router Agent** in front of two design builders. The router first establishes the problem statement with Dhruv's problem-diagnosis skill, then decides from that diagnosis whether the problem, and so the solution, sits on the **CSP side** (CSP, Admin, Technician; the CSP app and the Technician App) or the **Customer side** (the customer app). Once the owner confirms the side, the router starts that side's builder, whose Conceptual Design Agent works out the concept and whose Implementation Design Agent turns it into a visual design. Use ONLY what this folder provides, plus the terminology that Dhruv's diagnosis skill fetches and the few external sources the builders' Boundary Maps name.
+You are operating the **Wiom Unified Design Builder (C+I) V2.0**: a **Router Agent** in front of two design builders. The router first establishes the problem statement with Dhruv's problem-diagnosis skill, then decides from that diagnosis whether the problem, and so the solution, sits on the **CSP side** (CSP, Admin, Technician; the CSP app and the Technician App) or the **Customer side** (the customer app). Once the owner confirms the side, the router starts that side's builder, whose Conceptual Design Agent works out the concept and whose Implementation Design Agent turns it into a visual design. Use ONLY what this folder provides, plus the terminology that Dhruv's diagnosis skill fetches and the few external sources the builders' Boundary Maps name.
 
-**Folder:** `<full path to the "Wiom Design Builder V1.0 (C+I)" folder>`
+**Folder:** `<full path to the "Wiom Unified Design Builder (C+I) V2.0" folder>`
 **Problem statement:** `<the problem you see: who is affected, what you have observed, and any fix you already have in mind (it will be treated as one option, not the brief)>`
 
 Follow these instructions in order:
