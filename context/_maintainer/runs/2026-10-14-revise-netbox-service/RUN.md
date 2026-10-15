@@ -29,8 +29,8 @@ Owner, 2026-10-14: revise both folders (D1), at the 2026-10-08 snapshot (D2) —
 | 5 checker | done: 0 critical, 2 major, 15 minor | done: 1 critical, 3 major, 12 minor (`leads/checker-service-task-to-resolution.md`) |
 | 6 fixes | done (0a5d809; lint 0) | done (342b57e; all 16 leads; lint 0) |
 | 6b cross-folder | done; fixes in (b24a801, 7c0050c) | done; fixes in |
-| 7 round 1 / round 2 | r1 PASS (0/1/2); r2 PASS (0/0/4) → PASSED; fix 4 done (c0d9f9e) | r1 FAIL; r2 PASS; r3 FAIL; r4 PASS; r5 PASS (0/0/4) → PASSED; fix 7 running |
-| 8 record | pending | pending |
+| 7 round 1 / round 2 | r1 PASS (0/1/2); r2 PASS (0/0/4) → PASSED; fix 4 done (c0d9f9e) | r1 FAIL; r2 PASS; r3 FAIL; r4 PASS; r5 PASS → PASSED; fix 7 done |
+| 8 record | done | done |
 
 ## Log
 - 2026-10-14: worktree and run set up; netbox provenance paths fixed (02- → 04-workflow-context); candidates built
@@ -149,3 +149,4 @@ Launch readers in batches of 12 (agent budget); check each has a row or reason f
 - 2026-10-15: service round 4 PASS (0/0/5; round 3's critical fixed and confirmed). Fix 6 launched (5 minor + repoint two carry-fee terms to netbox). Round 5 next: a pass makes service PASSED.
 - 2026-10-15: service fix 6 done (new ISS-SERVICE-68 Medium). Round 5 launched (three new problems). Owner questions: which team answers the IVR's high-pain stages; whether the IVR's unregistered fallback on a failed lookup is intended.
 - 2026-10-15: service round 5 PASS (0/0/4) → two passing rounds in a row (4, 5) with lint 0: PASSED (within the owner's 5-round exception, RV-1). Fix 7 launched for the minor leads. Then step 8 records and the PR.
+- 2026-10-15: service fix 7 done. Both folders PASSED; records written; all five folders lint 0 (inventory required on the two revised); lint-terms 0. PR opened.
