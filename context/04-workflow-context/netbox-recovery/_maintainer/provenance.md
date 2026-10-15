@@ -7,9 +7,9 @@ does not yet justify) handing it to a solving agent. See `skills/product/workflo
 | | |
 |---|---|
 | **Run** | Workflow-context v2 **restructure** of `netbox-recovery`, launched 2026-10-01 against the v1 evidence base (`skills/product/workflow-context/_archive/PLAN-v2.md` D10). |
-| **Status** | DRAFT. Evaluation loop stopped at the round cap, **NOT PASSED** (§5). Per the owner's instruction, the folder stays under `context/02-workflow-context/netbox-recovery/` — it is **not** moved or published to V1 until the owner has reviewed it. |
+| **Status** | DRAFT · **PASSED** 2026-10-15 (revise run, two passing rounds in a row, lint 0; see "Revise, 2026-10-14/15" below). Earlier history follows. |
 | **Intent sources** | **Code only**, for both the v1 evidence base and this restructure. No OS doc, PRD YAML or other spec file was used to decide `deliberate` / `accidental` / `intent unknown` anywhere in this folder (`skills/product/workflow-context/_archive/PLAN-v2.md` D3; `catalog.md`'s scope note repeats this). A spec is cited only to label a place where it diverges from code, never as a source of intent. |
-| **Code read at** | csp-os-yaml `main@13c9695a6` · CustomerApp-KOTLIN `main@6905e1155` · CSP app (wiom-csp-app) `development@8b27cdebe` · booking-service-java `main@0aa6793b9` · customer-java `main@6799ce2fc` · customer-profile-service `main@a4643b840` · inventory-service `main@bc0b020c9` · ivr-service `main@37723bf7b` · wiom-hub `main@3b7a4ec84` · Technician-App `main@da3d45530` · partner-slot `main@c525cef31` · payments-service `main@6fdd43387` · polygon `main@68e848c08` · message-orchestrator-service `main@630c1cad1` · tickets-service-net `main@abd00372c` |
+| **Code read at** | Since 2026-10-15: the 2026-10-08 snapshot (`/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`, pins in `context/_maintainer/runs/2026-10-08-three-workflows/repos.txt`; CSP app `development@7c2a78e3f`). Earlier refs below are history. |
 
 ---
 
@@ -204,7 +204,7 @@ Cards loaded: `USING-WORKFLOW-CONTEXT,00-core,02,06(§3,4,params),issues(stage2/
 **Result: NOT PASSED.** 4 of 4 evaluation rounds failed the `RUBRIC.md` v2 pass condition. The folder is not
 yet in a state to hand to a solving agent: §6's R7 and R9 failures, carried in every round, are the two to fix
 first, followed by the round-4 critical defect. Per the owner's standing instruction, this file and the rest of
-`netbox-recovery/` stay under `context/02-workflow-context/` — not moved to V1 — until the owner has reviewed
+`netbox-recovery/` stay under `context/04-workflow-context/` — not moved to V1 — until the owner has reviewed
 the output, and the workflow-context skill itself (`TEMPLATE.md`, `RUBRIC.md`, the generator script, `SKILL.md`)
 is updated only after that review (`skills/product/workflow-context/_archive/PLAN-v2.md` §7).
 
@@ -387,7 +387,7 @@ step, and the folder's §5/§6 above still record the un-fixed 3-round numbers);
 grading against the *already-applied* round 1–3 fixes already present in this folder, so some of the 126 may
 already be stale; and it did not touch anything outside `generate-workflow-context.js`, `TEMPLATE.md`,
 `RUBRIC.md`, the new `scripts/lint-folder.sh`, `SKILL.md` and this file. Per the owner's standing instruction,
-`netbox-recovery/` stays DRAFT and under `context/02-workflow-context/` — not promoted — until reviewed.
+`netbox-recovery/` stays DRAFT and under `context/04-workflow-context/` — not promoted — until reviewed.
 
 ## Round 5: Migrate evaluation run (2026-10-02)
 
@@ -536,3 +536,36 @@ K1–K9), skill at `95d534a`, code `/Users/dmw/Claude/.workflow-context-runs/202
 Words and issue format only, plus the duration-unit facts (K5); no test round (no ruling changed a design hazard, state, transition or hand-off; MODES.md
 step 8). Status unchanged.
 Terminology: v0.7
+
+## Revise, 2026-10-14/15
+
+- **Mode:** revise (`MODES.md#revise`; owner D1, D2, 2026-10-14), run `context/_maintainer/runs/2026-10-14-revise-netbox-service/`,
+  branch `context/revise-netbox-service` (worktree). Skill at `f90b8c9` (main after PR #76).
+- **Inventory slugs:** `netbox-recovery` (and the pickup and custody screens of `netbox-warehouse-return` it touches).
+- **Code:** the 2026-10-08 snapshot (all five folders on one code base). CSP app at `development` (7c2a78e3f), as for the
+  other folders (the owner's 2026-10-08 ruling; production builds from `master`). Changes since the 2026-10-01 refs:
+  `inventory/netbox-changed-since-provenance.txt` in the run; none changed a design fact.
+- **Before the author:** the old evidence files deleted (D9); provenance paths fixed (02- → 04-workflow-context).
+- **Interface inventory:** `interfaces.py` (`--min-hits 2 --expand-modules`, presenter servers) 283 candidates, plus a
+  second pass with router and refund seeds; 15 Sonnet readers (11 first-pass, 4 follow-up); 14 files, about 190 rows,
+  closed and ended.
+- **Agents and passes:** revise author (Opus); checker (0 critical, 2 major, 15 minor); fix 1; cross-folder checker
+  (all five folders: 2 major, 21 minor) and fix 2; round 1 (problem author Sonnet, solver and grader Opus): **PASS**
+  0 critical, 1 major, 2 minor; fix 3; round 2 (N1 the round-1 failing problem re-asked): **PASS** 0 critical, 0 major,
+  4 minor; fix 4. **PASSED** (two passing rounds in a row, lint 0 with `--require-inventory`).
+- **Orchestrator spot-checks in code:** Technician report unable never opened; the failed-pickup reason value
+  (`PICKUP_FAILED` read by the app, not written by Asset Custody OS); the second refund-release route
+  (`/RouterPickup/ProcessRouterPicked` and TAS's recovery-confirmed event; registry routing UNKNOWN); the inventory
+  service's change-device call.
+- **Issues:** new ISS-NBREC-261 to 271; 27 raised to Critical (suspected); withdrawn 208 (author), 196, 147, 195 (one
+  home in service-task-to-resolution or recharge-to-isp-renewal).
+- **Questions for the owner (none blocking):** a Technician's way to hand a pickup back (recommend "send back to owner",
+  no charge); confirm 208's withdrawal by the author; the daily deduction notice off on the main path; the failed-pickup
+  reason fixed on the app and gateway side (recommended); non-integrity CSP exits keeping service; whether the routing
+  registry's subscriptions are in scope (recommend keeping them as UNKNOWN); ISS-NBREC-27 Critical while suspected;
+  stop chasing a departed CSP after exit (recommended).
+- **Tokens:** about 8M (readers about 3.6M; author, checker, three fixes and the cross-folder share about 2.6M; two rounds
+  about 1.6M).
+
+Terminology: v0.7
+

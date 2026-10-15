@@ -1834,7 +1834,7 @@ Checked in the SRC snapshot (pinned refs). CPS = customer-profile-service/src/ma
 - "Exits: paid; failed; waiting for UPI; processing; closed" → CPS/enums/SecurityDepositStatus.java:3-10
 - "A close as picked (`ROUTER_PICKED`) releases the refund" → CJ/service/impl/TicketService.java:298-344
 - "A close as retained (`RECOVERED`) releases nothing" → CJ/service/impl/TicketService.java:298 (only ROUTER_PICKED handled); TK/Controllers/v1/KaptureTicketController.cs:1336-1341
-- "No TAS task outcome and no Asset Custody OS state reaches the order" → csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:148-151 (only subscriber of the TAS recovery event); customer-java/src/main/java/com/wiom/controller/RouterPickupController.java:25-43 (no readable caller)
+- [superseded by Fix pass 3, 2026-10-15: two release doors] "No TAS task outcome and no Asset Custody OS state reaches the order" → csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:148-151; customer-java/src/main/java/com/wiom/controller/RouterPickupController.java:25-43
 - "Polygon service's config owns the pickup charge and late-fee tiers" → polygon/src/main/java/com/wiom/polygon/polygon_service/entities/SecurityDepositConfig.java:29-56
 
 ##### §2 Diagram 1 (opening the order)
@@ -1921,8 +1921,8 @@ Checked in the SRC snapshot (pinned refs). CPS = customer-profile-service/src/ma
 ##### §6 Upstream, downstream and interfaces
 - "TAS emits a customer-addressed recovery event when a pickup task completes" → csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/CandidateCommandServiceImpl.java:215; …/InboundEventProcessingServiceImpl.java:285; …/domain/event/outbound/EsNbrecDeviceRecoveryConfirmed.java:9-20
 - "in repo config only Asset Custody OS subscribes" → csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:149 (sole subscriber in any service's application.yml)
-- "picked route has no readable caller" → customer-java/src/main/java/com/wiom/controller/RouterPickupController.java:25 (no reference elsewhere in SRC)
-- "A warehouse return does not reach the order" → csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/CustodyStateServiceImpl.java:436-452 (events go to Connection Lifecycle OS and Compensation OS only)
+- [superseded by Fix pass 3, 2026-10-15: the route's request is TAS's event; routing is registry data] "picked route has no readable caller" → customer-java/src/main/java/com/wiom/controller/RouterPickupController.java:25
+- [superseded by Fix pass 3, 2026-10-15: a warehouse return with an open task makes TAS emit the customer-addressed event] "A warehouse return does not reach the order" → csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/CustodyStateServiceImpl.java:436-452
 - "CSP wallet withdrawal retries once on another rail, then reverses" → csp-os-yaml/services/csp-payment-settlement-service/…/RazorpayWebhookService.java:26-29, 85-92; csp-payment-settlement-service/src/main/resources/application.yml:238-239
 - "by-customer route already returns deposit, late fee, pickup charge and refund" → CPS/service/impl/SecurityDepositServiceImpl.java:721-748
 - "recovery-confirmed event names the connection, not the customer" → csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/CustodyStateServiceImpl.java:448-451
@@ -2255,3 +2255,237 @@ steps 1, 2, 3, 4, 6, 7, 8 levers; issues ISS-NBREC-01, -04, -06, -34, -43, -89, 
   IVR bridge flag `ivr-service/src/main/resources/application.yml:199`.
 - Unified Attention Framework task-banner switch, off by code default; unseen threshold 10:
   `csp-attention-framework-service/config.py:58-65`.
+
+## Revise 2026-10-14 (2026-10-08 snapshot; refs as in the run's author prompt)
+
+Paths are relative to `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Each claim new or changed in this
+revise, with the lines read. Interface pointer rows are in `_maintainer/interfaces/`; their **Ends as** lines map each
+row to the action below.
+
+**Code moved since the provenance refs (2026-10-01 → 2026-10-08):** diffed with `git diff` in the local clones
+(`~/Claude/csp-os-yaml`, `~/Claude/.wiom-map-repos/customer-java`, `~/Claude/CustomerApp-KOTLIN`,
+`~/Claude/wiom-csp-app-apr09`, `~/Claude/.wiom-map-repos/ivr-service`). None changes a fact in this folder:
+- Connection Lifecycle OS: an ISP-plan expiry event on a connection that is not ACTIVE (PENDING_DEACTIVATION
+  included) is now a recorded no-op, not a refusal (`csp-os-yaml/services/csp-connection-lifecycle-service/src/main/java/io/wiom/csp/connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:561-575`). recharge-to-isp-renewal's subject.
+- TAS: outbound HTTP clients now time out (`csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:10-34`);
+  a duplicate ISP renewal candidate is a no-op (`.../tas/recharge/application/impl/InboundEventProcessingServiceImpl.java:98-109`).
+- Customer backend: SQL Server tables retired; archival now marks the customer record's status `Archive` in the
+  customer store instead of suffixing the mobile (`customer-java/src/main/java/com/wiom/service/processor/CustomerArchivalProcessor.java:113-121`,
+  `customer-java/src/main/java/com/wiom/dao/dynamodb/MCustomerDao.java:155-220`); the customer-exit "already exited" check
+  reads that status (`customer-java/src/main/java/com/wiom/service/impl/CustomerExitService.java:417-428`). Plan refunds
+  (recharge-to-isp-renewal) lost their auto-approval. Timing and effects of archival in this folder are unchanged.
+- CSP app: the install full-page push bubble (address-to-install); no pickup screen changed.
+
+**01-actions.md (rebuilt from the interface inventory)**
+- Customer Manage menu gates (deposit above ₹0, status active or grace, recovery-info flag failing open, order lookup
+  deciding): `CustomerApp-KOTLIN/feature/renewal/.../ManageViewModel.kt:80-98`, `ManageScreen.kt:181-244`; cancel dialog,
+  snackbar on a failed call: `ManageScreen.kt:95-119`, `ManageViewModel.kt:137-157`; the reply body is never read:
+  `CustomerApp-KOTLIN/core/data/src/main/java/com/wiom/core/data/repository/RenewalRepository.kt:539-556`,
+  `CustomerApp-KOTLIN/core/network/src/main/java/com/wiom/core/network/CustomerApiService.kt:117-119`.
+- Return-method page amounts, ₹0 on a failed lookup: `RouterRecoveryViewModel.kt:18-68`, `RouterRecoveryScreen.kt:164-222,362-382,541-584`;
+  self-drop note: `RenewalStrings.kt:923`. Pickup summary from chat only, its late line and refund:
+  `ChatViewModel.kt:2175-2179`, `RouterPickupSummaryScreen.kt:44-87,150-203`. UPI ID page: four senders, save after
+  the check, non-dismissible success, any failure shown as invalid: `ChatViewModel.kt:2181-2185`,
+  `RouterRecoveryUpiViewModel.kt:63-136`, `RouterRecoveryUpiScreen.kt:137-166,219-235,335-348`. "Where to submit" has
+  no sender: `ChatViewModel.kt:362,2088-2097`. Chat banner: `ChatViewModel.kt:705-712`, `ChatScreen.kt:778,786`.
+- CSP app pickup group always grouped; client card's rotating line: `wiom-csp-app/feature/home/.../ui/HomeScreen.kt:557-608`,
+  `NbrecGroupCard.kt:129` (and csp-app-4's row). Pickups never archived: `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/feed/service/HomeFeedService.java:246-263`.
+- Pickup list (server order, open count, search): `wiom-csp-app/feature/home/.../ui/NbrecListScreen.kt:53-102,203`.
+- Live pickup detail: banners, shared reward and warning lines, tries-left footnote commented out, CTA bar:
+  `wiom-csp-app/feature/home/.../drilldowns/pickup/PickupDrilldownContent.kt:124,150-170,251-301,394-545`; label text:
+  `wiom-csp-app/app/src/main/assets/netbox_labels_v1.2_hi_en.json:1182-1186`.
+- Start: possession question, acknowledge-then-scan, retry to photos, attempts guard, acknowledge failure toast:
+  `wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/HomeViewModel.kt:3218-3265`;
+  overflow "resolve": `.../ui/TaskDrilldownScreen.kt:449-458,706-714`.
+- Name a member: preselection and rollback: `.../drilldowns/install/ExecutorAssignmentSheet.kt:79-102`,
+  `TaskDrilldownScreen.kt:1413-1432`, `HomeViewModel.kt:1947-2015`.
+- Scan: 7-second window, blank one-pixel frame, ₹50 fallback, refusal handling, ignored failure Result:
+  `.../drilldowns/netbox_recovery/NbrecOcrScanScreen.kt:102,140-185`, `.../viewmodel/NbrecOcrViewModel.kt:40-110`,
+  `wiom-csp-app/core/data/src/main/java/com/wiom/csp/core/data/repository/NbrecRepository.kt:140-168`; TAS route:
+  `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/api/CandidateCommandController.java:65-73`;
+  gateway empty commission for pickups: `HomeFeedService.java:573`, `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/home/service/HomeFacadeService.java:436-443`.
+- Report unable: overflow gate, sheet, toast before the call, error toast: `TaskDrilldownScreen.kt:449-450,681-684,1468-1469`,
+  `.../drilldowns/netbox_recovery/ReportUnableSheet.kt:56-122`, `HomeViewModel.kt:3272-3290`; display states that hide it
+  (team-member pickups, self pickups in progress past overdue): `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/home/service/NbrecStateSynthesizer.java:36-70`;
+  label text: `wiom-csp-app/app/src/main/assets/netbox_recovery_labels_hi_en.json:66,190,218,622`.
+- Older pickup flow: doors `wiom-csp-app/app/src/main/java/com/wiom/csp/navigation/AppNavGraph.kt:447-449,1115-1165`,
+  `HomeViewModel.kt:3181-3209`, `wiom-csp-app/feature/netbox/.../ui/DeviceDetailScreen.kt:576-611`; steps, scan
+  confirm and fallback to photos: `wiom-csp-app/feature/pickup/src/main/java/com/wiom/csp/feature/pickup/PickupFlow.kt:60-110,170-240,280-342`;
+  4-digit code made on the phone: `.../pickup/PickupState.kt:34,40`; reward ₹50 fallback: `PickupFlow.kt:336-340`;
+  TAS family `NETBOX_RETURN` has no TAS sender (grep of `csp-os-yaml/services/csp-tas-service/src/main`: no match).
+- Accept a self-drop's live door and its local morph; walk-in screen without entry: `DeviceDetailScreen.kt:800-826`,
+  `wiom-csp-app/feature/netbox/.../viewmodel/NetBoxViewModel.kt:1747-1776`, `NetBoxHomeV2Screen.kt:555-580,1409`,
+  `NetBoxHomeScreen.kt:135,453,483` (no caller of the older home, csp-app-4 row).
+- Custody scan entries, windows, messages: csp-app-1, -4, -5 rows; `wiom-csp-app/app/src/main/assets/custody_labels_hi_en.json`;
+  gateway consequence key: `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/netbox/service/CustodyLabelKeys.java:16-33`.
+- Netbox tab cards and agent strip text: `NetBoxHomeV2Screen.kt:188-189,333-354,1511-1515`; labels
+  `netbox_labels_v1.2_hi_en.json:2682,2690,3166` and the agent sheet subtitle.
+- Netbox detail per state: `DeviceDetailScreen.kt:780-981,1574-1617`; gateway allowed actions per state:
+  `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/netbox/service/ActionWindowBuilder.java:92-114`,
+  `NetboxFacadeService.java:996-1012`; history reasons: `NetboxTimelineLabels.java:9-36`; labels
+  `netbox_labels_v1.2_hi_en.json:1246-1276`.
+- Mark as lost: `DeviceDetailScreen.kt:445-470,836-883`, `NetBoxViewModel.kt:2025-2069`; condition report:
+  `ConditionReportScreen.kt:86-118`; damaged → return: `NetboxFacadeService.java:1488-1504`.
+- Cancel the return preview and too-late: `DeviceDetailScreen.kt:1802-1986`, `NetBoxViewModel.kt:1851-1866,2083-2142`.
+- Daily deduction notice: `wiom-csp-app/core/data/src/main/java/com/wiom/csp/core/data/featureflags/DeductionEducationFlag.kt:15-33,70-80`,
+  `wiom-csp-app/core/data/src/main/java/com/wiom/csp/core/data/netbox/DeductionNoticeGate.kt:91-98,121-157,184-228`.
+- Wallet: deposit history's Netbox-credit tab commented out: `wiom-csp-app/feature/wallet/.../DepositHistoryScreen.kt:61-63,78-86,100-102`.
+- Technician App: report-unable dialog never opened, bodies never drawn; surfaces; final rejection shows the start
+  CTA for delegated pickups: `Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/netbox/NetboxDrilldownScreen.kt:86-122,236-354,671-693`;
+  acknowledge and report unable ignore failures: `.../NetboxDrilldownViewModel.kt:88-135`; scan refusals close silently:
+  `.../NbrecOcrScanScreen.kt:110-121`; pay notice after photos: `Technician-App/app/src/main/java/com/wiom/technician/navigation/TechnicianNavHost.kt:705-737`.
+- Wiom Hub pickups list filters, detail, Blocked pickup polling, Asset Ledger, mark lost, return requests tab:
+  rows in `_maintainer/interfaces/wiom-hub.md` (each with its `path:line`); state filter options
+  `wiom-hub/src/containers/csp-asset/netbox-pickup-tickets/helper.ts:52-57`; polling constants
+  `RaiseBlockedPickupDialog.tsx:35-36,116-135`; refund status labels `NetBoxReturnRequests.tsx:73-87`.
+
+**Issues register:** ISS-NBREC-208 withdrawn and ISS-NBREC-261 added (Technician App lines above); ISS-NBREC-262:
+`HomeFeedService.java:571-597,690-703,734,792-820`, `wiom-csp-app/feature/home/.../ui/feed/TaskCard.kt:551-554`,
+`csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/aggregation/service/CandidateCollector.java:316-317`,
+app label `wiom-csp-app/app/src/main/assets/home_labels_hi_en.json:2198-2201`; Technician App reads the older feed:
+`Technician-App/core/network/src/main/java/com/wiom/technician/core/network/service/HomeApiService.kt:17`;
+the CSP app's fallback: `wiom-csp-app/core/data/src/main/java/com/wiom/csp/core/data/repository/CachingTaskRepository.kt:1263`.
+ISS-NBREC-263: lines in the mark-as-lost bullet above.
+
+**02-lifecycles.md:** report unable now names the CSP app alone (Technician App lines above). Every state list re-checked
+against its enum: `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/domain/model/CandidateState.java`,
+`csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/domain/model/CustodyStatus.java:3-16`; unchanged.
+
+**Exit OS timers (units):** the restriction, execution and offboarding timers bind `Duration` fields from environment
+values with no fallback, so a bare number set there reads as milliseconds; the folder states no value for them, and
+the offboarding absolute cap's empty default keeps an exit at S5 (`csp-os-yaml/services/csp-exit-service/src/main/resources/application.yml:140-147`,
+`.../exit/infrastructure/config/ExitParameters.java:20-29`, `.../exit/application/impl/ExitServiceImpl.java:560-578`,
+`.../exit/application/impl/ExitTimerSweepService.java:60-90`).
+
+## Fix pass 1 (2026-10-15) · checker leads (`runs/2026-10-14-revise-netbox-service/leads/checker-netbox-recovery.md`)
+
+Paths relative to `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Both sides read for each lead that crosses a boundary.
+
+- **Lead 1 · Path B LOST Netbox detail (01-actions "CSP app: open a Netbox's detail"; ISS-NBREC-264).** App: failed-pickup copy only on loss reason `PICKUP_FAILED`: `wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/NetBoxStateBanner.kt:55,322-371`, `.../ui/DeviceDetailScreen.kt:909-950` (LOST footer), `:1574-1617` (`lostCtaPlan`), `:1645-1657` (guidance); lost-pending branch reads only the wallet loss-recovery outcome: `DeviceDetailScreen.kt:703-745`; field mapping: `wiom-csp-app/core/network/src/main/java/com/wiom/csp/core/network/service/NetBoxApiService.kt:836-844`, `wiom-csp-app/core/data/src/main/java/com/wiom/csp/core/data/repository/RealNetBoxRepository.kt:291`. Gateway: reason passed through `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/netbox/service/NetboxFacadeService.java:935`; no Path B collection status and self-revert kept: `:715-720,892-894,996-1006`; deduction date from custody-loss dues only: `:670-680,1653`; Path B outcome card `NetboxOutcomesBuilder.java:99-111`; actions on LOST `ActionWindowBuilder.java:111`. Writer: `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/InboundEventProcessingServiceImpl.java:816`, `CustodyStateServiceImpl.java:1941`; every lost-reason writer (`:248,639,1522,1941`, inbound `:816`); grep of `csp-asset-custody-service/src` for `PICKUP_FAILED`: no match. Text: `wiom-csp-app/app/src/main/assets/netbox_labels_v1.2_hi_en.json:186,1146-1164,1246-1276`.
+- **Lead 2 · order release rollback (02 order rows, step 7; ISS-NBREC-24).** `customer-profile-service/src/main/java/com/wiom/plan_recommondation_service/service/impl/SecurityDepositServiceImpl.java:333-433` (`@Transactional`, FAILED saved at :428-431, throw at :432), `:465-513` (UPI ID added late, same transaction, rethrown); caller `controller/SecurityDepositController.java:82`; client throws on any non-2xx: `client/BaseClient.java:84-102`, `client/PaymentClient.java:27-42`; refusals `payments-service/src/main/java/com/wiom/payments/application/usecase/PayoutValidationService.java:62-79`. Refund-started workflow only after an accepted request: `SecurityDepositServiceImpl.java:398-421`.
+- **Lead 3 · report unable, Technician.** `Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/netbox/NetboxDrilldownScreen.kt:250,276-286,671-693` (flag never set; bodies never called).
+- **Lead 4 · app links.** `CustomerApp-KOTLIN/feature/chat/src/main/java/com/wiom/feature/chat/navigation/ChatNavGraph.kt:178-191,231-246`; `CustomerApp-KOTLIN/core/data/src/main/java/com/wiom/core/data/deeplink/DeepLinkManager.kt:19-39`; chat UPI button `ChatNavGraph.kt:506-508`.
+- **Lead 5 · start by reason (ISS-NBREC-266).** `wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/TaskDrilldownScreen.kt:449-458,697-714`; `wiom-csp-app/app/src/main/java/com/wiom/csp/navigation/AppNavGraph.kt:451-453`; `.../viewmodel/HomeViewModel.kt:3219-3266`; display states `csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/home/service/NbrecStateSynthesizer.java:20-72`; TAS `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/CandidateCommandServiceImpl.java:60-71,112`, `VerificationCallbackServiceImpl.java:212-225`; toast text `wiom-csp-app/app/src/main/assets/netbox_recovery_labels_hi_en.json:594-597`, `pickup_labels_v1.0_hi_en.json:558-561`.
+  Handler × state (overflow "Resolve ticket"): PENDING_PICKUP → acknowledged; IN_PROGRESS (reason acknowledged or photo-rejected) → no acknowledge, scan or photos open; VERIFICATION_PENDING (reason photos uploaded, display VERIFICATION_PENDING or VERIFIED) → acknowledge refused, toast; CANCELLED, FAILED → refused (terminal guard), toast; COMPLETED (display RESOLVED) → item hidden.
+- **Lead 6 · wallet credit.** `csp-os-yaml/services/csp-payment-settlement-service/src/main/java/io/wiom/csp/payment_settlement/application/impl/WalletServiceImpl.java:800-905` (carry-fee overflow dues only; then liability auto-adjust on the liability ledger, `LiabilityServiceImpl.java:392-425`).
+- **Lead 7 · reversal push.** `csp-os-yaml/services/csp-notification-service/src/main/java/io/wiom/csp/notification/inbound/InboundEventProcessingService.java:708-747`; `.../translate/EventTranslator.java:654-712`; kind from Payment Settlement OS: `CustodyStateServiceImpl.java:1581-1648` (LOST), `:1651-1700` (WRITTEN_OFF, always liability cleared).
+- **Lead 8 · lapse chain.** `customer-java/src/main/java/com/wiom/service/impl/InternetPlanProcessor.java:651-660` (day-24 event on monthly recharges); `.../service/processor/CustomerEventT24Processor.java:85-117`; `CustomerEventT26Processor.java:230-245`; `CustomerEventT28Processor.java:223-226`; `CustomerEventR3Processor.java:74-87`; `CustomerEventR7Processor.java:74-96`; `CustomerEventR11Processor.java:74-103`.
+- **Lead 9 · verdicts after a verifier approval.** `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/VerificationCallbackServiceImpl.java:69-128` (verifier route checks state only; manual override needs status PENDING), `:146-166` (approval cancels the verdict timer).
+- **Lead 10 · exit reallocation timeout.** `csp-os-yaml/services/csp-exit-service/src/main/java/io/wiom/csp/exit/application/impl/ExitServiceImpl.java:179-189,335-357,505-512`; `.../infrastructure/config/ExitParameters.java:23`; `src/main/resources/application.yml:143`; sweep `ExitTimerSweepService.java:62-66`, `ExitRecordRepository.java:59`; only two deactivation emits (`ExitServiceImpl.java:182,355`). An internal-task route also reaches the timeout handler (`api/InternalTaskController.java:48-56`); its caller is outside the code read.
+- **Lead 11 · plans given without payment.** `customer-java/src/main/java/com/wiom/service/impl/PayGMigrationOrchestrationService.java:125-186,261-322,488-546`; only caller `controller/PortalController.java:68-120` (bulk); grep of `customer-java/src/main` for the two single claims: no caller. Same activation publishes the bridge's event: `InternetPlanProcessor.java:100-160,174,333-345,1043-1050`; bridge binding `csp-os-yaml/services/csp-bridge-service/src/main/resources/application.yml:52-56,88-94`, `.../rabbitmq/PaymentConfirmedConsumer.java:25-60`; Customer Recharge Validator accepts ₹0 `csp-os-yaml/services/csp-crv-service/src/main/java/io/wiom/csp/customer_recharge_validator/domain/service/CustomerRechargeGuards.java:20-55`; order close `InternetPlanProcessor.java:592-597`.
+- **Lead 12 · swap rows.** `context/04-workflow-context/service-task-to-resolution/02-lifecycles.md` Netbox swap and Netbox custody rows (read-only).
+- **Lead 13 · warehouse return from any state.** `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/domain/service/NetboxCustodyStateMachine.java:121-154`.
+- **Lead 14 · earlier state on loss (ISS-NBREC-265).** `CustodyStateServiceImpl.java:247,638,1403-1411,1474-1561,1581-1612,2452-2480`; `InboundEventProcessingServiceImpl.java:814`.
+- **Lead 15 · cancel-return preview.** `CustodyStateServiceImpl.java:2413-2441`.
+- **Lead 16 · FAILED from any status.** `payments-service/src/main/java/com/wiom/payments/application/webhook/RazorpayWebhookHandler.java:200-264`; `domain/model/TransactionStatus.java:55-71`; `SecurityDepositServiceImpl.java:1430-1480`.
+- **Lead 17 · Wiom Hub customer exit.** `wiom-hub/src/api/customerExit.ts:4-5,106-191`; `customer-java/src/main/java/com/wiom/service/impl/CustomerExitService.java:131-158`.
+
+## Fix pass 2 (2026-10-15) · cross-folder leads (`runs/2026-10-14-revise-netbox-service/leads/cross-folder.md`, "Leads for netbox-recovery")
+
+Paths relative to `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Both sides read for each lead that crosses a boundary.
+
+- **Wiom Hub swap (core §3 edges "Netbox swap", "change the Netbox"; core §8 swap row; step 1 §5 "Which Netbox the pickup names"; step 3 §5; 01-actions "Wiom Hub: change the customer's Netbox"; Netbox custody DEPLOYED → CUSTOMER_RECOVERY_PENDING condition; ISS-NBREC-195).** Sender: `wiom-hub/src/containers/user-search/customer/customer-detail/CustomerInfo.tsx:416-421` (open), `:430-466` (field checks, confirm dialog), `:454-490` (confirm → call; toasts), `:940-945` (button: `PERMISSIONS.CUSTOMER_MODULE_CHANGE_DEVICE`, hidden when archived); `wiom-hub/src/api/customer.ts:434-437` (inventory swap route; customer id in the partner path slot). Receiver: `inventory-service/src/main/java/com/wiom/inventory/infra/controller/PartnerDeviceController.java:64-68` (path id unused, empty 200 body); `inventory-service/src/main/java/com/wiom/inventory/application/services/DeviceSwapService.java:38-89` (checks :41-65, in-use checks commented out :48-50,59-61; Netbox remote service call :67-75; ledger :77-78 via `domain/service/DeviceSwapDomainService.java:8-13`; audit :80-88; *device swapped* :89); remote host `inventory-service/src/main/resources/application.yml:105-106`. Only consumer of *device swapped*: `installation/I2E1-WEB/Tasks/Constants/Constants.cs:474` (queue in `installation/I2E1-WEB/Tasks/appsettings.json:90`); no consumer in `csp-os-yaml` (repository-wide search). Custody side: Asset Custody OS's swap saga is called only by Support Resolution OS (`csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/DeviceSwapSagaServiceImpl.java:346-389`); recovery start picks the Netbox by current connection (`.../application/impl/InboundEventProcessingServiceImpl.java:50-79`).
+- **ISS-NBREC-196 withdrawn for ISS-SERVICE-42 (step 1 §6).** Handler: `InboundEventProcessingServiceImpl.java:46-79` (fails any live swap at :59-60, then DEPLOYED → CUSTOMER_RECOVERY_PENDING at :68-79). Swap failure: `DeviceSwapSagaServiceImpl.java:310-332` (`failSwap`, `failActiveSwapForDevice` → `markFailed`; no remote reversal, no custody move). Counterpart entry read: `context/04-workflow-context/service-task-to-resolution/_maintainer/issues-register.md` ISS-SERVICE-42.
+- **ISS-NBREC-147 withdrawn for ISS-RECHARGE-29 (01-actions "Customer app: ask for a return", "add or change the UPI ID"; register ISS-NBREC-72 cause).** Status route: `customer-java/src/main/java/com/wiom/service/impl/CustomerServiceV2.java:1021-1025` (no plan → grace), `:1034-1040` (grace period end computed), `:1043-1046` (error → grace), `:1094-1101` (per-plan days, else 15), `:1116-1131` (attached check never compares today with the end). App gate: `CustomerApp-KOTLIN/feature/renewal/src/main/java/com/wiom/feature/renewal/viewmodel/ManageViewModel.kt:80-94`; chat link `CustomerApp-KOTLIN/feature/chat/src/main/java/com/wiom/feature/chat/navigation/ChatNavGraph.kt:186`. Owner ruling TP-Q2 puts the defect in recharge-to-isp-renewal.
+- **Customer status INTERNET_STOPPED and DISCONNECTED (02-lifecycles Customer status).** Values: `customer-java/src/main/java/com/wiom/model/WgStatus.java:7-15`. Every store write (search of `customer-java/src/main` for `UpdateWgStatus(`, `setWgStatus(`, `.wgStatus(`): DUE_ON `service/processor/CustomerEventT26Processor.java:258`; OVERDUE `CustomerEventT28Processor.java:234`; OVERDUE_INTEREST `CustomerEventR7Processor.java:96`; DISCONNECTED `CustomerEventR23Processor.java:136`; PAID on plan creation `service/impl/InternetPlanProcessor.java:785`; REMOVED `service/impl/TicketService.java:307` and `service/impl/RouterPickupCompletionService.java:56`. INTERNET_STOPPED: no writer and no computed use. The day-23 lapse event is scheduled only by the day-20 lapse event (`CustomerEventR20Processor.java:119-121`), which nothing schedules (`CUSTOMER_TIMELINE_R20` appears only in `enums/TtlEventName.java:20` and its own processor :43). DISCONNECTED values computed in `service/impl/CoreCustomerService.java:2183,2377,2391`, `PlanService.java:476` and `CustomerServiceV2.java:439` are returned, not stored. The close writes REMOVED whatever the earlier value: `TicketService.java:303-309`.
+- **Terminology "grace period days" (link to recharge-to-isp-renewal).** `customer-java/src/main/java/com/wiom/util/Constants.java:25` (15); `util/PlanConstants.java:9` (21, no reader); readers `service/impl/CustomerStateService.java:109-116`, `CustomerServiceV2.java:1094-1101`; the day-15 lapse check's fixed 15 days `service/impl/InternetPlanProcessor.java:864-875`. Home row read: `context/04-workflow-context/recharge-to-isp-renewal/RECHARGE-TO-ISP-RENEWAL-TERMINOLOGY.md` "grace period days".
+- **Terminology "deactivation started, connection deactivated" (link to recharge-to-isp-renewal).** Uses in this folder: 02-lifecycles Netbox custody, Connection and Customer access rows; core §8. Meaning here: `InboundEventProcessingServiceImpl.java:46-79` (Asset Custody OS); Connection: → DEACTIVATED rows already sourced under "v5 pass 5" and "Revise 2026-10-14".
+- **Non-recovery value on recovery start (02-lifecycles Netbox custody DEPLOYED → CUSTOMER_RECOVERY_PENDING; the row said ₹200).** `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:254` (no fallback); `.../infrastructure/config/AssetCustodyParameters.java:371`; stamped at `InboundEventProcessingServiceImpl.java:75`. Matches step 1 §3 and step 6 §4.
+
+## Fix pass 3 (2026-10-15) · round 1 grader leads (`runs/2026-10-14-revise-netbox-service/rounds/netbox-recovery/r1-grade.md`)
+
+Paths relative to `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. TASN = csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery. CJ = customer-java/src/main/java/com/wiom.
+
+### P3-L1 · two refund-release doors (step 07 §1, §2, §3, §4, §5, §6, §7; core §1, §3, §4, §7.10, §9, router; 02-lifecycles Pickup task → COMPLETED, Customer security deposit order, Legacy pickup record intro, Customer status; 01-actions Customer pickup summary, CSP scan; steps 01 §5, 03 §5 §6, 04 §5, 05 branches, 08 §5; terminology "recovery confirmed", "picked route", "resolution picked")
+- Receiver, the picked route: CJ/controller/RouterPickupController.java:25-51 (route, customer id checks, failure answers), :53-82 (request fields event_id, correlation_id, causation_id, execution_candidate_id, device_id, csp_id, customer_id, recovery_method, confirmed_at); CJ/service/impl/RouterPickupCompletionService.java:40-49 (customer and NAS ID lookups, throw), :51 (Netbox freed by the call's device id), :53 (autopay revoked), :55-59 (whole account REMOVED), :61 (plan removal on the customer's NAS ID), :66-75 (archival, 30 minutes code default), :77-81 (refund call, failure only logged). Every answer is a success status: CJ/controller/CoreController.java:97-99 (`ResponseEntity.ok`). No security filter or interceptor in customer-java/src/main/java (searched HandlerInterceptor, OncePerRequestFilter, SecurityFilterChain, addInterceptors: none).
+- Legacy door for comparison, same release: CJ/service/impl/TicketService.java:286-346 (ROUTER_PICKED only; Netbox id from the Netbox remote service's NAS details, not from the call).
+- Sender, TAS's customer-addressed recovery event: TASN/domain/event/outbound/EsNbrecDeviceRecoveryConfirmed.java:9-21 (fields incl. customerId); serialised snake_case: csp-os-yaml/services/csp-tas-service/src/main/resources/application.yml:70-71. Emitted on every move to COMPLETED: scan TASN/application/impl/CandidateCommandServiceImpl.java:187-222 (publish :215-218); Wiom Ops approval TASN/application/impl/VerificationCallbackServiceImpl.java:105-125 (calls the scan command, :124); warehouse return TASN/application/impl/InboundEventProcessingServiceImpl.java:203-227 (:225); custody scan :238-268 (:267); helper :279-291. All writers of COMPLETED: TASN/domain/service/CandidateStateMachine.java:87 (one trigger), reached only from the three methods above (search of TASN for CandidateState.COMPLETED).
+- Customer id: TASN/application/impl/CandidateCommandServiceImpl.java:211-213 and InboundEventProcessingServiceImpl.java:281-283 (`.orElse(null)`); TASN/infrastructure/adapter/HttpCustomerEnrichmentAdapter.java:48-71 (customer id from Connection Lifecycle OS's connection, failure logged), :122-125 (empty when no zone, name or address).
+- Dispatch: TASN/infrastructure/messaging/NbrecEventSender.java:61-71 (outbox); TASN/domain/event/DomainEvent.java:12 (shares install's handler); csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/infrastructure/messaging/RoutingOutboxHandler.java:26-41; .../install/infrastructure/messaging/HttpRoutingPublisher.java:37-46 (routes from the registry; none → skip), :52-64 (retry only on an exception), :83-94 (`retrieve()`: an error status throws, a success status with a failure body does not).
+- Who subscribes in code: csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:148-151; registered at start-up by csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/infrastructure/messaging/RegistryAutoRegistrar.java:30-32. customer-java has no registry registration (search of the snapshot for ProcessRouterPicked: the controller, plus a test fixture in csp-attention-framework-service/tests/test_datadog_schema_discovery.py:15-29, not code truth). A seed file under csp-os-yaml/docs is a doc, not used.
+- Handler × state table, the picked route (receiver: what it does by the account's state):
+
+| Account / order state when called | What the route does |
+|---|---|
+| customer id missing, blank, not a number, or parses to 0 | failure body, success status; nothing moves |
+| customer not found, or no NAS ID | failure body, success status; nothing moves |
+| customer found, any customer status | Netbox freed, autopay revoked, status REMOVED whatever it was, plan removal, archival scheduled, then the refund call |
+| order CREATED with a UPI ID / without | release as the legacy door: PROCESSING / ROUTER_PICKED_BUT_NO_UPI (customer-profile-service SecurityDepositServiceImpl.java:333-431) |
+| order PROCESSING, SUCCESSFUL or FAILED (a second release) | payout replayed for the same order key, nothing paid (ISS-NBREC-25) |
+| no open order (all CLOSED) | refund call fails, failure only logged; removal and archival already done |
+| any exception after a side effect | earlier side effects stay; failure body, success status |
+
+### P1-L1 · the report-unable reason is never stored (step 03 §3; 01-actions CSP owner "report unable"; terminology "report-unable reasons")
+- App sends a code, and text only for "other": wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/drilldowns/netbox_recovery/ReportUnableSheet.kt:94-100 (five codes), :270-277 (confirm); labels wiom-csp-app/app/src/main/assets/netbox_recovery_labels_hi_en.json (nbrec.report_unable.*). Analytics copy: wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/viewmodel/HomeViewModel.kt:4300-4309; bound to the push provider: wiom-csp-app/core/data/src/main/java/com/wiom/csp/core/data/analytics/AnalyticsModule.kt:17-20.
+- Gateway forwards: csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/home/controller/NbrecController.java:80-88; .../home/client/NbrecClient.java:179-181.
+- TAS: TASN/api/CandidateCommandController.java:61; TASN/api/dto/ReportUnableReasonCode.java (five values); TASN/application/impl/CandidateCommandServiceImpl.java:164-165 (fixed reason, note = text), :168 (reason code field = CSP_REPORTED_UNABLE), :172-173 (chosen code to a log line), :175-181 (event: fixed reason and note).
+
+### P2-L1 · the charge lists (01-actions CSP owner "open the Netbox tab", "open a Netbox's detail"; step 06 §5 precedent; terminology "missing-Netbox charge list, pickup charge list")
+- App: wiom-csp-app/core/network/src/main/java/com/wiom/csp/core/network/service/NetBoxApiService.kt:112,119; wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/viewmodel/NetBoxViewModel.kt:338-358 (missing list, pending tab filter), :363-384 (pending tab hidden unless the server allows pending deductions, both lists), :2496-2497; wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/CohortListScreen.kt:284-295 (row label: server's first, else by row kind).
+- Gateway: csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/netbox/controller/NetboxController.java:68-77; .../netbox/service/NetboxFacadeService.java:1653-1684 (tabs per path; the pickup list's charged tab carries the upcoming row label), :1730-1751 (two dues calls per screen), :1753-1780 (rows: Netbox id and amount only), :1782-1810 (header: date and total on the upcoming tab).
+- Payment Settlement OS: csp-os-yaml/services/csp-payment-settlement-service/src/main/java/io/wiom/csp/payment_settlement/application/impl/LiabilityServiceImpl.java:200-250 (pending filtered to the next collection date; settled rows report the collected amount); the due's loss category and detection time: .../infrastructure/persistence/RecoverableDueEntity.java:76-77, 134-136.
+- Copy (English): wiom-csp-app/app/src/main/assets/netbox_labels_v1.2_hi_en.json keys netbox.missing.tab.aboutToMark ("Deduction upcoming - {n}"), netbox.missing.tab.lost and netbox.pickup.tab.failed ("Deducted - {n}"), netbox.missing.upcoming.title ("{amt} will be deducted on {date},", line 750), netbox.pickup.upcoming.body ("Collect these from the customer now so no money is deducted", line 798), netbox.pickup.failed.body ("Find and scan them to get the deducted security deposit back", line 806), netbox.missing.row.upcoming ("{amt} upcoming"), netbox.missing.row.charged ("{amt} charged so far").
+
+
+### Orchestrator note (2026-10-15) · ISS-SERVICE-66 cited
+- Cited where this folder says a connection deactivation ends open service tasks: 02-lifecycles Connection PENDING_DEACTIVATION → DEACTIVATED "Also moves"; step 08 §6; terminology "deactivation started, connection deactivated"; core §8 (already cited). Defect home and evidence: service-task-to-resolution `_maintainer/issues-register.md` ISS-SERVICE-66.
+
+## Fix pass 4 (2026-10-15) · round 2 grader leads (`runs/2026-10-14-revise-netbox-service/rounds/netbox-recovery/r2-grade.md`)
+
+Paths below are relative to `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. TAS = `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/`; ACO = `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/`; PSO = `csp-os-yaml/services/csp-payment-settlement-service/src/main/java/io/wiom/csp/payment_settlement/`; EXO = `csp-os-yaml/services/csp-exit-service/src/main/java/io/wiom/csp/exit/`; COMP = `csp-os-yaml/services/csp-compensation-service/src/main/java/io/wiom/csp/compensation_service/`.
+
+### P1-L1 · order of records on Pickup task → COMPLETED (02-lifecycles Pickup task row, Condition and Also moves; step 03 §3 "Order of records")
+- Scan route, TAS first: TAS/application/impl/CandidateCommandServiceImpl.java:187-222 (`deviceRecoveryConfirmed`: CSP and Netbox checks, COMPLETED, emits the customer-addressed event). Wiom Hub approval calls the same command: TAS/application/impl/VerificationCallbackServiceImpl.java:105-127.
+- Receiver of TAS's event, custody after: ACO/application/impl/InboundEventProcessingServiceImpl.java:909-987 (`handleRecoveryConfirmed`: throws unless CUSTOMER_RECOVERY_PENDING; moves to IDLE; then emits its own recovery confirmation, which TAS no-ops because the task is no longer active: TAS/application/impl/InboundEventProcessingServiceImpl.java:240-255).
+- Custody scan, custody first: ACO/application/impl/CustodyStateServiceImpl.java:1334-1383 (`confirmCustomerRecoveryPending`: moves to IDLE, emits recovery confirmation); TAS/application/impl/InboundEventProcessingServiceImpl.java:240-266 (completes the active task found by Netbox alone, no CSP check), emission :279-290.
+- Warehouse return, custody first: ACO/application/impl/CustodyStateServiceImpl.java:420-452 (RETURNED written, then *Netbox returned*, then recovery confirmation when the Netbox was CUSTOMER_RECOVERY_PENDING); TAS/application/impl/InboundEventProcessingServiceImpl.java:175-227 (completes on the RETURNED custody change, by Netbox alone).
+
+### P3-L1 · collection after exit (02-lifecycles CSP exit S3 → S4, S4 → S5; step 06 §2 branch, §3 "Exit", "After exit", diagram; 01-actions CSP owner "check the wallet and dues"; ISS-NBREC-270)
+- Roster takes every CSP with a pending due: PSO/application/impl/ReconciliationServiceImpl.java:126-131. Skip only while SETTLING: :186-193. Wallet SETTLING at S4: PSO/application/impl/WalletServiceImpl.java:1402-1452; CLOSED at S5: :1456-1495; CLOSED is terminal: PSO/domain/service/WalletStateMachine.java:23-29.
+- Deposit emptied at S5: PSO/application/impl/DepositServiceImpl.java:274-302 (release of the whole ledger balance), mirrored into the wallet's deposit balance at :708-713.
+- Path A after exit: wallet then loss excess, ReconciliationServiceImpl.java:430-507. Path B: top-up event on each run where the deposit is short, deadline set once: :509-555; rolled date on failure: :584-592. Breach after the deadline, deadline cleared: :304-315. Top Up Deadline 14 days: PSO/infrastructure/config/PaymentSettlementParameters.java:99 (`int`, days).
+- Pushes: csp-os-yaml/services/csp-notification-service/src/main/resources/application.yml:139-143 (subscriptions), :236-237 (owner, Manager Plus); csp-notification-service/src/main/java/io/wiom/csp/notification/inbound/InboundEventProcessingService.java:467, :476. No other service subscribes to either event (grep of `*/src/main/resources/application.yml`).
+- Exit-settled posture at S5: EXO/application/impl/ExitServiceImpl.java:548-575 (S5 sends the tranche-1 settlement trigger); COMP/application/impl/CompensationEventProcessingServiceImpl.java:871-935 (posture SETTLED). Settled guard on connection credits :94, carry-fee charges :520, and others :207, :660, :961; none on the recovery payout :1007-1100 or the loss pricing :1134-1225. Guard throws: COMP/domain/service/CompensationGuards.java:20-24.
+- Exit-stage pushes: csp-notification-service application.yml:146-151, :241-242; translate/EventTranslator.java:496-506 (stage only).
+
+### P3-L2 · exit financial status (02-lifecycles new "Exit financial status · Exit OS", CSP exit S4 → S5 and S5 → S6 rows; step 06 §3; step 08 §3 "Exit completion"; 01-actions CSP owner "open the exit status"; core §6; ISS-NBREC-271)
+- Field and values: EXO/domain/model/ExitFinancialStatus.java (CLEAN, RESIDUAL_DUE, WRITTEN_OFF). Written once at S6: EXO/application/impl/ExitServiceImpl.java:580-600 (CLEAN when gate RESOLVED and settlement COMPLETE; forced: RESIDUAL_DUE when residualDue > 0, else WRITTEN_OFF). No setter of residualDue in EXO (grep `setResidualDue`: none). Exit Netbox gate set PENDING at S5 :559, RESOLVED only on an exit-release custody confirmation :219-255, which Asset Custody OS never sends (Exit Netbox gate sources above).
+- Sender: PSO/application/impl/InboundEventProcessingServiceImpl.java:354-363 (residual = liability balance), PSO/application/impl/LiabilityServiceImpl.java:55-65 (latest liability ledger balance), PSO/domain/model/LiabilityLedgerEntryType.java (liability entry kinds); WalletServiceImpl.java:1456-1495 (CLEAN or RESIDUAL_DUE, sent on exit completed).
+- Receiver drops it: EXO/application/impl/ExitServiceImpl.java:729-743 (sets settlement COMPLETE only); EXO/domain/event/inbound/ExitCompletedEvent.java (fields carried).
+- Readers: EXO/api/ExitController.java:83-94 (app status, any exit not at S0) and EXO/api/status/ExitStatusViewMapper.java:18-24 (final status at S6); csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/exit/status/ExitStatusRenderer.java:35-38, 70-79 (Hindi lines); CSP app wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/ExitStatusScreen.kt:99-105; entries wiom-csp-app/app/src/main/java/com/wiom/csp/navigation/AppNavGraph.kt:811-890, wiom-csp-app/core/common/src/main/java/com/wiom/csp/core/common/navigation/DeepLinkRouter.kt:405-414, flag wiom-csp-app/core/data/src/main/java/com/wiom/csp/core/data/featureflags/ExitFeatureFlag.kt (default false). Re-entry liability check reads residualDue: EXO/application/impl/ExitServiceImpl.java:451-459; route EXO/api/ExitController.java:153-159.
+
+### P3-L3 · half-built exit path for Netboxes in recovery (step 08 §3; 02-lifecycles Pickup task new CANCELLED row; step 02 §3; terminology "exit escalation, exit during recovery"; ISS-NBREC-37)
+- Per-Netbox exit retrieval: ACO/application/impl/InboundEventProcessingServiceImpl.java:270-322 (transition throws for CUSTOMER_RECOVERY_PENDING; would cancel the loss timer :303-308); subscription csp-asset-custody-service/src/main/resources/application.yml:135-137; no sender: grep `EXIT_TRIGGERED_RETRIEVAL` under csp-os-yaml outside csp-asset-custody-service finds only `yaml-prd/` spec files.
+- State rules: ACO/domain/service/NetboxCustodyStateMachine.java:65-69 (CUSTOMER_RECOVERY_PENDING → IDLE, LOST, DEPLOYED only). S5 fan-out uses `isValidTransition` and skips: InboundEventProcessingServiceImpl.java:326-370.
+- TAS side: TAS/application/impl/InboundEventProcessingServiceImpl.java:176-196, :332-354 (exit escalation cancel); TAS/domain/event/inbound/CustodyStateChanged.java:24-35 (reads `retrieval_reason`), :44-46 (predicate); TAS/domain/service/CandidateStateMachine.java:88.
+- Custody's event has no retrieval-reason field: ACO/domain/event/outbound/CustodyStateChanged.java (fields: condition, transitionTrigger, lostReason and RETURNED fields only); both exit moves send their trigger name as the transition trigger: InboundEventProcessingServiceImpl.java:316-321, :352-357. No `EXIT_DURING_RECOVERY` in csp-asset-custody-service/src/main.
+- Not taken from the lead: the custody record's "CSP never had custody" field is set by an internal-team recovery confirmation (InboundEventProcessingServiceImpl.java:946-950, in `handleRecoveryConfirmed` :911), not by any exit path.
+
+### Handler × state: Pickup task completion by route
+| Route | Who moves first | TAS's check | Task states TAS completes from |
+|---|---|---|---|
+| Scan (CSP app, Technician App) | TAS | CSP and Netbox match | PENDING_PICKUP, IN_PROGRESS, VERIFICATION_PENDING (`enforceNotTerminal`) |
+| Wiom Hub approve photos | TAS | Photo check: PENDING; then as scan | VERIFICATION_PENDING (photo check pending) |
+| Custody scan | Asset Custody OS | Active task for the Netbox; no CSP check | any active state |
+| Warehouse return | Asset Custody OS | Active task for the Netbox; no CSP check | any active state |
+
+## Fix pass 5 (2026-10-15) · leads from service-task-to-resolution's fix 5 (`runs/2026-10-14-revise-netbox-service/prompts/fix5-netbox-recovery-narrow.md`)
+
+`ACO` = `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody`; `INV` = `inventory-service/src/main/java/com/wiom/inventory`.
+
+### L1 · Wiom Hub swap and carry fee (02-lifecycles Carry fee intro, PENDING_CADENCE → CARRY_FEE_ACTIVE, CARRY_FEE_ACTIVE → HARD_CAP_REACHED; step 08 §3 "Carry fee", §6; core §7 item 4; ISS-SERVICE-65 (Critical, service-task-to-resolution))
+- Sender: `wiom-hub/src/api/customer.ts:437` posts to the inventory system's swap route, `INV/infra/controller/PartnerDeviceController.java:64-67`. `INV/application/services/DeviceSwapService.java:38-90`: status checks on both Netboxes commented out (:48-50, :59-61); it changes only the inventory system's own device rows (:77-78), writes an audit row (:80-88) and publishes *device swapped* (:89).
+- Receiver side: no file under `csp-os-yaml/services` names `device-swapped`, `DEVICE_SWAPPED` or `device.swapped`; the bridge service binds only dispatched, approved, quality rollup, returned and recharge keys (`csp-os-yaml/services/csp-bridge-service/src/main/resources/application.yml:59-93`). So Asset Custody OS still holds the new Netbox IDLE or CUSTODIED.
+- Carry-fee run picks by custody state alone: `ACO/application/impl/CarryFeeAccrualServiceImpl.java:79-81` (IDLE, plus CUSTODIED only with the custodied switch), query `ACO/infrastructure/persistence/NetboxCustodyRepository.java:118-129` (status, ever-deployed for IDLE, last charge date); eligibility `ACO/domain/service/CarryFeeEligibility.java:17-27` (status, ever deployed, threshold, below cap). Nothing reads a location.
+- Cap recall: `CarryFeeAccrualServiceImpl.java:129-131, 200-205` → `ACO/application/impl/CustodyStateServiceImpl.java:1985-2025` (IDLE or CUSTODIED → RETRIEVAL_PENDING, system return, never cancellable).
+- Handler × state for "the run never checks where the Netbox is": every custody state the run reads (IDLE ever deployed; CUSTODIED with the switch on) is selected on status alone; no other state is selected.
+
+### L2 · CARRY_FEE_ACTIVE charges daily (02-lifecycles Carry fee states PENDING_CADENCE, CARRY_FEE_ACTIVE, rows WITHIN_THRESHOLD, EXEMPT → PENDING_CADENCE and PENDING_CADENCE → CARRY_FEE_ACTIVE; step 08 §3 "Carry fee", §4; terminology "charge dates", "missed-run catch-up window")
+- Charge date opens the gate on the first run on or after it, and the first unit charges the same run: `CarryFeeAccrualServiceImpl.java:313-337`. Charge date set on or after today (`:420-424`), strictly after for a displaced Netbox (`:388-401`), and on the age limit (`:298-310`, `:359-362`).
+- Once CARRY_FEE_ACTIVE, every run charges: `:216-249` (gate open for CARRY_FEE_ACTIVE; units = days since last charge, capped by the catch-up window, never past the cap; older days written off). The query re-reads a Netbox each day its last charge date is before today (`NetboxCustodyRepository.java:120`).
+- Values: `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:178` (charge dates `1,16`), `:179` (catch-up window 3), `:200` (custodied switch false), `:186` (age limit, no fallback).
+- HARD_CAP_REACHED stored only on the paused path: the cap recall closes carry fee in the same pass (`CustodyStateServiceImpl.java:2024` → `ACO/application/impl/CarryFeeLifecycleServiceImpl.java:140-163`, value cleared), after `markCapReached` (`:201-205`); the paused path keeps it (`CarryFeeLifecycleServiceImpl.java:270-293`; `CustodyStateServiceImpl.java:2068-2093` changes only the starter). The earlier "a cap recall leaves it at HARD_CAP_REACHED" was wrong and is fixed in the Carry fee "Stays in step by" line and states table.
+
+### L3 · free allowance and custodied switch (terminology §1 "free allowance", "custodied carry-fee switch"; 02-lifecycles (new) → WITHIN_THRESHOLD; terminology "carry-fee spell")
+- Free allowance: `ACO/application/impl/FreeAllowanceServiceImpl.java:34-38, 133-164` (per-CSP number, monthly job or first use); decision `CarryFeeAccrualServiceImpl.java:356-412`; one pool across IDLE and CUSTODIED `NetboxCustodyRepository.java:131-141`.
+- Switch: `ACO/infrastructure/config/AssetCustodyParameters.java:72-78`; candidate set `CarryFeeAccrualServiceImpl.java:79-81`; open rule `CarryFeeLifecycleServiceImpl.java:35-42` (IDLE needs ever deployed; CUSTODIED doesn't).

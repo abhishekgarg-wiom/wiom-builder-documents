@@ -98,9 +98,16 @@ Business branches:
   days before the latest end of any plan row (queued plans count), then due, overdue, overdue with interest from about
   day 6, disconnected from about day 22.
 - **Status stored:** written only by the due chain; never set back to paid.
-- **Grace period:** 15 days from the plan end, the value set today (code default); the day-15 lapse check ends it by
-  starting netbox recovery. The grace period is a configurable parameter that may differ by zone, and the customer
-  backend holds two defaults (the netbox-recovery folder's issue on the configurable grace period).
+- **Grace period:** the owner treats it as a configurable parameter that may differ by zone, 15 days as set today
+  (ruling TP-N3). The code has no zone input. Two values decide two different things:
+  - **When the pickup starts:** each recharge arms the day-15 lapse check at the plan-end date plus 15 days, a number
+    written in the code. The day-11 lapse event re-arms it at its own firing time plus 4 days, also written in the
+    code. Neither reads the plan or any zone, so no setting moves the pickup start; only a customer backend release
+    does.
+  - **What the customer backend computes as the grace period end:** plan end plus the plan's grace period days, else
+    15 (`code default`). Only the server status (which never uses it, ISS-RECHARGE-29 (High)) and the computed
+    customer state read it. A plan set to anything but 15 gives a computed end that differs from the pickup start
+    (ISS-NBREC-110 (Medium)). The code also declares a second default of 21 and reads it nowhere (ISS-NBREC-260 (Medium)).
 - **Access cut-off delay on the CSP platform:** meant as a day; its `code default` is 86400 with no unit, which the
   code reads as 86,400 milliseconds, so 86 seconds after the customer entitlement end; checked once, when the expiry
   arrives.
@@ -113,7 +120,8 @@ Business branches:
 | Setting or rule | Value and source | Who can change it | Effect |
 |---|---|---|---|
 | Message days | database setting; defaults 2 and 1 before, 1, 2, 5, 8 after | Wiom Product team (UNKNOWN) | Reminder cadence |
-| Day-15 lapse check | 15 days, code default; configurable by zone (the netbox-recovery folder's issue on the configurable grace period) | Engineering | When a pickup starts |
+| Day-15 lapse check offset | Plan-end date plus 15 days; the day-11 lapse event re-arms it at plus 4 days. The code holds both numbers itself; no plan or zone input (ISS-NBREC-260 (Medium)) | Engineering, by customer backend release | When a pickup starts |
+| Grace period days | Per plan, else 15 (`code default`); no zone input | Plan data; Engineering for the fallback | The grace period end the customer backend computes; not when the pickup starts (ISS-NBREC-110 (Medium)) |
 | Access cut-off delay | 86400 with no unit, read as 86,400 milliseconds: 86 seconds (`code default`) | Engineering, by config | When the CSP platform blocks a lapsed customer |
 | Expiry poll caller | none in the repos read; the CSP gateway exposes the trigger with no token | Engineering | Whether the CSP platform learns of lapses |
 | Due chain | plans of 28 days or more only; code | Engineering | Stored status for PayG plans never moves |
@@ -134,8 +142,8 @@ Business branches:
 
 - ISS-RECHARGE-33 · the timeline executor's route checks no caller, so a lapse check can be fired early · must not add
   money or pickups to timeline events without a caller check.
-- ISS-RECHARGE-39 · Connection Lifecycle OS stores every lapse as the customer's own request, and the rescue and
-  staff-cancel gates trust that reason (netbox-recovery's ISS-NBREC-81) · must not widen rescue or cancel rules on it.
+- ISS-NBREC-81 (netbox-recovery) · Connection Lifecycle OS stores every lapse as the customer's own request, and the
+  rescue and staff-cancel gates trust that reason · must not widen rescue or cancel rules on it.
 - ISS-RECHARGE-09 · the expiry poll route needs no token · must not rely on its cadence or its caller.
 
 ## 7. Unknowns

@@ -595,7 +595,7 @@ The same lifecycle as in `netbox-recovery`; this workflow moves a Netbox to DEPL
 | RETRIEVAL_PENDING | Going back to the warehouse; a bind is ignored | No | reached in other workflows |
 | RECOVERY_HOLD | A lost Netbox found late; an install is refused | No | reached in other workflows |
 | RETURNED | Back in the warehouse | Yes | reached in other workflows |
-| DAMAGED | Classed damaged | Yes | reached in other workflows |
+| DAMAGED | Classed damaged. Only a warehouse return moves it on, to RETURNED (netbox-recovery) | No | reached in other workflows |
 | LOST | Declared lost; an install reverses the loss charge | No | 5, 6 |
 | WRITTEN_OFF | Written off | No | 5, 6 |
 | WIOM_INVENTORY | Parked with Wiom between custody spells | No | reached in other workflows |
@@ -613,7 +613,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| CUSTODIED, IDLE, CUSTOMER_RECOVERY_PENDING, LOST, WRITTEN_OFF → DEPLOYED | TAS's *installation signal* at the task completion handshake (Install task: AWAITING_CUSTOMER_OTP → RATING_PENDING) | Asset Custody OS | A Netbox identifier is on the install task; the installing CSP is the Netbox's custodian; not PENDING_CSP_RECEIPT or RECOVERY_HOLD | Records the customer and connection; from LOST, a loss-charge reversal request and the CSP's exposure count rises; from CUSTOMER_RECOVERY_PENDING, the pickup was already cancelled at the bind | 6 |
+| CUSTODIED, IDLE, CUSTOMER_RECOVERY_PENDING, LOST, WRITTEN_OFF → DEPLOYED | TAS's *installation signal* at the task completion handshake (Install task: AWAITING_CUSTOMER_OTP → RATING_PENDING) | Asset Custody OS | A Netbox identifier is on the install task; the installing CSP is the Netbox's custodian; not PENDING_CSP_RECEIPT or RECOVERY_HOLD | Records the customer and connection; from LOST or WRITTEN_OFF, the CSP's Outstanding Netbox Count rises by one; from LOST only, a loss-charge reversal request (none for WRITTEN_OFF); from CUSTOMER_RECOVERY_PENDING, the pickup was already cancelled at the bind | 6 |
 | DEPLOYED → DEPLOYED | The same signal for a Netbox already deployed elsewhere | Asset Custody OS | Allowed for the same custodian CSP; the old connection is not ended (ISS-INSTALL-07) | Overwrites the customer and the connection field, but the bind refused DEPLOYED, so the current-connection link stays on the first connection. A deactivation start on the first connection still sends the Netbox into recovery; one on the second finds no Netbox and starts no pickup (`netbox-recovery`) | 6 |
 
 The bind itself (the connection-info step) moves no custody state: Asset Custody OS links the connection when the

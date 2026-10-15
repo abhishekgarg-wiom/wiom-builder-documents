@@ -23,10 +23,10 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
 
 ## Folders
 
-- [ ] `service-task-to-resolution`: apply the three small gaps the control found
+- [x] `service-task-to-resolution`: apply the three small gaps the control found (done in the 2026-10-15 revise)
       (`runs/2026-10-09-skill-evolution/interfaces/control-service/COMPARISON.md`: the one-tap gate check and swap
       request; the Resolve failure message after the task left the Technician; swap Help only logs analytics).
-- [ ] `service-task-to-resolution`: on restore tasks whose subtype is "recharge expired", the CSP gateway sends a
+- [x] `service-task-to-resolution` (done in the 2026-10-15 revise, ISS-SERVICE-57): on restore tasks whose subtype is "recharge expired", the CSP gateway sends a
       notice and the CSP app shows "Customer's recharge has expired — visit anyway"; the Technician's app shows none.
       The folder doesn't carry this rule (found by recharge round 2, `runs/2026-10-09-skill-evolution/rounds/recharge-to-isp-renewal/r2-grade.md`
       P1-L1; it would be a major lead in this folder).
@@ -36,7 +36,7 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
       `lint-terms.py` 30 TERMSPLIT (one identifier, two names: the owner picks names). Also: the booking pair's shared
       rows become links (one home), `Terminology: v0.7` in each provenance, and the duration-unit facts
       (`duration-bindings.py`: the access cut-off delay and the Overdue Time Buffer) into the folders.
-- [ ] **Revise** `netbox-recovery` and `service-task-to-resolution` at the 2026-10-08 snapshot (owner D1, D2,
+- [x] **Revise** `netbox-recovery` and `service-task-to-resolution` (both PASSED 2026-10-15; run `runs/2026-10-14-revise-netbox-service/`; 26 owner questions, none blocking, in its `owner-questions.md`) at the 2026-10-08 snapshot (owner D1, D2,
       2026-10-14; `MODES.md#revise`): interface inventory, checker, cross-folder check, two test rounds. Delete
       netbox's old evidence files first (D9). Netbox read the CSP app at `development`.
 

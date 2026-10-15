@@ -116,8 +116,8 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Risk to a solution:** Must not rely on the payments service to stop a second payout; check the customer's earlier payouts first, and stop the close from clearing a paid order.
 
 ### ISS-NBREC-72 · One chat entry silently waives the pickup charge · Critical · confirmed · step 07-customer-refund
-- **Symptom:** One chat link waives the pickup charge; a CSP still collects.
-- **Cause:** On this link only, the customer app sets self-drop from customer status, nearly always active or grace period (ISS-NBREC-147); the customer profile service zeroes the charge. Link sender: UNKNOWN.
+- **Symptom:** One app link waives the pickup charge; a CSP still collects.
+- **Cause:** The customer app's "add UPI ID" deep link (a link opened in the app, handled once the chat screen loads) opens the UPI ID page when the deposit is above ₹0, a pickup record exists and no UPI ID is on file. On this door only, the app sets self-drop from customer status: on while the status reads active or grace period status, nearly always the case, since the grace period status never ends (ISS-RECHARGE-29 (High), recharge-to-isp-renewal); the customer profile service zeroes the charge (`CustomerApp-KOTLIN/feature/chat/src/main/java/com/wiom/feature/chat/navigation/ChatNavGraph.kt:184-191,237-246`). Link sender: UNKNOWN.
 - **Effect:** Wiom refunds a charge for a real visit.
 - **Risk to a solution:** Must not derive self-drop from status, or read the order's flag as the customer's choice.
 
@@ -130,7 +130,7 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 ### ISS-NBREC-81 · System pickups recorded as customer requests · Critical · confirmed · step 01-pickup-raised
 - **Symptom:** Connection Lifecycle OS stores every customer-backend start, the day-15 lapse check included, as a customer request.
 - **Cause:** The customer backend always sends `USER_DEACTIVATION_REQUEST`; Connection Lifecycle OS hard-codes that reason in both handlers anyway.
-- **Effect:** Nonpayment reads as a customer leaving: every such start passes the rescue and cancel gates, untimed, and churn data misreads it. recharge-to-isp-renewal records the same defect as ISS-RECHARGE-39 (Critical); both folders rate it a corrupted record the gates trust.
+- **Effect:** Nonpayment reads as a customer leaving: every such start passes the rescue and cancel gates, untimed, and churn data misreads it. A corrupted record the gates trust. This entry is the defect's one home: recharge-to-isp-renewal withdrew its twin, ISS-RECHARGE-39, in its favour (cross-folder fix, 2026-10-15) and cites ISS-NBREC-81.
 - **Risk to a solution:** Must not rely on the stored reason or initiator, or widen the gates on it. A fix needs both services, not the customer backend alone.
 
 ### ISS-NBREC-136 · Wiom Hub's pickup screen is open to broad staff · Critical · confirmed · step 04-photo-review
@@ -163,7 +163,8 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Effect:** The holder's carry fee pauses; a deployed Netbox gets no pickup and can turn lost. **Nothing tells** the holder.
 - **Risk to a solution:** Must not reuse the state read as an ownership check, or open these actions without a holder check.
 
-### ISS-NBREC-196 · Mid-swap deactivation names the removed Netbox · Critical · confirmed · step 01-pickup-raised
+### ISS-NBREC-196 · Mid-swap deactivation names the removed Netbox · Critical · step 01-pickup-raised · withdrawn (author 2026-10-15: same defect as ISS-SERVICE-42 (Critical), which keeps the one home in service-task-to-resolution, where its cause, the swap's failure handling, lives; step 1 §6 cites that id)
+- **Withdrawn:** one defect, two registers (cross-folder lead, 2026-10-14 run). Re-read on both sides: the deactivation-start handler fails any live swap on the Netbox it finds by current connection, then moves that Netbox to recovery (`csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/InboundEventProcessingServiceImpl.java:46-79`); the swap failure only marks the swap FAILED, with no remote reversal and no custody move (`.../application/impl/DeviceSwapSagaServiceImpl.java:310-332`). The body below is kept as it stood.
 - **Symptom:** The pickup names the old Netbox, which the CSP already holds, while the new one serves the home.
 - **Cause:** Asset Custody OS has the remote router service move the connection to the new Netbox, then waits up to a set cap (a deploy setting with no code default) to move custody. A deactivation start fails the swap first: Asset Custody OS only marks it FAILED and emits the failure, with no remote reversal and no custody move. The same handler then sends the old Netbox, still DEPLOYED on the connection in custody, into recovery.
 - **Effect:** Both Netboxes' custody records are wrong: the new one reads CUSTODIED or IDLE in the CSP's stock. The pickup, the ₹200 loss charge, the Security Deposit deduction and the carry fee act on the wrong Netbox; **nobody** asks for the one at the home. Scanning the old one pays (`inferred`). Same defect as service-task-to-resolution's ISS-SERVICE-42 (Critical), seen from the swap side.
@@ -198,6 +199,18 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Cause:** The customer backend closes the customer security deposit order by customer account after every plan activation, but sends the legacy tickets service only the recharged connection's NAS ID, and the legacy tickets service closes pickup records for that NAS ID alone. The release on a close as picked then acts on the whole account.
 - **Effect:** A live customer's account is corrupted (removed, de-mandated, archived) and the refund release finds no open order and fails silently. Reach: whether a second connection lands on the same customer account, which code does not settle (needs data).
 - **Risk to a solution:** Must not key the order, the legacy record and the release side effects to different things; key all three to the same Netbox and connection.
+
+### ISS-NBREC-27 · A second refund release runs on TAS's completion event, with no check of who or what confirmed · Critical · suspected · step 07-customer-refund
+- **Symptom:** The customer backend has two refund-release doors, not one. Besides the legacy close as picked, its picked route takes the exact payload of TAS's customer-addressed recovery event and runs the same release: Netbox freed in the Netbox remote service, autopay revoked, the whole account marked removed, archival scheduled 30 minutes later (code default), then the refund call. TAS emits that event, with the customer id, on every move to Pickup task: COMPLETED: a CSP or Technician scan, a Wiom Ops photo approval, a custody scan and a warehouse return.
+- **Cause:** TAS sends each event to every route the routing registry lists for it. Asset Custody OS registers its subscription from its own config at start-up; the customer backend registers nothing in the code read, so whether the registry lists its picked route is registry data, not code (UNKNOWN). The route checks no caller (ISS-NBREC-250), and TAS emits the event as soon as the confirmation commits, with a blank-image proof and before Asset Custody OS accepts or refuses the recovery (ISS-NBREC-18, ISS-NBREC-38, ISS-NBREC-41).
+- **Effect:** If the registry routes it: a confirmation on the caller's word, from any CSP that knows the task id, pays the customer's refund and removes and archives the whole account, even when custody refuses the recovery; and where both doors fire for one return, the second release replays the stored payout and pays nothing (ISS-NBREC-25). If it does not: a recovery the CSP platform records never releases the refund, the account stays active, and only a legacy close as picked refunds. Critical because, routed, it pays money and corrupts an account on an unchecked word; suspected because the routing is unread.
+- **Risk to a solution:** Must not add a second customer-side trigger beside this one, or rely on it, before the registry's list of routes for the event is read. Must not route the event to this door without a customer-bound caller check, a check that custody accepted the recovery, and side effects scoped to the returned Netbox's connection (ISS-NBREC-257).
+
+### ISS-NBREC-267 · The picked route answers every failure as delivered, so TAS never retries · High · confirmed · step 07-customer-refund
+- **Symptom:** A TAS recovery event that reaches the customer backend's picked route but cannot be processed is dropped with no retry and no alert.
+- **Cause:** The route answers a missing or unparseable customer id, a customer not found, a missing NAS ID and any other error with a success status and a failure message in the body. TAS's dispatcher retries only on an error status, so it counts the call delivered. TAS fills the customer id best-effort from the pickup task's last connection: it is empty when Connection Lifecycle OS's lookup fails, or when neither lookup returns anything.
+- **Effect:** Where the route is wired (ISS-NBREC-27), a recovery with an empty or bad customer id, or a failure part-way through the release, leaves the refund unreleased, untold. A failure after the Netbox is freed or the account removed leaves those done and the refund not called.
+- **Risk to a solution:** Must not read "dispatched" as "released". A trigger built on this door needs a failure status the dispatcher sees, and a customer id that cannot be empty.
 
 ## High
 
@@ -265,8 +278,8 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Risk to a solution:** Fee or deposit changes must keep refunds under the cap, or add a split.
 
 ### ISS-NBREC-24 · Failed refund leaves no record; new UPI ID dropped · High · confirmed · step 07-customer-refund
-- **Symptom:** A failed payout leaves no failure on the order; on the path that adds one the new UPI ID is lost too.
-- **Cause:** The customer profile service writes failed, then throws, rolling back both writes. The customer backend only logs.
+- **Symptom:** A refused or failed payout request leaves no failure on the order: it stays CREATED, or ROUTER_PICKED_BUT_NO_UPI, and on the path that adds a UPI ID the new UPI ID is lost too.
+- **Cause:** The release is one transaction. On any error from the payout request (the payments service refuses a refund above ₹500 or of ₹0 or less, or cannot be reached) the customer profile service writes FAILED, then throws, rolling back the FAILED write, the PROCESSING write and a UPI ID added in the same call (`customer-profile-service/src/main/java/com/wiom/plan_recommondation_service/service/impl/SecurityDepositServiceImpl.java:333-433,465-513`; `payments-service/src/main/java/com/wiom/payments/application/usecase/PayoutValidationService.java:62-79`). FAILED is reached only by a later payout result. The customer backend only logs.
 - **Effect:** Nobody sees or retries it; the refund message already went out.
 - **Risk to a solution:** Record failures outside the rolled-back transaction. A retry needs a new payout reference (ISS-NBREC-25).
 
@@ -281,12 +294,6 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Cause:** On recharge, the customer profile service closes any open customer security deposit order, waiting for a UPI ID included. The customer backend swallows errors.
 - **Effect:** A refund already owed is lost; no path reopens it. See ISS-NBREC-180.
 - **Risk to a solution:** Must not read a closed order as "not owed". Protect orders past Netbox collection.
-
-### ISS-NBREC-27 · Completion route may have no caller · High · suspected · step 07-customer-refund
-- **Symptom:** A CSP-platform-only recovery may never trigger the refund, removal or archival.
-- **Cause:** No readable code calls the customer backend's completion route. TAS emits *recovery confirmed* with the customer id; only Asset Custody OS subscribes.
-- **Effect:** No refund, and the customer stays active, unless the legacy record closes as picked.
-- **Risk to a solution:** Treat the legacy close as picked as the only confirmed trigger. A new reader of the event needs dedupe and a post-custody emission (ISS-NBREC-38).
 
 ### ISS-NBREC-28 · Failed lookup at pickup-closing skips the refund · High · confirmed · step 07-customer-refund
 - **Symptom:** A customer whose legacy record closed as picked can stay unrefunded, active and unarchived.
@@ -327,9 +334,9 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 
 ### ISS-NBREC-37 · Exit retrieval skips Netboxes mid-recovery · High · confirmed · step 01-pickup-raised
 - **Symptom:** A Netbox awaiting recovery stays with an exiting CSP.
-- **Cause:** At the exit's offboarding stage, Asset Custody OS cannot move awaiting recovery to awaiting hand-back, so it skips it. Its single-Netbox exit retrieval would throw on it, but nothing sends that event, so the path is dead.
-- **Effect:** The loss clock runs on; the Netbox can go lost after exit.
-- **Risk to a solution:** Must not assume an exit retrieves every Netbox a CSP holds.
+- **Cause:** At the exit's offboarding stage, Asset Custody OS cannot move awaiting recovery to awaiting hand-back, so it skips it. A half-built path for exactly these Netboxes exists and none of it runs: (1) Asset Custody OS's single-Netbox exit retrieval, which would cancel the loss timer of a Netbox awaiting recovery, has no sender in any readable service, and its state rules have no move from awaiting recovery to awaiting hand-back, so it would throw on such a Netbox; (2) TAS cancels an open pickup task with reason exit escalation when a custody change to awaiting hand-back carries the retrieval reason exit during recovery, but Asset Custody OS's custody change event has no retrieval-reason field and no Asset Custody OS code writes that reason (both exit moves name their trigger, exit stage changed or exit-triggered retrieval, as the transition trigger). Read both sides 2026-10-15 (round 2 grade lead P3-L3).
+- **Effect:** The loss clock runs on; the Netbox can go lost after exit, priced as Path B on the exited CSP; the pickup task stays open with the exiting CSP.
+- **Risk to a solution:** Must not assume an exit retrieves every Netbox a CSP holds. A transfer at exit is partly built: the custody move, the timer cancel and TAS's exit cancel exist and need a state edge, a sender and a reason the event can carry, not a new design.
 
 ### ISS-NBREC-38 · TAS marks a pickup complete before custody agrees · High · confirmed · step 04-photo-review
 - **Symptom:** A task reads completed in TAS while Asset Custody OS holds the Netbox unrecovered, unpaid.
@@ -502,17 +509,15 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Effect:** Tranche 2 refunds the Security Deposit before any hand-back, so later losses find no deposit (`inferred`).
 - **Risk to a solution:** Must not assume this gate holds an exit open. A fix needs the type sent and awaiting-recovery Netboxes covered.
 
-### ISS-NBREC-195 · Wiom Hub swap never reaches custody · High · confirmed · step 01-pickup-raised
+### ISS-NBREC-195 · Wiom Hub swap never reaches custody · High · withdrawn · step 01-pickup-raised · withdrawn (orchestrator 2026-10-15: same defect as ISS-SERVICE-65 (Critical) in service-task-to-resolution, the swap's home, which also finds the route open to any caller)
 - **Symptom:** After a Wiom Hub swap, custody keeps the old Netbox; a later pickup names it.
-- **Cause:** The inventory service never calls Asset Custody OS, whose swap saga serves only Support Resolution. Its in-use checks are commented out.
-- **Effect:** The home's Netbox reads as free stock, maybe with carry fee; the old one's scan completes the pickup (`inferred`).
+- **Cause:** Wiom Hub's customer detail offers a change-device action (permission-gated, hidden for archived customers) that posts to the inventory service's swap route. The inventory service has the remote router service change the Netbox, updates its own ledger, writes a swap audit row and publishes *device swapped*, whose only consumer is the legacy installation tasks service. Nothing calls Asset Custody OS, whose swap saga serves only Support Resolution OS, so custody keeps the old Netbox DEPLOYED on the connection and the new one in the CSP's stock. The inventory service's in-use checks are commented out. Both sides read 2026-10-15: `wiom-hub/src/containers/user-search/customer/customer-detail/CustomerInfo.tsx:416-421,454-490,940-945`; `wiom-hub/src/api/customer.ts:434-437`; `inventory-service/src/main/java/com/wiom/inventory/infra/controller/PartnerDeviceController.java:64-68`; `inventory-service/src/main/java/com/wiom/inventory/application/services/DeviceSwapService.java:38-89`; only consumer `installation/I2E1-WEB/Tasks/Constants/Constants.cs:474`; deactivation start finds the Netbox by current connection, `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/InboundEventProcessingServiceImpl.java:50-79`.
+- **Effect:** The home's Netbox reads as free stock, maybe with carry fee; a later deactivation start sends the removed Netbox into recovery, so the pickup, its charges and the loss clock name it, and the old one's scan completes the pickup (`inferred`).
+- **Home:** the swap is service-task-to-resolution's (`netbox-swap`), and the cause lives there. If that folder registers this defect, this entry is withdrawn in its favour and the main files here cite its id.
 - **Risk to a solution:** Check the inventory service's swap audit before trusting custody's Netbox; route swaps through the saga or add a listener.
 
-### ISS-NBREC-208 · Technician's report unable charges the CSP silently · High · confirmed · step 03-field-recovery
-- **Symptom:** **The Technician sees** "the office will handle recovery"; a failed report returns silently.
-- **Cause:** The app skips the owner and ignores TAS's answer. TAS cancels (`CSP_REPORTED_UNABLE`), Asset Custody OS marks the Netbox lost, Compensation OS records ₹200 (**code default**). Any member may (ISS-NBREC-63).
-- **Effect:** The CSP pays while the Technician thinks Wiom took over.
-- **Risk to a solution:** Must not treat report unable as a hand-back; a send-back flow must change custody's and Compensation OS's handling of it.
+### ISS-NBREC-208 · Technician's report unable charges the CSP silently · High · step 03-field-recovery · withdrawn (author 2026-10-14: the Technician App never opens its report-unable dialog, so no Technician report reaches TAS; see ISS-NBREC-261)
+- Withdrawn on the 2026-10-14 revise. The Technician App's pickup detail declares a report-unable dialog and two bodies that hold its link, but nothing sets the dialog open and neither body is drawn (`Technician-App/feature/home/src/main/java/com/wiom/technician/feature/home/netbox/NetboxDrilldownScreen.kt:250,276-286,311-354,671-693`). The server side the entry described is unchanged and still bites through the CSP app: report unable is an immediate ₹200 Path B charge on the recorded holder (ISS-NBREC-05, ISS-NBREC-254). Earlier text: "The Technician sees 'the office will handle recovery'; a failed report returns silently."
 
 ### ISS-NBREC-213 · The older pickup flow says "pickup completed" too early · High · confirmed · step 03-field-recovery
 - **Symptom:** **The CSP sees** "pickup completed" before any server accepts the scan or photo; one door's photo path promises an unpaid ₹50.
@@ -549,6 +554,18 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Cause:** The slot service checks only that its own row is PENDING, records no approver, and sends the verdict to the legacy task service, whose code is not in the snapshot. Nothing links it to TAS or Asset Custody OS. A Kapture resolution removes the legacy task but leaves the row approvable.
 - **Effect:** Two "approved" signals on two unlinked records. If the legacy task service turns an approval into a "recovered" report, the legacy record closes with resolution picked: the refund is released and the account removed and archived while the Netbox is still at the home.
 - **Risk to a solution:** Must not read either approval as the recovery fact. Becomes Critical (money paid and a record corrupted) if the legacy task service is live and reports an approval as recovered.
+
+### ISS-NBREC-264 · The CSP app never shows its failed-pickup Netbox screen; a Path B loss reads like a wallet loss · High · confirmed · step 06-csp-money
+- **Symptom:** On a Netbox lost after a report unable or the loss sweep, the CSP app's Netbox detail shows the generic "Netbox has been marked lost", "If the netbox is found, share its details with us. Once verified, your money will be refunded" and an "I found it" button, with no amount and no word of the Security Deposit. The failed-pickup copy ("{amount} deducted from Security Deposit", "Nothing for you to do now…") never shows.
+- **Cause:** The app picks the failed-pickup banner, guidance and footer only when the loss reason equals the literal `PICKUP_FAILED` (`wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/NetBoxStateBanner.kt:55,322-371`; `.../ui/DeviceDetailScreen.kt:1574-1617,1645-1657`). The CSP gateway passes Asset Custody OS's loss reason through (`csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/netbox/service/NetboxFacadeService.java:935`). Asset Custody OS writes `NOT_RECOVERED_FROM_CUSTOMER` (`csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/InboundEventProcessingServiceImpl.java:816`, `CustodyStateServiceImpl.java:1941`); nothing in its code writes `PICKUP_FAILED`. The gateway never asks for a Path B collection status and keeps the self-revert action on every Path B LOST Netbox (`NetboxFacadeService.java:715-720,892-894,1004-1006`), so the app always takes its "recovery pending" branch; that branch looks only for the wallet loss-recovery card, not the gateway's Security Deposit card (`DeviceDetailScreen.kt:703-745`; `NetboxOutcomesBuilder.java:99-111`), and the deduction date comes only from custody-loss (Path A) dues (`NetboxFacadeService.java:670-680`).
+- **Effect:** The CSP is never told on the Netbox's detail that ₹200 came from its Security Deposit; the screen reads as a wallet loss still pending. The deduction breakdown's "pickup failed" list and the deduction push still name the Security Deposit.
+- **Risk to a solution:** Must not assume the failed-pickup copy reaches CSPs. Aligning the loss-reason value between Asset Custody OS, the gateway and the app turns on copy that already exists.
+
+### ISS-NBREC-271 · Exit OS drops Payment Settlement OS's exit financial status, so every completed exit reads written off · High · confirmed · step 06-csp-money
+- **Symptom:** Every exit that reaches CSP exit: S6 records financial status WRITTEN_OFF; the CSP app's exit status shows "Final status: waived", whatever the CSP owes.
+- **Cause:** At S5 Payment Settlement OS computes CLEAN or RESIDUAL_DUE and a residual (the liability balance only: loss excess, carry-fee overflow and other liability entries; open Path A and Path B dues are not counted) and sends them on exit completed. Exit OS reads that event only to set settlement complete and drops both. At S6 Exit OS writes CLEAN only through the completion gate, which cannot pass (the Exit Netbox gate); on the forced closure it writes RESIDUAL_DUE only when the exit record's residual is above zero, and nothing in Exit OS writes that residual, so it writes WRITTEN_OFF. Exit OS's re-entry route checks outstanding liability against the same unwritten residual. Both sides read 2026-10-15 (round 2 grade lead P3-L2).
+- **Effect:** The exit record says money was waived while Payment Settlement OS keeps collection runs, loss excess and top-up requests going for the same CSP (ISS-NBREC-270); a re-entry is never refused for money owed.
+- **Risk to a solution:** Must not read the exit's financial status as the CSP's debt. An exit status and a residual already exist: a design needs Exit OS to keep Payment Settlement OS's status and a residual that counts open Netbox dues, not a new record.
 
 ## Medium
 
@@ -721,7 +738,8 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Effect:** The breach notice precedes the last date shown.
 - **Risk to a solution:** Repeated pushes are not new shortfalls. Fix stored and shown deadlines together.
 
-### ISS-NBREC-147 · Customer status reads grace period forever · Medium · confirmed · step 05-pickup-called-off
+### ISS-NBREC-147 · Customer status reads grace period forever · Medium · step 05-pickup-called-off · withdrawn (author 2026-10-15: same defect as ISS-RECHARGE-29 (High), whose home is recharge-to-isp-renewal by owner ruling TP-Q2; this folder's effect, the Manage menu's return row staying offered, is stated in 01-actions.md and cites that id)
+- **Withdrawn:** one defect, two registers, two severities (cross-folder lead, 2026-10-14 run). Re-read: the status route computes the grace period end and hands it to the attached-Netbox check, which never compares today with it, and answers grace on no plan found and on any error (`customer-java/src/main/java/com/wiom/service/impl/CustomerServiceV2.java:1021-1046,1094-1131`); the customer app offers the return row while the status reads active or grace (`CustomerApp-KOTLIN/feature/renewal/src/main/java/com/wiom/feature/renewal/viewmodel/ManageViewModel.kt:82-94`). The body below is kept as it stood.
 - **Symptom:** After plan expiry, with the Netbox attached, the customer backend reports the grace period status (`GRACE`) with no end.
 - **Cause:** It computes the grace period end but never reads it; any error also returns `GRACE`.
 - **Effect:** With no order or a closed one, the app's return option stays open forever (a created order swaps it for a cancel option). Anything keyed on the end of the grace period never fires.
@@ -870,6 +888,18 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 - **Cause:** The customer backend reads the grace period per plan (`routerPickupDaysAfterExpiry`), falling back to 15 (`Constants.ROUTER_PICKUP_DAYS_AFTER_EXPIRY`). A second default of 21 (`PlanConstants.DEFAULT_ROUTER_PICKUP_DAYS`) is declared and read nowhere. The day-15 lapse check that ends the grace period is hard-coded at plan expiry plus 15 and reads neither (ISS-NBREC-110).
 - **Effect:** No zone can have its own grace period today. A plan value other than 15 moves only what the customer is shown, not when the pickup starts. The unused 21 is a second answer to "what is the default" waiting to be wired in.
 - **Risk to a solution:** Treat 15 as today's value, not a constant. A per-zone grace period needs a zone input and must move the day-15 lapse check, the day-11 lapse event and the per-plan value together; settle which default stands (15 or 21) and remove the other. Cited by recharge-to-isp-renewal where it states the 15 days.
+
+### ISS-NBREC-261 · A Technician cannot give up a pickup · Medium · confirmed · step 03-field-recovery
+- **Symptom:** **On the Technician App's pickup detail**, a Technician who cannot recover the Netbox (customer away, refused, wrong address) has no action: no report-unable link shows in any state, and the only buttons are start, complete pickup, resend photos and close.
+- **Cause:** The detail screen declares a report-unable dialog with five reasons and its warning, but nothing ever sets it open; the two state bodies that would show its link are defined and never drawn (`NetboxDrilldownScreen.kt:250,276-286,311-354,671-693`). Only the CSP app's pickup detail offers report unable (overflow, while Pickup task: PENDING_PICKUP or IN_PROGRESS). Supersedes the withdrawn ISS-NBREC-208.
+- **Effect:** A named Technician's dead-end pickup stays open until the owner or an Admin reports unable in the CSP app, a rescue, a warehouse return or the loss deadline. Nothing tells the owner the Technician is stuck.
+- **Risk to a solution:** Must not assume a Technician can hand a pickup back. A Technician-side give-up would inherit report unable's immediate ₹200 charge to the recorded holder (ISS-NBREC-05) unless the charge changes too.
+
+### ISS-NBREC-270 · After CSP exit: S5, collection runs chase the exited CSP for top-ups · Medium · confirmed · step 06-csp-money
+- **Symptom:** A CSP that has left gets a top-up request on each collection date, then a minimum-breach notice, for a Path B charge on a Netbox it can no longer collect.
+- **Cause:** Payment Settlement OS skips a CSP in a collection run only while its wallet is settling (S4 to S5). At S5 it closes the wallet, and the run's roster takes every CSP with a pending due. A Path B due still open at exit, or priced after it (Compensation OS prices a loss with no exit check), finds the deposit released, so each run rolls the due on and sends a top-up request, and once the Top Up Deadline passes, a minimum-breach event. The CSP notification service pushes both to the owner and Manager Plus. A Path A due goes whole to loss excess. Both sides read 2026-10-15 (round 2 grade lead P3-L1).
+- **Effect:** Pushes to a departed partner for money Wiom cannot collect through the deposit; the due never settles.
+- **Risk to a solution:** An exit statement that ends dues must also stop collection runs and top-up requests for a CSP past S5.
 
 ## Low
 
@@ -1082,3 +1112,21 @@ Heading: `### ISS-NBREC-NN · <title> · <Severity> · <status> · step <NN-slug
 
 ### ISS-NBREC-246 · Every recovery payout is booked as a return · Low · confirmed · step 06-csp-money
 - Payment Settlement OS books every recovery payout as a return (`RECOVERY_RETURN`): Compensation OS never sends the pickup method value it expects. No money record tells pickup from return; the CSP app shows all as pickups. Count payouts by method (ISS-NBREC-13, ISS-NBREC-20) through Asset Custody OS.
+
+### ISS-NBREC-262 · A pickup waiting for a photo verdict can show the install task's claim line · Low · confirmed · step 04-photo-review
+- The CSP gateway's older home feed (the one the Technician App reads, and the CSP app's fallback for its pickup list) builds each pickup card with a branch meant for install proofs: whenever the card's photo status reads pending it replaces the pickup's reason line with the install line "Claim ₹{amount}" and leaves the amount blank, because the amount lookup runs for install tasks only (`csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/feed/service/HomeFeedService.java:571-597,690-703`). The CSP app prints the template with the placeholder unreplaced (`wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/feed/TaskCard.kt:551-554`); the Technician App's label files carry no such key. The newer feed groups pickups and builds members without this branch (`HomeFeedService.java:734,792-820`). Display only; no money moves.
+
+### ISS-NBREC-263 · A failed mark as lost tells the CSP nothing · Low · confirmed · step 06-csp-money
+- The CSP app's mark-as-lost sheet reads only whether the call is in flight; a refusal sets a failure the sheet is never given, so the spinner stops and the sheet stays open with no message (`wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/DeviceDetailScreen.kt:447-470`; `.../viewmodel/NetBoxViewModel.kt:2025-2069`). The full-screen condition report drops a failure the same way (`.../ui/ConditionReportScreen.kt:89-116`). The CSP cannot tell an unrecorded loss from a slow one; nothing is charged when the call fails.
+
+### ISS-NBREC-265 · A Wiom Ops loss records no earlier state, so a found Netbox returns to IDLE · Low · confirmed · step 06-csp-money
+- Wiom Hub's mark lost writes no earlier state (`csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/CustodyStateServiceImpl.java:1474-1561`); the CSP's own mark as lost and the hand-back sweep do (`:247,638`). A custody scan or the self-revert restores the recorded earlier state, or IDLE when there is none (`:1583,2475`). So a CUSTODIED Netbox that Wiom Ops marked lost comes back IDLE, and a carry-fee spell opens on it (`:1608-1612`) under IDLE's rules rather than CUSTODIED's allowance.
+
+### ISS-NBREC-266 · The pickup overflow's "Resolve ticket" shows under photo review and after closure, and only fails · Low · confirmed · step 03-field-recovery
+- The CSP app shows the overflow item on a pickup in every display state except resolved and spent photo tries (`wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/TaskDrilldownScreen.kt:449-458,697-714`). Its handler sends an acknowledge unless the task's reason code reads acknowledged or photo-rejected, whatever the state (`.../viewmodel/HomeViewModel.kt:3236-3245`). Under photo review (reason photos uploaded) or on a CANCELLED or FAILED task, TAS refuses it, since it acknowledges only from PENDING_PICKUP (`csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/CandidateCommandServiceImpl.java:60-66`), and the CSP sees "Acknowledgment failed, try again", which no retry can fix. Nothing moves.
+
+### ISS-NBREC-268 · No Wiom record stores which report-unable reason a CSP chose · Low · confirmed · step 03-field-recovery
+- The CSP app sends one of five reason codes, and free text only for "other" (`wiom-csp-app/feature/home/src/main/java/com/wiom/csp/feature/home/ui/drilldowns/netbox_recovery/ReportUnableSheet.kt:270-277`); the CSP gateway forwards the body (`csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/home/controller/NbrecController.java:80-88`). TAS stores the free text as the task's cancellation note and its own fixed reason (CSP reported unable), and writes the chosen code to one log line only (`csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/netbox_recovery/application/impl/CandidateCommandServiceImpl.java:161-181`); the cancelled event carries the fixed reason and the note. The only other copy is the CSP app's analytics event to the push provider (`.../viewmodel/HomeViewModel.kt:4300-4309`). So no Wiom record can count report unable by reason (customer unreachable, customer refused, address not found, Netbox damaged, other); a design that needs that split has to start storing it.
+
+### ISS-NBREC-269 · The pickup cohort's "Deducted" tab labels each charged Netbox as upcoming · Low · confirmed · step 06-csp-money
+- On the CSP app's Netbox pickup list, the CSP gateway gives the already-charged tab the upcoming row label, so each Path B Netbox already taken from the Security Deposit reads "{amt} upcoming" (`csp-os-yaml/services/csp-gateway-service/src/main/java/in/wiom/gateway/netbox/service/NetboxFacadeService.java:1681-1684`; the app prefers the server's label, `wiom-csp-app/feature/netbox/src/main/java/com/wiom/csp/feature/netbox/ui/CohortListScreen.kt:288-290`). The missing-Netbox list's charged tab sends no label and reads "{amt} charged so far". Display only.

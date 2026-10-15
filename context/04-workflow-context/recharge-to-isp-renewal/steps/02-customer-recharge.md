@@ -84,6 +84,13 @@ Business branches:
 - **Reward redeemed** → Reward: CREDITED → REDEEMED and the customer offer service asks the customer backend for a free
   plan, which runs actions 4, 5 and 7 (the payment-success text, not the chat message). On a lapsed account the
   customer backend reads it as a first recharge.
+- **Free outage-compensation plan** → staff send the customer backend a list of customers with a number of days, on a
+  route checked only by a shared password (team and screen UNKNOWN). For each, the customer backend makes a plan with
+  nothing to pay through the same plan activation as a paid recharge (action 5 and *recharge paid*). So the deposit
+  order closes, the timeline moves to the new end, and the CSP platform can rescue a lapsed connection. The route also
+  asks the legacy tickets service to close the Netbox's cash-collection and pickup records, as a paid recharge does.
+  netbox-recovery terminology calls it the bulk outage-compensation plan; which folder is its home is an open owner
+  question.
 - **Older app versions** (no plan details on the payment) → the customer backend records analytics only and makes no
   plan; its own comment says the payment side does.
 - **Offer ended before the payment lands** → the offer bill promised extra internet days; the customer offer service

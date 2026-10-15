@@ -238,7 +238,7 @@ stateDiagram-v2
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| CREATED, PROCESSING, FAILED, SUCCESSFUL, ROUTER_PICKED_BUT_NO_UPI → CLOSED | Every plan slice the customer backend creates (a recharge, an autopay debit, the install's first plan, a reward plan) | customer profile service | Keyed by the customer account; the customer backend swallows any error | A refund owed is no longer paid (netbox-recovery step 7) | 2 |
+| CREATED, PROCESSING, FAILED, SUCCESSFUL, ROUTER_PICKED_BUT_NO_UPI → CLOSED | Every plan slice the customer backend creates (a recharge, an autopay debit, the install's first plan, a reward plan, or a free outage-compensation plan staff give, [step 2](steps/02-customer-recharge.md)) | customer profile service | Keyed by the customer account; the customer backend swallows any error | A refund owed is no longer paid (netbox-recovery step 7) | 2 |
 
 ## Customer access record
 
@@ -413,7 +413,7 @@ deactivation.
 | RETRIEVAL_PENDING | Going back to the warehouse | No | reached in other workflows |
 | RECOVERY_HOLD | A lost Netbox found late; nothing calls the move here | No | reached in other workflows |
 | RETURNED | Back in the warehouse | Yes | reached in other workflows |
-| DAMAGED | Classed damaged on return | Yes | reached in other workflows |
+| DAMAGED | Classed damaged on return. Only a warehouse return moves it on, to RETURNED (netbox-recovery) | No | reached in other workflows |
 | LOST | Declared lost | No | 4 |
 | WRITTEN_OFF | Written off | No | 4 |
 | WIOM_INVENTORY | Parked with Wiom between custody episodes | No | reached in other workflows |
@@ -710,7 +710,7 @@ stateDiagram-v2
 | Clock | Owner | Runs from | Moves | Value |
 |---|---|---|---|---|
 | Pre-expiry, expiry and post-expiry messages | customer backend (timeline events) | Plan end | Messages only | 2 and 1 days before (only for plans longer than 2 days, at 05:30 India time), 4 hours before, at the end, days 1, 2, 5 and 8 after (code default and a database setting). A 2-day plan's first warning is the one 4 hours before the end |
-| Day-15 lapse check | customer backend | Plan end | Connection: ACTIVE, PAUSED → PENDING_DEACTIVATION, unless the computed status reads paid | 15 days, code default: the end of the grace period, as set today (the netbox-recovery folder's issue on the configurable grace period) |
+| Day-15 lapse check | customer backend | Plan end | Connection: ACTIVE, PAUSED → PENDING_DEACTIVATION, unless the computed status reads paid | Plan-end date plus 15 days (`code default`, written in the code); the day-11 lapse event re-arms it at plus 4 days. It reads neither the grace period days nor any zone, so a plan not set to 15 gets a pickup start that differs from the grace period end the customer backend computes (ISS-NBREC-110 (Medium), ISS-NBREC-260 (Medium); the owner's intent, a grace period that may differ by zone: [step 5](steps/05-expiry-grace-period-lapse.md)) |
 | Autopay debit | customer backend | Plan end | A debit attempt 37 hours before the end (plans of 28 days or more only) | code default |
 | Access cut-off delay | Customer Access Entitlement OS | Customer entitlement end | Customer access: CAEO_STATE_ENABLED → CAEO_STATE_BLOCKED, checked once when the expiry arrives | Meant as a day; its `code default` is 86400 with no unit, which the code reads as 86,400 milliseconds: 86 seconds |
 | Window approaching | Renewal Validator | ISP renewal window end | Supply obligation: (new) → OPEN, if a sweep runs | 48 hours before the end, code default |

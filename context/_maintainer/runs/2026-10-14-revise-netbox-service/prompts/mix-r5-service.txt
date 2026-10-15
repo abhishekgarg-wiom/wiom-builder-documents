@@ -1,0 +1,4 @@
+3 new problems (round 4 had no failing problem):
+1. A Technician who arrives at a home and finds the internet already working.
+2. The Wiom Ops team, deciding when Wiom should step in on a customer's case.
+3. A customer who reports their trouble by phone because they cannot use the app.
