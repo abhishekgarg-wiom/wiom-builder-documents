@@ -14,8 +14,9 @@ and the Wiom CX team see it), the service task (Support Resolution OS, the owner
 ### Service task · Support Resolution OS
 
 The main lifecycle. One record per customer problem that reaches Support Resolution OS, holding the connection,
-the CSP, the class and subtype, the executor, the deadline, the escalation count and tier, and the reopen lineage.
-A reopen is a new service task linked to the earlier one, not a move of the old record. Its history: Support
+the CSP and the connection's zone (both from Connection Lifecycle OS at intake), the class and subtype, the executor,
+the deadline, the escalation count and tier, and the reopen lineage. Nothing in the code read groups service tasks
+by zone or by CSP. A reopen is a new service task linked to the earlier one, not a move of the old record. Its history: Support
 Resolution OS keeps an escalation log and a verification log per task, and no interface in the inventory shows
 either; Kapture and Wiom Hub show nothing of the service task.
 
@@ -59,8 +60,8 @@ stateDiagram-v2
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → INTAKE | The legacy tickets service's new-record or reopen notice (a record assigned to the CSP queue), or the newer record service's title change when no service task exists for the record | Support Resolution OS | The title maps to a known problem, or is blank. Support Resolution OS refuses an unknown title before it writes anything while shadow mode is off (its `code default`): no service task exists and the legacy tickets service only logs the refusal (ISS-SERVICE-26 (Medium)). The customer's latest connection in any state names a CSP (Connection Lifecycle OS). Skipped and the earlier task returned when: a task in CLASSIFIED, ASSIGNED, ESCALATED or REDIRECTED exists for the same record, so a reopen of a redirected record creates nothing; or, for field intake only, a live task for the same connection, class and subtype opened inside the de-duplication window. A resolved or closed task for the same connection, class and subtype inside the reopen window makes this one a reopen, linked to the earlier task | — | 2, 7 |
-| INTAKE → CLASSIFIED | Same request | Support Resolution OS | The title (or the problem type sent) maps to a service-issue, installation-defect or system-anomaly class. Of the three, the code read reaches only the service-issue class: no title in the title map or the seeded partner-category list maps to the other two, and no sender sends a problem type except for shifting ([step 2](steps/02-service-task-created.md#3-rules-timers-and-money)) | Sets the deadline from intake (see Measures and clocks) | 2 |
-| INTAKE → REDIRECTED | Same request | Support Resolution OS | The title is blank, so it maps to "other", the request class. With shadow mode on (a business branch of the title check), any unknown title also maps to "other" | No executor, no restore task; nothing tells anyone | 2 |
+| INTAKE → CLASSIFIED | Same request | Support Resolution OS | The title (or the problem type sent) maps to a service-issue, installation-defect or system-anomaly class. Of the three, the code read reaches only the service-issue class: no title in the title map or the seeded partner-category list maps to the other two, and no sender sends a problem type except for shifting, and the written reclass of a customer blocked by supply to the system-anomaly class never runs, because intake fixes the access state at enabled ([step 2](steps/02-service-task-created.md#3-rules-timers-and-money)) | Sets the deadline from intake (see Measures and clocks) | 2 |
+| INTAKE → REDIRECTED | Same request | Support Resolution OS | The title is blank, so it maps to "other", the request class. With shadow mode on (a business branch of the title check), any unknown title also maps to "other". A blocked access state would redirect too, but intake fixes the state at enabled, so that branch never runs ([step 2](steps/02-service-task-created.md#3-rules-timers-and-money)) | No executor, no restore task; nothing tells anyone | 2 |
 | REDIRECTED → CLASSIFIED | The newer record service's title change | Support Resolution OS | The new title maps to a problem; the deadline still counts from the first intake | Then CLASSIFIED → ASSIGNED as below | 2 |
 | CLASSIFIED → ASSIGNED | Same request | Support Resolution OS | Service issue and installation defect go to the connection's CSP; system anomaly would go to the platform executor, but nothing in the code read produces that class (ISS-SERVICE-13 (High)). Support Resolution OS assigns the CSP whether or not it is exiting | Assignment: (new) → OPEN; for a CSP, Restore task: (new) → PENDING_ACCEPTANCE unless TAS refuses an exiting CSP (ISS-SERVICE-64 (High)); arms the first-response timer, the deadline timer and (for seven class and subtype pairs, CSP only) the TAT breach timer | 2 |
 | ASSIGNED → ESCALATED | First-response timer, at intake plus the first-response window | Support Resolution OS | Still ASSIGNED and no first response stamped (the stamp never arrives from TAS). Needs the task scheduler (on by code default) | Tier 0; Assignment: OPEN → REASSIGNED; Restore task: PENDING_ACCEPTANCE, ACCEPTED, ASSIGNED_TECHNICIAN, IN_PROGRESS, AWAITING_VERIFICATION → CANCELLED with no replacement; arms the hand-off timer | 5 |
@@ -144,7 +145,9 @@ TAS's copy of the service task, and the one the CSP works: one record per servic
 the deadline (the service task's), the named Technician, the urgency, the check results, the resolver and the
 unread count. Its state enum is shared with the shifting task family. Its history is TAS's timeline of the task's
 events, which both apps' drilldowns show newest first; the drilldowns' block for a connection's earlier problems
-stays empty, because the CSP gateway sends no entries for it.
+stays empty, because the CSP gateway sends no entries for it. Each restore task is its own card: TAS's queue can
+fold cards that share an incident key into one incident card, but nothing sets a restore task's incident key and no
+sender creates the outage task family that card needs ([step 2](steps/02-service-task-created.md#5-upstream-downstream-and-interfaces)).
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
@@ -292,7 +295,7 @@ stateDiagram-v2
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
 | (new) → OPEN | Customer app chat: create the record (through the booking service), or any new Kapture record through the webhook: one the Wiom CX team creates, or the half-record the IVR service raises in Kapture for a helpline call | legacy tickets service | The create route has no one-open-record check. The webhook ignores only Kapture records raised from the CSP side and Kapture sub-records; it takes type and subtype from the Kapture disposition (others type when unknown) and may re-route the queue by title. A helpline half-record's title, folder and queue come from the IVR service's per-queue data (UNKNOWN), and it passes through the newer record service on its way to Kapture | When assigned to the CSP queue: the intake notice to Support Resolution OS (Service task: (new) → INTAKE), unless the duplicate check diverts it (below); a message with the turnaround time, a TAT breach check at 4 or 24 hours; the record is created in Kapture if it came from chat | 1, 2 |
-| OPEN → RESOLVED | Wiom CX team resolves or disposes in Kapture (webhook), the agent status route, or the legacy resolve route | legacy tickets service | The legacy resolve route has no caller in the code read; no path from Support Resolution OS | The customer gets a "resolved" message; for service-type records the customer backend sends the apology quoting extra internet hours and may give a coupon, but adds no hours (ISS-SERVICE-23 (High)). Support Resolution OS is not told | 4 |
+| OPEN → RESOLVED | Wiom CX team resolves or disposes in Kapture (webhook), the agent status route, or the legacy resolve route | legacy tickets service | The legacy resolve route has no caller in the code read; no path from Support Resolution OS | The customer gets a "resolved" message; for service-type records the customer backend sends the apology quoting extra internet hours and may give a coupon, but adds no hours (ISS-SERVICE-23 (High)). Support Resolution OS is not told. For a record whose Kapture disposition is supply down or recharge done but internet not working, and whose Kapture status is not yet completed, the ping completion check below runs | 4 |
 | RESOLVED, OPEN → CLOSED | Customer app: rate the resolution | legacy tickets service | The rating saved first. The close takes a record in any status but CLOSED, and the rating screen opens from any chat message carrying a record id, so a rating on a reopened (OPEN) record closes it while the reopen's service task lives on | Kapture is set completed | 7 |
 | OPEN → CLOSED | The call-centre queue's 2-hour auto-close, an admin bulk close, or an older recharge message whose sender is not in the snapshot (the customer backend's recharge message closes only pickup and cash-collection records) | legacy tickets service | — | — | 7 |
 | RESOLVED, CLOSED → OPEN | Customer app chat: same issue (reopen), the direct reopen action, or the Wiom CX team reopens in Kapture | legacy tickets service | Not already OPEN; a 48-hour window from resolution applies to the chat source and to the default source, which the customer app's direct reopen gets because it sends none; Kapture reopens have no window | Priority set high; Support Resolution OS gets an intake notice as call centre (Service task: (new) → INTAKE, a reopen when inside its own window); a customer message; Kapture reopened | 7 |
@@ -303,6 +306,16 @@ task is still live in the legacy task service. If it finds one, it moves the new
 sends no intake notice: no service task and no restore task. The legacy task service now creates no tasks,
 so this fires only on older records whose tasks remain; whether a CSP-resolved record still has a
 live legacy task is UNKNOWN. The chat create route runs no such check.
+
+**Ping completion check.** After a supply-down or recharge-done record resolves, the legacy tickets service asks for
+the Netbox's last ping time (router outage detection's device-status route, whose code is not in the snapshot) and
+marks the Kapture status completed with a system remark when the Netbox has pinged. A resolve through Kapture
+schedules the check for 2 hours later and takes a ping inside those 2 hours; failing that, it checks again 24 hours
+later and takes a ping inside those 24 hours; failing that, nothing moves. The resolve message the legacy installation service
+sends when an older CSP task resolves checks at once for a ping since the record was raised, then schedules the
+2-hour check; shifting records skip it. A scheduled check skips a record that is OPEN again (reopened). The legacy record's
+own state stays RESOLVED: only its Kapture status changes. Whether Kapture's completed status reaches the service task
+depends on the newer record service ([core §9](00-core.md#9-unknowns-and-where-reality-may-differ)).
 
 **Stays in step by:** nothing with the service task. The legacy tickets service and Kapture sync each other by webhooks and
 updates; Support Resolution OS hears only creates and reopens from the legacy tickets service, and closures and title
@@ -452,7 +465,9 @@ The last liveness check on a provisional swap. The CSP sees "not verified" on an
 
 The same lifecycle as in the Netbox recovery folder, its home. This workflow moves it only through a committed
 app swap, and reacts to a deactivation start, which fails a swap first. Wiom Hub's swap changes the Netbox at the
-home without moving this lifecycle, so after it custody names the wrong Netbox (ISS-SERVICE-65 (Critical)).
+home without moving this lifecycle, so after it custody names the wrong Netbox, and the carry-fee run and its cap
+recall (netbox-recovery) treat the Netbox at the home as the CSP's stock ([step 6](steps/06-netbox-swap.md#3-rules-timers-and-money);
+ISS-SERVICE-65 (Critical)).
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|

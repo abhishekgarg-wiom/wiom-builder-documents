@@ -89,8 +89,14 @@ Business branches:
 - **Helpline call** → the IVR service raises a Kapture half-record (through the newer record service) with a title
   and queue from its per-queue data; the legacy tickets service's Kapture webhook turns it into a legacy record like any
   other, and it reaches step 2 only in the CSP queue ([01-actions.md](../01-actions.md#customer)).
-- **Outage hand-off** → none. Router outage detection finds multi-connection outages and sends customers a
-  WhatsApp notice, but no gate reads it; a customer inside a known outage still raises a record.
+- **Outage hand-off** → none. Router outage detection's Outage check works per CSP, not per zone: every 15
+  minutes it compares the CSP's pinging Netboxes with an earlier window and records an Outage when enough of them
+  drop ([terminology](../SERVICE-TASK-TO-RESOLUTION-TERMINOLOGY.md#1-rules-and-timers)). It keeps the Outage and its
+  list of Netboxes, sends each customer on that list a WhatsApp notice at detection and again at recovery, and ends
+  the Outage when 90% recover. Its only outbound messages are those customer notices: it tells neither the CSP nor
+  the Wiom CX team, and no chat gate reads it, so a customer inside a known Outage still raises a record. The
+  legacy tickets service reads a per-Netbox outage flag from a device-status route (code not in the snapshot) and
+  never uses it; Wiom Hub's network diagnostics read the same route and do not show the flag.
 
 ## 3. Rules, timers and money
 
@@ -138,7 +144,8 @@ Business branches:
 - **Other workflows:** recharge (expired plan); Outage (none today); the Netbox recovery folder's legacy pickup
   records share the legacy tickets service. Full list: core §8.
 - **Precedents.** The chat's same-issue reopen and the open-record check are the only duplicate guards on the
-  customer side.
+  customer side. Router outage detection already keeps, per CSP, which Netboxes dropped together and messages
+  their customers; a design that links records to an Outage would key on the CSP and that Netbox list, not a zone.
 
 ## 6. Design hazards
 

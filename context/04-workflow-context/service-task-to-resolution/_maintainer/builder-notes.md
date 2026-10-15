@@ -110,3 +110,9 @@ As of 2026-10-14 (revise at the 2026-10-08 snapshot). Detail that changes no des
 - Wiom Hub Customer Chat: buttons on each message render disabled; a language toggle switches the message text.
 - Customer backend rating forward: the comment at the save call names a fallback for "when the old rating service goes down" (commented out); the forward to the CSP gateway runs in a try/catch that only logs.
 - Escalation: the tier-1 timer returns early, doing nothing, when it fires before the stored deadline.
+
+## Fix pass 5 of the revise (2026-10-15)
+- CSP gateway: the incident block is sent with a null title key and a null primary class (marked as gaps in code); the CSP app's wire defaults turn missing values into empty strings. The card's "Details" tap only records an analytics event (named for the CSP intervention module). All latent while nothing feeds incident cards.
+- Router outage detection: the device-status route that Wiom Hub and the legacy tickets service call (`/api/v1/incidents/device-status`) has no mapping in the repo at the snapshot ref; its recovery-status test route is `/api/v1/recovery/device/{deviceId}/status`.
+- Legacy ping completion: the scheduled check compares the last ping with "now minus the schedule duration", not with the record's creation time as the at-resolve check does.
+- Carry fee: Compensation OS's per-day rate has no fallback in its base config.

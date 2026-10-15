@@ -45,7 +45,7 @@ all are under that snapshot root (module paths given once in "Not this workflow"
   comment at `maestro/flows/home/home_feed_with_incidents_mock.yaml:14` notes this directly.
 - **Failure and status screens; polling:** none on the card itself — it has no loading or error state; it
   simply never appears while the feed's `incidents` array stays empty (GAP G-13, above).
-- **Ends as:** not design-level: the server never fills the incident list, so the card never renders; its tap only logs analytics
+- **Ends as:** not design-level: the server never fills the incident list, so the card never renders and its tap only logs analytics; the built grouping is a precedent in step 2 §5 and a line in CSP app: open the restore task
 
 ### Interface: CSP app — NetBox swap, Manual ID entry sheet
 - **Reached from:** nothing today — unreachable in the live flow. The swap host screen

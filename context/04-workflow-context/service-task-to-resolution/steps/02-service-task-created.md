@@ -111,9 +111,14 @@ Business branches:
 - **Timers armed.** First-response (tier 0) and deadline (tier 1) timers on the task scheduler (on by code
   default); the TAT breach timer on the callback scheduler (off by code default), for seven class and subtype pairs
   with a CSP executor. With a scheduler's setting off, the code arms none of its timers.
-- **Customer access.** Read as enabled in code; blocked customers are not redirected. A connection PAUSED for a
-  missed ISP renewal therefore becomes a restore task for the same CSP that holds the open ISP renewal task, with
-  nothing linking the two (recharge-to-isp-renewal, step 8).
+- **Customer access.** Support Resolution OS fixes the access state at enabled during intake, so no customer is
+  redirected or reclassified by access. Support Resolution OS has the branches behind it written: blocked → Service task: INTAKE →
+  REDIRECTED with no executor; blocked by supply → the system-anomaly class with a supply-blocked subtype and the
+  platform as executor, which has no work surface (ISS-SERVICE-13 (High)). Customer Access Entitlement OS already
+  sends Support Resolution OS each access change; Support Resolution OS logs it, marks it processed and stores no
+  state an intake could read (ISS-SERVICE-25 (Medium)). A connection PAUSED for a missed ISP renewal therefore
+  becomes a restore task for the same CSP that holds the open ISP renewal task, with nothing linking the two
+  (recharge-to-isp-renewal, step 8).
 - **Money.** None moves in this step.
 
 ## 4. Levers
@@ -139,7 +144,15 @@ Business branches:
 - **Other workflows:** shifting shares the intake (records with shifting titles) and the restore task's family; it
   has no folder. Full list: core §8.
 - **Precedents.** TAS creates the install task the same way it creates the restore task, with a member check
-  the restore task lacks.
+  the restore task lacks. Pieces for grouping one Outage's service tasks already exist in code, and nothing joins them:
+  - every service task stores its connection's zone and CSP; nothing groups by either;
+  - TAS's queue folds cards that share an incident key into one incident card with an affected count (cards the CSP
+    cannot act on fold in; the others show the incident as context), and the CSP gateway and the CSP app render
+    it. Only a task family for Outages, which no sender creates, makes such a card, and nothing sets a restore
+    task's incident key. The gateway sends the card with no title and no class, and its "Details" tap opens nothing;
+  - Quality OS declares a per-CSP, per-zone service-task volume flag with its sender; nothing creates it;
+  - router outage detection keeps, per CSP, each Outage's Netbox list ([step 1](01-problem-raised.md#2-flow)).
+  The incident card and the terms are in the [terminology](../SERVICE-TASK-TO-RESOLUTION-TERMINOLOGY.md#3-records-and-measures).
 
 ## 6. Design hazards
 

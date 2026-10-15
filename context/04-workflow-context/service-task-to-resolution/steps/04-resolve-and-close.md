@@ -146,7 +146,10 @@ Business branches:
 - **Other workflows:** CSP quality and earnings (bonus); the Netbox recovery folder's deactivations end open service
   tasks. Full list: core §8.
 - **Precedents.** The Netbox recovery folder's photo review completes a pickup only on a Wiom Ops verdict; install
-  verification has a review window.
+  verification has a review window. On the legacy side, the ping completion check already confirms supply-down and
+  recharge-done closures by the Netbox's ping, at resolve and 2 and 24 hours later, but only in Kapture's status: the
+  legacy record and the service task do not wait for it
+  ([Legacy service record](../02-lifecycles.md)). Support Resolution OS's own connection check runs at Resolve, for the no-internet subtypes only.
 
 ## 6. Design hazards
 
