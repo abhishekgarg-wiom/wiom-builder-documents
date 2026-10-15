@@ -1,0 +1,39 @@
+# MANIFEST — Wiom Design Builder V1.0 (C+I)
+
+461 files: 8 new, 181 moved (the CSP builder), 272 copied byte-identical (the Customer builder and Dhruv's skill). The two builders' own `MANIFEST.md` files list every file inside them.
+
+## Sources
+
+| Part | Source | Commit | Files | Check |
+|---|---|---|---|---|
+| `csp-design-builder/` | **Home, not a copy.** The former top level of this same folder, moved down one level as a pure rename (2026-10-15), so `git log --follow` reaches its history | from `4d765e6` | 181 | 181 renames at 100% similarity |
+| `customer-design-builder/` | `rukmumvatsalya/wiom-customer-design-builder` · `Wiom Customer Design Builder V1.0 (C+I)/` | `98c4cf1` (2026-10-14) | 266 | byte-identical (`git archive` + `diff -r`) |
+| `00-router/skills/wiom-problem-diagnosis/` | `wiom-tech/wiom-builder-documents` · `skills/product/wiom-agents/wiom-problem-diagnosis/wiom-problem-diagnosis/` (Dhruv Mathur; the unpacked `.skill`) | `4d765e6` (folder last changed `acc1366`, 2026-09-25) | 6 | byte-identical (`diff -r`) |
+
+Re-check any time with `00-router/sync-builders.sh` (exit 0 = both copies identical). Re-sync with `--sync`, then update this table and `CHANGELOG.md`.
+
+**Never edit a copied file here.** A fix to `customer-design-builder/` goes to Rukmum's repo, and a fix to Dhruv's skill goes to `skills/product/wiom-agents/`; then it is synced in. `csp-design-builder/` is edited here directly, under its own rules.
+
+## New files
+
+| File | Why |
+|---|---|
+| `README.md` | What the Design Builder is, the flow, how the side is decided, decisions awaiting a ruling, known gaps. |
+| `RUN_PROMPT.md` | The paste-in prompt that starts a run. |
+| `MANIFEST.md` | This file. |
+| `CHANGELOG.md` | Every change to the router layer and every re-sync. |
+| `00-router/skills/design-builder-router/SKILL.md` | The Router Agent: R0 intake, R1 diagnosis, R2 side, Gate R, R3 hand-off, R4 return. |
+| `00-router/skills/design-builder-router/routing-format.md` | Format of `ROUTING.md` and the `RT-` flag codes. |
+| `00-router/agents/routing-critic-agent.md` | Independent cold read of the routing decision before Gate R. |
+| `00-router/sync-builders.sh` | Verify or re-sync the two copied parts. |
+
+## Who calls what
+
+| Caller | Calls |
+|---|---|
+| Router Agent (R1) | `00-router/skills/wiom-problem-diagnosis/` |
+| Router Agent (R2) | `00-router/agents/routing-critic-agent.md` |
+| Router Agent (R3, CSP side) | `csp-design-builder/RUN_PROMPT.md` → `csp-design-builder/01-conceptual-design-agent/skills/conceptual-design-agent/SKILL.md` |
+| Router Agent (R3, Customer side) | `customer-design-builder/RUN_PROMPT.md` → `customer-design-builder/01-conceptual-design-agent/skills/customer-conceptual-design-agent/SKILL.md` |
+| Either builder's Conceptual Design Agent (C5) | its own Implementation Design Agent, inside its own folder |
+| Either builder (on work for the other side) | Router Agent R4 |

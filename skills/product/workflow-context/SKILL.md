@@ -158,8 +158,9 @@ author limited to the new rows, a checker pass on them; then resume the rounds.
 - **`v1/context/registry.json`** (next free `S` id → `00-core.md`) and **`v1/context/INDEX.md`** ("Existing workflow").
 - **`context/_maintainer/RULINGS.md`:** a row per new ruling that is not a term.
   **`context/_maintainer/OPEN-ITEMS.md`:** open items.
-- **Derived copies** outside `context/` (the `Wiom Design Builder V1.0 (C+I)` rulebook's
-  `00-shared/rulebook/org-context/`): mark stale in the header, or regenerate.
+- **Derived copies** outside `context/` (in `Wiom Design Builder V1.0 (C+I)/`, the
+  `00-shared/rulebook/org-context/` snapshot of `csp-design-builder/` and of `customer-design-builder/`;
+  the customer one is synced from Rukmum's repo): mark stale in the header, or regenerate.
 
 ### 9. Ship
 Push the branch and `gh pr create --base main` (`main` is protected). Merging publishes `context/` except
