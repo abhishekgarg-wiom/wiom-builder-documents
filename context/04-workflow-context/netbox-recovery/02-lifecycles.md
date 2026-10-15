@@ -101,24 +101,27 @@ stateDiagram-v2
 ### Carry fee · Asset Custody OS
 
 A second status field on the custody record: whether a Netbox held in stock costs the CSP. An empty value means
-no carry fee is tracked.
+no carry fee is tracked. Asset Custody OS's daily carry-fee run picks Netboxes by custody state alone (IDLE and
+ever deployed, or CUSTODIED while the custodied carry-fee switch is on) and never checks where a Netbox is. After a
+Wiom Hub swap puts a Netbox from the CSP's stock into a home, custody still reads it IDLE or CUSTODIED, so the run
+charges the CSP for it and the cap recalls it (ISS-SERVICE-65 (Critical, service-task-to-resolution)).
 
 | State | Meaning | End state? | Steps |
 |---|---|---|---|
 | WITHIN_THRESHOLD | Inside the Carry Fee Idle Days Threshold after arriving in stock | No | 8 |
-| EXEMPT | Inside the CSP's free allowance | No | 8 |
-| PENDING_CADENCE | Carry Fee Idle Days Threshold passed; carry fee starts on the next charge date | No | 8 |
-| CARRY_FEE_ACTIVE | Charged on each charge date | No | 8 |
-| HARD_CAP_REACHED | The cap is reached; the Netbox is recalled | Yes | 8 |
+| EXEMPT | Inside the CSP's free allowance; never charged | No | 8 |
+| PENDING_CADENCE | Carry Fee Idle Days Threshold passed, or the Netbox left the free allowance; charging starts on a set charge date | No | 8 |
+| CARRY_FEE_ACTIVE | Charged every day: each daily carry-fee run adds one unit per day since the last charge | No | 8 |
+| HARD_CAP_REACHED | The cap is reached; the Netbox is recalled. Stored only after a paused return reaches the cap: a cap recall from stock clears the value in the same pass | Yes | 8 |
 | PAUSED | Frozen during a CSP-started return | No | 8 |
 
 | From → To | Trigger | System | Condition | Also moves | Step |
 |---|---|---|---|---|---|
-| (new) → WITHIN_THRESHOLD | Netbox custody: CUSTOMER_RECOVERY_PENDING → IDLE, or any other arrival in stock | Asset Custody OS | The Netbox was ever deployed | Starts the Carry Fee Idle Days Threshold clock | 3, 8 |
+| (new) → WITHIN_THRESHOLD | Netbox custody: CUSTOMER_RECOVERY_PENDING → IDLE, or any other arrival in stock | Asset Custody OS | An IDLE Netbox was ever deployed. A CUSTODIED Netbox opens in the daily carry-fee run, only while the custodied carry-fee switch is on | Starts the Carry Fee Idle Days Threshold clock | 3, 8 |
 | WITHIN_THRESHOLD → EXEMPT | Daily carry-fee run | Asset Custody OS | Carry Fee Idle Days Threshold passed, with a free slot in the CSP's allowance | — | 8 |
-| WITHIN_THRESHOLD, EXEMPT → PENDING_CADENCE | Daily carry-fee run | Asset Custody OS | Carry Fee Idle Days Threshold passed with no free slot, or displaced from the allowance | — | 8 |
-| PENDING_CADENCE → CARRY_FEE_ACTIVE | Daily carry-fee run on a charge date | Asset Custody OS | Still in stock | A carry-fee charge | 8 |
-| CARRY_FEE_ACTIVE → HARD_CAP_REACHED | Daily carry-fee run | Asset Custody OS | This charge reaches the cap | Netbox custody: IDLE, CUSTODIED → RETRIEVAL_PENDING (cap recall, a system return) | 8 |
+| WITHIN_THRESHOLD, EXEMPT → PENDING_CADENCE | Daily carry-fee run | Asset Custody OS | Carry Fee Idle Days Threshold passed with no free slot; displaced from the free allowance by a newer arrival; or past the age limit | Sets the charge date: the next one on or after today, or strictly after today for a displaced Netbox | 8 |
+| PENDING_CADENCE → CARRY_FEE_ACTIVE | The first daily carry-fee run on or after the Netbox's charge date | Asset Custody OS | Netbox custody: IDLE (ever deployed), or CUSTODIED while the custodied carry-fee switch is on. Nothing checks that the Netbox is in the CSP's hands (ISS-SERVICE-65 (Critical, service-task-to-resolution)) | The same run charges the first unit | 8 |
+| CARRY_FEE_ACTIVE → HARD_CAP_REACHED | Daily carry-fee run | Asset Custody OS | This charge reaches the cap | Netbox custody: IDLE, CUSTODIED → RETRIEVAL_PENDING (cap recall, a system return), which clears the Carry fee value in the same pass. The recall can name a Netbox at a home after a Wiom Hub swap (ISS-SERVICE-65 (Critical, service-task-to-resolution)) | 8 |
 | WITHIN_THRESHOLD, EXEMPT, PENDING_CADENCE, CARRY_FEE_ACTIVE → PAUSED | CSP app: return this Netbox | Asset Custody OS | A CSP-started return | — | 8 |
 | PAUSED → WITHIN_THRESHOLD | CSP app: cancel the return | Asset Custody OS | Restores the value held before the pause | — | 8 |
 | PAUSED → EXEMPT | CSP app: cancel the return | Asset Custody OS | As above | — | 8 |
@@ -129,7 +132,7 @@ no carry fee is tracked.
 **Stays in step by:** Asset Custody OS writes it in the same transaction as each custody move. A warehouse return,
 an install, an accepted self-drop, exit retrieval, a write-off, the CSP's mark as lost, the hand-back sweep and a
 reallocation clear it. A committed Netbox swap does not: it zeroes accrual on the new Netbox but leaves the value,
-so when that Netbox next reaches stock, carry fee resumes at the old value with no new Carry Fee Idle Days Threshold. A cap recall leaves it at HARD_CAP_REACHED. A Wiom Ops mark lost leaves the value on
+so when that Netbox next reaches stock, carry fee resumes at the old value with no new Carry Fee Idle Days Threshold. A cap recall from stock clears it too; a paused return that reaches the cap leaves it at HARD_CAP_REACHED. A Wiom Ops mark lost leaves the value on
 the LOST record, and a later custody scan back to IDLE resumes it with no new Carry Fee Idle Days Threshold. Its clock runs from the stock
 arrival, not from the recovery start.
 

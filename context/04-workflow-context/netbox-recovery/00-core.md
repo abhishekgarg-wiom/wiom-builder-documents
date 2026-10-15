@@ -200,7 +200,8 @@ States, transitions and measures: [02-lifecycles.md](02-lifecycles.md).
    sit behind the same kind of flag, on by code default, and each loss timer sweeps every Netbox past its loss
    deadline. At the pickup deadline nothing escalates or moves the pickup. See [step 02](steps/02-pickup-assignment.md).
 4. **Recovering costs the CSP ordering room and carry fee;** waiting costs nothing unless the timed loss runs.
-   See [step 08](steps/08-after-recovery.md).
+   Carry fee and its cap recall go by custody state, so they also hit a Netbox that a Wiom Hub swap moved into a
+   home (ISS-SERVICE-65 (Critical, service-task-to-resolution)). See [step 08](steps/08-after-recovery.md).
 5. **Completion rests on the caller's word.** TAS completes a pickup on any confirmation naming the right CSP,
    proof optional, before custody checks; permission checks don't run (ISS-NBREC-18, ISS-NBREC-19). See
    [step 03](steps/03-field-recovery.md).

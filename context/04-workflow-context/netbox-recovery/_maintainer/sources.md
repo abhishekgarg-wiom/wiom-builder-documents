@@ -2468,3 +2468,24 @@ Paths below are relative to `/Users/dmw/Claude/.workflow-context-runs/2026-10-08
 | Wiom Hub approve photos | TAS | Photo check: PENDING; then as scan | VERIFICATION_PENDING (photo check pending) |
 | Custody scan | Asset Custody OS | Active task for the Netbox; no CSP check | any active state |
 | Warehouse return | Asset Custody OS | Active task for the Netbox; no CSP check | any active state |
+
+## Fix pass 5 (2026-10-15) · leads from service-task-to-resolution's fix 5 (`runs/2026-10-14-revise-netbox-service/prompts/fix5-netbox-recovery-narrow.md`)
+
+`ACO` = `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody`; `INV` = `inventory-service/src/main/java/com/wiom/inventory`.
+
+### L1 · Wiom Hub swap and carry fee (02-lifecycles Carry fee intro, PENDING_CADENCE → CARRY_FEE_ACTIVE, CARRY_FEE_ACTIVE → HARD_CAP_REACHED; step 08 §3 "Carry fee", §6; core §7 item 4; ISS-SERVICE-65 (Critical, service-task-to-resolution))
+- Sender: `wiom-hub/src/api/customer.ts:437` posts to the inventory system's swap route, `INV/infra/controller/PartnerDeviceController.java:64-67`. `INV/application/services/DeviceSwapService.java:38-90`: status checks on both Netboxes commented out (:48-50, :59-61); it changes only the inventory system's own device rows (:77-78), writes an audit row (:80-88) and publishes *device swapped* (:89).
+- Receiver side: no file under `csp-os-yaml/services` names `device-swapped`, `DEVICE_SWAPPED` or `device.swapped`; the bridge service binds only dispatched, approved, quality rollup, returned and recharge keys (`csp-os-yaml/services/csp-bridge-service/src/main/resources/application.yml:59-93`). So Asset Custody OS still holds the new Netbox IDLE or CUSTODIED.
+- Carry-fee run picks by custody state alone: `ACO/application/impl/CarryFeeAccrualServiceImpl.java:79-81` (IDLE, plus CUSTODIED only with the custodied switch), query `ACO/infrastructure/persistence/NetboxCustodyRepository.java:118-129` (status, ever-deployed for IDLE, last charge date); eligibility `ACO/domain/service/CarryFeeEligibility.java:17-27` (status, ever deployed, threshold, below cap). Nothing reads a location.
+- Cap recall: `CarryFeeAccrualServiceImpl.java:129-131, 200-205` → `ACO/application/impl/CustodyStateServiceImpl.java:1985-2025` (IDLE or CUSTODIED → RETRIEVAL_PENDING, system return, never cancellable).
+- Handler × state for "the run never checks where the Netbox is": every custody state the run reads (IDLE ever deployed; CUSTODIED with the switch on) is selected on status alone; no other state is selected.
+
+### L2 · CARRY_FEE_ACTIVE charges daily (02-lifecycles Carry fee states PENDING_CADENCE, CARRY_FEE_ACTIVE, rows WITHIN_THRESHOLD, EXEMPT → PENDING_CADENCE and PENDING_CADENCE → CARRY_FEE_ACTIVE; step 08 §3 "Carry fee", §4; terminology "charge dates", "missed-run catch-up window")
+- Charge date opens the gate on the first run on or after it, and the first unit charges the same run: `CarryFeeAccrualServiceImpl.java:313-337`. Charge date set on or after today (`:420-424`), strictly after for a displaced Netbox (`:388-401`), and on the age limit (`:298-310`, `:359-362`).
+- Once CARRY_FEE_ACTIVE, every run charges: `:216-249` (gate open for CARRY_FEE_ACTIVE; units = days since last charge, capped by the catch-up window, never past the cap; older days written off). The query re-reads a Netbox each day its last charge date is before today (`NetboxCustodyRepository.java:120`).
+- Values: `csp-os-yaml/services/csp-asset-custody-service/src/main/resources/application.yml:178` (charge dates `1,16`), `:179` (catch-up window 3), `:200` (custodied switch false), `:186` (age limit, no fallback).
+- HARD_CAP_REACHED stored only on the paused path: the cap recall closes carry fee in the same pass (`CustodyStateServiceImpl.java:2024` → `ACO/application/impl/CarryFeeLifecycleServiceImpl.java:140-163`, value cleared), after `markCapReached` (`:201-205`); the paused path keeps it (`CarryFeeLifecycleServiceImpl.java:270-293`; `CustodyStateServiceImpl.java:2068-2093` changes only the starter). The earlier "a cap recall leaves it at HARD_CAP_REACHED" was wrong and is fixed in the Carry fee "Stays in step by" line and states table.
+
+### L3 · free allowance and custodied switch (terminology §1 "free allowance", "custodied carry-fee switch"; 02-lifecycles (new) → WITHIN_THRESHOLD; terminology "carry-fee spell")
+- Free allowance: `ACO/application/impl/FreeAllowanceServiceImpl.java:34-38, 133-164` (per-CSP number, monthly job or first use); decision `CarryFeeAccrualServiceImpl.java:356-412`; one pool across IDLE and CUSTODIED `NetboxCustodyRepository.java:131-141`.
+- Switch: `ACO/infrastructure/config/AssetCustodyParameters.java:72-78`; candidate set `CarryFeeAccrualServiceImpl.java:79-81`; open rule `CarryFeeLifecycleServiceImpl.java:35-42` (IDLE needs ever deployed; CUSTODIED doesn't).

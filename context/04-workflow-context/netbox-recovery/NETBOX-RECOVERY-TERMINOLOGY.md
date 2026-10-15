@@ -51,6 +51,10 @@ call "the legacy system"), **slot service**, **legacy task service**.
 | not actionable by the CSP | A flag TAS sets at the final photo rejection | — |
 | resolution picked, retained | Resolution types on a closed legacy pickup record; a close as picked, reported to the customer backend, is one of its two refund-release doors (the picked route is the other); retained releases nothing | `ROUTER_PICKED`, `RECOVERED` |
 | report-unable reasons | The five reasons the CSP app offers on report unable: customer unreachable, customer refused, address not found, Netbox damaged, other. The same code values name install decline reasons in `address-to-install`, a different thing | `CUSTOMER_UNREACHABLE`, `CUSTOMER_REFUSED`, `ADDRESS_NOT_FOUND`, `DEVICE_DAMAGED`, `OTHER` |
+| free allowance | How many Netboxes a CSP may hold in stock with no carry fee, computed monthly per CSP; one pool across IDLE and CUSTODIED. When it is full the oldest pays, and a Netbox leaves it at the age limit (set at deployment, no `code default`). Its states are the Carry fee lifecycle. This folder is its home; service-task-to-resolution uses it for a Netbox a Wiom Hub swap moved into a home | `FreeAllowanceService`; age limit `CARRY_FEE_MAX_UNDEPLOYED_DAYS` |
+| custodied carry-fee switch | Asset Custody OS's switch that adds CUSTODIED Netboxes to the daily carry-fee run and its cap recall; off by `code default`, so the run charges only IDLE Netboxes that were ever deployed. This folder is its home | `CARRY_FEE_CUSTODIED_ENABLED` |
+| charge dates | The days of the month on which Asset Custody OS starts charging a Netbox in PENDING_CADENCE: the 1st and 16th (`code default`). They only start charging; from then on, each daily carry-fee run charges it | `CADENCE_DAYS_OF_MONTH` |
+| missed-run catch-up window | How many missed days one daily carry-fee run may still charge, 3 (`code default`); older missed days are never charged | `MISSED_RUN_CATCHUP_WINDOW_DAYS` |
 | daily deduction notice | The CSP app's once-a-day warning of money about to be deducted, behind a remote flag (off by code default); its carry-fee line uses a remote-config daily rate (200 paise, code default) | `deduction_education_show`, `deduction_education_daily_carry_fee_paise` |
 
 ## 2. Business branches and actions
@@ -93,7 +97,7 @@ call "the legacy system"), **slot service**, **legacy task service**.
 | Netbox credit | Asset Custody OS | Ordering room: the Netboxes the Security Deposit covers, less the Outstanding Netbox Count | `sd_backed_device_ceiling` |
 | recovery start | Asset Custody OS | When the Netbox entered CUSTOMER_RECOVERY_PENDING; starts the deadline, the loss clock and the payout cut-off | — |
 | reward line | CSP gateway | The payout the CSP sees on an open pickup | — |
-| carry-fee spell | Asset Custody OS | One period of carry fee on a Netbox in IDLE | — |
+| carry-fee spell | Asset Custody OS | One period of carry fee on a Netbox in IDLE, or in CUSTODIED while the custodied carry-fee switch is on | — |
 | loss excess | Payment Settlement OS | The part of a Path A price the wallet couldn't cover, taken from later credits | — |
 | custody episode | Asset Custody OS | One spell of a Netbox with a CSP, from dispatch to return | — |
 | Wiom Net coupon | Customer backend | Half of a month's Wiom Net sales on the Netbox above a discount | coupon type `pmwani` |
