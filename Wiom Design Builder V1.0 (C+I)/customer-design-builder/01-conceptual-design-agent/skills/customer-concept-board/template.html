@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<!--
+  CUSTOMER CONCEPT BOARD TEMPLATE · v1.0 DRAFT, awaiting Ashish Agrawal's lock.
+  Rules, sources, flags (CB-) and the self-check:
+    01-conceptual-design-agent/skills/customer-concept-board/SKILL.md
+  Derived from the CSP builder's concept-board template (Wiom Design Builder V1.0 (C+I) @ f619a9f),
+  with section 5b added (belief, model teaching, money ask) and customer sources in section 14.
+
+  How to fill (delete nothing else):
+  · Replace every double-brace placeholder. None may remain in CONCEPT_BOARD.html.
+  · A block between the comments "REPEAT" and "/REPEAT" is repeated once per source row or item, in file order.
+  · A block between the comments "OPTIONAL" and "/OPTIONAL" is deleted whole when its source is absent.
+  · Every content block keeps its data-src="<file> <section>" attribute. A derived block names its derivation.
+  · Your own words are limited to elements of class "fx" (fixed labels), headings and "gap" notes.
+  · A missing input: replace the block's content with <p class="gap">Not written yet: FILE SECTION</p> and raise CB-MISSING-INPUT.
+  · The SOURCE comment above each block names the concept-format / diagnosis-format / persona-brief section it comes from.
+-->
+<meta name="concept-version" content="{{CONCEPT_STATUS_VALUE}}">
+<meta name="generated-at" content="{{GENERATED_AT}}">
+<title>Customer Concept Board · {{PROBLEM_SLUG}}</title>
+<style>
+:root{--ink:#25233b;--muted:#626075;--purple:#6137b6;--light:#eee8fa;--teal:#076f62;--pale:#e8f4ef;--line:#ded9e7;--paper:#fff;--bg:#f5f3f8;--amber:#ac7800;--amberbg:#fbf3df;--fail:#c0392b;--failbg:#fde2e2}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;overflow-wrap:anywhere}
+a{color:var(--purple)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:10px;background:#fff;padding:10px 14px;z-index:5}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+header.top{padding:26px 0 8px}
+.brand{letter-spacing:.08em;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:6px}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.15;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:25px;line-height:1.25;margin:0 0 4px}
+h3{font-size:18px;margin:22px 0 8px}
+h4{font-size:16px;margin:14px 0 6px;color:var(--teal)}
+p{margin:0 0 12px}
+.stamp{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{display:inline-block;border-radius:999px;padding:5px 13px;font-size:15px;font-weight:600;border:1px solid var(--line);background:var(--paper)}
+.chip-draft{background:var(--amberbg);color:#6b4b00;border-color:var(--amber)}
+.chip-confirmed{background:var(--pale);color:var(--teal);border-color:var(--teal)}
+.chip-values{background:var(--light);color:var(--purple);border-color:var(--purple)}
+dl.meta{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0 0 8px;font-size:15px;color:var(--muted)}
+dl.meta div{display:flex;gap:6px}dl.meta dt{font-weight:600}dl.meta dd{margin:0}
+.viewnote{font-size:14px;color:var(--muted)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+nav.toc a{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;text-decoration:none;color:var(--ink);background:var(--paper);min-height:36px;display:inline-flex;align-items:center}
+main{padding-bottom:10px}
+.card{background:var(--paper);border-radius:12px;box-shadow:0 4px 25px #25233b0d;padding:30px 36px;margin:18px 0}
+.src{font-size:13px;color:var(--muted);margin:0 0 16px}
+.q{border-left:4px solid var(--purple);padding:6px 0 6px 18px;margin:0 0 14px}
+.q p:last-child,.q ul:last-child,.q ol:last-child{margin-bottom:0}
+.lead-quote{font-size:21px;line-height:1.5;border-left:4px solid var(--purple);padding:8px 0 8px 20px;margin:0 0 18px}
+.rec{background:var(--light);border-radius:10px;padding:14px 18px}
+.tag,.badge,.part{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:1px}
+.tag,.badge{background:var(--purple);color:#fff}
+.part{background:var(--light);color:var(--purple)}
+tr.lens .part{background:var(--pale);color:var(--teal)}
+.twocol{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
+.fears{background:var(--pale);color:var(--teal);border-radius:10px;padding:16px 20px}
+.fears ul{margin:0;padding-left:20px}.fears li{margin-bottom:8px;color:var(--ink)}
+.actors{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.actor{border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.actor h3{margin-top:0;color:var(--purple)}
+.actor ol{margin:0;padding-left:22px}.actor li{margin-bottom:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0;margin:0 0 16px;font-size:14px;color:var(--muted)}
+.legend code{background:var(--light);color:var(--ink);border-radius:4px;padding:0 5px}
+figure.flow{margin:0 0 22px;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+figure.flow figcaption{font-weight:650;margin-bottom:10px}
+.chart{text-align:center}.chart:empty{display:none}
+.chart svg{max-width:100%;height:auto}
+pre{font:13.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#faf9fc;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0 0}
+figure.failed{border-color:var(--fail)}
+.fail-note{color:var(--fail);font-size:14px}
+button{font:inherit;cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--ink);min-height:40px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 14px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+thead th{background:var(--bg);font-size:14px}
+tbody th{font-weight:600;width:22%}
+table.cmp thead th.is-rec{background:var(--light);color:var(--purple)}
+table.cmp td.is-rec{background:#f8f5fd}
+tr.lens th,tr.lens td{background:#f6fbf8}
+tr.lens td.is-rec{background:#eef7f2}
+.v-ok{color:var(--teal);font-weight:600}.v-almost{color:#6b4b00;font-weight:600}.v-no{color:var(--fail);font-weight:600}
+.alert{border:2px solid var(--fail);background:var(--failbg);border-radius:12px;padding:16px 22px;margin:18px 0}
+.alert h2{color:var(--fail);font-size:20px}
+.carried{border:2px solid var(--amber);background:var(--amberbg);border-radius:12px;padding:16px 22px;margin:18px 0}
+.kv{margin:0 0 14px}.kv dt{font-weight:600;color:var(--muted);font-size:14px;letter-spacing:.02em;text-transform:uppercase;margin-top:10px}.kv dd{margin:2px 0 0}
+.carried h3{margin:14px 0 4px;font-size:17px}
+.carried h2{font-size:20px;color:#6b4b00}
+.verdict{font-size:19px;font-weight:650;margin:6px 0 12px}
+.gap{color:var(--muted);font-style:italic}
+.preview-note{background:var(--light);border-radius:10px;padding:12px 16px;color:var(--purple);font-size:15px}
+dl.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 30px;margin:14px 0}
+dl.grid dt{font-weight:650;color:var(--teal);font-size:15px}dl.grid dd{margin:4px 0 0}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.groups>div{border:1px solid var(--line);border-radius:10px;padding:4px 16px 10px}
+.groups ul{margin:0;padding-left:20px}
+.ref{font-size:13px;font-weight:700;color:var(--purple);margin-right:6px}
+footer.foot{padding:10px 0 34px;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+footer.foot p{margin:0}
+[hidden]{display:none!important}
+@media (max-width:760px){
+  .wrap{padding:0 16px}
+  .card{padding:22px 18px;border-radius:10px}
+  .twocol,dl.grid{grid-template-columns:1fr;gap:18px}
+  .lead-quote{font-size:19px}
+  table.stack,table.stack tbody,table.stack tr,table.stack th,table.stack td{display:block;width:100%}
+  table.stack thead{display:none}
+  table.stack tr{border:1px solid var(--line);border-radius:10px;margin:0 0 12px;padding:4px 0}
+  table.stack tbody th{border-bottom:1px solid var(--line);background:var(--bg);border-radius:10px 10px 0 0}
+  table.stack td{border-bottom:0}
+  table.stack td[data-label]::before{content:attr(data-label);display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:2px}
+}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff;font-size:11pt}
+  nav.toc,.no-print,button,.skip{display:none!important}
+  .card{box-shadow:none;border:1px solid var(--line);break-inside:auto;padding:14px 18px}
+  figure.flow,tr,.actor,.q{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<a class="skip fx" href="#main">Skip to the board</a>
+
+<!-- SOURCE: SOLUTION_CONCEPT.md Header (concept-format "Header"): slug, Status, Built on, Decider. Generated-at: date "+%F %H:%M". -->
+<header class="top">
+ <div class="wrap">
+  <div class="brand fx">WIOM · CONCEPT BOARD</div>
+  <h1 data-src="SOLUTION_CONCEPT.md Header">{{PROBLEM_SLUG}}</h1>
+  <div class="stamp">
+   <!-- STATUS_KIND = draft | confirmed, taken from the first word of the Status value -->
+   <span class="chip chip-{{STATUS_KIND}}" data-src="SOLUTION_CONCEPT.md Header · Status">{{CONCEPT_STATUS_VALUE}}</span>
+   <!-- OPTIONAL: overall values verdict (CONCEPT_VALUES_CHECK.md) -->
+   <span class="chip chip-values" data-src="CONCEPT_VALUES_CHECK.md · overall verdict">{{VALUES_OVERALL_VERDICT}}</span>
+   <!-- /OPTIONAL -->
+  </div>
+  <dl class="meta">
+   <div><dt class="fx">Built on</dt><dd data-src="SOLUTION_CONCEPT.md Header · Built on">{{BUILT_ON}}</dd></div>
+   <div><dt class="fx">Decider</dt><dd data-src="SOLUTION_CONCEPT.md Header · Decider">{{DECIDER}}</dd></div>
+   <div><dt class="fx">Generated</dt><dd data-src="clock">{{GENERATED_AT}}</dd></div>
+  </dl>
+  <p class="viewnote fx">A view of the concept files. The files are the source.</p>
+  <nav class="toc fx" aria-label="Board sections">
+   <a href="#problem">1 Problem</a><a href="#who">2 Who</a><a href="#solution">3 Solution</a><a href="#actors">4 Per actor</a><a href="#flows">5 Flows</a><a href="#belief">5b Belief</a><a href="#directions">6 Directions</a><a href="#trace">7 Traceability</a><a href="#bounds">8 Boundaries</a><a href="#success">9 Success</a><a href="#risks">10 Risks</a><a href="#values">11 Values</a><a href="#open">12 Open decisions</a><a href="#handoff">13 Hand-off preview</a><a href="#sources">14 Sources</a>
+  </nav>
+ </div>
+</header>
+
+<main id="main" class="wrap">
+
+<!-- OPTIONAL: values alert, only when a pillar row in CONCEPT_VALUES_CHECK.md is ❌ -->
+<!-- SOURCE: CONCEPT_VALUES_CHECK.md pillar table, filtered to ❌ rows -->
+<section class="alert" aria-labelledby="alert-h">
+ <h2 id="alert-h">Values check: a pillar is ❌</h2>
+ <ul data-src="CONCEPT_VALUES_CHECK.md · pillar table (filter: ❌)">
+  <!-- REPEAT: one per ❌ row -->
+  <li>{{VALUES_FAIL_ROW}}</li>
+  <!-- /REPEAT -->
+ </ul>
+</section>
+<!-- /OPTIONAL -->
+
+<!-- OPTIONAL: risks carried from the diagnosis (DX-WAIVED-* listed under the concept header) -->
+<!-- SOURCE: SOLUTION_CONCEPT.md Header · "Risks carried from the diagnosis" -->
+<section class="carried" aria-labelledby="carried-h">
+ <h2 id="carried-h">Risks carried from the diagnosis</h2>
+ <ul data-src="SOLUTION_CONCEPT.md Header · Risks carried from the diagnosis">
+  <!-- REPEAT: one per carried risk -->
+  <li>{{CARRIED_RISK}}</li>
+  <!-- /REPEAT -->
+ </ul>
+</section>
+<!-- /OPTIONAL -->
+
+<!-- 1 · SOURCE: DIAGNOSIS.md §S1, §S2, §S4 (diagnosis-format §3) · SOLUTION_CONCEPT.md §2 -->
+<section id="problem" class="card">
+ <h2>1 · The problem</h2>
+ <p class="src fx">From DIAGNOSIS.md §S1, §S2, §S4 and SOLUTION_CONCEPT.md §2</p>
+ <h3>Problem Reframe Summary</h3>
+ <!-- The four sentences exactly as the file has them, all eight slots filled -->
+ <blockquote class="q" data-src="DIAGNOSIS.md §S1">
+  <p>{{S1_SENTENCE_1}}</p>
+  <p>{{S1_SENTENCE_2}}</p>
+  <p>{{S1_SENTENCE_3}}</p>
+  <p>{{S1_SENTENCE_4}}</p>
+ </blockquote>
+ <h3>Jobs to be done</h3>
+ <!-- Header row copied from the file's §S2 table -->
+ <table class="stack" data-src="DIAGNOSIS.md §S2">
+  <thead><tr><th scope="col">Type</th><th scope="col">JTBD statement</th><th scope="col">Vetting</th></tr></thead>
+  <tbody>
+   <!-- REPEAT: one per §S2 row -->
+   <tr><td>{{JTBD_TYPE}}</td><td>{{JTBD_STATEMENT}}</td><td>{{JTBD_VETTING}}</td></tr>
+   <!-- /REPEAT -->
+  </tbody>
+ </table>
+ <h3>How sure we are</h3>
+ <div class="q" data-src="DIAGNOSIS.md §S4">
+  <ul>
+   <!-- REPEAT: one per §S4 line, as written -->
+   <li>{{S4_LINE}}</li>
+   <!-- /REPEAT -->
+  </ul>
+ </div>
+ <h3>Root causes this concept goes after</h3>
+ <ul data-src="SOLUTION_CONCEPT.md §2">
+  <!-- REPEAT: one per root cause named in concept §2, with its RC-ID as the file writes it -->
+  <li><span class="ref">{{RC_ID}}</span>{{RC_TEXT_AS_IN_CONCEPT_S2}}</li>
+  <!-- /REPEAT -->
+ </ul>
+</section>
+
+<!-- 2 · SOURCE: PERSONA_BRIEF.md §1, §2, §5, §8 first line (persona-brief SKILL "Output"). Keep every [SOURCE]/[ASSUMPTION] tag. -->
+<section id="who" class="card">
+ <h2>2 · Who it is for</h2>
+ <p class="src fx">From PERSONA_BRIEF.md §1, §2, §5, §8</p>
+ <div class="twocol">
+  <div>
+   <h3>Primary user</h3>
+   <div class="q" data-src="PERSONA_BRIEF.md §1"><p>{{PERSONA_PRIMARY_USER}}</p></div>
+   <h3>The moment</h3>
+   <div class="q" data-src="PERSONA_BRIEF.md §2"><p>{{PERSONA_MOMENT}}</p></div>
+  </div>
+  <div class="fears">
+   <h3>Fears, one per line</h3>
+   <ul data-src="PERSONA_BRIEF.md §5">
+    <!-- REPEAT: one per fear line in §5 -->
+    <li>{{PERSONA_FEAR}}</li>
+    <!-- /REPEAT -->
+   </ul>
+  </div>
+ </div>
+ <p class="src" data-src="PERSONA_BRIEF.md §8 (first line)">{{PERSONA_SOURCE_LINE}}</p>
+</section>
+
+<!-- 3 · SOURCE: SOLUTION_CONCEPT.md §1 (whole paragraph) · §4 opening (recommended direction + reason) -->
+<section id="solution" class="card">
+ <h2>3 · The solution in words</h2>
+ <p class="src fx">From SOLUTION_CONCEPT.md §1 and §4</p>
+ <p class="lead-quote" data-src="SOLUTION_CONCEPT.md §1">{{CONCEPT_S1_PARAGRAPH}}</p>
+ <div class="rec" data-src="SOLUTION_CONCEPT.md §4 (opening)">
+  <span class="tag">Recommended</span>{{RECOMMENDED_DIRECTION_AND_REASON}}
+ </div>
+</section>
+
+<!-- 4 · SOURCE: SOLUTION_CONCEPT.md §4, step by step per actor, including failure / no action / offline -->
+<section id="actors" class="card">
+ <h2>4 · How it works, per actor</h2>
+ <p class="src fx">From SOLUTION_CONCEPT.md §4</p>
+ <div class="actors">
+  <!-- REPEAT: one card per actor, in the order §4 lists them -->
+  <div class="actor" data-src="SOLUTION_CONCEPT.md §4 · {{ACTOR_NAME}}">
+   <h3>{{ACTOR_NAME}}</h3>
+   <ol>
+    <!-- REPEAT: one per step, as written -->
+    <li>{{ACTOR_STEP}}</li>
+    <!-- /REPEAT -->
+   </ol>
+  </div>
+  <!-- /REPEAT -->
+ </div>
+</section>
+
+<!-- 5 · SOURCE: SOLUTION_CONCEPT.md §5 (5.1 as-is, 5.2 to-be, 5.3 system & decision flow if present).
+     Copy each mermaid block VERBATIM; escape only < > &. Never edit, restyle or add a chart. -->
+<section id="flows" class="card">
+ <h2>5 · Flows</h2>
+ <p class="src fx">From SOLUTION_CONCEPT.md §5. Shape key per concept-format §5:</p>
+ <ul class="legend fx">
+  <li><code>([ ])</code> start or end</li>
+  <li><code>[ ]</code> a task</li>
+  <li><code>{ }</code> a decision</li>
+  <li><code>[/ /]</code> a failure point today</li>
+  <li><code>fix</code> nodes changed by the concept</li>
+ </ul>
+ <!-- REPEAT: one figure per mermaid block in §5, in file order -->
+ <figure class="flow" data-src="SOLUTION_CONCEPT.md §5 · {{CHART_SECTION_ID}}">
+  <figcaption>{{CHART_HEADING_AS_IN_CONCEPT}}</figcaption>
+  <div class="chart"></div>
+  <p class="gap fail-note" hidden>This chart did not render. Its source is shown exactly as written in the concept. Flag: CB-RENDER-FAIL.</p>
+<pre class="mermaid">{{CHART_MERMAID_SOURCE_VERBATIM}}</pre>
+  <button type="button" class="srcbtn no-print" hidden>Show chart source</button>
+ </figure>
+ <!-- /REPEAT -->
+</section>
+
+<!-- 5b · SOURCE: SOLUTION_CONCEPT.md §L, the RECOMMENDED direction's "Belief effect" cell, split on its own " · "
+     separators; plus the O-MODEL-TEACHING / O-MONEY-ASK / O-EARLY-WORDING entries in §F, quoted.
+     This section is this builder's addition: the customer app's work is belief, so the decider sees what the
+     concept would have the customer believe BEFORE Gate C. Quote the cell; never word a message. -->
+<section id="belief" class="card">
+ <h2>5b · What the customer would come to believe</h2>
+ <p class="src fx">From SOLUTION_CONCEPT.md §L (recommended direction, Belief effect) and §F</p>
+ <dl class="kv" data-src="SOLUTION_CONCEPT.md §L (recommended direction, Belief effect cell, split on ' · ')">
+  <dt class="fx">Believes</dt><dd>{{BELIEF_SENTENCE}}</dd>
+  <dt class="fx">Where that belief lives</dt><dd>{{BELIEF_SURFACE}}</dd>
+  <dt class="fx">Holds on the bad path</dt><dd>{{BELIEF_BAD_PATH}}</dd>
+ </dl>
+ <p class="src fx">Pinned context states what is true; chat interprets it. The precedence is not negotiable
+  (00-shared/rulebook/doctrines/Belief_Stabilization_Doctrine_v0.1_DRAFT.md — v0.1 DRAFT).</p>
+ <!-- OPTIONAL: model-teaching dependency, only when §F carries O-MODEL-TEACHING -->
+ <div class="carried" data-src="SOLUTION_CONCEPT.md §F · O-MODEL-TEACHING">
+  <h3 class="fx">What the flow would teach about the model</h3>
+  <p>{{O_MODEL_TEACHING_TEXT}}</p>
+  <p class="src fx">The teaching verdict is customer-recharge-understanding-agent's, at its I3&rarr;I4 checkpoint — not the concept's.</p>
+ </div>
+ <!-- /OPTIONAL -->
+ <!-- OPTIONAL: money ask, only when §F carries O-MONEY-ASK -->
+ <div class="carried" data-src="SOLUTION_CONCEPT.md §F · O-MONEY-ASK">
+  <h3 class="fx">What it asks for in money</h3>
+  <p>{{O_MONEY_ASK_TEXT}}</p>
+  <p class="src fx">The staging is customer-payment-flows-agent's, at its I3&rarr;I4 checkpoint — not the concept's.</p>
+ </div>
+ <!-- /OPTIONAL -->
+ <!-- OPTIONAL: early wording, only when §F carries O-EARLY-WORDING -->
+ <div class="carried" data-src="SOLUTION_CONCEPT.md §F · O-EARLY-WORDING">
+  <h3 class="fx">What the customer must understand</h3>
+  <p>{{O_EARLY_WORDING_TEXT}}</p>
+  <p class="src fx">Intent only. No strings exist at concept stage (problem-diagnosis R9).</p>
+ </div>
+ <!-- /OPTIONAL -->
+</section>
+
+<!-- 6 · SOURCE: SOLUTION_CONCEPT.md §3 (directions table) + §L (system-design-lens table), joined on direction #,
+     transposed: one column per direction, one row per source column. Row labels copied from the source header rows.
+     Mark the recommended direction's header and cells with class "is-rec" (from §3 Verdict / §4). -->
+<section id="directions" class="card">
+ <h2>6 · Directions compared</h2>
+ <p class="src fx">From SOLUTION_CONCEPT.md §3 and §L (joined on #), §L closing paragraph, §11</p>
+ <table class="cmp stack" data-src="SOLUTION_CONCEPT.md §3 + §L (joined on #, transposed)">
+  <thead>
+   <tr>
+    <th scope="col"><span class="fx">Column</span></th>
+    <!-- REPEAT: one header cell per §3 direction, in §3 order; add the badge only to the recommended one -->
+    <th scope="col" class="is-rec">{{D1_NUMBER}} · {{D1_DIRECTION}} <span class="badge">Recommended</span></th>
+    <th scope="col">{{D2_NUMBER}} · {{D2_DIRECTION}}</th>
+    <th scope="col">{{D3_NUMBER}} · {{D3_DIRECTION}}</th>
+    <!-- /REPEAT -->
+   </tr>
+  </thead>
+  <tbody>
+   <!-- §3 rows: one per §3 column after "#" and "Direction", label copied from the §3 header row -->
+   <!-- REPEAT: one row per §3 column; cells in the same direction order as the header -->
+   <tr><th scope="row"><span class="part fx">§3</span>{{S3_COLUMN_HEADER}}</th><td class="is-rec">{{D1_S3_CELL}}</td><td>{{D2_S3_CELL}}</td><td>{{D3_S3_CELL}}</td></tr>
+   <!-- /REPEAT -->
+   <!-- §L rows: one per §L column after the direction key, label copied from the §L header row
+        (column set owned by 01-conceptual-design-agent/skills/system-design-lens/SKILL.md) -->
+   <!-- REPEAT: one row per §L column -->
+   <tr class="lens"><th scope="row"><span class="part fx">§L</span>{{L_COLUMN_HEADER}}</th><td class="is-rec">{{D1_L_CELL}}</td><td>{{D2_L_CELL}}</td><td>{{D3_L_CELL}}</td></tr>
+   <!-- /REPEAT -->
+  </tbody>
+ </table>
+ <h3>Why the recommendation holds</h3>
+ <div class="q" data-src="SOLUTION_CONCEPT.md §L (closing paragraph)"><p>{{L_WHY_RECOMMENDATION_HOLDS}}</p></div>
+ <h3>Deferred directions</h3>
+ <ul data-src="SOLUTION_CONCEPT.md §11">
+  <!-- REPEAT: one per deferred direction: reason and reconsider-when, as written -->
+  <li>{{DEFERRED_DIRECTION_LINE}}</li>
+  <!-- /REPEAT -->
+ </ul>
+</section>
+
+<!-- 7 · SOURCE: SOLUTION_CONCEPT.md §6, both traceability tables verbatim; header rows copied from the file -->
+<section id="trace" class="card">
+ <h2>7 · Traceability</h2>
+ <p class="src fx">From SOLUTION_CONCEPT.md §6</p>
+ <h3>Concept elements</h3>
+ <table class="stack" data-src="SOLUTION_CONCEPT.md §6 · element table">
+  <thead><tr><th scope="col">CE</th><th scope="col">Concept element</th><th scope="col">Realised in (app / comms / ops / policy / backend)</th><th scope="col">Root cause(s) answered</th><th scope="col">JTBD served</th><th scope="col">Diagnosis IDs it rests on</th></tr></thead>
+  <tbody>
+   <!-- REPEAT: one per CE row -->
+   <tr><td>{{CE_ID}}</td><td>{{CE_ELEMENT}}</td><td>{{CE_REALISED_IN}}</td><td>{{CE_ROOT_CAUSES}}</td><td>{{CE_JTBD}}</td><td>{{CE_DIAGNOSIS_IDS}}</td></tr>
+   <!-- /REPEAT -->
+  </tbody>
+ </table>
+ <h3>Root causes</h3>
+ <table class="stack" data-src="SOLUTION_CONCEPT.md §6 · root-cause table">
+  <thead><tr><th scope="col">Root cause</th><th scope="col">Addressed by</th><th scope="col">or: Deferred — why, and where it goes instead</th></tr></thead>
+  <tbody>
+   <!-- REPEAT: one per root-cause row -->
+   <tr><td>{{RC_ROW_ID}}</td><td>{{RC_ADDRESSED_BY}}</td><td>{{RC_DEFERRED}}</td></tr>
+   <!-- /REPEAT -->
+  </tbody>
+ </table>
+</section>
+
+<!-- 8 · SOURCE: recommended direction's §L boundary cell and §3 "Doctrine fit" cell · §7 non-goals · §F DX-DOCTRINE flags (filter) -->
+<section id="bounds" class="card">
+ <h2>8 · Boundaries</h2>
+ <p class="src fx">From SOLUTION_CONCEPT.md §L, §3, §7, §F</p>
+ <h3>Boundary check, recommended direction</h3>
+ <div class="q" data-src="SOLUTION_CONCEPT.md §L · boundary cell, recommended direction"><p>{{L_BOUNDARY_CELL_RECOMMENDED}}</p></div>
+ <h3>Doctrine fit, recommended direction</h3>
+ <div class="q" data-src="SOLUTION_CONCEPT.md §3 · Doctrine fit, recommended direction"><p>{{S3_DOCTRINE_FIT_RECOMMENDED}}</p></div>
+ <h3>What this is not</h3>
+ <ul data-src="SOLUTION_CONCEPT.md §7">
+  <!-- REPEAT: one per non-goal -->
+  <li>{{NON_GOAL}}</li>
+  <!-- /REPEAT -->
+ </ul>
+ <!-- OPTIONAL: open DX-DOCTRINE flags -->
+ <h3>Doctrine amendments raised</h3>
+ <ul data-src="SOLUTION_CONCEPT.md §F (filter: DX-DOCTRINE, open)">
+  <!-- REPEAT: one per flag row -->
+  <li>{{DX_DOCTRINE_FLAG_ROW}}</li>
+  <!-- /REPEAT -->
+ </ul>
+ <!-- /OPTIONAL -->
+</section>
+
+<!-- 9 · SOURCE: SOLUTION_CONCEPT.md §8, kept in the file's own structure (list or table) -->
+<section id="success" class="card">
+ <h2>9 · How we'll know it worked</h2>
+ <p class="src fx">From SOLUTION_CONCEPT.md §8</p>
+ <div class="q" data-src="SOLUTION_CONCEPT.md §8">
+  <ul>
+   <!-- REPEAT: one per §8 line, as written -->
+   <li>{{S8_LINE}}</li>
+   <!-- /REPEAT -->
+  </ul>
+ </div>
+</section>
+
+<!-- 10 · SOURCE: SOLUTION_CONCEPT.md §9 -->
+<section id="risks" class="card">
+ <h2>10 · Assumptions and risks</h2>
+ <p class="src fx">From SOLUTION_CONCEPT.md §9</p>
+ <div class="q" data-src="SOLUTION_CONCEPT.md §9">
+  <ul>
+   <!-- REPEAT: one per §9 line, as written -->
+   <li>{{S9_LINE}}</li>
+   <!-- /REPEAT -->
+  </ul>
+ </div>
+</section>
+
+<!-- 11 · SOURCE: CONCEPT_VALUES_CHECK.md (wioms-way concept verdict): pillar table, overall verdict, W- flags.
+     Header row copied from the file. Verdict cell class: v-ok (✅) · v-almost (⚠️) · v-no (❌). -->
+<section id="values" class="card">
+ <h2>11 · Values check</h2>
+ <p class="src fx">From CONCEPT_VALUES_CHECK.md</p>
+ <table class="stack" data-src="CONCEPT_VALUES_CHECK.md · pillar table">
+  <thead><tr><th scope="col">#</th><th scope="col">Question</th><th scope="col">Pillar</th><th scope="col">Verdict</th><th scope="col">Why</th></tr></thead>
+  <tbody>
+   <!-- REPEAT: one per pillar row -->
+   <tr><td>{{PILLAR_NO}}</td><td>{{PILLAR_QUESTION}}</td><td>{{PILLAR_NAME}}</td><td class="{{VERDICT_CLASS}}">{{PILLAR_VERDICT}}</td><td>{{PILLAR_WHY}}</td></tr>
+   <!-- /REPEAT -->
+  </tbody>
+ </table>
+ <p class="verdict" data-src="CONCEPT_VALUES_CHECK.md · overall verdict">{{VALUES_OVERALL_VERDICT}}</p>
+ <!-- OPTIONAL: W- flags -->
+ <ul data-src="CONCEPT_VALUES_CHECK.md · W- flags">
+  <!-- REPEAT: one per W- flag -->
+  <li>{{W_FLAG_ROW}}</li>
+  <!-- /REPEAT -->
+ </ul>
+ <!-- /OPTIONAL -->
+</section>
+
+<!-- 12 · SOURCE: SOLUTION_CONCEPT.md §10 and §K (filter: no recorded answer / not RESOLVED), then the settled ones;
+     open flags from §F, §L (SD-) and CONCEPT_VALUES_CHECK.md (W-) -->
+<section id="open" class="card">
+ <h2>12 · Decisions still open</h2>
+ <p class="src fx">From SOLUTION_CONCEPT.md §10, §K, §F, §L and CONCEPT_VALUES_CHECK.md</p>
+ <h3>Still open</h3>
+ <ol data-src="SOLUTION_CONCEPT.md §10 + §K (filter: unanswered / not RESOLVED)">
+  <!-- REPEAT: one per open item; REF = "§10 Q<n>" or "§K K<n>". If none: replace the list with <p class="fx">Nothing open.</p> -->
+  <li><span class="ref">{{REF}}</span>{{OPEN_QUESTION}}</li>
+  <!-- /REPEAT -->
+ </ol>
+ <h3>Settled</h3>
+ <ol data-src="SOLUTION_CONCEPT.md §10 + §K (filter: answered)">
+  <!-- REPEAT: one per settled item, with the one-line answer the file records -->
+  <li><span class="ref">{{REF}}</span>{{SETTLED_QUESTION}} → {{ONE_LINE_ANSWER}}</li>
+  <!-- /REPEAT -->
+ </ol>
+ <h3>Open flags</h3>
+ <table class="stack" data-src="SOLUTION_CONCEPT.md §F + §L (SD-) + CONCEPT_VALUES_CHECK.md (W-) (filter: not RESOLVED)">
+  <thead><tr><th scope="col">Flag</th><th scope="col">Raised by</th><th scope="col">Summary</th><th scope="col">State</th></tr></thead>
+  <tbody>
+   <!-- REPEAT: one per open flag, as the source file writes it -->
+   <tr><td>{{FLAG}}</td><td>{{FLAG_RAISED_BY}}</td><td>{{FLAG_SUMMARY}}</td><td>{{FLAG_STATE}}</td></tr>
+   <!-- /REPEAT -->
+  </tbody>
+ </table>
+</section>
+
+<!-- 13 · SOURCE: SOLUTION_CONCEPT.md §12 (Design hand-off) · §6 elements grouped by "Realised in" (derived) -->
+<section id="handoff" class="card">
+ <h2>13 · What implementation will design</h2>
+ <p class="src fx">From SOLUTION_CONCEPT.md §12 and §6</p>
+ <p class="preview-note fx">Preview only. Nothing here is designed before CONCEPT CONFIRMED (problem-diagnosis §4, Gate C) and the C5 hand-off to the Implementation Design Agent. In a chat-first app the chat-state ladder is journey structure, so it is designed at I1 — not here.</p>
+ <dl class="grid">
+  <div><dt class="fx">Surfaces in scope (screens, chat states, out-of-app)</dt><dd data-src="SOLUTION_CONCEPT.md §12 · target apps">{{S12_TARGET_APPS}}</dd></div>
+  <div><dt class="fx">Stages to run, and skips</dt><dd data-src="SOLUTION_CONCEPT.md §12 · stages">{{S12_STAGES}}</dd></div>
+  <div><dt class="fx">On-demand lanes needed</dt><dd data-src="SOLUTION_CONCEPT.md §12 · on-demand lanes">{{S12_ON_DEMAND_LANES}}</dd></div>
+  <div><dt class="fx">Constraints for customer-journey-agent</dt><dd data-src="SOLUTION_CONCEPT.md §12 · constraints">{{S12_CONSTRAINTS}}</dd></div>
+ </dl>
+ <h3>Concept elements by where they are realised</h3>
+ <div class="groups">
+  <!-- REPEAT: one box per distinct "Realised in" value in §6, in first-appearance order -->
+  <div data-src="SOLUTION_CONCEPT.md §6 (grouped by Realised in)">
+   <h4>{{REALISED_IN_VALUE}}</h4>
+   <ul>
+    <!-- REPEAT: one per CE in this group -->
+    <li><span class="ref">{{CE_ID}}</span>{{CE_ELEMENT}}</li>
+    <!-- /REPEAT -->
+   </ul>
+  </div>
+  <!-- /REPEAT -->
+ </div>
+</section>
+
+<!-- 14 · SOURCE: the input files' own headers; last-modified via date -r FILE "+%F %H:%M" when a file carries no version -->
+<section id="sources" class="card">
+ <h2>14 · Sources</h2>
+ <table class="stack" data-src="input file headers / date -r">
+  <thead><tr><th scope="col">File</th><th scope="col">Version or last modified</th><th scope="col">Sections shown</th></tr></thead>
+  <tbody>
+   <tr><td>DIAGNOSIS.md</td><td>{{DIAGNOSIS_VERSION}}</td><td>Header, §S1, §S2, §S4</td></tr>
+   <tr><td>PERSONA_BRIEF.md</td><td>{{PERSONA_BRIEF_MODIFIED}}</td><td>§1, §2, §5, §8</td></tr>
+   <tr><td>SOLUTION_CONCEPT.md</td><td>{{CONCEPT_STATUS_VALUE}}</td><td>Header, §1–§12, §L, §K, §F</td></tr>
+   <tr><td>CONCEPT_VALUES_CHECK.md</td><td>{{VALUES_CHECK_MODIFIED}}</td><td>pillar table, overall verdict, W- flags</td></tr>
+  </tbody>
+ </table>
+</section>
+
+</main>
+
+<footer class="foot wrap">
+ <p class="fx">A view of the concept files. The files are the source. Generated <span data-src="clock">{{GENERATED_AT}}</span> by customer-concept-board (v1.0 DRAFT).</p>
+ <button type="button" class="no-print" onclick="window.print()">Print / save PDF</button>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+  var clean = function (el) {
+    var c = el.cloneNode(true);
+    each(c.querySelectorAll('.badge'), function (b) { b.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  };
+
+  // Phone layout: label each stacked-table cell with its column header.
+  each(document.querySelectorAll('table.stack'), function (t) {
+    if (!t.tHead || !t.tHead.rows.length) return;
+    var heads = Array.prototype.map.call(t.tHead.rows[0].cells, clean);
+    each(t.tBodies, function (b) {
+      each(b.rows, function (r) {
+        each(r.cells, function (c, i) {
+          if (c.tagName === 'TD' && !c.hasAttribute('data-label') && heads[i]) c.setAttribute('data-label', heads[i]);
+        });
+      });
+    });
+  });
+
+  // Flows: render each pre.mermaid; on any failure keep the verbatim source visible.
+  var figs = Array.prototype.slice.call(document.querySelectorAll('figure.flow'));
+  var failed = function (f, offline) {
+    f.classList.add('failed');
+    f.querySelector('pre.mermaid').hidden = false;
+    var n = f.querySelector('.fail-note');
+    if (!n) return;
+    if (offline) n.textContent = 'The chart library did not load here (offline?). The chart source is shown exactly as written in the concept.';
+    n.hidden = false;
+  };
+  if (!figs.length) return;
+  if (!window.mermaid) { figs.forEach(function (f) { failed(f, true); }); return; }
+  window.mermaid.initialize({
+    startOnLoad: false, securityLevel: 'strict', theme: 'base',
+    themeVariables: {
+      fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif',
+      primaryColor: '#eee8fa', primaryBorderColor: '#6137b6', primaryTextColor: '#25233b',
+      secondaryColor: '#e8f4ef', tertiaryColor: '#ffffff', lineColor: '#626075'
+    },
+    flowchart: { useMaxWidth: true }
+  });
+  figs.reduce(function (p, f, i) {
+    return p.then(function () {
+      var pre = f.querySelector('pre.mermaid'), box = f.querySelector('.chart'), btn = f.querySelector('.srcbtn');
+      var id = 'cb-chart-' + i;
+      return Promise.resolve()
+        .then(function () { return window.mermaid.render(id, pre.textContent); })
+        .then(function (res) {
+          box.innerHTML = res.svg;
+          pre.hidden = true;
+          if (btn) {
+            btn.hidden = false;
+            btn.addEventListener('click', function () {
+              pre.hidden = !pre.hidden;
+              btn.textContent = pre.hidden ? 'Show chart source' : 'Hide chart source';
+            });
+          }
+        })
+        .catch(function () {
+          ['d' + id, id].forEach(function (x) { var e = document.getElementById(x); if (e) e.remove(); });
+          failed(f, false);
+        });
+    });
+  }, Promise.resolve());
+})();
+</script>
+</body>
+</html>
