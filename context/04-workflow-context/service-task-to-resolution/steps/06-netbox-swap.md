@@ -13,8 +13,8 @@ and the new Netbox is in the CSP's stock: Netbox custody: CUSTODIED or IDLE.
 **A second swap, outside the apps.** Staff with Wiom Hub's change-device permission can swap a customer's Netbox
 from the customer detail page (Wiom Hub: swap the Netbox). It has no flag, so on the main path it is the only swap
 that exists. It runs through the inventory system and the Netbox remote service, needs no service task, and reaches
-neither Support Resolution OS nor Asset Custody OS: no record in this step moves, while carry fee goes on charging the
-CSP for the Netbox now at the home (ISS-SERVICE-65 (Critical)).
+neither Support Resolution OS nor Asset Custody OS: no record in this step moves, while custody keeps the Netbox now
+at the home as the CSP's stock, where carry fee can charge it (§3 "Money"; ISS-SERVICE-65 (Critical)).
 
 | Exit | Who acts | Netbox swap (Asset Custody OS) | Next |
 |---|---|---|---|
@@ -23,7 +23,7 @@ CSP for the Netbox now at the home (ISS-SERVICE-65 (Critical)).
 | Automatic override | Asset Custody OS, at the exhaust cap | Netbox swap: PROVISIONAL → COMMITTED | as above |
 | Remote swap failed or a deactivation started | Asset Custody OS | Netbox swap: REQUESTED, PROVISIONAL → FAILED | back to step 3, though the apps say Wiom ops has it |
 | Gate rejected, or the CSP leaves before confirming | Support Resolution OS, CSP | no swap record | back to step 3 |
-| Wiom Hub swap | Staff (team UNKNOWN) | no swap record; Netbox custody unchanged | the service task and restore task as they were; carry fee and the cap recall go on for the new Netbox |
+| Wiom Hub swap | Staff (team UNKNOWN) | no swap record; Netbox custody unchanged | the service task and restore task as they were; carry fee and the cap recall can go on for the new Netbox (§3 "Money") |
 
 **Owners of the truth here.** Asset Custody OS owns the swap and both Netboxes' custody; Support Resolution OS owns
 the gate, the lock and the service task; the Netbox remote service moves the connection to the new Netbox. For
@@ -115,11 +115,13 @@ Business branches:
   CUSTOMER_RECOVERY_PENDING. After the provisional step the new Netbox serves the home while custody keeps it in the
   CSP's stock, and the pickup names the old Netbox the CSP holds (ISS-SERVICE-42 (Critical)).
 - **Wiom Hub swap** → staff type the old and new Netbox identifiers, a reason and "yes". The inventory system
-  checks only that the two differ, exist, share a CSP and that the new one is not in transit; asks the Netbox remote
+  checks only that the two differ, exist, share a CSP and that the new one is not in transit (its checks that the old
+  Netbox is in use and the new one is not are commented out); asks the Netbox remote
   service to change the Netbox; moves its own device records; and emits *device swapped*, which only the legacy
   installation service reads. Custody keeps the old Netbox DEPLOYED on the connection and the new one in the CSP's
-  stock. So carry fee keeps running on the Netbox at the home, the carry-fee cap recall sends it to hand-back, and a
-  later deactivation start sends the removed Netbox into recovery (§3 "Money"; ISS-SERVICE-65 (Critical)). Support
+  stock. So a later deactivation start sends the removed Netbox into recovery, and, when custody holds the new Netbox
+  IDLE and ever deployed (or CUSTODIED with the custodied carry-fee switch on), carry fee keeps running on the Netbox
+  at the home and the carry-fee cap recall can send it to hand-back (§3 "Money"; ISS-SERVICE-65 (Critical)). Support
   Resolution OS resolves no service task, and nothing tells the CSP or the customer.
 
 ```mermaid
@@ -139,7 +141,7 @@ sequenceDiagram
     INV->>LI: device swapped
     Note over LI: closes an open older pickup task for the old Netbox
     Note over AC: nothing arrives: Netbox custody unchanged (old DEPLOYED, new in the CSP's stock)
-    Note over AC: daily carry-fee run still counts the new Netbox as stock; at the cap, IDLE to RETRIEVAL_PENDING
+    Note over AC: new Netbox IDLE and ever deployed (or CUSTODIED, switch on): the daily carry-fee run counts it as stock; at the cap, to RETRIEVAL_PENDING
 ```
 
 - **Asset Custody OS refuses the request** → no swap record and no failure; the swap mirror stays REQUESTED, so a
@@ -162,7 +164,11 @@ sequenceDiagram
 - **Lock.** Only the apps keep Resolve away during a swap; the live Resolve path does not read the swap mirror, so a
   Resolve mid-swap is accepted and the later commit re-resolves the task.
 - **Custody.** Moves only at an app swap's commit; Wiom Hub's swap never moves it. At commit: the old Netbox to
-  RETRIEVAL_PENDING (its hand-back clock starts), the new one to DEPLOYED. The carry-fee flags on the new Netbox are
+  RETRIEVAL_PENDING (its hand-back clock starts), the new one to DEPLOYED. The commit writes no audit row and emits
+  no custody-changed event for either Netbox, and gives the old one no retrieval reason, initiator or prior status.
+  The CSP gateway reads the Netbox history the CSP app shows from that audit log alone, so neither Netbox's history shows the swap,
+  and nothing on the old Netbox's hand-back says it came from a swap, which visit or which service task; only the
+  swap record holds that link (ISS-SERVICE-24 (Medium)). The carry-fee flags on the new Netbox are
   cleared by hand; its carry-fee state is left as it was. Carry fee picks Netboxes by custody state alone (IDLE ever
   deployed, and CUSTODIED while the custodied carry-fee switch is on, off by `code default`), so a DEPLOYED Netbox is
   never charged. The stale state can keep the Netbox on the CSP's carry-fee summary and, when it next turns IDLE,
@@ -170,7 +176,9 @@ sequenceDiagram
 - **Money.** An app swap's commit writes no charge or payout: Compensation OS reads no swap, service-task or restore
   event, and of custody's state changes it prices only a move to LOST. The old Netbox's hand-back carries the Netbox
   recovery folder's loss and write-off rules if it never reaches the warehouse. A Wiom Hub swap takes money wrongly
-  from the CSP (ISS-SERVICE-65 (Critical)), because custody still holds the new Netbox, now at the home, as stock:
+  from the CSP (ISS-SERVICE-65 (Critical)) when custody still holds the new Netbox, now at the home, as stock that
+  carry fee reads. Which swaps cost money turns on the new Netbox's custody state at the swap: one received and never
+  installed (CUSTODIED, or IDLE and never deployed) costs the CSP nothing under the `code default`:
   - an IDLE new Netbox (ever deployed) keeps its carry-fee clock from its arrival in stock. Past the Carry Fee Idle
     Days Threshold (7 days, `code default`) it takes a slot in the CSP's free allowance, which a Netbox really in
     stock then lacks, and which it can later lose to a newer arrival or at the age limit; or carry fee charges it one unit a day, which Compensation OS turns into a carry-fee debit on the
@@ -207,8 +215,9 @@ sequenceDiagram
   (records the connection's new Netbox type).
 - **Systems touched:** CSP app, Technician App, CSP gateway, Support Resolution OS, Asset Custody OS, the remote
   router service, the Connection Validation Service, TAS, Quality OS.
-- **Other workflows:** netbox-recovery (the old Netbox's hand-back, carry fee; after a Wiom Hub swap, carry fee, a
-  cap recall and a Path A loss on the Netbox at the home, and a pickup of the wrong Netbox), netbox stock (the new Netbox came from the CSP's stock). Full list: core §8.
+- **Other workflows:** netbox-recovery (the old Netbox's hand-back, carry fee; after a Wiom Hub swap, a pickup of the
+  wrong Netbox, and, for a new Netbox IDLE and ever deployed, carry fee, a cap recall and a Path A loss on the
+  Netbox at the home), netbox stock (the new Netbox came from the CSP's stock). Full list: core §8.
 - **Two swaps, two systems.** The app swap lives in Support Resolution OS and Asset Custody OS; Wiom Hub's lives in
   the inventory system, whose swap audit is the only record of it. A design that fixes custody after swaps must
   cover both.
@@ -232,9 +241,10 @@ sequenceDiagram
   the wrong Netbox · must not read custody as truth after a failed swap.
 - ISS-SERVICE-07 · the self-attested and automatic commits are recorded as system verified · must not weight
   them as checked.
-- ISS-SERVICE-65 · Wiom Hub's swap changes the Netbox at a home without telling Asset Custody OS, so carry fee
-  charges the CSP for the Netbox at the home, the cap recall can end in a Path A loss, and a later pickup names the
-  removed Netbox · must not trust custody to say which Netbox is at a home after any swap, read carry-fee debits,
+- ISS-SERVICE-65 · Wiom Hub's swap changes the Netbox at a home without telling Asset Custody OS, so a later pickup
+  names the removed Netbox, and, when custody holds the new Netbox IDLE and ever deployed (or CUSTODIED with the
+  custodied switch on), carry fee charges the CSP for the Netbox at the home and the cap recall can end in a Path A
+  loss · must not trust custody to say which Netbox is at a home after any swap, read carry-fee debits,
   recalls or Path A losses as charges for stock the CSP holds, or fix swaps through the app swap alone; a fix must
   say what happens to charges, recalls and losses already made.
 

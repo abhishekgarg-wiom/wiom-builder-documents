@@ -104,7 +104,7 @@ Business branches:
   the snapshot calls it. So no path in the code read applies the hours the apology quotes, for any bucket
   (ISS-SERVICE-23 (High)). Both follow the legacy record, not the service task.
 - **Quality.** Each service task, reopens included, gets its own resolution score row scored only on its own turnaround flag;
-  Quality OS ignores the reopen flag and lineage ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)).
+  Quality OS ignores the reopen flag, the lineage and the reopen count ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)).
 
 ## 4. Levers
 
@@ -131,8 +131,13 @@ Business branches:
   recharge, tied to no legacy record or service task. It gives days, not the resolution bucket's hours, so the
   apology's hours stay unapplied (ISS-SERVICE-23 (High)); a design that applies them could reuse that activation.
   Which folder owns the route is an open owner question. The Netbox recovery folder's legacy pickup record has the
-  same reopen-in-Kapture path. The customer backend's per-plan-cycle
-  count of service-type records is the only repeat-fault count in the code read.
+  same reopen-in-Kapture path. Repeat counts in the code read: the customer backend's per-plan-cycle count
+  of the customer's service-type records (it picks the compensation buckets); Support Resolution OS's reopen count
+  along a lineage, sent to Quality OS, which ignores it, and its submission count per task, raised only by field
+  intake's de-duplication ([02-lifecycles.md](../02-lifecycles.md#service-task--support-resolution-os)); the legacy
+  reopen count per record, with each reopen's source and time; and the IVR service's per-number call counts behind
+  high-pain routing ([step 1](01-problem-raised.md#5-upstream-downstream-and-interfaces)). No interface in the
+  inventory shows the second, third or fourth to the CSP or the Wiom CX team.
 
 ## 6. Design hazards
 

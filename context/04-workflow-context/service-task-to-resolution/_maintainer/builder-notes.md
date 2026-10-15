@@ -116,3 +116,8 @@ As of 2026-10-14 (revise at the 2026-10-08 snapshot). Detail that changes no des
 - Router outage detection: the device-status route that Wiom Hub and the legacy tickets service call (`/api/v1/incidents/device-status`) has no mapping in the repo at the snapshot ref; its recovery-status test route is `/api/v1/recovery/device/{deviceId}/status`.
 - Legacy ping completion: the scheduled check compares the last ping with "now minus the schedule duration", not with the record's creation time as the at-resolve check does.
 - Carry fee: Compensation OS's per-day rate has no fallback in its base config.
+
+## Fix pass 6 of the revise (2026-10-15)
+- IVR helpline call flow: the queue config picks its row by exact call count, else falls back to its last row. The same-day and lookback counts read the IVR service's own call log by calling number; the call being routed is not yet logged, so each threshold is compared against threshold minus one. The lookback window runs from the start of today minus 7 days (so up to 8 calendar dates). The CSP block status is cached for a configured number of minutes. The record fetch and the device-status route hosts are environment values.
+- IVR helpline call flow: a booking status other than install completed goes to its own flow (booking created, booked, cancelled, not verified, unregistered); only the install-completed flow is this workflow's.
+- Legacy reopen count: the intake notice to Support Resolution OS uses the record id plus this count as its idempotency key; Support Resolution OS decides reopen against fresh itself.

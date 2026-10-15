@@ -86,9 +86,46 @@ Business branches:
 - **Fixed by self-help** → no record.
 - **Wiom CX team logs it in Kapture** → Kapture: create an internet-problem record, then Kapture: move to the CSP
   queue ([01-actions.md](../01-actions.md#wiom-cx-team)); the intake notice goes out on the move → step 2.
-- **Helpline call** → the IVR service raises a Kapture half-record (through the newer record service) with a title
-  and queue from its per-queue data; the legacy tickets service's Kapture webhook turns it into a legacy record like any
-  other, and it reaches step 2 only in the CSP queue ([01-actions.md](../01-actions.md#customer)).
+- **Helpline call** → the IVR service routes the call by its helpline call flow, in code: for a customer whose
+  install is complete it checks, in order, the CSP's block status, the install grace period, high-pain routing, the
+  plan, the Netbox's ping, the Outage flag and an open record ([terminology](../SERVICE-TASK-TO-RESOLUTION-TERMINOLOGY.md#1-rules-and-timers)).
+  The stage it ends at picks, from queue data, the call queue and the half-record's title, folder and queue. For every
+  stage but unregistered it raises a Kapture half-record through the newer record service; the legacy tickets
+  service's Kapture webhook turns it into a legacy record like any other, and it reaches step 2 only in the CSP queue
+  ([01-actions.md](../01-actions.md#customer)). A failed lookup routes the call as unregistered and raises nothing
+  (ISS-SERVICE-68 (Medium)).
+
+```mermaid
+sequenceDiagram
+    participant CU as Customer
+    participant IVR as IVR service
+    participant DS as Device-status route
+    participant NR as Newer record service
+    participant KP as Kapture
+    participant LG as Legacy tickets service
+    CU->>IVR: calls the helpline
+    IVR->>IVR: booking, plan, CSP block status, install date
+    alt CSP blocked, or inside the 5-day install grace period
+        Note over IVR: that check's stage
+    else past the grace period
+        IVR->>NR: caller's latest record, by phone number
+        IVR->>IVR: high-pain routing on its own call log
+        alt high pain (open record past the high-pain age, fifth call today, fifth call day in a week)
+            Note over IVR: a high-pain stage
+        else plan inactive
+            Note over IVR: plan-inactive stage, with that stage's call count
+        else plan active
+            IVR->>DS: Netbox ping and Outage flag
+            Note over IVR: pinging, Outage (with today's Outage calls), or a stage by open record and its age
+        end
+    end
+    IVR-->>CU: the call queue the stage's data names
+    IVR->>NR: half-record with the stage's settings
+    NR-->>KP: half-record (path UNKNOWN)
+    KP->>LG: webhook
+    Note over LG: Legacy service record: (new) → OPEN; only the CSP queue goes on to step 2
+```
+
 - **Outage hand-off** → none. Router outage detection's Outage check works per CSP, not per zone: every 15
   minutes it compares the CSP's pinging Netboxes with an earlier window and records an Outage when enough of them
   drop ([terminology](../SERVICE-TASK-TO-RESOLUTION-TERMINOLOGY.md#1-rules-and-timers)). It keeps the Outage and its
@@ -96,7 +133,10 @@ Business branches:
   the Outage when 90% recover. Its only outbound messages are those customer notices: it tells neither the CSP nor
   the Wiom CX team, and no chat gate reads it, so a customer inside a known Outage still raises a record. The
   legacy tickets service reads a per-Netbox outage flag from a device-status route (code not in the snapshot) and
-  never uses it; Wiom Hub's network diagnostics read the same route and do not show the flag.
+  never uses it; Wiom Hub's network diagnostics read the same route and do not show the flag. The IVR service reads
+  an Outage flag from a device-status route of its own (code also not in the snapshot) and, for a caller whose Netbox
+  does not ping, routes the call to its Outage stage, ignoring an Outage sized tiny; that call still raises a
+  half-record.
 
 ## 3. Rules, timers and money
 
@@ -143,8 +183,13 @@ Business branches:
   messages), legacy tickets service, Kapture, router outage detection (ping), IVR service, Support Resolution OS.
 - **Other workflows:** recharge (expired plan); Outage (none today); the Netbox recovery folder's legacy pickup
   records share the legacy tickets service. Full list: core §8.
-- **Precedents.** The chat's same-issue reopen and the open-record check are the only duplicate guards on the
-  customer side. Router outage detection already keeps, per CSP, which Netboxes dropped together and messages
+- **Precedents.** In the chat, the same-issue reopen and the open-record check are the only checks that stop a second
+  record. The helpline counts repeats but stops no record: high-pain routing sends a caller with a fifth call today,
+  a fifth call day in a week or an old open record to its own stage, counted per calling number over calls only, and
+  every call still raises a half-record (what the newer record service does with repeats is UNKNOWN). A design for
+  repeat contacts would extend or reconcile that count, keyed per connection across chat, Kapture and calls.
+  Support Resolution OS's reopen and submission counts, and the legacy reopen count, are the other repeat counts
+  ([step 7](07-reopen-and-after.md#5-upstream-downstream-and-interfaces)). Router outage detection already keeps, per CSP, which Netboxes dropped together and messages
   their customers; a design that links records to an Outage would key on the CSP and that Netbox list, not a zone.
 
 ## 6. Design hazards
@@ -158,6 +203,9 @@ Business branches:
 
 - Which service serves the ping gate's route (no snapshot repo defines it)? Settles: the deployed router outage
   detection branch.
-- The helpline half-record's title, folder and queue per call queue, and what the newer record service does with
-  it on the way to Kapture. Settles: the IVR service's queue data and the newer record service's code.
+- The helpline half-record's title, folder and queue, and the call queue, for each call-flow stage, and what the
+  newer record service does with it on the way to Kapture. Settles: the IVR service's queue data and the newer record
+  service's code.
+- Which service serves the IVR service's device-status route, and how it decides an Outage flag and its size.
+  Settles: that service's code.
 - The message wording and buttons for each gate. Settles: the message orchestrator's workflow table.
