@@ -5,7 +5,7 @@ global terminology files (`00-global-context/Wiom-Operational-Terminology.md`, `
 folder's own `<SLUG>-TERMINOLOGY.md`), never here. Every workflow-context author and sweep reads this file first,
 alongside the terminology files, before writing or revising a folder.
 
-Ids keep their source's numbering with a prefix: `D` the 2026-10-14 skill review, `TP-` the 2026-10-13 terminology pass's `conflicts.md`, `OQ-` the 2026-10-09 run's `owner-questions.md`, `T` `TERMINOLOGY-REVIEW.md`, `SW-` the 2026-10-14 sweep's `conflicts.md`; named rows are the 2026-10-09 scope rulings.
+Ids keep their source's numbering with a prefix: `D` the 2026-10-14 skill review, `TP-` the 2026-10-13 terminology pass's `conflicts.md`, `OQ-` the 2026-10-09 run's `owner-questions.md`, `T` `TERMINOLOGY-REVIEW.md`, `SW-` the 2026-10-14 sweep's `conflicts.md`, `RV-` the 2026-10-14 revise run; named rows are the 2026-10-09 scope rulings.
 
 Term rulings (what to call something) are not repeated in this ledger — see the global terminology files above.
 
@@ -64,3 +64,4 @@ Term rulings (what to call something) are not repeated in this ledger — see th
 | T29 | 2026-10-13 | Booking groups are written by their codes (J2, J3…) in prose; the abbreviation rule now allows codes defined in a folder's terminology file | booking-fee-to-address; skill (`WRITING-RULES.md`) | `TERMINOLOGY-REVIEW.md` |
 | SW-BP1 | 2026-10-14 | Wiom Hub's per-bill plan refund (which can refund a booking payment carrying the first plan) has its home in recharge-to-isp-renewal, by the refunds ruling; booking-fee-to-address links to it | recharge-to-isp-renewal; booking-fee-to-address | `runs/2026-10-14-sweep/conflicts.md` |
 | SW-SV1, SW-NB1 | 2026-10-14 | Settled by D6/D7 (code default's path is main): an unknown Kapture title is refused (shadow mode off), and with no offboarding cap set a CSP exit stays in offboarding; applied in the service and netbox revise | service-task-to-resolution; netbox-recovery | `runs/2026-10-14-sweep/conflicts.md` |
+| RV-1 | 2026-10-15 | service-task-to-resolution may run up to 5 test rounds in the 2026-10-14 revise run (one-off exception to RUBRIC's 4-round stop), since round 4 could not give two passes in a row | service-task-to-resolution | `runs/2026-10-14-revise-netbox-service/RUN.md` |
