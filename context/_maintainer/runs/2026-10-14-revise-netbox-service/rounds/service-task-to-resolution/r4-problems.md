@@ -1,0 +1,8 @@
+# Round 4 problems: service-task-to-resolution
+
+N1 is round 3's failing problem (its N2), re-asked word for word.
+
+N1. CSP owner: My team closes several service tasks a week now, and some weeks my wallet shows a lower number than I expect without ever telling me, task by task, what each one cost me or earned me. Too many jobs pile up before I even notice the dip, and by then I can't match any one entry back to the house it came from. I don't know whether I'm actually losing money on the service work my team does or just imagining it, and I have no way to be sure either way.
+
+N2. Wiom CX user: The same customer has called in about his internet trouble for the third time this week, and each time I can't tell whether it's the one problem still not fixed or a fresh fault that only looks the same. I handle each call the way I'm supposed to, but I don't know if that's right when it's the same person coming back this fast. I'm scared I'll keep getting it wrong and he'll keep losing days to something nobody above me even knows has happened three times, until he's angry enough to say so himself.
+N3. CSP Admin: My team did service visits at several houses this week, some fixes among them, and now the number of Netboxes I'm supposed to be holding doesn't match what I actually have between my own hands and whatever my team members still have in theirs. I don't know which visit it happened at or which of my technicians still has the one that's missing, and I can't tell if it's just a counting mistake on my side or a Netbox that genuinely went somewhere it shouldn't have. If I get this wrong, I'm the one who will have to explain it to the owner, not whoever actually lost track of it.
