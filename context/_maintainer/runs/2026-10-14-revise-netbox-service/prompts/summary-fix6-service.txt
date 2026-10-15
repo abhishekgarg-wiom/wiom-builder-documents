@@ -1,0 +1,7 @@
+- No critical or major lead (round 4 passed). 5 minor leads in the grade file:
+  - P1-L1: the core (§2 CSP owner row, §7 item 8, §8 carry-fee row) says the Hub swap's carry fee and recall always follow; only a new Netbox that is IDLE and was installed before (or CUSTODIED while the custodied switch is on, off by code default) is charged. Step 6 §3 already has the condition.
+  - P1-L2: the Hub route refuses a new Netbox that is in transit; only the "in use" checks are commented out.
+  - P2-L1: the IVR service routes "high pain" callers to a separate queue (5 calls a day, 5 distinct days in 7, or an open record older than a set time), counts per phone number, reads the outage flag; the folder calls IVR routing UNKNOWN.
+  - P2-L2: Support Resolution OS stores a reopen count per lineage and a submission count per task; the legacy record has its own reopen count; step 7 §5 calls the customer backend's count the only one.
+  - P3-L1: an app swap's commit writes no audit row and no custody-state event for either Netbox and gives the removed one no retrieval reason, so the CSP's Netbox history never shows a swap.
+- Also: netbox-recovery is now the home of the terms "free allowance" and "custodied carry-fee switch"; make this folder's rows (terminology lines ~59-60) say "see `netbox-recovery` terminology" (WRITING-RULES "Which file wins").
