@@ -10,7 +10,7 @@ Status: **v1.0 DRAFT — awaiting Ashish Agrawal's lock** (written 2026-09-28). 
 
 | Guide | In V1.0 |
 |---|---|
-| **Needs** — the accepted problem and objective, personas, OS principles, first principles, Meadows leverage points, existing capabilities | confirmed `DIAGNOSIS.md`; `PERSONA_BRIEF.md`; the rulebook via `00-shared/rulebook/README.md`, with the org-context layer loaded by `00-shared/rulebook/org-context/context-index.md`; system-design-lens (its leverage method is `00-shared/rulebook/org-context/01-solution-context/10-Wiom-Systems-Thinking.md`); workflow inventory and code-truth-agent |
+| **Needs** — the accepted problem and objective, personas, OS principles, first principles, Meadows leverage points, existing capabilities | confirmed `DIAGNOSIS.md`; `PERSONA_BRIEF.md`; the rulebook via `00-shared/rulebook/README.md`, with the org-context layer loaded by `../../context/context-index.md`; system-design-lens (its leverage method is `../../context/01-solution-context/10-Wiom-Systems-Thinking.md`); workflow inventory and code-truth-agent |
 | **How to work** — choose the system mechanism; compare concepts through persona needs before screens or final wording | C2 persona before C3; §L compares every direction |
 | **Produces** — the chosen concept, its rationale, trade-offs and required behaviour | `SOLUTION_CONCEPT.md` (incl. §L), `CONCEPT_VALUES_CHECK.md`, `CONCEPT_BOARD.html`, notebook §7 hand-off |
 | **Checks** — "Does the outcome serve the objective? Does the concept respect all relevant boundaries?" | §L objective and boundary columns; critic in CONCEPT mode; the decider at Gate C |

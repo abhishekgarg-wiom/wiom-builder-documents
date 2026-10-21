@@ -101,7 +101,7 @@ Each is reversible. None is locked until you say so.
 
 ## Known gaps, declared rather than hidden
 
-- **Two terminology sources.** Dhruv's skill fetches the live terminology from the context server each run; each builder reads its own `org-context` snapshot. A version difference is flagged `RT-TERM`, never resolved by the router.
+- **Two terminology sources.** Dhruv's skill fetches the live terminology from the context server each run; the CSP builder reads the repo's `context/` at the commit the run records (`../context/` beside this folder; ruled 2026-10-21). The Customer builder still carries its own `org-context` copy (Rukmum's repo). A version difference is flagged `RT-TERM`, never resolved by the router.
 - **Two diagnosis formats in one run dir.** `<Problem_Name>_Diagnosis.md` (Dhruv's format) and the builder's `DIAGNOSIS.md` (the bank's format) both exist. The builder's file is the one its gates confirm; Dhruv's stays as the router's evidence.
 - **The CSP builder has no named flag for a customer-app surface** (the Customer builder has `O-CSP-SURFACE`), and on its own it would carry on under `O-NO-COPY-LANE`. The router's carry-over trigger (c) catches it at C0 step 4 or concept §12; a matching flag inside the CSP builder is a proposal for its maintainer.
 - **Some customer lane files still say to hand a CSP surface to "V.0"** lanes. Inside the folder that means the router's R4 (`SKILL.md` §3.1 item 2); the files themselves are unchanged.

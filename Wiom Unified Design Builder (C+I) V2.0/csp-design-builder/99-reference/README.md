@@ -19,7 +19,7 @@ This folder holds records: evidence and documents that rules and lanes cite. **N
 
 ## What V.0 had here that moved or was dropped
 
-- V.0 `documents/builder-documents/context/` held company context and personas. The personas are rules and context, not records, so they now live in `00-shared/rulebook/wiom-context/personas/`. Its company-context file is in `superseded/` (above); Wiom's company context now comes from `00-shared/rulebook/org-context/`.
+- V.0 `documents/builder-documents/context/` held company context and personas. The personas are rules and context, not records, so they now live in `00-shared/rulebook/wiom-context/personas/`. Its company-context file is in `superseded/` (above); Wiom's company context now comes from `../../context/`.
 - The empty `wiom-terminology.md` was not carried. `00-shared/skills/wiom-design-ux/glossary.md` is the terminology home.
 - The byte-identical duplicates of the escalation spec and the S0 brief in V.0 `builder-project-docs/` were not carried. Each has one home: the spec in `00-shared/rulebook/escalation/` and the brief in `99-reference/documents/`.
 

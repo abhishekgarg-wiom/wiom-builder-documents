@@ -131,7 +131,7 @@ A new prefix is proposed in §10 and added here only by lock.
 # Mission Notebook — <problem-slug>
 
 Builder:        Wiom Builder (Concept+Implementation) V1.0
-Org context:    snapshot @ <commit, from 00-shared/rulebook/org-context/SNAPSHOT.md>   <!-- the commit this run reads; it never changes mid-run -->
+Org context:    repo context/ @ <commit the run reads: the Wiom Builder case block's commit, or `git rev-parse HEAD` of the checkout; see 00-shared/rulebook/ORG-CONTEXT.md>   <!-- it never changes mid-run -->
 Run dir:        <absolute path>/design-runs/<problem-slug>/
 Owner request:  "<verbatim, as brought>"
 Decider (D0.2): <name | pending>
@@ -140,7 +140,7 @@ Current agent:  CONCEPTUAL   <!-- CONCEPTUAL | IMPLEMENTATION -->
 Current stage:  C0
 
 ## §1 Objective and accepted problem
-Governing objective: pending Gate D   <!-- company: > "<quote>" — 00-shared/rulebook/org-context/organisation/WIOM_ORG_CONTEXT.md §3 · parent, decider's words (WIOM_ORG_CONTEXT.md §9): > "<words>" — <source> | O-OBJECTIVE in §6 -->
+Governing objective: pending Gate D   <!-- company: > "<quote>" — ../../context/organisation/WIOM_ORG_CONTEXT.md §3 · parent, decider's words (WIOM_ORG_CONTEXT.md §9): > "<words>" — <source> | O-OBJECTIVE in §6 -->
 Accepted problem: pending Gate D   <!-- > "<S1>" — DIAGNOSIS.md v<n> §S1 · > "<S2>" — §S2 -->
 
 ## §2 Desired outcome and success measures

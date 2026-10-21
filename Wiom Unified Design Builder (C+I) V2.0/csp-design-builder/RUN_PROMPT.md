@@ -34,7 +34,7 @@ Follow these instructions in order:
 
 6. **Design within the rules, never around them.** `00-shared/rulebook/README.md` (the Boundary Map) indexes every rule source, with its own status.
    - LOCKED and BINDING sources bind. DRAFT and working-draft sources are context.
-   - Wiom's company and operating context (belief, governing objective, hard limits, settled positions, the Customer and CSP OS principles) is in `00-shared/rulebook/org-context/`.
+   - Wiom's company and operating context (belief, governing objective, hard limits, settled positions, the Customer and CSP OS principles) is in `../../context/`.
    - When sources disagree, follow the Boundary Map's "How to use it". It says when org-context's own `context-index.md` decides, and when a clash is flagged for the lock authority instead of being picked.
    - The Boundary Map also names a few external sources, such as Constitution v2.2 in the CSP app repo. Read them at run time; if you cannot reach one, raise a flag rather than guess.
    - If the best solution seems to need a locked rule changed, raise a flag proposing a human amendment. Do not break the rule.

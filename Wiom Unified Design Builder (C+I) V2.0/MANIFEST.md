@@ -1,6 +1,6 @@
 # MANIFEST — Wiom Unified Design Builder (C+I) V2.0
 
-461 files: 8 new, 181 moved (the CSP builder), 272 copied byte-identical (the Customer builder and Dhruv's skill). The two builders' own `MANIFEST.md` files list every file inside them.
+444 files: 9 new, 163 moved (the CSP builder; its 18-file org-context snapshot was removed on 2026-10-21, see `csp-design-builder/00-shared/rulebook/ORG-CONTEXT.md`), 272 copied byte-identical (the Customer builder and Dhruv's skill). The two builders' own `MANIFEST.md` files list every file inside them.
 
 ## Sources
 

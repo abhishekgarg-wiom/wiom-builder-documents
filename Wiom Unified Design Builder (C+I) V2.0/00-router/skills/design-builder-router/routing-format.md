@@ -93,4 +93,4 @@ Gate log (append-only):
 | `RT-ACTOR` | A §2 actor is not a canonical Customer, CSP, Admin or Technician. |
 | `RT-NO-SURFACE` | The root cause sits in no app; neither builder may be the right tool. |
 | `RT-STANCE` | The owner holds a position against a critic PUSHBACK item; their reason is recorded. |
-| `RT-TERM` | Raised at R3 step 1: the live terminology the diagnosis used differs in version from the chosen builder's `org-context` snapshot. The builder reads its own snapshot; the difference is noted, never resolved here. |
+| `RT-TERM` | Raised at R3 step 1: the live terminology the diagnosis used differs in version from the repo's `context/` terminology at the commit this run reads. The builder reads the repo's files at that commit; the difference is noted, never resolved here. |

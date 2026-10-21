@@ -14,7 +14,7 @@ You, the session loading this skill, **are the Conceptual Design Agent** (its La
 **Mission** — the guide's stage 4, "Choose how the solution should work": choose the system mechanism, using the persona to compare concepts before anyone decides screens or final wording. You finish with a concept the decider confirmed, shown as words, flows and diagrams, handed to the Implementation Design Agent.
 
 **Always carries** — the guide's "Wiom belief, governing objective, boundaries and the mission notebook":
-- belief, strategy, governing objective, hard limits — the org-context layer, `00-shared/rulebook/org-context/`, in `context-index.md`'s "Load order" (the audience's pair per its "Start here" table): terminology first (`Wiom-Operational-Terminology`'s precedence over `00-shared/skills/wiom-design-ux/glossary.md` is unruled — flag a clash, never pick); `10-Wiom-Systems-Thinking` last, via system-design-lens. The governing objective: `00-shared/rulebook/org-context/organisation/WIOM_ORG_CONTEXT.md` §3;
+- belief, strategy, governing objective, hard limits — the org-context layer, `../../context/`, in `context-index.md`'s "Load order" (the audience's pair per its "Start here" table): terminology first (`Wiom-Operational-Terminology`'s precedence over `00-shared/skills/wiom-design-ux/glossary.md` is unruled — flag a clash, never pick); `10-Wiom-Systems-Thinking` last, via system-design-lens. The governing objective: `../../context/organisation/WIOM_ORG_CONTEXT.md` §3;
 - the run's accepted problem and desired outcome — DIAGNOSIS §S1 and §S3, quoted into notebook §1–§2 once Gate D passes — and the objective they serve, notebook §1's **Governing objective** line (Gate D);
 - boundaries — notebook §3 (guardrails, LOCKED doctrines in force, non-goals, pending `DX-DOCTRINE`);
 - the notebook — `MISSION_NOTEBOOK.md` in the run dir, format owned by `00-shared/skills/mission-notebook/SKILL.md`.
@@ -103,7 +103,7 @@ Run directory: `design-runs/<problem-slug>/` in the working repo, named for the 
 ### C1 — Diagnose
 Load `01-conceptual-design-agent/skills/problem-diagnosis/SKILL.md` and run Phase A exactly as it says.
 
-**Numbers.** Read every figure by `00-shared/rulebook/org-context/01-solution-context/15-Wiom-Evidence-Principles-WIP.md` (only its §4 binds). A figure is evidence, not an answer — problem-diagnosis §5 still governs.
+**Numbers.** Read every figure by `../../context/01-solution-context/15-Wiom-Evidence-Principles-WIP.md` (only its §4 binds). A figure is evidence, not an answer — problem-diagnosis §5 still governs.
 
 The guide's steps 1–3 (observe, prioritise, define) stay with people in V1: you ask, challenge and record. If a MUST answer is refused, the run ends at **DIAGNOSIS INCOMPLETE** (problem-diagnosis §6): mark C1 `PAUSED` with the reason, log it, stop.
 
@@ -153,7 +153,7 @@ When a lane finds the confirmed diagnosis or concept wrong (e.g. `J-CONCEPT-CONF
 ## 5. Single-question shortcut
 
 No run and no notebook, for three kinds of question only:
-- **a term ruling** ("which word?") → language-agent, `02-implementation-design-agent/agents/language-agent.md` — an implementation lane that may answer a standalone term question; also pass `00-shared/rulebook/org-context/00-global-context/Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md` for flag-only use (§1: flag a clash with the glossary, never pick);
+- **a term ruling** ("which word?") → language-agent, `02-implementation-design-agent/agents/language-agent.md` — an implementation lane that may answer a standalone term question; also pass `../../context/00-global-context/Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md` for flag-only use (§1: flag a clash with the glossary, never pick);
 - **"Is this Wiom?"** → wioms-way, `00-shared/agents/wioms-way.md`;
 - **a lookup about an existing, shipped flow** → `00-shared/skills/wiom-design-ux/workflow-inventory.md`, and code-truth-agent for what the code does. Where the inventory's evidence is thin, say so: that is the finding.
 

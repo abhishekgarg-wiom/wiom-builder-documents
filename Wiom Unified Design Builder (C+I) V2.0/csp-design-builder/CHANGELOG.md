@@ -2,6 +2,13 @@
 
 Every change V1.0 makes relative to `Wiom Design Builder V.0` (`~/.claude/Wiom Design Builder V.0/`, untouched). Paths are relative to this folder. File-level provenance for every file is in `MANIFEST.md`.
 
+## 2026-10-21 — org-context read live from the repo
+
+- Ruling (Ashish Agrawal, 2026-10-21): the org-context layer is the repo's `context/`, read at `../../context/` (relative to this folder), not a snapshot.
+- Removed `00-shared/rulebook/org-context/` (17 snapshot files at `df0c678a` + `SNAPSHOT.md`). Added `00-shared/rulebook/ORG-CONTEXT.md`.
+- Paths updated in: `00-shared/README.md`, `00-shared/rulebook/README.md` (Boundary Map), `00-shared/skills/mission-notebook/SKILL.md`, `01-conceptual-design-agent/README.md`, `conceptual-design-agent/SKILL.md`, `persona-brief/SKILL.md`, `system-design-lens/SKILL.md`, `02-implementation-design-agent/README.md`, `implementation-design-agent/SKILL.md`, `99-reference/README.md`, `MANIFEST.md`, `README.md`, `RUN_PROMPT.md`.
+- The Boundary Map's quoted status lines were read at `df0c678a`; each file's own status line governs (`ORG-CONTEXT.md`).
+
 ## v1.0 DRAFT — 2026-09-28 — awaiting Ashish Agrawal's lock
 
 ### Structure
