@@ -44,7 +44,7 @@ The guide ("Wiom · One problem, one mission") describes a seven-step problem-so
 | 4 Conceptual / system design | **Conceptual Design Agent** (C2–C5). The persona shapes the mechanism. The system-design lens adds first principles, leverage points, the objective check and the boundary check. The concept board is shown for alignment. |
 | 5 Implementation design + code | **Implementation Design Agent** (I0–I10): design only in V1. Code is V3. |
 | 6 Release safely · 7 Measure and learn | Outside V1. measurement-agent still specs *what proves it* before ship (I-stages). |
-| "One rulebook, a guide for each step" | **Layer 1**, the shared Wiom context (belief, governing objective, hard limits, settled positions, terminology), is in `00-shared/rulebook/org-context/organisation/` and `00-global-context/`. **Layer 2**, system knowledge, holds the OS rules (the Customer and CSP OS principles in `org-context/01-solution-context/`), the personas, attention, escalation and workflow context, and `00-shared/skills/wiom-design-ux/`. **Layer 3**, the stage guides, is the two agents' procedures. |
+| "One rulebook, a guide for each step" | **Layer 1**, the shared Wiom context (belief, governing objective, hard limits, settled positions, terminology), is in `../../context/organisation/` and `00-global-context/`. **Layer 2**, system knowledge, holds the OS rules (the Customer and CSP OS principles in `org-context/01-solution-context/`), the personas, attention, escalation and workflow context, and `00-shared/skills/wiom-design-ux/`. **Layer 3**, the stage guides, is the two agents' procedures. |
 | "One mission notebook" | `00-shared/skills/mission-notebook/`: one notebook per run, written by both agents. |
 | "A separate reviewer checks" | diagnosis-critic-agent checks the concept; design-qa-agent checks the design. |
 
@@ -55,7 +55,7 @@ README.md · MANIFEST.md · RUN_PROMPT.md · CHANGELOG.md
 00-shared/                         used by BOTH agents — one home each
   agents/        code-truth-agent · wioms-way
   skills/        mission-notebook (new) · wiom-design-ux (UX doctrine, glossary, customer adoption doctrine, workflow inventory + doctrine)
-  rulebook/      README = Boundary Map (new) · org-context/ (Wiom company + OS context — snapshot, new) · wiom-context/personas/ · attention/ · escalation/
+  rulebook/      README = Boundary Map (new) · ORG-CONTEXT.md (where the org-context layer lives: ../../context/, live) · wiom-context/personas/ · attention/ · escalation/
 01-conceptual-design-agent/
   skills/        conceptual-design-agent (new — the agent) · problem-diagnosis · persona-brief · system-design-lens (new) · concept-board (new)
   agents/        diagnosis-critic-agent · insight-agent
@@ -95,14 +95,14 @@ V.0 locked this architecture rule: *doctrine = skill · judgment = agent · veri
 - `visual-render`: review visuals of every screen and state. There are two passes: structure with intent labels before the specs lock, and final with the resolved Hindi strings.
 - `mission-notebook`: the notebook replaces V.0's `DESIGN_RUN_PLAN.md`. It adds the guide's objective, boundary-value, hand-off and learning sections.
 - `rulebook/README.md`: the Boundary Map, an index of every rule source by layer and topic. It never restates a rule.
-- `rulebook/org-context/`: **the "OS of Wiom"**. It is a verified snapshot of the `context/` folder of `wiom-tech/wiom-builder-documents`, at commit `df0c678a` (2026-09-28). There are 17 files, and each matches its git blob hash; archives are excluded. It holds:
+- `../../context/` (the org-context layer): **the "OS of Wiom"**. It is the `context/` folder of this repo, read live at the commit the run records (ruled 2026-10-21; `00-shared/rulebook/ORG-CONTEXT.md`). Archives (`_archive/`) are never read. It holds:
   - `WIOM_ORG_CONTEXT.md` (belief, governing objective, boundaries for Agentic Wiom V1–V3);
   - the source-conflict register;
   - the company context, strategic tradeoffs and terminology;
   - the Customer and CSP OS principles;
   - `10-Wiom-Systems-Thinking.md`, Wiom's own "twelve places to intervene", which the system-design lens now uses.
 
-  V.0 did not have this layer; the team added it to the repo after V.0 was cut. `SNAPSHOT.md` in that folder records the provenance and how to re-sync.
+  V.0 did not have this layer; the team added it to the repo after V.0 was cut. `00-shared/rulebook/ORG-CONTEXT.md` says where it lives and what a run records.
 
 **New gates and checks**
 - New gates: **Gate L** (the name V1.0 gives V.0's human lock of the specs) and **Gate V** (visual sign-off, only after QA says SHIP).
@@ -148,7 +148,7 @@ V1.0 made these choices so it could be built. Each is reversible. None is locked
 8. **The concept board and the visuals follow your V1 guide's visual language** (ink, purple and teal). The visuals themselves use the Wiom DS tokens.
 9. **Leverage points are method, not doctrine.** The lens uses Wiom's own adaptation (`org-context/01-solution-context/10-Wiom-Systems-Thinking.md`), not a generic list. A rank never decides alone (guide: "A high leverage-point rank alone is not proof").
 10. **Parked items stay byte-identical** and may carry V.0 paths until they are activated.
-11. **The org/OS context is snapshotted into V1.0** so the folder is self-contained. The alternative is to read it live from the repo. A snapshot can go stale: every mission records the commit it used, and re-syncing is a logged step (`00-shared/rulebook/org-context/SNAPSHOT.md`).
+11. **The org/OS context is read live from the repo's `context/`** (ruled 2026-10-21, Ashish Agrawal; until then V1.0 carried a snapshot at `df0c678a`, which could fall behind). Every mission still records the commit it read (`00-shared/rulebook/ORG-CONTEXT.md`).
 12. **Terminology precedence is unruled.** `org-context/.../Wiom-Operational-Terminology.md` says it "wins on any word", while the design lanes' Hindi UI-term home is `glossary.md` (language-agent). Until you rule, a clash is flagged, never resolved by an agent.
 13. **The two files moved to `99-reference/documents/superseded/`**: confirm, or say if you want either restored.
 14. **The two CSP persona sources disagree** (found while integrating; flagged, not resolved):

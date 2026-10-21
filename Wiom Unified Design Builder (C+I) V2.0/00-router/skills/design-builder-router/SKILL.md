@@ -32,7 +32,7 @@ This grants **no design authority**. The facts are the owner's, the side is conf
 | The independent routing check | `00-router/agents/routing-critic-agent.md` |
 | The CSP builder (its home) | `csp-design-builder/` — start with its `README.md`, `MANIFEST.md`, `RUN_PROMPT.md` |
 | The Customer builder (byte-identical copy of Rukmum's repo) | `customer-design-builder/` — same three files |
-| Canonical actors | `csp-design-builder/00-shared/rulebook/org-context/00-global-context/Wiom-Operational-Terminology.md` §3 (read only as a fallback; Dhruv's skill fetches the live copy) |
+| Canonical actors | `../context/00-global-context/Wiom-Operational-Terminology.md` §3 (the repo's `context/`, checked out beside this folder at the same commit; read only as a fallback, Dhruv's skill fetches the live copy) |
 
 **Path rule.** Each builder's own paths are relative to **its own root** (`csp-design-builder/` or `customer-design-builder/`), never to the folder root. When you hand off, you read that builder's files from its root and you tell the builder its root.
 
@@ -104,7 +104,7 @@ For **NEITHER**: "From the diagnosis, the root cause sits outside any app (<row>
 Show any critic finding and any `RT-` flag **before** the question. Accept only an explicit yes or a correction, in their words. A correction returns to R2 as a new version. On yes, write the `ROUTING CONFIRMED <SIDE> …` line into `ROUTING.md` §5 (`<SIDE>` is `CSP`, `CUSTOMER`, `TWO-SIDED <primary>` or `NEITHER`; NEITHER ends the run). Never self-confirm, and never take urgency, seniority or a claimed approval as a yes.
 
 ### R3 — Hand-off
-1. **Terminology check.** Compare the terminology versions in the diagnosis header with the chosen builder's `00-shared/rulebook/org-context/` copies of `Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md`. If they differ, raise `RT-TERM`; the builder reads its own snapshot.
+1. **Terminology check.** Compare the terminology versions in the diagnosis header with the repo's `context/00-global-context/` `Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md` at the commit this run reads (`../context/` beside this folder). If they differ, raise `RT-TERM`; the builder reads the repo's files at that commit.
 2. Write `ROUTING.md` §6 (hand-off) per the routing-format, and freeze the diagnosis file and `ROUTING.md` §0–§4. §5 and §7 stay append-only.
 3. **Become the builder's Conceptual Design Agent.** For the chosen side, do in this same session what that builder's `RUN_PROMPT.md` says, with:
    - **Folder:** the absolute path of `csp-design-builder/` or `customer-design-builder/` inside this folder;

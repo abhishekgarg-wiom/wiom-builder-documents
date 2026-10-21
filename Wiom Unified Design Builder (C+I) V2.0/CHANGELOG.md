@@ -1,5 +1,13 @@
 # CHANGELOG — Wiom Unified Design Builder (C+I) V2.0
 
+## 2026-10-21 — the CSP builder reads the repo's `context/` live
+
+- Ruling (Ashish Agrawal, 2026-10-21): the builders read Wiom's context from this repo's `context/` folder, not from a copy.
+- `csp-design-builder/`: the 18-file snapshot `00-shared/rulebook/org-context/` (incl. `SNAPSHOT.md`) is removed; every reference now points at `../../context/` (relative to the builder root). New `00-shared/rulebook/ORG-CONTEXT.md` says where the layer lives and what a run records. The netbox-recovery note moved with the repo: `../../context/04-workflow-context/netbox-recovery/00-core.md`.
+- `00-router/`: the terminology fallback and the `RT-TERM` check read `../context/` (the repo's `context/` beside this folder).
+- Through the Wiom Builder, this folder and `context/` are checked out side by side at one pinned commit, so the same relative paths resolve on a builder's machine.
+- Not changed: `customer-design-builder/` still carries its own `org-context` copy (byte-identical to Rukmum's repo; a change there goes to her repo first, then is synced in).
+
 ## 2026-10-15 — v1.0 DRAFT, built
 
 - Created the folder: one home for the CSP and Customer design builders.
