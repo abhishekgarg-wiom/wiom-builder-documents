@@ -20,7 +20,7 @@ Separate the problem, governing objective, desired outcome, success measure and 
 | [Strategic tradeoffs](../../context/00-global-context/02-Wiom-Strategic-Tradeoffs.md) | Settled choices and what they cost; preserve rationale |
 | [Operational terminology](../../context/00-global-context/Wiom-Operational-Terminology.md) | Business vocabulary; exact technical identifiers remain verbatim |
 | [System terminology](../../context/00-global-context/Wiom-System-Terminology.md) | System vocabulary |
-| [Authority ladder](../../context/context-index.md) | Scoped precedence; use this home's stage routing instead of its historical load-everything advice |
+| [Authority ladder](../../context/context-index.md) | Follow the index's Start here routing, load order and precedence, including owning specs in `02-os-context/` and applicable folders in `04-workflow-context/` |
 
 ## Load when relevant
 

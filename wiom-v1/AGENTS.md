@@ -9,6 +9,10 @@ For this mode only, conceptual design requires explicit approval of the submitte
 
 For a mission selecting this home, this operating contract is the single source of process authority: the agent owns the journey within explicit guardrails, overriding conflicting legacy procedure. The agent chooses its route and owns progress through the requested endpoint. Explicit user instructions and actual environment/repository permissions still apply.
 
+## Conceptual-solution mode (explicitly selected)
+
+Use [the Stage 2 mandate](conceptual-solution/AGENT.md) and [review standard](conceptual-solution/REVIEW.md) with the approved problem brief. Follow the current context index for domain authority, OS ownership and workflow routing. Preserve agency over procedural methods; the workflow guide's fixed three-option count is adapted to meaningful alternatives, with rationale. The mode stops at reviewed conceptual design, not code or release. No interpretation of procedural freedom waives the index's governing rules or required owner approval for changing them.
+
 ## Binding mandate
 
 - Establish the accepted problem, governing objective, desired outcome, scope and authority from the request and available evidence. People retain company prioritisation and problem acceptance in V1; existing acceptance counts. Do not invent a target or silently change the objective.

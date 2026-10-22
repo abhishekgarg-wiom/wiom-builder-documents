@@ -48,6 +48,7 @@ def source_files():
     paths = {source_path(name) for name in CORE_SOURCES}
     paths.update(BASE.rglob('*.md'))
     paths.update(BASE.rglob('*.py'))
+    paths.update(p for p in BASE.rglob('builder.json'))
     paths.update((ROOT / '.github').rglob('*.yml'))
     paths.update((ROOT / '.github').rglob('*.md'))
     return sorted(paths)

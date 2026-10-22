@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+For explicitly selected Stage 2 conceptual solution, follow `wiom-v1/AGENTS.md` and `wiom-v1/conceptual-solution/AGENT.md`, starting from the approved problem brief.
+
 For the explicitly selected problem-definition mode, read `wiom-v1/AGENTS.md` and `wiom-v1/problem-definition/AGENT.md`; do not route it through legacy interviews or accepted-problem execution.
 
 If the user selects the parallel `wiom-v1/` workflow, use `wiom-v1/AGENTS.md` as the process contract. Otherwise, for existing V1 missions, start with `skills/wiom-mission/SKILL.md` and `v1/WORKFLOW.md`. The root `AGENTS.md` defines V1 routing. Legacy counts and paths below describe earlier packaging; inspect the filesystem. V1 changes are maintained in `v1/MAINTENANCE.md`.

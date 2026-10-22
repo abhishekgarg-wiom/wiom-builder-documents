@@ -1,5 +1,7 @@
 # Wiom mission workspace
 
+For explicitly selected Stage 2 conceptual solution, follow `wiom-v1/AGENTS.md` and `wiom-v1/conceptual-solution/AGENT.md`, starting from the approved problem brief.
+
 For the explicitly selected problem-definition entry point, use `wiom-v1/AGENTS.md` and `wiom-v1/problem-definition/AGENT.md`. This is a bounded intake mode with explicit approval before conceptual design, not an already accepted implementation mission.
 
 When the user selects the parallel `wiom-v1/` home, follow `wiom-v1/AGENTS.md`

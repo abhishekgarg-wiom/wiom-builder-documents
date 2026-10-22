@@ -35,3 +35,7 @@ The repository PR template asks for these review details. CI becomes a required 
 The final home adds START.md, foundation, systems, boundaries, arc contracts, methods, mission guidance and evaluations. Source classification occurs at statement/section level; boundary index entries are references, not new policy ratification. Keep arc/AUTHORITY.md explicit that only V1 is enabled.
 
 Package CI checks the parallel package and shared core, not all legacy source families. A mission starter does not call the package check as an admission gate. Mission locks start with core sources and add applicable dependencies through track; source drift requires impact assessment, never blind hash refresh.
+
+## Builder manifests
+
+Stage manifests use the schema introduced by PR79: ./ and ../ paths resolve from the manifest directory; other paths resolve from repository root. Read exclusions use explicit files/directory prefixes, not an assumed glob syntax. The repository test verifies this declared contract, while Mukul must verify actual console resolution/enforcement before activation. New archive, maintainer or evaluator directories must be added to both manifests; the test catches missed directories. Relevant design and skills sources are allowed but do not override this home's procedure. Keep Builder on a reviewed main revision after merge and sync; paths here do not activate commands.
