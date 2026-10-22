@@ -9,6 +9,14 @@ Every change V1.0 makes relative to `Wiom Design Builder V.0` (`~/.claude/Wiom D
 - Paths updated in: `00-shared/README.md`, `00-shared/rulebook/README.md` (Boundary Map), `00-shared/skills/mission-notebook/SKILL.md`, `01-conceptual-design-agent/README.md`, `conceptual-design-agent/SKILL.md`, `persona-brief/SKILL.md`, `system-design-lens/SKILL.md`, `02-implementation-design-agent/README.md`, `implementation-design-agent/SKILL.md`, `99-reference/README.md`, `MANIFEST.md`, `README.md`, `RUN_PROMPT.md`.
 - The Boundary Map's quoted status lines were read at `df0c678a`; each file's own status line governs (`ORG-CONTEXT.md`).
 
+## Addition — 2026-10-14 — design-decision-architecture (Draft)
+
+- **New skill:** `01-conceptual-design-agent/skills/design-decision-architecture/`. It drives Document 2, the Design Decision Architecture commissioned by locked Document 1 ("Wiom Experience Design: Context, Problem and Objective"), using Satyam's brief of 14 Oct 2026 in #ux-priorities. It works by interview: Setup S1–S6, architecture A1–A9, worked example W1–W8, close C1–C4. It has four gates, each confirmed by the decider. Every claim is labelled Settled, Derived or Open. It proposes before it asks, using the Rules & Tradeoffs sheet and both builders.
+- **New agent:** `01-conceptual-design-agent/agents/decision-architecture-agent.md`. EVIDENCE mode returns cited proposals, rule mappings and conflicts. CRITIC mode does a cold read before each gate, against a closed list of authorities: Document 1, the brief, the bank and the format.
+- **Placement:** this is a separate run from the C0–C5 procedure, so `conceptual-design-agent/SKILL.md` is unchanged. It sits in 01 because its output is conceptual: principles and the reasoning that comes before screens.
+- **Not yet done:** the new agent is not in the shared 27-row Lane Map carried by the 13 carrier agents. Adding it needs a coordinated edit to every carrier, which is left for the lock sitting.
+- **Governed files untouched.**
+
 ## v1.0 DRAFT — 2026-09-28 — awaiting Ashish Agrawal's lock
 
 ### Structure

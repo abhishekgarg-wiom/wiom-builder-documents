@@ -45,6 +45,8 @@ Both gates are confirmed only by the decider named at D0.2, in their own words; 
 | `01-conceptual-design-agent/skills/concept-board/` | C4 — `SKILL.md` + `template.html`; renders `CONCEPT_BOARD.html` from the concept files |
 | `01-conceptual-design-agent/agents/diagnosis-critic-agent.md` | independent cold read before Gates D and C |
 | `01-conceptual-design-agent/agents/insight-agent.md` | evidence from tickets, VoC and funnels at C1 and C3 |
+| `01-conceptual-design-agent/skills/design-decision-architecture/` | **Separate run, not part of C0–C5.** Interviews the owner to a finished Document 2 (the Design Decision Architecture commissioned by locked Document 1): principles, rule classes, prioritisation, expectations, trade-offs, measurement, accountability, plus one worked customer journey. `SKILL.md`, `question-bank.md` (the only home of its questions), `output-format.md`, `references/sources.md`, `source/` (Document 1 and the brief, verbatim), `CHANGELOG.md` |
+| `01-conceptual-design-agent/agents/decision-architecture-agent.md` | EVIDENCE (cited proposals from the Rules & Tradeoffs sheet and both builders) and CRITIC (cold read before each Document 2 gate) for design-decision-architecture |
 
 ## Shared items it uses (`00-shared/`)
 
