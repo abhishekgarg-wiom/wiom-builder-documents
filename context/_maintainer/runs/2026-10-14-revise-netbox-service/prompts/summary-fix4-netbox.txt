@@ -1,0 +1,5 @@
+- No critical or major lead (round 2 passed). 4 minor leads in the grade file:
+  - P1-L1: Pickup task → COMPLETED's guard says TAS completes before custody acts on every route; for a custody scan and a warehouse return, TAS completes after Asset Custody OS has moved custody.
+  - P3-L1: step 6 §3 "Exit" says collection runs skip the CSP from S4 on; the skip holds only while the wallet is SETTLING (S4–S5); once CLOSED at S5, collection runs pick the CSP up again (top-up requests on each collection date, then an SD-minimum-breach push).
+  - P3-L2: the exit's financial status (Payment Settlement OS computes CLEAN or RESIDUAL_DUE and a residual and sends them on exit completed; Exit OS drops them and records WRITTEN_OFF; the residual counts only liability-ledger amounts).
+  - P3-L3: a half-built exit retrieval path for Netboxes in CUSTOMER_RECOVERY_PENDING (Asset Custody OS handler, TAS's EXIT_ESCALATION cancel) that nothing sends and the state machine can't take.

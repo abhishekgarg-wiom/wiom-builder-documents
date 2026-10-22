@@ -1,0 +1,58 @@
+folder	lead	severity	claim	surface	primary	secondary	prevented_by_S1_S11
+booking-to-install	C-4	critical	Main path followed legacy groups; new bookings get only I3, J3, J4, J5, all dated after payment	customer app	E	R	Yes: S8 (scout step 6, author "follow what new cases do toda
+booking-to-install	C-1	major	Group G pays the deposit on install day; folder said nothing to pay	customer app, server	U	R	Partly (S6, S8)
+booking-to-install	C-3	major	Live arms reach CUSTOMER_SLOT_CONFIRMED at payment with no date; the request goes before any date	server	U	A	Partly (S8)
+booking-to-install	C-5	major	For J4 and J5 the booking payment is a booking fee; the first plan is paid on install day	customer app, server	R	U	Partly (S6)
+booking-to-install	C-6	major	The first plan's confirmation reaches Customer access before the record exists and is dropped	seam (server)	U	S	No
+booking-to-install	C-7	major	Folder left "what TAS keeps when the customer picks another date" UNKNOWN	server (TAS)	E	U	No
+booking-to-install	C-8	major	Neither app calls the Handshake resend; a third wrong code is a dead end	CSP app, Technician app	A	U	Partly (S9)
+booking-to-install	C-9	major	After an unbound Handshake the request expiry deactivates but does not refund	server	R	—	Partly (S6)
+booking-to-install	C-10	major	ISS-17 and ISS-19 over-classed as Critical; the cap's cancel also stops the install	server	U	R	No
+booking-to-install	R1-P1-1	critical	The legacy date page offers only the proposed date up to tomorrow (config 0 + 1)	customer app, server config	E	F	No
+booking-to-install	R1-P2-1	critical	A red CSP card is OVERDUE set by the gateway at read time; folder said nothing writes OVERDUE	CSP app (gateway feed)	E	U	No
+booking-to-install	R1-P2-2	major	The install detail an Admin sees (banner, Updates timeline, Change, call) is missing	CSP app	A	—	Partly (S9)
+booking-to-install	R1-P2-3	major	The Change sheet opens with the tapper pre-selected; one tap assigns the Admin	CSP app	A	—	Partly (S9)
+booking-to-install	R1-P2-4	major	The no-arrival breach repeats the original date; folder said "a new promised date"	server (customer message)	U	E	Partly (S9)
+booking-to-install	R2-P1-L1	major	The chat answers "check refund status" from Booking payment status; folder said no refund status is shown	customer app (server-driven chat)	E	R	Partly (S9)
+booking-to-install	R2-P2-L1	critical	The "install proof" is a photo of the CSP's ISP renewal, checked against the connection	CSP app, seam	U	S	Yes (S9 label files, S6)
+booking-to-install	R2-P2-L2	major	Verification is per CSP, has no timeout, and loops on reject	seam (recharge automation)	U	S	No
+booking-to-install	R3-P1-1	major	Quality OS counts a failure only for an attributable reason with a Technician assigned; folder said every reason counts	server (Quality OS)	R	F	Partly (S6)
+booking-to-install	R3-P2-1	major	The Technician is not a Wi-Fi password writer; the real path is an unacknowledged push	Technician app, server	R	U	Partly (S6)
+booking-to-install	R3-P3-1	major	After install the chat switches to a renewal rail with complaint intake; folder said no post-install channel	customer app, seam	S	T	No
+booking-to-install	R4-P1-1	major	Wiom Hub Refund Requests is a staff approval queue searched by mobile, with a per-transaction guard	Wiom Hub	A	T	Partly (S9)
+booking-to-install	R4-P2-1	critical	After a date is confirmed on the task, TAS drops the customer's re-picked date: a split record	server (TAS, booking service)	F	U	No
+booking-to-install	XF-B1	major	ISS-54 says "first connection"; the code takes the newest; consequence missing	seam	F	S	No
+booking-to-install	XF-B3	major	"Recharge confirmed" and "install gate" used for the Renewal Validator's ISP renewal event	seam (terms)	A	S	No
+booking-to-install	XF-B4	major	Hub Customer Detail and Refund Requests given to a named "Wiom CX user" team	Wiom Hub	A	T	No
+recharge-to-isp-renewal	C-1	critical	Each payout credit forgives the CSP's correction debt and still pays in full; the folder said "less correction balance"	server	U	—	No
+recharge-to-isp-renewal	C-2	major	Exit and enforcement never suppress ISP renewal tasks: TAS's cache and suppress flag are fed only by subscriptions in an unregistered block	server	U	—	No
+recharge-to-isp-renewal	C-3	major	Customer expiry never dissolves a reactive obligation (the expiry handler acts only on CAEO_STATE_ENABLED)	server	U	R	Partly
+recharge-to-isp-renewal	C-4	major	The first plan's confirmation is dropped by default (plan sent at the speed-test step, access record made at the Handshake), not an occasional race	seam (booking-to-install)	S	E	No
+recharge-to-isp-renewal	C-5	major	The claim window is fixed when TAS creates the task; a late claim writes a past window and the connection re-pauses	server	U	—	No
+recharge-to-isp-renewal	C-6	major	The CSP gateway exposes the sweep and expiry-poll triggers with no token	server	A	T	No
+recharge-to-isp-renewal	C-7	major	Core §7 states the ₹300 install payout as fact; Compensation's base rate has no code default	server (money)	A	—	No
+recharge-to-isp-renewal	R1-P2-L1	critical	The mark-done dialog can't be dismissed, its only button ("Recharge Now" / "Check Other Tasks") sends the claim, and a successful claim shows nothing	CSP app	E	—	grep -n "WiomLabels\
+recharge-to-isp-renewal	R1-P1-L1	major	Payment history shows every recharge's bill period, queued plans included, and a projected period for a payment that made no plan	customer app + server	E	F	Partly
+recharge-to-isp-renewal	R2-P2-1	critical	A portal run with no matching portal family is recorded SUCCESS (RENEWAL_SKIPPED_DUE_TO_ERROR); the CSP collects and is paid for nothing	server	E	—	No
+recharge-to-isp-renewal	R2-P1-1	major	Login, account and portal failures land on the "technical issue, please wait" screen; the folder says the CSP fixes the login and runs again	CSP app	U	F	Partly
+recharge-to-isp-renewal	R2-P1-2	major	A FAILED row can't be re-run; "Change portal" loops back to the same error	CSP app	E	F	Partly
+recharge-to-isp-renewal	R2-P3-1	major	The customer app's AutoPay screen shows "Active" and an "Automatic payment date" that don't reflect whether a debit will run	customer app	A	F	Partly
+recharge-to-isp-renewal	R3-P3-1	critical	Wiom Hub's "ISP Recharge History" panel shows each task's claim window as "ISP Recharge Date / ISP Expiry Date" and the payout-claim field as "Status"	Wiom Hub	E	—	Partly
+recharge-to-isp-renewal	R3-P1-1	major	The CSP app wallet's "Recharge" filter lists every paid ISP renewal per connection; only Owner and Manager Plus can open it	CSP app	E	S	Partly
+recharge-to-isp-renewal	R3-P2-1	major	Every first plan sends a ₹0 `PAYMENT_SUCCESS` text; most booking groups get "first recharge days"; many first plans were bought with the booking payment	server (customer messages; booking seam)	U	F	No
+recharge-to-isp-renewal	R3-P3-2	major	Wiom Hub's Network Diagnostics tab shows daily data use per connection: service evidence the folder treated as unknowable	Wiom Hub	E	S	No
+recharge-to-isp-renewal	XF-R1	major	Step 1 action 6 says the first plan opens Customer access, contradicting the step's own exit	server	F	—	No
+recharge-to-isp-renewal	XF-R2	major	The folder names the "legacy task service" where the code sends to the tickets service, which the other folders call the "legacy system"	seam	S	T	No
+service-task-to-resolution	CK-1	critical	A swap that fails after PROVISIONAL leaves custody contradicting the network: pickup raised for the old Netbox the CSP holds, the new one stays in stock	server	A	U	No
+service-task-to-resolution	CK-2	major	Platform takeover by hand-off is unreachable at code defaults; the folder drew it as a live branch	server	U	R (scout)	No
+service-task-to-resolution	CK-3	major	No server refuses Resolve during a swap; the only server lock sits on a route nothing calls; the real lock is the apps' button swap	server, CSP app, Technician app	U	—	No
+service-task-to-resolution	CK-4	major	The customer's rating is a third quality input (M4), so a service task moves the verdict and bonus eligibility through it	server (customer-java → gateway → Quality OS)	R	A	Likely yes ("Open the code yourself": the cited `DailyMetric
+service-task-to-resolution	R1 P1-L1	major	Quality OS ignores reopen lineage and first-intake minutes; each reopen is scored on its own deadline	server	U	R	Partly
+service-task-to-resolution	R1 P1-L2	major	The dormant verification path is a stub (telemetry always inconclusive, prompt is a log line, silence resolves) on the scheduler that also drives tier 0	server	A	U	No
+service-task-to-resolution	R1 P3-L1	major	A record moved to the CSP queue can be diverted to the duplicate-partner queue and reach nobody	server (legacy tickets)	A	R	No
+service-task-to-resolution	R2 P3-1	critical	On a failed swap both apps say "escalated to the Wiom ops team"; nothing escalates	CSP app, Technician app	E	A	Yes, by `author
+service-task-to-resolution	R2 P1-1	major	Both apps stop polling the swap at the first miss, so a later pass or the automatic override never reaches the screen	CSP app, Technician app	R	E	Yes ("when a screen stops polling"; "Open the code yourself"
+service-task-to-resolution	R3 P1-1	major	The helpline half-record is a Kapture ticket that the legacy webhook turns into a legacy record; it is not a separate system	server (ivr-service, tickets)	U	R; partly T	No
+service-task-to-resolution	XF S2	major	A connection PAUSED for a missed ISP renewal reaches intake as supply down; the same CSP gets an unlinked restore task	seam (recharge)	S	U	Partly: only the cross-folder check, which already ran
+service-task-to-resolution	XF S3	major	"A customer recharge closes open legacy records": the only live recharge message closes only pickup and cash-collection records	server (legacy tickets)	U	R	No
+service-task-to-resolution	XF S4	major	Core calls service-failure compensation "extra internet days", against the owner's ruling	seam (terms shared with recharge)	A	—	No

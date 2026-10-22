@@ -1,0 +1,5 @@
+- No critical or major lead (round 5 passed; the folder is PASSED). 4 minor leads in the grade file:
+  - P1-L1: the install task's happy code (TAS's issue and check routes, `install/api/OtpController.java`) is a precedent for proving a visit; steps 3 and 4 don't mention it.
+  - P2-L1: Support Resolution OS has read routes for service tasks (one task, or a list by connection or status, with tier, executor and deadline) that nothing calls.
+  - P3-L1: the IVR service's `/api/v1/ameyo/ticket/internet-down` route turns a call's half-record into an open "internet supply down" record with no agent (one side readable).
+  - P3-L2: the lifecycles row "call-centre queue's 2-hour auto-close" lacks its condition (existing-customer disposition; status new, open or unassigned; still in the call-centre queue after 2 hours).

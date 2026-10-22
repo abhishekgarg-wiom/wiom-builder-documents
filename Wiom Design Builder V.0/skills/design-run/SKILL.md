@@ -1,6 +1,7 @@
 ---
 name: design-run
-description: The Wiom design pipeline procedure — load this to orchestrate a design run for a problem statement. The session that loads it IS the orchestrator-operator — it runs stage 0 first (diagnose-first: the problem-diagnosis skill's interview and two human confirmation gates — nothing is designed before the solution concept is confirmed), then sequences the nine stages (persona → journey → hierarchy → ui-elements → motion → spec drafts → copy → values → QA), launches the agent lanes, applies the skill lanes in-flow, keeps the run plan and flag ledger, gates hand-offs, and assembles the Design Package. Absorbs the retired design-orchestrator agent (Aug 2026). Use when a design problem statement needs the full treatment ("design the X flow", "run the design pipeline on Y"), or when stage outputs exist and need gating/assembly.
+description: >-
+  The Wiom design pipeline procedure — load this to orchestrate a design run for a problem statement. The session that loads it IS the orchestrator-operator — it runs stage 0 first (diagnose-first: the problem-diagnosis skill's interview and two human confirmation gates — nothing is designed before the solution concept is confirmed), then sequences the nine stages (persona → journey → hierarchy → ui-elements → motion → spec drafts → copy → values → QA), launches the agent lanes, applies the skill lanes in-flow, keeps the run plan and flag ledger, gates hand-offs, and assembles the Design Package. Absorbs the retired design-orchestrator agent (Aug 2026). Use when a design problem statement needs the full treatment ("design the X flow", "run the design pipeline on Y"), or when stage outputs exist and need gating/assembly.
 ---
 
 # Design Run — the pipeline procedure

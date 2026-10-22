@@ -4,7 +4,7 @@
 
 **Use it when.** Before writing anything about Wiom, and whenever a term's meaning or spelling is in doubt. Check it before using an acronym, before expanding one, and before resolving a word that could mean two things.
 
-**Status.** v0.5, 23 August 2026, versioned in step with the **Wiom System Terminology**, which holds the platform vocabulary. Terms in section 10 are UNRESOLVED and need a human ruling. Metric definitions are not governed here — see section 11.
+**Status.** v0.7, 14 October 2026 (owner's terminology review of 13 October, `context/_maintainer/TERMINOLOGY-REVIEW.md`, and rulings on the terminology pass's questions, `context/_maintainer/runs/2026-10-13-terminology-pass/conflicts.md`), versioned in step with the **Wiom System Terminology**, which holds the platform vocabulary. Terms in section 10 are UNRESOLVED and need a human ruling; every open unknown is tracked in `context/_maintainer/UNKNOWNS.md`. Metric definitions are not governed here — see section 11.
 
 ---
 
@@ -49,7 +49,8 @@ Applies to every Wiom document — strategy, PRD, spec, service definition, doct
 |---|---|---|---|
 | **CSP** | Connection Service Provider. The last-mile supply business that installs and maintains customer connections. Refers both to the entity and to its primary user, the owner or admin — interchangeable by design. | — | Never expand in prose; write "CSP". **Deprecated: Partner, Annu Bhaiya** (v0.2). Banned: ISP partner, LCO, retailer, dealer, vendor, franchisee, channel partner. |
 | **Admin** | An employee of the CSP owner who manages the team and tasks on the owner's behalf. Holds **manager** or **manager plus** role against the CSP entity. | CSP Admin, Manager | **Deprecated: partner admin** (v0.2, follows the Partner deprecation). Banned: owner, when the manager is meant. |
-| **Technician** | Works for the CSP. Performs tasks at the last mile. | — | **Deprecated: Rohit** (v0.2). Banned: engineer, expert, installer, field agent, field tech, service engineer. |
+| **Technician** | Works for the CSP. Performs tasks at the last mile, using the **Technician App**. | — | **Deprecated: Rohit** (v0.2). Banned: engineer, expert, installer, field agent, field tech, service engineer. |
+| **Technician App** | The Technician's mobile app, distinct from the CSP app the CSP and Admins use. | — | Canonical name (v0.6). Never "Rohit app" or "the Technician's app"; `Expert-App` and `Technician-App` are repository names (rule 9). |
 
 ### 3.2 Demand side
 
@@ -63,11 +64,11 @@ Write the team or user in full. Use **team** when the acting party is the functi
 
 | Canonical term | Definition | Also called | Usage rule |
 |---|---|---|---|
-| **Wiom Ops team** / **Wiom Ops user** | Manages CSPs and on-ground operations execution. | — | Banned: Wiom (bare), Ops (bare). |
+| **Wiom Ops team** / **Wiom Ops user** | Manages CSPs and on-ground operations execution, including reviewing CSPs' ISP renewal proofs. | — | Banned: Wiom (bare), Ops (bare). |
 | **Wiom Growth team** / **Wiom Growth user** | Growth function. | — | Banned: Wiom (bare), Growth (bare). |
 | **Wiom Finance team** / **Wiom Finance user** | Finance function. | — | Banned: Wiom (bare), Finance (bare). |
 | **Wiom Product team** / **Wiom Product user** | Product function. | — | Banned: Wiom (bare), Product (bare). |
-| **Wiom CX team** / **Wiom CX user** | Customer-facing support. | — | Banned: call centre agent, care, customer care, support agent, customer service team. |
+| **Wiom CX team** / **Wiom CX user** | Customer-facing support, including customer refunds. | — | Banned: call centre agent, care, customer care, support agent, customer service team. |
 | **Wiom PTL team** / **Wiom PTL user** | CSP-facing support. | Trust Line | PTL expansion UNRESOLVED — never expand. Banned: partner support, CSP care. |
 | **BDO** | Business development officer. Wiom-side field acquisition role, owning booking capture and attendance. | — | Expansion is recorded, so it may be expanded on first use. |
 
@@ -89,7 +90,8 @@ Write the team or user in full. Use **team** when the acting party is the functi
 | **Task** | A unit of work for a CSP, Admin or Technician. | — | Never write bare "task" where the type matters — qualify it per the rows below. **Deprecated: ticket** (v0.2). Banned: job, work item. |
 | **Booking** | A customer booking a new connection to be installed. | — | Canonical on both sides of the marketplace. **Deprecated: lead** (v0.2). Banned: order, signup, enquiry. |
 | **Install task** | What the CSP does after a booking to fulfil it and complete the installation. | installation, install | **Deprecated: install ticket**. |
-| **Service task** | Customer-raised service request. | restore task | Both names are live — **restore task** appears in some apps. **Deprecated: service ticket, complaint ticket**. Banned: complaint. |
+| **Service task** | Customer-raised service request, owned by Support Resolution OS. | restore task | **Restore task** names only TAS's copy of a service task, which the CSP app and the Technician App show (v0.6). **Deprecated: service ticket, complaint ticket**. Banned: complaint. |
+| **Overdue Time Buffer** | The time past a service task's deadline before TAS marks it overdue and the CSP app escalates it. A configurable parameter (0 in code, so overdue at the deadline). | — | v0.7. Code: `OVERDUE_GRACE_HOURS`. Pairs with the urgent buffer before the deadline. Never "grace". |
 | **Pickup task** | Netbox retrieval work. | PUT | **Deprecated: pickup ticket, return ticket, retrieval ticket**. |
 | **ISP renewal task** | The task form of an ISP renewal (section 5.3). | — | **Deprecated: ISP ticket, recharge ticket, ISP recharge task, ISP plan renewal**. |
 
@@ -116,13 +118,17 @@ Write the team or user in full. Use **team** when the acting party is the functi
 | **Recharge** | A customer paying for a new plan of variable duration. | — | Banned: renewal, top-up, payment, subscription payment. |
 | **Plan** | The named product the customer buys. Distinct from the **ISP plan** the CSP buys upstream. | — | Never conflate the two — name whose plan it is. Banned: package, pack. |
 | **Legacy plan** | Pre-PayG pricing. | M+ (data layer only) | Write "legacy" in prose; **M+** only when quoting a column or query — the general case is rule 9 in section 1. Banned: old plan, monthly plan. |
-| **Customer entitlement** | The promise of N days of usable internet, created by a recharge. Distinct from the plan that produced it. | — | Never write bare "entitlement" — **CSP entitlement** (section 5.4) is a different thing. Distinct also from **entitlement extension**, the compensatory grant of extra days. Banned: plan, validity, subscription. |
-| **Grace period** | Post-expiry window before access ends, granted automatically. | — | Distinct from **entitlement extension**, which is compensation for a service failure. Banned: buffer, extension. |
-| **Entitlement extension** | Extra days granted to a customer as compensation for a service failure. | — | Not a grace period, which is automatic and not compensatory. Banned: extension, credit. |
+| **Customer entitlement** | The promise of N days of usable internet, created by a recharge. Distinct from the plan that produced it. | — | Never write bare "entitlement" — **CSP entitlement** (section 5.4) is a different thing. Distinct also from an **entitlement extension**, a grant of extra days on top of it. Banned: plan, validity, subscription. |
+| **Grace period** | The days from plan expiry until the Netbox recovery (pickup) is triggered: 15 as set today. The number is a configurable parameter and may differ by zone. A recharge inside it keeps the connection. | — | v0.6 meaning; configurable, v0.7. Not the **access cut-off delay**, and not an **entitlement extension**. Never write bare "grace". Banned: buffer, extension. |
+| **Access cut-off delay** | The short wait after a customer entitlement ends before Customer Access Entitlement OS blocks access. Meant as a day. The code reads a bare number as milliseconds, so a value given as a count of seconds becomes about a thousandth of the intended wait (ISS-RECHARGE-11). | — | v0.6. Never call it grace or a grace period. |
+| **Entitlement extension** | Extra days added to a customer entitlement, for any reason: the **Acquisition Offer** at booking, a **reward**, or compensation for a service failure. | — | v0.6: the action, whatever the reason; name the reason. Not a grace period. Banned: extension (bare), credit. |
+| **Extra internet days** | The days of internet by which an entitlement extension is given. Other means may exist. | — | Use for the days themselves; for the grant write **entitlement extension**. Banned: free days. |
 | **Booking fee** | What a customer pays to secure a booking. Varies by location. | — | Banned: deposit, joining fee. |
 | **Customer security deposit** | A deposit placed by the customer, with late-fee and refund handling. | customer SD | Always name the payer — the CSP's deposit is a different thing (section 5.4). |
-| **Welcome offer** | The introductory reward on a customer's first recharges. | — | Banned: joining bonus, intro offer. |
-| **Reward** | Bonus days or credit granted to a customer. | — | Customer side only. The CSP equivalent is **Bonus** (section 5.4). |
+| **Acquisition Offer** | The entitlement extension committed to a customer at booking to drive conversion, given as extra internet days on the first plan or first recharges. Any extra internet days committed to the customer at booking are an Acquisition Offer, whatever the booking group, including the free first-plan days of groups I, I1 and I3 (v0.7). | — | **Deprecated: Welcome offer, Welcome internet** (v0.6). Code identifiers keep their "welcome" names (rule 9). Banned: joining bonus, intro offer. |
+| **Migration coupon** | The coupon a customer eligible for the move to PayG pricing receives when the free-trial carousel opens. | — | v0.7. Code: `assignMigrationCoupon`. **Deprecated: welcome coupon.** |
+| **Reward** | Bonus days or credit granted to a customer. Bonus days are an entitlement extension. | — | Customer side only. The CSP equivalent is **Bonus** (section 5.4). |
+| **Install-day payment** | What a customer pays on install day: the customer security deposit or, for some booking groups, the first plan. | — | v0.6. Name which it is. |
 | **Segment** | A customer grouping used to target plans and offers. | — | Banned: cohort (when segment is meant), bucket. |
 | **Plan recommendation** | The plan targeted at a customer by segment. | — | — |
 | **Humara Wala Wiom** | The Jan 26 2026 brand and system reset. | — | Proper noun. Never translate. |
@@ -134,6 +140,9 @@ Write the team or user in full. Use **team** when the acting party is the functi
 |---|---|---|---|
 | **ISP renewal** | A CSP renewing the ISP plan provisioned for a single customer. Durations differ from customer recharge durations by design. | ISP renewal task | **Deprecated: ISP recharge, ISP ticket, recharge ticket, ISP plan renewal, CSP recharge, partner recharge**. Banned: recharge, for this event. |
 | **ISP plan** | The plan the CSP buys from their upstream ISP. | — | Never conflate with the customer's Wiom plan. Banned: upstream plan, partner plan. |
+| **ISP renewal window** | The period one ISP renewal covers for one connection, as the Renewal Validator records it. | — | v0.6. |
+| **Installation ISP renewal proof** | The photo of the CSP's first ISP renewal for a new connection, reviewed by the Wiom Ops team (for CSPs on the verification list) before the Installation ISP Renewal Payout is released. | — | v0.6. **Deprecated: install proof.** |
+| **Dominance pilot** | The install pilot that gives opted-in CSPs a 90- or 120-day first ISP plan and a higher Installation ISP Renewal Payout. | — | v0.6. |
 
 ### 5.4 CSP economics
 
@@ -144,8 +153,14 @@ Write the team or user in full. Use **team** when the acting party is the functi
 | **Ledger** | The record of credits and debits into the wallet. | wallet ledger | Always the wallet's ledger. Never "entitlement ledger" — that reads as the customer's. Banned: statement, account. |
 | **CSP entitlement** | The running record of what a CSP has earned. | — | Never bare "entitlement" — that is the customer's (section 5.2). |
 | **CSP payout** | The computed amount payable to a CSP. | — | Banned: settlement, when the payout is meant. |
+| **ISP renewal payout** | The CSP's earning for each ISP renewal it completes for a connection. | — | v0.6 (owner, 2026-10-08). Banned: commission, incentive, for this. |
+| **Installation ISP Renewal Payout** | The ISP renewal payout on a new connection's first ISP renewal, at install. Paid once. For a CSP enrolled in the dominance programme, the install's ISP renewal covers the plan's 90 or 120 days and pays that plan's rate. | — | v0.6; dominance plans v0.7. Always the full term. **Deprecated: install payout.** |
+| **Advance-month ISP renewal** | An ISP renewal recorded for each further month of a multi-month ISP renewal paid in advance at install (months 2 onwards of a dominance plan). Each counts as one ISP renewal in the Bonus of the cycle its month falls in; it pays nothing on its own. | — | v0.7 (owner, 2026-10-14). Code: `dominance_recharge`. **Deprecated: dominance month credit, dominance recharge.** |
 | **Bonus** | CSP earnings tied to quality compliance and to the CSP's quality tier band. | — | **CSPs only. Technicians do not receive a bonus.** Not tied to task completion — never describe it as per-task. **Deprecated: Lottery**, the retired Technician bonus. Banned: incentive, commission, payout. |
 | **Carry fee** | Accrual against a CSP holding idle Netboxes. | — | Banned: idle fee, holding charge. |
+| **Carry Fee Idle Days Threshold** | The days a Netbox can sit idle with a CSP before the carry fee starts on it. A configurable parameter. | — | v0.7. Code: `IDLE_THRESHOLD_DAYS` (Asset Custody OS). Never "grace". |
+| **Top Up Deadline** | The date by which a CSP whose Security Deposit has fallen below the minimum must top it up; once it passes, Payment Settlement OS executes the minimum breach. | — | v0.7. Code: `topup_grace_deadline`. Never "grace". |
+| **Outstanding Netbox Count** | The number of Netboxes outstanding with a CSP, across the six custody states that count. | — | v0.6 (owner, 2026-10-06). The count, never the rupee value — that is Netbox Risk Exposure. |
 | **Netbox Risk Exposure** | Financial exposure from Netboxes outstanding with a CSP, net of the Security Deposit held against them. More deposit means less exposure. | — | Never confuse with **Demand Exposure Band**. Never write "exposure" alone. Sign convention UNRESOLVED — state which you mean. Banned: risk, liability. |
 | **Demand Exposure Band** | The band a CSP sits in, determining how many new connections and install tasks they receive. | — | Never shorten to "exposure", and never merge with Netbox Risk Exposure. Never write bare "tier" for it — that names the quality tier band. Banned: bucket, zone exposure. |
 | **Capacity cap** | Maximum active connections per CSP. | — | Banned: quota, limit. |
@@ -159,13 +174,14 @@ Write the team or user in full. Use **team** when the acting party is the functi
 | **IX** | Internet Experience. The umbrella for connection quality vocabulary. | Internet Experience | Either form is fine. Whether IX metric *names* are governed here or by the analytics semantic layer is unresolved (section 10). Banned: QoE, network health. |
 | **Netbox** | The physical unit Wiom owns, installed by the CSP at the customer's home. | — | Written `Netbox` — never `NetBox`, `net box` or `netbox`. The commercial unit it serves is the **Connection** (section 5.1); never interchange the two. Banned as a substitute for Netbox: router, device, CPE, modem, box, hardware. Platform terms built on the word — device custody, device order, device return, device swap — keep their names. |
 | **Wiom Net** | Public internet access carried by Netboxes. Every Netbox also emits a public signal, which anyone can buy for a small payment. | — | People who buy it are **Wiom Net customers**, distinct from home customers. Banned: public wifi, hotspot, free wifi. |
-| **Ping** | Device liveness signal. **First ping** is the canonical activation event — plan validity starts on first ping. | — | Banned: heartbeat, telemetry signal. |
+| **Ping** | Device liveness signal. **First ping** is the canonical activation event — plan validity starts on first ping. | — | **Intent, not yet built** (v0.6): code starts plan validity when the activation call runs. Write the intent and say the code differs where it matters. Banned: heartbeat, telemetry signal. |
 | **Uptime** | Share of hours with ping present. | — | Banned: availability, in device context. |
 | **Outage** | Loss of service affecting many connections in an area at once, rather than a fault on a single connection. | — | Use only for the multi-connection case; a single connection losing service is a **service task**. Either the platform detects it or the CSP reports it. The work of handling one has no canonical task name yet — do not invent one. Banned: downtime, mass outage, service interruption. |
 | **Speed** | Internet speed delivered to the customer. | — | Always state the tier or the measured figure — never "fast" or "slow" alone. Banned: bandwidth, throughput, in customer contexts. |
 | **Optical power** | Field diagnostic reading of signal strength at the Netbox. | — | Banned: signal strength, light levels. |
 | **PPPoE ID** | Connection identifier on the ISP side. | — | Banned: pppoe, ppoe, user id. |
 | **NAS ID** | Network identifier; the join key in most analysis. | — | Write `nas_id` only when quoting a column or query. |
+| **UPI ID** | The customer's Unified Payments Interface address. | — | v0.6 (owner, 2026-10-06). Canonical as written; never "UPI" alone. |
 
 ---
 
@@ -178,17 +194,21 @@ Write the team or user in full. Use **team** when the acting party is the functi
 | **Zone** | Geographic serviceability unit. | — | Banned: area, catchment, cluster. |
 | **Polygon** | The geographic unit for pricing and serviceability configuration. | — | Finer than a zone and used for configuration, not service planning. Never use interchangeably with zone. |
 | **Serviceability** | Whether a location can be served. | — | Three live senses: the **booking gate**, the **promise prediction**, and the **geographic configuration**. Always say which — they answer different questions. |
+| **Serviceability check** | The booking-gate check of whether a location can be served, run at different stages: before the booking payment (G1) and after the address (G2). | G1, G2 (the stages) | v0.6. Name the stage. **Deprecated: G1 check** as the name of both. Banned: feasibility check, location check. |
 | **Promise** | The predicted date by which a location can be served. | — | Banned: ETA, estimate. |
 | **Turnaround time** | Elapsed time across a defined leg. | TAT | Always name both ends of the leg. Banned: latency, cycle time. |
 | **Handshake** | A verified handover between two parties. | — | Name the parties and the direction. Banned: verification, OTP check. |
+| **Task completion handshake** | The handshake between the Technician and the customer that confirms a task is complete. Its method is named: the **happy code**, an OTP provided, and so on. | — | v0.6. Name the method. |
+| **Happy code** | The OTP the customer gives the Technician to complete the task completion handshake. | — | v0.6. **Deprecated: Handshake code.** |
 | **CSP reassignment** | Moving a live connection from one CSP to another. | — | The connection persists; only the servicing CSP changes. |
 
 ### 7.2 Install task
 
 | Canonical term | Definition | Also called | Usage rule |
 |---|---|---|---|
-| **G1 check** | The serviceability and location check. | G1 | There are **two** G1 checks in the flow and they are not the same check — always say which. Banned: serviceability check, feasibility check, location check. |
-| **Confirm** | Customer confirmation of the install. A distinct funnel stage between task and install. | — | Banned: acceptance, agreement. |
+| **Booking Confirmed** | A booking whose payment is complete, whose install date the customer has selected and whose address is entered. It is then sent as the connection request. | — | v0.6; the install date counts (v0.7). The customer's "booking confirmed" message is meant to mark this moment. The order of payment, date and address, and whether the date comes before the connection request, differ by booking flow: a design choice of each flow, subject to change, not a defect (owner, 2026-10-14). Write **Booking Confirmed**, never bare "confirmed". **Deprecated: Confirm** (v0.6). Banned: acceptance, agreement. |
+| **Connection request** | The booking sent to the CSP platform to create a connection, once it is Booking Confirmed. | — | v0.6. |
+| **Booking group** | The variant a booking runs: who picks the install date, what the customer pays when, and the first plan. | — | v0.6. Groups are written by their codes (J2, J3, I3…); each folder's terminology file says what each code does. |
 | **Slot** | The committed install window. The SLA attaches to the slot. | — | Banned: appointment, time, samay. |
 
 ### 7.3 Service task
@@ -211,6 +231,7 @@ Write the team or user in full. Use **team** when the acting party is the functi
 |---|---|---|---|
 | **Captive portal** | The Wi-Fi sign-in surface, including PM WANI compliance. | — | Banned: login page, splash page. |
 | **IVR call** | An automated inbound or outbound customer call. | — | Banned: robocall, auto-dial. |
+| **IVR PIN** | The PIN entered on an IVR call to reach the other party on a task. A restore task has two: the customer's and the CSP side's; both are IVR PINs. | — | v0.6; both sides, v0.7. **Deprecated: calling code.** |
 | **Masked calling** | Connecting two parties without exposing either number. | — | Banned: proxy call. |
 | **Call disposition** | The recorded outcome of a call. | — | Banned: call status, outcome code. |
 | **Message template** | The reusable content of a customer message. | — | Banned: canned message. |
@@ -234,6 +255,16 @@ Every retired term has a replacement. Never reintroduce the left column.
 | Install ticket | **Install task** | 4 | v0.2 |
 | Service ticket, complaint ticket | **Service task** | 4 | v0.2 |
 | Pickup ticket, return ticket, retrieval ticket | **Pickup task** | 4 | v0.2 |
+| Welcome offer, Welcome internet | **Acquisition Offer** | 5.2 | v0.6 |
+| Free days | **Extra internet days**; the grant is an **entitlement extension** | 5.2 | v0.6 |
+| Install payout | **Installation ISP Renewal Payout** | 5.4 | v0.6 |
+| Install proof | **Installation ISP renewal proof** | 5.3 | v0.6 |
+| G1 check | **Serviceability check**, naming the stage (G1, G2) | 7.1 | v0.6 |
+| Confirm (as a funnel stage; the verb is fine) | **Booking Confirmed** | 7.2 | v0.6 |
+| Handshake code | **Happy code** | 7.1 | v0.6 |
+| Calling code | **IVR PIN** | 7.5 | v0.6 |
+| Welcome coupon | **Migration coupon** | 5.2 | v0.7 |
+| Dominance month credit, dominance recharge | **Advance-month ISP renewal** | 5.4 | v0.7 |
 | P1–P5 prioritisation | The four release lenses: **Completeness**, **Trust-builders**, **Serviceability**, **Safeguards**. Note "Serviceability" here names a release lens, not the serviceability check in section 7.1. | — | Jun 2026 |
 | 30 June success marker | No replacement — retired outright, not superseded | — | Jun 2026 |
 
@@ -251,6 +282,8 @@ Terms with more than one live reading. Never resolve by picking the more likely 
 | **Recharge** | A customer buying days, versus a CSP renewing upstream. | Customer side only. For the CSP write **ISP renewal**. |
 | **Exposure** | **Netbox Risk Exposure**, financial, versus **Demand Exposure Band**, allocation. Unrelated. | Never write "exposure" alone. Use the full term. |
 | **Entitlement** | What a **CSP has earned** versus what a **customer is owed**. | Never bare. Write **CSP entitlement** or **customer entitlement**. |
+| **Grace** | The **grace period** (15 days to the Netbox recovery) versus the **access cut-off delay** (a short wait before access is blocked). | Never bare. Use the full term. |
+| **Payout** | **CSP payout** (what is payable), **ISP renewal payout** and **Installation ISP Renewal Payout** (what an ISP renewal earns), **Bonus** (quality). | Name which. |
 | **Security deposit / SD** | Paid **by the customer** versus **by the CSP**. Opposite parties. It is also a person's initials. | Always name the payer, and qualify on first use. |
 | **Plan** | The customer's Wiom plan versus the CSP's upstream **ISP plan**. | Name whose plan it is. |
 | **Task** | Install, service, pickup and ISP renewal work — and, in funnel analysis, demand issued to a CSP, which is not a work item at all. | Never bare where type matters. In funnel work write **demand (task)** on first use. |
@@ -273,16 +306,15 @@ Terms with more than one live reading. Never resolve by picking the more likely 
 
 ## 10. UNRESOLVED — needs a ruling
 
-Do not expand or define any of these.
+Do not expand or define any of these. Each is also tracked, with where to update it once answered, in `context/_maintainer/UNKNOWNS.md`.
 
 1. **PTL** — expansion not recorded. Trust Line is a synonym, not the expansion.
 2. **NUT** — expansion not recorded.
 3. **SE** — appears in pilot segmentation, "good SE / bad SE". Referent unknown.
 4. **Netbox Risk Exposure** — the term is defined in section 5.4; only its sign convention is undecided, between refund liability and unfunded Netbox risk. State which you mean.
-5. **The Technician's app** — needs a canonical name. `Expert-App` is the repo; "Rohit app" appears in decks. Both source words are deprecated, so neither can be used. Do not invent a name.
-6. **App-facing Hindi labels** beyond Seva Sthithi — need collecting and freezing.
-7. **Bonus tier bands** — the band names are not recorded. If they are fixed vocabulary they belong in section 5.4.
-8. **IX metrics** — whether IX metric names are governed here or by the Wiom Analytics MCP semantic layer.
+5. **App-facing Hindi labels** beyond Seva Sthithi — need collecting and freezing.
+6. **Bonus tier bands** — the band names are not recorded. If they are fixed vocabulary they belong in section 5.4.
+7. **IX metrics** — whether IX metric names are governed here or by the Wiom Analytics MCP semantic layer.
 
 ---
 

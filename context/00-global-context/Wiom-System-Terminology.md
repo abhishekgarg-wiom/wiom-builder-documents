@@ -4,7 +4,7 @@
 
 **Use it when.** Working on or writing about the platform — deciding where a concept lives, naming a service, reading an acronym in a spec, or checking whether a system is still active.
 
-**Status.** v0.5, 23 August 2026, versioned in step with the operational terminology. Business and product vocabulary is not defined here: the operational terminology governs it and outranks this file on any word the two share. On system facts the order is a human ruling, then code, then this file. Terms in section 7 are undefined and must not be expanded.
+**Status.** v0.7, 14 October 2026 (v0.6 on 13 October: owner's terminology review, `context/_maintainer/TERMINOLOGY-REVIEW.md`, and the customer-side OSs; v0.7: rulings on the terminology pass's questions, `context/_maintainer/runs/2026-10-13-terminology-pass/conflicts.md`), versioned in step with the operational terminology. Older systems still in use are in section 9, Legacy systems; open unknowns are tracked in `context/_maintainer/UNKNOWNS.md`. Business and product vocabulary is not defined here: the operational terminology governs it and outranks this file on any word the two share. On system facts the order is a human ruling, then code, then this file. Terms in section 7 are undefined and must not be expanded.
 
 ---
 
@@ -41,7 +41,7 @@ Which system owns which concept. Where a term below is business or product vocab
 | Wallet · Security Deposit · Withdrawal · Reconciliation | Payment Settlement OS |
 | Netbox · Device custody · Device order · Device return · Warehouse return · Device swap · Custody loss · Asset liability | Asset Custody OS |
 | Service task · Escalation · TAT breach | Support Resolution OS |
-| Attention event · Bell inbox · Home feed | Attention framework |
+| Attention event · Bell inbox · Home feed | Unified Attention Framework (UAF) |
 | Banner | Banner service |
 
 ### 2.2 Demand side
@@ -56,13 +56,34 @@ Which system owns which concept. Where a term below is business or product vocab
 | Promise | Genie serviceability |
 | Polygon · Booking fee | Polygon service |
 | Plan · Recharge | Customer backend · CRV |
-| ISP renewal | Recharge automation · RV |
+| Booking group · Booking Confirmed · Connection request (sending it) | Booking service |
+| ISP renewal · Portal run · Installation ISP renewal proof review | Recharge automation · RV |
+| ISP renewal window | Renewal Validator (RV) |
+| Supply obligation · Access cut-off delay | Customer Access Entitlement OS |
 | Customer entitlement | Customer Access Entitlement OS |
-| Welcome offer · Reward | Customer offer service |
+| Acquisition Offer · Reward | Customer offer service |
 | Customer security deposit · Plan recommendation · Segment | Customer profile service |
 | Captive portal · Wiom Net | Wiomnet core |
-| IVR call · Masked calling · Call disposition | IVR service |
+| IVR call · IVR PIN · Masked calling · Call disposition | IVR service |
+| Chat intent classification | Chat intent classifier |
+| Connection validation (a restore task's resolution) | Connection Validation Service |
 | Message template | Message orchestrator |
+
+### 2.3 Customer-side OSs
+
+Their specifications are in `context/02-os-context/02-customer-os/`. **All are work in progress and prone to change**
+(owner, 2026-10-13), whatever their file names say.
+
+| OS | Abbreviation | Owns (in its own words) |
+|---|---|---|
+| **At-Risk Resolution OS** | ARR OS | Resolving at-risk customer cases (formerly Retention OS) |
+| **Booking-to-Install OS** | B2I OS | The customer's journey from booking to install |
+| **Customer Closure OS** | — | Closing a customer relationship: custody, refund, closure communication |
+| **Continuity OS** | — | The continuity posture applied to a customer |
+| **Customer Management OS** | CM OS | The customer and person record; mints the service instance at identity verification |
+| **Recovery OS** | — | Restorative orchestration after a service failure |
+| **Relationship-State OS** | RS OS | Classifying the customer relationship's state |
+| **Service Quality Driver** | SQ Driver | The service quality truth for each service instance; never the CSP-side Quality OS |
 
 ---
 
@@ -99,12 +120,24 @@ Terms the platform owns and the operational terminology does not define.
 | **Device swap** | Replacing a Netbox at a customer's premises. | Asset Custody OS |
 | **Custody loss** | A Netbox unaccounted for while in CSP custody. | Asset Custody OS |
 | **Asset liability** | What a CSP owes for Netboxes lost or damaged. | Asset Custody OS |
-| **Attention event** | Something the CSP must notice and act on. | Attention framework |
-| **Bell inbox** | The CSP's notification list. | Attention framework |
-| **Home feed** | The CSP app's primary surface of cards and banners. | Attention framework |
+| **Attention event** | Something the CSP must notice and act on. | Unified Attention Framework |
+| **Bell inbox** | The CSP's notification list. | Unified Attention Framework |
+| **Home feed** | The CSP app's primary surface of cards and banners. | Unified Attention Framework |
+| **Unified Attention Framework** | The system that governs what the CSP is told and how: attention events, pushes, the bell inbox. All notifications are moving to it over time. Repository `csp-attention-framework-service`. | Platform |
+| **CSP notification service** | The in-code notification path: passes TAS's and Compensation OS's events to the push provider for the CSP's owner, Manager Plus and Manager, or one named person. Being replaced by the Unified Attention Framework. | Platform |
+| **Push provider** | The outside service (CleverTap) that receives notification events; its campaigns, set outside the code, decide which become pushes and their words. | Outside Wiom |
+| **CSP gateway** | The CSP platform's edge for the CSP app and the Technician App: builds the home feed and install detail from TAS, checks members on assignment, passes commands to TAS. | CSP platform |
+| **Bridge service** | The bridge between the customer side and the CSP platform. | CSP platform |
+| **Connection Validation Service** | Checks whether the ping for a connection has been received, to validate that a restore task is resolved. The name follows the code (`connection-validation-service`, `CVS_SERVICE_URL`); write it in full in prose (v0.7, corrected by the owner 2026-10-14). | Support Resolution OS |
+| **Chat intent classifier** | Classifies each customer chat message for the booking service's chat. Live (v0.6). | Customer side |
+| **Netbox remote service** | Holds Netbox and NAS device records at `remote.i2e1.in` (code not in the snapshot). Callers: the booking service (device and NAS lookups, Wi-Fi name and password pushes), the customer backend (marking a device free, lost-device moves, router cache resets), the CSP gateway (router checks at install), Asset Custody OS (Netbox swap) and Wiom Hub (admin lookups); the inventory service (Wiom Hub's change-device action); TAS and IVR carry its address in config with no call found (v0.7). | Outside the snapshot |
+| **Portal run** | Recharge automation renewing an ISP plan on the CSP's ISP portal with the CSP's saved login. | Recharge automation |
+| **Supply obligation** | Customer Access Entitlement OS's record that an ISP renewal is owed for a connection whose customer still has days. | Customer Access Entitlement OS |
 | **Banner** | A persistent in-app message stating something structurally true. | Banner service |
 
-**Two apps, two actors.** The CSP app serves the CSP running the business. The other app serves the Technician doing the field work. They are not the same surface and not the same user. That second app has no canonical name — see the operational terminology's unresolved list, and do not invent one.
+**Two apps, two actors.** The CSP app serves the CSP running the business. The **Technician App** serves the Technician doing the field work. They are not the same surface and not the same user.
+
+**Identifiers that look like terms.** TAS's code calls its record of one task a *candidate* (install candidate, recharge candidate, restore candidate). It is an identifier, not a term: quote `candidate` when citing code, and write the qualified task in prose (install task, ISP renewal task, service task).
 
 ---
 
@@ -131,14 +164,24 @@ State vocabulary as people discuss it. These are the words, not the implementati
 | **TAS** | Task Attention Service | **Never expand in prose.** Always write "TAS". |
 | **SPR** | System Parameter Registry | The registry of platform parameters. |
 | **ESR** | Event Schema Registry | The canonical event contracts. |
-| **CAEO** | Customer Access & Entitlement Obligation | Owns customer access state. Note the expansion says Obligation while the ownership map names a Customer Access Entitlement OS — unresolved, do not silently pick one. |
+| **CAEO** | Customer Access Entitlement OS | Owner ruling 2026-10-06. Prefer the OS's name in prose. |
+| **FPN** | Full-page push | A push that takes over the CSP app's or the Technician App's screen (v0.7). **Never expand in prose**: write FPN (v0.6). |
+| **UAF** | Unified Attention Framework | Either form (v0.6). |
+| **OTP** | One-time password | Used for the happy code (operational terminology). |
+| **IVR** | The masked-calling and call system | **Never expand** (owner ruling 2026-10-06); write "IVR", "IVR call", "IVR PIN". |
+| **ARR** | At-Risk Resolution | Customer side: **ARR OS**, the At-Risk Resolution OS. Either form (v0.6). |
+| **B2I** | Booking-to-Install | Customer side: **B2I OS**, the Booking-to-Install OS. Either form. Not the workflow folders `booking-fee-to-address` and `address-to-install`, which describe the code. |
+| **CM** | Customer Management | Customer side: **CM OS**, the Customer Management OS. Either form. |
+| **RS** | Relationship-State | Customer side: **RS OS**, the Relationship-State OS. Either form. |
+| **SQ** | Service Quality | Customer side: **SQ Driver**, the Service Quality Driver. **Never write bare "quality OS"**: the CSP-side **Quality OS** is a different system. |
+| **SI** | Service instance | Customer side: one customer's instance of a product (`service_instance_id`). |
 | **FPV** | Fundamental Principles Violation | A breach of the fundamental principles a CSP must follow, subject to investigation and contest. |
 | **CRV** | Customer Recharge Validator | Customer side. A support service, not an OS. |
 | **RV** | Renewal Validator | Supply side. A support service, not an OS. |
 | **NBREC** | The Netbox recovery flow | — |
 | **OS** | A governed domain system | Never the generic sense — write "operating system" in full. |
 
-CSP, SD, TAT and BDO are business acronyms, governed by the operational terminology.
+CSP, SD, TAT and BDO are business acronyms, governed by the operational terminology. **CVS** is resolved: write **Connection Validation Service** in full, never CVS (owner, 2026-10-14; it replaces v0.6's "Connection Verification Service").
 
 ---
 
@@ -146,12 +189,12 @@ CSP, SD, TAT and BDO are business acronyms, governed by the operational terminol
 
 | Retired name | Use instead |
 |---|---|
+| Connection Verification Service | **Connection Validation Service**, the code's name (owner, 2026-10-14) |
 | Connectivity Service Provider · Channel Service Partner · Channel Sales Partner · Customer Service Provider | **CSP**, unexpanded |
 | Tenant App Spec · Task Aggregation Service | **TAS**, unexpanded |
 | Service Parameter Repository | **System Parameter Registry** |
 | Fraud/Financial Policy Violation · Fraudulent Partner Verification · Final Payout Voucher · any other FPV expansion | **Fundamental Principles Violation** |
 | Recharge Validator, for RV | **Renewal Validator** |
-| SQ Driver | **Quality OS** |
 | Module · Module Spec · Module Owner | **Execution service** · ES Spec · ES Owner |
 | Lead service | **Booking service** — the term "lead" is retired, so the service takes the canonical noun |
 
@@ -163,13 +206,12 @@ No expansion is recorded anywhere. Write the acronym as it is and ask.
 
 | Term | Where it appears |
 |---|---|
-| **CVS** | Verification in support resolution. |
 | **CBS** | An alias of the bridge service. |
 | **ACS** | Used for asset custody in cross-service references. |
 | **ES** prefix | Execution-service events — but at least one such event comes from enforcement, so the prefix may carry two meanings. The expansion **Execution service** is recorded in section 6; what the prefix scopes is not. |
 | **II / SS / SR / CE** | The four quality domain codes. SS, SR and CE line up with Service Stability, Service Reliability and Customer Experience by initials, but no mapping is recorded and **II** matches no domain name. Do not assume. |
 | **P-numbers** | Parameter and clause identifiers. The numbering scheme is not documented outside the registry. |
-| **S0–S6** | The CSP exit stages. The individual stage names are not declared. |
+| **S0–S6** | The CSP exit stages. The individual stage names are not declared; for stages 4–6 folders use Exit OS's code names (execution, offboarding, exit complete), accepted for now (owner, 2026-10-06). |
 
 ---
 
@@ -180,6 +222,28 @@ These systems are dormant, with no development inside the current window. Their 
 | System | Vocabulary that left with it |
 |---|---|
 | **Warehouse inventory** | warehouse stock, inventory request, RTO, partner inventory limit. Not the same as **warehouse return**, which is live and belongs to Asset Custody OS. |
-| **Partner slot** | slot availability configuration, router pickup, network user accounts. **Slot** itself remains live. |
-| **Legacy captive portal** | secondary router plans, plan extension. The captive portal itself is live under Wiomnet core. |
-| **Chat intent classifier** | chat intent classification. The message orchestrator owns chat **suggestions**, which is a different thing. |
+
+The slot service and the legacy captive portal moved to section 9 (v0.6). The chat intent classifier is live again
+(v0.6): the booking service calls it for every customer chat message (switch on by default, production address set);
+see section 3. The message orchestrator still owns chat **suggestions**, which are a different thing.
+
+---
+
+## 9. Legacy systems
+
+Older systems still in use, most with a newer system replacing them. Name them as below; never plan new work against
+them without saying so; and say which of a pair a fact is about. Evidence is the repository's last commit as of
+13 October 2026 (owner ruling: legacy systems are kept here, v0.6); the rating, incentive and ISP integration rows were added 14 October 2026 (v0.7).
+
+| Canonical name | Repository | Replaced by | What still depends on it | Last commit |
+|---|---|---|---|---|
+| **Legacy tickets service** ("the legacy system" in folders) | `tickets-service-net` (.NET) | `ticket-service-java`, active (forwards Kapture-side closures to Support Resolution OS, 2026-09-29) | Legacy service records and legacy pickup records; the Kapture sync | 2026-07-10 |
+| **Legacy payment service** | `wiom-payment` (.NET), serving `payment.i2e1.in` | `wiom-payment-java` (a Java port); which serves production is UNKNOWN | Customer recharge payments; plan refund sends | 2026-07-24 |
+| **Legacy installation service** | `installation` (.NET) | TAS's install task | Older install records | 2026-07-23 |
+| **Legacy user registry** | `user-registry` (.NET) | `user-registry-java`, active | Customer one-time password login, account lookup | 2026-08-11 |
+| **Legacy captive portal** | `wiomnet-service` | Wiomnet core (`wiomnet-core`) | Secondary router plans, plan extension | 2026-06-22 |
+| **Slot service** | `partner-slot` | — (Slot itself is live in the booking service and TAS) | Older pickup photo rows that Wiom Hub's "Pickup Tickets" approves; slot availability configuration; network user accounts | 2026-03-31 |
+| **Legacy task service** | UNKNOWN (served at `task.i2e1.in`) | — | Receives the slot service's pickup photo verdicts | UNKNOWN |
+| **Legacy rating service** | `rating-microservice`, serving `rating.i2e1.in` | Not replaced: the customer backend sends every visit rating both here and, through the CSP gateway, to Quality OS | Customer visit ratings | 2026-05-17 |
+| **Legacy incentive service** | `incentivize-and-penalize-service` (.NET), reached through the `incentiveAndPenalization.fifo` queue and a function in `tickets-service-net` | UNKNOWN | The customer backend's first-recharge commission release (`CALCULATE_AND_RELEASE_COMMISSION`) | 2026-02-09 |
+| **Legacy ISP integration service** | `partner-isp-integration-service`, serving `partner-isp-integration-service.i2e1.in` | Partly: the CSP app's own calls to it are dead code, but TAS's commission calculation and release still call it | TAS's ISP renewal commission calculation and release, pending claims, ISP portal details | 2026-06-19 |

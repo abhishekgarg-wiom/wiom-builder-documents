@@ -24,10 +24,11 @@ EXCLUDE="vs-sc-implementation figma-swiftui"
 # analytics skills live in the same repo but belong in their own plugin — they
 # would only add token cost to every Android session.
 #
-# Roots are relative to the REPO ROOT, not to skills/, because the design system
-# now lives inside "Wiom Design Builder V.0/skills/" (the single design-document
-# home) while the Android skills stay under skills/. One list, two trees.
-INCLUDE_ROOTS=("skills/code-generation/app-skills" "Wiom Design Builder V.0/skills/wiom-design-system" "skills/wiom-mission")
+# Roots are relative to the REPO ROOT. The full design system (with its Kotlin /
+# Compose code) lives beside the Android skills, in the engineering area. The
+# Design Builder folder keeps only a code-free copy for the design lanes
+# ("Wiom Design Builder V.0/skills/wiom-ds-design-lens/"), which does NOT ship here.
+INCLUDE_ROOTS=("skills/code-generation/app-skills" "skills/code-generation/wiom-design-system" "skills/wiom-mission")
 
 # plugin/ is fully generated and safe to wipe — but only ever wipe links, never
 # real files. If plugin/agents is not a symlink, someone has put source files
@@ -43,7 +44,7 @@ mkdir -p "$P/.claude-plugin" "$P/skills"
 cat > "$P/.claude-plugin/plugin.json" <<'JSON'
 {
   "name": "wiom-android",
-  "description": "Wiom's Android + Figma build skills and repo-adaptive agents. Ships the android-* skill library, the vendored Figma MCP skills, the Wiom design system, and two agents (figma-analyst, ui-builder) that discover whichever skills the current repo provides.",
+  "description": "Wiom's Android + Figma build skills. Ships the android-* skill library, the vendored Figma MCP skills, the Wiom design system, and the design-lane agents.",
   "version": "0.1.0",
   "author": { "name": "Wiom" },
   "homepage": "https://github.com/wiom-tech/wiom-builder-documents",

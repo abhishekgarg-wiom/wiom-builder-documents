@@ -1,6 +1,6 @@
 {
   "name": "wiom-android",
-  "description": "Wiom's Android + Figma build skills and repo-adaptive agents. Ships the android-* skill library, the vendored Figma MCP skills, the Wiom design system, and two agents (figma-analyst, ui-builder) that discover whichever skills the current repo provides.",
+  "description": "Wiom's Android + Figma build skills. Ships the android-* skill library, the vendored Figma MCP skills, the Wiom design system, and the design-lane agents.",
   "version": "0.1.0",
   "author": { "name": "Wiom" },
   "homepage": "https://github.com/wiom-tech/wiom-builder-documents",

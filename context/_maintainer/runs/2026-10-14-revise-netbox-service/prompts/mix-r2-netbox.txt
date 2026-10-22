@@ -1,0 +1,3 @@
+2 new problems (the third is round 1's failing problem, re-asked word for word):
+1. The Wiom Ops team, puzzled by Netboxes whose whereabouts the records disagree on.
+2. A problem that crosses into another workflow, raised by a CSP owner who is leaving Wiom.

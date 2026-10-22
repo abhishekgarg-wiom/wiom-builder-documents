@@ -11,4 +11,6 @@
 context/
 
 !_archive/
+!_maintainer/
+!03-interdependence-context/
 !.DS_Store
