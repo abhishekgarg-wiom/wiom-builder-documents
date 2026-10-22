@@ -11,7 +11,7 @@ something fails, who holds the case after, and races that drop or corrupt a reco
 |---|---|
 | `context/04-workflow-context/<workflow>/` | How one workflow works today: actors and the apps and screens they use, systems, the journey and its branches, what each actor sees, each record's states, rules, money, design hazards, unknowns |
 | `context/00-*` and `context/01-*` | What Wiom is, hard limits, settled positions, principles, personas, terms, systems thinking, evidence rules. Read only what the table below names. |
-| Interdependence context | How workflows connect. **Not built yet.** Until it exists, use the folder's hand-offs table (core §8) and say the effects across workflows are unchecked. |
+| Interdependence context | How workflows connect. A [source-derived draft map](../03-interdependence-context/README.md) joins five folders. Use it to locate neighbours, then verify the cited hand-offs (core §8); it is not a complete or independently code-validated graph. |
 | Data (through the data connector) | What actually happens: volumes, rates, times, live settings |
 | Code (next stage) | Everything else |
 
@@ -60,7 +60,7 @@ When a problem crosses folders:
 2. Open the other folder's core, then only the part the hand-off names. Both folders use the same lifecycle names and
    state values for a shared record (Connection, Netbox custody, Customer access), so a reference in one resolves in
    the other.
-3. Say which effects you checked across folders and which you didn't; the interdependence context isn't built yet.
+3. Say which effects you checked across folders and which you didn't; the draft interdependence map helps locate sources but does not establish that an effect was checked.
 
 **Two habits that test solvers needed:**
 - **Check the problem's own claims** against the folder before designing; reporters are often wrong about how the

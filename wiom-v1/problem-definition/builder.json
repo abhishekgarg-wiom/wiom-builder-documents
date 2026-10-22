@@ -78,6 +78,12 @@
       "title": "OS and workflow routing",
       "path": "../systems/README.md",
       "use_when": "at start; find relevant system sources"
+    },
+    {
+      "id": "interdependence-map",
+      "title": "Draft shared workflow interdependence map",
+      "path": "context/03-interdependence-context/README.md",
+      "use_when": "assessing shared records and cross-workflow effects; verify cited sources and gaps"
     }
   ],
   "read": {

@@ -23,7 +23,7 @@ Use functional JTBD and evidence-backed emotional/social needs where they affect
 
 ## Workflow context and cross-workflow gaps
 
-Read [USING-WORKFLOW-CONTEXT](../../context/04-workflow-context/USING-WORKFLOW-CONTEXT.md), then the relevant core and router-selected steps. Exclude `_archive/` and `_maintainer/` from agent reads. The interdependence tier is a placeholder, not a dependency map: use core hand-offs and relevant neighbour workflows, and explicitly identify unchecked cross-workflow effects.
+Read [USING-WORKFLOW-CONTEXT](../../context/04-workflow-context/USING-WORKFLOW-CONTEXT.md), then the relevant core and router-selected steps. Exclude `_archive/` and `_maintainer/` from agent reads. Use the [draft interdependence map](../../context/03-interdependence-context/README.md) to find shared records and neighbour workflows, then verify cited sources and explicitly identify unchecked effects. It is source-derived, not complete or independently code-validated.
 
 The existing [NetBox recovery note](../../context/04-workflow-context/netbox-recovery/00-core.md) is a DRAFT cross-service reference. Load it only for recovery-related work, verify its revision-dependent claims, and distinguish repository defaults from production settings. It is not the chosen pilot or an obligatory stage.
 
