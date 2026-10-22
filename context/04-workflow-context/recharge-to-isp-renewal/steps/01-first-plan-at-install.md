@@ -101,7 +101,7 @@ sequenceDiagram
   RV->>CLO: ISP renewal confirmed, install reference
   Note over CLO: stores the window end on the ACTIVE connection
   RV->>COMP: ISP renewal confirmed, install reference
-  Note over COMP: Installation ISP Renewal Payout credit and, for long windows, Prepaid month credit: (new) → PENDING (earnings)
+  Note over COMP: Installation ISP Renewal Payout credit and, for long windows, Advance-month ISP renewal: (new) → PENDING (earnings)
 ```
 
 Actions:
@@ -139,10 +139,10 @@ Business branches:
 - **CSP off the verification list** → Install verification: (new) → SKIPPED; the first window opens at once from
   the seed's processing time.
 - **Dominance CSP** → the first window is the pilot plan's 90 or 120 days (or activation plus 89 days after a proof),
-  each 30-day month after the first becomes a prepaid month credit, and the Installation ISP Renewal Payout is the pilot
+  each 30-day month after the first becomes a Advance-month ISP renewal, and the Installation ISP Renewal Payout is the pilot
   rate.
 - **Pay-at-install booking groups (J4N, J4R, J5N, J5R)** → the customer chooses the first recharge in the app and pays
-  it during the install (address-to-install); that plan becomes the booking's plan, which the first plan request then
+  it during the install (address-to-install); that plan becomes the booking's plan, which the create plan call then
   activates.
 
 ## 3. Rules, timers and money
@@ -161,15 +161,15 @@ Business branches:
   announces the plan's days as extra internet days only after install, in the Netbox configured message; no booking
   screen in the app read makes a booking with no group, so the code read commits these days at no booking. For every other group the plan is the booking's plan, recorded against the booking's
   payment transaction with nothing paid, and the messages call its days first-recharge days. Which payment covered it is
-  the booking folders' fact: by owner ruling, in every zero-deposit group but J2 the whole booking payment is the
-  booking fee and the first plan is separate. The customer backend sends its payment-success text for ₹0 on every first
+  the booking folders' fact: in J2 and J3 the booking payment is the first plan's price, booking fee 0 (owner ruling
+  OQ-R4); in the other zero-deposit groups the whole booking payment is the booking fee and the first plan is separate. The customer backend sends its payment-success text for ₹0 on every first
   plan.
 - **Plan validity is meant to start on first ping** (Operational Terminology §6); this is not built. In code the plan's
   days start when the customer backend activates the plan, at the speed-test step, before the task completion
   handshake; no code reads a first ping.
 - **First window length** (Renewal Validator): the plan catalogue's standard 30 days; 90 or 120 days for a CSP whose
   dominance choice carries a pilot plan; or, after an accepted proof, activation plus 89 days (dominance track) or 29
-  days (flagged standard), code default. A list of pilot CSPs in the Renewal Validator's config files is read by no code.
+  days (flagged standard), code default. No code reads the Renewal Validator's pilot-enrolment setting.
 - **What the CSP must buy** (CSP app copy): a 1-month ISP renewal, or 3 months on the dominance track.
 - **Proof rules:** up to four photos from the CSP app (the server takes five); the Wiom Ops team confirms or faults
   with a reason (unreadable photo, missing field, wrong page, wrong connection, too short, already claimed, other).
@@ -180,7 +180,8 @@ Business branches:
   OS's credit on the install's *ISP renewal confirmed* (earnings: its rate, release and verification are outside this
   folder). The amount the install card shows was set when the verification was made (the pilot rate or ₹300, or ₹750
   when none). **Legacy first-recharge release:** the customer backend's message to the legacy incentive service for a
-  first plan of 30 days or less, when its ISP coverage flag is set; its consumer is not in the repos read.
+  first plan of 30 days or less, when the customer backend has set its ISP coverage flag; nothing in the repos read
+  receives it.
 
 ## 4. Levers
 
@@ -202,7 +203,7 @@ Business branches:
   to start both clocks.
 - **Feeds:** [step 4](04-recharge-validated.md) (the first recharge confirmed), [step 5](05-expiry-grace-period-lapse.md) (the
   plan end), [step 6](06-isp-renewal-task.md) (the first window's end); earnings (Installation ISP Renewal Payout,
-  prepaid months).
+  Advance-month ISP renewals).
 - **Other workflows:** address-to-install owns the install task and its card; earnings verifies and releases the
   Installation ISP Renewal Payout.
 - **Precedents:** the Installation ISP renewal proof is the only place this workflow asks for evidence of an ISP

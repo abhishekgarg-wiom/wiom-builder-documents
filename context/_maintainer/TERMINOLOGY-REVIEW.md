@@ -62,7 +62,7 @@ word; `OPEN-ITEMS.md` lists that pass.
 | T5 | Wiom Ops team reviews ISP renewal proofs; Wiom CX team handles refunds | Operational §3.3 |
 | T6 | All earlier rulings applied (Outstanding Netbox Count, UPI ID, IVR, CAEO, bridge service, CSP notification service, slot service, legacy task service, exit stage names); legacy systems in a new **Legacy systems** section. The list, confirmed in follow-up: the .NET services with successors (legacy tickets service, legacy payment service, legacy installation service, legacy user registry), the legacy captive portal, the slot service, the legacy task service | Operational §5.4, §6; System §3, §5, §7, §9 |
 | T10 | **Restore task** names only TAS's copy of a service task | Operational §4 |
-| T11 | **Connection Verification Service**, written in full (checks the connection's ping to verify a restore task's resolution) | System §2.2, §3, §5 |
+| T11 | **Connection Verification Service**, written in full (checks the connection's ping to verify a restore task's resolution). **Corrected by the owner 2026-10-14: Connection Validation Service**, the code's name | System §2.2, §3, §5, §6 |
 | T12 | **IVR PIN** (not "calling code") | Operational §7.5, §8; folder pass |
 | T13 | **Installation ISP Renewal Payout**, always in full (not "install payout") | Operational §5.4, §8; folder pass |
 | T14 | **Grace period** = the 15 days from plan expiry to the Netbox recovery trigger. The short wait before Customer Access Entitlement OS blocks access is the **access cut-off delay** (follow-up answer) | Operational §5.2, §9; folder pass |

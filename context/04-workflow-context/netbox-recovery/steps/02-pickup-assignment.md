@@ -1,11 +1,11 @@
 # Step 2 · Pickup assignment
 
-Workflow step 2 of 8 · Status: DRAFT · As of: 2026-10-07
+Workflow step 2 of 8 · Status: DRAFT · As of: 2026-10-14
 
 ## 1. Boundary
 
 - **Entry:** TAS receives *Netbox entered recovery* from Asset Custody OS, naming the Netbox, the CSP, the last
-  connection, the recovery start and the ₹200 value. It follows Netbox custody: DEPLOYED → CUSTOMER_RECOVERY_PENDING
+  connection, the recovery start and the non-recovery value. It follows Netbox custody: DEPLOYED → CUSTOMER_RECOVERY_PENDING
   ([step 1](01-pickup-raised.md)) or a Wiom Ops user's Netbox custody: LOST, WRITTEN_OFF → CUSTOMER_RECOVERY_PENDING
   (Blocked pickup correction).
 - **Opens:** Pickup task: (new) → PENDING_PICKUP for the CSP the signal names, with Pickup badge: NORMAL and no
@@ -15,7 +15,7 @@ Workflow step 2 of 8 · Status: DRAFT · As of: 2026-10-07
   Pickup task: PENDING_PICKUP → FAILED (the timed loss), or Pickup task: PENDING_PICKUP → COMPLETED (a warehouse
   return or custody scan): see [step 3](03-field-recovery.md) and [step 8](08-after-recovery.md).
 - **Who owns the truth here:** TAS (task state, deadline, named member, badge); Asset Custody OS (recovery start,
-  ₹200 value, loss clock); Compensation OS (the payout the task shows); the CSP gateway (what each app may see);
+  non-recovery value, loss clock); Compensation OS (the payout the task shows); the CSP gateway (what each app may see);
   the Unified Attention Framework (the home-screen banners).
 
 ## 2. Flow
@@ -46,7 +46,7 @@ sequenceDiagram
   CSP->>APP: CSP app: open the pickup
   APP->>GW: task detail
   GW->>CO: payout amount
-  GW-->>APP: customer, place, deadline, payout line, ₹200 warning
+  GW-->>APP: customer, place, deadline, payout line, non-recovery warning
   alt take it
     APP->>TAS: CSP app: start
     TAS->>TAS: Pickup task: PENDING_PICKUP → IN_PROGRESS
@@ -125,7 +125,7 @@ Business branches:
 - **One open task per Netbox:** a database rule in TAS backs it; the transition conditions are in
   [02-lifecycles.md](../02-lifecycles.md#pickup-task).
 - **The task's CSP:** TAS sets it once, from the signal, and nothing moves it. TAS has a cancel path for an exit,
-  but no Asset Custody OS code sends the reason it waits for.
+  but Asset Custody OS's custody change event cannot carry the reason it waits for ([step 8](08-after-recovery.md)).
 - **Who may act:** TAS checks only that the CSP id the CSP gateway passes matches the task. The CSP gateway takes
   that id from the request path before the token. TAS's named-permission check is removed in code. Its only
   member-aware check, for photo sends, has no caller; acknowledge, name, report unable and confirm have none.
@@ -145,7 +145,7 @@ Business branches:
   CUSTOMER_RECOVERY_PENDING. The loss sweep is global: any other Netbox's timer, or an outside caller, sweeps every
   Netbox in CUSTOMER_RECOVERY_PENDING by recovery start, so the reopened Netbox can turn LOST again and take a
   second Path B charge.
-- **Money:** none moves here. TAS copies the ₹200 value as Asset Custody OS sent it (a deploy setting there with no code default:
+- **Money:** none moves here. TAS copies the non-recovery value as Asset Custody OS sent it (a deploy setting there with no code default:
   [step 1](01-pickup-raised.md)); Compensation OS
   sets the payout the task shows.
 
@@ -168,7 +168,7 @@ Business branches:
 - **Fed by:** step 1, and the Blocked pickup correction in Wiom Hub.
 - **Why it exists:** it puts one accountable CSP on a Netbox still at a home (`inferred`).
 - **Depends on it:** step 3 (a task in IN_PROGRESS, its member); step 4 (the task photos attach to); step 5 (the
-  task a rescue cancels); step 6 (the payout shown, the ₹200 value); step 8 (the task a warehouse return
+  task a rescue cancels); step 6 (the payout shown, the non-recovery value); step 8 (the task a warehouse return
   completes).
 - **Who listens to pickup events:** only Asset Custody OS and the CSP notification service. Lateness touches no
   quality or allocation record (`inferred`).

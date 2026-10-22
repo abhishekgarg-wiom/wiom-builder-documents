@@ -49,7 +49,7 @@ Copied 2026-10-09 from the staging inventory `booking-to-install/_maintainer/int
 - **Failure and status screens; polling:** none
 - **Ends as:** action: Customer app: rate the visit; action: In person: read the happy code to the Technician
 
-### Interface: Customer app — Chat after install (renewal rail) — added 2026-10-09
+### Interface: Customer app — Chat after install (recharge side: the app's `renewal` module) — added 2026-10-09
 - **Reached from:** The same chat once the booking reads the net live (`feature/chat/.../viewmodel/ChatViewModel.kt:611-629, 700-715`).
 - **Shows, and what decides it:** The banner from the customer backend's status; replies from the customer-state workflows.
 - **Actions: button → handler → call:** Typed text and chips route through the customer-state workflow mapping; "net not working" starts the service-request intake.

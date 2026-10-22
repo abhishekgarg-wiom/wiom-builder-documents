@@ -1,6 +1,6 @@
 # Step 3 · Visit and scan
 
-Workflow step 3 of 8 · Status: DRAFT · As of: 2026-10-07
+Workflow step 3 of 8 · Status: DRAFT · As of: 2026-10-14
 
 ## 1. Boundary
 
@@ -48,7 +48,7 @@ sequenceDiagram
     end
     CSP->>CU: call, then visit
     CSP->>APP: CSP app: start
-    APP->>TAS: acknowledge, only if the app copy still reads PENDING_PICKUP
+    APP->>TAS: acknowledge, unless the task's reason reads acknowledged or photo-rejected
     TAS->>TAS: Pickup task: PENDING_PICKUP → IN_PROGRESS
     alt scan path: barcode or label text matches the task Netbox
         APP->>TAS: CSP app: scan the Netbox, recovery confirmation with a blank one-pixel image
@@ -108,8 +108,10 @@ Actions:
 1. The CSP (owner or Admin) or the delegated Technician takes CSP app: call the customer
    ([01-actions.md](../01-actions.md#csp-owner)).
 2. The CSP or Technician calls and visits. TAS holds no visit slot, arrival or customer confirmation.
-3. On CSP app: start, the app acknowledges if its copy still reads PENDING_PICKUP, and TAS makes Pickup task:
-   PENDING_PICKUP → IN_PROGRESS.
+3. On CSP app: start, the app acknowledges unless the task's reason reads acknowledged or photo-rejected, and TAS
+   makes Pickup task: PENDING_PICKUP → IN_PROGRESS. The app decides by the reason, not the state, so the overflow's
+   "Resolve ticket" under photo review, or on a closed pickup, sends an acknowledge that TAS refuses, and the CSP
+   sees only "Acknowledgment failed, try again" (ISS-NBREC-266 (Low)).
 4. CSP app: scan the Netbox reads the Netbox identifier from the barcode or the label text, in timed attempts. A
    read that matches the task's Netbox passes only if enough label words also show.
 5. On a match, TAS makes Pickup task: IN_PROGRESS → COMPLETED and emits *recovery confirmed*; Asset Custody OS
@@ -121,7 +123,8 @@ Business branches:
   anyone to photos on its own.
 - **CSP reports unable** (customer unreachable, customer refused, address not found, Netbox damaged, other) → Pickup
   task: PENDING_PICKUP, IN_PROGRESS → CANCELLED and Netbox custody: CUSTOMER_RECOVERY_PENDING → LOST, then the ₹200
-  charge → [step 6](06-csp-money.md).
+  charge → [step 6](06-csp-money.md). Of the two apps, the CSP app alone offers it: nothing in the Technician App opens its
+  report-unable dialog, so a named Technician who can't recover the Netbox must ask the owner or an Admin (ISS-NBREC-261 (Medium)).
 - **Custody scan on the CSP app's Netbox tab** → Asset Custody OS confirms recovery itself, TAS completes the task,
   Compensation OS decides the payout → steps 6, 8.
 - **Customer hands the Netbox to the CSP**, and the CSP takes CSP app: accept a self-drop → Netbox custody:
@@ -136,8 +139,11 @@ Business branches:
 - **Transition conditions:** acknowledge, recovery confirmation, report unable, custody scan and accept a
   self-drop each carry their conditions and knock-ons in [02-lifecycles.md](../02-lifecycles.md#pickup-task)
   (Pickup task) and [02-lifecycles.md](../02-lifecycles.md#netbox) (Netbox custody).
-- **Order of records.** TAS completes the task and emits *recovery confirmed* first. Asset Custody OS then moves
-  the Netbox only if it is still CUSTOMER_RECOVERY_PENDING.
+- **Order of records.** It depends on the route. After a scan, TAS completes the task and emits *recovery
+  confirmed* first; Asset Custody OS then moves the Netbox only if it is still CUSTOMER_RECOVERY_PENDING. After a
+  custody scan the order runs the other way: Asset Custody OS moves the Netbox first, and TAS completes the open
+  task for that Netbox on its signal, with no CSP check. A warehouse return runs in the same order as a custody
+  scan ([step 8](08-after-recovery.md)).
 - **Proof.** Neither app sends a picture of the Netbox as scan proof: both upload a blank one-pixel image and send
   its link. The CSP app also sends the real frame to TAS's scan-attempt log, apart from the task; the Technician's
   app keeps no frame. So a scan-completed task carries no image evidence, and photo review
@@ -148,7 +154,9 @@ Business branches:
   CSP the confirmation names. When the task's CSP is not the holder, one CSP is paid and another holds the Netbox.
 - **Who pays the charge.** Compensation OS charges the CSP that Asset Custody OS records as holder, not the user who
   reported, and not necessarily the task's CSP ([step 1](01-pickup-raised.md)). The reason chosen does not change
-  the charge.
+  the charge, and no Wiom record keeps it. TAS stores only the text typed for "other", as the task's cancellation
+  note, and writes the chosen reason to a log line. Its cancelled event carries the note, not the reason. The CSP
+  app's analytics event to the push provider is the only other copy (ISS-NBREC-268 (Low)).
 - **Self-drop accepted.** TAS ignores this custody move.
 - **Identity.** TAS checks only the CSP identifier, as for every pickup command ([step 2](02-pickup-assignment.md)).
 - **Money.** A scan earns the CSP the recovery payout; report unable costs it the Path B charge. Amounts, gates and
@@ -172,12 +180,17 @@ Business branches:
 - **Feeds it:** step 2's task, holder and delegate; step 1's Netbox identifier and customer.
 - **Why it exists:** the scan is the main check that the Netbox came back before money moves.
 - **Depends on it:** step 4 (photos), step 6 (payout or charge), step 8 (a Netbox in IDLE goes back to the
-  warehouse). Step 5 can end the task at any point here.
+  warehouse), and possibly step 7: every completion emits TAS's customer-addressed recovery event, which releases
+  the customer's refund and removes the account if it is routed to the customer backend's picked route (UNKNOWN).
+  Step 5 can end the task at any point here.
 - **Systems touched:** the CSP app, the Technician App, the CSP gateway, IVR, TAS, Asset Custody OS, Compensation
   OS, and Payment Settlement OS (charge collection, step 6).
 - **Other workflows:** install and service tasks share masked calling. The CSP app's older pickup flow sends the
-  same commands on the same task, uploads the real camera frame and offers no report unable. Which Netbox the task
-  names comes from the last committed Netbox swap (service-task-to-resolution). Full list: core §8.
+  same commands on the same task, uploads the real camera frame and offers no report unable; it is still reached
+  from the Connections list's pickup button and from a Netbox's detail ([01-actions.md](../01-actions.md#csp-owner)). Which Netbox the task
+  names comes from custody: an app swap moves it when it commits (service-task-to-resolution), while nothing in the code
+  read carries a Wiom Hub swap to custody, so the task can name the removed Netbox ([step 1](01-pickup-raised.md),
+  ISS-SERVICE-65 (Critical, service-task-to-resolution)). Full list: core §8.
 - **Precedents.** Install tasks bind the acting Technician to a server-checked doorstep code; pickup tasks have
   none. A Netbox swap lets the CSP self-confirm after three failed retries, recorded as an override. Reporting a
   held Netbox damaged turns into a return to the warehouse.
@@ -188,6 +201,9 @@ Business branches:
   CSP's pickup · must not rely on a path CSP id, or on a completed task, as proof of who acted.
 - ISS-NBREC-19 · scan, report unable and custody scan run with no working permission check, as in
   [step 2](02-pickup-assignment.md) · must not count one as access control.
+- ISS-NBREC-27 · a completion here, on the caller's word and a blank proof, may also release the customer's
+  refund and remove the account ([step 7](07-customer-refund.md)) · must not route TAS's customer-addressed recovery
+  event to the customer side without a customer-bound caller check and a check that custody accepted the recovery.
 - ISS-NBREC-63 · any member can scan or report unable on a pickup named to another, as in step 2 · must not rely on
   naming to limit who acts.
 - ISS-NBREC-254 · report unable charges the recorded holder, who may not be the task's CSP

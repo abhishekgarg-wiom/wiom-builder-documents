@@ -59,7 +59,7 @@ Business branches:
 - **The customer changes the address** — the "wrong address" cancel reason, or the chat's answer to "edit address",
   which the booking service sends in every state up to the Technician's arrival (its button's mode is template content). The app saves through the location-change route: with a location and a recorded payment it moves
   Booking status to G2_TRIGGERED over any status, sends "booking confirmed" and sends no connection request; for a
-  live group the request trigger cannot fire again unless a later date pick writes CUSTOMER_SLOT_CONFIRMED back. The location check's answer is not read, so the flow goes on at
+  live group the request trigger cannot fire again unless a later date pick writes CUSTOMER_SLOT_CONFIRMED back. The stage-G1 serviceability check's answer is not read, so the flow goes on at
   an unserviceable location. Once a request has gone, after the connection request, nothing tells the CSP side the address moved, but TAS re-reads the booking each time the install detail opens: the CSP app shows the new house line, landmark type, pin and voice note beside the street number, locality and landmark name copied when the task was made, and the Technician App shows the copied address line with the new pin. The connection's zone, its CSP and its stored location stay the old ones, so a move across zones silently sends the allocated CSP to a pin its zone may not hold (`address-to-install` owns those screens).
 - **The customer re-saves from the booking details page.** The save route runs again; the request is latched, but
   the acknowledgement, card and "finding an engineer" are sent again.
@@ -70,8 +70,8 @@ Business branches:
 - **What counts as an address.** The request trigger and the legacy gate need a street, which is the landmark; the
   banner needs a house and a street. Coordinates are needed for the request; without them the booking service logs
   an alert and sends nothing.
-- **No stage-G2 serviceability check here.** The address pages do not check coverage. The location check on the
-  wrong-address path calls the booking service's serviceability check in its stage-G1 form and ignores its answer.
+- **No stage-G2 serviceability check here.** The address pages do not check coverage. The wrong-address path
+  calls the booking service's serviceability check in its stage-G1 form and ignores its answer.
 - **Messages.** The confirmation card carries the date, the booking fee, the deposit amount and the first plan's days
   (for group I3, the Acquisition Offer's extra internet days); its wording is outside the code read. It is the
   "booking confirmed" message, meant to mark Booking Confirmed, but it goes whether or not a request was sent or

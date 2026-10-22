@@ -33,7 +33,7 @@ sequenceDiagram
   RV->>CAEO: ISP renewal window approaching
   alt customer entitlement ends after the window, connection not deactivating, none open
     CAEO->>CAEO: Supply obligation: (new) → OPEN, proactive
-    CAEO->>TAS: supply renewal needed
+    CAEO->>TAS: ISP renewal needed
     Note over AF: registered under another name, receives nothing
     alt a task already open for the obligation
       Note over TAS: no new task
@@ -56,8 +56,8 @@ Actions:
    Renewal Validator or through the CSP gateway, which exposes both sweeps with no token.
 2. **The Renewal Validator** marks each window ending within 48 hours and sends *ISP renewal window approaching*.
 3. **Customer Access Entitlement OS** opens a proactive supply obligation when its conditions hold
-   (Supply obligation: (new) → OPEN in [02-lifecycles.md](../02-lifecycles.md#supply-obligation)) and sends *supply
-   renewal needed*.
+   (Supply obligation: (new) → OPEN in [02-lifecycles.md](../02-lifecycles.md#supply-obligation)) and sends *ISP renewal
+   needed*.
 4. **TAS** makes ISP renewal task: (new) → ACTION_REQUIRED for the CSP named on the event, with the claim window
    and countdown, and announces it.
 5. **The CSP notification service** pushes the new task to the CSP's Owner, Manager Plus and Manager.
@@ -85,7 +85,7 @@ Business branches:
 - **Warning lead:** 48 hours before the window end, code default; only when a sweep runs.
 - **Proactive conditions:** the connection copy is not pending deactivation or deactivated; the customer entitlement
   end is after the window end; no open obligation for the connection.
-- **One task per obligation:** a repeat *supply renewal needed* for the same obligation is dropped.
+- **One task per obligation:** TAS drops a repeat *ISP renewal needed* for the same obligation.
 - **Which CSP:** the one on the event (Customer Access Entitlement OS's live lookup); TAS's allocation cache is always
   empty.
 - **Claim window on the task:** fixed at creation ([Measures and clocks](../02-lifecycles.md#measures-and-clocks)). The CSP app sends it back

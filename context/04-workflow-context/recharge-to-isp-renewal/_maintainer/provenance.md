@@ -81,3 +81,11 @@ Under the rubric a folder is PASSED after two passing rounds in a row; this fold
   second passing round in a row: the folder is **PASSED** under the rubric.
 - **Fix pass 3:** round 2's leads: the recharge-expired restore notice (belongs to service-task-to-resolution; logged in OPEN-ITEMS); a portal family's low-balance status; refund reasons saved only as remarks; refund dates can cover used days (ISS-RECHARGE-70); all fixed in fix pass 3. Lint 0. Not re-tested (the folder had already passed).
 
+
+## Sweep, 2026-10-14
+
+Mode `MODES.md#sweep` (run `context/_maintainer/runs/2026-10-14-sweep/`, change table `prompts/change-table.md`,
+K1–K9), skill at `95d534a`, code `/Users/dmw/Claude/.workflow-context-runs/2026-10-08/src/`. Author commit `0986563`.
+Words and issue format only, plus the duration-unit facts (K5); no test round (no ruling changed a design hazard, state, transition or hand-off; MODES.md
+step 8). Status unchanged.
+Terminology: v0.7

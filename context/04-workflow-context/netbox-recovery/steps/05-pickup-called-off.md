@@ -1,12 +1,12 @@
 # Step 5 · Pickup called off: recharge, cancel, bind or supersede
 
-Workflow step 5 of 8 · Status: DRAFT · As of: 2026-10-07
+Workflow step 5 of 8 · Status: DRAFT · As of: 2026-10-14
 
 ## 1. Boundary
 
 - **Entry:** Connection: PENDING_DEACTIVATION, with Netbox custody: CUSTOMER_RECOVERY_PENDING, LOST or WRITTEN_OFF.
   The pickup task is open, or [step 3](03-field-recovery.md) or [step 4](04-photo-review.md) closed it.
-- **What feeds it:** a customer recharge; a customer cancel of the return; an install of the same Netbox on a new
+- **What feeds it:** a customer recharge, or a plan staff give without payment; a customer cancel of the return; an install of the same Netbox on a new
   connection; a new recovery start for the same Netbox ([step 1](01-pickup-raised.md)).
 - **Exit, rescued:** Connection: PENDING_DEACTIVATION → ACTIVE or PAUSED; Netbox custody: CUSTOMER_RECOVERY_PENDING,
   LOST, WRITTEN_OFF → DEPLOYED on its last connection; Pickup task: PENDING_PICKUP, IN_PROGRESS,
@@ -18,7 +18,9 @@ Workflow step 5 of 8 · Status: DRAFT · As of: 2026-10-07
 - **Exit, not called off:** the call-off fails a gate, and the recovery carries on. After a recharge the customer
   backend has already closed the order and, when the recharge is on this connection, closed the legacy record with
   resolution retained, and never learns the outcome: the customer has paid, the CSP still collects, and a later
-  collection never releases the refund.
+  collection never releases the refund. If TAS's customer-addressed recovery event is routed to the customer
+  backend's picked route (UNKNOWN), that collection marks the paying customer's account removed and archives it
+  (ISS-NBREC-27 (Critical), [step 7](07-customer-refund.md)).
 - **Exit, too late:** a recharge after the CSP already holds the Netbox (Netbox custody: IDLE or RETRIEVAL_PENDING)
   still revives the connection, which stays PENDING_DEACTIVATION until a warehouse return. Asset Custody OS
   restores nothing, so the connection goes live with no Netbox, the CSP's payout stands and the refund is gone.
@@ -155,6 +157,10 @@ Actions:
 
 Business branches:
 
+- **A plan given without payment** → a bulk outage-compensation plan, which staff give through the customer
+  backend, runs the same plan activation as a paid recharge: it closes the order and the recharged connection's
+  legacy record, publishes the same recharge event to the bridge service, and runs actions 4 to 9. The free-trial
+  and free-plan claims written beside it have no caller in the code read.
 - **Customer cancels, plan running** → the customer backend calls Connection Lifecycle OS's staff cancel route,
   which skips Customer Access Entitlement OS and runs actions 6 to 9. The customer backend then closes the order
   with no refund and closes the legacy record.
@@ -168,12 +174,13 @@ Business branches:
 - **Recharge after the CSP holds the Netbox** → the connection revives with no Netbox; the payout stands; the order
   and legacy record are already closed, so no refund follows.
 - **Recharge whose rescue fails a gate** → the pickup goes on while the customer side reads retained; a later
-  collection releases no refund.
+  collection releases no refund, and may remove the account through the picked route (see "Exit, not called
+  off").
 - **Plan on another connection of the same account** → the account's order closes, but the old Netbox's legacy
   record and pickup task stay open. If that record later closes with resolution picked, the release's
   account-wide effects (Legacy pickup record: OPEN → CLOSED in [02-lifecycles.md](../02-lifecycles.md#legacy-pickup-record)) hit
   a customer live on the new connection, and the refund release finds no open order and fails, untold.
-- **Bind:** an installer names a Netbox in CUSTOMER_RECOVERY_PENDING, LOST or WRITTEN_OFF on a new install in the
+- **Bind:** the CSP or a Technician names a Netbox in CUSTOMER_RECOVERY_PENDING, LOST or WRITTEN_OFF on a new install in the
   CSP app → TAS cancels the pickup, and Asset Custody OS makes the Netbox DEPLOYED on the new connection when the
   customer gives the install code.
 - **Supersede:** see Pickup task: (new) → PENDING_PICKUP in [02-lifecycles.md](../02-lifecycles.md#pickup-task). A CSP exit's

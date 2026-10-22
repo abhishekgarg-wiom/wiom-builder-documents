@@ -3,3 +3,9 @@
 missions/
 __pycache__/
 *.pyc
+
+# Track parallel V1 guidance/templates, never private mission contents.
+!wiom-v1/missions/
+wiom-v1/missions/*
+!wiom-v1/missions/README.md
+!wiom-v1/missions/templates/

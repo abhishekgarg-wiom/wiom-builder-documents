@@ -1,6 +1,6 @@
 # Step 6 · CSP payout and charges
 
-Workflow step 6 of 8 · Status: DRAFT · As of: 2026-10-07
+Workflow step 6 of 8 · Status: DRAFT · As of: 2026-10-14
 
 ## 1. Boundary
 
@@ -43,7 +43,7 @@ sequenceDiagram
         COMP->>COMP: ₹0, late
       else Within the cut-off, or no start time sent
         COMP->>PSO: recovery payout
-        PSO->>PSO: credits the wallet, then CSP due: PENDING → SETTLED for what the CSP owes
+        PSO->>PSO: sweeps carry-fee overflow dues, credits the rest, then takes loss excess; Path A and Path B dues stay PENDING
         COMP->>NS: payout issued
         opt CSP pickup method
           NS->>CSP: payout push
@@ -99,7 +99,7 @@ sequenceDiagram
     ACO->>PSO: custody reconfirmed
     PSO->>PSO: picks the newest PENDING or SETTLED due for the Netbox, any CSP or kind
     ACO->>NS: custody reconfirmed
-    NS->>CSP: reversal push
+    NS->>CSP: push by what was collected: recovered with no amount, or refund scheduled to the wallet or Security Deposit; none for a written-off Netbox
   else Rescued or reinstalled
     ACO->>PSO: loss reversal request
     PSO->>PSO: picks the newest loss due for this CSP and Netbox
@@ -117,6 +117,11 @@ sequenceDiagram
   PSO->>PSO: wallet settling, pays out the balance, collection runs skip this CSP
   EXIT->>PSO: CSP exit: S4 → S5
   PSO->>PSO: releases the deposit balance without netting open dues, closes the wallet
+  PSO->>EXIT: exit completed, with a status and residual Exit OS drops
+  opt Path B due on a later collection date
+    PSO->>NS: top-up needed, then breach after the Top Up Deadline
+    NS->>CSP: top-up request and breach push, though the CSP has left
+  end
 ```
 
 Actions:
@@ -124,7 +129,9 @@ Actions:
 1. **Asset Custody OS** confirms the Netbox recovery and names a method.
 2. **Compensation OS** pays for a CSP pickup, a self-drop or a warehouse return, at its set rate; it decides ₹0 for
    internal-team and unknown methods, and for a late confirmation on a route that carries the start time.
-3. **Payment Settlement OS** credits the wallet, then deducts from the credit what the CSP still owes.
+3. **Payment Settlement OS** first uses the credit to settle carry-fee overflow dues (carry-fee-accrual), credits the
+   rest to the wallet, then takes any loss excess from it. A Path A or Path B due is never settled by a credit: it
+   waits for a collection run, so a payout can land while a ₹200 Path B due stays PENDING.
 4. **Compensation OS** prices a loss: ₹200 for Path B, an age-band price for Path A. **Payment Settlement OS** makes
    CSP due: (new) → PENDING and dates it to the first collection date after its cool-off.
 5. On that date, **Payment Settlement OS** takes a Path A price from the wallet and books any rest as loss excess,
@@ -149,8 +156,8 @@ Business branches:
   ([step 5](05-pickup-called-off.md)).
 - **Blocked pickup correction** → Wiom Ops sends a LOST or WRITTEN_OFF Netbox back to CUSTOMER_RECOVERY_PENDING with
   no reversal of the first charge.
-- **CSP exits** → at CSP exit: S4 the wallet pays out and collection stops; at CSP exit: S5 Payment Settlement OS
-  releases the deposit and closes the wallet.
+- **CSP exits** → at CSP exit: S4 the wallet pays out and collection pauses; at CSP exit: S5 Payment Settlement OS
+  releases the deposit and closes the wallet, and collection runs take the CSP up again.
 
 ## 3. Rules, timers and money
 
@@ -177,10 +184,21 @@ Business branches:
 - **Dispute and review.** Neither route touches a due in MANUAL_REVIEW_REQUIRED. No CSP-platform code writes
   DISPUTED_PENDING_REVIEW or moves a due out of MANUAL_REVIEW_REQUIRED.
 - **Write-off.** A WRITTEN_OFF Netbox has no due, so a reversal for it moves no money.
-- **Exit.** At CSP exit: S4 Payment Settlement OS moves the wallet to settling and pays out its balance; collection
-  runs then skip that CSP. At CSP exit: S5 it releases the deposit's ledger balance without netting open dues and
-  closes the wallet. Compensation OS still prices a later Path B loss with no exit check, and collection then finds
-  nothing to take.
+- **Exit.** At CSP exit: S4 Payment Settlement OS moves the wallet to settling and pays out its balance. Collection
+  runs skip a CSP only while its wallet is settling. At CSP exit: S5 Payment Settlement OS releases the deposit's
+  ledger balance without netting open dues and closes the wallet. From then on, each run takes the exited CSP up
+  again whenever it has an open due. Compensation OS moves the CSP's compensation posture to exit-settled at S5,
+  which stops connection credits and carry-fee charges, but not the recovery payout or loss pricing.
+- **After exit.** Compensation OS still prices a later loss with no exit check. A Path A due collected after S5
+  finds the wallet paid out at S4; what the wallet can't cover goes to loss excess, which Payment Settlement OS takes
+  from later credits. A Path B due, open at exit or priced after it, finds an empty deposit. On each collection date the due
+  rolls on and Payment Settlement OS sends a top-up request. Once the Top Up Deadline passes with the deposit still
+  short, the next run sends a minimum-breach notice and clears the deadline, so the cycle starts again. The CSP
+  notification service pushes both to the owner and Manager Plus. So Wiom keeps asking a CSP that has left to top
+  up for a Netbox it can no longer collect (ISS-NBREC-270 (Medium)).
+- **Exit financial status.** Payment Settlement OS's own status and residual for the exit, and what Exit OS
+  records instead (WRITTEN_OFF for every exit that completes today): the Exit financial status lifecycle in
+  [02-lifecycles.md](../02-lifecycles.md#csp-exit).
 - **Carry fee.** A recovered Netbox in IDLE can start carry fee: [step 8](08-after-recovery.md).
 
 ## 4. Levers
@@ -190,7 +208,7 @@ Business branches:
 | Recovery payout amount | set at deployment, no code default (only the local-run settings file sets ₹50) | Engineering | Payout, and the reward line the CSP sees |
 | Payout cut-off | 30 days, code default | Engineering | A late confirmation on routes carrying the start time pays ₹0 |
 | Path B charge | ₹200, code default | Engineering | Amount charged |
-| Path B amount shown | ₹200, an Asset Custody OS deploy setting with no code default, held apart from the charge | Engineering | Amount the warning shows the CSP |
+| Path B amount shown | The non-recovery value, an Asset Custody OS deploy setting with no code default, held apart from the ₹200 charge | Engineering | Amount the warning shows the CSP |
 | Path A rates and full costs | set at deployment, no code default | Engineering | Path A amount |
 | Path A floor | ₹300, code default | Engineering | Lowest Path A amount |
 | Cool-offs and collection dates | set at deployment, no code default | Engineering | When dues collect |
@@ -198,7 +216,7 @@ Business branches:
 | CSP go-live date | per CSP, set by direct database update | Wiom Ops team | Whether dues get a date or are NOT_COLLECTABLE |
 | Collection-run and loss-sweep schedulers | each service's scheduler flag, on by code default: Payment Settlement OS schedules its collection run at start-up, and Asset Custody OS arms a loss timer per Netbox that runs the global loss sweep. The CSP gateway also routes the loss sweep for an outside caller, as it does the hand-back sweep | Engineering | Whether dues collect and timed Path B starts |
 | Tax register flags | two remote flags, off by code default | Wiom Ops team, after the Wiom Finance team confirms | A tax entry per credit |
-| States Wiom Ops can mark lost | set at deployment, no code default (the test settings file leaves out CUSTOMER_RECOVERY_PENDING) | Engineering | Whether Wiom Ops can mark a Netbox in CUSTOMER_RECOVERY_PENDING lost at the Path A price, leaving its pickup task open ([step 2](02-pickup-assignment.md)) |
+| States Wiom Ops can mark lost | set at deployment, no code default | Engineering | Whether Wiom Ops can mark a Netbox in CUSTOMER_RECOVERY_PENDING lost at the Path A price, leaving its pickup task open ([step 2](02-pickup-assignment.md)) |
 
 ## 5. Upstream, downstream and interfaces
 
@@ -215,6 +233,11 @@ Business branches:
   payout, because they act on the whole wallet it lands in: a frozen payout posture holds the wallet, and a
   Fundamental Principles Violation hold reserves against its balance. The Wiom Finance team's adjustment batch
   corrects money by hand, outside this workflow.
+  - **Telling the CSP before collection:** the CSP app's missing-Netbox and pickup charge lists already show, per
+    path and per Netbox, the dues that collect on the next collection date, with the amount and the date, and the
+    dues already collected ([01-actions.md](../01-actions.md#csp-owner)). They lack the cause, the pickup and a
+    per-row date, though each CSP due stores its loss detection time. A design that explains charges
+    before collection can extend these rows rather than build a new notice.
 
 ## 6. Design hazards
 

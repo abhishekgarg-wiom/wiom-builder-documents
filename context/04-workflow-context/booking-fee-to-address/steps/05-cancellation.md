@@ -82,7 +82,7 @@ Business branches (the nine paths, and one that is not):
 | Day-5 auto-close | Customer booking state still PAID_NOT_CONFIRMED when the timer fires (counted from the account's first-payment time); also a booking whose payment was recorded after its request (step 1) | UNSERVICEABLE_V2 | Full | An auto-cancel message quoting the total paid |
 | 14-day cap | Counted from the account's first-payment time; Booking status below NETBOX_CONFIGURED | UNSERVICEABLE_V2 | Full | A cancel message with the refund amount |
 | Older 14-day refund entry | 14 days after a booking payment; if the install marker shows the install under way, once more 24 hours later, cancelling then unless the install is done or the Netbox signal exists | UNSERVICEABLE_V2 | Full | A notification only |
-| Closure: no CSP findable, tries exhausted, final task cancelled | `address-to-install` | UNSERVICEABLE_V2 | Full | A cancel message with the refund amount |
+| Closure (no CSP findable, tries exhausted) or a final task-cancelled message | `address-to-install` | UNSERVICEABLE_V2 | Full | A cancel message with the refund amount |
 | Request expiry | The connection still REQUESTED after 7 days (`address-to-install`) | UNSERVICEABLE_V2 | Full, unless the payment status is already negative or the task completion handshake (happy code) is recorded | A cancel message with the refund amount |
 | "The Technician asked me to cancel" | The app has a dialog for it, but the booking service serves no such reason | — | — | — |
 
@@ -130,7 +130,8 @@ Business branches (the nine paths, and one that is not):
 - **Systems touched:** customer app, booking service, legacy payment service, Connection Lifecycle OS, TAS,
   message orchestrator.
 - **Other workflows:** `address-to-install` raises closures and owns the install task's cancel; `netbox-recovery`
-  refunds the deposit at a later exit, not here.
+  gets *deactivation started* for a cancel after acceptance and starts no recovery (the connection never had a Netbox installed), and
+  refunds a deposit only at a later exit, not here.
 
 ## 6. Design hazards
 

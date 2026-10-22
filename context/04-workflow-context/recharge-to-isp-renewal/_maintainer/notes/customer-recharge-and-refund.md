@@ -6,7 +6,7 @@ Path prefixes: `CA/` = `CustomerApp-KOTLIN/`; `REN/` = `CustomerApp-KOTLIN/featu
 
 ---
 
-## A. Customer app — renewal payment path (after Bill Summary "Pay")
+## A. Customer app — recharge payment path (after Bill Summary "Pay")
 
 ### A0. Entry from Bill Summary
 - Pay button calls `onProceedToPayment(uiState.totalAmount)` — `REN/ui/BillSummaryScreen.kt:488`.
@@ -24,7 +24,7 @@ Path prefixes: `CA/` = `CustomerApp-KOTLIN/`; `REN/` = `CustomerApp-KOTLIN/featu
 - Method: `REN/viewmodel/RenewalPaymentViewModel.kt:105-226`.
 - Endpoint: `POST api/AddOnPayment/CreateTransaction` — `CA/core/network/src/main/java/com/wiom/core/network/PaymentApiService.kt:17-20`; base URL `payments` = `$PROD_GATEWAY/payment-old-service/` (QA: `$QA_GATEWAY/payment-old-service/`) — `CA/core/network/src/main/java/com/wiom/core/network/AppConfig.kt:159,182`; wired at `CA/core/network/src/main/java/com/wiom/core/network/di/NetworkModule.kt:296-297`.
 - Body = `CreateTransactionRequest(mobile, amount, queue, queueKeyName, extraData)` with `extraData.hyperSdkVersion` overwritten by build constant — `CA/core/data/src/main/java/com/wiom/core/data/repository/BookingRepository.kt:1037-1064`.
-- `queue = AppConfig.current.renewalQueue` (prod `https://sqs.ap-south-1.amazonaws.com/780604660019/customer.fifo`, QA `https://sqs.ap-south-2.amazonaws.com/099219084111/customer.fifo`) — `REN/viewmodel/RenewalPaymentViewModel.kt:151`; `AppConfig.kt:171,194`.
+- `queue = AppConfig.current.renewalQueue` (a per-build queue address; its values are production configuration, out of scope) — `REN/viewmodel/RenewalPaymentViewModel.kt:151`; `AppConfig.kt:171,194`.
 - `queueKeyName = "RENEWAL_CAPTURE_PAYMENT"` — `REN/viewmodel/RenewalPaymentViewModel.kt:152`.
 - `extraData` fields set (`REN/viewmodel/RenewalPaymentViewModel.kt:153-174`):
   - `paymentKey = null`; `pay_via = APP` if `skipUpiIntent` else `QR` (line 108); `flow = "Renewal"`; `nasid = sessionManager.nasId`; `planId = selectedPlan.id`;
@@ -146,7 +146,7 @@ Note: the file is at `CA/feature/booking/src/main/java/com/wiom/feature/booking/
 - If plans, active-plan and status calls all fail, `loadAllRenewalData` throws ("सभी ज़रूरी डेटा लोड नहीं हो सके — कृपया दोबारा कोशिश करें"); chat only logs this — `RenewalRepository.kt:177-179`; `ChatViewModel.kt:690-692`.
 - Also re-read after `cancelRefundOrderCreated()` (blank status ignored) — `RenewalRepository.kt:539-556`.
 
-### C2. Mapping status → ChatStickyState (renewal customers)
+### C2. Mapping status → ChatStickyState (recharging customers)
 - `CA/feature/chat/src/main/java/com/wiom/feature/chat/viewmodel/ChatViewModel.kt:705-712`:
   - ACTIVE → NET_ACTIVE
   - GRACE → INTERNET_INACTIVE
@@ -160,10 +160,10 @@ Note: the file is at `CA/feature/booking/src/main/java/com/wiom/feature/booking/
 - Banner CTA tap: INTERNET_INACTIVE → `onRecharge()`, every other state → `onCompleteBooking()` (but only INTERNET_INACTIVE has a CTA label) — `ChatScreen.kt:308-314`. `onRecharge`: MIGRATION_ELIGIBLE → FreeTrialCarousel; NOT_ELIGIBLE → `PlansScreen(fromOffer = hasVisibleOffer)` — `ChatNavGraph.kt:644-653`.
 
 ### C3. When the status is (re)loaded
-- Chat view-model init: renewal path if stored installation status == "INSTALLED" or saved booking `integrationPoint == "VERIFY_HAPPY_CODE"` → `initRenewalFlow()` → `loadRenewalSession()` (whoAmI, then `loadAllRenewalData`) — `ChatViewModel.kt:506-520, 584-607, 642-733`.
-- Mid-flow switch from booking to renewal on VERIFY_HAPPY_CODE (booking fetch at init and after new messages are revealed) — `ChatViewModel.kt:1135-1145, 1169-1183`.
+- Chat view-model init: recharge path if stored installation status == "INSTALLED" or saved booking `integrationPoint == "VERIFY_HAPPY_CODE"` → `initRenewalFlow()` → `loadRenewalSession()` (whoAmI, then `loadAllRenewalData`) — `ChatViewModel.kt:506-520, 584-607, 642-733`.
+- Mid-flow switch from booking to the recharge path on VERIFY_HAPPY_CODE (booking fetch at init and after new messages are revealed) — `ChatViewModel.kt:1135-1145, 1169-1183`.
 - After payment success the Success CTA navigates to `ChatRoute.ChatScreen` with `popUpTo(0){inclusive}` (`REN/navigation/RenewalNavGraph.kt:944-948`) — a fresh chat destination, so a new ChatViewModel init runs the load above (inference from nav scoping; not separately verified at runtime).
-- ON_RESUME only re-reads saved booking data; for renewal flow the sticky is left unchanged (`stickyState = if (isRenewalFlow) it.stickyState else …`) — `ChatNavGraph.kt:346-369`; `ChatViewModel.kt:1214-1222`.
+- ON_RESUME only re-reads saved booking data; for the recharge path the sticky is left unchanged (`stickyState = if (isRenewalFlow) it.stickyState else …`) — `ChatNavGraph.kt:346-369`; `ChatViewModel.kt:1214-1222`.
 - No polling of `GetCustomerStatus` was found (only callers: `RenewalRepository.kt:86, 548`). `loadAllRenewalData` is also called from Manage and Plans view models — `REN/viewmodel/ManageViewModel.kt:121`; `REN/viewmodel/PlansViewModel.kt:160`.
 
 ### C4. Chat CTA actions that lead to plans / recharge (`onCtaClick`, `ChatViewModel.kt:1792-2573`)
@@ -194,7 +194,7 @@ Note: the file is at `CA/feature/booking/src/main/java/com/wiom/feature/booking/
 - `isAutoPayActive = showAutoPay && mandate.mandateStatus == "ACTIVE" && !mandate.revokeStatus` — `ManageViewModel.kt:76-78`.
 - Row shown only when `!isRouterRefundCompleted` (status ≠ ROUTER_REFUND_ORDER_COMPLETED) and `showAutoPay`; badge text when active: hi "एक्टिव है" / en "Active"; row title "ऑटो-पे" / "Autopay" — `REN/ui/ManageScreen.kt:189-198`; `REN/strings/RenewalStrings.kt:401-402, 743-744`.
 - Mandate data source: `GET WgPolicy/GetMandateInfo?accountId=` (customer-service) in `loadAllRenewalData` — `CA/core/network/src/main/java/com/wiom/core/network/CustomerApiService.kt:65-68`; `RenewalRepository.kt:79-81, 201`; server `CJ/src/main/java/com/wiom/controller/CustomerController.java:37-40`.
-- Manage loads the renewal store itself if not yet loaded — `ManageViewModel.kt:118-126`.
+- Manage loads the recharge data store (`renewalDataStore`) itself if not yet loaded — `ManageViewModel.kt:118-126`.
 
 ### D2. Payment history
 - Row "भुगतान की जानकारी" / "Payment History" always shown — `ManageScreen.kt:218-223`; `RenewalStrings.kt:406, 748`.
@@ -294,9 +294,9 @@ Paths below: `HUB/src/...`; server `CJ/src/main/java/com/wiom/...`.
 
 - No customer-java controller route for `WgPolicy/DeleteJobCancelMandate` (app's `restartMandate`) — service method exists, unrouted (D3).
 - `RefundByTransaction` does not initiate the refund (no `initiateRefund` call) despite comments saying it does (F4).
-- Not traced: payment-old-service / .NET side of `api/AddOnPayment/CreateTransaction`, `api/wiomapi/checkPaymentStatus` (what statuses it can return beyond those the app checks), and how `RENEWAL_CAPTURE_PAYMENT` on the `customer.fifo` queue is consumed (plan creation after renewal payment).
+- Not traced: payment-old-service / .NET side of `api/AddOnPayment/CreateTransaction`, `api/wiomapi/checkPaymentStatus` (what statuses it can return beyond those the app checks), and how `RENEWAL_CAPTURE_PAYMENT` on the `customer.fifo` queue is consumed (plan creation after a recharge payment).
 - Not traced: payment service handling of `REFUND_TRANSACTION` / `CUSTOMER_PARTIAL_REFUND` messages; whether anything acts on `REFUND_STARTED` on the customer queue.
-- Not traced: whether any push/notification is sent when a pending renewal payment later confirms (Pending screen copy promises it, A6).
+- Not traced: whether any push/notification is sent when a pending recharge payment later confirms (Pending screen copy promises it, A6).
 - Not read: `RefundRequestDetail.tsx` (approve/reject UI) and `RaiseRefundModal.tsx` (RequestRefund UI) in `HUB/src/containers/cx-module/refund-requests/`.
 - Not read: `FirstRechargeSelectionScreen.kt` / G-H first-recharge flow beyond the chat routing lines; `OfferPlansScreen.kt`, `PlansScreen.kt`, `BillSummaryScreen.kt` beyond the Pay call.
 - `isAppInForeground` drop (C5) applies to all FCM data messages; CleverTap in-app or SDK-side foreground rendering was not checked.

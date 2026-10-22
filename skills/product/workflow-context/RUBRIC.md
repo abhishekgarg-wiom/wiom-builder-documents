@@ -10,7 +10,7 @@ the one home of the lead severities and the pass and stop rules.
 | Role | Model | Sees | Does |
 |---|---|---|---|
 | **Problem author** | Sonnet | The workflow's inventory profile, the global and solution context. **Never the folder.** | Writes the round's new problem statements in the voice of whoever would raise them: what they see and one worry, never how the system works inside, and no solution. The profile may describe specs rather than code, so it is a lead for topics, not a source of facts. Rotates the mix across rounds. |
-| **Solver** | Opus | `USING-WORKFLOW-CONTEXT.md`, the folder (not `_maintainer/`), sibling folders across the core's hand-offs (frozen at a commit for the round), the global files the guide names per question, the interdependence context if it exists. **No code, no data.** | For each problem: answers all ten questions (Q1, Q2, Q4, Q10 from the folder; the rest from their named sources), proposes options and a recommendation, and lists every fact about current behaviour it relied on, with file and section. |
+| **Solver** | Opus | `USING-WORKFLOW-CONTEXT.md`, the folder (not `_maintainer/`), sibling folders across the core's hand-offs (frozen at a commit for the round), the global files the guide names per question (for Q3, also the one OS file that owns the record), the interdependence context if it exists. **No code, no data.** | For each problem: answers all ten questions (Q1, Q2, Q4, Q10 from the folder; the rest from their named sources), proposes options and a recommendation, and lists every fact about current behaviour it relied on, with file and section. |
 | **Grader** | Opus | The code snapshots, the folder, the sibling folders the solver could read, the solver's answers | Judges only what the **folder** contributed to Q1, Q2, Q4 and Q10. Reports leads, never fixes. |
 
 ## What the grader does
@@ -54,8 +54,10 @@ A **round** passes when:
 - there are **no critical leads and at most one major lead across the three problems**, and
 - `scripts/lint-folder.sh` reported 0 errors on the folder the round tested.
 
-A **folder** is PASSED after **two passing rounds in a row**. A single round is a sample: netbox-recovery
-alternated fail, pass, fail, pass under one rule.
+A **folder** is PASSED after **two passing rounds in a row**. A single round is a sample.
+
+**After a refresh** (or a sweep whose rulings changed a design fact): one round. A PASSED folder that passes it
+stays PASSED. One that fails it is no longer PASSED and needs two passing rounds in a row again.
 
 Fix every lead after the round, pass or not; the fix pass must also leave the lint at 0 errors.
 
@@ -76,5 +78,6 @@ tested after their fixes.
 Three per round, regression problems included. Across rounds, cover: customer; CSP owner or Admin; Technician;
 Wiom Ops; money; reliability ("X keeps happening"); and a problem that crosses into another workflow. The
 orchestrator's mix names **actor and situation only**, never a screen, tool or symptom, and nothing it knows of the
-folder's weak points: mix lines that named screens seeded false premises and steered rounds into detail. Keep the
-list of earlier problems in scratch and give it to the problem author so none repeats.
+folder's weak points: a mix line that names a screen seeds false premises and steers the round into detail. Keep the
+list of earlier problems in `<run>/prior-problems.txt` (`SKILL.md` step 7) and give it to the problem author so none
+repeats.

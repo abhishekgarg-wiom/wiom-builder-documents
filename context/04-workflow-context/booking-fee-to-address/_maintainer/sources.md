@@ -181,3 +181,7 @@ requested `InboundEventProcessingServiceImpl.java:219-227`; closures `QueueConsu
 | Lead | Code read |
 |---|---|
 | L1 (fixed) | Writer: `booking-service-java/src/main/java/com/wiom/service/impl/AddressService.java:529-577, 764-776` (no CSP-side signal). Reader: `csp-os-yaml/services/csp-tas-service/src/main/java/io/wiom/csp/tas/install/application/impl/InstallCandidateDetailQueryServiceImpl.java:45-104, 216-236` (booking fetched by account on every detail open, live address fields and pin); CSP app mix `wiom-csp-app/.../CachingTaskRepository.kt:2415-2456` (street number and locality from the creation copy); Technician App `Technician-App/core/network/.../HomeApiService.kt:99-141` (address line from the creation copy, opened); connection zone and location at creation only `csp-connection-lifecycle-service/.../InboundEventProcessingServiceImpl.java:103-125` |
+
+## Cross-folder fix pass (2026-10-15)
+
+- Core §8 Out · netbox-recovery and step 5 §5: the cancel after acceptance `csp-os-yaml/services/csp-connection-lifecycle-service/src/main/java/io/wiom/csp/connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:1026-1076` (PENDING_INSTALL → PENDING_DEACTIVATION, publishes *deactivation started*); receiver `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/InboundEventProcessingServiceImpl.java:46-66` (no DEPLOYED Netbox: logged, no recovery). Other side: netbox-recovery `00-core.md` §8 "In · booking-fee-to-address".

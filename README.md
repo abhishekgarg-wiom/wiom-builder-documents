@@ -3,6 +3,10 @@
 The context, skills and agents a builder needs to take a Wiom problem from question to
 measured result.
 
+## Stage-wise Wiom V1 agents
+
+Use [problem definition](wiom-v1/problem-definition/README.md) to investigate a concern and submit an evidence-backed brief for approval. Use [conceptual solution](wiom-v1/conceptual-solution/README.md) with the approved brief to design the mechanism before implementation. These entry points use [wiom-v1/AGENTS.md](wiom-v1/AGENTS.md) and the current [context index](context/context-index.md), including owning OS specs and workflow folders. Existing mission routes below remain available.
+
 ## Start a V1 mission
 
 Open [START_HERE.html](START_HERE.html), describe the problem and copy the prepared message into your coding agent with this folder open. Or follow [START_HERE.md](START_HERE.md). No agent selection or PRD required.

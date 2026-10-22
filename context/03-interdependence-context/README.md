@@ -1,43 +1,41 @@
-# Interdependence context: TO DO
+# Shared workflow interdependence map
 
-**Status: NOT BUILT. Placeholder only.** Agents must not rely on this folder. It holds no facts yet.
-Until it exists, an agent working on a problem that crosses workflows uses each workflow folder's hand-offs
-table (`00-core.md` §8) and says that the cross-workflow effects are unchecked.
+**Status: DRAFT — source-derived navigation, awaiting domain review and code validation.** Built 22 October 2026 from five workflow folders at repo revision `2a5d166` (their As of dates are 9–14 October). This is not a complete organisation dependency map, new policy, or proof of live behaviour. Use it to find affected neighbours, then read the cited source sections and owning OS rules. No edge was independently re-derived from application code in this pass.
 
-## What it will hold
+## Start here
 
-How Wiom's workflows connect, so an agent can see what else moves when it changes one workflow:
-- **Shared records:** each record more than one workflow reads or writes (for example the connection, the
-  Netbox custody record, the CSP wallet), the system that owns it, and which workflows read or write it.
-- **Hand-offs:** where one workflow's output starts or stops another (for example a connection moving to pending
-  deactivation starts Netbox recovery; a CSP exit raises pickups).
-- **Effects across workflows:** what a change in one workflow does to others (for example a recharge cancels a
-  pickup and closes a refund order).
-- **Conflicts:** where two workflows write the same record with different rules, or where no workflow owns a
-  case.
+- [Hand-offs and effects](HANDOFFS.md): the main connections, reciprocal documentation and checks before a change.
+- [Shared records](SHARED-RECORDS.md): owners, participating workflows and concepts that must not be conflated.
+- [Gaps and validation](GAPS.md): absent counterpart folders, uncertain wiring and how to close each gap.
+- [Source snapshot and complete hand-off inventory](sources.json): hashes/dates plus all 67 source hand-off rows, including external/no-op rows. These are source statements, not independently verified facts.
 
-It will not describe how any one workflow works inside. Each workflow's folder does that.
+The [context index](../context-index.md) governs precedence. OS specifications are governance; workflow descriptions are implementation evidence at their source dates. Inferred relationships and UNKNOWN remain hypotheses/unknowns. If a source changes, recheck the affected edges rather than assuming this map is current. The repository test detects source drift; refreshing hashes alone does not validate a map.
 
-## How to build it
+## Overview
 
-1. **Wait for enough workflow folders.** Each folder built with the `workflow-context` skill has a hand-offs
-   table in a fixed shape (`TEMPLATE.md`, core §8): `Direction | Other workflow | What crosses | Record and owner |
-   Step`. Each folder's `02-lifecycles.md` also gives the states of shared records, under their code values, so
-   lifecycles of one record seen from several workflows can be joined too.
-2. **Join the tables.** Match `out` rows in one folder to `in` rows in another, and group `shared` rows by
-   record. Rows that don't match are gaps: a hand-off one side records and the other doesn't.
-3. **Check each joined edge against code**, using the same safeguards as the workflow folders (leads, not fixes;
-   agents re-derive from code).
-4. **Write one file per shared record and one per hand-off**, plus an index. Use the same words and writing
-   rules as the workflow folders (`skills/product/workflow-context/WRITING-RULES.md`, and each folder's
-   terminology file).
-5. **Test it** with problems that cross workflows, scored on Q4 ("What else moves if I change it?") of the ten
-   questions.
+Arrows are documented interactions, not guaranteed production delivery. Labels aggregate several mechanisms: read the hand-off entry before relying on an arrow.
 
-## To decide
+```mermaid
+flowchart LR
+  B[Booking fee to address] -->|request and date| I[Address to install]
+  I -->|cancel and booking-fee refund| B
+  B -->|first plan and payment reference| R[Recharge to ISP renewal]
+  I -->|first plan and activation| R
+  I -->|post-install problem intake| S[Service task to resolution]
+  B -->|cancelled accepted connection| N[Netbox recovery]
+  I -->|custody and deposit amount| N
+  R -->|lapse or rescue| N
+  N -->|paused rescue opens ISP renewal| R
+  R <-->|plan gate and supply fault| S
+  S <-->|swap custody and deactivation| N
+```
 
-- Who owns this context, and when to build it (after how many workflow folders).
-- Whether it lives here as a fourth tier, or inside `04-workflow-context/`.
-- Whether to extend the `workflow-context` skill with a `join` mode, or write a separate skill.
+## Use it during a problem or concept
 
-Recorded 2026-10-02. How to build it, with the other context still needed: `context/_maintainer/NEXT-STEPS.md`.
+Find the changed record and its owner in SHARED-RECORDS. Follow its hand-offs in both directions, including an upstream cause and affected downstream neighbours. Read the linked core and router-selected lifecycle/step detail. Record what was actually checked, what the proposed change would affect and the remaining uncertainty. Duplicate actions, money effects and competing task families need explicit consideration.
+
+A reciprocal mention means both folders describe the relationship; it does not establish identical conditions, reliable event delivery or transactional consistency. No connection between two folders is not evidence of independence. Owner approval is required to change governing rules; this map grants none.
+
+## Ownership and distribution
+
+Domain review owner: to be confirmed by Dhruv/Mukul with the relevant system owners. This draft is available in the repo/Builder read surface, but `serve/publish.txt` still excludes this tier from the legacy context server until review. No automatic claim of publication or live verification. Maintain this shared tier rather than copying it into every stage or design builder.

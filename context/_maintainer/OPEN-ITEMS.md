@@ -23,17 +23,22 @@ commit. `NEXT-STEPS.md` holds the longer-term plan; this file holds the concrete
 
 ## Folders
 
-- [ ] `service-task-to-resolution`: apply the three small gaps the control found
+- [x] `service-task-to-resolution`: apply the three small gaps the control found (done in the 2026-10-15 revise)
       (`runs/2026-10-09-skill-evolution/interfaces/control-service/COMPARISON.md`: the one-tap gate check and swap
       request; the Resolve failure message after the task left the Technician; swap Help only logs analytics).
-- [ ] `service-task-to-resolution`: on restore tasks whose subtype is "recharge expired", the CSP gateway sends a
+- [x] `service-task-to-resolution` (done in the 2026-10-15 revise, ISS-SERVICE-57): on restore tasks whose subtype is "recharge expired", the CSP gateway sends a
       notice and the CSP app shows "Customer's recharge has expired — visit anyway"; the Technician's app shows none.
       The folder doesn't carry this rule (found by recharge round 2, `runs/2026-10-09-skill-evolution/rounds/recharge-to-isp-renewal/r2-grade.md`
       P1-L1; it would be a major lead in this folder).
-- [ ] `service-task-to-resolution` and `netbox-recovery`: build a closed interface inventory (refresh mode, SKILL.md
-      step 3b), so every folder meets the evolved skill.
-- [ ] `netbox-recovery`: refresh against the 2026-10-08 snapshot (built from the 2026-10-01 one; only cross-folder
-      fixes have been applied since). It also read the CSP app at `development`.
+- [x] **Sweep all five folders to the skill as changed on 2026-10-14** (done 2026-10-14: lint 0 on all five, lint-terms 0; run `runs/2026-10-14-sweep/`) (`MODES.md#sweep`; run
+      `runs/2026-10-14-skill-review/`). The stricter lint reports 476 errors (recharge 172, address 127, netbox 119,
+      booking-fee 54, service 4; mostly ISSUE heading format, then TERM and netbox's PRODCONFIG and LAYOUT) and
+      `lint-terms.py` 30 TERMSPLIT (one identifier, two names: the owner picks names). Also: the booking pair's shared
+      rows become links (one home), `Terminology: v0.7` in each provenance, and the duration-unit facts
+      (`duration-bindings.py`: the access cut-off delay and the Overdue Time Buffer) into the folders.
+- [x] **Revise** `netbox-recovery` and `service-task-to-resolution` (both PASSED 2026-10-15; run `runs/2026-10-14-revise-netbox-service/`; 26 owner questions, none blocking, in its `owner-questions.md`) at the 2026-10-08 snapshot (owner D1, D2,
+      2026-10-14; `MODES.md#revise`): interface inventory, checker, cross-folder check, two test rounds. Delete
+      netbox's old evidence files first (D9). Netbox read the CSP app at `development`.
 
 - [x] **Terminology pass on all five folders** (done 2026-10-13, all five lint 0; run
       `runs/2026-10-13-terminology-pass/`).

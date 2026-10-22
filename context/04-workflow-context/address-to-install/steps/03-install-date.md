@@ -75,7 +75,7 @@ sequenceDiagram
         CU->>CAPP: Customer app: confirm the proposed date
         CAPP->>BS: date accepted
         BS->>BS: Booking status: SLOT_PROPOSED_CUSTOMER_NOT_CONFIRMED → CUSTOMER_SLOT_CONFIRMED
-        BS->>TAS: slot confirmed with the customer's date
+        BS->>TAS: slot-confirmed message with the customer's date
         TAS->>TAS: Install task: AWAITING_CUSTOMER_SLOT_CONFIRMATION → SLOT_CONFIRMED_BY_CUSTOMER → AWAITING_TECHNICIAN_ASSIGNMENT
     else customer presses 9
         IVR->>BS: callback
@@ -95,7 +95,7 @@ Actions (main path):
    customer the date passed.
 
 Business branches:
-- **A live-group date that arrives after the request.** The date reaches TAS as *slot confirmed*. A task still waiting
+- **A live-group date that arrives after the request.** The date reaches TAS as the *slot-confirmed message*. A task still waiting
   for a date (Install task: AWAITING_SLOT_PROPOSAL) moves to SLOT_CONFIRMED_BY_CUSTOMER and on to
   AWAITING_TECHNICIAN_ASSIGNMENT. If no task exists yet, TAS parks the message and retries every 5 minutes, up to 288
   tries (about a day; code default). A rollout task still at AWAITING_CSP_ACCEPTANCE drops a date that arrives later
@@ -118,7 +118,7 @@ Business branches:
 ## 3. Rules, timers and money
 
 - **TAS takes the customer's date only while its task has none.** From AWAITING_TECHNICIAN_ASSIGNMENT on it logs a
-  *slot confirmed* and keeps its own date. The booking service applies every accept with no status check.
+  *slot-confirmed message* and keeps its own date. The booking service applies every accept with no status check.
 - **The booking service takes TAS's date only through the Technician-assigned message**, which it refuses once a
   Technician is named; a CSP date change and an automatic re-date never update the booking's stored date.
 - **No auto-confirm exists.** TAS's confirm timeout and nudge have no handler; the booking service's auto-confirm does

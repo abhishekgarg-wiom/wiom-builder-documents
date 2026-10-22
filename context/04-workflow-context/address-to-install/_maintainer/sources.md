@@ -49,7 +49,7 @@ resources; `DA/` = `csp-os-yaml/services/csp-demand-allocation-service/src/main/
 
 ### Booking payment status
 - Field and values: `BS/domain/enums/LeadPaymentStatus.java:6-14` **(read)**.
-- → INSTALLATION_PAYMENT_RECEIVED: deposit `SdPaymentService.java:74-170` **(read)** (customer-slot groups refused
+- → INSTALLATION_PAYMENT_RECEIVED: deposit `SdPaymentService.java:74-170` **(read)** (J groups refused
   `:84-96`); installation payment `QueueConsumerService.java:628-700` **(read)**; key override `:262-302` **(read)**;
   arrival `BookingService.java:2274-2286` **(read)**.
 - → INSTALLATION_PAYMENT_VERIFIED: `AddHomeRouterService.java:221-229` **(read)**.
@@ -63,7 +63,7 @@ resources; `DA/` = `csp-os-yaml/services/csp-demand-allocation-service/src/main/
   non-closure branch has no caller, see the handler table below), `480-545` (closure), `567-610` (installed),
   `618-` (breach) **(read and note)**.
 
-### Booking install marker
+### Install marker
 - Values: `BS/domain/enums/BookingIntegrationPoints.java`, `InstallationIntegrationPoints.java`,
   `InstallationCompletionIntegrationPoints.java` **(read)**; free-text writes `BookingService.java:708, 2145`
   **(read)**, `CreateSignalService.java:199`, `AddHomeRouterService.java:229` **(read)**.
@@ -113,7 +113,7 @@ resources; `DA/` = `csp-os-yaml/services/csp-demand-allocation-service/src/main/
   no-deposit set `TI/domain/model/CustomerScheduledGroups.java:31-53` **(read)**; rollout modes
   `TI/domain/model/CspAcceptanceRolloutMode.java` **(read)**, policy `TI/domain/service/CspAcceptanceRolloutPolicy.java:41-61` **(note)**.
 - Upstream cancels: `TI/application/impl/InboundEventProcessingServiceImpl.java:149-262, 268-405, 414-501` **(read)**.
-- Slot confirmed: `TI/infrastructure/messaging/rabbit/consumer/BookingSlotConfirmedListener.java:62-77, 178-309`
+- Slot-confirmed message: `TI/infrastructure/messaging/rabbit/consumer/BookingSlotConfirmedListener.java:62-77, 178-309`
   **(read 262-312)**; retry `TI/application/impl/ParkedBookingSlotConfirmationRetryJob.java:71`, `TR/application.yml:341-342` **(read)**.
 - Commands: accept `CandidateWorkflowServiceImpl.java:708-866`; reschedule `:876-1041`; propose `:1059-1154`; assign
   `:1583-1640`; arrive `:1648-1730`; report failed `:1745-1872`; decline `:1918-2048`; on-site cancel `:2056-2121`;
@@ -150,6 +150,11 @@ resources; `DA/` = `csp-os-yaml/services/csp-demand-allocation-service/src/main/
   `.../domain/service/InstallAttributionService.java:33-60` **(note)**; reason seed `V41__ref_install_attributable_reasons.sql:20-33` **(note)**.
 - Working hours end, auto-verify: `BS/util/HandShakeUtil.java:110-115`; `BSR/booking-configuration.yml:50-66` (carried);
   `BookingService.java:854-881` **(read)**.
+- Total paid and the closure's cancel message (sweep 2026-10-14, **read**): total paid
+  `BookingLifecycleService.java:1010-1025`, sent only in the day-5 auto-cancel message (`:201-206`); the closure and the
+  14-day cap only log it (`:527-531`, `:753-757`). The cancel message on a full refund carries the refund amount,
+  booking payment plus installation payment plus the deposit when a deposit transaction exists
+  (`BookingService.java:1648-1656, 1773-1778`).
 
 ## Handler × state tables (for "always", "never", "only" claims)
 
@@ -397,3 +402,10 @@ Paths relative to the run snapshot. NS = `csp-os-yaml/services/csp-notification-
   back to the copy's street); Technician App `HomeApiService.kt:99-130` (address line from the copy; pin live);
   Connection Lifecycle OS writes its address only at creation and by a migration tool
   (`ConnectionLifecycleServiceImpl.java:39-47`, `InboundEventProcessingServiceImpl.java:125`, `ConnectionMigrationService.java:52`).
+
+## Cross-folder fix pass (2026-10-15)
+
+- Core §8 Out · netbox-recovery, never-installed connection ends: tries exhausted `csp-os-yaml/services/csp-connection-lifecycle-service/src/main/java/io/wiom/csp/connection_lifecycle/application/impl/InboundEventProcessingServiceImpl.java:455-483,1240-1272`; cancel after acceptance `:1026-1076`; CSP-wide deactivation `:817-875`; each publishes *deactivation started*. Receiver: Asset Custody OS `csp-os-yaml/services/csp-asset-custody-service/src/main/java/io/wiom/csp/asset_custody/application/impl/InboundEventProcessingServiceImpl.java:46-66` (no Netbox linked: unlinked-signal error, logged; linked but not DEPLOYED: logged and returned, link kept); the bind sets the link without a state move `:465-505`.
+- Netbox custody → DEPLOYED, count and reversal: `.../asset_custody/application/impl/InboundEventProcessingServiceImpl.java:437-459` (Outstanding Netbox Count up from LOST or WRITTEN_OFF; loss-charge reversal request from LOST only).
+- DAMAGED not an end state: `.../asset_custody/domain/service/NetboxCustodyStateMachine.java:121-133,136-153`; caller `.../application/impl/CustodyStateServiceImpl.java:356`. Home: netbox-recovery.
+- Chat banner copy: `CustomerApp-KOTLIN/feature/chat/src/main/java/com/wiom/feature/chat/ui/ChatScreen.kt:776-787` ("Net inactive"; Hindi "नेट रुका हुआ है"). Never-ending status: recharge-to-isp-renewal ISS-RECHARGE-29.

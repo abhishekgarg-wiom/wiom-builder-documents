@@ -57,7 +57,7 @@ sequenceDiagram
         Note over CL,BS: 7 days later the request expiry sends a second closure
     end
     BS->>PAY: refund requests: booking fee (booking-fee-to-address), installation payment, deposit
-    BS->>CU: closure message quoting the total paid
+    BS->>CU: cancel message quoting the refund amount
     PAY->>BS: deposit refund completed (its "started" answer is dropped)
     BS->>BS: Booking payment status: INSTALLATION_PAYMENT_RECEIVED → COMPLETED_REFUND
 ```
@@ -98,7 +98,7 @@ Actions:
 2. Connection Lifecycle OS retries with another CSP while tries remain, or moves the connection to
    PENDING_DEACTIVATION and sends the booking service a closure.
 3. On a closure the booking service cancels with a full refund: Booking status: → UNSERVICEABLE_V2; refund requests
-   for every leg it holds a transaction for; a closure message to the customer quoting the total paid.
+   for every leg it holds a transaction for; a cancel message to the customer quoting the refund amount (booking payment, installation payment and deposit).
 4. A cancel from the customer or the booking service ends the connection and the task; the refund of the booking fee
    is `booking-fee-to-address`'s, the installation payment and deposit refunds are this step's.
 
@@ -139,7 +139,7 @@ Business branches (the paths that end an install or a booking after the request)
 - **The further-attempts flag** on a task-cancelled message is read from Connection Lifecycle OS's count; a missing
   value reads as further attempts. With further attempts the booking service only logs it.
 - **What the customer is told.** Nothing when a CSP declines, fails or times out and the booking reroutes. On a
-  closure, one message quoting the total paid, which can differ from what is refunded.
+  closure, one cancel message quoting the refund amount: the booking payment, installation payment and deposit it asks to refund.
 - **What the CSP is told.** The task's card turns grey on the home feed for 7 days, then the archive up to 30; a system
   cancel reads "cancelled by the system", with no reason. TAS's customer-cancel and upstream-cancel events go to the
   push provider for the owner and Admins, with the reason code; which become pushes, and their words, is campaign

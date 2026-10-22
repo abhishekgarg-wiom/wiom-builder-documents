@@ -1,6 +1,6 @@
 # Step 3 · CSP works the task
 
-Workflow step 3 of 7 · Status: DRAFT · As of: 2026-10-08
+Workflow step 3 of 7 · Status: DRAFT · As of: 2026-10-14
 
 ## 1. Boundary
 
@@ -45,10 +45,15 @@ sequenceDiagram
     Note over TAS: first response recorded inside TAS only
     opt calls
         CSP->>APP: call the customer
-        APP->>IVR: masked number, if the IVR flag is on and an IVR PIN exists
-        IVR-->>CU: call
-        CU->>IVR: key in the IVR PIN
-        IVR-->>TECH: call to the named member, else the CSP owner
+        alt IVR PIN read back (IVR connection flag on, or test cohort)
+            APP->>IVR: masked number
+            IVR-->>CU: call
+            CU->>IVR: key in the IVR PIN
+            IVR-->>TECH: call to the named member, else the CSP owner
+        else no IVR PIN (main path: the flag is off by code default)
+            APP->>GW: the customer's own number
+            APP-->>CU: direct call
+        end
     end
     opt urgency timers
         TAS->>TAS: Restore urgency: NORMAL → URGENT, then OVERDUE
@@ -63,8 +68,9 @@ sequenceDiagram
 Actions:
 1. The CSP owner or an Admin opens the restore task from the card or the push
    ([01-actions.md](../01-actions.md#csp-owner)).
-2. With a team, they take CSP app: send to team and pick themselves or a member; a solo CSP sees only
-   CSP app: Resolved, which accepts and resolves in one tap (step 4).
+2. With a team, they take CSP app: send to team and pick themselves or a member; a solo CSP's main button is
+   CSP app: Resolved, which accepts and resolves in one tap (step 4), but it can also take CSP app: add a team
+   member from the task and then send the task to that member.
 3. A named Technician sees the card in the Technician App and can resolve from there
    ([01-actions.md](../01-actions.md#technician)).
 4. The CSP or Technician calls the customer; the customer can call back with the IVR PIN.
@@ -74,7 +80,9 @@ Business branches:
 - **Change the member or take back** → Restore task: ASSIGNED_TECHNICIAN → ACCEPTED, and a new member if picked.
 - **Netbox is faulty** → [step 6](06-netbox-swap.md).
 - **No action until the first-response window** → [step 5](05-escalation.md).
-- **Kapture closure, a connection ending, or a reopen of the same record** → [step 4](04-resolve-and-close.md).
+- **Kapture closure, connection deactivated, or a reopen of the same record** → [step 4](04-resolve-and-close.md).
+- **The CSP needs Wiom** → CSP app: open Help from the task: a trust-line call or a report page outside the code
+  read; nothing ties either to the task.
 
 ## 3. Rules, timers and money
 
@@ -85,17 +93,26 @@ Business branches:
   timer counts as if nothing happened. Both ends are built (TAS declares the event, Support Resolution OS subscribes,
   stamps it and skips tier 0 on it); only TAS's outbox listener for it is missing.
 - **Urgency.** TAS marks URGENT at the deadline less the urgent buffer and OVERDUE at the deadline plus the Overdue
-  Time Buffer (code defaults 1 hour and 0), and never marks normal again. Nudges at 30 minutes (pending) and 15
-  minutes (working) (code defaults) change only the card line. All run on TAS's restore scheduler (on by code
-  default).
+  Time Buffer: 1 hour and 0 (`code default`), so a task turns overdue at the deadline itself. TAS reads both values
+  as durations with no unit: a bare number an environment sets is milliseconds, not hours. A task that returns to
+  work after the deadline turns overdue at once, whatever the buffer. Once marked, a restore task keeps its mark:
+  TAS has no path back to Restore urgency: NORMAL in the code read. Nudges at 30 minutes (pending) and 15 minutes
+  (working) (code defaults) change only the card line. All run on TAS's restore scheduler (on by code default).
+- **What the visiting member is told.** The CSP app shows a recharge-expired task's "visit anyway" notice and an
+  adapter task's kit list; the Technician App shows neither (ISS-SERVICE-57 (Medium)). A Technician's feed lists
+  only the tasks named to them, so a take-back silently removes the card.
 - **Not live in the apps.** Start work, diagnose, escalate and the customer check exist in TAS but no live app
-  sends them. Diagnose is allowed only from IN_PROGRESS (which no live app reaches) and takes a Netbox and one of
+  sends them: the CSP app's diagnose sheet has no control that opens it, and the Technician App's has no caller.
+  TAS allows diagnose only from IN_PROGRESS (which no live app reaches); it takes a Netbox and one of
   four Netbox fault codes (malfunction, power failure, physical damage, firmware); TAS stores them and emits an event
   nothing consumes. It has no wiring or installation fault and moves nothing in Support Resolution OS.
-- **Calls.** Masked only when an IVR PIN exists and the IVR connection flag is on or the CSP is in the test cohort;
-  otherwise the direct number.
-- **Money.** None. No per-task payout exists; only the quality verdict, through bonus eligibility, depends on this
-  work ([step 4](04-resolve-and-close.md)).
+- **Calls.** Both apps ask for an IVR PIN while their app IVR flag is on (`code default`), and get one only where
+  IVR PINs are shown ([IVR PIN](../02-lifecycles.md#ivr-pin)). On the main path, then, both apps dial the customer's own number, and the
+  customer's calls are not bridged.
+- **Money.** No per-task payout or charge exists; only the quality verdict, through the tier band and so the bonus, depends on
+  this work ([step 4](04-resolve-and-close.md)). A Wiom Hub swap made during the case is the exception: when custody holds
+  the new Netbox IDLE and ever deployed (or CUSTODIED with the custodied carry-fee switch on), it leaves carry fee
+  charging the CSP for the Netbox at the home ([step 6](06-netbox-swap.md#3-rules-timers-and-money)).
 
 ## 4. Levers
 
@@ -103,8 +120,9 @@ Business branches:
 |---|---|---|---|
 | Urgent buffer, Overdue Time Buffer | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, TAS | When the card turns urgent or overdue |
 | Nudges | [clocks](../02-lifecycles.md#measures-and-clocks) | Deploy setting, TAS | Card reminders |
-| Restore scheduler | On (code default) | Deploy setting, TAS | Whether urgency timers fire at all |
-| IVR connection flag | No code default; the test cohort gets IVR PINs either way | Deploy setting, IVR service | Whether IVR PINs and masked calls work |
+| Restore scheduler | On (code default); a different flag from TAS's per-task scheduler, off by code default, that other task families' badges need (terminology) | Deploy setting, TAS | Whether urgency timers fire at all |
+| IVR connection flag | Off (`code default`); the test cohort gets IVR PINs either way | Deploy setting, IVR service | Whether IVR PINs and masked calls work |
+| App IVR flag | On (`code default`), in both apps | Remote config | Whether the apps ask for an IVR PIN at all |
 | One-tap accept and resolve | Rule in the CSP app | App release | The easiest path is to resolve without a visit |
 | Member check on restore actions | None (rule in TAS) | Code change | Who can act on a named task |
 
@@ -116,7 +134,9 @@ Business branches:
 - **Systems touched:** CSP app, Technician App, CSP gateway, TAS, CSP notification service, IVR service.
 - **Other workflows:** delegation and badges are shared with pickup and install tasks; the Netbox recovery folder's
   step 2 describes the same naming pattern for pickups. Full list: core §8.
-- **Precedents.** The install module checks that the acting Technician is the named one; restore does not.
+- **Precedents.** The install module checks that the acting Technician is the named one; restore does not. The
+  install task's task completion handshake proves the visit with the customer's happy code; no restore path has one
+  ([step 4](04-resolve-and-close.md#5-upstream-downstream-and-interfaces)).
 
 ## 6. Design hazards
 

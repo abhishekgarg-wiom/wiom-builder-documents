@@ -1,0 +1,17 @@
+# Finalise — the gates and the hand-over
+
+Run this only when the PM says the PRD is reviewed and done. Go through the steps in order. Stop at the first gate the PM cannot clear now, and say politely and plainly what blocks: an unconfirmed marker or unanswered Not-asked row, an open product decision from Step C, a lint error, or an AC that is not Ready.
+
+1. **Confirm markers and Not-asked rows.** In the master and every phase PRD, walk the `## AI-generated content for review` rows with the PM: each is confirmed (keep) or corrected (apply the PM's value). Then walk the `## Not asked` rows: each is answered and filled. No unconfirmed or unanswered row survives. This comes first because the answers change the document, and the gates below must check the version that will be signed.
+2. **Gap gate.** Run Step C (`product-gap-finder.md`) on the master and every phase PRD until no product decision is open. Apply the fixes.
+3. **Lint gate.** Re-run the full lint (`lint-checklist.md`), including the AC evaluation and the script, on the master and every phase PRD. Any error-severity finding or any AC that is not Ready: stop and report what blocks. If a fix here changes a rule, an AC, a number, a term or the diagram, go back to step 2 — the latest Step C run must cover the current version of every document (lint L17).
+4. **Strip labels — precisely.** In the master **and every phase PRD**, remove every inline `⚠️ *AI GENERATED — review*` marker and delete the `## AI-generated content for review` and `## Not asked` sections. Touch nothing else. Stripping labels (and setting the header in step 6) changes no content, so it does not need a new Step C run.
+5. **Prove it with `--final`.** Run `python3 -I <this skill's folder>/scripts/check_prd.py <PRD.md> [--phases …] --final`. It must report no errors: phase rows still identical to the master; no `AI GENERATED`, `⚠️`, `[CLARIFY`, `OPEN` or `TBD` left; both sections gone; no header placeholders. Search by hand only if no code runner exists — then say so, and treat it as a warning.
+6. **Set the header** in every file. Status → Signed off; Sign-off → "Signed off · <date>". This records the PM's sign-off, given when they asked you to finalise; it is not a sign-off of your own. Set Terminology source to the dates read and the file versions from this session's Step 0. Confirm Reviewer is filled in. (Status and Sign-off are separate cells — only Sign-off carries the date.) Then re-run the step 5 command so the signed header is checked too.
+7. **Write the tradeoffs register** from the tradeoff log — a separate file, `<Feature_Name>_Tradeoffs.md`, not part of the PRD:
+
+   | # | Decision point | Chosen | Rejected options | Why (PM's stated reason) | Date |
+   |---|---|---|---|---|---|
+
+   List every presented tradeoff the PM decided, including where they overrode your challenge. The PM keeps this file — when someone asks "why is the refund window 48 hours?", it answers without digging through old chats.
+8. **Hand over.** Write the files where SKILL.md ("Output files") says, then present: the master PRD; the phase PRDs (if any); the engineering note (if any); the change log; the tradeoffs register. Add this line: "Build from: the phase PRD + P1 + engineering note. Review and edit: the master. History: change log and tradeoffs register." (Unphased: build from the PRD and the engineering note.) Add a short list of the Wiom terms the PRD uses that the global files lack, as a suggestion to add them there.

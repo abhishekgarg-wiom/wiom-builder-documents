@@ -1,6 +1,6 @@
 # Step 8 · Netbox back to Wiom: CSP stock, hand-back, warehouse return and end states
 
-Workflow step 8 of 8 · Status: DRAFT · As of: 2026-10-07
+Workflow step 8 of 8 · Status: DRAFT · As of: 2026-10-14
 
 ## 1. Boundary
 
@@ -152,7 +152,12 @@ Business branches:
   returned it, if inside the payout cut-off (30 days, code default). A return from any other state pays nothing
   and reverses no loss charge or write-off.
 - **Carry fee:** a spell opens when the Netbox reaches IDLE (Carry Fee Idle Days Threshold 7 days and cap 25 units, code defaults). The spell's states are the Carry fee lifecycle in
-  [02-lifecycles.md](../02-lifecycles.md#netbox), which also lists what closes it.
+  [02-lifecycles.md](../02-lifecycles.md#netbox), which also lists what closes it. A charge date (the 1st and 16th
+  of the month, `code default`) only starts charging. From then on, each daily carry-fee run charges one unit for
+  each day since the last charge, at most the missed-run catch-up window (3 days, `code default`), and never past the
+  cap. The run never charges missed days beyond that window. It goes by custody state, not by where the Netbox is,
+  so it charges and then recalls a Netbox that a Wiom Hub swap put in a home (ISS-SERVICE-65 (Critical,
+  service-task-to-resolution)).
 - **Inventory system:** a by-CSP return raises the CSP's eligible stock limit when the Netbox's earlier status
   allows. A by-third-party return logs a loss against the CSP. Its check for an active plan on returns is removed
   in code.
@@ -164,9 +169,20 @@ Business branches:
   Netbox custody: RETRIEVAL_PENDING → IDLE and Netbox custody: IDLE, CUSTODIED → RETRIEVAL_PENDING in
   [02-lifecycles.md](../02-lifecycles.md#netbox).
 - **Exit:** at CSP exit: S5 Asset Custody OS moves every Netbox with a legal move to RETRIEVAL_PENDING, skipping
-  CUSTOMER_RECOVERY_PENDING, LOST and WRITTEN_OFF. On the same move, Payment Settlement OS completes the exit, and
-  Asset Custody OS writes off every Netbox then in RETRIEVAL_PENDING. Exit OS's own Netbox gate never passes (the
-  Exit Netbox gate lifecycle), so only the forced closure takes an exit to S6.
+  CUSTOMER_RECOVERY_PENDING, LOST and WRITTEN_OFF. For a skipped Netbox in CUSTOMER_RECOVERY_PENDING the pickup task
+  stays open with the exiting CSP, and the loss timer runs on.
+- **Half-built exit path for Netboxes in recovery:** it exists in code, and none of it runs (ISS-NBREC-37 (High)).
+  Asset Custody OS has a per-Netbox exit retrieval that would also cancel the loss timer of a Netbox in
+  CUSTOMER_RECOVERY_PENDING. No readable service sends it, and its state rules have no move from
+  CUSTOMER_RECOVERY_PENDING to RETRIEVAL_PENDING, so it would refuse such a Netbox. TAS cancels an open pickup task
+  with reason exit escalation on a custody move to RETRIEVAL_PENDING that carries the retrieval reason exit during
+  recovery. Asset Custody OS's custody change event has no field for that reason, so TAS never meets it.
+- **Exit completion:** on the same move, Payment Settlement OS completes the exit, and Asset Custody OS writes off
+  every Netbox then in RETRIEVAL_PENDING. Exit OS's own Netbox gate never passes (the Exit Netbox gate lifecycle), so
+  only the forced closure takes an exit to S6. Exit OS arms that closure only when an environment sets its
+  offboarding absolute cap, whose `code default` is empty: with no cap, the exit stays at S5. Exit OS reads a bare
+  number for the cap as milliseconds. An exit that does reach S6 records Exit financial status: WRITTEN_OFF
+  ([02-lifecycles.md](../02-lifecycles.md#csp-exit), ISS-NBREC-271 (High)).
 - **Connection end:** Connection Lifecycle OS's deactivation timer is removed in code, and no readable service
   sends the completion that would close a pending deactivation. For a recovered connection, a warehouse return is
   the one readable path that deactivates it; for the custody scan, see Netbox custody: LOST, WRITTEN_OFF → IDLE
@@ -182,6 +198,10 @@ Business branches:
 | Shown hand-back date | 7 days, CSP gateway code default | Engineering | The deadline the CSP believes |
 | Carry Fee Idle Days Threshold | 7 days, code default | Engineering | When stock starts to cost the CSP |
 | Carry-fee cap | 25 units, code default | Engineering | Cap, then recall |
+| Charge dates | The 1st and 16th of the month, `code default` | Engineering | When charging starts after the Carry Fee Idle Days Threshold |
+| Missed-run catch-up window | 3 days, `code default` | Engineering | How many missed days one run may still charge |
+| Free allowance and its age limit | Computed monthly per CSP; the age limit is set at deployment, no `code default` | Engineering | How many stock Netboxes a CSP holds free, and for how long |
+| Custodied carry-fee switch | Off, `code default` | Engineering | Whether the run charges and recalls never-installed CUSTODIED stock |
 | Free-stock threshold | Set at deployment per Netbox type, no code default | Engineering | Ordering room taken by held stock |
 | Returner type | Chosen per batch at the warehouse | Warehouse staff | Payout, disposition, loss log |
 | Unknown returner = CSP | Rule in code | Engineering | Payout, disposition |
@@ -194,8 +214,10 @@ Business branches:
   committed Netbox swap (service-task-to-resolution), whose old Netbox enters hand-back here.
 - **Why it exists** (`inferred`): one warehouse return closes custody, ends the connection and lowers the CSP's
   Outstanding Netbox Count ([02-lifecycles.md](../02-lifecycles.md#measures-and-clocks)).
-- **Depends on it:** step 6 (payout, Path A), ordering, re-dispatch and CSP exit: S6. The refund in
-  [step 7](07-customer-refund.md) never hears of a warehouse return.
+- **Depends on it:** step 6 (payout, Path A), ordering, re-dispatch and CSP exit: S6. A warehouse return reaches
+  the refund in [step 7](07-customer-refund.md) only when a pickup task is still open: TAS then completes it and
+  emits its customer-addressed recovery event, which releases the refund only if it is routed to the customer
+  backend's picked route (UNKNOWN).
 - **Interfaces** (no folder yet): out to `netbox-warehouse-return`, which owns hand-back and collection; shared
   with `netbox-stock-order` (free stock, re-dispatch), `carry-fee-accrual` (spell, recall) and `shifting-flow`
   (the open connection); in from `csp-exit-journey` and `platform-initiated-exit` (offboarding retrieval,
@@ -207,6 +229,9 @@ Business branches:
 
 ## 6. Design hazards
 
+- ISS-SERVICE-66 · the warehouse return ends the connection, and each open service task it makes unresolvable
+  counts in Quality OS as a long-open breach against the CSP (service-task-to-resolution) · must not end a
+  connection's service tasks this way, or read those breaches as the CSP's.
 - ISS-NBREC-13 · A third-party return of a Netbox in CUSTOMER_RECOVERY_PENDING pays the holding CSP · must not
   treat this payout as proof of a CSP recovery; gate on return type.
 - ISS-NBREC-79 · A failed hand-off between the inventory system, the bridge service and Asset Custody OS is logged
@@ -223,9 +248,14 @@ Business branches:
   not treat a clean exit as settled debt.
 - ISS-NBREC-55 · An internal-team recovery would open carry fee on a CSP that never held the Netbox · must not
   build "Wiom collects it" on that route until charging reads the flag.
+- ISS-SERVICE-65 · A Wiom Hub swap that installs a Netbox from the CSP's stock leaves custody holding it IDLE or
+  CUSTODIED, so carry fee charges the CSP for a Netbox at a home and the cap recall sends it to a hand-back the CSP
+  cannot meet without taking it off the home, which the hand-back sweep can turn into a Path A loss
+  (service-task-to-resolution) · must not read a carry-fee charge, cap recall or hand-back loss as proof the CSP
+  holds the Netbox.
 
 ## 7. Unknowns
 
 - Who collects a Netbox, who schedules the visit, and which returner type the warehouse logs for a Wiom agent.
   Warehouse data settles it.
-- Whether exits reach CSP exit: S6 other than by forced closure. Exit OS data settles it.
+- How many exits sit at CSP exit: S5 with no way on. Exit OS data settles it.

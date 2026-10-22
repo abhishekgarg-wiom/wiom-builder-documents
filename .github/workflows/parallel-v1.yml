@@ -1,0 +1,18 @@
+name: Parallel V1 checks
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parallel-v1-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check links, required files and source drift
+        run: python3 wiom-v1/run.py check
+      - name: Test mission records and safe resume
+        run: python3 -m unittest discover -s wiom-v1/evaluations -p 'test_*.py' -v

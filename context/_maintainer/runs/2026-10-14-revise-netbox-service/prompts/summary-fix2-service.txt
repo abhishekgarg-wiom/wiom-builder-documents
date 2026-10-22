@@ -1,0 +1,3 @@
+- Major (cross-folder lead): the lead claims Wiom Hub's customer detail page has a "Swap NAS" action that goes through the inventory service and never reaches Asset Custody OS, so custody keeps the removed Netbox; the folder says the restore drilldown is the swap's only entry. netbox-recovery has it only as ISS-NBREC-195 in its register. Re-read `CustomerInfo.tsx:454-478` and `inventory-service` `DeviceSwapService.java:38-89`.
+- 3 minor leads in your section of the leads file.
+- The leads file's "Owner questions" are for the owner: don't decide them.

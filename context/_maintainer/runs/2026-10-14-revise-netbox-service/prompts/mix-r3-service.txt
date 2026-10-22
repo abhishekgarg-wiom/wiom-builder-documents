@@ -1,0 +1,4 @@
+3 new problems (round 2 had no failing problem):
+1. A CSP Admin who sees problems keep happening across many connections in one area.
+2. A CSP owner who feels service work is costing them money they cannot account for.
+3. A problem that crosses into another workflow, raised by a customer whose trouble began right after a recharge.

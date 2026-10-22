@@ -17,7 +17,7 @@ Owner ruling, 2026-10-13. Read this before any other file: it says which files y
 |---|---|---|
 | `00-global-context/`, `01-solution-context/` | Decisions and standards: the company, the market, settled tradeoffs and vocabulary; how to decide what to build, the principles, the personas, how to read evidence. | **Follow them.** Challenge one only when there is a strategic change. |
 | `02-os-context/` | System governance rules for CSPs (`01-csp-os/`) and customers (`02-customer-os/`): the OS specifications. | **Follow them.** Challenge a rule only if it is logically incoherent or conflicts with operational reality. Any suggestion to change, update, modify or amend a rule needs the owner's approval. |
-| `03-interdependence-context/` | How the workflows connect. | **Work in progress.** Not published; don't rely on it. |
+| `03-interdependence-context/` | How the workflows connect. | **Draft navigation map, 22 October 2026.** Use its cited workflow sources to investigate dependencies; not independently code-validated or new policy. Not yet served by the legacy context server. |
 | `04-workflow-context/` | The major workflows between customers and CSPs, as the code runs them today. | **Open to change** and adaptation to meet customer objectives, as long as the change stays within the governing system rules (`02-os-context/`) and the company and strategic context (`00-`, `01-`). |
 
 **Accuracy warning.** The files in `02-os-context/`, `03-interdependence-context/` and `04-workflow-context/` were compiled by agents and may contain inaccuracies. At every stage of use, flag for review any error of interpretation, unclear prose, divergence from known information, or divergence from code. Don't resolve it silently in either direction: say what you found, where, and what it would change.
@@ -74,7 +74,7 @@ Terminology first — otherwise everything downstream is mis-said. Then `00-Wiom
 
 `02-os-context/` is the system governance layer: one specification per OS, each saying what the system owns, its invariants and its rules. `01-csp-os/` holds the 13 CSP-side OSs; `02-customer-os/` holds the 8 customer-side OSs, **all work in progress and prone to change** (owner, 2026-10-13). The status in each file's name or title (Locked, Draft, First Human Reviewed Draft, Human Verified) is its own; the binding force comes from this index. Abbreviations the customer OSs use (ARR, B2I, CM, RS, SQ, SI) are defined in `Wiom-System-Terminology` §2.3 and §5.
 
-`03-interdependence-context/` will say how workflows connect: shared records, hand-offs, where a change in one moves another. It is a placeholder and work in progress.
+`03-interdependence-context/` now maps shared records and documented hand-offs across five workflow folders. Start with [its README](03-interdependence-context/README.md) when assessing effects across workflows. It is a source-derived draft, not a complete or code-validated dependency graph; read its gaps and cited sources before relying on an edge.
 
 `04-workflow-context/` is how one end-to-end workflow actually runs in code today, written for an agent choosing the conceptual design of a solution to a problem: actors, systems and interfaces, the journey with its business branches, the information each actor sees, rules, timers and money, design hazards, hand-offs to other workflows, and unknowns. One folder per workflow: `00-core.md` (always read; it has a systems map, a journey diagram and a problem router), `01-actions.md` (the front end: what each actor does on which interface, when, what it triggers, what they see), `02-lifecycles.md` (the back end: each entity's stored status fields, with states as exact code values, and their transitions), `<SLUG>-TERMINOLOGY.md` (that workflow's own words; read when a word is unclear) and `steps/` (one per workflow step, each led by a sequence diagram; read the ones the router points to). Defects below Critical live in the folder's `_maintainer/issues-register.md`, which agents don't load. `USING-WORKFLOW-CONTEXT.md` says how to use them. Made and verified with the `workflow-context` skill (`skills/product/workflow-context/`). A folder goes stale as code ships, so check its **As of** date before relying on it.
 
@@ -108,19 +108,19 @@ In the `00-` tier, unnumbered files are cross-cutting and load first. Workflow f
 
 | File | What it holds |
 |---|---|
-| `Asset_Custody_OS_First_Human_Reviewed_Draft` | Asset Custody OS (v1.11.1 locked, amendments merged): Netbox custody, device orders, returns, swaps, custody loss, asset liability. |
-| `Capability_Intervention_OS_Final_Locked` | Capability Intervention OS (v1.6.1): intervention plans for underperforming CSPs, routing taper, relapse. |
-| `Capacity_Coverage_OS_Final_Locked_Draft` | Capacity Coverage OS (v1.9.1): zones, capacity caps, coverage. |
-| `Compensation_OS_Human_Verified_V1` | Compensation OS (v2.5.1): CSP payouts, Bonus, CSP entitlement, carry fee. |
-| `Connection_Lifecycle_OS_Final_Locked_Draft` | Connection Lifecycle OS (v1.7.1): connection states, activation, pause, deactivation, CSP reassignment. |
-| `Customer_Access_Entitlement_OS_Final_Locked_Draft` | Customer Access Entitlement OS (v1.3.1): customer access, supply obligations. |
-| `Demand_Allocation_OS_Final_Locked_Draft` | Demand & Allocation OS (v1.9.1): allocation, Demand Exposure Band, allocation taper. |
-| `Enforcement_OS_Final_Locked_Draft` | Enforcement & FPV OS (v1.10.1): enforcement posture, restriction, FPV, contest. |
-| `Exit_OS_human_verified_v1` | Exit OS (v1.11.1): CSP exit, exit risk, reentry, settlement on exit. |
-| `Payment_Settlement_OS_First_Human_Reviewed_Draft` | Payment Settlement OS (v3.4.1): wallet, Security Deposit, withdrawal, reconciliation. |
-| `Quality_OS_Final_Locked_Draft` | Quality OS (v1.15.1 with the v1.16.3 amendment): quality state, evaluation cycle, tier band. |
-| `Support_Resolution_OS_Final_Locked_Draft` | Support & Resolution OS (v1.6.1): service tasks, escalation, TAT breach. |
-| `Visibility_OS_Final_Locked_Draft` | Visibility OS (v1.4.1): read models and role-scoped views. |
+| `Asset_Custody_OS_v2` | Asset Custody OS (v2.0 locked, amendments merged): Netbox custody, device orders, returns, swaps, custody loss, asset liability. |
+| `Capability_Intervention_OS_v2` | Capability Intervention OS (v2.0): intervention plans for underperforming CSPs, routing taper, relapse. |
+| `Capacity_Coverage_OS_v2` | Capacity Coverage OS (v2.0): zones, capacity caps, coverage. |
+| `Compensation_OS_v3` | Compensation OS (v3.0): CSP payouts, Bonus, CSP entitlement, carry fee. |
+| `Connection_Lifecycle_OS_v2` | Connection Lifecycle OS (v2.0): connection states, activation, pause, deactivation, CSP reassignment. |
+| `Customer_Access_Entitlement_OS_v2` | Customer Access Entitlement OS (v2.0): customer access, supply obligations. |
+| `Demand_Allocation_OS_v2` | Demand & Allocation OS (v2.0): allocation, Demand Exposure Band, allocation taper. |
+| `Enforcement_OS_v2` | Enforcement & FPV OS (v2.0): enforcement posture, restriction, FPV, contest. |
+| `Exit_OS_v2` | Exit OS (v2.0): CSP exit, exit risk, reentry, settlement on exit. |
+| `Payment_Settlement_OS_v4` | Payment Settlement OS (v4.0): wallet, Security Deposit, withdrawal, reconciliation. |
+| `Quality_OS_v2` | Quality OS (v2.0 with the v1.16.3 amendment): quality state, evaluation cycle, tier band. |
+| `Support_Resolution_OS_v2` | Support & Resolution OS (v2.0): service tasks, escalation, TAT breach. |
+| `Visibility_OS_v2` | Visibility OS (v2.0): read models and role-scoped views. |
 
 **`02-os-context/02-customer-os/`** (customer side; governance rules; **all work in progress and prone to change**)
 
@@ -139,15 +139,19 @@ In the `00-` tier, unnumbered files are cross-cutting and load first. Workflow f
 
 | File | What it holds |
 |---|---|
-| `README` | Placeholder: what the interdependence context will hold and how it will be built. |
+| `README` | Draft scope, visual map and use instructions. |
+| `HANDOFFS` | Nine paired workflow relationships and change-impact checks. |
+| `SHARED-RECORDS` | Owners and distinct records participating across workflows. |
+| `GAPS` | Unmapped counterpart areas and validation needed. |
+| `sources.json` | Source hashes/dates and the complete 67-row hand-off inventory. |
 
 **`04-workflow-context/`** (open to change within the tiers above; compiled by agents)
 
 | File | What it holds |
 |---|---|
 | `USING-WORKFLOW-CONTEXT` | **DRAFT.** How a solving agent uses a workflow folder: what to load, what the labels mean, the questions to answer before recommending, reasoning beyond the code, and what to produce. Read it before any workflow folder. |
-| `netbox-recovery/` | **DRAFT, not locked.** Netbox recovery (NBREC): a recovery starting (customer return, R15 lapse, CSP exit), the CSP pickup task, field recovery and photo proof, reversal on recharge or cancel, the CSP recovery payout and ₹200 non-recovery deduction, the customer security deposit refund, and the Netbox after recovery, including the legacy pickup system alongside it. `00-core.md` with a systems map, a journey diagram and a problem router; `01-actions.md` (9 actors); `02-lifecycles.md` (15 lifecycles); `NETBOX-RECOVERY-TERMINOLOGY.md`; eight workflow steps, each with a sequence diagram and its Critical design hazards. Most amounts and timers are code defaults; production values are unconfirmed (core §7, §9). |
-| `service-task-to-resolution/` | **DRAFT, not locked; passed its test (round 3 of 3).** A customer's internet problem from intake (customer app, chat, IVR call, Wiom CX team via Kapture) to resolution: the service task in Support Resolution OS and TAS, the CSP's and Technician's restore work, the escalation ladder and platform takeover, a Netbox swap and its self-attestation, reopen. Outage detection is out. `00-core.md` (systems map, journey, router), `01-actions.md` (6 actors), `02-lifecycles.md` (14 lifecycles), `SERVICE-TASK-TO-RESOLUTION-TERMINOLOGY.md`, seven workflow steps. Many apps' messages promise things the server doesn't do; the actions file records each. |
+| `netbox-recovery/` | **DRAFT, not locked; passed its test (revise, 2026-10-15).** Netbox recovery (NBREC): a recovery starting (a customer return, a lapse past the grace period, a customer or CSP exit), the CSP pickup task, field recovery and photo proof, reversal on recharge or cancel, the CSP recovery payout and the ₹200 non-recovery charge, the customer security deposit refund (two release routes), and the Netbox after recovery, including the legacy pickup system alongside it. `00-core.md` with a systems map, a journey diagram and a problem router; `01-actions.md` (9 actors); `02-lifecycles.md` (16 lifecycles); `NETBOX-RECOVERY-TERMINOLOGY.md`; eight workflow steps, each with a sequence diagram and its Critical design hazards. Values are code defaults; production configuration is out of scope. |
+| `service-task-to-resolution/` | **DRAFT, not locked; passed its test (revise, 2026-10-15).** A customer's internet problem from intake (customer app, chat, IVR call, Wiom CX team via Kapture) to resolution: the service task in Support Resolution OS and TAS, the CSP's and Technician's restore work, the escalation ladder and platform takeover, a Netbox swap (the app swap and Wiom Hub's swap) and its self-attestation, reopen, and how the case reaches Quality OS. Outage detection is out. `00-core.md` (systems map, journey, router), `01-actions.md` (6 actors), `02-lifecycles.md` (14 lifecycles), `SERVICE-TASK-TO-RESOLUTION-TERMINOLOGY.md`, seven workflow steps. Many apps' messages promise things the server doesn't do; the actions file records each. |
 | `booking-fee-to-address/` | **DRAFT, not locked; PASSED 2026-10-10 (two passing rounds, 0/0/2 and 0/0/1) after the split from booking-to-install and the skill evolution.** From the booking fee payment, through the install date (groups that pick it first) and the customer's address, to the booking sent to CSP OS as a connection request; and the booking fee refund on any cancel. `00-core.md`, `01-actions.md`, `02-lifecycles.md`, `BOOKING-FEE-TO-ADDRESS-TERMINOLOGY.md`, six workflow steps. |
 | `address-to-install/` | **DRAFT, not locked; PASSED 2026-10-10 (two passing rounds, 0/1/6 and 0/0/3; round 1's major fixed and held) after the split from booking-to-install and the skill evolution.** From the connection request, through allocation to a CSP, the install date, Technician assignment and the on-site steps (customer security deposit, install Handshake), to the install completing (the install payout triggered) or failing. `00-core.md`, `01-actions.md`, `02-lifecycles.md`, `ADDRESS-TO-INSTALL-TERMINOLOGY.md`, seven workflow steps. |
 | `recharge-to-isp-renewal/` | **DRAFT, not locked; PASSED 2026-10-10 (two passing rounds, 0/0/3 and 0/0/4) after the revise under the evolved skill.** From the first plan the install creates through every customer recharge to the CSP's ISP renewal for that connection: payments, autopay, grace and lapse, the ISP renewal window and obligation, ISP portal automation, the renewal claim and the ISP renewal payout. `00-core.md`, `01-actions.md` (6 actors), `02-lifecycles.md` (21 lifecycles), `RECHARGE-TO-ISP-RENEWAL-TERMINOLOGY.md`, eight workflow steps. Check the provenance's round record before relying on a fine point. |

@@ -36,18 +36,19 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | deposit and first plan payment | Customer, group H | One payment for both, on install day | `bookingWithSDPayment` |
 | date accept | Customer | The date page's confirm; also the legacy "confirm the proposed date" | route `slots/accept`, `slotAccepted`, `confirmSlot` |
 | slot-confirmed message | Booking service | Sends the chosen date to TAS | `BOOKING_SLOT_CONFIRMED` |
-| connection request (word: Operational Terminology §7.2) | Booking service | Its message to Connection Lifecycle OS, with the ranked CSP list | `CONNECTION_REQUEST`, ranked list `rankOrderPartners`, plan number `paygPlanIdString` |
+| connection request (word: Operational Terminology §7.2) | Booking service | Its message to Connection Lifecycle OS, with the ranked CSP list | `CONNECTION_REQUEST`, plan number `paygPlanIdString` |
 | customer cancellation | Booking service | Tells Connection Lifecycle OS a booking was cancelled; its source decides whether TAS records a customer or a system cancel | `USER_CANCELLATION`, `USER_INITIATED`, `SYSTEM_INITIATED` |
 | customer cancel | Customer | The cancel from the customer app, with a reason | route `booking/cancel`, `CancelBookingService`, reason types `process_unclear`, `high_price`, `no_need_now`, `wrong_address`, `delay`, `other` |
 | Wiom-side cancel | Booking service callers | The shared cancel used by the open cancel route, the mark-cancel and mark-unserviceable messages, every timer and closure | `cancelBooking`, route `CancelBooking`, keys `BOOKING_MARK_CANCEL`, `BOOKING_MARK_UNSERVISABLE` |
-| closure | Connection Lifecycle OS or TAS to the booking service | Close the booking with a full refund | `BOOKING_INSTALL_CLOSURE_EXHAUSTED`, `BOOKING_CONNECTION_DEACTIVATED`, `BOOKING_INSTALL_TASK_CANCELLED` |
-| refund request | Booking service | One message per leg to the legacy payment service (System Terminology §9) | `REFUND_TRANSACTION`, `CUSTOMER_PARTIAL_REFUND`, queue `payment.fifo` |
+| closure | Connection Lifecycle OS to the booking service | Close the booking with a full refund: tries exhausted, no CSP findable, or the request expiry | `BOOKING_INSTALL_CLOSURE_EXHAUSTED`, `BOOKING_CONNECTION_DEACTIVATED` |
+| task-cancelled message | TAS to the booking service | An install ended. A missing "further attempts" flag reads as final, and a final one closes the booking with a full refund as a closure does; with further attempts the booking service logs it and acts on nothing else | `BOOKING_INSTALL_TASK_CANCELLED`, `furtherAttemptsExpected` |
+| refund request | Booking service | One message per leg to the legacy payment service (System Terminology §9). The customer backend sends the same two message types for plan refunds, which `recharge-to-isp-renewal` calls a recharge refund: one message type, two senders and purposes | `REFUND_TRANSACTION`, `CUSTOMER_PARTIAL_REFUND`, queue `payment.fifo` |
 | refund started, refund completed | Legacy payment service | Results for a refund; the booking-fee leg asks for the first, the other legs ask for a key the booking service drops | `BOOKING_REFUND_INITIATED`, `REFUND_COMPLETED`; dropped `REFUND_STARTED` |
 | call request | Customer | A request for a call instead of cancelling | route `callback-request`, table `cancel_booking_call_request` |
 | refund-status answer | Booking service (chat) | The chat's reply to "check refund status" | `checkRefundStatus`, states `CANCEL_REFUND_INITIATED`, `CANCELLED_REFUND_COMPLETED` |
 | location-change route | Customer app | Saves an address with its location from the edit and wrong-address flows | route `address/change`, `UpdateBookingAddressWithLocation`, chat action `addressScreen` |
 | address save route | Customer app | Saves the address from the chat's address request | route `address/save`, chat action `openAddressScreen` |
-| plan refund by transaction | Wiom CX team | Wiom Hub's per-bill refund on Plan and Billing | `RefundByTransaction` |
+| plan refund by transaction | Wiom CX team | See `recharge-to-isp-renewal` terminology, the home of this word (owner, 2026-10-14) | `RefundByTransaction` |
 
 ## 3. Records and measures
 
@@ -58,7 +59,7 @@ clash. Each identifier appears here once; the rest of the folder uses only the p
 | install marker | Booking service | The last install signal on the booking; a cancel clears it | `integration_point` |
 | refund amount | Booking service | The last refund amount a refund-completed message reported | `bookingRefundAmount` |
 | deposit refund amount | Booking service | Written on every cancel of a booking with a deposit paid, sent or not | `sdRefundAmount` |
-| ranked CSP list | Booking service, from Genie serviceability | The CSPs the connection request offers; filled by the stage-G1 serviceability check, or at the request when missing | `/get-promise`, `candidateCsps`, `G1PromiseService`, `ensureRankOrderForJGroup` |
+| ranked CSP list | Booking service, from Genie serviceability | The CSPs the connection request offers; filled by the stage-G1 serviceability check, or at the request when missing | `rankOrderPartners`, `/get-promise`, `candidateCsps`, `G1PromiseService`, `ensureRankOrderForJGroup` |
 | total paid | Booking service | Booking payment plus deposit plus first-plan amount, quoted at the day-5 auto-close | `calculateTotalPaid` |
 
 ### Booking groups
@@ -91,7 +92,7 @@ for measurement, so a sentence about one group's behaviour names that group's co
 |---|---|---|
 | live groups | I3, J3, J4N, J4R, J5N, J5R | What every new booking runs today: pay first, then pick the date |
 | I groups | I, I1, I3 | Charge a customer security deposit; the first plan is free, given as extra internet days: the Acquisition Offer |
-| J groups | J2, J3, J4N, J4R, J5N, J5R (and J1) | No customer security deposit; the success screen says "Recharge successful!" |
+| J groups | J2, J3, J4N, J4R, J5N, J5R (and J1, and the family keys J4, J5 before they resolve) | No customer security deposit; the success screen says "Recharge successful!" |
 | live J groups | J3, J4N, J4R, J5N, J5R | Reach CUSTOMER_SLOT_CONFIRMED at the payment, with no date yet |
 | J4 and J5 groups | J4N, J4R, J5N, J5R | Pay the first plan on install day; the code calls them the J4 family |
 | I and J groups | I, I1, I3, J1 to J5R | The customer picks the date; the request trigger serves only these (the code's slot-first set) |

@@ -1,0 +1,490 @@
+<meta charset="utf-8">
+<title>₹300 ज़मानत — 4 versions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pri:#161021; --sec:#665E75; --muted:#A7A1B2;
+  --pos:#008043; --pos-tint:#E1FAED; --pos-sub:#C9F0DD;
+  --cta:#D9008D; --on-cta:#FAF9FC;
+  --line:#E8E4F0; --track:#F1EDF7;
+  --r-card:16px; --r-btn:24px; --r-chip:4px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Noto Sans Devanagari","Noto Sans",sans-serif;
+  background:#EDEBF2; color:var(--pri);
+  padding:40px 24px 64px; -webkit-font-smoothing:antialiased;
+}
+h1.page{font-size:24px;font-weight:700;margin-bottom:6px}
+p.page{font-size:14px;color:var(--sec);max-width:60ch;margin-bottom:32px;line-height:1.6}
+.rack{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.slot{width:360px}
+.cap{margin-bottom:12px}
+.cap b{display:block;font-size:15px;font-weight:700}
+.cap span{display:block;font-size:12.5px;color:var(--sec);line-height:1.5;margin-top:2px}
+
+/* ---------- phone ---------- */
+.phone{
+  width:360px;height:720px;background:#fff;border-radius:20px;
+  overflow:hidden;display:flex;flex-direction:column;
+  border:1px solid #DDD9E6;position:relative;
+}
+.status{
+  height:24px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px;font-size:11px;font-weight:600;color:var(--pri);font-family:"Noto Sans",sans-serif;
+}
+.topbar{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.topbar .ic{width:24px;height:24px;color:#352D42}
+.topbar .rt{display:flex;gap:16px}
+.body{flex:1;overflow:hidden;padding:0 16px;display:flex;flex-direction:column}
+.foot{flex:none;padding:12px 16px 20px}
+.cta{
+  width:100%;height:48px;border:0;border-radius:var(--r-btn);
+  background:var(--cta);color:var(--on-cta);font:700 16px/1 "Noto Sans Devanagari",sans-serif;
+  cursor:pointer;font-feature-settings:"tnum";
+}
+.cta:active{opacity:.9}
+.replay{
+  margin-top:10px;width:100%;height:32px;border:1px solid var(--line);background:#fff;
+  border-radius:999px;font:600 12px "Noto Sans Devanagari",sans-serif;color:var(--sec);cursor:pointer;
+}
+.num{font-family:"Noto Sans",sans-serif;font-variant-numeric:tabular-nums}
+
+/* ============ V1 — round-trip ledger ============ */
+#v1 .h1{font-size:24px;font-weight:700;line-height:1.3;margin-top:8px}
+#v1 .sub{font-size:14px;color:var(--sec);margin-top:4px}
+#v1 .ledger{margin-top:32px}
+#v1 .row{
+  display:flex;align-items:baseline;justify-content:space-between;
+  padding:11px 0;opacity:0;transform:translateY(6px);
+}
+#v1 .row.in{animation:rise .38s cubic-bezier(.2,0,0,1) forwards}
+#v1 .row .k{font-size:15px;color:var(--sec)}
+#v1 .row .v{font-size:15px;font-weight:600}
+#v1 .row .v.zero{color:var(--pos)}
+#v1 .row.pay .k{color:var(--pri);font-weight:600}
+#v1 .row.pay .v{font-size:20px;font-weight:700}
+#v1 .rule{height:1px;background:var(--line);margin:8px 0}
+#v1 .rule.hard{height:1.5px;background:var(--pri);margin:10px 0}
+#v1 .back{
+  display:flex;align-items:baseline;justify-content:space-between;padding:11px 0;
+  opacity:0;transform:translateY(6px);
+}
+#v1 .back.in{animation:rise .38s cubic-bezier(.2,0,0,1) forwards}
+#v1 .back .k{font-size:15px;color:var(--pos);font-weight:600}
+#v1 .back .v{font-size:20px;font-weight:700;color:var(--pos)}
+#v1 .total{display:flex;align-items:baseline;justify-content:space-between;padding:6px 0 0}
+#v1 .total .k{font-size:16px;font-weight:700}
+#v1 .total .v{font-size:32px;font-weight:700;line-height:1}
+#v1 .gift{
+  margin-top:auto;margin-bottom:12px;background:var(--pos-tint);border:1px solid var(--pos-sub);
+  border-radius:12px;padding:12px 14px;
+}
+#v1 .gift b{display:block;font-size:15px;font-weight:700;color:var(--pos)}
+#v1 .gift span{display:block;font-size:12.5px;color:var(--sec);margin-top:2px}
+#v1 .gift a{color:var(--cta);font-weight:600;text-decoration:none}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* ============ V2 — three moments ============ */
+#v2 .h1{font-size:24px;font-weight:700;margin-top:8px;line-height:1.3}
+#v2 .tl{margin-top:28px;position:relative;padding-left:30px}
+#v2 .spine{
+  position:absolute;left:7px;top:8px;bottom:20px;width:2px;background:var(--line);
+  transform-origin:top;transform:scaleY(0);
+}
+#v2 .spine.in{animation:grow .7s cubic-bezier(.2,0,0,1) .1s forwards}
+@keyframes grow{to{transform:scaleY(1)}}
+#v2 .stop{position:relative;padding-bottom:26px;opacity:0;transform:translateY(8px)}
+#v2 .stop.in{animation:rise .4s cubic-bezier(.2,0,0,1) forwards}
+#v2 .dot{
+  position:absolute;left:-30px;top:3px;width:16px;height:16px;border-radius:50%;
+  background:#fff;border:2px solid var(--pri);
+}
+#v2 .dot.free{border-color:var(--pos);background:var(--pos);
+  display:flex;align-items:center;justify-content:center}
+#v2 .dot.free::after{content:"";width:5px;height:8px;border:solid #fff;border-width:0 2px 2px 0;
+  transform:rotate(45deg) translate(-1px,-1px)}
+#v2 .dot.open{border-color:var(--muted);border-style:dashed}
+#v2 .when{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+#v2 .what{display:flex;align-items:baseline;justify-content:space-between;margin-top:2px}
+#v2 .what .t{font-size:16px;font-weight:600}
+#v2 .what .m{font-size:24px;font-weight:700;line-height:1.1}
+#v2 .what .m.free{color:var(--pos)}
+#v2 .note{font-size:13px;color:var(--sec);margin-top:3px;line-height:1.5}
+#v2 .note a{color:var(--cta);font-weight:600;text-decoration:none}
+#v2 .refund{
+  margin-top:auto;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start;
+  background:var(--pos-tint);border-radius:12px;padding:12px 14px;
+}
+#v2 .refund svg{flex:none;margin-top:1px}
+#v2 .refund p{font-size:13.5px;line-height:1.5}
+#v2 .refund b{color:var(--pos)}
+
+/* ============ V3 — the boomerang ============ */
+#v3 .body{justify-content:center;text-align:center;padding-bottom:20px}
+#v3 .kicker{font-size:14px;color:var(--sec)}
+#v3 .stage{position:relative;height:150px;margin:6px 0 2px;display:flex;align-items:center;justify-content:center}
+#v3 .amt{font-size:64px;font-weight:700;line-height:1;position:relative;z-index:2}
+#v3 .arc{position:absolute;inset:0;overflow:visible}
+#v3 .arcpath{fill:none;stroke:var(--pos);stroke-width:2;stroke-linecap:round;
+  stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
+#v3 .arcpath.in{animation:draw 1s cubic-bezier(.4,0,.2,1) .35s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#v3 .coin{
+  position:absolute;width:22px;height:22px;border-radius:50%;background:var(--pos);
+  color:#fff;font:700 12px "Noto Sans",sans-serif;display:flex;align-items:center;justify-content:center;
+  offset-path:var(--path);offset-distance:0%;opacity:0;z-index:3;
+}
+#v3 .coin.in{animation:ride 1.05s cubic-bezier(.4,0,.2,1) .35s forwards}
+@keyframes ride{
+  0%{offset-distance:0%;opacity:0} 8%{opacity:1}
+  92%{opacity:1} 100%{offset-distance:100%;opacity:0}
+}
+#v3 .verdict{font-size:24px;font-weight:700;color:var(--pos);opacity:0}
+#v3 .verdict.in{animation:rise .4s cubic-bezier(.2,0,0,1) 1.25s forwards}
+#v3 .cond{font-size:14px;color:var(--sec);margin-top:6px;opacity:0}
+#v3 .cond.in{animation:rise .4s cubic-bezier(.2,0,0,1) 1.4s forwards}
+#v3 .facts{margin-top:34px;display:flex;flex-direction:column;gap:12px;text-align:right;
+  align-items:flex-end;width:100%;opacity:0}
+#v3 .facts.in{animation:rise .45s cubic-bezier(.2,0,0,1) 1.55s forwards}
+#v3 .fact{display:flex;align-items:center;gap:8px;width:100%;justify-content:space-between}
+#v3 .fact .t{font-size:14.5px;color:var(--sec)}
+#v3 .fact .z{font-size:14.5px;font-weight:700;color:var(--pos)}
+#v3 .fact .z.dark{color:var(--pri)}
+#v3 .giftline{
+  margin-top:20px;padding-top:14px;border-top:1px solid var(--line);width:100%;
+  font-size:15px;font-weight:700;color:var(--pos);opacity:0;
+}
+#v3 .giftline.in{animation:rise .45s cubic-bezier(.2,0,0,1) 1.7s forwards}
+#v3 .after{font-size:13px;color:var(--sec);margin-top:6px;opacity:0}
+#v3 .after.in{animation:rise .45s cubic-bezier(.2,0,0,1) 1.8s forwards}
+#v3 .after a{color:var(--cta);font-weight:600;text-decoration:none}
+
+/* ============ V4 — the box ============ */
+#v4 .h1{font-size:22px;font-weight:700;margin-top:8px;line-height:1.35}
+#v4 .h1 em{font-style:normal;color:var(--pos)}
+#v4 .scene{margin-top:18px;display:flex;justify-content:center;position:relative;height:118px}
+#v4 .box{
+  width:112px;height:88px;border-radius:10px;border:2px solid var(--pri);background:#fff;
+  position:relative;margin-top:14px;
+}
+#v4 .box::before{content:"";position:absolute;left:14px;right:14px;top:-2px;height:2px;background:var(--pri)}
+#v4 .leds{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+#v4 .led{width:7px;height:7px;border-radius:50%;background:var(--line)}
+#v4 .led.on{background:var(--pos);animation:blink 1.6s ease-in-out infinite}
+#v4 .led.on:nth-child(2){animation-delay:.25s}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+#v4 .ant{position:absolute;top:-24px;width:2px;height:24px;background:var(--pri)}
+#v4 .ant.l{left:22px;transform-origin:bottom;transform:rotate(-18deg)}
+#v4 .ant.r{right:22px;transform-origin:bottom;transform:rotate(18deg)}
+#v4 .tag{
+  position:absolute;right:56px;top:16px;background:var(--pos-tint);border:1.5px solid var(--pos);
+  border-radius:999px;padding:5px 11px;font:700 15px "Noto Sans",sans-serif;color:var(--pos);
+  transform-origin:top left;
+}
+#v4 .tag.swing{animation:swing 2.6s ease-in-out .4s infinite}
+@keyframes swing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+#v4 .string{position:absolute;right:96px;top:22px;width:26px;height:1.5px;background:var(--pos)}
+#v4 .cards{margin-top:14px;display:flex;flex-direction:column;gap:0}
+#v4 .deal{display:flex;align-items:center;gap:12px;padding:13px 0}
+#v4 .deal + .deal{border-top:1px solid var(--line)}
+#v4 .deal .ico{
+  flex:none;width:28px;height:28px;border-radius:50%;background:var(--track);
+  display:flex;align-items:center;justify-content:center;font:700 13px "Noto Sans",sans-serif;color:var(--sec);
+}
+#v4 .deal .ico.g{background:var(--pos-tint);color:var(--pos)}
+#v4 .deal .tx{font-size:14.5px;line-height:1.45}
+#v4 .deal .tx b{font-weight:700}
+#v4 .deal .tx b.g{color:var(--pos)}
+#v4 .deal .tx span{display:block;font-size:12.5px;color:var(--sec)}
+#v4 .deal .tx a{color:var(--cta);font-weight:600;text-decoration:none}
+#v4 .nots{
+  margin-top:auto;margin-bottom:12px;display:flex;gap:6px;flex-wrap:wrap;
+  padding-top:14px;border-top:1px solid var(--line);
+}
+#v4 .nots .lbl{width:100%;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+#v4 .chip{
+  display:inline-flex;align-items:center;gap:5px;background:var(--track);border-radius:var(--r-chip);
+  padding:5px 9px;font-size:12.5px;color:var(--sec);
+}
+#v4 .chip::before{
+  content:"";width:11px;height:11px;flex:none;
+  background:
+    linear-gradient(45deg,transparent 44%,var(--muted) 44%,var(--muted) 56%,transparent 56%),
+    linear-gradient(-45deg,transparent 44%,var(--muted) 44%,var(--muted) 56%,transparent 56%);
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;
+    opacity:1!important;transform:none!important;stroke-dashoffset:0!important}
+}
+</style>
+
+<h1 class="page">नेट बॉक्स की ज़मानत — ₹300 · 4 redesigns</h1>
+<p class="page">हर version 360×720. Pink केवल CTA पर. Green = फ़ायदा. कोई shadow नहीं, सफ़ेद background. हर frame में "फिर से चलाएँ" दबाकर animation दोबारा देखें.</p>
+
+<div class="rack">
+
+<!-- ============================ V1 ============================ -->
+<div class="slot">
+  <div class="cap"><b>V1 · गोल चक्कर (the round trip)</b>
+  <span>पैसा एक receipt की तरह — जाता है, वापस आता है, कुल ₹0. सबसे बड़ा number अब जवाब है, दाम नहीं.</span></div>
+  <div class="phone" id="v1">
+    <div class="status"><span>4:35 PM</span><span>▮▮ 50%</span></div>
+    <div class="topbar">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <div class="rt">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="2" y="14" width="4" height="6" rx="1.5"/><rect x="18" y="14" width="4" height="6" rx="1.5"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h6M10 8v8"/></svg>
+      </div>
+    </div>
+    <div class="body">
+      <div class="h1">देना सिर्फ़ ₹300</div>
+      <div class="sub">नेट बॉक्स लगने वाले दिन</div>
+
+      <div class="ledger">
+        <div class="row" data-d="0"><span class="k">नेट बॉक्स की ज़मानत</span><span class="v num">₹300</span></div>
+        <div class="rule"></div>
+        <div class="row" data-d="1"><span class="k">नेट सेटअप फीस</span><span class="v zero num">₹0</span></div>
+        <div class="rule"></div>
+        <div class="row" data-d="2"><span class="k">GST</span><span class="v zero num">₹0</span></div>
+        <div class="rule"></div>
+        <div class="row" data-d="3"><span class="k">महीने का बंधन</span><span class="v zero">नहीं</span></div>
+        <div class="rule hard"></div>
+        <div class="row pay" data-d="4"><span class="k">आज देना है</span><span class="v num">₹300</span></div>
+      </div>
+
+      <div class="back" data-d="5"><span class="k">नेट बॉक्स लौटाने पर वापस</span><span class="v num">− ₹300</span></div>
+      <div class="rule hard"></div>
+      <div class="total" data-d="6" style="opacity:0"><span class="k">आख़िर में आपका खर्च</span><span class="v num" id="v1total">₹300</span></div>
+
+      <div class="gift">
+        <b>साथ में 14 दिन नेट बिल्कुल मुफ़्त</b>
+        <span>उसके बाद अपनी ज़रूरत के हिसाब से रिचार्ज करें · <a href="#">विकल्प देखें ›</a></span>
+      </div>
+    </div>
+    <div class="foot">
+      <button class="cta">बुकिंग कैसे होगी?</button>
+      <button class="replay" data-t="v1">फिर से चलाएँ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ V2 ============================ -->
+<div class="slot">
+  <div class="cap"><b>V2 · तीन पड़ाव (three moments)</b>
+  <span>Axis पैसा नहीं, समय है. "कितनी बार पैसा लगेगा?" का जवाब एक नज़र में — और तीसरा पड़ाव खुला है, बंधन नहीं.</span></div>
+  <div class="phone" id="v2">
+    <div class="status"><span>4:35 PM</span><span>▮▮ 50%</span></div>
+    <div class="topbar">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <div class="rt">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="2" y="14" width="4" height="6" rx="1.5"/><rect x="18" y="14" width="4" height="6" rx="1.5"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h6M10 8v8"/></svg>
+      </div>
+    </div>
+    <div class="body">
+      <div class="h1">पैसा कब, कितना?</div>
+
+      <div class="tl">
+        <div class="spine"></div>
+
+        <div class="stop" data-d="0">
+          <div class="dot"></div>
+          <div class="when">नेट बॉक्स लगने वाले दिन</div>
+          <div class="what"><span class="t">नेट बॉक्स की ज़मानत</span><span class="m num">₹300</span></div>
+          <div class="note">सेटअप फीस, GST — कुछ नहीं.</div>
+        </div>
+
+        <div class="stop" data-d="1">
+          <div class="dot free"></div>
+          <div class="when">अगले 14 दिन</div>
+          <div class="what"><span class="t">नेट बिल्कुल मुफ़्त</span><span class="m free num">₹0</span></div>
+          <div class="note">पूरे 14 दिन. कुछ नहीं देना.</div>
+        </div>
+
+        <div class="stop" data-d="2">
+          <div class="dot open"></div>
+          <div class="when">उसके बाद</div>
+          <div class="what"><span class="t">जब चाहें, उतना रिचार्ज</span><span class="m" style="font-size:16px;color:var(--muted);font-weight:600">आपकी मर्ज़ी</span></div>
+          <div class="note">महीने का कोई बंधन नहीं · <a href="#">रिचार्ज के विकल्प देखें ›</a></div>
+        </div>
+      </div>
+
+      <div class="refund">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#008043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        <p>नेट बॉक्स लौटा दें, तो <b>₹300 पूरे वापस</b> मिल जाते हैं.</p>
+      </div>
+    </div>
+    <div class="foot">
+      <button class="cta">बुकिंग कैसे होगी?</button>
+      <button class="replay" data-t="v2">फिर से चलाएँ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ V3 ============================ -->
+<div class="slot">
+  <div class="cap"><b>V3 · वापसी (the boomerang)</b>
+  <span>एक ही बड़ा number, एक ही रेखा. ₹300 जाता है और लौट आता है — बाक़ी सब उसके नीचे शांत. Apple/Linear वाली कंजूसी.</span></div>
+  <div class="phone" id="v3">
+    <div class="status"><span>4:35 PM</span><span>▮▮ 50%</span></div>
+    <div class="topbar">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <div class="rt">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="2" y="14" width="4" height="6" rx="1.5"/><rect x="18" y="14" width="4" height="6" rx="1.5"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h6M10 8v8"/></svg>
+      </div>
+    </div>
+    <div class="body">
+      <div class="kicker">नेट बॉक्स लगने वाले दिन</div>
+      <div class="stage">
+        <svg class="arc" viewBox="0 0 328 150" preserveAspectRatio="none">
+          <path class="arcpath" id="v3arc" style="--len:520"
+            d="M 96 108 C 40 108, 30 20, 118 18 L 210 18 C 298 20, 288 108, 232 108"/>
+          <path d="M 232 108 l -7 -6 M 232 108 l -7 6" stroke="#008043" stroke-width="2"
+            stroke-linecap="round" fill="none" opacity="0" id="v3head"/>
+        </svg>
+        <div class="coin" style="--path:path('M 96 108 C 40 108, 30 20, 118 18 L 210 18 C 298 20, 288 108, 232 108');left:0;top:0">₹</div>
+        <div class="amt num">₹300</div>
+      </div>
+      <div class="verdict">पूरे वापस मिल जाते हैं</div>
+      <div class="cond">जिस दिन नेट बॉक्स लौटा दें</div>
+
+      <div class="facts">
+        <div class="fact"><span class="t">नेट सेटअप फीस</span><span class="z num">₹0</span></div>
+        <div class="fact"><span class="t">GST</span><span class="z num">₹0</span></div>
+        <div class="fact"><span class="t">महीने का बंधन</span><span class="z">नहीं</span></div>
+      </div>
+
+      <div class="giftline">साथ में 14 दिन नेट बिल्कुल मुफ़्त</div>
+      <div class="after">उसके बाद अपनी ज़रूरत के हिसाब से रिचार्ज करें · <a href="#">विकल्प देखें ›</a></div>
+    </div>
+    <div class="foot">
+      <button class="cta">बुकिंग कैसे होगी?</button>
+      <button class="replay" data-t="v3">फिर से चलाएँ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ V4 ============================ -->
+<div class="slot">
+  <div class="cap"><b>V4 · बॉक्स पर ज़मानत (the object)</b>
+  <span>₹300 एक चीज़ से चिपका है, screen से नहीं — वही मॉडल जो लोग सिलेंडर/जार की ज़मानत से पहले से जानते हैं. बॉक्स वापस, पैसा वापस.</span></div>
+  <div class="phone" id="v4">
+    <div class="status"><span>4:35 PM</span><span>▮▮ 50%</span></div>
+    <div class="topbar">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <div class="rt">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="2" y="14" width="4" height="6" rx="1.5"/><rect x="18" y="14" width="4" height="6" rx="1.5"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h6M10 8v8"/></svg>
+      </div>
+    </div>
+    <div class="body">
+      <div class="h1">₹300 नेट बॉक्स की ज़मानत है,<br><em>दाम नहीं.</em></div>
+
+      <div class="scene">
+        <div class="box">
+          <div class="ant l"></div><div class="ant r"></div>
+          <div class="leds"><span class="led on"></span><span class="led on"></span><span class="led"></span></div>
+        </div>
+        <div class="string"></div>
+        <div class="tag swing num">₹300</div>
+      </div>
+
+      <div class="cards">
+        <div class="deal">
+          <div class="ico">1</div>
+          <div class="tx"><b>नेट बॉक्स लगने वाले दिन ₹300 दें</b><span>बस एक बार, बस इतना ही.</span></div>
+        </div>
+        <div class="deal">
+          <div class="ico g">✓</div>
+          <div class="tx"><b class="g">14 दिन नेट बिल्कुल मुफ़्त</b><span>उसके बाद जितना चाहें उतना रिचार्ज · <a href="#">विकल्प देखें ›</a></span></div>
+        </div>
+        <div class="deal">
+          <div class="ico g">↺</div>
+          <div class="tx"><b class="g">बॉक्स लौटाएँ, ₹300 वापस</b><span>जिस दिन चाहें.</span></div>
+        </div>
+      </div>
+
+      <div class="nots">
+        <span class="lbl">जो कभी नहीं लगेगा</span>
+        <span class="chip">नेट सेटअप फीस</span>
+        <span class="chip">महीने का बंधन</span>
+        <span class="chip">GST</span>
+      </div>
+    </div>
+    <div class="foot">
+      <button class="cta">बुकिंग कैसे होगी?</button>
+      <button class="replay" data-t="v4">फिर से चलाएँ</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function rollToZero(el, from, dur){
+  if(RM){ el.textContent = '₹0'; el.style.color = 'var(--pos)'; return; }
+  const t0 = performance.now();
+  (function tick(now){
+    const p = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = '₹' + Math.round(from * (1 - e));
+    if(p < 1) requestAnimationFrame(tick);
+    else { el.textContent = '₹0'; el.style.color = 'var(--pos)'; }
+  })(t0);
+}
+
+const plays = {
+  v1(){
+    const r = document.querySelectorAll('#v1 [data-d]');
+    const total = document.getElementById('v1total');
+    total.style.color = 'var(--pri)'; total.textContent = '₹300';
+    r.forEach(n => { n.classList.remove('in'); n.style.opacity = ''; n.style.animationDelay = ''; });
+    void document.querySelector('#v1 .ledger').offsetWidth;
+    r.forEach(n => { n.style.animationDelay = (n.dataset.d * 90) + 'ms'; n.classList.add('in'); });
+    setTimeout(() => rollToZero(total, 300, 650), RM ? 0 : 720);
+  },
+  v2(){
+    const sp = document.querySelector('#v2 .spine'), st = document.querySelectorAll('#v2 .stop');
+    sp.classList.remove('in'); st.forEach(n => { n.classList.remove('in'); n.style.animationDelay = ''; });
+    void sp.offsetWidth;
+    sp.classList.add('in');
+    st.forEach(n => { n.style.animationDelay = (200 + n.dataset.d * 200) + 'ms'; n.classList.add('in'); });
+  },
+  v3(){
+    const bits = document.querySelectorAll('#v3 .arcpath, #v3 .coin, #v3 .verdict, #v3 .cond, #v3 .facts, #v3 .giftline, #v3 .after');
+    const head = document.getElementById('v3head');
+    head.style.transition = 'none'; head.style.opacity = 0;
+    bits.forEach(n => n.classList.remove('in'));
+    void document.querySelector('#v3 .amt').offsetWidth;
+    bits.forEach(n => n.classList.add('in'));
+    setTimeout(() => { head.style.transition = 'opacity .2s'; head.style.opacity = 1; }, RM ? 0 : 1300);
+  },
+  v4(){
+    const tag = document.querySelector('#v4 .tag'), deals = document.querySelectorAll('#v4 .deal');
+    tag.classList.remove('swing'); void tag.offsetWidth; tag.classList.add('swing');
+    deals.forEach((d, i) => {
+      d.style.animation = 'none'; void d.offsetWidth;
+      d.style.animation = `rise .4s cubic-bezier(.2,0,0,1) ${i * 110}ms backwards`;
+    });
+  }
+};
+
+document.querySelectorAll('.replay').forEach(b =>
+  b.addEventListener('click', () => plays[b.dataset.t]()));
+
+// autoplay each once when it scrolls into view
+new IntersectionObserver((es, o) => es.forEach(e => {
+  if(e.isIntersecting){ plays[e.target.id](); o.unobserve(e.target); }
+}), { threshold: .3 }).observe(document.getElementById('v1'));
+['v1','v2','v3','v4'].forEach(id => {
+  new IntersectionObserver((es, o) => es.forEach(e => {
+    if(e.isIntersecting){ plays[id](); o.unobserve(e.target); }
+  }), { threshold: .25 }).observe(document.getElementById(id));
+});
+</script>
