@@ -17,7 +17,7 @@ Owner ruling, 2026-10-13. Read this before any other file: it says which files y
 |---|---|---|
 | `00-global-context/`, `01-solution-context/` | Decisions and standards: the company, the market, settled tradeoffs and vocabulary; how to decide what to build, the principles, the personas, how to read evidence. | **Follow them.** Challenge one only when there is a strategic change. |
 | `02-os-context/` | System governance rules for CSPs (`01-csp-os/`) and customers (`02-customer-os/`): the OS specifications. | **Follow them.** Challenge a rule only if it is logically incoherent or conflicts with operational reality. Any suggestion to change, update, modify or amend a rule needs the owner's approval. |
-| `03-interdependence-context/` | How the workflows connect. | **Work in progress.** Not published; don't rely on it. |
+| `03-interdependence-context/` | How the workflows connect. | **Draft navigation map, 22 October 2026.** Use its cited workflow sources to investigate dependencies; not independently code-validated or new policy. Not yet served by the legacy context server. |
 | `04-workflow-context/` | The major workflows between customers and CSPs, as the code runs them today. | **Open to change** and adaptation to meet customer objectives, as long as the change stays within the governing system rules (`02-os-context/`) and the company and strategic context (`00-`, `01-`). |
 
 **Accuracy warning.** The files in `02-os-context/`, `03-interdependence-context/` and `04-workflow-context/` were compiled by agents and may contain inaccuracies. At every stage of use, flag for review any error of interpretation, unclear prose, divergence from known information, or divergence from code. Don't resolve it silently in either direction: say what you found, where, and what it would change.
@@ -74,7 +74,7 @@ Terminology first — otherwise everything downstream is mis-said. Then `00-Wiom
 
 `02-os-context/` is the system governance layer: one specification per OS, each saying what the system owns, its invariants and its rules. `01-csp-os/` holds the 13 CSP-side OSs; `02-customer-os/` holds the 8 customer-side OSs, **all work in progress and prone to change** (owner, 2026-10-13). The status in each file's name or title (Locked, Draft, First Human Reviewed Draft, Human Verified) is its own; the binding force comes from this index. Abbreviations the customer OSs use (ARR, B2I, CM, RS, SQ, SI) are defined in `Wiom-System-Terminology` §2.3 and §5.
 
-`03-interdependence-context/` will say how workflows connect: shared records, hand-offs, where a change in one moves another. It is a placeholder and work in progress.
+`03-interdependence-context/` now maps shared records and documented hand-offs across five workflow folders. Start with [its README](03-interdependence-context/README.md) when assessing effects across workflows. It is a source-derived draft, not a complete or code-validated dependency graph; read its gaps and cited sources before relying on an edge.
 
 `04-workflow-context/` is how one end-to-end workflow actually runs in code today, written for an agent choosing the conceptual design of a solution to a problem: actors, systems and interfaces, the journey with its business branches, the information each actor sees, rules, timers and money, design hazards, hand-offs to other workflows, and unknowns. One folder per workflow: `00-core.md` (always read; it has a systems map, a journey diagram and a problem router), `01-actions.md` (the front end: what each actor does on which interface, when, what it triggers, what they see), `02-lifecycles.md` (the back end: each entity's stored status fields, with states as exact code values, and their transitions), `<SLUG>-TERMINOLOGY.md` (that workflow's own words; read when a word is unclear) and `steps/` (one per workflow step, each led by a sequence diagram; read the ones the router points to). Defects below Critical live in the folder's `_maintainer/issues-register.md`, which agents don't load. `USING-WORKFLOW-CONTEXT.md` says how to use them. Made and verified with the `workflow-context` skill (`skills/product/workflow-context/`). A folder goes stale as code ships, so check its **As of** date before relying on it.
 
@@ -139,7 +139,11 @@ In the `00-` tier, unnumbered files are cross-cutting and load first. Workflow f
 
 | File | What it holds |
 |---|---|
-| `README` | Placeholder: what the interdependence context will hold and how it will be built. |
+| `README` | Draft scope, visual map and use instructions. |
+| `HANDOFFS` | Nine paired workflow relationships and change-impact checks. |
+| `SHARED-RECORDS` | Owners and distinct records participating across workflows. |
+| `GAPS` | Unmapped counterpart areas and validation needed. |
+| `sources.json` | Source hashes/dates and the complete 67-row hand-off inventory. |
 
 **`04-workflow-context/`** (open to change within the tiers above; compiled by agents)
 

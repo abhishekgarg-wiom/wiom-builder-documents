@@ -1,0 +1,152 @@
+{
+  "title": "Problem definition",
+  "version": "pd",
+  "owners": "Satyam, Dhruv",
+  "approvers": "Dhruv, Manas or Satyam",
+  "instructions": [
+    "./AGENT.md"
+  ],
+  "documents": [
+    {
+      "id": "review-standard",
+      "title": "Problem-definition output and approval standard",
+      "path": "./REVIEW.md",
+      "use_when": "drafting the brief and self-checking it"
+    },
+    {
+      "id": "methods",
+      "title": "Optional investigation methods",
+      "path": "./METHODS.md",
+      "use_when": "choosing how to investigate a cause"
+    },
+    {
+      "id": "operating-contract",
+      "title": "Wiom V1 operating contract",
+      "path": "../AGENTS.md",
+      "use_when": "at the start; defines the problem-definition mode"
+    },
+    {
+      "id": "terminology",
+      "title": "Wiom operational terminology",
+      "path": "context/00-global-context/Wiom-Operational-Terminology.md",
+      "use_when": "always, at the start"
+    },
+    {
+      "id": "company",
+      "title": "Wiom company context and decision tests",
+      "path": "context/00-global-context/00-Wiom-Company-Context.md",
+      "use_when": "linking to the governing objective or hard limits"
+    },
+    {
+      "id": "tradeoffs",
+      "title": "Wiom settled strategic trade-offs",
+      "path": "context/00-global-context/02-Wiom-Strategic-Tradeoffs.md",
+      "use_when": "setting boundaries"
+    },
+    {
+      "id": "evidence-principles",
+      "title": "Wiom evidence principles",
+      "path": "context/01-solution-context/15-Wiom-Evidence-Principles-WIP.md",
+      "use_when": "baselines, denominators, cohorts, causal claims"
+    },
+    {
+      "id": "context-index",
+      "title": "Context index (what else exists)",
+      "path": "context/context-index.md",
+      "use_when": "finding other context to read or search"
+    },
+    {
+      "id": "system-ownership",
+      "title": "System ownership map",
+      "path": "context/00-global-context/Wiom-System-Terminology.md",
+      "use_when": "at start; route to owning OS specs"
+    },
+    {
+      "id": "workflow-routing",
+      "title": "Workflow context usage",
+      "path": "context/04-workflow-context/USING-WORKFLOW-CONTEXT.md",
+      "use_when": "when investigating a workflow; then read its core and routed steps"
+    },
+    {
+      "id": "foundation",
+      "title": "Shared Wiom foundation",
+      "path": "../foundation/README.md",
+      "use_when": "at start; shared objective and authority"
+    },
+    {
+      "id": "systems",
+      "title": "OS and workflow routing",
+      "path": "../systems/README.md",
+      "use_when": "at start; find relevant system sources"
+    },
+    {
+      "id": "interdependence-map",
+      "title": "Draft shared workflow interdependence map",
+      "path": "context/03-interdependence-context/README.md",
+      "use_when": "assessing shared records and cross-workflow effects; verify cited sources and gaps"
+    }
+  ],
+  "read": {
+    "_comment": "Repository-root exclusions; relevant design and skills sources are readable. Read access does not make legacy orchestration authoritative. Builder must enforce these exclusions; no new glob syntax assumed.",
+    "exclude": [
+      "Wiom Unified Design Builder (C+I) V2.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/address-to-install/_maintainer/",
+      "Wiom Unified Design Builder (C+I) V2.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/booking-fee-to-address/_maintainer/",
+      "Wiom Unified Design Builder (C+I) V2.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/netbox-recovery/_maintainer/",
+      "Wiom Unified Design Builder (C+I) V2.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/recharge-to-isp-renewal/_maintainer/",
+      "Wiom Unified Design Builder (C+I) V2.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/service-task-to-resolution/_maintainer/",
+      "context/00-global-context/_archive/",
+      "context/04-workflow-context/address-to-install/_maintainer/",
+      "context/04-workflow-context/booking-fee-to-address/_maintainer/",
+      "context/04-workflow-context/netbox-recovery/_maintainer/",
+      "context/04-workflow-context/recharge-to-isp-renewal/_maintainer/",
+      "context/04-workflow-context/service-task-to-resolution/_maintainer/",
+      "context/_maintainer/",
+      "skills/product/_archive/",
+      "skills/product/workflow-context/_archive/",
+      "v1/evaluations/",
+      "v1/examples/",
+      "v1/tests/",
+      "wiom-v1/evaluations/",
+      "wiom-v1/problem-definition/EXAMPLES.md",
+      "wiom-v1/problem-definition/VALIDATION.md"
+    ]
+  },
+  "rubric": [
+    {
+      "id": "Q1",
+      "label": "Who is struggling to do what"
+    },
+    {
+      "id": "Q2",
+      "label": "What is happening (expected vs observed, baseline)"
+    },
+    {
+      "id": "Q3",
+      "label": "Why it matters (governing objective)"
+    },
+    {
+      "id": "Q4",
+      "label": "Why this problem (vs other gaps)"
+    },
+    {
+      "id": "Q5",
+      "label": "What explains it (causes, rivals, uncertainty)"
+    },
+    {
+      "id": "Q6",
+      "label": "Outcome sought"
+    },
+    {
+      "id": "Q7",
+      "label": "How success is judged"
+    },
+    {
+      "id": "Q8",
+      "label": "What must remain true (boundaries)"
+    },
+    {
+      "id": "Q9",
+      "label": "What is unresolved"
+    }
+  ]
+}
