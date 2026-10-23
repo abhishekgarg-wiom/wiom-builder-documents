@@ -87,7 +87,7 @@
     }
   ],
   "read": {
-    "_comment": "Repository-root exclusions; relevant design and skills sources are readable. Read access does not make legacy orchestration authoritative. Builder must enforce these exclusions; no new glob syntax assumed.",
+    "_comment": "Repository-root exclusions; relevant design and skills sources are readable. Read access does not make legacy orchestration authoritative. Builder must enforce these exclusions; no new glob syntax assumed. wiom-v1/evaluations/VERIFICATION.md stays readable: AGENT.md, REVIEW.md and AGENTS.md link to it (the gap-diagnosis convention); the evaluator answers, fixtures and test runners stay excluded.",
     "exclude": [
       "Wiom Unified Design Builder (C+I) V2.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/address-to-install/_maintainer/",
       "Wiom Unified Design Builder (C+I) V2.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/booking-fee-to-address/_maintainer/",
@@ -106,7 +106,15 @@
       "v1/evaluations/",
       "v1/examples/",
       "v1/tests/",
-      "wiom-v1/evaluations/",
+      "wiom-v1/evaluations/AGENCY_PROBES.md",
+      "wiom-v1/evaluations/INSTRUCTION_AUDIT.md",
+      "wiom-v1/evaluations/RESULTS.md",
+      "wiom-v1/evaluations/REVIEW_HANDOFF.md",
+      "wiom-v1/evaluations/SIMPLIFICATION_RESULTS.md",
+      "wiom-v1/evaluations/fixtures/",
+      "wiom-v1/evaluations/test_builder_manifests.py",
+      "wiom-v1/evaluations/test_interdependence.py",
+      "wiom-v1/evaluations/test_runner.py",
       "wiom-v1/problem-definition/EXAMPLES.md",
       "wiom-v1/problem-definition/VALIDATION.md"
     ]
