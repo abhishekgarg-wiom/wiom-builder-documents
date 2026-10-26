@@ -162,7 +162,7 @@ pending Gate D   <!-- > "<S3>" — DIAGNOSIS.md v<n> §S3 · at Gate C: > "<§8>
 | C1 Diagnose | problem-diagnosis (A) + evidence lanes + critic | | | PENDING | |
 | Gate D | decider (D0.2) | | | PENDING | §5 |
 | C2 Persona | persona-brief | | | PENDING | |
-| C3 System design | problem-diagnosis (B) + system-design-lens + wioms-way + critic | | | PENDING | |
+| C3 System design — two concepts | problem-diagnosis (B) + system-design-lens + wioms-way (per concept) + jtbd-proof + concept-gap-finder (cold) + critic | | | PENDING | |
 | C4 Concept board | concept-board | | | PENDING | |
 | Gate C | decider (D0.2) | | | PENDING | §5 |
 | C5 Hand-off | conceptual-design-agent | | | PENDING | §7 |
@@ -179,8 +179,8 @@ pending Gate D   <!-- > "<S3>" — DIAGNOSIS.md v<n> §S3 · at Gate C: > "<§8>
 pending C5
 <!-- frozen at HANDED OFF
 Status: HANDED OFF <YYYY-MM-DD HH:MM> — CONCEPT CONFIRMED v<n> by <name>
-Confirmed files (frozen): DIAGNOSIS.md v<n> · SOLUTION_CONCEPT.md v<n> · STAGE0_CRITIQUE.md · PERSONA_BRIEF.md · STAGE0_EVIDENCE.md (if any) · CONCEPT_VALUES_CHECK.md · CONCEPT_BOARD.html (concept v<n>)
-Chosen direction: <name> — > "<concept §1>"
+Confirmed files (frozen): DIAGNOSIS.md v<n> · SOLUTION_CONCEPT.md v<n> · STAGE0_CRITIQUE.md · PERSONA_BRIEF.md · STAGE0_EVIDENCE.md (if any) · CONCEPT_VALUES_CHECK.md · CONCEPT_BOARD.html (concept v<n>) · the pair it was chosen from (frozen record): SOLUTION_CONCEPT_A.md · SOLUTION_CONCEPT_B.md · CONCEPT_COMPARISON.md · JTBD_PROOF_<X>.md · CONCEPT_GAPS_<X>.md · CONCEPT_VALUES_CHECK_<X>.md
+Chosen direction: Concept <X> — <name> (direction <#>) — > "<concept §1>"
 Concept elements (concept §6; owner lane per concept-format §6): | CE | Element | Realised in | Owner lane |
 Non-goals (concept §7): > "<quote>"
 Boundary values: > "<concept §L row, chosen direction>" + guardrails in §3

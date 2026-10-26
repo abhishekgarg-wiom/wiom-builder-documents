@@ -3,9 +3,11 @@
 
 Usage:  python3 paircheck.py <run-dir>             before every presentation and critic run
         python3 paircheck.py <run-dir> --gate      before the Gate C question (C-5, C-6 per concept)
-        python3 paircheck.py <run-dir> --promoted  after the Gate C yes (concept-format, Two concepts: Promotion)
+        python3 paircheck.py <run-dir> --promoted  after the Gate C yes (the two-concept rules: Promotion)
 Checks SOLUTION_CONCEPT_A.md / _B.md, CONCEPT_COMPARISON.md and each concept's proof,
-gap report and values check (concept-format "Two concepts"; comparison-format.md).
+gap report and values check (the builder's two-concept rules; comparison-format.md).
+Shared by both design builders, byte-identical: the CSP builder (problem-diagnosis/concept-format.md,
+"Two concepts") and the customer builder (customer-conceptual-design-agent/two-concepts.md).
 Prints one line per problem and exits 1 if there are any; prints a summary and exits 0 otherwise.
 Stdlib only.
 """
@@ -22,7 +24,7 @@ def matches(stamp, status, concept=""):
     """A stamp is current when it equals the concept's Status; when the concept is CONFIRMED or
     NOT CHOSEN at Gate C and the stamp names a revision of the same version (v<n>); or when every
     revision after the stamped one is logged in the concept's §G as record-only
-    (concept-format, "Two concepts": Record-only revisions)."""
+    (the builder's two-concept rules: "Record-only revisions")."""
     if stamp is None or status is None:
         return False
     s, t = norm(stamp), norm(status)
@@ -104,14 +106,14 @@ def realised(text):
 
 
 def accepted(gid, cls, where, concept):
-    """The decider's stance on a gap, recorded in the concept (concept-gap-finder §5)."""
+    """The decider's stance on a gap, recorded in the concept (the gap finder's §5)."""
     if f"DX-STANCE-{gid}" in concept:
         return True
     return cls == "CG-JTBD" and any(f"DX-STANCE-JP-{j}" in concept for j in re.findall(r"J-([ES])\b", where))
 
 
 def gate(run, x, text, problems):
-    """Gate C's C-5 and C-6 for one concept offered (problem-diagnosis §4)."""
+    """Gate C's C-5 and C-6 for one concept offered."""
     proof_p, gaps_p = os.path.join(run, f"JTBD_PROOF_{x}.md"), os.path.join(run, f"CONCEPT_GAPS_{x}.md")
     if os.path.isfile(proof_p):
         receipt = next((t for t in tables(sections(open(proof_p, encoding="utf-8").read()).get("§0", ""))

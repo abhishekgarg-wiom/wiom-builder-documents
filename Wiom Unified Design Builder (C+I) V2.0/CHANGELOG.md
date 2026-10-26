@@ -1,9 +1,11 @@
 # CHANGELOG — Wiom Unified Design Builder (C+I) V2.0
 
-## 2026-10-26 — CSP builder: two concepts, JTBD proof, gap finder (Draft)
+## 2026-10-26 — both builders: two concepts, JTBD proof, gap finder (Draft)
 
 - `csp-design-builder/01-conceptual-design-agent/` now produces two concepts per run, proves each against the JTBDs (naming its systems-thinking paradigm) with the new `jtbd-proof` skill, scans each cold for gaps with the new `concept-gap-finder` skill, and lets the decider choose one at Gate C. The chosen concept is promoted to `SOLUTION_CONCEPT.md`, so the Implementation Design Agent and the router are unchanged. Details and what is left for the lock sitting: `csp-design-builder/CHANGELOG.md`, 2026-10-26.
-- Not changed: `00-router/`, `customer-design-builder/` (synced copy), `csp-design-builder/02-implementation-design-agent/`, `csp-design-builder/00-shared/`.
+- `customer-design-builder/`: the same architecture (Ashish Agrawal: "the architecture must be same"), made here first, ahead of Rukmum's repo, where the identical change is open as [PR #1](https://github.com/rukmumvatsalya/wiom-customer-design-builder/pull/1). It was meant for PR #86, which merged before it was pushed, so it lands in a follow-up PR. problem-diagnosis is vendored there, so the two-concept rules live in an overlay, `01-conceptual-design-agent/skills/customer-conceptual-design-agent/two-concepts.md`; new skills `customer-jtbd-proof` and `customer-concept-gap-finder`; the three checker scripts are byte-identical to the CSP builder's. Details: `customer-design-builder/CHANGELOG.md`, 2026-10-26. `sync-builders.sh` reports DRIFT for it until mirrored (`MANIFEST.md`, "One recorded exception").
+- Outside the conceptual folders, both builders carry the same lock proposals: Lane Map rows, PROPOSED `JP-`/`CG-` prefixes, the per-concept values call point, the I0 (b) note.
+- Not changed: `00-router/`.
 
 ## 2026-10-21 — the CSP builder reads the repo's `context/` live
 

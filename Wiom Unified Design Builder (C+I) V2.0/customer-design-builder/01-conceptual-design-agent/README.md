@@ -6,6 +6,8 @@
 
 **When it runs.** First, on every run — a problem, a metric that moved, a complaint, a CC-call pattern or a ready-made fix. Again whenever the Implementation Design Agent returns a run because the diagnosis or concept turned out wrong (the amendment entry, SKILL §4).
 
+**Two concepts, proven and scanned (2026-10-26, DRAFT).** C3 now writes **two genuinely different concepts**, A and B, instead of one — the same architecture as the CSP builder. Each gets a **JTBD proof** (`customer-jtbd-proof`: does it do each job, link by link, and through which systems-thinking paradigm — where the failure lives, where the concept enters, which loop it closes) and a **cold gap scan** (`customer-concept-gap-finder`: what it leaves uncovered, highlighted by severity). A comparison sets them side by side; the decider confirms one at Gate C, and only that one is promoted to `SOLUTION_CONCEPT.md` for implementation. Because problem-diagnosis is vendored here, the two-concept rules live in `skills/customer-conceptual-design-agent/two-concepts.md`.
+
 ## What this stage owns
 
 | Needs | Where it lives |
@@ -19,9 +21,9 @@
 | what the app already says | customer-copy-audit-agent (`LC-`) |
 | first principles, leverage points | `customer-system-design-lens` (its method: `org-context/01-solution-context/10-Wiom-Systems-Thinking.md`, only §7 binds) |
 
-**Produces:** `DIAGNOSIS.md`, `PERSONA_BRIEF.md`, `SOLUTION_CONCEPT.md` (incl. **§L**), `CONCEPT_VALUES_CHECK.md`, `CONCEPT_BOARD.html`, `STAGE0_CRITIQUE.md`, `STAGE0_EVIDENCE.md`, and notebook §7 hand-off.
+**Produces:** `DIAGNOSIS.md`, `PERSONA_BRIEF.md`, `SOLUTION_CONCEPT_A.md` and `_B.md` (incl. **§L**), per concept `JTBD_PROOF_<X>.md`, `CONCEPT_GAPS_<X>.md`, `CONCEPT_VALUES_CHECK_<X>.md`; `CONCEPT_COMPARISON.md`; `CONCEPT_BOARD.html`; `STAGE0_CRITIQUE.md`, `STAGE0_EVIDENCE.md`; after Gate C the promoted `SOLUTION_CONCEPT.md` + `CONCEPT_VALUES_CHECK.md`; and notebook §7 hand-off.
 
-**Checks:** §L's objective, belief and boundary columns · the critic in CONCEPT mode · the decider at Gate C.
+**Checks:** §L's objective, belief and boundary columns · the JTBD proof (does it do the job) and the gap scan (what it misses) · the critic in CONCEPT mode · the decider at Gate C.
 
 ## Stages and gates at a glance
 
@@ -32,11 +34,17 @@ flowchart LR
   C1 -. MUST refused .-> X(["DIAGNOSIS INCOMPLETE"])
   GD -- corrections --> C1
   GD --> C2["C2 Persona<br/>customer-persona-brief"]
-  C2 --> C3["C3 System design<br/>Phase B + §L + checks + values"]
-  C3 --> C4["C4 Concept board<br/>incl. 5b belief"]
-  C4 --> GC{{"Gate C<br/>CONCEPT CONFIRMED"}}
-  GC -- changes --> C3
-  GC --> C5(["C5 Hand-off"])
+  C2 --> C3["C3 System design<br/>Phase B + §L → Concepts A and B<br/>checks + values, per concept"]
+  C3 --> JP["customer-jtbd-proof, per concept<br/>systems paradigm + proof chain"]
+  JP --> GF["customer-concept-gap-finder, per concept, cold<br/>coverage map + ranked gaps"]
+  GF -- "gaps close in a new revision<br/>(two rounds at most)" --> C3
+  GF --> CMP["CONCEPT_COMPARISON.md"]
+  CMP --> CR["customer-diagnosis-critic-agent<br/>CONCEPT mode, on the pair"]
+  CR --> C4["C4 Concept board<br/>both concepts side by side, belief per concept"]
+  C4 --> GC{{"Gate C<br/>the decider confirms A or B"}}
+  GC -- "changes · a merge · neither" --> C3
+  GC --> PR["Promote the chosen concept<br/>→ SOLUTION_CONCEPT.md"]
+  PR --> C5(["C5 Hand-off"])
   C5 --> I0(["Implementation Design Agent, I0"])
 ```
 
@@ -47,11 +55,14 @@ Both gates are confirmed only by the decider named at D0.2 — **Rukmum by defau
 | File | What it is for |
 |---|---|
 | `skills/customer-conceptual-design-agent/SKILL.md` | the agent's procedure, C0–C5 — **load this to start** |
+| `skills/customer-conceptual-design-agent/two-concepts.md` | **New.** The two-concept overlay on the vendored problem-diagnosis: the pair, format rules, Gate C (C-1 to C-6), rule R12, Phase B per pair, withdrawal, promotion. Beside it: `comparison-format.md` (`CONCEPT_COMPARISON.md`) and `paircheck.py` |
 | `skills/problem-diagnosis/` | C1 interview and C3 concept: `SKILL.md`, `question-bank.md` (the only home of the questions), `diagnosis-format.md`, `concept-format.md`, `CHANGELOG.md`, `bankcheck.py`, `source/` template. **Vendored byte-identical** — never edited here (`_build/VENDORED.md`) |
 | `skills/customer-persona-brief/` | C2 — who the customer is, their moment, fears and limits; `references/customer-personas.md` is vendored canon |
 | `skills/customer-system-design-lens/SKILL.md` | C3 — concept §L: mechanism, leverage point, persona fit, objective effect, **belief effect**, the Customer OS boundary gate, reuse |
-| `skills/customer-concept-board/` | C4 — `SKILL.md` + `template.html`; renders `CONCEPT_BOARD.html`, including **5b: what the customer would come to believe** |
-| `agents/customer-diagnosis-critic-agent.md` | independent cold read before Gates D and C; in CONCEPT mode it also checks §L |
+| `skills/customer-jtbd-proof/` | **New.** C3 — per concept, the proof that it does each JTBD and the systems-thinking paradigm it works through: `SKILL.md`, `proof-format.md`, `proofcheck.py` |
+| `skills/customer-concept-gap-finder/` | **New.** C3 — per concept, a cold, adversarial gap scan with a coverage map and ranked, highlighted gaps: `SKILL.md`, `gaps-format.md`, `gapcheck.py` |
+| `skills/customer-concept-board/` | C4 — `SKILL.md` + `template.html`; renders `CONCEPT_BOARD.html` with both concepts side by side, each with its proof, gaps and **what the customer would come to believe** |
+| `agents/customer-diagnosis-critic-agent.md` | independent cold read before Gates D and C; in CONCEPT mode it also checks §L, the pair, the proofs and the gap reports (DC-C11–C14) |
 | `agents/customer-insight-agent.md` | evidence from VoC, tickets, chat reports and funnels at C1 and C3 |
 | `agents/customer-copy-audit-agent.md` | evidence from the **shipped** app's copy corpus at C1 and C3; also a standalone sweep |
 
@@ -65,7 +76,7 @@ Both gates are confirmed only by the decider named at D0.2 — **Rukmum by defau
 
 ## What it hands to the Implementation Design Agent
 
-At C5, notebook §7, quoted from the confirmed files: the chosen direction, concept elements, non-goals, boundary values, success measures, target app and scope rule, the I-stages to run or skip, persona check points, the **Surfaces touched** line (screens / chat states / money ask / model teaching / out-of-app) and the **Belief intent** line. Plus the frozen files and the open flags in notebook §6. A condition the concept declared true in Surfaces touched **cannot be recorded N/A at I0** — that is what stops a money or model-teaching checkpoint from being silently skipped.
+At C5, notebook §7, quoted from the promoted `SOLUTION_CONCEPT.md` (the chosen concept, unchanged but for its `Chosen:` line; the pair it came from is frozen beside it as record): the chosen direction, concept elements, non-goals, boundary values, success measures, target app and scope rule, the I-stages to run or skip, persona check points, the **Surfaces touched** line (screens / chat states / money ask / model teaching / out-of-app) and the **Belief intent** line. Plus the frozen files and the open flags in notebook §6. A condition the concept declared true in Surfaces touched **cannot be recorded N/A at I0** — that is what stops a money or model-teaching checkpoint from being silently skipped.
 
 Then it loads `02-implementation-design-agent/skills/customer-implementation-design-agent/SKILL.md` in the same session with the same run dir, unless the decider asked to pause.
 

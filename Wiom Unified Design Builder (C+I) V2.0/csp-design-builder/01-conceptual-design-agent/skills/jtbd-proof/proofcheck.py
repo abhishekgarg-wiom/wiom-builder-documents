@@ -6,6 +6,8 @@ Reads <run-dir>/JTBD_PROOF_<X>.md, SOLUTION_CONCEPT_<X>.md and DIAGNOSIS.md.
 Prints one line per problem (and per warning) and exits 1 if there is any problem;
 prints a summary and exits 0 otherwise. Warnings never fail the check.
 Format authority: proof-format.md beside this file. Stdlib only.
+Shared by both design builders, byte-identical: the CSP builder (problem-diagnosis/concept-format.md,
+"Two concepts") and the customer builder (customer-conceptual-design-agent/two-concepts.md).
 """
 import os
 import re
@@ -39,7 +41,7 @@ def matches(stamp, status, concept=""):
     """A stamp is current when it equals the concept's Status; when the concept is CONFIRMED or
     NOT CHOSEN at Gate C and the stamp names a revision of the same version (v<n>); or when every
     revision after the stamped one is logged in the concept's §G as record-only
-    (concept-format, "Two concepts": Record-only revisions)."""
+    (the builder's two-concept rules: "Record-only revisions")."""
     if stamp is None or status is None:
         return False
     s, t = norm(stamp), norm(status)

@@ -100,7 +100,7 @@ A human gate passes only on its line carrying the words of the person who holds 
 - **Blocks:** the stage or gate whose required input it holds, else `—` (implementation-design-agent R2; Gates D, C: problem-diagnosis §4).
 - **State:** OPEN (needs action) · RESOLVED (cite the file + section or §5 entry that closed it) · STANCE (a decider held a position, recorded verbatim) · CARRIED (open, blocks nothing now, travels on with a named owner — across the hand-off, into the package's Open Flags, or to a later version).
 
-**Prefix registry — 24 prefixes.** One prefix, one raising lane; meanings live in that lane's file. V.0 had 21 (the CSP 17 + `PF-` `RU-` `BS-` `LC-`); V1.0 adds `SD-`, `CB-`, `VR-`.
+**Prefix registry — 24 prefixes, plus 2 PROPOSED (`JP-`, `CG-`, 2026-10-26).** One prefix, one raising lane; meanings live in that lane's file. V.0 had 21 (the CSP 17 + `PF-` `RU-` `BS-` `LC-`); V1.0 adds `SD-`, `CB-`, `VR-`.
 
 | Prefix | Raised by | Home | Stage |
 |---|---|---|---|
@@ -108,6 +108,8 @@ A human gate passes only on its line carrying the words of the person who holds 
 | `P-` | customer-persona-brief | 01 | C2 |
 | `SD-` | customer-system-design-lens (new in V1.0; codes: its §4). Owner: the conceptual lanes (a C3 amendment), except `SD-BOUNDARY-UNMAPPED` → the Boundary Map owner (`00-shared/rulebook/README.md`) | 01 | C3 |
 | `CB-` | customer-concept-board (new in V1.0; codes and owner per code: its §7) | 01 | C4 |
+| `JP-` | customer-jtbd-proof — **PROPOSED, awaiting lock** (new 2026-10-26; codes and owner per code: its §8) | 01 | C3 |
+| `CG-` | customer-concept-gap-finder — **PROPOSED, awaiting lock** (new 2026-10-26; the gap IDs `CG-<X><n>` are the flags, plus `CG-STALE`; owner: the concept's lane (C3), Blocks = Gate C for an open CRITICAL gap: its §7) | 01 | C3 |
 | `VI-` | customer-insight-agent | 01 | C1, C3 |
 | `LC-` | customer-copy-audit-agent — findings on SHIPPED copy. Leaves as a pure-copy run, a glossary proposal via customer-language-agent, or an engineering bug; never as an edit the lane makes | 01 | C1, C3, standalone |
 | `CD-` | customer-code-truth-agent | 00 | C1, C3, I-stages |
@@ -126,7 +128,7 @@ A human gate passes only on its line carrying the words of the person who holds 
 | `L-` · `AT-` · `CM-` · `ME-` | customer-language · attention · comms · measurement agents | 02 | on demand |
 | `ST-` | customer-ds-steward-agent | 02 | on demand, out of run |
 
-Note: `DB-<n>` are wiom-motion §7 defect-backlog IDs cited in MOTION_SPEC rows — not flags; not ledgered. A new prefix is proposed in §10 and added here only by lock.
+Note: `DB-<n>` are wiom-motion §7 defect-backlog IDs cited in MOTION_SPEC rows — not flags; not ledgered. A new prefix is proposed in §10 and added here only by lock. A row marked **PROPOSED** is a draft for that lock and not yet in force: until it is locked, the operator still records the proposal in notebook §10 the first time the prefix is raised.
 
 ## 6. Staleness and crash-safety
 
@@ -170,7 +172,7 @@ pending Gate D   <!-- > "<S3>" — DIAGNOSIS.md v<n> §S3 · at Gate C: > "<§8>
 | C1 Diagnose | problem-diagnosis (A) + evidence lanes + critic | | | PENDING | |
 | Gate D | decider (D0.2) | | | PENDING | §5 |
 | C2 Persona | customer-persona-brief | | | PENDING | |
-| C3 System design | problem-diagnosis (B) + customer-system-design-lens + customer-wioms-way + critic | | | PENDING | |
+| C3 System design — two concepts | problem-diagnosis (B) via two-concepts.md + customer-system-design-lens + customer-wioms-way (per concept) + customer-jtbd-proof + customer-concept-gap-finder (cold) + critic | | | PENDING | |
 | C4 Concept board | customer-concept-board | | | PENDING | |
 | Gate C | decider (D0.2) | | | PENDING | §5 |
 | C5 Hand-off | customer-conceptual-design-agent | | | PENDING | §7 |
@@ -187,8 +189,8 @@ pending Gate D   <!-- > "<S3>" — DIAGNOSIS.md v<n> §S3 · at Gate C: > "<§8>
 pending C5
 <!-- frozen at HANDED OFF
 Status: HANDED OFF <YYYY-MM-DD HH:MM> — CONCEPT CONFIRMED v<n> by <name>
-Confirmed files (frozen): DIAGNOSIS.md v<n> · SOLUTION_CONCEPT.md v<n> · STAGE0_CRITIQUE.md · PERSONA_BRIEF.md · STAGE0_EVIDENCE.md (if any) · CONCEPT_VALUES_CHECK.md · CONCEPT_BOARD.html (concept v<n>)
-Chosen direction: <name> — > "<concept §1>"
+Confirmed files (frozen): DIAGNOSIS.md v<n> · SOLUTION_CONCEPT.md v<n> · STAGE0_CRITIQUE.md · PERSONA_BRIEF.md · STAGE0_EVIDENCE.md (if any) · CONCEPT_VALUES_CHECK.md · CONCEPT_BOARD.html (concept v<n>) · the pair it was chosen from (frozen record): SOLUTION_CONCEPT_A.md · SOLUTION_CONCEPT_B.md · CONCEPT_COMPARISON.md · JTBD_PROOF_<X>.md · CONCEPT_GAPS_<X>.md · CONCEPT_VALUES_CHECK_<X>.md
+Chosen direction: Concept <X> — <name> (direction <#>) — > "<concept §1>"
 Concept elements (concept §6; owner lane per concept-format §6): | CE | Element | Realised in | Owner lane |
 Non-goals (concept §7): > "<quote>"
 Boundary values: > "<concept §L row, chosen direction>" + guardrails in §3

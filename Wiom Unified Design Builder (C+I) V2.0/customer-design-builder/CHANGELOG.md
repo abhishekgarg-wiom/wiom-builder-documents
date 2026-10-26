@@ -4,6 +4,22 @@ Every edit from `Wiom Customer Design Builder V.0`, with its reason. **V.0 was n
 
 ---
 
+## 2026-10-26 — two concepts, a JTBD proof and a gap finder (Draft) — same architecture as the CSP builder
+
+Requested by Ashish Agrawal (2026-10-26): the CSP and customer builders must share one conceptual architecture. The CSP builder gained it the same day (`wiom-tech/wiom-builder-documents`, `Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/`, CHANGELOG 2026-10-26); this is the customer side.
+
+- **Two concepts.** C3 writes `SOLUTION_CONCEPT_A.md` and `_B.md`, each complete, and `CONCEPT_COMPARISON.md`. The pair must differ in mechanism, and in leverage point, actor or realisation. The decider confirms one at Gate C; it is **promoted** to `SOLUTION_CONCEPT.md` (and its values check to `CONCEPT_VALUES_CHECK.md`), so implementation reads the same files as before.
+- **Where the rules live.** problem-diagnosis is vendored byte-identical and never edited here, so the rules are an overlay: `01-…/skills/customer-conceptual-design-agent/two-concepts.md` (pair, format, Gate C C-1–C-6, rule R12, Phase B per pair, withdrawal, promotion, record-only revisions), with `comparison-format.md` and `paircheck.py` beside it. `_build/VENDORED.md` gains drift item 4.
+- **New skill `customer-jtbd-proof`** — the CSP builder's `jtbd-proof`, adapted: this builder's paths and persona (post-install U5 lines count as `ASSUMPTION`), and Response links read against §L's belief effect (`SD-BELIEF`). Systems paradigm key SP-0…SP-7 over `10-Wiom-Systems-Thinking.md` §2. `proofcheck.py` byte-identical.
+- **New skill `customer-concept-gap-finder`** — the CSP builder's `concept-gap-finder`, adapted: belief, Customer OS (`OS-CONFLICT`) and adoption-doctrine authorities. Same 13 classes and severities; `gapcheck.py` byte-identical.
+- **customer-conceptual-design-agent**: C3 steps 1–10 for the pair, launches (values per concept; the gap finder cold), C4 inputs, Gate C promotion, C5 freeze and hand-off, amendment steps 5–6, CR1 (R12), new CR11 (checks before eyes) and CR12 (only the promoted concept goes downstream).
+- **customer-diagnosis-critic-agent**: CONCEPT mode reads the pair and runs the three checkers; adds DC-C11 (§L — previously only passed at launch), DC-C12 (pair), DC-C13 (JTBD proof), DC-C14 (gap scan); per-concept and pair verdicts.
+- **customer-system-design-lens**: the §L table is shared by both concepts; the closing paragraph becomes "Why this concept holds"; directions are numbered 1, 2, 3.
+- **customer-concept-board v1.1**: the CSP builder's two-concept board plus this builder's belief section per concept (X.3b), OS-CONFLICT in boundaries, customer wording.
+- **Lane Map**: canon first (`_build/LANE_MAP_CANON.md`), then mirrored — two new rows and the updated problem-diagnosis row in all 21 carriers (33 piped rows each).
+- **Proposals for the lock, outside 01:** `JP-` and `CG-` rows marked PROPOSED in the mission-notebook registry and in customer-design-qa X5; a "V1.0 call points" section in customer-wioms-way (it had none) with the per-concept C3 verdict; the I0 (b) note that a reused pre-pair run is judged as before.
+- **Not changed:** every vendored file (`_build/check_vendored.sh` still compares clean in content).
+
 ## 2026-10-14 (later the same day) — V.0 merged in; one builder folder
 
 **Ruled by Rukmum:** *"if they are both for the customer app only, merge"* — they are, so V.0 is absorbed (`_build/DECISIONS.md` decision 21). The repo now holds **one** builder folder.

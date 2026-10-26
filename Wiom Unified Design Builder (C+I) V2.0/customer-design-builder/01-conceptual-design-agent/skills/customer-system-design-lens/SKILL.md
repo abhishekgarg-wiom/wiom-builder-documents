@@ -12,7 +12,8 @@ Applying this skill puts you in the **customer-system-design-lens lane** (Lane M
 ## 1. When, where, from what
 
 - **When:** C3 only, inside problem-diagnosis §7 steps 2–4. Apply the lens *while* directions are generated and compared, not after the recommendation is written. Re-apply it to any direction a decision or an amendment changes. After concept-check step 5, re-apply lenses (ii) and (vii) against the K3, K4 and K7 results, with a revision bump.
-- **Where:** `SOLUTION_CONCEPT.md` **§L**, placed between §11 and §12.
+- **Two concepts.** Phase B develops two concepts (`01-conceptual-design-agent/skills/customer-conceptual-design-agent/two-concepts.md`). The lens is applied once, to every §3 direction, before the pair is chosen; the §L table is then copied word for word into `SOLUTION_CONCEPT_A.md` and `SOLUTION_CONCEPT_B.md`, and only the closing paragraph differs. Lenses (i) and (ii) are where the pair is tested: Concept B must differ from Concept A in its chain, and in its leverage point, the actor whose behaviour changes, or where it is realised. customer-jtbd-proof quotes each concept's leverage-point cell to name its systems paradigm, and reads its Belief effect cell for the Response links, so keep the leverage cell in the `#<n> <name>` form of lens (ii).
+- **Where:** `SOLUTION_CONCEPT_<X>.md` **§L** (and so, after Gate C, `SOLUTION_CONCEPT.md` §L), placed between §11 and §12.
   > **Vendor gap, declared not hidden.** `01-conceptual-design-agent/skills/problem-diagnosis/concept-format.md` is vendored byte-identical from the CSP builder and lists §1–§12, §K, §F, §G — it does **not** yet list §L. V1.0 adds §L at that position by this skill's authority, and the addition is logged in the root `CHANGELOG.md` as a proposal for the format's owner. A missing §L is a V1.0 defect; a `concept-format.md` that does not mention §L is the known gap, not a reason to skip it.
 - §L counts toward the concept's ~15 KB budget; detail goes to `STAGE0_EVIDENCE.md` as E-blocks, cited by E-ID.
 - **Reads:**
@@ -87,15 +88,16 @@ Applying this skill puts you in the **customer-system-design-lens lane** (Lane M
 
 | # | Direction | Mechanism — must be true · chain | Leverage point | Persona fit | Objective effect | Belief effect | Boundary check | Reuse |
 |---|---|---|---|---|---|---|---|---|
-| A | <as in §3> | Must be true: <fact>. Chain: RC-A.2 → <change> → <behaviour> → <outcome> | #6 information flows (#9) | answers §5.1, §7.2 · worsens — | objective: serves · S3 metric: serves · first recharge: neutral · D6.5 unchanged | believes: "<one sentence>" · lives in: pinned · holds on lapse: yes · teaches model: yes (O-MODEL-TEACHING) | Continuity OS v2.0 (LOCKED) INV-… fit · adoption doctrine 3 fit · WF-27 fit · barrier removed: Risk | `<workflow-slug>` ↻ (server-owned) · `recharge-to-isp-renewal/steps/02` · E-3 |
+| 1 | <as in §3> | Must be true: <fact>. Chain: RC-A.2 → <change> → <behaviour> → <outcome> | #6 information flows (#9) | answers §5.1, §7.2 · worsens — | objective: serves · S3 metric: serves · first recharge: neutral · D6.5 unchanged | believes: "<one sentence>" · lives in: pinned · holds on lapse: yes · teaches model: yes (O-MODEL-TEACHING) | Continuity OS v2.0 (LOCKED) INV-… fit · adoption doctrine 3 fit · WF-27 fit · barrier removed: Risk | `<workflow-slug>` ↻ (server-owned) · `recharge-to-isp-renewal/steps/02` · E-3 |
 
 **Why the recommendation holds.** <3–6 sentences>
 ```
 
-- One row per §3 direction, same letters or numbers as §3. A combination gets its own row only when §3 has one.
+- One row per §3 direction, same numbers as §3 (`1`, `2`, `3` …; the letters A and B name the two concepts, never a direction). A combination gets its own row only when §3 has one.
 - Cells stay short (≤ 3 lines) and use IDs; **nothing in a cell names a screen, chat state, component or string**.
 - The Boundary check cell carries every lens (vi) result the direction touched, Customer OS first.
 - **Why the recommendation holds** — why the recommended direction is the right mechanism across the seven lenses: which hard constraint it respects, which root cause it removes, which persona fears it answers, what it does to the objective and to first recharge, what the customer ends up believing and where that belief lives, what trade-off it accepts against a deeper-leverage alternative, and what would make a deferred direction win (tie to §11). **It must stand without the leverage rank.**
+- **In a two-concept run** the paragraph is headed **Why this concept holds** and argues, in each file, for the direction that concept develops, on the same terms; it names the sibling concept as the alternative it trades against. The choice between the two is argued once, in `CONCEPT_COMPARISON.md` §P4.
 - Every write to §L bumps the concept revision (problem-diagnosis §7, "Keep the concept lean").
 
 ## 4. Flags — `SD-`
@@ -122,4 +124,4 @@ A LOCKED design-doctrine conflict is `DX-DOCTRINE`, not `SD-`. An assumption the
 - **SL5. Sources or assumptions.** Persona fit cites `PERSONA_BRIEF.md` lines; capabilities cite inventory slugs, `04-workflow-context` paths or code-truth evidence; everything else is `[ASSUMPTION]` (problem-diagnosis R4). **Never invent a number, a state name, a channel or a Customer OS rule ID.**
 - **SL6. Method, not doctrine.** First principles and the places to intervene are ways of looking. `10-Wiom-Systems-Thinking.md` is the authority on applying them, and its §1 says only §7 binds; this lens adds nothing to it.
 - **SL7. Status as written.** Every status in a §L cell is quoted from the source's own header, never from a filename and never from the Boundary Map's convenience. Closure v3.0 and Recovery v3.0 are DRAFT headers on `locked` filenames — read the header.
-- **SL8. One output.** §L rows, the paragraph and `SD-` flags, inside `SOLUTION_CONCEPT.md`. Never edit another lane's file while holding this pen, and never edit a vendored file (including `concept-format.md`) to make §L fit.
+- **SL8. One output.** §L rows, the paragraph and `SD-` flags, inside each `SOLUTION_CONCEPT_<X>.md` (the rows identical in both). Never edit another lane's file while holding this pen, and never edit a vendored file (including `concept-format.md`) to make §L fit.
