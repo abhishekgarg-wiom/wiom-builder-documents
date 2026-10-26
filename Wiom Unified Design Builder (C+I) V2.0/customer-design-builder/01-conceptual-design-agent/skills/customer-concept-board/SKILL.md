@@ -1,19 +1,19 @@
 ---
 name: customer-concept-board
-description: C4 of the Customer Conceptual Design Agent — renders the two solution concepts as one self-contained page of words, flows and diagrams (CONCEPT_BOARD.html in the run directory) for the decider to compare and choose from before Gate C — side by side, each with its JTBD proof, highlighted gaps and what the customer would come to believe. Applied in-flow by the session running customer-conceptual-design-agent; launches no subagents. A view, never a source. Use at C4, before any presentation or Gate C turn when a concept version changed, or when asked to "show the concepts", "concept board", "compare the two concepts".
+description: C4 of the Customer Conceptual Design Agent — renders the two solution concepts as one self-contained page of words, flows and diagrams (CONCEPT_BOARD.html in the run directory) for the decider to compare and choose from before Gate C — side by side, each with its JTBD proof, leading metrics, highlighted gaps and what the customer would come to believe. Applied in-flow by the session running customer-conceptual-design-agent; launches no subagents. A view, never a source. Use at C4, before any presentation or Gate C turn when a concept version changed, or when asked to "show the concepts", "concept board", "compare the two concepts".
 ---
 
 # Customer Concept Board — C4, show the two concepts
 
 Status: **v1.1 DRAFT (two concepts) — awaiting Ashish Agrawal's lock** (v1.0 written 2026-10-14; v1.1 2026-10-26). Flags: `CB-`. Paths are relative to the *Wiom Customer Design Builder V1.0 (C+I)* folder root.
 
-This skill puts you in the customer-concept-board lane (Lane Map in `01-conceptual-design-agent/skills/customer-conceptual-design-agent/SKILL.md`): render the concept files as one page the decider can read on a laptop or a phone. Phase B now produces two concepts (`customer-conceptual-design-agent/two-concepts.md`), so the page shows both — the comparison first, then each concept in full, with its JTBD proof and its gaps highlighted. The board is a **view**. The files stay the source, and the decider confirms a concept file at Gate C (`two-concepts.md` §4), never the board.
+This skill puts you in the customer-concept-board lane (Lane Map in `01-conceptual-design-agent/skills/customer-conceptual-design-agent/SKILL.md`): render the concept files as one page the decider can read on a laptop or a phone. Phase B now produces two concepts (`customer-conceptual-design-agent/two-concepts.md`), so the page shows both — the comparison first, then each concept in full, with its JTBD proof, its leading metrics and its gaps highlighted. The board is a **view**. The files stay the source, and the decider confirms a concept file at Gate C (`two-concepts.md` §4), never the board.
 
 Derived from the CSP builder's concept-board lane (v1.1), with **section X.3b** added to each concept — what the customer would come to believe, where that belief lives, and the model-teaching and money-ask dependencies the concept declared. That section exists because the customer app's work is belief: the decider should see each concept's belief claim before Gate C, not discover it at I7.
 
 ## 1. When it runs
 
-- **C4**, once C3 has written both concepts (with §L), their values checks, proofs and gap reports, and `CONCEPT_COMPARISON.md` — and `paircheck.py`, `proofcheck.py` and `gapcheck.py` pass (customer-conceptual-design-agent CR11).
+- **C4**, once C3 has written both concepts (with §L), their values checks, proofs, leading metrics and gap reports, and `CONCEPT_COMPARISON.md` — and `paircheck.py`, `proofcheck.py`, `metriccheck.py` and `gapcheck.py` pass (customer-conceptual-design-agent CR11).
 - **Before every later presentation or Gate C turn** in which either concept's `v<n>.r<k>` or the comparison's differs from the board's stamps. A board whose stamps do not match is stale (`CB-STALE`) and is never shown as current.
 - **Once at CONCEPT CONFIRMED**, to stamp and freeze it (§6).
 
@@ -28,6 +28,7 @@ Read each input in full every time. All live in `design-runs/<problem-slug>/`. `
 | `CONCEPT_COMPARISON.md` | Header, §P1–§P5 | `…/customer-conceptual-design-agent/comparison-format.md` |
 | `SOLUTION_CONCEPT_<X>.md` | Header + carried risks, §1–§12, §L, §K, §F | `…/problem-diagnosis/concept-format.md` read through `…/customer-conceptual-design-agent/two-concepts.md`; §L: `…/customer-system-design-lens/SKILL.md` |
 | `JTBD_PROOF_<X>.md` | Header, §0–§6 | `…/customer-jtbd-proof/proof-format.md` |
+| `LEADING_METRICS_<X>.md` | Header, §0, §3, §4, §5 | `…/customer-leading-metric-proof/metrics-format.md` |
 | `CONCEPT_GAPS_<X>.md` | Header, §0–§2 | `…/customer-concept-gap-finder/gaps-format.md` |
 | `CONCEPT_VALUES_CHECK_<X>.md` | pillar table, overall verdict, `W-` flags | `00-shared/agents/customer-wioms-way.md` (V1.0 call points) |
 
@@ -54,6 +55,7 @@ Keep this order. Every content block carries `data-src="<file> <§>"`; a derived
 | X.3 | Flows | every mermaid block in concept §5, verbatim, captioned with its heading |
 | **X.3b** | **What the customer would come to believe** | the §L **Belief effect** cell of the direction this concept develops, split on its own ` · ` separators into Believes / Where that belief lives / Holds on the bad path / Teaches the model (customer-system-design-lens §3, four parts); then, each only if this concept's §F carries it: `O-MODEL-TEACHING`, `O-MONEY-ASK`, `O-EARLY-WORDING`, quoted. **Quote the cell; never word a message** |
 | X.4 | JTBD proof | proof §0 (receipt table and lines), §2 (both tables and the enters / move / match lines), the §1.2 and §4 charts verbatim, §3 (each JTBD's quote, Done when, chain table, verdict line), §5 |
+| X.4b | Leading metrics | metrics §0 (receipt table and lines), §3 (each metric's definition table, movement table and verdict line), §4 stress tests |
 | X.5 | Gaps | gaps header `Scanned:` line, §0 (verdict and highlights), §1 coverage map, §2 gap table |
 | X.6 | Why this concept holds | concept §L closing paragraph; §11 |
 | X.7 | Traceability | concept §6, both tables |
@@ -61,7 +63,7 @@ Keep this order. Every content block carries `data-src="<file> <§>"`; a derived
 | X.9 | How we'll know it worked | concept §8, in the file's own structure |
 | X.10 | Risks | concept §9 |
 | X.11 | Values check | that concept's values-check table, overall verdict, `W-` flags |
-| X.12 | Decisions still open | derive: §10 questions with no recorded answer and §K rows not RESOLVED, then answered ones with their one-line answer; open flags from §F, §L (`SD-`), values (`W-`), proof §6 (`JP-`) |
+| X.12 | Decisions still open | derive: §10 questions with no recorded answer and §K rows not RESOLVED, then answered ones with their one-line answer; open flags from §F, §L (`SD-`), values (`W-`), proof §6 (`JP-`), leading metrics §5 (`LM-`) |
 | X.13 | What implementation would design (preview) | concept §12; derive: §6 elements grouped by "Realised in" |
 | 5 | Sources | each input with its version or stamp, or its last-modified time (`date -r <file> "+%F %H:%M"`) when it carries none |
 
@@ -89,7 +91,7 @@ Sections X.1–X.13 are the template's per-concept article, filled for A, then f
 ## 6. Showing it, and the freeze
 
 - **Show it** by opening the file (`open <path>` on macOS) or rendering it where the environment can (browser pane, visual widget); otherwise give the path. Where pages can be published, **publish only when the owner asks** — the board may carry customer quotes.
-- The board adds to the turns of `two-concepts.md` §4 and §5 (problem-diagnosis §4 and §7, read for a pair); it never replaces them. The comparison, each concept's §1 paragraph, its current charts, proof receipt, gap highlights and belief claim are still shown in chat, and the gate question is asked there.
+- The board adds to the turns of `two-concepts.md` §4 and §5 (problem-diagnosis §4 and §7, read for a pair); it never replaces them. The comparison, each concept's §1 paragraph, its current charts, proof receipt, leading-metric receipt, gap highlights and belief claim are still shown in chat, and the gate question is asked there.
 - **At CONCEPT CONFIRMED**, after the promotion, regenerate from the confirmed pair: the chosen concept stamped CONFIRMED, the other NOT CHOSEN, the comparison DECIDED. Only those stamps may differ from the board shown in the gate turn; anything else means that board was stale (`CB-STALE`) and must be re-shown before C5. The board is then frozen and listed in the C5 hand-off.
 - **On a later concept amendment** (return path), copy the frozen board to `CONCEPT_BOARD.v<n>.html` first; the new draft gets a fresh `CONCEPT_BOARD.html`.
 - Record the output and every `CB-` flag in `MISSION_NOTEBOOK.md` per `00-shared/skills/mission-notebook/SKILL.md` (§9 work completed, §6 flag ledger).

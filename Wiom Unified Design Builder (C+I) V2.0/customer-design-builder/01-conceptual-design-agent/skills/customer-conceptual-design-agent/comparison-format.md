@@ -1,6 +1,6 @@
 # CONCEPT_COMPARISON.md — output format
 
-Phase B now develops **two** concepts, A and B, each a complete `SOLUTION_CONCEPT_<X>.md` ([`two-concepts.md`](two-concepts.md)). The format is the CSP builder's, plus a Belief effect row in §P2. This file sets them side by side for the decider. Keep it under ~8 KB. Everything in §P1–§P3 is quoted or derived from the two concepts, their proofs, gap reports and values checks; §P4, the recommendation, is the only place the operator argues. `paircheck.py` checks it with the concepts.
+Phase B now develops **two** concepts, A and B, each a complete `SOLUTION_CONCEPT_<X>.md` ([`two-concepts.md`](two-concepts.md)). The format is the CSP builder's, plus a Belief effect row in §P2. This file sets them side by side for the decider. Keep it under ~8 KB. Everything in §P1–§P3 is quoted or derived from the two concepts, their proofs, leading metrics, gap reports and values checks; §P4, the recommendation, is the only place the operator argues. `paircheck.py` checks it with the concepts.
 
 ## Contents
 
@@ -59,6 +59,7 @@ Derived, cell by cell. Each cell quotes or counts its named source; nothing is s
 | Systems paradigm · enters at · loop move (proof §0) | … | … |
 | JTBD proof — J-F · J-E · J-S (proof §0) | … | … |
 | Weakest link (proof §0) | … | … |
+| Leading metrics — primary · verdict · first read (leading metrics §0) | … | … |
 | Gaps — verdict · open CRITICAL / MAJOR / MINOR (gaps §0) | … | … |
 | Values — overall verdict (values check) | … | … |
 | Effort · reversibility (§3 row) | … | … |

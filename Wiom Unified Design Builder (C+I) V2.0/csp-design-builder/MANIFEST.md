@@ -63,7 +63,7 @@ Every file in this folder, where it came from, and why it sits in its section. *
 | `01-conceptual-design-agent/agents/diagnosis-critic-agent.md` | adapted | `agents/diagnosis-critic-agent.md` | Conceptual only: independent critic of the stage-0 files; evidence lane for the diagnosis. |
 | `01-conceptual-design-agent/agents/insight-agent.md` | adapted | `agents/insight-agent.md` | Conceptual only: independent critic of the stage-0 files; evidence lane for the diagnosis. |
 | `01-conceptual-design-agent/agents/decision-architecture-agent.md` | new | — | Document 2 only: EVIDENCE and CRITIC lane for design-decision-architecture; added 2026-10-14. |
-| `01-conceptual-design-agent/skills/concept-board/SKILL.md` | new | — | C4: renders the two concepts as words, flows and diagrams for alignment — side by side, with each concept's JTBD proof and highlighted gaps (v1.1, 2026-10-26). |
+| `01-conceptual-design-agent/skills/concept-board/SKILL.md` | new | — | C4: renders the two concepts as words, flows and diagrams for alignment — side by side, with each concept's JTBD proof, leading metrics and highlighted gaps (v1.1, 2026-10-26). |
 | `01-conceptual-design-agent/skills/concept-board/template.html` | new | — | C4: the two-concept board template (v1.1, 2026-10-26). |
 | `01-conceptual-design-agent/skills/conceptual-design-agent/SKILL.md` | new | — | The Conceptual Design Agent's procedure (C0–C5). |
 | `01-conceptual-design-agent/skills/persona-brief/SKILL.md` | adapted | `skills/persona-brief/SKILL.md` | C2 — moved before the concept so the persona shapes the mechanism. |
@@ -80,6 +80,9 @@ Every file in this folder, where it came from, and why it sits in its section. *
 | `01-conceptual-design-agent/skills/jtbd-proof/SKILL.md` | new | — | C3, per concept: proves it does each JTBD and names its systems paradigm; added 2026-10-26. |
 | `01-conceptual-design-agent/skills/jtbd-proof/proof-format.md` | new | — | C3: format of `JTBD_PROOF_<X>.md`; added 2026-10-26. |
 | `01-conceptual-design-agent/skills/jtbd-proof/proofcheck.py` | new | — | C3: mechanical check of a proof; added 2026-10-26. |
+| `01-conceptual-design-agent/skills/leading-metric-proof/SKILL.md` | new | — | C3, per concept: leading metrics and the proof they move first; added 2026-10-26 (second change). |
+| `01-conceptual-design-agent/skills/leading-metric-proof/metrics-format.md` | new | — | C3: format of `LEADING_METRICS_<X>.md`; added 2026-10-26. |
+| `01-conceptual-design-agent/skills/leading-metric-proof/metriccheck.py` | new | — | C3: mechanical check of a leading-metrics file; byte-identical in the customer builder; added 2026-10-26. |
 | `01-conceptual-design-agent/skills/concept-gap-finder/SKILL.md` | new | — | C3, per concept: cold, adversarial gap scan with coverage map and ranked gaps; added 2026-10-26. |
 | `01-conceptual-design-agent/skills/concept-gap-finder/gaps-format.md` | new | — | C3: format of `CONCEPT_GAPS_<X>.md`; added 2026-10-26. |
 | `01-conceptual-design-agent/skills/concept-gap-finder/gapcheck.py` | new | — | C3: mechanical check of a gap report; added 2026-10-26. |

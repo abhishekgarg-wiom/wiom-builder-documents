@@ -14,8 +14,8 @@ Status: **v1.0 DRAFT — awaiting Ashish Agrawal's lock** (written 2026-09-28). 
 |---|---|
 | **Needs** — the accepted problem and objective, personas, OS principles, first principles, Meadows leverage points, existing capabilities | confirmed `DIAGNOSIS.md`; `PERSONA_BRIEF.md`; the rulebook via `00-shared/rulebook/README.md`, with the org-context layer loaded by `../../context/context-index.md`; system-design-lens (its leverage method is `../../context/01-solution-context/10-Wiom-Systems-Thinking.md`); workflow inventory and code-truth-agent |
 | **How to work** — choose the system mechanism; compare concepts through persona needs before screens or final wording | C2 persona before C3; §L compares every direction; two concepts developed in full and compared in `CONCEPT_COMPARISON.md` |
-| **Produces** — the chosen concept, its rationale, trade-offs and required behaviour | `SOLUTION_CONCEPT_A.md` and `_B.md` (incl. §L), per concept `JTBD_PROOF_<X>.md`, `CONCEPT_GAPS_<X>.md`, `CONCEPT_VALUES_CHECK_<X>.md`; `CONCEPT_COMPARISON.md`; `CONCEPT_BOARD.html`; after Gate C the promoted `SOLUTION_CONCEPT.md` + `CONCEPT_VALUES_CHECK.md`; notebook §7 hand-off |
-| **Checks** — "Does the outcome serve the objective? Does the concept respect all relevant boundaries?" | §L objective and boundary columns; the JTBD proof (does it do the job) and the gap scan (what it misses); critic in CONCEPT mode; the decider at Gate C |
+| **Produces** — the chosen concept, its rationale, trade-offs and required behaviour | `SOLUTION_CONCEPT_A.md` and `_B.md` (incl. §L), per concept `JTBD_PROOF_<X>.md`, `LEADING_METRICS_<X>.md`, `CONCEPT_GAPS_<X>.md`, `CONCEPT_VALUES_CHECK_<X>.md`; `CONCEPT_COMPARISON.md`; `CONCEPT_BOARD.html`; after Gate C the promoted `SOLUTION_CONCEPT.md` + `CONCEPT_VALUES_CHECK.md`; notebook §7 hand-off |
+| **Checks** — "Does the outcome serve the objective? Does the concept respect all relevant boundaries?" | §L objective and boundary columns; the JTBD proof (does it do the job), the leading metrics (what moves first, and proof it will) and the gap scan (what it misses); critic in CONCEPT mode; the decider at Gate C |
 
 ## Stages and gates at a glance
 
@@ -28,7 +28,8 @@ flowchart LR
   GD --> C2["C2 Persona<br/>persona-brief"]
   C2 --> C3["C3 System design<br/>Phase B + §L → Concepts A and B<br/>checks + values, per concept"]
   C3 --> JP["jtbd-proof, per concept<br/>systems paradigm + proof chain"]
-  JP --> GF["concept-gap-finder, per concept, cold<br/>coverage map + ranked gaps"]
+  JP --> LM["leading-metric-proof, per concept<br/>what moves first, and why"]
+  LM --> GF["concept-gap-finder, per concept, cold<br/>coverage map + ranked gaps"]
   GF -- "gaps close in a new revision<br/>(two rounds at most)" --> C3
   GF --> CMP["CONCEPT_COMPARISON.md"]
   CMP --> CR["diagnosis-critic-agent<br/>CONCEPT mode, on the pair"]
@@ -51,6 +52,7 @@ Both gates are confirmed only by the decider named at D0.2, in their own words; 
 | `01-conceptual-design-agent/skills/persona-brief/SKILL.md` | C2 — who the user is, their moment, fears and limits |
 | `01-conceptual-design-agent/skills/system-design-lens/SKILL.md` | C3 — concept §L: mechanism, leverage point, persona fit, objective effect, boundary check, reuse |
 | `01-conceptual-design-agent/skills/jtbd-proof/` | **New.** C3 — per concept, the proof that it does each JTBD and the systems-thinking paradigm it works through: `SKILL.md`, `proof-format.md`, `proofcheck.py` |
+| `01-conceptual-design-agent/skills/leading-metric-proof/` | **New (2026-10-26, second change).** C3 — per concept, one primary leading metric (at most two secondary) and the proof it moves the good way before the impact metric: `SKILL.md`, `metrics-format.md`, `metriccheck.py` |
 | `01-conceptual-design-agent/skills/concept-gap-finder/` | **New.** C3 — per concept, a cold, adversarial gap scan with a coverage map and ranked, highlighted gaps: `SKILL.md`, `gaps-format.md`, `gapcheck.py` |
 | `01-conceptual-design-agent/skills/concept-board/` | C4 — `SKILL.md` + `template.html`; renders `CONCEPT_BOARD.html` from the concept files, both concepts side by side |
 | `01-conceptual-design-agent/agents/diagnosis-critic-agent.md` | independent cold read before Gates D and C |

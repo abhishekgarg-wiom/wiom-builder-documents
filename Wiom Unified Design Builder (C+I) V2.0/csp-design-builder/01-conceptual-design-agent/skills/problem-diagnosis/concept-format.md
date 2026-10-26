@@ -185,11 +185,11 @@ Phase B develops two concepts so that the decider chooses between two real ways 
 
 **Element IDs.** Each file numbers its own `CE-<n>` from 1. Anywhere both concepts are in view (the comparison, the board, a critique), qualify them: `A:CE-3`, `B:CE-1`.
 
-**Companions, per concept.** `JTBD_PROOF_<X>.md` (jtbd-proof), `CONCEPT_GAPS_<X>.md` (concept-gap-finder) and `CONCEPT_VALUES_CHECK_<X>.md` (wioms-way). The pair as a whole has `CONCEPT_COMPARISON.md` (comparison-format). A companion stamped with an older revision than its concept is stale — unless every revision in between is **record-only**.
+**Companions, per concept.** `JTBD_PROOF_<X>.md` (jtbd-proof), `LEADING_METRICS_<X>.md` (leading-metric-proof), `CONCEPT_GAPS_<X>.md` (concept-gap-finder) and `CONCEPT_VALUES_CHECK_<X>.md` (wioms-way). The pair as a whole has `CONCEPT_COMPARISON.md` (comparison-format). A companion stamped with an older revision than its concept is stale — unless every revision in between is **record-only**.
 
-**Record-only revisions.** A write that only (a) records a decider's answer, stance or accepted gap in §K, §10, §9, §F or §G, or (b) carries the proof's §6 assumptions and sensors into §9 and §8 word for word, changes nothing the proof, the gap scan or the comparison read. It bumps the revision as every write does, and is logged in that concept's §G as `- <YYYY-MM-DD HH:MM> · v<n>.r<k> — record-only: <what was recorded>`. Companions stay current across record-only revisions; the checkers read those §G lines. Any other write is a content revision and makes every companion stale.
+**Record-only revisions.** A write that only (a) records a decider's answer, stance or accepted gap in §K, §10, §9, §F or §G, or (b) carries the proof's §6 assumptions and sensors, or the leading metrics' §5 hand-off, into §8, §9 and §12 word for word, changes nothing the proof, the leading metrics, the gap scan or the comparison read. It bumps the revision as every write does, and is logged in that concept's §G as `- <YYYY-MM-DD HH:MM> · v<n>.r<k> — record-only: <what was recorded>`. Companions stay current across record-only revisions; the checkers read those §G lines. Any other write is a content revision and makes every companion stale.
 
-**Archived copies.** Versioned files — the concepts, the comparison, the board — are archived as `<NAME>.v<n>.md` (`.html`) before a new version overwrites them; reports re-run per revision — the proofs and gap reports — as `<NAME>.<YYYYMMDD-HHMM>.md`. Never overwrite and never delete.
+**Archived copies.** Versioned files — the concepts, the comparison, the board — are archived as `<NAME>.v<n>.md` (`.html`) before a new version overwrites them; reports re-run per revision — the proofs, leading metrics and gap reports — as `<NAME>.<YYYYMMDD-HHMM>.md`. Never overwrite and never delete.
 
 **Mechanical check.** `python3 01-conceptual-design-agent/skills/problem-diagnosis/paircheck.py design-runs/<problem-slug>` verifies the shared sections are identical, §3's verdicts name both concepts, the pair is not a UI-only variant, the comparison and every companion are current. Run it before every presentation and before the critic.
 
@@ -199,6 +199,6 @@ Phase B develops two concepts so that the decider chooses between two real ways 
 3. `CONCEPT_COMPARISON.md`'s `Status:` becomes `DECIDED v<n> — Concept <X> confirmed by <name>, <YYYY-MM-DD HH:MM>`, and its `Compares:` line carries both new Status values;
 4. `paircheck.py <run-dir> --promoted` must pass.
 
-Before the gate question, `paircheck.py <run-dir> --gate` checks Gate C's C-5 and C-6 for every concept offered: the functional JTBD is not NOT PROVEN, an emotional or social NOT PROVEN has its `DX-STANCE-JP-<E|S>`, no CRITICAL gap is open, and every open MAJOR gap has its `DX-STANCE-CG-<id>` in the concept.
+Before the gate question, `paircheck.py <run-dir> --gate` checks Gate C's C-5 to C-7 for every concept offered: the functional JTBD is not NOT PROVEN, an emotional or social NOT PROVEN has its `DX-STANCE-JP-<E|S>`, no CRITICAL gap is open, every open MAJOR gap has its `DX-STANCE-CG-<id>` in the concept, the leading-metrics file is current, and the primary leading metric is not CANNOT SHOW without a `DX-STANCE-LM-F`.
 
 From then on, `SOLUTION_CONCEPT.md` is the concept every downstream lane reads, exactly as for a single-concept run. The not-chosen concept and all companions are frozen with it (problem-diagnosis R11).

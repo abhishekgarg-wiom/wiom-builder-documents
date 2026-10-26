@@ -20,14 +20,15 @@ How it differs from the critic: customer-diagnosis-critic-agent checks that the 
 
 ## 2. When, where, from what
 
-- **When:** C3, once per concept, after its `JTBD_PROOF_<X>.md` passes `proofcheck.py`. Re-run whenever the concept's Status or the proof's stamp changes. A gap report whose stamps differ from the current files is stale (`CG-STALE`) and never shown as current.
+- **When:** C3, once per concept, after its `JTBD_PROOF_<X>.md` passes `proofcheck.py` and its `LEADING_METRICS_<X>.md` passes `metriccheck.py`. Re-run whenever the concept's Status or the proof's stamp changes. A gap report whose stamps differ from the current files is stale (`CG-STALE`) and never shown as current.
 - **Output:** `design-runs/<problem-slug>/CONCEPT_GAPS_<X>.md`, format [`gaps-format.md`](gaps-format.md). Before rewriting, move the old report to `CONCEPT_GAPS_<X>.<YYYYMMDD-HHMM>.md`; carry every earlier gap into §4 with what became of it. A gap that is still there keeps its ID.
 - **Reads, in full:**
   - the previous `CONCEPT_GAPS_<X>.md`, if one exists — read it before moving it aside, for the §4 history and to keep the IDs of gaps still there;
   - confirmed `DIAGNOSIS.md` — §S1–§S4, the root-cause ladders (final `RC-` IDs), D2 segments and actors, D6.4 fixed constraints, D6.5 guardrails, §U;
   - `PERSONA_BRIEF.md` — every line of §2, §4, §5 and §7;
-  - `SOLUTION_CONCEPT_<X>.md` — all of it, including the stances §9 and §G record (`DX-STANCE-CG-…`, `DX-STANCE-JP-…`);
+  - `SOLUTION_CONCEPT_<X>.md` — all of it, including the stances §9 and §G record (`DX-STANCE-CG-…`, `DX-STANCE-JP-…`, `DX-STANCE-LM-F`);
   - `JTBD_PROOF_<X>.md` — all of it, including proofcheck warnings;
+  - `LEADING_METRICS_<X>.md` — the leading metrics, their verdicts, counter-metrics and hand-off;
   - `CONCEPT_VALUES_CHECK_<X>.md` — `W-` flags;
   - `STAGE0_EVIDENCE.md` — the E-blocks either file cites;
   - `00-shared/rulebook/org-context/01-solution-context/10-Wiom-Systems-Thinking.md` — §2, §4 ("Fails when"), §6, §7, "The one that governs the rest";
@@ -63,7 +64,7 @@ Every gap belongs to exactly one class. A finding that fits none is not reported
 | `CG-PERSONA` | a §5 fear or §7 constraint is unanswered, or a link needs what the persona cannot do | PERSONA_BRIEF line · customer-system-design-lens (iii), (v) belief effect · proof S-1 |
 | `CG-EVIDENCE` | a link rests on `ASSUMPTION`/`BELIEF` with no validation route in concept §9; a capability or channel is assumed live without a check; a promise not true every time is still stated; a link rests on a belief that holds only on the happy path | problem-diagnosis R4 · bank K2, K4 *Push back when* · customer-system-design-lens `SD-CAPABILITY`, `SD-BELIEF` |
 | `CG-OWNER` | a change no one in the room can approve has no named owner, or a doctrine that needs amending is not flagged `DX-DOCTRINE`, or a Customer OS rule that needs changing is not flagged `OS-CONFLICT` | bank K3 *Push back when* · problem-diagnosis R10 · customer-conceptual-design-agent §4 |
-| `CG-MEASURE` | a failing condition has no sensor anyone can read, the falsifier cannot be observed, or the metric is not instrumented and not routed to customer-measurement-agent | concept-format §8 · proof-format §3 |
+| `CG-MEASURE` | a failing condition has no sensor anyone can read, the falsifier cannot be observed, or the metric is not instrumented and not routed to customer-measurement-agent; a key proof link has no leading metric, or the primary leading metric is CANNOT SHOW without the decider's stance | concept-format §8 · proof-format §3 · customer-leading-metric-proof §1, §4 |
 | `CG-SIDE-EFFECT` | the effort is moved to someone else rather than removed, the concept only works while someone pushes, a local gain works against the governing objective, a guardrail is likely worse, or someone else it reaches is not considered | `10-Wiom-Systems-Thinking.md` §6, "The one that governs the rest" · customer-system-design-lens (iv) · bank K5 · adoption doctrine (no-pressure list) · proof S-4, S-5, S-6 |
 | `CG-REVERSE` | a change that could hurt trust or money has no switch-off short of a new release | bank K7 *Push back when* |
 | `CG-CONSISTENCY` | two parts of the concept or the proof disagree: an element in a chart but not in §6, a `CE-` in §6 nowhere in §4, a leverage point in the proof that is not §L's, a stated fact contradicted elsewhere, a proofcheck warning left standing | concept-format §6 · proof-format |
