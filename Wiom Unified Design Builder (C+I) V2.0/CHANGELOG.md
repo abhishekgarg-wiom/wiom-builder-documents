@@ -1,5 +1,10 @@
 # CHANGELOG — Wiom Unified Design Builder (C+I) V2.0
 
+## 2026-10-26 — CSP builder: two concepts, JTBD proof, gap finder (Draft)
+
+- `csp-design-builder/01-conceptual-design-agent/` now produces two concepts per run, proves each against the JTBDs (naming its systems-thinking paradigm) with the new `jtbd-proof` skill, scans each cold for gaps with the new `concept-gap-finder` skill, and lets the decider choose one at Gate C. The chosen concept is promoted to `SOLUTION_CONCEPT.md`, so the Implementation Design Agent and the router are unchanged. Details and what is left for the lock sitting: `csp-design-builder/CHANGELOG.md`, 2026-10-26.
+- Not changed: `00-router/`, `customer-design-builder/` (synced copy), `csp-design-builder/02-implementation-design-agent/`, `csp-design-builder/00-shared/`.
+
 ## 2026-10-21 — the CSP builder reads the repo's `context/` live
 
 - Ruling (Ashish Agrawal, 2026-10-21): the builders read Wiom's context from this repo's `context/` folder, not from a copy.

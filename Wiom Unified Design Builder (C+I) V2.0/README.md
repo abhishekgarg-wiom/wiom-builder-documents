@@ -12,7 +12,7 @@ One folder for both design builders, with one agent in front of them that decide
 | **CSP builder** | `csp-design-builder/` | The CSP Design Builder V1.0 (C+I), which used to sit at this folder's top level. Moved one level down with its git history; this is its home. CSP app and Technician App. |
 | **Customer builder** | `customer-design-builder/` | `Wiom Customer Design Builder V1.0 (C+I)` from Rukmum's repo, copied byte-identical. Customer app (chat thread, recharge, payments). |
 
-Each builder keeps its own two agents (Conceptual C0–C5, Implementation I0–I10), its own shared layer, rulebook, lanes and gates. Nothing inside them was changed.
+Each builder keeps its own two agents (Conceptual C0–C5, Implementation I0–I10), its own shared layer, rulebook, lanes and gates. Nothing inside them was changed when this folder was built; later changes are in each builder's own `CHANGELOG.md` (on 2026-10-26 the CSP builder's Conceptual Design Agent began writing two concepts per run, each with a JTBD proof and a cold gap scan).
 
 ## The flow
 

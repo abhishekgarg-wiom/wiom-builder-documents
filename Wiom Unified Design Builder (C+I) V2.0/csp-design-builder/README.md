@@ -57,7 +57,7 @@ README.md · MANIFEST.md · RUN_PROMPT.md · CHANGELOG.md
   skills/        mission-notebook (new) · wiom-design-ux (UX doctrine, glossary, customer adoption doctrine, workflow inventory + doctrine)
   rulebook/      README = Boundary Map (new) · ORG-CONTEXT.md (where the org-context layer lives: ../../context/, live) · wiom-context/personas/ · attention/ · escalation/
 01-conceptual-design-agent/
-  skills/        conceptual-design-agent (new — the agent) · problem-diagnosis · persona-brief · system-design-lens (new) · concept-board (new)
+  skills/        conceptual-design-agent (new — the agent) · problem-diagnosis · persona-brief · system-design-lens (new) · jtbd-proof (new, Oct 26) · concept-gap-finder (new, Oct 26) · concept-board (new)
   agents/        diagnosis-critic-agent · insight-agent
 02-implementation-design-agent/
   skills/        implementation-design-agent (new — the agent) · visual-render (new) · wiom-motion · wiom-design-system (vendored) · wiom-design-ui
@@ -91,7 +91,10 @@ V.0 locked this architecture rule: *doctrine = skill · judgment = agent · veri
 
 **New files**
 - `system-design-lens`: first principles, Wiom's own "twelve places to intervene" (`10-Wiom-Systems-Thinking.md`), persona fit, the governing-objective check and the boundary check against the rulebook. The boundary check includes the CSP OS four-test gate for CSP-facing directions and the Customer OS binding rules for customer-facing ones. It writes concept §L.
-- `concept-board`: the concept as one page of words, flows and diagrams for alignment.
+- `concept-board`: the two concepts as one page of words, flows and diagrams for alignment, side by side.
+- **Two concepts (2026-10-26, DRAFT).** C3 writes two genuinely different concepts, A and B, each complete; the decider confirms one at Gate C and only that one is promoted to `SOLUTION_CONCEPT.md`, so implementation is unchanged (`problem-diagnosis/concept-format.md`, "Two concepts"; `comparison-format.md`; `paircheck.py`).
+- `jtbd-proof` (2026-10-26): per concept, the proof that it does each JTBD — and which systems-thinking paradigm it works through: the failure signature (`10-Wiom-Systems-Thinking.md` §2), the leverage point it enters at, the loop it closes. Every link has evidence or a labelled assumption, a falsifier and a sensor; `proofcheck.py` enforces the format.
+- `concept-gap-finder` (2026-10-26): per concept, a cold, adversarial scan run as an independent subagent — a coverage map of everything the concept owes, and ranked gaps from a closed list of classes, highlighted on the board; `gapcheck.py` enforces the format. It finds; it never fixes.
 - `visual-render`: review visuals of every screen and state. There are two passes: structure with intent labels before the specs lock, and final with the resolved Hindi strings.
 - `mission-notebook`: the notebook replaces V.0's `DESIGN_RUN_PLAN.md`. It adds the guide's objective, boundary-value, hand-off and learning sections.
 - `rulebook/README.md`: the Boundary Map, an index of every rule source by layer and topic. It never restates a rule.

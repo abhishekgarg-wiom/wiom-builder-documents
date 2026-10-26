@@ -12,7 +12,8 @@ Applying this skill puts you in the **system-design-lens lane** (Lane Map in `01
 ## 1. When, where, from what
 
 - **When:** C3 only, inside problem-diagnosis §7 steps 2–4. Apply the lens *while* directions are generated and compared, not after the recommendation is written. Re-apply it to any direction a decision or an amendment changes. After concept-check step 5 (problem-diagnosis §7), re-apply lenses (ii) and (vi) against the K3, K4 and K7 results, with a revision bump.
-- **Where:** `SOLUTION_CONCEPT.md` §L, placed between §11 and §12 as `01-conceptual-design-agent/skills/problem-diagnosis/concept-format.md` lists it. §L counts toward the concept's ~15 KB budget; detail goes to `STAGE0_EVIDENCE.md` as E-blocks, cited by E-ID.
+- **Two concepts.** Phase B develops two concepts (concept-format, "Two concepts"). The lens is applied once, to every §3 direction, before the pair is chosen; the §L table is then copied word for word into `SOLUTION_CONCEPT_A.md` and `SOLUTION_CONCEPT_B.md`, and only the closing paragraph differs. Lenses (i) and (ii) are where the pair is tested: Concept B must differ from Concept A in its chain, and in its leverage point, the actor whose behaviour changes, or where it is realised. jtbd-proof quotes each concept's leverage-point cell to name its systems paradigm, so keep that cell in the `#<n> <name>` form of lens (ii).
+- **Where:** `SOLUTION_CONCEPT_<X>.md` §L (and so, after Gate C, `SOLUTION_CONCEPT.md` §L), placed between §11 and §12 as `01-conceptual-design-agent/skills/problem-diagnosis/concept-format.md` lists it. §L counts toward the concept's ~15 KB budget; detail goes to `STAGE0_EVIDENCE.md` as E-blocks, cited by E-ID.
 - **Reads:**
   - confirmed `DIAGNOSIS.md` — root-cause ladders (`RC-` IDs), JTBD (§S2), success and guardrails (§S3, D6.5), fixed constraints (D6.4);
   - `PERSONA_BRIEF.md` — §2 the moment, §5 fears, §7 capability constraints;
@@ -61,15 +62,16 @@ Applying this skill puts you in the **system-design-lens lane** (Lane Map in `01
 
 | # | Direction | Mechanism — must be true · chain | Leverage point | Persona fit | Objective effect | Boundary check | Reuse |
 |---|---|---|---|---|---|---|---|
-| A | <as in §3> | Must be true: <fact>. Chain: RC-A.2 → <change> → <behaviour> → <outcome> | #6 information flows (#9) | answers §5.1, §7.2 · worsens — | objective: serves · S3 metric: serves · D6.5 unchanged | `<file>` §<n> · fit · 12 §2: 1 pass · 2 pass · 3 fails → redesigned · 4 pass | `<workflow-slug>` (server-owned) · E-3 |
+| 1 | <as in §3> | Must be true: <fact>. Chain: RC-A.2 → <change> → <behaviour> → <outcome> | #6 information flows (#9) | answers §5.1, §7.2 · worsens — | objective: serves · S3 metric: serves · D6.5 unchanged | `<file>` §<n> · fit · 12 §2: 1 pass · 2 pass · 3 fails → redesigned · 4 pass | `<workflow-slug>` (server-owned) · E-3 |
 
 **Why the recommendation holds.** <3–6 sentences>
 ```
 
-- One row per §3 direction, same letters or numbers as §3. A combination gets its own row only when §3 has one.
+- One row per §3 direction, same numbers as §3 (`1`, `2`, `3` …; the letters A and B name the two concepts, never a direction). A combination gets its own row only when §3 has one.
 - Cells stay short (≤ 3 lines) and use IDs; nothing in a cell names a screen, component or string.
 - A CSP- or customer-facing direction's Boundary check cell carries every lens (v) test result.
 - **Why the recommendation holds** — why the recommended direction (or combination) is the right mechanism across the six lenses: which hard constraint it respects, which root cause it removes, which persona fears it answers, what it does to the objective, what trade-off it accepts against a deeper-leverage alternative, and what would make a deferred direction win (tie to §11). It must stand without the leverage rank.
+- **In a two-concept run** the paragraph is headed **Why this concept holds** and argues, in each file, for the direction that concept develops, on the same terms; it names the sibling concept as the alternative it trades against. The choice between the two is argued once, in `CONCEPT_COMPARISON.md` §P4.
 - Every write to §L bumps the concept revision (problem-diagnosis §7, "Keep the concept lean").
 
 ## 4. Flags — `SD-`
@@ -94,4 +96,4 @@ A LOCKED-doctrine conflict is `DX-DOCTRINE`, not `SD-`. An assumption the lens a
 - **SL4. Cite, never restate.** Boundaries are cited by file + section from the Boundary Map; a needed change to a LOCKED source is `DX-DOCTRINE` (problem-diagnosis R10); a hard-limit crossing is escalated, never recommended (lens (v)).
 - **SL5. Sources or assumptions.** Persona fit cites `PERSONA_BRIEF.md` lines; capabilities cite inventory slugs or code-truth evidence; everything else is `[ASSUMPTION]` (problem-diagnosis R4). Never invent a number, state or channel.
 - **SL6. Method, not doctrine.** First principles and the places to intervene are ways of looking. `10-Wiom-Systems-Thinking.md` is the authority on applying them, and its own §1 says which part binds; this lens adds nothing to it.
-- **SL7. One output.** §L rows, the paragraph and `SD-` flags, inside `SOLUTION_CONCEPT.md`. Never edit another lane's file while holding this pen.
+- **SL7. One output.** §L rows, the paragraph and `SD-` flags, inside each `SOLUTION_CONCEPT_<X>.md` (the rows identical in both). Never edit another lane's file while holding this pen.

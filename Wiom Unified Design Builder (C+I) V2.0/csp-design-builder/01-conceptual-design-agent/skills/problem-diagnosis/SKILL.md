@@ -7,7 +7,7 @@ description: Diagnose-first gate for any Wiom design or solution — makes sure 
 
 > **"Don't fix what you haven't fully understood."** Slow down, diagnose deeply, and articulate the problem rigorously before jumping to solutions. — Wiom Problem Diagnosis Template
 
-Applying this skill puts you in the **stage-0 lane**. You own two files, `DIAGNOSIS.md` and `SOLUTION_CONCEPT.md`, and one duty that outranks being helpful: **no solution before the diagnosis is confirmed, and no design before the concept is confirmed.** Screens, slot order, components, tokens, copy strings and motion belong to the Implementation Design Agent's I-stages. The moment you draw a screen, you have left this lane.
+Applying this skill puts you in the **stage-0 lane**. You own `DIAGNOSIS.md` and the concept files — the two concepts `SOLUTION_CONCEPT_A.md` and `SOLUTION_CONCEPT_B.md`, their `CONCEPT_COMPARISON.md`, and after Gate C the promoted `SOLUTION_CONCEPT.md` — and one duty that outranks being helpful: **no solution before the diagnosis is confirmed, and no design before the concept is confirmed.** Screens, slot order, components, tokens, copy strings and motion belong to the Implementation Design Agent's I-stages. The moment you draw a screen, you have left this lane.
 
 ## 1. What this is for
 
@@ -25,7 +25,9 @@ They change. Never work from memory of them.
 |---|---|
 | [`question-bank.md`](question-bank.md) | **The questions**, and the only place they live. Each question carries its gate, its condition, a good answer and the push-back test. Read it fully, every run |
 | [`diagnosis-format.md`](diagnosis-format.md) | Output format for `DIAGNOSIS.md`, plus the status and evidence vocabularies |
-| [`concept-format.md`](concept-format.md) | Output format for `SOLUTION_CONCEPT.md`, including the flowchart conventions |
+| [`concept-format.md`](concept-format.md) | Output format for `SOLUTION_CONCEPT.md`, including the flowchart conventions, and its last section, **Two concepts**: the pair `SOLUTION_CONCEPT_A.md` / `_B.md`, their shared sections and the promotion at Gate C |
+| [`comparison-format.md`](comparison-format.md) | Output format for `CONCEPT_COMPARISON.md`: why these two concepts, side by side, what you would have to believe, the recommendation and the Gate C question |
+| [`paircheck.py`](paircheck.py) | Checks the pair before every presentation and the critic (`paircheck.py <run-dir>`), and the promotion after Gate C (`--promoted`) |
 | [`CHANGELOG.md`](CHANGELOG.md) | Why the bank is the way it is. Read it before changing a question |
 | [`bankcheck.py`](bankcheck.py) | Validates the bank after any edit: IDs, gates, conditions, statuses, required fields |
 | [`source/Wiom-Problem-Diagnosis-Template-v1606.md`](source/Wiom-Problem-Diagnosis-Template-v1606.md) | The organisation's template, verbatim. Sections D1–D5 of the bank come from it. It has no table of contents because it is kept exactly as issued |
@@ -47,14 +49,19 @@ flowchart TD
   P1 -- yes --> GD{{GATE D — the decider confirms<br/>the four summary blocks}}
   GD -- corrections --> A
   GD -- confirmed --> PB[C2 — persona-brief writes PERSONA_BRIEF.md]
-  PB --> B[Phase B — directions, recommendation,<br/>concept in words + flowcharts, concept checks]
-  B --> CR2[diagnosis-critic-agent · CONCEPT mode<br/>foreground, on the current version]
+  PB --> B[Phase B — directions and lens,<br/>two concepts A and B in words + flowcharts,<br/>concept checks and values, per concept]
+  B --> JP[jtbd-proof — JTBD_PROOF_A / _B<br/>proofcheck.py]
+  JP --> GF[concept-gap-finder, cold — CONCEPT_GAPS_A / _B<br/>gapcheck.py]
+  GF -- "a gap or failed link changes a concept<br/>(two rounds at most)" --> B
+  GF --> CMP[CONCEPT_COMPARISON.md · paircheck.py]
+  CMP --> CR2[diagnosis-critic-agent · CONCEPT mode<br/>foreground, on the current pair]
   CR2 --> P2{Critique passes?}
   P2 -- no --> B
-  P2 -- yes --> CB[C4 — concept board for the current version]
-  CB --> GC{{GATE C — the decider confirms a named direction}}
-  GC -- changes --> B
-  GC -- confirmed --> H([C5 hand-off: Implementation Design Agent])
+  P2 -- yes --> CB[C4 — concept board for the current pair]
+  CB --> GC{{GATE C — the decider confirms one concept by name}}
+  GC -- changes or a merge --> B
+  GC -- confirmed --> PR[Promote the chosen concept to SOLUTION_CONCEPT.md<br/>paircheck.py --promoted]
+  PR --> H([C5 hand-off: Implementation Design Agent])
 ```
 
 ## 4. The two gates
@@ -76,19 +83,22 @@ BLOCK and CANNOT CHECK never pass.
 - **D-4.** The critique passes.
 - **D-5.** The decider has confirmed. Record `DIAGNOSIS CONFIRMED v<n> by <name>, <YYYY-MM-DD HH:MM>`, with their words, in the gate log.
 
-**Gate C — the concept passes only when all of these hold:**
-- **C-1.** `SOLUTION_CONCEPT.md` is complete per `concept-format.md`, built on the confirmed diagnosis version.
-- **C-2.** Every ACTIVE concept check (bank section K) whose condition holds has a result in concept §K. **A MUST check that raised a decision needs the decider's answer**; "checked: none found" is RESOLVED. A recorded stance is allowed only on SHOULD checks.
-- **C-3.** The CONCEPT critique of the current version passes.
-- **C-4.** The decider has **explicitly** confirmed a named direction. Record `CONCEPT CONFIRMED v<n> by <name>, <YYYY-MM-DD HH:MM>`, with their words.
+**Gate C — the concept passes only when all of these hold.** Phase B offers two concepts; Gate C confirms one of them. C-1 to C-3, C-5 and C-6 hold for **each concept offered** (R12: a concept that fails one of them is fixed, or withdrawn on the decider's word, before the gate question); C-4 is the choice.
+- **C-1.** `SOLUTION_CONCEPT_A.md` and `SOLUTION_CONCEPT_B.md` are each complete per `concept-format.md`, built on the confirmed diagnosis version; `CONCEPT_COMPARISON.md` is complete per `comparison-format.md`; `paircheck.py` passes. (One concept only under a recorded `DX-SINGLE-CONCEPT`.)
+- **C-2.** Every ACTIVE concept check (bank section K) whose condition holds has a result in that concept's §K. **A MUST check that raised a decision needs the decider's answer**; "checked: none found" is RESOLVED. A recorded stance is allowed only on SHOULD checks.
+- **C-3.** The CONCEPT critique of the current pair passes for that concept and for the pair checks. A concept whose critique is BLOCK is not offered: it is fixed, or withdrawn on the decider's word (§7 step 6, "Withdrawing a concept").
+- **C-4.** The decider has **explicitly** confirmed one concept by name. Record `CONCEPT CONFIRMED v<n> by <name>, <YYYY-MM-DD HH:MM>`, with their words, where v<n> is the chosen concept's version and the words name it.
+- **C-5.** The concept's `JTBD_PROOF_<X>.md` is current and passes `proofcheck.py`, and its functional JTBD is not NOT PROVEN. An emotional or social JTBD that is NOT PROVEN passes only as a recorded `DX-STANCE-JP-<E|S>`, carried in concept §9 (jtbd-proof §6).
+- **C-6.** The concept's `CONCEPT_GAPS_<X>.md` is current and passes `gapcheck.py`; it has no OPEN CRITICAL gap, and every OPEN MAJOR gap is either closed in a new version (and re-scanned) or accepted by the decider in their own words before the gate question (§7 step 6), recorded as `DX-STANCE-CG-<id>` in concept §9 and §G (concept-gap-finder §5). `paircheck.py <run-dir> --gate` checks C-5 and C-6 for every concept offered.
 
 **The gate turn** is one turn at each gate.
 - **Gate D:** write the four summary blocks into the file. Run the critic in the **foreground** on that version: questions marked *(at the gate)* may still be OPEN. In the same turn, show the summary blocks, ask the *(at the gate)* questions, and then either put the critic's questions or ask the gate question.
-- **Gate C:** the concept-check and §10 decisions are settled first (§7). Then run the critic on the current version and, in the same turn, show the current §1 paragraph and the current to-be and system flowcharts (rendered where possible: on the C4 concept board, `CONCEPT_BOARD.html` for this version, where the environment can render it), then either put the critic's questions or ask the gate question.
+- **Gate C:** the concept-check, §10 and gap decisions are settled first (§7 step 6), and `paircheck.py --gate` passes. Then run the critic on the current pair and, in the same turn, show — rendered where possible, on the C4 concept board, `CONCEPT_BOARD.html` for this pair — the comparison's §P2 table; for each concept, its §1 paragraph, its to-be and system flowcharts, its proof receipt (the systems paradigm and the JTBD verdicts) and its gap highlights (every open CRITICAL and MAJOR gap); and the comparison's §P4 recommendation. Then either put the critic's questions or ask the gate question.
 - **Corrections:** any correction the owner makes in the gate turn creates a new version, which gets a scoped re-critique before the gate question is asked again. Recording the answer to an *(at the gate)* question is not a correction: it joins the same version with no re-critique, unless a summary block also changes. Never ask a gate question on a version without a passing critique.
 
-**What counts as confirmation.** A clear yes to a specific question: "Confirm this as the problem we are solving?" or "Confirm Direction B as the concept to design?"
-- "Looks ok", "sure", "whatever you think", "fine", a thumbs-up to a long message, or silence do **not** count. Ask the direct question once more.
+**What counts as confirmation.** A clear yes to a specific question: "Confirm this as the problem we are solving?" — or, at Gate C, a clear choice of one named concept: "Which concept do you confirm for design — A, <name>, or B, <name>?" answered "A" (or "B, <name>").
+- "Looks ok", "sure", "whatever you think", "fine", "both are good", "you pick", a thumbs-up to a long message, or silence do **not** count. Ask the direct question once more.
+- A merge ("A, but with B's CE-2") is a change, not a confirmation: it makes a new version of the base concept (§7 step 8).
 - Critic PASS is necessary, and never sufficient.
 
 **If the critic cannot be launched.** This means the environment has no subagent tool, not that time is short. Run its checks yourself as a separate cold pass: re-read the files fresh, and apply `diagnosis-critic-agent.md`'s check list and output format. Head the entry **"IN-SESSION — not independent"**, tell the owner so in one line before the gate question, and note it in the gate log. Apply every threshold literally (sizes measured with `wc -c`) and add no exemptions of your own.
@@ -190,7 +200,7 @@ This is where the skill earns its keep. Stay warm, and do not bend.
 
 ## 7. Phase B — the solution concept
 
-Start only after Gate D. Write `SOLUTION_CONCEPT.md` per `concept-format.md`.
+Start only after Gate D. Write **two** concepts, `SOLUTION_CONCEPT_A.md` and `SOLUTION_CONCEPT_B.md`, each per `concept-format.md` (its last section, **Two concepts**, sets the pair rules), and `CONCEPT_COMPARISON.md` per `comparison-format.md`.
 
 1. **Read what binds you.** Read the confirmed `DIAGNOSIS.md` and the C2 `PERSONA_BRIEF.md`. Then read the doctrines the problem touches:
    - `wiom-design-ux` — always;
@@ -206,32 +216,40 @@ Start only after Gate D. Write `SOLUTION_CONCEPT.md` per `concept-format.md`.
    - at least one direction that is not an app change, or one line explaining why none can reach the cause.
 
    On a high-stakes problem, where subagents are available, you may launch two or three independent generators with different angles (user-first, risk-first, simplest-first) and merge their directions.
-3. **Compare** them on the concept-format §3 columns, and apply the system-design-lens (`01-conceptual-design-agent/skills/system-design-lens/SKILL.md`) to each, writing concept §L. **Recommend** one direction or a combination, and record every deferred direction with its reason.
-4. **Write the concept.** In order:
+3. **Compare** them on the concept-format §3 columns, and apply the system-design-lens (`01-conceptual-design-agent/skills/system-design-lens/SKILL.md`) to each, writing the §L table. **Choose the pair**: Concept A develops the leading direction (or combination); Concept B the strongest direction that works through a different mechanism (concept-format, Two concepts). Record every other direction as deferred, with its reason. If fewer than two directions can remove the ranked cause inside the boundaries, write one concept and raise `DX-SINGLE-CONCEPT` with the reason per excluded direction.
+4. **Write both concepts.** Write the shared sections once (header `Built on:` and `Decider:`, carried risks, §2, §3, the §L table) and copy them word for word into both files. Then, for each concept, in order:
    - plain words;
    - step by step per actor;
    - the flowcharts: as-is with failure points, to-be with fixes, and a system/decision flow if needed;
-   - the traceability tables, with each element given a `CE-` ID. Every element must trace to a root cause or JTBD.
-5. **Run the concept checks** (bank section K) against the draft. Pre-fill each result, using the lane the check's *Pre-fill* names, and record it in concept §K. Revise the draft where a check changes it — for example a promise that isn't true every time, or a settled decision crossed.
-6. **Present the draft and settle the decisions.** In the first presentation, show:
-   - the one-paragraph solution;
-   - the flowcharts — rendered where the environment allows, otherwise as Mermaid;
-   - the directions table and the recommendation;
+   - the traceability tables, with each element given a `CE-` ID. Every element must trace to a root cause or JTBD;
+   - §L's closing paragraph, **Why this concept holds**.
+5. **Check, prove and scan each concept**, in this order:
+   - **(a) Concept checks** (bank section K) against **each** draft. Where the bank says "the recommended direction", read "this concept's direction". Pre-fill each result, using the lane the check's *Pre-fill* names, and record it in that concept's §K. A check with the same result for both concepts is recorded in both, and its decision asked once. Revise a draft where a check changes it — for example a promise that isn't true every time, or a settled decision crossed.
+   - **(b) Values verdict**, per concept: conceptual-design-agent C3 step 5 → `CONCEPT_VALUES_CHECK_<X>.md`.
+   - **(c) Prove each concept.** Apply `01-conceptual-design-agent/skills/jtbd-proof/SKILL.md` to each: `JTBD_PROOF_<X>.md`, which names the systems paradigm the concept works through and proves, link by link, that it does each JTBD. `proofcheck.py` must pass. A failed link changes the concept (a new revision), never the proof.
+   - **(d) Scan each concept for gaps, cold.** Launch `01-conceptual-design-agent/skills/concept-gap-finder/SKILL.md` per concept as an independent subagent: `CONCEPT_GAPS_<X>.md`, checked by `gapcheck.py`. Close what can be closed in a new revision, then re-prove and re-scan. **At most two revision rounds per concept** for the same flag (jtbd-proof §6); what is left becomes a decision for step 6.
+   - **(e) Compare the two.** Write `CONCEPT_COMPARISON.md` from the concepts, proofs, gap reports and values checks. `paircheck.py` must pass.
+6. **Present the pair and settle the decisions.** In the first presentation, show:
+   - the comparison's §P2 table and §P4 recommendation;
+   - for each concept: its one-paragraph solution, its flowcharts — rendered where the environment allows, otherwise as Mermaid — its proof receipt and its gap highlights;
+   - the directions table;
    - the risks carried from the diagnosis.
 
-   Then settle the decisions the concept checks raised and the §10 decisions.
-   - **Ask one at a time** any decision that could change the recommended direction, or that crosses a settled decision (K1, and any doctrine amendment).
+   Then settle the decisions the concept checks raised, the §10 decisions, and every open MAJOR gap and `JP-` flag that reached the decider. **A MAJOR gap is accepted, or an emotional or social JTBD accepted as NOT PROVEN, here — before the gate question, never in it** — and recorded in that concept's §9 and §G as `DX-STANCE-CG-<id>` or `DX-STANCE-JP-<E|S>`, with the decider's words in §G.
+   - **Ask one at a time** any decision that could change a concept's direction or which concept the comparison recommends, or that crosses a settled decision (K1, and any doctrine amendment).
    - **Group up to three routine decisions per turn**, numbered, each one short question: approvals, who else it reaches, pilot, or channel waits.
-   - **Record each answer in one line** in §K or §10, and revise the draft where an answer changes it.
+   - **Record each answer in one line** in §K or §10, and revise the draft where an answer changes it. Recording an answer or a stance without changing anything else is a **record-only revision** (concept-format, Two concepts): it keeps the proof, gap report and comparison current.
    - **A reading of an answer is not the answer.** If you interpret an answer in a way that changes a check's outcome, ask the decider "Do you mean X?" and wait for a yes.
    - **A decision built on a wrong fact is re-asked.** If new evidence overturns a pre-fill a decision rested on, put that decision again.
    - **Sweep for consistency.** Before the first presentation, keep any K2 fact not confirmed true every time out of §1, §4 and the charts. Later, when a K2 fact turns false or unknown, strike it from §1, §4, §5 and §6 in the same turn, and say so.
    - **Knock-on effects are shown, not slipped in.** When an answer changes another check's outcome, say so in part 1 and ask about it; don't let the change first appear in the gate turn.
-   - **Re-compare as the direction grows.** When a decision adds an element, a ship condition or a dependency to the recommended direction, update its §3 row (effort, reversibility, label). If it is no longer the simplest, say so.
-7. **The Gate C turn** (§4): critic on the current version, the concept re-shown (§1 and the current charts), then the explicit Gate C question.
-8. **Iterate.** Every change after a critique makes a new version, and **every new version is critiqued before a gate question is asked**. Only typo and formatting fixes, and stance-only entries, skip the re-run; they do not bump the version.
+   - **Re-compare as the direction grows.** When a decision adds an element, a ship condition or a dependency to a concept's direction, update its §3 row (effort, reversibility, label) in both files. If it is no longer the simplest, say so.
+   - **A decision on one concept is not a decision on the other.** Record it in the concept it was asked about; where it applies to both, the decider says so and it is recorded in both.
+   - **Withdrawing a concept** is the decider's call, never the operator's (R12). When a concept cannot be offered (its critique is BLOCK, its functional JTBD is NOT PROVEN, or it has an open CRITICAL gap, after the two-round cap), ask the decider: fix it, or withdraw it? On "withdraw", move `SOLUTION_CONCEPT_<X>.md` and its companions aside as `<NAME>.WITHDRAWN.v<n>.md`, raise `DX-SINGLE-CONCEPT` in the remaining concept's §F with the decider's words in §G and the finding it rests on (critique row, `CG-` ID or `JP-` flag), and update the comparison (comparison-format, last section).
+7. **The Gate C turn** (§4): `paircheck.py --gate` passes; critic on the current pair; the pair re-shown (as in step 6); then the explicit Gate C question. After the decider's choice, promote the chosen concept (concept-format, Two concepts: Promotion).
+8. **Iterate.** Every change to a concept after a critique makes a new revision of that concept; its proof and gap scan are re-run, the comparison re-derived, and **every new pair is critiqued before a gate question is asked** (a re-run may be scoped to the changed concept). Only typo and formatting fixes, stance-only entries and record-only revisions skip the re-run; they do not bump the version. A merge the decider asks for makes a new version of the base concept, proved, scanned and critiqued like any other.
 
-**Keep the concept lean**: under ~15 KB, not counting the §G gate log. The owner has to read it, and journey-agent works from it. Answers are recorded in one line each, and verbatim words live only in the gate log. Detail goes to `STAGE0_EVIDENCE.md` as new E-blocks. Every write bumps the draft's revision (`v2.r3`) so the gate log can say which text an answer referred to.
+**Keep the concept lean** — each of the two: under ~15 KB, not counting the §G gate log. The owner has to read two now, and journey-agent works from the one chosen. Answers are recorded in one line each, and verbatim words live only in the gate log. Detail goes to `STAGE0_EVIDENCE.md` as new E-blocks. Every write bumps that draft's revision (`v2.r3`) so the gate log can say which text an answer referred to.
 
 ## 8. Hard rules
 
@@ -256,11 +274,14 @@ Start only after Gate D. Write `SOLUTION_CONCEPT.md` per `concept-format.md`.
 - **R11. Versions and staleness.** Confirmed stage-0 files are immutable.
   - Any change is a new version, critiqued and re-confirmed, and marks everything downstream STALE (implementation-design-agent R4, R5).
   - A later lane that finds the diagnosis or concept wrong sends the run back here. The lanes never patch around it.
+  - A run confirmed before the two-concept rule (one `SOLUTION_CONCEPT.md`, no pair) is not made STALE by it, just as a bank change never makes a confirmed diagnosis STALE.
+- **R12. Two concepts, one choice.** Phase B offers two genuinely different concepts, each with its own JTBD proof and gap scan — or one, only under a recorded `DX-SINGLE-CONCEPT` with its reasons. The decider chooses one by name; only the promoted `SOLUTION_CONCEPT.md` goes downstream. The operator never picks, merges or withdraws a concept on the decider's behalf (§7 step 6), and never offers a concept whose functional JTBD is NOT PROVEN or that carries an open CRITICAL gap.
 
 ## 9. After confirmation — hand-off to design
 
 - **Run directory.** Stage-0 files live in `design-runs/<problem-slug>/`:
   - `DIAGNOSIS.md`, `SOLUTION_CONCEPT.md` and `STAGE0_CRITIQUE.md`;
+  - the pair it was chosen from: `SOLUTION_CONCEPT_A.md`, `SOLUTION_CONCEPT_B.md`, `CONCEPT_COMPARISON.md`, and per concept `JTBD_PROOF_<X>.md`, `CONCEPT_GAPS_<X>.md`, `CONCEPT_VALUES_CHECK_<X>.md` — frozen at CONCEPT CONFIRMED with the rest;
   - `STAGE0_EVIDENCE.md`, when research notes exist. After Gate D it is append-only: Phase B adds new E-blocks and never edits one the confirmed diagnosis cites. It is frozen at CONCEPT CONFIRMED, and passed to every lane with the other two.
 
   Record both confirmations in `MISSION_NOTEBOOK.md`'s gate log too. Copy **every** `DX-` flag, with its state, into its flag ledger.
