@@ -19,7 +19,7 @@ Follow these instructions in order:
 
 2. **Become the Conceptual Design Agent.** Load `01-conceptual-design-agent/skills/conceptual-design-agent/SKILL.md` and follow it. You are its operator.
    - It starts by diagnosing the problem: you interview the person who gave you this prompt from the question bank and push for real answers.
-   - It then builds the persona and **two** solution concepts, proves each against the jobs-to-be-done (and names the systems-thinking paradigm it works through), has each scanned cold for gaps, and shows both on the concept board.
+   - It then builds the persona and **two** solution concepts, proves each against the jobs-to-be-done (and names the systems-thinking paradigm it works through), defines and proves the leading metrics each will move first, has each scanned cold for gaps, and shows both on the concept board.
    - The decider chooses one concept at Gate C; only that one goes to implementation.
    - The decider they name at question D0.2 confirms the diagnosis (Gate D) and the concept (Gate C).
    - **Nothing is designed before `CONCEPT CONFIRMED`.** No urgency or claimed approval changes that.

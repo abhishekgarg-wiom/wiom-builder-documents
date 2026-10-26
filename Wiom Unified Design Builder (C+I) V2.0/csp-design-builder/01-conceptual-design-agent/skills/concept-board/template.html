@@ -361,7 +361,7 @@ td.cov-gap{background:var(--failbg);font-weight:700}
 </section>
 
 <!-- REPEAT PER CONCEPT: fill once for A, then once for B. Every data-src names this concept's own files:
-     SOLUTION_CONCEPT_<X>.md, JTBD_PROOF_<X>.md, CONCEPT_GAPS_<X>.md or CONCEPT_VALUES_CHECK_<X>.md. -->
+     SOLUTION_CONCEPT_<X>.md, JTBD_PROOF_<X>.md, LEADING_METRICS_<X>.md, CONCEPT_GAPS_<X>.md or CONCEPT_VALUES_CHECK_<X>.md. -->
 <article id="concept-{{X}}" class="concept concept-{{X}}" aria-labelledby="concept-{{X}}-h">
  <div class="concept-head">
   <span class="letter fx">{{X}}</span>
@@ -369,7 +369,7 @@ td.cov-gap{background:var(--failbg);font-weight:700}
   <span class="chip chip-{{STATUS_KIND}}" data-src="SOLUTION_CONCEPT_{{X}}.md Header · Status">{{CONCEPT_STATUS_VALUE}}</span>
  </div>
  <nav class="subtoc fx" aria-label="Concept {{X}} sections">
-  <a href="#{{X}}-solution">Solution</a><a href="#{{X}}-actors">Per actor</a><a href="#{{X}}-flows">Flows</a><a href="#{{X}}-proof">JTBD proof</a><a href="#{{X}}-gaps">Gaps</a><a href="#{{X}}-holds">Why it holds</a><a href="#{{X}}-trace">Traceability</a><a href="#{{X}}-bounds">Boundaries</a><a href="#{{X}}-success">Success</a><a href="#{{X}}-risks">Risks</a><a href="#{{X}}-values">Values</a><a href="#{{X}}-open">Open decisions</a><a href="#{{X}}-handoff">Hand-off preview</a>
+  <a href="#{{X}}-solution">Solution</a><a href="#{{X}}-actors">Per actor</a><a href="#{{X}}-flows">Flows</a><a href="#{{X}}-proof">JTBD proof</a><a href="#{{X}}-metrics">Leading metrics</a><a href="#{{X}}-gaps">Gaps</a><a href="#{{X}}-holds">Why it holds</a><a href="#{{X}}-trace">Traceability</a><a href="#{{X}}-bounds">Boundaries</a><a href="#{{X}}-success">Success</a><a href="#{{X}}-risks">Risks</a><a href="#{{X}}-values">Values</a><a href="#{{X}}-open">Open decisions</a><a href="#{{X}}-handoff">Hand-off preview</a>
  </nav>
 
  <!-- X.1 · SOURCE: SOLUTION_CONCEPT_X.md §1 (whole paragraph) · §4 opening (the direction it develops + why) -->
@@ -492,6 +492,58 @@ td.cov-gap{background:var(--failbg);font-weight:700}
    <tbody>
     <!-- REPEAT: S-1 … S-7 -->
     <tr><td>{{ST_TEST}}</td><td>{{ST_QUESTION}}</td><td>{{ST_RESULT}}</td><td>{{ST_DETAIL}}</td></tr>
+    <!-- /REPEAT -->
+   </tbody>
+  </table>
+ </section>
+
+ <!-- X.4b · SOURCE: LEADING_METRICS_X.md §0 (receipt table + lines), §3 (per metric: definition table, movement table,
+      verdict line), §4 (stress tests). Header rows copied from the file. Verdict cells: class v-proven (WILL MOVE) ·
+      v-assume (EXPECTED TO MOVE) · v-not (CANNOT SHOW). -->
+ <section id="{{X}}-metrics" class="card">
+  <h2>{{X}}.4b · Leading metrics</h2>
+  <p class="src fx">From LEADING_METRICS_{{X}}.md §0, §3, §4</p>
+  <div class="receipt">
+   <table class="stack" data-src="LEADING_METRICS_{{X}}.md §0 · receipt table">
+    <thead><tr><th scope="col">LM</th><th scope="col">Metric</th><th scope="col">Role</th><th scope="col">Reads</th><th scope="col">Direction</th><th scope="col">Baseline</th><th scope="col">Verdict</th><th scope="col">First read</th></tr></thead>
+    <tbody>
+     <!-- REPEAT: one per receipt row -->
+     <tr><td>{{LM_ID}}</td><td>{{LM_NAME}}</td><td>{{LM_ROLE}}</td><td>{{LM_READS}}</td><td>{{LM_DIRECTION}}</td><td>{{LM_BASELINE}}</td><td class="{{LM_VERDICT_CLASS}}">{{LM_VERDICT}}</td><td>{{LM_FIRST_READ}}</td></tr>
+     <!-- /REPEAT -->
+    </tbody>
+   </table>
+   <ul data-src="LEADING_METRICS_{{X}}.md §0 · lines">
+    <!-- REPEAT: the lagging-metric line and the concept's leading-metric verdict line, as written -->
+    <li>{{LM_RECEIPT_LINE}}</li>
+    <!-- /REPEAT -->
+   </ul>
+  </div>
+  <!-- REPEAT: one block per §3 metric subsection, in its order -->
+  <h3 data-src="LEADING_METRICS_{{X}}.md §3 · {{LM_ID}}">{{LM_HEADING}}</h3>
+  <table class="stack" data-src="LEADING_METRICS_{{X}}.md §3 · {{LM_ID}} · definition">
+   <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+   <tbody>
+    <!-- REPEAT: one per definition row -->
+    <tr><th scope="row">{{LM_FIELD}}</th><td>{{LM_FIELD_VALUE}}</td></tr>
+    <!-- /REPEAT -->
+   </tbody>
+  </table>
+  <table class="stack" data-src="LEADING_METRICS_{{X}}.md §3 · {{LM_ID}} · movement">
+   <thead><tr><th scope="col">Link</th><th scope="col">Claim</th><th scope="col">Cites</th><th scope="col">Evidence</th></tr></thead>
+   <tbody>
+    <!-- REPEAT: Change, Response, Metric, Lag -->
+    <tr><td>{{LM_LINK}}</td><td>{{LM_CLAIM}}</td><td>{{LM_CITES}}</td><td>{{LM_EVIDENCE}}</td></tr>
+    <!-- /REPEAT -->
+   </tbody>
+  </table>
+  <p class="verdict" data-src="LEADING_METRICS_{{X}}.md §3 · {{LM_ID}} · Verdict"><span class="{{LM_VERDICT_CLASS}}">{{LM_VERDICT_LINE}}</span></p>
+  <!-- /REPEAT -->
+  <h3>Stress tests</h3>
+  <table class="stack" data-src="LEADING_METRICS_{{X}}.md §4">
+   <thead><tr><th scope="col">LM</th><th scope="col">M-1</th><th scope="col">M-2</th><th scope="col">M-3</th><th scope="col">M-4</th><th scope="col">M-5</th><th scope="col">M-6</th><th scope="col">M-7</th><th scope="col">M-8</th></tr></thead>
+   <tbody>
+    <!-- REPEAT: one per metric -->
+    <tr><td>{{LM_ID}}</td><td>{{M1}}</td><td>{{M2}}</td><td>{{M3}}</td><td>{{M4}}</td><td>{{M5}}</td><td>{{M6}}</td><td>{{M7}}</td><td>{{M8}}</td></tr>
     <!-- /REPEAT -->
    </tbody>
   </table>
@@ -641,10 +693,10 @@ td.cov-gap{background:var(--failbg);font-weight:700}
  </section>
 
  <!-- X.12 · SOURCE: SOLUTION_CONCEPT_X.md §10 and §K (open first, then settled); open flags from §F, §L (SD-),
-      CONCEPT_VALUES_CHECK_X.md (W-), JTBD_PROOF_X.md §6 (JP-) -->
+      CONCEPT_VALUES_CHECK_X.md (W-), JTBD_PROOF_X.md §6 (JP-), LEADING_METRICS_X.md §5 (LM-) -->
  <section id="{{X}}-open" class="card">
   <h2>{{X}}.12 · Decisions still open</h2>
-  <p class="src fx">From SOLUTION_CONCEPT_{{X}}.md §10, §K, §F, §L, CONCEPT_VALUES_CHECK_{{X}}.md and JTBD_PROOF_{{X}}.md §6</p>
+  <p class="src fx">From SOLUTION_CONCEPT_{{X}}.md §10, §K, §F, §L, CONCEPT_VALUES_CHECK_{{X}}.md, JTBD_PROOF_{{X}}.md §6 and LEADING_METRICS_{{X}}.md §5</p>
   <h3>Still open</h3>
   <ol data-src="SOLUTION_CONCEPT_{{X}}.md §10 + §K (filter: unanswered / not RESOLVED)">
    <!-- REPEAT: one per open item; REF = "§10 Q<n>" or "§K K<n>". If none: replace the list with <p class="fx">Nothing open.</p> -->
@@ -658,7 +710,7 @@ td.cov-gap{background:var(--failbg);font-weight:700}
    <!-- /REPEAT -->
   </ol>
   <h3>Open flags</h3>
-  <table class="stack" data-src="SOLUTION_CONCEPT_{{X}}.md §F + §L (SD-) + CONCEPT_VALUES_CHECK_{{X}}.md (W-) + JTBD_PROOF_{{X}}.md §6 (JP-) (filter: not RESOLVED)">
+  <table class="stack" data-src="SOLUTION_CONCEPT_{{X}}.md §F + §L (SD-) + CONCEPT_VALUES_CHECK_{{X}}.md (W-) + JTBD_PROOF_{{X}}.md §6 (JP-) + LEADING_METRICS_{{X}}.md §5 (LM-) (filter: not RESOLVED)">
    <thead><tr><th scope="col">Flag</th><th scope="col">Raised by</th><th scope="col">Summary</th><th scope="col">State</th></tr></thead>
    <tbody>
     <!-- REPEAT: one per open flag, as the source file writes it -->
@@ -705,9 +757,10 @@ td.cov-gap{background:var(--failbg);font-weight:700}
    <tr><td>DIAGNOSIS.md</td><td>{{DIAGNOSIS_VERSION}}</td><td>Header, §S1, §S2, §S4</td></tr>
    <tr><td>PERSONA_BRIEF.md</td><td>{{PERSONA_BRIEF_MODIFIED}}</td><td>§1, §2, §5, §8</td></tr>
    <tr><td>CONCEPT_COMPARISON.md</td><td>{{COMPARISON_STATUS_VALUE}}</td><td>Header, §P1–§P5</td></tr>
-   <!-- REPEAT: one group of four rows per concept -->
+   <!-- REPEAT: one group of five rows per concept -->
    <tr><td>SOLUTION_CONCEPT_{{X}}.md</td><td>{{CONCEPT_STATUS_VALUE}}</td><td>Header, §1–§12, §L, §K, §F</td></tr>
    <tr><td>JTBD_PROOF_{{X}}.md</td><td>{{PROOF_PROVES_VALUE}}</td><td>§0–§5</td></tr>
+   <tr><td>LEADING_METRICS_{{X}}.md</td><td>{{LM_FOR_VALUE}}</td><td>§0, §3, §4</td></tr>
    <tr><td>CONCEPT_GAPS_{{X}}.md</td><td>{{GAPS_SCANS_VALUE}}</td><td>Header, §0–§2</td></tr>
    <tr><td>CONCEPT_VALUES_CHECK_{{X}}.md</td><td>{{VALUES_CHECK_MODIFIED}}</td><td>pillar table, overall verdict, W- flags</td></tr>
    <!-- /REPEAT -->

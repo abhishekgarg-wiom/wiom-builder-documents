@@ -4,6 +4,17 @@ Every edit from `Wiom Customer Design Builder V.0`, with its reason. **V.0 was n
 
 ---
 
+## 2026-10-26 (later) — leading-metric proof (Draft) — same as the CSP builder
+
+Requested and confirmed by Ashish Agrawal (2026-10-26): a skill that derives leading metrics from the problem statement and the proposed concept and proves they will be impacted and improve, for both builders. The CSP builder gained `leading-metric-proof` in the same change (`wiom-tech/wiom-builder-documents`, `Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/`).
+
+- **New skill `customer-leading-metric-proof`** (`01-…/skills/customer-leading-metric-proof/`: `SKILL.md`, `metrics-format.md`, `metriccheck.py` byte-identical to the CSP builder's). Per concept, `LEADING_METRICS_<X>.md`: the lagging metric quoted from DIAGNOSIS §S3; candidates from the JTBD proof's sensors; one primary leading metric on the functional chain, anchored to the customer milestone spine (First Recharge is the acquisition event — Customer Adoption Doctrine §4, Doctrine 8), and at most two secondary, each defined exactly and proved to move — Change → Response → Metric → Lag, each with evidence — with a counter-metric, a falsifier, a lagging check and eight stress tests; verdicts WILL MOVE · EXPECTED TO MOVE · CANNOT SHOW. Sizes only with a source; never event names or stop-lines.
+- **`two-concepts.md`**: companions and record-only hand-off (§3); Gate C condition **C-7** (§4) — the primary metric is not CANNOT SHOW, or the decider accepted that (`DX-STANCE-LM-F`); R12; Phase B step 5 now (d) leading metrics → (e) gap scan → (f) comparison, and step 6 shows the primary metric; §8 runs four checks; §9 single mode. `paircheck.py` (byte-identical) checks C-5 to C-7 with `--gate`.
+- **customer-conceptual-design-agent**: Adds row, Lane Map row, C3 table, steps 7–11 renumbered, `LM-` flags, C4 inputs and alignment turn, Gate C, C5 hand-off and freeze, amendment step 5, CR11.
+- **customer-diagnosis-critic-agent DC-C15**; **customer-concept-gap-finder** reads the file (CG-MEASURE); **customer-jtbd-proof** When; **customer-concept-board** section X.4b and `LM-` in X.12; **comparison-format** §P2 row.
+- **Lane Map**: canon first, then the new row in all 21 carriers (34 piped rows each). **Proposals for the lock:** `LM-` PROPOSED in the mission-notebook registry and customer-design-qa X5; customer-measurement-agent reads the chosen concept's `LEADING_METRICS_<X>.md` and designs the instrument, never redefines the metric.
+- **Not changed:** every vendored file.
+
 ## 2026-10-26 — two concepts, a JTBD proof and a gap finder (Draft) — same architecture as the CSP builder
 
 Requested by Ashish Agrawal (2026-10-26): the CSP and customer builders must share one conceptual architecture. The CSP builder gained it the same day (`wiom-tech/wiom-builder-documents`, `Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/`, CHANGELOG 2026-10-26); this is the customer side.

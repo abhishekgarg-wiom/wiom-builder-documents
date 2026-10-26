@@ -21,7 +21,7 @@ So a proof is an argument that can fail, not a forecast. It is built the way a h
 
 ## 2. When, where, from what
 
-- **When:** C3, once per concept, after the concept checks and the values verdict (customer-conceptual-design-agent C3 steps 4–5) and before the gap scan (`customer-concept-gap-finder`, C3 step 7). Re-run it whenever that concept's Status changes; a proof whose stamp differs from the concept's Status is stale (`JP-STALE`) and is never shown as current.
+- **When:** C3, once per concept, after the concept checks and the values verdict (customer-conceptual-design-agent C3 steps 4–5) and before the leading metrics (`customer-leading-metric-proof`, C3 step 7), which build on its chain, and the gap scan (`customer-concept-gap-finder`, C3 step 8). Re-run it whenever that concept's Status changes; a proof whose stamp differs from the concept's Status is stale (`JP-STALE`) and is never shown as current.
 - **Output:** `design-runs/<problem-slug>/JTBD_PROOF_<X>.md`, `<X>` = the concept letter (`A`, `B`). Format: [`proof-format.md`](proof-format.md). Before rewriting an existing proof, move it to `JTBD_PROOF_<X>.<YYYYMMDD-HHMM>.md` (customer-conceptual-design-agent §2: never overwrite, never delete).
 - **Reads, in full:**
   - confirmed `DIAGNOSIS.md` — §S2 (the JTBDs, quoted, never reworded), §S3 and D6.5 (success and guardrails), the root-cause ladders (`RC-` IDs, with their evidence and disproof), §U;

@@ -2,6 +2,17 @@
 
 Every change V1.0 makes relative to `Wiom Design Builder V.0` (`~/.claude/Wiom Design Builder V.0/`, untouched). Paths are relative to this folder. File-level provenance for every file is in `MANIFEST.md`.
 
+## 2026-10-26 (later) — leading-metric proof (Draft)
+
+Requested and confirmed by Ashish Agrawal (2026-10-26): a skill that derives leading metrics from the problem statement and the proposed concept and proves they will be impacted and improve, for both builders; shown on the walkthrough page and confirmed before wiring.
+
+- **New skill `leading-metric-proof`** (`01-conceptual-design-agent/skills/leading-metric-proof/`: `SKILL.md`, `metrics-format.md`, `metriccheck.py`). Per concept, `LEADING_METRICS_<X>.md`: the lagging metric quoted from DIAGNOSIS §S3; candidates from the JTBD proof's sensors; one primary leading metric on the functional chain and at most two secondary, each defined exactly (numerator, denominator, cohort, window, good direction, source, baseline) and proved to move — Change → Response → Metric → Lag, each with evidence — with a counter-metric, a falsifier, a lagging check and eight stress tests (M-2 to M-4 and M-7 from `15-Wiom-Evidence-Principles-WIP.md`); verdicts WILL MOVE · EXPECTED TO MOVE · CANNOT SHOW. Sizes only with a source; never event names or stop-lines.
+- **C3 order** (problem-diagnosis §7 step 5): checks → values → JTBD proof → **leading metrics (5d)** → gap scan (5e) → comparison (5f); conceptual-design-agent C3 steps 7–11 renumbered.
+- **Gate C condition C-7** (problem-diagnosis §4): the leading-metrics file is current and its primary metric is not CANNOT SHOW, or the decider accepted that (`DX-STANCE-LM-F`). `paircheck.py --gate` checks it; `paircheck.py` treats the file as a companion.
+- **diagnosis-critic-agent DC-C15**; **concept-gap-finder** CG-MEASURE reads the file; **concept-board** section X.4b per concept, and `LM-` flags in X.12; **comparison** §P2 row; concept-format companions and record-only hand-off.
+- **Lane Map**: the new row in all 15 carriers. **Proposals for the lock:** `LM-` PROPOSED in the mission-notebook registry and design-qa X5; measurement-agent reads the chosen concept's `LEADING_METRICS_<X>.md` and designs the instrument, never redefines the metric.
+- **Tested** on the synthetic run: `metriccheck.py` passes a well-formed file and catches 17 seeded defects; `paircheck.py --gate` fails C-7 without a stance and passes with one.
+
 ## 2026-10-26 — two concepts, a JTBD proof and a gap finder (Draft, conceptual segment only)
 
 Requested by Ashish Agrawal (2026-10-26): in the conceptual solution, create two different concepts instead of one; add a skill that proves how a concept solves the JTBDs and which systems-thinking paradigm it works through; add a skill that finds and highlights a concept's gaps. The proof's shape borrows from harness engineering (each JTBD a bounded contract with a completion criterion; a sensor on every link; rules both written and mechanically enforced; a receipt; a failure changes the system, not the test).

@@ -1,5 +1,10 @@
 # CHANGELOG — Wiom Unified Design Builder (C+I) V2.0
 
+## 2026-10-26 (later) — both builders: leading-metric proof (Draft)
+
+- `csp-design-builder/` gains `leading-metric-proof`; `customer-design-builder/` gains `customer-leading-metric-proof` (same method, byte-identical `metriccheck.py`, the customer milestone spine and First Recharge as the acquisition event). C3 step 5d, Gate C condition C-7, critic DC-C15, board section X.4b. Details: each builder's `CHANGELOG.md`.
+- The customer copy is again ahead of Rukmum's repo: the same commit is added to `rukmumvatsalya/wiom-customer-design-builder` PR #1 (`MANIFEST.md`, "One recorded exception").
+
 ## 2026-10-26 — both builders: two concepts, JTBD proof, gap finder (Draft)
 
 - `csp-design-builder/01-conceptual-design-agent/` now produces two concepts per run, proves each against the JTBDs (naming its systems-thinking paradigm) with the new `jtbd-proof` skill, scans each cold for gaps with the new `concept-gap-finder` skill, and lets the decider choose one at Gate C. The chosen concept is promoted to `SOLUTION_CONCEPT.md`, so the Implementation Design Agent and the router are unchanged. Details and what is left for the lock sitting: `csp-design-builder/CHANGELOG.md`, 2026-10-26.

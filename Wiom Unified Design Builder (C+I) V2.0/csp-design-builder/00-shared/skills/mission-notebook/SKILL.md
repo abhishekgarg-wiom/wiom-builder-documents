@@ -102,6 +102,7 @@ A human gate passes only on its line carrying the words of the person who holds 
 | `P-` | persona-brief | 01 | C2 |
 | `SD-` | system-design-lens (new in V1.0; codes: its §4). Owner: the conceptual lanes (a C3 amendment), except `SD-BOUNDARY-UNMAPPED` → the Boundary Map owner (`00-shared/rulebook/README.md`) | 01 | C3 |
 | `JP-` | jtbd-proof — **PROPOSED, awaiting lock** (new 2026-10-26; codes and owner per code: its §8) | 01 | C3 |
+| `LM-` | leading-metric-proof — **PROPOSED, awaiting lock** (new 2026-10-26; codes and owner per code: its §8) | 01 | C3 |
 | `CG-` | concept-gap-finder — **PROPOSED, awaiting lock** (new 2026-10-26; the gap IDs `CG-<X><n>` are the flags, plus `CG-STALE`; owner: the concept's lane (C3), Blocks = Gate C for an open CRITICAL gap: its §7) | 01 | C3 |
 | `CB-` | concept-board (new in V1.0; codes and owner per code: its §7) | 01 | C4 |
 | `VI-` | insight-agent | 01 | C1, C3 |
@@ -162,7 +163,7 @@ pending Gate D   <!-- > "<S3>" — DIAGNOSIS.md v<n> §S3 · at Gate C: > "<§8>
 | C1 Diagnose | problem-diagnosis (A) + evidence lanes + critic | | | PENDING | |
 | Gate D | decider (D0.2) | | | PENDING | §5 |
 | C2 Persona | persona-brief | | | PENDING | |
-| C3 System design — two concepts | problem-diagnosis (B) + system-design-lens + wioms-way (per concept) + jtbd-proof + concept-gap-finder (cold) + critic | | | PENDING | |
+| C3 System design — two concepts | problem-diagnosis (B) + system-design-lens + wioms-way (per concept) + jtbd-proof + leading-metric-proof + concept-gap-finder (cold) + critic | | | PENDING | |
 | C4 Concept board | concept-board | | | PENDING | |
 | Gate C | decider (D0.2) | | | PENDING | §5 |
 | C5 Hand-off | conceptual-design-agent | | | PENDING | §7 |
@@ -179,7 +180,7 @@ pending Gate D   <!-- > "<S3>" — DIAGNOSIS.md v<n> §S3 · at Gate C: > "<§8>
 pending C5
 <!-- frozen at HANDED OFF
 Status: HANDED OFF <YYYY-MM-DD HH:MM> — CONCEPT CONFIRMED v<n> by <name>
-Confirmed files (frozen): DIAGNOSIS.md v<n> · SOLUTION_CONCEPT.md v<n> · STAGE0_CRITIQUE.md · PERSONA_BRIEF.md · STAGE0_EVIDENCE.md (if any) · CONCEPT_VALUES_CHECK.md · CONCEPT_BOARD.html (concept v<n>) · the pair it was chosen from (frozen record): SOLUTION_CONCEPT_A.md · SOLUTION_CONCEPT_B.md · CONCEPT_COMPARISON.md · JTBD_PROOF_<X>.md · CONCEPT_GAPS_<X>.md · CONCEPT_VALUES_CHECK_<X>.md
+Confirmed files (frozen): DIAGNOSIS.md v<n> · SOLUTION_CONCEPT.md v<n> · STAGE0_CRITIQUE.md · PERSONA_BRIEF.md · STAGE0_EVIDENCE.md (if any) · CONCEPT_VALUES_CHECK.md · CONCEPT_BOARD.html (concept v<n>) · the pair it was chosen from (frozen record): SOLUTION_CONCEPT_A.md · SOLUTION_CONCEPT_B.md · CONCEPT_COMPARISON.md · JTBD_PROOF_<X>.md · LEADING_METRICS_<X>.md · CONCEPT_GAPS_<X>.md · CONCEPT_VALUES_CHECK_<X>.md
 Chosen direction: Concept <X> — <name> (direction <#>) — > "<concept §1>"
 Concept elements (concept §6; owner lane per concept-format §6): | CE | Element | Realised in | Owner lane |
 Non-goals (concept §7): > "<quote>"

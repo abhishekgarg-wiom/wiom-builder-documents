@@ -2,10 +2,10 @@
 """Check the two-concept pair of a run directory.
 
 Usage:  python3 paircheck.py <run-dir>             before every presentation and critic run
-        python3 paircheck.py <run-dir> --gate      before the Gate C question (C-5, C-6 per concept)
+        python3 paircheck.py <run-dir> --gate      before the Gate C question (C-5 to C-7 per concept)
         python3 paircheck.py <run-dir> --promoted  after the Gate C yes (the two-concept rules: Promotion)
 Checks SOLUTION_CONCEPT_A.md / _B.md, CONCEPT_COMPARISON.md and each concept's proof,
-gap report and values check (the builder's two-concept rules; comparison-format.md).
+leading metrics, gap report and values check (the builder's two-concept rules; comparison-format.md).
 Shared by both design builders, byte-identical: the CSP builder (problem-diagnosis/concept-format.md,
 "Two concepts") and the customer builder (customer-conceptual-design-agent/two-concepts.md).
 Prints one line per problem and exits 1 if there are any; prints a summary and exits 0 otherwise.
@@ -113,7 +113,7 @@ def accepted(gid, cls, where, concept):
 
 
 def gate(run, x, text, problems):
-    """Gate C's C-5 and C-6 for one concept offered."""
+    """Gate C's C-5 to C-7 for one concept offered."""
     proof_p, gaps_p = os.path.join(run, f"JTBD_PROOF_{x}.md"), os.path.join(run, f"CONCEPT_GAPS_{x}.md")
     if os.path.isfile(proof_p):
         receipt = next((t for t in tables(sections(open(proof_p, encoding="utf-8").read()).get("§0", ""))
@@ -126,6 +126,11 @@ def gate(run, x, text, problems):
                 problems.append(f"--gate C-5: Concept {x}'s functional JTBD is NOT PROVEN; it cannot be offered (R12)")
             elif j in ("J-E", "J-S") and f"DX-STANCE-JP-{j[-1]}" not in text:
                 problems.append(f"--gate C-5: Concept {x}'s {j} is NOT PROVEN and the concept records no DX-STANCE-JP-{j[-1]}")
+    lm_p = os.path.join(run, f"LEADING_METRICS_{x}.md")
+    if os.path.isfile(lm_p):
+        m = re.search(r"\*\*Concept's leading-metric verdict:\*\*\s*(.+)", open(lm_p, encoding="utf-8").read())
+        if m and norm(m.group(1)).upper().startswith("CANNOT SHOW") and "DX-STANCE-LM-F" not in text:
+            problems.append(f"--gate C-7: Concept {x}'s primary leading metric is CANNOT SHOW and the concept records no DX-STANCE-LM-F")
     if os.path.isfile(gaps_p):
         g2 = sections(open(gaps_p, encoding="utf-8").read()).get("§2", "")
         gt = next((t for t in tables(g2) if t and norm(t[0][0]) == "ID"), None)
@@ -248,7 +253,7 @@ def main():
     # Each concept's companions are present and current.
     for x, t in texts.items():
         st = field(t, "Status:")
-        for f, name in ((f"JTBD_PROOF_{x}.md", "Proves:"), (f"CONCEPT_GAPS_{x}.md", "Scans:")):
+        for f, name in ((f"JTBD_PROOF_{x}.md", "Proves:"), (f"LEADING_METRICS_{x}.md", "For:"), (f"CONCEPT_GAPS_{x}.md", "Scans:")):
             s = stamp(p(f), name)
             if s is None:
                 problems.append(f"missing or unstamped: {f}")
@@ -257,11 +262,11 @@ def main():
         if not os.path.isfile(p(f"CONCEPT_VALUES_CHECK_{x}.md")):
             problems.append(f"missing file: CONCEPT_VALUES_CHECK_{x}.md")
 
-    # Before the Gate C question: C-5 and C-6 for every concept offered.
+    # Before the Gate C question: C-5 to C-7 for every concept offered.
     if mode == "--gate":
         for x, t in texts.items():
             gate(run, x, t, problems)
-        notes.append("Gate C C-5 and C-6 hold for " + " and ".join(f"Concept {x}" for x in texts))
+        notes.append("Gate C C-5 to C-7 hold for " + " and ".join(f"Concept {x}" for x in texts))
 
     # After Gate C: the promoted copy.
     if mode == "--promoted":
