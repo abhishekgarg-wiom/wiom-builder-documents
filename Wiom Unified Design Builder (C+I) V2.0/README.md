@@ -10,9 +10,9 @@ One folder for both design builders, with one agent in front of them that decide
 |---|---|---|
 | **Router Agent** (new) | `00-router/` | Diagnoses the problem with Dhruv's `wiom-problem-diagnosis` skill, names the side (CSP and Technician, or Customer) from the diagnosis, has the owner confirm it, then starts the right builder. |
 | **CSP builder** | `csp-design-builder/` | The CSP Design Builder V1.0 (C+I), which used to sit at this folder's top level. Moved one level down with its git history; this is its home. CSP app and Technician App. |
-| **Customer builder** | `customer-design-builder/` | `Wiom Customer Design Builder V1.0 (C+I)` from Rukmum's repo, copied byte-identical. Customer app (chat thread, recharge, payments). |
+| **Customer builder** | `customer-design-builder/` | `Wiom Customer Design Builder V1.0 (C+I)` from Rukmum's repo, copied byte-identical — plus the 2026-10-26 two-concept change, made here ahead of her repo (Known gaps). Customer app (chat thread, recharge, payments). |
 
-Each builder keeps its own two agents (Conceptual C0–C5, Implementation I0–I10), its own shared layer, rulebook, lanes and gates. Nothing inside them was changed when this folder was built; later changes are in each builder's own `CHANGELOG.md` (on 2026-10-26 the CSP builder's Conceptual Design Agent began writing two concepts per run, each with a JTBD proof and a cold gap scan).
+Each builder keeps its own two agents (Conceptual C0–C5, Implementation I0–I10), its own shared layer, rulebook, lanes and gates. Nothing inside them was changed when this folder was built; later changes are in each builder's own `CHANGELOG.md`. On 2026-10-26 both builders' Conceptual Design Agents began writing two concepts per run, each with a JTBD proof and a cold gap scan — one architecture on both sides.
 
 ## The flow
 
@@ -70,7 +70,7 @@ README.md · RUN_PROMPT.md · MANIFEST.md · CHANGELOG.md
   agents/routing-critic-agent.md  independent check of the side, before Gate R
   sync-builders.sh                verify (default) or --sync the two copied parts against their sources
 csp-design-builder/        the CSP builder (its home; moved here with history, contents unchanged)
-customer-design-builder/   = Wiom Customer Design Builder V1.0 (C+I), byte-identical copy
+customer-design-builder/   = Wiom Customer Design Builder V1.0 (C+I), copy of Rukmum's repo + the 2026-10-26 two-concept change
 ```
 
 ## A run's files
@@ -100,6 +100,8 @@ Each is reversible. None is locked until you say so.
 8. **A few router duties outlive the hand-off** (`SKILL.md` §3.1): the four return triggers, reading the customer lanes' "hand off to the CSP builder" as the router's R4, and starting the second side of a two-sided run.
 
 ## Known gaps, declared rather than hidden
+
+- **The customer copy is ahead of its source.** By Ashish Agrawal's ruling (2026-10-26), the customer builder's two-concept change landed here first; the identical change is open in `rukmumvatsalya/wiom-customer-design-builder` as [PR #1](https://github.com/rukmumvatsalya/wiom-customer-design-builder/pull/1). `00-router/sync-builders.sh` therefore reports `DRIFT customer-design-builder` until that PR merges; do not run `--sync` before then (`MANIFEST.md`, "One recorded exception").
 
 - **Two terminology sources.** Dhruv's skill fetches the live terminology from the context server each run; the CSP builder reads the repo's `context/` at the commit the run records (`../context/` beside this folder; ruled 2026-10-21). The Customer builder still carries its own `org-context` copy (Rukmum's repo). A version difference is flagged `RT-TERM`, never resolved by the router.
 - **Two diagnosis formats in one run dir.** `<Problem_Name>_Diagnosis.md` (Dhruv's format) and the builder's `DIAGNOSIS.md` (the bank's format) both exist. The builder's file is the one its gates confirm; Dhruv's stays as the router's evidence.

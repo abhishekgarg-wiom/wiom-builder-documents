@@ -72,10 +72,15 @@
 | Item | Role |
 |---|---|
 | `skills/customer-conceptual-design-agent/SKILL.md` | **the agent** — C0–C5, Gates D and C, the notebook, the hand-off. Load this to start |
+| `skills/customer-conceptual-design-agent/two-concepts.md` | **new 2026-10-26** — the two-concept overlay on vendored problem-diagnosis: pair, format, Gate C C-1–C-6, R12, Phase B per pair, withdrawal, promotion |
+| `skills/customer-conceptual-design-agent/comparison-format.md` | **new 2026-10-26** — format of `CONCEPT_COMPARISON.md` (CSP builder's, + a belief-effect row) |
+| `skills/customer-conceptual-design-agent/paircheck.py` | **new 2026-10-26** — checks the pair, `--gate`, `--promoted`; byte-identical to the CSP builder's |
 | `skills/problem-diagnosis/` (7 files) | C1 + C3. **VENDORED byte-identical** — bank v1.0, owner Ashish. Questions change only through the CSP home's channel (bank owner approval → bankcheck → CHANGELOG → mirror); this copy is re-vendored after, never edited first |
 | `skills/customer-persona-brief/SKILL.md` + `references/customer-personas.md` (vendored) | C2. The canon is the two buying-decision shapes (Ramesh/Sunil). **Standing gap:** post-install moments — renewal, pause, closure, transfer, outage — are U5 extrapolations with zero walkthrough coverage; every post-install brief carries that as `[ASSUMPTION]` |
 | `skills/customer-system-design-lens/SKILL.md` | C3 — concept **§L**, seven lenses, the Customer OS gate, flags `SD-` |
-| `skills/customer-concept-board/SKILL.md` + `template.html` | C4 — `CONCEPT_BOARD.html` incl. **5b belief**, flags `CB-` |
+| `skills/customer-jtbd-proof/SKILL.md` + `proof-format.md` + `proofcheck.py` | **new 2026-10-26** — C3, per concept: the JTBD proof and its systems paradigm, flags `JP-` (proposed); `proofcheck.py` byte-identical to the CSP builder's |
+| `skills/customer-concept-gap-finder/SKILL.md` + `gaps-format.md` + `gapcheck.py` | **new 2026-10-26** — C3, per concept, cold: coverage map and ranked gaps, flags `CG-` (proposed); `gapcheck.py` byte-identical to the CSP builder's |
+| `skills/customer-concept-board/SKILL.md` + `template.html` | C4 — `CONCEPT_BOARD.html`, v1.1: both concepts side by side, each with its proof, gaps and belief section, flags `CB-` |
 | `agents/customer-diagnosis-critic-agent.md` | independent cold read before Gates D and C; in CONCEPT mode also checks §L |
 | `agents/customer-insight-agent.md` | evidence: VoC, tickets, chat reports, funnels. Flags `VI-` |
 | `agents/customer-copy-audit-agent.md` | evidence: the **shipped** app's Hindi+English copy corpus, cited key + `file:line` @ commit. Flags `LC-`. Also a standalone sweep (shortcut 4) |

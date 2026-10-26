@@ -18,8 +18,8 @@ flowchart LR
   P([Owner brings a customer problem]) --> C0
   subgraph CDA["01 · Conceptual Design Agent"]
     C0[C0 Intake] --> C1[C1 Diagnose] --> GD{{Gate D<br/>diagnosis confirmed}}
-    GD --> C2[C2 Persona] --> C3[C3 System design<br/>directions · lens · belief · checks · values]
-    C3 --> C4[C4 Concept board<br/>words · flows · diagrams · belief] --> GC{{Gate C<br/>concept confirmed}}
+    GD --> C2[C2 Persona] --> C3[C3 System design<br/>two concepts · lens · belief · checks · values<br/>JTBD proof · cold gap scan, per concept]
+    C3 --> C4[C4 Concept board<br/>both concepts side by side · belief] --> GC{{Gate C<br/>one concept confirmed}}
     GC --> C5[C5 Hand-off]
   end
   subgraph IDA["02 · Implementation Design Agent"]
@@ -49,7 +49,8 @@ _build/          DECISIONS · LANE_MAP_CANON · VENDORED + check_vendored.sh · 
                  the 8 Customer OS specs, the 5 code-read workflow models) · doctrines/ (the four v0.1 DRAFT)
 01-conceptual-design-agent/
   skills/        customer-conceptual-design-agent (new — the agent) · problem-diagnosis (vendored) ·
-                 customer-persona-brief · customer-system-design-lens (new) · customer-concept-board (new)
+                 customer-persona-brief · customer-system-design-lens (new) · customer-jtbd-proof (new, Oct 26) ·
+                 customer-concept-gap-finder (new, Oct 26) · customer-concept-board (new)
   agents/        customer-diagnosis-critic-agent · customer-insight-agent · customer-copy-audit-agent
 02-implementation-design-agent/
   skills/        customer-implementation-design-agent (new — the agent) · customer-visual-render (new) ·
@@ -87,7 +88,10 @@ The architecture rule is unchanged: *doctrine = skill · judgment = agent · ver
 
 **New files**
 - `customer-system-design-lens`: concept §L — first principles, Wiom's own "twelve places to intervene", persona fit, the governing-objective check, **the belief-effect lens**, the boundary check (including the **Customer OS gate**) and reuse.
-- `customer-concept-board`: the concept as one page of words, flows and diagrams — with **section 5b, what the customer would come to believe**, shown before Gate C.
+- `customer-concept-board`: the two concepts as one page of words, flows and diagrams, side by side — with **what the customer would come to believe** for each, shown before Gate C.
+- **Two concepts (2026-10-26, DRAFT)** — the same architecture as the CSP builder. C3 writes two genuinely different concepts, A and B, each complete; the decider confirms one at Gate C and only that one is promoted to `SOLUTION_CONCEPT.md`, so implementation is unchanged. problem-diagnosis is vendored here, so the rules live in `01-conceptual-design-agent/skills/customer-conceptual-design-agent/two-concepts.md` (+ `comparison-format.md`, `paircheck.py`).
+- `customer-jtbd-proof` (2026-10-26): per concept, the proof that it does each JTBD — and which systems-thinking paradigm it works through: the failure signature (`10-Wiom-Systems-Thinking.md` §2), the leverage point it enters at, the loop it closes; Response links are read against the concept's belief effect. `proofcheck.py` enforces the format.
+- `customer-concept-gap-finder` (2026-10-26): per concept, a cold, adversarial scan run as an independent subagent — a coverage map of everything the concept owes, and ranked gaps from 13 closed classes, highlighted on the board; `gapcheck.py` enforces the format. It finds; it never fixes.
 - `customer-visual-render`: review visuals of every screen and chat state. Two passes — structure with intent chips before the specs lock, final with the resolved Hindi strings. A **chat-thread board** renders pinned context above and visibly apart from the bubble ladder; basic native bubbles are a render law, checked by VR-C7.
 - `mission-notebook`: replaces V.0's `DESIGN_RUN_PLAN.md`, and adds the objective, boundary-value, hand-off and learning sections. 24 flag prefixes.
 - `00-shared/rulebook/README.md`: the Customer Boundary Map, an index of every rule source by layer and topic. It never restates a rule.
@@ -118,7 +122,7 @@ The vendored canon — problem-diagnosis and its bank, the customer personas, th
 | the stage-7 chat-key check (`BELIEF_REVIEW.md`) | the **I7 belief gate** — unchanged in substance |
 | "stage ≥1" (anything after the concept) | any I-stage or implementation lane (C2 persona may run after Gate D) |
 | `DESIGN_RUN_PLAN.md`, "the run plan", "the ledger" | `MISSION_NOTEBOOK.md` (§4 plan · §5 gate log · §6 flag ledger) |
-| `customer-design-run` R1–R8 | implementation-design-agent R1–R9 and conceptual-design-agent CR1–CR10; R7 (diagnose first) and R8 (doctrine status) keep their meaning |
+| `customer-design-run` R1–R8 | implementation-design-agent R1–R9 and conceptual-design-agent CR1–CR12; R7 (diagnose first) and R8 (doctrine status) keep their meaning |
 | `wiom-design-ux` (in vendored problem-diagnosis §7) | `00-shared/skills/wiom-customer-ux/` |
 | "the design-builder `doctrines/` folder" (same place) | `00-shared/rulebook/doctrines/` |
 | "the Technician Positioning Principles" (same place) | **not a customer source** — hand off, `O-CSP-SURFACE` |

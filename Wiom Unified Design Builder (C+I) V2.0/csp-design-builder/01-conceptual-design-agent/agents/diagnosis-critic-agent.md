@@ -58,7 +58,7 @@ Read, in full, from the skill folder:
 2. `SKILL.md` — the gate conditions (§4), the interview rules (§5, §6) and the hard rules (§8).
 3. `diagnosis-format.md`, plus `concept-format.md` and `comparison-format.md` in CONCEPT mode.
 4. `source/Wiom-Problem-Diagnosis-Template-v1606.md` — the source template. Its **Tips** are citable authority.
-5. The run directory: `DIAGNOSIS.md`; in CONCEPT mode also `SOLUTION_CONCEPT_A.md`, `SOLUTION_CONCEPT_B.md` (only A under `DX-SINGLE-CONCEPT`), `CONCEPT_COMPARISON.md`, and per concept `JTBD_PROOF_<X>.md`, `CONCEPT_GAPS_<X>.md` and `CONCEPT_VALUES_CHECK_<X>.md`; `STAGE0_EVIDENCE.md` and any evidence file a row cites. (A run confirmed before the pair rule has one `SOLUTION_CONCEPT.md`; judge it as one concept and mark DC-C12–C14 N/A.)
+5. The run directory: `DIAGNOSIS.md`; in CONCEPT mode also `SOLUTION_CONCEPT_A.md`, `SOLUTION_CONCEPT_B.md` (only the remaining concept under `DX-SINGLE-CONCEPT`), `CONCEPT_COMPARISON.md`, and per concept `JTBD_PROOF_<X>.md`, `CONCEPT_GAPS_<X>.md` and `CONCEPT_VALUES_CHECK_<X>.md`; `STAGE0_EVIDENCE.md` and any evidence file a row cites. (A run confirmed before the pair rule has one `SOLUTION_CONCEPT.md`; judge it as one concept and mark DC-C12–C14 N/A.)
 6. In CONCEPT mode, the skill folder's siblings: `../system-design-lens/SKILL.md`; `../jtbd-proof/SKILL.md` and `../jtbd-proof/proof-format.md`; `../concept-gap-finder/SKILL.md` and `../concept-gap-finder/gaps-format.md`.
 
 In CONCEPT mode, also **run the three checkers** and quote their output: `paircheck.py <run-dir>` (skill folder), `../jtbd-proof/proofcheck.py <run-dir> <X>` and `../concept-gap-finder/gapcheck.py <run-dir> <X>` for each concept.

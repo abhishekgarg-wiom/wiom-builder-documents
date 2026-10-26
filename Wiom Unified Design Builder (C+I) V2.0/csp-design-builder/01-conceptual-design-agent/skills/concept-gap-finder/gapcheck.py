@@ -5,6 +5,8 @@ Usage:  python3 gapcheck.py <run-dir> <A|B>
 Reads <run-dir>/CONCEPT_GAPS_<X>.md, SOLUTION_CONCEPT_<X>.md and JTBD_PROOF_<X>.md.
 Prints one line per problem and exits 1 if there are any; prints a summary and exits 0 otherwise.
 Format authority: gaps-format.md beside this file. Stdlib only.
+Shared by both design builders, byte-identical: the CSP builder (problem-diagnosis/concept-format.md,
+"Two concepts") and the customer builder (customer-conceptual-design-agent/two-concepts.md).
 """
 import os
 import re
@@ -27,7 +29,7 @@ def matches(stamp, status, concept=""):
     """A stamp is current when it equals the concept's Status; when the concept is CONFIRMED or
     NOT CHOSEN at Gate C and the stamp names a revision of the same version (v<n>); or when every
     revision after the stamped one is logged in the concept's §G as record-only
-    (concept-format, "Two concepts": Record-only revisions)."""
+    (the builder's two-concept rules: "Record-only revisions")."""
     if stamp is None or status is None:
         return False
     s, t = norm(stamp), norm(status)
@@ -77,7 +79,7 @@ def tables(body):
 
 def accepted_in_concept(gid, cls, where, concept):
     """A gap is accepted when the concept records the decider's stance on it: DX-STANCE-CG-<id>, or,
-    for a CG-JTBD gap on an emotional or social job, DX-STANCE-JP-<E|S> (concept-gap-finder §5)."""
+    for a CG-JTBD gap on an emotional or social job, DX-STANCE-JP-<E|S> (the gap finder's §5)."""
     if f"DX-STANCE-{gid}" in concept:
         return True
     if cls == "CG-JTBD":
@@ -119,7 +121,7 @@ def main():
         elif not matches(m.group(1).split("·", 1)[1], want, concept):
             problems.append(f"CG-STALE: '{field}' stamp {norm(m.group(1).split('·', 1)[1])!r} ≠ current {want!r}")
     if status and proves and not matches(proves, status, concept):
-        problems.append(f"the proof is stale (JP-STALE): it proves {proves!r}, the concept is {status!r}; re-run jtbd-proof first")
+        problems.append(f"the proof is stale (JP-STALE): it proves {proves!r}, the concept is {status!r}; re-run the JTBD proof first")
     sm = re.search(r"^Scanned:\s*(.+)$", gaps, re.M)
     if not sm or not norm(sm.group(1)).endswith(("independent subagent", "IN-SESSION — not independent")):
         problems.append("header: 'Scanned:' must end with 'independent subagent' or 'IN-SESSION — not independent'")
@@ -220,7 +222,7 @@ def main():
     else:
         seen = [norm(r[0]) for r in kt[1:]]
         if seen != CLASSES:
-            problems.append("§3: classes must be listed once each, in concept-gap-finder §4 order")
+            problems.append("§3: classes must be listed once each, in the gap finder's §4 order")
         for r in kt[1:]:
             cls, res = norm(r[0]), norm(r[1]) if len(r) > 1 else ""
             n = sum(g[1] == cls for g in rows)

@@ -7,12 +7,14 @@
 | Part | Source | Commit | Files | Check |
 |---|---|---|---|---|
 | `csp-design-builder/` | **Home, not a copy.** The former top level of this same folder, moved down one level as a pure rename (2026-10-15), so `git log --follow` reaches its history | from `4d765e6` | 181 | 181 renames at 100% similarity |
-| `customer-design-builder/` | `rukmumvatsalya/wiom-customer-design-builder` · `Wiom Customer Design Builder V1.0 (C+I)/` | `98c4cf1` (2026-10-14) | 266 | byte-identical (`git archive` + `diff -r`) |
+| `customer-design-builder/` | `rukmumvatsalya/wiom-customer-design-builder` · `Wiom Customer Design Builder V1.0 (C+I)/` | `98c4cf1` (2026-10-14) | 266 + the 2026-10-26 change | byte-identical to `98c4cf1` **except** the two-concept change of 2026-10-26, made here ahead of the source (below) |
 | `00-router/skills/wiom-problem-diagnosis/` | `wiom-tech/wiom-builder-documents` · `skills/product/wiom-agents/wiom-problem-diagnosis/wiom-problem-diagnosis/` (Dhruv Mathur; the unpacked `.skill`) | `4d765e6` (folder last changed `acc1366`, 2026-09-25) | 6 | byte-identical (`diff -r`) |
 
 Re-check any time with `00-router/sync-builders.sh` (exit 0 = both copies identical). Re-sync with `--sync`, then update this table and `CHANGELOG.md`.
 
 **Never edit a copied file here.** A fix to `customer-design-builder/` goes to Rukmum's repo, and a fix to Dhruv's skill goes to `skills/product/wiom-agents/`; then it is synced in. `csp-design-builder/` is edited here directly, under its own rules.
+
+**One recorded exception (2026-10-26).** Ashish Agrawal ruled that both builders share one conceptual architecture, and that the customer side of it lands in this repo first. So `customer-design-builder/` carries the two-concept change (its own `CHANGELOG.md`, 2026-10-26) ahead of `rukmumvatsalya/wiom-customer-design-builder`, where the identical change is open as [PR #1](https://github.com/rukmumvatsalya/wiom-customer-design-builder/pull/1). Until that PR merges, `sync-builders.sh` reports `DRIFT customer-design-builder` — expected, not a defect — and `--sync` must **not** be run, or it would erase the change. Once it merges, run `sync-builders.sh` (it should print `ok` with no `--sync` needed), then update this table's commit and file count. Meanwhile the script stops at that first DRIFT, so check the router's copy by hand: `diff -rq -x .DS_Store skills/product/wiom-agents/wiom-problem-diagnosis/wiom-problem-diagnosis "Wiom Unified Design Builder (C+I) V2.0/00-router/skills/wiom-problem-diagnosis"` from the repo root.
 
 ## New files
 
