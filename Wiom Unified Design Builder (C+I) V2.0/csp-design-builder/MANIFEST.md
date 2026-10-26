@@ -63,18 +63,26 @@ Every file in this folder, where it came from, and why it sits in its section. *
 | `01-conceptual-design-agent/agents/diagnosis-critic-agent.md` | adapted | `agents/diagnosis-critic-agent.md` | Conceptual only: independent critic of the stage-0 files; evidence lane for the diagnosis. |
 | `01-conceptual-design-agent/agents/insight-agent.md` | adapted | `agents/insight-agent.md` | Conceptual only: independent critic of the stage-0 files; evidence lane for the diagnosis. |
 | `01-conceptual-design-agent/agents/decision-architecture-agent.md` | new | — | Document 2 only: EVIDENCE and CRITIC lane for design-decision-architecture; added 2026-10-14. |
-| `01-conceptual-design-agent/skills/concept-board/SKILL.md` | new | — | C4: renders the concept as words, flows and diagrams for alignment. |
-| `01-conceptual-design-agent/skills/concept-board/template.html` | new | — | C4: renders the concept as words, flows and diagrams for alignment. |
+| `01-conceptual-design-agent/skills/concept-board/SKILL.md` | new | — | C4: renders the two concepts as words, flows and diagrams for alignment — side by side, with each concept's JTBD proof and highlighted gaps (v1.1, 2026-10-26). |
+| `01-conceptual-design-agent/skills/concept-board/template.html` | new | — | C4: the two-concept board template (v1.1, 2026-10-26). |
 | `01-conceptual-design-agent/skills/conceptual-design-agent/SKILL.md` | new | — | The Conceptual Design Agent's procedure (C0–C5). |
 | `01-conceptual-design-agent/skills/persona-brief/SKILL.md` | adapted | `skills/persona-brief/SKILL.md` | C2 — moved before the concept so the persona shapes the mechanism. |
 | `01-conceptual-design-agent/skills/problem-diagnosis/CHANGELOG.md` | identical | `skills/problem-diagnosis/CHANGELOG.md` | C1 diagnosis + C3 concept; Gates D and C. |
 | `01-conceptual-design-agent/skills/problem-diagnosis/SKILL.md` | adapted | `skills/problem-diagnosis/SKILL.md` | C1 diagnosis + C3 concept; Gates D and C. |
 | `01-conceptual-design-agent/skills/problem-diagnosis/bankcheck.py` | identical | `skills/problem-diagnosis/bankcheck.py` | C1 diagnosis + C3 concept; Gates D and C. |
-| `01-conceptual-design-agent/skills/problem-diagnosis/concept-format.md` | adapted | `skills/problem-diagnosis/concept-format.md` | C1 diagnosis + C3 concept; Gates D and C. |
+| `01-conceptual-design-agent/skills/problem-diagnosis/concept-format.md` | adapted | `skills/problem-diagnosis/concept-format.md` | C1 diagnosis + C3 concept; Gates D and C. Adds "Two concepts" (2026-10-26). |
+| `01-conceptual-design-agent/skills/problem-diagnosis/comparison-format.md` | new | — | C3: format of `CONCEPT_COMPARISON.md`, the two concepts side by side; added 2026-10-26. |
+| `01-conceptual-design-agent/skills/problem-diagnosis/paircheck.py` | new | — | C3 / Gate C: checks the pair and the promotion; added 2026-10-26. |
 | `01-conceptual-design-agent/skills/problem-diagnosis/diagnosis-format.md` | identical | `skills/problem-diagnosis/diagnosis-format.md` | C1 diagnosis + C3 concept; Gates D and C. |
 | `01-conceptual-design-agent/skills/problem-diagnosis/question-bank.md` | identical | `skills/problem-diagnosis/question-bank.md` | C1 diagnosis + C3 concept; Gates D and C. |
 | `01-conceptual-design-agent/skills/problem-diagnosis/source/Wiom-Problem-Diagnosis-Template-v1606.md` | identical | `skills/problem-diagnosis/source/Wiom-Problem-Diagnosis-Template-v1606.md` | C1 diagnosis + C3 concept; Gates D and C. |
 | `01-conceptual-design-agent/skills/system-design-lens/SKILL.md` | new | — | C3 method: first principles, leverage points, persona fit, objective and boundary check (concept §L). |
+| `01-conceptual-design-agent/skills/jtbd-proof/SKILL.md` | new | — | C3, per concept: proves it does each JTBD and names its systems paradigm; added 2026-10-26. |
+| `01-conceptual-design-agent/skills/jtbd-proof/proof-format.md` | new | — | C3: format of `JTBD_PROOF_<X>.md`; added 2026-10-26. |
+| `01-conceptual-design-agent/skills/jtbd-proof/proofcheck.py` | new | — | C3: mechanical check of a proof; added 2026-10-26. |
+| `01-conceptual-design-agent/skills/concept-gap-finder/SKILL.md` | new | — | C3, per concept: cold, adversarial gap scan with coverage map and ranked gaps; added 2026-10-26. |
+| `01-conceptual-design-agent/skills/concept-gap-finder/gaps-format.md` | new | — | C3: format of `CONCEPT_GAPS_<X>.md`; added 2026-10-26. |
+| `01-conceptual-design-agent/skills/concept-gap-finder/gapcheck.py` | new | — | C3: mechanical check of a gap report; added 2026-10-26. |
 | `01-conceptual-design-agent/skills/design-decision-architecture/SKILL.md` | new | — | Separate run (Document 2): drives the Design Decision Architecture by interview; added 2026-10-14. |
 | `01-conceptual-design-agent/skills/design-decision-architecture/question-bank.md` | new | — | Separate run (Document 2): drives the Design Decision Architecture by interview; added 2026-10-14. |
 | `01-conceptual-design-agent/skills/design-decision-architecture/output-format.md` | new | — | Separate run (Document 2): drives the Design Decision Architecture by interview; added 2026-10-14. |

@@ -6,14 +6,16 @@ Status: **v1.0 DRAFT — awaiting Ashish Agrawal's lock** (written 2026-09-28). 
 
 **When it runs.** First, on every run — a problem, a metric that moved, a complaint or a ready-made fix. Again whenever the Implementation Design Agent returns a run because the diagnosis or concept turned out wrong (the amendment entry, SKILL §4).
 
+**Two concepts, proven and scanned (2026-10-26, DRAFT).** C3 now writes **two genuinely different concepts**, A and B, instead of one. Each gets a **JTBD proof** (`jtbd-proof`: does it do each job, link by link, and through which systems-thinking paradigm — where the failure lives, where the concept enters, which loop it closes) and a **cold gap scan** (`concept-gap-finder`: what it leaves uncovered, highlighted by severity). A comparison sets them side by side; the decider confirms one at Gate C, and only that one is promoted to `SOLUTION_CONCEPT.md` for implementation.
+
 ## The guide's stage 4, in V1.0
 
 | Guide | In V1.0 |
 |---|---|
 | **Needs** — the accepted problem and objective, personas, OS principles, first principles, Meadows leverage points, existing capabilities | confirmed `DIAGNOSIS.md`; `PERSONA_BRIEF.md`; the rulebook via `00-shared/rulebook/README.md`, with the org-context layer loaded by `../../context/context-index.md`; system-design-lens (its leverage method is `../../context/01-solution-context/10-Wiom-Systems-Thinking.md`); workflow inventory and code-truth-agent |
-| **How to work** — choose the system mechanism; compare concepts through persona needs before screens or final wording | C2 persona before C3; §L compares every direction |
-| **Produces** — the chosen concept, its rationale, trade-offs and required behaviour | `SOLUTION_CONCEPT.md` (incl. §L), `CONCEPT_VALUES_CHECK.md`, `CONCEPT_BOARD.html`, notebook §7 hand-off |
-| **Checks** — "Does the outcome serve the objective? Does the concept respect all relevant boundaries?" | §L objective and boundary columns; critic in CONCEPT mode; the decider at Gate C |
+| **How to work** — choose the system mechanism; compare concepts through persona needs before screens or final wording | C2 persona before C3; §L compares every direction; two concepts developed in full and compared in `CONCEPT_COMPARISON.md` |
+| **Produces** — the chosen concept, its rationale, trade-offs and required behaviour | `SOLUTION_CONCEPT_A.md` and `_B.md` (incl. §L), per concept `JTBD_PROOF_<X>.md`, `CONCEPT_GAPS_<X>.md`, `CONCEPT_VALUES_CHECK_<X>.md`; `CONCEPT_COMPARISON.md`; `CONCEPT_BOARD.html`; after Gate C the promoted `SOLUTION_CONCEPT.md` + `CONCEPT_VALUES_CHECK.md`; notebook §7 hand-off |
+| **Checks** — "Does the outcome serve the objective? Does the concept respect all relevant boundaries?" | §L objective and boundary columns; the JTBD proof (does it do the job) and the gap scan (what it misses); critic in CONCEPT mode; the decider at Gate C |
 
 ## Stages and gates at a glance
 
@@ -24,11 +26,17 @@ flowchart LR
   C1 -. MUST refused .-> X(["DIAGNOSIS INCOMPLETE"])
   GD -- corrections --> C1
   GD --> C2["C2 Persona<br/>persona-brief"]
-  C2 --> C3["C3 System design<br/>Phase B + §L + checks + values"]
-  C3 --> C4["C4 Concept board"]
-  C4 --> GC{{"Gate C<br/>CONCEPT CONFIRMED"}}
-  GC -- changes --> C3
-  GC --> C5(["C5 Hand-off"])
+  C2 --> C3["C3 System design<br/>Phase B + §L → Concepts A and B<br/>checks + values, per concept"]
+  C3 --> JP["jtbd-proof, per concept<br/>systems paradigm + proof chain"]
+  JP --> GF["concept-gap-finder, per concept, cold<br/>coverage map + ranked gaps"]
+  GF -- "gaps close in a new revision<br/>(two rounds at most)" --> C3
+  GF --> CMP["CONCEPT_COMPARISON.md"]
+  CMP --> CR["diagnosis-critic-agent<br/>CONCEPT mode, on the pair"]
+  CR --> C4["C4 Concept board<br/>both concepts side by side"]
+  C4 --> GC{{"Gate C<br/>the decider confirms A or B"}}
+  GC -- "changes · a merge · neither" --> C3
+  GC --> PR["Promote the chosen concept<br/>→ SOLUTION_CONCEPT.md"]
+  PR --> C5(["C5 Hand-off"])
   C5 --> I0(["Implementation Design Agent, I0"])
 ```
 
@@ -39,10 +47,12 @@ Both gates are confirmed only by the decider named at D0.2, in their own words; 
 | File | What it is for |
 |---|---|
 | `01-conceptual-design-agent/skills/conceptual-design-agent/SKILL.md` | the agent's procedure, C0–C5 — load this to start |
-| `01-conceptual-design-agent/skills/problem-diagnosis/` | C1 interview and C3 concept: `SKILL.md`, `question-bank.md` (the only home of the questions), `diagnosis-format.md`, `concept-format.md`, `CHANGELOG.md`, `bankcheck.py`, `source/` template |
+| `01-conceptual-design-agent/skills/problem-diagnosis/` | C1 interview and C3 concepts: `SKILL.md`, `question-bank.md` (the only home of the questions), `diagnosis-format.md`, `concept-format.md` (incl. "Two concepts"), `comparison-format.md`, `paircheck.py`, `CHANGELOG.md`, `bankcheck.py`, `source/` template |
 | `01-conceptual-design-agent/skills/persona-brief/SKILL.md` | C2 — who the user is, their moment, fears and limits |
 | `01-conceptual-design-agent/skills/system-design-lens/SKILL.md` | C3 — concept §L: mechanism, leverage point, persona fit, objective effect, boundary check, reuse |
-| `01-conceptual-design-agent/skills/concept-board/` | C4 — `SKILL.md` + `template.html`; renders `CONCEPT_BOARD.html` from the concept files |
+| `01-conceptual-design-agent/skills/jtbd-proof/` | **New.** C3 — per concept, the proof that it does each JTBD and the systems-thinking paradigm it works through: `SKILL.md`, `proof-format.md`, `proofcheck.py` |
+| `01-conceptual-design-agent/skills/concept-gap-finder/` | **New.** C3 — per concept, a cold, adversarial gap scan with a coverage map and ranked, highlighted gaps: `SKILL.md`, `gaps-format.md`, `gapcheck.py` |
+| `01-conceptual-design-agent/skills/concept-board/` | C4 — `SKILL.md` + `template.html`; renders `CONCEPT_BOARD.html` from the concept files, both concepts side by side |
 | `01-conceptual-design-agent/agents/diagnosis-critic-agent.md` | independent cold read before Gates D and C |
 | `01-conceptual-design-agent/agents/insight-agent.md` | evidence from tickets, VoC and funnels at C1 and C3 |
 | `01-conceptual-design-agent/skills/design-decision-architecture/` | **Separate run, not part of C0–C5.** Interviews the owner to a finished Document 2 (the Design Decision Architecture commissioned by locked Document 1): principles, rule classes, prioritisation, expectations, trade-offs, measurement, accountability, plus one worked customer journey. `SKILL.md`, `question-bank.md` (the only home of its questions), `output-format.md`, `references/sources.md`, `source/` (Document 1 and the brief, verbatim), `CHANGELOG.md` |
@@ -58,7 +68,7 @@ Both gates are confirmed only by the decider named at D0.2, in their own words; 
 
 ## What it hands to the Implementation Design Agent
 
-At C5, notebook §7 Concept hand-off, quoted from the confirmed files; frozen `DIAGNOSIS.md`, `SOLUTION_CONCEPT.md`, `STAGE0_CRITIQUE.md`, `STAGE0_EVIDENCE.md` (if any), `PERSONA_BRIEF.md`, `CONCEPT_VALUES_CHECK.md` and `CONCEPT_BOARD.html`; open flags in notebook §6. Then it loads `02-implementation-design-agent/skills/implementation-design-agent/SKILL.md` in the same session with the same run dir, unless the decider asked to pause.
+At C5, notebook §7 Concept hand-off, quoted from the confirmed files; frozen `DIAGNOSIS.md`, the promoted `SOLUTION_CONCEPT.md` (the chosen concept, unchanged but for its `Chosen:` line), `STAGE0_CRITIQUE.md`, `STAGE0_EVIDENCE.md` (if any), `PERSONA_BRIEF.md`, `CONCEPT_VALUES_CHECK.md` and `CONCEPT_BOARD.html`, with the pair it came from frozen beside them as record; open flags in notebook §6. Implementation reads exactly the files it read before — one concept — so nothing in `02-implementation-design-agent/` changes. Then it loads `02-implementation-design-agent/skills/implementation-design-agent/SKILL.md` in the same session with the same run dir, unless the decider asked to pause.
 
 ## What it never does
 

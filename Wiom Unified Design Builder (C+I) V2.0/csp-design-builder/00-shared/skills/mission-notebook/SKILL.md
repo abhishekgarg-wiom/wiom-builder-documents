@@ -101,6 +101,8 @@ A human gate passes only on its line carrying the words of the person who holds 
 | `DX-` | problem-diagnosis (diagnosis-format §7) | 01 | C1, C3 |
 | `P-` | persona-brief | 01 | C2 |
 | `SD-` | system-design-lens (new in V1.0; codes: its §4). Owner: the conceptual lanes (a C3 amendment), except `SD-BOUNDARY-UNMAPPED` → the Boundary Map owner (`00-shared/rulebook/README.md`) | 01 | C3 |
+| `JP-` | jtbd-proof — **PROPOSED, awaiting lock** (new 2026-10-26; codes and owner per code: its §8) | 01 | C3 |
+| `CG-` | concept-gap-finder — **PROPOSED, awaiting lock** (new 2026-10-26; the gap IDs `CG-<X><n>` are the flags, plus `CG-STALE`; owner: the concept's lane (C3), Blocks = Gate C for an open CRITICAL gap: its §7) | 01 | C3 |
 | `CB-` | concept-board (new in V1.0; codes and owner per code: its §7) | 01 | C4 |
 | `VI-` | insight-agent | 01 | C1, C3 |
 | `CD-` | code-truth-agent | 00 | C1, C3, I-stages |
@@ -118,7 +120,7 @@ A human gate passes only on its line carrying the words of the person who holds 
 
 Note: `DB-<n>` are wiom-motion §7 defect-backlog IDs cited in MOTION_SPEC rows — not flags; not ledgered.
 
-A new prefix is proposed in §10 and added here only by lock.
+A new prefix is proposed in §10 and added here only by lock. A row marked **PROPOSED** is a draft for that lock and not yet in force: until it is locked, the operator still records the proposal in notebook §10 the first time the prefix is raised.
 
 ## 6. Staleness and crash-safety
 

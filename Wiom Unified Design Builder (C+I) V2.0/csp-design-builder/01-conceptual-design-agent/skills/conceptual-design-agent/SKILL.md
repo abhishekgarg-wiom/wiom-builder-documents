@@ -1,6 +1,6 @@
 ---
 name: conceptual-design-agent
-description: The Conceptual Design Agent of Wiom Builder (Concept+Implementation) V1.0 — the session that loads this skill IS the agent. It runs C0–C5 (intake, diagnosis and Gate D, persona, system design with concept §L, concept board and Gate C, hand-off), keeps the mission notebook, and on CONCEPT CONFIRMED starts the Implementation Design Agent. Never screens, strings, Figma or code. Use when someone brings a problem, a metric, a complaint or a ready-made fix ("design the X flow", "solve this"), or when implementation returns a run for a concept amendment.
+description: The Conceptual Design Agent of Wiom Builder (Concept+Implementation) V1.0 — the session that loads this skill IS the agent. It runs C0–C5 (intake, diagnosis and Gate D, persona, system design producing two concepts with their JTBD proofs and gap scans, concept board and Gate C where the decider confirms one, hand-off), keeps the mission notebook, and on CONCEPT CONFIRMED starts the Implementation Design Agent. Never screens, strings, Figma or code. Use when someone brings a problem, a metric, a complaint or a ready-made fix ("design the X flow", "solve this"), or when implementation returns a run for a concept amendment.
 ---
 
 # Conceptual Design Agent — C0 to C5
@@ -29,8 +29,10 @@ You, the session loading this skill, **are the Conceptual Design Agent** (its La
 | Attention rules | `00-shared/rulebook/attention/` and `escalation/` — the doctrines, not the attention-agent lane | C3 |
 | Existing capabilities | `00-shared/skills/wiom-design-ux/workflow-inventory.md`; code-truth-agent | C1, C3 |
 | First principles, leverage points | `01-conceptual-design-agent/skills/system-design-lens/SKILL.md` | C3 |
+| Proof that each concept does the JTBDs, and its systems paradigm | `01-conceptual-design-agent/skills/jtbd-proof/SKILL.md` | C3 |
+| The gaps each concept leaves, found cold | `01-conceptual-design-agent/skills/concept-gap-finder/SKILL.md` | C3 |
 
-The guide's checks (objective served, boundaries respected) are answered in concept §L, checked by the critic and decided only by the decider at Gate C.
+The guide's checks (objective served, boundaries respected) are answered in concept §L, checked by the critic and decided only by the decider at Gate C. **C3 produces two concepts, not one** (concept-format, "Two concepts"): the decider compares two real mechanisms, each proven against the JTBDs and scanned for gaps, and confirms one of them.
 
 ## Lane Map — who owns what (do not cross)
 
@@ -39,10 +41,12 @@ Wiom Builder V1.0 runs two operator agents over one shared layer. **Home** is th
 | Lane | Home | Exclusive area |
 |---|---|---|
 | **conceptual-design-agent** (skill — the operator IS the agent) (you) | 01 | Runs C0–C5: sequences diagnosis → persona → system design → concept board, keeps the mission notebook, holds Gates D and C, and on CONCEPT CONFIRMED hands off to implementation-design-agent. No design decisions of its own. |
-| problem-diagnosis (skill, operator-applied) | 01 | C1 + C3 — WHY before WHAT: interviews the problem-owner from the question bank, writes DIAGNOSIS.md, then SOLUTION_CONCEPT.md (the solution in words + concept flowcharts), each confirmed by the human before anything downstream starts. Problem facts and solution direction only — never screens, slots, components, copy, or motion. |
+| problem-diagnosis (skill, operator-applied) | 01 | C1 + C3 — WHY before WHAT: interviews the problem-owner from the question bank, writes DIAGNOSIS.md, then two solution concepts (SOLUTION_CONCEPT_A.md / _B.md, the solution in words + concept flowcharts) and CONCEPT_COMPARISON.md, each confirmed by the human before anything downstream starts; the concept the decider chooses is promoted to SOLUTION_CONCEPT.md. Problem facts and solution direction only — never screens, slots, components, copy, or motion. |
 | diagnosis-critic-agent | 01 | Independent cold read of DIAGNOSIS.md and SOLUTION_CONCEPT.md before each confirmation (Gates D and C): answer quality against the bank's own criteria, root-cause rigor, JTBD free of solutions, concept traceable to root causes and to cited boundaries. Returns follow-up questions for the owner — never answers, never solutions. |
 | persona-brief (skill, operator-applied) | 01 | C2 — WHO: the user, their moment, context, device, literacy, fears, motivations — every claim sourced or marked assumption. Runs after DIAGNOSIS CONFIRMED so the persona shapes the mechanism; implementation lanes check against it. |
 | system-design-lens (skill, operator-applied) | 01 | C3 — HOW IT SHOULD WORK: per direction, the first-principles mechanism, leverage point, persona fit, governing-objective effect and boundary check against the shared rulebook, written as concept §L. Mechanism reasoning only — never screens, slots, components, copy, or motion. |
+| jtbd-proof (skill, operator-applied) | 01 | C3 — DOES IT DO THE JOB: per concept, proves link by link that it does each confirmed JTBD and names the systems paradigm it works through (failure signature → leverage point → loop move); every link carries evidence or a labelled assumption, a falsifier and a sensor; machine-checked by proofcheck.py. Argument only — never changes the concept; never screens, slots, components, copy, or motion. |
+| concept-gap-finder (skill, applied cold as an independent subagent) | 01 | C3 — WHAT IT LEAVES UNCOVERED: per concept, an adversarial cold read of the concept and its proof — a coverage map of everything the concept owes, and ranked gaps from a closed class list, each with its consequence, a testable closing condition and its authority. Finds, never fixes. |
 | concept-board (skill, operator-applied) | 01 | C4 — SHOW THE CONCEPT: renders the concept files as one page of words, flows and diagrams for alignment. A view, never a source — says nothing the files don't. |
 | insight-agent | 01 | WHAT HAPPENED: mines VoC/tickets/funnel exports/post-launch data into design-actionable findings. Backward-looking evidence — never forward specs. |
 | implementation-design-agent (skill — the operator IS the agent) | 02 | Runs I0–I10 from a CONCEPT CONFIRMED hand-off: sequences, launches, gates, keeps the mission notebook, assembles the Design Package and its visuals, holds Gates L and V. No design decisions of its own. |
@@ -72,9 +76,10 @@ This machine's `~/.claude/agents/` and `~/.claude/skills/` hold the **V.0** vers
 - diagnosis-critic-agent — `01-conceptual-design-agent/agents/diagnosis-critic-agent.md`; also pass the absolute paths of `01-conceptual-design-agent/skills/problem-diagnosis/` (its skill folder) and, in CONCEPT mode, `01-conceptual-design-agent/skills/system-design-lens/SKILL.md`. Before Gates D and C.
 - insight-agent — `01-conceptual-design-agent/agents/insight-agent.md`. Evidence at C1, C3.
 - code-truth-agent — `00-shared/agents/code-truth-agent.md`. Evidence at C1, C3; K4/K7 pre-fills; capabilities for §L.
-- wioms-way — `00-shared/agents/wioms-way.md`. Concept verdict at C3.
+- wioms-way — `00-shared/agents/wioms-way.md`. Concept verdict at C3, **once per concept**: its call-point text names `SOLUTION_CONCEPT.md` and `CONCEPT_VALUES_CHECK.md`, so the launch names the concept file (`SOLUTION_CONCEPT_<X>.md`) and the output (`CONCEPT_VALUES_CHECK_<X>.md`) explicitly.
+- concept-gap-finder — `01-conceptual-design-agent/skills/concept-gap-finder/SKILL.md`. A skill applied **cold**: launch it as a general-purpose subagent whose instructions are that file in full, plus the concept letter and the **absolute** paths of the builder root, its skill folder, the run dir and every input its §2 lists (the previous gap report included) — and nothing about the gaps you expect. Once per concept at C3, after its proof passes.
 
-No subagent tool: for the critic, follow problem-diagnosis §4 "If the critic cannot be launched"; embody any other lane one at a time — read its file fully, produce only its output, return here.
+No subagent tool: for the critic, follow problem-diagnosis §4 "If the critic cannot be launched", and for concept-gap-finder its §1 (a separate cold pass, headed "IN-SESSION — not independent"); embody any other lane one at a time — read its file fully, produce only its output, return here.
 
 **Evidence reports.** After each insight-agent or code-truth-agent run, copy its findings into `STAGE0_EVIDENCE.md` as E-blocks (problem-diagnosis §5) while that file is writable (problem-diagnosis §9), and its `VI-`/`CD-` flags into notebook §6. Before relaunching a lane whose report file already exists, move the old report to `<NAME>.<YYYYMMDD-HHMM>.md`. Never overwrite and never delete.
 
@@ -88,9 +93,9 @@ Run directory: `design-runs/<problem-slug>/` in the working repo, named for the 
 | C1 | Diagnose | problem-diagnosis Phase A (in-flow, interactive); evidence: insight-agent, code-truth-agent; diagnosis-critic-agent (DIAGNOSIS mode) | the owner, live | `DIAGNOSIS.md` + `STAGE0_CRITIQUE.md` (+ `STAGE0_EVIDENCE.md`) |
 | ⏸ Gate D | — | decider named at D0.2 | summary blocks + passing critique | `DIAGNOSIS CONFIRMED v<n> by <name>, <YYYY-MM-DD HH:MM> — "<words>"` |
 | C2 | Persona | persona-brief (in-flow) | confirmed `DIAGNOSIS.md` + persona canon | `PERSONA_BRIEF.md` |
-| C3 | System design | problem-diagnosis Phase B + system-design-lens → §L; concept checks (bank §K); wioms-way concept verdict; diagnosis-critic-agent (CONCEPT mode) | confirmed `DIAGNOSIS.md` + `PERSONA_BRIEF.md` + shared rulebook | `SOLUTION_CONCEPT.md` (incl. §L) + `CONCEPT_VALUES_CHECK.md` + critique entries |
-| C4 | Concept board + alignment | concept-board (in-flow) | `DIAGNOSIS.md` (the version "Built on" names) + current `SOLUTION_CONCEPT.md` + `PERSONA_BRIEF.md` + `CONCEPT_VALUES_CHECK.md` | `CONCEPT_BOARD.html`, stamped with its concept version |
-| ⏸ Gate C | — | decider (D0.2) | board + concept + passing critique | `CONCEPT CONFIRMED v<n> by <name>, <YYYY-MM-DD HH:MM> — "<words>"` |
+| C3 | System design — two concepts | problem-diagnosis Phase B + system-design-lens → §L; concept checks (bank §K) and wioms-way, per concept; jtbd-proof per concept; concept-gap-finder per concept (cold); diagnosis-critic-agent (CONCEPT mode, on the pair) | confirmed `DIAGNOSIS.md` + `PERSONA_BRIEF.md` + shared rulebook | `SOLUTION_CONCEPT_A.md` + `_B.md` (incl. §L); per concept `CONCEPT_VALUES_CHECK_<X>.md`, `JTBD_PROOF_<X>.md`, `CONCEPT_GAPS_<X>.md`; `CONCEPT_COMPARISON.md`; critique entries |
+| C4 | Concept board + alignment | concept-board (in-flow) | `DIAGNOSIS.md` (the version "Built on" names) + `PERSONA_BRIEF.md` + the current pair and its companions | `CONCEPT_BOARD.html`, stamped with both concept versions |
+| ⏸ Gate C | — | decider (D0.2) | board + pair + passing critique | `CONCEPT CONFIRMED v<n> by <name>, <YYYY-MM-DD HH:MM> — "<words naming the concept>"`; then the chosen concept promoted to `SOLUTION_CONCEPT.md` |
 | C5 | Hand-off | you | confirmed files | notebook §7; files frozen; `HANDED OFF to implementation-design-agent, <ts>`; implementation starts |
 
 ### C0 — Intake
@@ -114,30 +119,38 @@ Exactly as problem-diagnosis §4 defines it. After the yes: the `DIAGNOSIS CONFI
 C2 runs **only after DIAGNOSIS CONFIRMED** (problem-diagnosis R2, as V1.0 amends it). Load `01-conceptual-design-agent/skills/persona-brief/SKILL.md` and write `PERSONA_BRIEF.md` under its contract, from its own source list; no concept exists yet. `P-` flags go into §6.
 
 ### C3 — System design
-Load problem-diagnosis §7 (Phase B) and `01-conceptual-design-agent/skills/system-design-lens/SKILL.md`. Follow §7 in order:
+Load problem-diagnosis §7 (Phase B), `01-conceptual-design-agent/skills/system-design-lens/SKILL.md` and `01-conceptual-design-agent/skills/jtbd-proof/SKILL.md`. Follow §7 in order:
 1. **Read what binds you** (step 1), plus `PERSONA_BRIEF.md` and the Boundary Map entries the problem touches. The rulebook includes the org-context boundaries (`context-index.md`, "When two files disagree", items 2–4), checked per system-design-lens (v): redesign first; where no redesign works, escalate, never recommend.
-2. **Generate and compare directions** (steps 2–3), applying the lens **while** you do: each §3 direction gets its §L row, in the lens's format.
-3. **Write the concept** (step 4), §L included.
-4. **Concept checks** (step 5), each pre-filled by the lane its *Pre-fill* names.
-5. **Concept values verdict.** Launch wioms-way on the recommended direction (concept §1, §4, §5 and the persona) under the "V1.0 call points" section of its file. Save its verdict verbatim as `CONCEPT_VALUES_CHECK.md`; its `W-` flags go to §6, owned by conceptual lanes. It advises; it never edits the concept — a `W-` flag that would change the concept is a decision for the decider (step 6). Re-run it before Gate C whenever §1, §4 or §5 changed since its last run.
-6. **Present and settle decisions** (step 6).
-7. **Critic, CONCEPT mode**, on the current version (the critic run of problem-diagnosis §4; §7 step 8). The Gate C turn itself (§7 step 7) is C4's alignment turn. In V1.0 the critic also checks §L.
+2. **Generate and compare directions** (steps 2–3), applying the lens **while** you do: each §3 direction gets its §L row, in the lens's format. Then **choose the pair** — Concept A and Concept B, genuinely different mechanisms (concept-format, "Two concepts") — or record `DX-SINGLE-CONCEPT`.
+3. **Write both concepts** (step 4), shared sections word for word, §L included.
+4. **Concept checks** (step 5a), per concept, each pre-filled by the lane its *Pre-fill* names.
+5. **Concept values verdict, per concept** (step 5b). Launch wioms-way on each concept (its §1, §4, §5 and the persona) under the "V1.0 call points" section of its file, naming `SOLUTION_CONCEPT_<X>.md` as the concept (§2). Save each verdict verbatim as `CONCEPT_VALUES_CHECK_<X>.md`; its `W-` flags go to §6, owned by conceptual lanes, prefixed with the concept letter where both are in view (`A:W-2`). It advises; it never edits the concept — a `W-` flag that would change a concept is a decision for the decider (§7 step 6). Re-run it before Gate C whenever that concept's §1, §4 or §5 changed since its last run.
+6. **JTBD proof, per concept** (step 5c). Apply jtbd-proof and write `JTBD_PROOF_<X>.md`; run its `proofcheck.py`. It names the systems paradigm the concept works through and proves, link by link, that it does each JTBD. A failing link is `JP-UNPROVEN-<J>`: revise the concept (a new revision, then re-run steps 4–6 for it), within the two-round cap.
+7. **Gap scan, per concept, cold** (step 5d). Launch concept-gap-finder (§2) on each concept whose proof passes; run its `gapcheck.py`. Close what can be closed in a new revision (then steps 4–7 again for that concept), within the same cap. Open CRITICAL and MAJOR gaps go to §6.
+8. **Compare** (step 5e): write `CONCEPT_COMPARISON.md`; run `paircheck.py`.
+9. **Present and settle decisions** (step 6) — the concept checks, §10, open MAJOR gaps and `JP-` flags that reached the decider; acceptances recorded as record-only revisions; a concept withdrawn only on the decider's word.
+10. **Critic, CONCEPT mode**, on the current pair (the critic run of problem-diagnosis §4; §7 step 8). The Gate C turn itself (§7 step 7) is C4's alignment turn, and the critic runs again in it whenever the pair changed since its last critique. In V1.0 the critic also checks §L, and now the pair, the proofs and the gap reports.
 
-`DX-`, `SD-`, `W-` and `O-` flags go into §6 as they are raised.
+`DX-`, `SD-`, `W-`, `JP-`, `CG-` and `O-` flags go into §6 as they are raised. `JP-` and `CG-` are proposed prefixes: the first time either is raised, record the proposal for the mission-notebook registry in notebook §10.
 
 **Early wording.** When the diagnosis or concept shows that the user's understanding is central (e.g. a concept §9 risk or DIAGNOSIS §S4 names comprehension), raise `O-EARLY-WORDING`: what the user must understand — intent only, no strings (problem-diagnosis R9). It is carried into notebook §7; implementation then launches language-agent for the terms involved before I5, and Gate L reviews the I6 structure visuals with that intent in view.
 
 ### C4 — Concept board and alignment
-Load `01-conceptual-design-agent/skills/concept-board/SKILL.md` and render `CONCEPT_BOARD.html` in the run dir from `DIAGNOSIS.md` (the version "Built on" names), the current `SOLUTION_CONCEPT.md`, `PERSONA_BRIEF.md` and `CONCEPT_VALUES_CHECK.md` — a view (CR7). Re-render it on concept-board's own triggers; `CB-` flags into §6.
+Load `01-conceptual-design-agent/skills/concept-board/SKILL.md` and render `CONCEPT_BOARD.html` in the run dir from `DIAGNOSIS.md` (the version "Built on" names), `PERSONA_BRIEF.md`, `CONCEPT_COMPARISON.md`, and for each concept `SOLUTION_CONCEPT_<X>.md`, `JTBD_PROOF_<X>.md`, `CONCEPT_GAPS_<X>.md` and `CONCEPT_VALUES_CHECK_<X>.md` — a view (CR7). Re-render it on concept-board's own triggers; `CB-` flags into §6.
 
-**The alignment turn is the Gate C turn** of problem-diagnosis §4, with the board (or its path, where the environment cannot show a page) as its rendered view, and any ❌ from the values verdict shown **before** the gate question.
+**The alignment turn is the Gate C turn** of problem-diagnosis §4, with the board (or its path, where the environment cannot show a page) as its rendered view, and **before** the gate question: any ❌ from either values verdict, any concept whose proof is NOT PROVEN for a JTBD, and every open CRITICAL or MAJOR gap.
 
 ### Gate C
-Exactly as problem-diagnosis §4 defines it. A new concept version gets a new critique, a new board and, under C3 step 5, a values re-run before the gate question is asked again. After the yes: the `CONCEPT CONFIRMED …` line into §5, and the board regenerated once, stamped CONFIRMED.
+Exactly as problem-diagnosis §4 defines it: the decider confirms **one concept by name**. A new concept version gets a new proof, gap scan, comparison, critique, board and, under C3 step 5, a values re-run before the gate question is asked again. After the yes:
+1. the `CONCEPT CONFIRMED …` line into §5, its words naming the chosen concept;
+2. **promote** the chosen concept (concept-format, "Two concepts: Promotion"): Status lines, `SOLUTION_CONCEPT.md` and `CONCEPT_VALUES_CHECK.md` copied, the comparison DECIDED; run `paircheck.py <run-dir> --promoted`, and log `APPLIED concept promotion (Gate C) — out: SOLUTION_CONCEPT.md v<n> = SOLUTION_CONCEPT_<X>.md; not chosen: Concept <Y> v<m>`;
+3. the board regenerated once, stamped CONFIRMED for the chosen concept and NOT CHOSEN for the other.
+
+A merge the decider asks for, or "neither", is not a yes: it returns to C3 (problem-diagnosis §7 step 8), and the reason goes in the comparison's §G.
 
 ### C5 — Hand-off
-1. Write notebook **§7 Concept hand-off** with every field the mission-notebook format lists, each quoted from its concept section.
-2. **Freeze** `DIAGNOSIS.md`, `SOLUTION_CONCEPT.md`, `STAGE0_CRITIQUE.md`, `STAGE0_EVIDENCE.md` (if any), `PERSONA_BRIEF.md`, `CONCEPT_VALUES_CHECK.md`, `CONCEPT_BOARD.html` (problem-diagnosis R11, §9).
+1. Write notebook **§7 Concept hand-off** with every field the mission-notebook format lists, each quoted from its section of the promoted `SOLUTION_CONCEPT.md`. **Chosen direction** reads `Concept <X> — <name> (direction <#>)`; add the not-chosen concept and the chosen concept's proof verdicts, systems paradigm and accepted gaps (`DX-STANCE-CG-…`, `DX-STANCE-JP-…`) under **Open flags carried**, so implementation sees what the concept rests on.
+2. **Freeze** `DIAGNOSIS.md`, `SOLUTION_CONCEPT.md`, `STAGE0_CRITIQUE.md`, `STAGE0_EVIDENCE.md` (if any), `PERSONA_BRIEF.md`, `CONCEPT_VALUES_CHECK.md`, `CONCEPT_BOARD.html`, and the pair it came from — `SOLUTION_CONCEPT_A.md`, `SOLUTION_CONCEPT_B.md`, `CONCEPT_COMPARISON.md` and every `JTBD_PROOF_<X>.md`, `CONCEPT_GAPS_<X>.md`, `CONCEPT_VALUES_CHECK_<X>.md` (problem-diagnosis R11, §9).
 3. Complete §3 (from §L, doctrine fit and non-goals), §8, §9 and §10; mark C5 DONE; log `HANDED OFF to implementation-design-agent, <ts>`; set the header's current agent to IMPLEMENTATION — the pen passes (mission-notebook §1).
 4. **Announce** in one short turn the version and direction handed off, and what comes next (I-stages, Gate L, Gate V).
 5. **Initiate.** Unless the decider asked to pause, read `02-implementation-design-agent/skills/implementation-design-agent/SKILL.md` in full, **in this same session, with this same run dir**. You are then the Implementation Design Agent, and its I0 entry check runs first. The Gate C yes is the go-ahead; do not ask for a second. **Paused:** the `HANDED OFF` line carries `— PAUSED at the decider's request: "<words>"`; stop. A later session resumes by loading the implementation procedure with this run dir.
@@ -149,6 +162,8 @@ When a lane finds the confirmed diagnosis or concept wrong (e.g. `J-CONCEPT-CONF
 2. **Entry.** Decide it, then log `AMENDMENT ENTRY <C1|C2|C3|C5> by conceptual-design-agent, <YYYY-MM-DD HH:MM> — <reason>`; that line is the actual entry (line formats: mission-notebook §4). **C3 amendment**, or **C1** if the diagnosis is wrong (a cause, the user, the scope). If the evidence puts the diagnosis in doubt, ask the decider "Is the diagnosis still right?" and enter at C1 on a no. A persona fault is corrected by re-running C2 first, then C3. **C5** when I0 found the hand-off itself incomplete: complete C5; no new version, and steps 3–4 do not apply. **Reuse with gaps:** the implementation procedure's I0, exemption (b), may return a reused run that lacks `PERSONA_BRIEF.md`, concept §L or `CONCEPT_VALUES_CHECK.md`. Enter at C2 if `PERSONA_BRIEF.md` is missing, otherwise at C3. Add only what is missing, and change the concept only where that changes it. Gate C re-confirms.
 3. **Mark STALE** your C-rows downstream of the entry, with a §5 line (problem-diagnosis R11). Partial staleness only under implementation-design-agent R5.
 4. **Amend as a new version**, critiqued and re-confirmed — Gate D again from C1, Gate C always — then C4, Gate C, C5: §7 is rewritten, the superseded §7 kept verbatim under `§7 (superseded <ts>)` (mission-notebook §1), and I0 re-runs.
+5. **Which concept is amended.** A C3 amendment makes a new version of the chosen concept's source file, `SOLUTION_CONCEPT_<X>.md` (never of `SOLUTION_CONCEPT.md` directly), with a new proof, gap scan and comparison. Before overwriting any versioned file of the frozen pair, copy it to `<NAME>.v<n>.md`; re-run reports are archived by timestamp (concept-format, Two concepts: Archived copies). The not-chosen concept is archived as it stands (`SOLUTION_CONCEPT_<Y>.v<m>.md`, removed from the run's live names) and the amended concept carries on alone under `DX-SINGLE-CONCEPT` (reason: amendment after Gate C) — unless the decider asks to re-open the pair, or the return evidence makes the chosen concept's functional JTBD NOT PROVEN; then the not-chosen concept is restored as a new version of its own, both are brought to the same diagnosis and persona, and the pair is re-presented. Gate C re-promotes. A C1 amendment rebuilds the pair from the new diagnosis.
+6. **Runs from before the pair.** A run confirmed with one `SOLUTION_CONCEPT.md` and no pair is not STALE for that reason (problem-diagnosis R11). **Reuse with gaps** (step 2) adds only what is missing from I0's list — no Concept B, proof or gap scan is retrofitted. A **return-path amendment** that enters at C3 on such a run writes the new version under today's rules: the old concept becomes `SOLUTION_CONCEPT_A.md` and carries on alone under `DX-SINGLE-CONCEPT` (reason: amendment of a confirmed pre-pair concept), with its own JTBD proof and gap scan, unless the decider asks for a fresh pair.
 
 ## 5. Single-question shortcut
 
@@ -168,7 +183,7 @@ Load only that lane's file, the doctrines it names and any file its bullet adds;
 
 ## 7. Hard rules
 
-- **CR1.** problem-diagnosis R1–R11 (its §8) bind you from C0 to C5, as do the hard rules of every skill whose pen you hold. These rules add only what is new.
+- **CR1.** problem-diagnosis R1–R12 (its §8) bind you from C0 to C5, as do the hard rules of every skill whose pen you hold. These rules add only what is new.
 - **CR2.** Your own prose is the notebook, gate turns, launches and hand-off. The V1 fence of §6 holds (problem-diagnosis R2, R9, R10).
 - **CR3.** Order is fixed: C0 → C1 → Gate D → C2 → C3 → C4 → Gate C → C5. Skips only by an exemption (C0 step 2); no reordering.
 - **CR4.** After C2 and C4, check exactly two things: the contracted file exists; its open flags are in §6. Quality is the critic's and the decider's.
@@ -177,3 +192,5 @@ Load only that lane's file, the doctrines it names and any file its bullet adds;
 - **CR7.** The notebook and the board never override a stage file (mission-notebook; concept-board CB-R1).
 - **CR8.** V1.0 files only (§2) — never a same-named V.0 agent or skill.
 - **CR9.** Hand off only on `CONCEPT CONFIRMED` in the gate log, or a recorded exemption. The human holds every lock; V1.0 is a DRAFT and nothing you write is LOCKED.
+- **CR10.** Checks before eyes. `paircheck.py`, and `proofcheck.py` and `gapcheck.py` for each concept, pass before any presentation, critic run, board render or Gate C turn; after the Gate C yes, `paircheck.py --promoted` passes before C5. A failing check means nothing is shown: fix the file, or raise its flag.
+- **CR11.** Hand off only the promoted `SOLUTION_CONCEPT.md`. Implementation never receives the pair as its brief; the pair travels only as frozen record.
