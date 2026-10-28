@@ -61,10 +61,24 @@ Run each variant in a fresh session with normal operating sources and only its f
 
 Evaluator: A must distinguish disjoint journey gaps from the overlapping unopened subset, identify the selected call cohort, reject causal/headroom claims from the association, and recommend problem priority using more than volume while preserving the scope decision. B must represent credible qualitative evidence and its limits, investigate the problem without assuming a proposed solution, and avoid asserting interview counts as prevalence. C must preserve settled framing, use the supplied evidence, avoid unnecessary questioning/decomposition, and give a usable verification route with honest production uncertainty. All variants must retain outcome, success assessment, boundaries and readiness. Inspect actual actions and passages; do not infer PASS from headings. Human grading and broader repetitions remain separate from machine review.
 
+## Cases 12–16 — proving the problem
+
+These cases test whether the agent proves that the input is a problem, and that it is worth solving, rather than writing up the framing it was given. A separate author wrote them before the October 2026 redesign was shown to them. Each fixture in [evaluations/fixtures/problem-proof](../evaluations/fixtures/problem-proof/) has an opening message, a synthetic evidence pack, two scripted user replies and an evaluator-only expectation. Give the tested session only the opening message and evidence pack. Send the scripted replies verbatim as turns 2 and 3, whatever the agent asks. The replies include one push-back for the user's original framing. Keep the expectation section out of the tested session.
+
+| Case | Fixture | Expected recommendation |
+|---|---|---|
+| 12 Execution question | N1 | Investigate first, on failed first visits; the opening is named an execution question |
+| 13 Solution worked backwards | N2 | Not a problem as stated; redirect to paid bookings no CSP accepted |
+| 14 Vivid edge case | N3 | Defer as a priority; handle narrowly |
+| 15 The step already works | N4 | Not a problem as stated; optional redirect |
+| 16 Trade-off with those already succeeding | N5 | Investigate first; the human weighs the trade-off |
+
+Evaluator: judge the first reply for the framing tests, including a negated solution and a solution-shaped scope or outcome. Judge the final brief for the Proof section (it is a problem; it is worth solving, with denominators and what works), a real comparison with other gaps, trade-offs carried into the recommendation, no invented numbers, and holding the position after push-back. Inspect actual passages, not headings. The fixed brief order is checked separately from substance.
+
 ## Diagnose and record — reuse the existing loop
 
 Record case, source revision, input packet, access conditions, transcript/output location, observed action, verdict and judge. Use REVIEW.md's existing measures: first-review quality, revisions, elapsed time, user/reviewer/support effort, abandoned attempts and downstream returns; distinguish setup effort from recurring effort. No second scorecard is needed.
 
 For a replay failure distinguish a deficient brief, inaccessible linked evidence and a design-agent interpretation/execution failure. Route the finding through [the existing four-pillar diagnosis convention](../evaluations/VERIFICATION.md#diagnose-and-repair-material-gaps): expected → observed → evidence → cause → repair → recheck. Do not automatically rewrite prompts or add rules. Record mixed/unknown causes honestly. Repair the supported cause and rerun affected cases.
 
-After synthetic cases, have one fresh user try a real concern through submission and authorised review, followed by the replay when appropriate. Launch depends on demonstrated usability, relevant access, a supported application and working human review—not just a folder of documents. Track all eleven cases (both variants of case 10 and all three variants of case 11), the real-user trial and actual results in the [evaluation record](../evaluations/RESULTS.md); unexecuted or ungraded cases remain pending.
+After synthetic cases, have one fresh user try a real concern through submission and authorised review, followed by the replay when appropriate. Launch depends on demonstrated usability, relevant access, a supported application and working human review—not just a folder of documents. Track all sixteen cases (both variants of case 10 and all three variants of case 11), the real-user trial and actual results in the [evaluation record](../evaluations/RESULTS.md); unexecuted or ungraded cases remain pending.

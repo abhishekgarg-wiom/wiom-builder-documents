@@ -2,7 +2,7 @@
   "title": "Problem definition",
   "version": "pd",
   "owners": "Satyam, Dhruv",
-  "approvers": "Dhruv, Manas or Satyam",
+  "approvers": "Dhruv, Manas or Satya",
   "instructions": [
     "./AGENT.md"
   ],
@@ -12,6 +12,24 @@
       "title": "Problem-definition output and approval standard",
       "path": "./REVIEW.md",
       "use_when": "drafting the brief and self-checking it"
+    },
+    {
+      "id": "brief-format",
+      "title": "Problem brief format (fixed order, Proof section)",
+      "path": "./BRIEF_TEMPLATE.md",
+      "use_when": "writing or revising the brief"
+    },
+    {
+      "id": "sizing",
+      "title": "Sizing helper brief",
+      "path": "./SIZING.md",
+      "use_when": "sizing what works and what fails; hand to a subagent when data pulls or coding are needed"
+    },
+    {
+      "id": "challenge",
+      "title": "Fresh-context challenge brief",
+      "path": "./CHALLENGE.md",
+      "use_when": "before handing over a brief; hand to a subagent where available"
     },
     {
       "id": "methods",
@@ -147,6 +165,14 @@
     {
       "id": "Q9",
       "label": "What is unresolved"
+    },
+    {
+      "id": "Q10",
+      "label": "Is it a problem (independent of the proposed solution and a solution-shaped scope)"
+    },
+    {
+      "id": "Q11",
+      "label": "Is it worth solving (size, impact, what works, trade-offs)"
     }
   ]
 }
