@@ -15,7 +15,8 @@
 # csp-design-builder/ is NOT a copy: it is the CSP builder's home, edited here directly.
 #
 # CUSTOMER_REPO may point at a local clone (default ~/wiom-customer-design-builder);
-# CUSTOMER_REF defaults to origin/main there. After --sync, update MANIFEST.md's
+# CUSTOMER_REF defaults to origin/main there. After --sync, rebuild the packages
+# (python3 00-router/split-packages.py --build) and update MANIFEST.md's
 # "Sources" table with the new commits and add a CHANGELOG.md line.
 set -euo pipefail
 

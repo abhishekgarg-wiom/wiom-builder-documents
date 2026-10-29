@@ -1,5 +1,16 @@
 # CHANGELOG — Wiom Unified Design Builder (C+I) V2.0
 
+## 2026-10-29 — the two halves as shareable packages
+
+Requested by Ashish Agrawal: separate the conceptual agent and its skills from the implementation agent and its skills, so each can be shared with different people. He chose generated packages over moving the builders.
+
+- **`Conceptual Design Agent/`**: the router plus each builder's `00-shared/` and `01-conceptual-design-agent/`, and the customer builder's `_build/`. Its `RUN_PROMPT.md` runs the router and the Conceptual Design Agent, then stops at C5 with a hand-over: `HANDED OFF … — PAUSED: hand-over to the Implementation Design Agent package`. A C0 exemption (a pure copy change, or reuse of a confirmed concept) is pointed to the other package.
+- **`Implementation Design Agent/`**: each builder's `00-shared/`, `02-implementation-design-agent/`, `90-later-versions/` and `99-reference/`, and the customer `_build/`. Its `RUN_PROMPT.md` starts at I0 from a handed-over run directory. On a wrong concept it records `RETURNED …` and hands the run back, instead of loading the conceptual procedure.
+- **Reference copies.** Each package carries the few files of the other half its lanes read or cite: term rulings, the copy contract, the motion doctrine, and the funnel data notes on the conceptual side; QA's conceptual authorities, the concept format, and the persona canon on the implementation side. Each package's `MANIFEST.md` lists them with their reasons.
+- **Paths are unchanged.** The builders keep their folder names inside each package. The one rewrite is the CSP builder's `../../context/`, which becomes `../../../context/` because the package sits one folder deeper.
+- **`00-router/split-packages.py`** builds (`--build`) and verifies both packages: they must match their sources, and every path a package's agents cite must resolve inside it, apart from the two hand-over files. Run `--build` after any change to the builders, the router or a re-sync.
+- Nothing in `csp-design-builder/`, `customer-design-builder/` or the router's lanes changed.
+
 ## 2026-10-26 (later) — both builders: leading-metric proof (Draft)
 
 - `csp-design-builder/` gains `leading-metric-proof`; `customer-design-builder/` gains `customer-leading-metric-proof` (same method, byte-identical `metriccheck.py`, the customer milestone spine and First Recharge as the acquisition event). C3 step 5d, Gate C condition C-7, critic DC-C15, board section X.4b. Details: each builder's `CHANGELOG.md`.
