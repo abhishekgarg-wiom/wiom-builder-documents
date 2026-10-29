@@ -54,12 +54,24 @@ Campaigns, incentives and rule changes still need an owning surface (UAF §2). T
 
 | Owning surface | Route | What it can carry without an app release | Don't use it for |
 |---|---|---|---|
-| **Earnings drilldown → Installation block** (Assurance Strip "कमाई" chip) | `/assurance/earnings`. This opens the sheet with the Installation block **collapsed**; only `?bonusExpand=true` exists, for the bonus block (`DeepLinkRouter.kt`). Opening Installation expanded is a build item | The backend-composed formula line `installation_formula_display`, built for several rates ("5 × ₹300 + 4 × ₹400 = ₹2,700"). It wraps with no line limit. The total comes from the ledger (`EarningsDrilldown.kt`, `HomeApiService.kt` `installation_block.formula_display`) | — |
+| **Earnings drilldown → Installation block** (Assurance Strip "कमाई" chip) | `/assurance/earnings`. This opens the sheet with the Installation block **collapsed**; only `?bonusExpand=true` exists, for the bonus block (`DeepLinkRouter.kt`). Opening Installation expanded is a build item | The backend-composed formula line `installation_formula_display`, built for several rates ("5 × ₹300 + 4 × ₹400 = ₹2,700"). It wraps with no line limit. The total comes from the ledger (`EarningsDrilldown.kt`, `HomeApiService.kt` `installation_block.formula_display`). **Limits** (see below) | — |
 | Earnings drilldown → "बोनस (महीने के अंत में)" block | `/assurance/earnings?bonusExpand=true` | The month-end, **quality-gated** bonus | Campaign money. It would imply the quality gates apply |
 | Bonus Assurance screen | `/assurance/bonus` | The quality bonus explanation | Campaign money, for the same reason |
 | Wallet / ledger | `/wallet` | Credits and debits as rows (the proof-moment highlight is dormant). Entry types are fixed (`WalletModels.kt` `WalletEntryType`). The wallet's "bonus" filter groups `BONUS_CREDIT` with `FPV_RELEASED` (`WalletViewModel.kt`), so a campaign credit booked as `BONUS_CREDIT` would sit with the quality bonus. Label length limits are unmapped | Explaining a rule |
 | NetBox drilldowns | `/netbox/...` | Carry fee, inventory, deductions | — |
 | Task drilldown | `/task/<type>/{id}` | One task's state and action | Anything not tied to one task |
+
+**Limits of the Installation block as an owner:**
+- **Hidden until expanded.** The formula line renders only when the block is expanded (`EarningsDrilldown.kt` `InstallationBlock`). The first chip-open of a session expands and scrolls to the Carry fee block instead (`HomeViewModel.kt`, ~:5932-5944), and a bonus-at-risk state pulls the view to the Bonus block. Every pointer must say "open इंस्टॉलेशन" until an expand link (build item) ships.
+- **It's a per-user formula.** Append campaign **rule text** as its own line after the existing formula. Don't fold campaign numbers into the formula until the credit is booked, because no surface may show a number that depends on undefined rules. A dedicated campaign-note field is the clean fix, and it's a build item that needs a release.
+- **Hindi only.** The field has no English sibling.
+
+**Who can see each owner (role coverage):** a CSP account has several logins (owner, managers).
+- **Bell:** items are per `csp_id`, so every login on the account sees them.
+- **Wallet:** OWNER and MANAGER_PLUS only (drawer).
+- **Assurance chips:** whether the server sends the "कमाई" chip to MANAGER logins is unconfirmed. A link to a chip the login isn't served stays on Home silently (`HomeViewModel.kt`, ~:6104).
+
+Before an attention surface points to an owner, check that every login that gets the pointer can open the owner. If you can't confirm it, that's a launch-blocking open question.
 
 **Terms already taken:** "बोनस" means the month-end quality bonus in this app (`assurance_strip_labels_v1.0_hi_en.json`, `earnings.bonus_section`). Route a new incentive's name to language-agent.
 
@@ -92,8 +104,9 @@ Campaigns, incentives and rule changes still need an owning surface (UAF §2). T
 - **Spec (UAF §5b, PC-1/2/6/8):** see `uaf-rules.md` §6.
 - **Code:**
   - `GET /bell` and `POST /bell/{id}/read`. Not `/bell/items`, and the badge doesn't come from `bell_unread_count`.
-  - Fields: `title_display`, `subtitle_display`, `deep_link`, `is_read`, `grouped_count`, `group_key`, `source_class`, `created_at`.
-  - **Length limits:** the inbox renders **only the title and subtitle, 2 lines each, with an ellipsis** (`BellInboxScreen.kt`, `maxLines = 2`). There is no body, so anything longer must live on the owning surface the item links to.
+  - Fields (`BellApiService.kt` `BellItemDto`): `id`, `csp_id`, `event_id`, `event_type`, `source_class`, `title_display`, `subtitle_display`, `body_display`, `deep_link`, `is_read`, `grouped_count`, `group_key`, `created_at`, `updated_at`.
+  - **Items are per `csp_id`.** That makes a per-account cap enforceable on the bell, and means every login on the account sees the item.
+  - **Length limits:** the inbox renders **only the title and subtitle, 2 lines each, with an ellipsis** (`BellInboxScreen.kt`, `maxLines = 2`). `body_display` is parsed but **never rendered**, so don't send one. Anything longer must live on the owning surface the item links to.
   - Tapping marks the item read and routes through `DeepLinkRouter`. The badge refreshes on HOME start and feed load (`HomeViewModel.kt:1628`).
   - No pagination. **No bell-specific analytics**: only `deeplink_clicked` fires.
 - **Bell `deep_link` must be a router path** (`/wallet`, `/task/install/{id}`). The doc's example format (`wallet_graph`, `task_drilldown/...`) dead-ends on Home.
@@ -159,8 +172,15 @@ Known breaks:
   - **There is no `page_name` route to the Earnings drilldown, policies or CI.** A button without a valid `page_name` simply closes the in-app. Pointing it at an owning surface that isn't in the enum is a build item.
   - **Untested alternative:** a CleverTap button can open a URL itself. The manifest declares App Links for `https://csp.wiom.in` with `autoVerify`, so a URL such as `https://csp.wiom.in/assurance/earnings` could reach `DeepLinkRouter`. But verification fails silently until `assetlinks.json` is live (manifest note D-02), and the tap may then open a browser. Use it only after testing on a release build.
 - **Caps:** **none in the app.** Frequency caps and targeting are set in the CleverTap dashboard, so the spec must state them for whoever configures the campaign.
+- **CleverTap's "user" is a login, not an account.** The profile `Identity` is the login's `userId` (`CleverTapAnalyticsTracker.kt`, ~:99). So a CleverTap "once per user" cap means once per login, and a CSP with three logins could see an in-app three times. To get once per CSP account, either:
+  - target one role (for example `Role = OWNER`), or
+  - have the backend write the eligibility property to one chosen login only.
+
+  Otherwise state in the spec that the cap is per login.
 - **Events:** `InApp_Shown`, `InApp_Dismissed`, `InApp_Button_Clicked` (PascalCase, the one exception to the naming convention).
-- **Known leaks:** an in-app can show over Home's own sheets and drawer, because those don't stop HOME. It can probably also appear over an FPN raised by the backstop check (inferred, not confirmed). Ask for a suppression rule if the comm could coincide with either.
+- **Known leaks:**
+  - **Over a lead alert (confirmed in code).** In-apps are suspended only when the FPN comes in through an intent launch (`MainActivity.kt` :694-695). The backstop check raises the same overlay through `FpnStateCheck.fire` (:256, `fpnEventBus.emit` :268) **without** suspending in-apps. That backstop runs on every app foreground (`MainActivity.onResume`, ~:516-521), the same moment a `home_viewed`-triggered in-app fires. So **every CSP in-app ruling carries a standing build item:** suspend in-apps on the backstop path too (an app release). Until it ships, an in-app can cover a new-work alert. Skip the in-app, or accept that risk explicitly in the spec.
+  - **Over Home's own sheets and drawer,** because those don't stop HOME.
 
 ## FPN: full-page install-lead alert
 
@@ -186,13 +206,20 @@ Force update · an active FPN · OTP and camera flows (CT_INAPP_PLAN) · logged 
 - **Bound implementation:** only `CleverTapAnalyticsTracker`. It auto-attaches `module` and `screen`, journals to `CtEventJournal`, and adds a Crashlytics breadcrumb. `FirebaseAnalyticsTracker` exists but is unused.
 - **Existing attention events (reuse first):** `pn_delivered`, `pn_clicked`, `fpn_*`, `banner_opened`, `banner_dismissed`, `banner_more_tapped`, `banner_tasks_opened`, `deeplink_clicked`, `sheet_opened`, `screen_viewed`, `InApp_*`.
 - **Gap:** the bell has no impression or open events. Name new ones if the brief's metric needs them.
+- **Free attribution, no release needed:**
+  - `deeplink_clicked` carries the raw `deep_link`, and the router ignores unknown query params (`DeepLinkRouter.kt`, ~:262-265).
+  - So adding a campaign tag to a bell item's link (for example `&cmp=diwali_2026`) attributes bell taps without a release.
+- **What doesn't fire:**
+  - `strip_chip_opened` fires on chip **taps** only, not when a deep link opens the chip (`HomeViewModel.kt`).
+  - No event fires when an Earnings block is expanded. Adding one is a build item.
 
 ## Rules of thumb for rulings
 
 1. **Work now:** feed card. **Notice and route:** bell. **State truth:** owning surface, plus a banner only if it passes the guard. **Background reach:** push into the same object.
 2. **Announcements, campaigns, incentives, policy notices:**
    - The owner is the module surface that holds the money or rule (table above).
-   - The attention surfaces are the bell, optionally a CT in-app on HOME (once per user). The in-app can't link to most owners (see above), so its copy names where to look, for example the "कमाई" chip.
+   - The attention surfaces are the bell, optionally a CT in-app on HOME (once per account; see CleverTap identity). The in-app can't link to most owners (see above), so its copy names where to look, for example the "कमाई" chip. It also needs the backstop-FPN suppression fix first (see Known leaks).
+   - The order: owner live → bell → in-app at least 48 hours later, only for users who haven't reached the owner (`uaf-rules.md`, campaign row).
    - The owner goes live before either, and the bell item ends with the offer.
    - **No push** until a silent channel exists (§8a campaign row, DQ-4). After that, one 2a push per campaign if the miss cost is "misses a gain" or worse; never 2b.
    - **Never the banner slot** (it fails the guard), and never an FPN.
@@ -203,3 +230,6 @@ Force update · an active FPN · OTP and camera flows (CT_INAPP_PLAN) · logged 
 7. **CleverTap and the bell don't share state.** Tapping one can't clear the other unless the backend owns eligibility and writes it to the CleverTap profile.
 8. **Push follows the §8a table,** including the campaign / incentive row added by DQ-4b. Any scenario still not in the table needs a product decision and a table update first.
 9. **"Per user" means per CSP account (CSP id),** not per login. A CSP account may have several logins (owner, managers).
+   - The bell enforces it (items carry `csp_id`).
+   - CleverTap doesn't: its identity is the login. Target one role, or have the backend write the eligibility flag to one login.
+   - Check role coverage for every owner a pointer links to.

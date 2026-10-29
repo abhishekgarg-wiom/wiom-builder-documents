@@ -2,7 +2,7 @@
 
 **Contents:** The template (sections 1–11: brief, classification, surface rulings, content, destination, measurement, build items, doctrine flags, acceptance criteria, QA, open questions) · Rules for filling it in
 
-One file per communication: `COMMS_SPEC_<slug>.md`. It doubles as the Linear task for engineering. Every ruling row carries its authority.
+One file per communication: `COMMS_SPEC_<slug>.md`, plus a shareable page rendered from it (SKILL.md Step 10). Engineering builds from it. Every ruling row carries its authority.
 
 ```markdown
 # [Title] — Comms Solution Spec
@@ -86,7 +86,7 @@ Everything that must be built or configured before launch. Engineering reads thi
 - [ ] Higher-priority item present → this one yields as specified
 - [ ] Destination unavailable → fallback works
 - [ ] Every event in §6 fires once, with the right properties
-- [ ] Control group sees nothing on any surface (one assignment read by every channel)
+- [ ] *(Only with a holdout or variants; otherwise leave this line out)* Control group sees nothing on any surface (one assignment read by every channel)
 
 ## 11. Open questions
 | # | Question | For (tech / product / requester / doctrine owner) | Blocks launch? |

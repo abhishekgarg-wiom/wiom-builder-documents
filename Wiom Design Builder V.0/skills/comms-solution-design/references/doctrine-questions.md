@@ -3,6 +3,7 @@
 These questions came out of the 29 Oct 2026 dry runs of comms-solution-design: two rounds each of a CSP Diwali install bonus and a customer Welcome Internet first-recharge reminder. The Unified Attention Framework had no answer for any of them.
 
 **Status: decided by the Design team on 29 Oct 2026, pending ratification by Ashish (UAF owner).** The skills apply these as rules now, and specs cite them as `DQ-n`.
+- **New gaps found during a design run:** these go in that spec's §8 Doctrine flags, and the designer reports them to the skill owner. The run itself never edits this file. The skill owner adds them here as new open DQs between runs.
 - **If Ashish confirms one:** mark it Ratified here.
 - **If he changes one:** update this file and `uaf-rules.md`, then re-check every spec that cites that id.
 

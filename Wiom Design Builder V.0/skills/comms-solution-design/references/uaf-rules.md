@@ -125,6 +125,14 @@ Five Level-3 scenarios (express install, priority service, device recovery deadl
 | **Campaign / incentive** [DQ-4b] | 1 | no (now) | no | no | Owning surface + bell item + optional one-time in-app |
 | — after a silent channel ships | 2a | one per campaign, only if miss cost is "misses a gain" or worse | no | no | Owning surface |
 
+**Order for the campaign row.** This follows from Step 2's "the owner goes live first" and the escalation check in Step 9:
+1. The owning surface goes live.
+2. The bell item, once the owner is confirmed live.
+3. The optional in-app, **at least 48 hours after the bell**, only for users who haven't reached the owner yet. Skip it if its prerequisites (CSP: the backstop-FPN suppression fix) haven't shipped by the second half of the window.
+4. Everything stops at the end date.
+
+Firing the bell and the in-app at the same moment is an escalation failure (Step 9).
+
 **Rule (§8a):** *no scenario gets a notification behaviour not listed here. New scenarios require a product decision and a table update.* The campaign / incentive row above was added by DQ-4b. Any other scenario not in the table is `AT-GAP` and needs a product decision first.
 
 ## Step 5: priority when things collide (§13)

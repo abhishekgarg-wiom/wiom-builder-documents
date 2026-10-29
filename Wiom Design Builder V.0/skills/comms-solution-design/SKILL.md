@@ -1,7 +1,7 @@
 ---
 name: comms-solution-design
 description: >-
-  Design-team procedure that turns a Communication Request Brief (from comms-request-brief) into a Comms Solution Spec for the CSP partner app or the customer app. Decides which surface owns the message and which surfaces route to it (home feed card, bell, home banner, push, belief-break full page, CleverTap in-app, chat message and the rest), its intensity, trigger and timing, frequency caps, dismissal and suppression, content structure, CTA destination, analytics events, build items, acceptance criteria and QA, per the Unified Attention Framework and the surfaces each app actually has. Every ruling cites doctrine or code. Use when a designer says "design the comms for this brief", "which surface should this go on", "pick the channel", "spec this notification", "turn this request into a Linear task", or hands over a Communication Request Brief.
+  Design-team procedure that turns a Communication Request Brief (from comms-request-brief) into a Comms Solution Spec for the CSP partner app or the customer app, as a Markdown file plus a shareable page. Decides which surface owns the message and which surfaces route to it (home feed card, bell, home banner, push, belief-break full page, CleverTap in-app, chat message and the rest), its intensity, trigger and timing, frequency caps, dismissal and suppression, content structure, CTA destination, analytics events, build items, acceptance criteria and QA, per the Unified Attention Framework and the surfaces each app actually has. Every ruling cites doctrine or code. Use when a designer says "design the comms for this brief", "which surface should this go on", "pick the channel", "spec this notification", "turn this request into a Linear task", or hands over a Communication Request Brief.
 ---
 
 # Comms Solution Design
@@ -18,6 +18,7 @@ The requester owns *why* and *for whom*. The Design team owns *how it reaches th
 | [`references/csp-app-surfaces.md`](references/csp-app-surfaces.md) | App = CSP partner app |
 | [`references/customer-app-surfaces.md`](references/customer-app-surfaces.md) | App = customer app. Also read the Customer Adoption Doctrine it names |
 | [`references/spec-format.md`](references/spec-format.md) | Before writing the output |
+| [`spec-page-template.html`](spec-page-template.html) | When publishing the spec page (Outputs) |
 | [`references/doctrine-questions.md`](references/doctrine-questions.md) | Always skim the status column. It holds the Design-team decisions DQ-1 to DQ-9 that fill gaps in the UAF (already folded into `uaf-rules.md`), and whether Ashish has ratified or reversed any of them |
 
 ### Checking the code
@@ -37,8 +38,8 @@ Read the brief. Check these:
 |---|---|
 | A problem stated as user behaviour (not "there is no banner") | **Stop.** Send it back; don't design |
 | One primary objective | **Stop.** Send it back |
-| **Exactly one primary metric** that **measures the objective** ("before it ends" isn't measured by "within 3 days after"), with a target and a source | **Stop** if it's missing or doesn't measure the objective. A second "primary" becomes a secondary |
-| A baseline for the primary | If success is judged against a holdout, a missing baseline only blocks the read-out: **design on**. Without a holdout it's a **stop** |
+| **Exactly one primary metric** that **measures the objective** ("before it ends" isn't measured by "within 3 days after"), with a target and a source | **Stop** if it's missing, or if it measures a different behaviour or time window from the objective. A second "primary" becomes a secondary. If it measures the right behaviour over a **different population** (per 2,400 active CSPs against an audience of 1,900), **design on** and carry "redefine the metric to the audience" as a read-out question |
+| A baseline for the primary | **Missing**, with a holdout: it only blocks the read-out, so **design on**. **Missing**, without a holdout: **stop**. **Present but not comparable** (different window, season or population): it counts as present, so **design on**. Carry a read-out question, and state in the spec that the result is directional |
 | The audience with an eligibility condition and an exit condition | **Stop** if either is missing |
 | An end date or end condition, and a read-out date the metric window allows | **Design on.** Add it to the open questions, blocking launch |
 | A named approver, and their sign-off | No approver named: **stop**. Not signed off yet: **design on**, open question blocking launch |
@@ -75,6 +76,8 @@ A belief break needs the event to be on the locked list, or a Product decision t
 
    **The owner goes live first.** No attention surface may go live before the owning surface shows the truth, or stay live after it stops. If an attention item can outlive the offer (an unread bell item, say), give it an end: remove it at the end date, or put the end date in its copy.
 2. **Pick the attention surfaces that route to it,** from the app's surface map. Use only surfaces that exist and are wired. A surface marked dormant or unshipped needs engineering work. Make that an explicit build item, not an assumption.
+
+   **Check role coverage:** every login or user that gets a pointer must be able to open the owner. On CSP, a bell item reaches every login on the account, but some owners may not be served to manager logins (see the map). Where it's unconfirmed, add a launch-blocking open question.
 3. **Give a reason for every surface you rule out,** one line each. Designers learn most from the rejections.
 4. **Multi-surface:**
    - State the sequence, the gap between steps, and the stop rule.
@@ -117,6 +120,7 @@ Push is the delivery bridge into the owning surface. Its tap goes there, never t
   - For a **repeatable** action (each install earns a bonus), completing it ends nothing.
   - If a promise is kept after the end (a payout date), say which surface carries the truth until then.
 - **Does acting early cost the user anything?** Lost free days, a fee, an earlier billing date. The answer decides how early you may ask. If it's unknown, that's a launch-blocking open question, and no copy may promise "you lose nothing".
+- **Does announcing early change behaviour?** For a time-boxed incentive, telling people before the window opens can make them **delay** the work to earn it. For example, a partner might hold an install until the bonus starts, which harms the customer. Default: announce **no earlier than the window opens**, unless the brief gives a reason and the harm is ruled out.
 - **How many touches** [DQ-9]:
   - one touch per surface per user per eligibility episode
   - a second touch only if the brief's miss cost is "loses service" or "loses money they have", at least 24 hours after the first, re-checked for eligibility at send time, and justified in the spec
@@ -127,6 +131,7 @@ Push is the delivery bridge into the owning surface. Its tap goes there, never t
 ## Step 5: frequency, dismissal and suppression
 
 For each surface, state: the lifetime cap, the daily or session cap, what dismissal does (gone forever, snoozed, or returns next session), what removes it (action completed, state ended, end date), and **which system enforces each of these**. The apps enforce almost none; caps live in CleverTap or the backend (see the map). "Per user" means per account: the CSP id or the customer's mobile number. It doesn't mean per login or per device, unless the brief says otherwise.
+- **Per-account caps must be enforceable where they live.** On CSP, CleverTap's identity is the **login**, not the account, so a CleverTap cap counts logins. Either target one role, or have the backend write the eligibility flag to one login. Otherwise state in the spec that the cap is per login. The bell carries `csp_id`, so it can cap per account.
 - **Belief break:** once per event type per user, ever.
 - **Bell:** grouping within 1 hour, tap-only read, 7-day archive.
 - **Customer chat:** the server's `isCtaActive` is the only removal lever, and a newer message disables older CTAs (see the map).
@@ -139,6 +144,7 @@ For each surface: the slots (title, body, CTA, image), the **intent** of each sl
 
 Rules that always apply:
 - consequence, not mechanics (UAF intro, §17)
+- on the owning surface, keep campaign **rule text** separate from the user's own numbers. Append it as its own line or field. Never fold campaign amounts into a per-user figure before the rule is defined and the credit is booked
 - Hindi first, warm, no blame, benefit before ask (wiom-design-ux)
 - for CSP pushes, the identity line in full and the attention line at 60 characters or fewer (PC-7)
 - nothing sensitive on the lock screen (amounts, names, case details). Details go behind the tap
@@ -196,9 +202,34 @@ A failure on your own design is fixed with the designer before writing the spec.
 ## Step 10: confirm, then write
 
 1. Show the designer the rulings table (surface, intensity, trigger, caps, citations), the build items and the open questions.
-2. Ask: **"Does this look right? Should I write the spec and the Linear task?"**
+2. Ask: **"Does this look right? Should I write the spec and publish its page?"**
 3. Don't write it while a doctrine conflict, or a check on your own design, is unresolved. Requester items and technical unknowns go in the open questions marked as blocking launch; they don't block the spec.
-4. Write it in the format in [`references/spec-format.md`](references/spec-format.md). Save it as `COMMS_SPEC_<slug>.md` in the designer's working folder unless they name another location. The designer pastes the spec as the body of a Linear issue for engineering: one issue per spec, with the build items as its checklist.
+4. Produce the two outputs below.
+
+## Outputs: a Markdown file and a shareable page
+
+The spec always comes out as **two things with the same content**:
+
+1. **A Markdown file**, `COMMS_SPEC_<slug>.md`, in the format in [`references/spec-format.md`](references/spec-format.md).
+   - It's the source of truth.
+   - Save it in the designer's working folder unless they name another location.
+   - Never write the characters `</script` in it, because the page embeds the file.
+2. **A shareable page** that renders the same Markdown for engineering, product and the requester.
+   - **With the Artifact tool:**
+     1. Copy [`spec-page-template.html`](spec-page-template.html) from this skill's folder to `COMMS_SPEC_<slug>.html`, next to the `.md`.
+     2. Replace its three placeholders, and change nothing else:
+        - `{{TITLE}}`: a two-to-four-word name, for example "Diwali Bonus Comms Spec"
+        - `{{MD_FILENAME}}`: the `.md` file's name
+        - `{{MARKDOWN}}`: the spec's Markdown, pasted verbatim
+     3. Publish it with the Artifact tool. Use the icon `document` and a one-sentence description: what it is, who owns it, and what's ruled in.
+     4. The page shows the label tags, DQ and AT flags as tags, and a Copy Markdown button by itself.
+   - **Without the Artifact tool:** give the Markdown file only, and say that no page was made.
+
+Then tell the designer:
+- the page link and the `.md` path
+- that the page is **private until they share it** from its Share menu
+- that changes go into the `.md` first and the page is republished from it
+- that if the team tracks build work in a tracker, the page link goes in the ticket, with §7 build items as its checklist
 
 ## Lanes: when to hand off instead
 
@@ -212,7 +243,7 @@ This skill is the fast path for **one communication**. Hand off when the work is
 | Which term to use | language-agent |
 | Full funnel or comprehension gate | measurement-agent |
 | "Does this route or event really exist?" | code-truth-agent |
-| A ruling neither the doctrine nor the DQ decisions cover, or two doctrines disagree | Flag it (`AT-GAP` / `AT-CONFLICT`) in the spec's doctrine flags for the doctrine owner (Ashish), and add it to `doctrine-questions.md` as a new open DQ. Never settle it silently |
+| A ruling neither the doctrine nor the DQ decisions cover, or two doctrines disagree | Flag it (`AT-GAP` / `AT-CONFLICT`) in the spec's §8 Doctrine flags for the doctrine owner (Ashish), and tell the designer to report it to the skill owner. Don't edit this skill's files during a run; the skill owner adds new DQs to `doctrine-questions.md` between runs. Never settle it silently |
 
 ## Hard rules
 
