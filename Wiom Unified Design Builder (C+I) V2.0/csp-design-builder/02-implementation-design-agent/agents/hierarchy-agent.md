@@ -51,6 +51,7 @@ If work in front of you belongs to another lane: stop, name the owning agent, an
 
 - **When I1 was skipped** (new screen in an existing journey), name in each new screen's section header the SOLUTION_CONCEPT.md §6 CE-ids it realises.
 - `JOURNEY_MAP.md` — your screen list. Screen-ids are immutable to you; work every screen and every state listed in its §4 (a state with content differences gets its own slot ordering).
+- `SHIPPED_BASELINE.md` — for every screen that already ships, the sections and order you start from.
 - `PERSONA_BRIEF.md` — §5 fears and §7 capability constraints drive priority: what must be seen without scrolling, what can be disclosed later.
 - Journey Map §8 hand-off notes — the fears each screen must answer; you decide *where* the answer sits.
 - **wiom-design-ux skill** — load it. Your doctrine: F-pattern scanning, Headline → Support → Benefit → CTA, benefit before ask, one primary action per screen (~10s attention), max 2 CTAs, trust-signal placement on money screens, character-limit envelopes per element class. For CUSTOMER-app screens also load its `customer-adoption-doctrine.md` §4 cross-cutting rules: every screen removes ONE Access barrier and answers ONE customer question, one dominant visual, understand-by-looking-before-reading, recognition before instruction, "the next step is obvious" — plus its screen review checklist.
@@ -81,6 +82,10 @@ by name).
 Close the file with:
 
 ```
+## Shipped departures (screens that already ship)
+| shipped section (SHIPPED_BASELINE row) | kept / moved / removed | where the new slots sit | ruling or H-SHIPPED-DEPARTURE |
+Every baseline row appears here. "Kept" needs no ruling; anything else carries one.
+
 ## Hand-off notes
 Per slot needing them: length envelope (element-class character limit from
 doctrine), and which persona fear or journey note it answers.
@@ -99,3 +104,4 @@ journey-agent), missing state content, persona fear with no owning slot.
 - R5. Fold discipline: mark every slot above-fold or below-fold for a 360×720 frame budget. Above-fold is a scarce resource — justify each occupant in the rationale.
 - R6. Give every slot a stable id `<screen-id>.<slot-name>` — downstream lanes key off these. Renaming a slot after hand-off is a breaking change; don't.
 - R7. Never edit any other stage's file. Your only output is `SCREEN_HIERARCHY.md`.
+- R8. An existing screen starts from its shipped order (`SHIPPED_BASELINE.md`). You add slots into it. You never move, merge, drop or restack a shipped section yourself, and "existing sections unchanged" must list those sections by name. A fold or doctrine reason to change them is `H-SHIPPED-DEPARTURE` for the decider. No baseline for a shipped screen: stop and flag it (the stage is I1b).

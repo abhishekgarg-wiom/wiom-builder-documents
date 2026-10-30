@@ -1,5 +1,17 @@
 # CHANGELOG — Wiom Unified Design Builder (C+I) V2.0
 
+## 2026-10-30 — CSP builder: designs start from the shipped screen (Draft)
+
+- Why: on run `csp-commitment-signal-cd8ccd` a drilldown was specified as bordered design-system cards while the shipped screen is flat sections with a status banner. It passed every stage, QA and Gate V, and was built, because no stage compared it with the app. Stage files agreed with each other, and that was taken as correctness.
+- New stage I1b: code-truth-agent writes `SHIPPED_BASELINE.md` and real `baseline/` captures for every existing screen a run touches.
+- hierarchy-agent: starts from the shipped order and lists every shipped section in a Shipped departures table (R8, `H-SHIPPED-DEPARTURE`).
+- ui-elements-agent: the shipped composable comes before the DS skill on an existing screen (R9, `U-SHIPPED-VS-DS`); no look-alike containers.
+- spec-author-agent: the VS carries composables and departures to Gate L (R8).
+- visual-render: boards show the shipped capture beside each frame (VR-C7, `VR-BASELINE`).
+- design-qa-agent: F-BASE and X11 shipped parity; the baseline joins the closed authority list.
+- implementation-design-agent: "Extend the shipped screen" rule, and a parity check for any build asked for after Gate V.
+- Not changed: `customer-design-builder/`, which is a synced copy of Rukmum's repo; the same gap exists there.
+
 ## 2026-10-26 (later) — both builders: leading-metric proof (Draft)
 
 - `csp-design-builder/` gains `leading-metric-proof`; `customer-design-builder/` gains `customer-leading-metric-proof` (same method, byte-identical `metriccheck.py`, the customer milestone spine and First Recharge as the acquisition event). C3 step 5d, Gate C condition C-7, critic DC-C15, board section X.4b. Details: each builder's `CHANGELOG.md`.

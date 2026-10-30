@@ -45,6 +45,8 @@ Draw the frame as its `COMPONENT_SPEC.md` container: **full screen** (top bar, b
 - A visible component-rule break (e.g. two Primary CTAs on one surface, wiom-cta §7 rule 2) is drawn as specified, flagged `VR-UPSTREAM` to ui-elements-agent, never fixed.
 - On-demand slots are drawn in place inside a dashed review wrapper labelled `on-demand`.
 
+- **Existing screens are shown beside the app.** For each frame of a screen in `SHIPPED_BASELINE.md`, place its `baseline/` capture next to the frame on the board, labelled `shipped`. The reviewer judges the design against the app, not against the spec alone. A visible structure difference with no ruling in the Shipped departures table: `VR-BASELINE`, owner hierarchy-agent or ui-elements-agent.
+
 ## 5. Tokens
 
 Value source order: (1) `wiom-design-foundations/references/` — `color/core-tokens.md`, `color/actions.md` (`patterns.md`, `chat.md` where used), `typography.md`, `spacing.md`, `radius.md`, `stroke.md`, `shadow.md`, `iconography.md`; (2) `wiom-design-ui/tokens.md`, only for a name the references lack. In neither → hatched box + `VR-UPSTREAM` to ui-elements-agent (its R1, R2).
@@ -103,6 +105,8 @@ Run on `visuals/<pass>/index.html` + log by the renderer (log §8) and by design
 - **VR-C5 Final strings exact:** in `visuals/final/index.html` each `data-key` text part equals byte for byte the `OUTPUT.md` string for its key (its surface's override where declared), or has class `chip` with a `VR-COPY-UNRESOLVED` row in log §7.
 - **VR-C6 Clean log:** `VISUAL_RENDER_LOG.md` sits beside `index.html`; §3 reads `None.`; §1 has one row per frame; every `data-flag` value in the page appears in §7.
 
+- **VR-C7 Shipped beside:** every frame of a screen listed in `SHIPPED_BASELINE.md` shows its capture, labelled `shipped`; every `VR-BASELINE` is in log §7. N/A only when the notebook records I1b N/A.
+
 **Fold check** (feeds `VR-FOLD`; not a VR-C item): the template's script lists in the fold panel every above-fold body slot of a full-screen frame ending below the fold line or under a bottom sticky surface. Open the board (Browser pane where available) and copy the list to log §7; if you cannot, log §8 says `fold check: not run`. Never claim a check that did not run.
 
 ## 11. Flags (`VR-`)
@@ -111,6 +115,7 @@ Run on `visuals/<pass>/index.html` + log by the renderer (log §8) and by design
 |---|---|---|
 | `VR-UPSTREAM` | an input lacks or breaks what the render needs (§3, §4, §5, §6, §7) | the lane owning that file |
 | `VR-TOKEN-CONFLICT` | §5 (a), (b), (c) | ds-steward-agent |
+| `VR-BASELINE` | a frame of an existing screen differs in structure from its shipped capture with no recorded ruling (§4) | hierarchy-agent or ui-elements-agent |
 | `VR-FOLD` | an above-fold body slot renders below the fold or under a bottom sticky surface | hierarchy-agent |
 | `VR-COPY-UNRESOLVED` | final pass, §6 | copy-agent (spec-author-agent if the key is missing from `SLOT_KEY_MAP.md`) |
 | `VR-TEMPLATE-STALE` | the template's token block differs from the references | builder owner — notebook §10 proposal |
@@ -120,14 +125,14 @@ Run on `visuals/<pass>/index.html` + log by the renderer (log §8) and by design
 1. Check §1's needs; take the time from `date "+%F %H:%M"`.
 2. An existing pass is re-rendered in place before its gate (L structure, V final); after it only when the notebook marks it STALE (implementation-design-agent R5), after moving it unchanged to `visuals/_stale/<pass>-<YYYYMMDD-HHMM>/`.
 3. Copy the fonts if missing; run the token check (§5).
-4. Build the frames (§3–§7), write `index.html` from the template, then the log; run VR-C1–VR-C6 and the fold check.
+4. Build the frames (§3–§7), write `index.html` from the template, then the log; run VR-C1–VR-C7 and the fold check.
 5. Hand the operator the paths and flags; the operator updates notebook §4, §5, §6, §9.
 
 ## Hard rules
 
 - VR-R1. Render only: never a new screen, state, slot, component, variant, container, token, string or motion; never reorder, merge, drop or re-role. Missing = hatched + flag.
 - VR-R2. Every element traces to a slot-id, or is declared chrome or review overlay (VR-C3).
-- VR-R3. Every board states: "Review visual — not pixel-exact; the DS component skill is the authority; not app code; not an engineering hand-off." Not Figma (V2, `90-later-versions/v2-figma/`), not code (V3).
+- VR-R3. Every board states: "Review visual — not pixel-exact; the DS component skill is the authority for new surfaces and the shipped capture for existing screens; not app code; not an engineering hand-off." Not Figma (V2, `90-later-versions/v2-figma/`), not code (V3).
 - VR-R4. Token values exact (§5); no strings in the structure pass, exact `OUTPUT.md` strings in the final pass (§6); static (§7).
 - VR-R5. Writes only `visuals/` and its logs — never an upstream file, the design system, the fonts or `frame-template.html`. A pass is immutable once its gate passes (implementation-design-agent R4, R5).
 - VR-R6. Nothing this lane writes is LOCKED; it holds no gate — Gates L and V belong to people, via the implementation-design-agent.
