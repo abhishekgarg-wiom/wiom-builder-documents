@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Splash कैलेंडर — 11 वर्ज़न</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Roboto:wght@500&display=swap" rel="stylesheet">
+<style>
+  /* ===== Figma tokens — CA Sep Sprint 2026 / Splash 3001:20042 ===== */
+  :root{
+    --bg-surface:#faf9fc; --pri-text:#161021; --info-text:#1461cc;
+    --bg-info-pri:#e5f2ff; --bg-info-sec:#cce5ff; --stroke-info:#b2d9ff;
+    --cta-bg:#ff66c9; --cta-fg:#161021; --sec-cta-bg:#ffe5f6; --sec-cta-fg:#d9008d;
+    --icon-neutral:#352d42; --icon-white:#faf9fc;
+    --r-card:16px; --r-large:24px; --muted:#c9c4d4; --dim:#8e8799;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    background:#eceaf1;
+    font-family:"Noto Sans","Noto Sans Devanagari",system-ui,-apple-system,sans-serif;
+    color:var(--pri-text);padding:32px 0 48px;
+  }
+
+  /* ===== page chrome ===== */
+  .page-head{max-width:1180px;margin:0 auto 26px;padding:0 32px}
+  .page-head h1{font-size:22px;line-height:30px;font-weight:700}
+  .page-head p{margin-top:6px;font-size:14px;line-height:22px;color:#5c5568;max-width:760px}
+  .rail{display:flex;flex-wrap:wrap;justify-content:center;gap:28px 24px;padding:0 24px 12px;max-width:1980px;margin:0 auto}
+  .col{flex:0 0 auto;width:360px}
+  .vhead{margin-bottom:12px;min-height:104px}
+  .vtag{
+    display:inline-block;background:var(--pri-text);color:#fff;
+    font-size:10px;font-weight:700;letter-spacing:.6px;
+    padding:3px 8px;border-radius:6px;margin-bottom:7px;
+  }
+  .vname{font-size:15px;font-weight:700;line-height:22px}
+  .vnote{margin-top:3px;font-size:12px;line-height:18px;color:#6a6379}
+  .vinsp{margin-top:4px;font-size:11px;line-height:16px;color:#948fa3;font-style:italic}
+
+  /* ===== 360 × 720 Splash frame (identical in all 5) ===== */
+  .splash{
+    position:relative;width:360px;height:720px;background:var(--bg-surface);color:var(--pri-text);
+    border-radius:24px;box-shadow:0 16px 44px rgba(22,16,33,.16);overflow:hidden;
+  }
+  .appbar{position:absolute;left:0;right:0;top:0;background:var(--bg-surface)}
+  .statusbar{
+    display:flex;align-items:center;justify-content:space-between;
+    height:24px;padding:8px;box-sizing:content-box;
+    font-family:"Roboto",system-ui,sans-serif;font-weight:500;font-size:14px;
+  }
+  .statusbar .ind{display:flex;align-items:center;gap:4px}
+  .statusbar .batt{display:flex;align-items:center;gap:2px}
+  .header{display:flex;gap:4px;padding:4px}
+  .header .left{flex:1;height:48px}
+  .header .icon1{width:48px;height:48px;padding:12px;display:flex;align-items:center;justify-content:center}
+  .lang{
+    width:24px;height:24px;border-radius:4px;background:var(--icon-neutral);color:var(--icon-white);
+    display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;line-height:1;text-align:center;
+  }
+  .content{position:absolute;left:16px;top:112px;width:328px;display:flex;flex-direction:column;align-items:center;gap:32px}
+  .titles{display:flex;flex-direction:column;gap:12px;width:328px;text-align:center}
+  .t2{font-size:24px;line-height:32px;font-weight:700}
+  .t2 .info{color:var(--info-text)}
+  .t4{font-size:16px;line-height:24px;font-weight:400}
+  .illus{width:212px;display:flex;flex-direction:column;align-items:center;gap:24px}
+  .info-block{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .chip{
+    background:var(--bg-info-pri);color:var(--info-text);font-size:16px;line-height:24px;font-weight:700;
+    padding:8px 24px;border-radius:var(--r-large);white-space:nowrap;
+  }
+  .pmwani{width:328px;text-align:center;font-size:16px;line-height:24px}
+  .actions{position:absolute;left:0;bottom:0;width:360px;display:flex;flex-direction:column;gap:16px;padding:16px}
+  .btn{
+    width:328px;border:0;cursor:pointer;padding:12px 16px;border-radius:var(--r-card);
+    font-family:inherit;font-size:16px;line-height:24px;font-weight:500;text-align:center;
+  }
+  .btn-pri{background:var(--cta-bg);color:var(--cta-fg)}
+  .btn-sec{background:var(--sec-cta-bg);color:var(--sec-cta-fg)}
+
+  /* the 212×200 illustration slot every variant must live inside */
+  .cal-slot{position:relative;width:212px;height:200px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+
+  /* shared bits */
+  .pill{
+    background:var(--bg-info-pri);color:var(--info-text);
+    font-size:10px;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;white-space:nowrap;
+    transition:opacity .15s ease,transform .22s cubic-bezier(.22,1,.36,1);
+  }
+  .pill.swap{opacity:0;transform:translateY(-3px)}
+  .dow{display:grid;grid-template-columns:repeat(7,1fr)}
+  .dow span{text-align:center;font-size:9px;font-weight:600;letter-spacing:.2px;color:var(--dim)}
+
+  /* ---------- V1 · card grid, band sweep ---------- */
+  .v1-halo{
+    position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);width:172px;height:22px;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(20,97,204,.16),rgba(20,97,204,0));
+  }
+  .v1-card{
+    position:relative;width:212px;background:#fff;border-radius:var(--r-card);padding:12px 10px 10px;
+    box-shadow:0 1px 1px rgba(22,16,33,.04),0 8px 20px rgba(22,16,33,.07),0 0 0 1px rgba(178,217,255,.55) inset;
+  }
+  .v1-head{display:flex;align-items:center;justify-content:space-between;padding:0 4px 10px}
+  .v1-month{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600}
+  .v1-month svg{display:block;color:var(--info-text)}
+  .v1-card .dow{padding-bottom:4px}
+  .v1-wrap{position:relative}
+  .v1-bands{position:absolute;inset:0;pointer-events:none}
+  .v1-band{
+    position:absolute;height:22px;border-radius:11px;background:var(--bg-info-sec);
+    transform:scaleX(.08);transform-origin:left center;opacity:0;
+  }
+  .v1-band.go{opacity:1;transform:scaleX(1);transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .16s linear}
+  .v1-band.out{opacity:0;transition:opacity .2s linear}
+  .v1-grid{position:relative;display:grid;grid-template-columns:repeat(7,1fr);z-index:1}
+  .v1-grid .cell{height:26px;display:flex;align-items:center;justify-content:center}
+  .v1-grid .num{
+    width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;transition:color .22s ease,background-color .22s ease;
+  }
+  .v1-grid .mute .num{color:var(--muted)}
+  .v1-grid .in .num{color:var(--info-text);font-weight:600}
+  .v1-grid .cap .num{background:var(--info-text);color:#fff;font-weight:700;animation:capPop .34s cubic-bezier(.34,1.4,.64,1)}
+  @keyframes capPop{0%{transform:scale(.55)}100%{transform:scale(1)}}
+
+  /* ---------- V2 · chrome-less tiles, bloom ---------- */
+  .v2-wrap{width:212px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .v2-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:212px}
+  .v2-tile{
+    height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--pri-text);
+    background:#fff;box-shadow:0 0 0 1px rgba(22,16,33,.05);
+    transform:scale(1);
+    transition:background-color .26s ease,color .26s ease,transform .3s cubic-bezier(.34,1.4,.64,1),box-shadow .26s ease;
+  }
+  .v2-tile.mute{color:var(--muted);background:#f4f2f8;box-shadow:none}
+  .v2-tile.on{background:var(--bg-info-sec);color:var(--info-text);font-weight:600;box-shadow:none;transform:scale(1.06)}
+  .v2-tile.cap{background:var(--info-text);color:#fff;font-weight:700}
+
+  /* ---------- V3 · dial, arc draw ---------- */
+  .v3-wrap{position:relative;width:200px;height:200px}
+  .v3-wrap svg{display:block}
+  .v3-arc{transition:stroke-dashoffset .58s cubic-bezier(.22,1,.36,1),opacity .2s linear}
+  .v3-dot{transition:fill .2s ease,r .2s ease}
+  .v3-mid{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    pointer-events:none;
+  }
+  .v3-n{
+    font-size:26px;line-height:30px;font-weight:700;color:var(--pri-text);font-variant-numeric:tabular-nums;
+    transition:opacity .14s ease,transform .24s cubic-bezier(.22,1,.36,1);
+  }
+  .v3-n.swap{opacity:0;transform:translateY(-4px)}
+  .v3-cap{font-size:11px;font-weight:600;color:var(--dim)}
+
+  /* ---------- V4 · duration bar, stretch ---------- */
+  .v4-card{
+    width:212px;background:#fff;border-radius:var(--r-card);padding:16px 10px 14px;
+    box-shadow:0 1px 1px rgba(22,16,33,.04),0 8px 20px rgba(22,16,33,.07),0 0 0 1px rgba(178,217,255,.55) inset;
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+  }
+  .v4-scale{position:relative;width:192px;height:34px;display:flex;align-items:center;justify-content:center}
+  .v4-rail{position:absolute;left:0;right:0;top:11px;height:12px;border-radius:6px;background:#f3f0f8}
+  .v4-bar{
+    position:relative;height:34px;border-radius:17px;background:var(--info-text);
+    display:flex;overflow:hidden;width:0;opacity:0;
+    box-shadow:0 4px 10px rgba(20,97,204,.28);
+    transition:width .54s cubic-bezier(.22,1,.36,1),opacity .2s linear;
+  }
+  .v4-bar.go{opacity:1}
+  .v4-day{
+    flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;
+    border-right:1px solid rgba(255,255,255,.28);
+    font-size:10px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;
+  }
+  .v4-day:last-child{border-right:0}
+  .v4-range{font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.1px}
+  /* ---------- V5 · week bars, liquid fill ---------- */
+  .v5-card{
+    width:212px;background:var(--bg-info-pri);border-radius:var(--r-card);padding:10px 8px 8px;
+    box-shadow:0 8px 20px rgba(20,97,204,.10);
+  }
+  .v5-head{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px}
+  .v5-month{font-size:11px;font-weight:700;color:#37506f}
+  .v5-card .pill{background:#fff}
+  .v5-card .dow{padding-bottom:5px}
+  .v5-card .dow span{color:#7d94b3}
+  .v5-row{
+    position:relative;height:24px;border-radius:12px;background:#fff;margin-bottom:3px;overflow:hidden;
+  }
+  .v5-fill{
+    position:absolute;top:0;bottom:0;border-radius:12px;background:var(--info-text);
+    transform:scaleX(0);transform-origin:left center;opacity:0;
+  }
+  .v5-fill.go{transform:scaleX(1);opacity:1;transition:transform .46s cubic-bezier(.3,.9,.35,1),opacity .12s linear}
+  .v5-fill.out{opacity:0;transition:opacity .2s linear}
+  .v5-cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);z-index:1}
+  .v5-c{
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:500;color:var(--pri-text);font-variant-numeric:tabular-nums;transition:color .3s ease;
+  }
+  .v5-c.mute{color:#b9c9dd}
+  .v5-c.on{color:#fff;font-weight:700}
+
+
+  /* ---------- V6 · end-date pin ---------- */
+  .v6-card{
+    position:relative;width:212px;background:#fff;border-radius:var(--r-card);padding:10px 10px 8px;
+    box-shadow:0 1px 1px rgba(22,16,33,.04),0 8px 20px rgba(22,16,33,.07),0 0 0 1px rgba(178,217,255,.55) inset;
+  }
+  .v6-card .dow{padding-bottom:4px}
+  .v6-top{display:flex;align-items:center;justify-content:space-between;padding:0 4px 7px;font-size:11px;font-weight:600;color:var(--dim)}
+  .v6-wrap{position:relative}
+  .v6-bands{position:absolute;inset:0;pointer-events:none}
+  .v6-band{
+    position:absolute;height:16px;border-radius:8px;background:#eef5ff;
+    transform:scaleX(.08);transform-origin:left center;opacity:0;
+  }
+  .v6-band.go{opacity:1;transform:scaleX(1);transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .14s linear}
+  .v6-band.out{opacity:0;transition:opacity .2s linear}
+  .v6-grid{position:relative;display:grid;grid-template-columns:repeat(7,1fr);z-index:1}
+  .v6-grid .cell{height:24px;display:flex;align-items:center;justify-content:center}
+  .v6-grid .num{
+    width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;transition:color .2s ease;
+  }
+  .v6-grid .mute .num{color:var(--muted)}
+  .v6-grid .in .num{color:#7fa6de}
+  .v6-grid .st .num{color:var(--info-text);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--stroke-info)}
+  .v6-grid .en .num{
+    background:var(--info-text);color:#fff;font-weight:700;
+    box-shadow:0 5px 12px rgba(20,97,204,.4);animation:pin .44s cubic-bezier(.3,1.3,.5,1);
+  }
+  @keyframes pin{0%{transform:translateY(-11px) scale(.6);opacity:0}55%{transform:translateY(2px) scale(1.08);opacity:1}100%{transform:translateY(0) scale(1)}}
+  .v6-till{
+    margin-top:7px;text-align:center;font-size:11px;line-height:16px;font-weight:700;color:var(--info-text);
+    transition:opacity .15s ease;
+  }
+  .v6-till.swap{opacity:0}
+
+  /* ---------- V7 · tear-off calendar, flip ---------- */
+  .v7-stack{position:relative;width:146px;height:168px;margin:0 auto}
+  .v7-sheet{
+    position:absolute;left:0;right:0;top:0;height:168px;background:#fff;border-radius:14px;
+    box-shadow:0 0 0 1px rgba(22,16,33,.09),0 6px 12px rgba(22,16,33,.06);
+    transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .3s ease;
+  }
+  .v7-face{
+    position:absolute;inset:0;background:#fff;border-radius:14px;overflow:hidden;
+    box-shadow:0 10px 22px rgba(22,16,33,.13),0 0 0 1px rgba(22,16,33,.05);
+    display:flex;flex-direction:column;
+  }
+  .v7-top{
+    height:32px;background:var(--info-text);color:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:700;letter-spacing:.3px;
+  }
+  .v7-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;perspective:420px}
+  .v7-num{
+    font-size:46px;line-height:52px;font-weight:700;color:var(--pri-text);font-variant-numeric:tabular-nums;
+    transform-origin:center bottom;
+  }
+  .v7-num.flip{animation:flipDay .44s cubic-bezier(.3,.9,.35,1)}
+  @keyframes flipDay{0%{transform:rotateX(-88deg);opacity:0}60%{opacity:1}100%{transform:rotateX(0);opacity:1}}
+  .v7-lbl{font-size:12px;font-weight:600;color:var(--dim);margin-top:-2px}
+  .v7-holes{position:absolute;left:0;right:0;top:6px;display:flex;justify-content:center;gap:34px;z-index:2}
+  .v7-hole{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55)}
+
+  /* ---------- V8 · charge meter ---------- */
+  .v8-wrap{display:flex;flex-direction:column;align-items:center;gap:13px}
+  .v8-batt{
+    position:relative;width:172px;height:64px;border-radius:18px;background:#fff;
+    box-shadow:inset 0 0 0 3px var(--bg-info-sec),0 8px 18px rgba(22,16,33,.07);
+  }
+  .v8-batt::after{
+    content:"";position:absolute;right:-8px;top:50%;transform:translateY(-50%);
+    width:7px;height:22px;border-radius:0 4px 4px 0;background:var(--bg-info-sec);
+  }
+  .v8-fill{
+    position:absolute;left:7px;top:7px;bottom:7px;width:0;border-radius:11px;
+    background:linear-gradient(90deg,#1461cc,#4b8ff0);opacity:0;
+    transition:width .58s cubic-bezier(.22,1,.36,1),opacity .2s linear;
+  }
+  .v8-fill.go{opacity:1}
+  .v8-notch{position:absolute;left:7px;right:7px;top:7px;bottom:7px;display:flex;border-radius:11px;overflow:hidden}
+  .v8-notch i{flex:1;border-right:1px solid rgba(20,97,204,.14)}
+  .v8-notch i:last-child{border-right:0}
+  .v8-bolt{
+    position:absolute;right:11px;top:50%;transform:translateY(-50%);
+    font-size:15px;font-weight:700;color:#fff;letter-spacing:.2px;white-space:nowrap;
+    transition:opacity .25s ease;
+  }
+  .v8-sub{font-size:11px;font-weight:600;color:var(--dim)}
+
+  /* ---------- V9 · path of days ---------- */
+  .v9-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .v9-line{transition:stroke-dashoffset .64s cubic-bezier(.22,1,.36,1),opacity .2s linear}
+  .v9-node{transition:fill .18s ease,stroke .18s ease,r .18s ease}
+
+  /* ---------- V10 · odometer ---------- */
+  .v10-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .v10-odo{display:flex;align-items:flex-end;gap:1px}
+  .v10-col{width:27px;height:50px;overflow:hidden;position:relative;transition:width .4s ease,opacity .3s ease}
+  .v10-col.hide{width:0;opacity:0}
+  .v10-strip{position:absolute;left:0;top:0;width:100%;transition:transform .58s cubic-bezier(.22,1,.36,1)}
+  .v10-strip span{
+    display:block;height:50px;line-height:50px;text-align:center;
+    font-size:40px;font-weight:700;color:var(--pri-text);font-variant-numeric:tabular-nums;
+  }
+  .v10-unit{font-size:13px;font-weight:600;color:var(--dim);margin:0 0 8px 5px}
+  .v10-dots{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:154px}
+  .v10-dot{height:14px;border-radius:5px;background:#e9e6ef;transition:background-color .26s ease,transform .26s ease}
+  .v10-dot.on{background:var(--info-text);transform:scale(1.04)}
+
+  /* ---------- V11 · illustration calendar, 28-day block ---------- */
+  .v11-scene{position:relative;width:212px;height:200px}
+  .v11-clock{position:absolute;right:2px;top:0;z-index:0;opacity:.7}
+  .v11-post{position:absolute;top:0;width:8px;height:26px;border-radius:4px;background:#b2d9ff;z-index:0}
+  .v11-ring{
+    position:absolute;top:12px;width:15px;height:15px;border-radius:50%;
+    background:#fff;z-index:3;box-shadow:0 1px 2px rgba(20,60,120,.20);
+  }
+  .v11-shadow{
+    position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);
+    width:184px;height:20px;border-radius:50%;z-index:0;
+    background:radial-gradient(closest-side,rgba(20,97,204,.20),rgba(20,97,204,0));
+  }
+  .v11-body{
+    position:absolute;left:6px;top:14px;width:200px;z-index:1;
+    background:#4a7fe1;border-radius:20px;padding:14px 10px 10px;
+    box-shadow:0 12px 26px rgba(20,97,204,.26);
+  }
+  .v11-head{display:flex;align-items:center;justify-content:space-between;height:20px;padding:0 4px 0 6px}
+  .v11-mon{color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.3px}
+  .v11-body .pill{background:#fff;color:#1461cc;padding:5px 10px;font-size:10px}
+  .v11-panel{background:#fff;border-radius:13px;padding:9px 6px 7px;margin-top:9px}
+  .v11-panel .dow{padding-bottom:5px}
+  .v11-panel .dow span{font-size:8.5px;font-weight:600;color:#a8bcd8}
+  .v11-wrap{position:relative}
+  .v11-bands{position:absolute;inset:0;z-index:0;pointer-events:none}
+  .v11-band{
+    position:absolute;height:20px;border-radius:10px;background:var(--bg-info-sec);
+    transform:scaleX(.08);transform-origin:left center;opacity:0;
+  }
+  .v11-band.go{opacity:1;transform:scaleX(1);transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .16s linear}
+  .v11-band.out{opacity:0;transition:opacity .2s linear}
+  .v11-grid{position:relative;display:grid;grid-template-columns:repeat(7,1fr);z-index:1}
+  .v11-grid .cell{height:24px;display:flex;align-items:center;justify-content:center}
+  .v11-grid .num{
+    width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:500;color:#33475f;font-variant-numeric:tabular-nums;
+    transition:color .22s ease,background-color .22s ease;
+  }
+  .v11-grid .in .num{color:var(--info-text);font-weight:700}
+  .v11-grid .cap .num{background:var(--info-text);color:#fff;font-weight:700;animation:capPop11 .34s cubic-bezier(.34,1.4,.64,1)}
+  @keyframes capPop11{0%{transform:scale(.55)}100%{transform:scale(1)}}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>रिचार्ज के दिन — कैलेंडर के 11 वर्ज़न</h1>
+  <p>V1–V5 कैलेंडर/ग्रिड परिवार, V6–V10 इंटरनेट के जाने-माने पैटर्न से, V11 हमारे अपने इलस्ट्रेशन से। स्क्रीन हर वर्ज़न में एक जैसी है (Figma Splash 3001:20042 — वही टोकन, कॉपी और लेआउट)। सिर्फ़ 212×200 वाले इलस्ट्रेशन स्लॉट का कैलेंडर और उसका मोशन बदलता है। ग्यारहों एक साथ चलते हैं — 1 → 2 → 7 → 14 → 28 दिन। किसी भी कैलेंडर पर टैप करके अगला प्लान देखें।</p>
+</div>
+
+<div class="rail" id="rail"></div>
+
+<script>
+(function(){
+  var FIRST_DOW = 2, DAYS_IN = 30, PREV_DAYS = 31, START = 2, ROWS = 5;
+  var PLANS = [
+    {n:1,  label:'1 दिन'},
+    {n:2,  label:'2 दिन'},
+    {n:7,  label:'7 दिन'},
+    {n:14, label:'14 दिन'},
+    {n:28, label:'1 महीना'}
+  ];
+  var DOW = ['र','सो','मं','बु','गु','शु','श'];
+
+  /* ---------- the shared 360×720 screen ---------- */
+  var SPLASH =
+  '<div class="splash">'+
+    '<div class="appbar">'+
+      '<div class="statusbar"><span>04:35 PM</span><span class="ind">'+
+        '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 12.6 10.1 10a3.1 3.1 0 0 0-4.2 0L8 12.6Z" fill="#161021"/><path d="M2.6 6.1a8.4 8.4 0 0 1 10.8 0" stroke="#161021" stroke-width="1.5" stroke-linecap="round"/><path d="M4.9 8.6a5 5 0 0 1 6.2 0" stroke="#161021" stroke-width="1.5" stroke-linecap="round"/></svg>'+
+        '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 13.5h1.8V9H2v4.5Zm3.4 0h1.8V6.5H5.4v7Zm3.4 0h1.8V3.6H8.8v9.9Zm3.4 0H14V1.5h-1.8v12Z" fill="#161021"/></svg>'+
+        '<span class="batt"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2.6" y="4.4" width="10.2" height="7.2" rx="1.6" stroke="#161021" stroke-width="1.2"/><rect x="3.6" y="5.4" width="4.4" height="5.2" rx=".8" fill="#161021"/><path d="M13.9 6.9v2.2a1.1 1.1 0 0 0 0-2.2Z" fill="#161021"/></svg><span>50%</span></span>'+
+      '</span></div>'+
+      '<div class="header"><div class="left"></div><div class="icon1"><div class="lang">A<br>अ</div></div></div>'+
+    '</div>'+
+    '<div class="content">'+
+      '<div class="titles">'+
+        '<p class="t2">रिचार्ज वाला <span class="info">घर का नेट</span></p>'+
+        '<p class="t4">जब चाहिए, तब रिचार्ज।</p>'+
+      '</div>'+
+      '<div class="illus"><div class="cal-slot"></div></div>'+
+      '<div class="info-block">'+
+        '<div class="chip">₹23/दिन से शुरू</div>'+
+        '<p class="pmwani">भारत सरकार की PM-WANI योजना के तहत</p>'+
+      '</div>'+
+    '</div>'+
+    '<div class="actions">'+
+      '<button class="btn btn-pri">मुझे नया कनेक्शन लगवाना है</button>'+
+      '<button class="btn btn-sec">मौजूदा ग्राहक लॉगिन करें</button>'+
+    '</div>'+
+  '</div>';
+
+  function dowRow(){ return '<div class="dow">'+DOW.map(function(d){return '<span>'+d+'</span>';}).join('')+'</div>'; }
+  function el(html){ var t=document.createElement('div'); t.innerHTML=html; return t.firstElementChild; }
+  function swapPill(pill, text){
+    pill.classList.add('swap');
+    setTimeout(function(){ pill.textContent = text; pill.classList.remove('swap'); }, 150);
+  }
+  /* range → one segment per calendar row */
+  function segments(start, end){
+    var segs = [], cur = null;
+    for(var d = start; d <= end && d <= DAYS_IN; d++){
+      var i = d - 1 + FIRST_DOW, row = Math.floor(i/7), col = i % 7;
+      if(!cur || cur.row !== row){ cur = {row:row, c1:col, c2:col}; segs.push(cur); }
+      else cur.c2 = col;
+    }
+    return segs;
+  }
+
+  /* ============================ V1 ============================ */
+  var V1 = {
+    tag:'V1', name:'कार्ड कैलेंडर · एक झटके में फैलाव',
+    insp:'प्रेरणा — Airbnb / Google Calendar का date-range highlight',
+    note:'असली महीने का ग्रिड। चुने हुए दिन एक ही स्वीप में खुलते हैं — गिनती नहीं दिखती।',
+    build:function(slot){
+      var node = el(
+        '<div style="position:relative">'+
+          '<div class="v1-halo"></div>'+
+          '<div class="v1-card">'+
+            '<div class="v1-head">'+
+              '<span class="v1-month"><svg width="12" height="12" viewBox="0 0 14 14" fill="none"><rect x="1.1" y="2.4" width="11.8" height="10.5" rx="2.2" stroke="currentColor" stroke-width="1.2"/><path d="M1.1 5.6h11.8" stroke="currentColor" stroke-width="1.2"/><path d="M4.4 1.1v2.4M9.6 1.1v2.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> सितंबर</span>'+
+              '<span class="pill">1 दिन</span>'+
+            '</div>'+ dowRow() +
+            '<div class="v1-wrap"><div class="v1-bands"></div><div class="v1-grid"></div></div>'+
+          '</div>'+
+        '</div>');
+      slot.appendChild(node);
+      var grid = node.querySelector('.v1-grid'), bands = node.querySelector('.v1-bands'),
+          pill = node.querySelector('.pill'), cells = {};
+      for(var i=0;i<ROWS*7;i++){
+        var c = el('<div class="cell"><span class="num"></span></div>'), d = i - FIRST_DOW + 1, sp = c.firstChild;
+        if(d<1){ sp.textContent = PREV_DAYS+d; c.classList.add('mute'); }
+        else if(d>DAYS_IN){ sp.textContent = d-DAYS_IN; c.classList.add('mute'); }
+        else { sp.textContent = d; cells[d] = c; }
+        grid.appendChild(c);
+      }
+      function clearDays(){ for(var d in cells) cells[d].classList.remove('in','cap'); }
+      return {
+        show:function(p){
+          var end = START + p.n - 1;
+          clearDays();
+          for(var d=START; d<=end && d<=DAYS_IN; d++){
+            cells[d].classList.add('in');
+            if(d===START || d===end) cells[d].classList.add('cap');
+          }
+          bands.innerHTML = '';
+          segments(START, end).forEach(function(sg,k){
+            var bd = el('<div class="v1-band"></div>');
+            bd.style.left = (sg.c1*100/7)+'%';
+            bd.style.width = ((sg.c2-sg.c1+1)*100/7)+'%';
+            bd.style.top = (sg.row*26 + 2)+'px';
+            bd.style.transitionDelay = (k*34)+'ms';
+            bands.appendChild(bd);
+            requestAnimationFrame(function(){ requestAnimationFrame(function(){ bd.classList.add('go'); }); });
+          });
+          swapPill(pill, p.label);
+        },
+        hide:function(){
+          var bs = bands.querySelectorAll('.v1-band');
+          for(var i=0;i<bs.length;i++) bs[i].classList.add('out');
+          clearDays();
+        }
+      };
+    }
+  };
+
+  /* ============================ V2 ============================ */
+  var V2 = {
+    tag:'V2', name:'बिना कार्ड · टाइल ब्लूम',
+    insp:'प्रेरणा — GitHub contribution grid और Duolingo streak कैलेंडर',
+    note:'कैलेंडर की चारदीवारी हटी — सिर्फ़ दिन की टाइलें। पहले दिन से बाहर की ओर एक साथ खिलती हैं।',
+    build:function(slot){
+      var node = el('<div class="v2-wrap">'+dowRow()+'<div class="v2-grid"></div><span class="pill">1 दिन</span></div>');
+      slot.appendChild(node);
+      var grid = node.querySelector('.v2-grid'), pill = node.querySelector('.pill'), cells = {};
+      for(var i=0;i<ROWS*7;i++){
+        var t = el('<div class="v2-tile"></div>'), d = i - FIRST_DOW + 1;
+        if(d<1){ t.textContent = PREV_DAYS+d; t.classList.add('mute'); }
+        else if(d>DAYS_IN){ t.textContent = d-DAYS_IN; t.classList.add('mute'); }
+        else { t.textContent = d; cells[d] = t; }
+        grid.appendChild(t);
+      }
+      function reset(){ for(var d in cells){ cells[d].classList.remove('on','cap'); cells[d].style.transitionDelay='0ms'; } }
+      return {
+        show:function(p){
+          var end = START + p.n - 1;
+          reset();
+          for(var d=START; d<=end && d<=DAYS_IN; d++){
+            var k = d - START, delay = Math.min(k*13, 300);
+            cells[d].style.transitionDelay = delay+'ms';
+            cells[d].classList.add('on');
+            if(d===START || d===end) cells[d].classList.add('cap');
+          }
+          swapPill(pill, p.label);
+        },
+        hide:function(){ reset(); }
+      };
+    }
+  };
+
+  /* ============================ V3 ============================ */
+  var V3 = {
+    tag:'V3', name:'गोल डायल · आर्क ड्रॉ',
+    insp:'प्रेरणा — Apple Fitness rings और Nest का डायल',
+    note:'महीना = पूरा गोला। आर्क घड़ी की तरह घूमकर दिन भरता है — 28 दिन पर चक्र पूरा।',
+    build:function(slot){
+      var R = 74, C = 2*Math.PI*R, TOTAL = 28;
+      var dots = '';
+      for(var i=0;i<TOTAL;i++){
+        var a = (-90 + i*(360/TOTAL)) * Math.PI/180;
+        dots += '<circle class="v3-dot" data-i="'+i+'" cx="'+(100+R*Math.cos(a)).toFixed(2)+'" cy="'+(100+R*Math.sin(a)).toFixed(2)+'" r="2.6" fill="#b2d9ff"/>';
+      }
+      var node = el(
+        '<div class="v3-wrap">'+
+          '<svg width="200" height="200" viewBox="0 0 200 200">'+
+            '<circle cx="100" cy="100" r="'+R+'" fill="none" stroke="#f0f5fd" stroke-width="18"/>'+
+            '<circle class="v3-arc" cx="100" cy="100" r="'+R+'" fill="none" stroke="#cce5ff" stroke-width="18" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+C.toFixed(1)+'"/>'+
+            '<g>'+dots+'</g>'+
+          '</svg>'+
+          '<div class="v3-mid"><div class="v3-n">1</div><div class="v3-cap">दिन</div></div>'+
+        '</div>');
+      slot.appendChild(node);
+      var arc = node.querySelector('.v3-arc'), dotEls = node.querySelectorAll('.v3-dot'),
+          num = node.querySelector('.v3-n'), cap = node.querySelector('.v3-cap');
+      function dotsOff(){ dotEls.forEach(function(d){ d.setAttribute('fill','#b2d9ff'); d.setAttribute('r','2.6'); d.style.transitionDelay='0ms'; }); }
+      return {
+        show:function(p){
+          dotsOff();
+          arc.style.opacity = 1;
+          arc.style.strokeDashoffset = (C - C*(p.n/TOTAL)).toFixed(1);
+          for(var i=0;i<p.n && i<TOTAL;i++){
+            var d = dotEls[i];
+            d.style.transitionDelay = Math.round((i/Math.max(p.n,1))*480)+'ms';
+            d.setAttribute('fill','#1461cc'); d.setAttribute('r','3.4');
+          }
+          num.classList.add('swap');
+          setTimeout(function(){
+            num.textContent = p.n === 28 ? '28' : p.n;
+            cap.textContent = p.n === 28 ? 'दिन · पूरा महीना' : 'दिन';
+            num.classList.remove('swap');
+          }, 140);
+        },
+        hide:function(){ arc.style.opacity = 0; dotsOff(); }
+      };
+    }
+  };
+
+  /* ============================ V4 ============================ */
+  var V4 = {
+    tag:'V4', name:'अवधि की पट्टी · खिंचाव',
+    insp:'प्रेरणा — Google Flights की duration bar / Gantt बार',
+    note:'तारीख़ों का ग्रिड नहीं — नेट कितने दिन चलेगा, उतनी लंबी पट्टी। एक ही पट्टी खिंचती है और दिन बँटते जाते हैं।',
+    build:function(slot){
+      var MAXW = 192;
+      var node = el(
+        '<div class="v4-card">'+
+          '<span class="pill">1 दिन</span>'+
+          '<div class="v4-scale"><div class="v4-rail"></div><div class="v4-bar"></div></div>'+
+          '<span class="v4-range">2 सितंबर</span>'+
+        '</div>');
+      slot.appendChild(node);
+      var bar = node.querySelector('.v4-bar'),
+          pill = node.querySelector('.pill'),
+          range = node.querySelector('.v4-range');
+      return {
+        show:function(p){
+          var end = START + p.n - 1,
+              cellW = Math.min(30, MAXW / Math.max(p.n, 6)),
+              w = Math.round(cellW * p.n);
+          bar.innerHTML = '';
+          for(var d = START; d <= end; d++){
+            var c = el('<div class="v4-day"></div>');
+            if(cellW >= 16) c.textContent = d;
+            bar.appendChild(c);
+          }
+          bar.classList.add('go');
+          bar.style.width = w + 'px';
+          swapPill(pill, p.label);
+          range.textContent = p.n === 1 ? (START + ' सितंबर')
+                                        : (START + '–' + end + ' सितंबर');
+        },
+        hide:function(){ bar.classList.remove('go'); }
+      };
+    }
+  };
+
+  /* ============================ V5 ============================ */
+  var V5 = {
+    tag:'V5', name:'हफ़्ते की पट्टियाँ · बहता भराव',
+    insp:'प्रेरणा — segmented streak bars (Smashing Magazine, streak systems)',
+    note:'हर हफ़्ता एक सफ़ेद पट्टी। भराव एक हफ़्ते से अगले में बहता है — महीना भरता दिखता है।',
+    build:function(slot){
+      var rows = '';
+      for(var r=0;r<ROWS;r++){
+        var cs = '';
+        for(var c=0;c<7;c++){
+          var d = r*7 + c - FIRST_DOW + 1, txt, mute='';
+          if(d<1){ txt = PREV_DAYS + d; mute=' mute'; }
+          else if(d>DAYS_IN){ txt = d - DAYS_IN; mute=' mute'; }
+          else txt = d;
+          cs += '<div class="v5-c'+mute+'" data-d="'+d+'">'+txt+'</div>';
+        }
+        rows += '<div class="v5-row" data-r="'+r+'"><div class="v5-fill"></div><div class="v5-cells">'+cs+'</div></div>';
+      }
+      var node = el(
+        '<div class="v5-card">'+
+          '<div class="v5-head"><span class="v5-month">सितंबर</span><span class="pill">1 दिन</span></div>'+
+          dowRow() + rows +
+        '</div>');
+      slot.appendChild(node);
+      var pill = node.querySelector('.pill'),
+          rowEls = node.querySelectorAll('.v5-row'),
+          allCells = node.querySelectorAll('.v5-c');
+      function reset(){
+        rowEls.forEach(function(r){ var f = r.querySelector('.v5-fill'); f.classList.remove('go','out'); f.style.transitionDelay='0ms'; });
+        allCells.forEach(function(c){ c.classList.remove('on'); c.style.transitionDelay='0ms'; });
+      }
+      return {
+        show:function(p){
+          reset();
+          var end = START + p.n - 1;
+          segments(START, end).forEach(function(sg,k){
+            var row = rowEls[sg.row], f = row.querySelector('.v5-fill'), delay = k*150;
+            f.style.left = (sg.c1*100/7)+'%';
+            f.style.width = ((sg.c2-sg.c1+1)*100/7)+'%';
+            f.style.transitionDelay = delay+'ms';
+            row.querySelectorAll('.v5-c').forEach(function(c){
+              var d = +c.dataset.d;
+              if(d >= START && d <= end){ c.style.transitionDelay = (delay+90)+'ms'; c.classList.add('on'); }
+            });
+            requestAnimationFrame(function(){ requestAnimationFrame(function(){ f.classList.add('go'); }); });
+          });
+          swapPill(pill, p.label);
+        },
+        hide:function(){
+          rowEls.forEach(function(r){ r.querySelector('.v5-fill').classList.add('out'); });
+          allCells.forEach(function(c){ c.style.transitionDelay='0ms'; c.classList.remove('on'); });
+        }
+      };
+    }
+  };
+
+
+  /* ============================ V6 ============================ */
+  var V6 = {
+    tag:'V6', name:'तारीख़ वाला पिन · "कब तक चलेगा"',
+    insp:'प्रेरणा — Jio का calendar-month validity और Google Calendar का end-date pill',
+    note:'हीरो शुरुआत नहीं, आख़िरी तारीख़ है। हल्का रास्ता खिंचता है और अंत की तारीख़ पर पिन गिरता है।',
+    build:function(slot){
+      var node = el(
+        '<div class="v6-card">'+
+          '<div class="v6-top"><span>सितंबर 2026</span><span>रिचार्ज</span></div>'+
+          dowRow()+
+          '<div class="v6-wrap"><div class="v6-bands"></div><div class="v6-grid"></div></div>'+
+          '<div class="v6-till">2 सितंबर तक चलेगा</div>'+
+        '</div>');
+      slot.appendChild(node);
+      var grid = node.querySelector('.v6-grid'), bands = node.querySelector('.v6-bands'),
+          till = node.querySelector('.v6-till'), cells = {};
+      for(var i=0;i<ROWS*7;i++){
+        var c = el('<div class="cell"><span class="num"></span></div>'), d = i - FIRST_DOW + 1, sp = c.firstChild;
+        if(d<1){ sp.textContent = PREV_DAYS+d; c.classList.add('mute'); }
+        else if(d>DAYS_IN){ sp.textContent = d-DAYS_IN; c.classList.add('mute'); }
+        else { sp.textContent = d; cells[d] = c; }
+        grid.appendChild(c);
+      }
+      function clearDays(){ for(var d in cells) cells[d].classList.remove('in','st','en'); }
+      return {
+        show:function(p){
+          var end = START + p.n - 1;
+          clearDays();
+          for(var d=START; d<=end && d<=DAYS_IN; d++) cells[d].classList.add('in');
+          cells[START].classList.add('st');
+          bands.innerHTML='';
+          segments(START,end).forEach(function(sg,k){
+            var b = el('<div class="v6-band"></div>');
+            b.style.left=(sg.c1*100/7)+'%'; b.style.width=((sg.c2-sg.c1+1)*100/7)+'%';
+            b.style.top=(sg.row*24 + 4)+'px'; b.style.transitionDelay=(k*26)+'ms';
+            bands.appendChild(b);
+            requestAnimationFrame(function(){ requestAnimationFrame(function(){ b.classList.add('go'); }); });
+          });
+          setTimeout(function(){ if(cells[end]) cells[end].classList.add('en'); }, 260);
+          till.classList.add('swap');
+          setTimeout(function(){ till.textContent = end + ' सितंबर तक चलेगा'; till.classList.remove('swap'); }, 200);
+        },
+        hide:function(){
+          var bs = bands.querySelectorAll('.v6-band');
+          for(var i=0;i<bs.length;i++) bs[i].classList.add('out');
+          clearDays();
+        }
+      };
+    }
+  };
+
+  /* ============================ V7 ============================ */
+  var V7 = {
+    tag:'V7', name:'फाड़ने वाला कैलेंडर · फ्लिप',
+    insp:'प्रेरणा — दीवार का tear-off कैलेंडर और split-flap (एयरपोर्ट) बोर्ड',
+    note:'तारीख़ें नहीं, दिनों की गिनती। नीचे पन्नों की मोटाई बढ़ती है — ज़्यादा दिन = मोटा गड्डा।',
+    build:function(slot){
+      var node = el(
+        '<div class="v7-stack">'+
+          '<div class="v7-sheet" data-k="3"></div>'+
+          '<div class="v7-sheet" data-k="2"></div>'+
+          '<div class="v7-sheet" data-k="1"></div>'+
+          '<div class="v7-face">'+
+            '<div class="v7-holes"><span class="v7-hole"></span><span class="v7-hole"></span></div>'+
+            '<div class="v7-top">सितंबर</div>'+
+            '<div class="v7-body"><div class="v7-num">1</div><div class="v7-lbl">दिन का नेट</div></div>'+
+          '</div>'+
+        '</div>');
+      slot.appendChild(node);
+      var num = node.querySelector('.v7-num'), lbl = node.querySelector('.v7-lbl'),
+          sheets = node.querySelectorAll('.v7-sheet');
+      return {
+        show:function(p){
+          var depth = p.n <= 1 ? 0 : p.n <= 2 ? 1 : p.n <= 7 ? 2 : 3;
+          sheets.forEach(function(sh){
+            var k = +sh.dataset.k, on = k <= depth;
+            sh.style.opacity = on ? 1 : 0;
+            sh.style.transform = 'translateY('+(on ? k*7 : 0)+'px) rotate('+(on ? (k%2?1:-1)*0.9 : 0)+'deg) scale('+(on ? 1 - k*0.02 : 1)+')';
+          });
+          num.classList.remove('flip'); void num.offsetWidth;
+          num.textContent = p.n;
+          lbl.textContent = p.n === 28 ? 'दिन · पूरा महीना' : 'दिन का नेट';
+          num.classList.add('flip');
+        },
+        hide:function(){}
+      };
+    }
+  };
+
+  /* ============================ V8 ============================ */
+  var V8 = {
+    tag:'V8', name:'चार्ज मीटर · भरना',
+    insp:'प्रेरणा — फ़ोन की बैटरी / फ़्यूल गेज और segmented streak bars',
+    note:'"रिचार्ज" का सीधा रूपक — 28 खाने का मीटर, जितना रिचार्ज उतना भरा। तारीख़ का ज़िक्र नहीं।',
+    build:function(slot){
+      var notches = '';
+      for(var i=0;i<28;i++) notches += '<i></i>';
+      var node = el(
+        '<div class="v8-wrap">'+
+          '<span class="pill">1 दिन</span>'+
+          '<div class="v8-batt">'+
+            '<div class="v8-fill"><span class="v8-bolt"></span></div>'+
+            '<div class="v8-notch">'+notches+'</div>'+
+          '</div>'+
+          '<span class="v8-sub">इतने दिन नेट चलेगा</span>'+
+        '</div>');
+      slot.appendChild(node);
+      var fill = node.querySelector('.v8-fill'), pill = node.querySelector('.pill'),
+          bolt = node.querySelector('.v8-bolt');
+      var INNER = 172 - 14;
+      return {
+        show:function(p){
+          fill.classList.add('go');
+          fill.style.width = Math.round(INNER * (p.n/28)) + 'px';
+          bolt.textContent = '⚡ ' + p.n;
+          bolt.style.opacity = p.n >= 7 ? 1 : 0;
+          swapPill(pill, p.label);
+        },
+        hide:function(){ fill.classList.remove('go'); bolt.style.opacity = 0; }
+      };
+    }
+  };
+
+  /* ============================ V9 ============================ */
+  var V9 = {
+    tag:'V9', name:'दिनों का रास्ता · लकीर',
+    insp:'प्रेरणा — Duolingo का lesson path और Apple Fitness का trail',
+    note:'दिन एक सफ़र की तरह — लकीर आगे बढ़ती है और हर दिन का पड़ाव जलता जाता है।',
+    build:function(slot){
+      var D = 'M18 30 H154 A24 24 0 0 1 154 78 H46 A24 24 0 0 0 46 126 H182';
+      var node = el(
+        '<div class="v9-wrap">'+
+          '<span class="pill">1 दिन</span>'+
+          '<svg width="200" height="150" viewBox="0 0 200 150">'+
+            '<path d="'+D+'" fill="none" stroke="#eef1f7" stroke-width="9" stroke-linecap="round"/>'+
+            '<path class="v9-line" d="'+D+'" fill="none" stroke="#cce5ff" stroke-width="9" stroke-linecap="round"/>'+
+            '<g class="v9-nodes"></g>'+
+          '</svg>'+
+        '</div>');
+      slot.appendChild(node);
+      var line = node.querySelector('.v9-line'), g = node.querySelector('.v9-nodes'),
+          pill = node.querySelector('.pill');
+      var L = line.getTotalLength(), TOTAL = 28, nodes = [];
+      for(var i=0;i<TOTAL;i++){
+        var pt = line.getPointAtLength((i/(TOTAL-1)) * L * 0.985);
+        var c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+        c.setAttribute('class','v9-node');
+        c.setAttribute('cx', pt.x.toFixed(2)); c.setAttribute('cy', pt.y.toFixed(2));
+        c.setAttribute('r','3'); c.setAttribute('fill','#fff');
+        c.setAttribute('stroke','#dde4ef'); c.setAttribute('stroke-width','1.6');
+        g.appendChild(c); nodes.push(c);
+      }
+      line.style.strokeDasharray = L; line.style.strokeDashoffset = L;
+      function off(){ nodes.forEach(function(n){ n.setAttribute('fill','#fff'); n.setAttribute('stroke','#dde4ef'); n.setAttribute('r','3'); n.style.transitionDelay='0ms'; }); }
+      return {
+        show:function(p){
+          off(); line.style.opacity = 1;
+          line.style.strokeDashoffset = (L - L*(p.n/TOTAL)).toFixed(1);
+          for(var i=0;i<p.n && i<TOTAL;i++){
+            nodes[i].style.transitionDelay = Math.round((i/Math.max(p.n,1))*560)+'ms';
+            nodes[i].setAttribute('fill','#1461cc'); nodes[i].setAttribute('stroke','#1461cc'); nodes[i].setAttribute('r','3.8');
+          }
+          swapPill(pill, p.label);
+        },
+        hide:function(){ line.style.opacity = 0; off(); }
+      };
+    }
+  };
+
+  /* ============================ V10 ============================ */
+  var V10 = {
+    tag:'V10', name:'ओडोमीटर · अंक लुढ़कते हुए',
+    insp:'प्रेरणा — iOS clock / एयरपोर्ट के flip counters और odometer',
+    note:'सबसे कम सजावट: बड़ा अंक लुढ़कता है, नीचे 28 डिब्बे एक साथ भर जाते हैं — असली "पलक झपकते".',
+    build:function(slot){
+      function digits(){ var o=''; for(var i=0;i<10;i++) o += '<span>'+i+'</span>'; return o; }
+      var dots=''; for(var i=0;i<28;i++) dots += '<div class="v10-dot"></div>';
+      var node = el(
+        '<div class="v10-wrap">'+
+          '<div class="v10-odo">'+
+            '<div class="v10-col c-t"><div class="v10-strip">'+digits()+'</div></div>'+
+            '<div class="v10-col c-u"><div class="v10-strip">'+digits()+'</div></div>'+
+            '<div class="v10-unit">दिन</div>'+
+          '</div>'+
+          '<div class="v10-dots">'+dots+'</div>'+
+        '</div>');
+      slot.appendChild(node);
+      var tCol = node.querySelector('.c-t'), uCol = node.querySelector('.c-u'),
+          tStrip = tCol.querySelector('.v10-strip'), uStrip = uCol.querySelector('.v10-strip'),
+          dotEls = node.querySelectorAll('.v10-dot');
+      return {
+        show:function(p){
+          var t = Math.floor(p.n/10), u = p.n % 10;
+          tCol.classList.toggle('hide', p.n < 10);
+          tStrip.style.transform = 'translateY(-'+(t*50)+'px)';
+          uStrip.style.transform = 'translateY(-'+(u*50)+'px)';
+          dotEls.forEach(function(d,i){ d.classList.toggle('on', i < p.n); });
+        },
+        hide:function(){ dotEls.forEach(function(d){ d.classList.remove('on'); }); }
+      };
+    }
+  };
+
+  /* ============================ V11 ============================ */
+  var V11 = {
+    tag:'V11', name:'असली इलस्ट्रेशन · ज़िंदा कैलेंडर',
+    insp:'प्रेरणा — Wiom का अपना Splash इलस्ट्रेशन (रिंग, घड़ी, नीली बॉडी, ज़मीन की छाया)',
+    note:'मौजूदा इलस्ट्रेशन का पूरा गेटअप वैसा ही — पर अंदर टिक-क्रॉस की जगह 28 दिन का साफ़ ब्लॉक। 28 दिन पर पूरा महीना भर जाता है।',
+    build:function(slot){
+      var XS = [26,72,118,164], posts = '', rings = '';
+      XS.forEach(function(x){
+        posts += '<span class="v11-post" style="left:'+x+'px"></span>';
+        rings += '<span class="v11-ring" style="left:'+(x-3.5)+'px"></span>';
+      });
+      var node = el(
+        '<div class="v11-scene">'+
+          '<svg class="v11-clock" width="30" height="30" viewBox="0 0 34 34" fill="none">'+
+            '<circle cx="17" cy="17" r="16" fill="#eef3fb"/>'+
+            '<circle cx="17" cy="17" r="12.5" fill="none" stroke="#dbe6f6" stroke-width="1.4"/>'+
+            '<path d="M17 10v7.4l4.6 3" stroke="#c3d4ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'+
+          '</svg>'+
+          '<div class="v11-shadow"></div>'+
+          posts +
+          '<div class="v11-body">'+
+            '<div class="v11-head"><span class="v11-mon">सितंबर</span><span class="pill">1 दिन</span></div>'+
+            '<div class="v11-panel">'+ dowRow() +
+              '<div class="v11-wrap">'+
+                '<div class="v11-bands"></div>'+
+                '<div class="v11-grid"></div>'+
+              '</div>'+
+            '</div>'+
+          '</div>'+
+          rings +
+        '</div>');
+      slot.appendChild(node);
+
+      /* a clean 28-day block: 4 rows × 7, week starts रवि, no spillover dates */
+      var grid = node.querySelector('.v11-grid'), bands = node.querySelector('.v11-bands'),
+          pill = node.querySelector('.pill'), cells = {}, CELL = 24;
+      for(var d=1; d<=28; d++){
+        var c = el('<div class="cell"><span class="num">'+d+'</span></div>');
+        cells[d] = c; grid.appendChild(c);
+      }
+      function clearDays(){ for(var d in cells) cells[d].classList.remove('in','cap'); }
+      return {
+        show:function(p){
+          var end = p.n;
+          clearDays();
+          for(var d=1; d<=end; d++){
+            cells[d].classList.add('in');
+            if(d===1 || d===end) cells[d].classList.add('cap');
+          }
+          bands.innerHTML = '';
+          var segs = [], cur = null;
+          for(var day=1; day<=end; day++){
+            var row = Math.floor((day-1)/7), col = (day-1) % 7;
+            if(!cur || cur.row !== row){ cur = {row:row, c1:col, c2:col}; segs.push(cur); }
+            else cur.c2 = col;
+          }
+          segs.forEach(function(sg,k){
+            var bd = el('<div class="v11-band"></div>');
+            bd.style.left = (sg.c1*100/7)+'%';
+            bd.style.width = ((sg.c2-sg.c1+1)*100/7)+'%';
+            bd.style.top = (sg.row*CELL + 2)+'px';
+            bd.style.transitionDelay = (k*34)+'ms';
+            bands.appendChild(bd);
+            requestAnimationFrame(function(){ requestAnimationFrame(function(){ bd.classList.add('go'); }); });
+          });
+          swapPill(pill, p.label);
+        },
+        hide:function(){
+          var bs = bands.querySelectorAll('.v11-band');
+          for(var i=0;i<bs.length;i++) bs[i].classList.add('out');
+          clearDays();
+        }
+      };
+    }
+  };
+
+  /* ---------- mount + shared cycle ---------- */
+  var rail = document.getElementById('rail');
+  [V1,V2,V3,V4,V5,V6,V7,V8,V9,V10,V11].forEach(function(v){
+    var col = document.createElement('div');
+    col.className = 'col';
+    col.innerHTML = '<div class="vhead"><span class="vtag">'+v.tag+'</span><div class="vname">'+v.name+'</div><div class="vnote">'+v.note+'</div></div>' + SPLASH;
+    rail.appendChild(col);
+
+    var slot = col.querySelector('.cal-slot');
+    var api = v.build(slot);
+    var idx = 0, timers = [];
+    function stop(){ timers.forEach(clearTimeout); timers = []; }
+    function wait(fn, ms){ timers.push(setTimeout(fn, ms)); }
+    function cycle(){
+      stop();
+      api.show(PLANS[idx]);
+      wait(function(){
+        api.hide();
+        wait(function(){ idx = (idx+1) % PLANS.length; cycle(); }, 260);
+      }, 1900);
+    }
+    slot.addEventListener('click', function(){ idx = (idx+1) % PLANS.length; cycle(); });
+    cycle();
+  });
+})();
+</script>
+</body>
+</html>

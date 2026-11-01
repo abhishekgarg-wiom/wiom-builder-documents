@@ -1,0 +1,557 @@
+{
+ "_meta": {
+  "what": "Machine-readable sidecar of workflow-inventory.md (v0.1 DRAFT) — generated with the walkthrough page data; the .md file is authoritative, regenerate this with it.",
+  "generated": "2026-10-13",
+  "entries": 22
+ },
+ "workflows": [
+  {
+   "slug": "customer-acquisition-booking",
+   "name": "Customer acquisition & booking (splash → auth → pre-chat → payment → booking confirmed)",
+   "evidence": "CODE-VERIFIED",
+   "ref": false,
+   "aud": "Cust",
+   "built": true,
+   "states": 18,
+   "terminal": true,
+   "funnel": false,
+   "conf": "high",
+   "summary": "Take a prospective Wiom customer from first app open to a confirmed installation booking: reassure (offering), check serviceability by GPS, explain the commercial model and price, collect phone+name, authenticate by OTP, take the…",
+   "specHome": "customer:context/modules/M2_PRE_CHAT.md (STALE) + M1_AUTH.md + M3_PAYMENTS.md",
+   "edge": "→ csp:lead-allocation",
+   "gaps": [
+    "in-chat serviceability gate CLIENT-STUBBED to always pass",
+    "backend oracle returns {serviceable:true, city:'Demo City'} for any coordinate",
+    "pre-chat GPS result never persisted"
+   ],
+   "verifyTodo": null
+  },
+  {
+   "slug": "install-security-fee-payment",
+   "name": "Install Security Fee Payment (₹300 NetBox deposit)",
+   "evidence": "CODE-VERIFIED",
+   "ref": false,
+   "aud": "Cust (CSP/tech gated)",
+   "built": true,
+   "states": 13,
+   "terminal": true,
+   "funnel": true,
+   "conf": "high",
+   "summary": "Collect the refundable ₹300 NetBox security deposit from the customer at the moment the installer is on site, so the install wizard can unblock and the NetBox can be powered up. The money is the customer's; the surfaces that wait on…",
+   "specHome": "customer:context/modules/M3_PAYMENTS.md",
+   "edge": "→ csp:install-security-fee-payment",
+   "gaps": [
+    "the two apps never touch the same money — CSP waits on a boolean",
+    "server never closes the loop for security_deposit (handlePaymentSuccess returns null)",
+    "₹300 is a presentation-layer default in three places"
+   ],
+   "verifyTodo": null
+  },
+  {
+   "slug": "renewal-recharge-habit",
+   "name": "Renewal / Recharge Habit",
+   "evidence": "CODE-VERIFIED",
+   "ref": false,
+   "aud": "Active cust + CSP rail",
+   "built": true,
+   "states": 10,
+   "terminal": true,
+   "funnel": true,
+   "conf": "high",
+   "summary": "Keep a live connection live — carry the customer from an expiring plan through recharge back to active, and when they do not recharge, walk them down grace period → NetBox pickup. This is the recurring money and the retention spine.",
+   "specHome": "customer:context/CUSTOMER_JOURNEY.md + renewal_workflow_templates.csv",
+   "edge": "→ csp:renewal-recharge-habit",
+   "gaps": [
+    "two rails, one debt, no reconciliation",
+    "no reminders anywhere — everything expiry-related is pull-only chat",
+    "'two rails' was materially incomplete — there are THREE (recharge-automation module)"
+   ],
+   "verifyTodo": null
+  },
+  {
+   "slug": "install-slot-scheduling",
+   "name": "Install slot scheduling (CSP proposes, customer confirms)",
+   "evidence": "CODE-VERIFIED",
+   "ref": false,
+   "aud": "CSP + Cust handshake",
+   "built": true,
+   "states": 11,
+   "terminal": true,
+   "funnel": true,
+   "conf": "medium",
+   "summary": "Fix the day the technician will come. The CSP names a date under a countdown; the customer accepts it in chat; the candidate becomes SLOT_CONFIRMED, which is the only state that unlocks technician assignment.",
+   "specHome": "CSP inventory profile @ bbca195 (two-actor cross-app handshake)",
+   "edge": "→ csp:install-slot-scheduling",
+   "gaps": [
+    "the customer's 'choose another day' path is a stub",
+    "both customer CTAs collapse to identical TriggerEvents",
+    "confirmed date is client-supplied, not echoed from the server"
+   ],
+   "verifyTodo": null
+  },
+  {
+   "slug": "welcome-internet-first-recharge",
+   "name": "Welcome Internet → First Recharge",
+   "evidence": "CODE-VERIFIED",
+   "ref": true,
+   "aud": "Newly installed cust",
+   "built": false,
+   "states": 4,
+   "terminal": true,
+   "funnel": false,
+   "conf": "low",
+   "summary": "Give the newly installed customer a short free plan so they experience the flexibility of the model, then have them convert that experience into the first paid recharge — which the doctrine names as the acquisition event.",
+   "specHome": "customer-adoption-doctrine.md (Doctrine 8, stages 7–8)",
+   "edge": "→ csp:welcome-internet-first-recharge",
+   "gaps": [
+    "not a distinct workflow — one boolean column + one unmarked generic recharge pass",
+    "no code-defined terminal for First Recharge anywhere",
+    "no expiry-approaching surface during the free days"
+   ],
+   "verifyTodo": null
+  },
+  {
+   "slug": "serviceability-waitlist",
+   "name": "Serviceability waitlist (not a distinct workflow — the not-serviceable branch, plus an unbuilt doctrine capability)",
+   "evidence": "CODE-VERIFIED",
+   "ref": true,
+   "aud": "Cust (not-serviceable)",
+   "built": false,
+   "states": 4,
+   "terminal": false,
+   "funnel": false,
+   "conf": "medium",
+   "summary": "Intended purpose per doctrine: turn a not-serviceable answer into a captured lead — record location/phone/interest, explain what happens next, and notify when coverage arrives, so stage 2 is 'resolved-or-waitlist'.",
+   "specHome": "CSP inventory profile @ bbca195 (REFUTED entry)",
+   "edge": null,
+   "gaps": [
+    "no waitlist exists in any form: no table, no endpoint, no screen, no event",
+    "nothing is captured on refusal — the sharpest product gap",
+    "both branches violate the doctrine's never-a-dead-end rule"
+   ],
+   "verifyTodo": null
+  },
+  {
+   "slug": "lead-allocation",
+   "name": "Lead allocation (booking → CSP install candidate)",
+   "evidence": "CODE-VERIFIED",
+   "ref": true,
+   "aud": "Cust + CSP",
+   "built": true,
+   "states": 5,
+   "terminal": true,
+   "funnel": true,
+   "conf": "low",
+   "summary": "Turn a paid, address-confirmed customer booking into an install candidate owned by a specific CSP partner, and tell that CSP it exists. The customer app's job ends at 'your booking is confirmed, expect a call'.",
+   "specHome": "customer:context/CUSTOMER_JOURNEY.md + backend event_registry",
+   "edge": "→ csp:lead-allocation",
+   "gaps": [
+    "serviceability is never actually checked — latlong_serviceable fires unconditionally with a TODO",
+    "IVR contact hardcoded in the Android client ('Wiom Support' / '9876543210')",
+    "no allocation logic observable in any repo"
+   ],
+   "verifyTodo": null
+  },
+  {
+   "slug": "recharge-understanding-education",
+   "name": "\"रिचार्ज समझें\": teaching the day paradigm without the ₹500 anchor",
+   "evidence": "DESIGN-STAGE",
+   "ref": false,
+   "aud": "Cust",
+   "built": null,
+   "states": 9,
+   "terminal": null,
+   "funnel": false,
+   "conf": null,
+   "summary": "\"कितना लगेगा?\" — the customer arrives with a monthly-bill frame and a live ₹500/month anchor (the forced PAYG migration context); the flow must teach the day/week/month recharge shape FIRST and reveal price only on interaction.",
+   "specHome": "Downloads/recharge-understanding-page.html (3 designs) + 2 Sep 2026 tagging decisions + 11-version day calendar",
+   "edge": null,
+   "gaps": [
+    "teaching-boundary placement unruled (WF-24b vs a post-install migration surface)",
+    "BLOCKING: do 28/56/84-day recharges get the 14-day cap or something else",
+    "no comprehension observable → RB-14 unsatisfiable as designed"
+   ],
+   "verifyTodo": "Establish whether any recharge-education surface exists in customer-app-kotlin, what the live plan-picker renders (tags, durations, prices), and what events fire on plan selection."
+  },
+  {
+   "slug": "rewards-redeem",
+   "name": "इनाम: earn on recharge, reveal, bank, redeem",
+   "evidence": "DESIGN-STAGE",
+   "ref": false,
+   "aud": "Cust",
+   "built": null,
+   "states": 10,
+   "terminal": null,
+   "funnel": false,
+   "conf": null,
+   "summary": "\"मेरा इनाम कहाँ है, और कब लगेगा?\" — the plan you pick decides the reward: a 14-दिन recharge carries the announced +14 दिन मुफ़्त offer (auto-applies when the plan ends), while 1/2/7/28-दिन recharges earn a surprise revealed after नेट सेटअप.",
+   "specHome": "Documents/wiom-rewards-one-flow.html (live on GitHub Pages) + reward-redeem-3-flows.html + मोती surprise-reveal canon",
+   "edge": null,
+   "gaps": [
+    "T-01 tension (T-C5): is a post-recharge reveal celebration-at-payment or post-value-delivery — Ashish must rule",
+    "RB-03 tension: announced 14-day bonus auto-applies, but auto-credited promotional days are named violations",
+    "surprise day-counts unconfirmed; 28→7 is a fresh unconfirmed assumption"
+   ],
+   "verifyTodo": "Establish whether any reward/इनाम construct exists on the wire (reward object, redemption endpoint, auto-apply job), whether the chat 🎁 header and मेरे इनाम page ship, and whether banking/redeeming fires any event."
+  },
+  {
+   "slug": "offers-advance-booking",
+   "name": "Offers revealed before money, रिचार्ज = बुकिंग, serviceability-personalised",
+   "evidence": "DESIGN-STAGE",
+   "ref": false,
+   "aud": "Cust (prospect)",
+   "built": null,
+   "states": 12,
+   "terminal": null,
+   "funnel": false,
+   "conf": null,
+   "summary": "\"पैसे माँगने से पहले बताओ मुझे मिलेगा क्या\" — v2 reveals three conditional offers (2→+2, 7→+7, 14→+14 दिन) before any money ask, keeps the recharge itself as the booking, banks all three at payment; serviceability collapses to two gates, LIVE and SLOT.",
+   "specHome": "wiom-rewards-one-flow/v2.html + sep-offer-v2.html + Documents/serviceability-screens.html (24 screens)",
+   "edge": "→ csp:lead-allocation",
+   "gaps": [
+    "two incompatible offer models coexist (conditional-auto-fire vs Abhishek's locked-pick-one) and the merged flow celebrates twice",
+    "WF-24b tension: edu2 teaches the recharge model pre-payment",
+    "CAPACITY untracked by decision — FAIL-01 absorbs an untracked failure mode"
+   ],
+   "verifyTodo": "Establish the shipped acquisition screens vs this redesign, whether any serviceability tiering beyond a binary check exists on the wire, and whether any offer/reward object survives payment server-side."
+  },
+  {
+   "slug": "value-wallet-ledgers",
+   "name": "दिन / ₹-छूट / ₹: three value units, one home each, no merged wallet",
+   "evidence": "DESIGN-STAGE",
+   "ref": false,
+   "aud": "Cust",
+   "built": null,
+   "states": 9,
+   "terminal": null,
+   "funnel": false,
+   "conf": null,
+   "summary": "\"मेरे पास क्या है, और वो कब काम आएगा?\" — five apparent value units collapse to three: दिन (extends नेट), ₹ छूट (कूपन), ₹ (money that moved); the merged wallet is DEAD by maintainer rejection — the replacement rule is a handoff, not a merge (RB-17).",
+   "specHome": "Documents/wiom-value-architecture-v2.html + wiom-v2/v3 prototypes + verified Figma coupon/इनाम reads",
+   "edge": null,
+   "gaps": [
+    "the conditional-apology problem: compensation for Wiom's own outage conditional on paying online and on time — Operational-Honesty breach candidate",
+    "three open questions block: coupon stacking, do मुआवज़ा hours move the end date, days+coupon in one recharge",
+    "इनाम-page Figma bug: 'जोड़ दिया गया है' then 'अभी रिडीम करें'"
+   ],
+   "verifyTodo": "Establish whether कूपन, इनाम and compensation exist as wire objects with states or only as chat strings, whether coupon auto-apply is feasible in the shipped recharge flow, and what the pinned card can render today."
+  },
+  {
+   "slug": "plan-vs-payment-projection",
+   "name": "One event log, two projections: मेरा नेट (days) vs भुगतान और रसीदें (₹)",
+   "evidence": "DESIGN-STAGE",
+   "ref": false,
+   "aud": "Cust",
+   "built": null,
+   "states": 8,
+   "terminal": null,
+   "funnel": false,
+   "conf": null,
+   "summary": "\"मेरा नेट कब तक चलेगा?\" vs \"मैंने दिया क्या था?\" — the customer keeps a ledger of days; the shipped screen is a ledger of rupees, which is why ₹0 events break it. Resolution: one event history, two projections (RB-15/RB-16).",
+   "specHome": "Figma node 178-43895 (11-card matrix) + Documents/wiom-plan-vs-payment.html; structure superseded by wiom-v3-prototype.html",
+   "edge": null,
+   "gaps": [
+    "failure column missing entirely — a failed recharge shows 'प्रक्रिया जारी है' forever",
+    "copy bugs: बिल की अवधि contradicts the recharge reframe; three spellings of one deposit concept",
+    "internal supersession: pin-expansion recommendation vs the later v3 no-CTA-on-sticky ruling"
+   ],
+   "verifyTodo": "Establish whether the system emits an activation event or only payment-success, whether the 11-card matrix matches shipped renderers, and what the pinned card and ⋮ menu actually contain on HEAD."
+  },
+  {
+   "slug": "onboarding-address-first",
+   "name": "Address before money: serviceability proven, then the first recharge books it",
+   "evidence": "DESIGN-STAGE",
+   "ref": false,
+   "aud": "Cust (prospect)",
+   "built": null,
+   "states": 11,
+   "terminal": null,
+   "funnel": false,
+   "conf": null,
+   "summary": "\"पहले बताओ मेरे घर लग सकता है — फिर पैसे की बात\" — reorder acquisition so address and serviceability come before plan and payment: landing → number → OTP → address → partner check → plan → UPI payment framed as the first recharge, not a booking fee.",
+   "specHome": "Documents/onboarding-address-first.html (12 screens) + first-recharge-as-booking-fee lineage",
+   "edge": "→ csp:lead-allocation",
+   "gaps": [
+    "address capture is not decision-grade — no structure/validation surfaces gaps before CSP dispatch; 'tentative interest' state exists nowhere",
+    "payment-semantics conflict with the live refundable ₹100 booking_deposit",
+    "the L2 'Locked Users' variant is a second competing front door — unreconciled"
+   ],
+   "verifyTodo": "Establish the shipped acquisition order and where address is captured today, whether a pre-payment serviceability check exists on the wire, and what the booking payment object actually is on HEAD."
+  },
+  {
+   "slug": "account-closure-exit",
+   "name": "Customer account closure / exit (Closure OS journey)",
+   "evidence": "DESIGN/SPEC-STAGE",
+   "ref": false,
+   "aud": "Cust",
+   "built": null,
+   "states": null,
+   "terminal": null,
+   "funnel": false,
+   "conf": null,
+   "summary": "\"मैं जा रहा हूँ — मेरा पैसा और मेरा हिसाब साफ़ करो\" — the whole customer-side exit: from first lapse or declaration, through recall/reversal, device custody, the refund, to CLOSURE_FINAL. Closure OS v2.0 (LOCKED 2026-06-16) defines two orthogonal machines.",
+   "specHome": "Closure OS v2.0 LOCKED + v3.0 re-lock (wiom-cust-os-docs) + Shail's three PRDs + wiom-os-comparison prototypes",
+   "edge": "→ csp:device-pickup-return / csp:netbox-recovery / csp:csp-exit-journey",
+   "gaps": [
+    "what the live app has today is a June-2026 explore pass, not a profile — [ASSUMPTION] throughout",
+    "PRD TBDs pending Satyam/Legal (notice period, reroute ceiling, UPI retry/name-mismatch)",
+    "per-scenario file and delta file disagree on rendering doctrine (screen-everywhere vs chat/screen split)"
+   ],
+   "verifyTodo": "Establish which CustomerStatus values actually exist, whether ANY Closure OS state (CLOSURE_INITIATED, PROVISIONED, RECALL_CANCELLED) has shipped, and whether the refund-lifecycle/reversal/write-off ever reached customers."
+  },
+  {
+   "slug": "forced-closure-refund-bond",
+   "name": "Forced-closure refund delivery + Bond Write-Off Protocol A–D",
+   "evidence": "DESIGN-STAGE",
+   "ref": false,
+   "aud": "Cust (disengaged)",
+   "built": null,
+   "states": null,
+   "terminal": null,
+   "funnel": false,
+   "conf": null,
+   "summary": "How refund money reaches a customer the app can no longer reach, after a Wiom-initiated forced closure (reason 8). Two parallel tracks, money leads: 4-stage refund lifecycle → bond ladder A–D; the channel that failed (the app) cannot be the channel of repair.",
+   "specHome": "Closure OS v2.0 §5.11/§5.12/§5.5 (spec-verified) + forced-closure PRD + Downloads two-track swimlane flow",
+   "edge": "→ csp:device-pickup-return / csp:netbox-recovery (cash leg has NO CSP-side workflow)",
+   "gaps": [
+    "Phase-C wallet-only is wrong for reason 8 — no service exists in a dead area to spend credit against",
+    "no DEVICE_LOST_DECLARED taxonomy code — risk of mis-coding as CUSTOMER_REFUSED",
+    "cash-disbursement proof undefined in spec while device pickup-proof IS defined"
+   ],
+   "verifyTodo": "Establish whether any refund-lifecycle state is persisted customer-visibly today, whether WhatsApp outbound exists as a rail at all, and whether the '524 stuck-refund' class is measurable in current data."
+  },
+  {
+   "slug": "netbox-return-for-all",
+   "name": "Netbox Return for All (return decoupled from refund)",
+   "evidence": "DESIGN-STAGE",
+   "ref": false,
+   "aud": "Cust",
+   "built": null,
+   "states": 10,
+   "terminal": null,
+   "funnel": false,
+   "conf": null,
+   "summary": "\"नेट बॉक्स वापस करना है\" for every holder — including J3/J4 no-deposit customers: the Return option is gated on refund eligibility today, so no-deposit customers cannot raise a pickup at all; the fix gates on custody and resolves the deposit branch after the tap.",
+   "specHome": "Netbox_Return_For_All_PRD.md v0.4 (Namrata Biswas / Akash Sharma, DRAFT) + Documents/netbox-return-states.html (10 states)",
+   "edge": "→ csp:device-pickup-return",
+   "gaps": [
+    "open and blocking: does raising a pickup stop नेट immediately or only at collection — three screens carry that promise either way",
+    "C-08 < C-04 silent dead zone",
+    "which of the 8 message workflows already exist is unestablished"
+   ],
+   "verifyTodo": "Confirm the current refund-eligibility gate in code, establish which T-series chat workflows ship today, and resolve the stop-नेट timing question with backend truth before the promise copy locks."
+  },
+  {
+   "slug": "cancel-pickup-inactive-plan",
+   "name": "Cancel netbox pickup on an inactive plan",
+   "evidence": "DESIGN-STAGE",
+   "ref": false,
+   "aud": "Cust",
+   "built": null,
+   "states": 12,
+   "terminal": null,
+   "funnel": false,
+   "conf": null,
+   "summary": "Plan lapsed + open pickup + customer taps 'cancel pickup' → today they are bounced to a chat workflow; the tap cancels nothing and the message never says the netbox goes anyway. The fix: an in-place bottom sheet with 5 facts and two ways forward.",
+   "specHome": "Cancel_Netbox_Pickup_Inactive_Plan_PRD.md v0.3 (DRAFT) + Documents/cancel-pickup-inactive-plan-states.html (12 states)",
+   "edge": "→ csp:device-pickup-return",
+   "gaps": [
+    "menu vs chat now give different answers (AC-REG-4 vs #122)",
+    "the 'return goes ahead otherwise' line is maintainer-added and needs PM sign-off",
+    "Jaivin's R5 is being overridden — he must be told"
+   ],
+   "verifyTodo": "Confirm cancel_netbox_pickup_plan_inactive exists and what it says today, confirm #105/#122 shipped behavior, and establish C-02's real value."
+  },
+  {
+   "slug": "service-transfer-shifting",
+   "name": "Service transfer / shifting (customer relocation, 5a)",
+   "evidence": "DESIGN-STAGE",
+   "ref": false,
+   "aud": "Cust (→ CSP)",
+   "built": null,
+   "states": null,
+   "terminal": null,
+   "funnel": false,
+   "conf": null,
+   "summary": "A customer moving to a Wiom-serviceable address keeps Wiom: the relationship moves with them — old service_instance closes 'service-transfer' (custody-only, no churn), new SI stands up at the new address; the only customer-meaningful fork is keep-vs-new netbox.",
+   "specHome": "wiom-service-transfer-PRD-v0_2.html (Shail, DRAFT) + Closure OS v2.0 §5.9 Transfer Mode (LOCKED) + 14-screen Wiom-DS prototype",
+   "edge": "→ csp:shifting-flow",
+   "gaps": [
+    "C-09 netbox compatibility-check timing (S3 vs S10) — decides whether 'carry your box' can break on-site",
+    "C-02 unserviceable-exit refund class — screen 14 blocked",
+    "the PRD is stale: C-08 is RESOLVED by founder ruling but the PRD still cites it as pending"
+   ],
+   "verifyTodo": "Establish whether any transfer state exists in the customer app (the CSP inventory verified only the CSP side), whether the customer can even declare a move in-app today, and the C-09 check's real location."
+  },
+  {
+   "slug": "pause-declaration",
+   "name": "Customer pause declaration (\"ब्रेक\")",
+   "evidence": "DESIGN-STAGE",
+   "ref": false,
+   "aud": "Cust",
+   "built": null,
+   "states": 7,
+   "terminal": null,
+   "funnel": false,
+   "conf": null,
+   "summary": "A customer going away declares a break so the silence that follows is designed, not accidental: pause (CUSTOMER_PAUSED) is captured only in the unfunded window, is system-internal, Passive-only — warm chat ack, then total silence, then a frictionless return.",
+   "specHome": "Customer_Pause_Declaration_Spec_v1_1.html under RS OS v2.0 + Continuity OS v2.0 (LOCKED 2026-06-15) + Downloads/pause-customer-screens.html",
+   "edge": null,
+   "gaps": [
+    "flow G (manage break) is an [ASSUMPTION] — spec routes extend/cancel via support, not self-serve",
+    "copy is first-draft, pending the 5-point chat checklist",
+    "nudge-suppression correctness is unmeasurable today"
+   ],
+   "verifyTodo": "Establish whether CUSTOMER_PAUSED exists anywhere server-side, whether the User Agent chat can carry Workflow 4 today, and the nudge-suppression mechanics; open spec Q-01 (duration structured vs free-text)."
+  },
+  {
+   "slug": "net-down-complaint",
+   "name": "Net down / slow → complaint transfer (call deflection)",
+   "evidence": "PROBLEM-STAGE",
+   "ref": false,
+   "aud": "Cust (→ CC/CSP)",
+   "built": null,
+   "states": null,
+   "terminal": null,
+   "funnel": false,
+   "conf": null,
+   "summary": "Customer's नेट stops → chat collects the complaint → the app tells them to call customer care (~1050 calls/day at ₹30/call, [ASSUMPTION]). The binding diagnosis: chat does not create belief that the problem has been transferred — only the call delivers certainty of transfer.",
+   "specHome": "project_net_down_call_deflection.md (problem record + JTBD framing); no PRD, no prototype",
+   "edge": "→ csp:restore-flow",
+   "gaps": [
+    "the entire workflow is the gap: no designed transfer-belief moment",
+    "no customer-side status projection of the restore ticket",
+    "no measured baseline — even the chat→call drop is unmeasured"
+   ],
+   "verifyTodo": "Pull the real call volume/cost, establish via code-truth what the chat does on a net-down intent today (which workflow fires, whether a ticket is created in-app), and whether any restore-state projection reaches the customer app."
+  },
+  {
+   "slug": "multi-account-recharge",
+   "name": "Multi-account recharge misattribution",
+   "evidence": "PROBLEM-STAGE",
+   "ref": false,
+   "aud": "Cust (multi-account)",
+   "built": null,
+   "states": null,
+   "terminal": null,
+   "funnel": false,
+   "conf": null,
+   "summary": "Same person, 2+ Wiom accounts: they recharge Account A, open the app on Phone 2 (Account B), see the old balance, and call CC — \"पैसा कटा, recharge नहीं दिख रहा।\" Root cause is an identity-model gap: 1 phone = 1 account = 1 customer vs \"I am one person, I have Wiom at home.\"",
+   "specHome": "project_multi_account_recharge_confusion.md (problem record); no PRD",
+   "edge": null,
+   "gaps": [
+    "everything after the diagnosis — stage-0 must run before any journey work",
+    "the three sizing questions are unanswered (share of CC calls, multi-account count, intentional vs accidental)",
+    "suspected contributors all unquantified"
+   ],
+   "verifyTodo": "Run the sizing data pull, verify whether the shipped identity model matches the recorded 1-number-1-account claim, and whether the OS four-tier hierarchy has any code reality."
+  },
+  {
+   "slug": "installation-slot-journey",
+   "name": "Post-booking installation slot journey",
+   "evidence": "PROBLEM/DESIGN-STAGE",
+   "ref": false,
+   "aud": "Cust (post-booking)",
+   "built": null,
+   "states": 3,
+   "terminal": null,
+   "funnel": false,
+   "conf": null,
+   "summary": "Between booking and install, the customer's doubts generate CC calls. The load-bearing reframe: this is a push-vs-pull gap, NOT a missing-information gap — info was shown at every stage, but customers don't open the app between booking and install, so they never see it.",
+   "specHome": "project_installation_slot_journey.md (reframe + lever ranking); rides the code-verified install-slot-scheduling machine",
+   "edge": "→ csp:install-slot-scheduling",
+   "gaps": [
+    "the push rail does not exist — the inventory's single widest standing gap bites hardest here",
+    "the 'choose another day' stub means the one agency affordance shown is false",
+    "time-of-day is dropped in the CSP UI but required on the wire — a day-of window promise has no data"
+   ],
+   "verifyTodo": "Re-verify the 'info shown at every stage' claim against current code (5+ months stale), confirm the slot-picker stub is still a stub, and establish whether any outbound channel has shipped since."
+  }
+ ],
+ "crossAppEdges": [
+  {
+   "from": "customer-acquisition-booking",
+   "to": "csp:lead-allocation",
+   "what": "Completed booking → CSP install candidate (push + feed arrival)",
+   "verifiedSide": "CSP side code-verified (low conf, REF — stranding path, no terminal)"
+  },
+  {
+   "from": "customer-acquisition-booking",
+   "to": "csp:customer-acquisition-booking",
+   "what": "The same journey's customer half, profiled in the CSP inventory (18 states, server-owned machine)",
+   "verifiedSide": "CSP side code-verified (high conf)"
+  },
+  {
+   "from": "install-security-fee-payment",
+   "to": "csp:install-security-fee-payment",
+   "what": "₹300 NetBox deposit money-gate inside the installation wizard",
+   "verifiedSide": "CSP side code-verified (high conf, funnel instrumented)"
+  },
+  {
+   "from": "renewal-recharge-habit",
+   "to": "csp:renewal-recharge-habit",
+   "what": "Recurring recharge loop; two independent rails for the same money",
+   "verifiedSide": "CSP side code-verified (high conf, funnel instrumented)"
+  },
+  {
+   "from": "welcome-internet-first-recharge",
+   "to": "csp:welcome-internet-first-recharge",
+   "what": "Doctrine-named stage; in code a free customer_plans row + one unmarked generic recharge pass",
+   "verifiedSide": "CSP side code-verified as NOT distinctly built (REF, low conf)"
+  },
+  {
+   "from": "installation-slot-journey",
+   "to": "csp:install-slot-scheduling",
+   "what": "The slot handshake itself — CSP proposes under countdown, customer confirms in chat; SLOT_CONFIRMED unlocks technician assignment",
+   "verifiedSide": "CSP side code-verified (medium conf, funnel instrumented; profile flagged shaky); customer side PROBLEM/DESIGN-STAGE"
+  },
+  {
+   "from": "net-down-complaint",
+   "to": "csp:restore-flow",
+   "what": "The complaint's repair: RESTORE candidate lifecycle; customer is the confirming party in the proof step",
+   "verifiedSide": "CSP side code-verified (high conf); customer side PROBLEM-STAGE"
+  },
+  {
+   "from": "service-transfer-shifting",
+   "to": "csp:shifting-flow",
+   "what": "The relocation execution: CSP moves the connection; customer-side transfer states unverified",
+   "verifiedSide": "CSP side code-verified (high conf — but no spec, no funnel, no attention surface); customer side DESIGN-STAGE"
+  },
+  {
+   "from": "netbox-return-for-all",
+   "to": "csp:device-pickup-return",
+   "what": "Customer-raised pickup → CSP collection task (16 states)",
+   "verifiedSide": "CSP side code-verified (medium conf); customer side DESIGN-STAGE"
+  },
+  {
+   "from": "cancel-pickup-inactive-plan",
+   "to": "csp:device-pickup-return",
+   "what": "The same pickup task from the cancel side; recharge rescues it, nothing else does",
+   "verifiedSide": "CSP side code-verified (medium conf); customer side DESIGN-STAGE"
+  },
+  {
+   "from": "account-closure-exit",
+   "to": "csp:device-pickup-return / csp:netbox-recovery",
+   "what": "Exit-time device recovery from a churned/churning customer (NBREC); dual-attestation handover is the designed meeting point",
+   "verifiedSide": "CSP side code-verified (medium conf; NBREC drilldown renderer dormant); customer side DESIGN/SPEC-STAGE"
+  },
+  {
+   "from": "account-closure-exit",
+   "to": "csp:csp-exit-journey",
+   "what": "CSP withdrawal → customer continuity-or-closure fork (only N5/N6 reach closure)",
+   "verifiedSide": "CSP side code-verified (high conf); customer side DESIGN/SPEC-STAGE"
+  },
+  {
+   "from": "forced-closure-refund-bond",
+   "to": "csp:device-pickup-return / csp:netbox-recovery",
+   "what": "Cash-via-CSP disbursement + device recovery visits; no CSP-side cash-disbursement workflow exists at all",
+   "verifiedSide": "CSP side code-verified for device legs only — the cash leg has NO profile on either side; customer side DESIGN-STAGE"
+  },
+  {
+   "from": "pause-declaration",
+   "to": null,
+   "what": "Deliberately nothing crosses: pause is system-internal and invisible to the CSP",
+   "verifiedSide": "— (customer side DESIGN-STAGE)"
+  }
+ ]
+}

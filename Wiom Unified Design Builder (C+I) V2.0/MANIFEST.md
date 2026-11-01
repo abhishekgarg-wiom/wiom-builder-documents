@@ -10,7 +10,7 @@
 | `customer-design-builder/` | `rukmumvatsalya/wiom-customer-design-builder` · `Wiom Customer Design Builder V1.0 (C+I)/` | `98c4cf1` (2026-10-14) | 266 + the 2026-10-26 changes | byte-identical to `98c4cf1` **except** the two-concept change and the leading-metric proof of 2026-10-26, made here ahead of the source (below); identical to that repo's PR #1 head `0aa7f92` |
 | `00-router/skills/wiom-problem-diagnosis/` | `wiom-tech/wiom-builder-documents` · `skills/product/wiom-agents/wiom-problem-diagnosis/wiom-problem-diagnosis/` (Dhruv Mathur; the unpacked `.skill`) | `4d765e6` (folder last changed `acc1366`, 2026-09-25) | 6 | byte-identical (`diff -r`) |
 
-Re-check any time with `00-router/sync-builders.sh` (exit 0 = both copies identical). Re-sync with `--sync`, then update this table and `CHANGELOG.md`.
+Re-check any time with `00-router/sync-builders.sh` (exit 0 = both copies identical). Re-sync with `--sync`, then update this table and `CHANGELOG.md`, then rebuild the packages (`python3 00-router/split-packages.py --build`).
 
 **Never edit a copied file here.** A fix to `customer-design-builder/` goes to Rukmum's repo, and a fix to Dhruv's skill goes to `skills/product/wiom-agents/`; then it is synced in. `csp-design-builder/` is edited here directly, under its own rules.
 
@@ -28,6 +28,10 @@ Re-check any time with `00-router/sync-builders.sh` (exit 0 = both copies identi
 | `00-router/skills/design-builder-router/routing-format.md` | Format of `ROUTING.md` and the `RT-` flag codes. |
 | `00-router/agents/routing-critic-agent.md` | Independent cold read of the routing decision before Gate R. |
 | `00-router/sync-builders.sh` | Verify or re-sync the two copied parts. |
+| `00-router/split-packages.py` | Build (`--build`) or verify the two shareable packages: which folders each takes, the reference copies from the other half with their reasons, the `../../context/` → `../../../context/` rewrite, and the check that every path a package's agents cite resolves inside it. |
+| `00-router/packages/Conceptual Design Agent/README.md`, `RUN_PROMPT.md` | The conceptual package's own guide and paste-in prompt, including the hand-over at C5. |
+| `00-router/packages/Implementation Design Agent/README.md`, `RUN_PROMPT.md` | The implementation package's own guide and paste-in prompt, starting at I0 from a handed-over run directory. |
+| `Conceptual Design Agent/`, `Implementation Design Agent/` | **Generated** by `split-packages.py`; never edited by hand. Each has a `MANIFEST.md` listing every file and its role. |
 
 ## Who calls what
 

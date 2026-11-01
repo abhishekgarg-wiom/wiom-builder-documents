@@ -11,8 +11,12 @@ One folder for both design builders, with one agent in front of them that decide
 | **Router Agent** (new) | `00-router/` | Diagnoses the problem with Dhruv's `wiom-problem-diagnosis` skill, names the side (CSP and Technician, or Customer) from the diagnosis, has the owner confirm it, then starts the right builder. |
 | **CSP builder** | `csp-design-builder/` | The CSP Design Builder V1.0 (C+I), which used to sit at this folder's top level. Moved one level down with its git history; this is its home. CSP app and Technician App. |
 | **Customer builder** | `customer-design-builder/` | `Wiom Customer Design Builder V1.0 (C+I)` from Rukmum's repo, copied byte-identical — plus the 2026-10-26 two-concept change, made here ahead of her repo (Known gaps). Customer app (chat thread, recharge, payments). |
+| **Conceptual package** (generated) | `Conceptual Design Agent/` | The conceptual half on its own, for the people who work out concepts: the router plus each builder's shared layer and Conceptual Design Agent. It ends at a hand-over of the confirmed concept. |
+| **Implementation package** (generated) | `Implementation Design Agent/` | The implementation half on its own, for the people who design: each builder's shared layer, Implementation Design Agent, later versions and records. It starts from a handed-over, confirmed concept. |
 
 Each builder keeps its own two agents (Conceptual C0–C5, Implementation I0–I10), its own shared layer, rulebook, lanes and gates. Nothing inside them was changed when this folder was built; later changes are in each builder's own `CHANGELOG.md`. On 2026-10-26 both builders' Conceptual Design Agents began writing two concepts per run, each with a JTBD proof, proved leading metrics and a cold gap scan — one architecture on both sides.
+
+**Sharing one half.** `Conceptual Design Agent/` and `Implementation Design Agent/` are the two halves, packaged so each can go to different people. Each covers CSP and customer, carries its own copy of the shared layer, and has its own `README.md` and `RUN_PROMPT.md`. Between them, the run directory is handed over at C5, and handed back if a design lane finds the concept wrong. They are generated: edit the builders, then run `python3 00-router/split-packages.py --build`. Without `--build`, the script checks that both packages still match their sources and that every path their agents cite resolves inside them.
 
 ## The flow
 
@@ -69,8 +73,12 @@ README.md · RUN_PROMPT.md · MANIFEST.md · CHANGELOG.md
   skills/wiom-problem-diagnosis/  Dhruv's skill, vendored byte-identical (SKILL.md · references/ · scripts/lint_diagnosis.py)
   agents/routing-critic-agent.md  independent check of the side, before Gate R
   sync-builders.sh                verify (default) or --sync the two copied parts against their sources
+  split-packages.py               verify (default) or --build the two packages from the builders
+  packages/                       each package's own README.md and RUN_PROMPT.md (the script copies them in)
 csp-design-builder/        the CSP builder (its home; moved here with history, contents unchanged)
 customer-design-builder/   = Wiom Customer Design Builder V1.0 (C+I), copy of Rukmum's repo + the 2026-10-26 two-concept change
+Conceptual Design Agent/       generated: 00-router + each builder's 00-shared and 01-conceptual-design-agent
+Implementation Design Agent/   generated: each builder's 00-shared, 02-implementation-design-agent, 90 and 99
 ```
 
 ## A run's files
