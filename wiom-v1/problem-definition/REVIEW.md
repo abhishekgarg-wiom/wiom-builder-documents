@@ -1,6 +1,6 @@
 # Problem-definition output and approval
 
-These questions define minimum decision-useful information, not a fixed interview or compulsory document layout.
+These questions define the minimum decision-useful information. They are not a fixed interview. The brief follows the [brief format](BRIEF_TEMPLATE.md), which maps each question to a section. Q1–Q9 keep their identifiers. Q10 and Q11 were added when the agent became responsible for proving the problem.
 
 | Question | Evidence the brief should establish |
 |---|---|
@@ -13,6 +13,10 @@ These questions define minimum decision-useful information, not a fixed intervie
 | How will success be judged? | Outcome/lagging metric, candidate leading indicators with causal rationale, baseline, target status, window and data source/measurement route |
 | What must remain true? | Scope, applicable sourced boundaries and protection of neighbouring outcomes |
 | What is unresolved? | Consequential unknowns, proposed investigation, whether each blocks proceeding and why |
+| Q10 — Is it a problem? | Proof that the statement describes an observed difficulty and its consequence, independent of the proposed solution. The framing tests are applied, including the negated-solution check and any solution-shaped scope or outcome |
+| Q11 — Is it worth solving? | Proof of size and impact: what works today, losses with denominators and confidence, reach/frequency/severity, impact on the governing outcome, and trade-offs for those already served. Then the recommendation (prioritise / investigate first / defer / not a problem as stated), leaving priority to a human |
+
+Q4 asks why *this* problem rather than other gaps, which is a comparison. Q11 asks whether the focus itself is big and severe enough to act on, and what acting could cost those already served.
 
 Unknowns may be recorded explicitly; do not fabricate completeness. Targets proposed by the agent are labelled proposals until agreed. Improving a leading indicator alone does not establish objective-level success. Explain when no reliable leading indicator is yet supported. Numeric boundaries need authority; qualitative boundaries can still be binding.
 
@@ -20,7 +24,15 @@ A short system-leverage assessment may identify mechanisms and candidate points,
 
 ## Completion check before handoff
 
-First assess the reasoning: does the brief explain the problem independently of a preferred solution, connect it to the governing outcome, and justify the chosen focus against material alternatives? Has it preserved valid prior work and adapted to the actual starting point? Where decomposition helps, are subproblems observable gaps with affected people/processes, consequences and evidence, distinct from causes and interventions? Where it does not help, do not require artificial subdivisions. Assess qualitative evidence on its merits; no universal funnel, numeric sizing quota or problem count applies.
+First assess the reasoning.
+
+- Does the Proof establish that the problem is independent of a preferred solution, including a negated solution and a solution-shaped scope or outcome?
+- Does it connect the problem to the governing outcome and show it is worth solving?
+- Does it justify the chosen focus against material alternatives?
+- Has it preserved valid prior work and adapted to the actual starting point?
+- Where decomposition helps, are subproblems observable gaps with affected people or processes, consequences and evidence, kept distinct from causes and interventions? Where it does not help, do not require artificial subdivisions.
+
+Sizing is required, scaled to the decision. Qualitative sizing is acceptable when numbers are unavailable, provided it is labelled and names the check that would quantify it. No universal funnel or problem count applies. Assess qualitative evidence on its merits; a sample shows that something happens, not how common it is.
 
 Check that priority follows the relevant value, severity, feasibility, dependencies and confidence, not just the largest number. Explain overlaps and population differences before comparing losses. Material scope changes remain proposals until accepted. Inspect calculations and contradictions across the summary, evidence, scope and readiness; observational differences cannot establish causal headroom. These tests extend the existing review questions, not a separate approval process.
 
@@ -36,11 +48,18 @@ For success measures, a reader must be able to reconstruct:
 
 For each consequential unknown, state what is missing, how it can be resolved, who can resolve it (role acceptable when identity is unknown), and which decision it blocks. Unknown numeric values do not by themselves prevent a useful draft or exploration. For example, an unset target can remain explicit while the measure and route are defined; it prevents claiming target achievement, not writing the brief.
 
-Deliver one self-contained revision with a short readiness statement: what is supported now, what remains conditional, and submission/approval status. This is an author check within the existing workflow, not a new human approval gate or compulsory document template. A reviewer tests the same questions against the artifact, not the author's assurance that a check passed. Structural tooling can detect missing fields; it cannot certify causal reasoning or measurement usefulness.
+Deliver one self-contained revision in the [brief format](BRIEF_TEMPLATE.md), including its readiness and challenge record: what is supported now, what remains conditional, and submission/approval status. Before delivery, check that every number cites the evidence ledger and that the decision page agrees with the body. This is an author check within the existing workflow, not a new human approval gate. A reviewer tests the same questions against the artifact, not the author's assurance that a check passed. Structural tooling can detect missing fields; it cannot certify causal reasoning or measurement usefulness.
 
 ## Review decision
 
-The reviewer checks: is this a worthwhile, evidenced problem within the mandate; can a designer act on the brief; are uncertainty, measures and boundaries honest and usable? Evaluate the reasoning, not field count or wording conformity. No compulsory solution or proven root cause is required when the uncertainty can responsibly be explored during conceptual design.
+The reviewer checks:
+
+- Does the Proof show that this is a problem and that it is worth solving?
+- Is the recommendation supported?
+- Can a designer act on the brief?
+- Are uncertainty, measures and boundaries honest and usable?
+
+The agent's recommendation is a field in the brief. It is not a review decision. Evaluate the reasoning, not field count or wording conformity. No compulsory solution or proven root cause is required when the uncertainty can responsibly be explored during conceptual design.
 
 Use DRAFT → SUBMITTED → APPROVED or NEEDS REVISION; NOT PROCEEDING is also valid. Submission is an explicit user action. One of Dhruv, Manas or Satya approves the exact submitted revision. Record case/title, revision identifier or immutable snapshot link, submitter/date, reviewer/date, decision, rationale and material open conditions. Do not include a prefilled approval.
 

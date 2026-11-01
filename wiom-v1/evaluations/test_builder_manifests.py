@@ -26,7 +26,7 @@ class BuilderManifests(unittest.TestCase):
             for path in ('skills/code-generation/app-skills/ARCHITECTURE_CONTEXT.md', 'Wiom Design Builder V.0/doctrines/Unified_Attention_Framework_v1_5.md', 'context/02-os-context/01-csp-os/Demand_Allocation_OS_v2.md', 'context/04-workflow-context/netbox-recovery/00-core.md'):
                 self.assertTrue((ROOT / path).is_file(), path)
                 self.assertFalse(blocked(path), (stage, path))
-            self.assertEqual(len(m['rubric']), 9 if stage == 'problem-definition' else 10)
+            self.assertEqual(len(m['rubric']), 11 if stage == 'problem-definition' else 10)
 
 if __name__ == '__main__':
     unittest.main()

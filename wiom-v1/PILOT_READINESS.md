@@ -59,4 +59,4 @@ Accepted request + relevant sources/authority + actual code/runtime/data depende
 
 Prior synthetic behaviour-fixture assertions were rerun; they are not a new independent agent evaluation. No app was built/deployed and no real business metric was queried. A03/W01–W04 replies and the selected pilot determine subsequent work, not additional folder design.
 
-Validation handoff: Mukul is asked to execute [the case guide](problem-definition/VALIDATION.md), confirm application/access/review routing and arrange a fresh-user trial. Case definitions are ready; behavioural results remain pending.
+Validation handoff: Mukul is asked to execute [the case guide](problem-definition/VALIDATION.md), confirm application/access/review routing and arrange a fresh-user trial. Case definitions are ready. A machine-graded comparison of the October 2026 redesign (Proof section, sizing, fixed brief format) is recorded in [results](evaluations/RESULTS.md); human-graded behavioural results remain pending.

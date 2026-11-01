@@ -23,6 +23,8 @@ Mission evidence: selected candidate, alternatives deferred, objective link, dec
 ## Boundaries and credibility
 Priority was chosen by the authorised human in V1. Local metric appeal does not override the governing objective or settled boundaries.
 
+The problem-definition mode supplies a recommendation (prioritise, investigate first, defer, or not a problem as stated) with its sizing. It informs this decision and does not make it.
+
 ## Possible next questions
 Define the selected problem. If priority is missing, prepare the recommendation and ask for that decision without halting unrelated evidence work.
 
