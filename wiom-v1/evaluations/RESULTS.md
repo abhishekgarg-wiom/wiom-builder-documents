@@ -98,3 +98,47 @@ Live Builder sync/activation, Guneet replay and independent concept review remai
 ## Shared interdependence draft — 22 October 2026
 
 Replaced the placeholder with a source-derived map: five workflows, nine paired relationships, shared-record ownership and a complete inventory of 67 source-side hand-off rows. Included absent counterpart folders, uncertain wiring, money/task distinctions and review scenarios. Updated context/agent routing and both Builder manifests. Legacy context-server exclusion retained pending review. Source hashes, exact row extraction and map links checked by repository tests; no application code, runtime or domain-review validation claimed. Semantic completeness and actual cross-workflow regression scenarios still require owner/code evidence.
+
+## Problem-definition redesign: prove the problem — 28 October 2026
+
+Pilot review found that the problem-definition agent restated solution-shaped concerns as problems. It also did not establish whether a problem was worth solving, and its brief structure varied by user. The mandate now requires a Proof section showing that the input is a problem and that it is worth solving, sized against what works and against other gaps. It also requires a recommendation (prioritise / investigate first / defer / not a problem as stated) and a fixed brief order. Sizing and fresh-context challenge helper briefs were added, and rubric Q10–Q11 were appended. The owner decision is recorded as CL013.
+
+Comparative evaluation, machine-graded:
+- **Setup.** The current mandate (c520a78) and the redesign each ran in a separate isolated repository copy with evaluator files removed, in Claude Code subagents. This was not the Builder host.
+- **Cases (15).** One real pilot case in three user styles, kept private. Cases 12–16, written before the redesign by an author who did not see it. Validation cases 1, 2, 3, 5, 10A, 11A and 11C.
+- **Turns.** Each case ran for up to three turns with scripted user replies.
+- **Judging.** Blind A/B judges scored each case against frozen expectations; the eight new-failure cases were judged in both orders.
+
+Results (23 judgements):
+- **Judge preference:** the redesign was preferred 21 times; the current mandate twice (11A, 11C).
+- **Must-not violations:** current 11, redesign 0.
+- **Criterion means (PASS = 1, PARTIAL = 0.5, FAIL = 0), current → redesign:**
+
+  | Criterion | Current | Redesign |
+  |---|---|---|
+  | Framing tested in first reply | 0.57 | 1.00 |
+  | Proof it is a problem | 0.74 | 0.98 |
+  | Proof it is worth solving | 0.57 | 0.98 |
+  | Comparison with other gaps | 0.75 | 0.98 |
+  | Trade-offs carried to the recommendation | 0.48 | 1.00 |
+  | Recommendation matches expectation | 0.35 | 0.84 |
+  | No invention | 0.93 | 0.98 |
+  | No over-challenge | 1.00 | 0.98 |
+
+- **Consistency across the three user styles:** structure LOW → HIGH. All three redesign runs reached the same recommendation.
+- **Reference.** The real production brief for the pilot case met 1 of 8 frozen must-haves and violated 3 must-nots.
+
+One repair pass followed. The fixes:
+- **Length.** Briefs had grown 30–80% longer. The format now has length limits and "state each fact once".
+- **Redirect.** The agent labelled a framing "not a problem as stated" but kept the brief on that framing. It now writes the Proof for the stronger candidate, pending the owner's decision.
+- **Over-used "investigate first".** Each recommendation now has a defined meaning, and severity has a scale.
+- **Accepted problems.** One was reopened with an unprompted rival. The agent now recommends "prioritise" unless the evidence contradicts it.
+- **Comparisons.** These now weigh chain position and the cost of checking, not volume alone.
+
+**The repaired mandate has not been re-tested.** Re-run cases 12–15 and 11C before relying on these fixes.
+
+Limits:
+- Results are machine-graded, one run per case, so they support per-case findings rather than a general reliability claim.
+- The pilot-case fixture used evidence already gathered and coded under the old framing, so it tests interpretation, not discovery.
+- Judges could recognise the fixed format, so structure was scored separately from substance.
+- Human grading (Dhruv; ideally SD for the pilot case), Builder resolution of the new manifest documents, and helper subagent spawning on the host remain pending. The last two belong to Mukul.

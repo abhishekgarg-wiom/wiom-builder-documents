@@ -1,6 +1,6 @@
 # Define the problem
 
-For the standalone rollout, use the [problem-definition package](../../problem-definition/README.md) and its explicit approval rule. Its minimum output/review standard governs that mode; general accepted-problem guidance below does not waive this approval.
+For the standalone rollout, use the [problem-definition package](../../problem-definition/README.md) and its explicit approval rule. Its minimum output/review standard governs that mode; general accepted-problem guidance below does not waive this approval. In that mode, starting from an unverified concern, the brief must prove that the input is a problem and not a solution in disguise, and that it is worth solving: sized against what works and against other gaps, with a recommendation. A human decides priority. Accepted-problem missions keep the guidance below.
 
 **Question:** What problem is supported by evidence, and what would resolving it achieve?
 

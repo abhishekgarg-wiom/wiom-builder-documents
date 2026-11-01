@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<!--
+  frame-template.html — visual-render v1.0 DRAFT (awaiting Ashish Agrawal's lock). Not LOCKED.
+  Contract: `02-implementation-design-agent/skills/visual-render/SKILL.md` (cited below as VR §n).
+  The operator copies this file to `design-runs/<slug>/visuals/<pass>/index.html` and fills it (VR §8).
+  Fill rules:
+  - Replace every double-brace placeholder. None may remain in index.html.
+  - Blocks marked REPEAT are copied once per item. Blocks marked EXAMPLE are copied only when needed, else deleted.
+  - Never edit this template while rendering (VR-R5). A token value that differs from the references
+    is rendered at the references value and flagged VR-TEMPLATE-STALE (VR §5).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{SLUG}} · {{PASS}} render</title>
+<!-- VR §8: Devanagari fallback. The DS font files carry Devanagari; this covers a failed load. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap">
+<style>
+/* ===== VR §8 fonts: the four DS files, copied unchanged to visuals/fonts/ ===== */
+@font-face { font-family: "Wiom Noto Sans"; src: url("../fonts/notosans_regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Wiom Noto Sans"; src: url("../fonts/notosans_medium.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Wiom Noto Sans"; src: url("../fonts/notosans_semibold.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Wiom Noto Sans"; src: url("../fonts/notosans_bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+
+/* ===== VR §5 DS TOKENS =====
+   Name rule: "--" + token name, dots -> hyphens. Values copied from the files named above each group.
+   Source order: references first; `wiom-design-ui/tokens.md` only for a name they lack. tokens.md used for: none.
+   Base path: `02-implementation-design-agent/skills/wiom-design-system/skills/wiom-design-foundations/references/`.
+   Light theme only (VR §2). Re-check this block against the files before each pass (VR §5). */
+:root {
+  /* color/core-tokens.md — bg.* */
+  --bg-default: #FAF9FC; --bg-subtle: #F1EDF7; --bg-muted: #E8E4F0; --bg-disabled: #D7D3E0;
+  --bg-inverse: #161021; --bg-selected: #FFCCED;
+  --bg-brand-subtle: #FFE5F6; --bg-brand-bold: #443152;
+  --bg-positive-subtle: #E1FAED; --bg-positive: #008043;
+  --bg-critical-subtle: #FFE5E7;
+  --bg-warning-subtle: #FFE9A1; --bg-warning: #E2B203;
+  --bg-info-subtle: #F1E5FF; --bg-info: #6D17CE;
+
+  /* color/core-tokens.md — text.* */
+  --text-default: #161021; --text-subtle: #5C5570; --text-disabled: #A7A1B2; --text-inverse: #FAF9FC;
+  --text-selected: #D9008D; --text-positive: #008043; --text-onPositive: #FFFFFF;
+  --text-critical: #D92130; --text-onCritical: #FFFFFF; --text-onWarning: #372902;
+  --text-info: #6D17CE; --text-onInfo: #FFFFFF;
+
+  /* color/core-tokens.md — stroke.* (colours) */
+  --stroke-default: #E8E4F0; --stroke-subtle: #D7D3E0; --stroke-strong: #473F55; --stroke-selected: #D9008D;
+  --stroke-brand: #FFB2E4; --stroke-brand-focus: #D9008D;
+  --stroke-positive: #A5E5C6; --stroke-positive-focus: #008043;
+  --stroke-critical: #FFB3B9; --stroke-critical-focus: #D92130;
+  --stroke-warning: #E2B203; --stroke-info: #D6B2FF; --stroke-info-focus: #6D17CE;
+
+  /* color/core-tokens.md — icon.* (tints) */
+  --icon-nonAction: #898296; --icon-action: #352D42; --icon-inverse: #FAF9FC; --icon-brand: #D9008D;
+  --icon-positive: #008043; --icon-critical: #D92130; --icon-warning: #E2B203; --icon-info: #6D17CE;
+  --icon-disabled: #A7A1B2;
+
+  /* color/core-tokens.md — overlay.* */
+  --overlay-scrim: rgba(22, 16, 33, 0.50);
+  /* alias (VR §5: one value, two names — log as alias): component skills say bg.scrim */
+  --bg-scrim: var(--overlay-scrim);
+
+  /* color/actions.md — CTA and interactive tokens */
+  --bg-brand: #D9008D; --bg-brand-hover: #C00080; --bg-brand-pressed: #A30070; --text-onBrand: #FFFFFF;
+  --text-brand: #D9008D; --text-brand-hover: #C00080;
+  --bg-brand-accent: #FF66C9; --bg-brand-accent-hover: #FFB2E4; --bg-brand-accent-pressed: #EA5DB8;
+  --text-onBrandAccent: #161021;
+  --bg-critical: #D92130; --bg-critical-hover: #BF1D2A; --bg-critical-pressed: #A31824;
+
+  /* color/chat.md — chat.* (chat screens only) */
+  --chat-bg-userBubble: #FFFFFF; --chat-bg-canvas: #F5F6F7; --chat-bg-systemBubble: #EBEDF0; --chat-stroke-replyAccent: #B6B9BF;
+
+  /* spacing.md §2 — 11 semantic tokens (space/1, space/2 are utility-only, no alias) */
+  --space-4: 4px; --space-8: 8px; --space-12: 12px; --space-16: 16px; --space-24: 24px; --space-32: 32px;
+  --space-40: 40px; --space-48: 48px; --space-64: 64px; --space-72: 72px; --space-84: 84px;
+
+  /* radius.md §1 — 7 tokens (renames: radius.md §1 Migration) */
+  --radius-none: 0px; --radius-tiny: 4px; --radius-small: 8px; --radius-medium: 12px;
+  --radius-large: 16px; --radius-xlarge: 24px; --radius-full: 9999px;
+
+  /* stroke.md §1 — widths */
+  --stroke-small: 1px; --stroke-medium: 2px;
+
+  /* shadow.md — Complete Token Reference */
+  --shadow-none: none;
+  --shadow-sm: 0 1px 3px 0 rgba(0,0,0,0.15);
+  --shadow-md: 0 2px 6px 0 rgba(0,0,0,0.15);
+  --shadow-lg: 0 4px 12px 0 rgba(0,0,0,0.15);
+  --shadow-xl: 0 8px 24px 0 rgba(0,0,0,0.15);
+
+  /* iconography.md — size tokens (glyph size; VR §4 draws an icon as a square of this size) */
+  --icon-xs: 16px; --icon-sm: 20px; --icon-md: 24px; --icon-lg: 48px;
+
+  /* typography.md — font family (Noto Sans); Devanagari fallback per VR §8 */
+  --font-ds: "Wiom Noto Sans", "Noto Sans", "Noto Sans Devanagari", sans-serif;
+}
+
+/* typography.md "The 13 Approved Tokens" — size / weight / line-height / tracking, 1 sp = 1 px (VR §2) */
+.type-display-lg { font: 700 48px/64px var(--font-ds); letter-spacing: -0.02em; }
+.type-heading-xl { font: 700 32px/44px var(--font-ds); letter-spacing: -0.01em; }
+.type-heading-lg { font: 700 24px/32px var(--font-ds); letter-spacing: -0.01em; }
+.type-heading-md { font: 700 20px/28px var(--font-ds); letter-spacing: -0.01em; }
+.type-title-lg   { font: 500 20px/28px var(--font-ds); letter-spacing: -0.01em; }
+.type-title-sm   { font: 700 16px/24px var(--font-ds); letter-spacing: 0; }
+.type-body-lg    { font: 400 16px/24px var(--font-ds); letter-spacing: 0; }
+.type-body-md    { font: 400 14px/20px var(--font-ds); letter-spacing: 0; }
+.type-body-sm    { font: 400 12px/16px var(--font-ds); letter-spacing: 0; }
+.type-label-lg   { font: 600 16px/24px var(--font-ds); letter-spacing: 0.01em; }
+.type-label-md   { font: 600 14px/20px var(--font-ds); letter-spacing: 0.01em; }
+.type-label-sm   { font: 600 12px/16px var(--font-ds); letter-spacing: 0.01em; }
+.type-meta-xs    { font: 400 10px/16px var(--font-ds); letter-spacing: 0.02em; }
+
+/* ===== REVIEW CHROME — board, labels, hatch. NOT DS tokens; never used on a design element. ===== */
+:root {
+  --rv-page: #ECEEF2; --rv-panel: #FFFFFF; --rv-ink: #1D2433; --rv-muted: #5B6475; --rv-line: #C9CFDB;
+  --rv-slot: #0B6BCB; --rv-flag: #B42318; --rv-fold: #D97706; --rv-end: #6B7280;
+  --rv-hatch-a: #F4F4F5; --rv-hatch-b: #D4D4D8; --rv-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--rv-page); color: var(--rv-ink); font: 400 14px/20px var(--font-ds); }
+.board { max-width: 1600px; margin: 0 auto; padding: 16px; }
+.panel { background: var(--rv-panel); border: 1px solid var(--rv-line); border-radius: 8px; padding: 12px 16px; margin: 0 0 16px; }
+.panel h2 { font-size: 16px; line-height: 24px; margin: 0 0 8px; }
+.stamp dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0 0 8px; }
+.stamp dt { color: var(--rv-muted); }
+.stamp dd { margin: 0; overflow-wrap: anywhere; }
+.disclaimer { font-weight: 600; margin: 8px 0; }
+.toggle { font: 600 14px/20px var(--font-ds); padding: 6px 12px; border: 1px solid var(--rv-slot); color: var(--rv-slot); background: #fff; border-radius: 6px; cursor: pointer; }
+.toggle[aria-pressed="true"] { background: var(--rv-slot); color: #fff; }
+.table-wrap { max-width: 100%; overflow-x: auto; }
+table.rv { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 18px; }
+table.rv th, table.rv td { border: 1px solid var(--rv-line); padding: 4px 8px; text-align: left; vertical-align: top; }
+table.rv th { background: var(--rv-page); }
+pre.mermaid { overflow-x: auto; background: #fff; margin: 0 0 8px; font: 12px/16px var(--rv-mono); }
+code, .mono { font-family: var(--rv-mono); font-size: 12px; }
+
+/* VR §3/§8 — one row of frames per screen; frames wrap, the page never scrolls sideways */
+.screen-group > h2 { font-size: 18px; line-height: 24px; margin: 24px 0 8px; }
+.frame-row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+article.frame { flex: 0 1 392px; min-width: 0; max-width: 100%; background: var(--rv-panel); border: 1px solid var(--rv-line); border-radius: 8px; padding: 12px; }
+.frame-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; }
+.frame-head h3 { font: 600 13px/18px var(--rv-mono); margin: 0; overflow-wrap: anywhere; }
+.tag { font: 600 11px/16px var(--rv-mono); padding: 0 6px; border: 1px solid var(--rv-line); border-radius: 4px; color: var(--rv-muted); }
+.phone-wrap { max-width: 100%; overflow-x: auto; }
+.frame-notes { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 18px; overflow-wrap: anywhere; } /* long slot-ids / flag codes wrap — the page never scrolls sideways */
+
+/* VR §2 — the phone: 360 x 720 (DS spacing.md §7), 1 dp = 1 CSS px; 24 status-bar strip; a longer body continues below 720 */
+.phone { position: relative; width: 360px; min-height: 720px; padding-top: var(--space-24); background: var(--bg-default); color: var(--text-default); outline: 1px solid var(--rv-ink); overflow: hidden; }
+/* DS spacing.md §7 fixed height: status bar 24 (space-24), system UI — a labelled strip in review-chrome colours, not DS tokens, never content */
+.phone::before { content: 'status bar · 24'; position: absolute; left: 0; right: 0; top: 0; height: var(--space-24); background: var(--rv-hatch-a); color: var(--rv-muted); font: 500 10px/24px system-ui, sans-serif; padding-left: 8px; z-index: 1; }
+.fold-line, .viewport-end { position: absolute; left: 0; right: 0; height: 0; z-index: 30; pointer-events: none; }
+.fold-line { top: var(--fold-y); border-top: 2px dashed var(--rv-fold); }
+.viewport-end { top: 720px; border-top: 2px solid var(--rv-end); }
+.fold-line span, .viewport-end span { position: absolute; right: 2px; top: -16px; font: 600 10px/14px var(--rv-mono); background: #fff; padding: 0 4px; }
+.fold-line span { color: var(--rv-fold); }
+.viewport-end span { color: var(--rv-end); }
+
+/* VR §3 — full-screen parts. Gutter: wiom-design-foundations cross-foundation rule 11 (screen content 16 dp) */
+.topbar { display: flex; align-items: center; background: var(--bg-default); }
+.body { display: flex; flex-direction: column; gap: var(--body-gap, var(--space-16)); }
+.gutter { padding-left: var(--space-16); padding-right: var(--space-16); }
+/* wiom-cta §5 sticky bar: bg.default, 1 dp top border stroke.subtle, shadow.none, space-16 top / space-12 bottom / space-16 sides.
+   Pinned to the frame end, 720 (VR §2); bottom = space-12 + the 16 safe area (space-16), extra bottom padding on the last component (DS spacing.md §7). */
+.sticky-bar { position: absolute; left: 0; right: 0; top: 720px; transform: translateY(-100%); background: var(--bg-default); border-top: var(--stroke-small) solid var(--stroke-subtle); box-shadow: var(--shadow-none); padding: var(--space-16) var(--space-16) calc(var(--space-12) + var(--space-16)); z-index: 10; }
+
+/* VR §4 — an icon is a square of its size token, 2 px outline in its tint token, name in title */
+.icon { display: inline-block; flex: none; width: var(--sz); height: var(--sz); border: var(--stroke-medium) solid var(--tint); }
+/* wiom-cta §2 anatomy: 12 dp V / 16 dp H padding, radius-large, 8 dp inner gap, shadow.none; colours per wiom-cta §4 table */
+.cta { display: flex; align-items: center; justify-content: center; gap: var(--space-8); padding: var(--space-12) var(--space-16); border-radius: var(--radius-large); box-shadow: var(--shadow-none); }
+
+/* VR §6 — intent chip: keeps the part's type and text-colour tokens; one line, ellipsis; full intent in title */
+.chip { display: block; max-width: 100%; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; outline: 1px dashed currentColor; outline-offset: -1px; }
+/* Text parts keep zero margin in both passes, with or without "chip" (DS spacing.md §5: no margins) */
+.phone [data-key] { margin: 0; }
+
+/* VR §7 — GAP / unrenderable: hatched box, host content width, 48 dp (spacing.md §6) unless the GAP names a size */
+.gap { display: flex; align-items: center; min-height: var(--space-48); padding: 4px 8px; border: 1px solid var(--rv-hatch-b); background: repeating-linear-gradient(45deg, var(--rv-hatch-a) 0 8px, var(--rv-hatch-b) 8px 10px); font: 600 11px/14px var(--rv-mono); color: var(--rv-ink); overflow-wrap: anywhere; }
+/* VR §4 — on-demand slot drawn in place inside a dashed review wrapper */
+.on-demand { position: relative; border: 1px dashed var(--rv-slot); padding-top: 14px; }
+.on-demand::after { content: "on-demand"; position: absolute; top: 0; right: 0; font: 600 10px/14px var(--rv-mono); color: var(--rv-slot); padding: 0 4px; }
+/* VR §7 — attention-surface badge and motion annotation (static; nothing animates) */
+.attn-badge { font: 600 11px/16px var(--rv-mono); color: #fff; background: var(--rv-flag); padding: 0 6px; border-radius: 4px; }
+.motion-note { font: 12px/16px var(--rv-mono); color: var(--rv-muted); border-left: 3px solid var(--rv-muted); padding-left: 6px; }
+[data-flag] { box-shadow: inset 0 0 0 2px var(--rv-flag); }
+
+/* VR §8 — slot-id labels, shown by the toggle */
+[data-slot] { position: relative; }
+.show-slots .phone [data-slot] { outline: 1px solid var(--rv-slot); outline-offset: -1px; }
+.show-slots .phone [data-slot]::before { content: attr(data-slot); position: absolute; left: 0; top: 0; z-index: 40; font: 600 10px/14px var(--rv-mono); color: #fff; background: var(--rv-slot); padding: 0 4px; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; }
+*, *::before, *::after { animation: none !important; transition: none !important; }
+
+/* VR §3 — non-screen containers. Host = plain bg.default pane labelled "host: <screen-id>". */
+.host { position: absolute; inset: 0; height: 720px; background: var(--bg-default); }
+.host span { position: absolute; left: 8px; top: 8px; font: 600 11px/16px var(--rv-mono); color: var(--rv-muted); }
+.scrim { position: absolute; left: 0; right: 0; top: 0; height: 720px; background: var(--bg-scrim); z-index: 5; }
+/* wiom-bottomsheet §2–§3: bg.default, top corners radius-xlarge, shadow.md, no border; bottom anchored at the frame end, 720 */
+.sheet { position: absolute; left: 0; right: 0; top: 720px; transform: translateY(-100%); background: var(--bg-default); border-radius: var(--radius-xlarge) var(--radius-xlarge) 0 0; box-shadow: var(--shadow-md); z-index: 10; }
+/* wiom-bottomsheet §2: handle 32 x 4 dp, stroke.strong fill, radius-full, 8 dp top + 8 dp bottom padding */
+.sheet-handle-wrap { display: flex; justify-content: center; padding: 8px 0; }
+.sheet-handle { width: 32px; height: 4px; background: var(--stroke-strong); border-radius: var(--radius-full); }
+/* wiom-bottomsheet §2: header padding 8T 16R 16B 16L, title->subtitle space-4 */
+.sheet-header { display: flex; flex-direction: column; gap: var(--space-4); padding: 8px 16px 16px 16px; }
+/* wiom-bottomsheet §2: divider 1 dp stroke.subtle, full width */
+.sheet-divider { height: 0; border-top: var(--stroke-small) solid var(--stroke-subtle); }
+/* wiom-bottomsheet §2: content -> action bar space-48; action bar pb-16 px-16 pt-0; CTA group 12 dp inter-CTA gap.
+   Bottom also adds the 16 safe area (space-16), extra bottom padding on the last component (DS spacing.md §7). */
+.sheet-content { display: flex; flex-direction: column; padding-bottom: var(--space-48); }
+.action-bar { display: flex; flex-direction: column; gap: 12px; padding: 0 16px calc(16px + var(--space-16)); }
+/* wiom-dialog §2/§5: 312 dp fixed width, space-24 padding, radius-xlarge, bg.default, shadow.xl, no stroke; centred in the 720 frame (wiom-dialog §3); scrim behind */
+.dialog { position: absolute; left: 50%; top: 360px; transform: translate(-50%, -50%); width: 312px; padding: var(--space-24); background: var(--bg-default); border-radius: var(--radius-xlarge); box-shadow: var(--shadow-xl); z-index: 10; display: flex; flex-direction: column; }
+.dialog-text { display: flex; flex-direction: column; gap: var(--space-8); }
+.dialog-actions { display: flex; flex-direction: column; gap: 12px; margin-top: var(--space-48); }
+/* wiom-toast §2: bg.default, radius-small, shadow.lg, 12 dp V / 16 dp H padding, 8 dp gap.
+   wiom-toast §5: host owns space-16 start/end and space-16 bottom. Rule 11 says 8 dp: VR §5(c) — render the
+   component skill (16) and raise VR-TOKEN-CONFLICT to ds-steward-agent.
+   Bottom: the space-16 offset (wiom-toast §5; DS spacing.md §8 Snackbar / Toast) sits above the 16 safe area (space-16, DS spacing.md §7). */
+.toast-host { position: absolute; left: var(--space-16); right: var(--space-16); top: calc(720px - var(--space-16) - var(--space-16)); transform: translateY(-100%); z-index: 10; }
+.toast { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-12) var(--space-16); background: var(--bg-default); border-radius: var(--radius-small); box-shadow: var(--shadow-lg); }
+.toast .chip { flex: 1 1 auto; min-width: 0; }
+/* VR §3 overlay-above-NavHost: 360 x 720 layer; surface tokens come only from COMPONENT_SPEC.md */
+.layer { position: absolute; left: 0; right: 0; top: 0; height: 720px; z-index: 10; }
+</style>
+</head>
+<body>
+
+<main class="board">
+
+<!-- ===== VR §8 STAMP + VR-R3 DISCLAIMER + slot-id toggle ===== -->
+<header class="panel stamp" data-review="stamp">
+  <h1 style="font-size:20px;line-height:28px;margin:0 0 8px;">Visual render — {{SLUG}}</h1>
+  <dl>
+    <dt>Slug</dt><dd class="mono">{{SLUG}}</dd>
+    <dt>Pass</dt><dd class="mono">{{PASS}}</dd><!-- structure | final -->
+    <dt>Stage</dt><dd class="mono">{{STAGE}}</dd><!-- I6 (structure) | I8 (final) -->
+    <dt>Generated</dt><dd class="mono">{{GENERATED_AT}}</dd><!-- from: date "+%F %H:%M" (VR §12 step 1) -->
+    <dt>Renderer</dt><dd>visual-render v1.0 DRAFT</dd>
+    <dt>Inputs</dt>
+    <dd><ul style="margin:0;padding-left:18px;">
+      <!-- REPEAT per input read (VR §1): file — its first line or version -->
+      <li><code>{{INPUT_FILE}}</code> — {{INPUT_FIRST_LINE_OR_VERSION}}</li>
+    </ul></dd>
+  </dl>
+  <!-- VR-R3, verbatim. Do not edit. -->
+  <p class="disclaimer">Review visual — not pixel-exact; the DS component skill is the authority; not app code; not an engineering hand-off.</p>
+  <button type="button" class="toggle" id="slot-toggle" aria-pressed="false">Show slot-ids</button>
+</header>
+
+<!-- ===== VR §8 FLOW BOARD: Journey §1 entries -> §3 edges -> §5 exits =====
+     Mermaid node id = screen-id with "-" -> "_". The edge table is canonical; the graph is a picture of it.
+     If the Mermaid script cannot load, the graph source text stays visible. -->
+<section class="panel" data-review="flow-board">
+  <h2>Flow board</h2>
+  <pre class="mermaid">{{MERMAID_GRAPH}}</pre>
+  <div class="table-wrap">
+  <table class="rv">
+    <caption style="text-align:left;font-weight:600;padding:4px 0;">Edges (Journey §3) — canonical</caption>
+    <thead><tr><th>#</th><th>From</th><th>Trigger</th><th>To</th><th>Host</th><th>Motion (MOTION_SPEC §1 pattern + tokens)</th><th>Flags</th></tr></thead>
+    <tbody>
+      <!-- REPEAT per Journey §3 edge. Motion: no row and no declaration -> "none" + VR-UPSTREAM to the wiom-motion §9 lane (VR §7). -->
+      <tr><td>{{EDGE_NO}}</td><td class="mono">{{FROM_SCREEN_ID}}</td><td>{{TRIGGER}}</td><td class="mono">{{TO_SCREEN_ID}}</td><td class="mono">{{EDGE_HOST}}</td><td class="motion-note">{{MOTION_PATTERN_AND_TOKENS}}</td><td class="mono">{{EDGE_FLAGS}}</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="table-wrap">
+  <table class="rv" style="margin-top:8px;">
+    <thead><tr><th>Entries (Journey §1)</th><th>Exits (Journey §5)</th></tr></thead>
+    <tbody><tr><td>{{ENTRIES}}</td><td>{{EXITS}}</td></tr></tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ===== VR §8 N/A list: Journey §4 states marked N/A, reason quoted (log §6) ===== -->
+<section class="panel" data-review="na-list">
+  <h2>States not rendered (N/A)</h2>
+  <ul style="margin:0;padding-left:18px;">
+    <!-- REPEAT per N/A state; write "None." when there are none -->
+    <li><code>{{SCREEN_ID}}--{{NA_STATE}}</code> — “{{NA_REASON_QUOTED}}”</li>
+  </ul>
+</section>
+
+<!-- ===== VR §10 fold check panel: filled by the script below; copy its list to log §7 (VR-FOLD) ===== -->
+<section class="panel" data-review="fold-panel">
+  <h2>Fold check</h2>
+  <p id="fold-status" class="mono">fold check: not run (script did not execute)</p>
+  <ul id="fold-list" style="margin:0;padding-left:18px;"></ul>
+</section>
+
+<!-- ===== VR §3 FRAMES — REPEAT this section per Journey §2 screen, in order ===== -->
+<section class="screen-group" data-review="screen-group" data-screen="{{SCREEN_ID}}">
+<h2 class="mono">{{SCREEN_ID}} <span class="tag">{{SCREEN_NAME_FROM_JOURNEY}}</span></h2>
+<div class="frame-row">
+
+<!-- ===== FRAME — full screen (VR §3). REPEAT per frame: "default" first, then one per Journey §4 state not N/A.
+     id = <screen-id>--<state>. data-container: screen | bottom-sheet | dialog | toast | overlay (VR §8). ===== -->
+<article class="frame" id="{{SCREEN_ID}}--{{STATE}}" data-screen="{{SCREEN_ID}}" data-state="{{STATE}}" data-container="screen" data-pass="{{PASS}}">
+  <div class="frame-head" data-review="frame-head">
+    <h3>{{SCREEN_ID}}--{{STATE}}</h3>
+    <span class="tag">screen</span>
+    <span class="tag">{{PASS}}</span>
+    <!-- EXAMPLE, only with ATTENTION_SPEC.md and an attention surface on this frame (VR §7) -->
+    <span class="attn-badge" title="{{ATTENTION_SURFACE_ID}}">attention</span>
+  </div>
+  <div class="phone-wrap">
+  <!-- --fold-y: hierarchy-agent R5 frame budget (360 x 720 -> 720), or the budget SCREEN_HIERARCHY.md states (VR §2) -->
+  <div class="phone" style="--fold-y: {{FOLD_Y}}px;">
+    <div class="fold-line" data-review="fold-line"><span>fold {{FOLD_Y}}</span></div>
+    <div class="viewport-end" data-review="viewport-end"><span>720 · frame end = fold budget (hierarchy R5)</span></div>
+
+    <!-- Top bar slot, only when COMPONENT_SPEC.md names one. wiom-top-bar §2: edge to edge; height 64 Small (also Search) /
+         112 Medium / 152 Large; outer padding space-4 H, space-8 V; icon cell space-12 around a 24 dp glyph; title column space-12 H.
+         wiom-top-bar §5: fill bg.default, title text.default, icon tint icon.action, Small title type.title.lg.
+         Draw only the parts the props switch on (VR §4). If the Hierarchy gives a top-bar part its own slot-id, put
+         data-slot on that part instead, so each slot-id appears exactly once (VR-C2). App bar -> first content: space-16 (spacing.md §7). -->
+    <header class="topbar" data-slot="{{TOPBAR_SLOT_ID}}" style="height: {{TOPBAR_HEIGHT}}px; padding: var(--space-8) var(--space-4);">
+      <span style="padding: var(--space-12);"><span class="icon" style="--sz: var(--icon-md); --tint: var(--icon-action);" title="{{LEADING_ICON_NAME}}"></span></span>
+      <span style="padding: 0 var(--space-12); min-width: 0; flex: 1;">
+        <span class="chip type-title-lg" style="color: var(--text-default);" data-key="{{TOPBAR_TITLE_KEY}}" title="{{TOPBAR_TITLE_INTENT}}">{{TOPBAR_TITLE_INTENT}}</span>
+      </span>
+    </header>
+
+    <!-- Body: Hierarchy order; gap from COMPONENT_SPEC.md layout notes, else space-16 logged "gap defaulted" (VR §4).
+         Top and bottom padding: spacing.md §7 (app bar -> first content 16; content bottom -> sticky element 16). -->
+    <div class="body gutter" data-chrome="body" style="--body-gap: var(--{{BODY_GAP_TOKEN}}); padding-top: var(--space-16); padding-bottom: var(--space-16);">
+
+      <!-- REPEAT per Hierarchy slot. Text part, structure pass (VR §6): main part shows the intent as written;
+           other parts show ‹part name›. Final pass: replace the chip text with the OUTPUT.md string for data-key,
+           byte for byte, and drop class "chip" (keep the type-* class and colour). -->
+      <div data-slot="{{SLOT_ID}}" data-fold="{{FOLD}}">
+        <p class="chip type-{{TYPE_TOKEN}}" style="color: var(--{{TEXT_COLOR_TOKEN}});" data-key="{{KEY}}" title="{{INTENT_FULL}}">{{INTENT}}</p>
+      </div>
+
+      <!-- EXAMPLE: a secondary text part in the same slot family -->
+      <div data-slot="{{SLOT_ID_2}}" data-fold="{{FOLD}}">
+        <p class="chip type-{{TYPE_TOKEN}}" style="color: var(--{{TEXT_COLOR_TOKEN}});" data-key="{{KEY}}" title="{{PART_NAME}}">‹{{PART_NAME}}›</p>
+      </div>
+
+      <!-- EXAMPLE: on-demand slot drawn in place inside a dashed review wrapper (VR §4) -->
+      <div class="on-demand" data-review="on-demand">
+        <div data-slot="{{ON_DEMAND_SLOT_ID}}" data-fold="{{FOLD}}">
+          <p class="chip type-{{TYPE_TOKEN}}" style="color: var(--{{TEXT_COLOR_TOKEN}});" data-key="{{KEY}}" title="{{INTENT_FULL}}">{{INTENT}}</p>
+        </div>
+      </div>
+
+      <!-- EXAMPLE: GAP or unrenderable element — hatched, still carries data-slot (VR §7). Height 48 dp unless the GAP names a size.
+           data-flag only for a VR- flag (e.g. VR-UPSTREAM for a missing token or component). -->
+      <div class="gap" data-slot="{{GAP_SLOT_ID}}" data-fold="{{FOLD}}" data-flag="{{VR_FLAG}}">GAP-{{GAP_ID}} · {{GAP_SLOT_ID}} · {{GAP_WHAT_IS_MISSING}}</div>
+
+    </div>
+
+    <!-- Bottom sticky surface, only when COMPONENT_SPEC.md places a slot there. Pinned to the frame end, 720 (VR §2); its class already adds the 16 safe area to its bottom padding (DS spacing.md §7).
+         Primary CTA default state per wiom-cta §4.1: bg.brand / text.onBrand / icon.inverse; other types: their §4 row. -->
+    <div class="sticky-bar" data-chrome="sticky-bar">
+      <div class="cta" data-slot="{{CTA_SLOT_ID}}" data-fold="above" style="background: var(--bg-brand);">
+        <span class="chip type-label-lg" style="color: var(--text-onBrand);" data-key="{{CTA_KEY}}" title="{{CTA_INTENT_FULL}}">{{CTA_INTENT}}</span>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- Legend (VR §8): one row per slot in this frame -->
+  <div class="table-wrap" data-review="legend">
+  <table class="rv" style="margin-top:8px;">
+    <thead><tr><th>slot-id</th><th>role</th><th>intent</th><th>component</th></tr></thead>
+    <tbody>
+      <!-- REPEAT per slot -->
+      <tr><td class="mono">{{SLOT_ID}}</td><td>{{ROLE}}</td><td>{{INTENT_FULL}}</td><td class="mono">{{COMPONENT}} · {{VARIANT_PROPS_STATE}}</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <!-- Notes (VR §3, §7): "inherits default", MOTION_SPEC §2 rows / §4 "instant (declared)", attention quote, flags -->
+  <ul class="frame-notes" data-review="notes">
+    <li>Content: {{HIERARCHY_SECTION_OR_INHERITS_DEFAULT}} · Components: {{COMPONENT_SPEC_SECTION_OR_INHERITS_DEFAULT}}</li>
+    <li class="motion-note">Motion: {{MOTION_SPEC_ROWS_OR_INSTANT_DECLARED}}</li>
+    <li>Attention: intensity {{ATTENTION_INTENSITY}} · precedence {{ATTENTION_PRECEDENCE}} · dismissal {{ATTENTION_DISMISSAL}}</li>
+    <li>Flags: {{FRAME_FLAGS}}</li>
+  </ul>
+</article>
+
+<!-- ===== CONTAINER VARIANTS (VR §3) — EXAMPLE blocks. Each takes the same frame-head, legend and notes as the
+     full-screen frame (omitted here). Host = source of the first Journey §3 edge into this screen, else "none in Journey §3". ===== -->
+
+<!-- EXAMPLE: bottom sheet (wiom-bottomsheet §2–§5). Scrim only when the spec says the sheet is modal.
+     Title data-flag VR-TOKEN-CONFLICT: wiom-bottomsheet §5 type.heading.md vs typography.md "Component-to-Token Mapping"
+     headingLg — VR §5(c): render the component skill; list it in log §5 and §7. -->
+<article class="frame" id="{{SCREEN_ID}}--{{STATE}}" data-screen="{{SCREEN_ID}}" data-state="{{STATE}}" data-container="bottom-sheet" data-pass="{{PASS}}">
+  <div class="frame-head" data-review="frame-head"><h3>{{SCREEN_ID}}--{{STATE}}</h3><span class="tag">bottom sheet</span></div>
+  <div class="phone-wrap"><div class="phone">
+    <div class="host" data-chrome="host"><span>host: {{HOST_SCREEN_ID}}</span></div>
+    <div class="scrim" data-chrome="scrim"></div>
+    <div class="viewport-end" data-review="viewport-end"><span>720 · frame end = fold budget (hierarchy R5)</span></div>
+    <div class="sheet" data-chrome="surface">
+      <div class="sheet-handle-wrap" data-chrome="handle"><div class="sheet-handle"></div></div>
+      <div class="sheet-header" data-slot="{{SHEET_TITLE_SLOT_ID}}">
+        <p class="chip type-heading-md" style="color: var(--text-default);" data-key="{{KEY}}" title="{{INTENT_FULL}}" data-flag="VR-TOKEN-CONFLICT">{{INTENT}}</p>
+      </div>
+      <div class="sheet-divider" data-chrome="divider"></div>
+      <div class="sheet-content" data-chrome="body">
+        <!-- REPEAT per content slot; list rows are end to end (wiom-bottomsheet §3), other content takes the sheet's 16 dp -->
+        <div class="gutter" data-slot="{{SLOT_ID}}"><p class="chip type-{{TYPE_TOKEN}}" style="color: var(--{{TEXT_COLOR_TOKEN}});" data-key="{{KEY}}" title="{{INTENT_FULL}}">{{INTENT}}</p></div>
+      </div>
+      <div class="action-bar" data-chrome="action-bar">
+        <div class="cta" data-slot="{{CTA_SLOT_ID}}" style="background: var(--bg-brand);"><span class="chip type-label-lg" style="color: var(--text-onBrand);" data-key="{{CTA_KEY}}" title="{{CTA_INTENT_FULL}}">{{CTA_INTENT}}</span></div>
+      </div>
+    </div>
+  </div></div>
+</article>
+
+<!-- EXAMPLE: dialog (wiom-dialog §2, §3, §5). Title type.heading.md + text.default; body type.body.md + text.subtle.
+     Title data-flag VR-TOKEN-CONFLICT: wiom-dialog §5 type.heading.md vs typography.md "Component-to-Token Mapping"
+     headingLg — VR §5(c): render the component skill; list it in log §5 and §7. -->
+<article class="frame" id="{{SCREEN_ID}}--{{STATE}}" data-screen="{{SCREEN_ID}}" data-state="{{STATE}}" data-container="dialog" data-pass="{{PASS}}">
+  <div class="frame-head" data-review="frame-head"><h3>{{SCREEN_ID}}--{{STATE}}</h3><span class="tag">dialog</span></div>
+  <div class="phone-wrap"><div class="phone">
+    <div class="host" data-chrome="host"><span>host: {{HOST_SCREEN_ID}}</span></div>
+    <div class="scrim" data-chrome="scrim"></div>
+    <div class="viewport-end" data-review="viewport-end"><span>720 · frame end = fold budget (hierarchy R5)</span></div>
+    <div class="dialog" data-chrome="surface">
+      <div class="dialog-text">
+        <div data-slot="{{DIALOG_TITLE_SLOT_ID}}"><p class="chip type-heading-md" style="color: var(--text-default);" data-key="{{KEY}}" title="{{INTENT_FULL}}" data-flag="VR-TOKEN-CONFLICT">{{INTENT}}</p></div>
+        <div data-slot="{{DIALOG_BODY_SLOT_ID}}"><p class="chip type-body-md" style="color: var(--text-subtle);" data-key="{{KEY}}" title="{{INTENT_FULL}}">{{INTENT}}</p></div>
+      </div>
+      <div class="dialog-actions" data-chrome="action-bar">
+        <div class="cta" data-slot="{{CTA_SLOT_ID}}" style="background: var(--bg-brand);"><span class="chip type-label-lg" style="color: var(--text-onBrand);" data-key="{{CTA_KEY}}" title="{{CTA_INTENT_FULL}}">{{CTA_INTENT}}</span></div>
+      </div>
+    </div>
+  </div></div>
+</article>
+
+<!-- EXAMPLE: toast (wiom-toast §2, §5). Message type.body.lg; leading icon icon.md in the type's tint (wiom-toast §3).
+     data-flag VR-TOKEN-CONFLICT: wiom-toast §5 gutter 16 vs cross-foundation rule 11 gutter 8 — VR §5(c); list it in log §5 and §7. -->
+<article class="frame" id="{{SCREEN_ID}}--{{STATE}}" data-screen="{{SCREEN_ID}}" data-state="{{STATE}}" data-container="toast" data-pass="{{PASS}}">
+  <div class="frame-head" data-review="frame-head"><h3>{{SCREEN_ID}}--{{STATE}}</h3><span class="tag">toast</span></div>
+  <div class="phone-wrap"><div class="phone">
+    <div class="host" data-chrome="host"><span>host: {{HOST_SCREEN_ID}}</span></div>
+    <div class="viewport-end" data-review="viewport-end"><span>720 · frame end = fold budget (hierarchy R5)</span></div>
+    <div class="toast-host" data-chrome="layer" data-flag="VR-TOKEN-CONFLICT">
+      <div class="toast" data-slot="{{TOAST_SLOT_ID}}">
+        <span class="icon" style="--sz: var(--icon-md); --tint: var(--{{TOAST_ICON_TINT_TOKEN}});" title="{{TOAST_ICON_NAME}}"></span>
+        <span class="chip type-body-lg" style="color: var(--{{TEXT_COLOR_TOKEN}});" data-key="{{KEY}}" title="{{INTENT_FULL}}">{{INTENT}}</span>
+      </div>
+    </div>
+  </div></div>
+</article>
+
+<!-- EXAMPLE: overlay above NavHost — a 360 x 720 layer. Surface tokens only from COMPONENT_SPEC.md;
+     none named -> replace the layer's content with a .gap box and flag VR-UPSTREAM (VR §3). -->
+<article class="frame" id="{{SCREEN_ID}}--{{STATE}}" data-screen="{{SCREEN_ID}}" data-state="{{STATE}}" data-container="overlay" data-pass="{{PASS}}">
+  <div class="frame-head" data-review="frame-head"><h3>{{SCREEN_ID}}--{{STATE}}</h3><span class="tag">overlay</span></div>
+  <div class="phone-wrap"><div class="phone">
+    <div class="host" data-chrome="host"><span>host: {{HOST_SCREEN_ID}}</span></div>
+    <div class="viewport-end" data-review="viewport-end"><span>720 · frame end = fold budget (hierarchy R5)</span></div>
+    <div class="layer" data-chrome="layer" style="background: var(--{{LAYER_BG_TOKEN}});">
+      <div class="body gutter" data-chrome="body" style="padding-top: var(--space-16);">
+        <div data-slot="{{SLOT_ID}}"><p class="chip type-{{TYPE_TOKEN}}" style="color: var(--{{TEXT_COLOR_TOKEN}});" data-key="{{KEY}}" title="{{INTENT_FULL}}">{{INTENT}}</p></div>
+      </div>
+    </div>
+  </div></div>
+</article>
+
+</div>
+</section>
+
+</main>
+
+<!-- ===== SCRIPTS — static page; nothing animates (VR §7). No libraries except the optional Mermaid loader. ===== -->
+<script>
+/* VR §8 slot-id toggle */
+(function () {
+  var b = document.getElementById("slot-toggle");
+  if (!b) return;
+  b.addEventListener("click", function () {
+    var on = document.body.classList.toggle("show-slots");
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.textContent = on ? "Hide slot-ids" : "Show slot-ids";
+  });
+})();
+
+/* VR §10 fold check: every above-fold body slot of a full-screen frame that ends below the fold line
+   or under a bottom sticky surface. Lists into the fold panel; copy the list to log §7 as VR-FOLD. */
+function vrFoldCheck() {
+  var out = [], frames = document.querySelectorAll('article.frame[data-container="screen"]');
+  frames.forEach(function (f) {
+    var ph = f.querySelector(".phone");
+    if (!ph) return;
+    var top = ph.getBoundingClientRect().top;
+    var fold = parseFloat(getComputedStyle(ph).getPropertyValue("--fold-y"));
+    var stickyTop = Infinity;
+    ph.querySelectorAll('[data-chrome="sticky-bar"]').forEach(function (s) {
+      stickyTop = Math.min(stickyTop, s.getBoundingClientRect().top - top);
+    });
+    ph.querySelectorAll('[data-chrome="body"] [data-slot][data-fold="above"]').forEach(function (el) {
+      var bottom = Math.round(el.getBoundingClientRect().bottom - top);
+      var why = [];
+      if (!isNaN(fold) && bottom > fold) why.push("ends at " + bottom + " > fold " + fold);
+      if (bottom > stickyTop) why.push("under sticky surface (top " + Math.round(stickyTop) + ")");
+      if (why.length) out.push(f.id + " · " + el.getAttribute("data-slot") + " · " + why.join("; "));
+    });
+  });
+  var st = document.getElementById("fold-status"), ul = document.getElementById("fold-list");
+  if (!st || !ul) return;
+  ul.innerHTML = "";
+  out.forEach(function (t) { var li = document.createElement("li"); li.className = "mono"; li.textContent = "VR-FOLD · " + t; ul.appendChild(li); });
+  st.textContent = "fold check: ran " + new Date().toISOString().slice(0, 16).replace("T", " ") + " · " + frames.length + " full-screen frame(s) · " + out.length + " finding(s)" + (out.length ? "" : " — none");
+}
+if (document.fonts && document.fonts.ready) { document.fonts.ready.then(vrFoldCheck); } else { window.addEventListener("load", vrFoldCheck); }
+</script>
+<!-- Optional Mermaid loader for the flow board picture (VR §8). If it fails, the graph source stays readable;
+     the edge table is canonical either way. -->
+<script type="module">
+try {
+  const m = await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs");
+  m.default.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "strict" });
+  const el = document.querySelector("pre.mermaid");
+  if (el && await m.default.parse(el.textContent, { suppressErrors: true })) await m.default.run({ nodes: [el] });
+} catch (e) { /* offline or blocked: leave the source text */ }
+</script>
+</body>
+</html>

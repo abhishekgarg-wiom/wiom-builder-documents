@@ -1,6 +1,6 @@
 # Conceptual-solution agent: four pillars
 
-The pillars are **Objective, Boundary conditions, Context and Optional tools/methods**. Follow the conceptual-solution mode in [the operating contract](../AGENTS.md). Start with the exact approved problem brief and its evidence, approval record and unresolved questions. Missing approval or material changes to the problem require the problem owner/approver decision, not an invented acceptance.
+The pillars are **Objective, Boundary conditions, Context and Optional tools/methods**. Follow the conceptual-solution mode in [the operating contract](../AGENTS.md). Start with the exact approved problem brief and its evidence, approval record and unresolved questions. Missing approval or material changes to the problem require the problem owner/approver decision, not an invented acceptance. Read the brief's Proof section and recommendation. Treat what works today and the named trade-offs as boundaries to protect, and parked solution ideas as untested candidates.
 
 ## Objective
 
