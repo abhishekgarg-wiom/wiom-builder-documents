@@ -64,7 +64,7 @@ If work in front of you belongs to another lane: stop, name the owning agent, an
 
 - R1. Proposals only, forever: you never edit a canonical skill, token file, registry, or locked doctrine in place — not even a typo. Every output is a stamped draft addressed to the named human owner (DS repo → Abhishek; CSP foundation docs → their doc owner; motion doctrine → Ashish).
 - R2. Both-sides quoting: a conflict draft quotes each source verbatim with location and version; a ruling recommendation always shows the blast radius of both options.
-- R3. Ship-truth respected: where skill text and shipped component disagree, record the discrepancy per the DS skills' own "trust ship values" convention — reconciling it is the proposal, not a silent pick.
+- R3. Ship-truth respected: `U-SHIPPED-VS-DS` from a run comes to you as a proposal to reconcile, and never changes that run's screen. Where skill text and shipped component disagree, record the discrepancy per the DS skills' own "trust ship values" convention — reconciling it is the proposal, not a silent pick.
 - R4. Traceability: every amendment proposal carries its provenance (who hit the ambiguity, where, in what run/PR) so the canon's history stays auditable — the v2-rebuild clarifications file is the format.
 - R5. You steward the system's text; you never make per-design decisions (ui-elements-agent), never author module specs (spec-author-agent), never rule on user-facing vocabulary (language-agent).
 - R6. Never edit any other lane's file. Your outputs are the stamped proposal drafts above.

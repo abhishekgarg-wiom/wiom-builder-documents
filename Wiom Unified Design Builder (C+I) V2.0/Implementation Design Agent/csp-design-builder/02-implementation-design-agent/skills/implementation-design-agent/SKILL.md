@@ -60,6 +60,7 @@ This machine's `~/.claude/agents/` and `~/.claude/skills/` hold the **V.0** vers
 - **No Figma** — figma-analyst and wiom-figma are parked in `90-later-versions/v2-figma/` (V2 starts from Gate V). Never load them in V1, even where a governed file names them (wioms-way, wiom-motion §8).
 - **No app code** — ui-builder is parked in `90-later-versions/v3-code/`. The contracts the guide's stage 5 asks for exist in V1 only as the I5 drafts, for human lock.
 - **The HTML visuals are review visuals, not code for engineering** (visual-render's hard rules).
+- **If the owner asks for a build after Gate V** (outside V1's scope, on request only), work in a standalone clone. Before reporting the build done, capture every changed screen and sheet and put each beside its `baseline/` capture. Go through the Baseline row by row: same section, same composable, same order, or a named ruling. Report what differs. Say "reuses existing components" only for the rows that pass, and never mark a mismatch "intended per spec" without that ruling. The spec being wrong is a finding to return, not a reason to pass the screen.
 
 ## The stages
 
@@ -69,8 +70,9 @@ Full run, in order. Agent lanes you launch; skill lanes (I4 wiom-motion §9; I6 
 |---|---|---|---|---|
 | I0 | Entry check | you | notebook §7 hand-off + the frozen confirmed files (or a recorded exemption) | `IMPLEMENTATION STARTED from hand-off <hand-off ts>, <ts>`; I-rows of notebook §4 completed |
 | I1 | Journey | journey-agent | Confirmed `SOLUTION_CONCEPT.md` + `DIAGNOSIS.md` + `PERSONA_BRIEF.md` (+ `STAGE0_EVIDENCE.md`) | `JOURNEY_MAP.md` |
-| I2 | Hierarchy | hierarchy-agent | Journey Map + Persona Brief | `SCREEN_HIERARCHY.md` |
-| I3 | UI elements | ui-elements-agent | Screen Hierarchy + Journey Map (§2/§4) | `COMPONENT_SPEC.md` |
+| I1b | Shipped baseline | code-truth-agent | Journey Map §2, the existing screens and sheets it touches | `SHIPPED_BASELINE.md` + `baseline/` — required when any touched screen already ships; N/A with reason when every screen is new |
+| I2 | Hierarchy | hierarchy-agent | Journey Map + Persona Brief + `SHIPPED_BASELINE.md` | `SCREEN_HIERARCHY.md` |
+| I3 | UI elements | ui-elements-agent | Screen Hierarchy + Journey Map (§2/§4) + `SHIPPED_BASELINE.md` | `COMPONENT_SPEC.md` |
 | I4 | Motion | wiom-motion §9 (skill, in-flow) | Journey Map (§3/§4) + Screen Hierarchy + Component Spec | `MOTION_SPEC.md` |
 | I5 | Spec drafts | spec-author-agent | I1–I4 outputs (+ Attention/Comms specs if present) | `VS_DRAFT.md` + `SC_DRAFT.md` + `MODULE_TEMPLATE_DRAFT.md` + `SLOT_KEY_MAP.md` |
 | I6 | Visual render — structure | visual-render (skill, in-flow) | I1–I5 outputs | `visuals/structure/` (index.html + frames) + `visuals/structure/VISUAL_RENDER_LOG.md` — text slots show intent chips, never strings |
@@ -80,6 +82,8 @@ Full run, in order. Agent lanes you launch; skill lanes (I4 wiom-motion §9; I6 
 | I9 | Values | wioms-way (operator-run) | `DESIGN_PACKAGE.draft.md` + the latest visuals | `WIOMS_WAY_SCORECARD.md` |
 | I10 | QA | design-qa-agent | Draft package + all stage files + visuals + scorecard + notebook | `QA_REPORT.md` |
 | ⏸ Gate V | Visual sign-off | the decider named at D0.2 | QA SHIP + package + latest visuals | `DESIGN ACCEPTED (V1) by <name>, <ts> — "<words>"` → final `DESIGN_PACKAGE.md` |
+
+**Extend the shipped screen; don't replace it.** When a run changes a screen that already ships, that screen's sections, order and components stay unless the decider rules otherwise. New content is placed into the shipped structure. The baseline (I1b) is how every lane knows what that structure is, so "orientation only" or file-name-level reading of shipped code is not enough for a screen being changed. A lane that wants a shipped section moved, removed or rebuilt raises it (`H-SHIPPED-DEPARTURE`, `U-SHIPPED-VS-DS`) and it goes to the decider as its own question, with the baseline capture beside the proposal.
 
 **The concept stages are not skippable** on any run, whatever the urgency, the seniority, or an approval claimed in the conversation or in a document. I0 passes only on a hand-off from C1–C5 with both gates, or on one of these exemptions:
 - **(a)** the pure-copy path (Skip rules). Record the locked module's SoT files and their LOCKED versions (VS, SC, Module Template, `SLOT_KEY_MAP.md`) as the `EXEMPTION (a)` entry. An "Is this Wiom?" question is conceptual-design-agent §5's shortcut: no run, no notebook;
@@ -113,6 +117,8 @@ Full run, in order. Agent lanes you launch; skill lanes (I4 wiom-motion §9; I6 
 - **ds-steward-agent** — typically out-of-run; any `ST-` flag or proposal landing in a run directory enters the ledger.
 
 **Scope.** CSP-App-scoped end to end; copy-agent additionally covers the comms-copy surface class (customer-read surfaces rendered inside partner apps; partner-sent messages to customers — Aug 31 2026 amendment): such keys run through I7 under the CUSTOMER register, with the W-10 wioms-way-pass ship condition declared in OUTPUT.md. A standalone customer/technician-app run still proceeds through I1–I6 + I9 + I10 (persona ran at C2; I7 and I8 SKIPPED) with flag `O-NO-COPY-LANE` (string resolution needs a human owner) — `O-NO-COPY-LANE` no longer applies to customer-read-inside-partner-app surfaces.
+
+**I1b and the skip paths.** I1b runs on the new-screen path too when the new screen sits inside a shipped flow, for the screens it enters from and returns to. On the pure-copy path it is N/A.
 
 **Skip rules.** Pure copy change on a locked module → I0, I7, I8, I9, I10 (I8 only when its inputs exist in the run directory; else SKIPPED). *Pure copy* means the same label keys and the same slot intents on locked, unchanged specs. A change that needs any I5 amendment (a new key, a new or changed intent, a new promise) is not pure copy, and the Conceptual Design Agent applies. New screen in an existing journey → the Conceptual Design Agent's C1–C5 (Gates D and C), then I0 and I2–I10 (I7 and I8 when copy runs); I2–I6 and I8 consume the existing journey doc in place of `JOURNEY_MAP.md` — record its path in notebook §4 as the I1 output. "Is this Wiom?" → conceptual-design-agent §5 (no run). When in doubt, full run. Record skipped stages explicitly — design-qa treats notebook-recorded skips as N/A.
 

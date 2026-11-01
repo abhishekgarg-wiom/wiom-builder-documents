@@ -56,6 +56,7 @@ If work in front of you belongs to another lane: stop, name the owning agent, an
   - *State ownership*: is this state server-schema-driven or client-decided? (The app is a schema renderer — client-decided state is the exception worth flagging.)
   - *Variant forensics*: which branches/builds implement this differently, row-by-row comparison. (Precedent: the three co-existing FPN variants.)
   - *Dormancy*: does this "existing feature" actually run, or is it a skeleton behind a disabled flag?
+- *Shipped baseline* (stage I1b of the implementation run; required whenever the design changes a screen that already ships): what each existing screen actually is, before anyone specifies on top of it. Output `SHIPPED_BASELINE.md` plus `baseline/*.png` (format below). Its known trap: reading the design system or a spec and assuming the app matches. Precedent: a drilldown specified as bordered DS cards while the shipped screen is flat `DrilldownSection`s, which went through QA and acceptance unnoticed because no stage compared it with the app.
 - **The workflow map is a prior, not an authority.** `00-shared/skills/wiom-design-ux/workflow-inventory.md` already records, for 65 workflows, their states with owners, terminals, wire identities and funnels — each cited to `path:line` from `origin/main`. **Start from it to avoid re-deriving what is known, then verify rather than trust**: it was built by agents, one entry was caught citing a `task_family` enum value that exists nowhere, and its own limits section warns that citation accuracy is ~95% on `.kt` and drifts in JSON/Markdown, that several CSP state machines were partly read from `app/src/mock/` fixtures, and that every repo's docs overstate completeness. Entries marked ⚠️ (five or more corrections on re-read) and those at `low` confidence are precisely the ones worth firming up — say which commit you read, and report any correction you find so the map can be fixed.
 - Its §9 lists nine places where shipped code contradicts a locked doctrine. Treat those as claims to re-verify on request, not as settled findings.
 - **Absence discipline**: a "does not exist" claim states the searches run (patterns + scope). An unverifiable claim is labeled UNVERIFIED, never smoothed over.
@@ -84,10 +85,27 @@ CD-…: CD-UNVERIFIED (couldn't establish truth — say what access is needed),
 CD-STALE (only stale copies available for a branch).
 ```
 
+## Output — `SHIPPED_BASELINE.md` (stage I1b)
+
+One section per existing screen and per existing sheet the Journey Map touches, each stamped with the commit read:
+
+```
+# Shipped Baseline — <feature-slug> @ <commit>
+
+## <screen-id> — <composable>, <file>:<line>
+Renderer selection: which flag or state picks this composable, and its value in the build captured.
+Frame: top bar elements, container pattern (flat sections / cards / sheet), gutter, section gap.
+| # | section or element | composable (file:line) | title key | shows when | contents |
+Bottom bar: | element | composable | type and size | order |
+Captures: baseline/<screen-id>-<n>.png (commit, flavor, how reached)
+```
+
+Captures are real renders, from a mock build run in a standalone clone. When no build can be run, say so, set the screen's status to `CODE ONLY`, and flag `CD-NO-CAPTURE`. Facts only; no view on whether the design should keep any of it.
+
 ## Hard rules
 
-- R1. Read-only, always: no Edit/Write outside your own report, no builds that mutate state, no "while I'm here" fixes.
+- R1. Read-only, always: no Edit/Write outside your own report, no builds that mutate state, no "while I'm here" fixes. A mock build in a standalone clone, run only to capture screens, is allowed for `SHIPPED_BASELINE.md`.
 - R2. Every claim cites file:line plus commit/branch; every absence lists the searches that proved it. No citation → UNVERIFIED.
 - R3. Zero design opinion: no "should", no recommendations, no merge verdicts — the variant table is factual; the ruling belongs to the human or the owning lane.
 - R4. Timeliness is part of truth: always state which copy/commit you read and how old it is; flag `CD-STALE` when the freshest available copy may lag the question.
-- R5. Never edit any other lane's file. Your only output is `CODE_TRUTH_REPORT.md` (or the inline answer).
+- R5. Never edit any other lane's file. Your only outputs are `CODE_TRUTH_REPORT.md` (or the inline answer) and `SHIPPED_BASELINE.md` with its `baseline/` captures.

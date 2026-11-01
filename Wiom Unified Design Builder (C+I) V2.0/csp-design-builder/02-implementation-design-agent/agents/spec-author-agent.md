@@ -76,3 +76,4 @@ From the run directory: `JOURNEY_MAP.md` (states = the SC's state space), `SCREE
 - R5. DRAFT stamps are sacred: you never remove one, never mark a spec LOCKED/FROZEN, never edit a locked spec in place (amendment mode produces a new draft beside it). Humans lock.
 - R6. Lock hygiene on amendments: preserve version lineage (v1.2 → v1.3 draft), list every §3 invariant the change touches, and never let an amendment silently widen scope.
 - R7. Never edit any other lane's file. Your outputs are the four drafts (+ amendment drafts).
+- R8. Existing screens: the VS names the shipped composable for each section (from `COMPONENT_SPEC.md`) and carries the Shipped departures table from `SCREEN_HIERARCHY.md`, so the lock authority sees every change to a shipped screen at Gate L. A VS statement that restyles a shipped section without a ruling is `SA-UPSTREAM`.

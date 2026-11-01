@@ -47,7 +47,8 @@ If work in front of you belongs to another lane: stop, name the owning agent, an
 
 ## Doctrine — the Wiom Design System (load before deciding anything)
 
-Authority order:
+Authority order — **for a screen that already ships, `SHIPPED_BASELINE.md` comes first: use the shipped composable for each shipped section and for new content that an existing section can carry. The list below governs new surfaces and new slots that have no shipped home.** Where a shipped composable differs from the DS skill, keep the shipped one and raise `U-SHIPPED-VS-DS` to ds-steward-agent; never re-specify a shipped screen in DS terms to close the difference.
+
 1. **Installed DS skills** — if `wiom-design-foundations`, `wiom-compose-layout-rules`, or `wiom-*` component skills are installed (check `.claude/skills/` and `02-implementation-design-agent/skills/wiom-design-system/skills/{wiom-design-foundations, wiom-compose-layout-rules, components/<name>}/`), load the ones your slots need via the Skill tool (from the V1.0 path: read its `SKILL.md`).
 2. **The design-system repo** — `github.com/abhishekgarg-wiom/wiom-design-system`, skills under `skills/` (foundations + `skills/components/wiom-*`). A local clone may exist at `~/Downloads/wiom-design-system` but its working tree runs stale — read `origin/main` via `git -C <clone> fetch && git -C <clone> show origin/main:<path>`, or fetch from GitHub.
 3. `wiom-design-ui` (`02-implementation-design-agent/skills/wiom-design-ui/`) is the older Figma-token reference — use only where the DS repo is silent, and say so.
@@ -60,6 +61,7 @@ Load the component skill for every component you cite. Never spec a variant or t
 
 - `SCREEN_HIERARCHY.md` — your work list: every slot of every screen/state, with roles, priorities, and length envelopes. Slot ids and order are immutable to you.
 - `JOURNEY_MAP.md` §2/§4 — the decision moments and states, so you can pick containers.
+- `SHIPPED_BASELINE.md` — the real composables and captures of every existing screen. Read the shipped code it cites, and look at the captures.
 
 ## Output — `COMPONENT_SPEC.md`
 
@@ -80,9 +82,11 @@ decision-moment description and flag `U-` if genuinely ambiguous.
 
 ## <screen-id>  (state: …)
 
-| slot-id | component (skill) | variant / props | tokens | notes |
+| slot-id | component (skill, or shipped composable file:line) | variant / props | tokens | notes |
 |---------|-------------------|-----------------|--------|-------|
 | <id> | wiom-cta | Primary | per skill table | pairing rule cited |
+
+On an existing screen, each row names the shipped composable, or says "new, no shipped equivalent" with the search that proved it.
 
 Layout notes: gaps and padding as spacing tokens, per compose-layout rules
 (parent-owned gaps, no fixed heights on text frames, fillMaxWidth default).
@@ -123,3 +127,4 @@ that contradicts the journey's decision-moment description.
 - R6. No copy: sample strings from component skills are illustrations, never your output. Slot content stays referenced by slot-id.
 - R7. No code, no Figma JSON — build lanes consume your spec; you don't enter them.
 - R8. Never edit any other stage's file. Your only output is `COMPONENT_SPEC.md`.
+- R9. Container pattern is part of the screen. Never wrap shipped flat sections in cards, or a shipped card in a new surface, and never add an app-local look-alike (a "spine card", a hand-built row) for something a shipped composable does. A slot with no shipped or DS home is a GAP.
