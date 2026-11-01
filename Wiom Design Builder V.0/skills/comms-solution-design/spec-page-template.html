@@ -1,0 +1,202 @@
+<title>{{TITLE}}</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap">
+<!--
+  Comms Solution Spec page (comms-solution-design skill).
+  To fill: replace the three double-brace placeholders below: TITLE (a 2-4 word name),
+  MD_FILENAME (the .md file's name) and MARKDOWN (the brief, pasted verbatim). Change nothing else.
+-->
+<style>
+/* Layout: one document column; the "At a glance" block is the only card; tables scroll in place. */
+:root {
+  --bg: #f6f5f8; --surface: #ffffff; --ink: #1d1a24; --muted: #5d5768; --line: #e2dee8;
+  --accent: #6b2a7a; --accent-soft: #f1e6f4;
+  --ok: #1f7a4d; --ok-bg: #e3f3ea; --est: #8a5a00; --est-bg: #fbf0d9;
+  --unk: #5d5768; --unk-bg: #ecebef; --bad: #ffffff; --bad-bg: #a3302f;
+  --build: #ffffff; --build-bg: #6b2a7a; --launch: #6b2a7a; --launch-bg: #f1e6f4; --read: #5d5768; --read-bg: #ecebef;
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15131a; --surface: #1e1b25; --ink: #ece9f1; --muted: #a9a2b5; --line: #332e3d;
+    --accent: #d59ae4; --accent-soft: #2e2236;
+    --ok: #7fd3a5; --ok-bg: #183a29; --est: #f0c46a; --est-bg: #3a2e14;
+    --unk: #c3bccd; --unk-bg: #2a2632; --bad: #1e1b25; --bad-bg: #f09a9a;
+    --build: #1e1b25; --build-bg: #d59ae4; --launch: #d59ae4; --launch-bg: #2e2236; --read: #c3bccd; --read-bg: #2a2632;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15131a; --surface: #1e1b25; --ink: #ece9f1; --muted: #a9a2b5; --line: #332e3d;
+  --accent: #d59ae4; --accent-soft: #2e2236;
+  --ok: #7fd3a5; --ok-bg: #183a29; --est: #f0c46a; --est-bg: #3a2e14;
+  --unk: #c3bccd; --unk-bg: #2a2632; --bad: #1e1b25; --bad-bg: #f09a9a;
+  --build: #1e1b25; --build-bg: #d59ae4; --launch: #d59ae4; --launch-bg: #2e2236; --read: #c3bccd; --read-bg: #2a2632;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 1.0625rem; line-height: 1.6; }
+.wrap { max-width: 840px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 48px; }
+.top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.eyebrow { font-family: var(--f-mono); font-size: 0.76rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0; }
+.btn { font: inherit; font-size: 0.875rem; font-weight: 700; color: var(--accent); background: var(--surface); border: 1px solid var(--accent); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.brief h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(1.7rem, 4.4vw, 2.4rem); line-height: 1.12; margin: 8px 0 14px; text-wrap: balance; letter-spacing: -0.01em; }
+.brief h2 { font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; margin: 32px 0 10px; padding-top: 20px; border-top: 1px solid var(--line); text-wrap: balance; }
+.brief p { margin: 0 0 10px; max-width: 72ch; }
+.brief .meta { color: var(--muted); font-size: 0.95rem; margin-bottom: 4px; }
+.brief .meta strong { color: var(--ink); }
+.brief ul { margin: 0 0 10px; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; max-width: 74ch; }
+.brief em { color: var(--muted); }
+.brief code { font-family: var(--f-mono); font-size: 0.86em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.brief hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0 12px; }
+
+.glance { background: var(--surface); border: 1px solid var(--accent); border-radius: 12px; padding: 16px 20px 10px; margin-top: 22px; }
+.glance h2 { border-top: 0; padding-top: 0; margin: 0 0 10px; font-size: 1rem; font-family: var(--f-mono); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.glance ul { list-style: none; padding: 0; gap: 8px; }
+.glance li strong { display: inline-block; min-width: 11.5em; }
+@media (max-width: 560px) { .glance li strong { display: block; min-width: 0; } }
+
+.tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); margin: 6px 0 12px; }
+.brief table { border-collapse: collapse; width: 100%; min-width: 600px; font-size: 0.9rem; }
+.brief th, .brief td { text-align: left; vertical-align: top; padding: 9px 11px; border-bottom: 1px solid var(--line); }
+.brief th { font-family: var(--f-mono); font-weight: 500; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: var(--bg); }
+.brief tr:last-child td { border-bottom: 0; }
+.brief td { font-variant-numeric: tabular-nums; }
+
+.lbl { display: inline-block; font-family: var(--f-mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; vertical-align: 1px; white-space: nowrap; }
+.lbl.c { color: var(--ok); background: var(--ok-bg); }
+.lbl.e { color: var(--est); background: var(--est-bg); }
+.lbl.u { color: var(--unk); background: var(--unk-bg); }
+.lbl.x { color: var(--bad); background: var(--bad-bg); }
+.lbl.b { color: var(--build); background: var(--build-bg); }
+.lbl.l { color: var(--launch); background: var(--launch-bg); border: 1px solid var(--launch); }
+.lbl.r { color: var(--read); background: var(--read-bg); }
+.lbl.dq { color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent); }
+.lbl-note { color: var(--muted); font-size: 0.9em; }
+.counts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+
+.fallback { white-space: pre-wrap; font-family: var(--f-mono); font-size: 0.85rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-x: auto; }
+footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+footer code { font-family: var(--f-mono); font-size: 0.9em; overflow-wrap: anywhere; }
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <p class="eyebrow">Comms Solution Spec · for engineering</p>
+    <button type="button" class="btn" id="copy-md">Copy Markdown</button>
+  </div>
+  <article id="brief" class="brief"></article>
+  <pre id="fallback" class="fallback" hidden></pre>
+  <footer>
+    <span>Made with <b>comms-solution-design</b></span>
+    <span>Source file: <code>{{MD_FILENAME}}</code></span>
+    <span><span class="lbl c">Confirmed</span> <span class="lbl e">Estimate</span> <span class="lbl u">Unknown</span> <span class="lbl x">Blocked</span></span>
+  </footer>
+</div>
+
+<script type="text/markdown" id="brief-md">
+{{MARKDOWN}}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+<script>
+(function () {
+  var src = document.getElementById('brief-md').textContent.replace(/^\s*\n/, '');
+  var out = document.getElementById('brief');
+  var fb = document.getElementById('fallback');
+
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  if (!window.marked) { fb.textContent = src; fb.hidden = false; }
+  else {
+    var r = new marked.Renderer();
+    r.html = function (h) { return esc(typeof h === 'string' ? h : (h && h.text) || ''); };
+    out.innerHTML = marked.parse(src, { renderer: r, mangle: false, headerIds: false });
+    decorate(out);
+  }
+
+  function pill(cls, text) { var s = document.createElement('span'); s.className = 'lbl ' + cls; s.textContent = text; return s; }
+
+  function decorate(root) {
+    // Header meta: paragraphs between the title and the first section.
+    var h1 = root.querySelector('h1');
+    if (h1) { document.title = document.title || h1.textContent; var n = h1.nextElementSibling; while (n && n.tagName === 'P') { n.classList.add('meta'); n = n.nextElementSibling; } }
+
+    // "At a glance" becomes the summary card.
+    Array.prototype.forEach.call(root.querySelectorAll('h2'), function (h) {
+      if (/^at a glance$/i.test(h.textContent.trim())) {
+        var box = document.createElement('section'); box.className = 'glance';
+        h.parentNode.insertBefore(box, h);
+        var next = h.nextElementSibling; box.appendChild(h);
+        if (next && next.tagName === 'UL') box.appendChild(next);
+      }
+    });
+
+    // Tables scroll inside their own box.
+    Array.prototype.forEach.call(root.querySelectorAll('table'), function (t) {
+      var box = document.createElement('div'); box.className = 'tablebox';
+      t.parentNode.insertBefore(box, t); box.appendChild(t);
+    });
+
+    // Inline labels: (Confirmed) (Estimate) (Estimate, calculated) (Unknown, owner X) and BLOCKED.
+    var re = /\((Confirmed|Estimate, calculated|Estimate|Unknown)([,;][^)]*)?\)|\bBLOCKED\b|\bAT-(?:GAP|CONFLICT)(?:-\d+)?\b|\bDQ-\d(?:[ab])?\b/g;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      var t = node.nodeValue; if (!re.test(t)) return; re.lastIndex = 0;
+      var frag = document.createDocumentFragment(), last = 0, m;
+      while ((m = re.exec(t))) {
+        frag.appendChild(document.createTextNode(t.slice(last, m.index)));
+        if (m[0] === 'BLOCKED') frag.appendChild(pill('x', 'Blocked'));
+        else if (m[0].indexOf('AT-') === 0) frag.appendChild(pill('x', m[0]));
+        else if (m[0].indexOf('DQ-') === 0) frag.appendChild(pill('dq', m[0]));
+        else {
+          var k = m[1].indexOf('Confirmed') === 0 ? 'c' : m[1].indexOf('Estimate') === 0 ? 'e' : 'u';
+          frag.appendChild(pill(k, m[1]));
+          if (m[2]) { var note = document.createElement('span'); note.className = 'lbl-note'; note.textContent = ' ' + m[2].replace(/^[,;]\s*/, ''); frag.appendChild(note); }
+        }
+        last = re.lastIndex;
+      }
+      frag.appendChild(document.createTextNode(t.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+
+    // Table cells that are a bare label or a "blocks" value.
+    var counts = { build: 0, launch: 0, 'read-out': 0 };
+    Array.prototype.forEach.call(root.querySelectorAll('td'), function (td) {
+      var v = td.textContent.trim(), lv = v.toLowerCase();
+      if (lv === 'build' || lv === 'launch' || lv === 'read-out') {
+        counts[lv]++; td.textContent = ''; td.appendChild(pill(lv === 'build' ? 'b' : lv === 'launch' ? 'l' : 'r', v));
+      } else if (/^(Confirmed|Estimate|Unknown)$/.test(v)) {
+        td.textContent = ''; td.appendChild(pill(v === 'Confirmed' ? 'c' : v === 'Estimate' ? 'e' : 'u', v));
+      }
+    });
+
+    // Open-questions summary under its heading.
+    var total = counts.build + counts.launch + counts['read-out'];
+    if (total) {
+      Array.prototype.forEach.call(root.querySelectorAll('h2'), function (h) {
+        if (/open questions/i.test(h.textContent)) {
+          var c = document.createElement('div'); c.className = 'counts';
+          c.appendChild(pill('b', counts.build + ' block build'));
+          c.appendChild(pill('l', counts.launch + ' block launch'));
+          c.appendChild(pill('r', counts['read-out'] + ' read-out only'));
+          h.parentNode.insertBefore(c, h.nextSibling);
+        }
+      });
+    }
+  }
+
+  var btn = document.getElementById('copy-md');
+  btn.addEventListener('click', function () {
+    function fallback() { fb.textContent = src; fb.hidden = false; var rg = document.createRange(); rg.selectNodeContents(fb); var s = window.getSelection(); s.removeAllRanges(); s.addRange(rg); btn.textContent = 'Selected below, press copy'; }
+    try {
+      navigator.clipboard.writeText(src).then(function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy Markdown'; }, 2000); }, fallback);
+    } catch (e) { fallback(); }
+  });
+})();
+</script>
