@@ -171,6 +171,19 @@ designs nothing until the owner has confirmed both the diagnosis and the concept
 The runtime is separate from this document home — the pipeline executes from
 `~/.claude/agents/` and `~/.claude/skills/`. Edit the runtime, mirror the change here, then PR.
 
+### `Wiom Experiment Builder V.0/` — communication requests and experiments
+
+Takes "someone wants to tell users something, or test something" to a spec engineering can build, for the CSP
+partner app and the customer app. Two skills, no agents of its own:
+
+- `comms-request-brief`: anyone in the org is interviewed and gets a Communication Request Brief (`.md` plus a shareable page).
+- `comms-solution-design`: the Design team turns that brief into a Comms Solution Spec under the Unified Attention Framework,
+  checked against what each app actually supports (`.md` plus a shareable page).
+
+It reads the doctrines and `wiom-design-ux` in `Wiom Design Builder V.0/`, and hands bigger work to that folder's
+attention and comms agents. Hand Claude `RUN_PROMPT.md`: prompt A for requesters, B for designers. Same runtime rule: edit
+`~/.claude/skills/`, mirror here, then PR.
+
 ### Everything else
 
 | Path | Purpose |
