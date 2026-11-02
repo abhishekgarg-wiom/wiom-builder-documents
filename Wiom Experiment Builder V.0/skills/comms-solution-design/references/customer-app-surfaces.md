@@ -4,7 +4,7 @@
 
 **Source:** `wiom-tech/customer-app-kotlin`, `origin/main` @ `f3b07c5`, read 29 Oct 2026. Paths are relative to the repo root. Re-check against the current `origin/main` before promising a surface or route; the app changes weekly. Line numbers drift, so cite the file and symbol as well.
 
-**Doctrine for this app:** the Customer Adoption Doctrine (`customer-adoption-doctrine.md` in the sibling `wiom-design-ux` skill; its source is Ashish's "Customer App Design Philosophy" Google Doc) comes **first**. The UAF also governs this app, through the customer mapping in `uaf-rules.md` [DQ-2]: chat as owner, band mapping, push rules. Where the two disagree, the Customer Adoption Doctrine wins.
+**Doctrine for this app:** the Customer Adoption Doctrine (`customer-adoption-doctrine.md` in the `wiom-design-ux` skill: `Wiom Design Builder V.0/skills/wiom-design-ux/` in the builder repo, or the installed skill; its source is Ashish's "Customer App Design Philosophy" Google Doc) comes **first**. The UAF also governs this app, through the customer mapping in `uaf-rules.md` [DQ-2]: chat as owner, band mapping, push rules. Where the two disagree, the Customer Adoption Doctrine wins.
 
 ## Customer states the app knows
 
