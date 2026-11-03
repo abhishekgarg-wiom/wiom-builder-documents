@@ -6,9 +6,9 @@
 V.0 was one pipeline. V1.0 splits it into **two agents** that work in sequence, over **one shared layer**:
 
 1. **Conceptual Design Agent.** It decides how the solution should work, using Wiom's rules, principles, guardrails and operating doctrines. It shows the result as words, flows and diagrams (the concept board) and aligns it with the owner. It ends at `CONCEPT CONFIRMED`, then starts the next agent.
-2. **Implementation Design Agent.** It turns the confirmed concept into a design with the V.0 design lanes (journey, hierarchy, components, motion, specs, copy, values, QA). It shows the design as **visuals**, and ends when the decider accepts those visuals.
+2. **Implementation Design Agent.** It turns the confirmed concept into a design with the V.0 design lanes (journey, hierarchy, components, motion, specs, copy, values, QA). It shows the design as **visuals**. Once the decider accepts them, it has the design built as a mock-flavour APK (I11) and publishes the engineering handoff page made from that APK (I12, `apk-handoff`), so the page shows exactly what the build does.
 
-Figma files come in **V2**, once visual designs are consistently satisfactory. App code comes in **V3**, when technology teams add their build agents. Both are parked in `90-later-versions/`.
+Figma files come in **V2**, once visual designs are consistently satisfactory. Production app code comes in **V3**, when technology teams add their build agents. Figma is parked in `90-later-versions/`; the mock build moved out of it into I11 on 2026-11-03.
 
 ## The flow
 
@@ -25,11 +25,12 @@ flowchart LR
     I0[I0 Entry check] --> I1[I1 Journey] --> I2[I2 Hierarchy] --> I3[I3 UI elements] --> I4[I4 Motion] --> I5[I5 Spec drafts]
     I5 --> I6[I6 Visuals — structure] --> GL{{Gate L<br/>specs locked}}
     GL --> I7[I7 Copy] --> I8[I8 Visuals — final] --> I9[I9 Values] --> I10[I10 QA] --> GV{{Gate V<br/>visual sign-off}}
+    GV --> I11[I11 Build — mock APK] --> I12[I12 APK handoff page]
   end
   C5 --> I0
   I1 -. concept found wrong .-> C3
   GV --> V2([V2: Figma — parked])
-  V2 --> V3([V3: code — parked])
+  I12 --> V3([V3: production code — tech teams])
 ```
 
 Both agents write one **mission notebook** per run: `MISSION_NOTEBOOK.md` in `design-runs/<problem-slug>/`. Both check their work against the same **rulebook** (`00-shared/rulebook/README.md`).
@@ -42,7 +43,7 @@ The guide ("Wiom · One problem, one mission") describes a seven-step problem-so
 |---|---|
 | 1 Observe · 2 Prioritise · 3 Define the problem | **People own these in V1.** The Conceptual Design Agent's C1 is where the owner states the accepted problem and confirms it (Gate D). The agent asks, challenges and records; the answers are the owner's. Evidence lanes help: insight-agent and code-truth-agent. |
 | 4 Conceptual / system design | **Conceptual Design Agent** (C2–C5). The persona shapes the mechanism. The system-design lens adds first principles, leverage points, the objective check and the boundary check. The concept board is shown for alignment. |
-| 5 Implementation design + code | **Implementation Design Agent** (I0–I10): design only in V1. Code is V3. |
+| 5 Implementation design + code | **Implementation Design Agent** (I0–I12): the design to Gate V, then a mock-flavour APK (I11) and its handoff page made from the APK (I12). Production code is V3. |
 | 6 Release safely · 7 Measure and learn | Outside V1. measurement-agent still specs *what proves it* before ship (I-stages). |
 | "One rulebook, a guide for each step" | **Layer 1**, the shared Wiom context (belief, governing objective, hard limits, settled positions, terminology), is in `../../../context/organisation/` and `00-global-context/`. **Layer 2**, system knowledge, holds the OS rules (the Customer and CSP OS principles in `org-context/01-solution-context/`), the personas, attention, escalation and workflow context, and `00-shared/skills/wiom-design-ux/`. **Layer 3**, the stage guides, is the two agents' procedures. |
 | "One mission notebook" | `00-shared/skills/mission-notebook/`: one notebook per run, written by both agents. |
@@ -62,7 +63,7 @@ README.md · MANIFEST.md · RUN_PROMPT.md · CHANGELOG.md
 02-implementation-design-agent/
   skills/        implementation-design-agent (new — the agent) · visual-render (new) · wiom-motion · wiom-design-system (vendored) · wiom-design-ui
   agents/        journey · hierarchy · ui-elements · spec-author · copy · language · attention · comms · measurement · ds-steward · design-qa
-90-later-versions/   v2-figma (wiom-figma, figma-analyst) · v3-code (ui-builder) · on-hold (wiom-ds-design-lens)
+90-later-versions/   v2-figma (wiom-figma, figma-analyst) · on-hold (wiom-ds-design-lens)
 99-reference/        evidence/renewal-success-share · documents (briefs, insight report, the V.0 lanes page)
 ```
 
@@ -116,7 +117,7 @@ V.0 locked this architecture rule: *doctrine = skill · judgment = agent · veri
   - design-qa-agent gains **F-VR**, which checks the visuals against the specs.
 
 **Parked, deduplicated and corrected**
-- **Parked:** Figma (`wiom-figma`, `figma-analyst`) for V2; code (`ui-builder`) for V3; `wiom-ds-design-lens`, which was already on hold.
+- **Parked:** Figma (`wiom-figma`, `figma-analyst`) for V2; `wiom-ds-design-lens`, which was already on hold. Code (`ui-builder`) was parked for V3 until 2026-11-03, when it became the I11 mock build.
 - **Deduplicated:** V.0 held three byte-identical duplicates. They are the customer persona, the escalation policy spec and the S0 measurement brief. Each now has one home. The empty `wiom-terminology.md` was not carried, because `glossary.md` is the terminology home.
 - **Moved out of the active rulebook** into `99-reference/documents/superseded/`:
   - `wiom-company-context.md`: it was the customer adoption doctrine under another name, differing by one routing line. The doctrine in `wiom-design-ux` is its one home.
@@ -136,7 +137,7 @@ V.0 locked this architecture rule: *doctrine = skill · judgment = agent · veri
 | "stage ≥1" (anything after the concept) | any I-stage or implementation lane (C2 persona may run after Gate D) |
 | `DESIGN_RUN_PLAN.md`, "the run plan", "the ledger" | `MISSION_NOTEBOOK.md` (§4 plan · §5 gate log · §6 flag ledger) |
 | `~/.claude/agents/<x>.md`, `~/.claude/skills/<x>/`, `Wiom Design Builder V.0/…` | the V1.0 home in `MANIFEST.md`'s path map |
-| "V1 / V2 / V3" **in org-context and the guide** | Agentic Wiom *agency levels*: how much of the arc an agent owns. **In this builder**, V1 = visual designs, V2 = Figma, V3 = code. The builder's fences win: nothing in org-context grants this builder more authority. |
+| "V1 / V2 / V3" **in org-context and the guide** | Agentic Wiom *agency levels*: how much of the arc an agent owns. **In this builder**, V1 = visual designs plus one mock build and its handoff page (I11–I12), V2 = Figma, V3 = production code. The builder's fences win: nothing in org-context grants this builder more authority. |
 
 ## Decisions awaiting your ruling
 
@@ -147,7 +148,7 @@ V1.0 made these choices so it could be built. Each is reversible. None is locked
 3. **wioms-way checks the concept at C3.** The check is advisory: a ❌ is shown to the decider before Gate C.
 4. **insight-agent is conceptual only.** Its post-launch "is it landing?" use belongs to guide step 7, outside V1.
 5. **attention-agent, comms-agent, language-agent and measurement-agent stay implementation lanes**, as V.0 R7 barred them before the concept. The concept reads their doctrines, not the lanes.
-6. **V1's "visual" output is HTML review visuals.** They are phone frames drawn from the specs with DS tokens: not Figma and not app code. A structure pass comes before the specs lock, and a final pass with strings after.
+6. **V1's "visual" output is HTML review visuals.** They are phone frames drawn from the specs with DS tokens: not Figma and not app code. A structure pass comes before the specs lock, and a final pass with strings after. **What engineering receives is different:** the I12 handoff page, whose screens are captures of the I11 APK (added 2026-11-03).
 7. **Gate V needs QA SHIP.** Visuals from a HOLD package cannot be accepted.
 8. **The concept board and the visuals follow your V1 guide's visual language** (ink, purple and teal). The visuals themselves use the Wiom DS tokens.
 9. **Leverage points are method, not doctrine.** The lens uses Wiom's own adaptation (`org-context/01-solution-context/10-Wiom-Systems-Thinking.md`), not a generic list. A rank never decides alone (guide: "A high leverage-point rank alone is not proof").

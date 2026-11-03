@@ -2,6 +2,19 @@
 
 Every change V1.0 makes relative to `Wiom Design Builder V.0` (`~/.claude/Wiom Design Builder V.0/`, untouched). Paths are relative to this folder. File-level provenance for every file is in `MANIFEST.md`.
 
+## 2026-11-03 — I11 build and I12 APK handoff (Draft)
+
+Requested 2026-11-03 (design.3@wiom.in): every implementation run should end with the solution as an APK and an engineering handoff page made from that APK, with an interactive prototype and the build details, so the page and the build cannot disagree. Why: Vikash's Diwali ₹200 banner arrived as a spec, an HTML page and an APK that disagreed in four places (browser vs in-app WebView, the FPN banner's position, the offer URL, screenshots from another build). A page drawn from the spec would have handed engineering the wrong build.
+
+- **New skill `apk-handoff`** (`02-implementation-design-agent/skills/apk-handoff/`): `SKILL.md` (H0–H7, hard rules H-R1–H-R5); `kit/capture.py` drives the APK on a read-only emulator and records each screen's PNG, UI dump and every transition's tapped bounds; `kit/apk_truth.py` reads identity, activities, label keys, Wiom tokens, URLs and intents from the manifest and a jadx decompile; `kit/build_handoff.py` + `kit/template.html` build one self-contained page and a parity report; `reference/handoff-format.md`; `examples/diwali-2026/`. The prototype is made only of captures; a screen the capture cannot reach is listed as blocked, never drawn. Runs as I12, and on its own on any handed-over APK.
+- **ui-builder activated** from `90-later-versions/v3-code/` to `02-implementation-design-agent/agents/ui-builder.md` (git mv) as the I11 lane, per `90-later-versions/README.md` "How to activate". Its body gains a V1.0 call-point note; the rest is unchanged. `v3-code/` is gone; production build lanes stay V3.
+- **implementation-design-agent**: description, mission and scope fence (app code only at I11, in a standalone clone, mock flavour); stages table rows I11 and I12; new "I11 / I12" rules (baseline row-by-row check moved here from the old "if the owner asks for a build" bullet, COPY PENDING builds show keys, no build environment → `PAUSED AT I11`, findings go back to I11 or the owning lane); final assembly and hand-off include the APK and the page; new hard rule R8 (the handoff is made from the build).
+- **mission-notebook §4**: line formats `BUILT APK …`, `PAUSED AT I11 …`, `HANDOFF PUBLISHED …`.
+- **Lane Map**: the ui-builder row (now `02 · I11`) and a new apk-handoff row, and the implementation-design-agent row (I0–I12), in all 15 carriers.
+- **READMEs and run prompt**: builder `README.md` (flow, guide stage 5, parked list, V1/V2/V3 terms, ruling 6), `02-implementation-design-agent/README.md`, `90-later-versions/README.md`, `RUN_PROMPT.md` step 7; `MANIFEST.md` rows.
+- **Tested** on Vikash's `wiom-csp-mock-diwali.apk` (com.wiom.csp.mock 1.1.69-mock) against Mukul Yadav's PRD v0.7.1: 3 screens captured (FPN overlay, offer page in Chrome, the page after “समझ गया”), 3 blocked with logged reasons (the mock build's live IVR call returns 401 and logs out), parity PASS. Published: https://claude.ai/artifact/L62ATCKPFtB7G6fnZnxjNi
+- **Not changed:** `customer-design-builder/`, a synced copy of Rukmum's repo; the customer side needs the same change there.
+
 ## 2026-10-26 (later) — leading-metric proof (Draft)
 
 Requested and confirmed by Ashish Agrawal (2026-10-26): a skill that derives leading metrics from the problem statement and the proposed concept and proves they will be impacted and improve, for both builders; shown on the walkthrough page and confirmed before wiring.

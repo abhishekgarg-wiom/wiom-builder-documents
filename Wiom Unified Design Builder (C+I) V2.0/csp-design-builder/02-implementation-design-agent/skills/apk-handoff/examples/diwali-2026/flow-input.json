@@ -1,0 +1,86 @@
+{
+ "package": "com.wiom.csp.mock",
+ "_note": "Setup that gets this mock build past login on a fresh AVD (found by trial; see README), then the captured steps. Capture web pages before turning the network off.",
+ "steps": [
+  {
+   "id": "reset",
+   "capture": false,
+   "after_wait": 0,
+   "before": [
+    {
+     "shell": "dumpsys deviceidle whitelist -com.wiom.csp.mock"
+    },
+    {
+     "shell": "pm clear com.wiom.csp.mock"
+    },
+    {
+     "shell": "monkey -p com.wiom.csp.mock -c android.intent.category.LAUNCHER 1"
+    },
+    {
+     "wait": 7
+    },
+    {
+     "permissions": {
+      "notifications": "Allow",
+      "location": "While using the app"
+     }
+    },
+    {
+     "wait": 3
+    },
+    {
+     "shell": "dumpsys deviceidle whitelist +com.wiom.csp.mock"
+    },
+    {
+     "shell": "am force-stop com.wiom.csp.mock"
+    },
+    {
+     "shell": "monkey -p com.wiom.csp.mock -c android.intent.category.LAUNCHER 1"
+    },
+    {
+     "wait": 9
+    },
+    {
+     "tap": {
+      "text": "🐛"
+     },
+     "then_wait": 10
+    },
+    {
+     "permissions": {
+      "phone calls": "Don’t allow"
+     }
+    },
+    {
+     "wait": 3
+    }
+   ]
+  },
+  {
+   "id": "fpn",
+   "title": "FPN overlay",
+   "file": "FpnOverlay.kt",
+   "after_wait": 1,
+   "note": "New install task INS-1100 arrives (state AWAITING_SLOT_PROPOSAL)."
+  },
+  {
+   "id": "browser",
+   "title": "Offer page, in Chrome",
+   "file": "DiwaliSupplementBanner.kt → ACTION_VIEW",
+   "from": "fpn",
+   "tap": {
+    "text": "₹200 एक्स्ट्रा कमाई हर इंस्टालेशन पर"
+   },
+   "after_wait": 9,
+   "code": "DiwaliSupplementBanner.clickable → startActivity(Intent(ACTION_VIEW, \"https://vikashpd.github.io/diwali-offer.html\")). The default browser opens."
+  },
+  {
+   "id": "fpn_back",
+   "from": "browser",
+   "key": "BACK",
+   "same_as": "fpn",
+   "after_wait": 3,
+   "code": "Android back leaves Chrome and returns to the CSP app."
+  }
+ ]
+}
