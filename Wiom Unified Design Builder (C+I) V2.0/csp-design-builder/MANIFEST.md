@@ -110,9 +110,14 @@ Every file in this folder, where it came from, and why it sits in its section. *
 | `02-implementation-design-agent/agents/measurement-agent.md` | adapted | `agents/measurement-agent.md` | Implementation only: design lanes barred before CONCEPT CONFIRMED. |
 | `02-implementation-design-agent/agents/spec-author-agent.md` | adapted | `agents/spec-author-agent.md` | Implementation only: design lanes barred before CONCEPT CONFIRMED. |
 | `02-implementation-design-agent/agents/ui-elements-agent.md` | adapted | `agents/ui-elements-agent.md` | Implementation only: design lanes barred before CONCEPT CONFIRMED. |
-| `02-implementation-design-agent/skills/implementation-design-agent/SKILL.md` | new | — | The Implementation Design Agent's procedure (I0–I10), successor of design-run stages 1–9. |
+| `02-implementation-design-agent/agents/ui-builder.md` | adapted | `agents/ui-builder.md` | I11: builds the accepted package as a mock-flavour APK. Activated from `90-later-versions/v3-code/` on 2026-11-03; body adds a V1.0 call-point note. |
+| `02-implementation-design-agent/skills/implementation-design-agent/SKILL.md` | new | — | The Implementation Design Agent's procedure (I0–I12), successor of design-run stages 1–9. |
 | `02-implementation-design-agent/skills/visual-render/SKILL.md` | new | — | I6/I8: renders the specified screens and states as review visuals (V1's visual output). |
 | `02-implementation-design-agent/skills/visual-render/frame-template.html` | new | — | I6/I8: renders the specified screens and states as review visuals (V1's visual output). |
+| `02-implementation-design-agent/skills/apk-handoff/SKILL.md` | new | — | I12: the engineering handoff page made from the APK (2026-11-03). Also standalone on any handed-over APK. |
+| `02-implementation-design-agent/skills/apk-handoff/kit/**` (4 files) | new | — | I12 kit: `capture.py` (emulator capture), `apk_truth.py` (manifest + decompile facts), `build_handoff.py` + `template.html` (the page). |
+| `02-implementation-design-agent/skills/apk-handoff/reference/handoff-format.md` | new | — | I12: the flow file and `handoff.json` formats. |
+| `02-implementation-design-agent/skills/apk-handoff/examples/diwali-2026/**` (4 files) | new | — | I12 worked example: the Diwali ₹200 banner build (3 Nov 2026). |
 | `02-implementation-design-agent/skills/wiom-design-system/NOTICE.md` | identical | `skills/wiom-design-system/NOTICE.md` | Vendored DS canon (owner Abhishek Garg) — ui-elements-agent and visual-render. |
 | `02-implementation-design-agent/skills/wiom-design-system/README.md` | identical | `skills/wiom-design-system/README.md` | Vendored DS canon (owner Abhishek Garg) — ui-elements-agent and visual-render. |
 | `02-implementation-design-agent/skills/wiom-design-system/assets/**` (4 files) | identical | `skills/wiom-design-system/assets/fonts/**` | Vendored DS canon (owner Abhishek Garg) — ui-elements-agent and visual-render. |
@@ -137,7 +142,6 @@ Every file in this folder, where it came from, and why it sits in its section. *
 | `90-later-versions/v2-figma/skills/wiom-figma/references/color-variables.md` | identical | `skills/wiom-figma/references/color-variables.md` | Parked for V2 (Figma). |
 | `90-later-versions/v2-figma/skills/wiom-figma/references/json-spec-format.md` | identical | `skills/wiom-figma/references/json-spec-format.md` | Parked for V2 (Figma). |
 | `90-later-versions/v2-figma/skills/wiom-figma/references/text-styles.md` | identical | `skills/wiom-figma/references/text-styles.md` | Parked for V2 (Figma). |
-| `90-later-versions/v3-code/agents/ui-builder.md` | identical | `agents/ui-builder.md` | Parked for V3 (code, tech teams). |
 
 ## 99 · Reference (records, not procedure)
 
@@ -192,7 +196,7 @@ Governed files keep their V.0 wording, so they may cite V.0 paths. Resolve any s
 | `agents/language-agent.md` | `02-implementation-design-agent/agents/language-agent.md` |
 | `agents/measurement-agent.md` | `02-implementation-design-agent/agents/measurement-agent.md` |
 | `agents/spec-author-agent.md` | `02-implementation-design-agent/agents/spec-author-agent.md` |
-| `agents/ui-builder.md` | `90-later-versions/v3-code/agents/ui-builder.md` |
+| `agents/ui-builder.md` | `02-implementation-design-agent/agents/ui-builder.md` |
 | `agents/ui-elements-agent.md` | `02-implementation-design-agent/agents/ui-elements-agent.md` |
 | `agents/wioms-way.md` | `00-shared/agents/wioms-way.md` |
 | `doctrines/DESIGN-STRATEGY.md` | `00-shared/rulebook/wiom-context/personas/DESIGN-STRATEGY.md` |

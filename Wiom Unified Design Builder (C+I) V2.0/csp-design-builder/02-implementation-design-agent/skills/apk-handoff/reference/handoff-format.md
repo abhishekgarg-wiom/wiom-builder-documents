@@ -1,0 +1,96 @@
+# handoff.json and the flow file
+
+Two files drive a handoff. The **flow file** tells `capture.py` how to walk the APK. **`handoff.json`** holds what a person has to write: sources, differences, gaps, checklist, questions. Everything the prototype shows comes from the capture folder that the flow file produces.
+
+`examples/diwali-2026/` holds a complete pair.
+
+## Flow file (input to `capture.py run`)
+
+```json
+{
+  "package": "com.wiom.csp.mock",
+  "steps": [
+    {"id": "reset", "capture": false, "before": [
+      {"shell": "pm clear com.wiom.csp.mock"},
+      {"shell": "monkey -p com.wiom.csp.mock -c android.intent.category.LAUNCHER 1"}, {"wait": 7},
+      {"permissions": {"notifications": "Allow", "location": "While using the app"}},
+      {"tap": {"text": "🐛"}, "then_wait": 10}
+    ]},
+    {"id": "fpn", "title": "FPN overlay", "file": "FpnOverlay.kt", "after_wait": 1},
+    {"id": "browser", "title": "Offer page, in Chrome", "from": "fpn",
+     "tap": {"text": "₹200 एक्स्ट्रा कमाई हर इंस्टालेशन पर"}, "after_wait": 9,
+     "code": "DiwaliSupplementBanner.clickable → startActivity(Intent(ACTION_VIEW, …))"},
+    {"id": "fpn_back", "from": "browser", "key": "BACK", "same_as": "fpn", "code": "Back leaves Chrome."}
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | Screen id. It becomes `<id>.png` and `<id>.xml` |
+| `title`, `file`, `note` | Shown in the prototype's screen list and the capture record |
+| `from` | The screen this step starts on. It makes a link `from → id` |
+| `tap` | Selector of the element tapped on `from`: `text`, `text_contains`, `desc`, `desc_contains`, `resource_id`, `bounds` ([x1,y1,x2,y2] px, for screens that cannot be dumped), `xy`, `index` |
+| `key` | `BACK`, `HOME`, `ENTER` or a keycode, in place of a tap |
+| `same_as` | The step lands on a screen already captured. The link is recorded, no new capture is taken |
+| `before`, `after` | Actions: `wait`, `tap`, `key`, `swipe`, `shell` (adb shell command), `permissions` (phrase → button) |
+| `capture: false` | A setup step: run its actions, record nothing |
+| `code`, `prd` | What the code does on this transition, and any PRD conflict. Shown in the prototype's log |
+
+`capture.py run FLOW OUT --from <id>` resumes at a step and keeps what is already in `OUT/flow.json`.
+
+**Blocked screens** are added to `OUT/flow.json` by hand, after the run, under `"blocked"`: `{"id", "title", "file", "reason"}`. The reason names what stopped the capture and quotes the log line that shows it.
+
+## handoff.json (input to `build_handoff.py`)
+
+Paths are relative to `handoff.json`.
+
+```json
+{
+  "capture": "apk-capture",
+  "truth": "apk-truth/APK_TRUTH.json",
+  "page": {
+    "title": "…", "brand": "…", "eyebrow": "…", "headline": "HTML, <em>accent</em> allowed", "lede": "…",
+    "meta": [["Prepared", "3 Nov 2026"]],
+    "sources": [{"k": "PRD · owner", "t": "Title", "d": "version, date"}],
+    "facts": [{"html": "<b>₹200</b> per support", "ref": "C-27"}],
+    "status": [{"tone": "ok|warn|bad", "title": "…", "items": ["…"]}],
+    "proto_intro": "…", "footer": ["…"]
+  },
+  "prototype": {
+    "start": "fpn",
+    "order": ["fpn", "browser"],
+    "measure": {"fpn": {"text_contains": "₹200 एक्स्ट्रा", "label": "DiwaliSupplementBanner"}},
+    "compare": {"fpn": {"img": "src/spec_fpn.png", "label": "the spec screenshot"}},
+    "live": {"browser": {"page": "offer", "top_dp": 106}},
+    "pages": {"offer": {"file": "src/offer.html", "hooks": [
+      {"selector": ".close-btn", "log": "what the code does", "prd": "", "toast": "what the user sees"},
+      {"selector": ".cta-btn", "go": "browser_cta", "log": "…"}
+    ]}}
+  },
+  "sections": [ … ]
+}
+```
+
+- **measure** finds the UI-dump node whose text contains `text_contains`, takes its smallest clickable container as the component, and measures in dp: its size, its sides, and the gap to the nearest dumped element above and below. Compose merges plain containers out of the UI tree, so a gap is to the nearest *dumped* element. Say so when you quote it, and give the spacer from the code beside it.
+- **compare** lays another image over a capture, with an opacity slider. Use it for the spec's or builder's screenshot of the same screen.
+- **live** runs a web page (the same file the APK opens) on top of its capture, from `top_dp` down, so its own controls work. **hooks** intercept clicks on a selector: log what the APK's code does, show a toast, or `go` to a captured screen. Tap targets inside a live area are hidden while the live page runs.
+
+### Sections
+
+Each section has `id`, `kind`, `eyebrow`, `title`, optional `nav` (short name for the top bar), `intro` and `note` (HTML).
+
+| kind | Fields | Renders |
+|---|---|---|
+| `screens` | none | Gallery of every capture, and the capture record with measurements and blocked screens |
+| `table` | `columns`, `rows` (HTML cells) | A table: APK vs spec, copy checks, any list |
+| `kv` | `cards: [{title, items: [[key, html]]}]` | Definition cards: component anatomy, behaviour |
+| `tokens` | `colors`, `type`, `spacing`: `[[token, used for]]`, optional `extra` | Values looked up in `APK_TRUTH.json`. A token the APK lacks shows "Not in APK" |
+| `code` | `tabs: [{t, src, meta, code}]` | Tabbed code with copy. Mark each tab's source: APK (from the decompile), spec, PRD |
+| `mermaid` | `code`, optional `table` | A diagram (rendered by the Artifact viewer) and an optional table |
+| `gaps` | `columns` (after #, severity), `rows: [[sev, …cells]]`, `prefix` | Severity-filtered gap register. `sev`: `b` blocker, `h` high, `m` medium, `l` low, `q` question |
+| `checklist` | `groups: [[title, [[text, status]]]]` | Tickable list; `status` is `ok`, `fail`, `blocked` or `open` in the APK |
+| `questions` | `items: [[question, who]]` | Numbered open questions with their owner |
+| `html` | `html` | Anything else, as written |
+
+The standard order is: screens, APK vs spec, component, web page and copy, tokens, code, lifecycle, gaps, checklist, questions.

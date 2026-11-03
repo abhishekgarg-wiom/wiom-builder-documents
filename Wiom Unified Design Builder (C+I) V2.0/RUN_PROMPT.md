@@ -30,7 +30,7 @@ Follow these instructions in order:
 
 6. **Never guess — flag.** Routing flags (`RT-`) live in `ROUTING.md` §5 and travel into the builder's notebook as `O-ROUTING`. Builder flags follow the builder's registry.
 
-7. **Output.** Everything goes to `design-runs/<problem-slug>/` in the working repo, **never inside this folder**: `ROUTING.md`, `ROUTING_CRITIQUE.md`, the diagnosis, then the builder's full run (mission notebook, concept, board, stage files, visuals, Design Package). Finish with the builder's QA verdict and, on SHIP, the decider's visual sign-off. V1 stops there: Figma is V2, code is V3.
+7. **Output.** Everything goes to `design-runs/<problem-slug>/` in the working repo, **never inside this folder**: `ROUTING.md`, `ROUTING_CRITIQUE.md`, the diagnosis, then the builder's full run (mission notebook, concept, board, stage files, visuals, Design Package). Finish with the builder's QA verdict and, on SHIP, the decider's visual sign-off. On the CSP side, the run then builds the accepted design as a mock-flavour APK (I11) and publishes the handoff page made from that APK (I12); finish with that page's link. Figma is V2; production code is V3.
 
 **Single-question shortcut.** A term ruling, an "Is this Wiom?" verdict, a lookup about an existing flow, or (customer) "what does the app say today?" skips the diagnosis. If the side is plain, use that builder's own shortcut (§5 of its conceptual-design-agent skill). If not, ask once: "the CSP or Technician app, or the customer app?"
 

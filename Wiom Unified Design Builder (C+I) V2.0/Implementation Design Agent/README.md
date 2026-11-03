@@ -7,7 +7,7 @@ This is the **implementation half** of the Wiom Unified Design Builder, packaged
 - the CSP side (CSP, Admin, Technician; the CSP app and the Technician App);
 - the Customer side (the customer app).
 
-It starts from a concept the decider has already confirmed in the **Conceptual Design Agent** package. It ends with a QA-checked Design Package and the decider's visual sign-off.
+It starts from a concept the decider has already confirmed in the **Conceptual Design Agent** package. It ends with a QA-checked Design Package, the decider's visual sign-off, and then, on the CSP side, the accepted design built as a mock-flavour APK (I11) and the engineering handoff page made from that APK (I12).
 
 ## The flow
 
@@ -19,6 +19,7 @@ flowchart LR
   I6 --> GL{{Gate L<br/>specs lock}}
   GL --> I7[I7 Copy] --> I8[I8 Visuals, final] --> I9[I9 Values] --> I10[I10 QA<br/>SHIP or HOLD]
   I10 --> GV{{Gate V<br/>visual sign-off}}
+  GV --> I11[I11 Build<br/>mock APK] --> I12[I12 APK handoff<br/>page from the APK]
   I1 -. "concept found wrong" .-> RET([Back to the<br/>Conceptual package])
 ```
 

@@ -43,9 +43,10 @@ Follow these instructions in order:
    - the stage files;
    - `visuals/`;
    - the spec drafts, the copy and the values scorecard;
-   - the QA report and the Design Package.
+   - the QA report and the Design Package;
+   - on the CSP side, after Gate V: the APK in `build/` with `BUILD_REPORT.md` (I11), and `handoff/` with the published handoff page (I12).
 
-   Finish with the QA verdict (SHIP, or HOLD with the open flags listed). On SHIP, finish with the decider's visual sign-off. V1 stops there: Figma is V2, code is V3.
+   Finish with the QA verdict (SHIP, or HOLD with the open flags listed). On SHIP, get the decider's visual sign-off. On the CSP side, then run I11 (the mock-flavour APK, built in a standalone clone of the app repo) and I12 (`csp-design-builder/02-implementation-design-agent/skills/apk-handoff/`: the handoff page made from that APK), and finish with the page's link. If this machine has no Android build environment, stop at I11 and say what is missing. Figma is V2; production code is V3.
 
 ---
 

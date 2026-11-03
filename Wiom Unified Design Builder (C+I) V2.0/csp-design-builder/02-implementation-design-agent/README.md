@@ -1,10 +1,10 @@
 # 02 · Implementation Design Agent — agent card
 
-Status: **v1.0 DRAFT — awaiting Ashish Agrawal's lock** (written 2026-09-28). Paths are relative to the V1.0 folder root.
+Status: **v1.0 DRAFT — awaiting Ashish Agrawal's lock** (written 2026-09-28; I11 and I12 added 2026-11-03). Paths are relative to the V1.0 folder root.
 
 ## What it is
 
-The guide's stage 5, "Implementation design + code" — in V1, **design only**; code comes in V3, when technology teams add their build lanes. It is a procedure skill, `02-implementation-design-agent/skills/implementation-design-agent/SKILL.md`: the session that loads it **is** the agent. It sequences the design lanes, keeps the mission notebook, holds Gates L and V, and assembles the Design Package with its review visuals. It makes no design decisions of its own. Successor of V.0 `design-run` stages 1–9.
+The guide's stage 5, "Implementation design + code" — in V1, the design through Gate V, then **one mock-flavour APK of the accepted design (I11) and the engineering handoff page made from that APK (I12)**. Production build lanes stay with the technology teams (V3). It is a procedure skill, `02-implementation-design-agent/skills/implementation-design-agent/SKILL.md`: the session that loads it **is** the agent. It sequences the design lanes, keeps the mission notebook, holds Gates L and V, and assembles the Design Package with its review visuals. It makes no design decisions of its own. Successor of V.0 `design-run` stages 1–9.
 
 ## When it starts
 
@@ -21,7 +21,7 @@ Only from a **CONCEPT CONFIRMED** hand-off: the notebook's gate log holds `CONCE
 
 ## Stages and gates at a glance
 
-I0 entry check · I1 journey · I2 hierarchy · I3 UI elements · I4 motion · I5 spec drafts · I6 structure visuals · **Gate L** SoT lock · I7 copy · I8 final visuals · I9 values · I10 QA · **Gate V** visual sign-off. On demand: attention (before I2), comms (before I5), language (before I7; before I5 when `O-EARLY-WORDING` is carried), measurement (before I10), code-truth (any stage).
+I0 entry check · I1 journey · I2 hierarchy · I3 UI elements · I4 motion · I5 spec drafts · I6 structure visuals · **Gate L** SoT lock · I7 copy · I8 final visuals · I9 values · I10 QA · **Gate V** visual sign-off · I11 build (mock-flavour APK) · I12 APK handoff page. On demand: attention (before I2), comms (before I5), language (before I7; before I5 when `O-EARLY-WORDING` is carried), measurement (before I10), code-truth (any stage).
 
 ```mermaid
 flowchart TD
@@ -34,6 +34,8 @@ flowchart TD
   I10 -->|SHIP| GV{{"Gate V: visual sign-off"}}
   I10 -.->|HOLD| R["Owning lanes re-run"]
   GV -->|DESIGN ACCEPTED V1| P(["DESIGN_PACKAGE.md + visuals"])
+  P --> I11["I11 Build: mock-flavour APK"] --> I12["I12 APK handoff page, made from the APK"]
+  I12 -.->|build differs from the package| I11
   I1 -.->|J-CONCEPT-CONFLICT| C(["Return to Conceptual Design Agent"])
 ```
 
@@ -41,8 +43,10 @@ flowchart TD
 
 | Path | Role |
 |---|---|
-| `02-implementation-design-agent/skills/implementation-design-agent/SKILL.md` | The procedure — the agent itself (I0–I10, Gates L and V) |
+| `02-implementation-design-agent/skills/implementation-design-agent/SKILL.md` | The procedure — the agent itself (I0–I12, Gates L and V) |
 | `02-implementation-design-agent/skills/visual-render/` | I6 and I8 — renders screens and states as review visuals |
+| `02-implementation-design-agent/skills/apk-handoff/` | I12 — the handoff page made from the APK: kit (`capture.py`, `apk_truth.py`, `build_handoff.py`, `template.html`), format reference, worked example. Also runs on its own on any handed-over APK |
+| `02-implementation-design-agent/agents/ui-builder.md` | I11 — builds the accepted package as a mock-flavour APK in a standalone clone (activated from `90-later-versions/v3-code/`, 2026-11-03) |
 | `02-implementation-design-agent/skills/wiom-motion/SKILL.md` | I4 — LOCKED motion doctrine plus its §9 procedure (unchanged from V.0) |
 | `02-implementation-design-agent/skills/wiom-design-system/` | Vendored DS canon, owner Abhishek Garg (unchanged) |
 | `02-implementation-design-agent/skills/wiom-design-ui/` | DS reference: tokens and components (unchanged) |
@@ -63,5 +67,5 @@ It returns the **run**, not a file. When a lane raises `J-CONCEPT-CONFLICT`, or 
 ## Parked for later versions
 
 - **V2 — Figma:** `90-later-versions/v2-figma/` (figma-analyst, wiom-figma). Starts only from a `DESIGN ACCEPTED (V1)` package, never a COPY PENDING one.
-- **V3 — code:** `90-later-versions/v3-code/` (ui-builder), plus the technology teams' own build lanes.
+- **V3 — production code:** the technology teams' own build lanes. ui-builder left this list on 2026-11-03 to become I11.
 - **On hold:** `90-later-versions/on-hold/skills/wiom-ds-design-lens/`.

@@ -1,5 +1,14 @@
 # CHANGELOG — Wiom Unified Design Builder (C+I) V2.0
 
+## 2026-11-03 — CSP builder: the build and its handoff page (Draft)
+
+- Why: a solution's spec, HTML and APK can disagree (the Diwali ₹200 banner did, in four places), and a handoff page drawn from the spec hands engineering the wrong build.
+- New stages after Gate V: **I11** builds the accepted design as a mock-flavour APK (ui-builder, activated from `90-later-versions/`), **I12** publishes the handoff page made from that APK (new skill `apk-handoff`: emulator captures as the prototype, values from the decompile, spec-vs-APK differences, PRD gaps, checklist, parity report).
+- `apk-handoff` also runs on its own on any handed-over APK.
+- Details: `csp-design-builder/CHANGELOG.md`, 2026-11-03.
+- `Implementation Design Agent/` regenerated with `00-router/split-packages.py --build`; its `README.md` and `RUN_PROMPT.md` describe I11 and I12.
+- Not changed: `customer-design-builder/` (synced from Rukmum's repo).
+
 ## 2026-10-30 — CSP builder: designs start from the shipped screen (Draft)
 
 - Why: on run `csp-commitment-signal-cd8ccd` a drilldown was specified as bordered design-system cards while the shipped screen is flat sections with a status banner. It passed every stage, QA and Gate V, and was built, because no stage compared it with the app. Stage files agreed with each other, and that was taken as correctness.
