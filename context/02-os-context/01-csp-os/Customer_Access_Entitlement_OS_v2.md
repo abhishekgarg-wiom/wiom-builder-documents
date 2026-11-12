@@ -26,6 +26,11 @@ obligation-emission responsibility moves out of CAEO entirely and CAEO reverts t
 access authority — the doc is explicit this is a temporary extension, not permanent
 design.
 
+**STA-82 (ISP Renewal Task PRD v2.1):** the ISP renewal cycles, the cycles waiting while
+the serving CSP holds C-01 open obligations, and the C-01 count (Section 8) are held by a
+system that engineering names. Dhruv Mathur's preference (2026-11-04) is that it is not
+CAEO. CAEO supplies the customer-paid test (INV-CAEO-OB-02). **[FOR HUMAN REVIEW — see #8]**
+
 **Merged (historical, already in the locked text):** the v1.2 → v1.3 amendment
 (`RT_2_CAEO_v1_3_Amendment.md`, 2026-04-11, "v1.3 SCOPE EXTENSION") is the amendment that
 produced the temporary-scope-extension paragraph above — it is already fully present in
@@ -800,3 +805,5 @@ actually in force. See review item #1.
 7. **STA-82 conflicts with the pending CL-State-Guard draft.** STA-82 keeps obligations
    opening on PENDING_DEACTIVATION and DEACTIVATED connections (Section 6, T8). The draft
    would suppress them. Withdraw or revise the draft. — *Sections 6, 8*
+8. **Name the system that tracks ISP renewal cycles (STA-82).** If it is CAEO, widen the
+   v1.3 temporary scope extension in §0 to cover it. — *§0, Section 8*

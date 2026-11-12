@@ -58,7 +58,7 @@ reflected in P10's own wording once v1.8 merges.*
 | PENDING_INSTALL | CSP assigned and accepted. Awaiting physical installation. |
 | ACTIVE | Live service. Connection is operational. Active stock, quality-measured, compensation-eligible. |
 | PAUSED | Service temporarily unavailable. Locked v1.2 trigger: `RECHARGE_EXPIRED`. |
-| PENDING_DEACTIVATION | Deactivation initiated. Settlement and asset recovery in progress. Not compensation-eligible (settlement via Compensation OS). |
+| PENDING_DEACTIVATION | Deactivation initiated. Settlement and asset recovery in progress. Not compensation-eligible (settlement via Compensation OS), except the ISP renewal payout on a CSP's claim that closes an ISP renewal task, which is due in every state (STA-82). |
 | DEACTIVATED | Terminal state. Connection permanently ended. No transition out (INV-CLO-05). |
 
 **[FOR HUMAN REVIEW — see #2]** PENDING_DEACTIVATION's meaning shifts from "terminal-bound"
@@ -104,7 +104,12 @@ PENDING_DEACTIVATION, or DEACTIVATED. RECHARGE_VALIDATOR validates the claim in 
 these states and while a window is running; it refuses only a cycle the same CSP already
 renewed (INV-CLO-15). On a DEACTIVATED connection it is logged with no state change: the
 connection stays DEACTIVATED and its Netbox state does not change (INV-CLO-05 holds).
-While ACTIVE it is handled as in Patch_5 (**PENDING**, S4.2).
+While ACTIVE it is handled as in Patch_5 (**PENDING**, S4.2). In PENDING_DEACTIVATION it is
+logged with no state change: a claim never moves a connection out of PENDING_DEACTIVATION,
+and the deactivation goes on. Only the customer's payment brings the connection back,
+through the rescue (T14 and T_RESCUE_ACTIVE above). A claim by a CSP that no longer serves
+the connection is paid, but records no ISP renewal window, sends CL OS no
+`RECHARGE_CONFIRMED` and never changes the connection's state.
 
 **[FOR HUMAN REVIEW — see #5]** T13 cites "per INV-CLO-BIND-02" as its authority for
 clearing device binding — no invariant by that ID is defined anywhere in this document
