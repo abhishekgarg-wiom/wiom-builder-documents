@@ -173,6 +173,8 @@ DECISION — carried from the locked text itself, not introduced by this merge.]
   order:** (1) extension check first — if cumulative_supply_disruption >= threshold, T7
   fires and expiry is deferred, stop; (2) grace window second — if grace > 0 and unelapsed,
   defer, and a recharge during grace fires T3 instead; (3) access block last.
+  **STA-82 (ISP Renewal Task PRD v2.1):** T2 does not close or dissolve an open supply
+  recharge obligation.
 - **T3 (Customer Recharge Confirmation):** BLOCKED -> ENABLED on
   CUSTOMER_RECHARGE_CONFIRMED, gated by CL OS = ACTIVE AND new entitlement end > now. Resets
   cumulative_supply_disruption to 0 (INV-CAEO-09); prior entitlement archived. If
@@ -184,8 +186,8 @@ DECISION — carried from the locked text itself, not introduced by this merge.]
   and supply_disruption_start; entitlement end_timestamp is not modified.
 - **T5a (Supply Restoration -> Enabled):** BLOCKED_BY_SUPPLY -> ENABLED on CL OS -> ACTIVE
   (activation_source = RESUME), gated by entitlement re-verified from payment truth as
-  valid. cumulative_supply_disruption += elapsed disruption time. If an open obligation
-  exists, emits SUPPLY_RECHARGE_RESOLVED (SUPPLY_RESTORED) and closes it.
+  valid. cumulative_supply_disruption += elapsed disruption time. **STA-82:** no obligation
+  closes here; an open obligation closes only when the CSP's claim closes its task.
 - **T5b (Supply Restoration -> Blocked):** BLOCKED_BY_SUPPLY -> BLOCKED when re-verified
   entitlement is invalid/expired. Extension check runs first (disruption time added, then
   threshold check) — if now-sufficient, T7 fires and may resolve to ENABLED instead.
@@ -193,7 +195,8 @@ DECISION — carried from the locked text itself, not introduced by this merge.]
   payment truth rather than trusting the prior_access_state recorded at T4 entry — fixes
   the v1.0 gap where a payment reversal during BLOCKED_BY_SUPPLY had no transition path.
 - **T6 (Payment Reversal):** ENABLED -> BLOCKED on CUSTOMER_PAYMENT_REVERSED, gated by the
-  reversal invalidating the active entitlement AND CL OS = ACTIVE.
+  reversal invalidating the active entitlement AND CL OS = ACTIVE. **STA-82:** T6 does
+  not close or dissolve an open supply recharge obligation.
 - **T7 (Entitlement Extension):** not a state change itself — modifies entitlement
   end_timestamp within the current state, deferring T2/resolving T5b. new_entitlement_end =
   current_entitlement_end + cumulative_supply_disruption; emits
@@ -203,7 +206,11 @@ DECISION — carried from the locked text itself, not introduced by this merge.]
 - **T8 (Connection Deactivation / CAEO record closure):** any state -> terminal/closed on
   **`CL_DEACTIVATION_INITIATED`**. Irreversible; record archived with final state,
   timestamps, and disruption data. Does not touch payment truth — any remaining entitlement
-  stays in the payment domain for a future connection activation.
+  stays in the payment domain for a future connection activation. **STA-82:** closing the
+  record does not close an open supply recharge obligation. ISP renewal cycles keep
+  opening obligations on a connection in PENDING_DEACTIVATION or DEACTIVATED, the same as
+  on a PAUSED connection. The system that tracks ISP renewal cycles (named by engineering)
+  keeps them after the record closes.
 
 **Pending amendment content affecting this section:**
 
@@ -282,7 +289,8 @@ new-event rows are a drafting gap, not a conflict, and are not separately number
   (PROACTIVE). Consumption logic (this is "Flow 8," referenced by the pending CL-State-Guard
   amendment below): look up entitlement for the connection; no record -> log + no emission
   (conservative, FM-CAEO-RN-01); entitlement beyond window_end -> create/no-op obligation +
-  emit if none open; entitlement not beyond window_end -> no emission (no paying customer
+  emit if none is open for that ISP renewal cycle (STA-82); entitlement not beyond
+  window_end -> no emission (no paying customer
   beyond that date).
 
 **Writes-to:**
@@ -293,8 +301,11 @@ new-event rows are a drafting gap, not a conflict, and are not separately number
   `CUSTOMER_ENTITLEMENT_EXTENDED` (updated plan end date).
 - TAS (Task Allocation Service): `SUPPLY_RECHARGE_NEEDED` (proactive from
   `RECHARGE_WINDOW_APPROACHING` or reactive from BLOCKED_BY_SUPPLY entry) creates/updates
-  CSP task; `SUPPLY_RECHARGE_RESOLVED` (supply restored, or entitlement expires while
-  obligation open) auto-resolves it.
+  CSP task, one per ISP renewal cycle (STA-82); `SUPPLY_RECHARGE_RESOLVED` follows only the
+  CSP's claim on that task (STA-82) and never auto-resolves an open task. Each claim closes
+  the claiming CSP's oldest open task on that connection that is not a repeat task; when
+  the CSP holds only repeat tasks there, the claim is refused, with no payout and no
+  window. The CSP's exit process still closes its open tasks, as today (STA-82).
 
 **CUSTOMER_RECHARGE_VALIDATOR rationale:** a new named system surface (parallel to
 RECHARGE_VALIDATOR) with no state store, bridging the payment gateway into the canonical
@@ -316,18 +327,30 @@ Billing Service, not incremental absorption into this surface. Sole emitted even
   under the temporary v1.3 scope amendment.
 - **SUPPLY_RECHARGE_RESOLVED** (Fact, derived obligation; emitter CAES; consumer TAS):
   payload includes obligation_ref (matching the NEEDED event it resolves) and reason
-  (SUPPLY_RESTORED/CUSTOMER_EXPIRED). SUPPLY_RESTORED fires on
-  `CL_CONNECTION_ACTIVATED`(RESUME) as BLOCKED_BY_SUPPLY->ENABLED, closing the obligation
-  (status=RESOLVED). CUSTOMER_EXPIRED fires when entitlement expires while an obligation is
-  open, dissolving it (status=DISSOLVED).
+  (SUPPLY_RESTORED/CUSTOMER_EXPIRED before STA-82). **STA-82:** it fires only when the CSP's
+  claim closes the obligation's task, closing the obligation (status=RESOLVED). Supply
+  restore (`CL_CONNECTION_ACTIVATED`(RESUME)) and entitlement expiry no longer resolve or
+  dissolve an obligation. Engineering sets the reason value for a claim.
 
 **Obligation tracking (supply_recharge_obligations table):** obligation_ref (PK),
 connection_id, csp_id, window_end, reason (PROACTIVE|REACTIVE), status
 (OPEN|RESOLVED|DISSOLVED, default OPEN), customer_entitlement_end, created_at, updated_at,
 resolved_at; indexed on connection_id where status=OPEN. Lifecycle: CREATE on first NEEDED
 emission; UPDATE on escalation (PROACTIVE->REACTIVE, same ref); RESOLVE on
-SUPPLY_RESTORED; DISSOLVE on CUSTOMER_EXPIRED. **Constraint:** at most one OPEN obligation
-per connection_id at any time (mirrored in INV-CAEO-OB-01). Deterministic dedup rule: same
+the CSP's claim closing the obligation's task (STA-82); no DISSOLVE after STA-82.
+**Constraint (STA-82):** one obligation per ISP renewal cycle. A cycle is 30 days; the
+first starts when the serving CSP's last ISP renewal window ends with no window after it,
+and each next one starts where the one before ends. A completed CSP reassignment starts a
+new chain for the new CSP at that moment: its first cycle gets a task at once if it passes
+the customer-paid test (INV-CAEO-OB-02), and the old CSP's waiting cycles end. The CSP
+serving the connection holds at most C-01 OPEN obligations on it. C-01 is the ISP renewal
+task limit: default 3; the Wiom Product team may set 1–5; SPR registration pending.
+Obligations for repeat tasks (a task whose cycle overlaps an earlier task or window of the
+same CSP on that connection) do not count. A cycle that starts while the serving CSP holds
+C-01 OPEN obligations waits, unseen by the CSP; when one closes or C-01 rises, the earliest
+waiting cycle gets its obligation if it still passes the customer-paid test. A CSP that no
+longer serves the connection keeps its own OPEN obligations until it claims them or exits
+(mirrored in INV-CAEO-OB-01). Deterministic dedup rule: same
 connection_id + window_end + obligation_ref = same TAS task (TAS uses obligation_ref as its
 candidate_id).
 
@@ -347,6 +370,7 @@ candidate_id).
   consumption logic ("Flow 8") shown in the Reads-from row above — proactive obligations
   would be suppressed when the connection's CL state is `PENDING_DEACTIVATION` or
   `DEACTIVATED`. **PENDING** — same package as Section 6. **[FOR HUMAN REVIEW — see #2]**
+  **[FOR HUMAN REVIEW — see #7]**
 
 **Confirmed unaffected:** per the amendment universe's own "What Does NOT Change" table
 (in the CL OS-side Patch_5 amendment, checked by Agent 2.6 for CAEO relevance only), CAEO's
@@ -402,12 +426,18 @@ to be unchanged by that patch.
   resolved state is always recomputable from the two authoritative inputs (entitlement
   end_timestamp vs. now; current CL OS state); duplicate/replayed events that don't change
   either input produce no transition. Anchor: ESR EC-01 + SS-03.
-- **INV-CAEO-OB-01:** at most one OPEN supply recharge obligation per connection_id at any
-  time.
-- **INV-CAEO-OB-02:** SUPPLY_RECHARGE_NEEDED only emitted when CAEO confirms entitlement
-  exists beyond the ISP window (proactive) or exists while supply is down (reactive).
+- **INV-CAEO-OB-01:** at most C-01 OPEN supply recharge obligations per CSP per
+  connection_id, one per ISP renewal cycle; obligations for repeat tasks do not count
+  (STA-82).
+- **INV-CAEO-OB-02:** SUPPLY_RECHARGE_NEEDED only emitted for an ISP renewal cycle that
+  passes the customer-paid test: the customer entitlement, as it stands when checked, ends
+  after the cycle's start (ending exactly at the start fails). Checked at the warning before
+  a window ends, the cycle start, a customer recharge during the cycle, the close of one of
+  the serving CSP's tasks or a rise in C-01, and a completed CSP reassignment. This includes
+  a past cycle the customer paid into, when its task opens after the entitlement has ended.
+  A cycle that failed its last check never gets a task later (STA-82).
 - **INV-CAEO-OB-03:** escalation (PROACTIVE->REACTIVE) must reuse the same
-  obligation_ref — never a second obligation for the same connection.
+  obligation_ref — never a second obligation for the same ISP renewal cycle (STA-82).
 - **INV-CAEO-OB-04:** SUPPLY_RECHARGE_RESOLVED must reference a valid open obligation_ref —
   never emitted for non-existent or already-closed obligations.
 
@@ -549,8 +579,8 @@ review item #6 rather than listed separately.)
   truth).
 - **FM-CAEO-RN-02:** SUPPLY_RECHARGE_NEEDED (proactive) emitted but RV receives
   RECHARGE_CONFIRMED before the CSP acts on this signal specifically (other
-  channel/auto-detect) -> CL OS stays/returns ACTIVE; on next confirming signal,
-  SUPPLY_RECHARGE_RESOLVED (SUPPLY_RESTORED) fires and the task auto-resolves.
+  channel/auto-detect) -> CL OS stays/returns ACTIVE; the obligation stays OPEN, and its
+  task closes only when the CSP claims (STA-82).
 - **FM-CAEO-RN-03:** duplicate RECHARGE_WINDOW_APPROACHING for the same
   connection+window_end -> obligation already OPEN, no-op, idempotent.
 
@@ -671,6 +701,14 @@ layer executes on-device); sharpened INV-CAEO-09's accumulation boundary to expl
   Reconciliation fix phase" — event payload schemas added/corrected (ESR v2.27
   authoritative), cross-OS event registrations, parameter fixes, version reference sweep,
   type standardizations. Author: Claude (RECON fix phase).
+- **STA-82 amendment** (ISP Renewal Task PRD v2.1, 2026-11-12; these rules approved by
+  Dhruv Mathur on 2026-10-26 and 2026-11-04): one obligation per paid ISP renewal cycle, up to
+  C-01 per serving CSP (OB-01, OB-03); the customer-paid test covers past cycles (OB-02); an
+  obligation closes only when the CSP's claim closes its task — never on entitlement
+  expiry, payment reversal, supply restore, deactivation or reassignment; obligations
+  continue on PENDING_DEACTIVATION and DEACTIVATED connections; a CSP reassignment starts a
+  new chain of cycles for the new CSP. The system that tracks ISP renewal cycles is named by
+  engineering (Dhruv, 2026-11-04: ideally not CAEO).
 
 *Pending, unmerged (not part of this Version History as locked): v1.4 (Draft, 2026-05-04),
 v1.5 (Approved, 2026-05-28, baseline v1.4), v1.6 (Draft, 2026-06-24, baseline v1.4+v1.5),
@@ -759,3 +797,6 @@ actually in force. See review item #1.
    was not detectable in the prior placeholder-level draft, which had no locked invariant
    or transition content to check the removal against. — *Sections 6, 7, 9, 10, 13,
    Appendix B*
+7. **STA-82 conflicts with the pending CL-State-Guard draft.** STA-82 keeps obligations
+   opening on PENDING_DEACTIVATION and DEACTIVATED connections (Section 6, T8). The draft
+   would suppress them. Withdraw or revise the draft. — *Sections 6, 8*
