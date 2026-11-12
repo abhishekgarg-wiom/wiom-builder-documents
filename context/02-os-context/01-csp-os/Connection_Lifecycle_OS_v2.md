@@ -86,7 +86,7 @@ monotonicity guard on the renewal window. **[FOR HUMAN REVIEW — see #4]**
 | T2 | PENDING_INSTALL → ACTIVE | `CUSTOMER_INSTALLATION_CONFIRMED` | device-binding gate | Locked |
 | T3 | PENDING_INSTALL → REQUESTED | `INSTALLATION_FAILED` | — | Locked |
 | T4 | ACTIVE → PAUSED | `RECHARGE_EXPIRED` | — | Locked |
-| T5 | PAUSED → ACTIVE | `RECHARGE_CONFIRMED` | — | Locked |
+| T5 | PAUSED → ACTIVE | `RECHARGE_CONFIRMED` | the latest ISP renewal window ends after the claim; the customer entitlement is not checked; otherwise the connection stays PAUSED (STA-82) | Locked; gate **MERGED** (STA-82) |
 | T6 | ACTIVE → PENDING_DEACTIVATION | — | — | Locked |
 | T7 | PAUSED → PENDING_DEACTIVATION | — | — | Locked |
 | T8 | PENDING_DEACTIVATION → DEACTIVATED | timeout only (v1.3) | — | Locked |
@@ -97,6 +97,14 @@ monotonicity guard on the renewal window. **[FOR HUMAN REVIEW — see #4]**
 | T13 (T_CANCEL) | PENDING_INSTALL → PENDING_DEACTIVATION | `USER_CANCELLATION` | source-gated to CUSTOMER_APP only, skips T3 retry, clears device binding "per INV-CLO-BIND-02" | **MERGED** (Patch_4) |
 | T14 (T_RESCUE) | PENDING_DEACTIVATION → PAUSED | `CAEO_RESCUE_INTENT` | gated by `deactivation_reason` eligibility | **PENDING** (v1.8) |
 | T_RESCUE_ACTIVE | PENDING_DEACTIVATION → ACTIVE | `CAEO_RESCUE_INTENT`, conditional | only if `latest_recharge_window_end` still future | **PENDING PROPOSAL**, depends on T14 + v1.8.1 both merging first |
+
+**STA-82 (ISP Renewal Task PRD v2.1) — a CSP's ISP renewal claim, by state:**
+`RECHARGE_CONFIRMED` is accepted when the connection is PAUSED (T5 gate), in
+PENDING_DEACTIVATION, or DEACTIVATED. RECHARGE_VALIDATOR validates the claim in each of
+these states and while a window is running; it refuses only a cycle the same CSP already
+renewed (INV-CLO-15). On a DEACTIVATED connection it is logged with no state change: the
+connection stays DEACTIVATED and its Netbox state does not change (INV-CLO-05 holds).
+While ACTIVE it is handled as in Patch_5 (**PENDING**, S4.2).
 
 **[FOR HUMAN REVIEW — see #5]** T13 cites "per INV-CLO-BIND-02" as its authority for
 clearing device binding — no invariant by that ID is defined anywhere in this document
@@ -126,12 +134,23 @@ the `BACKHAUL_ISSUE` case. **[FOR HUMAN REVIEW — see #7]**
 
 ## S6 — Invariants
 
-INV-CLO-01 through INV-CLO-15 (15 base invariants, locked, unchanged by any amendment):
+INV-CLO-01 through INV-CLO-15 (15 base invariants, locked; INV-CLO-15 amended by STA-82 below):
 single-state exclusivity, event-driven transitions, forward-effective state, signal
 emission, DEACTIVATED terminality, no batch-customer operations, state persistence through
 reassignment, PAUSED semantics, event-based resume, idempotency, object completeness,
 scope discipline, append-only history, backward-compatibility, recharge-confirmation
 idempotency.
+
+**INV-CLO-15 as amended by STA-82:** RECHARGE_VALIDATOR may emit more than one
+`RECHARGE_CONFIRMED` per connection in one 30-day period: one per ISP renewal cycle of a
+CSP. Each cycle is paid once per CSP. RECHARGE_VALIDATOR refuses a claim whose window
+overlaps, by even one minute, a window already recorded for the same CSP on that
+connection since that CSP last started serving it. A window that starts at the exact end
+of another does not overlap; another CSP's windows never count; windows recorded before
+go-live count at their saved dates. The window a claim records is the cycle of the task it
+closed, even a past one, and never moves to start after a running window. A refused claim
+emits nothing, records no window and earns no payout. Enforcement stays at
+RECHARGE_VALIDATOR, not CL OS.
 
 **Merged from Patch_4 (Cancellation):** `INV-CLO-NEW` ("A connection must NEVER be ACTIVE
 unless device binding exists in Custody OS. Structurally impossible, not degraded state.
