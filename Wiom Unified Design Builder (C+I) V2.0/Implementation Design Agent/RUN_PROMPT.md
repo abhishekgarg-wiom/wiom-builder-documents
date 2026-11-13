@@ -44,9 +44,14 @@ Follow these instructions in order:
    - `visuals/`;
    - the spec drafts, the copy and the values scorecard;
    - the QA report and the Design Package;
-   - on the CSP side, after Gate V: the APK in `build/` with `BUILD_REPORT.md` (I11), and `handoff/` with the published handoff page (I12).
+   - after Gate V, on either side: the APK in `build/` with `BUILD_REPORT.md` (I11), and `handoff/` with the handoff page and its review file `handoff.md` (I12).
 
-   Finish with the QA verdict (SHIP, or HOLD with the open flags listed). On SHIP, get the decider's visual sign-off. On the CSP side, then run I11 (the mock-flavour APK, built in a standalone clone of the app repo) and I12 (`csp-design-builder/02-implementation-design-agent/skills/apk-handoff/`: the handoff page made from that APK), and finish with the page's link. If this machine has no Android build environment, stop at I11 and say what is missing. Figma is V2; production code is V3.
+   Finish with the QA verdict (SHIP, or HOLD with the open flags listed). On SHIP, get the decider's visual sign-off. Then, on either side, run I11 and I12 as the builder's procedure says ("I11 / I12"):
+   - **I11** builds the accepted design as an APK in a standalone clone of the app's own repo: clone it fresh, or fetch first, and cut the build branch from the tip of the branch named here. CSP side: `https://github.com/wiom-tech/wiom-csp-app-apr09`, branch `master`, mock flavour. Customer side: `https://github.com/wiom-tech/customer-app-kotlin`, branch `main`, `qaDebug`. Never build from another working copy, and never reuse an older APK.
+   - **I12** makes the handoff from that APK: `csp-design-builder/02-implementation-design-agent/skills/apk-handoff/`, or `customer-design-builder/02-implementation-design-agent/skills/customer-apk-handoff/`. It writes the handoff page, published as an Artifact, and the review file `handoff/handoff.md`, the same content as Markdown. The page opens with an interactive prototype: the APK's own screens, exactly as captured, in a phone frame, with a tap target wherever the capture run tapped. Every captured screen is in it, and its parity report must say PASS.
+   - If this machine has no Android build environment or no access to the app repo, stop at I11 and say what is missing.
+
+   Finish with the page's link and the review file's path. Figma is V2; production code is V3.
 
 ---
 

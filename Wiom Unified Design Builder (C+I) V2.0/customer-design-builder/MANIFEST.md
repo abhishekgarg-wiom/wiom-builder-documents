@@ -1,7 +1,7 @@
 # Wiom Customer Design Builder V1.0 (C+I) — manifest
 
 **Assembled:** 2026-10-14 · **Owner/maintainer:** Rukmum (Design) · **Lock authority for doctrines:** Ashish Agrawal · **DS owner:** Abhishek Garg · **Customer OS owners:** Satyam (architecture authority), Adit Goel (consolidation)
-**Status:** v1.0 DRAFT — nothing here is locked. **266 files** — the only builder folder in the repo.
+**Status:** v1.0 DRAFT — nothing here is locked. **291 files** — the only builder folder in the repo.
 **What this is:** the complete CUSTOMER design system, split into a **Conceptual** agent and an **Implementation** agent over one **shared** layer, in one self-contained folder — **the only builder folder in the repo.** Built from `Wiom Customer Design Builder V.0` following the architecture of the CSP team's `Wiom Design Builder V1.0 (C+I)`, then **absorbed V.0 entirely** (decision 21). V.0's complete tree remains in git history at `c5a3975` and tag `merge-ready-1`.
 **To USE it:** hand Claude the prompt in [`RUN_PROMPT.md`](RUN_PROMPT.md) with this folder's path and a problem statement.
 
@@ -65,7 +65,7 @@
   - `04-workflow-context/` (130) — `USING-WORKFLOW-CONTEXT.md` (a reading procedure written for the conceptual-design stage) + five workflows **as the code runs them**: booking-fee-to-address, address-to-install, recharge-to-isp-renewal, service-task-to-resolution, netbox-recovery. Each: `00-core.md` with a **problem router**, `01-actions.md`, `02-lifecycles.md` (exact code values), a terminology file, `steps/`, and `_maintainer/` with the per-app **interface readings** citing the customer app's Kotlin `file:line`.
 - **`doctrines/`** (5) — this builder's own, all **v0.1 DRAFT with empty sitting records**, carried unchanged from V.0: `Payment_Flows_Doctrine` · `Recharge_Belief_Doctrine` · `Belief_Stabilization_Doctrine` · `Customer_Attention_Framework` (deliberately a GAP map) · `SHARED_LOCKED_DOCTRINES.md` (the pointer list to locked canon homed elsewhere).
 
-## `01-conceptual-design-agent/` — 17 files
+## `01-conceptual-design-agent/` — 29 files
 
 `README.md` is the agent card. See it for stages, gates and what it hands off.
 
@@ -86,21 +86,25 @@
 | `agents/customer-insight-agent.md` | evidence: VoC, tickets, chat reports, funnels. Flags `VI-` |
 | `agents/customer-copy-audit-agent.md` | evidence: the **shipped** app's Hindi+English copy corpus, cited key + `file:line` @ commit. Flags `LC-`. Also a standalone sweep (shortcut 4) |
 
-## `02-implementation-design-agent/` — 20 files
+## `02-implementation-design-agent/` — 34 files
 
 `README.md` is the agent card. See it for the stage table, the checkpoints, the belief gate and Gates L and V.
 
 | Item | Role |
 |---|---|
-| `skills/customer-implementation-design-agent/SKILL.md` | **the agent** — I0–I10, the I3→I4 checkpoints, the I7 belief gate, Gates L and V, the Design Package |
+| `skills/customer-implementation-design-agent/SKILL.md` | **the agent** — I0–I12, the I3→I4 checkpoints, the I7 belief gate, Gates L and V, the Design Package, then the build (I11) and its handoff page (I12) |
 | `skills/customer-visual-render/SKILL.md` + `frame-template.html` | I6 and I8 — a **chat-thread board** per chat state (pinned context apart from the bubble ladder) plus 360×720 screen frames. Flags `VR-`; conformance VR-C1–VR-C7 |
+| `skills/customer-apk-handoff/SKILL.md` | **new 2026-11-03** — I12: the engineering handoff page made from the I11 APK, and its Markdown review file (2026-11-13); also standalone on any handed-over customer-app APK. The CSP builder's `apk-handoff`, adapted: "The customer app, as the kit meets it" (no mock flavour, `qaDebug`, QA test data, chat states, SDUI, both languages) and a customer H-R4 |
+| `skills/customer-apk-handoff/kit/**` (4 files) + `reference/handoff-format.md` | **new 2026-11-03** — `capture.py`, `apk_truth.py`, `build_handoff.py`, `template.html` and the format reference, **byte-identical to the CSP builder's** |
+| `skills/customer-apk-handoff/examples/diwali-2026/**` (4 files) | **new 2026-11-03** — the CSP builder's worked run, byte-identical, carried as the format's one complete example |
+| `skills/customer-apk-handoff/examples/customer-new-connection/**` (3 files) | **new 2026-11-03** — the customer app's setup and first screens in Hindi and English, run on a `qaDebug` build (parity PASS) |
 | `skills/wiom-motion/SKILL.md` | I4 — motion doctrine **v1.0 LOCKED** (Ashish, Aug 26 2026), **VENDORED**, + §9 Motion Spec procedure. It binds "the Wiom Android apps"; **customer-app shipped motion has not been audited against it** |
 | `skills/wiom-ds-design-lens/README.md` | **POINTER, deliberately not a copy.** The DS design lens is built and homed in the CSP builder from `github.com/abhishekgarg-wiom/wiom-design-system` (owner Abhishek Garg). Forking it here would create a second stale truth |
-| `agents/` — 14 lanes | journey · hierarchy · ui-elements · **payment-flows** · **recharge-understanding** · **belief-stabilization** · spec-author · copy (CUSTOMER register; chat keys governed by `BELIEF_REVIEW.md` §4) · language · attention (expect `AT-GAP`) · comms · measurement (First Recharge = the acquisition event) · ds-steward · design-qa |
+| `agents/` — 15 lanes | journey · hierarchy · ui-elements · **payment-flows** · **recharge-understanding** · **belief-stabilization** · spec-author · copy (CUSTOMER register; chat keys governed by `BELIEF_REVIEW.md` §4) · language · attention (expect `AT-GAP`) · comms · measurement (First Recharge = the acquisition event) · ds-steward · design-qa · **ui-builder** (I11, new 2026-11-03: the CSP builder's `ui-builder` body with a customer call point and the Lane Map) |
 
-## `90-later-versions/` — 3 files, parked
+## `90-later-versions/` — 2 files, parked
 
-`v2-figma/skills/wiom-figma/README.md` (pointer) · `v3-code/README.md` (empty on purpose) · `README.md`. **Never loaded in V1**, even where a governed file names them. In this builder V1 = visual designs, V2 = Figma, V3 = code — not the Agentic Wiom agency levels of the same names.
+`v2-figma/skills/wiom-figma/README.md` (pointer) · `README.md`. `v3-code/README.md` was removed on 2026-11-03, when ui-builder became I11. **Never loaded in V1**, even where a governed file names them. In this builder V1 = visual designs plus one QA build and its handoff page (I11–I12), V2 = Figma, V3 = production code — not the Agentic Wiom agency levels of the same names.
 
 ## `99-reference/` — 24 files, records not procedure
 
@@ -141,4 +145,4 @@ Read any carried or vendored file's V.0 path through this table. **Never edit a 
 - **The CSP OS specifications beyond the snapshot** — `org-context/02-os-context/01-csp-os/` is carried because it came with the snapshot, but it is **not a customer lane's rule source**.
 - **`context/_maintainer/` and every `_archive/`** — the context set's own instruction is "Never load anything under `_archive/` or `_maintainer/`". The per-workflow `_maintainer/` folders **were** kept, because their interface readings and provenance are what a customer design run needs; they are read as compiled evidence, not as rules.
 - **App repo clones, one-off HTML prototypes, Figma snapshots** — working files, not system pieces; the evidence READMEs point at them where rules cite them.
-- **`figma-analyst` and `ui-builder` files** — parked lanes that live in the CSP builder and are not forked here (`90-later-versions/README.md`).
+- **`figma-analyst`** — a parked lane that lives in the CSP builder and is not forked here (`90-later-versions/README.md`). `ui-builder` was on this list until 2026-11-03, when it came in as `customer-ui-builder` for I11.

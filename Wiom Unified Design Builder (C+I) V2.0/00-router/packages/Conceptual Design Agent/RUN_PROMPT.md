@@ -17,7 +17,8 @@ Follow these instructions in order:
    - Files marked `reference` in `MANIFEST.md` come from the implementation half. They are here because a conceptual lane reads or cites them. Never run them as a stage.
 
 2. **Become the Router Agent.** Load `00-router/skills/design-builder-router/SKILL.md` and follow it. You are its operator.
-   - **R1:** run `00-router/skills/wiom-problem-diagnosis/SKILL.md` with the person who gave you this prompt. It writes `<Problem_Name>_Diagnosis.md`, linted.
+   - **R0:** before any diagnosis, ask the person who gave you this prompt whether the problem comes from the product team (and from which PM), and whether a Problem Diagnosis file for it already exists: a `<Problem_Name>_Diagnosis.md` made with Dhruv's `wiom-problem-diagnosis` skill. **Ask for that file first.** If it exists, wait for it.
+   - **R1:** with the file, copy it into the run directory unchanged and run the skill's **Review** command on it. Without one, run `00-router/skills/wiom-problem-diagnosis/SKILL.md` as an interview with the person who gave you this prompt. It writes `<Problem_Name>_Diagnosis.md`, linted.
    - **R2:** name the side from the diagnosis's own rows, never from a proposed fix. Launch the routing critic.
    - **Gate R:** the owner confirms the side, in their words. **No builder starts before `ROUTING CONFIRMED`.**
 

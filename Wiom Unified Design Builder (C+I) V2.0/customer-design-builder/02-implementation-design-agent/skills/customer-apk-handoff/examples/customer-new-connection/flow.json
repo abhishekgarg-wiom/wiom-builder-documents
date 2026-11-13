@@ -1,0 +1,111 @@
+{
+ "package": "com.i2e1.wiom_gold",
+ "screens": {
+  "home": {
+   "title": "Homepage, before login",
+   "file": "assets/sdui_location_home.json (SDUI)",
+   "activity": "com.i2e1.wiom_gold/com.wiom.app.MainActivity",
+   "png": "home.png",
+   "xml": "home.xml",
+   "note": "Drawn from the SDUI asset in the APK, not from a server response.",
+   "captured": "2026-11-03 22:46"
+  },
+  "number": {
+   "title": "Number page, new-connection mode",
+   "file": "LoginPhoneScreen",
+   "activity": "com.i2e1.wiom_gold/com.wiom.app.MainActivity",
+   "png": "number.png",
+   "xml": "number.xml",
+   "note": "Field empty, so no get-OTP button yet; the consent line sits alone at the bottom.",
+   "captured": "2026-11-03 22:46"
+  },
+  "number_en": {
+   "title": "Number page, English",
+   "file": "LoginPhoneScreen",
+   "activity": "com.i2e1.wiom_gold/com.wiom.app.MainActivity",
+   "png": "number_en.png",
+   "xml": "number_en.xml",
+   "note": "",
+   "captured": "2026-11-03 22:46"
+  }
+ },
+ "links": [
+  {
+   "from": "home",
+   "to": "number",
+   "code": "new_connection_btn (sdui_location_home.json) → LoginPhone in new-connection mode. Google's phone-number hint sheet opens over it; the flow presses Cancel, so no number is shared.",
+   "prd": "",
+   "label": "",
+   "bounds_px": [
+    42,
+    1979,
+    1038,
+    2116
+   ],
+   "bounds_dp": [
+    16.0,
+    753.9,
+    395.4,
+    806.1
+   ],
+   "matched": ""
+  },
+  {
+   "from": "number",
+   "to": "number_en",
+   "code": "app_bar_lang toggles the app language; the same screen redraws in English.",
+   "prd": "",
+   "label": "",
+   "bounds_px": [
+    944,
+    140,
+    1070,
+    266
+   ],
+   "bounds_dp": [
+    359.6,
+    53.3,
+    407.6,
+    101.3
+   ],
+   "matched": "Change language"
+  },
+  {
+   "from": "number_en",
+   "to": "number",
+   "code": "app_bar_lang again: back to Hindi.",
+   "prd": "",
+   "label": "",
+   "bounds_px": [
+    944,
+    140,
+    1070,
+    266
+   ],
+   "bounds_dp": [
+    359.6,
+    53.3,
+    407.6,
+    101.3
+   ],
+   "matched": "Change language"
+  },
+  {
+   "from": "number",
+   "to": "home",
+   "code": "Android back leaves the number page for the homepage.",
+   "prd": "",
+   "label": "",
+   "key": "BACK"
+  }
+ ],
+ "density": 2.625,
+ "device_px": [
+  1080,
+  2400
+ ],
+ "installed": {
+  "versionName": "2026_11_03-qa",
+  "versionCode": "3116"
+ }
+}

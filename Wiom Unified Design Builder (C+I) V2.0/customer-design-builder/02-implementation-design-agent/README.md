@@ -1,10 +1,10 @@
 # 02 · Customer Implementation Design Agent — agent card
 
-**Status:** v1.0 DRAFT — awaiting Ashish Agrawal's lock (written 2026-10-14). Paths are relative to the V1.0 folder root.
+**Status:** v1.0 DRAFT — awaiting Ashish Agrawal's lock (written 2026-10-14; I11 and I12 added 2026-11-03; app repo branch and review file 2026-11-13). Paths are relative to the V1.0 folder root.
 
 ## What it is
 
-Implementation design — in V1, **design only**; code comes in V3, when technology teams add their build lanes. It is a **procedure skill**, `02-implementation-design-agent/skills/customer-implementation-design-agent/SKILL.md`: the session that loads it **is** the agent. It sequences the design lanes, enforces the two money/model checkpoints and the chat-key belief gate, keeps the mission notebook, holds Gates L and V, and assembles the Design Package with its review visuals. It makes no design decisions of its own. Successor of V.0 `customer-design-run` stages 1–9.
+Implementation design — in V1, the design through Gate V, then **one `qaDebug` APK of the accepted design, built from `wiom-tech/customer-app-kotlin` at `main` (I11), and the engineering handoff page made from that APK, with its interactive prototype of the APK's captured screens and its Markdown review file (I12)**. Production build lanes stay with the technology teams (V3). It is a **procedure skill**, `02-implementation-design-agent/skills/customer-implementation-design-agent/SKILL.md`: the session that loads it **is** the agent. It sequences the design lanes, enforces the two money/model checkpoints and the chat-key belief gate, keeps the mission notebook, holds Gates L and V, and assembles the Design Package with its review visuals. It makes no design decisions of its own. Successor of V.0 `customer-design-run` stages 1–9.
 
 ## When it starts
 
@@ -23,15 +23,16 @@ Only from a **CONCEPT CONFIRMED** hand-off: the notebook's gate log holds `CONCE
 | **motion** | `skills/wiom-motion/SKILL.md` — v1.0 LOCKED, vendored. It binds "the Wiom Android apps"; **customer-app shipped motion has not been audited against it**, so a divergence found in a run is a new defect-backlog candidate for its §7, proposed through the CSP home |
 | **language and copy** | `00-shared/skills/wiom-customer-ux/` (glossary incl. Usage Rule 7, writing playbook, chat copy guidelines) |
 | **accessibility** | `wiom-customer-ux` and each DS component skill — there is no separate source |
+| **the build (I11–I12)** | a standalone clone of `wiom-tech/customer-app-kotlin` with the build branch cut from `origin/main`, the Android SDK with an emulator, and jadx. The app has no mock flavour, so the build is `qaDebug` against the QA backend (`skills/customer-apk-handoff/SKILL.md`, "The customer app, as the kit meets it") |
 | **regression** | the workflow inventory, the `04-workflow-context` folders' own hand-offs tables, and customer-code-truth-agent. `org-context/03-interdependence-context/` says "NOT BUILT" — cross-workflow effects are declared **unchecked**, never assumed clean |
 
-**Produces:** `DESIGN_PACKAGE.md`, the stage files, review visuals in `visuals/`, and `QA_REPORT.md`. **No working code.**
+**Produces:** `DESIGN_PACKAGE.md`, the stage files, review visuals in `visuals/`, and `QA_REPORT.md`; after Gate V, the build branch, the APK and `BUILD_REPORT.md` (I11), and the handoff page made from the APK with its review file `handoff/handoff.md` (I12). **No production code.**
 
 **Checks:** customer-design-qa-agent is the independent reviewer (I10) — without a subagent tool its report is marked "IN-SESSION — not independent" and the decider is told. customer-wioms-way gives the values verdict (I9), and because every value here is customer-read, its **W-10 pass gates ship**. The decider signs off the visuals (Gate V). Lanes check their work against `PERSONA_BRIEF.md`.
 
 ## Stages and gates at a glance
 
-I0 entry check · I1 journey · I2 hierarchy · I3 UI elements · **PF / RU checkpoints** · I4 motion · I5 spec drafts · I6 structure visuals · **Gate L** SoT lock · I7 copy (**belief gate first on chat keys**) · I8 final visuals · I9 values · I10 QA · **Gate V** visual sign-off. On demand: attention (before I2), comms (before I5), language (before I7; before I5 when `O-EARLY-WORDING` or `O-MODEL-TEACHING` is carried), belief-stabilization (may also run after I1 on chat-heavy journeys), measurement (before I10), code-truth (any stage).
+I0 entry check · I1 journey · I2 hierarchy · I3 UI elements · **PF / RU checkpoints** · I4 motion · I5 spec drafts · I6 structure visuals · **Gate L** SoT lock · I7 copy (**belief gate first on chat keys**) · I8 final visuals · I9 values · I10 QA · **Gate V** visual sign-off · I11 build (`qaDebug` APK) · I12 APK handoff page. On demand: attention (before I2), comms (before I5), language (before I7; before I5 when `O-EARLY-WORDING` or `O-MODEL-TEACHING` is carried), belief-stabilization (may also run after I1 on chat-heavy journeys), measurement (before I10), code-truth (any stage).
 
 ```mermaid
 flowchart TD
@@ -46,6 +47,8 @@ flowchart TD
   I10 -->|SHIP| GV{{"Gate V: visual sign-off"}}
   I10 -.->|HOLD| R["Owning lanes re-run"]
   GV -->|DESIGN ACCEPTED V1| P(["DESIGN_PACKAGE.md + visuals"])
+  P --> I11["I11 Build: qaDebug APK"] --> I12["I12 APK handoff page, made from the APK"]
+  I12 -.->|build differs from the package| I11
   I1 -.->|J-CONCEPT-CONFLICT| C(["Return to Conceptual Design Agent"])
 ```
 
@@ -55,11 +58,12 @@ Gate L is held by the **lock authority** and Gate V by the **decider** — Rukmu
 
 | Path | Role |
 |---|---|
-| `skills/customer-implementation-design-agent/SKILL.md` | The procedure — the agent itself (I0–I10, the checkpoints, the belief gate, Gates L and V) |
+| `skills/customer-implementation-design-agent/SKILL.md` | The procedure — the agent itself (I0–I12, the checkpoints, the belief gate, Gates L and V) |
 | `skills/customer-visual-render/` | I6 and I8 — `SKILL.md` + `frame-template.html`: a chat-thread board per chat state plus 360×720 screen frames |
+| `skills/customer-apk-handoff/` | I12 — the handoff page made from the APK, and its review file (`handoff.md`, the same content as Markdown): kit (`capture.py`, `apk_truth.py`, `build_handoff.py`, `template.html`, byte-identical to the CSP builder's), format reference, the CSP worked example and a customer starting flow. Also runs on its own on any handed-over customer-app APK |
 | `skills/wiom-motion/SKILL.md` | I4 — LOCKED motion doctrine plus its §9 procedure (vendored, unchanged) |
 | `skills/wiom-ds-design-lens/README.md` | Pointer to the Design System's home — deliberately not a copy |
-| `agents/` | journey (I1), hierarchy (I2), ui-elements (I3), **payment-flows** and **recharge-understanding** (I3→I4 checkpoints), spec-author (I5), **belief-stabilization** (I7 chat-key gate; on demand after I1), copy (I7), design-qa (I10); attention, comms, language, measurement on demand; ds-steward mostly out of run |
+| `agents/` | journey (I1), hierarchy (I2), ui-elements (I3), **payment-flows** and **recharge-understanding** (I3→I4 checkpoints), spec-author (I5), **belief-stabilization** (I7 chat-key gate; on demand after I1), copy (I7), design-qa (I10), ui-builder (I11, activated 2026-11-03); attention, comms, language, measurement on demand; ds-steward mostly out of run |
 
 ## Shared items it uses (`00-shared/`)
 
@@ -82,4 +86,4 @@ It returns the **run**, not a file. When a lane raises `J-CONCEPT-CONFLICT`, fin
 ## Parked for later versions
 
 - **V2 — Figma:** `90-later-versions/v2-figma/`. Starts only from a `DESIGN ACCEPTED (V1)` package, never a `COPY PENDING` one.
-- **V3 — code:** `90-later-versions/v3-code/`, plus the technology teams' own build lanes.
+- **V3 — production code:** the technology teams' own build lanes. ui-builder left this list on 2026-11-03 to become I11 (`agents/customer-ui-builder.md`).
