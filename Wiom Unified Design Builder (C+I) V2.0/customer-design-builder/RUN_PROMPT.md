@@ -60,7 +60,7 @@ Follow these instructions in order:
     - every stage file and the `visuals/` folder (chat-thread boards and phone frames);
     - the Design Package.
 
-    Finish with the QA verdict (SHIP, or HOLD with the open flags listed). On SHIP, finish with the decider's visual sign-off too. Then I11 builds the accepted design as a `qaDebug` APK from the customer app repo (`https://github.com/wiom-tech/customer-app-kotlin`, branch `main`), and I12 publishes the handoff page made from that APK and writes its review file, `handoff/handoff.md` (`02-implementation-design-agent/skills/customer-apk-handoff/`); finish with the page's link and the review file's path. Figma files come in V2, and production app code in V3.
+    Finish with the QA verdict (SHIP, or HOLD with the open flags listed). On SHIP, finish with the decider's visual sign-off too. Then I11 builds the accepted design as a `qaDebug` APK from the customer app repo (`https://github.com/wiom-tech/customer-app-kotlin`, branch `main`), and I12 publishes the handoff page made from that APK, which opens with an interactive prototype of the APK's own captured screens, and writes its review file, `handoff/handoff.md` (`02-implementation-design-agent/skills/customer-apk-handoff/`); finish with the page's link and the review file's path. Figma files come in V2, and production app code in V3.
 
 **Single-question shortcut.** This is only for four kinds of question:
 - a term ruling ("which word?") → customer-language-agent;

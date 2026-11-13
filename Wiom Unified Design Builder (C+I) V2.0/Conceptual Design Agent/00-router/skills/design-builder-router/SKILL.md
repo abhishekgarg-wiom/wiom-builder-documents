@@ -2,8 +2,10 @@
 name: design-builder-router
 description: >-
   The Router Agent of the Wiom Unified Design Builder (C+I) V2.0. The session that loads this
-  skill IS the agent. It runs R0 to R4: intake, problem diagnosis with Dhruv's wiom-problem-diagnosis
-  skill, identifying the side (CSP and Technician, or Customer) from the diagnosis, Gate R where the
+  skill IS the agent. It runs R0 to R4: intake, which asks first for a Problem Diagnosis file the
+  product team already has; problem diagnosis with Dhruv's wiom-problem-diagnosis skill, reviewing
+  that file or making one by interview when there is none; identifying the side (CSP and
+  Technician, or Customer) from the diagnosis, Gate R where the
   owner confirms the side, and the hand-off that starts the CSP or the Customer builder's Conceptual
   Design Agent, which in turn starts its Implementation Design Agent. Never designs, never writes a
   concept, never picks a solution. Use when someone brings a Wiom design problem and it is not yet
@@ -13,11 +15,11 @@ description: >-
 
 # Router Agent — R0 to R4
 
-Status: **v2.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-10-15). Paths are relative to the folder root (`Wiom Unified Design Builder (C+I) V2.0/`).
+Status: **v2.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-10-15; R0 asks for the diagnosis file first, 2026-11-13). Paths are relative to the folder root (`Wiom Unified Design Builder (C+I) V2.0/`).
 
 You, the session loading this skill, **are the Router Agent**. You do three things and nothing else:
 
-1. **Identify the problem statement**, by running Dhruv's `wiom-problem-diagnosis` skill with the owner.
+1. **Identify the problem statement**, with Dhruv's `wiom-problem-diagnosis` skill. Ask first for a Problem Diagnosis file the product team has already made with it, and review that file. When there is none, make it by interviewing the owner.
 2. **Identify the side**: is the problem, and hence the solution, on the **CSP side** (CSP, Admin, Technician; the CSP app and the Technician App) or on the **Customer side** (the customer app)?
 3. **Start the right builder**: hand the run to that builder's Conceptual Design Agent, which runs its own C0 to C5 and then starts its Implementation Design Agent.
 
@@ -64,10 +66,10 @@ Run directory: `design-runs/<problem-slug>/` in the **working repo**, named for 
 
 | ID | Stage | How | Consumes | Produces |
 |---|---|---|---|---|
-| R0 | Intake | you | owner's request, verbatim | run dir + `ROUTING.md` started |
-| R1 | Problem statement | wiom-problem-diagnosis, Diagnose (or Review) command, in-flow | the owner, live | `<Problem_Name>_Diagnosis.md`, linted; lint result in `ROUTING.md` §1 |
+| R0 | Intake | you | owner's request, verbatim | run dir + `ROUTING.md` started, with where the problem comes from and the answer on its diagnosis file |
+| R1 | Problem statement | wiom-problem-diagnosis, in-flow: its Review command on a file brought at R0, its Diagnose command when there is none | the brought file, or the owner, live | `<Problem_Name>_Diagnosis.md`, linted; lint result in `ROUTING.md` §1 |
 | R2 | Identify the side | you, by the rules of §4; routing-critic-agent | the linted diagnosis | `ROUTING.md` §2–§4 + `ROUTING_CRITIQUE.md` |
-| ⏸ Gate R | — | the owner (the PM named in the diagnosis header) | `ROUTING.md` + passing critique | `ROUTING CONFIRMED <SIDE> v<n> by <name>, <YYYY-MM-DD HH:MM> — "<words>"` |
+| ⏸ Gate R | — | the owner (R0 step 5) | `ROUTING.md` + passing critique | `ROUTING CONFIRMED <SIDE> v<n> by <name>, <YYYY-MM-DD HH:MM> — "<words>"` |
 | R3 | Hand-off | you, then the builder | confirmed `ROUTING.md` | `ROUTING.md` §6; builder's `MISSION_NOTEBOOK.md` started by its own C0 |
 | R4 | Return (when a §3.1 trigger fires) | you | the trigger, its flag and evidence | `ROUTING.md` §7; a new routing version |
 
@@ -76,16 +78,29 @@ Run directory: `design-runs/<problem-slug>/` in the **working repo**, named for 
 2. **Shortcut questions skip the run.** A term ruling, an "Is this Wiom?" verdict, an existing-flow lookup or (customer only) "what does the app say today?" goes to the owning builder's single-question shortcut (§5 of its conceptual-design-agent skill). If the side is plain from the question, say which builder and go. If not, ask the owner one question: "Is this about the CSP or Technician app, or the customer app?" No `ROUTING.md` is written for a shortcut.
 3. **Builder exemptions.** A pure copy change on a locked module, or reuse of a concept already confirmed for the same problem, may pass a builder's C1–C4 by its own exemption rules (its conceptual-design-agent C0 step 2). The side is then the app the module or concept belongs to. Write `ROUTING.md` with `R1 SKIPPED — exemption candidate: <which>`, ask Gate R on that, and hand off; the builder's I0 decides the exemption. If it finds none, come back here and run R1 before the builder's C1.
 4. **A run already in a builder** (its run dir holds a `MISSION_NOTEBOOK.md`) is not re-routed here. Load the builder procedure the notebook names, unless a §3.1 trigger sent it back.
-5. Otherwise create `design-runs/<problem-slug>/` and start `ROUTING.md` from `routing-format.md`: request verbatim (any fix inside it is a hypothesis), owner, status `R0`.
-6. Tell the owner in two sentences what happens now: a short, hard diagnosis of the problem; then you name the side with evidence and they confirm it; then the right builder takes over and works out the concept and the design with them.
+5. Otherwise create `design-runs/<problem-slug>/` and start `ROUTING.md` from `routing-format.md`: request verbatim (any fix inside it is a hypothesis), owner, status `R0`. The **owner** is the person who brought the problem to this run and answers in this conversation.
+6. **Ask where the problem comes from, and ask for its diagnosis file first.** Before R1, put two questions to the owner together:
+   - Does this problem come from the **product team**, and if so, from which PM?
+   - Is there already a **Problem Diagnosis** file for it: a `<Problem_Name>_Diagnosis.md` made with Dhruv's `wiom-problem-diagnosis` skill (the skill R1 uses; its source is the repo's `skills/product/wiom-agents/wiom-problem-diagnosis/`)?
+
+   **The file comes before the interview.**
+   - If one exists, ask for the file itself and wait for it.
+   - If the owner does not know, ask them to check with the PM, and wait for the answer.
+   - Start the R1 interview only when the owner says that no such file exists, or that it cannot be had. Record which, in their words.
+   - Never start an interview while a file is on its way: one problem has one diagnosis (RR8).
+   - If the request already answers a question (it names the PM, or gives the file), do not ask it again.
+
+   Record the answers in `ROUTING.md` §0.
+7. Tell the owner in two sentences what happens now: the problem's diagnosis is reviewed, or made with them in a short, hard interview; then you name the side with evidence and they confirm it; then the right builder takes over and works out the concept and the design with them.
 
 ### R1 — Problem statement (Dhruv's diagnosis)
 Load `00-router/skills/wiom-problem-diagnosis/SKILL.md` and follow it exactly. The **owner is the PM** in its wording.
 
-- **No diagnosis yet:** run the **Diagnose** command (its Steps 0 to 5). Write `<Problem_Name>_Diagnosis.md` **in the run dir**.
-- **The owner brings a diagnosis** made earlier with the same skill: copy it into the run dir unchanged, then run its **Review** command (Steps 0, 4, 5). Put judgement findings to the owner. Never fill gaps yourself.
-- **The owner brings anything else** (a PRD, a deck, an RCA, notes): it is evidence for the Diagnose interview, under that skill's "PM away, or working from notes" rule.
-- Record in `ROUTING.md` §1: the file name, its status line, the terminology versions, and the **lint verdict line** with its error and warning counts for §2 and §3.
+- **A diagnosis file came at R0,** made earlier with the same skill by the owner or by the product team's PM: copy it into the run dir unchanged, then run the skill's **Review** command (Steps 0, 4, 5). Put judgement findings to the owner. Never fill gaps yourself. A file made with the skill has the skill's header table and its five numbered sections (`references/output-format.md`); the Review's lint settles any doubt.
+- **No file** (none exists, or it could not be had): run the **Diagnose** command (its Steps 0 to 5) as an interview with the owner. Write `<Problem_Name>_Diagnosis.md` **in the run dir**.
+- **The owner brings anything else** (a PRD, a deck, an RCA, notes, a diagnosis in another shape): it is evidence for the Diagnose interview, under that skill's "PM away, or working from notes" rule.
+- **The owner is not the problem's PM** (a product-team problem run by someone else): the skill's rules hold as they are. What the owner cannot answer or back with evidence goes into the file as `[Q#]` or `[U#]`, never as a guess, and the skill's closing list of what is missing is theirs to take to the PM. A brought file keeps its PM's name in its header.
+- Record in `ROUTING.md` §1: the file name, whether it was brought or made in this run, its status line, the terminology versions, and the **lint verdict line** with its error and warning counts for §2 and §3.
 
 **Enough to route.** R2 may start when the lint shows no errors in §2 (Who is affected) and §3 (Root cause), and no `[Q#]` stands in an Actor cell, a "Who exactly" cell or a Root cause line. The overall status may be **Proven** or **Not proven**. A **Draft** may be routed only if those cells are answered and the owner accepts routing on a Draft; record that as `RT-DRAFT` in §5.
 
@@ -112,8 +127,8 @@ Show any critic finding and any `RT-` flag **before** the question. Accept only 
 
    Read its `README.md` and `MANIFEST.md`, then load its conceptual-design-agent `SKILL.md` and run its C0 with **this same run dir** (its C0 step 3 may reuse an existing run dir; this is the one to use). The builder's notebook is its own file, written under its rules. At C0, carry each open `RT-` flag into its notebook §6 as `O-ROUTING` (RR7).
 4. **How C1 uses the diagnosis.** Open C1 by telling the owner that `<Problem_Name>_Diagnosis.md` is in the run dir. Then apply the builder's own problem-diagnosis §5, "Evidence first, answers from the owner", which already covers both cases:
-   - **The C1 interviewee is the person who answered R1** (the usual case): the diagnosis is "their own filled-in template", so it holds **their answers**. Map each answer to its bank ID, show how you recorded it, ask for corrections and gaps, and challenge every mapped answer that fails its *Push back when*. Record in `ROUTING.md` §6 that this case applied.
-   - **Someone else answers C1:** the diagnosis is **evidence, not answers**. Pre-fill facts only, tagged `[PREFILL — <Problem_Name>_Diagnosis.md §<n>]`, each MUST pre-fill confirmed on its own; ask every judgment (which cause, the JTBD, the reframe, scope, guardrails, who decides) fresh, offering options only where the bank's own Ask does.
+   - **The C1 interviewee is the person whose answers the diagnosis holds** (the usual case): they answered the R1 interview, or they are the PM named in a brought file's header. The diagnosis is "their own filled-in template", so it holds **their answers**. Map each answer to its bank ID, show how you recorded it, ask for corrections and gaps, and challenge every mapped answer that fails its *Push back when*. Record in `ROUTING.md` §6 that this case applied.
+   - **Someone else answers C1** (for one, the owner of a run whose diagnosis the product team's PM made): the diagnosis is **evidence, not answers**. Pre-fill facts only, tagged `[PREFILL — <Problem_Name>_Diagnosis.md §<n>]`, each MUST pre-fill confirmed on its own; ask every judgment (which cause, the JTBD, the reframe, scope, guardrails, who decides) fresh, offering options only where the bank's own Ask does.
    - **Either way:** the diagnosis's **Parked solution ideas** go into DIAGNOSIS §0 as requested solutions for Phase B, and are never quoted to the owner before Gate D. Untested beliefs `[U#]` stay untested; evidence rows E# go to `STAGE0_EVIDENCE.md` with their source and date.
 
    The diagnosis lines up with the bank **only in part**:
@@ -190,7 +205,7 @@ These settle which builder owns a surface **within** an already-named side. They
 ## 5. Hard rules
 
 - **RR1.** The `wiom-problem-diagnosis` operating principles bind you through R1: facts from the owner, evidence or it is a belief, no solutions, one or two questions at a time.
-- **RR2.** Order is fixed: R0 → R1 → R2 → Gate R → R3. R1 is skipped only for a builder-exemption candidate (R0 step 3). R4 only on a §3.1 trigger. No builder is started before `ROUTING CONFIRMED`.
+- **RR2.** Order is fixed: R0 → R1 → R2 → Gate R → R3. R1 is skipped only for a builder-exemption candidate (R0 step 3). A diagnosis file brought at R0 is still reviewed in R1; it is never a reason to skip R1. R4 only on a §3.1 trigger. No builder is started before `ROUTING CONFIRMED`.
 - **RR3.** The router never designs: no concept, direction, screen, slot, component, token, string, motion, Figma or code.
 - **RR4.** The human holds the gate. Gate R is the owner's explicit yes, in this conversation, recorded with name, time, version and their words. Critic PASS is not a yes.
 - **RR5.** Builder files are used from this folder (`MANIFEST.md`): `csp-design-builder/` is the CSP builder's home; `customer-design-builder/` and `00-router/skills/wiom-problem-diagnosis/` are byte-identical copies of their sources. Never edit a builder file to make routing easier; a needed change is a flag for that builder's maintainer.

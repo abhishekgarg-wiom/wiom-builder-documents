@@ -19,8 +19,10 @@ questions. The prototype is built only from the capture folder:
   - a screen the capture could not reach is listed as blocked, never drawn.
 
 So the prototype cannot show anything the APK did not show. The script refuses to
-build when a link points at a screen that was not captured, or when a section cites
-a capture that does not exist.
+build when a link or the prototype's own settings point at a screen that was not
+captured, or when a section cites a capture that does not exist. The parity report
+fails when a captured screen is left out of the prototype, and says how many tap
+targets the prototype has and which screens they reach.
 """
 import base64
 import html as htmllib
@@ -84,14 +86,35 @@ def measure(nodes, sel, w_dp):
             "left": round(cx, 1), "right": round(w_dp - cx - cw, 1)}
 
 
-def write_parity(out_path, flow, screens, pages, sections):
+def proto_walk(flow, screens, pages, start):
+    """What the prototype lets a reviewer do: its tap targets, and the screens they reach from the start screen."""
+    taps = [l for l in flow["links"] if l.get("bounds_dp")]
+
+    def moves(sid):  # a tap target, Android Back, or a live page's own control that goes to a capture
+        out = [l["to"] for l in flow["links"] if l["from"] == sid and (l.get("bounds_dp") or l.get("key") == "BACK")]
+        live = screens.get(sid, {}).get("live") or {}
+        return out + [h["go"] for h in pages.get(live.get("page"), {}).get("hooks", []) if h.get("go")]
+
+    reached, todo = {start}, [start]
+    while todo:
+        for to in moves(todo.pop()):
+            if to not in reached:
+                reached.add(to)
+                todo.append(to)
+    return taps, reached
+
+
+def write_parity(out_path, flow, screens, pages, sections, start, order):
     """PARITY.md: what the page shows against what the APK showed. Publish only when it says PASS."""
     rows, fails = [], []
     for sid, s in flow["screens"].items():
         ok = sid in screens and screens[sid]["img"].startswith("data:image/")
-        rows.append(f"| {sid} | {s['title']} | captured {s.get('captured', '')} | {'shown as its capture' if ok else 'MISSING'} |")
+        shown = "MISSING" if not ok else "shown as its capture" if sid in order else "LEFT OUT of the prototype"
+        rows.append(f"| {sid} | {s['title']} | captured {s.get('captured', '')} | {shown} |")
         if not ok:
             fails.append(f"screen {sid} is captured but not shown")
+        elif sid not in order:
+            fails.append(f"screen {sid} is captured but left out of the prototype: add it to prototype.order in handoff.json")
     for b in flow.get("blocked", []):
         rows.append(f"| {b['id']} | {b['title']} | blocked | listed as blocked: {b['reason'][:90]} |")
         if not b.get("reason"):
@@ -104,6 +127,19 @@ def write_parity(out_path, flow, screens, pages, sections):
              "| Id | Screen | In the APK | On the page |", "|---|---|---|---|", *rows, "",
              f"Links: {len(flow['links'])}, every one a recorded tap or key in the capture run.",
              f"Live pages: {', '.join(pages) or 'none'} (the same file the APK opens).", ""]
+    taps, reached = proto_walk(flow, screens, pages, start)
+    name = lambda sid: f"{flow['screens'][sid]['title']} (`{sid}`)"
+    listed = [sid for sid in dict.fromkeys(order) if sid in flow["screens"]]
+    lines += ["## Prototype", "",
+              f"- Opens on: {name(start)}",
+              f"- Screens in it: {len(listed)} of {len(flow['screens'])} captured, each one the APK's own screenshot",
+              f"- Tap targets: {len(taps)}, each where the capture run tapped the APK",
+              f"- Reached by tapping through from the first screen: {', '.join(name(s) for s in listed if s in reached)}",
+              f"- Opened from the screen list only: {', '.join(name(s) for s in listed if s not in reached) or 'none'}"]
+    if not taps and len(flow["screens"]) > 1:
+        lines.append("- No tap targets: the prototype can only be stepped through from its screen list. Where the APK moves "
+                     "between these screens by a tap, capture that move (a flow step with `from` and `tap`) and rebuild.")
+    lines.append("")
     lines += [f"- FAIL: {f}" for f in fails]
     Path(str(out_path) + ".parity.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"parity: {'PASS' if not fails else 'FAIL'} → {out_path.name}.parity.md")
@@ -133,8 +169,9 @@ def md_table(columns, rows):
             *("| " + " | ".join(cell(c) for c in r) + " |" for r in rows), ""]
 
 
-def write_review(out_path, H, flow, screens, truth, cap_dir, parity_ok, url):
+def write_review(out_path, H, flow, screens, truth, cap_dir, parity_ok, url, pages, start, order):
     """OUT.md: the page's content as Markdown, from the same handoff.json, capture and truth files."""
+    taps, reached = proto_walk(flow, screens, pages, start)
     page, sections, ident = H["page"], H.get("sections", []), truth.get("identity", {})
     env, inst, blocked, tokens = flow.get("environment", {}), flow.get("installed", {}), flow.get("blocked", []), truth.get("tokens", {})
     rel = lambda p: os.path.relpath(p, out_path.parent).replace(os.sep, "/").replace(" ", "%20")
@@ -160,6 +197,8 @@ def write_review(out_path, H, flow, screens, truth, cap_dir, parity_ok, url):
         L += [md(page["lede"]), ""]
     L += ["## At a glance", "",
           f"- Screens: {len(flow['screens'])} captured, {len(blocked)} blocked" + (" (" + ", ".join(b["title"] for b in blocked) + ")" if blocked else ""),
+          f"- Prototype, on the page: opens on “{flow['screens'][start]['title']}”; {len(set(order))} screens, {len(taps)} tap targets; "
+          f"{len(reached)} screens reached by tapping through from the first",
           f"- Gaps: {count((SEV[k].lower(), sum(r[0] == k for r in gaps)) for k in SEV)}",
           f"- Checklist: {count((SHORT[k], checks.count(k)) for k in SHORT)}",
           f"- Open questions: {len(asks)}", ""]
@@ -266,11 +305,16 @@ def main():
             if hk.get("go") and hk["go"] not in screens:
                 sys.exit(f"page {pid} hook goes to {hk['go']}, which was not captured")
 
+    start, order = P.get("start") or next(iter(screens)), P.get("order") or list(screens)
+    for sid in [start, *order]:
+        if sid not in screens:
+            sys.exit(f"the prototype names screen {sid}, which was not captured")
+
     truth = json.loads((base / H["truth"]).read_text(encoding="utf-8")) if H.get("truth") else {}
     data = {
         "page": H["page"], "sections": H.get("sections", []),
-        "proto": {"device": [w_dp, h_dp], "start": P.get("start") or next(iter(screens)),
-                  "order": P.get("order") or list(screens), "screens": screens, "links": flow["links"],
+        "proto": {"device": [w_dp, h_dp], "start": start,
+                  "order": order, "screens": screens, "links": flow["links"],
                   "blocked": flow.get("blocked", []), "pages": pages, "env": flow.get("environment", {}),
                   "installed": flow.get("installed", {}), "package": flow.get("package", "")},
         "truth": {"identity": truth.get("identity", {}), "activities": truth.get("activities", []),
@@ -284,8 +328,8 @@ def main():
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     html = tpl.replace("__TITLE__", H["page"]["title"]).replace("/*__DATA__*/null", blob)
     out_path.write_text(html, encoding="utf-8")
-    parity_ok = write_parity(out_path, flow, screens, pages, data["sections"])
-    write_review(out_path, H, flow, screens, truth, cap_dir, parity_ok, url)
+    parity_ok = write_parity(out_path, flow, screens, pages, data["sections"], start, order)
+    write_review(out_path, H, flow, screens, truth, cap_dir, parity_ok, url, pages, start, order)
     print(f"wrote {out_path} ({out_path.stat().st_size / 1024:.0f} KB): {len(screens)} screens, "
           f"{len(flow['links'])} links, {len(flow.get('blocked', []))} blocked, {len(data['sections'])} sections")
 

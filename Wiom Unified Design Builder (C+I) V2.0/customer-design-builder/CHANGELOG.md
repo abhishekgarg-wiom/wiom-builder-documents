@@ -4,6 +4,15 @@ Every edit from `Wiom Customer Design Builder V.0`, with its reason. **V.0 was n
 
 ---
 
+## 2026-11-13 — I12: the interactive prototype is named everywhere and checked by the build (Draft) — same as the CSP builder
+
+Requested 2026-11-13 by Ashish Agrawal: the artifact the Implementation Design Agent produces should have an interactive prototype whose screens are the same as inside the APK. The same change as the CSP builder's of the same date (`wiom-tech/wiom-builder-documents`, `csp-design-builder/CHANGELOG.md`). The prototype was already here (2026-11-03): the handoff page opens with one, made of the APK's captures, with a tap target for each recorded tap. The run prompt and READMEs never named it, and the build did not check it.
+
+- **The build checks the prototype.** `kit/build_handoff.py` and `reference/handoff-format.md` are copied again from the CSP home, byte-identical. The build stops when `prototype.start` or `prototype.order` names a screen that was not captured. The parity report fails when a captured screen is left out of the prototype, and has a Prototype block: the screen it opens on, the number of tap targets, and which screens are reached by tapping from the first screen. The page itself is unchanged.
+- **`customer-apk-handoff/SKILL.md`**: a paragraph on the prototype up front; H2 "Capture the moves, not only the screens"; H5; H6; H-R1.
+- **Named in the procedure and the prompts**: customer-implementation-design-agent (I12, R10), `RUN_PROMPT.md`, `README.md`, `02-implementation-design-agent/README.md`.
+- **Lane Map rows not changed**: they already say "a prototype made of emulator captures of that APK".
+
 ## 2026-11-13 — I11 names the app repo's branch; I12 writes a review file (Draft) — same as the CSP builder
 
 Requested 2026-11-13 by Ashish Agrawal: whenever anyone runs the Implementation Design Agent, it builds the APK from the app's own repo, and from that APK makes the artifact and a `.md` file for review. The same change as the CSP builder's of the same date (`wiom-tech/wiom-builder-documents`, `csp-design-builder/CHANGELOG.md`).

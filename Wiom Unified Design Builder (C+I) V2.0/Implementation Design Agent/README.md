@@ -7,7 +7,7 @@ This is the **implementation half** of the Wiom Unified Design Builder, packaged
 - the CSP side (CSP, Admin, Technician; the CSP app and the Technician App);
 - the Customer side (the customer app).
 
-It starts from a concept the decider has already confirmed in the **Conceptual Design Agent** package. It ends with a QA-checked Design Package, the decider's visual sign-off, and then, on both sides, the accepted design built as an APK from the app's own repo (I11) and the engineering handoff made from that APK (I12): a page published as an Artifact, and a Markdown review file with the same content.
+It starts from a concept the decider has already confirmed in the **Conceptual Design Agent** package. It ends with a QA-checked Design Package, the decider's visual sign-off, and then, on both sides, the accepted design built as an APK from the app's own repo (I11) and the engineering handoff made from that APK (I12): a page published as an Artifact, which opens with an interactive prototype of the APK's own captured screens, and a Markdown review file with the same content.
 
 | Side | I11 builds from | Branch | Build |
 |---|---|---|---|

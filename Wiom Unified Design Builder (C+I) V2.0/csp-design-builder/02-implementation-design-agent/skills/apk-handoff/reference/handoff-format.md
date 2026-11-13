@@ -29,7 +29,7 @@ Two files drive a handoff. The **flow file** tells `capture.py` how to walk the 
 |---|---|
 | `id` | Screen id. It becomes `<id>.png` and `<id>.xml` |
 | `title`, `file`, `note` | Shown in the prototype's screen list and the capture record |
-| `from` | The screen this step starts on. It makes a link `from → id` |
+| `from` | The screen this step starts on. It makes a link `from → id`. With `tap`, the link is a tap target in the prototype, where the tapped element was; with `key: BACK`, it is what the prototype's Back button does |
 | `tap` | Selector of the element tapped on `from`: `text`, `text_contains`, `desc`, `desc_contains`, `resource_id`, `bounds` ([x1,y1,x2,y2] px, for screens that cannot be dumped), `xy`, `index` |
 | `key` | `BACK`, `HOME`, `ENTER` or a keycode, in place of a tap |
 | `same_as` | The step lands on a screen already captured. The link is recorded, no new capture is taken |
@@ -72,6 +72,7 @@ Paths are relative to `handoff.json`.
 }
 ```
 
+- **start** is the screen the prototype opens on. Left out, it is the first captured screen. **order** is the prototype's screen list, and the gallery's order. Left out, it is every captured screen in capture order. When given, it must hold every captured screen: the parity report fails on one left out, and the build stops on a name that was not captured.
 - **measure** finds the UI-dump node whose text contains `text_contains`, takes its smallest clickable container as the component, and measures in dp: its size, its sides, and the gap to the nearest dumped element above and below. Compose merges plain containers out of the UI tree, so a gap is to the nearest *dumped* element. Say so when you quote it, and give the spacer from the code beside it.
 - **compare** lays another image over a capture, with an opacity slider. Use it for the spec's or builder's screenshot of the same screen.
 - **live** runs a web page (the same file the APK opens) on top of its capture, from `top_dp` down, so its own controls work. **hooks** intercept clicks on a selector: log what the APK's code does, show a toast, or `go` to a captured screen. Tap targets inside a live area are hidden while the live page runs.
@@ -101,8 +102,8 @@ The standard order is: screens, APK vs spec, component, web page and copy, token
 
 | File | Is |
 |---|---|
-| `handoff.html` | The page. Publish this one |
-| `handoff.html.parity.md` | The page against the APK: every captured screen shown as its capture, every blocked screen listed with its reason, every link a recorded tap. Must say PASS |
+| `handoff.html` | The page. It opens with the interactive prototype: a phone frame of the APK's captures, with a tap target for each recorded tap. Publish this one |
+| `handoff.html.parity.md` | The page against the APK: every captured screen shown as its capture and present in the prototype, every blocked screen listed with its reason, every link a recorded tap. Its Prototype lines give the screen it opens on, the number of tap targets, and which screens are reached by tapping from the first screen. Must say PASS |
 | `handoff.md` | The review file: the page's header, sources, sections, gaps, checklist and questions as Markdown, with a link to each capture. For reading and commenting where the page cannot be opened |
 
 The page link is optional and changes only the review file, which then names the published page. Pass it on the rebuild that follows publishing. HTML in `handoff.json` cells is turned into Markdown (`<b>`, `<code>`, links); other tags are dropped, so keep cell content readable without them.

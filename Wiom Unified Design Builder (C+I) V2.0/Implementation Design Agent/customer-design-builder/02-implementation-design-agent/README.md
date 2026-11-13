@@ -4,7 +4,7 @@
 
 ## What it is
 
-Implementation design — in V1, the design through Gate V, then **one `qaDebug` APK of the accepted design, built from `wiom-tech/customer-app-kotlin` at `main` (I11), and the engineering handoff page made from that APK, with its Markdown review file (I12)**. Production build lanes stay with the technology teams (V3). It is a **procedure skill**, `02-implementation-design-agent/skills/customer-implementation-design-agent/SKILL.md`: the session that loads it **is** the agent. It sequences the design lanes, enforces the two money/model checkpoints and the chat-key belief gate, keeps the mission notebook, holds Gates L and V, and assembles the Design Package with its review visuals. It makes no design decisions of its own. Successor of V.0 `customer-design-run` stages 1–9.
+Implementation design — in V1, the design through Gate V, then **one `qaDebug` APK of the accepted design, built from `wiom-tech/customer-app-kotlin` at `main` (I11), and the engineering handoff page made from that APK, with its interactive prototype of the APK's captured screens and its Markdown review file (I12)**. Production build lanes stay with the technology teams (V3). It is a **procedure skill**, `02-implementation-design-agent/skills/customer-implementation-design-agent/SKILL.md`: the session that loads it **is** the agent. It sequences the design lanes, enforces the two money/model checkpoints and the chat-key belief gate, keeps the mission notebook, holds Gates L and V, and assembles the Design Package with its review visuals. It makes no design decisions of its own. Successor of V.0 `customer-design-run` stages 1–9.
 
 ## When it starts
 

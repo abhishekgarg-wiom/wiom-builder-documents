@@ -2,6 +2,17 @@
 
 Every change V1.0 makes relative to `Wiom Design Builder V.0` (`~/.claude/Wiom Design Builder V.0/`, untouched). Paths are relative to this folder. File-level provenance for every file is in `MANIFEST.md`.
 
+## 2026-11-13 — I12: the interactive prototype is named everywhere and checked by the build (Draft)
+
+Requested 2026-11-13 by Ashish Agrawal: the artifact the Implementation Design Agent produces should have an interactive prototype whose screens are the same as inside the APK. Checked first: it was already here. Since 2026-11-03 the handoff page has opened with a prototype made of the APK's captures, with a tap target for each recorded tap (`apk-handoff` H-R1, `kit/template.html`). Two things were missing. The run prompts and READMEs never named it. And the build did not check it: a captured screen left out of `prototype.order` vanished from the prototype while the parity report still said "shown as its capture".
+
+- **The build checks the prototype.** `kit/build_handoff.py` stops when `prototype.start` or `prototype.order` names a screen that was not captured. The parity report fails when a captured screen is left out of the prototype, and has a new Prototype block: the screen it opens on, how many captured screens it holds, the number of tap targets, the screens reached by tapping through from the first screen, and the screens that open from the screen list only. The review file's "At a glance" carries one line of the same. The page itself is unchanged.
+- **`apk-handoff/SKILL.md`**: a paragraph on the prototype up front; H2 "Capture the moves, not only the screens" (a tap between two captured screens is a flow step with `from` and `tap`, so it becomes a tap target); H5 (every captured screen in the prototype's list); H6 (walk the prototype from its first screen, read the parity report's Prototype lines); H-R1 (the page opens with the prototype, and every captured screen is in it).
+- **`reference/handoff-format.md`**: `start` and `order` are described; the `from` row says what a link becomes in the prototype; "What the build writes".
+- **Named in the procedure and the prompts**: implementation-design-agent (I12, R8), `RUN_PROMPT.md` step 7, `README.md`, `02-implementation-design-agent/README.md`.
+- **Tested** on the Diwali handoff of 2026-11-03: the page came out byte-identical to the published one, parity PASS, 3 screens, 2 tap targets, all 3 reached by tapping from the first screen. A copy with one screen left out of `order` gave parity FAIL; a copy with an unknown `start` or `order` id did not build.
+- **Lane Map rows not changed**: they already say "a prototype made of emulator captures of that APK".
+
 ## 2026-11-13 — I11 names the app repo; I12 writes a review file (Draft)
 
 Requested 2026-11-13 by Ashish Agrawal: whenever anyone runs the Implementation Design Agent, it builds the APK from the app's own repo, and from that APK makes the artifact and a `.md` file for review. Checked first: I11 and I12 were already here (2026-11-03), but I11 said only "the app repo to clone", and I12 wrote a page with no Markdown copy to review.

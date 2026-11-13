@@ -8,7 +8,7 @@ One folder for both design builders, with one agent in front of them that decide
 
 | Part | Folder | What it is |
 |---|---|---|
-| **Router Agent** (new) | `00-router/` | Diagnoses the problem with Dhruv's `wiom-problem-diagnosis` skill, names the side (CSP and Technician, or Customer) from the diagnosis, has the owner confirm it, then starts the right builder. |
+| **Router Agent** (new) | `00-router/` | Asks first for the Problem Diagnosis file the product team already has, made with Dhruv's `wiom-problem-diagnosis` skill, and reviews it; when there is none, makes it by interview with the same skill. Then names the side (CSP and Technician, or Customer) from the diagnosis, has the owner confirm it, then starts the right builder. |
 | **CSP builder** | `csp-design-builder/` | The CSP Design Builder V1.0 (C+I), which used to sit at this folder's top level. Moved one level down with its git history; this is its home. CSP app and Technician App. |
 | **Customer builder** | `customer-design-builder/` | `Wiom Customer Design Builder V1.0 (C+I)` from Rukmum's repo, copied byte-identical — plus the 2026-10-26 two-concept change and the build and handoff stages (I11, I12), made here ahead of her repo (Known gaps). Customer app (chat thread, recharge, payments). |
 | **Conceptual package** (generated) | `Conceptual Design Agent/` | The conceptual half on its own, for the people who work out concepts: the router plus each builder's shared layer and Conceptual Design Agent. It ends at a hand-over of the confirmed concept. |
@@ -24,7 +24,7 @@ Each builder keeps its own two agents (Conceptual C0–C5, Implementation I0–I
 flowchart LR
   P([Owner brings a problem]) --> R0
   subgraph RA["00 · Router Agent"]
-    R0[R0 Intake] --> R1[R1 Problem statement<br/>Dhruv's wiom-problem-diagnosis<br/>→ Problem_Diagnosis.md]
+    R0[R0 Intake<br/>ask for the product team's<br/>diagnosis file first] --> R1[R1 Problem statement<br/>Dhruv's wiom-problem-diagnosis<br/>review the file, or interview<br/>→ Problem_Diagnosis.md]
     R1 --> R2[R2 Identify the side<br/>who suffers · whose step is broken<br/>+ routing-critic-agent]
     R2 --> GR{{Gate R<br/>owner confirms the side}}
   end
@@ -53,6 +53,7 @@ Every run that reaches the decider's visual sign-off (Gate V) ends the same way 
 
 - **I11** works in a standalone clone: cloned fresh for the run, or fetched first, with the build branch cut from the tip of the branch above. `BUILD_REPORT.md` opens with the repo, the base branch and the commit. It never pushes to the app repo's shared branches or opens a PR there unless the owner asks.
 - **I12** captures that APK on a read-only emulator and reads its facts from a decompile. It writes two things for review, both from the same inputs: the **handoff page** (`handoff/handoff.html`, published as an Artifact) and the **review file** (`handoff/handoff.md`, the page's content as Markdown). A screen the capture cannot reach is listed as blocked, never drawn.
+- **The handoff page opens with an interactive prototype.** It is a phone frame showing the APK's own screens, exactly as captured, with a tap target wherever the capture run tapped the APK, so a reviewer taps through the flow the way the app works. The build checks it: every captured screen must be in the prototype, and the parity report gives its tap targets and the screens they reach.
 - **No Android build environment, or no access to the app repo:** the run records `PAUSED AT I11` and says what is missing. It never skips to a page drawn from the specs.
 - A CSP-side design whose screens live in the Technician App has no build source named yet: the operator asks the owner for the repo and branch.
 
@@ -117,9 +118,10 @@ Each is reversible. None is locked until you say so.
 3. **The side follows the broken step, not the sufferer.** When they differ, the side whose step is broken builds, and the sufferer is a stakeholder the concept must serve.
 4. **Two-sided problems run in sequence**: the side the owner ranks first runs to the end (Gate V, a HOLD or a pause), then the other starts, each in its own builder with its own gates. The alternative is to run both in parallel from Gate R.
 5. **Dhruv's diagnosis feeds C1; it does not replace it.** The builders' Gate D and question bank are unchanged, and the diagnosis enters through their own §5 rule (the owner's answers, or evidence). The alternative, letting a Proven diagnosis pass Gate D, needs a change to both builders' rules (problem-diagnosis R1–R11) and is theirs to make.
-6. **Gate R belongs to the owner** (the PM in the diagnosis header). On the Customer side the builder's own gates still default to Rukmum.
+6. **Gate R belongs to the owner**: the person who brought the problem to the run and answers in it. Until 2026-11-13 this read "the PM in the diagnosis header"; the two are the same person unless the file was brought from the product team (decision 9). On the Customer side the builder's own gates still default to Rukmum.
 7. **Routing flags travel as `O-ROUTING`** in the builder's notebook, because a new `RT-` prefix in the builders' registry needs a lock.
 8. **A few router duties outlive the hand-off** (`SKILL.md` §3.1): the four return triggers, reading the customer lanes' "hand off to the CSP builder" as the router's R4, and starting the second side of a two-sided run.
+9. **The product team's diagnosis file comes first** (2026-11-13, requested by Ashish Agrawal). R0 asks whether the problem comes from the product team and whether a Problem Diagnosis made with Dhruv's skill already exists, and waits for that file before any interview. With the file, R1 reviews it. Without one, R1 makes it by interview with the owner. Nothing conceptual starts before the file exists and the side is confirmed. **Still yours to rule:** when the file's PM is not the person running the session, Gate R is asked of the person running it, and the builder's C1 reads the file as evidence, not as that person's answers. The alternative is to hold Gate R for the PM.
 
 ## Known gaps, declared rather than hidden
 

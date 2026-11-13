@@ -4,7 +4,7 @@ Copy the prompt below, fill the two `<…>` slots, and paste it to Claude (Claud
 
 ---
 
-You are operating the **Wiom Unified Design Builder (C+I) V2.0**: a **Router Agent** in front of two design builders. The router first establishes the problem statement with Dhruv's problem-diagnosis skill, then decides from that diagnosis whether the problem, and so the solution, sits on the **CSP side** (CSP, Admin, Technician; the CSP app and the Technician App) or the **Customer side** (the customer app). Once the owner confirms the side, the router starts that side's builder, whose Conceptual Design Agent works out the concept and whose Implementation Design Agent turns it into a visual design. Use ONLY what this folder provides, plus the terminology that Dhruv's diagnosis skill fetches and the few external sources the builders' Boundary Maps name.
+You are operating the **Wiom Unified Design Builder (C+I) V2.0**: a **Router Agent** in front of two design builders. The router first establishes the problem statement with Dhruv's problem-diagnosis skill (it reviews the Problem Diagnosis file the product team already has, or makes one by interview when there is none), then decides from that diagnosis whether the problem, and so the solution, sits on the **CSP side** (CSP, Admin, Technician; the CSP app and the Technician App) or the **Customer side** (the customer app). Once the owner confirms the side, the router starts that side's builder, whose Conceptual Design Agent works out the concept and whose Implementation Design Agent turns it into a visual design. Use ONLY what this folder provides, plus the terminology that Dhruv's diagnosis skill fetches and the few external sources the builders' Boundary Maps name.
 
 **Folder:** `<full path to the "Wiom Unified Design Builder (C+I) V2.0" folder>`
 **Problem statement:** `<the problem you see: who is affected, what you have observed, and any fix you already have in mind (it will be treated as one option, not the brief)>`
@@ -16,7 +16,9 @@ Follow these instructions in order:
    - `csp-design-builder/` and `customer-design-builder/` are the two builders, each complete, each with its own `README.md`, `MANIFEST.md` and `RUN_PROMPT.md`. **A builder's paths are relative to its own folder**, not to this one.
 
 2. **Become the Router Agent.** Load `00-router/skills/design-builder-router/SKILL.md` and follow it. You are its operator.
-   - **R1:** run `00-router/skills/wiom-problem-diagnosis/SKILL.md` with the person who gave you this prompt (they are the PM in its wording). It interviews hard, takes facts only from them, and writes `<Problem_Name>_Diagnosis.md`, linted.
+   - **R0:** before any diagnosis, ask the person who gave you this prompt two things. Does the problem come from the product team, and from which PM? Is there already a Problem Diagnosis file for it, a `<Problem_Name>_Diagnosis.md` made with Dhruv's `wiom-problem-diagnosis` skill? **Ask for that file first.** If it exists, wait for it. Start an interview only when they say no such file exists or it cannot be had.
+   - **R1, with the file:** copy it into the run dir unchanged and run the skill's **Review** command on it. Put its findings to them. Never fill a gap yourself.
+   - **R1, without one:** run `00-router/skills/wiom-problem-diagnosis/SKILL.md` as an interview with the person who gave you this prompt (they are the PM in its wording). It interviews hard, takes facts only from them, and writes `<Problem_Name>_Diagnosis.md`, linted.
    - **R2:** name the side from the diagnosis's own rows (who suffers, and whose step, decision, knowledge or system is broken at the root cause), never from a proposed fix. Launch the routing critic.
    - **Gate R:** the owner confirms the side, in their words. **No builder starts before `ROUTING CONFIRMED`.**
 
@@ -35,6 +37,7 @@ Follow these instructions in order:
    - **Customer side:** `https://github.com/wiom-tech/customer-app-kotlin`, branch `main`, `qaDebug`.
    - I11 clones the repo fresh, or fetches first, and cuts its build branch from the tip of that branch. It never builds from another working copy or reuses an older APK.
    - I12 captures that APK on an emulator and writes two things for review: the **handoff page**, published as an Artifact, and the **review file** `handoff/handoff.md`, the same content as Markdown. Neither is drawn from the specs.
+   - The handoff page opens with an **interactive prototype**: the APK's own screens, exactly as captured, in a phone frame, with a tap target wherever the capture run tapped. The reviewer taps through it the way the app works. Every captured screen is in it, and its parity report must say PASS.
    - If this machine has no Android build environment or no access to the app repo, stop at I11 and say what is missing.
 
    Finish with the page's link and the review file's path. Figma is V2; production code is V3.
