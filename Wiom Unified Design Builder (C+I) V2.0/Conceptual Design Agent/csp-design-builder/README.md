@@ -6,7 +6,7 @@
 V.0 was one pipeline. V1.0 splits it into **two agents** that work in sequence, over **one shared layer**:
 
 1. **Conceptual Design Agent.** It decides how the solution should work, using Wiom's rules, principles, guardrails and operating doctrines. It shows the result as words, flows and diagrams (the concept board) and aligns it with the owner. It ends at `CONCEPT CONFIRMED`, then starts the next agent.
-2. **Implementation Design Agent.** It turns the confirmed concept into a design with the V.0 design lanes (journey, hierarchy, components, motion, specs, copy, values, QA). It shows the design as **visuals**. Once the decider accepts them, it has the design built as a mock-flavour APK (I11) and publishes the engineering handoff page made from that APK (I12, `apk-handoff`), so the page shows exactly what the build does.
+2. **Implementation Design Agent.** It turns the confirmed concept into a design with the V.0 design lanes (journey, hierarchy, components, motion, specs, copy, values, QA). It shows the design as **visuals**. Once the decider accepts them, it has the design built as a mock-flavour APK from the CSP app repo, `wiom-tech/wiom-csp-app-apr09` at `master` (I11), and publishes the engineering handoff page made from that APK, with a Markdown review file of the same content (I12, `apk-handoff`), so the page shows exactly what the build does.
 
 Figma files come in **V2**, once visual designs are consistently satisfactory. Production app code comes in **V3**, when technology teams add their build agents. Figma is parked in `90-later-versions/`; the mock build moved out of it into I11 on 2026-11-03.
 
@@ -148,7 +148,7 @@ V1.0 made these choices so it could be built. Each is reversible. None is locked
 3. **wioms-way checks the concept at C3.** The check is advisory: a ❌ is shown to the decider before Gate C.
 4. **insight-agent is conceptual only.** Its post-launch "is it landing?" use belongs to guide step 7, outside V1.
 5. **attention-agent, comms-agent, language-agent and measurement-agent stay implementation lanes**, as V.0 R7 barred them before the concept. The concept reads their doctrines, not the lanes.
-6. **V1's "visual" output is HTML review visuals.** They are phone frames drawn from the specs with DS tokens: not Figma and not app code. A structure pass comes before the specs lock, and a final pass with strings after. **What engineering receives is different:** the I12 handoff page, whose screens are captures of the I11 APK (added 2026-11-03).
+6. **V1's "visual" output is HTML review visuals.** They are phone frames drawn from the specs with DS tokens: not Figma and not app code. A structure pass comes before the specs lock, and a final pass with strings after. **What engineering receives is different:** the I12 handoff page, whose screens are captures of the I11 APK (added 2026-11-03), and its review file `handoff/handoff.md` (added 2026-11-13).
 7. **Gate V needs QA SHIP.** Visuals from a HOLD package cannot be accepted.
 8. **The concept board and the visuals follow your V1 guide's visual language** (ink, purple and teal). The visuals themselves use the Wiom DS tokens.
 9. **Leverage points are method, not doctrine.** The lens uses Wiom's own adaptation (`org-context/01-solution-context/10-Wiom-Systems-Thinking.md`), not a generic list. A rank never decides alone (guide: "A high leverage-point rank alone is not proof").

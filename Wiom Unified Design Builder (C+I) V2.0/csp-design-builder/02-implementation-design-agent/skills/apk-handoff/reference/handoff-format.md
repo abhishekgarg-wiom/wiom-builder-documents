@@ -94,3 +94,15 @@ Each section has `id`, `kind`, `eyebrow`, `title`, optional `nav` (short name fo
 | `html` | `html` | Anything else, as written |
 
 The standard order is: screens, APK vs spec, component, web page and copy, tokens, code, lifecycle, gaps, checklist, questions.
+
+## What the build writes
+
+`build_handoff.py handoff.json OUT/handoff.html [page link]` writes three files into `OUT/`:
+
+| File | Is |
+|---|---|
+| `handoff.html` | The page. Publish this one |
+| `handoff.html.parity.md` | The page against the APK: every captured screen shown as its capture, every blocked screen listed with its reason, every link a recorded tap. Must say PASS |
+| `handoff.md` | The review file: the page's header, sources, sections, gaps, checklist and questions as Markdown, with a link to each capture. For reading and commenting where the page cannot be opened |
+
+The page link is optional and changes only the review file, which then names the published page. Pass it on the rebuild that follows publishing. HTML in `handoff.json` cells is turned into Markdown (`<b>`, `<code>`, links); other tags are dropped, so keep cell content readable without them.

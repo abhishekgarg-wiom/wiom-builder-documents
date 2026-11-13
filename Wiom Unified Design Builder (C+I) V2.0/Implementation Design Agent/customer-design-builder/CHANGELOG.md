@@ -4,6 +4,30 @@ Every edit from `Wiom Customer Design Builder V.0`, with its reason. **V.0 was n
 
 ---
 
+## 2026-11-13 — I11 names the app repo's branch; I12 writes a review file (Draft) — same as the CSP builder
+
+Requested 2026-11-13 by Ashish Agrawal: whenever anyone runs the Implementation Design Agent, it builds the APK from the app's own repo, and from that APK makes the artifact and a `.md` file for review. The same change as the CSP builder's of the same date (`wiom-tech/wiom-builder-documents`, `csp-design-builder/CHANGELOG.md`).
+
+- **I11 names its source in full.** The app repo is `https://github.com/wiom-tech/customer-app-kotlin`, branch `main`, its default branch. customer-ui-builder clones it fresh for the run, or fetches first, and cuts the build branch from the tip of `origin/main`. `BUILD_REPORT.md` opens with the repo, the base branch and the commit. Changed: customer-implementation-design-agent ("I11 — build", scope fence, stages table, R10, description), `customer-ui-builder.md` call point.
+- **I12 writes the review file.** `kit/build_handoff.py` and `reference/handoff-format.md` are copied again from the CSP home, byte-identical: the build now also writes `handoff.md` beside `handoff.html`, the page's content as Markdown, and takes the published page's link as an optional third argument. Changed here: `customer-apk-handoff/SKILL.md` (description, "When it runs", kit table, H0, H6, H7, H-R5), customer-implementation-design-agent (I12, stages table, final assembly, hand-off).
+- **mission-notebook §4**: `BUILT APK …` now carries the app repo and the base branch and commit; `HANDOFF PUBLISHED …` carries the review file.
+- **READMEs, run prompt, manifest**: `02-implementation-design-agent/README.md`, `RUN_PROMPT.md` step 7, `MANIFEST.md`.
+- **Lane Map rows not changed**: they stay true as written.
+
+## 2026-11-03 — I11 build and I12 APK handoff (Draft) — same as the CSP builder
+
+Requested 2026-11-03 (design.3@wiom.in): bring the customer builder to the CSP builder's new I11/I12 stages (`wiom-tech/wiom-builder-documents` PR #94, merge `bdd763b`). Why: a solution's spec, HTML page and APK can disagree (the CSP side's Diwali ₹200 banner did, in four places), and a handoff page drawn from the spec hands engineering the wrong build. So every screen on the handoff page is a capture of the APK, and a screen the capture cannot reach is listed as blocked, never drawn.
+
+- **New skill `customer-apk-handoff`** (`02-…/skills/customer-apk-handoff/`): `SKILL.md` (H0–H7, H-R1–H-R5) is the CSP builder's `apk-handoff` with a new section, "The customer app, as the kit meets it", and a customer H-R4. `kit/` (4 files), `reference/handoff-format.md` and `examples/diwali-2026/` are byte-identical to the CSP builder's. New `examples/customer-new-connection/`: the customer app's setup and first screens in Hindi and English.
+- **New agent `customer-ui-builder`** (`02-…/agents/`): the CSP builder's activated `ui-builder` body unchanged, with a customer call point (clone `wiom-tech/customer-app-kotlin`, build `qaDebug -PwiomEnvGate=false`, the app's `CLAUDE.md` binds, event names from `MEASUREMENT_SPEC.md`, never on a phone) and this builder's Lane Map.
+- **customer-implementation-design-agent**: description, title, mission and scope fence (app code only at I11); stages table rows I11 and I12; new "I11 / I12" rules; I12 in the skill-lane list and R1; final assembly and hand-off include the APK and the page; new hard rule **R10** (the handoff is made from the build).
+- **mission-notebook §4**: line formats `BUILT APK …`, `PAUSED AT I11 …`, `HANDOFF PUBLISHED …`; the starter plan comment adds I11 and I12.
+- **Lane Map**: canon first, then all carriers. The implementation row says I0–I12; the parked `ui-builder | 90 · V3` row becomes `customer-ui-builder | 02 · I11`; new `customer-apk-handoff` row. 22 carriers (the new agent is one), 35 piped rows each.
+- **Docs**: root `README.md` (intro, flow, folder map, new files, alias table R1–R10 and V1/V2/V3, two declared gaps), `02-…/README.md`, `90-later-versions/README.md`, `00-shared/rulebook/README.md`, `RUN_PROMPT.md` step 10, `MANIFEST.md` (rows, and section counts brought up to date: 291 files, `01` 29, `02` 34, `90` 2), `_build/DECISIONS.md` decisions 22–26. `90-later-versions/v3-code/README.md` removed.
+- **Customer-only adjustments** (DECISIONS 22–26): customer names; `qaDebug` in place of a mock flavour, because the app has none and every flavour carries the production package; a check against the package and the branch's diff in place of the CSP builder's shipped baseline (I1b), which this builder does not have; QA numbers and sandbox payments only with the decider's say-so, never an admin token; chat states, SDUI sources and both languages captured; the kit returns no label keys and an empty token block on this app, and the skill says where to read them instead.
+- **Tested** on 3 Nov 2026: `customer-app-kotlin` @ `be7d3d6` built with `./gradlew assembleQaDebug -PwiomEnvGate=false` (`wiom-qa-debug-2026_11_03-qa-3116.apk`, com.i2e1.wiom_gold); `apk_truth.py` returned identity, 21 activities, 0 label keys and an empty token block; the starting flow captured 3 screens with 4 links on the read-only `Wiom_Test` AVD; `build_handoff.py` built the page with parity PASS. Not published: it was a kit check, not a handoff.
+- **Not changed:** every vendored file; `customer-visual-render` (its VR-R3, "not an engineering hand-off", still holds). **Owed:** `99-reference/documents/RULES_PRINCIPLES_GUARDRAILS.md` and its published page, already stale since 2026-10-26, now also lack R10 and the I11/I12 scope fence; a regeneration, never a hand-edit.
+
 ## 2026-10-26 (later) — leading-metric proof (Draft) — same as the CSP builder
 
 Requested and confirmed by Ashish Agrawal (2026-10-26): a skill that derives leading metrics from the problem statement and the proposed concept and proves they will be impacted and improve, for both builders. The CSP builder gained `leading-metric-proof` in the same change (`wiom-tech/wiom-builder-documents`, `Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/`).

@@ -1,10 +1,10 @@
 # 02 · Implementation Design Agent — agent card
 
-Status: **v1.0 DRAFT — awaiting Ashish Agrawal's lock** (written 2026-09-28; I11 and I12 added 2026-11-03). Paths are relative to the V1.0 folder root.
+Status: **v1.0 DRAFT — awaiting Ashish Agrawal's lock** (written 2026-09-28; I11 and I12 added 2026-11-03; app repo and review file 2026-11-13). Paths are relative to the V1.0 folder root.
 
 ## What it is
 
-The guide's stage 5, "Implementation design + code" — in V1, the design through Gate V, then **one mock-flavour APK of the accepted design (I11) and the engineering handoff page made from that APK (I12)**. Production build lanes stay with the technology teams (V3). It is a procedure skill, `02-implementation-design-agent/skills/implementation-design-agent/SKILL.md`: the session that loads it **is** the agent. It sequences the design lanes, keeps the mission notebook, holds Gates L and V, and assembles the Design Package with its review visuals. It makes no design decisions of its own. Successor of V.0 `design-run` stages 1–9.
+The guide's stage 5, "Implementation design + code" — in V1, the design through Gate V, then **one mock-flavour APK of the accepted design, built from `wiom-tech/wiom-csp-app-apr09` at `master` (I11), and the engineering handoff page made from that APK, with its Markdown review file (I12)**. Production build lanes stay with the technology teams (V3). It is a procedure skill, `02-implementation-design-agent/skills/implementation-design-agent/SKILL.md`: the session that loads it **is** the agent. It sequences the design lanes, keeps the mission notebook, holds Gates L and V, and assembles the Design Package with its review visuals. It makes no design decisions of its own. Successor of V.0 `design-run` stages 1–9.
 
 ## When it starts
 
@@ -45,8 +45,8 @@ flowchart TD
 |---|---|
 | `02-implementation-design-agent/skills/implementation-design-agent/SKILL.md` | The procedure — the agent itself (I0–I12, Gates L and V) |
 | `02-implementation-design-agent/skills/visual-render/` | I6 and I8 — renders screens and states as review visuals |
-| `02-implementation-design-agent/skills/apk-handoff/` | I12 — the handoff page made from the APK: kit (`capture.py`, `apk_truth.py`, `build_handoff.py`, `template.html`), format reference, worked example. Also runs on its own on any handed-over APK |
-| `02-implementation-design-agent/agents/ui-builder.md` | I11 — builds the accepted package as a mock-flavour APK in a standalone clone (activated from `90-later-versions/v3-code/`, 2026-11-03) |
+| `02-implementation-design-agent/skills/apk-handoff/` | I12 — the handoff page made from the APK, and its review file (`handoff.md`, the same content as Markdown): kit (`capture.py`, `apk_truth.py`, `build_handoff.py`, `template.html`), format reference, worked example. Also runs on its own on any handed-over APK |
+| `02-implementation-design-agent/agents/ui-builder.md` | I11 — builds the accepted package as a mock-flavour APK in a standalone clone of `wiom-tech/wiom-csp-app-apr09`, on a branch cut from `origin/master` (activated from `90-later-versions/v3-code/`, 2026-11-03) |
 | `02-implementation-design-agent/skills/wiom-motion/SKILL.md` | I4 — LOCKED motion doctrine plus its §9 procedure (unchanged from V.0) |
 | `02-implementation-design-agent/skills/wiom-design-system/` | Vendored DS canon, owner Abhishek Garg (unchanged) |
 | `02-implementation-design-agent/skills/wiom-design-ui/` | DS reference: tokens and components (unchanged) |

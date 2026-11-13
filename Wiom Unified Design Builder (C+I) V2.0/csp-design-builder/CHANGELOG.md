@@ -2,6 +2,17 @@
 
 Every change V1.0 makes relative to `Wiom Design Builder V.0` (`~/.claude/Wiom Design Builder V.0/`, untouched). Paths are relative to this folder. File-level provenance for every file is in `MANIFEST.md`.
 
+## 2026-11-13 — I11 names the app repo; I12 writes a review file (Draft)
+
+Requested 2026-11-13 by Ashish Agrawal: whenever anyone runs the Implementation Design Agent, it builds the APK from the app's own repo, and from that APK makes the artifact and a `.md` file for review. Checked first: I11 and I12 were already here (2026-11-03), but I11 said only "the app repo to clone", and I12 wrote a page with no Markdown copy to review.
+
+- **I11 names its source.** The app repo is `https://github.com/wiom-tech/wiom-csp-app-apr09`, branch `master`. That is the default branch; the repo also has a `main`, which is never the base. ui-builder clones it fresh for the run, or fetches first, and cuts the build branch from the tip of `origin/master`. It builds `./gradlew assembleMockDebug`. `BUILD_REPORT.md` opens with the repo, the base branch and the commit. A design for another app (the Technician App) has no source named: the operator asks the owner. Changed: implementation-design-agent ("I11 — build", scope fence, stages table, R8, description), `ui-builder.md` call point.
+- **I12 writes the review file.** `kit/build_handoff.py` now also writes `handoff.md` beside `handoff.html`: the page's header, sources, sections, gaps, checklist and questions as Markdown, with a link to each capture, from the same `handoff.json`, capture folder and truth file. A third argument, the published page's link, puts the link in the review file and changes nothing in the page. Changed: `apk-handoff/SKILL.md` (description, kit table, H0, H6, H7, H-R5), `reference/handoff-format.md` ("What the build writes"), implementation-design-agent (I12, stages table, final assembly, hand-off).
+- **mission-notebook §4**: `BUILT APK …` now carries the app repo and the base branch and commit; `HANDOFF PUBLISHED …` carries the review file.
+- **READMEs, run prompt, manifest**: builder `README.md`, `02-implementation-design-agent/README.md`, `RUN_PROMPT.md` step 7, `MANIFEST.md` rows.
+- **Tested** on the Diwali handoff of 2026-11-03: the page came out byte-identical to the published one, parity PASS, and `handoff.md` carried all 10 sections (3 captured and 3 blocked screens, 13 gaps, 23 checklist items, 8 questions).
+- **Lane Map rows not changed**: they stay true as written.
+
 ## 2026-11-03 — I11 build and I12 APK handoff (Draft)
 
 Requested 2026-11-03 (design.3@wiom.in): every implementation run should end with the solution as an APK and an engineering handoff page made from that APK, with an interactive prototype and the build details, so the page and the build cannot disagree. Why: Vikash's Diwali ₹200 banner arrived as a spec, an HTML page and an APK that disagreed in four places (browser vs in-app WebView, the FPN banner's position, the offer URL, screenshots from another build). A page drawn from the spec would have handed engineering the wrong build.

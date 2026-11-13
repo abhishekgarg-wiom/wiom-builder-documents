@@ -7,9 +7,9 @@
 V.0 was one pipeline (`customer-design-run`, stage 0 + 9 stages). V1.0 splits it into **two agents** that work in sequence, over **one shared layer** — the architecture the CSP team's `Wiom Design Builder V1.0 (C+I)` set:
 
 1. **Conceptual Design Agent.** It decides how the solution should work, using Wiom's rules, principles, guardrails and operating doctrines — and, in this builder, **what the customer would come to believe**. It shows the result as words, flows and diagrams (the concept board) and aligns it with the decider. It ends at `CONCEPT CONFIRMED`, then starts the next agent.
-2. **Implementation Design Agent.** It turns the confirmed concept into a design with the V.0 design lanes (journey, hierarchy, components, the money and model-teaching checkpoints, motion, specs, chat belief, copy, values, QA). It shows the design as **visuals** — a chat-thread board per chat state plus phone frames — and ends when the decider accepts those visuals.
+2. **Implementation Design Agent.** It turns the confirmed concept into a design with the V.0 design lanes (journey, hierarchy, components, the money and model-teaching checkpoints, motion, specs, chat belief, copy, values, QA). It shows the design as **visuals** — a chat-thread board per chat state plus phone frames. Once the decider accepts them, it has the design built as a `qaDebug` APK of the customer app (I11) and publishes the engineering handoff page made from that APK (I12, `customer-apk-handoff`), so the page shows exactly what the build does.
 
-Figma comes in **V2**, once visual designs are consistently satisfactory. App code comes in **V3**, when technology teams add their build agents. Both are parked in `90-later-versions/`.
+Figma comes in **V2**, once visual designs are consistently satisfactory. Production app code comes in **V3**, when technology teams add their build agents. Figma is parked in `90-later-versions/`; the build moved out of it into I11 on 2026-11-03.
 
 ## The flow
 
@@ -27,11 +27,12 @@ flowchart LR
     I3 --> CK{{PF money · RU model teaching<br/>checkpoints}} --> I4[I4 Motion] --> I5[I5 Spec drafts]
     I5 --> I6[I6 Visuals — structure] --> GL{{Gate L<br/>specs locked}}
     GL --> BS[Belief gate<br/>chat keys] --> I7[I7 Copy] --> I8[I8 Visuals — final] --> I9[I9 Values] --> I10[I10 QA] --> GV{{Gate V<br/>visual sign-off}}
+    GV --> I11[I11 Build — qaDebug APK] --> I12[I12 APK handoff page]
   end
   C5 --> I0
   I1 -. concept found wrong .-> C3
   GV --> V2([V2: Figma — parked])
-  V2 --> V3([V3: code — parked])
+  I12 --> V3([V3: production code — tech teams])
 ```
 
 Both agents write one **mission notebook** per run: `MISSION_NOTEBOOK.md` in `design-runs/<problem-slug>/`. Both check their work against the same **rulebook** (`00-shared/rulebook/README.md`, the Customer Boundary Map).
@@ -55,11 +56,11 @@ _build/          DECISIONS · LANE_MAP_CANON · VENDORED + check_vendored.sh · 
   agents/        customer-diagnosis-critic-agent · customer-insight-agent · customer-copy-audit-agent
 02-implementation-design-agent/
   skills/        customer-implementation-design-agent (new — the agent) · customer-visual-render (new) ·
-                 wiom-motion (vendored) · wiom-ds-design-lens (pointer)
+                 customer-apk-handoff (new, Nov 3) · wiom-motion (vendored) · wiom-ds-design-lens (pointer)
   agents/        journey · hierarchy · ui-elements · payment-flows · recharge-understanding ·
                  belief-stabilization · spec-author · copy · language · attention · comms · measurement ·
-                 ds-steward · design-qa   (all customer- prefixed)
-90-later-versions/   v2-figma (wiom-figma pointer) · v3-code
+                 ds-steward · design-qa · ui-builder (Nov 3)   (all customer- prefixed)
+90-later-versions/   v2-figma (wiom-figma pointer)
 99-reference/        documents (the walkthrough page) · evidence (5 precedent folders + data-notes) · superseded
 ```
 
@@ -95,6 +96,7 @@ The architecture rule is unchanged: *doctrine = skill · judgment = agent · ver
 - `customer-leading-metric-proof` (2026-10-26): per concept, one primary leading metric on the functional JTBD's chain (at most two secondary), anchored to the customer milestone spine, each defined exactly and proved — from the JTBD proof's links — to move the good way before the impact metric does, with a counter-metric, a falsifier and eight stress tests drawn from Wiom's evidence principles; Gate C condition C-7 (`two-concepts.md` §4); `metriccheck.py` (byte-identical to the CSP builder's) enforces the format. It defines what to read; customer-measurement-agent still designs the instrument.
 - `customer-concept-gap-finder` (2026-10-26): per concept, a cold, adversarial scan run as an independent subagent — a coverage map of everything the concept owes, and ranked gaps from 13 closed classes, highlighted on the board; `gapcheck.py` enforces the format. It finds; it never fixes.
 - `customer-visual-render`: review visuals of every screen and chat state. Two passes — structure with intent chips before the specs lock, final with the resolved Hindi strings. A **chat-thread board** renders pinned context above and visibly apart from the bubble ladder; basic native bubbles are a render law, checked by VR-C7.
+- **The build and its handoff (2026-11-03, DRAFT)** — the same change as the CSP builder's. After Gate V, `customer-ui-builder` (the CSP builder's `ui-builder` with a customer call point) builds the accepted design as a `qaDebug` APK of the customer app (I11), and `customer-apk-handoff` makes the engineering handoff page from that APK: emulator captures as the prototype, chat states included, values from its decompile, spec-vs-APK differences, PRD gaps, a checklist (I12). Its kit is byte-identical to the CSP builder's. A screen the capture cannot reach is listed as blocked, never drawn. Hard rule R10.
 - `mission-notebook`: replaces V.0's `DESIGN_RUN_PLAN.md`, and adds the objective, boundary-value, hand-off and learning sections. 24 flag prefixes.
 - `00-shared/rulebook/README.md`: the Customer Boundary Map, an index of every rule source by layer and topic. It never restates a rule.
 - `00-shared/rulebook/org-context/`: **the governance layer V.0 did not have.** A verified snapshot of the `context/` folder of `wiom-tech/wiom-builder-documents` @ `f619a9f` (2026-10-14) — 168 files, `_archive/` and the top-level `_maintainer/` excluded. It holds the company context and governing objective; the **tier table** (owner ruling, 2026-10-13) that says how far each tier binds; the **eight Customer OS specifications**; the **five code-read workflow models** with per-app interface readings; and terminology at v0.7. V.0 reached all of this by pointer only (`99-reference/superseded/context-pointers.md`). `org-context/SNAPSHOT.md` records provenance and how to re-sync.
@@ -124,13 +126,13 @@ The vendored canon — problem-diagnosis and its bank, the customer personas, th
 | the stage-7 chat-key check (`BELIEF_REVIEW.md`) | the **I7 belief gate** — unchanged in substance |
 | "stage ≥1" (anything after the concept) | any I-stage or implementation lane (C2 persona may run after Gate D) |
 | `DESIGN_RUN_PLAN.md`, "the run plan", "the ledger" | `MISSION_NOTEBOOK.md` (§4 plan · §5 gate log · §6 flag ledger) |
-| `customer-design-run` R1–R8 | implementation-design-agent R1–R9 and conceptual-design-agent CR1–CR12; R7 (diagnose first) and R8 (doctrine status) keep their meaning |
+| `customer-design-run` R1–R8 | implementation-design-agent R1–R10 and conceptual-design-agent CR1–CR12; R7 (diagnose first) and R8 (doctrine status) keep their meaning |
 | `wiom-design-ux` (in vendored problem-diagnosis §7) | `00-shared/skills/wiom-customer-ux/` |
 | "the design-builder `doctrines/` folder" (same place) | `00-shared/rulebook/doctrines/` |
 | "the Technician Positioning Principles" (same place) | **not a customer source** — hand off, `O-CSP-SURFACE` |
 | `diagnosis-critic-agent` (in vendored problem-diagnosis) | `customer-diagnosis-critic-agent` |
 | `skills/<x>/`, `doctrines/`, `evidence/`, `documents/` (V.0 roots) | the V1.0 homes in `MANIFEST.md`'s path map |
-| "V1 / V2 / V3" **in org-context** | Agentic Wiom *agency levels*: how much of the arc an agent owns. **In this builder**, V1 = visual designs, V2 = Figma, V3 = code. The builder's fences win: nothing in org-context grants this builder more authority |
+| "V1 / V2 / V3" **in org-context** | Agentic Wiom *agency levels*: how much of the arc an agent owns. **In this builder**, V1 = visual designs plus one QA build and its handoff page (I11–I12), V2 = Figma, V3 = production code. The builder's fences win: nothing in org-context grants this builder more authority |
 
 ## Decisions awaiting your ruling
 
@@ -155,5 +157,7 @@ The vendored canon — problem-diagnosis and its bank, the customer personas, th
 - **Customer-app motion has never been audited** against the LOCKED motion doctrine, which binds "the Wiom Android apps".
 - **The Design System is a pointer, not a copy.** The render template's token block and the four font files live at the DS home; a drift is `VR-TOKEN-STALE`, a missing font is `VR-FONT-FALLBACK` — logged, never silent.
 - **The walkthrough page is stale twice over** and is owed a rebuild (`99-reference/README.md`).
+- **The customer app has no mock flavour.** I11 builds `qaDebug`, which runs against the QA backend, so a screen or chat state that needs server-side state, a QA number or a payment is captured only through the app team's QA fixtures and with the decider's say-so; otherwise I12 lists it as blocked (`customer-apk-handoff`, "The customer app, as the kit meets it").
+- **No shipped baseline.** The CSP builder's I1b (`SHIPPED_BASELINE.md`, 2026-10-30: designs start from the shipped screen) is not in this builder, so I11 checks its build against the accepted package and the branch's diff instead of a baseline capture.
 - **The visuals are review visuals**: approximate shapes, exact tokens. The DS component skills remain the authority.
 - **V1.0 is not installed** into `~/.claude`, and neither is V.0's successor state. Installing is a separate decision.

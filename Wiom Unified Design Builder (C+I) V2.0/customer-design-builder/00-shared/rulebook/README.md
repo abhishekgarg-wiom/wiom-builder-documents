@@ -126,7 +126,7 @@ Layer 1 is `org-context/organisation/` plus `org-context/00-global-context/`, re
 
 The rulebook is used by two procedures. The session that loads each one **is** the agent.
 - **Conceptual Design Agent:** `01-conceptual-design-agent/skills/customer-conceptual-design-agent/SKILL.md` (C0–C5). Its skills: problem-diagnosis (R1–R11, question bank, formats), customer-persona-brief, customer-system-design-lens (concept §L, the boundary check against this map), customer-concept-board. Its agents: customer-diagnosis-critic-agent, customer-insight-agent, customer-copy-audit-agent.
-- **Implementation Design Agent:** `02-implementation-design-agent/skills/customer-implementation-design-agent/SKILL.md` (I0–I10). Its lanes are in `02-implementation-design-agent/agents/`, plus the wiom-motion (§9) and customer-visual-render skills.
+- **Implementation Design Agent:** `02-implementation-design-agent/skills/customer-implementation-design-agent/SKILL.md` (I0–I12). Its lanes are in `02-implementation-design-agent/agents/`, plus the wiom-motion (§9), customer-visual-render and customer-apk-handoff skills.
 - **Shared:** `00-shared/skills/mission-notebook/SKILL.md` (notebook §3 lists the boundary values in force); `customer-wioms-way`; `customer-code-truth-agent`.
 - **Method, not rule:** first principles and the places to intervene are method in `customer-system-design-lens`. Wiom's own adaptation is `org-context/01-solution-context/10-Wiom-Systems-Thinking.md` (working draft; only §7 binds).
 

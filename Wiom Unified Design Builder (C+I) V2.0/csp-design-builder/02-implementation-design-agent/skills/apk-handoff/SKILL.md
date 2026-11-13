@@ -6,20 +6,21 @@ description: >-
   and a jadx decompile (activities, label keys, Wiom tokens, URLs, intents), and assembles one page with an interactive prototype made of
   those captures (tap targets where the APK's tapped elements were, live web pages on top of their captures, measured spacing), the
   spec-vs-APK differences, component anatomy, copy checks, tokens, code, the PRD lifecycle, PRD gaps, a checklist with each item's status
-  in the APK, and open questions. A screen the capture cannot reach is listed as blocked with its reason, never drawn by hand.
+  in the APK, and open questions. The same build writes a Markdown review file with the page's content, for review where the page
+  cannot be opened. A screen the capture cannot reach is listed as blocked with its reason, never drawn by hand.
   Stage I12 of the Implementation Design Agent, after I11 builds the APK; also runs on its own when someone hands over an APK
   ("make a handoff page for this APK", "document what this build does", "artifact from the APK", "no gap between APK and artifact").
 ---
 
 # APK handoff — the handoff page, made from the APK
 
-Status: **v1.0 DRAFT — awaiting Ashish Agrawal's lock** (written 2026-11-03). Paths are relative to this skill's folder.
+Status: **v1.0 DRAFT — awaiting Ashish Agrawal's lock** (written 2026-11-03; review file added 2026-11-13). Paths are relative to this skill's folder.
 
 The handoff page is what engineering builds from, so it has to show the build, not the plan. A page drawn from the spec drifts from the APK the moment the two differ, and nobody can tell which one is wrong. This skill removes the drawing step: every screen on the page is a capture of the APK, every value is read out of the APK, and the spec appears only as a comparison.
 
 ## When it runs
 
-- **I12, inside an implementation run.** After I11 has built the accepted design as an APK (`implementation-design-agent/SKILL.md`, I11), apply this skill in the same run directory. Output goes to `handoff/` in the run directory.
+- **I12, inside an implementation run.** After I11 has built the accepted design as an APK (`implementation-design-agent/SKILL.md`, I11), apply this skill in the same run directory. Output goes to `handoff/` in the run directory. The APK is the one I11 built from the app repo that procedure names; `BUILD_REPORT.md` gives its repo, branch and commit.
 - **On its own,** when someone hands over an APK: a builder's mock build, a teammate's branch build, a release candidate. There is no run directory and no gate; work in a folder next to the APK's other materials (spec, PRD) and say so. It documents what exists and decides nothing, so it needs no confirmed concept. If what it finds changes the design, that is a finding for the design's owner, not something to fix here.
 
 ## What it needs
@@ -34,14 +35,14 @@ The handoff page is what engineering builds from, so it has to show the build, n
 |---|---|
 | `apk_truth.py` | `APK_TRUTH.json` and `.md`: identity (package, version, SHA-256), activities, permissions, label keys (and with `--baseline`, the keys added or changed), Wiom tokens decoded from the decompiled theme, and for each `--grep` word the files, constants and intents that mention it |
 | `capture.py` | Drives the APK on the emulator from a flow file and writes one PNG and one UI dump per screen, plus `flow.json` with every transition and the bounds of the element tapped. `nodes` lists what is on screen now, so you can write the next step |
-| `build_handoff.py` | Turns `handoff.json` + the capture folder + the truth file into one self-contained HTML page, and writes `<page>.parity.md` |
+| `build_handoff.py` | Turns `handoff.json` + the capture folder + the truth file into one self-contained HTML page, and writes `<page>.parity.md` and the review file `<page name>.md` (for `handoff.html`, `handoff.md`): the page's content as Markdown |
 | `template.html` | The page: prototype engine and section renderers. All content comes from `handoff.json`; never edit the template for one run |
 
 `reference/handoff-format.md` describes `handoff.json` and the flow file. `examples/diwali-2026/` is a complete worked run: Vikash's Diwali ₹200 banner build against Mukul's PRD v0.7.1.
 
 ## Procedure
 
-**H0 — Intake.** Record the APK file, its SHA-256 and where it came from; the PRD and its version; every comparison file (spec, HTML, screenshots) and who made it. Ask which device size the screenshots came from if they came with any.
+**H0 — Intake.** Record the APK file, its SHA-256 and where it came from (inside a run: the app repo, branch and commit in `BUILD_REPORT.md`); the PRD and its version; every comparison file (spec, HTML, screenshots) and who made it. Ask which device size the screenshots came from if they came with any.
 
 **H1 — Truth.** Run `apk_truth.py APK OUT/apk-truth --grep <the new component and screen names, the URLs it opens>`. Read `APK_TRUTH.md`. From the decompile, note for each new or changed composable: its call sites and the spacers around them, the values it uses, what a tap starts (explicit activity, `ACTION_VIEW`, deep link), and every constant (URLs, flags). Cite decompiled code as `Class.java:<line>`. Those are jadx line numbers, never the source's.
 
@@ -58,9 +59,9 @@ The handoff page is what engineering builds from, so it has to show the build, n
 
 **H5 — Write `handoff.json`.** Per `reference/handoff-format.md`: page header and sources, prototype settings (order, the component to measure, compare overlays, live pages and their hooks), then the sections. Use the standard section set, in this order: screens, APK vs spec, component, web page and copy, tokens, code, lifecycle, gaps, checklist, questions. Every checklist item carries its status in the APK (`ok`, `fail`, `blocked`, `open`). Write for engineers: plain sentences, exact values, no claims the captures or the decompile don't back.
 
-**H6 — Build and check.** `build_handoff.py handoff.json OUT/handoff.html`. It refuses to build when a link or a section names a screen that was not captured. Then open the page once in a browser: click every tap target, run each live page's hooks, press Back, toggle layout bounds, measure and compare, and check phone width for horizontal scroll. `handoff.html.parity.md` must say **PASS**.
+**H6 — Build and check.** `build_handoff.py handoff.json OUT/handoff.html`. It refuses to build when a link or a section names a screen that was not captured. Then open the page once in a browser: click every tap target, run each live page's hooks, press Back, toggle layout bounds, measure and compare, and check phone width for horizontal scroll. `handoff.html.parity.md` must say **PASS**. The build also writes the **review file**, `handoff.md`, beside the page: the header, sources, every section, the gaps, the checklist and the questions as Markdown, with a link to each capture. Read it once: it is what a reviewer sees when the page cannot be opened.
 
-**H7 — Publish.** Publish the page as an Artifact (load the Artifact tool's design guidance first, as it requires), keep the same URL across rebuilds of the same handoff, and give the person the link. Inside a run, record `HANDOFF PUBLISHED <url>, <ts>` in the notebook's gate log and link it from `DESIGN_PACKAGE.md`. Tell the person who still needs access to the page (it is private until shared).
+**H7 — Publish.** Publish the page as an Artifact (load the Artifact tool's design guidance first, as it requires), and keep the same URL across rebuilds of the same handoff. Then run the build again with the page's link as its third argument (`build_handoff.py handoff.json OUT/handoff.html <url>`): the page comes out the same, and the review file now names the link. Give the person both, the link and the review file. Inside a run, record `HANDOFF PUBLISHED <url>, <ts>` in the notebook's gate log and link the page and the review file from `DESIGN_PACKAGE.md`. Tell the person who still needs access to the page (it is private until shared).
 
 ## Hard rules
 
@@ -68,4 +69,4 @@ The handoff page is what engineering builds from, so it has to show the build, n
 - H-R2. **Blocked, not drawn.** A screen you cannot capture is listed with its reason. Never mock it up in HTML, never reuse a screenshot from another build in its place.
 - H-R3. **The page decides nothing.** Differences and gaps are findings with an owner. A design change goes back to its owning lane (inside a run) or to the person who owns the design (standalone).
 - H-R4. **Leave the machine as you found it.** Read-only emulator, no installs on the person's own devices, no permanent settings. Use test data the build ships with. Never enter real credentials. Never accept terms or agreements on the person's behalf without asking.
-- H-R5. **Rebuild, don't patch.** When the APK changes, re-run H1–H6 and republish to the same URL. Never hand-edit the built page.
+- H-R5. **Rebuild, don't patch.** When the APK changes, re-run H1–H6 and republish to the same URL. Never hand-edit the built page or the review file: both come from `handoff.json`, so a change goes there.

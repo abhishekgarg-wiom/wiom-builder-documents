@@ -1,5 +1,18 @@
 # CHANGELOG — Wiom Unified Design Builder (C+I) V2.0
 
+## 2026-11-13 — both builders: the APK comes from the app's repo, and the handoff has a review file (Draft)
+
+Requested by Ashish Agrawal: whenever anyone runs the Implementation Design Agent, it uses the app repos to build an APK, and from that APK makes the artifact and a `.md` file for review.
+
+- What was already here: the CSP builder's I11 (mock-flavour APK) and I12 (handoff page made from the APK), since 2026-11-03.
+- What was missing: I11 never named the app repo or its branch; I12 wrote no Markdown file; the customer builder had no I11 or I12 in this folder.
+- **App repos, named in each procedure's "I11 — build":** CSP `https://github.com/wiom-tech/wiom-csp-app-apr09` at `master` (the default branch; the repo also has a `main`, never the base), customer `https://github.com/wiom-tech/customer-app-kotlin` at `main`. Fresh clone or fetch first, build branch cut from that tip, repo and base commit at the top of `BUILD_REPORT.md` and in the `BUILT APK …` line.
+- **Review file:** `build_handoff.py` now also writes `handoff/handoff.md`, the handoff page's content as Markdown, from the same `handoff.json`, capture folder and truth file. The page itself is unchanged.
+- **Customer builder gains I11 and I12** (`customer-ui-builder`, `customer-apk-handoff`): re-synced from `rukmumvatsalya/wiom-customer-design-builder` branch `implementation/apk-handoff` @ `49885d7`, that repo's PR #2 with the same 2026-11-13 change added. The copy is now 291 files and ahead of that repo's `main` by two open PRs (`MANIFEST.md`, "Recorded exceptions").
+- This folder: `RUN_PROMPT.md` step 7 and `README.md` ("The build") cover both sides; `README.md` now says I0–I12; `MANIFEST.md` sources, exceptions and file counts (the headline count was last correct on 2026-10-21); `00-router/packages/Implementation Design Agent/README.md` and `RUN_PROMPT.md`.
+- Both packages regenerated with `00-router/split-packages.py --build`.
+- Details: `csp-design-builder/CHANGELOG.md` and `customer-design-builder/CHANGELOG.md`, 2026-11-13.
+
 ## 2026-11-03 — CSP builder: the build and its handoff page (Draft)
 
 - Why: a solution's spec, HTML and APK can disagree (the Diwali ₹200 banner did, in four places), and a handoff page drawn from the spec hands engineering the wrong build.

@@ -1,0 +1,123 @@
+{
+ "package": "com.wiom.csp.mock",
+ "screens": {
+  "fpn": {
+   "title": "FPN overlay",
+   "file": "FpnOverlay.kt",
+   "activity": "com.wiom.csp.mock/com.wiom.csp.MainActivity",
+   "png": "fpn.png",
+   "xml": "fpn.xml",
+   "note": "New install task INS-1100 arrives (state AWAITING_SLOT_PROPOSAL).",
+   "captured": "2026-11-03 22:07"
+  },
+  "browser": {
+   "title": "Offer page, in Chrome",
+   "file": "DiwaliSupplementBanner.kt → ACTION_VIEW",
+   "activity": "com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity",
+   "png": "browser.png",
+   "xml": "browser.xml",
+   "note": "",
+   "captured": "2026-11-03 22:07"
+  },
+  "browser_cta": {
+   "title": "Offer page after “समझ गया”",
+   "file": "diwali-offer.html in Chrome",
+   "activity": "com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity",
+   "png": "browser_cta.png",
+   "xml": "",
+   "note": "Same page: Chrome has no handler for wiom://close.",
+   "captured": "2026-11-03 21:55"
+  }
+ },
+ "links": [
+  {
+   "from": "fpn",
+   "to": "browser",
+   "code": "DiwaliSupplementBanner.clickable → startActivity(Intent(ACTION_VIEW, \"https://vikashpd.github.io/diwali-offer.html\")). The default browser opens.",
+   "prd": "",
+   "label": "",
+   "bounds_px": [
+    42,
+    1575,
+    1038,
+    1701
+   ],
+   "bounds_dp": [
+    16.0,
+    600.0,
+    395.4,
+    648.0
+   ],
+   "matched": "₹200 एक्स्ट्रा कमाई हर इंस्टालेशन पर"
+  },
+  {
+   "from": "browser",
+   "to": "fpn",
+   "code": "Android back leaves Chrome and returns to the CSP app.",
+   "prd": "",
+   "label": "",
+   "key": "BACK"
+  },
+  {
+   "from": "browser",
+   "to": "browser_cta",
+   "bounds_px": [
+    84,
+    2006,
+    996,
+    2119
+   ],
+   "bounds_dp": [
+    32.0,
+    764.2,
+    379.4,
+    807.2
+   ],
+   "matched": "समझ गया",
+   "code": "location.href = 'wiom://close'. Chrome has no handler for wiom://, so the page stays open.",
+   "prd": "",
+   "label": ""
+  },
+  {
+   "from": "browser_cta",
+   "to": "fpn",
+   "key": "BACK",
+   "code": "Android back leaves Chrome and returns to the CSP app.",
+   "prd": "",
+   "label": ""
+  }
+ ],
+ "density": 2.625,
+ "device_px": [
+  1080,
+  2400
+ ],
+ "installed": {
+  "versionName": "1.1.69-mock",
+  "versionCode": "91"
+ },
+ "blocked": [
+  {
+   "id": "slot_sheet",
+   "title": "Slot Proposal Sheet",
+   "file": "SlotProposalSheet.kt",
+   "reason": "Online, opening the install drilldown calls the live IVR PIN endpoint, gets HTTP 401, and MainActivity clears the session and returns to login (log: “401 Unauthorized received — clearing session, redirecting to login”). Offline, the app stops taking input after the mandatory PayG “जरूरी अपडेट” sheet."
+  },
+  {
+   "id": "drilldown",
+   "title": "Install drilldown",
+   "file": "InstallDrilldownContent.kt",
+   "reason": "Same 401 logout. The drilldown loads and is replaced by the login screen within a second."
+  },
+  {
+   "id": "executor_sheet",
+   "title": "Executor Assignment Sheet",
+   "file": "ExecutorAssignmentSheet.kt",
+   "reason": "Needs a confirmed slot, which needs the drilldown."
+  }
+ ],
+ "environment": {
+  "emulator": "Wiom_Test AVD, read-only, Android 16 (API 36.1), 1080 × 2400 at 420 dpi",
+  "date": "2026-11-03"
+ }
+}

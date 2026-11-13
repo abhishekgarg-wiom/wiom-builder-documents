@@ -79,6 +79,9 @@ COPY: PENDING SoT LOCK
 PAUSED AT I7 — operator runs customer-copy-agent
 DESIGN ACCEPTED (V1) by <name>, <YYYY-MM-DD HH:MM> — "<words>" — DESIGN_PACKAGE.md
 DESIGN ACCEPTED (V1, COPY PENDING) by <name>, <YYYY-MM-DD HH:MM> — "<words>" — DESIGN_PACKAGE.md
+BUILT APK <file> (<package> <versionName>, SHA-256 <first 12>) from <app repo> branch <branch> @ <commit>, cut from <base branch> @ <commit>, <YYYY-MM-DD HH:MM> — BUILD_REPORT.md
+PAUSED AT I11 — no Android build environment: <what is missing>
+HANDOFF PUBLISHED <url>, <YYYY-MM-DD HH:MM> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; blocked screens: <ids or none>; review file handoff/handoff.md
 RETURNED to customer-conceptual-design-agent, <YYYY-MM-DD HH:MM> — <reason; flag ID> — proposed entry <C1|C2|C3|C5>
 AMENDMENT ENTRY <C1|C2|C3|C5> by customer-conceptual-design-agent, <YYYY-MM-DD HH:MM> — <reason>
 RULING <flag or item> by <name>, <YYYY-MM-DD HH:MM> — "<words>"
@@ -177,7 +180,7 @@ pending Gate D   <!-- > "<S3>" — DIAGNOSIS.md v<n> §S3 · at Gate C: > "<§8>
 | C4 Concept board | customer-concept-board | | | PENDING | |
 | Gate C | decider (D0.2) | | | PENDING | §5 |
 | C5 Hand-off | customer-conceptual-design-agent | | | PENDING | §7 |
-<!-- I0 appends rows I0–I3, the two I3→I4 checkpoints, I4–I6, Gate L, I7–I10, Gate V from implementation-design-agent's table, statuses per §3; on-demand lanes get a row where they run -->
+<!-- I0 appends rows I0–I3, the two I3→I4 checkpoints, I4–I6, Gate L, I7–I10, Gate V, I11, I12 from implementation-design-agent's table, statuses per §3; on-demand lanes get a row where they run -->
 
 ## §5 Gate log (append-only)
 - <YYYY-MM-DD HH:MM> · STARTED by customer-conceptual-design-agent — run dir <path>
