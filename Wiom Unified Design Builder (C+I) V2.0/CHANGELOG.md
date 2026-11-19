@@ -1,5 +1,16 @@
 # CHANGELOG — Wiom Unified Design Builder (C+I) V2.0
 
+## 2026-11-19 — Wiom's code repos are allowed sources, read only (Draft)
+
+Requested by Ashish Agrawal: every run uses eight Wiom code repos as a read-only reference for the whole run: `customer-app-kotlin`, `wiom-csp-app-apr09`, `Technician-App`, `customer-java`, `booking-service-java`, `user-registry-java`, `csp-os-yaml` and `message-orchestrator-service`.
+
+- What was in the way: `RUN_PROMPT.md` allowed only this folder, Dhruv's terminology and the external sources the builders' Boundary Maps name. The maps named the app repos only, so a run had no licence to read the backends, the CSP OS configuration or the chat-message service.
+- **This folder**: `RUN_PROMPT.md` (the "use only" sentence, and a step 1 bullet with the read-only rules); `README.md`, new section "Wiom's code repos" (the eight repos, what each is read for, the rules); the router (`SKILL.md` §1 table, and an R1 bullet: a code fact may be brought to the diagnosis as evidence, put to the owner, citing repo, file and commit); both package prompts (the same sentence and bullet).
+- **The rules**: a clone fetched at the run's start, never a working tree with local changes; the commit recorded; code cited as repo, file and commit; never committed to, pushed or opened a pull request in; the one change a run makes is I11's build branch in the app's own repo, never pushed; a change needed in another repo is a flag naming it, never made or faked in the UI; code shows what the system does, never why people struggle with it.
+- **CSP builder**: Boundary Map §2e, code-truth-agent, `RUN_PROMPT.md` step 6 (`csp-design-builder/CHANGELOG.md`, 2026-11-19).
+- **Customer builder**: the same change, made in `rukmumvatsalya/wiom-customer-design-builder` on branch `implementation/apk-handoff` (its PR #2) and re-synced from there @ `b6c12a6` (`MANIFEST.md` sources row; `customer-design-builder/CHANGELOG.md`, 2026-11-19).
+- Dhruv's skill is unchanged. Both packages regenerated with `00-router/split-packages.py --build`.
+
 ## 2026-11-13 — both builders: the handoff page's interactive prototype is named in every prompt and checked by the build (Draft)
 
 Requested by Ashish Agrawal: the artifact the Implementation Design Agent produces should have an interactive prototype whose screens are the same as inside the APK.

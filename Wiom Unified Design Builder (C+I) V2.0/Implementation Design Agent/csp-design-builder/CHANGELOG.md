@@ -2,6 +2,14 @@
 
 Every change V1.0 makes relative to `Wiom Design Builder V.0` (`~/.claude/Wiom Design Builder V.0/`, untouched). Paths are relative to this folder. File-level provenance for every file is in `MANIFEST.md`.
 
+## 2026-11-19 — Wiom's code repos are allowed sources, read only (Draft)
+
+Requested 2026-11-19 by Ashish Agrawal: every run uses eight Wiom code repos as a read-only reference. Checked first: `RUN_PROMPT.md` allows only this folder and the external sources the Boundary Map names, and the Boundary Map named the three app repos only (one of them `zerobase-customerapp`, the customer app the workflow inventory profiled). The backends, the CSP OS configuration and the chat-message service were not allowed sources.
+
+- **Boundary Map §2e**: the app row now names `wiom-tech/wiom-csp-app-apr09`, `wiom-tech/customer-app-kotlin` and `wiom-tech/Technician-App` (`zerobase-customerapp` kept only for the inventory's citations). New rows: the backends `customer-java`, `booking-service-java`, `user-registry-java`; `csp-os-yaml`; `message-orchestrator-service`. A note under the table gives the rules: a clone fetched at the run's start, the commit recorded, code cited as repo, file and commit; never changed, except I11's build branch in the app's own repo, never pushed; a change needed in another repo is a flag naming it, never made or faked in the UI; code backs or disproves a belief, never replaces evidence from people.
+- **code-truth-agent**, Method "Repos": names all eight repos, with the CSP app as primary, and the same read-only rules.
+- **`RUN_PROMPT.md` step 6**: a bullet on Wiom's code repos.
+
 ## 2026-11-13 — I12: the interactive prototype is named everywhere and checked by the build (Draft)
 
 Requested 2026-11-13 by Ashish Agrawal: the artifact the Implementation Design Agent produces should have an interactive prototype whose screens are the same as inside the APK. Checked first: it was already here. Since 2026-11-03 the handoff page has opened with a prototype made of the APK's captures, with a tap target for each recorded tap (`apk-handoff` H-R1, `kit/template.html`). Two things were missing. The run prompts and READMEs never named it. And the build did not check it: a captured screen left out of `prototype.order` vanished from the prototype while the parity report still said "shown as its capture".

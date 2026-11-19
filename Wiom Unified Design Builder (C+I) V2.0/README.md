@@ -57,6 +57,26 @@ Every run that reaches the decider's visual sign-off (Gate V) ends the same way 
 - **No Android build environment, or no access to the app repo:** the run records `PAUSED AT I11` and says what is missing. It never skips to a page drawn from the specs.
 - A CSP-side design whose screens live in the Technician App has no build source named yet: the operator asks the owner for the repo and branch.
 
+## Wiom's code repos: read only, for the whole run
+
+Every run reads Wiom's code to see what the system does today. The router may bring a code fact to the diagnosis as evidence; after Gate R, the builder's code-truth lane reads the repos for every stage that asks it. Each builder's Boundary Map lists them (CSP §2e, Customer §2f). Added 2026-11-19, requested by Ashish Agrawal.
+
+| Repo | What it is | A run reads it for | I11 builds from it |
+|---|---|---|---|
+| `wiom-tech/customer-app-kotlin` | Customer app | What the customer sees today: screens, states, copy, navigation | Customer side, `main` |
+| `wiom-tech/wiom-csp-app-apr09` | CSP app | What the CSP sees today: screens, states, copy, navigation | CSP side, `master` |
+| `wiom-tech/Technician-App` | Technician app | The field side: installation, service, visits | No |
+| `wiom-tech/customer-java` | Customer backend | States, rules, errors, timings, and the data the app gets | No |
+| `wiom-tech/booking-service-java` | Booking backend | The same, for bookings | No |
+| `wiom-tech/user-registry-java` | User registry backend | The same, for accounts and login | No |
+| `wiom-tech/csp-os-yaml` | CSP OS configuration | The CSP-side flow and the rules it is configured with | No |
+| `wiom-tech/message-orchestrator-service` | Chat-message service | Which chat and notification messages are sent, what triggers each one, and their exact text | No |
+
+- **Read only.** A run reads each repo from a clone fetched at its start, never from a working tree with local changes, and records the commit it read. Every finding that cites code names its repo, file and commit. It never commits, pushes or opens a pull request in any of them. The one change it makes is I11's build branch in the app's own repo, never pushed.
+- **Changes elsewhere are flags.** A change the design needs in another repo (a backend rule, a booking or registry state, a CSP OS value, a chat message) is raised as a flag naming the repo. It is never made, and never faked in the UI.
+- **Code is not the why.** It shows what the system does, not why people struggle with it. It can back or disprove a belief, but never replaces evidence from users or the product team.
+- **A repo the machine cannot read** is named, never guessed at; the run carries on with the rest.
+
 ## How the side is decided
 
 The router reads two signals per group from the diagnosis, each with the row it came from:

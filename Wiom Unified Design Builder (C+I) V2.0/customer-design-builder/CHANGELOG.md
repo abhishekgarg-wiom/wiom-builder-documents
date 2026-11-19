@@ -4,6 +4,14 @@ Every edit from `Wiom Customer Design Builder V.0`, with its reason. **V.0 was n
 
 ---
 
+## 2026-11-19 — Wiom's code repos are allowed sources, read only (Draft) — same as the CSP builder
+
+Requested 2026-11-19 by Ashish Agrawal: every run uses eight Wiom code repos as a read-only reference. The same change as the CSP builder's of the same date (`wiom-tech/wiom-builder-documents`, `csp-design-builder/CHANGELOG.md`). Checked first: `RUN_PROMPT.md` allows only this folder and the external sources the Boundary Map names, and the Boundary Map named only the customer app and its backend folder. customer-code-truth-agent also reached the CSP and technician apps for cross-app questions.
+
+- **Boundary Map §2f**: new rows for the backends `customer-java`, `booking-service-java` and `user-registry-java`; `message-orchestrator-service`; and the other side of a cross-app wire, `wiom-csp-app-apr09`, `Technician-App` and `csp-os-yaml`. A note under the table gives the rules: a clone fetched at the run's start, the commit recorded, code cited as repo, file and commit; never changed, except I11's build branch in the customer app's repo, never pushed; a change needed in another repo is a flag naming it, never made or faked in the UI; code backs or disproves a belief, never replaces evidence from people.
+- **customer-code-truth-agent**, Method "Repos": names the five new repos, with the same read-only rules.
+- **`RUN_PROMPT.md` step 6**: a bullet on Wiom's code repos.
+
 ## 2026-11-13 — I12: the interactive prototype is named everywhere and checked by the build (Draft) — same as the CSP builder
 
 Requested 2026-11-13 by Ashish Agrawal: the artifact the Implementation Design Agent produces should have an interactive prototype whose screens are the same as inside the APK. The same change as the CSP builder's of the same date (`wiom-tech/wiom-builder-documents`, `csp-design-builder/CHANGELOG.md`). The prototype was already here (2026-11-03): the handoff page opens with one, made of the APK's captures, with a tap target for each recorded tap. The run prompt and READMEs never named it, and the build did not check it.

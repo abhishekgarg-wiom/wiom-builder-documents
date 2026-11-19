@@ -87,7 +87,12 @@ attention-agent's contract names the CSP repo copies as its inputs; the files he
 | Source | Governs | Status | Consulted by | Key sections |
 |---|---|---|---|---|
 | `00-shared/agents/code-truth-agent.md` | Evidence of what the code does today (file:line) | lane contract | C1, C3, I-stages | its R4 (state the copy and age read) |
-| App repos (inventory §1): `wiom-tech/wiom-csp-app-apr09`, `wiom-tech/zerobase-customerapp`, `wiom-tech/Technician-App` | Shipped behaviour | code | CT | — |
+| Wiom's app repos, read only: `wiom-tech/wiom-csp-app-apr09` (default branch `master`), `wiom-tech/customer-app-kotlin`, `wiom-tech/Technician-App` | Shipped behaviour of each app: screens, states, copy, navigation | code | CT | cite repo, file and commit. `wiom-tech/zerobase-customerapp` is the customer app `workflow-inventory.md` §1 profiled (HEAD `46fda75`); read it only to check those citations |
+| Wiom's backend repos, read only: `wiom-tech/customer-java`, `wiom-tech/booking-service-java`, `wiom-tech/user-registry-java` | What the backend does: states, rules, errors, timings, and the data the app gets | code | CT | cite repo, file and commit |
+| `wiom-tech/csp-os-yaml`, read only | The CSP-side flow and the rules it is configured with | code (configuration) | CT | cite repo, file and commit |
+| `wiom-tech/message-orchestrator-service`, read only | Which chat and notification messages are sent, what triggers each one, and their exact text | code | CT | cite repo, file and commit |
+
+**Wiom's code repos (the four rows above, added 2026-11-19).** A run reads them from a clone fetched at its start, never from a working tree with local changes, and records the commit it read. It never commits, pushes or opens a pull request in any of them. The one change a run makes is I11's build branch in the app's own repo, never pushed. A change a design needs in another repo is raised as a flag naming the repo; it is never made, and never faked in the UI. Code shows what the system does, not why people struggle with it: it can back or disprove a belief, never replace evidence from users or the product team.
 | `cspapp:docs/skills/ARCHITECTURE_CONTEXT.md`, `cspapp:.claude/skills/android-rendering/`, `cspapp:.claude/skills/android-pre-build-gate/` | CSP app architecture and rendering law; pre-build gate | not read for this map | I1, I5 (`android-rendering` only) | cited by workflow doctrine §4 RD rows |
 
 ### 2f Visual system (implementation only; lives in `02`)
