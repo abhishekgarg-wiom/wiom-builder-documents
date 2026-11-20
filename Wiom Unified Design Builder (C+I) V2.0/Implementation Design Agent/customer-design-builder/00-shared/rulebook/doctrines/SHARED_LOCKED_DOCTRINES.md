@@ -2,7 +2,7 @@
 
 **Status:** v0.1 DRAFT — not locked. **Lock authority:** Ashish Agrawal. **Maintainer:** Rukmum (Design).
 
-This registry is the single list of locked canon that governs customer work but is **homed elsewhere**. The registry itself is DRAFT (the list could be wrong or incomplete); every doctrine it points to carries its own status from its own home, cited verbatim. Nothing listed here is editable in this folder — vendored copies are byte-identical mirrors for offline reading, never the source of truth [per DECISIONS.md #3, Provenance]. CSP counterpart: the Wiom Design Builder V.0 doctrine set @ bbca195 (2026-09-30).
+This registry is the single list of locked canon that governs customer work but is **homed elsewhere**. The registry itself is DRAFT (the list could be wrong or incomplete); every doctrine it points to carries its own status from its own home, cited verbatim. Nothing listed here is editable in this folder — vendored copies are byte-identical mirrors for offline reading, never the source of truth [per DECISIONS.md #3, Provenance]. CSP counterpart: the CSP builder's doctrine set in this V2.0 folder (`csp-design-builder/00-shared/rulebook/`), first mirrored from Wiom Design Builder V.0 @ bbca195 (2026-09-30).
 
 ---
 

@@ -4,7 +4,7 @@
 
 **Format authority:** the language lane's `GLOSSARY_CHANGE_PROPOSAL.md` contract — entry, meaning, scope, authority trail, affected shipped strings and locked modules, and the exact skill-text diff (CSP builder `agents/customer-language-agent.md`, "Glossary Change Proposal" mode, @ bbca195). The language lane authors both content and diff; ds-steward never drafts glossary diffs. **Humans lock the glossary; this file only proposes.**
 
-**Target file:** the shared glossary at its SoT home — `wiom-tech/wiom-builder-documents` → `Wiom Design Builder V.0/skills/wiom-design-ux/glossary.md` (owner: Ashish Agrawal). The copy vendored in this builder at `skills/wiom-customer-ux/glossary.md` is byte-identical (verified against bbca195, Oct 6 2026) and re-vendors after lock — it is never edited here (DECISIONS.md, Provenance).
+**Target file:** the shared glossary at its SoT home — `Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/00-shared/skills/wiom-design-ux/glossary.md` (owner: Ashish Agrawal). The copy vendored in this builder at `skills/wiom-customer-ux/glossary.md` is byte-identical (verified against bbca195, Oct 6 2026) and re-vendors after lock — it is never edited here (DECISIONS.md, Provenance).
 
 **Mechanism precedent:** Usage Rule 7 (रिचार्ज/रिन्यूअल, lock ruling 2026-08-27; per-region granularity lock ruling 2026-08-31, PC-COPY-7) already establishes audience-scoped vocabulary with a per-region — not per-screen — grain and a code-identifier carve-out. This proposal adds three concepts to that same mechanism as a new Usage Rule 8. Nothing structurally new is being invented.
 
@@ -79,7 +79,7 @@
 
 ## Exact skill-text diff (the rows the glossary would gain)
 
-Applied to `Wiom Design Builder V.0/skills/wiom-design-ux/glossary.md` at its SoT home; vendored copy re-syncs after lock.
+Applied to `Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/00-shared/skills/wiom-design-ux/glossary.md` at its SoT home; vendored copy re-syncs after lock.
 
 ```diff
  ## Core Product Terms

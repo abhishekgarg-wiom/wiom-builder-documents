@@ -49,7 +49,7 @@ flowchart TD
 | `02-implementation-design-agent/agents/ui-builder.md` | I11 — builds the accepted package as a mock-flavour APK in a standalone clone of `wiom-tech/wiom-csp-app-apr09`, on a branch cut from `origin/master` (activated from `90-later-versions/v3-code/`, 2026-11-03) |
 | `02-implementation-design-agent/skills/wiom-motion/SKILL.md` | I4 — LOCKED motion doctrine plus its §9 procedure (unchanged from V.0) |
 | `02-implementation-design-agent/skills/wiom-design-system/` | Vendored DS canon, owner Abhishek Garg (unchanged) |
-| `02-implementation-design-agent/skills/wiom-design-ui/` | DS reference: tokens and components (unchanged) |
+| `02-implementation-design-agent/skills/wiom-design-ui/` | Component catalog for the Vyom Figma plugin; no tokens since PR #62 (tokens come from `wiom-design-system`) |
 | `02-implementation-design-agent/agents/` | journey (I1), hierarchy (I2), ui-elements (I3), spec-author (I5), copy (I7), design-qa (I10); attention, comms, language, measurement on demand; ds-steward mostly out of run |
 
 ## Shared items it uses (`00-shared/`)

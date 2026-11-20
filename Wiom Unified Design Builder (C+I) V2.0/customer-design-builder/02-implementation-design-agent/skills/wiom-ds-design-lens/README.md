@@ -7,7 +7,7 @@
 
 That copy is synced from the DS source repo `github.com/abhishekgarg-wiom/wiom-design-system` (owner: **Abhishek Garg**) and is **never edited in place** (PODS-1). If the copy and the source ever disagree, the source wins; re-sync. The path resolves both in the full V2.0 folder and in the `Implementation Design Agent/` package, so a V2.0 run needs no link to `Wiom Design Builder V.0`.
 
-The code-free lens (`Wiom Design Builder V.0/skills/wiom-ds-design-lens/`, built by `build_lens.py` from the same copy) carries the same rules with the Compose/Kotlin half removed. It is optional: read it if it is at hand, otherwise read the copy above.
+The code-free lens (`Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/90-later-versions/on-hold/skills/wiom-ds-design-lens/`, built by `build_lens.py` from the same copy) carries the same rules with the Compose/Kotlin half removed. It is optional: read it if it is at hand, otherwise read the copy above.
 
 ## Why we do not fork it here
 

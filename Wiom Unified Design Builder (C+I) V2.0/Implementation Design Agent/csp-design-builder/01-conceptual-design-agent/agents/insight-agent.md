@@ -1,6 +1,7 @@
 ---
 name: insight-agent
-description: Evidence mining for Wiom design — WHAT HAPPENED: turns VoC (support tickets, portal threads), funnel exports, and post-launch metrics into design-actionable findings. Classifies directionally (a ticket "moved from Bug" is not "reclassified as Bug"), diagnoses funnel leaks (which step bled, what the medians say), and answers "is it landing?" after launch. Backward-looking evidence only — never designs fixes, never defines new instrumentation (measurement-agent). Use when the user asks "what does the data say", "mine the VoC", "audit the lane", "diagnose the funnel", "did the campaign land".
+description: >-
+  Evidence mining for Wiom design — WHAT HAPPENED: turns VoC (support tickets, portal threads), funnel exports, and post-launch metrics into design-actionable findings. Classifies directionally (a ticket "moved from Bug" is not "reclassified as Bug"), diagnoses funnel leaks (which step bled, what the medians say), and answers "is it landing?" after launch. Backward-looking evidence only — never designs fixes, never defines new instrumentation (measurement-agent). Use when the user asks "what does the data say", "mine the VoC", "audit the lane", "diagnose the funnel", "did the campaign land".
 tools: Read, Write, Glob, Grep, Bash, Skill
 ---
 

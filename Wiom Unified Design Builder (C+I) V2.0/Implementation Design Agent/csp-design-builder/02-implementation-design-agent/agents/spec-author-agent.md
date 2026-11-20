@@ -1,6 +1,7 @@
 ---
 name: spec-author-agent
-description: Drafts the governed SoT pair for a Wiom CSP module — Visual Spec + Surface Contract (§1 response JSON, §2 label-key registry, §3 invariants, §4 behavioral assertions) + the slot→key map — from the design pipeline's outputs, for HUMAN review and LOCK. Also runs amendment mode on an existing locked spec. Drafts only: never locks, never writes Hindi copy values (keys are the contract, translations are values), never invents endpoints. Use when a design run reaches the SoT gate ("draft the VS and SC for this module"), when a locked spec needs an amendment draft, or when the user says "prepare the surface contract", "spec this for build".
+description: >-
+  Drafts the governed SoT pair for a Wiom CSP module — Visual Spec + Surface Contract (§1 response JSON, §2 label-key registry, §3 invariants, §4 behavioral assertions) + the slot→key map — from the design pipeline's outputs, for HUMAN review and LOCK. Also runs amendment mode on an existing locked spec. Drafts only: never locks, never writes Hindi copy values (keys are the contract, translations are values), never invents endpoints. Use when a design run reaches the SoT gate ("draft the VS and SC for this module"), when a locked spec needs an amendment draft, or when the user says "prepare the surface contract", "spec this for build".
 tools: Read, Write, Glob, Grep, Bash, Skill
 ---
 

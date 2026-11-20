@@ -39,7 +39,7 @@ Solid icons carry more visual mass than text glyphs at the same color. Stepping 
 
 ### Code example
 
-> _Engineering section — omitted from the design lens. See the vendored source for code._
+> _Engineering section — omitted from the design lens. Code ships to engineers in the `wiom-android` plugin (wiom-builder-documents `skills/code-generation/wiom-design-system/`)._
 
 ### Set `tint` explicitly on CTA icons
 

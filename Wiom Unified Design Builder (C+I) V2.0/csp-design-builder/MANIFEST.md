@@ -125,7 +125,6 @@ Every file in this folder, where it came from, and why it sits in its section. *
 | `02-implementation-design-agent/skills/wiom-design-system/skills/**` (30 files) | identical | `skills/wiom-design-system/skills/**` | Vendored DS canon (owner Abhishek Garg) — ui-elements-agent and visual-render. |
 | `02-implementation-design-agent/skills/wiom-design-ui/SKILL.md` | identical | `skills/wiom-design-ui/SKILL.md` | DS reference used by visual-render and build-side readers. |
 | `02-implementation-design-agent/skills/wiom-design-ui/components.md` | identical | `skills/wiom-design-ui/components.md` | DS reference used by visual-render and build-side readers. |
-| `02-implementation-design-agent/skills/wiom-design-ui/tokens.md` | identical | `skills/wiom-design-ui/tokens.md` | DS reference used by visual-render and build-side readers. |
 | `02-implementation-design-agent/skills/wiom-motion/SKILL.md` | identical | `skills/wiom-motion/SKILL.md` | I4 motion (LOCKED doctrine + §9 procedure). |
 
 ## 90 · Parked for later versions
@@ -229,7 +228,6 @@ Governed files keep their V.0 wording, so they may cite V.0 paths. Resolve any s
 | `skills/wiom-design-system/` | `02-implementation-design-agent/skills/wiom-design-system/` |
 | `skills/wiom-design-ui/SKILL.md` | `02-implementation-design-agent/skills/wiom-design-ui/SKILL.md` |
 | `skills/wiom-design-ui/components.md` | `02-implementation-design-agent/skills/wiom-design-ui/components.md` |
-| `skills/wiom-design-ui/tokens.md` | `02-implementation-design-agent/skills/wiom-design-ui/tokens.md` |
 | `skills/wiom-design-ux/SKILL.md` | `00-shared/skills/wiom-design-ux/SKILL.md` |
 | `skills/wiom-design-ux/customer-adoption-doctrine.md` | `00-shared/skills/wiom-design-ux/customer-adoption-doctrine.md` |
 | `skills/wiom-design-ux/design-rules.md` | `00-shared/skills/wiom-design-ux/design-rules.md` |

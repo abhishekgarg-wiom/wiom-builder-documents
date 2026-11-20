@@ -1,6 +1,7 @@
 ---
 name: customer-visual-render
-description: The SHOW-THE-DESIGN lane of the Wiom Customer Design Builder V1.0, applied in-flow by the customer-implementation-design-agent operator (the session applying it holds the lane's pen; there is no customer-visual-render agent). Renders the specified screens and chat states as HTML review visuals — I6 structure pass (intent chips) and I8 final pass (OUTPUT.md strings): flow board, a chat-thread board per chat lifecycle state, one 360x720 frame per screen-state, VISUAL_RENDER_LOG.md. Render only; not Figma, not code. Use at I6/I8 or when asked to render a run's screens or chat states.
+description: >-
+  The SHOW-THE-DESIGN lane of the Wiom Customer Design Builder V1.0, applied in-flow by the customer-implementation-design-agent operator (the session applying it holds the lane's pen; there is no customer-visual-render agent). Renders the specified screens and chat states as HTML review visuals — I6 structure pass (intent chips) and I8 final pass (OUTPUT.md strings): flow board, a chat-thread board per chat lifecycle state, one 360x720 frame per screen-state, VISUAL_RENDER_LOG.md. Render only; not Figma, not code. Use at I6/I8 or when asked to render a run's screens or chat states.
 ---
 
 # Customer Visual Render — v1.0 DRAFT (awaiting Ashish Agrawal's lock)

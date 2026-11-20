@@ -95,7 +95,7 @@ attention-agent's contract names the CSP repo copies as its inputs; the files he
 | Source | Governs | Status | Consulted by | Key sections |
 |---|---|---|---|---|
 | `02-implementation-design-agent/skills/wiom-design-system/README.md` and the skills under it | The DS: foundations tokens, 15 components, Compose layout rules | "Vendored canon — not a Design Builder document"; owner Abhishek Garg, source `github.com/abhishekgarg-wiom/wiom-design-system`; change only via ds-steward-agent | I3, I6/I8, DS, I10 | foundations references; 15 component skills; the android-v2 clarifications file |
-| `02-implementation-design-agent/skills/wiom-design-ui/` | Short token and component reference from Figma `T0klEs1aPBk7BOVZonc8JC` | no status line | I3, I6/I8 (second after the DS), I9 | tokens; components |
+| `02-implementation-design-agent/skills/wiom-design-ui/` | Component catalog for the Vyom Figma plugin (no tokens since PR #62, Oct 5 2026) from Figma `T0klEs1aPBk7BOVZonc8JC` | no status line | I3, I6/I8 (second after the DS), I9 | tokens; components |
 | `02-implementation-design-agent/skills/wiom-motion/SKILL.md` | Motion doctrine plus the Motion Spec procedure | "Wiom Motion Doctrine — v1.0 (LOCKED)"; "locked by Ashish Agrawal on Aug 26, 2026 (rulings ledger in §7)" | I4, I10 | §2–§6 rules; §7 ledger + defects; §9 procedure |
 
 ## Layer 3 — Stage guides
@@ -129,7 +129,7 @@ Short file names below refer to the full paths in the layer tables.
 | Personas | `00-shared/rulebook/wiom-context/personas/` |
 | CTAs and copy | wiom-design-ux SKILL.md §4 CTA Framework · `design-rules.md` CTAs · `writing-playbook.md` CTA Writing Guide |
 | Motion | wiom-motion SKILL.md §2–§6, §7 |
-| Components and tokens | DS foundations references, component skills, compose layout rules · then wiom-design-ui `tokens.md` · conflicts → ds-steward-agent |
+| Components and tokens | DS foundations references, component skills, compose layout rules · conflicts → ds-steward-agent |
 
 ## What the rulebook does NOT have
 

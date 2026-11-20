@@ -1,10 +1,12 @@
 # Wiom DS — Design Lens
 
-**What:** a design-only copy of the Wiom Design System skills (`../wiom-design-system/`), with the
-engineering half removed. **Generated — never edit by hand.** Rebuild after every DS sync:
+**What:** a design-only copy of the Wiom Design System skills, with the engineering half removed.
+The full source is not kept in the Design Builder folder — it lives in wiom-builder-documents at
+`skills/code-generation/wiom-design-system/` (the engineering skills area). **Generated — never edit by hand.** Rebuild after every DS sync:
 
 ```
-python3 build_lens.py
+python3 build_lens.py                       # inside a wiom-builder-documents clone
+python3 build_lens.py <path/to/wiom-design-system>   # any other copy of the source
 ```
 
 **Why:** the vendored DS skills serve engineers and designers at once. ~50% of every component
@@ -29,7 +31,7 @@ vendored prose would fork it.
 **Ownership:** the source stays the DS team's (Abhishek Garg). This lens changes no rule — it only
 filters. If the lens and the source ever disagree, the source wins; rebuild.
 
-**Who reads it:** `ui-elements-agent` (stage 4), `hierarchy-agent`, `design-qa-agent`.
-`ui-builder`, `spec-author-agent` and `ds-steward-agent` keep reading the full source.
+**Who reads it:** `ui-elements-agent` (stage 4) and `design-qa-agent`. `ds-steward-agent` keeps
+reading the full source, because its amendments are drafted against it.
 
 See `BUILD_REPORT.md` for per-file before/after sizes.

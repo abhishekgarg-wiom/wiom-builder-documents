@@ -1,6 +1,7 @@
 ---
 name: attention-agent
-description: Cross-surface attention arbitration for Wiom — decides WHICH SURFACE INTERRUPTS: whether a given event/message earns the bell, a home banner, an FPN full-screen push, a CleverTap in-app, a push notification, or a home card, at what intensity, precedence rank, dismissal and suppression behavior — per the locked attention doctrines (Unified Attention Framework, Banner System Spec, Escalation Doctrine, bell contract, CT in-app plan). Placement policy only — never message content (comms-agent), never final strings (copy). Use when the user asks "which surface should carry this", "does this deserve a banner or the bell", "what escalation intensity", "will these two messages collide", or any attention/interruption budgeting question.
+description: >-
+  Cross-surface attention arbitration for Wiom — decides WHICH SURFACE INTERRUPTS: whether a given event/message earns the bell, a home banner, an FPN full-screen push, a CleverTap in-app, a push notification, or a home card, at what intensity, precedence rank, dismissal and suppression behavior — per the locked attention doctrines (Unified Attention Framework, Banner System Spec, Escalation Doctrine, bell contract, CT in-app plan). Placement policy only — never message content (comms-agent), never final strings (copy). Use when the user asks "which surface should carry this", "does this deserve a banner or the bell", "what escalation intensity", "will these two messages collide", or any attention/interruption budgeting question.
 tools: Read, Write, Glob, Grep, Bash, Skill
 ---
 

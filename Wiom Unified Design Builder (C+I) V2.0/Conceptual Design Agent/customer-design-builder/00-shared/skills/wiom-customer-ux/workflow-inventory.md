@@ -487,7 +487,7 @@ Between booking and install, the customer's doubts — when will it happen, why 
 
 ## §6 Cross-app edge table
 
-Every boundary where a customer workflow in this inventory hands work to — or consumes work from — the CSP system (`wiom-tech/wiom-builder-documents`, Wiom Design Builder V.0). One row per edge. **"CSP side verified" = the slug carries a code-verified profile in the CSP inventory @ bbca195; "customer side" states this inventory's own status.** Rules about these boundaries should be written about the HANDOFF CONTRACT (what must arrive, in what time, what happens when it does not) — the CSP inventory's own F9 finding, adopted here verbatim as method.
+Every boundary where a customer workflow in this inventory hands work to — or consumes work from — the CSP system (`csp-design-builder/` in this V2.0 folder). One row per edge. **"CSP side verified" = the slug carries a code-verified profile in the CSP inventory @ bbca195; "customer side" states this inventory's own status.** Rules about these boundaries should be written about the HANDOFF CONTRACT (what must arrive, in what time, what happens when it does not) — the CSP inventory's own F9 finding, adopted here verbatim as method.
 
 | Customer slug (this inventory) | → CSP slug | What crosses the boundary | CSP side | Customer side |
 |---|---|---|---|---|

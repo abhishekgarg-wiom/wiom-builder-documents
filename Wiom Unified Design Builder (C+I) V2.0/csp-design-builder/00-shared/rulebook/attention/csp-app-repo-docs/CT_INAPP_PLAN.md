@@ -65,23 +65,23 @@ Execute in order. Each step leaves the build green.
 
 `core/common/src/main/java/com/wiom/csp/core/common/notifications/PendingRouteBus.kt`:
 
-```kotlin
-package com.wiom.csp.core.common.notifications
+> _Kotlin omitted — implementation code lives in the CSP app repo (`docs/CT_INAPP_PLAN.md`). Blank lines below keep this file's line numbers stable for citations._
 
-import javax.inject.Inject
-import javax.inject.Singleton
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 
-@Singleton
-class PendingRouteBus @Inject constructor() {
-    private val _flow = MutableStateFlow<PendingRoute?>(null)
-    val flow: StateFlow<PendingRoute?> = _flow.asStateFlow()
-    fun publish(route: PendingRoute) { _flow.value = route }
-    fun consume() { _flow.value = null }
-}
-```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 > If `core/common/build.gradle.kts` does not already pull in Hilt, add `implementation(libs.hilt.android)` and the KSP processor. Confirm during execution — most multi-module Hilt apps already wire the core modules.
 
@@ -104,72 +104,72 @@ class PendingRouteBus @Inject constructor() {
 
 Create `app/src/main/java/com/wiom/csp/CleverTapInAppListener.kt`:
 
-```kotlin
-package com.wiom.csp
+> _Kotlin omitted — implementation code lives in the CSP app repo (`docs/CT_INAPP_PLAN.md`). Blank lines below keep this file's line numbers stable for citations._
 
-import com.clevertap.android.sdk.interfaces.NotificationRenderedListener  // confirm import
-import com.clevertap.android.sdk.inapp.CTInAppNotification
-import com.clevertap.android.sdk.InAppNotificationButtonListener
-import com.clevertap.android.sdk.InAppNotificationListener
-import com.wiom.csp.core.common.notifications.CtPageName
-import com.wiom.csp.core.common.notifications.PendingRoute
-import com.wiom.csp.core.common.notifications.PendingRouteBus
-import com.wiom.csp.core.data.analytics.AnalyticsTracker
-import com.wiom.csp.core.logging.WiomLog
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class CleverTapInAppListener @Inject constructor(
-    private val analyticsTracker: AnalyticsTracker,
-    private val pendingRouteBus: PendingRouteBus,
-) : InAppNotificationListener, InAppNotificationButtonListener {
 
-    // CT 7.x: fired before the in-app is shown; return value gates display.
-    // Always return the unmodified extras — we don't suppress at this layer
-    // (suppression is via suspendInAppNotifications elsewhere).
-    override fun beforeShow(extras: MutableMap<String, Any>?): Boolean = true
 
-    // Fired after the in-app is dismissed (any cause).
-    override fun onDismissed(
-        extras: MutableMap<String, Any>?,
-        actionExtras: MutableMap<String, Any>?,
-    ) {
-        val campaignId = extras?.get("wzrk_id")?.toString().orEmpty()
-        analyticsTracker.track(
-            eventName = "InApp_Dismissed",
-            properties = mapOf("campaign_id" to campaignId),
-        )
-    }
 
-    // Fired when a user taps an in-app button. CT 7.x signature delivers a
-    // HashMap of the button's custom KV pairs.
-    override fun onInAppButtonClick(payload: HashMap<String, String>?) {
-        val pageName = payload?.get("page_name")
-        val executionId = payload?.get("execution_id")
-        val batchId = payload?.get("batch_id")
-        val deadlineAt = payload?.get("deadline_at")
 
-        analyticsTracker.track(
-            eventName = "InApp_Button_Clicked",
-            properties = buildMap {
-                put("page_name", pageName.orEmpty())
-                executionId?.let { put("execution_id", it) }
-                batchId?.let { put("batch_id", it) }
-            },
-        )
 
-        if (pageName.isNullOrBlank()) return  // pure-dismiss button; no routing
 
-        if (CtPageName.fromString(pageName) == null) {
-            WiomLog.w("CT_INAPP", "Unknown page_name='$pageName' on in-app CTA; ignoring")
-            return
-        }
 
-        pendingRouteBus.publish(PendingRoute(pageName, executionId, batchId, deadlineAt))
-    }
-}
-```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 > **Implementer note on listener interfaces:** the exact CT 7.x type names and method signatures (parameter types, nullability, package paths) must be confirmed against the SDK's compiled classes during implementation. Names like `InAppNotificationListener`, `InAppNotificationButtonListener`, `beforeShow`, `onDismissed`, `onInAppButtonClick` reflect intent — adjust to match the actual SDK API. Use Android Studio's "Implement methods" prompt on the listener interfaces to get the canonical signatures, then preserve the body logic shown above.
 >
@@ -198,14 +198,14 @@ class CleverTapInAppListener @Inject constructor(
 1. Add field: `@Inject lateinit var cleverTapInAppListener: CleverTapInAppListener`.
 2. After `identifyToCleverTapIfLoggedIn()` (around line 84), add:
 
-```kotlin
-CleverTapAPI.getDefaultInstance(this)?.let { ct ->
-    ct.setInAppNotificationListener(cleverTapInAppListener)
-    ct.setInAppNotificationButtonListener(cleverTapInAppListener)
-    ct.suspendInAppNotifications()
-    WiomLog.i("CT_INAPP", "Listener wired; in-apps suspended by default (allowlist model)")
-}
-```
+> _Kotlin omitted — implementation code lives in the CSP app repo (`docs/CT_INAPP_PLAN.md`). Blank lines below keep this file's line numbers stable for citations._
+
+
+
+
+
+
+
 
 **Verification:** cold start logs `CT_INAPP Listener wired; in-apps suspended by default`. CT dashboard test in-app campaign with `App Launched` trigger does NOT render (suspended).
 
@@ -215,22 +215,22 @@ CleverTapAPI.getDefaultInstance(this)?.let { ct ->
 
 Add immediately after the existing `collectAsStateWithLifecycle` block:
 
-```kotlin
-val lifecycleOwner = LocalLifecycleOwner.current
-val context = LocalContext.current
-DisposableEffect(lifecycleOwner) {
-    val ct = CleverTapAPI.getDefaultInstance(context)
-    val observer = LifecycleEventObserver { _, event ->
-        when (event) {
-            Lifecycle.Event.ON_START -> ct?.resumeInAppNotifications()
-            Lifecycle.Event.ON_STOP -> ct?.suspendInAppNotifications()
-            else -> Unit
-        }
-    }
-    lifecycleOwner.lifecycle.addObserver(observer)
-    onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-}
-```
+> _Kotlin omitted — implementation code lives in the CSP app repo (`docs/CT_INAPP_PLAN.md`). Blank lines below keep this file's line numbers stable for citations._
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 Imports: `androidx.compose.runtime.DisposableEffect`, `androidx.compose.ui.platform.LocalContext`, `androidx.lifecycle.Lifecycle`, `androidx.lifecycle.LifecycleEventObserver`, `androidx.lifecycle.compose.LocalLifecycleOwner`, `com.clevertap.android.sdk.CleverTapAPI`.
 
@@ -242,21 +242,21 @@ Imports: `androidx.compose.runtime.DisposableEffect`, `androidx.compose.ui.platf
 
 In `AppContent`, near the existing force-update render block (around line 138):
 
-```kotlin
-val isForceUpdateUp = current != null && (current.forceUpdate || current.isUpdateAvailable)
-LaunchedEffect(isForceUpdateUp) {
-    if (isForceUpdateUp) {
-        CleverTapAPI.getDefaultInstance(this@MainActivity)?.suspendInAppNotifications()
-    }
-    // No explicit resume — HOME's DisposableEffect drives resume on next ON_START.
-}
-```
+> _Kotlin omitted — implementation code lives in the CSP app repo (`docs/CT_INAPP_PLAN.md`). Blank lines below keep this file's line numbers stable for citations._
+
+
+
+
+
+
+
+
 
 In `applyLockScreenFlagsIfFpnLaunch`, at the end of the `launchedFromFpn` branch (after the existing flag-application code):
 
-```kotlin
-CleverTapAPI.getDefaultInstance(this)?.suspendInAppNotifications()
-```
+> _Kotlin omitted — implementation code lives in the CSP app repo (`docs/CT_INAPP_PLAN.md`). Blank lines below keep this file's line numbers stable for citations._
+
+
 
 Imports: `com.clevertap.android.sdk.CleverTapAPI` (if not already present).
 

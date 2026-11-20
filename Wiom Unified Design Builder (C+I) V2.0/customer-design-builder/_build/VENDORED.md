@@ -2,12 +2,11 @@
 
 Byte-identical copies of CSP-builder canon. **Never edited here** — changes route through the CSP home's channels; this copy is re-vendored after. `check_vendored.sh` beside this file compares every pair and exits 1 on any difference; run it (and re-vendor from CSP `main`) before declaring a tag merge-ready.
 
-**CSP source of truth:** `wiom-tech/wiom-builder-documents`, folder `Wiom Design Builder V.0`, branch `main`.
-**Vendoring baseline:** `f619a9f` (2026-10-14) — verified byte-identical on 2026-10-14 while building V1.0. Carried forward unchanged from the V.0 baseline `4abce0e` (2026-10-13); no file drifted between the two.
+**CSP source of truth:** the CSP builder in the same folder, `Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/`, branch `main`. `check_vendored.sh` reads it as `../csp-design-builder` by default, so the check needs nothing outside the V2.0 folder.
+**Re-pointed 2026-11-20** from `Wiom Design Builder V.0/`. Before re-pointing, the CSP builder got the V.0 changes it had missed (PRs #60, #61, #62: persona, motion, question-bank and doctrine fixes), so 11 of 13 files match byte for byte. The other 2 are item 4 below, reported as `KNOWN`, not as drift.
+**Earlier baseline:** `f619a9f` (2026-10-14), vendored from `Wiom Design Builder V.0` (itself carried from `4abce0e`, 2026-10-13).
 
-> **Why the sources still come from CSP *V.0*, not CSP V1.0.** The CSP builder's own V1.0 (C+I) is itself a DRAFT awaiting Ashish Agrawal's lock, and it carries these same files byte-identical from its V.0. Vendoring from the locked-in-practice V.0 keeps one upstream, not two. Re-point this manifest at `Wiom Design Builder V1.0 (C+I)/` only once that folder is locked.
-
-| Vendored file (this folder) | CSP source path (under `Wiom Design Builder V.0/`) |
+| Vendored file (this folder) | CSP source path (V.0 path; V2.0 path in `check_vendored.sh`) |
 |---|---|
 | `01-conceptual-design-agent/skills/problem-diagnosis/SKILL.md` | `skills/problem-diagnosis/SKILL.md` |
 | `01-conceptual-design-agent/skills/problem-diagnosis/question-bank.md` | `skills/problem-diagnosis/question-bank.md` |
