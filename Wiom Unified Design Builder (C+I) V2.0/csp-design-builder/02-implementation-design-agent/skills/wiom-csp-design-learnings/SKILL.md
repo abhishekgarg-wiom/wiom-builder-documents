@@ -1,6 +1,7 @@
 ---
 name: wiom-csp-design-learnings
-description: Design rules learned on CSP Availability R1 (v1 → v2 → round 3): confirms, transitions, status-first cards, menu pill and dot, block clashes, copy. Load with wiom-csp-app-screen-patterns before any CSP app design.
+description: >-
+  Design rules learned on CSP Availability R1 (v1 → v2 → round 3): confirms, transitions, status-first cards, menu pill and dot, block clashes, copy. Load with wiom-csp-app-screen-patterns before any CSP app design.
 ---
 
 # CSP app design learnings (from CSP Availability R1, 17–19 Nov 2026)
@@ -47,7 +48,7 @@ R1 took three design rounds: v1 (17 Nov, board PMkJmdYgm8kCnp1EbJSmbp) → v2 (1
    - A failed or not-needed send reopens the confirm sheet with the line and "फिर से भेजें".
    *V-11. ASHISH (Q-1, SP-12, SP-14). Open: the pop-up body gives the why, not the effect.*
 6. **After every commit: transition, then the state.**
-   - 1.2 s: green tick 40 dp + one `titleLg` line saying the new state or what changed; back and taps are swallowed.
+   - 1.2 s: green tick 40 dp + one `type.title.lg` line saying the new state or what changed; back and taps are swallowed.
    - Then the screen where he acted, in the new state, with that state's own buttons. No result card, no recorded line, no "होम पर जाएं", no toast.
    - Write a transition line for every commit type: available, break, time updated, plan removed, exit, reason changed (R1 missed the last one: F-6, round 3).
    *V-12, V-14, V-15. ASHISH (Q-7, SP-16).*

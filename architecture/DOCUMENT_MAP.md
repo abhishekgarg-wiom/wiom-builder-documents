@@ -35,7 +35,7 @@ Stage labels refer to the [arc](../arc/README.md). “All” means relevant gove
 | [13-CSP-Persona.md](../context/01-solution-context/13-CSP-Persona.md) | CSP knowledge shared across missions | Define, concept, implement, learn | Persona informs the mechanism and its implementation |
 | [14-Customer-Persona.md](../context/01-solution-context/14-Customer-Persona.md) | Customer knowledge shared across missions | Define, concept, implement, learn | Do not assume persona coverage equals validated research for every cohort |
 | [15-Wiom-Evidence-Principles-WIP.md](../context/01-solution-context/15-Wiom-Evidence-Principles-WIP.md) | Shared evidence method | Observe through learn | WIP; preserve explicit binding rules and uncertainty |
-| [netbox-recovery.md](../context/02-workflow-context/netbox-recovery.md) | Optional system reference for relevant missions | Only stages touching recovery | DRAFT code-derived map; verify current code/runtime; not a pilot selection |
+| [netbox-recovery/](../context/04-workflow-context/netbox-recovery/00-core.md) | Optional system reference for relevant missions | Only stages touching recovery | DRAFT code-derived map; verify current code/runtime; not a pilot selection |
 | [context-index.md](../context/context-index.md) | Navigation and precedence | Context loading | Needs alignment with new routing; not another source of domain truth |
 
 ## Supporting material and capabilities
