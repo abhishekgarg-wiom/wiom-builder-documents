@@ -1,7 +1,7 @@
 ---
 name: wiom-customer-ux
 description: >-
-  Wiom customer UX philosophy and principles — Hindi-first writing, warm tone, benefit-first design, trust building for Bharat users, CTA rules, text casing, character limits, F-pattern, information hierarchy, emotional design (corrected under sitting ruling T-01), error states, mobile app design rules. Use when making UX decisions, writing UI copy, designing customer flows, or evaluating designs for the Wiom customer app. Customer surfaces only — CSP and technician work hands off to the Wiom Design Builder V.0.
+  Wiom customer UX philosophy and principles — Hindi-first writing, warm tone, benefit-first design, trust building for Bharat users, CTA rules, text casing, character limits, F-pattern, information hierarchy, emotional design (corrected under sitting ruling T-01), error states, mobile app design rules. Use when making UX decisions, writing UI copy, designing customer flows, or evaluating designs for the Wiom customer app. Customer surfaces only — CSP and technician work hands off to the CSP builder (csp-design-builder in this V2.0 folder).
 argument-hint: "[question or screen name]"
 ---
 

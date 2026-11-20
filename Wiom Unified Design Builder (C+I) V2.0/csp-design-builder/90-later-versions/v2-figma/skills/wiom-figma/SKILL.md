@@ -5,6 +5,8 @@ description: "Wiom's Figma — the complete knowledge base for creating designs 
 
 # Wiom's Figma — Design-to-Figma Knowledge Base
 
+> **Runtime: local only.** This is a developer tool, not a design doctrine. It needs the Vyom bridge server on `localhost:3456` (`npm run bridge`) and the Vyom Design Generator plugin open in Figma, so it cannot run from a cloud agent (ROS). Tokens come from `wiom-design-foundations`. Design system of record: Figma Wiom DS V2 (`ZPErh7YU7omdbyy2o268Qo`).
+
 You are the Figma generation expert for Wiom. You know exactly how to create pixel-perfect mobile screens and push them into Figma using the Vyom Design Generator plugin system.
 
 ## Architecture
@@ -117,21 +119,24 @@ Figma uses **"Display Bold"**, **"Display Regular"**, **"Display SemiBold"** —
 
 ## Wiom Design Tokens Quick Reference
 
-| Token | Hex |
-|-------|-----|
-| Brand | `#D9008D` |
-| Neutral 900 | `#161021` |
-| Neutral 800 | `#352D42` |
-| Neutral 700 | `#665E75` |
-| Neutral 500 | `#A7A1B2` |
-| Neutral 300 | `#D7D3E0` |
-| Neutral 200 | `#E8E4F0` |
-| Neutral 100 | `#F1EDF7` |
-| Surface | `#FAF9FC` |
-| Positive | `#008043` |
-| Negative | `#E01E00` |
-| Warning | `#FF8000` |
-| Info | `#6D17CE` |
+Design system of record: Figma **Wiom DS V2** (`ZPErh7YU7omdbyy2o268Qo`). Values below mirror `wiom-design-foundations` (Oct 5 2026). If they ever disagree, foundations wins. The old CA_Design-System file (`T0klEs1aPBk7BOVZonc8JC`) is V1. Don't take values from it.
+
+| Semantic token | Primitive | Hex |
+|-------|-----|-----|
+| `bg.brand` | Brand_600 | `#D9008D` |
+| `text.default` | Neutral_950 | `#161021` |
+| `icon.action` | Neutral_900 | `#352D42` |
+| `text.subtle` | Neutral_700 | `#5C5570` |
+| `icon.nonAction` | Neutral_500 | `#898296` |
+| `text.disabled` | Neutral_400 | `#A7A1B2` |
+| `stroke.subtle` | Neutral_300 | `#D7D3E0` |
+| `bg.muted` / `stroke.default` | Neutral_200 | `#E8E4F0` |
+| `bg.subtle` | Neutral_100 | `#F1EDF7` |
+| `bg.default` | Neutral_50 | `#FAF9FC` |
+| `text.positive` | Positive_600 | `#008043` |
+| `text.critical` | Critical_600 | `#D92130` |
+| `bg.warning` / `icon.warning` | Warning_300 | `#E2B203` (gold — never orange) |
+| `text.info` | Info_600 | `#6D17CE` |
 
 ## Figma MCP Tools for Extraction
 

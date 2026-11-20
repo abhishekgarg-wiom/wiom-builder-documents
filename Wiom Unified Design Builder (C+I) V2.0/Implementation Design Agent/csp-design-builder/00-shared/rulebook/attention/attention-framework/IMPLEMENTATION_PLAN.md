@@ -26,68 +26,13 @@ Per `ARCHITECTURE_CONTEXT.md` decision tree:
 
 ### Module structure (vertical slice)
 
-Per `android-feature-architecture/SKILL.md`:
-
-```
-feature/attention/
-├── data/
-│   ├── AttentionRepository.kt            (interface)
-│   ├── MockAttentionRepository.kt        (v1)
-│   ├── RealAttentionRepository.kt        (v4)
-│   ├── dto/                               (BellItemDto, BeliefBreakEventDto, AttentionPayloadDto)
-│   ├── mapper/                            (DTO ↔ domain)
-│   ├── store/                             (LocalAttentionStore — Room or DataStore for v1 mock state)
-│   └── di/AttentionDataModule.kt
-├── domain/
-│   ├── model/
-│   │   ├── AttentionItem.kt               (sealed: TaskEvent | SystemState | HumanMessage | ProgramState | ReferenceChange)
-│   │   ├── SourceClass.kt                 (enum, §3)
-│   │   ├── Lifetime.kt                    (enum: BeliefBreak | TaskCorrection | Permanent)
-│   │   ├── Priority.kt                    (1..5, §13)
-│   │   ├── IntensityLevel.kt              (NONE | PUSH | HEADS_UP | STRONG, §7)
-│   │   ├── BeliefBreakEvent.kt            (event_type, inform payload, quiz payload, is_first_occurrence)
-│   │   └── BellItem.kt                    (id, identity_line, attention_line, deep_link, group_key, ts, read_at, state_resolved)
-│   └── usecase/
-│       ├── DispatchAttentionUseCase.kt    (§3..§7 orchestrator)
-│       ├── ResolveSurfaceUseCase.kt       (§6)
-│       ├── ResolvePriorityUseCase.kt      (§13)
-│       └── MarkBellReadUseCase.kt
-├── presentation/
-│   ├── bell/
-│   │   ├── BellScreen.kt                  (composable, route)
-│   │   ├── BellViewModel.kt
-│   │   └── BellUiState.kt                 (Loading | Empty | Items | Error)
-│   ├── beliefbreak/
-│   │   ├── BeliefBreakInformScreen.kt
-│   │   ├── BeliefBreakQuizScreen.kt
-│   │   ├── BeliefBreakViewModel.kt
-│   │   └── BeliefBreakUiState.kt          (Inform | Quiz | Answered(Right) | Answered(Wrong) | Complete)
-│   ├── debug/
-│   │   └── AttentionDebugPanel.kt         (trigger any of 5 belief-breaks, reset, force priority collision)
-│   └── components/
-│       ├── BellItemRow.kt
-│       ├── BellGroupHeader.kt             (within-event-type grouping, §5b)
-│       └── BellEmptyState.kt
-└── navigation/
-    ├── AttentionRoutes.kt                 (BELL, BELIEF_BREAK_INFORM, BELIEF_BREAK_QUIZ)
-    └── AttentionNavGraph.kt
-```
-
-**Cross-feature consumers** read attention state via the `AttentionRepository` interface, which is already in `feature/attention/data/`. No `shared/` module needed for v1 — promote later if and only if 2+ features genuinely need to import the type.
+> _Engineering section omitted — the Android module/file tree is not needed for design. See the CSP app repo for the original._
 
 ---
 
 ## 2. Skill chain per version
 
-| Version | Skills to run, in order | Why |
-|---|---|---|
-| v0 (this) | none — planning only | |
-| v1 | `android-feature-navigator` → `android-feature-architecture` (create dirs) → `android-spec-to-presentation` (Bell + 2 belief-break screens) | No SC yet → presentation-only with mock data |
-| v2 | `android-spec-to-presentation` (proof-moment component, group header) → `android-rendering` review (5 build rules check) | Generic renderer rules apply to bell items |
-| v3 | `android-integrating-sdks` (FCM push) → `android-spec-to-presentation` (heads-up template) | New SDK integration |
-| v4 | `vs-sc-implementation` (orchestrates `android-spec-to-data` → `android-domain-mapping` → `android-spec-to-presentation` → pre-build gate → post-build) | Full SC arrives, full feature wiring |
-
-Every build pass before declaring done: `android-pre-build-gate` (mandatory per `CLAUDE.md`).
+> _Engineering section omitted — the Android build-skill sequence is not needed for design. See the CSP app repo for the original._
 
 ---
 

@@ -1,6 +1,7 @@
 ---
 name: problem-diagnosis
-description: Diagnose-first gate for any Wiom design or solution — makes sure the problem is understood, and confirmed by its owner, before any solution is written or anything is designed. Stage 0 (C1 diagnose, C3 concept) of the conceptual-design-agent. Use when someone brings a problem, a symptom, a metric that moved, a complaint, or a ready-made fix ("design a pop-up for…", "CSPs are confused about…", "drop-off went up at…", "solve this", "run the design pipeline on…"). Trigger on: problem diagnosis, diagnose, diagnose first, root cause, RCA, 5 whys, JTBD, job to be done, problem statement, reframe the problem, solution concept, before we design, question bank, diagnosis template.
+description: >-
+  Diagnose-first gate for any Wiom design or solution — makes sure the problem is understood, and confirmed by its owner, before any solution is written or anything is designed. Stage 0 (C1 diagnose, C3 concept) of the conceptual-design-agent. Use when someone brings a problem, a symptom, a metric that moved, a complaint, or a ready-made fix ("design a pop-up for…", "CSPs are confused about…", "drop-off went up at…", "solve this", "run the design pipeline on…"). Trigger on: problem diagnosis, diagnose, diagnose first, root cause, RCA, 5 whys, JTBD, job to be done, problem statement, reframe the problem, solution concept, before we design, question bank, diagnosis template.
 ---
 
 # Problem Diagnosis — Stage 0, the diagnose-first gate

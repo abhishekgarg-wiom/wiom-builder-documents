@@ -1,5 +1,20 @@
 # CHANGELOG — Wiom Unified Design Builder (C+I) V2.0
 
+## 2026-11-20 — DS copies synced toward the source (PODS-1 Task 1); the customer builder reads the DS inside V2.0 (Draft)
+
+- **PODS-1 Task 1**: the 7 edits PR #62 made in place that were not required are reverted in all three vendored DS copies (`skills/code-generation/wiom-design-system`, this folder's CSP builder, and its Implementation package): badge cap, dialog Loading row, toast offline banner and money-outcome rule, loader Dots padding, progress Milestones gap, tabs implementor note. The 13 accepted edits stay. Task 2 (items 8–11) waits for Abhishek Garg's call in the ticket. The code-free lens in `Wiom Design Builder V.0` is rebuilt.
+- **The customer builder no longer needs `Wiom Design Builder V.0` for the DS.** Its `wiom-ds-design-lens/README.md` pointer, `customer-ui-elements-agent`, `customer-design-qa-agent`, `customer-ds-steward-agent`, `customer-visual-render`, the rulebook row and `SHARED_LOCKED_DOCTRINES.md` now name `csp-design-builder/02-implementation-design-agent/skills/wiom-design-system/skills/`, which resolves both here and in the Implementation package. `customer-code-truth-agent`'s inventory prior points at the copy in `csp-design-builder/00-shared/`.
+- The CSP DS copy's README no longer says it sits inside `Wiom Design Builder V.0/`.
+- Customer-builder edits are local to this folder, ahead of `rukmumvatsalya/wiom-customer-design-builder`; they need to land there before the next `sync-builders.sh --sync`.
+- **PODS-1 Task 2, decided by Abhishek Garg:** toast container `bg.default` for all types (8), list secondary/meta `body.sm` 12sp (9), toast margin 8 dp / 344 wide (10), dialog Alert glyph `icon.action` (11). All DS copies now equal the source branch `fix/pods-1-builder-sync` (abhishekgarg-wiom/wiom-design-system#16) byte for byte; lens rebuilt.
+- **Everything design now lives in this folder; no V.0 link needed.**
+  - The CSP builder was built from a V.0 snapshot taken before PRs #60, #61 and #62, so it had missed them. Ported now: 16 files patched as-is (persona, motion, question-bank, wiom-design-ui, workflow inventory, attention docs, Design Lanes page, insight / design-qa / spec-author / wioms-way agents); `ui-elements-agent` hand-merged. `wiom-design-ui/tokens.md` removed (V1 tokens, retired in #62), with `visual-render`, the rulebook and `MANIFEST.md` updated. The rejected #62 hunks were only path-portability rewrites that V2.0 already handles through its path map.
+  - Strict YAML: 9 skills' frontmatter `description` lines that did not parse are now `>-` blocks (CSP and customer).
+  - Code-free DS lens refreshed inside this folder (`csp-design-builder/90-later-versions/on-hold/skills/wiom-ds-design-lens/`, same bytes as the rebuilt V.0 lens).
+  - 90 citations of `Wiom Design Builder V.0/…` files (mostly evidence lines in `workflow-inventory-profiles.json`) now name the identical file in this folder, so line numbers still hold. Customer hand-offs to "Wiom Design Builder V.0" now go to the CSP builder here via R4. Provenance lines (`mirrors … @ bbca195`) are left as history.
+  - The customer builder's vendoring gate (`_build/check_vendored.sh`, `VENDORED.md`) reads `../csp-design-builder` instead of V.0: 11 of 13 match; the 2 problem-diagnosis files differ only by the two-concept change (item 4) and report `KNOWN`.
+  - Not moved, by design: the repo's org context `context/` (company context, not design; CSP reads it live by Ashish's 2026-10-21 ruling, the customer builder carries its snapshot) and the engineering DS copy `skills/code-generation/wiom-design-system` (ships to engineers).
+
 ## 2026-11-13 — both builders: the handoff page's interactive prototype is named in every prompt and checked by the build (Draft)
 
 Requested by Ashish Agrawal: the artifact the Implementation Design Agent produces should have an interactive prototype whose screens are the same as inside the APK.

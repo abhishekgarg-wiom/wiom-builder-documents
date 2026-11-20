@@ -132,8 +132,9 @@ Implementations must enforce the cap in code (`require(count in 1..3)`).
 If a screen looks like it needs 4+ pills, that's the signal to revisit
 the design — not to relax the cap.
 
-> **Implementor note:** the Android library's current `2..4` cap is tracked
-> as an engineering issue (wiom-csp-app). This skill's `1..3` is the contract.
+> **Implementor note:** Android v0.3.0 currently caps at `2..4` and
+> should tighten to `1..3` in the next minor release to match this
+> skill. Other consumers should ship with the `1..3` cap from day one.
 
 ---
 

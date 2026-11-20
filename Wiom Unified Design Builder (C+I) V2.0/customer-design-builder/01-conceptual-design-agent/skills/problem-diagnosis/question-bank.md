@@ -81,7 +81,7 @@ New conditions may be added here. Keep them observable, so any operator would re
 5. **Remove** a question by setting it to PARKED (to trial the removal) or RETIRED, adding a line `*Retired <date> — <reason>*` under its heading, and listing its ID in *Retired questions* at the end. Never delete or move the block.
 6. **Check it.** Run `python3 bankcheck.py` in this folder, or ask Claude to. It checks IDs, gates, conditions, statuses and required fields, and exits non-zero on any problem.
 7. **Record it.** Bump the bank version at the top, update the Status line and the Contents ranges, and add a row to `CHANGELOG.md`: what changed, why, the evidence, who.
-8. **Mirror it**, or ask Claude to "mirror the problem-diagnosis change and open the PR". The change goes (on the maintainer's machine) from the runtime `problem-diagnosis/` to `~/.claude/Wiom Design Builder V.0/skills/problem-diagnosis/`, then to a PR on `wiom-tech/wiom-builder-documents`, then to ROS.
+8. **Mirror it**, or ask Claude to "mirror the problem-diagnosis change and open the PR". The change goes (on the maintainer's machine) from the runtime `problem-diagnosis/` to `Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/01-conceptual-design-agent/skills/problem-diagnosis/`, then to a PR on `wiom-tech/wiom-builder-documents`, then to ROS.
 
 ---
 

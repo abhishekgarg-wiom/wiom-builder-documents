@@ -79,7 +79,7 @@ Container is 376 × 48 dp · `bg.default` · `radius-medium` (12 dp) · padding 
 | `neutral` | `2052:7` | Peer / human-agent typing — de-emphasised |
 | `onColor` | `2052:12` | Inside a brand-filled chat bubble |
 
-Anatomy: 3 dots (8 dp each, 4 dp gap, uniform opacity) inside a chat bubble (`radius-large 16 dp` with `radius-tiny 4 dp` on the bottom-left tail · padding `12h × 12v`).
+Anatomy: 3 dots (8 dp each, 4 dp gap, uniform opacity) inside a chat bubble (`radius-large 16 dp` with `radius-tiny 4 dp` on the bottom-left tail · padding `12h × 10v`).
 
 ### Skeleton — `2053:28` (3 ship variants)
 

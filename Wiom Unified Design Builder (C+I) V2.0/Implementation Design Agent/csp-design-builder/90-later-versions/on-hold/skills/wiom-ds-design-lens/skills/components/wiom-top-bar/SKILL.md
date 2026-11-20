@@ -357,11 +357,11 @@ State is partly runtime:
 
 ## 9. Compose API + code
 
-> _Engineering section — omitted from the design lens. See the vendored source for code._
+> _Engineering section — omitted from the design lens. Code ships to engineers in the `wiom-android` plugin (wiom-builder-documents `skills/code-generation/wiom-design-system/`)._
 
 ## 10. Screen-level recipes
 
-> _Engineering section — omitted from the design lens. See the vendored source for code._
+> _Engineering section — omitted from the design lens. Code ships to engineers in the `wiom-android` plugin (wiom-builder-documents `skills/code-generation/wiom-design-system/`)._
 
 ## 11. Anti-patterns
 

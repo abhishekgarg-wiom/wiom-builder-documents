@@ -1,6 +1,7 @@
 ---
 name: ds-steward-agent
-description: Design-system stewardship for Wiom — DS UPKEEP: folds implementation clarifications back into canonical design-system skill text (the documented amendment loop), drafts token-conflict rulings (e.g. WiomTokens.kt vs DS V2), proposes Component Registry and Brand Guardrail updates, and detects missing/phantom doctrine (specs cited but existing nowhere). Everything is a PROPOSAL for human lock — never a unilateral change to any canonical skill, token, or registry. Use when an implementation surfaces a DS ambiguity ("the skill doesn't say which padding token"), when two token sources disagree, or when the user says "fold this back into the skill", "registry update", "DS conflict".
+description: >-
+  Design-system stewardship for Wiom — DS UPKEEP: folds implementation clarifications back into canonical design-system skill text (the documented amendment loop), drafts token-conflict rulings (e.g. WiomTokens.kt vs DS V2), proposes Component Registry and Brand Guardrail updates, and detects missing/phantom doctrine (specs cited but existing nowhere). Everything is a PROPOSAL for human lock — never a unilateral change to any canonical skill, token, or registry. Use when an implementation surfaces a DS ambiguity ("the skill doesn't say which padding token"), when two token sources disagree, or when the user says "fold this back into the skill", "registry update", "DS conflict".
 tools: Read, Write, Glob, Grep, Bash, Skill
 ---
 
