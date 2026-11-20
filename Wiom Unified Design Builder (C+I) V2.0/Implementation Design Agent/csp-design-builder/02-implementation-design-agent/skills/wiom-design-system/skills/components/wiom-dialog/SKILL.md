@@ -142,7 +142,7 @@ All 5 types share a single envelope:
 
 | Type | Header anatomy |
 |---|---|
-| `Alert` | 48 dp circular `wiom-icon-badge` · `size = md` · `tone = neutral` (default `bg.subtle` #F1EDF7 fill, `icon.nonAction` glyph) — swap tone for status-coded alerts |
+| `Alert` | 48 dp circular `wiom-icon-badge` · `size = md` · `tone = neutral` (default `bg.subtle` #F1EDF7 fill, `icon.action` glyph) — swap tone for status-coded alerts |
 | `Input` | (none — title sits at the top) |
 | `Selection` | (none — title sits at the top) |
 | `Illustration` | Full-width × **144 dp** container · `radius-large` (16 dp) · `bg.brand.subtle` (#FFE5F6) by default — holds a 48 dp icon or an illustration drawable. Other subtle bgs allowed for tone (`bg.positive.subtle`, `bg.info.subtle`) |
@@ -241,7 +241,7 @@ All tokens are **element-first**. Don't reference raw hex.
 | Body typography | `type.body.md` (Regular 14 / 20 LH) |
 | Body color | `text.subtle` (#5C5570) |
 | Alert header (icon-with-bg) — fill | `bg.subtle` (#F1EDF7) by default; status-coded tone subtles otherwise |
-| Alert header — icon tint | `icon.nonAction` (#898296) by default (per `wiom-icon-badge` Neutral); status-coded tone otherwise |
+| Alert header — icon tint | `icon.action` (#352D42) by default; status-coded tone otherwise |
 | Illustration container — fill | `bg.brand.subtle` (#FFE5F6) by default |
 | Illustration container — radius | `radius-large` (16 dp) |
 | Illustration container — height | 144 dp |

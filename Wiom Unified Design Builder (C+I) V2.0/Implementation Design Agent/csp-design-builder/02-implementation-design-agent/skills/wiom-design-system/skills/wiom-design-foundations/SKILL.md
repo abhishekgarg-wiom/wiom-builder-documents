@@ -262,7 +262,7 @@ Components are end-to-end (`fillMaxWidth()`); the **host surface** owns the hori
 | Surface | Horizontal gutter |
 |---|---|
 | Top bar · Nav bar · Bottom sheet | **edge-to-edge** (0 dp from screen edges; the surface fills the screen width) |
-| Toast | **16 dp** left + 16 dp right (328 dp wide on a 360 screen — aligns with the standard surface gutter; see `wiom-toast`) |
+| Toast | **8 dp** left + 8 dp right (344 dp wide on a 360 screen; the toast floats wider than the 16 dp surface gutter; see `wiom-toast`) |
 | Dialog | **24 dp** left + 24 dp right (content area = 264 dp on a 360 screen) |
 | List item | **edge-to-edge** when on a screen with no surface background; **16 dp** standard padding when inside a card / list-group with a background colour |
 | Screen content · Sticky CTA bar · Filter bar | **16 dp** left + 16 dp right (default screen-body gutter) |

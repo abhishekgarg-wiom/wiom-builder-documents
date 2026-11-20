@@ -72,10 +72,10 @@ When assembling a Figma frame via MCP, instance the component set
 
 | Slot | Value | Token |
 |---|---|---|
-| Container width | Derived — `fillMaxWidth()` inside the surface margin (toast surface owns `space-16` start / end) | — |
+| Container width | Derived — `fillMaxWidth()` inside the surface margin (toast surface owns `space-8` start / end) | — |
 | Container height | Derived — `space-12 V` + content (24 LH at `body.lg` for single line) + `space-12 V` = 48 dp single line | — |
 | Container radius | 8 dp | `radius-small` |
-| Container fill | `bg.default` (#FAF9FC) for Error / Info / Success; **`bg.warning.subtle` (#FFE9A1) for Warning** — `icon.warning` gold fails contrast on `bg.default` (1.89:1) | `bg.default` · `bg.warning.subtle` |
+| Container fill | `bg.default` (#FAF9FC) — **same for all 4 types**; only the icon (and Warning's text) carries the type color | `bg.default` |
 | Container shadow | `shadow.lg` (drop) | `shadow.lg` |
 | Horizontal padding | 16 dp | `space-16` |
 | Vertical padding | 12 dp | `space-12` |
@@ -92,17 +92,16 @@ margin contract; height emerges from padding + content. Don't set
 
 ---
 
-## 3. The 4 types — one neutral container, Warning tinted
+## 3. The 4 types — same container, different icon
 
-Error, Info and Success share the **`bg.default` container** and differ
-only in the leading icon colour. **Warning sits on `bg.warning.subtle`**,
-because foundations rules `icon.warning` invalid on `bg.default` (1.89:1)
-and legible only inside the warning-tinted surface.
+All 4 types share the **same `bg.default` container**. The only per-type
+differences are the leading icon color (and one text-color exception
+for Warning).
 
 | Type | Icon (Material Symbols Rounded, filled) | Icon color | Message text color | Sample copy |
 |---|---|---|---|---|
 | **Error** | `error` | `icon.critical` (#D92130) | `text.default` | "Server ne request reject kiya" |
-| **Warning** | `warning` | `icon.warning` (#E2B203 gold) on `bg.warning.subtle` | `text.onWarning` (#372902 olive) | "Offline — purana data dikh raha hai" |
+| **Warning** | `warning` | `icon.warning` (#E2B203 gold) | `text.onWarning` (#372902 olive) | "Offline — purana data dikh raha hai" |
 | **Info** | `info` | `icon.info` (#6D17CE) | `text.default` | "Status update ho gayi" |
 | **Success** | `check_circle` | `icon.positive` (#008043) | `text.default` | "Nikaasi safal rahi" |
 
@@ -114,7 +113,8 @@ not the toast's status colour.
 > text uses a non-default colour. White on `bg.warning` would fail AA;
 > the foundations rule is that `text.onWarning` (dark olive) is the
 > only text token paired with the warning family across surfaces. On
-> `bg.warning.subtle` it passes AA, matching banners / chips.
+> `bg.default` it still passes AAA, so Warning toasts adopt it for
+> consistency with banners / chips.
 
 ---
 
@@ -143,7 +143,7 @@ booleans + duration. Pick the row matching the user's intent.
 
 | Placement | What the surface (host) owns | What the toast does |
 |---|---|---|
-| Bottom of screen, above nav bar | `space-16` start / end horizontal margin · `space-16` bottom margin above safe-area inset · vertical animation slot | `fillMaxWidth()` inside that margin (lands at 328 dp on a 360 dp screen). No width set on the toast itself. |
+| Bottom of screen, above nav bar | `space-8` start / end horizontal margin · `space-16` bottom margin above safe-area inset · vertical animation slot | `fillMaxWidth()` inside that margin (lands at 344 dp on a 360 dp screen). No width set on the toast itself. |
 
 **The host is the surface, not the toast.** `WiomToastHost` (defined
 in §8) places the toast inside the surface margin and runs the animation
@@ -155,7 +155,7 @@ edges.
 │                                                       │
 │                     content                           │
 │                                                       │
-│  ←16→ ┌───────────────────────────────┐ ←16→         │   ← toast surface margin
+│  ←8→ ┌─────────────────────────────────┐ ←8→         │   ← toast surface margin
 │       │ ●  Message text…       Action │              │
 │       └───────────────────────────────┘              │
 │                                                       │
@@ -219,7 +219,7 @@ Step 3 — Behavior
    after the first dismisses.
 2. **Bottom position only.** Never top, never middle.
 3. **No fixed dimensions on the toast.** Width comes from the host's
-   surface margin (`space-16` each side); height comes from
+   surface margin (`space-8` each side); height comes from
    `space-12 V` + content. No `width(...)`, `height(...)`,
    `heightIn`, `widthIn`, `size(...)`.
 4. **Toast body is passive — never tappable.** Only the Action label
@@ -234,8 +234,8 @@ Step 3 — Behavior
    signal to rewrite copy shorter.
 8. **Tokens only.** Element-first (`bg.*` / `text.*` / `icon.*`).
    No raw hex. No legacy `color.*` role-first tokens.
-9. **Error / Info / Success share `bg.default`; Warning uses
-   `bg.warning.subtle`.** Never `bg.warning` or any other solid status fill.
+9. **All 4 types share `bg.default`.** Only the icon (and Warning's
+   message text) carries the type colour.
 10. **Action label colour is always `text.brand`**, regardless of
     toast type.
 11. **Persistent toasts must show Close ✕.** A toast with no
@@ -318,7 +318,7 @@ class WiomToastHostState {
 @Composable
 private fun rememberToastColors(type: WiomToastType): ToastColors = when (type) {
     WiomToastType.Error   -> ToastColors(Wiom.icon.critical, Wiom.text.default)
-    WiomToastType.Warning -> ToastColors(Wiom.icon.warning,  Wiom.text.onWarning)   // on bg.warning.subtle — see §3
+    WiomToastType.Warning -> ToastColors(Wiom.icon.warning,  Wiom.text.onWarning)   // olive on bg.default — see §3
     WiomToastType.Info    -> ToastColors(Wiom.icon.info,     Wiom.text.default)
     WiomToastType.Success -> ToastColors(Wiom.icon.positive, Wiom.text.default)
 }
@@ -350,7 +350,7 @@ fun WiomToast(spec: WiomToastSpec, modifier: Modifier = Modifier) {
     }
 
     Surface(
-        color = if (type == WiomToastType.Warning) Wiom.bg.warning.subtle else Wiom.bg.default,
+        color = Wiom.bg.default,                                   // same for all 4 types
         shape = RoundedCornerShape(Wiom.radius.small),             // 8dp
         modifier = modifier
             .fillMaxWidth()                                        // host owns the gutter
@@ -452,7 +452,7 @@ fun WiomToastHost(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = Wiom.space.s16)                   // 16dp gutter
+            .padding(horizontal = Wiom.space.s8)                    // 8dp: toast floats wider than the 16dp screen gutter
             .padding(bottom = Wiom.space.s16 + bottomInset)         // above any bottom chrome
             .navigationBarsPadding(),                               // OS gesture inset
         contentAlignment = Alignment.BottomCenter,
@@ -570,8 +570,8 @@ WiomToastHost(toastHostState, bottomInset = ctaBarHeight)
 aren't already a numbered rule.)
 
 - ❌ Using `bg.warning` / `bg.critical` etc. as the toast container fill.
-  Error / Info / Success use `bg.default`; Warning uses `bg.warning.subtle`.
-- ❌ Gold `icon.warning` on `bg.default` — invalid contrast (1.89:1).
+  All 4 types share `bg.default`. The type colour only paints the icon
+  (and Warning's text).
 - ❌ Auto-dismissing a Persistent toast. Persistent has no timer — it
   dismisses on close ✕ or on the state-change that produced it.
 - ❌ Toast for **form validation** (use inline error on the field) ·
@@ -612,22 +612,22 @@ ever change.
 |---|---|
 | `2222:478` | Toast component set — 4 type variants × 3 booleans × 2 text props × 1 icon swap |
 | `2222:449` | Type=Error — `bg.default` · `icon.critical` · `text.default` |
-| `2222:456` | Type=Warning — Figma still ships `bg.default`; **skill ruling (Oct 6 2026): `bg.warning.subtle`** · `icon.warning` (gold) · `text.onWarning` (olive). Figma component to be updated by the DS team |
+| `2222:456` | Type=Warning — `bg.default` · `icon.warning` (gold) · `text.onWarning` (olive) |
 | `2222:463` | Type=Info — `bg.default` · `icon.info` · `text.default` |
 | `2222:470` | Type=Success — `bg.default` · `icon.positive` · `text.default` |
 
 **Description-vs-ship discrepancies** — if a stale doc or old skill
 says otherwise, trust ship values:
 
-- **Error / Info / Success share `bg.default`** (#FAF9FC, near-white).
-  **Warning is the exception: `bg.warning.subtle`** (Oct 6 2026 ruling —
-  gold on near-white fails contrast). The Figma ship still shows
-  `bg.default` for Warning; the skill is ahead of Figma until the
-  component is updated.
-- **Width is 328 dp** (surface margin 16 dp each side on a 360 dp
-  screen), not 344 dp / 8 dp margin. Toast now aligns with the
-  standard surface gutter used by CTA, list-item, top-bar,
-  bottom-sheet content.
+- **All 4 types share `bg.default`** (#FAF9FC, near-white). Old skill
+  said per-type tinted backgrounds (`bg.critical.subtle` for Error,
+  `bg.warning.subtle` for Warning, etc.). New ship: same neutral
+  container for all, only the icon (and Warning's text) carries the
+  status colour.
+- **Width is 344 dp** (surface margin 8 dp each side on a 360 dp
+  screen), matching foundations ("Toast: 8 dp left + 8 dp right")
+  and the shipped app. The toast deliberately floats wider than the
+  16 dp gutter used by CTA, list-item, top-bar and bottom-sheet content.
 - **Vertical padding is 12 dp** (`space-12`), not 16. Single-line
   height = 12 + 24 LH + 12 = 48 dp.
 - **Typography is `type.body.lg` (16 sp Regular)** for the message and
