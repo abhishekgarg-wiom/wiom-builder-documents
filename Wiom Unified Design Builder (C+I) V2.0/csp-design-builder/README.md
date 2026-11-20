@@ -185,5 +185,5 @@ V1.0 made these choices so it could be built. Each is reversible. None is locked
   - language-agent's English whitelist still includes "Recharge", which the Aug 31 T1 ruling struck.
   - attention-agent points at CSP-repo and `~/Downloads` copies of the attention doctrines, not at the rulebook snapshots.
   - wiom-design-ux's SKILL.md says the workflow files have not been through a lock sitting, but both now carry the Sep 8 sitting record.
-  - The design system has two internal conflicts: dialog/sheet header `type.heading.lg` vs `.md`, and toast gutter 16 vs 8. visual-render flags these as `VR-TOKEN-CONFLICT` for ds-steward-agent.
+  - ~~The design system has two internal conflicts: dialog/sheet header `type.heading.lg` vs `.md`, and toast gutter 16 vs 8.~~ Resolved 2026-11-20 in the DS repo (PRs #16 and #17): toast 8 dp / 344 wide; dialog and sheet titles `type.heading.md`.
 - **V1.0 is not installed** into `~/.claude`. The V.0 runtime is still the live one. Installing V1.0 would replace it, so it is a separate decision.

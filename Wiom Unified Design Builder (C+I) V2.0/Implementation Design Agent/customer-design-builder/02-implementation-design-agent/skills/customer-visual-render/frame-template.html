@@ -244,10 +244,10 @@ article.frame { flex: 0 1 392px; min-width: 0; max-width: 100%; background: var(
 .dialog-text { display: flex; flex-direction: column; gap: var(--space-8); }
 .dialog-actions { display: flex; flex-direction: column; gap: 12px; margin-top: var(--space-48); }
 /* wiom-toast §2: bg.default, radius-small, shadow.lg, 12 dp V / 16 dp H padding, 8 dp gap.
-   wiom-toast §5: host owns space-16 start/end and space-16 bottom. Rule 11 says 8 dp: VR §5(c) — render the
-   component skill (16) and raise VR-TOKEN-CONFLICT to ds-steward-agent.
+   wiom-toast §5: host owns space-8 start/end (344 wide on a 360 screen; the toast floats wider than the 16 dp
+   surface gutter, matching foundations rule 11) and space-16 bottom.
    Bottom: the space-16 offset (wiom-toast §5; DS spacing.md §8 Snackbar / Toast) sits above the 16 safe area (space-16, DS spacing.md §7). */
-.toast-host { position: absolute; left: var(--space-16); right: var(--space-16); top: calc(720px - var(--space-16) - var(--space-16)); transform: translateY(-100%); z-index: 10; }
+.toast-host { position: absolute; left: var(--space-8); right: var(--space-8); top: calc(720px - var(--space-16) - var(--space-16)); transform: translateY(-100%); z-index: 10; }
 .toast { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-12) var(--space-16); background: var(--bg-default); border-radius: var(--radius-small); box-shadow: var(--shadow-lg); }
 .toast .chip { flex: 1 1 auto; min-width: 0; }
 /* VR §3 overlay-above-NavHost: 360 x 720 layer; surface tokens come only from COMPONENT_SPEC.md */
@@ -493,8 +493,7 @@ article.frame { flex: 0 1 392px; min-width: 0; max-width: 100%; background: var(
      full-screen frame (omitted here). Host = source of the first Journey §3 edge into this screen, else "none in Journey §3". ===== -->
 
 <!-- EXAMPLE: bottom sheet (wiom-bottomsheet §2–§5). Scrim only when the spec says the sheet is modal.
-     Title data-flag VR-TOKEN-CONFLICT: wiom-bottomsheet §5 type.heading.md vs typography.md "Component-to-Token Mapping"
-     headingLg — VR §5(c): render the component skill; list it in log §5 and §7. -->
+     Title type.heading.md: wiom-bottomsheet §5 and typography.md \"Component-to-Token Mapping\" agree. -->
 <article class="frame" id="{{SCREEN_ID}}--{{STATE}}" data-screen="{{SCREEN_ID}}" data-state="{{STATE}}" data-container="bottom-sheet" data-pass="{{PASS}}">
   <div class="frame-head" data-review="frame-head"><h3>{{SCREEN_ID}}--{{STATE}}</h3><span class="tag">bottom sheet</span></div>
   <div class="phone-wrap"><div class="phone">
@@ -504,7 +503,7 @@ article.frame { flex: 0 1 392px; min-width: 0; max-width: 100%; background: var(
     <div class="sheet" data-chrome="surface">
       <div class="sheet-handle-wrap" data-chrome="handle"><div class="sheet-handle"></div></div>
       <div class="sheet-header" data-slot="{{SHEET_TITLE_SLOT_ID}}">
-        <p class="chip type-heading-md" style="color: var(--text-default);" data-key="{{KEY}}" title="{{INTENT_FULL}}" data-flag="VR-TOKEN-CONFLICT">{{INTENT}}</p>
+        <p class="chip type-heading-md" style="color: var(--text-default);" data-key="{{KEY}}" title="{{INTENT_FULL}}">{{INTENT}}</p>
       </div>
       <div class="sheet-divider" data-chrome="divider"></div>
       <div class="sheet-content" data-chrome="body">
@@ -519,8 +518,7 @@ article.frame { flex: 0 1 392px; min-width: 0; max-width: 100%; background: var(
 </article>
 
 <!-- EXAMPLE: dialog (wiom-dialog §2, §3, §5). Title type.heading.md + text.default; body type.body.md + text.subtle.
-     Title data-flag VR-TOKEN-CONFLICT: wiom-dialog §5 type.heading.md vs typography.md "Component-to-Token Mapping"
-     headingLg — VR §5(c): render the component skill; list it in log §5 and §7. -->
+     Title type.heading.md: wiom-dialog §5 and typography.md \"Component-to-Token Mapping\" agree. -->
 <article class="frame" id="{{SCREEN_ID}}--{{STATE}}" data-screen="{{SCREEN_ID}}" data-state="{{STATE}}" data-container="dialog" data-pass="{{PASS}}">
   <div class="frame-head" data-review="frame-head"><h3>{{SCREEN_ID}}--{{STATE}}</h3><span class="tag">dialog</span></div>
   <div class="phone-wrap"><div class="phone">
@@ -529,7 +527,7 @@ article.frame { flex: 0 1 392px; min-width: 0; max-width: 100%; background: var(
     <div class="viewport-end" data-review="viewport-end"><span>720 · frame end = fold budget (hierarchy R5)</span></div>
     <div class="dialog" data-chrome="surface">
       <div class="dialog-text">
-        <div data-slot="{{DIALOG_TITLE_SLOT_ID}}"><p class="chip type-heading-md" style="color: var(--text-default);" data-key="{{KEY}}" title="{{INTENT_FULL}}" data-flag="VR-TOKEN-CONFLICT">{{INTENT}}</p></div>
+        <div data-slot="{{DIALOG_TITLE_SLOT_ID}}"><p class="chip type-heading-md" style="color: var(--text-default);" data-key="{{KEY}}" title="{{INTENT_FULL}}">{{INTENT}}</p></div>
         <div data-slot="{{DIALOG_BODY_SLOT_ID}}"><p class="chip type-body-md" style="color: var(--text-subtle);" data-key="{{KEY}}" title="{{INTENT_FULL}}">{{INTENT}}</p></div>
       </div>
       <div class="dialog-actions" data-chrome="action-bar">
@@ -539,14 +537,13 @@ article.frame { flex: 0 1 392px; min-width: 0; max-width: 100%; background: var(
   </div></div>
 </article>
 
-<!-- EXAMPLE: toast (wiom-toast §2, §5). Message type.body.lg; leading icon icon.md in the type's tint (wiom-toast §3).
-     data-flag VR-TOKEN-CONFLICT: wiom-toast §5 gutter 16 vs cross-foundation rule 11 gutter 8 — VR §5(c); list it in log §5 and §7. -->
+<!-- EXAMPLE: toast (wiom-toast §2, §5). Message type.body.lg; leading icon icon.md in the type's tint (wiom-toast §3). -->
 <article class="frame" id="{{SCREEN_ID}}--{{STATE}}" data-screen="{{SCREEN_ID}}" data-state="{{STATE}}" data-container="toast" data-pass="{{PASS}}">
   <div class="frame-head" data-review="frame-head"><h3>{{SCREEN_ID}}--{{STATE}}</h3><span class="tag">toast</span></div>
   <div class="phone-wrap"><div class="phone">
     <div class="host" data-chrome="host"><span>host: {{HOST_SCREEN_ID}}</span></div>
     <div class="viewport-end" data-review="viewport-end"><span>720 · frame end = fold budget (hierarchy R5)</span></div>
-    <div class="toast-host" data-chrome="layer" data-flag="VR-TOKEN-CONFLICT">
+    <div class="toast-host" data-chrome="layer">
       <div class="toast" data-slot="{{TOAST_SLOT_ID}}">
         <span class="icon" style="--sz: var(--icon-md); --tint: var(--{{TOAST_ICON_TINT_TOKEN}});" title="{{TOAST_ICON_NAME}}"></span>
         <span class="chip type-body-lg" style="color: var(--{{TEXT_COLOR_TOKEN}});" data-key="{{KEY}}" title="{{INTENT_FULL}}">{{INTENT}}</span>

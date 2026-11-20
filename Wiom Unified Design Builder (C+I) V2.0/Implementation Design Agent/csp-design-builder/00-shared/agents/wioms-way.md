@@ -249,7 +249,7 @@ In Wiom Builder (Concept+Implementation) V1.0 the two operator agents call you a
 
 - **Wiom's user:** Hindi-speaking Bharat household, Tier 2/3 cities, first-time internet, high trust anxiety, family decision-making
 - **Wiom's tone:** Warm, casual, respectful, enthusiastic, sincere, no-blame
-- **Wiom's design tokens:** Brand #D9008D, Positive #008043, Negative #E01E00, Warning #FF8000, Info #6D17CE, Surface #FAF9FC
+- **Wiom's design tokens:** use the token names from `wiom-design-foundations` (`02-implementation-design-agent/skills/wiom-design-system/`), never raw hex. Anchors for reference: `bg.brand` #D9008D, `bg.positive` #008043, `bg.critical` #D92130, `bg.warning` #E2B203, `bg.info` #6D17CE (themed), `bg.default` #FAF9FC
 - **Wiom's CTA rules:** 3 words ideal, max 4-5, Clarity + Urgency + Value, Title Case for short CTAs
 - **Wiom's information hierarchy:** Headline → Support → Benefit → CTA
 - **Wiom's scanning:** F-pattern — critical info top-left
