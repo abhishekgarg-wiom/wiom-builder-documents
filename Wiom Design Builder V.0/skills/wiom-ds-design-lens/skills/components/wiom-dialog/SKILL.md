@@ -13,7 +13,7 @@ description: >
   blocking loading screen for the Wiom Partner or Customer Android
   app, or when assembling Figma frames with a centered modal. Trigger
   on: Dialog, AlertDialog, Modal, Popup, confirm, cancel, celebratory,
-  delete confirmation, success dialog, short foreground submit, OTP input
+  delete confirmation, success dialog, processing payment, OTP input
   modal, picker modal, instance of 2151:348. Pairs with wiom-cta
   (button group), wiom-input-fields (Input type body), wiom-list-item
   + wiom-selection-controls (Selection type body), wiom-loader
@@ -56,7 +56,7 @@ Strings are **case-sensitive**. The dialog component ships only `Actions = Singl
 | `Input` | `Single` | `2151:44` | Capture **one** input value inline — mobile number, referral code, display name |
 | `Selection` | `Single` | `2151:113` | Pick one item from a **short** list (≤ 4) — language, payment method retry |
 | `Illustration` | `Single` | `2151:290` | Celebratory / emphasized moment — savings milestone, achievement, completed onboarding |
-| `Loading` | `Single` | `2151:336` | Blocking foreground loading under ~3 s — syncing, submitting. Payment / KYC / plan activation waits use the `wiom-loader` Brand Overlay instead |
+| `Loading` | `Single` | `2151:336` | Blocking foreground loading — processing payment, syncing, submitting |
 
 ### Properties (apply per instance)
 

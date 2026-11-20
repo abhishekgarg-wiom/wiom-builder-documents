@@ -1,5 +1,13 @@
 # CHANGELOG — Wiom Unified Design Builder (C+I) V2.0
 
+## 2026-11-20 — DS copies synced toward the source (PODS-1 Task 1); the customer builder reads the DS inside V2.0 (Draft)
+
+- **PODS-1 Task 1**: the 7 edits PR #62 made in place that were not required are reverted in all three vendored DS copies (`skills/code-generation/wiom-design-system`, this folder's CSP builder, and its Implementation package): badge cap, dialog Loading row, toast offline banner and money-outcome rule, loader Dots padding, progress Milestones gap, tabs implementor note. The 13 accepted edits stay. Task 2 (items 8–11) waits for Abhishek Garg's call in the ticket. The code-free lens in `Wiom Design Builder V.0` is rebuilt.
+- **The customer builder no longer needs `Wiom Design Builder V.0` for the DS.** Its `wiom-ds-design-lens/README.md` pointer, `customer-ui-elements-agent`, `customer-design-qa-agent`, `customer-ds-steward-agent`, `customer-visual-render`, the rulebook row and `SHARED_LOCKED_DOCTRINES.md` now name `csp-design-builder/02-implementation-design-agent/skills/wiom-design-system/skills/`, which resolves both here and in the Implementation package. `customer-code-truth-agent`'s inventory prior points at the copy in `csp-design-builder/00-shared/`.
+- The CSP DS copy's README no longer says it sits inside `Wiom Design Builder V.0/`.
+- Customer-builder edits are local to this folder, ahead of `rukmumvatsalya/wiom-customer-design-builder`; they need to land there before the next `sync-builders.sh --sync`.
+- Both packages regenerated with `00-router/split-packages.py --build`.
+
 ## 2026-11-13 — both builders: the handoff page's interactive prototype is named in every prompt and checked by the build (Draft)
 
 Requested by Ashish Agrawal: the artifact the Implementation Design Agent produces should have an interactive prototype whose screens are the same as inside the APK.

@@ -118,7 +118,7 @@ Layer 1 is `org-context/organisation/` plus `org-context/00-global-context/`, re
 
 | Source | Governs | Status | Consulted by | Key sections |
 |---|---|---|---|---|
-| `02-implementation-design-agent/skills/wiom-ds-design-lens/README.md` | **Pointer, never a copy** — the DS design lens is built and homed in the CSP builder from `github.com/abhishekgarg-wiom/wiom-design-system` (owner Abhishek Garg) | pointer | I3, I6/I8, DS, I10 | read the lens there, or the DS repo's `origin/main` |
+| `02-implementation-design-agent/skills/wiom-ds-design-lens/README.md` | **Pointer, never a copy** — the DS is vendored once, in the CSP builder, synced from `github.com/abhishekgarg-wiom/wiom-design-system` (owner Abhishek Garg) | pointer | I3, I6/I8, DS, I10 | read `csp-design-builder/02-implementation-design-agent/skills/wiom-design-system/skills/`, or the DS repo's `origin/main` |
 | `02-implementation-design-agent/skills/wiom-motion/SKILL.md` | Motion doctrine plus the §9 Motion Spec procedure | "Wiom Motion Doctrine — v1.0 (LOCKED)", Ashish Agrawal, Aug 26 2026; vendored byte-identical. **It binds "the Wiom Android apps"; customer-app shipped motion has not been audited against it** | I4, I10 | §2–§6 rules; §7 ledger + defect backlog; §9 procedure |
 | `02-implementation-design-agent/skills/customer-visual-render/SKILL.md` | What a review visual may show — chat-thread boards and 360×720 frames, structure and final passes | v1.0 DRAFT | I6, I8, I10 | its §3 render law; §11 `VR-` flags |
 

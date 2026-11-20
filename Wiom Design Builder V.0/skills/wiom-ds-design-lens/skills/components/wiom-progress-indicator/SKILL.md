@@ -166,10 +166,10 @@ Milestones and Circular take a `progress: Float` (0 f..1 f) or a `currentStage: 
 │ ↑ space-4 ↓                                                      │
 │ Step 3 of 5 · Router                                            │   Subtitle · type.body.sm · text.subtle
 │                                                                  │
-│ ↑ space-24 ↓                                                     │
+│ ↑ space-20 ↓                                                     │
 │  ●━━━━●━━━━●━━━━○━━━━○                                           │   Bar row · 24 dp circles · 4 dp connectors · fluid spacing
 │  Survey Cable Router  Activate  Done                             │   Stage labels (when Has Labels = true)
-│  ↑ space-24 ↓                                                    │     · type.body.sm (12/16) · centred under each stage
+│  ↑ space-20 ↓                                                    │     · type.body.sm (12/16) · centred under each stage
 └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -178,8 +178,8 @@ Milestones and Circular take a `progress: Float` (0 f..1 f) or a `currentStage: 
 | Title | `type.label.lg` (16/24 SemiBold) · `text.default` |
 | Subtitle | `type.body.sm` · `text.subtle` |
 | Title → subtitle gap | `space-4` |
-| Header → bar row gap | `space-24` (24 dp) |
-| Bar row → labels gap | `space-24` |
+| Header → bar row gap | `space-20` (20 dp) — non-canonical token; lays out as raw `20.dp` |
+| Bar row → labels gap | `space-20` |
 | Stage circle | 24 × 24 dp · `radius-full` · padding 4 |
 | Stage glyph | 16 × 16 dp · `icon.inverse` (reached) · `icon.nonAction` (unreached) |
 | Stage circle fill | `bg.brand` (reached) · `bg.muted` (unreached) |

@@ -49,7 +49,7 @@ Three separate component sets. Strings are **case-sensitive**.
 
 > The number rendered inside the count is set on the inner Text node
 > after instancing — it's not a variant property. Cap the displayed
-> value at `9+` when overlaid on an icon, `99+` when inline on a tab or row (rule 6).
+> value at `9+` for single-digit max or `99+` for double-digit max.
 
 ### Badge / Label — `1499:962`
 
@@ -220,9 +220,8 @@ text.
    variant.
 5. **Hide Count at zero.** A `0` count means "no badge at all."
    Never render "0".
-6. **Cap Count display by placement.** Overlay on an icon (bell, nav):
-   `1`–`9` as the digit, `10+` as `9+`. Inline on a tab or row: `1`–`99`
-   as the number, `100+` as `99+`. Never show raw 3-digit counts.
+6. **Cap Count display.** `1`–`9` render as the digit; `10+` render
+   as `9+`; `100+` render as `99+`. Never show raw 3-digit counts.
 7. **Text never wraps.** Single line only — `maxLines = 1`,
    `overflow = TextOverflow.Visible` (the badge hugs content; if it
    doesn't fit on the row, rewrite copy shorter).

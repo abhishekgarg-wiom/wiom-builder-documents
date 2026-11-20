@@ -102,9 +102,9 @@ and legible only inside the warning-tinted surface.
 | Type | Icon (Material Symbols Rounded, filled) | Icon color | Message text color | Sample copy |
 |---|---|---|---|---|
 | **Error** | `error` | `icon.critical` (#D92130) | `text.default` | "Server ne request reject kiya" |
-| **Warning** | `warning` | `icon.warning` (#E2B203 gold) on `bg.warning.subtle` | `text.onWarning` (#372902 olive) | "Network dheema hai — dobara koshish ho rahi hai" |
+| **Warning** | `warning` | `icon.warning` (#E2B203 gold) on `bg.warning.subtle` | `text.onWarning` (#372902 olive) | "Offline — purana data dikh raha hai" |
 | **Info** | `info` | `icon.info` (#6D17CE) | `text.default` | "Status update ho gayi" |
-| **Success** | `check_circle` | `icon.positive` (#008043) | `text.default` | "Bank details save ho gayi" |
+| **Success** | `check_circle` | `icon.positive` (#008043) | `text.default` | "Nikaasi safal rahi" |
 
 **Action label colour is always `text.brand` (#D9008D)**, regardless of
 type — the Undo / Retry / View affordance is the screen's brand action,
@@ -127,7 +127,7 @@ booleans + duration. Pick the row matching the user's intent.
 |---|---|---|---|---|
 | **Informational** | No | No | 2 s auto | Fire-and-forget feedback. Server rejected an action; status changed; queued for processing. |
 | **Actionable** | Yes | No | 8 s auto | User just did something **undoable** — "Ticket delete kiya" + Undo. Long enough to read AND tap. |
-| **Persistent** | Optional | **Yes** | None (until close ✕ or state change) | Critical event the user must acknowledge — account on hold, quality review pending. Ongoing states such as offline go to a banner, never a toast. |
+| **Persistent** | Optional | **Yes** | None (until close ✕ or state change) | Critical state the user must acknowledge — Offline mode, account on hold, quality review pending. |
 
 ### Duration reasoning
 
@@ -176,7 +176,7 @@ Step 1 — Is toast even the right surface?
     → Empty state screen (not toast)
   FORM / INPUT validation error (user typed wrong value)?
     → Inline error on the field (not toast)
-  PERSISTENT state user must continually be aware of (offline, account hold)? → banner, not a toast
+  PERSISTENT state user must continually be aware of (offline, account hold)?
     → Banner at the top of screen (not toast)
   TERMINAL outcome of a multi-step flow (withdrawal completed, payment result)?
     → Dedicated result screen (not toast)
@@ -185,7 +185,7 @@ Step 1 — Is toast even the right surface?
 
 Step 2 — Type
   Server rejected / call failed / action blocked      → Error
-  Degraded / non-blocking caution (offline → banner)  → Warning
+  Offline / degraded / non-blocking caution           → Warning
   Neutral state change / info, no semantic weight     → Info
   Positive outcome the user genuinely needs to know   → Success (use sparingly)
 
@@ -267,7 +267,7 @@ aren't already a numbered rule.)
   (use result screen). All in §6 decision tree.
 - ❌ Generic copy ("Error", "Success", "Done"). Be specific:
   "Server ne request reject kiya" / "Ticket delete kiya" /
-  "Bank details save ho gayi". Money outcomes never use a toast — see wiom-bottomsheet.
+  "Nikaasi safal rahi".
 - ❌ Congratulatory copy ("Great!", "Awesome!", "Done!"). Wiom
   Constitution.
 - ❌ Showing a Success toast for every user action — feels spammy.
