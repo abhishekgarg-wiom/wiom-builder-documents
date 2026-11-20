@@ -1,5 +1,11 @@
 # CHANGELOG — Wiom Unified Design Builder (C+I) V2.0
 
+## 2026-11-20 — CSP builder: Vikash's R1 learnings skills unpacked (Draft)
+
+- PR #98 added the three skills as one `PR_files.zip`. They are now unpacked, byte-identical, at `csp-design-builder/02-implementation-design-agent/skills/`: `wiom-csp-design-learnings`, `wiom-csp-build-review-handoff`, `wiom-csp-app-screen-patterns`. The zip is removed.
+- `csp-design-builder/MANIFEST.md` rows added. Placement (implementation only or `00-shared`), folding `wiom-csp-build-review-handoff` into `apk-handoff`, installing screen-patterns, and Q-1 / Q-7 / Q-10 remain open for Ashish Agrawal. No lock changes.
+- Implementation package regenerated with `00-router/split-packages.py --build`.
+
 ## 2026-11-20 — DS copies synced toward the source (PODS-1 Task 1); the customer builder reads the DS inside V2.0 (Draft)
 
 - **PODS-1 Task 1**: the 7 edits PR #62 made in place that were not required are reverted in all three vendored DS copies (`skills/code-generation/wiom-design-system`, this folder's CSP builder, and its Implementation package): badge cap, dialog Loading row, toast offline banner and money-outcome rule, loader Dots padding, progress Milestones gap, tabs implementor note. The 13 accepted edits stay. Task 2 (items 8–11) waits for Abhishek Garg's call in the ticket. The code-free lens in `Wiom Design Builder V.0` is rebuilt.
