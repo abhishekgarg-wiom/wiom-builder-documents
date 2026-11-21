@@ -1,0 +1,174 @@
+{
+  "timestamp": "2026-11-21T13:09:03.612Z",
+  "results": [
+    {
+      "check": "normal rating confirmed",
+      "pass": true
+    },
+    {
+      "check": "stale cannot erase confirmation",
+      "pass": true
+    },
+    {
+      "check": "delayed recovery state",
+      "pass": true
+    },
+    {
+      "check": "delayed no second mutation on reopen",
+      "pass": true
+    },
+    {
+      "check": "delayed no happy-code validator from status",
+      "pass": true
+    },
+    {
+      "check": "lost recovery state",
+      "pass": true
+    },
+    {
+      "check": "lost no second mutation on reopen",
+      "pass": true
+    },
+    {
+      "check": "lost no happy-code validator from status",
+      "pass": true
+    },
+    {
+      "check": "offline recovery state",
+      "pass": true
+    },
+    {
+      "check": "offline no second mutation on reopen",
+      "pass": true
+    },
+    {
+      "check": "offline no happy-code validator from status",
+      "pass": true
+    },
+    {
+      "check": "stale recovery state",
+      "pass": true
+    },
+    {
+      "check": "stale no second mutation on reopen",
+      "pass": true
+    },
+    {
+      "check": "stale no happy-code validator from status",
+      "pass": true
+    },
+    {
+      "check": "unavailable recovery state",
+      "pass": true
+    },
+    {
+      "check": "unavailable no second mutation on reopen",
+      "pass": true
+    },
+    {
+      "check": "unavailable no happy-code validator from status",
+      "pass": true
+    },
+    {
+      "check": "forbidden recovery state",
+      "pass": true
+    },
+    {
+      "check": "forbidden no second mutation on reopen",
+      "pass": true
+    },
+    {
+      "check": "forbidden no happy-code validator from status",
+      "pass": true
+    },
+    {
+      "check": "reassigned recovery state",
+      "pass": true
+    },
+    {
+      "check": "reassigned no second mutation on reopen",
+      "pass": true
+    },
+    {
+      "check": "reassigned no happy-code validator from status",
+      "pass": true
+    },
+    {
+      "check": "cancelled recovery state",
+      "pass": true
+    },
+    {
+      "check": "cancelled no second mutation on reopen",
+      "pass": true
+    },
+    {
+      "check": "cancelled no happy-code validator from status",
+      "pass": true
+    },
+    {
+      "check": "rejected recovery state",
+      "pass": true
+    },
+    {
+      "check": "rejected no second mutation on reopen",
+      "pass": true
+    },
+    {
+      "check": "rejected no happy-code validator from status",
+      "pass": true
+    },
+    {
+      "check": "unknown recovery state",
+      "pass": true
+    },
+    {
+      "check": "unknown no second mutation on reopen",
+      "pass": true
+    },
+    {
+      "check": "unknown no happy-code validator from status",
+      "pass": true
+    },
+    {
+      "check": "same operation repeat delivery dedupes fake effect",
+      "pass": true
+    },
+    {
+      "check": "fake server resolution alone not UI success",
+      "pass": true
+    },
+    {
+      "check": "read available outcome",
+      "pass": true
+    },
+    {
+      "check": "code result leaves rating required",
+      "pass": true
+    },
+    {
+      "check": "no code validation on recovery",
+      "pass": true
+    },
+    {
+      "check": "current reopened-rating gate preserved",
+      "pass": true
+    },
+    {
+      "check": "conditional rating path shown",
+      "pass": true
+    },
+    {
+      "check": "actual page reload retains logical operation",
+      "pass": true
+    },
+    {
+      "check": "mobile document no horizontal overflow",
+      "pass": true
+    },
+    {
+      "check": "no browser errors",
+      "pass": true
+    }
+  ],
+  "errors": []
+}
