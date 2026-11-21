@@ -20,7 +20,15 @@ class BuilderManifests(unittest.TestCase):
                 self.assertFalse(blocked(relative), (stage, path))
             for d in ROOT.rglob('*'):
                 if d.is_dir() and d.name in ('_archive', '_maintainer', 'tests', 'evaluations') and '.git' not in d.parts:
-                    self.assertTrue(blocked(str(d.relative_to(ROOT))), (stage, d))
+                    relative = str(d.relative_to(ROOT))
+                    if stage == 'problem-definition' and relative == 'wiom-v1/evaluations':
+                        # The diagnosis guide is operational context, not evaluator answers.
+                        self.assertFalse(blocked(relative + '/VERIFICATION.md'))
+                        for child in d.iterdir():
+                            if child.name not in ('VERIFICATION.md', 'README.md', '__pycache__'):
+                                self.assertTrue(blocked(str(child.relative_to(ROOT))), (stage, child))
+                    else:
+                        self.assertTrue(blocked(relative), (stage, d))
             for path in ('wiom-v1/problem-definition/EXAMPLES.md', 'wiom-v1/problem-definition/VALIDATION.md'):
                 self.assertTrue(blocked(path))
             for path in ('skills/code-generation/app-skills/ARCHITECTURE_CONTEXT.md', 'Wiom Design Builder V.0/doctrines/Unified_Attention_Framework_v1_5.md', 'context/02-os-context/01-csp-os/Demand_Allocation_OS_v2.md', 'context/04-workflow-context/netbox-recovery/00-core.md'):
