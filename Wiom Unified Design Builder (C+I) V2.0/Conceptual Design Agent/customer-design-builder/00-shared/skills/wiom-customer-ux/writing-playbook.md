@@ -206,7 +206,7 @@ Icon: Always at the beginning of the field
 
 When the user's service is paused or being recovered:
 - **No urgency language** — no countdowns, no "hurry"
-- **No red/alert colors** — use info purple `#6D17CE` for status
+- **No red/alert colors** — use the info tokens (`bg.info.subtle`, `text.info`, `icon.info`) for status, never a raw hex
 - **No gain/loss framing** — present options neutrally
 - **Both options equal** — recharge and return are equally valid
 - **Calm boundary clarification** — "कुछ भी जल्दी नहीं है। अपनी सुविधा से फ़ैसला करें।"

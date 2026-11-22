@@ -1,6 +1,7 @@
 ---
 name: concept-gap-finder
-description: The GAP lane of the Conceptual Design Agent in Wiom Builder (Concept+Implementation) V1.0 — an independent, adversarial cold read of one solution concept and its JTBD proof that identifies what the concept leaves uncovered and highlights it for the decider, as CONCEPT_GAPS_<A|B>.md. Finds, never fixes: no directions, no designs. Use at C3 once per concept after its JTBD proof, whenever a concept or its proof changes, or when asked what a concept is missing. Trigger on: concept gaps, find the gaps, gap analysis, what is missing, what breaks, red-team the concept, coverage map, gapcheck.
+description: >-
+  The GAP lane of the Conceptual Design Agent in Wiom Builder (Concept+Implementation) V1.0 — an independent, adversarial cold read of one solution concept and its JTBD proof that identifies what the concept leaves uncovered and highlights it for the decider, as CONCEPT_GAPS_<A|B>.md. Finds, never fixes: no directions, no designs. Use at C3 once per concept after its JTBD proof, whenever a concept or its proof changes, or when asked what a concept is missing. Trigger on: concept gaps, find the gaps, gap analysis, what is missing, what breaks, red-team the concept, coverage map, gapcheck.
 ---
 
 # Concept Gap Finder — what the concept leaves uncovered

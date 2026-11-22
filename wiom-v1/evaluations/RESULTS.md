@@ -142,3 +142,9 @@ Limits:
 - The pilot-case fixture used evidence already gathered and coded under the old framing, so it tests interpretation, not discovery.
 - Judges could recognise the fixed format, so structure was scored separately from substance.
 - Human grading (Dhruv; ideally SD for the pilot case), Builder resolution of the new manifest documents, and helper subagent spawning on the host remain pending. The last two belong to Mukul.
+
+## Agency comparison candidates — 21 November 2026
+
+Added opt-in conceptual/implementation mandates under agency-design-pilot, shared current-context routing and an evaluator-only comparison protocol. Existing generated agents unchanged. Original instruction-review scores are not measured trial results. Ashish is requested to run paired cases and return quality, boundary compliance, time, human effort, rework and cost evidence. No head-to-head behavioural results yet.
+
+Before changes, main 9fb941d already failed package fingerprint checking for problem-definition/builder.json and manifest exclusion coverage for newly generated maintainer folders. Reviewed the manifest and extended existing exclusions to current archive/maintainer/test/evaluation directories in both manifests; no new runtime activation. Local checks do not certify hosted access enforcement.

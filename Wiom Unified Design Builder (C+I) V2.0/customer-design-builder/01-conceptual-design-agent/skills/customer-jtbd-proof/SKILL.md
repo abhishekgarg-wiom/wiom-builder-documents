@@ -1,6 +1,7 @@
 ---
 name: customer-jtbd-proof
-description: The PROOF lane of the Customer Conceptual Design Agent (Wiom Customer Design Builder V1.0) — proves that a customer-app solution concept does each job-to-be-done in the confirmed diagnosis, and names the systems-thinking paradigm it works through (where the failure lives, where the concept enters, which loop it closes), as JTBD_PROOF_<A|B>.md. Mechanism reasoning only; never screens, chat states, components or copy. Use at C3 once per concept, whenever a concept changes, or when asked to prove a concept against its JTBDs. Trigger on: JTBD proof, prove the concept, does this solve the job, which systems paradigm, systems thinking, leverage point, causal loop, proof chain, proofcheck.
+description: >-
+  The PROOF lane of the Customer Conceptual Design Agent (Wiom Customer Design Builder V1.0) — proves that a customer-app solution concept does each job-to-be-done in the confirmed diagnosis, and names the systems-thinking paradigm it works through (where the failure lives, where the concept enters, which loop it closes), as JTBD_PROOF_<A|B>.md. Mechanism reasoning only; never screens, chat states, components or copy. Use at C3 once per concept, whenever a concept changes, or when asked to prove a concept against its JTBDs. Trigger on: JTBD proof, prove the concept, does this solve the job, which systems paradigm, systems thinking, leverage point, causal loop, proof chain, proofcheck.
 ---
 
 # Customer JTBD Proof — does this concept do the job, and through which system move?

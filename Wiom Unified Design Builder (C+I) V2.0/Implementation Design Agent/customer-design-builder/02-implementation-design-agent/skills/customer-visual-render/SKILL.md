@@ -1,6 +1,7 @@
 ---
 name: customer-visual-render
-description: The SHOW-THE-DESIGN lane of the Wiom Customer Design Builder V1.0, applied in-flow by the customer-implementation-design-agent operator (the session applying it holds the lane's pen; there is no customer-visual-render agent). Renders the specified screens and chat states as HTML review visuals — I6 structure pass (intent chips) and I8 final pass (OUTPUT.md strings): flow board, a chat-thread board per chat lifecycle state, one 360x720 frame per screen-state, VISUAL_RENDER_LOG.md. Render only; not Figma, not code. Use at I6/I8 or when asked to render a run's screens or chat states.
+description: >-
+  The SHOW-THE-DESIGN lane of the Wiom Customer Design Builder V1.0, applied in-flow by the customer-implementation-design-agent operator (the session applying it holds the lane's pen; there is no customer-visual-render agent). Renders the specified screens and chat states as HTML review visuals — I6 structure pass (intent chips) and I8 final pass (OUTPUT.md strings): flow board, a chat-thread board per chat lifecycle state, one 360x720 frame per screen-state, VISUAL_RENDER_LOG.md. Render only; not Figma, not code. Use at I6/I8 or when asked to render a run's screens or chat states.
 ---
 
 # Customer Visual Render — v1.0 DRAFT (awaiting Ashish Agrawal's lock)
@@ -26,7 +27,7 @@ New-screen skip path (notebook §4 records I1 SKIPPED, with the existing journey
 
 Inputs in `design-runs/<slug>/`, **read only**: `JOURNEY_MAP.md` — §1 entries and §5 exits (board), §2 screens **and chat lifecycle states** and their order, §3 edges and hosts, §4 states, and the chat-state **bubble ladder** · `SCREEN_HIERARCHY.md` — per screen, state and **pinned context**: slot-ids, order, role, intent, above/below-fold, disclosure, fold budget · `COMPONENT_SPEC.md` — Containers; per slot component, variant/props, tokens; layout notes; GAPs · `SLOT_KEY_MAP.md` — slot-id → key(s) · `MOTION_SPEC.md` — annotations only · `BELIEF_REVIEW.md` §4 if present — the per-chat-key belief row ids · `ATTENTION_SPEC.md` if present · `PAYMENT_FLOW_SPEC.md` / `RECHARGE_TEACHING_REVIEW.md` if present — annotations only (§7) · final pass only: `OUTPUT.md`.
 
-DS sources: the design lens at its home, reached through `02-implementation-design-agent/skills/wiom-ds-design-lens/README.md` — this builder holds a **pointer, never a copy**. Read each drawn component's `skills/components/<name>/SKILL.md` (its Anatomy, Tokens and Surface contract) and `skills/wiom-design-foundations/references/` there, or in the DS repo `github.com/abhishekgarg-wiom/wiom-design-system` at `origin/main`. Record which copy and which commit you read in log §8.
+DS sources: the Design System copy in this V2.0 folder (`csp-design-builder/02-implementation-design-agent/skills/wiom-design-system/skills/`), reached through `02-implementation-design-agent/skills/wiom-ds-design-lens/README.md` — this builder holds a **pointer, never a copy**. Read each drawn component's `skills/components/<name>/SKILL.md` (its Anatomy, Tokens and Surface contract) and `skills/wiom-design-foundations/references/` there, or in the DS repo `github.com/abhishekgarg-wiom/wiom-design-system` at `origin/main`. Record which copy and which commit you read in log §8.
 
 ## 2. The frame
 

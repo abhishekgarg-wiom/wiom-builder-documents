@@ -1,0 +1,303 @@
+{
+  "timestamp": "2026-11-21T13:07:11.356Z",
+  "records": [
+    {
+      "name": "boot",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "normal and repeated activation",
+      "pass": true,
+      "detail": "{\"fixture\":\"normal\",\"state\":\"success\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795266417740\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":null,\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":true,\"safeReplay\":false,\"server\":\"rating-recorded\"}"
+    },
+    {
+      "name": "older stale does not replace confirmation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "lost response remains unknown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "read-only result recovery",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reload same attempt before write",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "offline before send truth",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "offline recovery check no mutation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "explicit safe replay same identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fixture receipt",
+      "pass": true,
+      "detail": "{\"fixture\":\"receipt\",\"state\":\"receipt-pending\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795266421132\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":null,\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"receipt-only\"}"
+    },
+    {
+      "name": "fixture stale",
+      "pass": true,
+      "detail": "{\"fixture\":\"stale\",\"state\":\"stale\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795266421742\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":null,\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"stale\"}"
+    },
+    {
+      "name": "fixture unavailable",
+      "pass": true,
+      "detail": "{\"fixture\":\"unavailable\",\"state\":\"unavailable\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795266422356\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":null,\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"unavailable\"}"
+    },
+    {
+      "name": "fixture permission",
+      "pass": true,
+      "detail": "{\"fixture\":\"permission\",\"state\":\"blocked\",\"rating\":0,\"attempt\":\"DEMO-RATING-1795266422967\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":\"permission\",\"permission\":false,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"permission\"}"
+    },
+    {
+      "name": "permission scoped permission",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fixture reassigned",
+      "pass": true,
+      "detail": "{\"fixture\":\"reassigned\",\"state\":\"blocked\",\"rating\":0,\"attempt\":\"DEMO-RATING-1795266423586\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":\"reassigned\",\"permission\":false,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"reassigned\"}"
+    },
+    {
+      "name": "permission scoped reassigned",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fixture cancelled",
+      "pass": true,
+      "detail": "{\"fixture\":\"cancelled\",\"state\":\"blocked\",\"rating\":0,\"attempt\":\"DEMO-RATING-1795266424199\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":\"cancelled\",\"permission\":false,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"cancelled\"}"
+    },
+    {
+      "name": "permission scoped cancelled",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fixture required-step",
+      "pass": true,
+      "detail": "{\"fixture\":\"required-step\",\"state\":\"partial\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795266424809\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":null,\"permission\":true,\"required\":true,\"version\":1,\"confirmed\":true,\"safeReplay\":false,\"server\":\"rating-recorded\"}"
+    },
+    {
+      "name": "required work visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fixture terminal",
+      "pass": true,
+      "detail": "{\"fixture\":\"terminal\",\"state\":\"error\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795266425419\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":\"terminal\",\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"rejected\"}"
+    },
+    {
+      "name": "terminal no retry",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fixture correctable",
+      "pass": true,
+      "detail": "{\"fixture\":\"correctable\",\"state\":\"error\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795266426029\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":\"correctable\",\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":true,\"server\":\"not-accepted\"}"
+    },
+    {
+      "name": "fixture empty",
+      "pass": true,
+      "detail": "{\"fixture\":\"empty\",\"state\":\"empty\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795266426635\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":null,\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"empty\"}"
+    },
+    {
+      "name": "fixture prolonged",
+      "pass": true,
+      "detail": "{\"fixture\":\"prolonged\",\"state\":\"unknown\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795266427246\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":null,\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"unresolved\"}"
+    },
+    {
+      "name": "fixture offline-after",
+      "pass": true,
+      "detail": "{\"fixture\":\"offline-after\",\"state\":\"offline\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795266427857\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":false,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":null,\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"rating-recorded\"}"
+    },
+    {
+      "name": "fixture delayed",
+      "pass": true,
+      "detail": "{\"fixture\":\"delayed\",\"state\":\"loading\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795266428468\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":\"submit\",\"subtype\":null,\"permission\":true,\"required\":false,\"version\":0,\"confirmed\":false,\"safeReplay\":false,\"server\":\"pending\"}"
+    },
+    {
+      "name": "exit boundary visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "screen escape preserves attempt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reopen uncertain not resubmit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "layout no horizontal clip normal 1",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":488,\"contentHeight\":488,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip normal 1.3",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":434,\"contentHeight\":434,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip lost 1",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":488,\"contentHeight\":488,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip lost 1.3",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":434,\"contentHeight\":434,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip required-step 1",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":488,\"contentHeight\":488,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip required-step 1.3",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":434,\"contentHeight\":434,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip offline-after 1",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":584,\"contentHeight\":584,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip offline-after 1.3",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":533,\"contentHeight\":533,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip terminal 1",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":584,\"contentHeight\":584,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip terminal 1.3",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":533,\"contentHeight\":533,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "no JS errors",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "folds": [
+    {
+      "fixture": "normal",
+      "scale": "1",
+      "bodyScroll": false,
+      "bodyHeight": 488,
+      "contentHeight": 488,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "normal",
+      "scale": "1.3",
+      "bodyScroll": false,
+      "bodyHeight": 434,
+      "contentHeight": 434,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "lost",
+      "scale": "1",
+      "bodyScroll": false,
+      "bodyHeight": 488,
+      "contentHeight": 488,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "lost",
+      "scale": "1.3",
+      "bodyScroll": false,
+      "bodyHeight": 434,
+      "contentHeight": 434,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "required-step",
+      "scale": "1",
+      "bodyScroll": false,
+      "bodyHeight": 488,
+      "contentHeight": 488,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "required-step",
+      "scale": "1.3",
+      "bodyScroll": false,
+      "bodyHeight": 434,
+      "contentHeight": 434,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "offline-after",
+      "scale": "1",
+      "bodyScroll": false,
+      "bodyHeight": 584,
+      "contentHeight": 584,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "offline-after",
+      "scale": "1.3",
+      "bodyScroll": false,
+      "bodyHeight": 533,
+      "contentHeight": 533,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "terminal",
+      "scale": "1",
+      "bodyScroll": false,
+      "bodyHeight": 584,
+      "contentHeight": 584,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "terminal",
+      "scale": "1.3",
+      "bodyScroll": false,
+      "bodyHeight": 533,
+      "contentHeight": 533,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    }
+  ],
+  "errors": []
+}

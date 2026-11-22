@@ -118,6 +118,9 @@ Every file in this folder, where it came from, and why it sits in its section. *
 | `02-implementation-design-agent/skills/apk-handoff/kit/**` (4 files) | new | — | I12 kit: `capture.py` (emulator capture), `apk_truth.py` (manifest + decompile facts), `build_handoff.py` + `template.html` (the page, its parity report and the review file). |
 | `02-implementation-design-agent/skills/apk-handoff/reference/handoff-format.md` | new | — | I12: the flow file and `handoff.json` formats. |
 | `02-implementation-design-agent/skills/apk-handoff/examples/diwali-2026/**` (4 files) | new | — | I12 worked example: the Diwali ₹200 banner build (3 Nov 2026). |
+| `02-implementation-design-agent/skills/wiom-csp-design-learnings/SKILL.md` | new | — | CSP Availability R1 lessons (17–19 Nov 2026, Vikash Kumar, PR #98): v1 → round 3 changes, 16 rules for the next CSP feature, copy rules, open items. Proposal for Ashish Agrawal (Gate V / L); placement not yet ruled. |
+| `02-implementation-design-agent/skills/wiom-csp-build-review-handoff/SKILL.md` | new | — | Build, capture, review and hand off a CSP feature without a terminal; R1 traps (Vikash Kumar, PR #98). Overlaps I11/I12 (`apk-handoff`); fold-in not yet ruled. |
+| `02-implementation-design-agent/skills/wiom-csp-app-screen-patterns/SKILL.md` | new | — | CSP app screen-pattern rules, DRAFT 0.1 with R1 notes (PR #98). Not installed; Q-1, Q-7, Q-10 await Ashish Agrawal. |
 | `02-implementation-design-agent/skills/wiom-design-system/NOTICE.md` | identical | `skills/wiom-design-system/NOTICE.md` | Vendored DS canon (owner Abhishek Garg) — ui-elements-agent and visual-render. |
 | `02-implementation-design-agent/skills/wiom-design-system/README.md` | identical | `skills/wiom-design-system/README.md` | Vendored DS canon (owner Abhishek Garg) — ui-elements-agent and visual-render. |
 | `02-implementation-design-agent/skills/wiom-design-system/assets/**` (4 files) | identical | `skills/wiom-design-system/assets/fonts/**` | Vendored DS canon (owner Abhishek Garg) — ui-elements-agent and visual-render. |
@@ -125,7 +128,6 @@ Every file in this folder, where it came from, and why it sits in its section. *
 | `02-implementation-design-agent/skills/wiom-design-system/skills/**` (30 files) | identical | `skills/wiom-design-system/skills/**` | Vendored DS canon (owner Abhishek Garg) — ui-elements-agent and visual-render. |
 | `02-implementation-design-agent/skills/wiom-design-ui/SKILL.md` | identical | `skills/wiom-design-ui/SKILL.md` | DS reference used by visual-render and build-side readers. |
 | `02-implementation-design-agent/skills/wiom-design-ui/components.md` | identical | `skills/wiom-design-ui/components.md` | DS reference used by visual-render and build-side readers. |
-| `02-implementation-design-agent/skills/wiom-design-ui/tokens.md` | identical | `skills/wiom-design-ui/tokens.md` | DS reference used by visual-render and build-side readers. |
 | `02-implementation-design-agent/skills/wiom-motion/SKILL.md` | identical | `skills/wiom-motion/SKILL.md` | I4 motion (LOCKED doctrine + §9 procedure). |
 
 ## 90 · Parked for later versions
@@ -229,7 +231,6 @@ Governed files keep their V.0 wording, so they may cite V.0 paths. Resolve any s
 | `skills/wiom-design-system/` | `02-implementation-design-agent/skills/wiom-design-system/` |
 | `skills/wiom-design-ui/SKILL.md` | `02-implementation-design-agent/skills/wiom-design-ui/SKILL.md` |
 | `skills/wiom-design-ui/components.md` | `02-implementation-design-agent/skills/wiom-design-ui/components.md` |
-| `skills/wiom-design-ui/tokens.md` | `02-implementation-design-agent/skills/wiom-design-ui/tokens.md` |
 | `skills/wiom-design-ux/SKILL.md` | `00-shared/skills/wiom-design-ux/SKILL.md` |
 | `skills/wiom-design-ux/customer-adoption-doctrine.md` | `00-shared/skills/wiom-design-ux/customer-adoption-doctrine.md` |
 | `skills/wiom-design-ux/design-rules.md` | `00-shared/skills/wiom-design-ux/design-rules.md` |

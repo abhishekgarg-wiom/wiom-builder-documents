@@ -1,0 +1,9 @@
+# One context basis for both candidate agents
+
+Read the repository [context index](../../context/context-index.md) and follow its authority ladder and routing. Use [organisation context](../../context/organisation/WIOM_ORG_CONTEXT.md) and its source register for foundation and unresolved authority. Load the relevant global/solution sections, [system ownership map](../../context/00-global-context/Wiom-System-Terminology.md), owning OS specifications and relevant personas. A source index is not proof you read its referenced rules.
+
+For affected workflows read [workflow-use guidance](../../context/04-workflow-context/USING-WORKFLOW-CONTEXT.md), then the core and routed steps. Use the [interdependence map](../../context/03-interdependence-context/README.md) with its recorded status/limits, verifying cited edges rather than treating navigation as validated runtime truth. Existing implementation and current deployed behaviour can differ from governing doctrine; flag that difference explicitly.
+
+Record one approved shared-context revision for a mission; CSP and Customer sides use that same basis. Do not silently swap in a copied older snapshot from a specialist package. On resume assess relevant changed sources before adopting them. If canon conflicts, continue unrelated work and ask only the appropriate owner for the affected decision. Exclude archives, maintainer material and evaluation answer keys from agent reasoning inputs.
+
+Relevant craft can be read from the [methods catalogue](../methods/README.md) and the source builders under `Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/` and `customer-design-builder/`. Do not run their top-level orchestration as a second process contract. These candidates adapt procedure, not company/OS/brand/tool permissions. Read the current source's status and applicability; do not claim all drafts are approved.

@@ -414,7 +414,7 @@ Authority: <source §X>
 ## CSP Hand-offs          <!-- only if non-empty -->
 | Key | SC audience label | Routed to |
 |---|---|---|
-| <sc.key> | CSP (SC §<n>) | O-CSP-SURFACE → Wiom Design Builder V.0 copy lane (Lane Map final row); recorded in the run ledger |
+| <sc.key> | CSP (SC §<n>) | O-CSP-SURFACE → CSP builder copy lane (`csp-design-builder/`) (Lane Map final row); recorded in the run ledger |
 ```
 
 `## Resolved Labels` is always emitted; `## Ship Conditions` is always emitted (every batch here is customer-read — C36); the remaining sections only when non-empty.

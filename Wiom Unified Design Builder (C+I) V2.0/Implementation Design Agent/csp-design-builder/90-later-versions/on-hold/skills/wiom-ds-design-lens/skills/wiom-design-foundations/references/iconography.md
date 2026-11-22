@@ -45,7 +45,7 @@ Wiom uses **Material 3 Icons Rounded** (`Icons.Rounded.*`) as the only standard 
 
 ### Dependency
 
-> _Engineering section — omitted from the design lens. See the vendored source for code._
+> _Engineering section — omitted from the design lens. Code ships to engineers in the `wiom-android` plugin (wiom-builder-documents `skills/code-generation/wiom-design-system/`)._
 
 ### Usage
 
@@ -153,7 +153,7 @@ Is it a brand mark or partner logo?                    → Custom drawable (ic_w
 
 ## Kotlin / Compose Implementation
 
-> _Engineering section — omitted from the design lens. See the vendored source for code._
+> _Engineering section — omitted from the design lens. Code ships to engineers in the `wiom-android` plugin (wiom-builder-documents `skills/code-generation/wiom-design-system/`)._
 
 ## Icon Color Rules
 

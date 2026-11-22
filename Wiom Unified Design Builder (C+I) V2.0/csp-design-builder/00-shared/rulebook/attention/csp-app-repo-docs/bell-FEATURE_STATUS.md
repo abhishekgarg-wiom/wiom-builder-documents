@@ -81,19 +81,7 @@ the backend SHOULD eventually send a `created_at_display` server-composed string
 
 ## Where the code lives
 
-```
-core/model/.../bell/BellNotification.kt        domain model + SourceClass enum
-core/network/.../service/BellApiService.kt      Retrofit service + DTOs (@SerialName)
-core/data/.../repository/BellRepository.kt       interface
-core/data/.../repository/RealBellRepository.kt   impl (flowOn IO) + DTO→domain mapper
-core/data/.../repository/di/BellRepositoryModule  Hilt @Binds
-feature/bell/                                    module: BellRoutes, BellNavGraph, BellViewModel, BellInboxScreen
-app/src/main/assets/bell_labels_hi_en.json       all bell strings (Hindi-primary)
-app/src/mock/assets/mocks/bell/*.json            mock fixtures
-```
-
-Badge threading touches `feature/home` + `core/model` + `core/data` minimally and additively
-(new field with default `0`) — no behavior change to existing home rendering.
+> _Engineering section omitted — the source-file map is not needed for design. See the CSP app repo for the original._
 
 ---
 

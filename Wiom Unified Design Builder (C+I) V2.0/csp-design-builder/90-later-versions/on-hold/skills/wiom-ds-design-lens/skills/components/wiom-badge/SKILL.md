@@ -277,11 +277,11 @@ Step 4 — Color
 
 ## 8. Compose API + code
 
-> _Engineering section — omitted from the design lens. See the vendored source for code._
+> _Engineering section — omitted from the design lens. Code ships to engineers in the `wiom-android` plugin (wiom-builder-documents `skills/code-generation/wiom-design-system/`)._
 
 ## 9. Screen-level recipes
 
-> _Engineering section — omitted from the design lens. See the vendored source for code._
+> _Engineering section — omitted from the design lens. Code ships to engineers in the `wiom-android` plugin (wiom-builder-documents `skills/code-generation/wiom-design-system/`)._
 
 ## 10. Anti-patterns
 

@@ -52,7 +52,7 @@ Authority order — **for a screen that already ships, `SHIPPED_BASELINE.md` com
 
 1. **Installed DS skills** — if `wiom-design-foundations`, `wiom-compose-layout-rules`, or `wiom-*` component skills are installed (check `.claude/skills/` and `02-implementation-design-agent/skills/wiom-design-system/skills/{wiom-design-foundations, wiom-compose-layout-rules, components/<name>}/`), load the ones your slots need via the Skill tool (from the V1.0 path: read its `SKILL.md`).
 2. **The design-system repo** — `github.com/abhishekgarg-wiom/wiom-design-system`, skills under `skills/` (foundations + `skills/components/wiom-*`). A local clone may exist at `~/Downloads/wiom-design-system` but its working tree runs stale — read `origin/main` via `git -C <clone> fetch && git -C <clone> show origin/main:<path>`, or fetch from GitHub.
-3. `wiom-design-ui` (`02-implementation-design-agent/skills/wiom-design-ui/`) is the older Figma-token reference — use only where the DS repo is silent, and say so.
+3. `wiom-design-ui` (`02-implementation-design-agent/skills/wiom-design-ui/`) holds no tokens since Oct 5 2026 (PR #62) — use it only for the Vyom Figma plugin's component catalog, never as a token source.
 
 Load the component skill for every component you cite. Never spec a variant or token from memory.
 

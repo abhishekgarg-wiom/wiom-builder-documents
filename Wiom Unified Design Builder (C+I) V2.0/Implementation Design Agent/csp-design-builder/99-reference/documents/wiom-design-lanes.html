@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta charset="utf-8">
 <title>Wiom Design Lanes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -580,15 +580,15 @@
 
 <main>
 <header class="hero">
-  <p class="kicker">Solution Design · Wiom · Aug 2026</p>
+  <p class="kicker">Solution Design · Wiom · Sep 2026</p>
   <h1>Nineteen lanes.<br>One owner <span class="accent">each.</span></h1>
-  <p class="lede">This is the reference for Wiom's design-lane system: sixteen agents and three operator-applied skills, each owning one exclusive area; the nine-stage pipeline a problem statement travels; the flags that carry open questions; and the human locks no lane may cross. Everything lives in one folder — <span class="mono">Wiom Design Builder V.0/</span> in <span class="mono">wiom-builder-documents</span> — and the build skills ship to engineers as a plugin. <a class="inline" href="#where">Where everything lives →</a></p>
+  <p class="lede">This is the reference for Wiom's design-lane system: fifteen agents and four operator-applied skills, each owning one exclusive area; the diagnose-first stage 0 and the nine-stage pipeline a problem statement travels; the flags that carry open questions; and the human locks no lane may cross. Everything lives in one folder — <span class="mono">Wiom Design Builder V.0/</span> in <span class="mono">wiom-builder-documents</span>. The folder holds no development code: the full design system and the Android build skills sit in the repo’s engineering area and ship to engineers as a plugin. <a class="inline" href="#where">Where everything lives →</a></p>
   <div class="stats" role="group" aria-label="System numbers — click to unpack">
-    <button class="stat" type="button" aria-expanded="false" aria-controls="sp-agents" data-panel="sp-agents"><b>16</b>agents</button>
-    <button class="stat" type="button" aria-expanded="false" aria-controls="sp-skills" data-panel="sp-skills"><b>3</b>skill lanes</button>
+    <button class="stat" type="button" aria-expanded="false" aria-controls="sp-agents" data-panel="sp-agents"><b>15</b>agents</button>
+    <button class="stat" type="button" aria-expanded="false" aria-controls="sp-skills" data-panel="sp-skills"><b>4</b>skill lanes</button>
     <button class="stat" type="button" aria-expanded="false" aria-controls="sp-stages" data-panel="sp-stages"><b>9</b>pipeline stages</button>
     <button class="stat" type="button" aria-expanded="false" aria-controls="sp-ondemand" data-panel="sp-ondemand"><b>6</b>on-demand lanes</button>
-    <button class="stat" type="button" aria-expanded="false" aria-controls="sp-flags" data-panel="sp-flags"><b>16</b>flag prefixes</button>
+    <button class="stat" type="button" aria-expanded="false" aria-controls="sp-flags" data-panel="sp-flags"><b>17</b>flag prefixes</button>
     <button class="stat" type="button" aria-expanded="false" aria-controls="sp-locks" data-panel="sp-locks"><b>4</b>human locks</button>
     <button class="stat" type="button" aria-expanded="false" aria-controls="sp-rules" data-panel="sp-rules"><b>200</b>workflow rules</button>
     <button class="stat" type="button" aria-expanded="false" aria-controls="sp-wf" data-panel="sp-wf"><b>65</b>workflows mapped</button>
@@ -610,21 +610,23 @@
       <p class="panel-link"><a href="#inventory">Browse and filter all 65 workflows →</a></p>
     </div>
     <div class="stat-panel" id="sp-agents">
-      <h3>The 16 agents</h3>
-      <div class="kid"><span class="kk">For a 10-year-old</span>Sixteen helpers with their own room and their own judgment — like the taster who never cooks and the inspector who never tastes, their thinking must stay independent.</div>
+      <h3>The 15 agents</h3>
+      <div class="kid"><span class="kk">For a 10-year-old</span>Fifteen helpers with their own room and their own judgment — like the taster who never cooks and the inspector who never tastes, their thinking must stay independent.</div>
+      <p><b>Stage-0 check (1):</b> <span class="mono">diagnosis-critic-agent</span> (cold-reads the diagnosis and the solution concept before the owner confirms each).</p>
       <p><b>Pipeline judgment lanes (4):</b> <span class="mono">journey-agent</span> (which screens &amp; states exist), <span class="mono">hierarchy-agent</span> (what goes on each screen, in what order), <span class="mono">ui-elements-agent</span> (which design-system component and tokens), <span class="mono">spec-author-agent</span> (drafts the Visual Spec, Surface Contract, Module Template and slot→key map for human lock).</p>
       <p><b>Governed copy (1):</b> <span class="mono">copy-agent</span> — the exact Hindi string for every label key; two registers selected by each key's audience label; 37 conformance checks.</p>
       <p><b>On-demand specialists (7):</b> <span class="mono">language-agent</span> (which term), <span class="mono">attention-agent</span> (which surface may interrupt), <span class="mono">comms-agent</span> (message ladders), <span class="mono">measurement-agent</span> (what proves it worked), <span class="mono">code-truth-agent</span> (what the code actually does), <span class="mono">insight-agent</span> (what the data says happened), <span class="mono">ds-steward-agent</span> (keeps the design-system canon true).</p>
       <p><b>Verdict lanes (2):</b> <span class="mono">wioms-way</span> (the 7-pillar values verdict), <span class="mono">design-qa-agent</span> (the mechanical SHIP/HOLD gate).</p>
-      <p><b>Build side (2):</b> <span class="mono">figma-analyst</span> (Figma-vs-code gap analysis), <span class="mono">ui-builder</span> (writes the Compose UI from locked specs).</p>
+      <p><b>Build side (0):</b> <span class="mono">figma-analyst</span> and <span class="mono">ui-builder</span> left the design folder on Sep 30 2026 with the rest of the development code. Engineering builds from the Component Spec and the copy OUTPUT.</p>
       <p class="panel-link"><a href="#catalog">See every card in the agent catalog →</a></p>
     </div>
     <div class="stat-panel" id="sp-skills">
-      <h3>The 3 skill lanes</h3>
-      <div class="kid"><span class="kk">For a 10-year-old</span>Three jobs turned out to be recipes, not helpers — instructions whoever runs the kitchen follows themselves instead of calling someone.</div>
-      <p>Three lanes were deliberately converted from agents into operator-applied skills, on one principle: <b>doctrine = skill, judgment = agent, verification = independent agent, procedure = skill.</b></p>
+      <h3>The 4 skill lanes</h3>
+      <div class="kid"><span class="kk">For a 10-year-old</span>Four jobs turned out to be recipes, not helpers — instructions whoever runs the kitchen follows themselves instead of calling someone.</div>
+      <p>Four lanes are operator-applied skills rather than agents, on one principle: <b>doctrine = skill, judgment = agent, verification = independent agent, procedure = skill.</b></p>
+      <p><span class="mono">problem-diagnosis</span> — stage 0: interviews the problem-owner from one question bank, writes <span class="mono">DIAGNOSIS.md</span> and then <span class="mono">SOLUTION_CONCEPT.md</span> (the solution in words and flowcharts), and holds the two human gates — DIAGNOSIS CONFIRMED and CONCEPT CONFIRMED — before anything is designed.</p>
       <p><span class="mono">design-run</span> — the pipeline procedure itself: whoever loads it IS the orchestrator, launching the agent lanes and keeping the run plan and flag ledger (crash-proof — the run's memory lives in files, never in anyone's transcript).</p>
-      <p><span class="mono">persona-brief</span> — stage 1: the WHO brief, every claim tagged [SOURCE] or [ASSUMPTION], drawing on the three-audience persona canon (CSP · customer · technician).</p>
+      <p><span class="mono">persona-brief</span> — stage 1: the WHO brief, every claim tagged [SOURCE] or [ASSUMPTION], drawing on the three-audience persona canon — CSP (Annu Bhaiya &amp; Vikas, <b>v2.0 LOCKED</b> Sep 14) · customer (Ramesh &amp; Sunil) · technician (Deepak, v1.0 DRAFT).</p>
       <p><span class="mono">wiom-motion §9</span> — stage 5: the Motion Spec procedure living inside the locked motion doctrine it enforces — tokens and idioms only, never an invented duration.</p>
       <p class="panel-link"><a href="#rule">Why lanes are exclusive →</a></p>
     </div>
@@ -634,6 +636,7 @@
       <p><b>1 Persona</b> → who this is for, in what moment. <b>2 Journey</b> → which screens and states exist. <b>3 Hierarchy</b> → what sits on each screen, in what order. <b>4 UI elements</b> → which components and tokens. <b>5 Motion</b> → how every change moves. <b>6 Spec drafts</b> → the whole design written down as contracts.</p>
       <p><b>⏸ The human lock</b> — people review and lock the specs; nothing cooks without the signature.</p>
       <p><b>7 Copy</b> → the exact Hindi strings, resolved under governance. <b>8 Values</b> → wioms-way scores the package against the 7 pillars. <b>9 QA</b> → every file checked against every rulebook: SHIP or HOLD.</p>
+      <p><b>Stage 0 runs before all nine:</b> the problem is diagnosed and the solution concept confirmed by its owner, and no design stage starts until then.</p>
       <p>Each stage consumes the previous stage's file and produces its own; re-running any stage marks everything downstream stale until re-run.</p>
       <p class="panel-link"><a href="#pipeline">See the full pipeline diagram →</a></p>
     </div>
@@ -645,9 +648,9 @@
       <p class="panel-link"><a href="#ondemand">When each lane attaches →</a></p>
     </div>
     <div class="stat-panel" id="sp-flags">
-      <h3>The 16 flag prefixes</h3>
+      <h3>The 17 flag prefixes</h3>
       <div class="kid"><span class="kk">For a 10-year-old</span>Sticky-note initials — every note is signed, every note gets counted at the end, and none may be quietly thrown away.</div>
-      <p>When any lane hits something it cannot decide, it raises a signed flag instead of guessing: <span class="mono">P-</span> persona · <span class="mono">J-</span> journey · <span class="mono">H-</span> hierarchy · <span class="mono">U-/GAP</span> UI elements · <span class="mono">M-/DB</span> motion · <span class="mono">SA-</span> spec author · <span class="mono">PC</span> copy's pending clarifications · <span class="mono">L-</span> language · <span class="mono">AT-</span> attention · <span class="mono">CM-</span> comms · <span class="mono">ME-</span> measurement · <span class="mono">CD-</span> code truth · <span class="mono">VI-</span> insight · <span class="mono">ST-</span> DS steward · <span class="mono">W-</span> the values scorecard · <span class="mono">O-</span> the run operator.</p>
+      <p>When any lane hits something it cannot decide, it raises a signed flag instead of guessing: <span class="mono">DX-</span> diagnosis · <span class="mono">P-</span> persona · <span class="mono">J-</span> journey · <span class="mono">H-</span> hierarchy · <span class="mono">U-/GAP</span> UI elements · <span class="mono">M-/DB</span> motion · <span class="mono">SA-</span> spec author · <span class="mono">PC</span> copy's pending clarifications · <span class="mono">L-</span> language · <span class="mono">AT-</span> attention · <span class="mono">CM-</span> comms · <span class="mono">ME-</span> measurement · <span class="mono">CD-</span> code truth · <span class="mono">VI-</span> insight · <span class="mono">ST-</span> DS steward · <span class="mono">W-</span> the values scorecard · <span class="mono">O-</span> the run operator.</p>
       <p>Every flag lands in the run's Open Flags ledger with its owning lane, and QA's X5 check fails the whole run if even one was silently dropped.</p>
       <p class="panel-link"><a href="#flags">The full flag table →</a></p>
     </div>
@@ -667,7 +670,7 @@
 <section id="rule">
   <div class="h2-row"><span class="h2-num">01</span><h2>The one rule: exclusive lanes</h2></div>
   <div class="kid"><span class="kk">For a 10-year-old</span>If two helpers both put salt in the dal, the dal is ruined and nobody knows who did it. So every job has exactly one owner. And when a helper doesn’t know something, they never guess — they write it on a sticky note and pass it to the person who does know. The biggest decisions wait for a grown-up’s signature.</div>
-  <p>Every lane owns exactly one question, and no two lanes answer the same one — sixteen lanes are agents, three are skills the run operator applies in-flow (procedure, persona, motion). Every lane contract carries the identical 18-row lane map, and the same standing instruction: <em>if work in front of you belongs to another lane — stop, name the owning agent, and hand off. Never fill another lane's output "just to be helpful."</em></p>
+  <p>Every lane owns exactly one question, and no two lanes answer the same one — fifteen lanes are agents, four are skills the run operator applies in-flow (diagnosis, procedure, persona, motion). Every lane contract carries the identical 20-row lane map, and the same standing instruction: <em>if work in front of you belongs to another lane — stop, name the owning agent, and hand off. Never fill another lane's output "just to be helpful."</em></p>
   <div class="rules">
     <div class="rule"><b>One question, one owner</b><p>Persona owns WHO. Journey owns WHICH SCREENS. Hierarchy owns WHAT ORDER. A decision two lanes could claim is a defect in the system, not a judgment call.</p></div>
     <div class="rule"><b>Flags, never guesses</b><p>A missing input, an ambiguity, a doctrine gap — each becomes a prefixed flag routed to its owner. Nothing is silently improvised, and QA verifies no flag is silently dropped.</p></div>
@@ -679,6 +682,7 @@
 <section id="pipeline">
   <div class="h2-row"><span class="h2-num">02</span><h2>The pipeline: nine stages</h2></div>
   <div class="kid"><span class="kk">For a 10-year-old</span>The cooking happens in order, like an assembly line: find out who is eating (1) → choose the dishes (2) → arrange the plate (3) → pick the pots (4) → carry it without spilling (5) → write the whole recipe down neatly (6). Then the special pause: a parent must <b>sign the recipe</b> before real cooking starts. After the signature — the words are written (7), a wise aunt tastes everything for warmth (8), and a strict inspector checks every step against the rulebooks (9).</div>
+  <div class="callout"><p><b>Stage 0 comes first: diagnose, then design.</b> Since Sep 24 2026 every run opens with the <span class="mono">problem-diagnosis</span> skill. The operator interviews the problem-owner, and nothing at stage 1 or later starts until the owner has confirmed both the diagnosis and the solution concept. The evidence lanes and <span class="mono">diagnosis-critic-agent</span> run inside stage 0. The diagram below shows the nine design stages that follow.</p></div>
   <p>A full design run moves top to bottom. The session that loads the design-run skill is both orchestrator and operator: it launches the agent lanes directly, applies the three skill lanes in-flow, and keeps the plan and flag ledger. Two stages are always operator-run, and the run pauses at the SoT lock.</p>
 
   <figure class="diagram">
@@ -768,7 +772,7 @@
 
       <!-- intake -->
       <g style="color: var(--ink-faint);">
-        <text class="sv-lab" x="235" y="24" text-anchor="middle">problem statement · run plan · flag ledger</text>
+        <text class="sv-lab" x="235" y="24" text-anchor="middle">confirmed concept · run plan · flag ledger</text>
         <line class="sv-edge" x1="235" y1="30" x2="235" y2="50" marker-end="url(#ah)"></line>
       </g>
 
@@ -836,7 +840,7 @@
   <div class="tablewrap"><table>
     <thead><tr><th>#</th><th>Stage · agent</th><th>Consumes</th><th>Produces</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td><b>Persona</b> · <span class="mono">persona-brief</span> <span class="chip">skill · in-flow</span></td><td>Problem statement, CSP Persona doc</td><td><span class="mono">PERSONA_BRIEF.md</span> — every claim sourced or marked assumption</td></tr>
+      <tr><td>1</td><td><b>Persona</b> · <span class="mono">persona-brief</span> <span class="chip">skill · in-flow</span></td><td>Problem statement + the audience’s persona doc (all three audiences now have one)</td><td><span class="mono">PERSONA_BRIEF.md</span> — every claim sourced or marked assumption</td></tr>
       <tr><td>2</td><td><b>Journey</b> · <span class="mono">journey-agent</span></td><td>Persona Brief</td><td><span class="mono">JOURNEY_MAP.md</span> — screens, flow graph, full state space, no dead ends</td></tr>
       <tr><td>3</td><td><b>Hierarchy</b> · <span class="mono">hierarchy-agent</span></td><td>Journey Map + Persona Brief</td><td><span class="mono">SCREEN_HIERARCHY.md</span> — ordered content slots, intent only, never copy</td></tr>
       <tr><td>4</td><td><b>UI elements</b> · <span class="mono">ui-elements-agent</span></td><td>Screen Hierarchy + Journey Map</td><td><span class="mono">COMPONENT_SPEC.md</span> — DS component/variant/token per slot, containers, GAPs</td></tr>
@@ -870,7 +874,7 @@
 <section id="catalog">
   <div class="h2-row"><span class="h2-num">04</span><h2>Agent catalog</h2></div>
   <div class="kid"><span class="kk">For a 10-year-old</span>These are the helpers’ trading cards — one each. Every card shows the one thing that helper does, what they take in, what they hand back, and the things they are never allowed to touch.</div>
-  <p>Nineteen agents in six groups. Each card states the lane, the contract, and the boundaries the agent may never cross.</p>
+  <p>Nineteen lanes in six groups. Each card states the lane, the contract, and the boundaries the agent may never cross.</p>
 
   <div class="group-label">Orchestration</div>
   <div class="cards">
@@ -886,13 +890,37 @@
     </div>
   </div>
 
+  <div class="group-label">Stage 0 · diagnose first</div>
+  <div class="cards">
+    <div class="card lane-pipe">
+      <div class="card-head"><span class="name">problem-diagnosis</span><span class="chip brand">skill</span><span class="chip">DX-</span></div>
+      <p class="owns">Owns <b>WHY BEFORE WHAT</b>: the problem, confirmed by its owner, and then the solution in words.</p>
+      <dl>
+        <dt>In</dt><dd>A problem, a symptom, a metric that moved, or a ready-made fix</dd>
+        <dt>Out</dt><dd><span class="mono">DIAGNOSIS.md</span> · <span class="mono">SOLUTION_CONCEPT.md</span></dd>
+        <dt>Law</dt><dd>Questions live only in <span class="mono">question-bank.md</span>; two human gates — DIAGNOSIS CONFIRMED, then CONCEPT CONFIRMED; never skipped.</dd>
+      </dl>
+      <div class="never"><b>Never</b> — screens, slots, components, copy, or motion.</div>
+    </div>
+    <div class="card lane-verd">
+      <div class="card-head"><span class="name">diagnosis-critic-agent</span></div>
+      <p class="owns">Owns the <b>INDEPENDENT COLD READ</b> of both stage-0 files before each confirmation.</p>
+      <dl>
+        <dt>In</dt><dd><span class="mono">DIAGNOSIS.md</span> or <span class="mono">SOLUTION_CONCEPT.md</span> + the question bank</dd>
+        <dt>Out</dt><dd>PASS / PUSHBACK / BLOCK, with the exact follow-up questions for the owner</dd>
+        <dt>Law</dt><dd>Root-cause rigor; no solution smuggled into the problem or the JTBD; every concept element traces to a root cause.</dd>
+      </dl>
+      <div class="never"><b>Never</b> — writes answers, proposes solutions.</div>
+    </div>
+  </div>
+
   <div class="group-label">Pipeline lanes · stages 1–6</div>
   <div class="cards">
     <div class="card lane-pipe">
       <div class="card-head"><span class="name">persona-brief</span><span class="chip brand">skill</span><span class="chip">P-</span></div>
       <p class="owns">Owns <b>WHO</b>: the user, their moment, device, literacy, fears, motivations.</p>
       <dl>
-        <dt>In</dt><dd>Problem statement + the audience’s persona doc: CSP (pinned, still missing) · CUSTOMER (Ramesh &amp; Sunil canon, added Aug 31) · technician (none yet)</dd>
+        <dt>In</dt><dd>Problem statement + the audience’s persona doc: CSP (Annu Bhaiya &amp; Vikas, <b>v2.0 LOCKED</b> Sep 14 — the “missing” v1.0 was FOUND; marketplace pin retired) · CUSTOMER (Ramesh &amp; Sunil, Aug 31) · TECHNICIAN (Deepak, v1.0 DRAFT Sep 14 — Positioning Principles v1.2 outrank until lock)</dd>
         <dt>Out</dt><dd><span class="mono">PERSONA_BRIEF.md</span></dd>
         <dt>Law</dt><dd>Every claim tagged [SOURCE] or [ASSUMPTION]; assumptions listed for human confirmation.</dd>
       </dl>
@@ -924,7 +952,7 @@
       <dl>
         <dt>In</dt><dd>Screen Hierarchy + Journey Map</dd>
         <dt>Out</dt><dd><span class="mono">COMPONENT_SPEC.md</span></dd>
-        <dt>Law</dt><dd>Loads the 17 design-system skills; tokens by name only; flag-don't-invent; containers per DS decision tables (incl. overlay-above-NavHost).</dd>
+        <dt>Law</dt><dd>Reads the design system from the folder’s code-free copy (foundations + 15 components); tokens by name only; flag-don't-invent; containers per DS decision tables (incl. overlay-above-NavHost).</dd>
       </dl>
       <div class="never"><b>Never</b> — reorders slots, writes copy, writes code, invents a component (GAPs route to ds-steward).</div>
     </div>
@@ -982,7 +1010,7 @@
       <dl>
         <dt>In</dt><dd>The event/message inventory</dd>
         <dt>Out</dt><dd><span class="mono">ATTENTION_SPEC.md</span></dd>
-        <dt>Law</dt><dd>Rules only from the locked doctrines: UAF v1.5, Banner Spec v1.1, Escalation Doctrine v1.1, CT in-app plan. Every banner passes the removal test.</dd>
+        <dt>Law</dt><dd>Rules only from the locked doctrines: UAF v1.5 + v1.6 amendment (G13 — nothing execution-based above Home), Banner Spec v1.1, Escalation Doctrine v1.1, CT in-app plan. Every banner passes the removal test.</dd>
       </dl>
       <div class="never"><b>Never</b> — writes message content or cadence, escalates intensity without a cited doctrine condition.</div>
     </div>
@@ -1062,17 +1090,7 @@
     </div>
   </div>
 
-  <div class="group-label">Build side · downstream of design</div>
-  <div class="cards">
-    <div class="card">
-      <div class="card-head"><span class="name">figma-analyst</span></div>
-      <p class="owns">Owns <b>FIGMA-VS-CODE GAP ANALYSIS</b> — read-only; produces an implementation checklist once a Figma file exists.</p>
-    </div>
-    <div class="card">
-      <div class="card-head"><span class="name">ui-builder</span></div>
-      <p class="owns">Owns <b>UI CODE</b> — builds components and screens from the Component Spec + copy OUTPUT, auto-discovering the repo's skills; Figma generation runs operator-side via the wiom-figma skill.</p>
-    </div>
-  </div>
+  <p class="muted" style="margin-top:28px">No build-side agents live here. <span class="mono">figma-analyst</span> and <span class="mono">ui-builder</span> were removed on Sep 30 2026 along with all development code. Figma generation still runs operator-side via the <span class="mono">wiom-figma</span> skill.</p>
 </section>
 
 <section id="flags">
@@ -1082,6 +1100,7 @@
   <div class="tablewrap"><table>
     <thead><tr><th>Prefix</th><th>Raised by</th><th>Means</th></tr></thead>
     <tbody>
+      <tr><td><span class="chip">DX-</span></td><td>problem-diagnosis lane (skill)</td><td>Stage-0 items left open — a stance the owner holds, a waived question, a second problem split off, a cause that is not design’s to fix</td></tr>
       <tr><td><span class="chip">P-</span></td><td>persona-brief lane (skill)</td><td>Missing persona doc, source conflict, segment ambiguity</td></tr>
       <tr><td><span class="chip">J-</span></td><td>journey-agent</td><td>Unclear trigger, missing backend state, unruled entry surface, no schema doc</td></tr>
       <tr><td><span class="chip">H-</span></td><td>hierarchy-agent</td><td>Screen overloaded (bounced to journey), fear with no owning slot</td></tr>
@@ -1111,9 +1130,9 @@
     <tbody>
       <tr><td><b>Capability-not-affordance</b> — post-acceptance cancellation is never promoted, reminded, or benefit-framed</td><td><span class="chip okc">Constitution v2.2</span></td><td>hierarchy · copy · attention · comms · design-qa</td></tr>
       <tr><td><b>Audience-scoped terminology</b> — CSP/technician say रिन्यूअल, customer surfaces say रिचार्ज (glossary Usage Rule 7)</td><td><span class="chip okc">Locked Aug 27</span></td><td>language-agent · copy-agent</td></tr>
-      <tr><td><b>Wiom Design System</b> — 17 skills: foundations, compose-layout rules, 15 components</td><td><span class="chip okc">V2 live</span></td><td>ui-elements-agent · ui-builder · design-qa</td></tr>
+      <tr><td><b>Wiom Design System</b> — foundations + 15 components, read from the folder’s code-free copy. The full 17-skill version, with its Kotlin / Compose code, lives in the repo’s engineering area</td><td><span class="chip okc">V2 live</span></td><td>ui-elements-agent · design-qa</td></tr>
       <tr><td><b>wiom-motion</b> — motion tokens, page/surface/idiom rules, rulings ledger, defect backlog DB-1…9</td><td><span class="chip okc">v1.0 locked</span></td><td>motion lane (wiom-motion §9) · design-qa</td></tr>
-      <tr><td><b>Unified Attention Framework</b> + backend contract — admission rules per surface</td><td><span class="chip okc">v1.5</span></td><td rowspan="3">attention-agent</td></tr>
+      <tr><td><b>Unified Attention Framework</b> + backend contract — admission rules per surface. <b>G13</b> (v1.6 amendment, Sep 16): no execution-based communication — task lists, prioritise-these prompts — on any surface layered above Home; the feed’s queue is the only execution voice</td><td><span class="chip okc">v1.5</span> <span class="chip lockc">v1.6 amd</span></td><td rowspan="3">attention-agent</td></tr>
       <tr><td><b>Banner System Spec</b> — precedence ranking, banner-guard removal test</td><td><span class="chip okc">v1.1 locked</span></td></tr>
       <tr><td><b>Escalation Doctrine</b> — <b>ES0–ES5</b> intensity ladder (renamed from A0–A5 at the Aug 31 sitting, killing the collision with UAF's belief-break scale). Policy Spec v0.2: D-0…D-6 locked, §§1–13 numbers still gated on the §0 data pull</td><td><span class="chip okc">v1.1 locked</span> <span class="chip lockc">spec v0.2</span></td></tr>
       <tr><td><b>Workflow &amp; Funnel Doctrine</b> — 200 cross-cutting rules consolidated from every source in the system (§2 structure · §3 states · §4 renderer · §5 funnel · §6 attention · §7 escalation · §8 gates)</td><td><span class="chip lockc">v0.1 DRAFT — not locked</span></td><td>every lane · design-qa (checks proposed)</td></tr>
@@ -1226,7 +1245,7 @@
     <div class="body"><p>wioms-way scores the draft package against the 7 pillars. A "this settlement screen doesn't reassure enough" concern becomes a W- flag to hierarchy-agent; a string rewrite suggestion becomes a PC for a copy re-run — never a direct change.</p></div>
   </details>
   <details class="step"><summary><span class="n">STAGE 9</span><b>QA</b><span class="out">QA_REPORT.md</span></summary>
-    <div class="body"><p>design-qa runs every F- and X-check: screens match across files, every fear has an owning slot, every slot a component, every label key resolved or flagged, every flag in the ledger. Any open S1 → HOLD. Then the design-run operator assembles the final package, and the build side takes over: ui-builder implements from the Component Spec + OUTPUT.md.</p></div>
+    <div class="body"><p>design-qa runs every F- and X-check: screens match across files, every fear has an owning slot, every slot a component, every label key resolved or flagged, every flag in the ledger. Any open S1 → HOLD. Then the design-run operator assembles the final package, and the package goes to engineering, who build from the Component Spec + OUTPUT.md.</p></div>
   </details>
 </section>
 
@@ -1235,16 +1254,17 @@
   <div class="kid"><span class="kk">For a 10-year-old</span>A good team says out loud what it doesn’t have yet instead of hiding it. This is our out-loud list.</div>
   <p>The system prefers a declared hole to a silent one. These are on the record:</p>
   <ul class="holes">
+    <li><b>Persona canon — COMPLETE Sep 14:</b> CSP personas <b>v2.0 LOCKED</b> (Annu Bhaiya &amp; Vikas — and the “missing” v1.0 doc was FOUND on the Desktop all along; marketplace pin retired, <span class="mono">P-MISSING-DOC</span> retired for the CSP audience) · Technician personas v1.0 DRAFT (Deepak — awaiting lock; zero recorded technician voice, the field-listening pass is the named gap). The original holes for the record: no CSP doc-of-record, no technician persona.</li>
     <li><b>Comms strings — CLOSED Aug 31:</b> copy-agent v1.1 now owns the comms-copy class (customer-read + partner-message surfaces) under a CUSTOMER register with the W-10 wioms-way pass before ship. The original hole for the record: <b>comms strings had no governed owner</b> — every push/SMS/WhatsApp string is flagged <span class="mono">CM-STRINGS</span> until a comms-copy lane exists (to be scoped by surface against copy-agent, with the same register machinery).</li>
     <li><b>Non-CSP apps have no copy lane</b> — customer/technician-app runs raise <span class="mono">O-NO-COPY-LANE</span>.</li>
-    <li><b>The shared context files are empty</b> — builder-documents' <span class="mono">context/</span> (personas, company context, terminology) was 0 bytes; user-personas.md is now FILLED (customer personas Ramesh &amp; Sunil, Aug 31) — company context and terminology remain empty.</li>
+    <li><b>The shared context files are empty</b> — builder-documents' <span class="mono">context/</span> (personas, company context, terminology) was 0 bytes; user-personas.md FILLED Aug 31 (Ramesh &amp; Sunil); company context, market context and both terminology files FILLED in the Sep 16 context restructure. New wrinkle: a second persona-named home now exists (<span class="mono">context/01-solution-context/13/14-*-Persona.md</span>) beside the canon folder — consolidation ruling pending.</li>
     <li><b>The charter skill doesn't exist yet</b> — Builder Mode gates everything on a signed charter; the promised outline is pending. charter-agent is held until it lands.</li>
     <li><b>Held candidates</b> — accessibility-agent, figma-agent (the wiom-figma skill suffices), illustration-direction, and the story/proposal-page craft (a skill, not an agent). The comms-copy lane left this list Aug 31 — it landed inside copy-agent.</li>
   </ul>
   <footer>
     <span>Everything: <a href="https://github.com/wiom-tech/wiom-builder-documents/tree/main/Wiom%20Design%20Builder%20V.0">Wiom Design Builder V.0</a></span>
     <span>Design system: <a href="https://github.com/abhishekgarg-wiom/wiom-design-system">wiom-design-system</a></span>
-    <span>Doctrine + inventory: <a href="https://github.com/wiom-tech/wiom-builder-documents">Wiom Design Builder V.0</a></span><span>Built Aug 26 – Sep 8, 2026 · roster v4.1 · <b>v5 adds the 200-rule Workflow &amp; Funnel Doctrine and the 65-workflow inventory</b> (both v0.1 DRAFT, awaiting the lock sitting) · every chip explains itself on hover; rule IDs and slugs are clickable · explain-like-I’m-10 mode</span>
+    <span>Doctrine + inventory: <a href="https://github.com/wiom-tech/wiom-builder-documents">Wiom Design Builder V.0</a></span><span>Built Aug 26 – Sep 8, 2026 · roster v4.1 · <b>v5 adds the 200-rule Workflow &amp; Funnel Doctrine and the 65-workflow inventory</b> (both v0.1 DRAFT, awaiting the lock sitting) · every chip explains itself on hover; rule IDs and slugs are clickable · explain-like-I’m-10 mode · <b>v5.1 (Sep 16): persona canon complete — CSP locked, technician draft — and UAF v1.6 amendment G13</b> · <b>v5.3 (Sep 30): stage 0 diagnose-first added; development code removed from the design folder — code-free design-system copy, build agents deleted</b></span>
   </footer>
 </section>
 
@@ -1267,7 +1287,7 @@
     <div class="home-card pl">
       <h4>3 · The plugin</h4>
       <span class="p">plugin/ — generated</span>
-      <p>A flat symlink tree of the 49 shipping skills, built by <span class="mono">scripts/build-plugin.sh</span>. It is how engineers install the design system and Android skills. Never hand-edit it; rebuild it.</p>
+      <p>A flat symlink tree of the 53 shipping skills, built by <span class="mono">scripts/build-plugin.sh</span>. It is how engineers install the design system and Android skills. Never hand-edit it; rebuild it.</p>
     </div>
   </div>
 
@@ -1277,28 +1297,30 @@
 ├── <span class="home">Wiom Design Builder V.0/</span>            <span class="cmt">← THE SINGLE DESIGN-DOCUMENT HOME</span>
 │   ├── <b>MANIFEST.md</b>                       <span class="cmt">what everything in here is</span>
 │   ├── <b>RUN_PROMPT.md</b>                     <span class="cmt">the copy-paste prompt that runs the system</span>
-│   ├── <b>agents/</b>                           <span class="cmt">16 lane contracts, one question each</span>
+│   ├── <b>agents/</b>                           <span class="cmt">15 lane contracts, one question each</span>
 │   ├── <b>skills/</b>
-│   │   ├── design-run/                   <span class="cmt">the 9-stage pipeline procedure</span>
+│   │   ├── design-run/                   <span class="cmt">stage 0 + the 9-stage pipeline procedure</span>
+│   │   ├── problem-diagnosis/            <span class="cmt">stage 0 · diagnose first — question bank + two human gates</span>
 │   │   ├── persona-brief/                <span class="cmt">stage 1 · WHO</span>
 │   │   ├── wiom-motion/                  <span class="cmt">stage 5 · motion doctrine v1.0 LOCKED</span>
 │   │   ├── wiom-design-ux/               <span class="cmt">glossary · adoption doctrine · workflow rules + inventory</span>
 │   │   ├── wiom-design-ui/               <span class="cmt">36 KB reference INTO the design system</span>
 │   │   ├── wiom-figma/                   <span class="cmt">Figma generation</span>
-│   │   └── <span class="warn">wiom-design-system/</span>           <span class="warn">17 skills · VENDORED — the DS team's canon, not ours to edit</span>
+│   │   └── <span class="gen">wiom-ds-design-lens/</span>          <span class="gen">design system, CODE-FREE copy — generated, never hand-edit</span>
 │   ├── <b>doctrines/</b>                        <span class="cmt">UAF v1.5 · escalation · attention set · app-repo exports</span>
 │   ├── <b>documents/</b>                        <span class="cmt">briefs · insight reports · this page's source</span>
 │   └── <b>evidence/</b>                         <span class="cmt">renewal-success-share — 5 files kept as PRECEDENT evidence</span>
 │
 ├── skills/                              <span class="cmt">NON-design: code-generation · product · testing · analytics</span>
+│   └── <span class="warn">code-generation/wiom-design-system/</span>  <span class="warn">the FULL design system, with code · VENDORED — the DS team's canon</span>
 ├── <span class="gen">plugin/</span>                              <span class="gen">GENERATED symlink tree — never hand-edit</span>
 ├── context/ · builder-project-docs/     <span class="cmt">Builder Mode programme material</span>
 └── scripts/build-plugin.sh              <span class="cmt">rebuilds plugin/ — run after adding or removing a skill</span></span></div>
 
   <h3>Three rules that keep it honest</h3>
   <div class="rules">
-    <div class="rule"><b>One folder for design</b><p>Agents, skills, doctrines, documents and the worked run all live under <span class="mono">Wiom Design Builder V.0/</span>. The repo’s own <span class="mono">skills/</span> holds only non-design craft — Android, backend, product, testing.</p></div>
-    <div class="rule"><b>Vendored canon stays visible</b><p>The design system sits inside the folder but belongs to the Design System team. It is never edited in place: <span class="mono">ds-steward-agent</span> drafts an amendment, its owner locks it. The folder’s README says so at the top.</p></div>
+    <div class="rule"><b>One folder for design</b><p>Agents, skills, doctrines, documents and the worked run all live under <span class="mono">Wiom Design Builder V.0/</span>. The repo’s own <span class="mono">skills/</span> holds the non-design craft — Android, backend, product, testing — and the full design system.</p></div>
+    <div class="rule"><b>No development code in the design folder</b><p>The full design system is about half Kotlin / Compose, so it lives in the repo’s engineering area and belongs to the Design System team. The design folder keeps a generated, code-free copy that is never edited by hand. To change the source, <span class="mono">ds-steward-agent</span> drafts an amendment and its owner locks it.</p></div>
     <div class="rule"><b>Code beats documents</b><p>Where a feature spec and the shipped code disagree, the code wins — several <span class="mono">FEATURE_STATUS.md</span> files overstate completeness. <span class="mono">code-truth-agent</span> settles it with file:line evidence.</p></div>
   </div>
 
@@ -1725,3 +1747,4 @@
 })();
 </script>
 
+</body></html>

@@ -13,7 +13,7 @@ description: >
   blocking loading screen for the Wiom Partner or Customer Android
   app, or when assembling Figma frames with a centered modal. Trigger
   on: Dialog, AlertDialog, Modal, Popup, confirm, cancel, celebratory,
-  delete confirmation, success dialog, short foreground submit, OTP input
+  delete confirmation, success dialog, processing payment, OTP input
   modal, picker modal, instance of 2151:348. Pairs with wiom-cta
   (button group), wiom-input-fields (Input type body), wiom-list-item
   + wiom-selection-controls (Selection type body), wiom-loader
@@ -56,7 +56,7 @@ Strings are **case-sensitive**. The dialog component ships only `Actions = Singl
 | `Input` | `Single` | `2151:44` | Capture **one** input value inline — mobile number, referral code, display name |
 | `Selection` | `Single` | `2151:113` | Pick one item from a **short** list (≤ 4) — language, payment method retry |
 | `Illustration` | `Single` | `2151:290` | Celebratory / emphasized moment — savings milestone, achievement, completed onboarding |
-| `Loading` | `Single` | `2151:336` | Blocking foreground loading under ~3 s — syncing, submitting. Payment / KYC / plan activation waits use the `wiom-loader` Brand Overlay instead |
+| `Loading` | `Single` | `2151:336` | Blocking foreground loading — processing payment, syncing, submitting |
 
 ### Properties (apply per instance)
 
@@ -142,7 +142,7 @@ All 5 types share a single envelope:
 
 | Type | Header anatomy |
 |---|---|
-| `Alert` | 48 dp circular `wiom-icon-badge` · `size = md` · `tone = neutral` (default `bg.subtle` #F1EDF7 fill, `icon.nonAction` glyph) — swap tone for status-coded alerts |
+| `Alert` | 48 dp circular `wiom-icon-badge` · `size = md` · `tone = neutral` (default `bg.subtle` #F1EDF7 fill, `icon.action` glyph) — swap tone for status-coded alerts |
 | `Input` | (none — title sits at the top) |
 | `Selection` | (none — title sits at the top) |
 | `Illustration` | Full-width × **144 dp** container · `radius-large` (16 dp) · `bg.brand.subtle` (#FFE5F6) by default — holds a 48 dp icon or an illustration drawable. Other subtle bgs allowed for tone (`bg.positive.subtle`, `bg.info.subtle`) |
@@ -241,7 +241,7 @@ All tokens are **element-first**. Don't reference raw hex.
 | Body typography | `type.body.md` (Regular 14 / 20 LH) |
 | Body color | `text.subtle` (#5C5570) |
 | Alert header (icon-with-bg) — fill | `bg.subtle` (#F1EDF7) by default; status-coded tone subtles otherwise |
-| Alert header — icon tint | `icon.nonAction` (#898296) by default (per `wiom-icon-badge` Neutral); status-coded tone otherwise |
+| Alert header — icon tint | `icon.action` (#352D42) by default; status-coded tone otherwise |
 | Illustration container — fill | `bg.brand.subtle` (#FFE5F6) by default |
 | Illustration container — radius | `radius-large` (16 dp) |
 | Illustration container — height | 144 dp |

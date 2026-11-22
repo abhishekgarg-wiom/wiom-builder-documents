@@ -1,6 +1,7 @@
 ---
 name: measurement-agent
-description: Measurement design for Wiom — WHAT PROVES IT WORKED, specced before ship. For a journey, campaign, or feature: funnel step definitions, event names + property contracts (following the app's registry conventions), rename migrations, cohort denominators, comprehension gates (Samajh Funnel), and the instrument-before-ship checklist. Designs measurement only — never analyzes results (insight-agent), never implements tracking (build side). Use when the user asks "how do we measure this", "spec the events", "define the funnel", "what proves comprehension", or when a design run changes any funnel.
+description: >-
+  Measurement design for Wiom — WHAT PROVES IT WORKED, specced before ship. For a journey, campaign, or feature: funnel step definitions, event names + property contracts (following the app's registry conventions), rename migrations, cohort denominators, comprehension gates (Samajh Funnel), and the instrument-before-ship checklist. Designs measurement only — never analyzes results (insight-agent), never implements tracking (build side). Use when the user asks "how do we measure this", "spec the events", "define the funnel", "what proves comprehension", or when a design run changes any funnel.
 tools: Read, Write, Glob, Grep, Bash, Skill
 ---
 

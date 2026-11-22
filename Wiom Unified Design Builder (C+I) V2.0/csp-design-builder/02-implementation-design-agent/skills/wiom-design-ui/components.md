@@ -1,6 +1,6 @@
 # Wiom Figma Components — Full Catalog
 
-Source: Figma CA_Design-System (`T0klEs1aPBk7BOVZonc8JC`) + CA-Jan-Sprint-2024 (`yjO3m8qZfJiM2BmT6VBT7z`)
+Source: Vyom Design Generator plugin library. Design system of record: Figma **Wiom DS V2** (`ZPErh7YU7omdbyy2o268Qo`). Legacy screen templates below come from CA-Jan-Sprint-2024 (`yjO3m8qZfJiM2BmT6VBT7z`).
 
 ---
 
@@ -79,227 +79,34 @@ The plugin matches text overrides by **current text content**, not by node name:
 
 ---
 
-## Part 2: Atomic Design System Components
+## Part 2: Atoms, molecules, organisms → DS V2 component skills
 
-Full component specifications from the CA-Jan-Sprint-2024 design system documentation. Use these specs when building raw frames or when referencing Wiom component standards.
+The V1 atomic specs that used to live here (CA-Jan-Sprint-2024 buttons, input field, navigation bar, dialog, plan card, colour/type/spacing/radius atoms) were removed on Oct 5 2026 — they contradicted DS V2. Use:
 
----
+| Need | Load |
+|---|---|
+| Colours, type, spacing, radius, stroke, shadow, scrim | `wiom-design-foundations` |
+| Buttons / CTAs | `wiom-cta` |
+| Input fields | `wiom-input-fields` |
+| Navigation bar | `wiom-navigation-bar` |
+| Top bar | `wiom-top-bar` |
+| Dialog / modal | `wiom-dialog` |
+| Bottom sheet | `wiom-bottomsheet` |
+| List rows | `wiom-list-item` |
+| Badges | `wiom-badge`, `wiom-icon-badge` |
+| Checkbox / radio / switch | `wiom-selection-controls` |
+| Tabs, filters, chips | `wiom-tabs-filters` |
+| Toast | `wiom-toast` |
+| Loaders, progress | `wiom-loader`, `wiom-progress-indicator` |
 
-### ATOMS
-
-#### Colors
-See [tokens.md](tokens.md) for all palette and semantic color tokens.
-
-#### Typography
-See SKILL.md Typography section. 19 active styles in D/T/L/B naming system (Display, Title, Label, Body). Weights: Regular (400), SemiBold (600), Bold (700). No Medium (500).
-
-#### Spacing
-12 values: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 72, 84px. See [tokens.md](tokens.md).
-
-#### Border Radius
-6 values: 4dp, 8dp, 12dp, 16dp (main), 24dp, 888 (full). See [tokens.md](tokens.md).
-
-#### Icons
-Large icon library in CA_Design-System (page `80:467`). Key system icons:
-- `ic_home_wifi` — House outline + signal bars (custom VectorDrawable)
-- `ic_language` — Composite A/अ icon (custom VectorDrawable)
-- `ic_customer_care` — Headset person icon (custom VectorDrawable)
-- Standard Material icons for navigation (back, close, more_vert, call)
-
----
-
-### MOLECULES
-
-#### Actions / Button
-
-5 size variants, 3 states each (Primary, Secondary, Disabled).
-
-| Variant | Width | Height | Radius | Usage |
-|---------|-------|--------|--------|-------|
-| Full CTA | 328px | 48px | 24dp | Primary screen-wide CTA |
-| Half CTA | 160px | 48px | 24dp | Side-by-side in dialogs |
-| Dialog CTA | 264px | 48px | 24dp | Inside dialog/modal |
-| Coupon Button | ~80px (hug) | 28px | 4dp | Inline "Apply" actions |
-| Icon Button | 24px | 24px | — | Icon-only actions |
-
-**Primary State:**
-- Background: `#D9008D` (brand/600)
-- Text: `#FAF9FC` (neutral/white), L1_16_Bold
-- Shadow: pink-glow-4dp on hover/focus
-
-**Secondary State:**
-- Background: `#FFE5F6` (brand/100)
-- Text: `#D9008D` (brand/600), L1_16_Bold
-- Border: none
-
-**Disabled State:**
-- Background: `#A7A1B2` (neutral/500)
-- Text: `#FAF9FC` (neutral/white), L1_16_Bold
-
-**Spacing:**
-- Full CTA: horizontal padding 24px, centered text
-- Half CTA: horizontal padding 16px, centered text
-- Coupon: horizontal padding 12px, vertical padding 4px
-
-#### Input-Field
-
-Standard input field component with label + input area.
-
-| Property | Value |
-|----------|-------|
-| Width | 328px |
-| Height | 80px (label 20px + gap 4px + input 56px) |
-| Input height | 56px |
-| Corner radius | 12dp (radius-inner-card) |
-| Border | 1px inside, `#D7D3E0` (neutral/300) |
-| Background | `#FAF9FC` (neutral/white) |
-| Padding | 16px horizontal, 16px vertical (inside input) |
-
-**7 States:**
-
-| State | Border Color | Label Color | Content Color |
-|-------|-------------|-------------|---------------|
-| Default | `#D7D3E0` | `#665E75` | `#A7A1B2` (placeholder) |
-| Focused | `#D9008D` | `#D9008D` | `#161021` |
-| Filled | `#D7D3E0` | `#665E75` | `#161021` |
-| Error | `#D92130` | `#D92130` | `#161021` |
-| Success | `#008043` | `#008043` | `#161021` |
-| Disabled | `#E8E4F0` | `#A7A1B2` | `#A7A1B2` |
-| Read-only | `#E8E4F0` | `#665E75` | `#665E75` |
-
-**2 Types:**
-- **Text Input** — Standard keyboard input
-- **Dropdown** — Trailing chevron icon, opens selection
-
-**Typography:**
-- Label: L3_12_Semibold (12sp, SemiBold 600)
-- Content/Value: B2_14_Regular (14sp, Regular 400)
-- Helper/Error text: B3_12_Regular (12sp, Regular 400)
-
-**Layout pattern (label above field):**
-```
-[Label Text — L3_12_Semibold, #665E75]
-  ↕ 4px gap
-[Input Box — 328x56, 12dp radius, 1px #D7D3E0 border]
-  [Icon 24dp] [Value Text — B2_14_Regular] [Trailing Icon]
-  ↕ 4px gap (if helper text)
-[Helper Text — B3_12_Regular, #665E75 or #D92130 for error]
-```
-
-#### Navigation Bar
-
-Bottom navigation bar for app-level navigation.
-
-| Property | Value |
-|----------|-------|
-| Width | 360px (full screen) |
-| Height | 80px |
-| Background | `#FAF9FC` (neutral/white) |
-| Shadow | Elevation-UP/-2dp (0, -2, blur 6, `#00000026`) |
-| Border | 1dp top, `#E8E4F0` |
-
-**Anatomy:**
-- Leading slot: Back arrow or hamburger (24dp icon)
-- Title: T4_16_Bold, centered or left-aligned
-- Trailing slot: Up to 3 icon buttons (24dp each, 8px gap)
-
-**Icon states:**
-- Active: `#D9008D` (brand/600) icon + L3_12_Semibold label
-- Inactive: `#A7A1B2` (neutral/500) icon + L3_12_Semibold label
-- Item spacing: equal distribution across 360px width
-
----
-
-### ORGANISMS
-
-#### Dialog / Modal
-
-Centered modal overlay with optional icon, title, description, and stacked buttons.
-
-| Property | Value |
-|----------|-------|
-| Width | 312px |
-| Corner radius | 24dp |
-| Background | `#FAF9FC` (neutral/white) |
-| Shadow | 4dp-shadow (0, 4, blur 12, `#00000026`) |
-| Overlay | `#352D42` at 50% opacity |
-| Padding | 24px all sides |
-| Content gap | 16px between elements |
-| Button gap | 8px between stacked buttons |
-
-**3 Icon Variants:**
-
-| Variant | Icon Size | Icon Area |
-|---------|-----------|-----------|
-| No Icon | — | — |
-| Small Icon | 48x48px | Circle with colored background |
-| Large Icon | 96x96px | Circle with colored background |
-
-**Content Structure:**
-```
-[Overlay — #352D42 at 50%]
-  [Dialog Card — 312px, 24dp radius, white bg, 4dp shadow]
-    [Icon Circle — optional, centered]
-      ↕ 16px
-    [Title — T3_20_Bold, #161021, centered]
-      ↕ 8px
-    [Description — B2_14_Regular, #665E75, centered]
-      ↕ 24px
-    [Primary Button — 264x48, brand/600, 24dp radius]
-      ↕ 8px
-    [Secondary Button — 264x48, brand/100, 24dp radius]
-```
-
-**Icon circle colors (by type):**
-- Info: `#F1E5FF` bg + `#6D17CE` icon
-- Success: `#E1FAED` bg + `#008043` icon
-- Warning: `#FFE6CC` bg + `#FF8000` icon
-- Error: `#FFE5E7` bg + `#D92130` icon
-
-#### Plan Card
-
-Recharge plan selection card with collapsed/expanded and selected/unselected states.
-
-| Property | Value |
-|----------|-------|
-| Width | 156px (fits 2 per row with 16px gap + 16px margins) |
-| Corner radius | 16dp (radius-main-card) |
-| Background | `#FAF9FC` (neutral/white) |
-| Border (unselected) | 1px inside, `#D7D3E0` |
-| Border (selected) | 2px inside, `#D9008D` |
-| Padding | 16px all sides |
-| Inner gap | 8px |
-
-**States:**
-
-| State | Border | Badge | Height |
-|-------|--------|-------|--------|
-| Collapsed + Unselected | 1px `#D7D3E0` | None | ~100px |
-| Collapsed + Selected | 2px `#D9008D` | Pink "चुना गया" | ~100px |
-| Expanded + Unselected | 1px `#D7D3E0` | None | ~160px |
-| Expanded + Selected | 2px `#D9008D` | Pink "चुना गया" | ~160px |
-
-**Content (Collapsed):**
-- Plan name: L2_14_Semibold, `#161021` (e.g., "Super")
-- Price: T2_24_Bold, `#161021` (e.g., "₹250")
-- Duration: B3_12_Regular, `#665E75` (e.g., "/महीना")
-- Speed badge: L3_12_Semibold in colored pill
-
-**Content (Expanded — adds):**
-- Speed: B2_14_Regular, `#665E75`
-- Data limit: B2_14_Regular, `#665E75`
-- Validity: B2_14_Regular, `#665E75`
-- Dashed divider between collapsed and expanded sections
-
-**Selection badge:**
-- Background: `#FFE5F6` (brand/100)
-- Text: `#D9008D` (brand/600), L3_12_Semibold
-- Corner radius: 4dp
-- Position: Top-right of card
+Plan Card has no DS V2 skill yet — compose it from `wiom-list-item` / `wiom-badge` / `wiom-cta` on a foundations card surface, and flag it as a GAP.
 
 ---
 
 ### TEMPLATES
+
+> **Structure only.** These templates show layout order and spacing rhythm. Their colour, type and radius values are V1 (`T3_20_Bold`, `B2_14_Regular`, `#665E75`, 24 px button radius …). Resolve every value through `wiom-design-foundations` (legacy names → `references/typography.md` §Legacy Token Migration) and every component through its `wiom-<component>` skill.
+
 
 #### Empty States
 
@@ -426,14 +233,14 @@ Main landing screen with branded header, greeting, and action cards.
 
 ---
 
-## Components NOT Available (Build as Raw Frames)
+## Components NOT in the plugin (build as frames to the DS V2 spec)
 
-These elements must be built as raw FRAME + TEXT nodes:
-- Custom input fields (use Information Form template pattern)
-- CTA buttons (use Actions/Button specs above)
-- Cards (16dp radius, white bg, 2dp shadow, 16px padding)
-- Badges/tags (4dp radius, brand/100 bg, brand/600 text)
-- Progress bars, steppers, timelines
-- Upload areas, QR codes
-- Bottom sheets (24dp top radius, white bg, 4dp shadow, handle bar)
-- Custom navigation bars
+Build these as FRAME + TEXT nodes following the named skill. Take every value from foundations:
+- Input fields → `wiom-input-fields`
+- CTA buttons → `wiom-cta`
+- Cards → foundations card surface (`bg.default`, `radius-large`, `shadow.md`)
+- Badges / tags → `wiom-badge`
+- Progress bars, steppers, timelines → `wiom-progress-indicator`
+- Bottom sheets → `wiom-bottomsheet`
+- Navigation bars → `wiom-navigation-bar`
+- Upload areas, QR codes → no DS V2 component yet — flag as a GAP

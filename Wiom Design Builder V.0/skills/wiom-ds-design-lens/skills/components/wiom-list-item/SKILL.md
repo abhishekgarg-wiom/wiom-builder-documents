@@ -73,8 +73,8 @@ Instance the component set `1655:487` and set `Type` + `State`. Strings are **ca
 | `Has Secondary` | Boolean | `false` | All | Reveal the supporting-text line below the primary |
 | `Has Trailing Meta` | Boolean | `false` | Default · icon with bg | Reveal the trailing meta text (e.g. "English", "12.4 GB", "v3.4.1") between content and chevron |
 | `Primary Text` | Text | `"Primary text"` | All | The primary (clickable headline) — `type.body.lg` |
-| `Secondary Text` | Text | `"Supporting text"` | All | The supporting line — `type.body.md` |
-| `Trailing Meta Text` | Text | `"Meta"` | Default · icon with bg | The meta value — `type.body.md` |
+| `Secondary Text` | Text | `"Supporting text"` | All | The supporting line — `type.body.sm` |
+| `Trailing Meta Text` | Text | `"Meta"` | Default · icon with bg | The meta value — `type.body.sm` |
 
 ### Bubbled-up nested-instance properties
 
@@ -115,7 +115,7 @@ For Type=`Checkbox` / `Radio` / `Switch` / `icon with bg`, the nested control / 
 │                                                                                    │
 │  ●Lead    Primary text (type.body.lg, text.default)         Meta  ●Trail          │
 │  24 dp    ↓ space-4 ↓                                       12 sp 20 dp           │
-│  (or      Secondary text (type.body.md, text.subtle)                              │
+│  (or      Secondary text (type.body.sm, text.subtle)                              │
 │   48 dp                                                                            │
 │   for                                                                              │
 │   icon                                                                             │
@@ -139,7 +139,7 @@ For Type=`Checkbox` / `Radio` / `Switch` / `icon with bg`, the nested control / 
 | Primary → secondary gap | `space-4` (only when `Has Secondary = true`) |
 | Trailing meta → trailing icon gap | `space-8` |
 | Leading | 24 dp icon (Default · Switch) · 48 dp `WiomIconBadge` (icon with bg) · 24 dp control (Checkbox · Radio) |
-| Content (Column, fills remaining width) | Primary `type.body.lg` (16 / 24) · Secondary `type.body.md` (14 / 20) when shown |
+| Content (Column, fills remaining width) | Primary `type.body.lg` (16 / 24) · Secondary `type.body.sm` (12 / 16) when shown |
 | Trailing | `chevron_right` 20 dp (Default · icon with bg) · `WiomSwitch` 52 × 32 dp (Switch) · (none) for Checkbox · Radio |
 
 > **Switch row computed height ≈ 64 dp** — the 32 dp switch track + 16 × 2 padding = 64. The 48 dp `min-height` is satisfied by the larger trailing. All other types compute to 56 dp (24 dp content + 16 × 2). Don't fix heights — let them hug intrinsically.
@@ -206,8 +206,8 @@ All tokens are **element-first**. Don't reference raw hex.
 | Pressed overlay | `bg.subtle` (#F1EDF7) |
 | Selected overlay | `bg.selected` (#FFCCED) |
 | Primary text | `type.body.lg` + `text.default` (#161021) |
-| Secondary text | `type.body.md` + `text.subtle` (#5C5570) |
-| Trailing meta text | `type.body.md` + `text.subtle` |
+| Secondary text | `type.body.sm` + `text.subtle` (#5C5570) |
+| Trailing meta text | `type.body.sm` + `text.subtle` |
 | Leading icon (Default · Switch) | 24 dp · `icon.nonAction` (#898296) — decorative-in-tappable-row |
 | Trailing chevron | 20 dp · **`icon.brand` (#D9008D)** — pink, signalling tap affordance |
 
@@ -218,8 +218,8 @@ All tokens are **element-first**. Don't reference raw hex.
 | Slot | Token |
 |---|---|
 | Primary text | `type.body.lg` + `text.disabled` (#A7A1B2) |
-| Secondary text | `type.body.md` + `text.disabled` |
-| Trailing meta text | `type.body.md` + `text.disabled` |
+| Secondary text | `type.body.sm` + `text.disabled` |
+| Trailing meta text | `type.body.sm` + `text.disabled` |
 | Leading icon (Default · Switch) | 24 dp · `icon.disabled` (#A7A1B2) |
 | Leading icon-with-bg | `bg.disabled` (#D7D3E0) fill + `icon.disabled` glyph |
 | Leading Checkbox · Radio | per `wiom-selection-controls` Disabled state |

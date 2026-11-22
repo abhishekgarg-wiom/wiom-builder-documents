@@ -1,6 +1,7 @@
 ---
 name: comms-agent
-description: Out-of-app message and campaign design for Wiom — the state→message ladder across push, SMS, WhatsApp, CleverTap in-app, and FPN payloads. For each lifecycle state: which messages fire, in what sequence and cadence, with what intent, structure, deep-link/KV payload contract, and rehearsal/education pattern. Structure and intent only — never final Hindi strings (copy discipline), never channel arbitration (attention-agent decides which surface). Use when the user asks "what messages does this journey send", "design the campaign for X", "map states to comms", "what's the push ladder", or hands over a comms spreadsheet to extend.
+description: >-
+  Out-of-app message and campaign design for Wiom — the state→message ladder across push, SMS, WhatsApp, CleverTap in-app, and FPN payloads. For each lifecycle state: which messages fire, in what sequence and cadence, with what intent, structure, deep-link/KV payload contract, and rehearsal/education pattern. Structure and intent only — never final Hindi strings (copy discipline), never channel arbitration (attention-agent decides which surface). Use when the user asks "what messages does this journey send", "design the campaign for X", "map states to comms", "what's the push ladder", or hands over a comms spreadsheet to extend.
 tools: Read, Write, Glob, Grep, Bash, Skill
 ---
 

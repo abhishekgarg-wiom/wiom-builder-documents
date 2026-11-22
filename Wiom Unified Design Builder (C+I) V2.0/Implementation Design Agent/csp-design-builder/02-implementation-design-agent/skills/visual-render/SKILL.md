@@ -1,6 +1,7 @@
 ---
 name: visual-render
-description: The SHOW-THE-DESIGN lane of Wiom Builder (Concept+Implementation) V1.0, applied in-flow by the implementation-design-agent operator (the session applying it holds the lane's pen; there is no visual-render agent). Renders the specified screens and states as HTML review visuals — I6 structure pass (intent chips) and I8 final pass (OUTPUT.md strings): flow board, one 360x720 frame per screen-state (DS screen size), VISUAL_RENDER_LOG.md. Render only; not Figma, not code. Use at I6/I8 or when asked to render a run's screens.
+description: >-
+  The SHOW-THE-DESIGN lane of Wiom Builder (Concept+Implementation) V1.0, applied in-flow by the implementation-design-agent operator (the session applying it holds the lane's pen; there is no visual-render agent). Renders the specified screens and states as HTML review visuals — I6 structure pass (intent chips) and I8 final pass (OUTPUT.md strings): flow board, one 360x720 frame per screen-state (DS screen size), VISUAL_RENDER_LOG.md. Render only; not Figma, not code. Use at I6/I8 or when asked to render a run's screens.
 ---
 
 # Visual Render — v1.0 DRAFT (awaiting Ashish Agrawal's lock)
@@ -22,7 +23,7 @@ New-screen skip path (notebook §4 records I1 SKIPPED, with the existing journey
 
 Inputs in `design-runs/<slug>/`, read only: `JOURNEY_MAP.md` — §1 entries and §5 exits (board), §2 screens and order, §3 edges and hosts, §4 states · `SCREEN_HIERARCHY.md` — per screen and state: slot-ids, order, role, intent, above/below-fold, disclosure, fold budget · `COMPONENT_SPEC.md` — Containers; per slot component, variant/props, tokens; layout notes; GAPs · `SLOT_KEY_MAP.md` — slot-id → key(s) · `MOTION_SPEC.md` — annotations only · `ATTENTION_SPEC.md` if present · final pass only: `OUTPUT.md`.
 
-DS sources under `02-implementation-design-agent/skills/`: each drawn component's `wiom-design-system/skills/components/<name>/SKILL.md` (read its Anatomy, Tokens and Surface contract); `wiom-design-system/skills/wiom-design-foundations/references/`; `wiom-design-ui/tokens.md` (§5).
+DS sources under `02-implementation-design-agent/skills/`: each drawn component's `wiom-design-system/skills/components/<name>/SKILL.md` (read its Anatomy, Tokens and Surface contract); `wiom-design-system/skills/wiom-design-foundations/references/`.
 
 ## 2. The frame
 
@@ -49,9 +50,9 @@ Draw the frame as its `COMPONENT_SPEC.md` container: **full screen** (top bar, b
 
 ## 5. Tokens
 
-Value source order: (1) `wiom-design-foundations/references/` — `color/core-tokens.md`, `color/actions.md` (`patterns.md`, `chat.md` where used), `typography.md`, `spacing.md`, `radius.md`, `stroke.md`, `shadow.md`, `iconography.md`; (2) `wiom-design-ui/tokens.md`, only for a name the references lack. In neither → hatched box + `VR-UPSTREAM` to ui-elements-agent (its R1, R2).
+Value source order: (1) `wiom-design-foundations/references/` — `color/core-tokens.md`, `color/actions.md` (`patterns.md`, `chat.md` where used), `typography.md`, `spacing.md`, `radius.md`, `stroke.md`, `shadow.md`, `iconography.md`. Not there → hatched box + `VR-UPSTREAM` to ui-elements-agent (its R1, R2).
 
-**Conflict rule — `VR-TOKEN-CONFLICT` to ds-steward-agent, rendering the references value,** when (a) `tokens.md` and the references differ on a token or a renamed one (e.g. `radius.md` §1 Migration) or (b) a component skill quotes a value that differs from the references. When (c) a surface contract disagrees with cross-foundation rule 11 (e.g. wiom-toast §5 `space-16` vs rule 11's toast gutter), or a component skill's Tokens table names a different type token than `typography.md` "Component-to-Token Mapping" (e.g. wiom-bottomsheet §5 and wiom-dialog §5 title `type.heading.md` vs `headingLg`), render the component skill, the component's authority, and raise the same flag. One value under two names (component skills' `bg.scrim`, core-tokens.md `overlay.scrim`) is logged as an alias.
+**Conflict rule — `VR-TOKEN-CONFLICT` to ds-steward-agent, rendering the references value,** when (a) `tokens.md` and the references differ on a token or a renamed one (e.g. `radius.md` §1 Migration) or (b) a component skill quotes a value that differs from the references. When (c) a surface contract disagrees with cross-foundation rule 11, or a component skill's Tokens table names a different type token than `typography.md` "Component-to-Token Mapping", render the component skill, the component's authority, and raise the same flag. One value under two names (component skills' `bg.scrim`, core-tokens.md `overlay.scrim`) is logged as an alias.
 
 `frame-template.html` holds each value as a CSS custom property (`--` + token name, dots → hyphens: `text.onWarning` → `--text-onWarning`) and type tokens as classes (`.type-body-lg`), each group citing its file. Before each pass compare that block with the files; a changed value → render the references value + `VR-TEMPLATE-STALE`. Design elements use only `var(--…)` and `.type-*`; raw numbers only for fixed dimensions a component skill states.
 

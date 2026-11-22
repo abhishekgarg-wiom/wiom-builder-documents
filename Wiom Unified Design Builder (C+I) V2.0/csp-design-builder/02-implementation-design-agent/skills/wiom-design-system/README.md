@@ -2,8 +2,9 @@
 
 > ### ⚠️ Vendored canon — not a Design Builder document
 >
-> This folder sits inside `Wiom Design Builder V.0/` because every design document lives in one
-> place (Ashish's single-folder rule). **It is not Ashish's to change.** The Wiom Design System is
+> This folder sits inside `Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/` because every
+> design document lives in one place (Ashish's single-folder rule). The customer builder reads this
+> same copy through its `wiom-ds-design-lens/README.md` pointer. **It is not Ashish's to change.** The Wiom Design System is
 > owned by the Design System team — canonical source `github.com/abhishekgarg-wiom/wiom-design-system`,
 > owner **Abhishek Garg**. This is a vendored copy that ships to engineers through the
 > `wiom-android` plugin.
