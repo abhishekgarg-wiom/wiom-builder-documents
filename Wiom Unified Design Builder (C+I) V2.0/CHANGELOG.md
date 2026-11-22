@@ -1,5 +1,12 @@
 # CHANGELOG — Wiom Unified Design Builder (C+I) V2.0
 
+## 2026-11-20 · Design-side cleanup (PR #101)
+
+- DS copies synced to wiom-design-system main @ 2fa260f (PR #17): dialog titles are `type.heading.md` in the foundations too, matching `wiom-dialog`. Lens rebuilt.
+- visual-render and customer-visual-render frame templates: the toast host is `space-8` start/end (344 wide), not `space-16`. The toast, sheet-title and dialog-title `VR-TOKEN-CONFLICT` flags are removed; the DS no longer disagrees with itself on either.
+- wioms-way.md: replaced a stale palette (Negative #E01E00, Warning #FF8000) with DS token names. Both writing playbooks name the info tokens instead of a raw hex.
+- wiom-csp-design-learnings: frontmatter fixed so the skill loads; `titleLg` → `type.title.lg`.
+
 ## 2026-11-20 — CSP builder: Vikash's R1 learnings skills unpacked (Draft)
 
 - PR #98 added the three skills as one `PR_files.zip`. They are now unpacked, byte-identical, at `csp-design-builder/02-implementation-design-agent/skills/`: `wiom-csp-design-learnings`, `wiom-csp-build-review-handoff`, `wiom-csp-app-screen-patterns`. The zip is removed.
