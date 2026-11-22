@@ -1,0 +1,876 @@
+[
+  {
+    "name": "normal",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nइंस्टॉल टास्क दर्ज हो गया\n\nरेटिंग दर्ज हो गई है। इस टास्क में अब कोई कदम बाकी नहीं है।\n\nटास्क पर जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "normal",
+      "id": "demo-1795265849980",
+      "state": "complete",
+      "result": "complete",
+      "version": 1,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 1,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "normal-real-reload",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nइंस्टॉल टास्क दर्ज हो गया\n\nरेटिंग दर्ज हो गई है। इस टास्क में अब कोई कदम बाकी नहीं है।\n\nटास्क पर जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "normal",
+      "id": "demo-1795265849980",
+      "state": "complete",
+      "result": "complete",
+      "version": 1,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 2,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "read-only status lookup; validator not called",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "delayed-after-send",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nजवाब मिल गया है\n\nदर्ज होने की पुष्टि अभी बाकी है। दोबारा भेजने की ज़रूरत नहीं है।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nस्थिति देखेंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "delayed",
+      "id": "demo-1795265850896",
+      "state": "receipt",
+      "result": null,
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 0,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "simulated server receipt, no business outcome"
+      ]
+    }
+  },
+  {
+    "name": "delayed-actual-reload",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nपुष्टि अभी बाकी है\n\nअभी नतीजा नहीं मिला। दोबारा न भेजें। स्थिति देखें या मदद लें।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nस्थिति देखेंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "delayed",
+      "id": "demo-1795265850896",
+      "state": "unknown",
+      "result": null,
+      "version": 1,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 1,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "simulated server receipt, no business outcome",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "delayed-recovered",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nइंस्टॉल टास्क दर्ज हो गया\n\nरेटिंग दर्ज हो गई है। इस टास्क में अब कोई कदम बाकी नहीं है।\n\nटास्क पर जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "normal",
+      "id": "demo-1795265850896",
+      "state": "complete",
+      "result": "complete",
+      "version": 2,
+      "serverVersion": 2,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 2,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "simulated server receipt, no business outcome",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called",
+        "fake server result now available; phone unchanged until lookup",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "lost-after-send",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nअभी पुष्टि नहीं मिली\n\nअभी यह पता नहीं चला है कि आपका भेजा हुआ जवाब दर्ज हुआ या नहीं। दोबारा न भेजें।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nस्थिति देखेंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "lost",
+      "id": "demo-1795265850996",
+      "state": "pending",
+      "result": "complete",
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 0,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery"
+      ]
+    }
+  },
+  {
+    "name": "lost-actual-reload",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nइंस्टॉल टास्क दर्ज हो गया\n\nरेटिंग दर्ज हो गई है। इस टास्क में अब कोई कदम बाकी नहीं है।\n\nटास्क पर जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "lost",
+      "id": "demo-1795265850996",
+      "state": "complete",
+      "result": "complete",
+      "version": 1,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 1,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "lost-recovered",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nइंस्टॉल टास्क दर्ज हो गया\n\nरेटिंग दर्ज हो गई है। इस टास्क में अब कोई कदम बाकी नहीं है।\n\nटास्क पर जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "normal",
+      "id": "demo-1795265850996",
+      "state": "complete",
+      "result": "complete",
+      "version": 1,
+      "serverVersion": 2,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 1,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called",
+        "fake server result now available; phone unchanged until lookup"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "offline-after-send",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nअभी स्थिति नहीं देख सकते\n\nइंटरनेट से जुड़ने पर स्थिति देखें। आपका जवाब दर्ज हुआ या नहीं, अभी पता नहीं है।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nस्थिति देखेंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "offline",
+      "id": "demo-1795265851113",
+      "state": "offline",
+      "result": "complete",
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 0,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery"
+      ]
+    }
+  },
+  {
+    "name": "offline-actual-reload",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nअभी स्थिति नहीं देख सकते\n\nइंटरनेट से जुड़ने पर स्थिति देखें। आपका जवाब दर्ज हुआ या नहीं, अभी पता नहीं है।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nस्थिति देखेंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "offline",
+      "id": "demo-1795265851113",
+      "state": "offline",
+      "result": "complete",
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 1,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called"
+      ]
+    }
+  },
+  {
+    "name": "offline-recovered",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nइंस्टॉल टास्क दर्ज हो गया\n\nरेटिंग दर्ज हो गई है। इस टास्क में अब कोई कदम बाकी नहीं है।\n\nटास्क पर जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "normal",
+      "id": "demo-1795265851113",
+      "state": "complete",
+      "result": "complete",
+      "version": 2,
+      "serverVersion": 2,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 2,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called",
+        "fake server result now available; phone unchanged until lookup",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "stale-after-send",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nअभी पुष्टि नहीं मिली\n\nअभी यह पता नहीं चला है कि आपका भेजा हुआ जवाब दर्ज हुआ या नहीं। दोबारा न भेजें।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nस्थिति देखेंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "stale",
+      "id": "demo-1795265851203",
+      "state": "pending",
+      "result": "complete",
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 0,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery"
+      ]
+    }
+  },
+  {
+    "name": "stale-actual-reload",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nनई स्थिति नहीं मिली\n\nपुरानी जानकारी से नतीजा तय नहीं कर सकते। दोबारा भेजने से पहले नई स्थिति देखें।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nस्थिति देखेंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "stale",
+      "id": "demo-1795265851203",
+      "state": "stale",
+      "result": "complete",
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 1,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "STALE"
+    }
+  },
+  {
+    "name": "stale-recovered",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nइंस्टॉल टास्क दर्ज हो गया\n\nरेटिंग दर्ज हो गई है। इस टास्क में अब कोई कदम बाकी नहीं है।\n\nटास्क पर जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "normal",
+      "id": "demo-1795265851203",
+      "state": "complete",
+      "result": "complete",
+      "version": 2,
+      "serverVersion": 2,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 2,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called",
+        "fake server result now available; phone unchanged until lookup",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "unavailable-after-send",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nअभी पुष्टि नहीं मिली\n\nअभी यह पता नहीं चला है कि आपका भेजा हुआ जवाब दर्ज हुआ या नहीं। दोबारा न भेजें।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nस्थिति देखेंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "unavailable",
+      "id": "demo-1795265851296",
+      "state": "pending",
+      "result": "complete",
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 0,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery"
+      ]
+    }
+  },
+  {
+    "name": "unavailable-actual-reload",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nस्थिति अभी उपलब्ध नहीं है\n\nअभी दर्ज होने की पुष्टि नहीं कर सकते। कुछ देर बाद स्थिति देखें।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nस्थिति देखेंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "unavailable",
+      "id": "demo-1795265851296",
+      "state": "unavailable",
+      "result": "complete",
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 1,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "UNAVAILABLE"
+    }
+  },
+  {
+    "name": "unavailable-recovered",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nइंस्टॉल टास्क दर्ज हो गया\n\nरेटिंग दर्ज हो गई है। इस टास्क में अब कोई कदम बाकी नहीं है।\n\nटास्क पर जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "normal",
+      "id": "demo-1795265851296",
+      "state": "complete",
+      "result": "complete",
+      "version": 2,
+      "serverVersion": 2,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 2,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called",
+        "fake server result now available; phone unchanged until lookup",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "forbidden-after-send",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nअभी पुष्टि नहीं मिली\n\nअभी यह पता नहीं चला है कि आपका भेजा हुआ जवाब दर्ज हुआ या नहीं। दोबारा न भेजें।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nस्थिति देखेंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "forbidden",
+      "id": "demo-1795265851396",
+      "state": "pending",
+      "result": "forbidden",
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 0,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery"
+      ]
+    }
+  },
+  {
+    "name": "forbidden-actual-reload",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nअभी यह कदम नहीं कर सकते\n\nइस टास्क पर आपकी अनुमति बदल गई है। दोबारा न भेजें। अपने भेजे जवाब के लिए मदद लें।\n\nमददटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "forbidden",
+      "id": "demo-1795265851396",
+      "state": "forbidden",
+      "result": "forbidden",
+      "version": 1,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 1,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "reassigned-after-send",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nअभी पुष्टि नहीं मिली\n\nअभी यह पता नहीं चला है कि आपका भेजा हुआ जवाब दर्ज हुआ या नहीं। दोबारा न भेजें।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nस्थिति देखेंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "reassigned",
+      "id": "demo-1795265851463",
+      "state": "pending",
+      "result": "reassigned",
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 0,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery"
+      ]
+    }
+  },
+  {
+    "name": "reassigned-actual-reload",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nअब यह टास्क आपके पास नहीं है\n\nअपने भेजे जवाब की पुष्टि के लिए मदद लें। दोबारा न भेजें।\n\nमददटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "reassigned",
+      "id": "demo-1795265851463",
+      "state": "reassigned",
+      "result": "reassigned",
+      "version": 1,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 1,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "cancelled-after-send",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nअभी पुष्टि नहीं मिली\n\nअभी यह पता नहीं चला है कि आपका भेजा हुआ जवाब दर्ज हुआ या नहीं। दोबारा न भेजें।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nस्थिति देखेंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "cancelled",
+      "id": "demo-1795265851530",
+      "state": "pending",
+      "result": "cancelled",
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 0,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery"
+      ]
+    }
+  },
+  {
+    "name": "cancelled-actual-reload",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nयह इंस्टॉल टास्क बंद है\n\nइस टास्क पर अब आगे नहीं बढ़ सकते। पहले भेजे जवाब की जानकारी के लिए मदद लें।\n\nमददटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "cancelled",
+      "id": "demo-1795265851530",
+      "state": "cancelled",
+      "result": "cancelled",
+      "version": 1,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 1,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "rejected-after-send",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nअभी पुष्टि नहीं मिली\n\nअभी यह पता नहीं चला है कि आपका भेजा हुआ जवाब दर्ज हुआ या नहीं। दोबारा न भेजें।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nस्थिति देखेंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "rejected",
+      "id": "demo-1795265851596",
+      "state": "pending",
+      "result": "rejected",
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 0,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery"
+      ]
+    }
+  },
+  {
+    "name": "rejected-actual-reload",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nजवाब स्वीकार नहीं हुआ\n\nइस कोशिश पर आगे नहीं बढ़ सकते। कारण और अगला कदम जानने के लिए मदद लें।\n\nमददटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "rejected",
+      "id": "demo-1795265851596",
+      "state": "rejected",
+      "result": "rejected",
+      "version": 1,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 1,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "unknown-after-send",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nअभी पुष्टि नहीं मिली\n\nअभी यह पता नहीं चला है कि आपका भेजा हुआ जवाब दर्ज हुआ या नहीं। दोबारा न भेजें।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nस्थिति देखेंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "unknown",
+      "id": "demo-1795265851663",
+      "state": "pending",
+      "result": null,
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 0,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery"
+      ]
+    }
+  },
+  {
+    "name": "unknown-actual-reload",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nपुष्टि अभी बाकी है\n\nअभी नतीजा नहीं मिला। दोबारा न भेजें। स्थिति देखें या मदद लें।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nस्थिति देखेंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "unknown",
+      "id": "demo-1795265851663",
+      "state": "unknown",
+      "result": null,
+      "version": 1,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 1,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "duplicate-delivery-and-reload",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nइंस्टॉल टास्क दर्ज हो गया\n\nरेटिंग दर्ज हो गई है। इस टास्क में अब कोई कदम बाकी नहीं है।\n\nटास्क पर जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "lost",
+      "id": "demo-1795265851730",
+      "state": "complete",
+      "result": "complete",
+      "version": 1,
+      "serverVersion": 1,
+      "deliveries": 3,
+      "mutations": 1,
+      "checks": 1,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "simulated duplicate delivery for same identity; deduped locally by fake server",
+        "simulated duplicate delivery for same identity; deduped locally by fake server",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "confirmed-then-stale",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nइंस्टॉल टास्क दर्ज हो गया\n\nरेटिंग दर्ज हो गई है। इस टास्क में अब कोई कदम बाकी नहीं है।\n\nनई जानकारी देर से मिल रही है। पहले मिली पुष्टि यहाँ बनी रहेगी।\nटास्क पर जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "stale",
+      "id": "demo-1795265851730",
+      "state": "complete",
+      "result": "complete",
+      "version": 1,
+      "serverVersion": 0,
+      "deliveries": 3,
+      "mutations": 1,
+      "checks": 2,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "simulated duplicate delivery for same identity; deduped locally by fake server",
+        "simulated duplicate delivery for same identity; deduped locally by fake server",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "STALE"
+    }
+  },
+  {
+    "name": "confirmed-then-unavailable-injected",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nइंस्टॉल टास्क दर्ज हो गया\n\nरेटिंग दर्ज हो गई है। इस टास्क में अब कोई कदम बाकी नहीं है।\n\nटास्क पर जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "unavailable",
+      "id": "demo-1795265851730",
+      "state": "complete",
+      "result": "complete",
+      "version": 1,
+      "serverVersion": 0,
+      "deliveries": 3,
+      "mutations": 1,
+      "checks": 3,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "simulated duplicate delivery for same identity; deduped locally by fake server",
+        "simulated duplicate delivery for same identity; deduped locally by fake server",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called",
+        "read-only status lookup; validator not called",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "UNAVAILABLE"
+    }
+  },
+  {
+    "name": "duplicate-submit",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nअभी पुष्टि नहीं मिली\n\nअभी यह पता नहीं चला है कि आपका भेजा हुआ जवाब दर्ज हुआ या नहीं। दोबारा न भेजें।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nस्थिति देखेंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "lost",
+      "id": "demo-1795265851856",
+      "state": "pending",
+      "result": "complete",
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 0,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery"
+      ]
+    }
+  },
+  {
+    "name": "code-required-rating",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nहैप्पी कोड दर्ज हो गया\n\nइंस्टॉल टास्क में रेटिंग देना बाकी है।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nरेटिंग देंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "code",
+      "scenario": "normal",
+      "id": "demo-1795265851897",
+      "state": "required",
+      "result": "required",
+      "version": 1,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 1,
+      "attemptsConsumed": 1,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "code-reload-suppressed",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nहैप्पी कोड दर्ज हो गया\n\nइंस्टॉल टास्क में रेटिंग देना बाकी है।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\n\nयहाँ से रेटिंग अभी नहीं खोल सकते। आगे बढ़ने के लिए मदद लें।\n\nमददटास्क पर वापस जाएँ",
+    "model": {
+      "action": "code",
+      "scenario": "normal",
+      "id": "demo-1795265851897",
+      "state": "required",
+      "result": "required",
+      "version": 1,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 2,
+      "attemptsConsumed": 1,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "read-only status lookup; validator not called",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "code-proposed-route",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nहैप्पी कोड दर्ज हो गया\n\nइंस्टॉल टास्क में रेटिंग देना बाकी है।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nरेटिंग देंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "code",
+      "scenario": "normal",
+      "id": "demo-1795265851897",
+      "state": "required",
+      "result": "required",
+      "version": 1,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 2,
+      "attemptsConsumed": 1,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "read-only status lookup; validator not called",
+        "app reopened: same operation retained, no mutation",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "keyboard-star-selected",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nअपना अनुभव रेट करें\n\n5 यानी अच्छा, 1 यानी बुरा\n\n★\n★\n★\n★\n☆\nकस्टमर के साथ ज़रूरी काम पूरे रखें। स्क्रीन बंद करने से इंस्टॉलेशन पूरा नहीं होता।\nरेटिंग भेजें",
+    "model": {
+      "action": "rating",
+      "scenario": "normal",
+      "id": null,
+      "state": "ready",
+      "result": null,
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 0,
+      "mutations": 0,
+      "checks": 0,
+      "attemptsConsumed": 0,
+      "events": []
+    },
+    "focus": "<body><main><aside><div class=\"eyebrow\">LOCAL SIMULATOR · PROPOSED DESIGN</div><h1>A result that stays with the task</h1><p>No server, customer, payment or call is connected. All t"
+  },
+  {
+    "name": "keyboard-next-tab",
+    "focus": "<button data-star=\"1\" aria-label=\"1 स्टार\" aria-pressed=\"false\">★</button>"
+  },
+  {
+    "name": "mobile-layout",
+    "overflow": {
+      "scroll": 360,
+      "width": 360,
+      "phone": {
+        "x": 16,
+        "y": 84.21875,
+        "width": 328,
+        "height": 700,
+        "top": 84.21875,
+        "right": 344,
+        "bottom": 784.21875,
+        "left": 16
+      }
+    }
+  },
+  {
+    "name": "browser-offline-before-send-normal-fixture",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nइंस्टॉल टास्क दर्ज हो गया\n\nरेटिंग दर्ज हो गई है। इस टास्क में अब कोई कदम बाकी नहीं है।\n\nटास्क पर जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "normal",
+      "id": "demo-1795265852880",
+      "state": "complete",
+      "result": "complete",
+      "version": 1,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 1,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "read-only status lookup; validator not called"
+      ],
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "storage-failure-after-send",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nइंस्टॉल टास्क दर्ज हो गया\n\nरेटिंग दर्ज हो गई है। इस टास्क में अब कोई कदम बाकी नहीं है।\n\nटास्क पर जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "normal",
+      "id": "demo-1795265853813",
+      "state": "complete",
+      "result": "complete",
+      "version": 1,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 1,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery",
+        "read-only status lookup; validator not called"
+      ],
+      "storageError": true,
+      "freshness": "LIVE"
+    }
+  },
+  {
+    "name": "storage-failure-real-reload",
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nअपना अनुभव रेट करें\n\n5 यानी अच्छा, 1 यानी बुरा\n\n☆\n☆\n☆\n☆\n☆\nकस्टमर के साथ ज़रूरी काम पूरे रखें। स्क्रीन बंद करने से इंस्टॉलेशन पूरा नहीं होता।\nरेटिंग भेजें",
+    "model": {
+      "action": "rating",
+      "scenario": "normal",
+      "id": null,
+      "state": "ready",
+      "result": null,
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 0,
+      "mutations": 0,
+      "checks": 0,
+      "attemptsConsumed": 0,
+      "events": [],
+      "storageError": true
+    }
+  }
+]

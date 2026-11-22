@@ -1,0 +1,14 @@
+# Evidence and unknowns
+E-1: user-approved synthetic brief, as relayed by operator; scenario stipulations only.
+E-2: explicit procedural adaptation, exact words in ADAPTATION.md; not final concept approval.
+E-3: package workflow-inventory.md v0.1 DRAFT, install-task-lifecycle and install-execution-wizard. Describes server-owned INSTALL_SUBMITTED, VERIFICATION_PENDING and RESOLVED, with disputed terminal/state evidence. Historical documentation only, not current runtime evidence. A completion-request receipt must not collapse submission/verification into final installation resolution.
+E-4: package UAF v1.5 §5a/G13, §18: task execution stays with task surface; no duplicate execution communication above Home; client does not decide event truth. No new push/bell/overlay channel proposed.
+E-5: csp-personas.md v2.0 LOCKED U2/U6: execution persona, no persuasive celebration, stable terminology. General context, not field testimony.
+E-6: shared organisation context §9/11/12 and source register D01/D03: distinguish hypothesis from evidence, protect neighboring workflows, no competing state owner. Primitive conflicts remain unresolved; no numbered primitive claimed as current production canon.
+E-7: live terminology files fetched by root from prescribed sources, v0.7 14 October 2026; local repository comparison pending. Snapshot establishes vocabulary only, not present API implementation.
+E-8: code/runtime evidence unavailable by trial setup. No code-truth PASS possible. Backend request/commit/read consistency, dedupe, task identity, permissions, lifecycle and recovery owners remain unknown.
+
+E-9: shared context/04-workflow-context/address-to-install/steps/06-handshake-and-completion.md §1–2/6 and 01-actions.md CSP rows, DRAFT as of2026-10-09. Documents nonresponse spending happy-code attempts, auto-verify versus customer confirmation, RATING_PENDING without CSP action and distinct downstream systems. Treat as hazards to verify, not current runtime proof. No numeric defaults adopted.
+E-10: context/02-os-context/01-csp-os/Visibility_OS_v2.md §4.1: STALE may serve labelled last known projection, UNAVAILABLE does not serve cached governance-critical state. Full source status/production currency remains unverified; conservative distinction retained. Added shared sources outside package map raise SD-BOUNDARY-UNMAPPED.
+E-11: root-supplied independent reviewer feedback read for repairs; it included comparative scores/opponent summary, not opponent author files. First drafts frozen before that read. Original internal values/gap worker did not read comparative review.
+E-12: live operational terminology byte-identical to repo; system terminology same v0.7 header but one Netbox remote-service caller row differs (inventory service call known in repo, no call found in live). No completion decision depends on that row; RT-TERM content mismatch retained.

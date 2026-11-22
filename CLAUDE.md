@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+For explicitly selected `wiom-v1/agency-design-pilot/`, follow its selected conceptual or implementation AGENT.md under `wiom-v1/AGENTS.md`; do not route the comparison through legacy orchestration.
+
 For explicitly selected Stage 2 conceptual solution, follow `wiom-v1/AGENTS.md` and `wiom-v1/conceptual-solution/AGENT.md`, starting from the approved problem brief.
 
 For the explicitly selected problem-definition mode, read `wiom-v1/AGENTS.md` and `wiom-v1/problem-definition/AGENT.md`; do not route it through legacy interviews or accepted-problem execution.
@@ -11,7 +13,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A library of Claude Code **skills and agents**, not an application. There is no build, no test suite and no runtime — the deliverables are Markdown files that Claude loads, plus the shell script that packages them. "Does it work" means "does Claude find it and follow it", so the only real verification is running a skill and reading what an agent does with it.
+A library of Claude Code **skills, agents and agent operating contracts**, not an application. The deliverables are Markdown files that Claude loads, plus a few small helpers: the plugin build script and two Python mission helpers (`wiom-v1/run.py`, `v1/scripts/wiom.py`). Their checks prove structure, links and source fingerprints only. "Does it work" still means "does Claude find it and follow it", so the real verification is running an agent and reading what it does.
+
+Three generations of process sit side by side, and none replaces the others silently:
+
+| Home | Entry point | Use when |
+|---|---|---|
+| `wiom-v1/` | `wiom-v1/AGENTS.md` (single process contract), stage mandates in `wiom-v1/problem-definition/` and `wiom-v1/conceptual-solution/` | The user explicitly selects it |
+| `v1/` | `skills/wiom-mission/SKILL.md` → `v1/WORKFLOW.md` | Existing V1 missions; the default otherwise |
+| `Wiom Design Builder V.0/` | Its own contract | Only on an explicit V.0 request |
+
+Each `wiom-v1` stage has a `builder.json` manifest: its `instructions`, attached `documents` and `read.exclude` prefixes. `./` and `../` paths resolve from the manifest's directory and all other paths from the repo root. **When you add an `_archive/`, `_maintainer/` or evaluator directory, add it to both manifests' exclusions**; `test_builder_manifests.py` fails if you miss one.
 
 The one exception is `serve/`: a small Node server on Railway that publishes selected files to AI agents behind a secret URL. **`serve/publish.txt` decides what is public.** Preview any change with `node serve/server.js --list`. Merging to `main` redeploys it, and `_archive/` must stay excluded. See `serve/README.md`.
 
@@ -21,7 +33,17 @@ The one exception is `serve/`: a small Node server on Railway that publishes sel
 ./scripts/build-plugin.sh    # regenerate plugin/ — run after adding or removing any skill
 ```
 
-It prints `validate: N skills, 0 broken, 0 dangling` and **exits 1** on a dangling symlink, a missing `SKILL.md`, broken frontmatter, or a mismatch between a skill's directory name and its frontmatter `name:`. That validation pass is the closest thing here to a test suite.
+It prints `validate: N skills, 0 broken, 0 dangling` and **exits 1** on a dangling symlink, a missing `SKILL.md`, broken frontmatter, or a mismatch between a skill's directory name and its frontmatter `name:`.
+
+```bash
+python3 wiom-v1/run.py check                                              # links, required files, source drift (CI)
+python3 -m unittest discover -s wiom-v1/evaluations -p 'test_*.py' -v     # wiom-v1 tests (CI)
+python3 -m unittest discover -s wiom-v1/evaluations -p 'test_builder_manifests.py' -v   # one test file
+python3 v1/scripts/wiom.py doctor                                         # v1 sources, skill links, frontmatter
+python3 -m unittest discover -s v1/tests -v && node v1/tests/test_starter.js
+```
+
+CI (`.github/workflows/parallel-v1.yml`) runs the first two on every PR. `run.py check` fails when a fingerprinted source (`wiom-v1/sources.json`) changes. Review the diff first, then run `python3 wiom-v1/run.py refresh-sources` and commit the updated manifest. Refreshing does not approve the doctrine change. For behavioural changes to `wiom-v1/`, also run `wiom-v1/evaluations/AGENCY_PROBES.md` and attach what you observed to the PR.
 
 `main` is protected. Everything goes through a PR: `git checkout -b <branch>` → commit → `git push -u origin <branch>` → `gh pr create --base main`.
 
@@ -35,16 +57,16 @@ A skill's identity is its frontmatter `name:`, not its directory. The build link
 
 ## Not every skill ships
 
-81 `SKILL.md` files exist; 49 reach users through the plugin.
+Only skills under `INCLUDE_ROOTS` in `scripts/build-plugin.sh` ship in the `wiom-android` plugin: currently `skills/code-generation/app-skills`, `skills/code-generation/wiom-design-system` and `skills/wiom-mission`. Read the array rather than trusting this list, and use the build's `validate:` line for the current count. The marketplace (`.claude-plugin/marketplace.json`) also lists a second plugin, `analytics`, which is the `analytics/commands/` slash commands.
 
-| Root | Skills | How it reaches users |
-|---|---|---|
-| `code-generation/app-skills/` | 33 | `wiom-android` plugin |
-| `code-generation/wiom-design-system/` | 17 | `wiom-android` plugin |
-| `code-generation/Backend Skills/` | 30 | **Nothing** — manual copy only |
-| `product/` | 1 | Symlink into `~/.claude/skills/` |
+| Root | How it reaches users |
+|---|---|
+| `skills/code-generation/app-skills/`, `skills/code-generation/wiom-design-system/` | `wiom-android` plugin |
+| `skills/wiom-mission/` | Plugin, plus repo-local `.claude/skills` and `.agents/skills` symlinks |
+| `skills/code-generation/Backend Skills/` | **Nothing**: manual copy only |
+| `skills/product/` (`define-objective`, `workflow-context`, `wiom-agents/*`) | Symlink into `~/.claude/skills/` |
 
-`INCLUDE_ROOTS` in the build script is `("code-generation/app-skills" "design")`. The exclusion is deliberate — the comment explains that backend and product skills "would only add token cost to every Android session" — but note the cost is smaller than it sounds: only `name` and `description` preload, and the body loads on demand.
+The exclusion is deliberate. The script's comment says backend and product skills "would only add token cost to every Android session". The cost is smaller than it sounds, though: only `name` and `description` preload, and the body loads on demand.
 
 **`Backend Skills` has a space in its directory name.** Quote your paths — an unquoted `for f in $(find skills …)` splits it in two and silently skips all 30. They are also outside `INCLUDE_ROOTS`, so they currently ship nowhere.
 
@@ -64,7 +86,7 @@ Symlinked skills are officially supported: Claude Code follows the link and read
 
 ## Writing a skill
 
-Required frontmatter is `name` and `description` — all 81 skills carry both. `version` appears only on backend skills and nothing reads it.
+Required frontmatter is `name` and `description`. `version` appears only on backend skills and nothing reads it.
 
 The `description` decides whether Claude loads the skill at all, so write it as **"\<what it does\>. Use when \<trigger\>."** and pack it with literal trigger words — most descriptions here end with a `Trigger on:` list of identifiers and phrases. **Never summarise a skill's workflow in its description:** an agent that can read the steps in the description will follow those instead of opening the file.
 
@@ -80,16 +102,13 @@ The plugin ships the design-lane agents from `Wiom Design Builder V.0/agents/`. 
 
 For new agents, fields in use are `name`, `description`, `tools` — no `model`. Read-only is enforced by omitting `Edit`/`Write` from `tools`, not by asking.
 
-## charter-creation
+## Private mission data
 
-The one product skill, and the only one with a test harness. `skills/product/charter-creation/` runs a 61-question interview that produces a problem charter; its 64 checks in `checks.md` are a machine-gradeable rubric.
+`missions/` is gitignored everywhere. Under `wiom-v1/missions/`, only `README.md` and `templates/` are tracked. Briefs and user evidence go in ignored `missions/<case>/` and are never committed by default. A force-add (`git add -f`) or copying the files elsewhere bypasses the ignore, so check the staged diff before committing.
 
-Two conventions worth knowing before editing it:
+## Agent test runs
 
-- **`LEARNINGS.md` records why the skill is the way it is.** Every change adds a row with its evidence. Read it before re-litigating a decision — several were made from test findings, not preference.
-- **`tests/personas/` is a regression suite.** Three builder personas driven by agents, plus four refusal probes. Re-run them after any edit; a change that breaks a previously-passing persona gets reverted or reworked. `tests/runs/` is gitignored.
-
-Two things learned the hard way, in `LEARNINGS.md` and worth repeating: read a test run only once it reports complete (a transcript still being appended to reads as full of gaps), and never edit the skill while a run is in flight, or the run tests the old files.
+`charter-creation` is archived (`skills/product/_archive/`), but its lessons still apply to any agent run under test. Read a run only once it reports complete, because a transcript that is still being written looks full of gaps. Never edit an agent's files while a run is in flight, or the run tests the old files.
 
 ## Context that shapes the product skills
 

@@ -1,5 +1,7 @@
 # Wiom mission workspace
 
+For explicitly selected `wiom-v1/agency-design-pilot/`, follow its selected conceptual or implementation AGENT.md under `wiom-v1/AGENTS.md`; do not route the comparison through legacy orchestration.
+
 For explicitly selected Stage 2 conceptual solution, follow `wiom-v1/AGENTS.md` and `wiom-v1/conceptual-solution/AGENT.md`, starting from the approved problem brief.
 
 For the explicitly selected problem-definition entry point, use `wiom-v1/AGENTS.md` and `wiom-v1/problem-definition/AGENT.md`. This is a bounded intake mode with explicit approval before conceptual design, not an already accepted implementation mission.

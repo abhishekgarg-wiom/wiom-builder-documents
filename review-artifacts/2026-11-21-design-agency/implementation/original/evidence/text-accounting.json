@@ -1,0 +1,117 @@
+[
+  {
+    "path": "DIAGNOSIS.md",
+    "characters": 4492,
+    "words_whitespace": 560
+  },
+  {
+    "path": "PERSONA_BRIEF.md",
+    "characters": 470,
+    "words_whitespace": 62
+  },
+  {
+    "path": "ROUTING.md",
+    "characters": 96,
+    "words_whitespace": 13
+  },
+  {
+    "path": "MISSION_NOTEBOOK.md",
+    "characters": 9253,
+    "words_whitespace": 1137
+  },
+  {
+    "path": "JOURNEY_MAP.md",
+    "characters": 15595,
+    "words_whitespace": 2056
+  },
+  {
+    "path": "JOURNEY_MAP.v1.md",
+    "characters": 16493,
+    "words_whitespace": 2210
+  },
+  {
+    "path": "SHIPPED_BASELINE.md",
+    "characters": 6064,
+    "words_whitespace": 574
+  },
+  {
+    "path": "CODE_TRUTH_REPORT.md",
+    "characters": 9576,
+    "words_whitespace": 990
+  },
+  {
+    "path": "SCREEN_HIERARCHY.md",
+    "characters": 35206,
+    "words_whitespace": 4958
+  },
+  {
+    "path": "COMPONENT_SPEC.md",
+    "characters": 14325,
+    "words_whitespace": 1879
+  },
+  {
+    "path": "MOTION_SPEC.md",
+    "characters": 4741,
+    "words_whitespace": 697
+  },
+  {
+    "path": "VS_DRAFT.md",
+    "characters": 13163,
+    "words_whitespace": 1759
+  },
+  {
+    "path": "SC_DRAFT.md",
+    "characters": 17373,
+    "words_whitespace": 2316
+  },
+  {
+    "path": "MODULE_TEMPLATE_DRAFT.md",
+    "characters": 3966,
+    "words_whitespace": 510
+  },
+  {
+    "path": "SLOT_KEY_MAP.md",
+    "characters": 2677,
+    "words_whitespace": 153
+  },
+  {
+    "path": "OUTPUT.md",
+    "characters": 16341,
+    "words_whitespace": 2443
+  },
+  {
+    "path": "LOG.md",
+    "characters": 5741,
+    "words_whitespace": 725
+  },
+  {
+    "path": "MEASUREMENT_SPEC.md",
+    "characters": 13749,
+    "words_whitespace": 1671
+  },
+  {
+    "path": "CHECKS.md",
+    "characters": 1305,
+    "words_whitespace": 149
+  },
+  {
+    "path": "visuals/simulator.js",
+    "characters": 10306,
+    "words_whitespace": 302
+  },
+  {
+    "path": "visuals/build_simulator.py",
+    "characters": 9785,
+    "words_whitespace": 498
+  },
+  {
+    "path": "visuals/build_visuals.py",
+    "characters": 9157,
+    "words_whitespace": 601
+  },
+  {
+    "path": "evidence/check.cjs",
+    "characters": 5173,
+    "words_whitespace": 143
+  }
+]

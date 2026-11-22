@@ -13,6 +13,10 @@ For a mission selecting this home, this operating contract is the single source 
 
 Use [the Stage 2 mandate](conceptual-solution/AGENT.md) and [review standard](conceptual-solution/REVIEW.md) with the approved problem brief. Follow the current context index for domain authority, OS ownership and workflow routing. Preserve agency over procedural methods; the workflow guide's fixed three-option count is adapted to meaningful alternatives, with rationale. The mode stops at reviewed conceptual design, not code or release. No interpretation of procedural freedom waives the index's governing rules or required owner approval for changing them.
 
+## Agency-design-pilot mode (explicitly selected, experimental)
+
+When the user selects `wiom-v1/agency-design-pilot/`, its conceptual or implementation mandate defines the stage endpoint under this operating contract. The lead agent owns reasoning, synthesis and repair within approved boundaries; specialist knowledge does not impose its original choreography. Preserve actual policy/tool/repository authority, independent review, approved problem/selected-concept acceptance and release permissions. These candidates coexist with the existing Stage 2 and generated builders; they do not silently replace an active run.
+
 ## Binding mandate
 
 - Establish the accepted problem, governing objective, desired outcome, scope and authority from the request and available evidence. People retain company prioritisation and problem acceptance in V1; existing acceptance counts. Do not invent a target or silently change the objective.

@@ -1,0 +1,333 @@
+{
+  "timestamp": "2026-11-21T13:38:40.560Z",
+  "records": [
+    {
+      "name": "boot",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "normal and repeated activation",
+      "pass": true,
+      "detail": "{\"scope\":\"LOCAL-CSP:FINAL-RATING:FIXTURE1\",\"freshness\":null,\"fixture\":\"normal\",\"state\":\"success\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795268303715\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":null,\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":true,\"safeReplay\":false,\"server\":\"rating-recorded\"}"
+    },
+    {
+      "name": "older stale does not replace confirmation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "lost response remains unknown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "read-only result recovery",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reload same attempt before write",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "offline before send truth",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "offline recovery check no mutation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "explicit safe replay same identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fixture receipt",
+      "pass": true,
+      "detail": "{\"scope\":\"LOCAL-CSP:FINAL-RATING:FIXTURE1\",\"freshness\":null,\"fixture\":\"receipt\",\"state\":\"receipt-pending\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795268307093\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":null,\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"receipt-only\"}"
+    },
+    {
+      "name": "fixture stale",
+      "pass": true,
+      "detail": "{\"scope\":\"LOCAL-CSP:FINAL-RATING:FIXTURE1\",\"freshness\":null,\"fixture\":\"stale\",\"state\":\"stale\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795268307703\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":null,\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"stale\"}"
+    },
+    {
+      "name": "fixture unavailable",
+      "pass": true,
+      "detail": "{\"scope\":\"LOCAL-CSP:FINAL-RATING:FIXTURE1\",\"freshness\":null,\"fixture\":\"unavailable\",\"state\":\"unavailable\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795268308313\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":null,\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"unavailable\"}"
+    },
+    {
+      "name": "fixture permission",
+      "pass": true,
+      "detail": "{\"scope\":\"LOCAL-CSP:FINAL-RATING:FIXTURE1\",\"freshness\":null,\"fixture\":\"permission\",\"state\":\"blocked\",\"rating\":0,\"attempt\":\"DEMO-RATING-1795268308925\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":\"permission\",\"permission\":false,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"permission\"}"
+    },
+    {
+      "name": "permission scoped permission",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fixture reassigned",
+      "pass": true,
+      "detail": "{\"scope\":\"LOCAL-CSP:FINAL-RATING:FIXTURE1\",\"freshness\":null,\"fixture\":\"reassigned\",\"state\":\"blocked\",\"rating\":0,\"attempt\":\"DEMO-RATING-1795268309544\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":\"reassigned\",\"permission\":false,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"reassigned\"}"
+    },
+    {
+      "name": "permission scoped reassigned",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fixture cancelled",
+      "pass": true,
+      "detail": "{\"scope\":\"LOCAL-CSP:FINAL-RATING:FIXTURE1\",\"freshness\":null,\"fixture\":\"cancelled\",\"state\":\"blocked\",\"rating\":0,\"attempt\":\"DEMO-RATING-1795268310157\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":\"cancelled\",\"permission\":false,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"cancelled\"}"
+    },
+    {
+      "name": "permission scoped cancelled",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fixture required-step",
+      "pass": true,
+      "detail": "{\"scope\":\"LOCAL-CSP:FINAL-RATING:FIXTURE1\",\"freshness\":null,\"fixture\":\"required-step\",\"state\":\"partial\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795268310765\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":null,\"permission\":true,\"required\":true,\"version\":1,\"confirmed\":true,\"safeReplay\":false,\"server\":\"rating-recorded\"}"
+    },
+    {
+      "name": "required work visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fixture terminal",
+      "pass": true,
+      "detail": "{\"scope\":\"LOCAL-CSP:FINAL-RATING:FIXTURE1\",\"freshness\":null,\"fixture\":\"terminal\",\"state\":\"error\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795268311376\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":\"terminal\",\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"rejected\"}"
+    },
+    {
+      "name": "terminal no retry",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fixture correctable",
+      "pass": true,
+      "detail": "{\"scope\":\"LOCAL-CSP:FINAL-RATING:FIXTURE1\",\"freshness\":null,\"fixture\":\"correctable\",\"state\":\"error\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795268311984\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":\"correctable\",\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":true,\"server\":\"not-accepted\"}"
+    },
+    {
+      "name": "fixture empty",
+      "pass": true,
+      "detail": "{\"scope\":\"LOCAL-CSP:FINAL-RATING:FIXTURE1\",\"freshness\":null,\"fixture\":\"empty\",\"state\":\"empty\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795268312592\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":null,\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"empty\"}"
+    },
+    {
+      "name": "fixture prolonged",
+      "pass": true,
+      "detail": "{\"scope\":\"LOCAL-CSP:FINAL-RATING:FIXTURE1\",\"freshness\":null,\"fixture\":\"prolonged\",\"state\":\"unknown\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795268313202\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":null,\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"unresolved\"}"
+    },
+    {
+      "name": "fixture offline-after",
+      "pass": true,
+      "detail": "{\"scope\":\"LOCAL-CSP:FINAL-RATING:FIXTURE1\",\"freshness\":null,\"fixture\":\"offline-after\",\"state\":\"offline\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795268313811\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":false,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":null,\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"rating-recorded\"}"
+    },
+    {
+      "name": "fixture delayed",
+      "pass": true,
+      "detail": "{\"scope\":\"LOCAL-CSP:FINAL-RATING:FIXTURE1\",\"freshness\":null,\"fixture\":\"delayed\",\"state\":\"loading\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795268314421\",\"sent\":true,\"writes\":1,\"checks\":0,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":\"submit\",\"subtype\":null,\"permission\":true,\"required\":false,\"version\":0,\"confirmed\":false,\"safeReplay\":false,\"server\":\"pending\"}"
+    },
+    {
+      "name": "reconnect restores read-only action",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reconnect phone action recovers without write",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "exit boundary visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "screen escape preserves attempt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reopen uncertain not resubmit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "layout no horizontal clip normal 1",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":488,\"contentHeight\":488,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip normal 1.3",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":434,\"contentHeight\":434,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip lost 1",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":488,\"contentHeight\":488,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip lost 1.3",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":434,\"contentHeight\":434,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip required-step 1",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":488,\"contentHeight\":488,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip required-step 1.3",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":434,\"contentHeight\":434,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip offline-after 1",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":584,\"contentHeight\":584,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip offline-after 1.3",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":533,\"contentHeight\":533,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip terminal 1",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":584,\"contentHeight\":584,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "layout no horizontal clip terminal 1.3",
+      "pass": true,
+      "detail": "{\"bodyScroll\":false,\"bodyHeight\":533,\"contentHeight\":533,\"ctaOverflow\":false,\"phoneOverflow\":false}"
+    },
+    {
+      "name": "reopen preserves terminal rejection",
+      "pass": true,
+      "detail": "{\"scope\":\"LOCAL-CSP:FINAL-RATING:FIXTURE1\",\"freshness\":null,\"fixture\":\"terminal\",\"state\":\"error\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795268318229\",\"sent\":true,\"writes\":1,\"checks\":1,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":\"terminal\",\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":false,\"server\":\"rejected\"}"
+    },
+    {
+      "name": "reopen preserves correctable rejection",
+      "pass": true,
+      "detail": "{\"scope\":\"LOCAL-CSP:FINAL-RATING:FIXTURE1\",\"freshness\":null,\"fixture\":\"correctable\",\"state\":\"error\",\"rating\":4,\"attempt\":\"DEMO-RATING-1795268319015\",\"sent\":true,\"writes\":1,\"checks\":1,\"happy\":0,\"online\":true,\"ui\":\"rating\",\"sheet\":false,\"kind\":null,\"subtype\":\"correctable\",\"permission\":true,\"required\":false,\"version\":1,\"confirmed\":false,\"safeReplay\":true,\"server\":\"not-accepted\"}"
+    },
+    {
+      "name": "corrupt recovery blocks writes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "static final 12 frames",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no JS errors",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "folds": [
+    {
+      "fixture": "normal",
+      "scale": "1",
+      "bodyScroll": false,
+      "bodyHeight": 488,
+      "contentHeight": 488,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "normal",
+      "scale": "1.3",
+      "bodyScroll": false,
+      "bodyHeight": 434,
+      "contentHeight": 434,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "lost",
+      "scale": "1",
+      "bodyScroll": false,
+      "bodyHeight": 488,
+      "contentHeight": 488,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "lost",
+      "scale": "1.3",
+      "bodyScroll": false,
+      "bodyHeight": 434,
+      "contentHeight": 434,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "required-step",
+      "scale": "1",
+      "bodyScroll": false,
+      "bodyHeight": 488,
+      "contentHeight": 488,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "required-step",
+      "scale": "1.3",
+      "bodyScroll": false,
+      "bodyHeight": 434,
+      "contentHeight": 434,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "offline-after",
+      "scale": "1",
+      "bodyScroll": false,
+      "bodyHeight": 584,
+      "contentHeight": 584,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "offline-after",
+      "scale": "1.3",
+      "bodyScroll": false,
+      "bodyHeight": 533,
+      "contentHeight": 533,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "terminal",
+      "scale": "1",
+      "bodyScroll": false,
+      "bodyHeight": 584,
+      "contentHeight": 584,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    },
+    {
+      "fixture": "terminal",
+      "scale": "1.3",
+      "bodyScroll": false,
+      "bodyHeight": 533,
+      "contentHeight": 533,
+      "ctaOverflow": false,
+      "phoneOverflow": false
+    }
+  ],
+  "errors": []
+}
