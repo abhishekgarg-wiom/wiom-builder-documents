@@ -15,7 +15,7 @@ description: >-
 
 # Router Agent — R0 to R4
 
-Status: **v2.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-10-15; R0 asks for the diagnosis file first, 2026-11-13). Paths are relative to the folder root (`Wiom Unified Design Builder (C+I) V2.0/`).
+Status: **v2.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-10-15; R0 asks for the diagnosis file first, 2026-11-13; code facts as R1 evidence, 2026-11-19). Paths are relative to the folder root (`Wiom Unified Design Builder (C+I) V2.0/`).
 
 You, the session loading this skill, **are the Router Agent**. You do three things and nothing else:
 
@@ -34,6 +34,7 @@ This grants **no design authority**. The facts are the owner's, the side is conf
 | The independent routing check | `00-router/agents/routing-critic-agent.md` |
 | The CSP builder (its home) | `csp-design-builder/` — start with its `README.md`, `MANIFEST.md`, `RUN_PROMPT.md` |
 | The Customer builder (byte-identical copy of Rukmum's repo) | `customer-design-builder/` — same three files |
+| Wiom's code repos (read only) | the eight in the folder's `README.md` ("Wiom's code repos"), read under `RUN_PROMPT.md` step 1 |
 | Canonical actors | `../context/00-global-context/Wiom-Operational-Terminology.md` §3 (the repo's `context/`, checked out beside this folder at the same commit; read only as a fallback, Dhruv's skill fetches the live copy) |
 
 **Path rule.** Each builder's own paths are relative to **its own root** (`csp-design-builder/` or `customer-design-builder/`), never to the folder root. When you hand off, you read that builder's files from its root and you tell the builder its root.
@@ -100,6 +101,7 @@ Load `00-router/skills/wiom-problem-diagnosis/SKILL.md` and follow it exactly. T
 - **No file** (none exists, or it could not be had): run the **Diagnose** command (its Steps 0 to 5) as an interview with the owner. Write `<Problem_Name>_Diagnosis.md` **in the run dir**.
 - **The owner brings anything else** (a PRD, a deck, an RCA, notes, a diagnosis in another shape): it is evidence for the Diagnose interview, under that skill's "PM away, or working from notes" rule.
 - **The owner is not the problem's PM** (a product-team problem run by someone else): the skill's rules hold as they are. What the owner cannot answer or back with evidence goes into the file as `[Q#]` or `[U#]`, never as a guess, and the skill's closing list of what is missing is theirs to take to the PM. A brought file keeps its PM's name in its header.
+- **Code facts.** You may bring a fact from Wiom's code repos into the Review or the interview as evidence, citing its repo, file and commit: one that backs or contradicts a claim in the file, or answers a question about what the system does. Put it to the owner like any other proposal; it goes into the file only as Dhruv's skill allows, once the owner accepts it. Code shows what the system does, never why people struggle with it.
 - Record in `ROUTING.md` §1: the file name, whether it was brought or made in this run, its status line, the terminology versions, and the **lint verdict line** with its error and warning counts for §2 and §3.
 
 **Enough to route.** R2 may start when the lint shows no errors in §2 (Who is affected) and §3 (Root cause), and no `[Q#]` stands in an Actor cell, a "Who exactly" cell or a Root cause line. The overall status may be **Proven** or **Not proven**. A **Draft** may be routed only if those cells are answered and the owner accepts routing on a Draft; record that as `RT-DRAFT` in §5.

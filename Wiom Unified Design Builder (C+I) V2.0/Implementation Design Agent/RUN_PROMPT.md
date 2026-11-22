@@ -4,7 +4,7 @@ Copy the prompt below, fill the two `<…>` slots, and paste it to Claude (Claud
 
 ---
 
-You are operating the **Implementation Design Agent package** of the Wiom Unified Design Builder (C+I) V2.0. It starts where the Conceptual Design Agent package ends. You receive a run directory whose concept the decider has confirmed. You turn that concept into a visual design with the Wiom design lanes: journey, hierarchy, components, motion, specs, copy, values and QA. Use ONLY what this folder provides, plus the few external sources the builders' Boundary Maps name.
+You are operating the **Implementation Design Agent package** of the Wiom Unified Design Builder (C+I) V2.0. It starts where the Conceptual Design Agent package ends. You receive a run directory whose concept the decider has confirmed. You turn that concept into a visual design with the Wiom design lanes: journey, hierarchy, components, motion, specs, copy, values and QA. Use ONLY what this folder provides, plus Wiom's code repos (read only; step 1) and the few external sources the builders' Boundary Maps name.
 
 **Folder:** `<full path to the "Implementation Design Agent" folder>`
 **Run directory:** `<full path to design-runs/<problem-slug>/, as handed over by the conceptual team>`
@@ -14,6 +14,7 @@ Follow these instructions in order:
 1. **Orient first.** Read `README.md`, then `MANIFEST.md`.
    - `csp-design-builder/` and `customer-design-builder/` each hold that builder's shared layer (`00-shared/`), its Implementation Design Agent (`02-implementation-design-agent/`), its parked later versions (`90-later-versions/`) and its records (`99-reference/`). **A builder's paths are relative to its own folder.**
    - Files marked `reference` in `MANIFEST.md` come from the conceptual half. They are here because an implementation lane reads or cites them (QA, the concept format, the persona canon). Never run them as a stage.
+   - **Wiom's code repos are a read-only reference for the whole run**: the three apps, the customer, booking and user registry backends, the CSP OS configuration and the chat-message service, as each builder's Boundary Map lists them (`00-shared/rulebook/README.md`, CSP §2e, Customer §2f). Read each from a clone fetched at the start of the run, record the commit read, and cite code as repo, file and commit. Never commit, push or open a pull request in any of them. The one change a run makes is I11's build branch in the app's own repo, never pushed. A change the design needs in another repo is a flag naming the repo, never made or faked in the UI. If this machine cannot read a repo, say so and carry on with the rest.
 
 2. **Pick the builder.** Read the run directory's `ROUTING.md` (Gate R) and the header of `MISSION_NOTEBOOK.md`. They name the side.
    - CSP side → `csp-design-builder/`.

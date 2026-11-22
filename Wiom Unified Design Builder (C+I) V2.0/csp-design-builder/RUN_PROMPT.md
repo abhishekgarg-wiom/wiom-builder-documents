@@ -38,6 +38,7 @@ Follow these instructions in order:
    - Wiom's company and operating context (belief, governing objective, hard limits, settled positions, the Customer and CSP OS principles) is in `../../context/`.
    - When sources disagree, follow the Boundary Map's "How to use it". It says when org-context's own `context-index.md` decides, and when a clash is flagged for the lock authority instead of being picked.
    - The Boundary Map also names a few external sources, such as Constitution v2.2 in the CSP app repo. Read them at run time; if you cannot reach one, raise a flag rather than guess.
+   - **Wiom's code repos** (Boundary Map §2e: the three apps, the customer, booking and user registry backends, the CSP OS configuration and the chat-message service) are a read-only reference for the whole run. Read each from a clone fetched at the start of the run, record the commit read, and cite code as repo, file and commit. Never change one, except I11's build branch in the app's own repo, which is never pushed. A change the design needs in another repo is a flag naming that repo, never made or faked in the UI.
    - If the best solution seems to need a locked rule changed, raise a flag proposing a human amendment. Do not break the rule.
 
 7. **Start from the workflow map, not from a blank page.** Use `00-shared/skills/wiom-design-ux/workflow-inventory.md` for real workflow states and terminals, and `workflow-funnel-doctrine.md` beside it.
