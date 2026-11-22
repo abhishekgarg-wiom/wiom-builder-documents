@@ -1,0 +1,62 @@
+{
+  "timestamp": "2026-11-21T13:38:13.980Z",
+  "records": [
+    {
+      "name": "Enter preserves star4 focus",
+      "pass": true
+    },
+    {
+      "name": "ArrowRight selects/focuses star5",
+      "pass": true
+    },
+    {
+      "name": "Tab leaves group for primary",
+      "pass": true
+    },
+    {
+      "name": "confirmed fact plus unavailable qualifier",
+      "pass": true
+    },
+    {
+      "name": "confirmed fact plus stale qualifier",
+      "pass": true
+    },
+    {
+      "name": "online no-send text and check",
+      "pass": true
+    },
+    {
+      "name": "never sent not rejected after lookup",
+      "pass": true
+    },
+    {
+      "name": "explicit first delivery same ID",
+      "pass": true
+    },
+    {
+      "name": "360 page has no horizontal overflow",
+      "pass": true,
+      "detail": 360
+    },
+    {
+      "name": "forced getItem failure fails closed",
+      "pass": true
+    },
+    {
+      "name": "read failure Hindi guidance",
+      "pass": true
+    },
+    {
+      "name": "mismatched fixture scope fails closed",
+      "pass": true
+    },
+    {
+      "name": "pre-send write failure no delivery",
+      "pass": true
+    },
+    {
+      "name": "write failure Hindi no-send guidance",
+      "pass": true
+    }
+  ]
+}

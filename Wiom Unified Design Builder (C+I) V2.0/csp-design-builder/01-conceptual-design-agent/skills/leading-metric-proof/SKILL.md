@@ -1,6 +1,7 @@
 ---
 name: leading-metric-proof
-description: The LEADING-METRIC lane of the Conceptual Design Agent in Wiom Builder (Concept+Implementation) V1.0 — derives the leading metrics for one solution concept from the confirmed problem (DIAGNOSIS) and the concept's JTBD proof, and proves, metric by metric, that the concept will move each one in the right direction before the lagging impact metric moves — as LEADING_METRICS_<A|B>.md. Defines what to read and why it moves; never event names, dashboards or stop-lines. Use at C3 once per concept after its JTBD proof, whenever a concept changes, or when asked for leading metrics or proof that a metric will move. Trigger on: leading metric, leading indicator, early signal, will this metric move, prove the metric improves, lagging metric, north star, metriccheck.
+description: >-
+  The LEADING-METRIC lane of the Conceptual Design Agent in Wiom Builder (Concept+Implementation) V1.0 — derives the leading metrics for one solution concept from the confirmed problem (DIAGNOSIS) and the concept's JTBD proof, and proves, metric by metric, that the concept will move each one in the right direction before the lagging impact metric moves — as LEADING_METRICS_<A|B>.md. Defines what to read and why it moves; never event names, dashboards or stop-lines. Use at C3 once per concept after its JTBD proof, whenever a concept changes, or when asked for leading metrics or proof that a metric will move. Trigger on: leading metric, leading indicator, early signal, will this metric move, prove the metric improves, lagging metric, north star, metriccheck.
 ---
 
 # Leading Metric Proof — what moves first, and why it will move

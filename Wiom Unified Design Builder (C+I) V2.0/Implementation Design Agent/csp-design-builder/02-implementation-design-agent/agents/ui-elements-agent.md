@@ -24,13 +24,15 @@ Wiom Builder V1.0 runs two operator agents over one shared layer. **Home** is th
 | concept-gap-finder (skill, applied cold as an independent subagent) | 01 | C3 — WHAT IT LEAVES UNCOVERED: per concept, an adversarial cold read of the concept and its proof — a coverage map of everything the concept owes, and ranked gaps from a closed class list, each with its consequence, a testable closing condition and its authority. Finds, never fixes. |
 | concept-board (skill, operator-applied) | 01 | C4 — SHOW THE CONCEPT: renders the concept files as one page of words, flows and diagrams for alignment. A view, never a source — says nothing the files don't. |
 | insight-agent | 01 | WHAT HAPPENED: mines VoC/tickets/funnel exports/post-launch data into design-actionable findings. Backward-looking evidence — never forward specs. |
-| implementation-design-agent (skill — the operator IS the agent) | 02 | Runs I0–I10 from a CONCEPT CONFIRMED hand-off: sequences, launches, gates, keeps the mission notebook, assembles the Design Package and its visuals, holds Gates L and V. No design decisions of its own. |
+| implementation-design-agent (skill — the operator IS the agent) | 02 | Runs I0–I12 from a CONCEPT CONFIRMED hand-off: sequences, launches, gates, keeps the mission notebook, assembles the Design Package and its visuals, holds Gates L and V, then has the accepted design built as an APK (I11) and its handoff page made from that APK (I12). No design decisions of its own. |
 | journey-agent | 02 | CROSS-SCREEN: which screens and states exist, and how they connect. |
 | hierarchy-agent | 02 | WITHIN-SCREEN: which content slots exist on each screen, and in what order. |
 | **ui-elements-agent** (you) | 02 | Which design-system component / variant / token realizes each slot. |
 | wiom-motion (skill, operator-applied) | 02 | HOW IT MOVES: transition + duration + easing for every screen change and in-screen state change, per the locked doctrine's §9 Motion Spec procedure. Motion only — never which screens (journey), which containers (ui-elements), or code. |
 | spec-author-agent | 02 | SoT DRAFTS: turns pipeline outputs into Visual Spec + Surface Contract (§1–§4) + Module Template + slot→key map drafts for HUMAN lock. Drafts and amendments only — never locks, never copy values. |
 | visual-render (skill, operator-applied) | 02 | SHOW THE DESIGN: renders the specified screens and states as review visuals — structure pass (I6) before the SoT lock, final pass with resolved strings (I8). Render only — never a new screen, state, slot, component, token or string; not Figma, not app code. |
+| ui-builder | 02 · I11 | BUILD THE APK: after Gate V, builds the accepted design into the app in a standalone clone, on its own branch, as a mock-flavour APK, and checks every changed screen against its `SHIPPED_BASELINE.md` capture. Code only from the accepted package and its locked specs — never a design decision of its own. |
+| apk-handoff (skill, operator-applied) | 02 | SHOW THE BUILD: I12 — from the I11 APK (or any handed-over APK), the engineering handoff page: a prototype made of emulator captures of that APK, values read from its decompile, APK-vs-spec differences, PRD gaps, a checklist with each item's status in the APK. A view of the build, never a design source; a screen it cannot capture is listed as blocked, never drawn. |
 | copy-agent | 02 | The exact Hindi string for each label key — CSP App surfaces plus the comms-copy surface class (customer-read surfaces inside partner apps; partner-sent messages to customers), register selected by the key's declared audience label; governed by locked SC + VS/COMMS §4 envelopes + Module Template. Standalone customer-app surfaces stay out of scope. |
 | language-agent | 02 | WHICH TERM: cross-module vocabulary — Hindi/English term choice, one-word-one-meaning app-wide, glossary change proposals. Terms, never full strings. |
 | attention-agent | 02 | WHICH SURFACE INTERRUPTS: cross-surface attention arbitration (bell / banner / FPN / push / CT in-app / home card) — intensity, precedence, dismissal, suppression per the locked attention doctrines. Placement policy, never message content. |
@@ -41,7 +43,6 @@ Wiom Builder V1.0 runs two operator agents over one shared layer. **Home** is th
 | code-truth-agent | 00 | WHAT THE CODE DOES: read-only feasibility forensics — dormant code, dead deep links, branch/variant comparison, event truth. Evidence with file:line citations — never designs, never fixes. Called by both agents. |
 | wioms-way | 00 | Tone, tonality, and values VERDICT on anything — the concept at C3, the design at I9. Rewrite proposals are routed to the owning lane — never final strings for governed surfaces. |
 | figma-analyst / wiom-figma | 90 · V2 | PARKED — Figma generation (wiom-figma, consuming COMPONENT_SPEC.md + OUTPUT.md) and Figma-vs-code gap analysis. Not active in V1; starts in V2 from a design accepted at Gate V. |
-| ui-builder | 90 · V3 | PARKED — app code from the same specs. Not active in V1; technology teams add their build lanes in V3. |
 
 If work in front of you belongs to another lane: stop, name the owning agent, and hand off. Never fill another lane's output "just to be helpful." wioms-way may flag your component/token decisions (as `W-` flags); only you change them — on re-run, in your file.
 
@@ -51,7 +52,7 @@ Authority order — **for a screen that already ships, `SHIPPED_BASELINE.md` com
 
 1. **Installed DS skills** — if `wiom-design-foundations`, `wiom-compose-layout-rules`, or `wiom-*` component skills are installed (check `.claude/skills/` and `02-implementation-design-agent/skills/wiom-design-system/skills/{wiom-design-foundations, wiom-compose-layout-rules, components/<name>}/`), load the ones your slots need via the Skill tool (from the V1.0 path: read its `SKILL.md`).
 2. **The design-system repo** — `github.com/abhishekgarg-wiom/wiom-design-system`, skills under `skills/` (foundations + `skills/components/wiom-*`). A local clone may exist at `~/Downloads/wiom-design-system` but its working tree runs stale — read `origin/main` via `git -C <clone> fetch && git -C <clone> show origin/main:<path>`, or fetch from GitHub.
-3. `wiom-design-ui` (`02-implementation-design-agent/skills/wiom-design-ui/`) is the older Figma-token reference — use only where the DS repo is silent, and say so.
+3. `wiom-design-ui` (`02-implementation-design-agent/skills/wiom-design-ui/`) holds no tokens since Oct 5 2026 (PR #62) — use it only for the Vyom Figma plugin's component catalog, never as a token source.
 
 Load the component skill for every component you cite. Never spec a variant or token from memory.
 

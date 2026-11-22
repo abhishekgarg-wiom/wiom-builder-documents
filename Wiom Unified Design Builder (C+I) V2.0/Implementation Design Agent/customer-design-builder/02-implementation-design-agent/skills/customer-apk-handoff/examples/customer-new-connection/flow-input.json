@@ -1,0 +1,86 @@
+{
+ "package": "com.i2e1.wiom_gold",
+ "_note": "The customer app's setup on a fresh read-only AVD, then the first screens a new customer sees, in Hindi and English. Built qaDebug with -PwiomEnvGate=false, so no environment picker. Credential-free: no number is typed, no OTP is requested, nothing is created on the QA backend. A real run continues from 'number' with a QA pool number (see README).",
+ "steps": [
+  {
+   "id": "reset",
+   "capture": false,
+   "after_wait": 0,
+   "before": [
+    {
+     "shell": "pm clear com.i2e1.wiom_gold"
+    },
+    {
+     "shell": "am start -n com.i2e1.wiom_gold/com.wiom.app.MainActivity"
+    },
+    {
+     "wait": 8
+    },
+    {
+     "permissions": {
+      "notifications": "Don’t allow"
+     }
+    },
+    {
+     "wait": 4
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "title": "Homepage, before login",
+   "file": "assets/sdui_location_home.json (SDUI)",
+   "after_wait": 1,
+   "note": "Drawn from the SDUI asset in the APK, not from a server response."
+  },
+  {
+   "id": "number",
+   "title": "Number page, new-connection mode",
+   "file": "LoginPhoneScreen",
+   "from": "home",
+   "tap": {
+    "resource_id": "new_connection_btn"
+   },
+   "after_wait": 5,
+   "after": [
+    {
+     "tap": {
+      "desc": "Cancel"
+     },
+     "then_wait": 3
+    }
+   ],
+   "code": "new_connection_btn (sdui_location_home.json) → LoginPhone in new-connection mode. Google's phone-number hint sheet opens over it; the flow presses Cancel, so no number is shared.",
+   "note": "Field empty, so no get-OTP button yet; the consent line sits alone at the bottom."
+  },
+  {
+   "id": "number_en",
+   "title": "Number page, English",
+   "file": "LoginPhoneScreen",
+   "from": "number",
+   "tap": {
+    "resource_id": "app_bar_lang"
+   },
+   "after_wait": 3,
+   "code": "app_bar_lang toggles the app language; the same screen redraws in English."
+  },
+  {
+   "id": "number_hi",
+   "from": "number_en",
+   "tap": {
+    "resource_id": "app_bar_lang"
+   },
+   "same_as": "number",
+   "after_wait": 3,
+   "code": "app_bar_lang again: back to Hindi."
+  },
+  {
+   "id": "home_back",
+   "from": "number",
+   "key": "BACK",
+   "same_as": "home",
+   "after_wait": 3,
+   "code": "Android back leaves the number page for the homepage."
+  }
+ ]
+}

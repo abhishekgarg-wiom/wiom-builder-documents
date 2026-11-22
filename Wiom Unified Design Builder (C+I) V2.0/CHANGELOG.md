@@ -1,5 +1,75 @@
 # CHANGELOG — Wiom Unified Design Builder (C+I) V2.0
 
+## 2026-11-20 — CSP builder: Vikash's R1 learnings skills unpacked (Draft)
+
+- PR #98 added the three skills as one `PR_files.zip`. They are now unpacked, byte-identical, at `csp-design-builder/02-implementation-design-agent/skills/`: `wiom-csp-design-learnings`, `wiom-csp-build-review-handoff`, `wiom-csp-app-screen-patterns`. The zip is removed.
+- `csp-design-builder/MANIFEST.md` rows added. Placement (implementation only or `00-shared`), folding `wiom-csp-build-review-handoff` into `apk-handoff`, installing screen-patterns, and Q-1 / Q-7 / Q-10 remain open for Ashish Agrawal. No lock changes.
+- Implementation package regenerated with `00-router/split-packages.py --build`.
+
+## 2026-11-20 — DS copies synced toward the source (PODS-1 Task 1); the customer builder reads the DS inside V2.0 (Draft)
+
+- **PODS-1 Task 1**: the 7 edits PR #62 made in place that were not required are reverted in all three vendored DS copies (`skills/code-generation/wiom-design-system`, this folder's CSP builder, and its Implementation package): badge cap, dialog Loading row, toast offline banner and money-outcome rule, loader Dots padding, progress Milestones gap, tabs implementor note. The 13 accepted edits stay. Task 2 (items 8–11) waits for Abhishek Garg's call in the ticket. The code-free lens in `Wiom Design Builder V.0` is rebuilt.
+- **The customer builder no longer needs `Wiom Design Builder V.0` for the DS.** Its `wiom-ds-design-lens/README.md` pointer, `customer-ui-elements-agent`, `customer-design-qa-agent`, `customer-ds-steward-agent`, `customer-visual-render`, the rulebook row and `SHARED_LOCKED_DOCTRINES.md` now name `csp-design-builder/02-implementation-design-agent/skills/wiom-design-system/skills/`, which resolves both here and in the Implementation package. `customer-code-truth-agent`'s inventory prior points at the copy in `csp-design-builder/00-shared/`.
+- The CSP DS copy's README no longer says it sits inside `Wiom Design Builder V.0/`.
+- Customer-builder edits are local to this folder, ahead of `rukmumvatsalya/wiom-customer-design-builder`; they need to land there before the next `sync-builders.sh --sync`.
+- **PODS-1 Task 2, decided by Abhishek Garg:** toast container `bg.default` for all types (8), list secondary/meta `body.sm` 12sp (9), toast margin 8 dp / 344 wide (10), dialog Alert glyph `icon.action` (11). All DS copies now equal the source branch `fix/pods-1-builder-sync` (abhishekgarg-wiom/wiom-design-system#16) byte for byte; lens rebuilt.
+- **Everything design now lives in this folder; no V.0 link needed.**
+  - The CSP builder was built from a V.0 snapshot taken before PRs #60, #61 and #62, so it had missed them. Ported now: 16 files patched as-is (persona, motion, question-bank, wiom-design-ui, workflow inventory, attention docs, Design Lanes page, insight / design-qa / spec-author / wioms-way agents); `ui-elements-agent` hand-merged. `wiom-design-ui/tokens.md` removed (V1 tokens, retired in #62), with `visual-render`, the rulebook and `MANIFEST.md` updated. The rejected #62 hunks were only path-portability rewrites that V2.0 already handles through its path map.
+  - Strict YAML: 9 skills' frontmatter `description` lines that did not parse are now `>-` blocks (CSP and customer).
+  - Code-free DS lens refreshed inside this folder (`csp-design-builder/90-later-versions/on-hold/skills/wiom-ds-design-lens/`, same bytes as the rebuilt V.0 lens).
+  - 90 citations of `Wiom Design Builder V.0/…` files (mostly evidence lines in `workflow-inventory-profiles.json`) now name the identical file in this folder, so line numbers still hold. Customer hand-offs to "Wiom Design Builder V.0" now go to the CSP builder here via R4. Provenance lines (`mirrors … @ bbca195`) are left as history.
+  - The customer builder's vendoring gate (`_build/check_vendored.sh`, `VENDORED.md`) reads `../csp-design-builder` instead of V.0: 11 of 13 match; the 2 problem-diagnosis files differ only by the two-concept change (item 4) and report `KNOWN`.
+  - Not moved, by design: the repo's org context `context/` (company context, not design; CSP reads it live by Ashish's 2026-10-21 ruling, the customer builder carries its snapshot) and the engineering DS copy `skills/code-generation/wiom-design-system` (ships to engineers).
+
+## 2026-11-13 — both builders: the handoff page's interactive prototype is named in every prompt and checked by the build (Draft)
+
+Requested by Ashish Agrawal: the artifact the Implementation Design Agent produces should have an interactive prototype whose screens are the same as inside the APK.
+
+- What was already here: the prototype itself. Since 2026-11-03 the handoff page has opened with a phone frame of the APK's captures, with a tap target for each recorded tap (`apk-handoff` H-R1 and its `kit/template.html`; the customer kit is the same file).
+- What was missing: no run prompt or README named it, and the build did not check it. A captured screen left out of `prototype.order` vanished from the prototype while the parity report still said "shown as its capture".
+- **The build checks the prototype** (`kit/build_handoff.py`, both builders, byte-identical). It stops when the prototype names a screen that was not captured. The parity report fails when a captured screen is left out of the prototype, and reports the screen it opens on, the number of tap targets, the screens reached by tapping through from the first screen, and those that open from the screen list only. The page itself is unchanged.
+- **Both handoff skills**: the prototype described up front; H2 "Capture the moves, not only the screens"; H5; H6; H-R1. Both procedures name it at I12.
+- **Customer copy re-synced** from `rukmumvatsalya/wiom-customer-design-builder` branch `implementation/apk-handoff` @ `4506b54` (that repo's PR #2 branch, with this change added as a local commit; `MANIFEST.md` sources row).
+- This folder: `RUN_PROMPT.md` step 7, `README.md` ("The build"), `00-router/packages/Implementation Design Agent/README.md` and `RUN_PROMPT.md`.
+- Both packages regenerated with `00-router/split-packages.py --build`.
+- Details: `csp-design-builder/CHANGELOG.md` and `customer-design-builder/CHANGELOG.md`, 2026-11-13.
+
+## 2026-11-13 — router: R0 asks for the product team's diagnosis file before any interview (Draft)
+
+Requested by Ashish Agrawal: for the problem statement, first check whether it comes from the product team and whether they have the `.md` file made with Dhruv's `wiom-problem-diagnosis` skill. Ask for that file first. If there is none, ask the skill's questions to make it, before the conceptual design and then the implementation.
+
+- What was already here: R1 reviewed a diagnosis when the owner happened to bring one, and interviewed when they did not.
+- What was missing: the router never asked. A run could interview someone afresh while the product team already held a diagnosis.
+- **R0 step 6 (new), `00-router/skills/design-builder-router/SKILL.md`:** two questions before R1. Does the problem come from the product team, and from which PM? Is there already a `<Problem_Name>_Diagnosis.md` made with the skill? The file comes before the interview: the router waits for it, and interviews only when the owner says none exists or it cannot be had.
+- **R1:** a brought file is copied in unchanged and reviewed (the skill's Review command). No file means the skill's Diagnose interview with the owner. When the owner is not the problem's PM, gaps stay `[Q#]` or `[U#]` and the list of what is missing goes to the PM. A brought file never skips R1 (RR2).
+- **Owner:** now defined in R0 step 5 as the person who brought the problem to the run and answers in it; Gate R is theirs. It used to read "the PM in the diagnosis header", which is the same person unless the file came from the product team (`README.md`, decisions 6 and 9; decision 9 is still open for a ruling).
+- **R3 step 4:** when the diagnosis is the PM's and someone else answers the builder's C1, the diagnosis is evidence, not their answers. This is the builders' own §5 rule, now spelled out for this case.
+- `routing-format.md`: `ROUTING.md` §0 records where the problem comes from and the answer on the file; §1 records whether the diagnosis was brought or made in the run.
+- `RUN_PROMPT.md` step 2 and `00-router/packages/Conceptual Design Agent/RUN_PROMPT.md` step 2 carry R0. `README.md`: the parts table, the flow and decisions 6 and 9.
+- Dhruv's skill is unchanged (still byte-identical to its source). `Conceptual Design Agent/` regenerated with `00-router/split-packages.py --build`.
+
+## 2026-11-13 — both builders: the APK comes from the app's repo, and the handoff has a review file (Draft)
+
+Requested by Ashish Agrawal: whenever anyone runs the Implementation Design Agent, it uses the app repos to build an APK, and from that APK makes the artifact and a `.md` file for review.
+
+- What was already here: the CSP builder's I11 (mock-flavour APK) and I12 (handoff page made from the APK), since 2026-11-03.
+- What was missing: I11 never named the app repo or its branch; I12 wrote no Markdown file; the customer builder had no I11 or I12 in this folder.
+- **App repos, named in each procedure's "I11 — build":** CSP `https://github.com/wiom-tech/wiom-csp-app-apr09` at `master` (the default branch; the repo also has a `main`, never the base), customer `https://github.com/wiom-tech/customer-app-kotlin` at `main`. Fresh clone or fetch first, build branch cut from that tip, repo and base commit at the top of `BUILD_REPORT.md` and in the `BUILT APK …` line.
+- **Review file:** `build_handoff.py` now also writes `handoff/handoff.md`, the handoff page's content as Markdown, from the same `handoff.json`, capture folder and truth file. The page itself is unchanged.
+- **Customer builder gains I11 and I12** (`customer-ui-builder`, `customer-apk-handoff`): re-synced from `rukmumvatsalya/wiom-customer-design-builder` branch `implementation/apk-handoff` @ `49885d7`, that repo's PR #2 with the same 2026-11-13 change added. The copy is now 291 files and ahead of that repo's `main` by two open PRs (`MANIFEST.md`, "Recorded exceptions").
+- This folder: `RUN_PROMPT.md` step 7 and `README.md` ("The build") cover both sides; `README.md` now says I0–I12; `MANIFEST.md` sources, exceptions and file counts (the headline count was last correct on 2026-10-21); `00-router/packages/Implementation Design Agent/README.md` and `RUN_PROMPT.md`.
+- Both packages regenerated with `00-router/split-packages.py --build`.
+- Details: `csp-design-builder/CHANGELOG.md` and `customer-design-builder/CHANGELOG.md`, 2026-11-13.
+
+## 2026-11-03 — CSP builder: the build and its handoff page (Draft)
+
+- Why: a solution's spec, HTML and APK can disagree (the Diwali ₹200 banner did, in four places), and a handoff page drawn from the spec hands engineering the wrong build.
+- New stages after Gate V: **I11** builds the accepted design as a mock-flavour APK (ui-builder, activated from `90-later-versions/`), **I12** publishes the handoff page made from that APK (new skill `apk-handoff`: emulator captures as the prototype, values from the decompile, spec-vs-APK differences, PRD gaps, checklist, parity report).
+- `apk-handoff` also runs on its own on any handed-over APK.
+- Details: `csp-design-builder/CHANGELOG.md`, 2026-11-03.
+- `Implementation Design Agent/` regenerated with `00-router/split-packages.py --build`; its `README.md` and `RUN_PROMPT.md` describe I11 and I12.
+- Not changed: `customer-design-builder/` (synced from Rukmum's repo).
+
 ## 2026-10-30 — CSP builder: designs start from the shipped screen (Draft)
 
 - Why: on run `csp-commitment-signal-cd8ccd` a drilldown was specified as bordered design-system cards while the shipped screen is flat sections with a status banner. It passed every stage, QA and Gate V, and was built, because no stage compared it with the app. Stage files agreed with each other, and that was taken as correctness.

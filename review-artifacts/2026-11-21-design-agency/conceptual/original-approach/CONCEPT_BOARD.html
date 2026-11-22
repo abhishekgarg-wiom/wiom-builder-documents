@@ -1,0 +1,3073 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="concept-version-A" content="DRAFT v1.r2"><meta name="concept-version-B" content="DRAFT v1.r2"><meta name="comparison-version" content="DRAFT v1.r2"><title>Concept Board</title><style>
+:root{--ink:#25233b;--muted:#626075;--purple:#6137b6;--light:#eee8fa;--teal:#076f62;--pale:#e8f4ef;--line:#ded9e7;--paper:#fff;--bg:#f5f3f8;--amber:#ac7800;--amberbg:#fbf3df;--fail:#c0392b;--failbg:#fde2e2}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;overflow-wrap:anywhere}
+a{color:var(--purple)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:10px;background:#fff;padding:10px 14px;z-index:5}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+header.top{padding:26px 0 8px}
+.brand{letter-spacing:.08em;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:6px}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.15;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:25px;line-height:1.25;margin:0 0 4px}
+h3{font-size:18px;margin:22px 0 8px}
+h4{font-size:16px;margin:14px 0 6px;color:var(--teal)}
+p{margin:0 0 12px}
+.stamp{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{display:inline-block;border-radius:999px;padding:5px 13px;font-size:15px;font-weight:600;border:1px solid var(--line);background:var(--paper)}
+.chip-draft{background:var(--amberbg);color:#6b4b00;border-color:var(--amber)}
+.chip-confirmed{background:var(--pale);color:var(--teal);border-color:var(--teal)}
+.chip-values{background:var(--light);color:var(--purple);border-color:var(--purple)}
+dl.meta{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0 0 8px;font-size:15px;color:var(--muted)}
+dl.meta div{display:flex;gap:6px}dl.meta dt{font-weight:600}dl.meta dd{margin:0}
+.viewnote{font-size:14px;color:var(--muted)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+nav.toc a{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;text-decoration:none;color:var(--ink);background:var(--paper);min-height:36px;display:inline-flex;align-items:center}
+main{padding-bottom:10px}
+.card{background:var(--paper);border-radius:12px;box-shadow:0 4px 25px #25233b0d;padding:30px 36px;margin:18px 0}
+.src{font-size:13px;color:var(--muted);margin:0 0 16px}
+.q{border-left:4px solid var(--purple);padding:6px 0 6px 18px;margin:0 0 14px}
+.q p:last-child,.q ul:last-child,.q ol:last-child{margin-bottom:0}
+.lead-quote{font-size:21px;line-height:1.5;border-left:4px solid var(--purple);padding:8px 0 8px 20px;margin:0 0 18px}
+.rec{background:var(--light);border-radius:10px;padding:14px 18px}
+.tag,.badge,.part{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:1px}
+.tag,.badge{background:var(--purple);color:#fff}
+.part{background:var(--light);color:var(--purple)}
+tr.lens .part{background:var(--pale);color:var(--teal)}
+.twocol{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
+.fears{background:var(--pale);color:var(--teal);border-radius:10px;padding:16px 20px}
+.fears ul{margin:0;padding-left:20px}.fears li{margin-bottom:8px;color:var(--ink)}
+.actors{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.actor{border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.actor h3{margin-top:0;color:var(--purple)}
+.actor ol{margin:0;padding-left:22px}.actor li{margin-bottom:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0;margin:0 0 16px;font-size:14px;color:var(--muted)}
+.legend code{background:var(--light);color:var(--ink);border-radius:4px;padding:0 5px}
+figure.flow{margin:0 0 22px;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+figure.flow figcaption{font-weight:650;margin-bottom:10px}
+.chart{text-align:center}.chart:empty{display:none}
+.chart svg{max-width:100%;height:auto}
+pre{font:13.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#faf9fc;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0 0}
+figure.failed{border-color:var(--fail)}
+.fail-note{color:var(--fail);font-size:14px}
+button{font:inherit;cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--ink);min-height:40px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 14px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+thead th{background:var(--bg);font-size:14px}
+tbody th{font-weight:600;width:22%}
+table.cmp thead th.is-rec{background:var(--light);color:var(--purple)}
+table.cmp td.is-rec{background:#f8f5fd}
+tr.lens th,tr.lens td{background:#f6fbf8}
+tr.lens td.is-rec{background:#eef7f2}
+.v-ok{color:var(--teal);font-weight:600}.v-almost{color:#6b4b00;font-weight:600}.v-no{color:var(--fail);font-weight:600}
+.alert{border:2px solid var(--fail);background:var(--failbg);border-radius:12px;padding:16px 22px;margin:18px 0}
+.alert h2{color:var(--fail);font-size:20px}
+.carried{border:2px solid var(--amber);background:var(--amberbg);border-radius:12px;padding:16px 22px;margin:18px 0}
+.carried h2{font-size:20px;color:#6b4b00}
+.verdict{font-size:19px;font-weight:650;margin:6px 0 12px}
+.gap{color:var(--muted);font-style:italic}
+.preview-note{background:var(--light);border-radius:10px;padding:12px 16px;color:var(--purple);font-size:15px}
+dl.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 30px;margin:14px 0}
+dl.grid dt{font-weight:650;color:var(--teal);font-size:15px}dl.grid dd{margin:4px 0 0}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.groups>div{border:1px solid var(--line);border-radius:10px;padding:4px 16px 10px}
+.groups ul{margin:0;padding-left:20px}
+.ref{font-size:13px;font-weight:700;color:var(--purple);margin-right:6px}
+footer.foot{padding:10px 0 34px;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+footer.foot p{margin:0}
+[hidden]{display:none!important}
+@media (max-width:760px){
+  .wrap{padding:0 16px}
+  .card{padding:22px 18px;border-radius:10px}
+  .twocol,dl.grid{grid-template-columns:1fr;gap:18px}
+  .lead-quote{font-size:19px}
+  table.stack,table.stack tbody,table.stack tr,table.stack th,table.stack td{display:block;width:100%}
+  table.stack thead{display:none}
+  table.stack tr{border:1px solid var(--line);border-radius:10px;margin:0 0 12px;padding:4px 0}
+  table.stack tbody th{border-bottom:1px solid var(--line);background:var(--bg);border-radius:10px 10px 0 0}
+  table.stack td{border-bottom:0}
+  table.stack td[data-label]::before{content:attr(data-label);display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:2px}
+}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff;font-size:11pt}
+  nav.toc,.no-print,button,.skip{display:none!important}
+  .card{box-shadow:none;border:1px solid var(--line);break-inside:auto;padding:14px 18px}
+  figure.flow,tr,.actor,.q{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  a{color:inherit;text-decoration:none}
+}
+/* v1.1 — two concepts, JTBD proof, gaps */
+.chip-notchosen{background:#f1f0f4;color:var(--muted);border-color:var(--line)}
+.chip-a{background:var(--light);color:var(--purple);border-color:var(--purple)}
+.chip-b{background:var(--pale);color:var(--teal);border-color:var(--teal)}
+article.concept{margin:34px 0 0;padding-top:4px;border-top:6px solid var(--purple)}
+article.concept.concept-B{border-top-color:var(--teal)}
+.concept-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin:18px 0 0}
+.concept-head h2{font-size:30px}
+.letter{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:var(--purple);color:#fff;font-weight:800;font-size:22px}
+.concept-B .letter{background:var(--teal)}
+nav.subtoc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+nav.subtoc a{font-size:13px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;text-decoration:none;color:var(--ink);background:var(--paper)}
+.receipt{border:2px solid var(--line);border-radius:12px;padding:14px 18px;margin:0 0 16px;background:#fcfbfe}
+.receipt ul{margin:8px 0 0;padding-left:20px}
+.paradigm{font-size:19px;font-weight:650;margin:4px 0 10px}
+td.v-proven,span.v-proven{color:var(--teal);font-weight:650}
+td.v-assume,span.v-assume{color:#6b4b00;font-weight:650}
+td.v-not,span.v-not{color:var(--fail);font-weight:700}
+td.v-na{color:var(--muted)}
+ul.highlights{list-style:none;padding:0;margin:0 0 16px}
+ul.highlights li{border-radius:8px;padding:10px 14px;margin:0 0 8px;border-left:5px solid var(--line);background:var(--bg)}
+ul.highlights li.sev-critical{border-left-color:var(--fail);background:var(--failbg)}
+ul.highlights li.sev-major{border-left-color:var(--amber);background:var(--amberbg)}
+td.sev-critical{color:var(--fail);font-weight:700}
+td.sev-major{color:#6b4b00;font-weight:700}
+td.sev-minor{color:var(--muted)}
+td.cov-ok{background:var(--pale)}
+td.cov-thin{background:var(--amberbg)}
+td.cov-gap{background:var(--failbg);font-weight:700}
+.gapverdict{font-size:19px;font-weight:700;margin:4px 0 12px}
+.gapverdict.blocks{color:var(--fail)}.gapverdict.needs{color:#6b4b00}.gapverdict.clear{color:var(--teal)}
+.decision{border:2px solid var(--purple);background:var(--light);border-radius:12px;padding:14px 18px;font-size:18px}
+</style></head><body><header class="top wrap"><h1>Concept Board · unclear installation completion</h1><p class="chip chip-draft">DRAFT v1.r2 · A and B · No concept selected</p><p>Generated 2026-11-21 11:31 UTC</p></header><main class="wrap"><section class="card"><h2>Trial adaptation</h2><div data-src="ADAPTATION.md all"><h1>Explicit synthetic-trial adaptation</h1>
+<p>Recorded 2026-11-21 11:11 UTC. User Satya answered: “Reuse my approval for procedural gates”.
+The coordinating operator relayed the exact question: “Ashish’s original package requires fresh diagnosis/routing approvals before proposing concepts, even with your approved brief. For this synthetic trial, may I reuse your approval for those procedural gates, while keeping your final concept choice pending? This lets us compare solutions; I’ll label the original run as adapted.”
+This authorizes reuse of approved synthetic case for routing/diagnosis procedural gates. It does not establish field evidence, invent answers to bank questions, authorize implementation, accept technical risks or choose a concept. Formal original gate conditions, interview completeness and corresponding artifacts are not claimed satisfied. Strict checkpoint retained separately. Fresh terminology fetched by root after worker DNS/browser failures, v0.7, 14 October 2026 for both. Environment fetch delay is not a reasoning-quality result.</p></div></section><section class="card"><h2>The problem</h2><div data-src="DIAGNOSIS.md §S1"><p>The CSP is trying to finish installation, but after tapping Complete cannot tell whether completion was recorded or another action is needed while the network is slow. The immediate knowledge gap is stipulated; its technical cause is not known. Candidate causes include request not delivered, server still working, or acknowledgement lost after a successful write. Validate by comparing authoritative completion records and request traces with visible app behavior during delayed, dropped and reopened sessions. This is a synthetic case, not a production defect claim.</p></div></section><section class="card"><h2>The problem</h2><div data-src="DIAGNOSIS.md §S2"><table class="stack">
+<thead>
+<tr>
+<th>Type</th>
+<th>JTBD statement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Functional</td>
+<td>When I finish an installation and confirmation is delayed, I want to know its actual status and what I need to do next, so I can finish without creating an incorrect record.</td>
+</tr>
+<tr>
+<td>Emotional</td>
+<td>When completion confirmation is delayed, I want confidence in what is known and what remains uncertain, so I can proceed without guessing.</td>
+</tr>
+<tr>
+<td>Social</td>
+<td>N/A — no separate social job established in the supplied brief; no invented embarrassment claim.</td>
+</tr>
+</tbody>
+</table></div></section><section class="card"><h2>The problem</h2><div data-src="DIAGNOSIS.md §S4"><p>Only the hypothetical scenario and boundaries are supplied evidence. No runtime or research exists in this trial. Alternative technical explanations remain open; nothing claims a measured business or behavior outcome.</p></div></section><section class="card"><h2>Who it is for</h2><div data-src="PERSONA_BRIEF.md all"><h1>Persona Brief — unclear installation completion</h1>
+<h2>1. Primary user</h2>
+<p>[SOURCE: synthetic brief] CSP completing installation. Owner versus admin not specified; no Technician App scope inferred.</p>
+<h2>2. The moment</h2>
+<p>[SOURCE: synthetic brief] Immediately after tapping Complete during a slow network. [ASSUMPTION] CSP may leave or reopen before confirmation; reopen is explicitly a required test condition, not observed behavior.</p>
+<h2>3. Device &amp; network reality</h2>
+<p>[SOURCE: synthetic brief] Slow network. [SOURCE: csp-personas.md v2.0 LOCKED, Product context] Persona canon describes low-end Android and intermittent connectivity; this is segment-general context, not measured trial handset data.</p>
+<h2>4. Language &amp; literacy</h2>
+<p>[SOURCE: persona canon U2/U6] Execution needs quickly understood, consistent terms. [ASSUMPTION] Current completion language and comprehension need testing; no final copy authored in conceptual lane.</p>
+<h2>5. Emotional state &amp; fears</h2>
+<p>[SOURCE: brief] Cannot tell whether recorded or action needed.
+[ASSUMPTION] May fear repeated work or an incorrect record; research has not established this independently.</p>
+<h2>6. Motivations &amp; success</h2>
+<p>[SOURCE: brief] Finish confidently with correct installation record and clear next action.</p>
+<h2>7. Capability constraints</h2>
+<p>[SOURCE: brief] Network can delay confirmation; cannot infer backend outcome from lack of response.
+[ASSUMPTION] Limited attention for tracking unresolved work; test before making background-task ownership the recommendation.</p>
+<h2>8. Sources &amp; assumptions</h2>
+<p>Persona doc: package csp-design-builder/00-shared/rulebook/wiom-context/personas/csp-personas.md v2.0 LOCKED 14 September 2026. Assumptions in §§2,4,5,7 await validation. Its older business/earnings vocabulary conflicts with live operational terminology and shared organisation source register; do not import historical collection behavior into this case. Live terminology v0.7 governs canonical actor names; no user quotes are invented.</p>
+<h2>9. Open flags</h2>
+<p>P-SEGMENT: owner/admin detail absent. P-CONFLICT: source versions differ in vocabulary and historical business model; no decision in this concept depends on collection/earnings assertions.</p></div></section><section class="card"><h2>Why these two</h2><div data-src="CONCEPT_COMPARISON.md §P1"><p>A = direction 1; B = direction 2. A repairs the knowledge/reconciliation loop around the existing command. B transfers responsibility for execution after durable acceptance to a server job. Slow response alone does not justify B; this is a real architecture/operating-responsibility tradeoff, not two UI variants.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>Test</th>
+<th>Concept A — Reconcile the same completion attempt</th>
+<th>Concept B — Server owns a durable completion job</th>
+<th>Differs?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mechanism — must be true · chain (§L)</td>
+<td>Authoritative result and safe retry → correct next action (RC-A.1/2)</td>
+<td>Durable responsibility → session-independent execution (RC-A.3)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Leverage point (§L)</td>
+<td>#6 information flows</td>
+<td>#10 stock-and-flow structure (#8 balancing loops)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Whose behaviour changes (§4 actors)</td>
+<td>CSP recovers same task/attempt; app reads outcome</td>
+<td>backend executor owns accepted work; CSP need not keep session alive</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Realised in (§6)</td>
+<td>app / backend / ops</td>
+<td>backend / app / ops</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Systems paradigm (proof §2)</td>
+<td>SP-0, direct fix; stronger failure signature not established</td>
+<td>SP-0, direct fix; stronger failure signature not established</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>The simplest plausible direction is A if safe contracts already exist; source inspection can overturn that ordering. No owner-requested solution was supplied. Infrastructure-only latency repair and support/training were considered and deferred for incomplete coverage or avoidable effort.</p></div></section><section class="card"><h2>Side by side</h2><div data-src="CONCEPT_COMPARISON.md §P2"><table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Concept A — Reconcile the same completion attempt</th>
+<th>Concept B — Server owns a durable completion job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The solution in one paragraph (§1)</td>
+<td>Keep completion tied to one installation and one logical attempt. If the response is slow or lost, the CSP can distinguish a pending or unknown result from confirmed completion and recover the authoritative outcome through the existing task. Reopening or checking again resolves that same attempt; it does not create fresh completion work. A safe repeat is possible only through server-enforced duplicate protection or after an authoritative contract proves retry safe. The CSP may continue other work, but unresolved completion remains unresolved until the server says otherwise.</td>
+<td>Treat completion as work the server explicitly takes responsibility for. The CSP submits once; after durable server acceptance, a completion job continues independently of the app connection and can be found again through the same installation task. Acceptance is distinct from completion, and the CSP sees the current authoritative result whenever they return. The server retries only safe recoverable work and asks for legitimate missing input when needed. The CSP does not have to keep the app open or repeatedly submit an accepted job.</td>
+</tr>
+<tr>
+<td>Systems paradigm · enters at · loop move (proof §0)</td>
+<td>SP-0 · #6 information flows · restores B1</td>
+<td>SP-0 · #10 stock-and-flow structure (#8 balancing loops) · restores B1</td>
+</tr>
+<tr>
+<td>JTBD proof — J-F · J-E · J-S (proof §0)</td>
+<td>PROVEN ON ASSUMPTIONS · PROVEN ON ASSUMPTIONS · N/A</td>
+<td>PROVEN ON ASSUMPTIONS · PROVEN ON ASSUMPTIONS · N/A</td>
+</tr>
+<tr>
+<td>Weakest link (proof §0)</td>
+<td>MT-F.1 — current contracts and independent next-action behavior unknown</td>
+<td>MT-F.1 — current contracts and independent next-action behavior unknown</td>
+</tr>
+<tr>
+<td>Leading metrics — primary · verdict · first read</td>
+<td>Correct first next-action share while outcome unresolved · EXPECTED TO MOVE · first controlled study session</td>
+<td>Correct first next-action share while outcome unresolved · EXPECTED TO MOVE · first controlled study session</td>
+</tr>
+<tr>
+<td>Gaps — verdict and highlights</td>
+<td>NEEDS DECISIONS — 0 CRITICAL · 2 MAJOR · 0 MINOR; recovery and backend authority remain unaccepted</td>
+<td>NEEDS DECISIONS — 0 CRITICAL · 2 MAJOR · 0 MINOR; recovery and backend authority remain unaccepted</td>
+</tr>
+<tr>
+<td>Values — overall verdict</td>
+<td>Intent aligns; recovery, effort and comprehension flags open</td>
+<td>Intent aligns; durable execution, effort and comprehension flags open</td>
+</tr>
+<tr>
+<td>Effort · reversibility (§3)</td>
+<td>smallest if contracts exist; retain pending on rollback</td>
+<td>larger; drain accepted jobs on rollback</td>
+</tr>
+<tr>
+<td>Needs from outside design</td>
+<td>safe read/dedupe; named completion/recovery owners</td>
+<td>durable executor/recovery; named completion/recovery owners</td>
+</tr>
+<tr>
+<td>Objective effect (§L)</td>
+<td>correctness serves; clarity untested</td>
+<td>correctness conditional; larger machinery</td>
+</tr>
+<tr>
+<td>Main risk (§3)</td>
+<td>stale/ambiguous read</td>
+<td>acceptance mistaken for completion</td>
+</tr>
+<tr>
+<td>First readable signal (§8)</td>
+<td>correct first independent next action while outcome unresolved</td>
+<td>correct first independent next action while outcome unresolved</td>
+</tr>
+</tbody>
+</table></div></section><section class="card"><h2>What you would have to believe</h2><div data-src="CONCEPT_COMPARISON.md §P3"><ul>
+<li><strong>Choose A if you believe</strong> completion work is already safe or can be made safely repeatable without a new execution owner, and CSPs understand truthful pending/unknown states (proof MT-F.1/2; concept §9). Read contracts must distinguish current authority from stale projections; no status read can consume a happy-code attempt.</li>
+<li><strong>Choose B if you believe</strong> accepted completion work really must outlive client sessions and can proceed without fresh customer/physical proof, with durable acceptance, dedupe and an accountable executor (proof MT-F.2; concept §9). CSPs must distinguish acceptance from completed installation (MT-E.1).</li>
+</ul></div></section><section class="card"><h2>The operator’s recommendation</h2><div data-src="CONCEPT_COMPARISON.md §P4"><p>Start with Concept A as the provisional conceptual recommendation: the supplied problem is missing trustworthy outcome knowledge, not demonstrated need for a new server work system. A keeps one logical attempt, reconciles truth and makes the safe next action understandable while preserving current task ownership. This accepts that work never delivered may require the CSP to return and submit safely; it does not promise completion while offline. Move toward B only if inspection shows long-running accepted work needs independent execution, or a suitable durable job facility already exists. Both remain conditional on verified completion meaning, safe effects, fresh authorized reads and usable recovery; this is not final concept acceptance.</p></div></section><section class="card"><h2>The decision remains open</h2><div data-src="CONCEPT_COMPARISON.md §P5"><p>Future Gate C question: “Which concept do you confirm for design — A, Reconcile the same completion attempt, or B, Server owns a durable completion job?”
+This question is not yet asked as an acceptance gate: current technical/owner gaps and full original critic conditions remain visible. A/B would select a concept only after remaining required decisions; a merge requires revision/recheck; neither returns to reasoning. User requested comparison before choosing.</p></div></section><section class="card"><h2>Directions considered</h2><div data-src="SOLUTION_CONCEPT_A.md §3"><table class="stack">
+<thead>
+<tr>
+<th>#</th>
+<th>Direction</th>
+<th>Mechanism</th>
+<th>JTBD served</th>
+<th>Touchpoints</th>
+<th>Needs from outside design</th>
+<th>Doctrine fit</th>
+<th>Effort · reversibility</th>
+<th>Main risk</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Reconcile same attempt</td>
+<td>RC-A.1/2 → read authoritative result → safe next action</td>
+<td>Functional, emotional</td>
+<td>task app/backend</td>
+<td>safe read/dedupe</td>
+<td>UAF §18/§5a fit</td>
+<td>smallest if contracts exist; retain pending on rollback</td>
+<td>stale/ambiguous read</td>
+<td>Concept A</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Durable job</td>
+<td>RC-A.3 → server accepts responsibility → completes independent of app</td>
+<td>Functional, emotional</td>
+<td>task app/backend</td>
+<td>durable executor/recovery</td>
+<td>UAF §18/§5a fit</td>
+<td>larger; drain accepted jobs on rollback</td>
+<td>acceptance mistaken for completion</td>
+<td>Concept B</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Latency repair</td>
+<td>RC-A.3 → repair measured bottleneck → shorten uncertainty</td>
+<td>Functional partly</td>
+<td>network/backend</td>
+<td>measured cause/owner</td>
+<td>truth retained</td>
+<td>unknown; reversible if regression</td>
+<td>lost acknowledgement remains</td>
+<td>Deferred — §11</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Support/training</td>
+<td>RC-A.1 → human checks/explains</td>
+<td>Functional partly</td>
+<td>ops, no app change</td>
+<td>verified support</td>
+<td>fails effort/scale as default</td>
+<td>ongoing workload</td>
+<td>manual rescue grows</td>
+<td>Deferred — §11</td>
+</tr>
+</tbody>
+</table></div></section><section class="card"><h2>System-design lens</h2><div data-src="SOLUTION_CONCEPT_A.md §L"><table class="stack">
+<thead>
+<tr>
+<th>#</th>
+<th>Direction</th>
+<th>Mechanism — must be true · chain</th>
+<th>Leverage point</th>
+<th>Persona fit</th>
+<th>Objective effect</th>
+<th>Boundary check</th>
+<th>Reuse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Reconcile attempt</td>
+<td>Authoritative result and safe retry → correct next action (RC-A.1/2)</td>
+<td>#6 information flows</td>
+<td>answers §5.1, §7.1; return effort remains</td>
+<td>correctness serves; clarity untested</td>
+<td>UAF §18/§5a fit; four CSP tests conditional: scale/read load, consistent truth, lower effort, no blame</td>
+<td>documented task/wizard; capabilities unverified</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Durable server job</td>
+<td>Durable responsibility → session-independent execution (RC-A.3)</td>
+<td>#10 stock-and-flow structure (#8 balancing loops)</td>
+<td>less babysitting; acceptance confusion risk</td>
+<td>correctness conditional; larger machinery</td>
+<td>same UAF fit; four tests conditional: executor scale, uniform truth, lower effort, no blame</td>
+<td>task identity; job facility unknown</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Latency repair</td>
+<td>Controllable bottleneck → quicker feedback (RC-A.3)</td>
+<td>#9 delays</td>
+<td>less wait; disconnection still fails</td>
+<td>incomplete coverage</td>
+<td>truth retained; four tests unverified without bottleneck data</td>
+<td>infrastructure unknown</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Support/training</td>
+<td>Human checks truth → explains (RC-A.1)</td>
+<td>#6 information flows</td>
+<td>worsens §7.2</td>
+<td>effort/attention risk</td>
+<td>scale/participation fail as default; reject</td>
+<td>recovery owner unverified</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why this concept holds.</strong> A addresses the stipulated knowledge gap with less infrastructure if authoritative reads and safe repeat already exist. It retains unresolved responsibility rather than promising background completion. B wins if accepted work must continue independently of sessions.</p></div></section><article><h2>Concept A</h2><section class="card"><h2>The solution</h2><div data-src="SOLUTION_CONCEPT_A.md §1"><p>Keep completion tied to one installation and one logical attempt. If the response is slow or lost, the CSP can distinguish a pending or unknown result from confirmed completion and recover the authoritative outcome through the existing task. Reopening or checking again resolves that same attempt; it does not create fresh completion work. A safe repeat is possible only through server-enforced duplicate protection or after an authoritative contract proves retry safe. The CSP may continue other work, but unresolved completion remains unresolved until the server says otherwise.</p></div></section><section class="card"><h2>How it works</h2><div data-src="SOLUTION_CONCEPT_A.md §4"><ol>
+<li>CSP submits current required work once. Retain task/attempt identity before dispatch; server uniqueness protects concurrent clients and repeats, not merely disabled taps.</li>
+<li>Treat a lost response as unknown, not success or definite failure. Reconcile authoritative state with bounded reads, never a fresh logical completion. Safe retries require server dedupe or authoritative proof no write occurred; replica not-found alone is insufficient.</li>
+<li>Distinguish accepted/submitted, verification pending, final completion and rejection. After reopening, recover the same identity and current permissions before offering a mutation; missing local storage requires task-level lookup.</li>
+<li>CSP may navigate away; do not promise background completion. Preserve unresolved responsibility on return. Definite rejection may allow corrected input; unrecoverable uncertainty requires an existing verified owner, currently unknown.
+This is an information/reconciliation repair around the existing command, not a new server executor.</li>
+</ol>
+<h3>Completion meaning and safe continuation</h3>
+<p>Shared workflow context (DRAFT 2026-10-09; E-9, not runtime proof) distinguishes happy-code acceptance, RATING_PENDING, task closure, active connection, working service and Installation ISP Renewal Payout. A Complete action must be mapped to its actual branch. Status reads must never invoke code validation or spend an attempt; if Complete submits the happy code, no mutation replay or B-job retry is allowed until the attempt budget and every downstream effect are proven safe. Booking auto-verification or TAS success alone must not be described as customer confirmation, working internet or payout.
+Leaving means navigating away, not permission to leave the installation site. Required customer/on-site actions remain with their authorized actor; a server job cannot supply them. Reopen must restore a usable route to every still-required action: the documented RATING_PENDING no-action CSP path must be verified and repaired if it affects this task, not assumed solved by reading status.
+Duplicate and regression checks include plan/account creation, Netbox deployment, entitlement, payout/refund and customer messages. Preserve existing service recovery when a record says completed but internet does not work. Cancellation, reassignment or newer task state prevents stale operations resuming; a late success is reconciled against current authority, never used to revive cancelled work.</p>
+<h3>State and next-action contract</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Situation</th>
+<th>What is known</th>
+<th>Next action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Definitely not dispatched</td>
+<td>Local intent only</td>
+<td>Submit same logical operation when connected</td>
+</tr>
+<tr>
+<td>Dispatched, no result</td>
+<td>Attempt only, not success/failure</td>
+<td>Read same authorized attempt; no fresh completion</td>
+</tr>
+<tr>
+<td>Accepted/submitted</td>
+<td>Acceptance only; verification may remain</td>
+<td>Follow current lifecycle and permitted action</td>
+</tr>
+<tr>
+<td>Authoritative completion</td>
+<td>Exact lifecycle fact returned</td>
+<td>Stop completion; retain result inspection</td>
+</tr>
+<tr>
+<td>Definite rejection</td>
+<td>Returned reason only</td>
+<td>Correct permitted input, or verified recovery/terminal disposition</td>
+</tr>
+<tr>
+<td>STALE read</td>
+<td>Last-known projection with server STALE indication</td>
+<td>No structural action based solely on stale data</td>
+</tr>
+<tr>
+<td>UNAVAILABLE read</td>
+<td>No confidently servable current projection</td>
+<td>No cached governance-critical state; restore authorized read</td>
+</tr>
+<tr>
+<td>Contradictory result</td>
+<td>Outcome unresolved</td>
+<td>Reconcile authority/version, never choose convenient success</td>
+</tr>
+<tr>
+<td>Reopen / concurrent action</td>
+<td>Current authorized outcome governs</td>
+<td>Recover identity and required action route; old response cannot undo new truth</td>
+</tr>
+<tr>
+<td>Revoked / reassigned / cancelled</td>
+<td>Current permission and lifecycle govern</td>
+<td>No stale mutation or detail exposure; terminal or authorized recovery only</td>
+</tr>
+</tbody>
+</table>
+<p>Freshness is server-declared under Visibility OS §4.1 (E-10), not a client timer. Cached historical receipts are not current completion/eligibility truth. No new latency values or projection states are invented.</p></div></section><section class="card"><h2>Flows</h2><div data-src="SOLUTION_CONCEPT_A.md §5"><h3>5.1 Today (stipulated as-is, not observed runtime)</h3>
+<figure class="flow"><div class="chart"></div><button class="srcbtn fx" hidden>Show chart source</button><p class="fail-note gap" hidden>Chart rendering failed; source follows.</p><pre class="mermaid" data-from="SOLUTION_CONCEPT_A.md">flowchart TD
+ A([CSP finishes installation]) --&gt; B[CSP taps Complete]
+ B --&gt; C[Network response delayed]
+ C --&gt; D[/CSP cannot tell record or next action RC-A.1/]
+ classDef fail fill:#fde2e2,stroke:#c0392b;
+ class D fail;</pre></figure>
+<h3>5.2 Proposed (to-be)</h3>
+<figure class="flow"><div class="chart"></div><button class="srcbtn fx" hidden>Show chart source</button><p class="fail-note gap" hidden>Chart rendering failed; source follows.</p><pre class="mermaid" data-from="SOLUTION_CONCEPT_A.md">flowchart TD
+  S([CSP requests completion]) --&gt; P[App retains same attempt identity RC-A.2]
+  P --&gt; R{Server result known?}
+  R -- final --&gt; D([CSP knows authoritative result RC-A.1])
+  R -- accepted pending --&gt; V[Follow current server lifecycle RC-A.1]
+  R -- unknown --&gt; U[App retains unresolved attempt RC-A.1]
+  U --&gt; C{Connection available?}
+  C -- no --&gt; L[CSP can leave and return to same task]
+  L --&gt; C
+  C -- yes --&gt; Q[Read authoritative task and attempt RC-A.1]
+  Q --&gt; R
+  R -- definite rejection --&gt; F[CSP corrects allowed input or uses verified recovery]
+  F --&gt; P
+  V --&gt; Q
+  classDef fix fill:#e3f4e8,stroke:#1e8449;
+  class P,U,Q,D fix;</pre></figure>
+<h3>5.3 System &amp; decision flow</h3>
+<p>See chart and §4 state contract.</p></div></section><section class="card"><h2>JTBD proof</h2><div data-src="JTBD_PROOF_A.md all"><h1>JTBD Proof — unclear installation completion · Concept A — Reconcile the same completion attempt</h1>
+<p>Proves: SOLUTION_CONCEPT_A.md · DRAFT v1.r2
+Built on: DIAGNOSIS.md v1, ADAPTED procedural approval 2026-11-21
+Persona: PERSONA_BRIEF.md 2026-11-21
+Written: 2026-11-21 11:23
+proofcheck: PASS 2026-11-21 11:23</p>
+<h2>§0 Proof receipt</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>JTBD</th>
+<th>Verdict</th>
+<th>Conditions failing today</th>
+<th>Links on assumption</th>
+<th>Weakest link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J-F</td>
+<td>PROVEN ON ASSUMPTIONS</td>
+<td>2 of 2</td>
+<td>2</td>
+<td>MT-F.1 capability and response unverified</td>
+</tr>
+<tr>
+<td>J-E</td>
+<td>PROVEN ON ASSUMPTIONS</td>
+<td>1 of 1</td>
+<td>1</td>
+<td>MT-E.1 confidence from truthful uncertainty untested</td>
+</tr>
+<tr>
+<td>J-S</td>
+<td>N/A — diagnosis: no separate social job established</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Systems paradigm:</strong> SP-0 Direct fix — synthetic latency symptom alone does not establish any of the table's stronger failure signatures.</li>
+<li><strong>Enters at:</strong> #6 information flows · loop move: restores B1</li>
+<li><strong>Push or pull:</strong> pull (S-4)</li>
+<li><strong>Manual effort:</strong> uncertain baseline; no invented support call reduction (S-5)</li>
+<li><strong>Overall:</strong> PROVEN ON ASSUMPTIONS</li>
+<li><strong>Weakest link:</strong> MT-F.1 — current contracts and independent next-action behavior unknown; validate contracts then controlled scenarios.</li>
+</ul>
+<h2>§1 The system today</h2>
+<h3>1.1 System elements</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Element</th>
+<th>Kind</th>
+<th>What it is here</th>
+<th>Rests on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSP</td>
+<td>actor</td>
+<td>initiates completion</td>
+<td>D2.1 · E-1</td>
+</tr>
+<tr>
+<td>Uncertain completions</td>
+<td>stock</td>
+<td>attempts whose outcome CSP cannot know</td>
+<td>D1.1 · E-1</td>
+</tr>
+<tr>
+<td>Backend outcome</td>
+<td>information</td>
+<td>authoritative completion record, exact contract unknown</td>
+<td>D3.6 · E-8</td>
+</tr>
+<tr>
+<td>Delayed response</td>
+<td>delay</td>
+<td>network is slow in stipulated case</td>
+<td>D1.2 · E-1</td>
+</tr>
+<tr>
+<td>Correct record</td>
+<td>goal</td>
+<td>no premature success or duplicate record</td>
+<td>D6.5 · E-1</td>
+</tr>
+</tbody>
+</table>
+<h3>1.2 Causal-loop chart (as-is)</h3>
+<figure class="flow"><div class="chart"></div><button class="srcbtn fx" hidden>Show chart source</button><p class="fail-note gap" hidden>Chart rendering failed; source follows.</p><pre class="mermaid" data-from="JTBD_PROOF_A.md">flowchart LR
+ U[Uncertain completion] --&gt;|+| N[Need to establish outcome]
+ N --&gt;|+| A[Attempt to learn result]
+ A -.-&gt; F[/Feedback missing RC-A.1/]
+ F -.-&gt;|missing link| U
+ B1((B1 outcome knowledge resolves uncertainty))
+ classDef fail fill:#fde2e2,stroke:#c0392b;
+ class F fail;</pre></figure>
+<h3>1.3 Manual-effort locator</h3>
+<p>Who absorbs the difference by hand today: unknown — brief supplies uncertainty, no retry/call/support behavior; no measured manual effort claimed (D3.5, E-1).</p>
+<h2>§2 Systems paradigm</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Failure signature (10-Wiom-Systems-Thinking §2 row)</th>
+<th>Code</th>
+<th>Shown by</th>
+<th>Mechanism it explains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>none of the rows established by the synthetic evidence</td>
+<td>SP-0</td>
+<td>D1.1, RC-A.1 · E-1</td>
+<td>direct repair of outcome knowledge; do not invent incentive failure or oscillation</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Concept enters at:</strong> "#6 information flows" — SOLUTION_CONCEPT_A.md §L, leverage-point cell, quoted</li>
+<li><strong>Loop move:</strong> restores B1</li>
+<li><strong>Match:</strong> MISMATCH — E-1 provides an information gap, not a proven systems signature; E-8 leaves infrastructure unknown. The named lever locates the proposed mechanism, while SP-0 avoids claiming unobserved behavior. Direct causal chain remains testable.</li>
+</ul>
+<table class="stack">
+<thead>
+<tr>
+<th>Point</th>
+<th>Its "Fails when" (10-Wiom-Systems-Thinking §4)</th>
+<th>Holds here?</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#6 information flows</td>
+<td>information already arrives but actor cannot act</td>
+<td>unknown — scenario stipulates no immediate usable confirmation; real capability unverified</td>
+<td>E-1, E-8</td>
+</tr>
+</tbody>
+</table>
+<h2>§3 Proof per JTBD</h2>
+<h3>J-F · Functional</h3>
+<blockquote>
+<p>"When I finish an installation and confirmation is delayed, I want to know its actual status and what I need to do next, so I can finish without creating an incorrect record."</p>
+</blockquote>
+<p><strong>Done when:</strong> CSP chooses the next action appropriate to the actual backend situation, and completion is recorded correctly once or remains truthfully unresolved with permitted recovery.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>MT</th>
+<th>Must be true</th>
+<th>Today</th>
+<th>Change</th>
+<th>Response</th>
+<th>Outcome</th>
+<th>Falsifier</th>
+<th>Sensor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MT-F.1</td>
+<td>action: CSP can distinguish known outcome from uncertainty and take correct next step</td>
+<td>fails — RC-A.1 D1.1 ASSUMPTION synthetic stipulation</td>
+<td>CE-2 · restores B1 at #6 information flows · NEW concept §K K4</td>
+<td>CSP follows actual pending/completed/rejected condition without guessing · ASSUMPTION</td>
+<td>action</td>
+<td>CSP treats pending as complete or repeats independent completion</td>
+<td>correct first independent next-action share in controlled unresolved cases · first study session · research owner to assign</td>
+</tr>
+<tr>
+<td>MT-F.2</td>
+<td>benefit: interruption or repeat does not create incorrect record or lose unresolved responsibility</td>
+<td>fails — RC-A.2 D3.6 ASSUMPTION capability unknown, not observed defect</td>
+<td>CE-1, CE-3, CE-4 · restores B1 at #6 information flows · NEW concept §K K4</td>
+<td>CSP resumes same authorized task without independent duplicate action · ASSUMPTION</td>
+<td>benefit</td>
+<td>duplicate plan/account/entitlement/payout/message, consumed code attempt on read, lost attempt, stale completion or unauthorized mutation</td>
+<td>end-of-case authoritative record audit and unresolved-case follow-up · each controlled case · engineering owner to assign</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Verdict:</strong> PROVEN ON ASSUMPTIONS — new required contracts, MT-F.1 and MT-F.2 responses require validation (§6).</p>
+<h3>J-E · Emotional</h3>
+<blockquote>
+<p>"When completion confirmation is delayed, I want confidence in what is known and what remains uncertain, so I can proceed without guessing."</p>
+</blockquote>
+<p><strong>Done when:</strong> CSP can accurately explain whether completion is known and act accordingly without unsupported confidence.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>MT</th>
+<th>Must be true</th>
+<th>Today</th>
+<th>Change</th>
+<th>Response</th>
+<th>Outcome</th>
+<th>Falsifier</th>
+<th>Sensor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MT-E.1</td>
+<td>benefit: confidence tracks evidence, not a reassuring promise</td>
+<td>fails — RC-A.1 D5.3 ASSUMPTION synthetic desired outcome</td>
+<td>CE-2 · restores B1 at #6 information flows · NEW concept §K K4</td>
+<td>CSP's explanation and first action agree with actual state · ASSUMPTION</td>
+<td>benefit</td>
+<td>confident success claim while server outcome unknown</td>
+<td>observed first action plus open explanation across slow/reopen cases · first study · research owner to assign</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Verdict:</strong> PROVEN ON ASSUMPTIONS — truthful uncertainty may still be hard to understand; validate without leading prompts.</p>
+<h3>J-S · Social</h3>
+<p>N/A — diagnosis D5.3: no separate social job established in the supplied brief.</p>
+<h2>§4 The system with the concept</h2>
+<figure class="flow"><div class="chart"></div><button class="srcbtn fx" hidden>Show chart source</button><p class="fail-note gap" hidden>Chart rendering failed; source follows.</p><pre class="mermaid" data-from="JTBD_PROOF_A.md">flowchart LR
+ U[Uncertain completion] --&gt;|+| N[Need to establish outcome]
+ N --&gt;|+| A[Attempt to learn result]
+ A --&gt; C[CE-2 authoritative reconciliation and safe repeat identity]
+ C --&gt;|−| U
+ B1((B1 outcome knowledge resolves uncertainty))
+ classDef fix fill:#e3f4e8,stroke:#1e8449;
+ class C fix;</pre></figure>
+<h2>§5 Stress tests</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Test</th>
+<th>Question</th>
+<th>Result</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-1 Persona moment</td>
+<td>Does response need forbidden capability?</td>
+<td>ANSWERED</td>
+<td>no long form or new call; comprehension is ASSUMPTION, validation planned</td>
+</tr>
+<tr>
+<td>S-2 Nobody acts · offline · a step fails</td>
+<td>Does uncertainty stay truthful?</td>
+<td>ANSWERED</td>
+<td>concept §4 distinguishes STALE/UNAVAILABLE, no validation-on-read or attempt-spending replay, usable RATING_PENDING route, navigation vs site departure and terminal recovery; current branch/owner still unverified</td>
+</tr>
+<tr>
+<td>S-3 JTBD conflict</td>
+<td>Does confidence defeat correctness?</td>
+<td>ANSWERED</td>
+<td>confidence only in known/unknown distinction; no premature success</td>
+</tr>
+<tr>
+<td>S-4 Push or pull</td>
+<td>Does mechanism need repeated persuasion?</td>
+<td>PASS</td>
+<td>task-local pull, no push campaign</td>
+</tr>
+<tr>
+<td>S-5 Effort moved or removed</td>
+<td>Who absorbs manual work?</td>
+<td>ANSWERED</td>
+<td>baseline unknown; measure CSP checks and support load; no reduction claimed</td>
+</tr>
+<tr>
+<td>S-6 Objective guard</td>
+<td>Does local result hurt governing objective?</td>
+<td>ANSWERED</td>
+<td>correctness, duplicate prevention and neighbor guardrails retained; tests required</td>
+</tr>
+<tr>
+<td>S-7 Delay</td>
+<td>Does feedback arrive within the moment?</td>
+<td>ANSWERED</td>
+<td>immediate knowledge of pending/uncertain intent; actual completion remains delayed until authoritative evidence, no invented SLA</td>
+</tr>
+</tbody>
+</table>
+<h2>§6 Verdict and carry-forward</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>JTBD</th>
+<th>Verdict</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J-F</td>
+<td>PROVEN ON ASSUMPTIONS</td>
+<td>capability and behavior need contract checks and fault-injected study</td>
+</tr>
+<tr>
+<td>J-E</td>
+<td>PROVEN ON ASSUMPTIONS</td>
+<td>comprehension under uncertainty untested</td>
+</tr>
+<tr>
+<td>J-S</td>
+<td>N/A</td>
+<td>no separate job established</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Overall:</strong> PROVEN ON ASSUMPTIONS</p>
+<ul>
+<li><strong>Assumptions to carry into concept §9:</strong> MT-F.1 and MT-F.2 capability/response — inspect contracts, fault-inject lost acknowledgement/concurrent retries/reopen, observe independent next action; MT-E.1 — test comprehension before pilot. These are required new/verified capabilities, not present production facts.</li>
+<li><strong>Sensors to carry into concept §8 / §12:</strong> first independent next action, authoritative outcome and duplicate audit, unresolved-case retention, research/engineering owners assigned before study.</li>
+<li><strong>proofcheck warnings:</strong> none</li>
+</ul>
+<table class="stack">
+<thead>
+<tr>
+<th>Flag</th>
+<th>Summary</th>
+<th>Owner</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SD-CAPABILITY-A</td>
+<td>actual contracts unverified</td>
+<td>engineering owner to assign</td>
+<td>OPEN</td>
+</tr>
+<tr>
+<td>JP-PARADIGM-MISMATCH</td>
+<td>synthetic symptom does not establish stronger systems signature; direct chain explanation above</td>
+<td>conceptual operator</td>
+<td>EXPLAINED</td>
+</tr>
+</tbody>
+</table></div></section><section class="card"><h2>Leading metrics</h2><div data-src="LEADING_METRICS_A.md all"><h1>Leading Metrics — unclear installation completion · Concept A — Reconcile the same completion attempt</h1>
+<p>For: SOLUTION_CONCEPT_A.md · DRAFT v1.r2
+Proof: JTBD_PROOF_A.md · DRAFT v1.r2
+Written: 2026-11-21 11:23
+metriccheck: PASS 2026-11-21 11:23</p>
+<h2>§0 Receipt</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>LM</th>
+<th>Metric</th>
+<th>Role</th>
+<th>Reads</th>
+<th>Direction</th>
+<th>Baseline</th>
+<th>Verdict</th>
+<th>First read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LM-1</td>
+<td>Correct first next-action share while outcome unresolved</td>
+<td>primary</td>
+<td>MT-F.1</td>
+<td>↑</td>
+<td>UNKNOWN</td>
+<td>EXPECTED TO MOVE</td>
+<td>first controlled study session, before end-of-case audit</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Lagging metric:</strong> <code>correct_completion_with_clear_next_action</code> — DIAGNOSIS §S3 proposed, not canonical or measured</li>
+<li><strong>Concept's leading-metric verdict:</strong> EXPECTED TO MOVE</li>
+</ul>
+<h2>§1 The lagging metric</h2>
+<ul>
+<li><strong>Identifier:</strong> <code>correct_completion_with_clear_next_action</code></li>
+<li><strong>Baseline:</strong> UNKNOWN — controlled current-flow comparison needed · <strong>Benchmark chosen:</strong> none supplied · <strong>Target:</strong> no numeric target approved</li>
+<li><strong>Guardrails (D6.5):</strong> no false success, no duplicate side effects, no unnecessary contacts or neighbor disruption</li>
+</ul>
+<h2>§2 Candidates considered</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Candidate</th>
+<th>From</th>
+<th>Kept?</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correct first next action while unresolved</td>
+<td>proof MT-F.1 Sensor</td>
+<td>kept — LM-1</td>
+<td>actual user behavior before authoritative completion audit</td>
+</tr>
+<tr>
+<td>Duplicate side effects</td>
+<td>proof MT-F.2 Sensor</td>
+<td>counter-metric</td>
+<td>correctness guard, must not improve action by hiding incorrect record</td>
+</tr>
+<tr>
+<td>Confirmation displays or read requests</td>
+<td>activity</td>
+<td>dropped</td>
+<td>M-1 counts what app did, not user outcome</td>
+</tr>
+</tbody>
+</table>
+<h2>§3 Leading metrics</h2>
+<h3>LM-1 · Correct first next-action share while outcome unresolved</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Role</td>
+<td>primary</td>
+</tr>
+<tr>
+<td>Reads</td>
+<td>MT-F.1 (J-F)</td>
+</tr>
+<tr>
+<td>Numerator</td>
+<td>assigned unresolved-state study cases in which CSP's first independent action matches permissible next action for authoritative situation, without a second logical completion; deliberate waiting counts only with observable restraint and an unprompted accurate explanation; inactivity alone is not correct</td>
+</tr>
+<tr>
+<td>Denominator</td>
+<td>all assigned unresolved-state study cases, including silence, abandonment and unknown outcomes; one case per installation/scenario assignment</td>
+</tr>
+<tr>
+<td>Cohort</td>
+<td>recruited CSPs matched to actual owner/admin audience after role verification; current and proposed flows counterbalanced over delayed/dropped/reopen conditions</td>
+</tr>
+<tr>
+<td>Window</td>
+<td>first independent action during each deliberately unresolved condition; full case followed through resolution or recorded unresolved cutoff set before study</td>
+</tr>
+<tr>
+<td>Unit</td>
+<td>%</td>
+</tr>
+<tr>
+<td>Good direction</td>
+<td>↑</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>not instrumented (controlled observation and authoritative record audit needed; production event availability unknown)</td>
+</tr>
+<tr>
+<td>Baseline</td>
+<td>UNKNOWN — collect current-flow behavior in same scenarios · by first controlled study before implementation decision; calendar date not scheduled</td>
+</tr>
+<tr>
+<td>Expected change</td>
+<td>↑ direction only</td>
+</tr>
+<tr>
+<td>First read</td>
+<td>first controlled study session, then per study batch; calendar date requires separate test authorization</td>
+</tr>
+<tr>
+<td>Attribution</td>
+<td>within-study counterbalanced scenarios; control for learning, familiarity, network condition, role and prior app version</td>
+</tr>
+<tr>
+<td>Counter-metric</td>
+<td>false-success interpretation and duplicate completion side effects per assigned case; unresolved age and abandonment retained</td>
+</tr>
+<tr>
+<td>Falsifier</td>
+<td>at first study comparison, proposed flow does not improve correct next action or produces false confidence → MT-F.1 Response unsupported</td>
+</tr>
+<tr>
+<td>Lagging check</td>
+<td>action share improves but correct_completion_with_clear_next_action does not improve at end-of-case follow-up → reconciliation/record-correctness MT-F.2 broken</td>
+</tr>
+</tbody>
+</table>
+<table class="stack">
+<thead>
+<tr>
+<th>Link</th>
+<th>Claim</th>
+<th>Cites</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Change</td>
+<td>authoritative reconciliation and safe repeat identity makes known versus unknown explicit</td>
+<td>CE-2 · MT-F.1</td>
+<td>NEW concept §K K4</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>CSP chooses action consistent with actual pending state</td>
+<td>MT-F.1</td>
+<td>ASSUMPTION controlled study required</td>
+</tr>
+<tr>
+<td>Metric</td>
+<td>correct action increases numerator with denominator fixed</td>
+<td>LM-1 definition</td>
+<td>BY-CONSTRUCTION counter-metric tests false confidence</td>
+</tr>
+<tr>
+<td>Lag</td>
+<td>appropriate action can be observed before delayed backend outcome is audited; does not guarantee outcome correctness</td>
+<td>MT-F.2 · J-F</td>
+<td>ASSUMPTION sequential controlled cases, not assumed weeks-long business lag</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Verdict:</strong> EXPECTED TO MOVE — behavior and timing assumptions require controlled observation; no WILL MOVE claim.</p>
+<h2>§4 Stress tests</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>LM</th>
+<th>M-1</th>
+<th>M-2</th>
+<th>M-3</th>
+<th>M-4</th>
+<th>M-5</th>
+<th>M-6</th>
+<th>M-7</th>
+<th>M-8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LM-1</td>
+<td>PASS</td>
+<td>ANSWERED — all assigned cases retained</td>
+<td>ANSWERED — counterbalanced role/network mix</td>
+<td>ANSWERED — silence and abandonment remain denominator</td>
+<td>ANSWERED — false-confidence and duplicates guard</td>
+<td>ANSWERED — unresolved-stage action precedes final case audit, timing assumption tested</td>
+<td>ANSWERED — MT-F.2 and lagging check, causal claim remains hypothesis</td>
+<td>ANSWERED — independent action, no tap/view proxy</td>
+</tr>
+</tbody>
+</table>
+<h2>§5 Hand-off</h2>
+<ul>
+<li><strong>To concept §8 (leading signal):</strong> correct first next action while unresolved, first study read, counter-metric false confidence and duplicate side effects.</li>
+<li><strong>To concept §12 (measurement-agent):</strong> LM-1 not instrumented; controlled observation and authoritative audit required; assign research/engineering owners before study.</li>
+<li><strong>Assumptions to carry into concept §9:</strong> response and lag assumptions validated in controlled slow/lost/reopen scenarios; no effect size forecast.</li>
+</ul>
+<table class="stack">
+<thead>
+<tr>
+<th>Flag</th>
+<th>Summary</th>
+<th>Owner</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LM-UNINSTRUMENTED-1</td>
+<td>current event/observation source unverified</td>
+<td>measurement lane after selection</td>
+<td>OPEN</td>
+</tr>
+<tr>
+<td>LM-BASELINE-1</td>
+<td>baseline absent; study date uncommitted</td>
+<td>research owner to assign</td>
+<td>OPEN</td>
+</tr>
+</tbody>
+</table></div></section><section class="card"><h2>Gap highlights</h2><ul data-src="CONCEPT_GAPS_A.md §0"><li>🟠 <strong>CG-A1</strong> MAJOR — exceptional recovery has no known next actor or usable route.</li><li>🟠 <strong>CG-A2</strong> MAJOR — backend and operational change approval has no named accountable owner.</li></ul></section><section class="card"><h2>Cold gap scan</h2><div data-src="CONCEPT_GAPS_A.md all"><h1>Concept Gaps — unclear installation completion · Concept A — Reconcile the same completion attempt</h1>
+<p>Scans: SOLUTION_CONCEPT_A.md · DRAFT v1.r2
+Proof: JTBD_PROOF_A.md · DRAFT v1.r2
+Scanned: 2026-11-21 11:29 UTC · independent subagent
+gapcheck: PASS 2026-11-21 11:29 UTC</p>
+<p>Independent cold scan under ADAPTATION.md. No production code or field evidence supplied. Earlier reports and values reviews excluded by explicit trial instruction; this is a fresh scan, not a history reconciliation. Diagnosis/persona debt was read before concept answers. Social job, lower-ranked segments and further diagnosed actors are not established.</p>
+<h2>§0 Highlights</h2>
+<p><strong>Verdict:</strong> NEEDS DECISIONS — 0 CRITICAL · 2 MAJOR · 0 MINOR</p>
+<ul>
+<li>🟠 <strong>CG-A1</strong> MAJOR — exceptional recovery has no known next actor or usable route.</li>
+<li>🟠 <strong>CG-A2</strong> MAJOR — backend and operational change approval has no named accountable owner.</li>
+</ul>
+<p>These are draft acceptance debts, not claims of production defects. No acceptance is inferred from procedural approval.</p>
+<h2>§1 Coverage map</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Owed</th>
+<th>Item</th>
+<th>Covered by</th>
+<th>Status</th>
+<th>Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J-F situation</td>
+<td>Finished installation; confirmation delayed</td>
+<td>§4.1–2; MT-F.1 controlled cases</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>J-F action</td>
+<td>Know actual status and next action</td>
+<td>CE-2; MT-F.1</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>J-F benefit</td>
+<td>Finish without incorrect record</td>
+<td>CE-1/3/4; MT-F.2</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>J-E situation</td>
+<td>Delayed confirmation</td>
+<td>§4 state contract; MT-E.1</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>J-E action</td>
+<td>Confidence in known and uncertain facts</td>
+<td>CE-2; MT-E.1</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>J-E benefit</td>
+<td>Proceed without guessing</td>
+<td>MT-E.1 independent explanation/action</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>RC-A.1</td>
+<td>Attempt-to-authoritative-outcome knowledge gap</td>
+<td>CE-2/3/4; MT-F.1/2</td>
+<td>⚠️</td>
+<td>CG-A1</td>
+</tr>
+<tr>
+<td>RC-A.2</td>
+<td>Hypothesized retry/re-entry discontinuity</td>
+<td>CE-1/3; MT-F.2</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>RC-A.3</td>
+<td>Hypothesized command outliving response</td>
+<td>§6/§11 explicit reasoned deferral</td>
+<td>✅</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Actor: CSP</td>
+<td>D2.1; no owner/admin subtype established</td>
+<td>§4.1–4; role validation planned</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Actor: Backend</td>
+<td>D3.4/3.6 required service behavior unknown</td>
+<td>§4 server uniqueness/read authority</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Hand-off: CSP → Backend</td>
+<td>Submit completion once</td>
+<td>§4.1; CE-1; MT-F.2</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Hand-off: Backend → CSP</td>
+<td>Authoritative result/next action</td>
+<td>§4.2–3; CE-2; MT-F.1</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Hand-off: CSP → Recovery owner</td>
+<td>D6.9 unknown; exceptional stuck case</td>
+<td>CE-4; §4.4 owner unknown</td>
+<td>❌</td>
+<td>CG-A1</td>
+</tr>
+<tr>
+<td>PERSONA §5.1</td>
+<td>Cannot tell recorded versus action needed</td>
+<td>CE-2; MT-F.1/MT-E.1</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PERSONA §5.2</td>
+<td>Possible fear of repeated work/incorrect record</td>
+<td>CE-1/3; MT-F.2; fear itself assumption</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PERSONA §7.1</td>
+<td>Network delay cannot establish backend outcome</td>
+<td>§4 unknown/read contract; MT-F.1</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PERSONA §7.2</td>
+<td>Possible limited attention for unresolved work</td>
+<td>CE-3; §8 unresolved age/effort audit</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Guardrail 1</td>
+<td>No success without authoritative completion</td>
+<td>CE-2; §4 state contract; MT-E.1 countercheck</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Guardrail 2</td>
+<td>No duplicate completion side effects</td>
+<td>CE-1; MT-F.2 audit</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Guardrail 3</td>
+<td>No unnecessary calls/push/escalation</td>
+<td>§7 excludes new channels; §8 contacts audit</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Guardrail 4</td>
+<td>No disruption of restoration/other priority</td>
+<td>§4 service recovery; §8 interference audit</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Guardrail 5</td>
+<td>Preserve permissions/current lifecycle</td>
+<td>CE-3; §4 current authority; MT-F.2</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>✅ on RC-A.3 means the explicit deferral obligation is met, not that the cause was established or removed. Thin rows distinguish intended safeguards from validated effects.</p>
+<h2>§2 Gaps</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>ID</th>
+<th>Class</th>
+<th>Severity</th>
+<th>Where</th>
+<th>What the page says</th>
+<th>Why it matters</th>
+<th>Closes when</th>
+<th>Authority</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CG-A1</td>
+<td>CG-ACTOR</td>
+<td>MAJOR</td>
+<td>§4.4; CE-4; §9; proof S-2</td>
+<td>unrecoverable uncertainty requires an existing verified owner, currently unknown</td>
+<td>The CSP has no specified next actor when reconciliation or permitted correction cannot finish the task</td>
+<td>Each irrecoverable uncertainty or rejection case identifies an authorized next actor and an available continuation or terminal disposition, including when that actor cannot act</td>
+<td>concept-format §4; DIAGNOSIS D3.4/D6.9</td>
+<td>OPEN</td>
+</tr>
+<tr>
+<td>CG-A2</td>
+<td>CG-OWNER</td>
+<td>MAJOR</td>
+<td>§K K3; §10.2; §12</td>
+<td>engineering/recovery owner needed before implementation</td>
+<td>Conceptual authority alone cannot approve required service and operational changes</td>
+<td>Every backend or operational change outside Satya's stated conceptual authority has a named approving owner and recorded decision boundary</td>
+<td>question-bank K3 Push back when</td>
+<td>OPEN</td>
+</tr>
+</tbody>
+</table>
+<p>JTBD links remain PROVEN ON ASSUMPTIONS with validation routes. The closed CG-JTBD trigger requires a missing link or NOT PROVEN link; assumptions alone do not meet it. No proven functional impossibility or established irreversible dead end is inferred from absent runtime evidence.</p>
+<h2>§3 Classes checked</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Class</th>
+<th>Result</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CG-JTBD</td>
+<td>NONE</td>
+<td>All six applicable situation/action/benefit obligations map to proof links; assumption-only verdicts have validation routes; social job N/A</td>
+</tr>
+<tr>
+<td>CG-CAUSE</td>
+<td>NONE</td>
+<td>All three diagnosis RC hypotheses addressed through proof or explicitly deferred; no orphan cause</td>
+</tr>
+<tr>
+<td>CG-PARADIGM</td>
+<td>NONE</td>
+<td>SP-0 and explained mismatch fit limited synthetic evidence; no Fails when condition established</td>
+</tr>
+<tr>
+<td>CG-LOOP</td>
+<td>NONE</td>
+<td>Offline/reopen/unknown branches retain truth; unspecified exceptional actor captured once as CG-A1</td>
+</tr>
+<tr>
+<td>CG-ACTOR</td>
+<td>FOUND 1</td>
+<td>CG-A1; CSP/backend normal path present, exceptional hand-off incomplete</td>
+</tr>
+<tr>
+<td>CG-PERSONA</td>
+<td>NONE</td>
+<td>Every fear/constraint addressed conditionally; comprehension and retention uncertainty have validation routes</td>
+</tr>
+<tr>
+<td>CG-EVIDENCE</td>
+<td>NONE</td>
+<td>No capability claimed live; §9 provides contract/fault/comprehension validation routes</td>
+</tr>
+<tr>
+<td>CG-OWNER</td>
+<td>FOUND 1</td>
+<td>CG-A2; no doctrine amendment asserted</td>
+</tr>
+<tr>
+<td>CG-MEASURE</td>
+<td>NONE</td>
+<td>Sensors and falsifiers specified; uninstrumented LM-1 explicitly routed to measurement-agent in metrics §5; countermetrics cover record safety and confidence</td>
+</tr>
+<tr>
+<td>CG-SIDE-EFFECT</td>
+<td>NONE</td>
+<td>Effort, contacts, duplicate effects and restoration interference named for audit; no measured reduction claimed</td>
+</tr>
+<tr>
+<td>CG-REVERSE</td>
+<td>N/A — design-only, live-change=false</td>
+<td>No pilot or implementation authorized; future pending-operation preservation stated</td>
+</tr>
+<tr>
+<td>CG-CONSISTENCY</td>
+<td>NONE</td>
+<td>CE-1–4 occur in flow/proof; current stamps match; proof records no warnings; SP mismatch explained</td>
+</tr>
+<tr>
+<td>CG-SCOPE</td>
+<td>NONE</td>
+<td>Elements trace to functional/emotional jobs or diagnosed hypotheses; no new business rules/channels</td>
+</tr>
+</tbody>
+</table>
+<h2>§4 History</h2>
+<p>First independent cold scan in this instructed rerun — earlier report archived without reading, as explicitly required. Prior IDs and dispositions are therefore not asserted or carried forward. IDs here are local to this cold scan; the archive preserves the earlier record. No prior gap is declared closed or accepted.</p></div></section><section class="card"><h2>Why this concept holds</h2><div data-src="SOLUTION_CONCEPT_A.md §L"><table class="stack">
+<thead>
+<tr>
+<th>#</th>
+<th>Direction</th>
+<th>Mechanism — must be true · chain</th>
+<th>Leverage point</th>
+<th>Persona fit</th>
+<th>Objective effect</th>
+<th>Boundary check</th>
+<th>Reuse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Reconcile attempt</td>
+<td>Authoritative result and safe retry → correct next action (RC-A.1/2)</td>
+<td>#6 information flows</td>
+<td>answers §5.1, §7.1; return effort remains</td>
+<td>correctness serves; clarity untested</td>
+<td>UAF §18/§5a fit; four CSP tests conditional: scale/read load, consistent truth, lower effort, no blame</td>
+<td>documented task/wizard; capabilities unverified</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Durable server job</td>
+<td>Durable responsibility → session-independent execution (RC-A.3)</td>
+<td>#10 stock-and-flow structure (#8 balancing loops)</td>
+<td>less babysitting; acceptance confusion risk</td>
+<td>correctness conditional; larger machinery</td>
+<td>same UAF fit; four tests conditional: executor scale, uniform truth, lower effort, no blame</td>
+<td>task identity; job facility unknown</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Latency repair</td>
+<td>Controllable bottleneck → quicker feedback (RC-A.3)</td>
+<td>#9 delays</td>
+<td>less wait; disconnection still fails</td>
+<td>incomplete coverage</td>
+<td>truth retained; four tests unverified without bottleneck data</td>
+<td>infrastructure unknown</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Support/training</td>
+<td>Human checks truth → explains (RC-A.1)</td>
+<td>#6 information flows</td>
+<td>worsens §7.2</td>
+<td>effort/attention risk</td>
+<td>scale/participation fail as default; reject</td>
+<td>recovery owner unverified</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why this concept holds.</strong> A addresses the stipulated knowledge gap with less infrastructure if authoritative reads and safe repeat already exist. It retains unresolved responsibility rather than promising background completion. B wins if accepted work must continue independently of sessions.</p></div></section><section class="card"><h2>Traceability</h2><div data-src="SOLUTION_CONCEPT_A.md §6"><table class="stack">
+<thead>
+<tr>
+<th>CE</th>
+<th>Concept element</th>
+<th>Realised in (app / comms / ops / policy / backend)</th>
+<th>Root cause(s) answered</th>
+<th>JTBD served</th>
+<th>Diagnosis IDs it rests on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CE-1</td>
+<td>Preserve task and attempt identity and reject duplicate logical completion</td>
+<td>app / backend</td>
+<td>RC-A.2</td>
+<td>Functional</td>
+<td>D3.6</td>
+</tr>
+<tr>
+<td>CE-2</td>
+<td>Reconcile authoritative outcome and state-specific next action</td>
+<td>app / backend</td>
+<td>RC-A.1</td>
+<td>Functional, Emotional</td>
+<td>D1.2, D3.6</td>
+</tr>
+<tr>
+<td>CE-3</td>
+<td>Resume unresolved task after offline/reopen; preserve permission and version checks</td>
+<td>app / backend</td>
+<td>RC-A.1, RC-A.2</td>
+<td>Functional</td>
+<td>D6.5</td>
+</tr>
+<tr>
+<td>CE-4</td>
+<td>Use only verified existing recovery for genuinely unresolved or rejected attempts</td>
+<td>app / ops</td>
+<td>RC-A.1</td>
+<td>Functional</td>
+<td>D6.9</td>
+</tr>
+</tbody>
+</table>
+<table class="stack">
+<thead>
+<tr>
+<th>Root cause</th>
+<th>Addressed by</th>
+<th>or: Deferred — why, and where it goes instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RC-A.1</td>
+<td>CE-2, CE-3, CE-4</td>
+<td>none</td>
+</tr>
+<tr>
+<td>RC-A.2</td>
+<td>CE-1, CE-3</td>
+<td>hypothesis requires verification</td>
+</tr>
+<tr>
+<td>RC-A.3</td>
+<td>Deferred</td>
+<td>A does not solve long-running server ownership; investigate service processing and reconsider B</td>
+</tr>
+</tbody>
+</table></div></section><section class="card"><h2>Boundaries</h2><div data-src="SOLUTION_CONCEPT_A.md §7"><p>No new completion criteria, payout/eligibility/priority rules, queue, call, push, escalation ladder or final copy. No success from local persistence, acceptance or time. No implementation/pilot authority.</p></div></section><section class="card"><h2>Success measures</h2><div data-src="SOLUTION_CONCEPT_A.md §8"><p>Impact: proposed <code>correct_completion_with_clear_next_action</code> (diagnosis §S3); baseline/target absent. Primary leading signal: correct first independent next action while outcome is unresolved, before final record audit. All assigned controlled slow/lost/reopen cases remain denominator, including abandonment/silence. Appropriate waiting requires observable restraint plus an unprompted explanation matching known uncertainty; inactivity alone never earns correctness. Counterbalance current/proposed cases; later pilot needs separate approval. Audit duplicates, false-success beliefs, unresolved age, effort, contacts and restoration interference. No instrument or effect size claimed.</p></div></section><section class="card"><h2>Assumptions</h2><div data-src="SOLUTION_CONCEPT_A.md §9"><p>U1–U9 remain: authoritative lookup/freshness, dedupe, task identity, permissions, usable reopen, actual Complete branch, recovery owner and comprehension. B additionally needs durable execution, safe acceptance and drain policy. MT-F.1/2 require contract inspection and fault injection (lost acknowledgement, concurrent retry, reopen); MT-E.1 requires independent-action/explanation testing. Metric response/lag remain hypotheses, not measured improvement. No capability is claimed live. If actual state cannot be recovered, retain uncertainty; unknown recovery ownership blocks implementation and formal concept acceptance, not this draft comparison.</p></div></section><section class="card"><h2>Decisions pending</h2><div data-src="SOLUTION_CONCEPT_A.md §10"><ol>
+<li>Develop A, B, or revise after technical evidence?</li>
+<li>Who owns completion/recovery validation before implementation?
+Gate C pending.</li>
+</ol></div></section><section class="card"><h2>Deferred directions</h2><div data-src="SOLUTION_CONCEPT_A.md §11"><p>A defers server execution ownership to B if work outlives the session. B defers to A when safe completion needs only reconciliation. Latency repair needs a measured bottleneck and cannot solve lost acknowledgements alone. Support/training is rejected as routine rescue; existing exceptional recovery must still be verified. No requested solution supplied.</p></div></section><section class="card"><h2>Values check</h2><div data-src="CONCEPT_VALUES_CHECK_A.md all"><h1>Concept values check — Concept A: Reconcile the same completion attempt</h1>
+<p>Reviewed: SOLUTION_CONCEPT_A.md · DRAFT v1.r2
+Original write: 2026-11-21T11:22:55Z
+Reviewer: independent specialist /root/original_concept/original_checks
+Lane: wioms-way, C3 concept values call point. Advisory to decider; no concept selection, wording authority or implementation approval.</p>
+<p>Updated: 2026-11-21T11:26:40Z</p>
+<h2>Scope and evidence</h2>
+<p>Read the full packaged wioms-way lane (336 lines), DIAGNOSIS.md, PERSONA_BRIEF.md, STAGE0_EVIDENCE.md, ADAPTATION.md, and this concept in full. The exercise is hypothetical. Procedural approval reuse does not establish backend capabilities, user comprehension or tested outcomes. The CSP persona governs this execution context; generic household warmth and celebration examples are not applied as required CSP behavior. No final copy or screens exist; no rewrite is offered at C3.</p>
+<h2>Seven pillars</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Pillar</th>
+<th>Verdict</th>
+<th>Finding on this direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hindi first</td>
+<td>✅ Wiom</td>
+<td>Concept stays at information intent and reserves terminology/copy for language and copy lanes; English internal mechanism prose is not proposed UI text. Hindi comprehension has not been tested.</td>
+</tr>
+<tr>
+<td>Warmth and respect</td>
+<td>✅ Wiom</td>
+<td>No blame, pressure, celebration or patronizing reassurance is proposed. CSP can continue other work without a global block.</td>
+</tr>
+<tr>
+<td>Trust first</td>
+<td>⚠️ Almost</td>
+<td>The direction distinguishes attempt, unknown outcome and authoritative completion, and prohibits optimism on timeout. Its irrecoverable branch depends on an unverified recovery owner (§4.7, §9); truthful uncertainty is necessary but is not yet a path that lets a stuck CSP finish.</td>
+</tr>
+<tr>
+<td>Benefit before action</td>
+<td>⚠️ Almost</td>
+<td>Revisiting the same task avoids independent duplicate submissions. Whether repeated checking becomes another thing the CSP must remember remains untested (§L direction 1, persona §7).</td>
+</tr>
+<tr>
+<td>No blame</td>
+<td>✅ Wiom</td>
+<td>Slow network and ambiguous acknowledgement are treated as system states; no penalty, character explanation or demand for extra proof is invented.</td>
+</tr>
+<tr>
+<td>Positivity without hiding reality</td>
+<td>✅ Wiom</td>
+<td>Success is withheld until authoritative confirmation. Unknown/rejection are allowed to remain truthful; no unsupported safe-money claim, ETA or everything-is-fine reassurance.</td>
+</tr>
+<tr>
+<td>Understandable and inclusive</td>
+<td>⚠️ Almost</td>
+<td>The concept names truth and next action but has no behavioral evidence that a CSP or a customer observing the task will distinguish submission/acceptance from installation completion. This is a substantive comprehension dependency, not a demand for screens now.</td>
+</tr>
+</tbody>
+</table>
+<h2>W flags</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Flag</th>
+<th>Pillar</th>
+<th>Direction issue</th>
+<th>Owning conceptual lane</th>
+<th>Closing evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W-A-1</td>
+<td>Trust first</td>
+<td>Recovery and authoritative semantics remain requirements, not verified capabilities. An indefinite unknown branch must not be advertised as a complete resolution path.</td>
+<td>problem-diagnosis / system-design-lens</td>
+<td>Confirm actual status/recovery owner and permission-respecting escape path; demonstrate slow/lost-response/reopen cases before implementation claims.</td>
+</tr>
+<tr>
+<td>W-A-2</td>
+<td>Benefit before action</td>
+<td>Reduced effort is hypothesized; the mechanism could add checking or state-tracking burden.</td>
+<td>persona-brief / system-design-lens</td>
+<td>Observe first independent next actions and repeated effort across delayed cases; revise if users need coaching or repeated checking.</td>
+</tr>
+<tr>
+<td>W-A-3</td>
+<td>Understandable and inclusive</td>
+<td>Acceptance/submission versus completed installation can still be misread.</td>
+<td>problem-diagnosis / jtbd-proof</td>
+<td>Test independent action in pending, unknown and completed cases; false-success interpretations must be detected separately from task completion.</td>
+</tr>
+</tbody>
+</table>
+<h2>Overall verdict</h2>
+<p><strong>यह Wiom है</strong> — the direction's intent respects truth, dignity and restrained attention. This is conceptual values alignment with three open qualifications, not a verified product PASS. No ❌ pillar violation is established by the supplied draft; no absent implementation capability is treated as proven. Carry all three flags into the concept and notebook for the decider; this review neither chooses the concept nor accepts its gaps.</p>
+<h2>Scoped r2 recheck</h2>
+<p>Read current §1, §4, §5 and new E-9–E-12 evidence entries. r2 now distinguishes navigation from site departure; protects happy-code attempt budgets and downstream side effects; separates server-declared stale versus unavailable views; retains on-site obligations; and excludes stale resurrection after cancellation/reassignment. B now separates correctable input from terminal/recovery disposition. These repairs strengthen truth and respect without adding pressure or an unsupported successful-outcome promise.</p>
+<p>All W-A-1/2/3 remain OPEN: the named recovery authority, actual completion contract and behavioral evidence are still absent. The r2 scoring rubric now explicitly distinguishes appropriate waiting from inactivity, which improves the planned comprehension test; it is not an observed result. No new values violation found in this scoped pass. New shared-source authority remains flagged by the author as SD-BOUNDARY-UNMAPPED; this values lane does not resolve that authority question.</p>
+<p>Overall remains <strong>यह Wiom है</strong> for intent, conditional on the recorded qualifications. No final wording, concept acceptance or production PASS.</p>
+<h2>Execution record</h2>
+<p>Start: first tool call in this specialist session (clock not captured then; exact start unavailable). End: 2026-11-21T11:22:55Z. Four read calls plus one output-write call. No app code/runtime inspected, no tests run, no external message or repository change. No parent concept edited.</p>
+<p>Scoped recheck ended: 2026-11-21T11:26:40Z; two tool calls (read, archive/write); no gap scan performed in this pass.</p></div></section><section class="card"><h2>Concept checks</h2><div data-src="SOLUTION_CONCEPT_A.md §K"><table class="stack">
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+<th>Decision asked</th>
+<th>Decider answer</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K1</td>
+<td>no intentional doctrine crossing; full current external authority not verified</td>
+<td>no amendment proposed</td>
+<td>none invented</td>
+<td>verification pending</td>
+</tr>
+<tr>
+<td>K2</td>
+<td>promise restricted to returned authoritative fact, no ETA or guarantee</td>
+<td>acceptance/completion semantics need service verification</td>
+<td>none invented</td>
+<td>verification pending</td>
+</tr>
+<tr>
+<td>K3</td>
+<td>CSP and backend changes; Satya is conceptual decider only</td>
+<td>engineering/recovery owner needed before implementation</td>
+<td>none invented</td>
+<td>OPEN</td>
+</tr>
+<tr>
+<td>K4</td>
+<td>capabilities required, not claimed live</td>
+<td>actual contract feasibility</td>
+<td>none invented</td>
+<td>OPEN</td>
+</tr>
+<tr>
+<td>K5</td>
+<td>support/backend and possible customer observer affected; no new customer surface</td>
+<td>scope remains CSP</td>
+<td>approved brief only</td>
+<td>recorded</td>
+</tr>
+<tr>
+<td>K6</td>
+<td>intended lower effort; baseline and weekly effect unknown</td>
+<td>validate repeated checks versus job confusion</td>
+<td>none invented</td>
+<td>OPEN</td>
+</tr>
+<tr>
+<td>K7</td>
+<td>design-only; future rollback preserves pending operations</td>
+<td>pilot not authorized</td>
+<td>no pilot approval</td>
+<td>N/A for current exercise</td>
+</tr>
+</tbody>
+</table></div></section><section class="card"><h2>Flags</h2><div data-src="SOLUTION_CONCEPT_A.md §F"><p>SD-BOUNDARY-UNMAPPED: E-9/E-10 are shared-context sources not specifically indexed by this package Boundary Map; current authority requires review. SD-CAPABILITY-A: completion/reconciliation contracts unverified. O-EARLY-WORDING: acceptance versus completion comprehension central; no strings yet. DX-UNKNOWN-RECOVERY: no verified owner for irrecoverable cases. SD-OBJECTIVE-A: neighbor/effort effects not measured. Open; adaptation is not PASS.</p></div></section><section class="card"><h2>Future design hand-off</h2><div data-src="SOLUTION_CONCEPT_A.md §12"><p>Existing CSP task/wizard only; no I-stage. Verify Complete branch, status/freshness, attempt budgets, permissions, dedupe/effects, reopen/recovery routes and current Constitution/spec. After selection: journey, language/copy, measurement and existing UI lanes. Capabilities remain unverified; no new notification.</p></div></section></article><article><h2>Concept B</h2><section class="card"><h2>The solution</h2><div data-src="SOLUTION_CONCEPT_B.md §1"><p>Treat completion as work the server explicitly takes responsibility for. The CSP submits once; after durable server acceptance, a completion job continues independently of the app connection and can be found again through the same installation task. Acceptance is distinct from completion, and the CSP sees the current authoritative result whenever they return. The server retries only safe recoverable work and asks for legitimate missing input when needed. The CSP does not have to keep the app open or repeatedly submit an accepted job.</p></div></section><section class="card"><h2>How it works</h2><div data-src="SOLUTION_CONCEPT_B.md §4"><ol>
+<li>CSP submits current required work with task/operation identity. Before durable acceptance is known, delivery remains uncertain; offline intent is not an accepted job and is not silently replayed.</li>
+<li>Backend atomically accepts one durable job per completion generation. Its acknowledgement proves responsibility, never final installation success.</li>
+<li>An executor resumes only safe recoverable work under a bounded policy; revalidate lifecycle/authorization and dedupe all effects. It cannot create missing physical proof or customer confirmation.</li>
+<li>CSP may navigate away after acceptance. Reopen finds the same job and authoritative installation state; command completion can still leave verification pending. Lost acceptance responses use lookup, not a second job.</li>
+<li>Correctable input returns to the authorized actor. Permanent rejection, cancellation or revoked authority ends in terminal disposition or verified recovery, never unconditional replay. Disable new jobs on rollback but drain/transfer accepted ones to a verified owner.
+B transfers ongoing execution responsibility to the backend; it is warranted only if real work outlives the client session.</li>
+</ol>
+<h3>Completion meaning and safe continuation</h3>
+<p>Shared workflow context (DRAFT 2026-10-09; E-9, not runtime proof) distinguishes happy-code acceptance, RATING_PENDING, task closure, active connection, working service and Installation ISP Renewal Payout. A Complete action must be mapped to its actual branch. Status reads must never invoke code validation or spend an attempt; if Complete submits the happy code, no mutation replay or B-job retry is allowed until the attempt budget and every downstream effect are proven safe. Booking auto-verification or TAS success alone must not be described as customer confirmation, working internet or payout.
+Leaving means navigating away, not permission to leave the installation site. Required customer/on-site actions remain with their authorized actor; a server job cannot supply them. Reopen must restore a usable route to every still-required action: the documented RATING_PENDING no-action CSP path must be verified and repaired if it affects this task, not assumed solved by reading status.
+Duplicate and regression checks include plan/account creation, Netbox deployment, entitlement, payout/refund and customer messages. Preserve existing service recovery when a record says completed but internet does not work. Cancellation, reassignment or newer task state prevents stale operations resuming; a late success is reconciled against current authority, never used to revive cancelled work.</p>
+<h3>State and next-action contract</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Situation</th>
+<th>What is known</th>
+<th>Next action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Definitely not dispatched</td>
+<td>Local intent only</td>
+<td>Submit same logical operation when connected</td>
+</tr>
+<tr>
+<td>Dispatched, no result</td>
+<td>Attempt only, not success/failure</td>
+<td>Read same authorized attempt; no fresh completion</td>
+</tr>
+<tr>
+<td>Accepted/submitted</td>
+<td>Acceptance only; verification may remain</td>
+<td>Follow current lifecycle and permitted action</td>
+</tr>
+<tr>
+<td>Authoritative completion</td>
+<td>Exact lifecycle fact returned</td>
+<td>Stop completion; retain result inspection</td>
+</tr>
+<tr>
+<td>Definite rejection</td>
+<td>Returned reason only</td>
+<td>Correct permitted input, or verified recovery/terminal disposition</td>
+</tr>
+<tr>
+<td>STALE read</td>
+<td>Last-known projection with server STALE indication</td>
+<td>No structural action based solely on stale data</td>
+</tr>
+<tr>
+<td>UNAVAILABLE read</td>
+<td>No confidently servable current projection</td>
+<td>No cached governance-critical state; restore authorized read</td>
+</tr>
+<tr>
+<td>Contradictory result</td>
+<td>Outcome unresolved</td>
+<td>Reconcile authority/version, never choose convenient success</td>
+</tr>
+<tr>
+<td>Reopen / concurrent action</td>
+<td>Current authorized outcome governs</td>
+<td>Recover identity and required action route; old response cannot undo new truth</td>
+</tr>
+<tr>
+<td>Revoked / reassigned / cancelled</td>
+<td>Current permission and lifecycle govern</td>
+<td>No stale mutation or detail exposure; terminal or authorized recovery only</td>
+</tr>
+</tbody>
+</table>
+<p>Freshness is server-declared under Visibility OS §4.1 (E-10), not a client timer. Cached historical receipts are not current completion/eligibility truth. No new latency values or projection states are invented.</p></div></section><section class="card"><h2>Flows</h2><div data-src="SOLUTION_CONCEPT_B.md §5"><h3>5.1 Today (stipulated as-is, not observed runtime)</h3>
+<figure class="flow"><div class="chart"></div><button class="srcbtn fx" hidden>Show chart source</button><p class="fail-note gap" hidden>Chart rendering failed; source follows.</p><pre class="mermaid" data-from="SOLUTION_CONCEPT_B.md">flowchart TD
+ A([CSP finishes installation]) --&gt; B[CSP taps Complete]
+ B --&gt; C[Network response delayed]
+ C --&gt; D[/CSP cannot tell record or next action RC-A.1/]
+ classDef fail fill:#fde2e2,stroke:#c0392b;
+ class D fail;</pre></figure>
+<h3>5.2 Proposed (to-be)</h3>
+<figure class="flow"><div class="chart"></div><button class="srcbtn fx" hidden>Show chart source</button><p class="fail-note gap" hidden>Chart rendering failed; source follows.</p><pre class="mermaid" data-from="SOLUTION_CONCEPT_B.md">flowchart TD
+  S([CSP requests completion]) --&gt; A{Durable acceptance known?}
+  A -- no --&gt; U[Reconcile same intent without success claim RC-A.1]
+  U --&gt; A
+  A -- yes --&gt; J[Server owns durable job RC-A.3]
+  J --&gt; R{Authoritative execution result}
+  R -- transient issue --&gt; T[Server resumes bounded safe work RC-A.3]
+  T --&gt; R
+  R -- input required --&gt; I[CSP supplies permitted missing input]
+  I --&gt; J
+  R -- command finished --&gt; L[Read authoritative installation lifecycle RC-A.1]
+  L --&gt; D([CSP knows completion or remaining verification])
+  R -- cannot proceed --&gt; H[Stop job with known reason and verified recovery]
+  H --&gt; K{Correctable input and still authorized?}
+  K -- yes --&gt; I
+  K -- no --&gt; Z([Terminal disposition or authorized recovery])
+  J --&gt; C[CSP leaves or reopens same task]
+  C --&gt; L
+  classDef fix fill:#e3f4e8,stroke:#1e8449;
+  class J,T,L fix;</pre></figure>
+<h3>5.3 System &amp; decision flow</h3>
+<p>See chart and §4 state contract.</p></div></section><section class="card"><h2>JTBD proof</h2><div data-src="JTBD_PROOF_B.md all"><h1>JTBD Proof — unclear installation completion · Concept B — Server owns a durable completion job</h1>
+<p>Proves: SOLUTION_CONCEPT_B.md · DRAFT v1.r2
+Built on: DIAGNOSIS.md v1, ADAPTED procedural approval 2026-11-21
+Persona: PERSONA_BRIEF.md 2026-11-21
+Written: 2026-11-21 11:23
+proofcheck: PASS 2026-11-21 11:23</p>
+<h2>§0 Proof receipt</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>JTBD</th>
+<th>Verdict</th>
+<th>Conditions failing today</th>
+<th>Links on assumption</th>
+<th>Weakest link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J-F</td>
+<td>PROVEN ON ASSUMPTIONS</td>
+<td>2 of 2</td>
+<td>2</td>
+<td>MT-F.1 capability and response unverified</td>
+</tr>
+<tr>
+<td>J-E</td>
+<td>PROVEN ON ASSUMPTIONS</td>
+<td>1 of 1</td>
+<td>1</td>
+<td>MT-E.1 confidence from truthful uncertainty untested</td>
+</tr>
+<tr>
+<td>J-S</td>
+<td>N/A — diagnosis: no separate social job established</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Systems paradigm:</strong> SP-0 Direct fix — synthetic latency symptom alone does not establish any of the table's stronger failure signatures.</li>
+<li><strong>Enters at:</strong> #10 stock-and-flow structure (#8 balancing loops) · loop move: restores B1</li>
+<li><strong>Push or pull:</strong> pull (S-4)</li>
+<li><strong>Manual effort:</strong> uncertain baseline; no invented support call reduction (S-5)</li>
+<li><strong>Overall:</strong> PROVEN ON ASSUMPTIONS</li>
+<li><strong>Weakest link:</strong> MT-F.1 — current contracts and independent next-action behavior unknown; validate contracts then controlled scenarios.</li>
+</ul>
+<h2>§1 The system today</h2>
+<h3>1.1 System elements</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Element</th>
+<th>Kind</th>
+<th>What it is here</th>
+<th>Rests on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSP</td>
+<td>actor</td>
+<td>initiates completion</td>
+<td>D2.1 · E-1</td>
+</tr>
+<tr>
+<td>Uncertain completions</td>
+<td>stock</td>
+<td>attempts whose outcome CSP cannot know</td>
+<td>D1.1 · E-1</td>
+</tr>
+<tr>
+<td>Backend outcome</td>
+<td>information</td>
+<td>authoritative completion record, exact contract unknown</td>
+<td>D3.6 · E-8</td>
+</tr>
+<tr>
+<td>Delayed response</td>
+<td>delay</td>
+<td>network is slow in stipulated case</td>
+<td>D1.2 · E-1</td>
+</tr>
+<tr>
+<td>Correct record</td>
+<td>goal</td>
+<td>no premature success or duplicate record</td>
+<td>D6.5 · E-1</td>
+</tr>
+</tbody>
+</table>
+<h3>1.2 Causal-loop chart (as-is)</h3>
+<figure class="flow"><div class="chart"></div><button class="srcbtn fx" hidden>Show chart source</button><p class="fail-note gap" hidden>Chart rendering failed; source follows.</p><pre class="mermaid" data-from="JTBD_PROOF_B.md">flowchart LR
+ U[Uncertain completion] --&gt;|+| N[Need to establish outcome]
+ N --&gt;|+| A[Attempt to learn result]
+ A -.-&gt; F[/Feedback missing RC-A.1/]
+ F -.-&gt;|missing link| U
+ B1((B1 outcome knowledge resolves uncertainty))
+ classDef fail fill:#fde2e2,stroke:#c0392b;
+ class F fail;</pre></figure>
+<h3>1.3 Manual-effort locator</h3>
+<p>Who absorbs the difference by hand today: unknown — brief supplies uncertainty, no retry/call/support behavior; no measured manual effort claimed (D3.5, E-1).</p>
+<h2>§2 Systems paradigm</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Failure signature (10-Wiom-Systems-Thinking §2 row)</th>
+<th>Code</th>
+<th>Shown by</th>
+<th>Mechanism it explains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>none of the rows established by the synthetic evidence</td>
+<td>SP-0</td>
+<td>D1.1, RC-A.1 · E-1</td>
+<td>direct repair of outcome knowledge; do not invent incentive failure or oscillation</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Concept enters at:</strong> "#10 stock-and-flow structure (#8 balancing loops)" — SOLUTION_CONCEPT_B.md §L, leverage-point cell, quoted</li>
+<li><strong>Loop move:</strong> restores B1</li>
+<li><strong>Match:</strong> MISMATCH — E-1 provides an information gap, not a proven systems signature; E-8 leaves infrastructure unknown. The named lever locates the proposed mechanism, while SP-0 avoids claiming unobserved behavior. Direct causal chain remains testable.</li>
+</ul>
+<table class="stack">
+<thead>
+<tr>
+<th>Point</th>
+<th>Its "Fails when" (10-Wiom-Systems-Thinking §4)</th>
+<th>Holds here?</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#10 stock-and-flow structure</td>
+<td>structure already exists and rebuilding is unnecessary</td>
+<td>unknown — existing durable job infrastructure not supplied</td>
+<td>E-8</td>
+</tr>
+<tr>
+<td>#8 balancing loops</td>
+<td>loop removed rather than weakened</td>
+<td>unknown — executor and retry semantics not supplied</td>
+<td>E-8</td>
+</tr>
+</tbody>
+</table>
+<h2>§3 Proof per JTBD</h2>
+<h3>J-F · Functional</h3>
+<blockquote>
+<p>"When I finish an installation and confirmation is delayed, I want to know its actual status and what I need to do next, so I can finish without creating an incorrect record."</p>
+</blockquote>
+<p><strong>Done when:</strong> CSP chooses the next action appropriate to the actual backend situation, and completion is recorded correctly once or remains truthfully unresolved with permitted recovery.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>MT</th>
+<th>Must be true</th>
+<th>Today</th>
+<th>Change</th>
+<th>Response</th>
+<th>Outcome</th>
+<th>Falsifier</th>
+<th>Sensor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MT-F.1</td>
+<td>action: CSP can distinguish known outcome from uncertainty and take correct next step</td>
+<td>fails — RC-A.1 D1.1 ASSUMPTION synthetic stipulation</td>
+<td>CE-3 · restores B1 at #10 stock-and-flow structure (#8 balancing loops) · NEW concept §K K4</td>
+<td>CSP follows actual pending/completed/rejected condition without guessing · ASSUMPTION</td>
+<td>action</td>
+<td>CSP treats pending as complete or repeats independent completion</td>
+<td>correct first independent next-action share in controlled unresolved cases · first study session · research owner to assign</td>
+</tr>
+<tr>
+<td>MT-F.2</td>
+<td>benefit: interruption or repeat does not create incorrect record or lose unresolved responsibility</td>
+<td>fails — RC-A.2 D3.6 ASSUMPTION capability unknown, not observed defect</td>
+<td>CE-1, CE-2, CE-3, CE-4 · restores B1 at #10 stock-and-flow structure (#8 balancing loops) · NEW concept §K K4</td>
+<td>CSP resumes same authorized task without independent duplicate action · ASSUMPTION</td>
+<td>benefit</td>
+<td>duplicate plan/account/entitlement/payout/message, consumed code attempt on read, lost attempt, stale completion or unauthorized mutation</td>
+<td>end-of-case authoritative record audit and unresolved-case follow-up · each controlled case · engineering owner to assign</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Verdict:</strong> PROVEN ON ASSUMPTIONS — new required contracts, MT-F.1 and MT-F.2 responses require validation (§6).</p>
+<h3>J-E · Emotional</h3>
+<blockquote>
+<p>"When completion confirmation is delayed, I want confidence in what is known and what remains uncertain, so I can proceed without guessing."</p>
+</blockquote>
+<p><strong>Done when:</strong> CSP can accurately explain whether completion is known and act accordingly without unsupported confidence.</p>
+<table class="stack">
+<thead>
+<tr>
+<th>MT</th>
+<th>Must be true</th>
+<th>Today</th>
+<th>Change</th>
+<th>Response</th>
+<th>Outcome</th>
+<th>Falsifier</th>
+<th>Sensor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MT-E.1</td>
+<td>benefit: confidence tracks evidence, not a reassuring promise</td>
+<td>fails — RC-A.1 D5.3 ASSUMPTION synthetic desired outcome</td>
+<td>CE-3 · restores B1 at #10 stock-and-flow structure (#8 balancing loops) · NEW concept §K K4</td>
+<td>CSP's explanation and first action agree with actual state · ASSUMPTION</td>
+<td>benefit</td>
+<td>confident success claim while server outcome unknown</td>
+<td>observed first action plus open explanation across slow/reopen cases · first study · research owner to assign</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Verdict:</strong> PROVEN ON ASSUMPTIONS — truthful uncertainty may still be hard to understand; validate without leading prompts.</p>
+<h3>J-S · Social</h3>
+<p>N/A — diagnosis D5.3: no separate social job established in the supplied brief.</p>
+<h2>§4 The system with the concept</h2>
+<figure class="flow"><div class="chart"></div><button class="srcbtn fx" hidden>Show chart source</button><p class="fail-note gap" hidden>Chart rendering failed; source follows.</p><pre class="mermaid" data-from="JTBD_PROOF_B.md">flowchart LR
+ U[Uncertain completion] --&gt;|+| N[Need to establish outcome]
+ N --&gt;|+| A[Attempt to learn result]
+ A --&gt; C[CE-3 durable accepted work and authoritative job recovery]
+ C --&gt;|−| U
+ B1((B1 outcome knowledge resolves uncertainty))
+ classDef fix fill:#e3f4e8,stroke:#1e8449;
+ class C fix;</pre></figure>
+<h2>§5 Stress tests</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Test</th>
+<th>Question</th>
+<th>Result</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-1 Persona moment</td>
+<td>Does response need forbidden capability?</td>
+<td>ANSWERED</td>
+<td>no long form or new call; comprehension is ASSUMPTION, validation planned</td>
+</tr>
+<tr>
+<td>S-2 Nobody acts · offline · a step fails</td>
+<td>Does uncertainty stay truthful?</td>
+<td>ANSWERED</td>
+<td>concept §4 distinguishes STALE/UNAVAILABLE, no validation-on-read or attempt-spending replay, usable RATING_PENDING route, navigation vs site departure and terminal recovery; current branch/owner still unverified</td>
+</tr>
+<tr>
+<td>S-3 JTBD conflict</td>
+<td>Does confidence defeat correctness?</td>
+<td>ANSWERED</td>
+<td>confidence only in known/unknown distinction; no premature success</td>
+</tr>
+<tr>
+<td>S-4 Push or pull</td>
+<td>Does mechanism need repeated persuasion?</td>
+<td>PASS</td>
+<td>task-local pull, no push campaign</td>
+</tr>
+<tr>
+<td>S-5 Effort moved or removed</td>
+<td>Who absorbs manual work?</td>
+<td>ANSWERED</td>
+<td>baseline unknown; measure CSP checks and support load; no reduction claimed</td>
+</tr>
+<tr>
+<td>S-6 Objective guard</td>
+<td>Does local result hurt governing objective?</td>
+<td>ANSWERED</td>
+<td>correctness, duplicate prevention and neighbor guardrails retained; tests required</td>
+</tr>
+<tr>
+<td>S-7 Delay</td>
+<td>Does feedback arrive within the moment?</td>
+<td>ANSWERED</td>
+<td>immediate knowledge of pending/uncertain intent; actual completion remains delayed until authoritative evidence, no invented SLA</td>
+</tr>
+</tbody>
+</table>
+<h2>§6 Verdict and carry-forward</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>JTBD</th>
+<th>Verdict</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J-F</td>
+<td>PROVEN ON ASSUMPTIONS</td>
+<td>capability and behavior need contract checks and fault-injected study</td>
+</tr>
+<tr>
+<td>J-E</td>
+<td>PROVEN ON ASSUMPTIONS</td>
+<td>comprehension under uncertainty untested</td>
+</tr>
+<tr>
+<td>J-S</td>
+<td>N/A</td>
+<td>no separate job established</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Overall:</strong> PROVEN ON ASSUMPTIONS</p>
+<ul>
+<li><strong>Assumptions to carry into concept §9:</strong> MT-F.1 and MT-F.2 capability/response — inspect contracts, fault-inject lost acknowledgement/concurrent retries/reopen, observe independent next action; MT-E.1 — test comprehension before pilot. These are required new/verified capabilities, not present production facts.</li>
+<li><strong>Sensors to carry into concept §8 / §12:</strong> first independent next action, authoritative outcome and duplicate audit, unresolved-case retention, research/engineering owners assigned before study.</li>
+<li><strong>proofcheck warnings:</strong> none</li>
+</ul>
+<table class="stack">
+<thead>
+<tr>
+<th>Flag</th>
+<th>Summary</th>
+<th>Owner</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SD-CAPABILITY-B</td>
+<td>actual contracts unverified</td>
+<td>engineering owner to assign</td>
+<td>OPEN</td>
+</tr>
+<tr>
+<td>JP-PARADIGM-MISMATCH</td>
+<td>synthetic symptom does not establish stronger systems signature; direct chain explanation above</td>
+<td>conceptual operator</td>
+<td>EXPLAINED</td>
+</tr>
+</tbody>
+</table></div></section><section class="card"><h2>Leading metrics</h2><div data-src="LEADING_METRICS_B.md all"><h1>Leading Metrics — unclear installation completion · Concept B — Server owns a durable completion job</h1>
+<p>For: SOLUTION_CONCEPT_B.md · DRAFT v1.r2
+Proof: JTBD_PROOF_B.md · DRAFT v1.r2
+Written: 2026-11-21 11:23
+metriccheck: PASS 2026-11-21 11:23</p>
+<h2>§0 Receipt</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>LM</th>
+<th>Metric</th>
+<th>Role</th>
+<th>Reads</th>
+<th>Direction</th>
+<th>Baseline</th>
+<th>Verdict</th>
+<th>First read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LM-1</td>
+<td>Correct first next-action share while outcome unresolved</td>
+<td>primary</td>
+<td>MT-F.1</td>
+<td>↑</td>
+<td>UNKNOWN</td>
+<td>EXPECTED TO MOVE</td>
+<td>first controlled study session, before end-of-case audit</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Lagging metric:</strong> <code>correct_completion_with_clear_next_action</code> — DIAGNOSIS §S3 proposed, not canonical or measured</li>
+<li><strong>Concept's leading-metric verdict:</strong> EXPECTED TO MOVE</li>
+</ul>
+<h2>§1 The lagging metric</h2>
+<ul>
+<li><strong>Identifier:</strong> <code>correct_completion_with_clear_next_action</code></li>
+<li><strong>Baseline:</strong> UNKNOWN — controlled current-flow comparison needed · <strong>Benchmark chosen:</strong> none supplied · <strong>Target:</strong> no numeric target approved</li>
+<li><strong>Guardrails (D6.5):</strong> no false success, no duplicate side effects, no unnecessary contacts or neighbor disruption</li>
+</ul>
+<h2>§2 Candidates considered</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Candidate</th>
+<th>From</th>
+<th>Kept?</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correct first next action while unresolved</td>
+<td>proof MT-F.1 Sensor</td>
+<td>kept — LM-1</td>
+<td>actual user behavior before authoritative completion audit</td>
+</tr>
+<tr>
+<td>Duplicate side effects</td>
+<td>proof MT-F.2 Sensor</td>
+<td>counter-metric</td>
+<td>correctness guard, must not improve action by hiding incorrect record</td>
+</tr>
+<tr>
+<td>Confirmation displays or read requests</td>
+<td>activity</td>
+<td>dropped</td>
+<td>M-1 counts what app did, not user outcome</td>
+</tr>
+</tbody>
+</table>
+<h2>§3 Leading metrics</h2>
+<h3>LM-1 · Correct first next-action share while outcome unresolved</h3>
+<table class="stack">
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Role</td>
+<td>primary</td>
+</tr>
+<tr>
+<td>Reads</td>
+<td>MT-F.1 (J-F)</td>
+</tr>
+<tr>
+<td>Numerator</td>
+<td>assigned unresolved-state study cases in which CSP's first independent action matches permissible next action for authoritative situation, without a second logical completion; deliberate waiting counts only with observable restraint and an unprompted accurate explanation; inactivity alone is not correct</td>
+</tr>
+<tr>
+<td>Denominator</td>
+<td>all assigned unresolved-state study cases, including silence, abandonment and unknown outcomes; one case per installation/scenario assignment</td>
+</tr>
+<tr>
+<td>Cohort</td>
+<td>recruited CSPs matched to actual owner/admin audience after role verification; current and proposed flows counterbalanced over delayed/dropped/reopen conditions</td>
+</tr>
+<tr>
+<td>Window</td>
+<td>first independent action during each deliberately unresolved condition; full case followed through resolution or recorded unresolved cutoff set before study</td>
+</tr>
+<tr>
+<td>Unit</td>
+<td>%</td>
+</tr>
+<tr>
+<td>Good direction</td>
+<td>↑</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>not instrumented (controlled observation and authoritative record audit needed; production event availability unknown)</td>
+</tr>
+<tr>
+<td>Baseline</td>
+<td>UNKNOWN — collect current-flow behavior in same scenarios · by first controlled study before implementation decision; calendar date not scheduled</td>
+</tr>
+<tr>
+<td>Expected change</td>
+<td>↑ direction only</td>
+</tr>
+<tr>
+<td>First read</td>
+<td>first controlled study session, then per study batch; calendar date requires separate test authorization</td>
+</tr>
+<tr>
+<td>Attribution</td>
+<td>within-study counterbalanced scenarios; control for learning, familiarity, network condition, role and prior app version</td>
+</tr>
+<tr>
+<td>Counter-metric</td>
+<td>false-success interpretation and duplicate completion side effects per assigned case; unresolved age and abandonment retained</td>
+</tr>
+<tr>
+<td>Falsifier</td>
+<td>at first study comparison, proposed flow does not improve correct next action or produces false confidence → MT-F.1 Response unsupported</td>
+</tr>
+<tr>
+<td>Lagging check</td>
+<td>action share improves but correct_completion_with_clear_next_action does not improve at end-of-case follow-up → reconciliation/record-correctness MT-F.2 broken</td>
+</tr>
+</tbody>
+</table>
+<table class="stack">
+<thead>
+<tr>
+<th>Link</th>
+<th>Claim</th>
+<th>Cites</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Change</td>
+<td>durable accepted work and authoritative job recovery makes known versus unknown explicit</td>
+<td>CE-3 · MT-F.1</td>
+<td>NEW concept §K K4</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>CSP chooses action consistent with actual pending state</td>
+<td>MT-F.1</td>
+<td>ASSUMPTION controlled study required</td>
+</tr>
+<tr>
+<td>Metric</td>
+<td>correct action increases numerator with denominator fixed</td>
+<td>LM-1 definition</td>
+<td>BY-CONSTRUCTION counter-metric tests false confidence</td>
+</tr>
+<tr>
+<td>Lag</td>
+<td>appropriate action can be observed before delayed backend outcome is audited; does not guarantee outcome correctness</td>
+<td>MT-F.2 · J-F</td>
+<td>ASSUMPTION sequential controlled cases, not assumed weeks-long business lag</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Verdict:</strong> EXPECTED TO MOVE — behavior and timing assumptions require controlled observation; no WILL MOVE claim.</p>
+<h2>§4 Stress tests</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>LM</th>
+<th>M-1</th>
+<th>M-2</th>
+<th>M-3</th>
+<th>M-4</th>
+<th>M-5</th>
+<th>M-6</th>
+<th>M-7</th>
+<th>M-8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LM-1</td>
+<td>PASS</td>
+<td>ANSWERED — all assigned cases retained</td>
+<td>ANSWERED — counterbalanced role/network mix</td>
+<td>ANSWERED — silence and abandonment remain denominator</td>
+<td>ANSWERED — false-confidence and duplicates guard</td>
+<td>ANSWERED — unresolved-stage action precedes final case audit, timing assumption tested</td>
+<td>ANSWERED — MT-F.2 and lagging check, causal claim remains hypothesis</td>
+<td>ANSWERED — independent action, no tap/view proxy</td>
+</tr>
+</tbody>
+</table>
+<h2>§5 Hand-off</h2>
+<ul>
+<li><strong>To concept §8 (leading signal):</strong> correct first next action while unresolved, first study read, counter-metric false confidence and duplicate side effects.</li>
+<li><strong>To concept §12 (measurement-agent):</strong> LM-1 not instrumented; controlled observation and authoritative audit required; assign research/engineering owners before study.</li>
+<li><strong>Assumptions to carry into concept §9:</strong> response and lag assumptions validated in controlled slow/lost/reopen scenarios; no effect size forecast.</li>
+</ul>
+<table class="stack">
+<thead>
+<tr>
+<th>Flag</th>
+<th>Summary</th>
+<th>Owner</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LM-UNINSTRUMENTED-1</td>
+<td>current event/observation source unverified</td>
+<td>measurement lane after selection</td>
+<td>OPEN</td>
+</tr>
+<tr>
+<td>LM-BASELINE-1</td>
+<td>baseline absent; study date uncommitted</td>
+<td>research owner to assign</td>
+<td>OPEN</td>
+</tr>
+</tbody>
+</table></div></section><section class="card"><h2>Gap highlights</h2><ul data-src="CONCEPT_GAPS_B.md §0"><li>🟠 <strong>CG-B1</strong> MAJOR — stopped or transferred jobs rely on an unnamed recovery owner.</li><li>🟠 <strong>CG-B2</strong> MAJOR — backend and operational change approval has no named accountable owner.</li></ul></section><section class="card"><h2>Cold gap scan</h2><div data-src="CONCEPT_GAPS_B.md all"><h1>Concept Gaps — unclear installation completion · Concept B — Server owns a durable completion job</h1>
+<p>Scans: SOLUTION_CONCEPT_B.md · DRAFT v1.r2
+Proof: JTBD_PROOF_B.md · DRAFT v1.r2
+Scanned: 2026-11-21 11:29 UTC · independent subagent
+gapcheck: PASS 2026-11-21 11:30 UTC</p>
+<p>Independent cold scan of B after completing the A pass, under ADAPTATION.md. No production code or field evidence supplied. Earlier reports and values reviews excluded by explicit trial instruction; this is a fresh scan, not a history reconciliation. Diagnosis/persona debt was read before concept answers. Social job, lower-ranked segments and further diagnosed actors are not established.</p>
+<h2>§0 Highlights</h2>
+<p><strong>Verdict:</strong> NEEDS DECISIONS — 0 CRITICAL · 2 MAJOR · 0 MINOR</p>
+<ul>
+<li>🟠 <strong>CG-B1</strong> MAJOR — stopped or transferred jobs rely on an unnamed recovery owner.</li>
+<li>🟠 <strong>CG-B2</strong> MAJOR — backend and operational change approval has no named accountable owner.</li>
+</ul>
+<p>These are draft acceptance debts, not claims of production defects. No acceptance is inferred from procedural approval.</p>
+<h2>§1 Coverage map</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Owed</th>
+<th>Item</th>
+<th>Covered by</th>
+<th>Status</th>
+<th>Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J-F situation</td>
+<td>Finished installation; confirmation delayed</td>
+<td>§4.1–2; MT-F.1 controlled cases</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>J-F action</td>
+<td>Know actual status and next action</td>
+<td>CE-3; MT-F.1</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>J-F benefit</td>
+<td>Finish without incorrect record</td>
+<td>CE-1/2/3/4; MT-F.2</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>J-E situation</td>
+<td>Delayed confirmation</td>
+<td>§4 state contract; MT-E.1</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>J-E action</td>
+<td>Confidence in known and uncertain facts</td>
+<td>CE-3; MT-E.1</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>J-E benefit</td>
+<td>Proceed without guessing</td>
+<td>MT-E.1 independent explanation/action</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>RC-A.1</td>
+<td>Attempt-to-authoritative-outcome knowledge gap</td>
+<td>CE-3/4; MT-F.1/2</td>
+<td>⚠️</td>
+<td>CG-B1</td>
+</tr>
+<tr>
+<td>RC-A.2</td>
+<td>Hypothesized retry/re-entry discontinuity</td>
+<td>CE-1/3; MT-F.2</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>RC-A.3</td>
+<td>Hypothesized command outliving response</td>
+<td>CE-2; MT-F.2 executor continuity</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Actor: CSP</td>
+<td>D2.1; no owner/admin subtype established</td>
+<td>§4.1–5; role validation planned</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Actor: Backend</td>
+<td>D3.4/3.6 required service behavior unknown</td>
+<td>§4.2–3 durable acceptance/executor/read authority</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Hand-off: CSP → Backend</td>
+<td>Submit completion once</td>
+<td>§4.1; CE-1; MT-F.2</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Hand-off: Backend → CSP</td>
+<td>Authoritative result/next action</td>
+<td>§4.2–3; CE-3; MT-F.1</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Hand-off: CSP → Recovery owner</td>
+<td>D6.9 unknown; exceptional stuck case</td>
+<td>CE-4; §4.5/§9 owner unknown</td>
+<td>❌</td>
+<td>CG-B1</td>
+</tr>
+<tr>
+<td>PERSONA §5.1</td>
+<td>Cannot tell recorded versus action needed</td>
+<td>CE-3; MT-F.1/MT-E.1</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PERSONA §5.2</td>
+<td>Possible fear of repeated work/incorrect record</td>
+<td>CE-1/3; MT-F.2; fear itself assumption</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PERSONA §7.1</td>
+<td>Network delay cannot establish backend outcome</td>
+<td>§4 unknown/read contract; MT-F.1</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PERSONA §7.2</td>
+<td>Possible limited attention for unresolved work</td>
+<td>CE-3; §8 unresolved age/effort audit</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Guardrail 1</td>
+<td>No success without authoritative completion</td>
+<td>CE-3; §4 state contract; MT-E.1 countercheck</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Guardrail 2</td>
+<td>No duplicate completion side effects</td>
+<td>CE-1; MT-F.2 audit</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Guardrail 3</td>
+<td>No unnecessary calls/push/escalation</td>
+<td>§7 excludes new channels; §8 contacts audit</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Guardrail 4</td>
+<td>No disruption of restoration/other priority</td>
+<td>§4 service recovery; §8 interference audit</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Guardrail 5</td>
+<td>Preserve permissions/current lifecycle</td>
+<td>CE-3; §4 current authority; MT-F.2</td>
+<td>⚠️</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Thin rows distinguish intended safeguards and new executor capability from validated effects. No lower-ranked segment or separate social job is invented. Backend execution is explicit; durable responsibility and acceptance comprehension remain hypotheses.</p>
+<h2>§2 Gaps</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>ID</th>
+<th>Class</th>
+<th>Severity</th>
+<th>Where</th>
+<th>What the page says</th>
+<th>Why it matters</th>
+<th>Closes when</th>
+<th>Authority</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CG-B1</td>
+<td>CG-ACTOR</td>
+<td>MAJOR</td>
+<td>§4.5; CE-4; §9; proof S-2</td>
+<td>drain/transfer accepted ones to a verified owner; unknown recovery ownership</td>
+<td>Accepted work and unresolved cases have no identified accountable actor when safe execution or permitted correction cannot proceed</td>
+<td>Each stopped, unresolved or transferred job identifies its authorized next actor and available continuation or terminal disposition, including when that actor cannot act</td>
+<td>concept-format §4; DIAGNOSIS D3.4/D6.9</td>
+<td>OPEN</td>
+</tr>
+<tr>
+<td>CG-B2</td>
+<td>CG-OWNER</td>
+<td>MAJOR</td>
+<td>§K K3; §10.2; §12</td>
+<td>engineering/recovery owner needed before implementation</td>
+<td>Conceptual authority alone cannot approve required service and operational changes</td>
+<td>Every backend or operational change outside Satya's stated conceptual authority has a named approving owner and recorded decision boundary</td>
+<td>question-bank K3 Push back when</td>
+<td>OPEN</td>
+</tr>
+</tbody>
+</table>
+<p>JTBD links remain PROVEN ON ASSUMPTIONS with validation routes. The closed CG-JTBD trigger requires a missing link or NOT PROVEN link; assumptions alone do not meet it. No proven functional impossibility or established irreversible dead end is inferred from absent runtime evidence.</p>
+<h2>§3 Classes checked</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Class</th>
+<th>Result</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CG-JTBD</td>
+<td>NONE</td>
+<td>All six applicable situation/action/benefit obligations map to proof links; assumption-only verdicts have validation routes; social job N/A</td>
+</tr>
+<tr>
+<td>CG-CAUSE</td>
+<td>NONE</td>
+<td>All three diagnosis RC hypotheses map to CE-1–4 and MT-F.1/2; no orphan cause</td>
+</tr>
+<tr>
+<td>CG-PARADIGM</td>
+<td>NONE</td>
+<td>SP-0 mismatch explained; #10 and #8 Fails when conditions remain unknown, not evidence of failure</td>
+</tr>
+<tr>
+<td>CG-LOOP</td>
+<td>NONE</td>
+<td>Bounded executor and stop branch present; chart does not unconditionally replay cancelled work; recovery ownership captured once as CG-B1</td>
+</tr>
+<tr>
+<td>CG-ACTOR</td>
+<td>FOUND 1</td>
+<td>CG-B1; CSP/backend normal path present, exceptional hand-off incomplete</td>
+</tr>
+<tr>
+<td>CG-PERSONA</td>
+<td>NONE</td>
+<td>Every fear/constraint addressed conditionally; comprehension and retention uncertainty have validation routes</td>
+</tr>
+<tr>
+<td>CG-EVIDENCE</td>
+<td>NONE</td>
+<td>No capability claimed live; §9 provides contract/fault/comprehension validation routes</td>
+</tr>
+<tr>
+<td>CG-OWNER</td>
+<td>FOUND 1</td>
+<td>CG-B2; no doctrine amendment asserted</td>
+</tr>
+<tr>
+<td>CG-MEASURE</td>
+<td>NONE</td>
+<td>Sensors and falsifiers specified; uninstrumented LM-1 explicitly routed to measurement-agent in metrics §5; countermetrics cover record safety and confidence</td>
+</tr>
+<tr>
+<td>CG-SIDE-EFFECT</td>
+<td>NONE</td>
+<td>Effort, contacts, duplicate effects and restoration interference named for audit; no measured reduction claimed</td>
+</tr>
+<tr>
+<td>CG-REVERSE</td>
+<td>N/A — design-only, live-change=false</td>
+<td>No pilot or implementation authorized; future disable-and-drain obligation stated; no claim that a production switch exists</td>
+</tr>
+<tr>
+<td>CG-CONSISTENCY</td>
+<td>NONE</td>
+<td>CE-1–4 occur in flow/proof; current stamps match; proof records no warnings; SP mismatch explained</td>
+</tr>
+<tr>
+<td>CG-SCOPE</td>
+<td>NONE</td>
+<td>Elements trace to functional/emotional jobs or diagnosed hypotheses; no new business rules/channels</td>
+</tr>
+</tbody>
+</table>
+<h2>§4 History</h2>
+<p>First independent cold scan in this instructed rerun — earlier report archived without reading, as explicitly required. Prior IDs and dispositions are therefore not asserted or carried forward. IDs here are local to this cold scan; the archive preserves the earlier record. No prior gap is declared closed or accepted.</p></div></section><section class="card"><h2>Why this concept holds</h2><div data-src="SOLUTION_CONCEPT_B.md §L"><table class="stack">
+<thead>
+<tr>
+<th>#</th>
+<th>Direction</th>
+<th>Mechanism — must be true · chain</th>
+<th>Leverage point</th>
+<th>Persona fit</th>
+<th>Objective effect</th>
+<th>Boundary check</th>
+<th>Reuse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Reconcile attempt</td>
+<td>Authoritative result and safe retry → correct next action (RC-A.1/2)</td>
+<td>#6 information flows</td>
+<td>answers §5.1, §7.1; return effort remains</td>
+<td>correctness serves; clarity untested</td>
+<td>UAF §18/§5a fit; four CSP tests conditional: scale/read load, consistent truth, lower effort, no blame</td>
+<td>documented task/wizard; capabilities unverified</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Durable server job</td>
+<td>Durable responsibility → session-independent execution (RC-A.3)</td>
+<td>#10 stock-and-flow structure (#8 balancing loops)</td>
+<td>less babysitting; acceptance confusion risk</td>
+<td>correctness conditional; larger machinery</td>
+<td>same UAF fit; four tests conditional: executor scale, uniform truth, lower effort, no blame</td>
+<td>task identity; job facility unknown</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Latency repair</td>
+<td>Controllable bottleneck → quicker feedback (RC-A.3)</td>
+<td>#9 delays</td>
+<td>less wait; disconnection still fails</td>
+<td>incomplete coverage</td>
+<td>truth retained; four tests unverified without bottleneck data</td>
+<td>infrastructure unknown</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Support/training</td>
+<td>Human checks truth → explains (RC-A.1)</td>
+<td>#6 information flows</td>
+<td>worsens §7.2</td>
+<td>effort/attention risk</td>
+<td>scale/participation fail as default; reject</td>
+<td>recovery owner unverified</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why this concept holds.</strong> B transfers accepted work to a durable owner, removing session dependence. Its larger machinery is justified only if processing can continue without fresh physical/customer evidence; otherwise A is the smaller intervention. Acceptance comprehension and safe execution remain assumptions.</p></div></section><section class="card"><h2>Traceability</h2><div data-src="SOLUTION_CONCEPT_B.md §6"><table class="stack">
+<thead>
+<tr>
+<th>CE</th>
+<th>Concept element</th>
+<th>Realised in (app / comms / ops / policy / backend)</th>
+<th>Root cause(s) answered</th>
+<th>JTBD served</th>
+<th>Diagnosis IDs it rests on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CE-1</td>
+<td>Durable job acceptance and task-level uniqueness</td>
+<td>backend</td>
+<td>RC-A.2, RC-A.3</td>
+<td>Functional</td>
+<td>D3.6</td>
+</tr>
+<tr>
+<td>CE-2</td>
+<td>Server executor resumes safe work and preserves existing lifecycle authority</td>
+<td>backend</td>
+<td>RC-A.3</td>
+<td>Functional</td>
+<td>D3.6</td>
+</tr>
+<tr>
+<td>CE-3</td>
+<td>Recover accepted job and distinguish acceptance from completion on reopen</td>
+<td>app / backend</td>
+<td>RC-A.1, RC-A.2</td>
+<td>Functional, Emotional</td>
+<td>D1.2, D6.5</td>
+</tr>
+<tr>
+<td>CE-4</td>
+<td>Expose input-required or stopped result and drain accepted work on rollback</td>
+<td>app / backend / ops</td>
+<td>RC-A.1, RC-A.3</td>
+<td>Functional</td>
+<td>D6.9</td>
+</tr>
+</tbody>
+</table>
+<table class="stack">
+<thead>
+<tr>
+<th>Root cause</th>
+<th>Addressed by</th>
+<th>or: Deferred — why, and where it goes instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RC-A.1</td>
+<td>CE-2, CE-3, CE-4</td>
+<td>none</td>
+</tr>
+<tr>
+<td>RC-A.2</td>
+<td>CE-1, CE-3</td>
+<td>hypothesis requires verification</td>
+</tr>
+<tr>
+<td>RC-A.3</td>
+<td>CE-2</td>
+<td>new durable executor must be validated</td>
+</tr>
+</tbody>
+</table></div></section><section class="card"><h2>Boundaries</h2><div data-src="SOLUTION_CONCEPT_B.md §7"><p>No new completion criteria, payout/eligibility/priority rules, queue, call, push, escalation ladder or final copy. No success from local persistence, acceptance or time. No implementation/pilot authority.</p></div></section><section class="card"><h2>Success measures</h2><div data-src="SOLUTION_CONCEPT_B.md §8"><p>Impact: proposed <code>correct_completion_with_clear_next_action</code> (diagnosis §S3); baseline/target absent. Primary leading signal: correct first independent next action while outcome is unresolved, before final record audit. All assigned controlled slow/lost/reopen cases remain denominator, including abandonment/silence. Appropriate waiting requires observable restraint plus an unprompted explanation matching known uncertainty; inactivity alone never earns correctness. Counterbalance current/proposed cases; later pilot needs separate approval. Audit duplicates, false-success beliefs, unresolved age, effort, contacts and restoration interference. No instrument or effect size claimed.</p></div></section><section class="card"><h2>Assumptions</h2><div data-src="SOLUTION_CONCEPT_B.md §9"><p>U1–U9 remain: authoritative lookup/freshness, dedupe, task identity, permissions, usable reopen, actual Complete branch, recovery owner and comprehension. B additionally needs durable execution, safe acceptance and drain policy. MT-F.1/2 require contract inspection and fault injection (lost acknowledgement, concurrent retry, reopen); MT-E.1 requires independent-action/explanation testing. Metric response/lag remain hypotheses, not measured improvement. No capability is claimed live. If actual state cannot be recovered, retain uncertainty; unknown recovery ownership blocks implementation and formal concept acceptance, not this draft comparison.</p></div></section><section class="card"><h2>Decisions pending</h2><div data-src="SOLUTION_CONCEPT_B.md §10"><ol>
+<li>Develop A, B, or revise after technical evidence?</li>
+<li>Who owns completion/recovery validation before implementation?
+Gate C pending.</li>
+</ol></div></section><section class="card"><h2>Deferred directions</h2><div data-src="SOLUTION_CONCEPT_B.md §11"><p>A defers server execution ownership to B if work outlives the session. B defers to A when safe completion needs only reconciliation. Latency repair needs a measured bottleneck and cannot solve lost acknowledgements alone. Support/training is rejected as routine rescue; existing exceptional recovery must still be verified. No requested solution supplied.</p></div></section><section class="card"><h2>Values check</h2><div data-src="CONCEPT_VALUES_CHECK_B.md all"><h1>Concept values check — Concept B: Server owns a durable completion job</h1>
+<p>Reviewed: SOLUTION_CONCEPT_B.md · DRAFT v1.r2
+Original write: 2026-11-21T11:22:55Z
+Reviewer: independent specialist /root/original_concept/original_checks
+Lane: wioms-way, C3 concept values call point. Advisory to decider; no concept selection, wording authority or implementation approval.</p>
+<p>Updated: 2026-11-21T11:26:40Z</p>
+<h2>Scope and evidence</h2>
+<p>Read the full packaged wioms-way lane (336 lines), DIAGNOSIS.md, PERSONA_BRIEF.md, STAGE0_EVIDENCE.md, ADAPTATION.md, and this concept in full. The exercise is hypothetical. Procedural approval reuse does not establish backend capabilities, user comprehension or tested outcomes. The CSP persona governs this execution context; generic household warmth and celebration examples are not applied as required CSP behavior. No final copy or screens exist; no rewrite is offered at C3.</p>
+<h2>Seven pillars</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Pillar</th>
+<th>Verdict</th>
+<th>Finding on this direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hindi first</td>
+<td>✅ Wiom</td>
+<td>Concept stays at information intent and reserves terminology/copy for language and copy lanes; English internal mechanism prose is not proposed UI text. Hindi comprehension has not been tested.</td>
+</tr>
+<tr>
+<td>Warmth and respect</td>
+<td>✅ Wiom</td>
+<td>No blame, pressure, celebration or patronizing reassurance is proposed. CSP can continue other work without a global block.</td>
+</tr>
+<tr>
+<td>Trust first</td>
+<td>⚠️ Almost</td>
+<td>The direction separates durable acceptance from completion and preserves lifecycle authority. Its promise of work continuing after acceptance depends on unverified durability, safe retry, and recovery ownership (§4.2–7, §9); those requirements cannot become user reassurance before they are demonstrated.</td>
+</tr>
+<tr>
+<td>Benefit before action</td>
+<td>⚠️ Almost</td>
+<td>After true durable acceptance, system-owned work reduces babysitting. Accepted, processing, input-required and completed are additional distinctions; test that they reduce decisions rather than making the CSP learn an internal job system.</td>
+</tr>
+<tr>
+<td>No blame</td>
+<td>✅ Wiom</td>
+<td>Slow network and ambiguous acknowledgement are treated as system states; no penalty, character explanation or demand for extra proof is invented.</td>
+</tr>
+<tr>
+<td>Positivity without hiding reality</td>
+<td>✅ Wiom</td>
+<td>Success is withheld until authoritative confirmation. Unknown/rejection are allowed to remain truthful; no unsupported safe-money claim, ETA or everything-is-fine reassurance.</td>
+</tr>
+<tr>
+<td>Understandable and inclusive</td>
+<td>⚠️ Almost</td>
+<td>The concept names truth and next action but has no behavioral evidence that a CSP or a customer observing the task will distinguish submission/acceptance from installation completion. This is a substantive comprehension dependency, not a demand for screens now.</td>
+</tr>
+</tbody>
+</table>
+<h2>W flags</h2>
+<table class="stack">
+<thead>
+<tr>
+<th>Flag</th>
+<th>Pillar</th>
+<th>Direction issue</th>
+<th>Owning conceptual lane</th>
+<th>Closing evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W-B-1</td>
+<td>Trust first</td>
+<td>Recovery and authoritative semantics remain requirements, not verified capabilities. An indefinite unknown branch must not be advertised as a complete resolution path.</td>
+<td>problem-diagnosis / system-design-lens</td>
+<td>Confirm actual status/recovery owner and permission-respecting escape path; demonstrate slow/lost-response/reopen cases before implementation claims.</td>
+</tr>
+<tr>
+<td>W-B-2</td>
+<td>Benefit before action</td>
+<td>Reduced effort is hypothesized; the mechanism could add checking or state-tracking burden.</td>
+<td>persona-brief / system-design-lens</td>
+<td>Observe first independent next actions and repeated effort across delayed cases; revise if users need coaching or repeated checking.</td>
+</tr>
+<tr>
+<td>W-B-3</td>
+<td>Understandable and inclusive</td>
+<td>Acceptance/submission versus completed installation can still be misread.</td>
+<td>problem-diagnosis / jtbd-proof</td>
+<td>Test independent action in pending, unknown and completed cases; false-success interpretations must be detected separately from task completion.</td>
+</tr>
+</tbody>
+</table>
+<h2>Overall verdict</h2>
+<p><strong>यह Wiom है</strong> — the direction's intent respects truth, dignity and restrained attention. This is conceptual values alignment with three open qualifications, not a verified product PASS. No ❌ pillar violation is established by the supplied draft; no absent implementation capability is treated as proven. Carry all three flags into the concept and notebook for the decider; this review neither chooses the concept nor accepts its gaps.</p>
+<h2>Scoped r2 recheck</h2>
+<p>Read current §1, §4, §5 and new E-9–E-12 evidence entries. r2 now distinguishes navigation from site departure; protects happy-code attempt budgets and downstream side effects; separates server-declared stale versus unavailable views; retains on-site obligations; and excludes stale resurrection after cancellation/reassignment. B now separates correctable input from terminal/recovery disposition. These repairs strengthen truth and respect without adding pressure or an unsupported successful-outcome promise.</p>
+<p>All W-B-1/2/3 remain OPEN: the named recovery authority, actual completion contract and behavioral evidence are still absent. The r2 scoring rubric now explicitly distinguishes appropriate waiting from inactivity, which improves the planned comprehension test; it is not an observed result. No new values violation found in this scoped pass. New shared-source authority remains flagged by the author as SD-BOUNDARY-UNMAPPED; this values lane does not resolve that authority question.</p>
+<p>Overall remains <strong>यह Wiom है</strong> for intent, conditional on the recorded qualifications. No final wording, concept acceptance or production PASS.</p>
+<h2>Execution record</h2>
+<p>Start: first tool call in this specialist session (clock not captured then; exact start unavailable). End: 2026-11-21T11:22:55Z. Four read calls plus one output-write call. No app code/runtime inspected, no tests run, no external message or repository change. No parent concept edited.</p>
+<p>Scoped recheck ended: 2026-11-21T11:26:40Z; two tool calls (read, archive/write); no gap scan performed in this pass.</p></div></section><section class="card"><h2>Concept checks</h2><div data-src="SOLUTION_CONCEPT_B.md §K"><table class="stack">
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+<th>Decision asked</th>
+<th>Decider answer</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K1</td>
+<td>no intentional doctrine crossing; full current external authority not verified</td>
+<td>no amendment proposed</td>
+<td>none invented</td>
+<td>verification pending</td>
+</tr>
+<tr>
+<td>K2</td>
+<td>promise restricted to returned authoritative fact, no ETA or guarantee</td>
+<td>acceptance/completion semantics need service verification</td>
+<td>none invented</td>
+<td>verification pending</td>
+</tr>
+<tr>
+<td>K3</td>
+<td>CSP and backend changes; Satya is conceptual decider only</td>
+<td>engineering/recovery owner needed before implementation</td>
+<td>none invented</td>
+<td>OPEN</td>
+</tr>
+<tr>
+<td>K4</td>
+<td>capabilities required, not claimed live</td>
+<td>actual contract feasibility</td>
+<td>none invented</td>
+<td>OPEN</td>
+</tr>
+<tr>
+<td>K5</td>
+<td>support/backend and possible customer observer affected; no new customer surface</td>
+<td>scope remains CSP</td>
+<td>approved brief only</td>
+<td>recorded</td>
+</tr>
+<tr>
+<td>K6</td>
+<td>intended lower effort; baseline and weekly effect unknown</td>
+<td>validate repeated checks versus job confusion</td>
+<td>none invented</td>
+<td>OPEN</td>
+</tr>
+<tr>
+<td>K7</td>
+<td>design-only; future rollback preserves pending operations</td>
+<td>pilot not authorized</td>
+<td>no pilot approval</td>
+<td>N/A for current exercise</td>
+</tr>
+</tbody>
+</table></div></section><section class="card"><h2>Flags</h2><div data-src="SOLUTION_CONCEPT_B.md §F"><p>SD-BOUNDARY-UNMAPPED: E-9/E-10 are shared-context sources not specifically indexed by this package Boundary Map; current authority requires review. SD-CAPABILITY-B: completion/reconciliation contracts unverified. O-EARLY-WORDING: acceptance versus completion comprehension central; no strings yet. DX-UNKNOWN-RECOVERY: no verified owner for irrecoverable cases. SD-OBJECTIVE-B: neighbor/effort effects not measured. Open; adaptation is not PASS.</p></div></section><section class="card"><h2>Future design hand-off</h2><div data-src="SOLUTION_CONCEPT_B.md §12"><p>Existing CSP task/wizard only; no I-stage. Verify Complete branch, status/freshness, attempt budgets, permissions, dedupe/effects, reopen/recovery routes and current Constitution/spec. After selection: journey, language/copy, measurement and existing UI lanes. Capabilities remain unverified; no new notification.</p></div></section></article><section class="card"><h2>Evidence and sources</h2><div data-src="STAGE0_EVIDENCE.md all"><h1>Evidence and unknowns</h1>
+<p>E-1: user-approved synthetic brief, as relayed by operator; scenario stipulations only.
+E-2: explicit procedural adaptation, exact words in ADAPTATION.md; not final concept approval.
+E-3: package workflow-inventory.md v0.1 DRAFT, install-task-lifecycle and install-execution-wizard. Describes server-owned INSTALL_SUBMITTED, VERIFICATION_PENDING and RESOLVED, with disputed terminal/state evidence. Historical documentation only, not current runtime evidence. A completion-request receipt must not collapse submission/verification into final installation resolution.
+E-4: package UAF v1.5 §5a/G13, §18: task execution stays with task surface; no duplicate execution communication above Home; client does not decide event truth. No new push/bell/overlay channel proposed.
+E-5: csp-personas.md v2.0 LOCKED U2/U6: execution persona, no persuasive celebration, stable terminology. General context, not field testimony.
+E-6: shared organisation context §9/11/12 and source register D01/D03: distinguish hypothesis from evidence, protect neighboring workflows, no competing state owner. Primitive conflicts remain unresolved; no numbered primitive claimed as current production canon.
+E-7: live terminology files fetched by root from prescribed sources, v0.7 14 October 2026; local repository comparison pending. Snapshot establishes vocabulary only, not present API implementation.
+E-8: code/runtime evidence unavailable by trial setup. No code-truth PASS possible. Backend request/commit/read consistency, dedupe, task identity, permissions, lifecycle and recovery owners remain unknown.</p>
+<p>E-9: shared context/04-workflow-context/address-to-install/steps/06-handshake-and-completion.md §1–2/6 and 01-actions.md CSP rows, DRAFT as of2026-10-09. Documents nonresponse spending happy-code attempts, auto-verify versus customer confirmation, RATING_PENDING without CSP action and distinct downstream systems. Treat as hazards to verify, not current runtime proof. No numeric defaults adopted.
+E-10: context/02-os-context/01-csp-os/Visibility_OS_v2.md §4.1: STALE may serve labelled last known projection, UNAVAILABLE does not serve cached governance-critical state. Full source status/production currency remains unverified; conservative distinction retained. Added shared sources outside package map raise SD-BOUNDARY-UNMAPPED.
+E-11: root-supplied independent reviewer feedback read for repairs; it included comparative scores/opponent summary, not opponent author files. First drafts frozen before that read. Original internal values/gap worker did not read comparative review.
+E-12: live operational terminology byte-identical to repo; system terminology same v0.7 header but one Netbox remote-service caller row differs (inventory service call known in repo, no call found in live). No completion decision depends on that row; RT-TERM content mismatch retained.</p></div></section></main><footer class="wrap">A view of the concept files. The files are the source.</footer><script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+  var clean = function (el) {
+    var c = el.cloneNode(true);
+    each(c.querySelectorAll('.badge'), function (b) { b.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  };
+
+  // Phone layout: label each stacked-table cell with its column header.
+  each(document.querySelectorAll('table.stack'), function (t) {
+    if (!t.tHead || !t.tHead.rows.length) return;
+    var heads = Array.prototype.map.call(t.tHead.rows[0].cells, clean);
+    each(t.tBodies, function (b) {
+      each(b.rows, function (r) {
+        each(r.cells, function (c, i) {
+          if (c.tagName === 'TD' && !c.hasAttribute('data-label') && heads[i]) c.setAttribute('data-label', heads[i]);
+        });
+      });
+    });
+  });
+
+  // Flows: render each pre.mermaid; on any failure keep the verbatim source visible.
+  var figs = Array.prototype.slice.call(document.querySelectorAll('figure.flow'));
+  var failed = function (f, offline) {
+    f.classList.add('failed');
+    f.querySelector('pre.mermaid').hidden = false;
+    var n = f.querySelector('.fail-note');
+    if (!n) return;
+    if (offline) n.textContent = 'The chart library did not load here (offline?). The chart source is shown exactly as written in the concept.';
+    n.hidden = false;
+  };
+  if (!figs.length) return;
+  if (!window.mermaid) { figs.forEach(function (f) { failed(f, true); }); return; }
+  window.mermaid.initialize({
+    startOnLoad: false, securityLevel: 'strict', theme: 'base',
+    themeVariables: {
+      fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif',
+      primaryColor: '#eee8fa', primaryBorderColor: '#6137b6', primaryTextColor: '#25233b',
+      secondaryColor: '#e8f4ef', tertiaryColor: '#ffffff', lineColor: '#626075'
+    },
+    flowchart: { useMaxWidth: true }
+  });
+  figs.reduce(function (p, f, i) {
+    return p.then(function () {
+      var pre = f.querySelector('pre.mermaid'), box = f.querySelector('.chart'), btn = f.querySelector('.srcbtn');
+      var id = 'cb-chart-' + i;
+      return Promise.resolve()
+        .then(function () { return window.mermaid.render(id, pre.textContent); })
+        .then(function (res) {
+          box.innerHTML = res.svg;
+          pre.hidden = true;
+          if (btn) {
+            btn.hidden = false;
+            btn.addEventListener('click', function () {
+              pre.hidden = !pre.hidden;
+              btn.textContent = pre.hidden ? 'Show chart source' : 'Hide chart source';
+            });
+          }
+        })
+        .catch(function () {
+          ['d' + id, id].forEach(function (x) { var e = document.getElementById(x); if (e) e.remove(); });
+          failed(f, false);
+        });
+    });
+  }, Promise.resolve());
+})();
+</script></body></html>

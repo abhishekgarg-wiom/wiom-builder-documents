@@ -1,11 +1,11 @@
 ---
 name: wiom-motion
-description: Wiom Motion Doctrine (v1.0, locked) — transition and animation rules for the Wiom Android apps, PLUS the Motion Spec procedure (§9) that absorbs the retired motion-agent — the pipeline's HOW-IT-MOVES lane, applied by the design-run operator. Motion tokens (durations, easings), page-to-page transition rules, surface enter/exit, in-screen idioms, the two scoped success motifs, loop specs by reference to wiom-loader, anti-patterns for budget devices, the rulings ledger, and the defect backlog. Use when specifying, reviewing, or implementing any transition or animation in a Wiom app, or at stage 5 of a design run.
+description: Wiom Motion Doctrine (v1.0, locked) — transition and animation rules for the Wiom Android apps, PLUS the Motion Spec procedure (§9) that absorbs the retired motion-agent — the pipeline's HOW-IT-MOVES lane, applied by the design-run operator. Motion tokens (durations, easings), page-to-page transition rules, surface enter/exit, in-screen idioms, the two scoped success motifs, loop specs by reference to wiom-loader, anti-patterns for budget devices, and the rulings ledger (defect backlog tracked in Linear). Use when specifying, reviewing, or implementing any transition or animation in a Wiom app, or at stage 5 of a design run.
 ---
 
 # Wiom Motion Doctrine — v1.0 (LOCKED)
 
-**Status:** locked by Ashish Agrawal on Aug 26, 2026 (rulings ledger in §7). §2–§6 are normative rules. Shipped code that violates them is a **defect** — tracked in §7's backlog, fixed by engineering, never re-legitimized by citing "but it shipped." Future open questions get added to §7 marked OPEN; only OPEN items are flags rather than rules.
+**Status:** locked by Ashish Agrawal on Aug 26, 2026 (rulings ledger in §7). §2–§6 are normative rules. Shipped code that violates them is a **defect** — tracked as `[Motion DB-n]` issues in Linear (wiom-csp-app), fixed by engineering, never re-legitimized by citing "but it shipped." Future open questions get added to §7 marked OPEN; only OPEN items are flags rather than rules.
 
 **Grounding:** audit of `wiom-csp-app-jul28` (Aug 26, 2026) + the pre-existing written motion specs: `wiom-toast` SKILL §11, `wiom-loader` SKILL §2–§3 (Animation ownership), `wiom-progress-indicator` animation-ownership section. Section numbers refer to the DS repo's `origin/main` — the local clone's working tree is stale and numbers its sections differently.
 
@@ -84,7 +84,7 @@ Rules:
 - A6.5 Motion must degrade gracefully when Android's "Remove animations" accessibility setting is on — meaning must survive with all animations off.
 - A6.6 No motion on list reorders/feed refreshes by default (`motion.instant` is the schema-driven-renderer default for data changes in place).
 
-## 7. Rulings ledger & defect backlog
+## 7. Rulings ledger
 
 **Locked Aug 26, 2026 by Ashish Agrawal:**
 
@@ -104,25 +104,13 @@ Rules:
 | G-7 | Skeleton enters instantly; skeleton→content resolves via `motion.surface` cross-fade |
 | G-8 | The wiom-figma path consumes `MOTION_SPEC.md` for Figma prototype motion parity |
 
-**Defect backlog (shipped code now violating locked rules — engineering work items):**
-
-| ID | Defect | Rule |
-|---|---|---|
-| DB-1 | All ~120 nav destinations on the 700 ms library-default cross-fade; make explicit at 300 ms | R3.2/R3.3 |
-| DB-2 | Dialogs on platform-default fade | §4 dialog row |
-| DB-3 | WiomToast.kt slide uses default springs instead of §11's 300 ms EaseOut/EaseIn | D-3 |
-| DB-4 | NetBox swap scan-success uses the celebration motif for what is a step-completion moment — reclassify to confirmation motif | §5 success |
-| DB-5 | Shimmer sweep is 1.2 s default-eased instead of 1.5 s linear | D-5 |
-| DB-6 | Wallet ShimmerCard is static grey blocks | G-3 |
-| DB-7 | FPN overlay mounts/unmounts instantly | R3.4 |
-| DB-8 | Pickup flow's 12 steps swap instantly | §5 step change |
-| DB-9 | Enter-only reveals (audio-gated CTAs etc.) lack exit pairs | G-5 |
+**Defect backlog — moved to Linear (Oct 5 2026).** Shipped code that violates a locked rule is an engineering work item. These are tracked in Linear against **wiom-csp-app** as issues titled `[Motion DB-n] …`, not in this doctrine. The IDs DB-1…DB-9 stay stable so the inline references in §2–§5 still resolve. A new defect gets the next DB number and a Linear issue, never a row here.
 
 No items are currently OPEN. A future open question is added here marked OPEN, and agents flag it (`M-OPEN-<id>`) rather than rule on it.
 
 ## 8. Consumption
 
-The motion lane of the design pipeline specs motion from this doctrine via the §9 procedure (applied by the design-run operator; the motion-agent it replaces was retired Aug 2026): §2–§6 are citable rules; any §7 item marked OPEN is raised as an `M-` flag, never applied. Implementers (`ui-builder`) and reviewers (`design-qa-agent`) cite this file by section; the wiom-figma operator path consumes `MOTION_SPEC.md` for prototype motion parity (G-8 ruling). Component-internal motion is cited from the component's own skill (§1.5 precedence) — never from this doctrine's mirrors. The §7 defect backlog is the engineering to-do list for bringing the shipped app up to this doctrine.
+The motion lane of the design pipeline specs motion from this doctrine via the §9 procedure (applied by the design-run operator; the motion-agent it replaces was retired Aug 2026): §2–§6 are citable rules; any §7 item marked OPEN is raised as an `M-` flag, never applied. Implementers (`ui-builder`) and reviewers (`design-qa-agent`) cite this file by section; the wiom-figma operator path consumes `MOTION_SPEC.md` for prototype motion parity (G-8 ruling). Component-internal motion is cited from the component's own skill (§1.5 precedence) — never from this doctrine's mirrors. The engineering to-do list for bringing the shipped app up to this doctrine is the `[Motion DB-n]` issue set in Linear (wiom-csp-app).
 
 ## 9. Motion Spec procedure (the pipeline's HOW-IT-MOVES lane)
 

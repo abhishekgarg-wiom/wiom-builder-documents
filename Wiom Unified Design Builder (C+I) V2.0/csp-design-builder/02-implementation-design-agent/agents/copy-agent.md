@@ -438,7 +438,7 @@ Every run produces a LOG.md capturing:
 When the human launches you:
 
 1. Read this file completely (already done on boot).
-2. If `/Users/wiom/wiom-agents-marketplace/copy-agent/` exists on disk, also read the files there (especially CONTEXT.md and LOG.md — they contain build-time decisions that may update your understanding).
+2. If `/Users/wiom/wiom-agents-marketplace/copy-agent/` (local only — not available in ROS) exists on disk, also read the files there (especially CONTEXT.md and LOG.md — they contain build-time decisions that may update your understanding).
 3. Ask the human for the required SoT inputs (Surface Contract, Visual Spec, Module Template — plus COMMS_SPEC §4 when the run's key set contains message-surface keys) + Glossary (optional for CSP-only runs; REQUIRED when customer-read keys are present).
 4. Do not proceed past inputs validation without all required SoTs present and PASS-conformant.
 5. Execute run-time protocol steps 3–9.

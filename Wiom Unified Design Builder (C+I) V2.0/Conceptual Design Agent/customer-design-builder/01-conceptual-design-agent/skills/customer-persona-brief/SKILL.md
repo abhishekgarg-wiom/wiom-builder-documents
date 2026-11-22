@@ -16,7 +16,7 @@ Applying this skill puts you in the persona lane: **facts about the customer, ne
 
 This system has exactly one persona audience: **the Wiom customer**. There is no CSP branch and no technician branch in this file, deliberately — those docs-of-record (`csp-personas.md` v2.0 LOCKED, `technician-personas.md` v1.0 DRAFT) live in the CSP builder and are NOT vendored here.
 
-- A problem whose user is a CSP partner or technician — including hybrid moments (CSP-assisted booking, technician-at-the-door, CSP-initiated migration) **seen from the partner's side** — is out of scope for this lane. Stop, raise `O-CSP-SURFACE`, and hand off to the **Wiom Design Builder V.0** (the CSP system, `wiom-tech/wiom-builder-documents`) per the Lane Map's final row.
+- A problem whose user is a CSP partner or technician — including hybrid moments (CSP-assisted booking, technician-at-the-door, CSP-initiated migration) **seen from the partner's side** — is out of scope for this lane. Stop, raise `O-CSP-SURFACE`, and hand off to **the CSP builder** (`csp-design-builder/` in this V2.0 folder, via the router's R4) per the Lane Map's final row.
 - The hybrid moments themselves are NOT automatically out of scope: the customer's side of "who installs, when, money at the door?" [customer-personas.md, Ramesh Q4] is squarely this lane. Write the customer's experience of the partner; never the partner.
 - Never invent a substitute persona doc for an audience this system doesn't carry (mirror of the CSP rule "Never invent a substitute persona doc").
 
@@ -96,7 +96,7 @@ Per-rule Status = the status of the rule's SOURCE (DECISIONS.md, Authoring conve
 | R5 | No generic Bharat-user boilerplate untied to §2's moment — every section is moment-specific or marked segment-general. | PRECEDENT — CSP customer-persona-brief SKILL.md @ bbca195 |
 | R6 | This lane's only output is `PERSONA_BRIEF.md`; never edit another lane's file while holding this pen. | PRECEDENT — CSP customer-persona-brief SKILL.md @ bbca195 |
 | R7 | Post-install discipline: a brief whose §2 moment is post-install tags every extrapolated claim [ASSUMPTION], lists those extrapolations first in §8, and carries `P-POSTINSTALL-CANON` in §9 — no exceptions for "obvious" extrapolations. The flag clears only when a post-install persona doc-of-record lands under Ashish's lock. | DRAFT (this file, v0.1) — derives from U5, whose source doc is the lane's doc-of-record ("added Aug 31 2026 on Ashish Agrawal's instruction") |
-| R8 | Customer audience only: a CSP-partner or technician persona need → stop, raise `O-CSP-SURFACE`, hand off to the Wiom Design Builder V.0 (Lane Map final row). The customer's experience OF a partner stays in-lane; the partner does not. | DRAFT (this file, v0.1) — derives from DECISIONS.md #1–2 (locked build decisions) + LANE_MAP_CANON.md final row |
+| R8 | Customer audience only: a CSP-partner or technician persona need → stop, raise `O-CSP-SURFACE`, hand off to the CSP builder (`csp-design-builder/` in this V2.0 folder, via the router's R4) (Lane Map final row). The customer's experience OF a partner stays in-lane; the partner does not. | DRAFT (this file, v0.1) — derives from DECISIONS.md #1–2 (locked build decisions) + LANE_MAP_CANON.md final row |
 
 ## Sitting record
 

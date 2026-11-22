@@ -1,6 +1,7 @@
 ---
 name: jtbd-proof
-description: The PROOF lane of the Conceptual Design Agent in Wiom Builder (Concept+Implementation) V1.0 — proves that a solution concept does each job-to-be-done in the confirmed diagnosis, and names the systems-thinking paradigm it works through (where the failure lives, where the concept enters, which loop it closes), as JTBD_PROOF_<A|B>.md. Mechanism reasoning only; never screens, components or copy. Use at C3 once per concept, whenever a concept changes, or when asked to prove a concept against its JTBDs. Trigger on: JTBD proof, prove the concept, does this solve the job, which systems paradigm, systems thinking, leverage point, causal loop, proof chain, proofcheck.
+description: >-
+  The PROOF lane of the Conceptual Design Agent in Wiom Builder (Concept+Implementation) V1.0 — proves that a solution concept does each job-to-be-done in the confirmed diagnosis, and names the systems-thinking paradigm it works through (where the failure lives, where the concept enters, which loop it closes), as JTBD_PROOF_<A|B>.md. Mechanism reasoning only; never screens, components or copy. Use at C3 once per concept, whenever a concept changes, or when asked to prove a concept against its JTBDs. Trigger on: JTBD proof, prove the concept, does this solve the job, which systems paradigm, systems thinking, leverage point, causal loop, proof chain, proofcheck.
 ---
 
 # JTBD Proof — does this concept do the job, and through which system move?

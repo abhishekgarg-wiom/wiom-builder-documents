@@ -142,7 +142,7 @@ Using the same radius for both creates an uneven gap — thick at the corners, t
 
 ### Implementation
 
-> _Engineering section — omitted from the design lens. See the vendored source for code._
+> _Engineering section — omitted from the design lens. Code ships to engineers in the `wiom-android` plugin (wiom-builder-documents `skills/code-generation/wiom-design-system/`)._
 
 ## 5. Component-to-Radius Map
 
@@ -212,7 +212,7 @@ Some components only round their top corners.
 
 ### Implementation
 
-> _Engineering section — omitted from the design lens. See the vendored source for code._
+> _Engineering section — omitted from the design lens. Code ships to engineers in the `wiom-android` plugin (wiom-builder-documents `skills/code-generation/wiom-design-system/`)._
 
 ## 8. Anti-Patterns — What NOT to Do
 

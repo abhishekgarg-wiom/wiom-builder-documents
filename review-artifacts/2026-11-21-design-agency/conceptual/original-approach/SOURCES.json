@@ -1,0 +1,61 @@
+{
+  "repo": "LIBRARY_BASELINE",
+  "commit": "f745f15917336f63b041d5d383319f42d10ec629",
+  "sources": [
+    {
+      "path": "LIBRARY_BASELINE/AGENTS.md",
+      "access": "read"
+    },
+    {
+      "path": "LIBRARY_BASELINE/Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/RUN_PROMPT.md",
+      "access": "read"
+    },
+    {
+      "path": "LIBRARY_BASELINE/Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/README.md",
+      "access": "read"
+    },
+    {
+      "path": "LIBRARY_BASELINE/Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/MANIFEST.md",
+      "access": "inspected; combined output truncated"
+    },
+    {
+      "path": "LIBRARY_BASELINE/Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/00-router/skills/design-builder-router/SKILL.md",
+      "access": "read fully"
+    },
+    {
+      "path": "LIBRARY_BASELINE/Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/00-router/skills/design-builder-router/routing-format.md",
+      "access": "read"
+    },
+    {
+      "path": "LIBRARY_BASELINE/Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/00-router/skills/wiom-problem-diagnosis/SKILL.md",
+      "access": "read"
+    },
+    {
+      "path": "LIBRARY_BASELINE/Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/csp-design-builder/RUN_PROMPT.md",
+      "access": "read"
+    },
+    {
+      "path": "LIBRARY_BASELINE/Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/csp-design-builder/01-conceptual-design-agent/skills/conceptual-design-agent/SKILL.md",
+      "access": "inspected; combined output truncated, stages and hard rules visible"
+    },
+    {
+      "path": "LIBRARY_BASELINE/context/organisation/WIOM_ORG_CONTEXT.md",
+      "access": "inspected; combined output truncated, no doctrine-dependent concept decision made"
+    }
+  ],
+  "excluded": [
+    "agency-design-pilot",
+    "evaluation protocol",
+    "opponent outputs"
+  ],
+  "additional_inspected": [
+    "original CSP problem-diagnosis SKILL.md, question-bank.md (full output plus targeted missing middle), concept-format.md, comparison-format.md",
+    "original persona-brief, system-design-lens, jtbd-proof/proof-format, leading-metric-proof/metrics-format, concept-board/template and mission-notebook contracts",
+    "original package csp-personas.md and wiom-design-ux; targeted install-task-lifecycle inventory and UAF G13/\u00a718",
+    "shared context CSP OS principles, systems-thinking selected sections, organisation source/conflict register",
+    "shared address-to-install step6 and CSP action rows; Visibility_OS_v2 \u00a74.1 (targeted)",
+    "live terminology v0.7 versions and relevant actor/system terms; fresh copies fetched by root, not full line-by-line semantic audit",
+    "root-supplied independent reviewer Y r1 feedback after first-pair freeze, including comparative summary; no opponent author files read"
+  ],
+  "terminology_difference": "Operational byte-identical; system same v0.7 but Netbox remote-service inventory caller row differs. No completion decision rests on that row."
+}

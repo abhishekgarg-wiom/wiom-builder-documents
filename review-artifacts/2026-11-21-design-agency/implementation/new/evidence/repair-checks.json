@@ -1,0 +1,73 @@
+{
+  "time": "2026-11-21T13:06:37.789Z",
+  "results": [
+    {
+      "name": "storage failure blocks delivery false",
+      "pass": true
+    },
+    {
+      "name": "storage-failed intent never sent on reload false",
+      "pass": true
+    },
+    {
+      "name": "storage failure blocks delivery true",
+      "pass": true
+    },
+    {
+      "name": "storage-failed intent never sent on reload true",
+      "pass": true
+    },
+    {
+      "name": "existing operation survives later write failure",
+      "pass": true
+    },
+    {
+      "name": "confirmed unavailable visible and success retained",
+      "pass": true
+    },
+    {
+      "name": "stale timestamp visible",
+      "pass": true
+    },
+    {
+      "name": "offline before delivery no mutation",
+      "pass": true
+    },
+    {
+      "name": "offline intent survives reload",
+      "pass": true
+    },
+    {
+      "name": "online alone does not send",
+      "pass": true
+    },
+    {
+      "name": "original unsent intent delivered once",
+      "pass": true
+    },
+    {
+      "name": "enter retains selected star focus",
+      "pass": true
+    },
+    {
+      "name": "tab proceeds to star5",
+      "pass": true
+    },
+    {
+      "name": "space retains focus",
+      "pass": true
+    },
+    {
+      "name": "status transition focuses meaningful heading",
+      "pass": true
+    },
+    {
+      "name": "help dialog restores focus",
+      "pass": true
+    },
+    {
+      "name": "storage read failure cannot expose fresh submit",
+      "pass": true
+    }
+  ]
+}

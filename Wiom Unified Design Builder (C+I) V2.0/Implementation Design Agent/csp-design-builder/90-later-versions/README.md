@@ -8,13 +8,14 @@ Status: v1.0 DRAFT — awaiting Ashish Agrawal's lock.
 |---|---|---|
 | `90-later-versions/v2-figma/skills/wiom-figma/` | Skill (SKILL.md + 3 references). Builds Figma screens through the Vyom Design Generator plugin from `COMPONENT_SPEC.md` and `OUTPUT.md` strings. | **V2 = Figma.** It starts from a design accepted at Gate V. |
 | `90-later-versions/v2-figma/agents/figma-analyst.md` | Agent. Compares a Figma design with the repo's code and returns a gap report and an implementation checklist. Read-only. | V2. It needs a Figma file to exist first. |
-| `90-later-versions/v3-code/agents/ui-builder.md` | Agent. Builds UI components and screen layouts to the repo's own design-system and architecture rules. | **V3 = code.** Technology teams add their build agents, and ui-builder is the V.0 starting point. |
 | `90-later-versions/on-hold/skills/wiom-ds-design-lens/` | A design-only copy of the vendored design system skills, with the Kotlin/Compose half removed. `build_lens.py` generated it on Sep 24 2026 (757,882 → 535,546 bytes, 30% smaller). It dropped code sections and code blocks and skipped `wiom-compose-layout-rules`, but changed no rule. The DS source wins wherever the two disagree (see its `README.md` and `BUILD_REPORT.md`). | On hold since Sep 24 2026 and never wired to any lane. V1 lanes read the full design system in `02-implementation-design-agent/skills/wiom-design-system/`. |
+
+**Activated 2026-11-03: ui-builder.** It moved to `02-implementation-design-agent/agents/ui-builder.md` as the I11 build lane (a mock-flavour APK of the accepted design, followed by the I12 handoff page made from that APK). Its body gained a V1.0 call-point note; the rest is unchanged. Production build lanes are still the technology teams' V3.
 
 ## Parked files are byte-identical to V.0
 
 Nothing here was edited. These files may still carry V.0 paths and wording, for example:
-- figma-analyst and ui-builder list `~/.claude/skills/`, which holds the V.0 copies;
+- figma-analyst lists `~/.claude/skills/`, which holds the V.0 copies;
 - the lens README says "`ui-elements-agent` (stage 4)", which is I3 in V1.0;
 - `build_lens.py` reads its source from `../wiom-design-system/` next to itself. That was true in V.0's `skills/` folder but not here, so the lens cannot be rebuilt where it now sits.
 

@@ -11,7 +11,7 @@ One file per router run, in `design-runs/<problem-slug>/`. Written only by the R
 
 | Field | Value |
 |---|---|
-| Owner | <name — the PM in the diagnosis header> |
+| Owner | <name — the person who brought the problem to this run and answers in it> |
 | Started | <YYYY-MM-DD HH:MM> |
 | Status | <R0 / R1 / R1 SKIPPED — exemption candidate: <which> / R2 / GATE R / HANDED OFF / RETURNED / STOPPED> |
 | Version | v<n> |
@@ -21,11 +21,17 @@ One file per router run, in `design-runs/<problem-slug>/`. Written only by the R
 
 > <the owner's words, including any fix they brought — a hypothesis, not the brief>
 
+| Field | Value |
+|---|---|
+| Comes from | <the product team — PM <name> / <another team or person>>, per <owner>, <YYYY-MM-DD HH:MM> |
+| Diagnosis file asked for | <given: `<file name>`, from <who> / none exists — "<the owner's words>" / exists, could not be had: <why> — "<the owner's words>" / not asked — R1 skipped> |
+
 ## 1. Problem statement (from the diagnosis)
 
 | Field | Value |
 |---|---|
 | Diagnosis file | `<Problem_Name>_Diagnosis.md` |
+| Made | <in this run, by interview with <name> / earlier, by <the PM in its header>, dated <its Date>; reviewed in this run> |
 | Diagnosis status | <Proven / Not proven — N untested beliefs / Draft — routed under RT-DRAFT> |
 | Terminology | <as in the diagnosis header> |
 | Lint | <the lint verdict line>; §2: <N errors, M warnings>; §3: <N errors, M warnings> |

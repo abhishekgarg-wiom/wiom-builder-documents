@@ -1,19 +1,25 @@
 #!/usr/bin/env python3
 """Build the design lens of the Wiom Design System.
 
-The vendored DS skills (../wiom-design-system/) are written for engineers and designers
+The vendored DS skills are written for engineers and designers
 at once — about half of every component skill is Kotlin / Jetpack Compose code.
 Design lanes (ui-elements-agent, hierarchy, QA) only need the design half: anatomy,
 variants, tokens per state, rules, decision logic, Figma instancing.
 
 This script DERIVES a read-only design copy. It never edits the vendored source
 (owned by the DS team — changes go through ds-steward-agent). Re-run after every
-DS sync:  python3 build_lens.py
+DS sync:  python3 build_lens.py [path/to/wiom-design-system]
+
+The full source lives outside the design folder, in the engineering skills area of
+wiom-builder-documents (skills/code-generation/wiom-design-system/). Run from a clone of
+that repo, or pass the path to any copy of the source (e.g. a clone of the DS team's repo).
 """
-import pathlib, re, shutil
+import pathlib, re, shutil, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-SRC = HERE.parent / "wiom-design-system" / "skills"
+_ARG = [pathlib.Path(sys.argv[1]).expanduser()] if len(sys.argv) > 1 else []
+_CANDIDATES = _ARG + [HERE.parents[2] / "skills" / "code-generation" / "wiom-design-system"]
+SRC = next((c / "skills" for c in _CANDIDATES if (c / "skills").is_dir()), None)
 OUT = HERE / "skills"
 
 # Whole skills that are engineering-only.
@@ -54,7 +60,8 @@ def strip(text: str):
                 skip_level = level
                 dropped_sections += 1
                 out.append(f"{line}\n\n> _Engineering section — omitted from the design lens. "
-                           f"See the vendored source for code._\n")
+                           f"Code ships to engineers in the `wiom-android` plugin "
+                           f"(wiom-builder-documents `skills/code-generation/wiom-design-system/`)._\n")
                 i += 1
                 continue
         f = FENCE.match(line)
@@ -79,6 +86,9 @@ def strip(text: str):
 
 
 def main():
+    if SRC is None:
+        sys.exit("design-system source not found — run from a wiom-builder-documents clone, "
+                 "or pass the path: python3 build_lens.py <path/to/wiom-design-system>")
     if OUT.exists():
         shutil.rmtree(OUT)
     report = []

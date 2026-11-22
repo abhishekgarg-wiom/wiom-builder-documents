@@ -1,0 +1,47 @@
+{
+  "id": "demo-1795265902007",
+  "home": "मदद\nटास्क\n\nइंस्टॉल टास्क · DEMO–104\n\nअभी पुष्टि नहीं मिली\nटास्क खोलें ›",
+  "reopened": {
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nइंस्टॉल टास्क दर्ज हो गया\n\nरेटिंग दर्ज हो गई है। इस टास्क में अब कोई कदम बाकी नहीं है।\n\nटास्क पर जाएँ",
+    "id": "demo-1795265902007"
+  },
+  "failed": {
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nअभी पुष्टि नहीं मिली\n\nअभी यह पता नहीं चला है कि आपका भेजा हुआ जवाब दर्ज हुआ या नहीं। दोबारा न भेजें।\n\nकस्टमर के साथ ज़रूरी काम बाकी हो सकते हैं। स्क्रीन बंद करना वहाँ से जाने की पुष्टि नहीं है।\nस्थिति देखेंटास्क पर वापस जाएँ",
+    "model": {
+      "action": "rating",
+      "scenario": "lost",
+      "id": "demo-1795265902108",
+      "state": "pending",
+      "result": "complete",
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 1,
+      "mutations": 1,
+      "checks": 0,
+      "attemptsConsumed": 0,
+      "events": [
+        "local intent captured; one simulated mutation delivery"
+      ],
+      "storageError": true
+    }
+  },
+  "after": {
+    "ui": "×\nमदद\nइंस्टॉल टास्क · DEMO–104\nअपना अनुभव रेट करें\n\n5 यानी अच्छा, 1 यानी बुरा\n\n☆\n☆\n☆\n☆\n☆\nकस्टमर के साथ ज़रूरी काम पूरे रखें। स्क्रीन बंद करने से इंस्टॉलेशन पूरा नहीं होता।\nरेटिंग भेजें",
+    "model": {
+      "action": "rating",
+      "scenario": "lost",
+      "id": null,
+      "state": "ready",
+      "result": null,
+      "version": 0,
+      "serverVersion": 1,
+      "deliveries": 0,
+      "mutations": 0,
+      "checks": 0,
+      "attemptsConsumed": 0,
+      "events": [
+        "app reopened: same operation retained, no mutation"
+      ]
+    }
+  }
+}

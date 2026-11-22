@@ -74,6 +74,9 @@ COPY: PENDING SoT LOCK
 PAUSED AT I7 — operator runs copy-agent
 DESIGN ACCEPTED (V1) by <name>, <YYYY-MM-DD HH:MM> — "<words>" — DESIGN_PACKAGE.md
 DESIGN ACCEPTED (V1, COPY PENDING) by <name>, <YYYY-MM-DD HH:MM> — "<words>" — DESIGN_PACKAGE.md
+BUILT APK <file> (<package> <versionName>, SHA-256 <first 12>) from <app repo> branch <branch> @ <commit>, cut from <base branch> @ <commit>, <YYYY-MM-DD HH:MM> — BUILD_REPORT.md
+PAUSED AT I11 — no Android build environment: <what is missing>
+HANDOFF PUBLISHED <url>, <YYYY-MM-DD HH:MM> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; blocked screens: <ids or none>; review file handoff/handoff.md
 RETURNED to conceptual-design-agent, <YYYY-MM-DD HH:MM> — <reason; flag ID> — proposed entry <C1|C2|C3|C5>
 AMENDMENT ENTRY <C1|C2|C3|C5> by conceptual-design-agent, <YYYY-MM-DD HH:MM> — <reason>
 RULING <flag or item> by <name>, <YYYY-MM-DD HH:MM> — "<words>"

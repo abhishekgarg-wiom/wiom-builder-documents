@@ -2,7 +2,7 @@
 
 **Status:** v0.1 DRAFT — not locked. **Lock authority:** Ashish Agrawal. **Maintainer:** Rukmum (Design).
 
-This registry is the single list of locked canon that governs customer work but is **homed elsewhere**. The registry itself is DRAFT (the list could be wrong or incomplete); every doctrine it points to carries its own status from its own home, cited verbatim. Nothing listed here is editable in this folder — vendored copies are byte-identical mirrors for offline reading, never the source of truth [per DECISIONS.md #3, Provenance]. CSP counterpart: the Wiom Design Builder V.0 doctrine set @ bbca195 (2026-09-30).
+This registry is the single list of locked canon that governs customer work but is **homed elsewhere**. The registry itself is DRAFT (the list could be wrong or incomplete); every doctrine it points to carries its own status from its own home, cited verbatim. Nothing listed here is editable in this folder — vendored copies are byte-identical mirrors for offline reading, never the source of truth [per DECISIONS.md #3, Provenance]. CSP counterpart: the CSP builder's doctrine set in this V2.0 folder (`csp-design-builder/00-shared/rulebook/`), first mirrored from Wiom Design Builder V.0 @ bbca195 (2026-09-30).
 
 ---
 
@@ -47,7 +47,7 @@ This registry is the single list of locked canon that governs customer work but 
 ## 6. The Wiom Design System
 
 - **Status:** Shared living canon — owner **Abhishek Garg**; component/token changes lock in his repo, not here.
-- **Living home:** `github.com/abhishekgarg-wiom/wiom-design-system`. Not forked. The code-free design lens is homed in the CSP builder (`skills/wiom-ds-design-lens/`); this folder's `skills/wiom-ds-design-lens/README.md` is a **pointer, never a copy** [per DECISIONS.md Provenance].
+- **Living home:** `github.com/abhishekgarg-wiom/wiom-design-system`. Not forked. The vendored copy lanes read is the CSP builder's, in this V2.0 folder (`csp-design-builder/02-implementation-design-agent/skills/wiom-design-system/skills/`, synced from the source, never edited in place); this folder's `skills/wiom-ds-design-lens/README.md` is a **pointer, never a copy** [per DECISIONS.md Provenance].
 - **Governs:** every component / variant / token the ui-elements lane may name; chat renders as basic native bubbles per the lane map.
 - **Cited by:** customer-ui-elements-agent, customer-ds-steward-agent (amendment proposals route to Abhishek), wiom-ds-design-lens (skill), customer-design-qa-agent.
 
