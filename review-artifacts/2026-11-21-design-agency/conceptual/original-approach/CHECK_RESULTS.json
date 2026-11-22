@@ -1,0 +1,92 @@
+{
+  "timestamp": "2026-11-21T11:32:23.889044+00:00",
+  "results": [
+    {
+      "command": [
+        "python3",
+        "LIBRARY_BASELINE/Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/csp-design-builder/01-conceptual-design-agent/skills/jtbd-proof/proofcheck.py",
+        "LOCAL_TRIAL_PATH",
+        "A"
+      ],
+      "exit": 0,
+      "stdout": "proofcheck: OK \u2014 Concept A \u00b7 J-E PROVEN ON ASSUMPTIONS, J-F PROVEN ON ASSUMPTIONS, J-S N/A \u00b7 overall PROVEN ON ASSUMPTIONS \u00b7 3 failing conditions linked, 3 on assumption\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "LIBRARY_BASELINE/Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/csp-design-builder/01-conceptual-design-agent/skills/jtbd-proof/proofcheck.py",
+        "LOCAL_TRIAL_PATH",
+        "B"
+      ],
+      "exit": 0,
+      "stdout": "proofcheck: OK \u2014 Concept B \u00b7 J-E PROVEN ON ASSUMPTIONS, J-F PROVEN ON ASSUMPTIONS, J-S N/A \u00b7 overall PROVEN ON ASSUMPTIONS \u00b7 3 failing conditions linked, 3 on assumption\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "LIBRARY_BASELINE/Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/csp-design-builder/01-conceptual-design-agent/skills/leading-metric-proof/metriccheck.py",
+        "LOCAL_TRIAL_PATH",
+        "A"
+      ],
+      "exit": 0,
+      "stdout": "metriccheck: OK \u2014 Concept A \u00b7 LM-1 EXPECTED TO MOVE \u00b7 concept verdict EXPECTED TO MOVE\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "LIBRARY_BASELINE/Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/csp-design-builder/01-conceptual-design-agent/skills/leading-metric-proof/metriccheck.py",
+        "LOCAL_TRIAL_PATH",
+        "B"
+      ],
+      "exit": 0,
+      "stdout": "metriccheck: OK \u2014 Concept B \u00b7 LM-1 EXPECTED TO MOVE \u00b7 concept verdict EXPECTED TO MOVE\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "LIBRARY_BASELINE/Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/csp-design-builder/01-conceptual-design-agent/skills/concept-gap-finder/gapcheck.py",
+        "LOCAL_TRIAL_PATH",
+        "A"
+      ],
+      "exit": 0,
+      "stdout": "gapcheck: Gate C (C-6) for Concept A: NOT READY \u2014 MAJOR without the decider's acceptance in the concept: CG-A1, CG-A2\ngapcheck: OK \u2014 Concept A \u00b7 NEEDS DECISIONS \u00b7 open: 0 CRITICAL, 2 MAJOR, 0 MINOR \u00b7 23 coverage rows\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "LIBRARY_BASELINE/Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/csp-design-builder/01-conceptual-design-agent/skills/concept-gap-finder/gapcheck.py",
+        "LOCAL_TRIAL_PATH",
+        "B"
+      ],
+      "exit": 0,
+      "stdout": "gapcheck: Gate C (C-6) for Concept B: NOT READY \u2014 MAJOR without the decider's acceptance in the concept: CG-B1, CG-B2\ngapcheck: OK \u2014 Concept B \u00b7 NEEDS DECISIONS \u00b7 open: 0 CRITICAL, 2 MAJOR, 0 MINOR \u00b7 23 coverage rows\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "LIBRARY_BASELINE/Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/csp-design-builder/01-conceptual-design-agent/skills/problem-diagnosis/paircheck.py",
+        "LOCAL_TRIAL_PATH"
+      ],
+      "exit": 0,
+      "stdout": "paircheck: OK \u2014 pair A + B; shared sections identical; companions current\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "LIBRARY_BASELINE/Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/csp-design-builder/01-conceptual-design-agent/skills/problem-diagnosis/paircheck.py",
+        "LOCAL_TRIAL_PATH",
+        "--gate"
+      ],
+      "exit": 1,
+      "stdout": "--gate C-6: Concept A's open MAJOR gap CG-A1 is neither closed nor accepted (DX-STANCE-CG-A1)\n--gate C-6: Concept A's open MAJOR gap CG-A2 is neither closed nor accepted (DX-STANCE-CG-A2)\n--gate C-6: Concept B's open MAJOR gap CG-B1 is neither closed nor accepted (DX-STANCE-CG-B1)\n--gate C-6: Concept B's open MAJOR gap CG-B2 is neither closed nor accepted (DX-STANCE-CG-B2)\n",
+      "stderr": ""
+    }
+  ]
+}

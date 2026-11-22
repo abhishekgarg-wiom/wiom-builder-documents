@@ -83,6 +83,16 @@
   "read": {
     "_comment": "Repository-root exclusions; relevant design and skills sources are readable. Read access does not make legacy orchestration authoritative. Builder must enforce these exclusions; no new glob syntax assumed.",
     "exclude": [
+      "Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/address-to-install/_maintainer/",
+      "Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/booking-fee-to-address/_maintainer/",
+      "Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/netbox-recovery/_maintainer/",
+      "Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/recharge-to-isp-renewal/_maintainer/",
+      "Wiom Unified Design Builder (C+I) V2.0/Conceptual Design Agent/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/service-task-to-resolution/_maintainer/",
+      "Wiom Unified Design Builder (C+I) V2.0/Implementation Design Agent/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/address-to-install/_maintainer/",
+      "Wiom Unified Design Builder (C+I) V2.0/Implementation Design Agent/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/booking-fee-to-address/_maintainer/",
+      "Wiom Unified Design Builder (C+I) V2.0/Implementation Design Agent/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/netbox-recovery/_maintainer/",
+      "Wiom Unified Design Builder (C+I) V2.0/Implementation Design Agent/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/recharge-to-isp-renewal/_maintainer/",
+      "Wiom Unified Design Builder (C+I) V2.0/Implementation Design Agent/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/service-task-to-resolution/_maintainer/",
       "Wiom Unified Design Builder (C+I) V2.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/address-to-install/_maintainer/",
       "Wiom Unified Design Builder (C+I) V2.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/booking-fee-to-address/_maintainer/",
       "Wiom Unified Design Builder (C+I) V2.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/netbox-recovery/_maintainer/",
