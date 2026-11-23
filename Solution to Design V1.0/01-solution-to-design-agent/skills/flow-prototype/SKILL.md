@@ -1,13 +1,13 @@
 ---
 name: flow-prototype
-description: F9 and E9 of the Solution to Design Agent - turns the pass's APK into the interactive prototype the builder aligns on at Gate F (the happy flows) and Gate E (every corner case), using the V2.0 apk-handoff kit - emulator captures of the APK's own screens in a phone frame, a tap target wherever the capture tapped, every happy flow walkable from its entry screen, every corner case opened from its mock scenario - published to one Artifact URL that the run keeps through to the final handoff. Applied in-flow by the operator. Never draws a screen. Use at F9 and E9, or when asked to "show the happy flows as a prototype", "republish the prototype", "make the prototype from this build".
+description: F9 and E9 of the Solution to Design Agent - turns the pass's APK into the interactive prototype the builder aligns on at Gate F (the happy flows) and Gate E (every corner case), using the copied apk-handoff kit - emulator captures of the APK's own screens in a phone frame, a tap target wherever the capture tapped, every happy flow walkable from its entry screen, every corner case opened from its mock scenario - published to one Artifact URL that the run keeps through to the final handoff. Applied in-flow by the operator. Never draws a screen. Use at F9 and E9, or when asked to "show the happy flows as a prototype", "republish the prototype", "make the prototype from this build".
 ---
 
 # Flow prototype: F9 and E9, show the pass as the app
 
 Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23). Flags: `PT-`. Paths are relative to the root of `Solution to Design V1.0/`; `<CSP>` and `<CUS>` as in the procedure (`solution-to-design-agent/SKILL.md`).
 
-The builder aligns on what the app does, not on a picture of what it should do. So the prototype of each pass is made from that pass's APK: every screen is a capture, every tap target a recorded tap. This skill adds the pass rules to the V2.0 apk-handoff skill and its kit, which do the capturing and the page:
+The builder aligns on what the app does, not on a picture of what it should do. So the prototype of each pass is made from that pass's APK: every screen is a capture, every tap target a recorded tap. This skill adds the pass rules to the apk-handoff skill and its kit (copied into this folder with the builders), which do the capturing and the page:
 
 - CSP: `<CSP>/02-implementation-design-agent/skills/apk-handoff/SKILL.md`, kit in `kit/` beside it.
 - Customer: `<CUS>/02-implementation-design-agent/skills/customer-apk-handoff/SKILL.md`, kit in `kit/` beside it.

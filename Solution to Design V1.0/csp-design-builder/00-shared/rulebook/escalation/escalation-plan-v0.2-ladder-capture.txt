@@ -1,0 +1,414 @@
+
+CSP App Escalation Plan v0.2
+
+Wiom · Solution Design · CSP App
+
+Escalation Plan for CSP App Flows
+
+v0.2 · 25 Jul 2026 · Applies Escalation Doctrine v1.1 (locked) to the flows of wiom-csp-app-apr09 (main @ 010269e5), expressed through Unified Attention Framework v1.5, inside the Technician Positioning v1.2 boundary.
+
+Status: proposal, deliberately §0-gated. Every curve timing is a provisional server parameter (UAF G2: default OFF) pending the Escalation Policy Specification §0 data pull. Nothing here locks until Policy Spec §0/§1 are truthfully complete. v0.2 = v0.1 revised after four adversarial conformance reviews (doctrine · UAF · technician boundary · build facts); all four returned "conforms with fixes", and the fixes are folded in.
+
+0In 60 seconds
+
+  Escalation is not a new channel
+It is movement up the UAF intensity ladder (Level 1 → 2a → 2b → 3x) plus, at the end, authority transfer out of the CSP's hands. One attention system; escalation is its progression policy.
+
+  The app already has the skeleton
+Server-ticked threshold_state, a handled ESCALATION FCM type, restore tier-0/1 labels, ESCALATE_ISSUE API, platform-takeover state, FPN full-screen chain, Quality OS consequence ladder — most of this plan wires and governs what exists.
+
+  Five curves, named endings
+Install, Restore, Renewal, Device Recovery, plus cross-cutting delegate stalls. Every curve ends in a real, named terminal authority — or is honestly blocked until §0 confirms one exists.
+
+  Attention follows responsibility
+Customer-blocked and Wiom-blocked stalls do not interrupt the CSP. Silence is an explicit decision, not a gap.
+
+  Technician boundary holds
+Every escalation lands on the CSP. Delegate stalls nudge the delegating CSP (G8). Wiom never pushes the technician — and the boundary now travels inside the authority-transfer contract too.
+
+  Chronic ≠ louder
+Repeat offenders don't get more pushes. occurrence_number patterns hand off sideways to Quality OS / CI, which already owns bonus, routing, and exit consequences.
+
+1Contents
+
+  Grounding — the document stack
+
+  The instrument — attention states A0–A5
+
+  Cross-flow rules
+
+  Bidirectional responsibility
+
+  Per-flow curves (5.1–5.6)
+
+  Authority-transfer contract
+
+  What must be true first (§0 pull + enablers)
+
+  Delivery-channel decisions
+
+  Rollout E0–E3
+
+  Parameters
+
+  Metrics & governance
+
+  Open decisions
+
+1Grounding — the three-document stack and what this plan adds
+
+  Layer | Document | Status | What it gives this plan | 
+
+  Why / when to intervene | Escalation Doctrine v1.1 | LOCKED | Principles, attention-state space, terminal authority, attention capital, the 5 tests | 
+
+  Who may be interrupted | Technician Positioning v1.2 | LOCKED | Escalate to CSP only; delegated automation visible / modifiable / capped | 
+
+  How attention is delivered | Unified Attention Framework v1.5 | Governing | Surfaces, intensity levels 1/2a/2b/3x, G-rules, §8a single-reference table, quiet hours | 
+
+  This plan | Escalation curves per CSP-app flow | Proposal | Task-class curves, entry/exit evidence, terminal authorities, parameters, rollout | 
+
+The Escalation Policy Specification v0.1 is deliberately blocked on §0 (data pull) and §1 (terminal authority). This plan does not jump that gate: it proposes curves as provisional, server-parameterized, default-OFF; names today's truthful terminal-authority candidates from what the build actually does; and specifies the §0 queries per flow so Analytics can run them.
+
+What escalation is here: the system noticing that the current level of attention has not produced action on a customer-impacting task, and deliberately investing more Attention Capital — or deliberately staying silent — until the task resolves or responsibility transfers.
+
+What it is not: reminders because time passed (Doctrine P4) · a second work queue in the bell (UAF §17) · messaging to technicians (Technician doctrine) · motivation (Constitution §5: mechanical truth only).
+
+2The instrument — canonical attention states mapped to UAF intensity
+
+The Doctrine requires an ordered attention-state space without prescribing states. Proposal: six states, expressed only through UAF-sanctioned behaviors. States are per-task-instance, tracked server-side, and invisible as mechanics — the CSP sees the consequence (color, push, overlay), never "you are at A3".
+
+  A0 · AmbientFeed card, Level 1, threshold NORMAL
+
+  A1 · Surface urgencyThreshold URGENT — amber, still no push
+
+  A2 · Delivered nudgeLevel 2a silent push (G1-gated; G3/G4/G8 live here)
+
+  A3 · Audible alertLevel 2b sound+vibration — one push, no repeat*
+
+  A4 · OverlayLevel 3, per-use-case activation; v1 = one cell only
+
+  A5 · Authority transferExplicit contract out; CSP keeps a truthful state
+
+  State | UAF expression | Entry evidence (never time alone) | Exit | 
+
+  A0 | Feed card, Level 1; threshold NORMAL | Task exists, deadline distant | Action, or A1 evidence | 
+
+  A1 | threshold URGENT (amber line-2, drilldown pill); no push | Server timer crosses class threshold AND no completing action recorded | Action, or A2 evidence | 
+
+  A2 | Level 2a silent push, G1 gate (CSP unlikely in-app AND latency harms outcome). G3 third-party stall, G4 backgrounded recovery, G8 delegate stall live here | A1 held for the class's nudge window AND task never viewed (no attention-ack) OR viewed-but-no-action and app backgrounded past threshold | Action, task view + progress, or A3 evidence | 
+
+  A3 | Level 2b (sound + vibration). One push, Repeat ❌. The single sanctioned T−15 repeat belongs to the restore/service SLA row alone (UAF §8a) — it is not generalized to other classes | Breach imminent (class-specific) AND prior states consumed without action | Action, or breach → A4/A5 per class | 
+
+  A4 | Level 3 cell, per-use-case activation only (product decision + cell + timeout + fallback). v1: exactly one cell — customer-paid-recharge-pending 3b-ND | Customer has already committed money and is waiting (UAF Level-3 test) | CTA action, or timeout → A5 | 
+
+  A5 | Out of the attention system: §11-contract transfer (Policy Spec §11, not UAF §11) to the receiving system; CSP sees a truthful state, never silence | Class terminal condition (breach, timeout, attempts exhausted, CSP request) | Receiving system's doctrine governs | 
+
+  Evidence, not elapsed time. Every transition requires proof the current level is insufficient: no attention-ack (task never seen), seen-but-no-action (ack fired, no state-changing API call), or backgrounded past threshold (G4). The app already emits attention-acks (POST …/attention/ack) and action calls; foreground/current-screen telemetry to the backend does not exist yet and is enabler E0.4 — until it ships, G1/G4/G5 gates are blind.
+
+  Silence is a state decision. Where the blocked party is not the CSP (§4), the task holds its A-state without interrupting the CSP.
+
+  Chronic patterns exit sideways, per UAF §12 semantics: any occurrence_number > 1 earns the "फिर से" copy prefix; == 3 unlocks escalated messaging; > 5 emits a repeat-offender signal to Quality OS. None of these means louder pushes — per-task escalation and chronic-pattern management are different systems, and CI/bonus/routing already own the latter.
+
+3Cross-flow rules
+
+  Quiet hours 9AM–9PM (G7). Escalation pushes defer to 9AM. The Priority-1 bypass list stays exactly as UAF defines — New Restore (customer offline), Customer denial, Delegated SLA breach (delivered to the delegating CSP). Whether customer-paid-recharge joins that list is an explicit product decision via bypass_quiet_hours (§8, Open decision 2) — it is not inherited from FPN's current behavior.
+
+  No duplication. The feed card owns task escalation. Push deep-links to the owning surface, never the bell. Bell receives only delivery-fallback records (G12, ack-failure only) and the A5 closure record below.
+
+  Closure records — the one bell addition. When a task leaves the CSP's control (P74 sweep, NBREC FAILED/CANCELLED, platform takeover), today the card silently vanishes. Proposal: one TASK_EVENT bell item per closure ("काम वापस चला गया — देखें"), admissible under bell contract §1.4 "persistence/retrieval helps". No CTA — noticing, not work. Prerequisite: a read-only terminal task view to land on (E0.11) — a bell item must deep-link somewhere, and the feed card no longer exists.
+
+  Attention budget = early G6, named as such. Per-CSP daily caps (proposal: 2 escalation-origin 2b, 4 escalation-origin 2a) are a cross-event rate limiter — which UAF §21 defers (G6, "3 months production data"). Activating it early is a deliberate framework amendment, proposed here, with the §0 Q4 baseline as its evidence base. Overlays are serialized (one active, rest queued) and each records against the budget — customer-money justifies priority, not unboundedness. Budget exhausted → defer lower-value or transfer authority; never a third 2b. A false intervention (nudge fired after the CSP had already acted — server-checkable, same mechanism as the SLA-repeat gate) deducts double from the day's budget. Reconciliation with Constitution §5's "max 2 proactive push/week": escalation pushes on live tasks are task-bound corrections, outside that cap; the cap continues to govern non-task proactive comms. This reading needs governance ratification (Open decision 1) — if rejected, budgets shrink to fit inside it.
+
+  Technician boundary. All curves target the CSP. G8 nudges go to the delegating CSP with reassign/take-over CTA. Any future CSP-configured standing instruction ("remind my technician 15 min before slot") must ship with the visibility / modify / ceiling controls of Technician doctrine §5 — none of which exist in feature/my-team today.
+
+  §8a discipline. Every behavior in §5 lands as new rows in the UAF §8a reference table before engineering. No scenario gets behavior not listed there.
+
+  Server-owned everything. No client-side escalation logic (no WorkManager/AlarmManager exists anyway; UAF A1: app renders, never decides). Two existing build violations to remove:
+    (a) IstFormatter.formatDeadlineSection re-derives URGENT/OVERDUE client-side (the "<4h" formula) and overrides the server value in ScheduleSection;
+    (b) the NetBox 48h delivery-confirm ladder (reminder → non-dismissible blocker) is entirely client-side on SharedPreferences — and broken: the countdown hitting zero never activates the blocker. Both move to server ownership (E0.3, E0.12).
+
+  Delivery truth. All pushes are dropped when the CSP is logged out (PN_IGNORED_LOGGED_OUT) — and G12 won't catch it, because FCM transport succeeded. The server must treat logged-out CSPs as undeliverable and queue attention as bell items for next login (E0.10).
+
+4Bidirectional responsibility — who gets attention when a task stalls
+
+  Blocked party | System behavior | Existing hooks | 
+
+  CSP (not acting) | The A0→A5 ladder | threshold_state, attention-ack, action telemetry | 
+
+  Customer (slot not picked, unreachable, OTP/fee withheld, refuses pickup) | G3 third-party-stall nudge to the CSP only if CSP intervention can change the outcome (call, reschedule, report-unable). Otherwise silence + task-state truth on the card | Report-unable sheet (NBREC), customer-denied rework (restore), fee-poll (install) | 
+
+  Technician / delegate (accepted work idle) | G8 silent push to the delegating CSP with reassign/take-over CTA. Never to the technician | DELEGATED_* states exist per flow; today they render only if the drilldown is opened — the G8 push is the missing piece | 
+
+  Wiom (verification stuck, portal automation broken, netbox undelivered) | Inward attention: ops queue + internal SLA. CSP is not interrupted; CSP-visible truth stays on the owning surface ("Wiom जाँच कर रहा है — आपको कुछ नहीं करना") | VERIFICATION_PENDING (NBREC/restore), portal error states (recharge automation). G12 fallback is specced, not built | 
+
+  Unknown | No attention to anyone; log for §0 analysis | ⚠ Caveat: today unknowns are undetectable in restore — RestoreState.fromString maps any unrecognized state to VERIFICATION_PENDING, silently laundering unknowns into the sanctioned-silence path. E0.9 fixes this before the silence rule is safe | 
+
+The inward path needs an owner. Technician doctrine v1.2 already carries this as the known Execution Blocker Policy gap; this plan inherits it — every Wiom-internal-blocked state is named (E0.7) so ops tooling can subscribe, but technician-execution-blocker reason codes (netbox missing, device fault) remain CSP-routed task-flow data until that policy names an owner.
+
+5Per-flow escalation plans
+
+Format: commitment · today in the build · curve (all parameters provisional, server-tunable, default OFF) · terminal authority · silence rules · the five doctrine tests.
+
+5.1 Install — "customer receives installation"
+
+Today: richest state machine (~25 states). P74 = 72h TAT; live countdown on the card only when already OVERDUE (URGENT shows static amber — the "<4h" figure is only the client fallback formula slated for removal, E0.3). No slot-day reminder. No CSP-initiated reschedule from SCHEDULED. Delegate-overdue visible only in the drilldown. P74 expiry = card silently swept (passive toast). Blocker capture only pre-fee via exit-reason sheet; cancel-onsite endpoint dead; no netbox-missing reason code.
+
+  Trigger (entry evidence) | State | Behavior | Param | 
+
+  Slot day arrived, SCHEDULED, no app-open since 9AM | A2 | 2a "आज {time} का install है" → drilldown | install_slotday_nudge | 
+
+  P74 T−24h, no wizard progress | A1→A2 | URGENT surface + 2a (UAF §8a already lists "install deadline approaching (not imminent) = 2a") | install_deadline_approach_hrs=24 | 
+
+  P74 T−4h, still no progress, CSP not in app | A3 | 2b, one push, Repeat ❌ — proposed as a new §8a row (Install family has no 2b breach row today; the T−15 repeat is not borrowed from the service family) | install_breach_imminent_hrs=4 | 
+
+  Customer hasn't picked slot, proposal expiry near | A2 | G3: 2a "ग्राहक ने slot नहीं चुना — call करें?" | customer_response_threshold (exists) | 
+
+  DELEGATED_NOT_STARTED > threshold | A2 | G8: 2a to the delegating CSP, CTA reassign / take-over | delegate_idle_threshold_min=30 (exists) | 
+
+  P74 expiry | A5 | Task removed from the CSP feed; closure record in bell. Downstream disposition unknown — §0 Q2 must establish it | — | 
+
+Terminal authority (candidate): the expiry sweep. What the system truthfully does today is remove the task; whether swept installs are re-dispatched, rescued by ops, or die is exactly §0 Q2/Q3. If the answer is "nothing happens", this is the doctrine's forbidden fake terminal and the finding escalates to the Policy Spec owner before any install curve activates.
+
+Build prerequisites: countdown at URGENT (not only OVERDUE) · visible sweep (closure record) · a reschedule path from SCHEDULED (else the G3 nudge has no CTA) · netbox-missing/device-fault reason · light up cancel-onsite.
+
+Silence: FEE_COLLECTION_PENDING does not escalate — the CSP is standing next to the customer; the fee-poll needs an in-flow timeout state (task-flow fix, not attention). Post-fee stall states have no blocker path at all — surfaced to the install-flow owner, not solved with notifications.
+
+Tests: ① prevents a no-show on a scheduled install and a silent 72h expiry. ② every rung requires no-progress evidence, not clock time. ③ 2a before 2b; one 2b, no repeat; no overlay. ④ terminal = expiry sweep, pending §0 truth. ⑤ a wrong nudge costs one silent push to a CSP already en-route — the T−4h 2b is server-gated on "no progress recorded", so a mid-wizard CSP never hears it.
+
+5.2 Restore (complaint / recovery) — "issue resolved, internet restored"
+
+Today: the dormant skeleton is nearly complete: tier-0/tier-1 labels orphaned; escalationTier parsed, never rendered; EscalationBadge dead code; ESCALATE_ISSUE repo call has no UI; ESCALATED_PLATFORM_TAKEOVER implemented (passive card, no clock, no status); ESCALATION FCM type already refreshes feed + high-priority notification.
+
+  Trigger | State | Behavior | 
+
+  New restore (customer offline) | — | Arrival = 2b, quiet-hours bypass (P1, already in UAF) — arrival intensity, not escalation | 
+
+  Response window half consumed, no acceptance (no attention-ack) | A2 | 2a "जवाब बाकी है" | 
+
+  First-response breach (tier 0) | A3 | 2b — wire the existing notif.escalated_tier0; render EscalationBadge + tier on card/drilldown | 
+
+  Resolution SLA imminent AND no state-changing action since acceptance | A3 | 2b + the single sanctioned T−15 repeat (server-gated, skipped if acted) — the only repeat in the whole system, exactly where UAF §8a puts it | 
+
+  Resolution SLA breach (tier 1) | A5-warning | 2b "SLA टूट गया — supervisor को पता चला" — only after E0.8 confirms a supervisor/ops notification actually fires. Copy that names an authority which doesn't exist is the doctrine's "repeated communication" | 
+
+  Sustained breach / customer re-denial loop | A5 | ESCALATED_PLATFORM_TAKEOVER (already implemented) via explicit §11 contract | 
+
+  Customer denies fix | — | Quiet-hours bypass (P1); rework restarts at A1 with फिर से-prefixed copy (occurrence > 1) | 
+
+Terminal authority: platform takeover — the only flow where it exists end-to-end. Formalize the contract (§6) and fix the post-transfer blackout: the CSP keeps a read-only status line ("Wiom टीम देख रही है") — control transfers, visibility doesn't.
+
+CSP-initiated escalation: give ESCALATE_ISSUE its button (drilldown; WORKING / ESCALATED_CSP_ACTIVE with resolve_enabled=false). Doctrine-positive: a CSP declaring "I cannot unblock this" moves the blocked-party pointer to Wiom deliberately instead of waiting for timers.
+
+Tests: ① prevents a customer sitting offline while a ticket rots. ② tier transitions require breach + no-action evidence; the imminent-SLA 2b requires no-action-since-acceptance. ③ 2a → 2b → transfer; the single repeat is the UAF-sanctioned one. ④ supervisor path (E0.8-verified) then platform takeover — both real. ⑤ a wrong 2b lands on a CSP mid-repair: the acted-check suppresses it; cost bounded to one push.
+
+5.3 Renewal / Recharge — "service continuity"
+
+Today: the weakest flow, carrying the UAF's only active Level-3 cell — unimplemented. Expiry dates known but never displayed (OQ-23: the old overdue signal was deliberately deleted); no urgency ordering; no renewal push; automation failures pause in-memory only; no "customer paid, recharge pending" state anywhere in the models.
+
+  Trigger | State | Behavior | 
+
+  Expiry ≤ 48h (per customer) | A0→A1 | Show expiry + due-today bucket on the recharge list (re-answers OQ-23 with "yes, signals return"). Surface truth must precede escalation — you cannot escalate what is not visible (Test 2) | 
+
+  ≥1 customer expiring today, CSP not in app by mid-morning | A2 | One grouped 2a "आज {N} recharge बाकी हैं" — one push, not N. Needs its own §8a row justified under G1 (bell's 1-hour grouping rule governs bell items, not PN composition) | 
+
+  Expired yesterday, expiry was surfaced (A1 rendered and list viewed, or A2 delivered) AND no recharge action for that customer | A3 | 2b, one push, budget-capped. Constitution: renewal never suppressed by install | 
+
+  Customer paid, recharge pending | A4 | 3b-ND overlay — the UAF's one active cell. Timeout 5 min. Delivery mechanism and quiet-hours question in §8 | 
+
+  Overlay timeout (5 min) | A5 | Transfer to ops (ops executes the recharge). The customer delay-notification that UAF's table mentions is triggered by this transfer but owned and executed by the customer-comms system under its own policy — customer communication is outside this system's scope (Doctrine Non-Scope) | 
+
+  Portal automation failure (USER_NOT_FOUND, wallet low…) | — | Wiom-blocked or CSP-money-blocked: persist server-side (today in-memory, E0.6), surface as task correction on the list; no push unless the customer-paid case | 
+
+Terminal authority (candidate, must be built): ops-executed recharge with customer notification. §0 must confirm ops can actually execute recharges today; if not, the overlay cannot activate — an escalation path without terminal authority is "repeated communication". Prerequisite: a customer_paid_recharge_pending state in the backend contract; the entire cell hangs on payment-event plumbing that has no DTO today.
+
+Tests: ① prevents a paying customer losing service (expiry) or waiting on a fulfilled payment (overlay). ② A3 requires surfaced-and-ignored evidence; overlay requires committed money. ③ visibility → digest → single 2b → overlay only for money-waiting. ④ ops execution — activation blocked until confirmed real. ⑤ wrong overlay = the costliest wrong intervention in the plan; mitigated by payment-event trigger (customer money is unambiguous) and 5-min serialization.
+
+5.4 Device Recovery (NBREC pickup) — "asset recovered" (Wiom-asset commitment, customer-adjacent)
+
+Today: best server-side curve discipline (URGENT@120h, OVERDue@168h server-ticked), zero delivery: no push wiring at all for NBREC; VERIFICATION_PENDING is a static dead-end (poll/push TODO); terminals vanish without record; attempts-exhausted kills the CTA silently.
+
+  Trigger | State | Behavior | 
+
+  URGENT tick (120h) | A1→A2 | Surface color exists; add 2a only if the task was never opened since assignment | 
+
+  T−24h to deadline, no proof submitted | A3 | One 2b, no repeat — NBREC is a ₹50/₹200 economic loop, not a customer outage; proportionality (Test 3) does not justify more | 
+
+  Deadline breach (168h) | A5 | FAILED terminal + ₹200 non-recovery charge (existing enforcement consequence = the true terminal authority). Closure record in bell; the charge appears as a plain wallet-ledger entry — no proof moment exists for it (post-v1.5 inventory is B4/B5/B6 only; a new proof moment would need its own UAF amendment) | 
+
+  Customer unreachable / refuses | silence | CSP reports-unable (exists) → CANCELLED, curve ends. Attention follows responsibility out of the system | 
+
+  VERIFICATION_PENDING > threshold | silence | Wiom-blocked: inward ops attention; CSP sees "जाँच चल रही है"; on resolution, a lightweight bell record (plain §2 record — G12 is reserved for FCM-ack failure) or G4 2a if action is needed | 
+
+Terminal authority: enforcement (the ₹200 charge + FAILED) — already real. The doctrine's demand is only that we say so, record the closure visibly, and stop pretending a color change was the intervention.
+
+Tests: ① protects the recovery window a churned customer will only tolerate once. ② 2a requires never-opened; 2b requires no-proof at T−24h. ③ lightest curve in the plan; repeat declined. ④ enforcement is real and automatic. ⑤ a wrong 2a costs a silent push; a wrong charge is enforcement's problem, not attention's — this system never levies it.
+
+5.5 Delegated work — cross-cutting: install, restore, pickup
+
+  Delegate idle > 30 min (param) → A2 G8: 2a to the delegating CSP, CTA reassign / take-over.
+
+  Delegated SLA breach → 2b to the delegating CSP, quiet-hours bypass (already on the UAF P1 list, recipient now explicit).
+
+  No independent terminal. Delegate stalls never terminate on their own — the parent task class's curve and terminal authority keep running against the CSP throughout ("delegation changes execution, never accountability"). If the CSP ignores both G8 nudges, it is the parent curve that breaches and transfers.
+
+  Technician's pull view stays clean. Escalation tiers, badges, फिर से prefixes, takeover/supervisor copy, and closure records are CSP-surface-only. The technician's app renders task/execution state stripped of attention-state and accountability copy — pull permits execution information, not judgment.
+
+  Never any push to the technician. Any technician push resulting from the CTA (reassignment, cancellation) is a CSP-originated Work Delivery act.
+
+  Fix the restore dead-end where DELEGATED_OVERDUE offers no recall CTA in the drilldown.
+
+  Instrumentation note: "chronic delegate patterns → Quality OS" needs per-technician roll-up data that does not exist today (my-team has no per-technician performance model, and roster removal is an invisible soft-delete). Parked in Open decision 8.
+
+5.6 Explicitly out of scope
+
+  Outage (incidents). Constitution queue level 1 — it will outrank every class here when it exists. Today the flow is unbuilt end-to-end: incidents are never emitted (IncidentBlockCard always empty, GAP G-13, CTA a no-op stub) and outage-flow docs say "awaiting spec". Curve deferred until the outage flow ships; §0 adds a query (share of restore volume that is actually outage-driven) so the future curve starts with data. Named here so the omission is a decision, not a blind spot.
+
+  Wallet / money states (withdrawal failed, negative balance, commission unclaimed, pending settlement): no customer commitment at stake; these are Constitution §5 state-transition notifications and inward Wiom attention. The gaps found (silent withdrawal failure after the 24–48h ETA, silent liability accrual) are real — fix them under the notification philosophy, not this plan.
+
+  Quality/SLA composite (AT_RISK → NON_COMPLIANT → RECOVERY): already a complete escalation system with real terminal authorities (bonus stop, routing stop, CI, exit). This plan only feeds it and never duplicates its banners.
+
+  Belief breaks / education / broadcasts: governed by UAF lifetime classes; not escalation.
+
+  feature/sla module: stays a stub. No "escalation dashboard" — the feed is the queue; the bell must never become a second one.
+
+6Authority-transfer contract (Policy Spec §11 seed)
+
+transfer {
+  task_id, csp_id, customer_id, task_class,
+  task_state, attention_state,          // both state spaces, per doctrine
+  reason,        // BREACH | OVERLAY_TIMEOUT | ATTEMPTS_EXHAUSTED | CSP_REQUESTED | EXPIRY
+  severity, transfer_at,
+  intervention_history[],               // every attention action + evidence + response
+  commitment_deadline,
+  receiver,      // OPS_QUEUE | REASSIGN_POOL | PLATFORM_TAKEOVER | ENFORCEMENT
+  delivery_ack   { required: true, window, retry, escalation_on_no_ack },
+  completion_ack { required: true },    // receiver reports outcome, not just receipt
+  boundary: "technician-positioning-v1.2"
+  // Receiver inherits the technician boundary: delegate contact only for
+  // task-execution logistics or through the CSP; delegate stall data in
+  // intervention_history is CSP-management context — never technician-facing judgment.
+}
+CSP-visible consequence of every transfer: card state truth + one bell closure record. No silent disappearance (today's behavior in the install sweep and NBREC terminals).
+
+7What must be true first
+
+§0 data pull (Analytics owns; blocks parameter lock, not build prep)
+
+Per task class (Install, Restore, Renewal, NBREC), last 60 days:
+
+  Expiry/breach rate and volume (P74 sweeps; restore SLA breaches by tier; recharges executed late/never; NBREC FAILED rate).
+
+  Post-expiry outcome distribution (nothing / CSP late self-correct / ops called / reassigned / complaint / failed).
+
+  Where late resolution actually came from — the informal path is the real terminal authority to formalize.
+
+  Attention baseline: pushes per CSP per day today (task + CT campaigns) — the G6 budget needs current spend as its basis.
+
+  Action-latency distributions per class (assignment→first-action, ack→action) — these set nudge windows; G2's default-OFF exists precisely so we don't guess them.
+
+  Outage share of restore volume (feeds the future outage curve, §5.6).
+
+Engineering enablers (independent of §0; phase E0)
+
+  # | Enabler | Where / note | 
+
+  E0.1 | First-party FCM token registration (POST /push/register per bell contract §3), with a server-side invariant: escalation-origin and Level-3 sends target CSP-role tokens only — non-CSP tokens excluded by construction, so a technician who ever logs into a Wiom surface can never receive one | WiomFirebaseMessagingService.kt:102 TODO; today tokens go to CleverTap only | 
+
+  E0.2 | Real bell: consume bell_unread_count, implement GET /bell/items, replace the debug-only icon + hardcoded badge | G12 fallback + closure records need a landing surface | 
+
+  E0.3 | Remove client threshold re-derivation (IstFormatter overriding server timer_state) | One authority for A-state display (INV-HF-08) | 
+
+  E0.4 | Foreground / current-screen telemetry to backend | G1/G4/G5 gates are server-side and blind without it — does not exist today | 
+
+  E0.5 | Light up dead code: "+N more" banners, escalationTier + EscalationBadge render, ESCALATE_ISSUE button | home / restore | 
+
+  E0.6 | Persist recharge-automation failure states server-side | Today in-memory, lost on process death | 
+
+  E0.7 | Named Wiom-internal-blocked states published to ops (VERIFICATION_PENDING ages, portal failures, fee-poll stalls). Scope fence: technician-execution-blocker reason codes (netbox missing, device fault) remain CSP-routed until the Execution Blocker Policy exists | Bidirectional rule §4 | 
+
+  E0.8 | Verify (or build) the supervisor/ops inward-notification path behind tier-1 | The copy "supervisor को पता चला" must be true before it ships — gate for §5.2 | 
+
+  E0.9 | Unknown-state handling: unrecognized backend states become a visible UNKNOWN, logged — never silently mapped to VERIFICATION_PENDING | RestoreModels.kt:49; protects the silence rule | 
+
+  E0.10 | Logged-out delivery: server treats logged-out CSPs as undeliverable, queues attention as bell items for next login | PN_IGNORED_LOGGED_OUT path | 
+
+  E0.11 | Read-only terminal task view — the landing surface for closure records | A bell item must deep-link somewhere after the card is gone | 
+
+  E0.12 | Server-own the NetBox 48h delivery-confirm ladder (currently client-side and broken — countdown expiry never triggers the blocker) | Or explicitly hand to the netbox-flow owner | 
+
+8Delivery-channel decisions
+
+The build's channels today: FCM data push (incl. a handled ESCALATION type + high-importance sound channel), CleverTap push, CT in-app (HOME-only), and the FPN full-screen chain (app-launch → overlay → full-screen-intent, DnD bypass — live for install candidates). No local scheduling exists, so every escalation originates server-side — which is what the UAF demands anyway.
+
+The FPN question must be settled honestly, two decisions:
+
+  FPN today is a de-facto second active Level-3 cell. UAF §21 says exactly one cell is active, and §8a says new-install arrival = 2b, no overlay. Two honest paths only: (a) downgrade FPN install-arrival to 2b, conforming to §8a; or (b) run the full Level-3 activation checklist for "Express install" (product decision + cell + timeout + fallback), amend §21 to two active cells, and add the row. Documenting it without choosing is not an option.
+
+  Reusing the FPN chain for the paid-recharge overlay needs two explicit rulings first: quiet hours — 3b-ND recharge is not on the G7 P1 bypass list, so a 10PM payment either defers to 9AM or Product explicitly adds it to the bypass list via bypass_quiet_hours (framework mechanism, framework amendment); and form — UAF §9 defaults Level 3 to heads-up, not full-screen auto-launch; the §9 four-condition test must pass before the chain's full-screen behavior is reused. Engineering reuse of the plumbing is fine; inheriting its policy silently is not.
+
+9Rollout
+
+  Phase | Content | Gate | 
+
+  E0 | Enablers §7; §8a rows drafted for every §5 behavior; §0 queries running | None — all invisible | 
+
+  E1 | Passive/pull only — no new pushes: tiers + EscalationBadge rendered, closure records + terminal task view, CSP escalate button, expiry visibility on the recharge list, URGENT countdown on install cards | §8a rows locked; copy via Copy Agent | 
+
+  E2 | Push-emitting curves ON per flow, one at a time (tier pushes, G8 nudges, slot-day/deadline 2a/2b, renewal digest). Order = §0 volume × failure data; hypothesis: Restore first (customer-harm P1), then Install, NBREC, Renewal | §0 answered for that class; E0.8 verified (restore); params set with basis lines; budget baseline from §0 Q4 | 
+
+  E3 | Paid-recharge 3b-ND overlay + ops terminal authority; authority-transfer contract live for all classes | Payment-event plumbing + ops execution capability confirmed; §8 decisions ruled | 
+
+Copy: push/bell strings are server-composed Hindi (no APK for changes); card/drilldown/tier labels resolve from bundled JSON and are APK-bound — one copy authority per string must be decided when wiring tier labels (Open decision 7). All copy through Copy Agent with existing rulings (ठीक है = pink text CTA, no blame framing, फिर से prefix for occurrence > 1).
+
+10Parameters (all server-owned; every value ships with a one-line basis or doesn't ship)
+
+  Group | Parameters | 
+
+  Install | install_slotday_nudge_hour · install_deadline_approach_hrs=24 · install_breach_imminent_hrs=4 | 
+
+  Restore | restore_response_nudge_pct=50 · sla_reminder_before_min=15 (exists) | 
+
+  Renewal | renewal_due_digest_hour · renewal_overdue_2b_after_hrs=24 · recharge_pending_overlay_timeout_min=5 (exists) | 
+
+  NBREC | nbrec_2b_before_deadline_hrs=24 · verification_stall_inward_hrs | 
+
+  Delegation | delegate_idle_threshold_min=30 (exists) · customer_response_threshold (exists) | 
+
+  Budget (early G6 — needs UAF amendment) | esc_daily_2b_budget=2 · esc_daily_2a_budget=4 · esc_budget_reserve · esc_emergency_borrow_rule · esc_budget_reset=daily · esc_replenish_rule (only necessary-AND-effective interventions replenish) · esc_false_intervention_penalty=2× (deducted from the day's budget) | 
+
+  Framework (exist) | backgrounded_recovery_threshold_min=30 · working_hours_start/end · bypass_quiet_hours per event · fcm_ack_fallback_window_sec=60 | 
+
+11Metrics & governance
+
+  Outcome: commitment fulfillment per class (install ≤ P74; restore ≤ SLA; renewal continuity = % expiries recharged ≤ 24h; NBREC ≤ 168h); deterministic-outcome rate (resolved OR truthfully transferred — never silently expired).
+
+  Stewardship: escalation pushes per CSP per day vs the §0 Q4 baseline; false-intervention rate (nudge sent after action existed — server-checkable); budget-exhaustion frequency; quiet-hours violations = 0.
+
+  Policy effectiveness: action-within-N-min after each A-state entry (the curve's whole justification); % of tasks reaching A5 by class (should fall over time); recovery by channel.
+
+  Instrumentation: build on pn_delivered/pn_clicked, FPN events, attention-ack, action events. Missing: a per-push attention_state property and a server-side escalation_false_positive counter.
+
+  Governance: parameters — Product (Comms-Portal-style tuning per G2); curves and state additions — plan owner via UAF §8a amendment; anything touching doctrine principles — doctrine amendment only. Diagnostic metrics never become targets.
+
+12Open decisions
+
+  Constitution §5 push-cadence cap vs the escalation budget (reading in §3.4) — needs explicit ratification.
+
+  FPN: downgrade to 2b vs full Express-install Level-3 activation (§8.1); and whether paid-recharge joins the quiet-hours bypass list (§8.2). Product decisions, both framework amendments.
+
+  Install terminal-authority truth: what actually happens to P74-swept tasks (§0 Q2 — blocks the install curve lock).
+
+  Ops capability to execute recharges — blocks the only Level-3 activation (E3).
+
+  Post-takeover CSP visibility (read-only status line) — restore-flow owner sign-off.
+
+  Whether NBREC (Wiom-asset, not customer commitment) formally belongs in the Escalation System or under enforcement alone — doctrine scope question; kept in with the lightest curve.
+
+  Copy authority for tier strings: server-composed vs bundled-JSON (the orphaned notif.escalated_tier* labels are client-side today).
+
+  Per-technician instrumentation for chronic-delegate signals (none exists; my-team roster lifecycle is an invisible soft-delete) — prerequisite for the >5 repeat-offender hand-off on delegated work.
+
+  Execution Blocker Policy (Technician doctrine §9 known gap) — the inward-attention paths in §4 depend on it; owner + date still unnamed.
+
+Verification: this plan was produced from a 13-agent read of the framework documents (Escalation Doctrine v1.1, Policy Spec v0.1, Technician Positioning v1.2, UAF v1.3→v1.5 + amendments, bell/banner/CT contracts, Constitution v2.1) and a module-by-module map of main @ 010269e5 (home/bell, install, restore, recharge ×2, netbox, pickup, sla, my-team, wallet, push infra). The draft then passed four independent adversarial reviews — doctrine conformance, UAF conformance, technician boundary, and build-fact accuracy — and every finding (2 high, 11 medium, 12 low) is folded into this version. Key file-level claims (dead code, dropped fields, stub modules, client-side timer violations) were verified against the repo, not assumed.
+
