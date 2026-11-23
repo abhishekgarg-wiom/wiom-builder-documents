@@ -184,6 +184,16 @@ It reads the doctrines and `wiom-design-ux` in `Wiom Design Builder V.0/`, and h
 attention and comms agents. Hand Claude `RUN_PROMPT.md`: prompt A for requesters, B for designers. Same runtime rule: edit
 `~/.claude/skills/`, mirror here, then PR.
 
+### `Solution to Design V1.0/` — from a PRD to the solution in the app
+
+For when the product team shares a PRD with the solution already decided. No diagnosis and no conceptual
+stage: the builder first confirms the **solution workflow** (Gate W), then the **happy flows** are designed,
+built in the CSP or customer app as a mock APK and shown as an interactive prototype of the APK's own
+screens until the builder is aligned (Gate F), and only then **every corner case**, the same way (Gate E),
+before the engineering handoff made from that APK. It runs the Implementation Design Agent's lanes from
+`Wiom Unified Design Builder (C+I) V2.0/` by path and adds four sub-agents of its own (PRD reader, solution
+workflow, corner-case scan, critic). Hand Claude its `RUN_PROMPT.md` with the PRD.
+
 ### Everything else
 
 | Path | Purpose |

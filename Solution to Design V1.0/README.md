@@ -1,0 +1,156 @@
+# Solution to Design V1.0
+
+**Status:** v1.0 DRAFT, awaiting Ashish Agrawal's lock · **Built:** 2026-11-23 · **To run it:** paste [`RUN_PROMPT.md`](RUN_PROMPT.md) to Claude with this folder's path and the PRD.
+
+The product team has written a PRD and the solution is already decided. This folder takes that PRD to **the solution inside the app**: the CSP app or the customer app, built as a mock APK, shown as an interactive prototype of the APK's own screens, and handed to engineering as a page made from that APK.
+
+It has no diagnosis and no conceptual stage. In their place is one gate of its own: the **solution workflow**, which the builder confirms before anything is designed. Then it works in two passes: the **happy flows** first, designed, built and shown as a prototype until the builder is aligned, and only then **every corner case**, the same way.
+
+It runs the **Implementation Design Agent's lanes** from [Wiom Unified Design Builder (C+I) V2.0](<../Wiom Unified Design Builder (C+I) V2.0/README.md>) (journey, hierarchy, components, motion, specs, copy, build, handoff, values and QA), and adds four sub-agents and three skills of its own.
+
+## Which builder to use
+
+| You have | Use |
+|---|---|
+| A PRD with the solution decided ("we know what to build") | **This folder** |
+| A problem, a symptom or a metric, and no decided solution | Wiom Unified Design Builder (C+I) V2.0: its router, then the Conceptual Design Agent (two concepts) and the Implementation Design Agent |
+| A concept already confirmed in the Conceptual Design Agent | V2.0's Implementation Design Agent package |
+
+## The flow
+
+```mermaid
+flowchart TD
+  P([PRD from the product team]) --> S0[S0 Intake<br/>PRD copied unchanged · app named · repos fetched]
+  S0 --> S1[S1 PRD trace<br/>prd-reader-agent]
+  S1 --> S1b[S1b PRD critique<br/>solution-critic-agent]
+  S1b --> S2[S2 Today in the app<br/>code-truth-agent · shipped baseline]
+  S2 --> S3[S3 Who<br/>persona-brief, from the canon]
+  S3 --> S4[S4 Solution workflow<br/>solution-workflow-agent]
+  S4 --> S4b[S4b Workflow critique] --> S4c[S4c Workflow page]
+  S4c --> GW{{Gate W · the builder<br/>confirms the solution workflow}}
+  GW --> F15[F1–F5 Happy flows<br/>journey · hierarchy · components · motion · specs]
+  F15 --> F6[F6 Structure frames] --> GLF{{Gate L·F<br/>spec lock}}
+  GLF --> F7[F7 Copy] --> F8[F8 Build in the app<br/>mock APK, happy flows]
+  F8 --> F9[F9 Prototype from the APK] --> F10[F10 Values]
+  F10 --> GF{{Gate F · the builder<br/>aligns on the happy flows}}
+  GF --> E0[E0 Corner-case scan<br/>corner-case-agent, cold]
+  E0 --> E15[E1–E5 Every corner case<br/>the same lanes, whole solution]
+  E15 --> E6[E6 Structure frames] --> GLE{{Gate L·E<br/>spec lock}}
+  GLE --> E7[E7 Copy] --> E8[E8 Build<br/>same branch + a scenario per case]
+  E8 --> E9[E9 Prototype, same link] --> E1012[E10 Values · E11 QA · E12 Coverage]
+  E1012 --> GE{{Gate E · the builder<br/>accepts the whole solution}}
+  GE --> X1[X1 Handoff page from the APK<br/>same link · review file]
+  GF -. "change asked" .-> F15
+  GE -. "change asked" .-> E15
+  F15 -. "PRD wrong or silent" .-> Q([PRD- question to the PRD owner])
+  E15 -. "PRD wrong or silent" .-> Q
+```
+
+## The gates
+
+The builder is the person who runs the prompt. They hold Gates W, F and E, and lock the specs at L·F and L·E unless they name someone else at Gate W. Each gate is one question, answered in their own words, recorded with their name and the time.
+
+| Gate | When | What the builder sees | The question | Passes on |
+|---|---|---|---|---|
+| **W** · solution workflow | after S4c | a page: the states the user meets, each happy flow as steps and a flowchart, the screens new and changed, the corner cases the PRD names, the decisions the PRD leaves open (options and a recommendation each), the questions for the PRD owner, the critic's check | "Is this the solution workflow to build, with these rulings?" | `WORKFLOW CONFIRMED v<n>` |
+| **L·F** · spec lock | after F6 | the spec drafts for the happy flows, beside structure frames | lock or amend | `SoT LOCKED (pass F)` |
+| **F** · happy flows | after F10 | **the interactive prototype**: the pass-F APK's own screens in a phone frame, each happy flow walkable by tapping from its entry screen; the values verdict; open flags and PRD questions | "Are the happy flows right, as they work in this prototype?" | `HAPPY FLOWS ALIGNED v<n>` |
+| **L·E** · spec lock | after E6 | the amended specs, beside structure frames of the corner states | lock or amend | `SoT LOCKED (pass E)` |
+| **E** · corner cases and the whole solution | after E12 | the same prototype link, now with every corner case opening from its scenario; every change to a happy flow, with both captures; QA, values and coverage | "Accept this as the solution: the happy flows and every corner case, as built?" | `SOLUTION ACCEPTED v<n>` |
+
+A change asked at a gate goes back to the lane that owns it; everything after that lane runs again, and the gate is asked again. A change that departs from the confirmed workflow amends the workflow first, and the builder confirms the amended version.
+
+## Happy flows first, then corner cases
+
+- **The happy flows** are the paths a user takes when everything goes as the PRD intends: one at least for every PRD story the app carries. In pass F every lane covers only them, including the loading and success states on their path. No refusal, error, race or expiry is designed or built yet.
+- **Corner cases** are everything else. The workflow lists the ones the PRD already names. After Gate F, corner-case-agent scans every happy flow, cold, against twelve classes (refusal, boundary, race and duplicate, timing, failure, offline and slow, role and permission, data shape, entry and re-entry, collision with another feature, reversal, silence and understanding). Pass E then re-runs every lane over the whole solution.
+- **The happy flows stay as aligned.** A lane in pass E that cannot serve a corner case without changing a happy flow raises a `-AMENDS-F` flag, and the change goes to the builder at Gate E as its own question.
+- **Every corner case is reachable in the prototype.** The pass-E build gives each case a mock scenario (CSP: in the mock flavour, behind the debug entry; customer: a `qaDebug`-only route), and the prototype opens each case from its scenario.
+
+## What is new and what is reused
+
+| | Lane | What it does |
+|---|---|---|
+| New | `solution-to-design-agent` (skill: the operator is the agent) | Runs S0 to X1, holds the gates, keeps the notebook, assembles. No design decisions |
+| New | `prd-reader-agent` | S1: the PRD, item by item, in `PRD_TRACE.md`: who each item is for, which app, what the user meets |
+| New | `solution-critic-agent` | Independent check in three modes: PRD (S1b), WORKFLOW (S4b), COVERAGE (E12) |
+| New | `solution-workflow-agent` | S4: the solution workflow: states, happy flows, known corner cases, screens, entry points, decisions, trace map |
+| New | `solution-workflow-board` (skill) | S4c: the Gate W page |
+| New | `corner-case-agent` | E0: the cold corner-case scan |
+| New | `flow-prototype` (skill) | F9, E9: the pass prototype made from the APK, with the apk-handoff kit |
+| New | `solution-notebook` (skill) | The notebook's format |
+| New | `checks/s2dcheck.py` | Mechanical checks of the trace, workflow, corner cases, coverage and this folder's paths |
+| Reused | code-truth, persona-brief, journey, hierarchy, ui-elements, wiom-motion, spec-author, visual-render, copy, ui-builder, apk-handoff, wioms-way, design-qa; on demand attention, comms, language, measurement, ds-steward; customer payment-flows, recharge-understanding, belief-stabilization | Run from the V2.0 builder of the run's app (`csp-design-builder/` or `customer-design-builder/`), as general-purpose subagents with their file's text verbatim |
+
+**How the reused lanes are run.** They were written for a run that starts from a confirmed concept. Here the PRD and the confirmed workflow stand in for it, recorded in the notebook as `EXEMPTION (c) — PRD of record`. Every launch carries an alias table (procedure §4): where a lane's file says `SOLUTION_CONCEPT.md` it reads `SOLUTION_WORKFLOW.md` and the PRD; `DIAGNOSIS.md` becomes the PRD's objective and guardrails; `CONCEPT CONFIRMED` becomes `WORKFLOW CONFIRMED`; a return to the conceptual agent becomes a question for the PRD owner. Nothing else in a reused lane changes. The lanes stay in one home, so a change to them in V2.0 reaches this folder at once.
+
+## The apps
+
+| App | Built from | Branch | Build |
+|---|---|---|---|
+| CSP app | `https://github.com/wiom-tech/wiom-csp-app-apr09` | `master` (never `main`) | mock flavour, `./gradlew assembleMockDebug` |
+| Customer app | `https://github.com/wiom-tech/customer-app-kotlin` | `main` | `qaDebug`, `./gradlew assembleQaDebug -PwiomEnvGate=false` |
+
+- A standalone clone, fetched fresh for the run, with **one local branch** `s2d/<slug>`, cut from the tip of that branch. Pass F builds the happy flows on it; pass E extends it. It is never pushed and no pull request is opened unless the builder asks.
+- Every other Wiom repo is read only, from a fetched clone at a recorded commit (the list is in V2.0's README, "Wiom's code repos"). A change the design needs in another repo (a backend rule, a message template) is a flag naming that repo, never made, and never faked in the UI as if shipped.
+- A PRD whose screens live in the Technician App has no build source here yet: the run asks the builder for the repo and branch.
+- No Android build environment: the run pauses at the build and says what is missing. It never shows a drawn prototype instead.
+
+## A run's files
+
+All in the working repo, never in this folder.
+
+```
+design-runs/<slug>/
+  MISSION_NOTEBOOK.md  source/  PRD_TRACE.md  PRD_CRITIQUE.md
+  CODE_TRUTH_REPORT.md  SHIPPED_BASELINE.md  baseline/  PERSONA_BRIEF.md
+  SOLUTION_WORKFLOW.md  WORKFLOW_CRITIQUE.md  SOLUTION_WORKFLOW.html
+  csp/ or customer/      the lanes' files for that app, both passes:
+    JOURNEY_MAP.md … OUTPUT.md  visuals/structure/  PASS_F.md  PASS_E.md  CORNER_CASES.md
+    BUILD_REPORT.md  build/  prototype/  handoff/  WIOMS_WAY_SCORECARD*.md  QA_REPORT.md  COVERAGE.md
+  SOLUTION_PACKAGE.md
+```
+
+## Folder map
+
+```
+README.md · RUN_PROMPT.md · MANIFEST.md · CHANGELOG.md
+01-solution-to-design-agent/
+  README.md                                 the agent card
+  skills/solution-to-design-agent/SKILL.md  the procedure: the agent itself
+  skills/solution-notebook/SKILL.md         MISSION_NOTEBOOK.md format
+  skills/solution-workflow-board/           the Gate W page: SKILL.md, template.html
+  skills/flow-prototype/SKILL.md            the pass prototypes, from the APK
+  agents/                                   prd-reader · solution-critic · solution-workflow · corner-case
+  formats/                                  prd-trace · workflow · corner-cases · coverage
+  checks/                                   s2dcheck.py, its tests and a synthetic fixture
+```
+
+## Why it exists
+
+The Unified Design Builder starts from a problem. Product increasingly hands over a PRD in which the solution is already decided, and the design work is to make it real in the app. A run on the CSP Availability R1 PRD (November 2026) took that path by hand with V2.0's Implementation Design Agent and had to record five deviations from it: the PRD stood in for the confirmed concept, the lanes were condensed into one file, the copy was written outside the copy lane, QA was skipped, and the gates were decided under a delegation. Each of those is now a stage or a gate here: the PRD of record with its own workflow gate, the lanes run per pass, the copy lane after a per-pass spec lock, QA and a coverage check before acceptance, and the builder's own three gates.
+
+## Decisions awaiting your ruling
+
+Each is reversible. None is locked until you say so.
+
+1. **Reused lanes run from V2.0 by path, not copied in.** One home, no drift: a change to a V2.0 lane reaches this folder at once, and `s2dcheck.py paths` fails if a path moves. The alternative is a generated, self-contained copy (as V2.0's two packages are), which can be shared on its own but must be rebuilt after every V2.0 change.
+2. **The PRD stands in for the concept through `EXEMPTION (c)` and the alias table; the reused lanes are not edited.** The alternative is to add a Solution to Design entry to each lane's own file.
+3. **The persona brief is applied from the canon at S3, without an interview.** Every downstream lane checks against it. The alternative is to skip it and pass the persona canon directly.
+4. **A spec lock in each pass (Gates L·F and L·E).** The copy lane writes Hindi strings only on locked specs, and the prototype has to carry real words to be readable. The alternative, prototype copy on unlocked drafts, would need a change to the copy lane's contract.
+5. **Both pass prototypes are made from the APK**, never drawn: what the builder aligns on is what the app does. The cost is a build before Gate F. The alternative is an HTML prototype for pass F and the APK only for pass E.
+6. **Gate E is also the final acceptance.** Values, QA and coverage run before it, so the builder accepts once, informed.
+7. **One branch per run** (`s2d/<slug>`), extended by pass E, and **one prototype link per app**, republished through to the handoff.
+8. **The values check runs at the end of pass F too** (F10), so tone and words are caught before the corner cases multiply them.
+9. **Gate W is the builder's.** The PRD owner answers `PRD-` questions and may sit in on Gate W, but holds no gate. The alternative is to have the PRD owner co-sign the workflow.
+10. **New flag prefixes** `PRD-`, `TR-`, `SW-`, `WB-`, `CC-`, `PT-` and the suffix `-AMENDS-F`, PROPOSED until locked (solution-notebook §5).
+
+## Known gaps, declared rather than hidden
+
+- **Not yet run end to end.** The paths resolve and the checker passes its tests; no PRD has yet been driven through every stage.
+- **The checker reads the Wiom PRD format** (the sample: CSP Availability R1 v1.1). A PRD in another format is traced with its own IDs (`--id-regex`) or the reader's `X-` IDs, flagged `TR-NO-IDS`.
+- **The reused lanes' text still names concept files and V2.0 stage numbers.** The alias table carries the mapping on every launch; a lane that reports a missing concept file has not been given it.
+- **The customer app has no mock flavour.** Each run's build lane names how mock data and corner-case scenarios are supplied inside `qaDebug`.
+- **The Technician App has no build source named.**
+- **The V2.0 lanes this folder runs are themselves DRAFT**, awaiting their own lock.
+- **Not installed** into `~/.claude`. Runtime isolation applies: lanes run from their files, never from installed agents of the same name.
