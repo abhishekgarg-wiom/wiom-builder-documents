@@ -10,7 +10,7 @@ Contents: 1 Header · 2 §0 Verdict · 3 Classes · 4 §1 Coverage map · 5 §2 
 # Corner Cases — <slug> (<app>)
 
 Status: v<n> · Scanner: corner-case-agent (cold) [— IN-SESSION, not independent]
-Scanned: SOLUTION_WORKFLOW.md v<n> · PRD_TRACE.md v<n> · JOURNEY_MAP.md <ts> · SCREEN_HIERARCHY.md <ts> · prototype/capture <ts> · CODE_TRUTH_REPORT.md <ts>
+Scanned: SOLUTION_WORKFLOW.md v<n> · PRD_TRACE.md v<n> · pass-F/JOURNEY_MAP.md <ts> · pass-F/SCREEN_HIERARCHY.md <ts> · pass-F/BUILD_REPORT.F.md · prototype/capture <ts> · CODE_TRUTH_REPORT.md <ts>
 ```
 
 ## 2. §0 Verdict
@@ -48,13 +48,13 @@ The scan walks every happy flow against every class. The list is closed; a case 
 
 | Column | Values |
 |---|---|
-| CC-<n> | The workflow's §4 IDs keep their numbers; new cases continue from the highest |
+| CC-<n> | The workflow's §4 IDs keep their numbers; new cases take the numbers the launch gives (one series per run, shared by both apps) |
 | Class | `K0`–`K12` |
 | From | `HF-<n> step <k>`, or `S-<n>` |
 | Trigger | What makes the case happen, in one line |
 | PRD says | The PRD id and its words (at most 20), or `PRD-SILENT` |
 | The user must be able to | What the user needs to know or do in the case: intent, never copy, never a screen design |
-| Owner | The lane that must design it: `journey` · `hierarchy` · `ui-elements` · `copy` · `attention` · `comms` · `measurement`; or `backend` (the server must behave; the app shows it) · `PRD owner` (only the PRD can decide) |
+| Owner | The lane that must design it: `journey` · `hierarchy` · `ui-elements` · `motion` · `spec-author` · `copy` · `attention` · `comms` · `measurement`, and on the customer side `payment-flows` · `recharge-understanding` · `belief-stabilization`; or `backend` (the server must behave; the app shows it) · `PRD owner` (only the PRD can decide). Several owners are comma-separated |
 | Severity | `MUST` (a PRD rule or a guardrail depends on it, or the user is stuck or misled without it) · `SHOULD` (likely, and costly to the user) · `COULD` (rare, cheap to leave) |
 | Source | `WORKFLOW §4`, or `NEW — <evidence>`: a PRD id, a capture id, a code reference (`repo file:line @ commit`) |
 

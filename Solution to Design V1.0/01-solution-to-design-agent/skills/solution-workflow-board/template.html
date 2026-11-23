@@ -74,7 +74,7 @@ footer{color:var(--muted);font-size:13px;margin-top:24px}
     <span class="chip">{{APPS}}</span>
     <span class="chip">Builder: {{BUILDER}}</span>
   </div>
-  <nav class="toc"><a href="#decide">What to decide</a><a href="#states">States</a><a href="#flows">Happy flows</a><a href="#screens">Screens</a><a href="#dd">Decisions</a><a href="#cc">Corner cases</a><a href="#prd">PRD questions</a><a href="#trace">Trace map</a><a href="#critic">Critic</a></nav>
+  <nav class="toc"><a href="#decide">What to decide</a><a href="#states">States</a><a href="#flows">Happy flows</a><a href="#screens">Screens</a><a href="#dd">Decisions</a><a href="#cc">Corner cases</a><a href="#prd">PRD questions</a><a href="#flags">Flags</a><a href="#trace">Trace map</a><a href="#critic">Critic</a></nav>
 </header>
 
 <!-- SOURCE: derived counts (§3, §5, §6, §7) + WORKFLOW_CRITIQUE.md verdict -->
@@ -177,6 +177,17 @@ footer{color:var(--muted);font-size:13px;margin-top:24px}
   <!-- /REPEAT -->
   </tbody></table></div>
 </section>
+
+<!-- OPTIONAL: flags whose owner is the builder -->
+<section id="flags" data-src="SOLUTION_WORKFLOW.md §F (owner: builder)">
+  <h2>Flags for you</h2>
+  <ul>
+    <!-- REPEAT -->
+    <li><code>{{FLAG_ID}}</code> {{FLAG_TEXT}}</li>
+    <!-- /REPEAT -->
+  </ul>
+</section>
+<!-- /OPTIONAL -->
 
 <section data-src="SOLUTION_WORKFLOW.md §9">
   <h2>Out of scope</h2>

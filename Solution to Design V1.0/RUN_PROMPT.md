@@ -30,7 +30,7 @@ Follow these instructions in order:
 
 7. **Never guess: flag.** What only the PRD can settle is a `PRD-` question for the PRD owner, never an answer you supply. A change needed in another repo is a flag naming that repo. A screen the capture cannot reach is listed as blocked, never drawn.
 
-8. **Output.** Everything in the run dir: the notebook, the trace, the workflow and its page, each app's stage files, the APK of each pass with `BUILD_REPORT.md`, the prototype page (one link per app, kept through the run), `QA_REPORT.md`, `COVERAGE.md`, and `SOLUTION_PACKAGE.md`. Finish with the page's link, the review file's path, the APK's path and the open flags with their owners.
+8. **Output.** Everything in the run dir: the notebook, the trace, the workflow and its page, each app's stage files, the APK of each pass with its build report (`BUILD_REPORT.F.md`, `BUILD_REPORT.E.md`), the prototype page (one link per app, kept through the run), `QA_REPORT.md`, `COVERAGE.md`, and `SOLUTION_PACKAGE.md`. Finish with the page's link, the review file's path, the APK's path and the open flags with their owners.
    - **CSP app:** `https://github.com/wiom-tech/wiom-csp-app-apr09`, branch `master`, mock flavour.
    - **Customer app:** `https://github.com/wiom-tech/customer-app-kotlin`, branch `main`, `qaDebug`.
    - If this machine has no Android build environment or no access to the app repo, stop at the build and say what is missing.

@@ -11,7 +11,7 @@ Contents: 1 Sections and writers · 2 Quote, never paraphrase · 3 Stage statuse
 
 ## 1. Sections and writers
 
-There is one writer: the operator (solution-to-design-agent). Lanes write their own files, never the notebook.
+There is one writer: the operator (solution-to-design-agent). Lanes write their own files, never the notebook. The operator writes into a lane's file only the two stamps its R4 allows: a spec's line-1 `LOCKED` and the workflow's `CONFIRMED` status line, each on the gate holder's recorded words.
 
 | Section | Holds | When it is written |
 |---|---|---|
@@ -22,7 +22,7 @@ There is one writer: the operator (solution-to-design-agent). Lanes write their 
 | §4 Stage plan and status | one row per stage of the procedure's table, per app for the passes | S0, then as each stage moves |
 | §5 Gate log | append-only lines (§4 below) | as events happen |
 | §6 Flag ledger | every open flag with its owner | at each stage gate |
-| §7 Workflow of record | the confirmed `SOLUTION_WORKFLOW.md` version, the confirmation line, every `DD-` ruling, quoted | at Gate W; frozen until an amendment is confirmed, when the old §7 is kept verbatim under `§7 (superseded <ts>)` |
+| §7 Workflow of record | the confirmed `SOLUTION_WORKFLOW.md` version, the confirmation line, every `DD-` ruling and every ruling on a builder-owned flag, quoted; on the customer side the `CHECKPOINTS` and `BELIEF GATE` lines; the lock authority per app; the app order | at Gate W; frozen until an amendment is confirmed, when the old §7 is kept verbatim under `§7 (superseded <ts>)`. Every lane launch receives it |
 | §8 Decisions index | each ruling, lock and acceptance, with where its words are | as they happen |
 | §9 Work completed | the files each stage produced, the APKs, the page links | as they happen |
 | §10 Learning | what the run taught, as proposals for this folder's maintainer | at the end, never applied mid-run |
@@ -61,19 +61,26 @@ WORKFLOW PAGE PUBLISHED <url>, <ts> — SOLUTION_WORKFLOW.md v<n>
 RULING DD-<n> by <name>, <ts> — "<words>"
 WORKFLOW CONFIRMED v<n> by <name>, <ts> — "<words>"
 EXEMPTION (c) — PRD of record <file> <version> (SHA-256 <first 12>); workflow of record SOLUTION_WORKFLOW.md v<n>, confirmed <ts>
+CHECKPOINTS — payment-flows: <REQUIRED | N/A — "<workflow §5 rows quoted>"> · recharge-understanding: <REQUIRED | N/A — "<rows quoted>">   (customer side; the customer builder's format)
+BELIEF GATE — chat keys <present: <n> | none>; BELIEF_REVIEW.md <path | not required>   (customer side)
+LOCK AUTHORITY <name> for <CSP|Customer> — named by <name>, <ts> — "<words>"
+APP ORDER <first app>, then <second app> — by <name>, <ts> — "<words>"
 SoT LOCKED (pass <F|E>) by <name>, <ts> — "<words>" — <files + versions>
-BUILT APK (pass <F|E>) <file> (<package> <versionName>, SHA-256 <first 12>) from <repo> branch s2d/<slug> @ <commit>, cut from <base branch> @ <commit> — BUILD_REPORT.md §<F|E>
+PAUSED AT <F7|E7> — operator runs copy-agent
+COPY: PENDING SoT LOCK
+SKIPPED <F7|E7> — O-NO-COPY-LANE (<app>)
+BUILT APK (pass <F|E>) <file> (<package> <versionName>, SHA-256 <first 12>) from <repo> branch s2d/<slug> @ <commit>, cut from <base branch> @ <commit> — BUILD_REPORT.<F|E>.md
 PAUSED AT <F8|E8> — no Android build environment: <what is missing>
 PROTOTYPE PUBLISHED (pass <F|E>) <url>, <ts> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; screens <n>; tap targets <n>; flows walkable <ids>; blocked <ids or none>
-HAPPY FLOWS ALIGNED v<n> by <name>, <ts> — "<words>" — <HF ids> (<app>)
-SOLUTION ACCEPTED v<n> by <name>, <ts> — "<words>" — <app>
-SOLUTION ACCEPTED (COPY PENDING) v<n> by <name>, <ts> — "<words>" — <app>
+HAPPY FLOWS ALIGNED by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12> — <HF ids>
+SOLUTION ACCEPTED by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12>
+SOLUTION ACCEPTED (COPY PENDING) by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12>
 HANDOFF PUBLISHED <url>, <ts> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; blocked <ids or none>; review file <app>/handoff/handoff.md
 PRD QUESTION PRD-<n> to <owner>, <ts> — "<question>" — blocks <flow ids or nothing>
 PRD ANSWER PRD-<n> by <name>, <ts> — "<words>"
 PRD CHANGED <file> <old version> → <new version> — builder: "<words>" — STALE <stages>
 WORKFLOW AMENDED v<n> → v<n+1> — <reason> — STALE <stages>
-RULING <flag> by <name>, <ts> — "<words>"
+RULING <flag, CC id, screen id or PRD item> by <name>, <ts> — "<words>"
 STALE <stages> — cause: <entry time, or file + version>
 SKIPPED <stage> — <reason>
 DEVIATION — <what differs from which contract> — authorised by <name>: "<words>" | operator-recorded
@@ -82,7 +89,7 @@ PAUSED AT <stage> — <reason>
 RESUMED at <stage> — last entry read: <time>
 ```
 
-A human gate passes only on its line carrying the words of the person who holds it: Gates W, F and E the builder; Gates L·F and L·E the lock authority (the builder unless they named another at Gate W).
+A human gate passes only on its line carrying the words of the person who holds it: Gates W, F and E the builder; Gates L·F and L·E the lock authority (CSP side: the builder unless they named another; customer side: Rukmum by default, solution-to-design-agent §2). `v<n>` in `WORKFLOW CONFIRMED` is the workflow's own version; the F and E lines name the APK they were asked on instead, so a rebuild asked again is a new line on a new APK.
 
 ## 5. Flag ledger
 
@@ -106,6 +113,8 @@ A human gate passes only on its line carrying the words of the person who holds 
 
 `DD-<n>` (design decisions to rule) and `HF-<n>` (happy flows) are IDs in `SOLUTION_WORKFLOW.md`, not flags: an unruled `DD-` is ledgered as `SW-DD-OPEN DD-<n>`.
 
+**One series per run.** `CC-` and `PRD-` numbers are given out by the operator from this ledger: every launch of a lane that mints them carries the next free number, and both apps of a two-app run draw from the same series.
+
 ## 6. Staleness and resuming
 
 - **STALE.** Re-running a stage makes everything downstream of it STALE (solution-to-design-agent R5). Mark the §4 status and log a STALE line. A STALE stage is never an input to another.
@@ -118,7 +127,8 @@ A human gate passes only on its line carrying the words of the person who holds 
 
 Folder:          Solution to Design V1.0 (<repo> @ <commit>)
 Run dir:         design-runs/<slug>/
-Builder:         <name> (holds Gates W, F, E; lock authority unless named otherwise at Gate W)
+Builder:         <name> (holds Gates W, F, E; CSP-side lock authority unless named otherwise)
+Lock authority:  CSP <name> · Customer <Rukmum, unless a LOCK AUTHORITY line names another>
 PRD owner:       <name, from the PRD header>
 PRD of record:   source/<file> <version> SHA-256 <first 12>
 App(s):          <CSP | Customer | CSP + Customer> — app folder(s): <csp/ | customer/>
@@ -143,7 +153,7 @@ Current stage:   <stage> · <status>
 |---|---|---|---|---|---|
 | S0 Intake | — | operator | source/ | this notebook | RUNNING |
 | S1 PRD trace | — | prd-reader-agent | source/ | PRD_TRACE.md | PENDING |
-| … one row per stage of the procedure's table, per app for F1–F10, E0–E12 and X1 … |
+| … one row per stage of the procedure's table, per app for S2, S3, F1–F10 (with F1b), E0–E12 (with E1b) and X1 … |
 
 ## §5 Gate log (append-only)
 - <YYYY-MM-DD HH:MM> · STARTED by solution-to-design-agent — run dir … — builder … — PRD owner …
