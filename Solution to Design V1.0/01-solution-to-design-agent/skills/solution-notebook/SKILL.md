@@ -1,6 +1,7 @@
 ---
 name: solution-notebook
-description: The format of MISSION_NOTEBOOK.md in a Solution to Design V1.0 run, the one notebook that travels through a run from PRD intake to the handoff. Sections, who writes them, stage statuses, the gate-log line formats, the flag ledger and its prefixes, and the starter template. Load it to start, resume or audit a Solution to Design run's notebook. A format only; it grants no design authority. Trigger on: "start the notebook", "resume the run", "solution to design notebook", "gate log", "flag ledger".
+description: >-
+  The format of MISSION_NOTEBOOK.md in a Solution to Design V1.0 run, the one notebook that travels through a run from PRD intake to the handoff. Sections, who writes them, stage statuses, the gate-log line formats, the flag ledger and its prefixes, and the starter template. Load it to start, resume or audit a Solution to Design run's notebook. A format only; it grants no design authority. Trigger on: "start the notebook", "resume the run", "solution to design notebook", "gate log", "flag ledger".
 ---
 
 # Solution notebook: format and conventions
