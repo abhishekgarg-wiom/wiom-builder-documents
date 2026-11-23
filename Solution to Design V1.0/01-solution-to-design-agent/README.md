@@ -1,6 +1,6 @@
 # 01 · Solution to Design Agent: agent card
 
-Status: **v1.1 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; lanes copied in the same day). Paths are relative to the root of `Solution to Design V1.0/`.
+Status: **v1.1.1 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; lanes copied in the same day; base-commit rule the same day). Paths are relative to the root of `Solution to Design V1.0/`.
 
 ## What it is
 

@@ -16,7 +16,7 @@ Follow these instructions in order:
 1. **Orient first.** Read `README.md`, then `MANIFEST.md`. The procedure is `01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md`. The lanes it reuses are copied into this folder: `csp-design-builder/` (CSP app, Technician App) and `customer-design-builder/` (customer app); the org context they read is `context/`. A copied lane's own paths are relative to its builder folder. Never edit the copies; `VENDORED.md` says where they came from.
 
 2. **Become the Solution to Design Agent.** Load the procedure in full and follow it from S0, with a run dir at `design-runs/<slug>/` beside your work, never inside this folder.
-   - **S0:** copy the PRD and its companions into `source/` unchanged, with their SHA-256; name the builder and the PRD owner; name the app from the PRD's actors; fetch the app repo fresh in a standalone clone and record the commit.
+   - **S0:** copy the PRD and its companions into `source/` unchanged, with their SHA-256; name the builder and the PRD owner; name the app from the PRD's actors; fetch the app repo fresh in a standalone clone and record the commit as the run's base commit: everything is read at it and the build branch is cut from it, and it moves only on the builder's words.
    - **S1–S4:** the PRD trace and its critique, what the app does today, who the users are, then the solution workflow, its critique and its page.
    - **Gate W:** show the builder the workflow page and ask one question. **Nothing is designed before `WORKFLOW CONFIRMED`.**
 

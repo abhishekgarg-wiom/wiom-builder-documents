@@ -1,5 +1,14 @@
 # Changelog — Solution to Design V1.0
 
+## v1.1.1 DRAFT — 2026-11-23
+
+One gap fixed, at Ashish Agrawal's go-ahead ("Yes, fix it", 2026-11-23): the run read the app at one commit and built on another.
+
+- **The gap.** S0 fetched the app repo and S2 read the code truth and the baseline at that commit, but F8 cut the build branch from the tip of `master` (or `main`) at build time. Gate W and Gate F can take days, so the build could start from code the run had never read, and nothing made the run notice.
+- **The base commit.** The commit fetched at S0 is now each app's base commit for the whole run (`REPO … (base, <app>)`). S2, F1b, E1b and E0 read it; F8 cuts `s2d/<slug>` from it (override 2, R11).
+- **Drift check** before F8, E8 and X1 and at every `RESUMED`: how far the app's branch has moved, and which changed files the code truth or baseline cite (`REPO MOVED …`). Nothing the run read changed: carry on, and say so in the next gate turn. Something it read changed, before a build: the builder rules once (`RULING REPO-BASE …`): keep the base (the handoff lists the files for engineering) or move it (code truth re-reads them, the stages they touch go STALE, an existing branch is rebased and rebuilt).
+- **Recorded.** The notebook gets the base-commit header line and the `REPO MOVED` and `RULING REPO-BASE` lines; the `BUILT APK` line names the base commit; `SOLUTION_PACKAGE.md` and the handoff's code section carry the base commit and the last drift check. README and the run prompt say the same.
+
 ## v1.1 DRAFT — 2026-11-23
 
 The folder is now independent. Ruled by Ashish Agrawal: "Copy them in", then "Make this folder independent" (2026-11-23).
