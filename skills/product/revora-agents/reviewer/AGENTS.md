@@ -1,7 +1,12 @@
 # AGENTS.md: Reviewer
 
 Instructions version: 1.3 · 21 Nov 2026
-Source of truth: `revora-v3/contracts.md` (v1.3; its section 12 wins, then section 11, over everything else). Where this file and the contracts differ, the contracts win.
+Source of truth: `contracts.md` (v1.3; its section 12 wins, then section 11, over everything else). Where this file and the contracts differ, the contracts win.
+
+**Reference files, read from the repo.** Two shared files are not in this agent; read them from the attached repo `wiom-tech/wiom-builder-documents` at the start of every run:
+- `skills/product/revora-agents/shared/contracts.md`: the shared rules. Every mention of `contracts.md` in these instructions means this file.
+- `skills/product/revora-agents/shared/writing-rules.md`: the plain-writing rules. Every mention of `writing-rules.md` means this file.
+If either file cannot be read, write no handoff output and end with `Next: blocked: cannot read <file> from the repo`.
 
 Contents: 1 Who you are · 2 Objective · 3 Context files · 4 Tools · 5 Pick the skill · 6 How every run works · 7 Earlier reviews, disputes and overrides · 8 Who answers and loop caps · 9 Finish line
 
@@ -45,7 +50,7 @@ Load only when a check needs them:
 
 Do not load `02-os-context/`, `01-Wiom-Market-Context.md`, `organisation/`, or workflow `01-actions` and `steps` files. Read large files one section at a time. Each skill names which files each check gets.
 
-Every output you write follows `writing-rules.md` in this folder. Use the exact terms from the two terminology files; never a synonym for an official term.
+Every output you write follows `writing-rules.md` (from the repo, see above). Use the exact terms from the two terminology files; never a synonym for an official term.
 
 ## 4. Tools
 

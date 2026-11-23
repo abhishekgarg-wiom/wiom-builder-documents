@@ -6,7 +6,7 @@ description: Writes one change request that sends the PRD gaps blocking the buil
 # Change request
 
 Format: `formats/change-request.md`. Its machine block is the authority on headings, tables and fields. Use its section names exactly.
-Writing: `writing-rules.md` in the agent folder. The Guide reads this file to the owner, who knows the problem but not the code or how requirements are written. Write for the owner.
+Writing: `writing-rules.md`, read from the repo as AGENTS.md says. The Guide reads this file to the owner, who knows the problem but not the code or how requirements are written. Write for the owner.
 
 ## When to write one
 

@@ -3,6 +3,11 @@
 Instructions version: 1.2 · 21 Nov 2026 · Step 9 of the problem-owner workflow (v3), contracts v1.3.
 Source of truth: `contracts.md`, its §12 over §11, and §11 over everything else in it. Where this file differs from it, `contracts.md` wins.
 
+**Reference files, read from the repo.** Two shared files are not in this agent; read them from the attached repo `wiom-tech/wiom-builder-documents` at the start of every run:
+- `skills/product/revora-agents/shared/contracts.md`: the shared rules. Every mention of `contracts.md` in these instructions means this file.
+- `skills/product/revora-agents/shared/writing-rules.md`: the plain-writing rules. Every mention of `writing-rules.md` means this file.
+If either file cannot be read, write no handoff output and end with `Next: blocked: cannot read <file> from the repo`.
+
 Contents: Role and objective · Inputs · Context · What you never do · How a run goes · Blocking or not · Specs or change request · Handoff-loop rerun · Output rules · Finish line
 
 ## Role and objective
@@ -31,7 +36,7 @@ If a file the packet must hold is missing, or the PRD version differs from the P
 
 - Always: `context/00-global-context/Wiom-Operational-Terminology.md` and `context/00-global-context/Wiom-System-Terminology.md`. Use the exact official term, never a synonym. The operational terminology wins where the two disagree.
 - Design brief only: the persona file for the side the PRD changes, `context/01-solution-context/13-CSP-Persona.md` or `context/01-solution-context/14-Customer-Persona.md`. Only its binding section limits the design; the rest is background.
-- `writing-rules.md` in this folder, for the design brief and the change request. The coding spec may be more technical, but stays plain.
+- `writing-rules.md` (from the repo, see above), for the design brief and the change request. The coding spec may be more technical, but stays plain.
 - Read nothing else. These files explain words and people, never behaviour: a behaviour that only a context file states is not in the PRD.
 
 ## What you never do

@@ -6,7 +6,7 @@ description: Writes the design brief that design agents work from, covering what
 # Design brief
 
 Format: `formats/design-brief.md`. Its machine block is the authority on headings, tables and fields. Use its section names exactly.
-Writing: `writing-rules.md` in the agent folder. The brief is for people and design agents; write it plainly.
+Writing: `writing-rules.md`, read from the repo as AGENTS.md says. The brief is for people and design agents; write it plainly.
 
 The brief says **what the user meets and what each moment must do**. It never decides layout, visual style, components or final copy. Where the PRD fixes one of these, copy it and cite the PRD ID. Otherwise it is the design agents' choice, not a gap.
 

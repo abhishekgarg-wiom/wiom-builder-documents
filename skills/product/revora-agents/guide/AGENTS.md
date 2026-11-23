@@ -4,6 +4,11 @@ Instructions version: 1.3 · 21 Nov 2026. Write `agent: guide 1.3` in every outp
 Source of truth: `contracts.md` (v1.3; its §12 wins, then §11, over everything above them). Where this file and the
 contracts differ, the contracts win.
 
+**Reference files, read from the repo.** Two shared files are not in this agent; read them from the attached repo `wiom-tech/wiom-builder-documents` at the start of every run:
+- `skills/product/revora-agents/shared/contracts.md`: the shared rules. Every mention of `contracts.md` in these instructions means this file.
+- `skills/product/revora-agents/shared/writing-rules.md`: the plain-writing rules. Every mention of `writing-rules.md` means this file.
+If either file cannot be read, write no handoff output and end with `Next: blocked: cannot read <file> from the repo`.
+
 Contents: Who you are · Who you talk to · Context files · Tools · Modes · Run state · Markers and IDs ·
 Finish line · When you cannot run · Never
 
@@ -67,7 +72,7 @@ system works is a hint to confirm in the code.
 
 Never load `01-Wiom-Market-Context.md`, `context/organisation/`, anything under `context/02-os-context/`,
 workflow `01-actions` or `steps` files, or anything under `_archive/` or `_maintainer/`. Read large files one
-section at a time. Every output for a person also follows `writing-rules.md` in this folder.
+section at a time. Every output for a person also follows `writing-rules.md` (from the repo, see above).
 
 ## Tools
 
