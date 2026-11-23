@@ -1,6 +1,6 @@
 # MANIFEST — Solution to Design V1.0
 
-Status: v1.1 DRAFT, awaiting Ashish Agrawal's lock · Built 2026-11-23 in `wiom-tech/wiom-builder-documents`. Self-contained: everything a run reads is in this folder, except the app repos it builds and reads.
+Status: v1.1.1 DRAFT, awaiting Ashish Agrawal's lock · Built 2026-11-23 in `wiom-tech/wiom-builder-documents`. Self-contained: everything a run reads is in this folder, except the app repos it builds and reads.
 
 Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (customer) · 4 Read as reference · 5 Org context and outside sources · 6 Checks
 

@@ -1,6 +1,6 @@
 # Solution to Design V1.0
 
-**Status:** v1.1 DRAFT, awaiting Ashish Agrawal's lock · **Built:** 2026-11-23 · **To run it:** paste [`RUN_PROMPT.md`](RUN_PROMPT.md) to Claude with this folder's path and the PRD.
+**Status:** v1.1.1 DRAFT, awaiting Ashish Agrawal's lock · **Built:** 2026-11-23 · **To run it:** paste [`RUN_PROMPT.md`](RUN_PROMPT.md) to Claude with this folder's path and the PRD.
 
 The product team has written a PRD and the solution is already decided. This folder takes that PRD to **the solution inside the app**: the CSP app or the customer app, built as a mock APK, shown as an interactive prototype of the APK's own screens, and handed to engineering as a page made from that APK.
 
@@ -103,7 +103,8 @@ A change asked at a gate goes back to the lane that owns it; everything after th
 | CSP app | `https://github.com/wiom-tech/wiom-csp-app-apr09` | `master` (never `main`) | mock flavour, `./gradlew assembleMockDebug` |
 | Customer app | `https://github.com/wiom-tech/customer-app-kotlin` | `main` | `qaDebug`, `./gradlew assembleQaDebug -PwiomEnvGate=false` |
 
-- A standalone clone, fetched fresh for the run, with **one local branch** `s2d/<slug>`, cut from the tip of that branch. Pass F builds the happy flows on it; pass E extends it. It is never pushed and no pull request is opened unless the builder asks.
+- A standalone clone, fetched fresh for the run. The commit fetched at intake is the run's **base commit**: the code truth and the shipped-screen baseline are read at it, and the run's **one local branch** `s2d/<slug>` is cut from it, so the build changes the code the run actually read. Pass F builds the happy flows on it; pass E extends it.
+- Before each build and before the handoff, the run checks whether the app's branch has moved on since. If it changed files the run read, the builder chooses: keep building on the base commit (the handoff then lists those files for engineering), or move the run to the new commit (the code truth re-reads them and the stages they touch re-run). The base never moves without the builder's words. It is never pushed and no pull request is opened unless the builder asks.
 - Every other Wiom repo is read only, from a fetched clone at a recorded commit. The list is in each builder's Boundary Map (`csp-design-builder/00-shared/rulebook/README.md` §2e, `customer-design-builder/00-shared/rulebook/README.md` §2f). A change the design needs in another repo (a backend rule, a message template) is a flag naming that repo, never made, and never faked in the UI as if shipped.
 - A PRD whose screens live in the Technician App has no build source here yet: the run asks the builder for the repo and branch.
 - No Android build environment: the run pauses at the build and says what is missing. It never shows a drawn prototype instead.
