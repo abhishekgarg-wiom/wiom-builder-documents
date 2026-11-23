@@ -145,7 +145,18 @@
       "wiom-v1/evaluations/test_interdependence.py",
       "wiom-v1/evaluations/test_runner.py",
       "wiom-v1/problem-definition/EXAMPLES.md",
-      "wiom-v1/problem-definition/VALIDATION.md"
+      "wiom-v1/problem-definition/VALIDATION.md",
+      "Solution to Design V1.0/context/00-global-context/_archive/",
+      "Solution to Design V1.0/context/04-workflow-context/address-to-install/_maintainer/",
+      "Solution to Design V1.0/context/04-workflow-context/booking-fee-to-address/_maintainer/",
+      "Solution to Design V1.0/context/04-workflow-context/netbox-recovery/_maintainer/",
+      "Solution to Design V1.0/context/04-workflow-context/recharge-to-isp-renewal/_maintainer/",
+      "Solution to Design V1.0/context/04-workflow-context/service-task-to-resolution/_maintainer/",
+      "Solution to Design V1.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/address-to-install/_maintainer/",
+      "Solution to Design V1.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/booking-fee-to-address/_maintainer/",
+      "Solution to Design V1.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/netbox-recovery/_maintainer/",
+      "Solution to Design V1.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/recharge-to-isp-renewal/_maintainer/",
+      "Solution to Design V1.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/service-task-to-resolution/_maintainer/"
     ]
   },
   "rubric": [

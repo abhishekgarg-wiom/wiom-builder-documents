@@ -12,7 +12,7 @@ Your exclusive area is **what the PRD says**, item by item. You write one file, 
 
 - `design-runs/<slug>/source/`: the PRD and every companion, as received. The PRD of record is the file the launch names.
 - The format file above. Read it in full first.
-- `../context/00-global-context/Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md`, to say in §3 whether each PRD term is already in Wiom's terminology.
+- `context/00-global-context/Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md` (this folder's copy of the org context), to say in §3 whether each PRD term is already in Wiom's terminology.
 
 ## Method
 

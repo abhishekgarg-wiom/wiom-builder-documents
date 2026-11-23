@@ -9,7 +9,7 @@ whether a flow or a design is right (that is solution-critic-agent's lane).
   s2dcheck.py workflow PRD_TRACE.md SOLUTION_WORKFLOW.md    every app-facing item placed, flows and decisions well formed
   s2dcheck.py corners SOLUTION_WORKFLOW.md CORNER_CASES.md  every class x flow cell filled, every known case carried
   s2dcheck.py coverage PRD_TRACE.md COVERAGE.md flow.json [--corners CORNER_CASES.md]
-  s2dcheck.py paths                                         every path this folder cites resolves
+  s2dcheck.py paths                                         every path this folder's own files cite resolves inside it
 
 Exit 0 on PASS, 1 on FAIL. Python 3, standard library only.
 """
@@ -21,8 +21,8 @@ from pathlib import Path
 from urllib.parse import unquote
 
 FOLDER = Path(__file__).resolve().parents[2]          # Solution to Design V1.0/
-V2 = FOLDER.parent / 'Wiom Unified Design Builder (C+I) V2.0'
-TOKENS = {'<CSP>': V2 / 'csp-design-builder', '<CUS>': V2 / 'customer-design-builder'}
+TOKENS = {'<CSP>': FOLDER / 'csp-design-builder', '<CUS>': FOLDER / 'customer-design-builder'}
+VENDORED = ('csp-design-builder', 'customer-design-builder', 'context')  # copies: checked by sync_lanes.py
 
 KINDS = {'STORY', 'MUST', 'MUST-NOT', 'AC', 'GUARDRAIL', 'BOUNDARY', 'CONFIG', 'TRANSITION', 'STATE',
          'TERM', 'TRADEOFF', 'OPEN', 'NOT-ASKED', 'OVERRIDE', 'OTHER'}
@@ -559,12 +559,17 @@ def cmd_paths(a):
     rep = Report('paths')
     n = 0
     for md in sorted(FOLDER.rglob('*.md')):
-        if 'fixtures' in md.parts:
+        rel_parts = md.relative_to(FOLDER).parts
+        if 'fixtures' in rel_parts or rel_parts[0] in VENDORED or md.name == 'VENDORED.md':
             continue
         text = md.read_text(encoding='utf-8')
         for raw in re.findall(r'`([^`\n]+)`', text):
             cand = raw.strip()
-            if not (cand.startswith(('<CSP>/', '<CUS>/', '../', '01-solution-to-design-agent/'))):
+            if not (cand.startswith(('<CSP>/', '<CUS>/', '../', '01-solution-to-design-agent/', 'context/')
+                                    + tuple(v + '/' for v in VENDORED[:2]))):
+                continue
+            if cand.startswith('../'):
+                rep.fail(f'{md.relative_to(FOLDER)}: `{raw}` points outside this folder')
                 continue
             if any(ch in cand for ch in ('…', '*')) or re.search(r'<(?!CSP>|CUS>)[^>]+>', cand):
                 continue
@@ -584,6 +589,9 @@ def cmd_paths(a):
             if link.startswith(('http', 'mailto:')):
                 continue
             n += 1
+            if not (md.parent / unquote(link.split('#')[0])).resolve().is_relative_to(FOLDER):
+                rep.fail(f'{md.relative_to(FOLDER)}: link ({link}) points outside this folder')
+                continue
             if not (md.parent / unquote(link.split('#')[0])).exists():
                 rep.fail(f'{md.relative_to(FOLDER)}: link ({link}) does not resolve')
     rep.note(f'{n} paths and links checked')

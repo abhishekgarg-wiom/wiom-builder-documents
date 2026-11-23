@@ -152,5 +152,15 @@ class TestPaths(unittest.TestCase):
         self.assertEqual(code, 0, out)
 
 
+class TestVendored(unittest.TestCase):
+    def test_copies_match_their_record(self):
+        """The copied lanes and context match VENDORED.md, with or without the sources beside the folder."""
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('sync_lanes', Path(__file__).resolve().parent / 'sync_lanes.py')
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertEqual(mod.verify_from_record(), [])
+
+
 if __name__ == '__main__':
     unittest.main()

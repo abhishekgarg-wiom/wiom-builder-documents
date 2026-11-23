@@ -1,8 +1,8 @@
 # MANIFEST — Solution to Design V1.0
 
-Status: v1.0 DRAFT, awaiting Ashish Agrawal's lock · Built 2026-11-23 on `wiom-tech/wiom-builder-documents` main `e213bb5`.
+Status: v1.1.1 DRAFT, awaiting Ashish Agrawal's lock · Built 2026-11-23 in `wiom-tech/wiom-builder-documents`. Self-contained: everything a run reads is in this folder, except the app repos it builds and reads.
 
-Contents: 1 Files in this folder · 2 Reused lanes (CSP) · 3 Reused lanes (customer) · 4 Read as reference · 5 Outside sources · 6 Checks
+Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (customer) · 4 Read as reference · 5 Org context and outside sources · 6 Checks
 
 ## 1. Files in this folder
 
@@ -12,6 +12,10 @@ Contents: 1 Files in this folder · 2 Reused lanes (CSP) · 3 Reused lanes (cust
 | `RUN_PROMPT.md` | The prompt to paste, with the PRD and the builder's name |
 | `MANIFEST.md` | This file |
 | `CHANGELOG.md` | Versions |
+| `VENDORED.md` | Generated: where every copied file came from, the content hash, the one path rewrite, and the file list with hashes |
+| `csp-design-builder/` | Copied: the CSP builder's implementation half (§2), with the conceptual files its lanes cite |
+| `customer-design-builder/` | Copied: the customer builder's implementation half (§3), with the same |
+| `context/` | Copied: the repo's org context, without its top-level `_maintainer/` (§5) |
 | `01-solution-to-design-agent/README.md` | Agent card |
 | `01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md` | **The procedure: the agent.** S0–X1, Gates W, L·F, F, L·E, E; Lane Map; launch rules and alias table; hard rules R1–R12 |
 | `01-solution-to-design-agent/skills/solution-notebook/SKILL.md` | `MISSION_NOTEBOOK.md` format: sections, statuses, gate-log lines, flag ledger and prefixes, starter |
@@ -26,13 +30,14 @@ Contents: 1 Files in this folder · 2 Reused lanes (CSP) · 3 Reused lanes (cust
 | `01-solution-to-design-agent/formats/workflow-format.md` | Format of `SOLUTION_WORKFLOW.md` |
 | `01-solution-to-design-agent/formats/corner-cases-format.md` | Format of `CORNER_CASES.md`, with the twelve classes |
 | `01-solution-to-design-agent/formats/coverage-format.md` | Format of `COVERAGE.md` |
-| `01-solution-to-design-agent/checks/s2dcheck.py` | Mechanical checks: `ids`, `trace`, `workflow`, `corners`, `coverage`, `paths` |
-| `01-solution-to-design-agent/checks/test_s2dcheck.py` | 20 tests: each check passes on the fixture and fails on a broken copy |
+| `01-solution-to-design-agent/checks/s2dcheck.py` | Mechanical checks: `ids`, `trace`, `workflow`, `corners`, `coverage`, `paths` (this folder's own files resolve inside it) |
+| `01-solution-to-design-agent/checks/sync_lanes.py` | Copies the lanes and the org context in (`--build`) or verifies them, against their sources or against `VENDORED.md` |
+| `01-solution-to-design-agent/checks/test_s2dcheck.py` | 21 tests: each check passes on the fixture and fails on a broken copy; the copies match `VENDORED.md` |
 | `01-solution-to-design-agent/checks/fixtures/` | A synthetic example run (an invented payout-delay PRD, its trace, workflow, corner cases, coverage and `flow.json`). Not a real PRD |
 
-## 2. Reused lanes, CSP side
+## 2. Copied lanes, CSP side
 
-Root: `../Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/` (written `<CSP>` in the procedure). Used for the CSP app and the Technician App.
+Root: `csp-design-builder/` in this folder (written `<CSP>` in the procedure), copied from Wiom Unified Design Builder (C+I) V2.0. Used for the CSP app and the Technician App.
 
 | Stage | Lane | Path |
 |---|---|---|
@@ -56,9 +61,9 @@ Root: `../Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/` (written `
 | on demand | ds-steward-agent | `<CSP>/02-implementation-design-agent/agents/ds-steward-agent.md` |
 | every lane | Boundary Map | `<CSP>/00-shared/rulebook/README.md` |
 
-## 3. Reused lanes, customer side
+## 3. Copied lanes, customer side
 
-Root: `../Wiom Unified Design Builder (C+I) V2.0/customer-design-builder/` (written `<CUS>`). Used for the customer app.
+Root: `customer-design-builder/` in this folder (written `<CUS>`), copied from the same. Used for the customer app.
 
 | Stage | Lane | Path |
 |---|---|---|
@@ -93,25 +98,33 @@ Root: `../Wiom Unified Design Builder (C+I) V2.0/customer-design-builder/` (writ
 | `<CUS>/02-implementation-design-agent/skills/customer-implementation-design-agent/SKILL.md` | The same for the customer side, plus its checkpoints and chat-key belief gate |
 | `<CSP>/00-shared/skills/mission-notebook/SKILL.md` | The notebook format this folder's notebook is built on |
 | `<CSP>/00-shared/skills/wiom-design-ux/workflow-inventory.md` | The map of Wiom's workflows, for the workflow agent |
-| `../Wiom Unified Design Builder (C+I) V2.0/README.md` | The list of Wiom's code repos and the read-only rule |
+| `<CSP>/00-shared/rulebook/README.md` §2e, `<CUS>/00-shared/rulebook/README.md` §2f | The list of Wiom's code repos and the read-only rule |
+| `<CSP>/README.md`, `<CUS>/README.md` | Each builder's "Alias table" for the V.0 names in its files, passed with every launch |
 
-## 5. Outside sources
+## 5. Org context and outside sources
 
-| Source | Read by |
-|---|---|
-| `../context/00-global-context/Wiom-Operational-Terminology.md`, `Wiom-System-Terminology.md` | prd-reader (§3 terms); language and copy (flag-only) |
-| `https://github.com/wiom-tech/wiom-csp-app-apr09` (`master`) | S2, F8, E8 (CSP app) |
-| `https://github.com/wiom-tech/customer-app-kotlin` (`main`) | S2, F8, E8 (customer app) |
-| The other read-only repos in V2.0's README | code-truth, when a lane needs them |
+| Source | Where | Read by |
+|---|---|---|
+| Wiom Operational and System Terminology | `context/00-global-context/Wiom-Operational-Terminology.md`, `Wiom-System-Terminology.md` | prd-reader (§3 terms); language and copy (flag-only) |
+| Company, solution, OS and workflow context | `context/` (entry point `context/context-index.md`) | the CSP builder's lanes, through `<CSP>/00-shared/rulebook/ORG-CONTEXT.md` |
+| `https://github.com/wiom-tech/wiom-csp-app-apr09` (`master`) | outside: an app repo | S2, F8, E8 (CSP app) |
+| `https://github.com/wiom-tech/customer-app-kotlin` (`main`) | outside: an app repo | S2, F8, E8 (customer app) |
+| The other read-only repos in the Boundary Maps | outside | code-truth, when a lane needs them |
 
 ## 6. Checks
 
+Run from inside this folder:
+
 ```bash
-python3 "Solution to Design V1.0/01-solution-to-design-agent/checks/s2dcheck.py" paths
+python3 01-solution-to-design-agent/checks/s2dcheck.py paths
 ```
 
 ```bash
-python3 -m unittest discover -s "Solution to Design V1.0/01-solution-to-design-agent/checks" -v
+python3 01-solution-to-design-agent/checks/sync_lanes.py
 ```
 
-Both are run from the repo root. `paths` checks every backticked path and every relative link in this folder's Markdown, expanding `<CSP>` and `<CUS>`.
+```bash
+python3 -m unittest discover -s 01-solution-to-design-agent/checks -v
+```
+
+`paths` checks every backticked path and every relative link in this folder's own Markdown, expanding `<CSP>` and `<CUS>`, and fails on any that leads outside the folder. `sync_lanes.py` verifies the copies: against their sources when the folder sits in the repo, or against `VENDORED.md` when it stands alone. To refresh the copies after their sources change, run `sync_lanes.py --build` from a clone of the repo and commit the result.

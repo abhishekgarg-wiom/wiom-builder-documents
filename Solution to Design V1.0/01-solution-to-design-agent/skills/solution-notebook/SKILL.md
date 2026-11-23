@@ -6,7 +6,7 @@ description: >-
 
 # Solution notebook: format and conventions
 
-Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23). Built on the V2.0 mission-notebook format (`../Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/00-shared/skills/mission-notebook/SKILL.md`), with the conceptual sections replaced by the PRD of record and the workflow of record. The file keeps the name `MISSION_NOTEBOOK.md`, because the reused lanes look for it by that name.
+Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23). Built on the copied builders' mission-notebook format (`csp-design-builder/00-shared/skills/mission-notebook/SKILL.md`), with the conceptual sections replaced by the PRD of record and the workflow of record. The file keeps the name `MISSION_NOTEBOOK.md`, because the reused lanes look for it by that name.
 
 Contents: 1 Sections and writers · 2 Quote, never paraphrase · 3 Stage statuses · 4 Gate-log lines · 5 Flag ledger and prefixes · 6 Staleness and resuming · 7 Starter template
 
@@ -52,7 +52,10 @@ One line per entry, never edited: `- <YYYY-MM-DD HH:MM> · <entry>`. The leading
 STARTED by solution-to-design-agent — run dir <path> — builder <name> — PRD owner <name>
 SOURCE <file> <version> SHA-256 <first 12> — from <who>, <how received>
 APP <CSP|Customer|CSP + Customer> — from PRD <ids or sections>[; asked: "<question>" → "<answer>"]
+REPO <owner/repo> @ <commit> (base, <CSP|Customer>)   (the app repo; S0, or a move ruled by the builder)
 REPO <owner/repo> @ <commit> (read only) | REPO <owner/repo> — cannot read: <why>
+REPO MOVED <owner/repo> <branch> <base 12> → <tip 12> — <n> commits; changed files the run read: <paths | none> — check before <F8|E8|X1> | at RESUMED
+RULING REPO-BASE <CSP|Customer> by <name>, <ts> — "<words>" — keep <base 12> | move to <commit 12>
 LAUNCHED <lane> (<stage>) from `<file>` — in: <files> — out: <file> — scope: <happy flows | whole solution | n/a>
 APPLIED <skill> (<stage>) — out: <file> <version>
 CHECK <trace|workflow|corners|coverage> — PASS | FAIL (<n> lines) — s2dcheck.py
@@ -70,7 +73,7 @@ SoT LOCKED (pass <F|E>) by <name>, <ts> — "<words>" — <files + versions>
 PAUSED AT <F7|E7> — operator runs copy-agent
 COPY: PENDING SoT LOCK
 SKIPPED <F7|E7> — O-NO-COPY-LANE (<app>)
-BUILT APK (pass <F|E>) <file> (<package> <versionName>, SHA-256 <first 12>) from <repo> branch s2d/<slug> @ <commit>, cut from <base branch> @ <commit> — BUILD_REPORT.<F|E>.md
+BUILT APK (pass <F|E>) <file> (<package> <versionName>, SHA-256 <first 12>) from <repo> branch s2d/<slug> @ <commit>, cut from the base commit <commit 12> (<base branch>) — BUILD_REPORT.<F|E>.md
 PAUSED AT <F8|E8> — no Android build environment: <what is missing>
 PROTOTYPE PUBLISHED (pass <F|E>) <url>, <ts> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; screens <n>; tap targets <n>; flows walkable <ids>; blocked <ids or none>
 HAPPY FLOWS ALIGNED by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12> — <HF ids>
@@ -100,7 +103,7 @@ A human gate passes only on its line carrying the words of the person who holds 
 - **Blocks:** the stage, gate or flow whose required input it holds, else `—`.
 - **State:** OPEN · RESOLVED (cite the file and section or the §5 line that closed it) · STANCE (the builder held a position, recorded verbatim) · CARRIED (open, blocks nothing now, travels into the package with a named owner).
 
-**Prefixes.** The reused lanes keep their V2.0 prefixes (`CD-`, `P-`, `J-`, `H-`, `U-`, `GAP-`, `M-`, `SA-`, `VR-`, `PC`, `L-`, `AT-`, `CM-`, `ME-`, `ST-`, `W-`, `O-`, and the customer builder's `PF-`, `RU-`, `BS-`), with their meanings in those lanes' files. This folder adds the prefixes below. They are **PROPOSED, awaiting lock**: until locked, the operator records each in §10 the first time it is raised.
+**Prefixes.** The reused lanes keep their own prefixes (`CD-`, `P-`, `J-`, `H-`, `U-`, `GAP-`, `M-`, `SA-`, `VR-`, `PC`, `L-`, `AT-`, `CM-`, `ME-`, `ST-`, `W-`, `O-`, and the customer builder's `PF-`, `RU-`, `BS-`), with their meanings in those lanes' files. This folder adds the prefixes below. They are **PROPOSED, awaiting lock**: until locked, the operator records each in §10 the first time it is raised.
 
 | Prefix | Raised by | Stage | Owner |
 |---|---|---|---|
@@ -119,7 +122,7 @@ A human gate passes only on its line carrying the words of the person who holds 
 ## 6. Staleness and resuming
 
 - **STALE.** Re-running a stage makes everything downstream of it STALE (solution-to-design-agent R5). Mark the §4 status and log a STALE line. A STALE stage is never an input to another.
-- **Resuming.** Sessions crash; the notebook must not depend on anyone's transcript. A new session reads the header, §4 and the last §5 line, logs `RESUMED`, and continues from the first stage that is not DONE.
+- **Resuming.** Sessions crash; the notebook must not depend on anyone's transcript. A new session reads the header, §4 and the last §5 line, logs `RESUMED`, runs the drift check on each app's base commit (solution-to-design-agent §7, "The base commit"), and continues from the first stage that is not DONE.
 
 ## 7. Starter template
 
@@ -133,8 +136,9 @@ Lock authority:  CSP <name> · Customer <Rukmum, unless a LOCK AUTHORITY line na
 PRD owner:       <name, from the PRD header>
 PRD of record:   source/<file> <version> SHA-256 <first 12>
 App(s):          <CSP | Customer | CSP + Customer> — app folder(s): <csp/ | customer/>
+Base commit:     <app> <owner/repo @ commit> (S0; moves only on a RULING REPO-BASE line)
 Repos read:      <owner/repo @ commit>, …
-Run branch:      s2d/<slug> in <standalone clone path> (local, never pushed)
+Run branch:      s2d/<slug> in <standalone clone path>, cut from the base commit (local, never pushed)
 Prototype:       <url per app, once published>
 Current stage:   <stage> · <status>
 

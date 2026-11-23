@@ -1,14 +1,14 @@
 # 01 · Solution to Design Agent: agent card
 
-Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23). Paths are relative to the root of `Solution to Design V1.0/`.
+Status: **v1.1.1 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; lanes copied in the same day; base-commit rule the same day). Paths are relative to the root of `Solution to Design V1.0/`.
 
 ## What it is
 
-A procedure skill, `skills/solution-to-design-agent/SKILL.md`: the session that loads it **is** the agent. From a PRD whose solution is decided, it runs S0 to X1: it reads the PRD into a trace, maps what the app does today, has the solution workflow written and confirmed (Gate W), then runs the V2.0 Implementation Design Agent's lanes twice, once for the happy flows (pass F, Gate F) and once for every corner case (pass E, Gate E), building the app and making the prototype from the APK each time, and ends with the engineering handoff. It makes no design decision of its own.
+A procedure skill, `skills/solution-to-design-agent/SKILL.md`: the session that loads it **is** the agent. From a PRD whose solution is decided, it runs S0 to X1: it reads the PRD into a trace, maps what the app does today, has the solution workflow written and confirmed (Gate W), then runs the copied Implementation Design Agent's lanes twice, once for the happy flows (pass F, Gate F) and once for every corner case (pass E, Gate E), building the app and making the prototype from the APK each time, and ends with the engineering handoff. It makes no design decision of its own.
 
 ## When it starts, and when it does not
 
-It starts from a PRD with app-facing stories. A problem without a decided solution goes to V2.0's router instead; a PRD with no app surface stops at S0. Its procedure's §1 has the table.
+It starts from a PRD with app-facing stories. A problem without a decided solution goes to the problem-first builder (Wiom Unified Design Builder (C+I) V2.0) instead; a PRD with no app surface stops at S0. Its procedure's §1 has the table.
 
 ## Stages and gates at a glance
 
@@ -21,17 +21,18 @@ S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app · S3 who �
 | `skills/solution-to-design-agent/SKILL.md` | The procedure: the agent itself |
 | `skills/solution-notebook/SKILL.md` | The notebook format: sections, gate-log lines, flag prefixes, starter |
 | `skills/solution-workflow-board/` | S4c: the Gate W page (`SKILL.md`, `template.html`) |
-| `skills/flow-prototype/SKILL.md` | F9, E9: the pass prototype made from the APK, with the V2.0 apk-handoff kit |
+| `skills/flow-prototype/SKILL.md` | F9, E9: the pass prototype made from the APK, with the copied apk-handoff kit |
 | `agents/prd-reader-agent.md` | S1: `PRD_TRACE.md` |
 | `agents/solution-critic-agent.md` | S1b, S4b, E12: PRD, WORKFLOW and COVERAGE modes |
 | `agents/solution-workflow-agent.md` | S4: `SOLUTION_WORKFLOW.md` |
 | `agents/corner-case-agent.md` | E0: `CORNER_CASES.md`, cold |
 | `formats/` | The four file formats: trace, workflow, corner cases, coverage |
 | `checks/s2dcheck.py` | `ids`, `trace`, `workflow`, `corners`, `coverage`, `paths`; tests in `checks/test_s2dcheck.py` on the synthetic fixture in `checks/fixtures/` |
+| `checks/sync_lanes.py` | Copies the lanes and the org context in (`--build`) or verifies them; writes `VENDORED.md` |
 
-## What it uses from V2.0
+## What it runs from the copied builders
 
-The reused lanes and their paths are in the procedure's §3 (Lane Map) and in `MANIFEST.md`. It reads the two V2.0 Implementation Design Agent procedures as reference for the rules it points to (the copy gate, the customer checkpoints, the build and handoff contracts), and never runs them as the operator.
+The reused lanes are copies inside this folder: `csp-design-builder/` and `customer-design-builder/` (procedure §3, `MANIFEST.md` §2–§3, `VENDORED.md`). It reads their two Implementation Design Agent procedures (the I-procedures) as reference for the rules it points to (the copy gate, the customer checkpoints, the build and handoff contracts), and never runs them as the operator. The org context they read is the copy in `context/`.
 
 ## What it returns, and to whom
 

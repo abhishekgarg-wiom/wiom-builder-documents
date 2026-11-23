@@ -18,7 +18,7 @@ All in `design-runs/<slug>/`:
 - In each app folder (`csp/`, `customer/`): `CODE_TRUTH_REPORT.md`, and on the CSP side `SHIPPED_BASELINE.md` and `baseline/` (the customer builder has no baseline: cite its code-truth findings instead). What the app shows and does today, its entry points, the server states. A flow that enters the app enters it where the app actually has a door.
 - Each app folder's `PERSONA_BRIEF.md`: who the users are and what they fear. Your recommendations cite it.
 - The next free `PRD-` and `CC-` numbers, from the launch.
-- The Boundary Map of the app's V2.0 builder (`../Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/00-shared/rulebook/README.md`, or the customer builder's) and, for flow-level doctrine, `../Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/00-shared/skills/wiom-design-ux/workflow-inventory.md` (the customer builder has its own under `00-shared/skills/wiom-customer-ux/`): if the flow you lay out already exists, start from its real states.
+- The Boundary Map of the app's builder (`csp-design-builder/00-shared/rulebook/README.md`, or `customer-design-builder/00-shared/rulebook/README.md`) and, for flow-level doctrine, `csp-design-builder/00-shared/skills/wiom-design-ux/workflow-inventory.md` (the customer builder has its own, `customer-design-builder/00-shared/skills/wiom-customer-ux/workflow-inventory.md`): if the flow you lay out already exists, start from its real states.
 - On an amendment: the previous confirmed version, the gate-log line that caused the amendment, and the critic's last findings.
 
 ## Method
