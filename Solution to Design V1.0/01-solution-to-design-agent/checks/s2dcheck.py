@@ -1,0 +1,594 @@
+#!/usr/bin/env python3
+"""s2dcheck.py: mechanical checks for Solution to Design V1.0 run files.
+
+Structure only. It proves that every PRD item is traced, placed, covered and cited; it never judges
+whether a flow or a design is right (that is solution-critic-agent's lane).
+
+  s2dcheck.py ids PRD.md [--id-regex RE]                    list the IDs the PRD gives
+  s2dcheck.py trace PRD.md PRD_TRACE.md [--id-regex RE]     every PRD ID traced, columns valid
+  s2dcheck.py workflow PRD_TRACE.md SOLUTION_WORKFLOW.md    every app-facing item placed, flows and decisions well formed
+  s2dcheck.py corners SOLUTION_WORKFLOW.md CORNER_CASES.md  every class x flow cell filled, every known case carried
+  s2dcheck.py coverage PRD_TRACE.md COVERAGE.md flow.json [--corners CORNER_CASES.md]
+  s2dcheck.py paths                                         every path this folder cites resolves
+
+Exit 0 on PASS, 1 on FAIL. Python 3, standard library only.
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from urllib.parse import unquote
+
+FOLDER = Path(__file__).resolve().parents[2]          # Solution to Design V1.0/
+V2 = FOLDER.parent / 'Wiom Unified Design Builder (C+I) V2.0'
+TOKENS = {'<CSP>': V2 / 'csp-design-builder', '<CUS>': V2 / 'customer-design-builder'}
+
+KINDS = {'STORY', 'MUST', 'MUST-NOT', 'AC', 'GUARDRAIL', 'BOUNDARY', 'CONFIG', 'TRANSITION', 'STATE',
+         'TERM', 'TRADEOFF', 'OPEN', 'NOT-ASKED', 'OVERRIDE', 'OTHER'}
+APPS = {'CSP', 'Customer', 'Technician', 'Hub', 'Backend', '—', '-'}
+USER_APPS = {'CSP', 'Customer', 'Technician'}
+SHOWS = {'SEES', 'DOES', 'TOLD', 'REFUSED', 'WAITS', 'NONE'}
+TSTATUS = {'SETTLED', 'OPEN', 'AI-GENERATED', 'CLARIFY'}
+CLASSES = {f'K{i}' for i in range(0, 13)}
+OWNERS = {'journey', 'hierarchy', 'ui-elements', 'copy', 'attention', 'comms', 'measurement', 'backend', 'PRD owner'}
+SEVERITIES = {'MUST', 'SHOULD', 'COULD'}
+COV = re.compile(r'^(SHOWN|PARTIAL|NOT BUILT|OUT|SERVER|BLOCKED|WAITING PRD-\d+)$')
+
+TABLE_ID = re.compile(r'^(AC-[A-Z0-9]+(?:-[A-Z0-9]+)*|G\d+|B\d+|C-\d+|T-\d+)$')
+
+
+class Report:
+    def __init__(self, name):
+        self.name, self.fails, self.notes = name, [], []
+
+    def fail(self, msg):
+        self.fails.append(msg)
+
+    def note(self, msg):
+        self.notes.append(msg)
+
+    def done(self):
+        for m in self.notes:
+            print(f'  note: {m}')
+        for m in self.fails:
+            print(f'  FAIL: {m}')
+        verdict = 'PASS' if not self.fails else f'FAIL ({len(self.fails)} lines)'
+        print(f'{self.name}: {verdict}')
+        return 0 if not self.fails else 1
+
+
+# ---------- markdown helpers ----------
+
+def cells(line):
+    line = line.strip()
+    if not line.startswith('|'):
+        return None
+    parts = [c.strip() for c in line.strip('|').split('|')]
+    return parts
+
+
+def is_sep(parts):
+    return all(re.fullmatch(r':?-{2,}:?', p or '-') for p in parts)
+
+
+def clean(text):
+    text = re.sub(r'\*\*|`', '', text)
+    return re.sub(r'\s+', ' ', text).strip()
+
+
+def section(text, heading_re):
+    """Text from a '## ' heading matching heading_re up to the next '## ' heading."""
+    lines = text.splitlines()
+    out, inside = [], False
+    for ln in lines:
+        if ln.startswith('## '):
+            if inside:
+                break
+            if re.search(heading_re, ln):
+                inside = True
+                continue
+        if inside:
+            out.append(ln)
+    return '\n'.join(out) if inside else None
+
+
+def tables(text):
+    """Yield (header, rows) for each markdown table in text; rows are lists of cells."""
+    header, rows = None, []
+    for ln in (text or '').splitlines():
+        parts = cells(ln)
+        if parts is None:
+            if header is not None:
+                yield header, rows
+            header, rows = None, []
+            continue
+        if header is None:
+            header = parts
+        elif is_sep(parts):
+            continue
+        else:
+            rows.append(parts)
+    if header is not None:
+        yield header, rows
+
+
+def table_with(text, *names):
+    for header, rows in tables(text):
+        hs = [clean(h).lower() for h in header]
+        if all(any(n.lower() == h for h in hs) for n in names):
+            return [clean(h) for h in header], rows
+    return None, []
+
+
+def col(header, name):
+    for i, h in enumerate(header):
+        if h.lower() == name.lower():
+            return i
+    return None
+
+
+def read(path):
+    p = Path(path)
+    if not p.is_file():
+        sys.exit(f'no such file: {path}')
+    return p.read_text(encoding='utf-8')
+
+
+# ---------- PRD ids ----------
+
+def prd_ids(text, id_regex=None):
+    """IDs a Wiom-format PRD gives (prd-trace-format.md section 4), in order."""
+    ids, seen = [], set()
+
+    def add(i):
+        i = clean(i)
+        if i and i not in seen:
+            seen.add(i)
+            ids.append(i)
+
+    custom = re.compile(id_regex) if id_regex else None
+    heading = ''
+    na_count = 0
+    in_header_row = False
+    for ln in text.splitlines():
+        if ln.startswith('## '):
+            heading = ln[3:].strip().lower()
+            na_count = 0
+        if '-->' in ln:
+            for m in re.finditer(r':\s*(T\d+)\b', ln):
+                add(m.group(1))
+        for m in re.finditer(r'\*\*(B\d+)\*\*', ln):
+            add(m.group(1))
+        parts = cells(ln)
+        if parts is None:
+            in_header_row = False
+            continue
+        if is_sep(parts):
+            continue
+        first = clean(parts[0]) if parts else ''
+        if custom:
+            if custom.fullmatch(first):
+                add(first)
+            continue
+        if re.fullmatch(r'R\d+', first) and len(parts) >= 4:
+            add(first)
+            for m in re.finditer(r'\*\*\(([a-z])\)\*\*', parts[2]):
+                add(f'{first}{m.group(1)}')
+            for m in re.finditer(r'\*\*\(([ivx]+)\)\*\*', parts[3]):
+                add(f'{first} MUST NOT ({m.group(1)})')
+            continue
+        if TABLE_ID.fullmatch(first):
+            add(first)
+            continue
+        if heading.startswith('open questions') and re.fullmatch(r'\d+', first):
+            add(f'OQ-{first}')
+            continue
+        if heading.startswith('not asked'):
+            if first.lower().startswith('location'):
+                continue
+            na_count += 1
+            add(f'NA-{na_count}')
+    return ids
+
+
+# ---------- trace ----------
+
+def load_trace(path):
+    text = read(path)
+    s1 = section(text, r'§1') or ''
+    header, rows = table_with(s1, 'ID', 'Kind', 'App', 'Shows')
+    return text, header, rows
+
+
+def app_facing(header, rows, app=None):
+    """[(id, app_cell)] of app-facing trace rows, optionally for one app."""
+    out = []
+    ci, ca, cs = col(header, 'ID'), col(header, 'App'), col(header, 'Shows')
+    for r in rows:
+        if max(ci, ca, cs) >= len(r):
+            continue
+        apps = {a.strip() for a in clean(r[ca]).split('+')}
+        if apps & USER_APPS and clean(r[cs]) != 'NONE':
+            if app is None or app in apps:
+                out.append((clean(r[ci]), clean(r[ca])))
+    return out
+
+
+def cmd_ids(a):
+    ids = prd_ids(read(a.prd), a.id_regex)
+    for i in ids:
+        print(i)
+    print(f'{len(ids)} IDs')
+    return 0
+
+
+def cmd_trace(a):
+    rep = Report('trace')
+    want = prd_ids(read(a.prd), a.id_regex)
+    text, header, rows = load_trace(a.trace)
+    if not re.search(r'^Status: v\d+', text, re.M):
+        rep.fail('header has no "Status: v<n>" line')
+    if not re.search(r'SHA-256 [0-9a-f]{12}', text):
+        rep.fail('header names no SHA-256 for the source')
+    if header is None:
+        rep.fail('§1 has no table with the columns ID, Kind, App, Shows')
+        return rep.done()
+    for name in ('ID', 'Kind', 'Section', 'What it says', 'Actor', 'App', 'Shows', 'Status'):
+        if col(header, name) is None:
+            rep.fail(f'§1 table has no "{name}" column')
+    if rep.fails:
+        return rep.done()
+    ci, ck, ca, cs, ct = (col(header, n) for n in ('ID', 'Kind', 'App', 'Shows', 'Status'))
+    got, dup = [], set()
+    for r in rows:
+        if len(r) < len(header):
+            rep.fail(f'row has {len(r)} cells, header has {len(header)}: {" | ".join(r)[:80]}')
+            continue
+        i = clean(r[ci])
+        if i in got:
+            dup.add(i)
+        got.append(i)
+        if clean(r[ck]) not in KINDS:
+            rep.fail(f'{i}: Kind "{clean(r[ck])}" not in {sorted(KINDS)}')
+        apps = [x.strip() for x in clean(r[ca]).split('+')]
+        if not all(x in APPS for x in apps):
+            rep.fail(f'{i}: App "{clean(r[ca])}" not in {sorted(APPS)}')
+        if clean(r[cs]) not in SHOWS:
+            rep.fail(f'{i}: Shows "{clean(r[cs])}" not in {sorted(SHOWS)}')
+        if clean(r[ct]) not in TSTATUS:
+            rep.fail(f'{i}: Status "{clean(r[ct])}" not in {sorted(TSTATUS)}')
+    for i in sorted(dup):
+        rep.fail(f'{i}: appears more than once')
+    missing = [i for i in want if i not in got]
+    for i in missing:
+        rep.fail(f'missing from trace: {i}')
+    extra_ok = set(re.findall(r'TR-ID-EXTRA\s+([^\n]+)', text))
+    extra_ok = {clean(x) for line in extra_ok for x in line.split(',')}
+    for i in got:
+        if i not in want and not i.startswith('X-') and i not in extra_ok:
+            rep.fail(f'{i}: in the trace but not found in the PRD (name it under TR-ID-EXTRA, or use an X- id)')
+    s2 = section(text, r'§2') or ''
+    q_ids = re.findall(r'^\|\s*(PRD-\d+)\s*\|', s2, re.M)
+    for q in {x for x in q_ids if q_ids.count(x) > 1}:
+        rep.fail(f'{q}: appears more than once in §2')
+    rep.note(f'{len(want)} PRD IDs, {len(got)} trace rows, {len(app_facing(header, rows))} app-facing, {len(q_ids)} PRD- questions')
+    return rep.done()
+
+
+# ---------- workflow ----------
+
+def workflow_parts(text):
+    s3 = section(text, r'§3') or ''
+    flows = {}
+    blocks = re.split(r'^### ', s3, flags=re.M)[1:]
+    for b in blocks:
+        m = re.match(r'(HF-\d+)\b', b)
+        if not m:
+            continue
+        hid = m.group(1)
+        h, rows = table_with(b, 'App', 'Actor')
+        app = clean(rows[0][col(h, 'App')]) if h and rows else ''
+        flows[hid] = {'text': b, 'app': app}
+    s5 = section(text, r'§5') or ''
+    screens = re.findall(r'^\|\s*(S-\d+)\s*\|', s5, re.M)
+    s4 = section(text, r'§4') or ''
+    cc_rows = [c for c in (cells(l) for l in s4.splitlines()) if c and re.fullmatch(r'CC-\d+', clean(c[0]))]
+    s6 = section(text, r'§6') or ''
+    dds = {}
+    for b in re.split(r'^### ', s6, flags=re.M)[1:]:
+        m = re.match(r'(DD-\d+)\b', b)
+        if m:
+            dds[m.group(1)] = b
+    return flows, screens, cc_rows, dds
+
+
+def cmd_workflow(a):
+    rep = Report('workflow')
+    _, th, trows = load_trace(a.trace)
+    text = read(a.workflow)
+    if not re.search(r'^Status: (DRAFT v\d+\.r\d+|CONFIRMED v\d+ by .+, \d{4}-\d\d-\d\d \d\d:\d\d)', text, re.M):
+        rep.fail('header has no "Status: DRAFT v<n>.r<k>" or "Status: CONFIRMED v<n> by <name>, <ts>" line')
+    for n in range(0, 11):
+        if not re.search(rf'^## §{n}\b', text, re.M):
+            rep.fail(f'no "## §{n}" section')
+    flows, screens, cc_rows, dds = workflow_parts(text)
+    if not flows:
+        rep.fail('§3 has no "### HF-<n> · <name>" happy flow')
+    for s in {x for x in screens if screens.count(x) > 1}:
+        rep.fail(f'{s}: defined more than once in §5')
+    for hid, f in flows.items():
+        b = f['text']
+        if not f['app']:
+            rep.fail(f'{hid}: no App | Actor table, or its App cell is empty')
+        steps = re.findall(r'^\s*\d+\.\s+\S', b, re.M)
+        if not steps:
+            rep.fail(f'{hid}: no numbered steps')
+        if '```mermaid' not in b:
+            rep.fail(f'{hid}: no mermaid flowchart')
+        for s in set(re.findall(r'\bS-\d+\b', b)):
+            if s not in screens:
+                rep.fail(f'{hid}: cites {s}, which §5 does not define')
+    cc_ids = [clean(c[0]) for c in cc_rows]
+    for c in {x for x in cc_ids if cc_ids.count(x) > 1}:
+        rep.fail(f'{c}: defined more than once in §4')
+    for c in cc_rows:
+        if len(c) < 2 or clean(c[1]) not in CLASSES:
+            rep.fail(f'{clean(c[0])}: Class "{clean(c[1]) if len(c) > 1 else ""}" not K0-K12')
+    for did, b in dds.items():
+        if 'Why open:' not in b:
+            rep.fail(f'{did}: no "Why open:" line')
+        opts = re.findall(r'^\s*-\s*\([a-z]\)', b, re.M)
+        if len(opts) < 2:
+            rep.fail(f'{did}: {len(opts)} option(s); a decision needs at least two')
+        if 'Recommendation:' not in b:
+            rep.fail(f'{did}: no "Recommendation:" line')
+        if 'PRD ids:' not in b:
+            rep.fail(f'{did}: no "PRD ids:" line')
+    s8 = section(text, r'§8') or ''
+    h8, r8 = table_with(s8, 'PRD id', 'Covered by')
+    if h8 is None:
+        rep.fail('§8 has no table with the columns PRD id, Covered by')
+    else:
+        ci, cc = col(h8, 'PRD id'), col(h8, 'Covered by')
+        placed = {}
+        for r in r8:
+            if max(ci, cc) < len(r):
+                placed[clean(r[ci])] = clean(r[cc])
+        defined = set(flows) | set(cc_ids) | set(screens)
+        for i, _app in app_facing(th, trows):
+            if i not in placed:
+                rep.fail(f'app-facing {i} has no row in the §8 trace map')
+                continue
+            cov = placed[i]
+            if re.match(r'OUT\b', cov):
+                if not re.match(r'OUT\s*[—-]\s*\S', cov):
+                    rep.fail(f'{i}: OUT without a reason')
+                continue
+            refs = re.findall(r'\b(?:HF|CC|S)-\d+\b', cov)
+            if not refs:
+                rep.fail(f'{i}: Covered by "{cov}" names no HF-, CC- or S- id')
+            for ref in refs:
+                if ref not in defined:
+                    rep.fail(f'{i}: Covered by cites {ref}, which the workflow does not define')
+    s7 = section(text, r'§7') or ''
+    q = re.findall(r'^\|\s*(PRD-\d+)\s*\|', s7, re.M)
+    for x in {y for y in q if q.count(y) > 1}:
+        rep.fail(f'{x}: appears more than once in §7')
+    rep.note(f'{len(flows)} happy flows, {len(cc_ids)} corner cases known, {len(screens)} screens, {len(dds)} decisions, {len(q)} PRD questions')
+    return rep.done()
+
+
+# ---------- corners ----------
+
+def file_app(text):
+    m = re.search(r'^# .*\((CSP|Customer|Technician)\)', text, re.M)
+    return m.group(1) if m else None
+
+
+def cmd_corners(a):
+    rep = Report('corners')
+    wtext = read(a.workflow)
+    text = read(a.corners)
+    app = file_app(text)
+    if not app:
+        rep.fail('title has no "(<app>)": "# Corner Cases — <slug> (CSP|Customer|Technician)"')
+    if not re.search(r'^Status: v\d+', text, re.M):
+        rep.fail('header has no "Status: v<n>" line')
+    if not re.search(r'^Scanned:', text, re.M):
+        rep.fail('header has no "Scanned:" line')
+    s0 = section(text, r'§0') or ''
+    for lab in ('Cases:', 'PRD-silent:', 'New beyond'):
+        if lab not in s0:
+            rep.fail(f'§0 has no "{lab}" line')
+    flows, _, wcc, _ = workflow_parts(wtext)
+    mine = [h for h, f in flows.items() if app and app in f['app']]
+    s1 = section(text, r'§1') or ''
+    h1, r1 = table_with(s1, 'Class')
+    if h1 is None:
+        rep.fail('§1 has no coverage map table')
+    else:
+        for h in mine:
+            if col(h1, h) is None:
+                rep.fail(f'§1 coverage map has no column for {h}')
+        classes_seen = set()
+        for r in r1:
+            k = clean(r[0])
+            classes_seen.add(k)
+            for i, h in enumerate(h1[1:], start=1):
+                cell = clean(r[i]) if i < len(r) else ''
+                if not cell:
+                    rep.fail(f'§1 {k} × {h}: empty cell')
+                elif cell.upper().startswith('N/A') and not re.match(r'N/A\s*[—-]\s*\S', cell):
+                    rep.fail(f'§1 {k} × {h}: N/A without a reason')
+        for k in (f'K{i}' for i in range(1, 13)):
+            if k not in classes_seen:
+                rep.fail(f'§1 coverage map has no row for {k}')
+    s2 = section(text, r'§2') or ''
+    h2, r2 = table_with(s2, 'Class', 'Severity')
+    got = []
+    if h2 is None:
+        rep.fail('§2 has no cases table with Class and Severity columns')
+    else:
+        idx = {n: col(h2, n) for n in ('Class', 'From', 'PRD says', 'Owner', 'Severity', 'Source')}
+        for n, i in idx.items():
+            if i is None:
+                rep.fail(f'§2 table has no "{n}" column')
+        for r in r2:
+            if r:
+                cid = clean(r[0])
+                if not re.fullmatch(r'CC-\d+', cid):
+                    rep.fail(f'§2 row id "{cid}" is not CC-<n>')
+                    continue
+                got.append(cid)
+
+                def g(n):
+                    i = idx.get(n)
+                    return clean(r[i]) if i is not None and i < len(r) else ''
+                if g('Class') not in CLASSES:
+                    rep.fail(f'{cid}: Class "{g("Class")}" not K0-K12')
+                if not g('PRD says'):
+                    rep.fail(f'{cid}: PRD says is empty (an id and its words, or PRD-SILENT)')
+                owners = {o.strip() for o in g('Owner').split(',')}
+                if not owners or not owners <= OWNERS:
+                    rep.fail(f'{cid}: Owner "{g("Owner")}" not in {sorted(OWNERS)}')
+                if g('Severity') not in SEVERITIES:
+                    rep.fail(f'{cid}: Severity "{g("Severity")}" not MUST, SHOULD or COULD')
+                if not (g('Source').startswith('WORKFLOW §4') or re.match(r'NEW\s*[—-]\s*\S', g('Source'))):
+                    rep.fail(f'{cid}: Source "{g("Source")}" is neither "WORKFLOW §4" nor "NEW — <evidence>"')
+        for c in {x for x in got if got.count(x) > 1}:
+            rep.fail(f'{c}: appears more than once in §2')
+    for c in wcc:
+        cid = clean(c[0])
+        frm = clean(c[2]) if len(c) > 2 else ''
+        hf = re.search(r'HF-\d+', frm)
+        if hf and hf.group(0) not in mine:
+            continue
+        if cid not in got:
+            rep.fail(f'{cid} (workflow §4) is not carried into §2')
+    rep.note(f'app {app}: {len(mine)} happy flows, {len(got)} cases')
+    return rep.done()
+
+
+# ---------- coverage ----------
+
+def cmd_coverage(a):
+    rep = Report('coverage')
+    _, th, trows = load_trace(a.trace)
+    text = read(a.coverage)
+    flow = json.loads(read(a.flow))
+    screens = set((flow.get('screens') or {}).keys())
+    blocked = {b.get('id') for b in flow.get('blocked') or [] if isinstance(b, dict)}
+    app = file_app(text)
+    if not app:
+        rep.fail('title has no "(<app>)": "# Coverage — <slug> (CSP|Customer|Technician)"')
+    m = re.search(r'Verdict:\s*(PASS|PUSHBACK|BLOCK)', section(text, r'§0') or '')
+    verdict = m.group(1) if m else None
+    if not verdict:
+        rep.fail('§0 has no "Verdict: PASS | PUSHBACK | BLOCK" line')
+    bad_for_pass = []
+
+    def check_rows(sec_re, ids_needed, label, must_ids):
+        s = section(text, sec_re) or ''
+        header, rows = table_with(s, 'Status', 'Shown in')
+        if header is None:
+            rep.fail(f'{label} has no table with Status and Shown in columns')
+            return
+        cs, cw = col(header, 'Status'), col(header, 'Shown in')
+        seen = {}
+        for r in rows:
+            i = clean(r[0])
+            st = clean(r[cs]) if cs < len(r) else ''
+            sh = clean(r[cw]) if cw < len(r) else ''
+            seen[i] = st
+            if not COV.match(st):
+                rep.fail(f'{label} {i}: Status "{st}" not one of SHOWN, PARTIAL, NOT BUILT, OUT, SERVER, BLOCKED, WAITING PRD-<n>')
+                continue
+            refs = [x.strip() for x in re.split(r'[,;]', sh) if x.strip() and x.strip() not in ('—', '-')]
+            if st in ('SHOWN', 'PARTIAL', 'SERVER') and not refs:
+                rep.fail(f'{label} {i}: {st} names no capture screen')
+            for ref in refs:
+                ref_id = ref.split(' ')[0]
+                if ref_id not in screens and ref_id not in blocked:
+                    rep.fail(f'{label} {i}: "{ref_id}" is not a screen or blocked id in flow.json')
+            if st in ('NOT BUILT', 'PARTIAL', 'BLOCKED') and (must_ids is None or i in must_ids):
+                bad_for_pass.append(f'{i} {st}')
+        for i in ids_needed:
+            if i not in seen:
+                rep.fail(f'{label}: no row for {i}')
+
+    facing = [i for i, _ in app_facing(th, trows, app)] if app else []
+    check_rows(r'§1', facing, '§1', None)
+    if a.corners:
+        ctext = read(a.corners)
+        s2 = section(ctext, r'§2') or ''
+        h2, r2 = table_with(s2, 'Class', 'Severity')
+        cc_ids, must = [], set()
+        if h2:
+            cs = col(h2, 'Severity')
+            for r in r2:
+                cid = clean(r[0])
+                if re.fullmatch(r'CC-\d+', cid):
+                    cc_ids.append(cid)
+                    if cs is not None and cs < len(r) and clean(r[cs]) == 'MUST':
+                        must.add(cid)
+        check_rows(r'§2', cc_ids, '§2', must)
+    if verdict == 'PASS' and bad_for_pass:
+        rep.fail('verdict PASS, but these are not shown: ' + ', '.join(bad_for_pass))
+    rep.note(f'app {app}: {len(facing)} app-facing PRD items; {len(screens)} captured screens, {len(blocked)} blocked; verdict {verdict}')
+    return rep.done()
+
+
+# ---------- paths ----------
+
+def cmd_paths(a):
+    rep = Report('paths')
+    n = 0
+    for md in sorted(FOLDER.rglob('*.md')):
+        if 'fixtures' in md.parts:
+            continue
+        text = md.read_text(encoding='utf-8')
+        for raw in re.findall(r'`([^`\n]+)`', text):
+            cand = raw.strip()
+            if not (cand.startswith(('<CSP>/', '<CUS>/', '../', '01-solution-to-design-agent/'))):
+                continue
+            if any(ch in cand for ch in ('…', '*')) or re.search(r'<(?!CSP>|CUS>)[^>]+>', cand):
+                continue
+            cand = cand.split(' ')[0] if not cand.startswith('../Wiom Unified') else cand
+            for tok, base in TOKENS.items():
+                if cand.startswith(tok + '/'):
+                    target = base / cand[len(tok) + 1:]
+                    break
+            else:
+                target = (FOLDER / cand) if not cand.startswith('../') else (FOLDER / cand)
+            target = Path(str(target).rstrip('/'))
+            n += 1
+            if not target.exists():
+                rep.fail(f'{md.relative_to(FOLDER)}: `{raw}` does not resolve ({target})')
+        links = re.findall(r'\]\(<([^>]+)>\)', text) + re.findall(r'\]\(([^)<#\s][^)#\s]*)\)', text)
+        for link in links:
+            if link.startswith(('http', 'mailto:')):
+                continue
+            n += 1
+            if not (md.parent / unquote(link.split('#')[0])).exists():
+                rep.fail(f'{md.relative_to(FOLDER)}: link ({link}) does not resolve')
+    rep.note(f'{n} paths and links checked')
+    return rep.done()
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest='cmd', required=True)
+    s = sub.add_parser('ids'); s.add_argument('prd'); s.add_argument('--id-regex')
+    s = sub.add_parser('trace'); s.add_argument('prd'); s.add_argument('trace'); s.add_argument('--id-regex')
+    s = sub.add_parser('workflow'); s.add_argument('trace'); s.add_argument('workflow')
+    s = sub.add_parser('corners'); s.add_argument('workflow'); s.add_argument('corners')
+    s = sub.add_parser('coverage'); s.add_argument('trace'); s.add_argument('coverage'); s.add_argument('flow'); s.add_argument('--corners')
+    sub.add_parser('paths')
+    a = p.parse_args(argv)
+    return {'ids': cmd_ids, 'trace': cmd_trace, 'workflow': cmd_workflow, 'corners': cmd_corners,
+            'coverage': cmd_coverage, 'paths': cmd_paths}[a.cmd](a)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

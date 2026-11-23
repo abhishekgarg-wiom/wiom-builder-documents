@@ -1,0 +1,1 @@
+{"package": "com.example.mock", "screens": {"hf1-push": {"title": "push"}, "hf1-details": {"title": "delay details"}, "hf2-asked": {"title": "callback asked"}, "cc1-already": {"title": "already asked"}, "cc2-offline": {"title": "offline"}, "cc3-date-passed": {"title": "date passed"}}, "links": [], "blocked": []}

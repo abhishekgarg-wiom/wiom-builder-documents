@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  SOLUTION WORKFLOW BOARD TEMPLATE · v1.0 DRAFT, awaiting Ashish Agrawal's lock.
+  Rules, sources and flags (WB-): 01-solution-to-design-agent/skills/solution-workflow-board/SKILL.md
+
+  How to fill (delete nothing else):
+  · Replace every double-brace placeholder. None may remain in SOLUTION_WORKFLOW.html.
+  · A block between the comments "REPEAT" and "/REPEAT" is repeated once per source row or item, in file order.
+  · A block between "OPTIONAL" and "/OPTIONAL" is deleted whole when its source is absent.
+  · Every content block keeps data-src="<file> <section>". Every pre.mermaid keeps data-from.
+  · Your own words: fixed labels, headings and the counts in "What to decide" only.
+-->
+<meta name="workflow-version" content="{{WORKFLOW_STATUS}}">
+<meta name="generated-at" content="{{GENERATED_AT}}">
+<title>Solution Workflow · {{SLUG}}</title>
+<style>
+:root{--ink:#25233b;--muted:#5f5d72;--accent:#6137b6;--accent-bg:#eee8fa;--ok:#076f62;--ok-bg:#e6f3ee;--warn:#8a5a00;--warn-bg:#fbf1d9;--bad:#b3261e;--bad-bg:#fbe4e2;--line:#ded9e7;--paper:#ffffff;--bg:#f6f4f9}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ink:#ecebf3;--muted:#b4b1c4;--accent:#b79cf0;--accent-bg:#2b2440;--ok:#6fd1bf;--ok-bg:#16302b;--warn:#f0c46a;--warn-bg:#352a12;--bad:#f2948c;--bad-bg:#3a1c1a;--line:#3a3650;--paper:#1d1b2a;--bg:#141320}}
+:root[data-theme="dark"]{--ink:#ecebf3;--muted:#b4b1c4;--accent:#b79cf0;--accent-bg:#2b2440;--ok:#6fd1bf;--ok-bg:#16302b;--warn:#f0c46a;--warn-bg:#352a12;--bad:#f2948c;--bad-bg:#3a1c1a;--line:#3a3650;--paper:#1d1b2a;--bg:#141320}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 64px}
+header{padding:28px 0 12px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.15;margin:6px 0 10px}
+h2{font-size:22px;margin:0 0 10px}
+h3{font-size:17px;margin:18px 0 8px}
+section{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;background:var(--paper)}
+.chip.draft{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.chip.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.decide{border:2px solid var(--accent);background:var(--accent-bg)}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.count{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.count b{display:block;font-size:26px;line-height:1.1}
+.question{font-size:18px;font-weight:600;margin-top:10px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--bg);font-weight:600}
+code{font-size:13.5px;background:var(--bg);padding:1px 5px;border-radius:4px}
+ol.steps{padding-left:22px}
+ol.steps li{margin:4px 0}
+.flow{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.flow:first-of-type{border-top:0;margin-top:0;padding-top:0}
+pre.mermaid{background:var(--paper);border:1px dashed var(--line);border-radius:10px;padding:12px;overflow-x:auto}
+.dd{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.dd .rec{background:var(--ok-bg);border-radius:8px;padding:8px 10px;margin-top:8px}
+.dd .ruling{font-size:14px;color:var(--muted);margin-top:6px}
+.thumb{width:72px;border-radius:8px;border:1px solid var(--line)}
+details summary{cursor:pointer;font-weight:600}
+.gap{color:var(--bad);font-weight:600}
+.verdict-PASS{color:var(--ok)}.verdict-PUSHBACK{color:var(--warn)}.verdict-BLOCK{color:var(--bad)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:10px}
+nav.toc a{color:var(--accent)}
+footer{color:var(--muted);font-size:13px;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- SOURCE: SOLUTION_WORKFLOW.md header -->
+<header data-src="SOLUTION_WORKFLOW.md header">
+  <div class="eyebrow">Solution to Design V1.0 · Gate W · solution workflow</div>
+  <h1>{{PRD_TITLE}}</h1>
+  <div class="chips">
+    <span class="chip {{STATUS_CLASS}}">{{WORKFLOW_STATUS}}</span>
+    <span class="chip">PRD {{PRD_VERSION}}</span>
+    <span class="chip">{{APPS}}</span>
+    <span class="chip">Builder: {{BUILDER}}</span>
+  </div>
+  <nav class="toc"><a href="#decide">What to decide</a><a href="#states">States</a><a href="#flows">Happy flows</a><a href="#screens">Screens</a><a href="#dd">Decisions</a><a href="#cc">Corner cases</a><a href="#prd">PRD questions</a><a href="#trace">Trace map</a><a href="#critic">Critic</a></nav>
+</header>
+
+<!-- SOURCE: derived counts (§3, §5, §6, §7) + WORKFLOW_CRITIQUE.md verdict -->
+<section id="decide" class="decide" data-src="SOLUTION_WORKFLOW.md §3 §5 §6 §7 (counted); WORKFLOW_CRITIQUE.md verdict">
+  <h2>What to decide</h2>
+  <div class="counts">
+    <div class="count"><b>{{N_HF}}</b>happy flows</div>
+    <div class="count"><b>{{N_SCREENS_NEW}} + {{N_SCREENS_EXT}}</b>screens new + extended</div>
+    <div class="count"><b>{{N_DD_OPEN}}</b>decisions for you</div>
+    <div class="count"><b>{{N_PRD_OPEN}}</b>questions for the PRD owner</div>
+    <div class="count"><b class="verdict-{{CRITIC_VERDICT}}">{{CRITIC_VERDICT}}</b>critic's check</div>
+  </div>
+  <p class="question">Is this the solution workflow to build, with these rulings?</p>
+  <p>Nothing is designed or built until you confirm a version of this workflow. Rule on each decision in your own words; anything you change goes back to the workflow agent as a new version.</p>
+</section>
+
+<section data-src="SOLUTION_WORKFLOW.md §0">
+  <h2>The solution in one paragraph</h2>
+  <p>{{S0_PARAGRAPH}}</p>
+</section>
+
+<section data-src="SOLUTION_WORKFLOW.md §1">
+  <h2>Who acts</h2>
+  <div class="tbl"><table><thead><tr><th>Actor</th><th>App</th><th>What they can do</th><th>PRD ids</th></tr></thead><tbody>
+  <!-- REPEAT -->
+  <tr><td>{{ACTOR}}</td><td>{{APP}}</td><td>{{CAN_DO}}</td><td><code>{{PRD_IDS}}</code></td></tr>
+  <!-- /REPEAT -->
+  </tbody></table></div>
+</section>
+
+<section id="states" data-src="SOLUTION_WORKFLOW.md §2">
+  <h2>What the user can be in</h2>
+  <pre class="mermaid" data-from="SOLUTION_WORKFLOW.md §2">{{S2_MERMAID}}</pre>
+  <div class="tbl"><table><thead><tr><th>State</th><th>What the user should understand</th><th>PRD ids</th></tr></thead><tbody>
+  <!-- REPEAT -->
+  <tr><td>{{STATE}}</td><td>{{UNDERSTAND}}</td><td><code>{{PRD_IDS}}</code></td></tr>
+  <!-- /REPEAT -->
+  </tbody></table></div>
+</section>
+
+<section id="flows" data-src="SOLUTION_WORKFLOW.md §3">
+  <h2>Happy flows</h2>
+  <!-- REPEAT (one per HF-) -->
+  <div class="flow" id="{{HF_ID}}" data-src="SOLUTION_WORKFLOW.md §3 {{HF_ID}}">
+    <h3>{{HF_ID}} · {{HF_NAME}}</h3>
+    <div class="tbl"><table><thead><tr><th>App</th><th>Actor</th><th>Starts from</th><th>Ends in</th><th>PRD ids</th></tr></thead><tbody>
+      <tr><td>{{APP}}</td><td>{{ACTOR}}</td><td>{{STARTS}}</td><td>{{ENDS}}</td><td><code>{{PRD_IDS}}</code></td></tr>
+    </tbody></table></div>
+    <ol class="steps">
+      <!-- REPEAT -->
+      <li>{{STEP}}</li>
+      <!-- /REPEAT -->
+    </ol>
+    <pre class="mermaid" data-from="SOLUTION_WORKFLOW.md §3 {{HF_ID}}">{{HF_MERMAID}}</pre>
+  </div>
+  <!-- /REPEAT -->
+</section>
+
+<section id="screens" data-src="SOLUTION_WORKFLOW.md §5">
+  <h2>Screens and surfaces</h2>
+  <div class="tbl"><table><thead><tr><th>ID</th><th>Name</th><th>App</th><th>New or extends</th><th>Today</th><th>Flows</th><th>Entry points</th></tr></thead><tbody>
+  <!-- REPEAT -->
+  <tr><td>{{S_ID}}</td><td>{{S_NAME}}</td><td>{{APP}}</td><td>{{NEW_OR_EXT}}</td><td><!-- OPTIONAL: baseline capture --><img class="thumb" alt="Shipped today: {{S_NAME}}" src="{{BASELINE_IMG}}"><!-- /OPTIONAL --></td><td>{{FLOWS}}</td><td>{{ENTRY}}</td></tr>
+  <!-- /REPEAT -->
+  </tbody></table></div>
+</section>
+
+<section id="dd" data-src="SOLUTION_WORKFLOW.md §6">
+  <h2>Decisions for you</h2>
+  <!-- REPEAT (one per DD-) -->
+  <div class="dd" id="{{DD_ID}}" data-src="SOLUTION_WORKFLOW.md §6 {{DD_ID}}">
+    <h3>{{DD_ID}} · {{DD_QUESTION}}</h3>
+    <p><b>Why it is open:</b> {{DD_WHY}}</p>
+    <ul>
+      <!-- REPEAT -->
+      <li>{{DD_OPTION}}</li>
+      <!-- /REPEAT -->
+    </ul>
+    <div class="rec"><b>Recommended:</b> {{DD_RECOMMENDATION}}</div>
+    <div class="ruling">PRD ids: <code>{{PRD_IDS}}</code> · Ruling: {{DD_RULING}}</div>
+  </div>
+  <!-- /REPEAT -->
+</section>
+
+<section id="cc" data-src="SOLUTION_WORKFLOW.md §4">
+  <h2>Corner cases known now</h2>
+  <p>These are the corner cases the PRD already names. The full scan runs after you align the happy flows (Gate F), and every case is then designed and built.</p>
+  <div class="tbl"><table><thead><tr><th>ID</th><th>Class</th><th>From</th><th>Trigger</th><th>PRD says</th><th>Outcome</th></tr></thead><tbody>
+  <!-- REPEAT -->
+  <tr><td>{{CC_ID}}</td><td>{{CC_CLASS}}</td><td>{{CC_FROM}}</td><td>{{CC_TRIGGER}}</td><td>{{CC_PRD}}</td><td>{{CC_OUTCOME}}</td></tr>
+  <!-- /REPEAT -->
+  </tbody></table></div>
+</section>
+
+<section id="prd" data-src="SOLUTION_WORKFLOW.md §7">
+  <h2>Questions for the PRD owner</h2>
+  <div class="tbl"><table><thead><tr><th>ID</th><th>Question</th><th>Owner</th><th>Blocks</th><th>Meanwhile</th></tr></thead><tbody>
+  <!-- REPEAT -->
+  <tr><td>{{PRD_Q_ID}}</td><td>{{PRD_Q}}</td><td>{{OWNER}}</td><td>{{BLOCKS}}</td><td>{{MEANWHILE}}</td></tr>
+  <!-- /REPEAT -->
+  </tbody></table></div>
+</section>
+
+<section data-src="SOLUTION_WORKFLOW.md §9">
+  <h2>Out of scope</h2>
+  <div class="tbl"><table><thead><tr><th>What</th><th>Why</th><th>Who owns it</th></tr></thead><tbody>
+  <!-- REPEAT -->
+  <tr><td>{{OUT_WHAT}}</td><td>{{OUT_WHY}}</td><td>{{OUT_OWNER}}</td></tr>
+  <!-- /REPEAT -->
+  </tbody></table></div>
+</section>
+
+<section id="trace" data-src="SOLUTION_WORKFLOW.md §8">
+  <details>
+    <summary>Trace map: every app-facing PRD item, and where it is covered ({{N_TRACE}} rows)</summary>
+    <p><label><input type="checkbox" id="onlyOut"> Show only items placed out of scope</label></p>
+    <div class="tbl"><table id="traceTable"><thead><tr><th>PRD id</th><th>Covered by</th><th>Note</th></tr></thead><tbody>
+    <!-- REPEAT -->
+    <tr><td><code>{{T_ID}}</code></td><td>{{T_COVERED}}</td><td>{{T_NOTE}}</td></tr>
+    <!-- /REPEAT -->
+    </tbody></table></div>
+  </details>
+</section>
+
+<section id="critic" data-src="WORKFLOW_CRITIQUE.md">
+  <h2>The critic's check: <span class="verdict-{{CRITIC_VERDICT}}">{{CRITIC_VERDICT}}</span></h2>
+  <ol>
+    <!-- REPEAT -->
+    <li>{{CRITIC_FINDING}}</li>
+    <!-- /REPEAT -->
+  </ol>
+</section>
+
+<section data-src="SOLUTION_WORKFLOW.md §10">
+  <details><summary>Build notes (for the build lane)</summary>
+  <div>{{S10_NOTES}}</div>
+  </details>
+</section>
+
+<footer>A view of SOLUTION_WORKFLOW.md {{WORKFLOW_STATUS}}, generated {{GENERATED_AT}}. The file is the source; you confirm the file's version.</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+(function(){
+  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.getAttribute('data-theme') !== 'light';
+  if (window.mermaid) { try { mermaid.initialize({startOnLoad:true, theme: dark ? 'dark' : 'neutral', securityLevel:'strict'}); } catch(e) {} }
+  var box = document.getElementById('onlyOut');
+  if (box) box.addEventListener('change', function(){
+    document.querySelectorAll('#traceTable tbody tr').forEach(function(r){
+      var out = /^\s*OUT\b/.test(r.children[1].textContent);
+      r.style.display = (!box.checked || out) ? '' : 'none';
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+---
+name: solution-workflow-board
+description: S4c of the Solution to Design Agent - renders SOLUTION_WORKFLOW.md and its critique as one self-contained page (SOLUTION_WORKFLOW.html) for the builder to read and rule on at Gate W - the states the user meets, each happy flow as steps and a flowchart, the screens new and changed, the corner cases known so far, the design decisions with their options and recommendation, the questions for the PRD owner, the trace map and the critic's verdict. Applied in-flow by the operator; a view, never a source. Use at S4c, and again before any Gate W turn in which the workflow's version differs from the page's.
+---
+
+# Solution workflow board: S4c, show the workflow
+
+Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23). Flags: `WB-`. Paths are relative to the root of `Solution to Design V1.0/`.
+
+This skill puts you in the workflow-board lane: render the workflow so the builder can read it on a laptop or a phone and decide. The page is a **view**: the files stay the source, and the builder confirms the file's version, never the page.
+
+## 1. When it runs
+
+- **S4c**, once `SOLUTION_WORKFLOW.md` passes `s2dcheck.py workflow` and `WORKFLOW_CRITIQUE.md` exists for that version.
+- **Before every Gate W turn** in which the workflow's `v<n>.r<k>` differs from the page's stamp. A page whose stamp does not match is stale (`WB-STALE`) and is never shown as current.
+- **Once at WORKFLOW CONFIRMED**, to stamp it confirmed.
+
+## 2. Inputs and output
+
+| Input | Sections used |
+|---|---|
+| `SOLUTION_WORKFLOW.md` | header, §0–§10, §F |
+| `WORKFLOW_CRITIQUE.md` | header, verdict, findings |
+| `PRD_TRACE.md` | header line (counts) |
+| `MISSION_NOTEBOOK.md` | the builder's name, any `RULING DD-` lines already recorded |
+| `baseline/` | the capture of each shipped screen a flow extends (thumbnail beside its §5 row) |
+
+Template: `01-solution-to-design-agent/skills/solution-workflow-board/template.html`. Output: `design-runs/<slug>/SOLUTION_WORKFLOW.html`, the only file this lane writes, published as an Artifact. Load the Artifact tool's design guidance before the first publish, and keep the same URL for every later version.
+
+## 3. Page sections, in this order
+
+| # | Section | Source |
+|---|---|---|
+| 0 | Header stamp: slug, workflow status and version, PRD of record, apps, builder, generated-at | workflow header; the clock |
+| 1 | What to decide: the number of happy flows, screens new and changed, open `DD-` items, open `PRD-` questions, the critic's verdict, and the Gate W question | derived: counts from §3, §5, §6, §7; verdict from the critique |
+| 2 | The solution in one paragraph | §0, verbatim |
+| 3 | Who acts | §1 table |
+| 4 | What the user can be in | §2 mermaid, verbatim, and its table |
+| 5 | Happy flows | each `HF-` block: its table, steps, and flowchart, verbatim |
+| 6 | Screens and surfaces | §5 table, with the baseline thumbnail for each "extends" row |
+| 7 | Decisions for you | each `DD-` block as a card: question, why open, options, recommendation, ruling state |
+| 8 | Corner cases known now | §4 table, grouped by class; a line saying the full scan comes after Gate F |
+| 9 | Questions for the PRD owner | §7 table |
+| 10 | Out of scope | §9 table |
+| 11 | Trace map | §8 table, collapsed by default, with a filter for `OUT` rows |
+| 12 | The critic's check | the critique's verdict and findings |
+| 13 | Build notes | §10, for reference |
+
+## 4. Rules
+
+- **Quote, never restate.** Every block carries `data-src="<file> <§>"`. Your own words are limited to fixed labels, headings and the counts of section 1.
+- **Mermaid verbatim.** Copy each mermaid block from the workflow unchanged, in a `pre.mermaid` with `data-from`. A block that does not render is shown as its source text, and raises `WB-MERMAID <HF id>` for the workflow agent.
+- **A missing input** replaces its block's content with "Not written yet: `<file> <§>`" and raises `WB-MISSING-INPUT`. Never fill a gap from memory or the conversation.
+- **No design beyond the file.** The page draws no screen. The baseline thumbnails are captures of what ships today, labelled as such.
+- **Readable on a phone.** The template's layout holds at 360 px: tables scroll inside their own box, never the page.
+
+## 5. Self-check before publishing
+
+1. No `{{` placeholder is left in the page.
+2. The stamp's version equals the workflow's header.
+3. Every `HF-`, `DD-`, `CC-` and `PRD-` ID in the workflow appears on the page; count them.
+4. The page opens with section 1 and its Gate W question.

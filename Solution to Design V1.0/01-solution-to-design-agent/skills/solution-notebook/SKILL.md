@@ -1,0 +1,168 @@
+---
+name: solution-notebook
+description: The format of MISSION_NOTEBOOK.md in a Solution to Design V1.0 run, the one notebook that travels through a run from PRD intake to the handoff. Sections, who writes them, stage statuses, the gate-log line formats, the flag ledger and its prefixes, and the starter template. Load it to start, resume or audit a Solution to Design run's notebook. A format only; it grants no design authority. Trigger on: "start the notebook", "resume the run", "solution to design notebook", "gate log", "flag ledger".
+---
+
+# Solution notebook: format and conventions
+
+Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23). Built on the V2.0 mission-notebook format (`../Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/00-shared/skills/mission-notebook/SKILL.md`), with the conceptual sections replaced by the PRD of record and the workflow of record. The file keeps the name `MISSION_NOTEBOOK.md`, because the reused lanes look for it by that name.
+
+Contents: 1 Sections and writers · 2 Quote, never paraphrase · 3 Stage statuses · 4 Gate-log lines · 5 Flag ledger and prefixes · 6 Staleness and resuming · 7 Starter template
+
+## 1. Sections and writers
+
+There is one writer: the operator (solution-to-design-agent). Lanes write their own files, never the notebook.
+
+| Section | Holds | When it is written |
+|---|---|---|
+| Header | run dir, builder, PRD owner, PRD of record, app(s), repos read, current stage, prototype URL(s) | S0, then at every change |
+| §1 PRD of record | the PRD's objective and guardrails, quoted, with file, version and SHA-256 | S0 (after S1, the trace path and version) |
+| §2 Success | what the PRD says success is, quoted; "the PRD names no measure" when it names none | S0 |
+| §3 Boundary values | the PRD's limits and configurable values the design must respect (its configurability table, time limits, roles), quoted with their IDs | after S1 |
+| §4 Stage plan and status | one row per stage of the procedure's table, per app for the passes | S0, then as each stage moves |
+| §5 Gate log | append-only lines (§4 below) | as events happen |
+| §6 Flag ledger | every open flag with its owner | at each stage gate |
+| §7 Workflow of record | the confirmed `SOLUTION_WORKFLOW.md` version, the confirmation line, every `DD-` ruling, quoted | at Gate W; frozen until an amendment is confirmed, when the old §7 is kept verbatim under `§7 (superseded <ts>)` |
+| §8 Decisions index | each ruling, lock and acceptance, with where its words are | as they happen |
+| §9 Work completed | the files each stage produced, the APKs, the page links | as they happen |
+| §10 Learning | what the run taught, as proposals for this folder's maintainer | at the end, never applied mid-run |
+
+## 2. Quote, never paraphrase
+
+§1, §2, §3 and §7 carry other people's words: copy them exactly, with their source (`> "<text>" — PRD v1.1 §2 G3`). Too long? Point to the section. Human words at a gate are recorded once, exactly, and never edited.
+
+## 3. Stage statuses
+
+| Status | Meaning |
+|---|---|
+| PENDING | not started |
+| RUNNING | the launch is logged; the stage gate has not passed |
+| DONE | the contracted file exists and its flags are in §6. A gate row: only once its gate line exists |
+| SKIPPED — <reason> | not run, with its reason; QA reads it as N/A |
+| STALE | an input changed after it ran; re-run before anything consumes it |
+| PAUSED | waiting on a person: a gate, a lock, a `PRD-` answer, a missing build environment |
+| BLOCKED — <flag> | waiting on a flag's answer; other flows go on (R2) |
+
+## 4. Gate-log lines
+
+One line per entry, never edited: `- <YYYY-MM-DD HH:MM> · <entry>`. The leading stamp is from the clock (`date "+%F %H:%M"`). A time inside an entry is when the person acted.
+
+```
+STARTED by solution-to-design-agent — run dir <path> — builder <name> — PRD owner <name>
+SOURCE <file> <version> SHA-256 <first 12> — from <who>, <how received>
+APP <CSP|Customer|CSP + Customer> — from PRD <ids or sections>[; asked: "<question>" → "<answer>"]
+REPO <owner/repo> @ <commit> (read only) | REPO <owner/repo> — cannot read: <why>
+LAUNCHED <lane> (<stage>) from `<file>` — in: <files> — out: <file> — scope: <happy flows | whole solution | n/a>
+APPLIED <skill> (<stage>) — out: <file> <version>
+CHECK <trace|workflow|corners|coverage> — PASS | FAIL (<n> lines) — s2dcheck.py
+<stage> DONE — <file> present; <n> flags → §6
+CRITIC <PRD|WORKFLOW|COVERAGE> mode on <file> v<n> — PASS | PUSHBACK (<k>) | BLOCK [— IN-SESSION, not independent]
+WORKFLOW PAGE PUBLISHED <url>, <ts> — SOLUTION_WORKFLOW.md v<n>
+RULING DD-<n> by <name>, <ts> — "<words>"
+WORKFLOW CONFIRMED v<n> by <name>, <ts> — "<words>"
+EXEMPTION (c) — PRD of record <file> <version> (SHA-256 <first 12>); workflow of record SOLUTION_WORKFLOW.md v<n>, confirmed <ts>
+SoT LOCKED (pass <F|E>) by <name>, <ts> — "<words>" — <files + versions>
+BUILT APK (pass <F|E>) <file> (<package> <versionName>, SHA-256 <first 12>) from <repo> branch s2d/<slug> @ <commit>, cut from <base branch> @ <commit> — BUILD_REPORT.md §<F|E>
+PAUSED AT <F8|E8> — no Android build environment: <what is missing>
+PROTOTYPE PUBLISHED (pass <F|E>) <url>, <ts> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; screens <n>; tap targets <n>; flows walkable <ids>; blocked <ids or none>
+HAPPY FLOWS ALIGNED v<n> by <name>, <ts> — "<words>" — <HF ids> (<app>)
+SOLUTION ACCEPTED v<n> by <name>, <ts> — "<words>" — <app>
+SOLUTION ACCEPTED (COPY PENDING) v<n> by <name>, <ts> — "<words>" — <app>
+HANDOFF PUBLISHED <url>, <ts> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; blocked <ids or none>; review file <app>/handoff/handoff.md
+PRD QUESTION PRD-<n> to <owner>, <ts> — "<question>" — blocks <flow ids or nothing>
+PRD ANSWER PRD-<n> by <name>, <ts> — "<words>"
+PRD CHANGED <file> <old version> → <new version> — builder: "<words>" — STALE <stages>
+WORKFLOW AMENDED v<n> → v<n+1> — <reason> — STALE <stages>
+RULING <flag> by <name>, <ts> — "<words>"
+STALE <stages> — cause: <entry time, or file + version>
+SKIPPED <stage> — <reason>
+DEVIATION — <what differs from which contract> — authorised by <name>: "<words>" | operator-recorded
+RECONCILED — <what disagreed> → <how settled>; files changed: <none | list>
+PAUSED AT <stage> — <reason>
+RESUMED at <stage> — last entry read: <time>
+```
+
+A human gate passes only on its line carrying the words of the person who holds it: Gates W, F and E the builder; Gates L·F and L·E the lock authority (the builder unless they named another at Gate W).
+
+## 5. Flag ledger
+
+`| Flag | Raised by | Stage | Summary | Owner | Blocks | State |`
+
+- **Enters:** every flag in each stage file, at its stage gate; each open critic finding as `<MODE> critique v<n> #<k>`; each persona-brief §8 assumption listed for confirmation as `P-A<n>`; every `W-` from either scorecard; every QA finding as `QA<run>-<id>`; every `CC-` row that is not yet shown in an APK; every `PRD-` question.
+- **Blocks:** the stage, gate or flow whose required input it holds, else `—`.
+- **State:** OPEN · RESOLVED (cite the file and section or the §5 line that closed it) · STANCE (the builder held a position, recorded verbatim) · CARRIED (open, blocks nothing now, travels into the package with a named owner).
+
+**Prefixes.** The reused lanes keep their V2.0 prefixes (`CD-`, `P-`, `J-`, `H-`, `U-`, `GAP-`, `M-`, `SA-`, `VR-`, `PC`, `L-`, `AT-`, `CM-`, `ME-`, `ST-`, `W-`, `O-`, and the customer builder's `PF-`, `RU-`, `BS-`), with their meanings in those lanes' files. This folder adds the prefixes below. They are **PROPOSED, awaiting lock**: until locked, the operator records each in §10 the first time it is raised.
+
+| Prefix | Raised by | Stage | Owner |
+|---|---|---|---|
+| `PRD-` | prd-reader-agent, solution-critic-agent, or the operator for any lane's finding that only the PRD can settle | any | the PRD owner |
+| `TR-` | prd-reader-agent (for example `TR-NO-IDS`, `TR-COMPANION-CONFLICT`) | S1 | the reader, or the PRD owner when the source itself is unclear |
+| `SW-` | solution-workflow-agent (for example `SW-PRD-SILENT`, `SW-SHIPPED-CONFLICT`, `SW-CROSS-APP`) | S4 | the workflow agent, or the owner its file names per code |
+| `WB-` | solution-workflow-board (`WB-STALE`, `WB-MISSING-INPUT`) | S4c | the operator |
+| `CC-` | corner-case-agent: the case IDs are the flags, until each is shown in the APK | E0 | the lane its row names |
+| `PT-` | flow-prototype (`PT-BLOCKED-<screen>`, `PT-UNREACHED`, `PT-PARITY-FAIL`, `PT-SCENARIO-MISSING`) | F9, E9 | the build (back to F8 or E8), or the operator |
+| `-AMENDS-F` | a suffix, not a prefix: any lane in pass E that changes a decision aligned at Gate F (`J-AMENDS-F`, `H-AMENDS-F`) | E1–E7 | the builder, at Gate E |
+
+`DD-<n>` (design decisions to rule) and `HF-<n>` (happy flows) are IDs in `SOLUTION_WORKFLOW.md`, not flags: an unruled `DD-` is ledgered as `SW-DD-OPEN DD-<n>`.
+
+## 6. Staleness and resuming
+
+- **STALE.** Re-running a stage makes everything downstream of it STALE (solution-to-design-agent R5). Mark the §4 status and log a STALE line. A STALE stage is never an input to another.
+- **Resuming.** Sessions crash; the notebook must not depend on anyone's transcript. A new session reads the header, §4 and the last §5 line, logs `RESUMED`, and continues from the first stage that is not DONE.
+
+## 7. Starter template
+
+```markdown
+# Mission Notebook — <slug>
+
+Folder:          Solution to Design V1.0 (<repo> @ <commit>)
+Run dir:         design-runs/<slug>/
+Builder:         <name> (holds Gates W, F, E; lock authority unless named otherwise at Gate W)
+PRD owner:       <name, from the PRD header>
+PRD of record:   source/<file> <version> SHA-256 <first 12>
+App(s):          <CSP | Customer | CSP + Customer> — app folder(s): <csp/ | customer/>
+Repos read:      <owner/repo @ commit>, …
+Run branch:      s2d/<slug> in <standalone clone path> (local, never pushed)
+Prototype:       <url per app, once published>
+Current stage:   <stage> · <status>
+
+## §1 PRD of record
+> "<objective>" — <file> <version> §<n>
+> "<guardrails, or a pointer to them>" — …
+
+## §2 Success
+> "<what the PRD says success is>" — … | the PRD names no measure
+
+## §3 Boundary values
+| ID | Value | Quote |
+|---|---|---|
+
+## §4 Stage plan and status
+| Stage | App | Lane | Inputs | Output | Status |
+|---|---|---|---|---|---|
+| S0 Intake | — | operator | source/ | this notebook | RUNNING |
+| S1 PRD trace | — | prd-reader-agent | source/ | PRD_TRACE.md | PENDING |
+| … one row per stage of the procedure's table, per app for F1–F10, E0–E12 and X1 … |
+
+## §5 Gate log (append-only)
+- <YYYY-MM-DD HH:MM> · STARTED by solution-to-design-agent — run dir … — builder … — PRD owner …
+
+## §6 Flag ledger
+| Flag | Raised by | Stage | Summary | Owner | Blocks | State |
+|---|---|---|---|---|---|---|
+
+## §7 Workflow of record
+(pending Gate W)
+
+## §8 Decisions index
+| Decision | By | When | Words at |
+|---|---|---|---|
+
+## §9 Work completed
+| Stage | Files | Notes |
+|---|---|---|
+
+## §10 Learning
+(at the end of the run)
+```
