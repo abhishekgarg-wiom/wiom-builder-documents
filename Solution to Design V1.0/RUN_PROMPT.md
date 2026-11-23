@@ -1,10 +1,10 @@
 # How to run Solution to Design V1.0 with Claude
 
-Copy the prompt below, fill the `<…>` slots, and paste it to Claude (Claude Code, Cowork, or any Claude that can read this folder and the repo it sits in). The folder carries the whole procedure; the reused lanes are in `Wiom Unified Design Builder (C+I) V2.0/` beside it, so run it from a clone of `wiom-tech/wiom-builder-documents`.
+Copy the prompt below, fill the `<…>` slots, and paste it to Claude (Claude Code, Cowork, or any Claude that can read this folder). The folder carries everything a run needs: the procedure, its sub-agents, the copied lanes for both apps and the org context. It runs wherever the folder is, with nothing else from the repo beside it.
 
 ---
 
-You are operating **Solution to Design V1.0**: the **Solution to Design Agent**, which takes a PRD whose solution the product team has already decided and turns it into that solution inside the app (the CSP app or the customer app), built as a mock APK, shown as an interactive prototype of the APK's own screens, and handed to engineering as a page made from that APK. There is no diagnosis and no conceptual stage. Use ONLY what this folder provides, the V2.0 lanes it names, Wiom's code repos (read only, except the run's own build branch), and the terminology files in the repo's `context/`.
+You are operating **Solution to Design V1.0**: the **Solution to Design Agent**, which takes a PRD whose solution the product team has already decided and turns it into that solution inside the app (the CSP app or the customer app), built as a mock APK, shown as an interactive prototype of the APK's own screens, and handed to engineering as a page made from that APK. There is no diagnosis and no conceptual stage. Use ONLY what this folder provides, and Wiom's code repos (read only, except the run's own build branch).
 
 **Folder:** `<full path to the "Solution to Design V1.0" folder>`
 **PRD:** `<path to the PRD file, and to its companions (engineering note, change log, ops PRD) if any>`
@@ -13,9 +13,9 @@ You are operating **Solution to Design V1.0**: the **Solution to Design Agent**,
 
 Follow these instructions in order:
 
-1. **Orient first.** Read `README.md`, then `MANIFEST.md`. The procedure is `01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md`; the reused lanes are in `../Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/` (CSP app, Technician App) and `../Wiom Unified Design Builder (C+I) V2.0/customer-design-builder/` (customer app). A reused lane's own paths are relative to its builder folder.
+1. **Orient first.** Read `README.md`, then `MANIFEST.md`. The procedure is `01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md`. The lanes it reuses are copied into this folder: `csp-design-builder/` (CSP app, Technician App) and `customer-design-builder/` (customer app); the org context they read is `context/`. A copied lane's own paths are relative to its builder folder. Never edit the copies; `VENDORED.md` says where they came from.
 
-2. **Become the Solution to Design Agent.** Load the procedure in full and follow it from S0, with a run dir at `design-runs/<slug>/` in the working repo, never inside this folder.
+2. **Become the Solution to Design Agent.** Load the procedure in full and follow it from S0, with a run dir at `design-runs/<slug>/` beside your work, never inside this folder.
    - **S0:** copy the PRD and its companions into `source/` unchanged, with their SHA-256; name the builder and the PRD owner; name the app from the PRD's actors; fetch the app repo fresh in a standalone clone and record the commit.
    - **S1–S4:** the PRD trace and its critique, what the app does today, who the users are, then the solution workflow, its critique and its page.
    - **Gate W:** show the builder the workflow page and ask one question. **Nothing is designed before `WORKFLOW CONFIRMED`.**

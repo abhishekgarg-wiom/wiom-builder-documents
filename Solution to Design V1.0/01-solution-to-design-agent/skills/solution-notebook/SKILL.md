@@ -5,7 +5,7 @@ description: The format of MISSION_NOTEBOOK.md in a Solution to Design V1.0 run,
 
 # Solution notebook: format and conventions
 
-Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23). Built on the V2.0 mission-notebook format (`../Wiom Unified Design Builder (C+I) V2.0/csp-design-builder/00-shared/skills/mission-notebook/SKILL.md`), with the conceptual sections replaced by the PRD of record and the workflow of record. The file keeps the name `MISSION_NOTEBOOK.md`, because the reused lanes look for it by that name.
+Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23). Built on the copied builders' mission-notebook format (`csp-design-builder/00-shared/skills/mission-notebook/SKILL.md`), with the conceptual sections replaced by the PRD of record and the workflow of record. The file keeps the name `MISSION_NOTEBOOK.md`, because the reused lanes look for it by that name.
 
 Contents: 1 Sections and writers · 2 Quote, never paraphrase · 3 Stage statuses · 4 Gate-log lines · 5 Flag ledger and prefixes · 6 Staleness and resuming · 7 Starter template
 
@@ -99,7 +99,7 @@ A human gate passes only on its line carrying the words of the person who holds 
 - **Blocks:** the stage, gate or flow whose required input it holds, else `—`.
 - **State:** OPEN · RESOLVED (cite the file and section or the §5 line that closed it) · STANCE (the builder held a position, recorded verbatim) · CARRIED (open, blocks nothing now, travels into the package with a named owner).
 
-**Prefixes.** The reused lanes keep their V2.0 prefixes (`CD-`, `P-`, `J-`, `H-`, `U-`, `GAP-`, `M-`, `SA-`, `VR-`, `PC`, `L-`, `AT-`, `CM-`, `ME-`, `ST-`, `W-`, `O-`, and the customer builder's `PF-`, `RU-`, `BS-`), with their meanings in those lanes' files. This folder adds the prefixes below. They are **PROPOSED, awaiting lock**: until locked, the operator records each in §10 the first time it is raised.
+**Prefixes.** The reused lanes keep their own prefixes (`CD-`, `P-`, `J-`, `H-`, `U-`, `GAP-`, `M-`, `SA-`, `VR-`, `PC`, `L-`, `AT-`, `CM-`, `ME-`, `ST-`, `W-`, `O-`, and the customer builder's `PF-`, `RU-`, `BS-`), with their meanings in those lanes' files. This folder adds the prefixes below. They are **PROPOSED, awaiting lock**: until locked, the operator records each in §10 the first time it is raised.
 
 | Prefix | Raised by | Stage | Owner |
 |---|---|---|---|

@@ -1,20 +1,31 @@
 # Solution to Design V1.0
 
-**Status:** v1.0 DRAFT, awaiting Ashish Agrawal's lock · **Built:** 2026-11-23 · **To run it:** paste [`RUN_PROMPT.md`](RUN_PROMPT.md) to Claude with this folder's path and the PRD.
+**Status:** v1.1 DRAFT, awaiting Ashish Agrawal's lock · **Built:** 2026-11-23 · **To run it:** paste [`RUN_PROMPT.md`](RUN_PROMPT.md) to Claude with this folder's path and the PRD.
 
 The product team has written a PRD and the solution is already decided. This folder takes that PRD to **the solution inside the app**: the CSP app or the customer app, built as a mock APK, shown as an interactive prototype of the APK's own screens, and handed to engineering as a page made from that APK.
 
 It has no diagnosis and no conceptual stage. In their place is one gate of its own: the **solution workflow**, which the builder confirms before anything is designed. Then it works in two passes: the **happy flows** first, designed, built and shown as a prototype until the builder is aligned, and only then **every corner case**, the same way.
 
-It runs the **Implementation Design Agent's lanes** from [Wiom Unified Design Builder (C+I) V2.0](<../Wiom Unified Design Builder (C+I) V2.0/README.md>) (journey, hierarchy, components, motion, specs, copy, build, handoff, values and QA), and adds four sub-agents and three skills of its own.
+## A folder that stands on its own
+
+Everything a run needs is inside this folder. Copy it anywhere, or share it with someone who has nothing else from the repo, and it runs.
+
+| Inside | What it is |
+|---|---|
+| `01-solution-to-design-agent/` | **The new part.** The Solution to Design Agent, its four sub-agents, three skills, four file formats and the checks |
+| `csp-design-builder/` | **The CSP-side lanes**, for the CSP app and the Technician App: the Implementation Design Agent's journey, hierarchy, components, motion, specs, structure visuals, copy, build, APK handoff, values and QA lanes, plus code-truth, the shared rulebook and design doctrine, and the persona-brief skill |
+| `customer-design-builder/` | **The customer-side lanes**, for the customer app: the same set, plus the customer builder's payment-flows, recharge-understanding and belief-stabilization lanes |
+| `context/` | **The org context** the lanes read: terminology, company and solution context, the CSP and customer OS rules, the workflow context, the organisation synthesis |
+| `VENDORED.md` | Where every copied file came from, its hash, and the one path rewrite made |
+
+The two builder folders and `context/` are copies. They come from Wiom Unified Design Builder (C+I) V2.0 and from the repo's `context/` in `wiom-tech/wiom-builder-documents`. They are the same set of files V2.0's own Implementation Design Agent package carries, byte for byte, with one change: in `csp-design-builder/`, the path to the org context is rewritten to lead to this folder's `context/` instead of the repo's. Nothing in a run reaches outside this folder, except the app repos it builds and reads.
 
 ## Which builder to use
 
 | You have | Use |
 |---|---|
 | A PRD with the solution decided ("we know what to build") | **This folder** |
-| A problem, a symptom or a metric, and no decided solution | Wiom Unified Design Builder (C+I) V2.0: its router, then the Conceptual Design Agent (two concepts) and the Implementation Design Agent |
-| A concept already confirmed in the Conceptual Design Agent | V2.0's Implementation Design Agent package |
+| A problem, a symptom or a metric, and no decided solution | Wiom Unified Design Builder (C+I) V2.0, in `wiom-tech/wiom-builder-documents`: its router, then the Conceptual Design Agent (two concepts) and the Implementation Design Agent |
 
 ## The flow
 
@@ -23,7 +34,7 @@ flowchart TD
   P([PRD from the product team]) --> S0[S0 Intake<br/>PRD copied unchanged · app named · repos fetched]
   S0 --> S1[S1 PRD trace<br/>prd-reader-agent]
   S1 --> S1b[S1b PRD critique<br/>solution-critic-agent]
-  S1b --> S2[S2 Today in the app<br/>code-truth-agent · shipped baseline]
+  S1b --> S2[S2 Today in the app<br/>code-truth · shipped baseline, per app]
   S2 --> S3[S3 Who<br/>persona-brief, from the canon]
   S3 --> S4[S4 Solution workflow<br/>solution-workflow-agent]
   S4 --> S4b[S4b Workflow critique] --> S4c[S4c Workflow page]
@@ -48,17 +59,17 @@ flowchart TD
 
 ## The gates
 
-The builder is the person who runs the prompt. They hold Gates W, F and E. The spec locks at L·F and L·E are the builder's on the CSP side (unless they name someone else) and Rukmum's on the customer side, by the customer builder's settled ruling that she holds its gates. Each gate is one question, answered in their own words, recorded with their name and the time.
+The builder is the person who runs the prompt. They hold Gates W, F and E. The spec locks at L·F and L·E are the builder's on the CSP side (unless they name someone else) and Rukmum's on the customer side, by the customer builder's settled ruling that she holds its gates. Each gate is one question, answered in the holder's own words, recorded with their name and the time.
 
 | Gate | When | What the builder sees | The question | Passes on |
 |---|---|---|---|---|
-| **W** · solution workflow | after S4c | a page: the states the user meets, each happy flow as steps and a flowchart, the screens new and changed, the corner cases the PRD names, the decisions the PRD leaves open (options and a recommendation each), the questions for the PRD owner, the critic's check | "Is this the solution workflow to build, with these rulings?" | `WORKFLOW CONFIRMED v<n>` |
+| **W** · solution workflow | after S4c | a page: the states the user meets, each happy flow as steps and a flowchart, the screens new and changed, the corner cases the PRD names, the decisions the PRD leaves open (options and a recommendation each), the flags only the builder can settle, the questions for the PRD owner, the critic's check | "Is this the solution workflow to build, with these rulings?" | `WORKFLOW CONFIRMED v<n>` |
 | **L·F** · spec lock | after F6 | the spec drafts for the happy flows, beside structure frames | lock or amend | `SoT LOCKED (pass F)` |
-| **F** · happy flows | after F10 | **the interactive prototype**: the pass-F APK's own screens in a phone frame, each happy flow walkable by tapping from its entry screen; the values verdict; open flags and PRD questions | "Are the happy flows right, as they work in this prototype?" | `HAPPY FLOWS ALIGNED`, on a named APK |
+| **F** · happy flows | after F10 | **the interactive prototype**: the pass-F APK's own screens in a phone frame, each happy flow walkable by tapping; the values verdict; open flags and PRD questions | "Are the happy flows right, as they work in this prototype?" | `HAPPY FLOWS ALIGNED`, on a named APK |
 | **L·E** · spec lock | after E6 | the amended specs, beside structure frames of the corner states | lock or amend | `SoT LOCKED (pass E)` |
 | **E** · corner cases and the whole solution | after E12 | the same prototype link, now with every corner case opening from its scenario; every change to a happy flow, with both captures; QA, values and coverage | "Accept this as the solution: the happy flows and every corner case, as built?" | `SOLUTION ACCEPTED`, on a named APK |
 
-A change asked at a gate goes back to the lane that owns it; everything after that lane runs again, and the gate is asked again. A change that departs from the confirmed workflow amends the workflow first, and the builder confirms the amended version.
+A change asked at a gate goes back to the lane that owns it; everything after that lane runs again, and the gate is asked again. A change that departs from the confirmed workflow amends the workflow first, and the builder confirms the amended version. What no lane can fix (a screen the capture cannot reach, a case the builder would rather rule out) is put to the builder one item at a time before Gate E, so the gate always has a way through.
 
 ## Happy flows first, then corner cases
 
@@ -67,7 +78,7 @@ A change asked at a gate goes back to the lane that owns it; everything after th
 - **The happy flows stay as aligned.** A lane in pass E that cannot serve a corner case without changing a happy flow raises a `-AMENDS-F` flag, and the change goes to the builder at Gate E as its own question.
 - **Every corner case is reachable in the prototype.** The pass-E build gives each case a mock scenario (CSP: in the mock flavour, behind the debug entry; customer: a `qaDebug`-only route), and the prototype opens each case from its scenario.
 
-## What is new and what is reused
+## What is new, and what is copied in
 
 | | Lane | What it does |
 |---|---|---|
@@ -79,10 +90,11 @@ A change asked at a gate goes back to the lane that owns it; everything after th
 | New | `corner-case-agent` | E0: the cold corner-case scan |
 | New | `flow-prototype` (skill) | F9, E9: the pass prototype made from the APK, with the apk-handoff kit |
 | New | `solution-notebook` (skill) | The notebook's format |
-| New | `checks/s2dcheck.py` | Mechanical checks of the trace, workflow, corner cases, coverage and this folder's paths |
-| Reused | code-truth, persona-brief, journey, hierarchy, ui-elements, wiom-motion, spec-author, visual-render, copy, ui-builder, apk-handoff, wioms-way, design-qa; on demand attention, comms, language, measurement, ds-steward; customer payment-flows, recharge-understanding, belief-stabilization | Run from the V2.0 builder of the run's app (`csp-design-builder/` or `customer-design-builder/`), as general-purpose subagents with their file's text verbatim |
+| New | `checks/s2dcheck.py` | Mechanical checks of the trace, workflow, corner cases, coverage and this folder's own paths |
+| New | `checks/sync_lanes.py` | Copies the lanes and the org context in, or verifies them |
+| Copied | code-truth, persona-brief, journey, hierarchy, ui-elements, wiom-motion, spec-author, visual-render, copy, ui-builder, apk-handoff, wioms-way, design-qa; on demand attention, comms, language, measurement, ds-steward; customer payment-flows, recharge-understanding, belief-stabilization | Run from `csp-design-builder/` or `customer-design-builder/` in this folder, as general-purpose subagents with their file's text verbatim |
 
-**How the reused lanes are run.** They were written for a run that starts from a confirmed concept. Here the PRD and the confirmed workflow stand in for it, recorded in the notebook as `EXEMPTION (c) — PRD of record`. Every launch carries an alias table (procedure §4): where a lane's file says `SOLUTION_CONCEPT.md` it reads `SOLUTION_WORKFLOW.md` and the PRD, and its concept-element IDs become the workflow's flow and screen IDs; `DIAGNOSIS.md` becomes the PRD's objective and guardrails; QA's concept checks are replaced by checks on the PRD of record and the Gate W confirmation; a return to the conceptual agent becomes a question for the PRD owner. Four named overrides (pass scope, the run's branch, per-pass build reports, no final visuals pass) are stated on every launch; everything else in a reused lane binds as written. The lanes stay in one home, so a change to them in V2.0 reaches this folder at once.
+**How the copied lanes are run.** They were written for a run that starts from a confirmed concept. Here the PRD and the confirmed workflow stand in for it, recorded in the notebook as `EXEMPTION (c) — PRD of record`. Every launch carries an alias table (procedure §4): where a lane's file says `SOLUTION_CONCEPT.md` it reads `SOLUTION_WORKFLOW.md` and the PRD, and its concept-element IDs become the workflow's flow and screen IDs; `DIAGNOSIS.md` becomes the PRD's objective and guardrails; QA's concept checks are replaced by checks on the PRD of record and the Gate W confirmation; a return to the conceptual agent becomes a question for the PRD owner. Four named overrides (pass scope, the run's branch, per-pass build reports, no final visuals pass) are stated on every launch; everything else in a copied lane binds as written. The copies are never edited here (see "Keeping the copies current").
 
 ## The apps
 
@@ -92,13 +104,13 @@ A change asked at a gate goes back to the lane that owns it; everything after th
 | Customer app | `https://github.com/wiom-tech/customer-app-kotlin` | `main` | `qaDebug`, `./gradlew assembleQaDebug -PwiomEnvGate=false` |
 
 - A standalone clone, fetched fresh for the run, with **one local branch** `s2d/<slug>`, cut from the tip of that branch. Pass F builds the happy flows on it; pass E extends it. It is never pushed and no pull request is opened unless the builder asks.
-- Every other Wiom repo is read only, from a fetched clone at a recorded commit (the list is in V2.0's README, "Wiom's code repos"). A change the design needs in another repo (a backend rule, a message template) is a flag naming that repo, never made, and never faked in the UI as if shipped.
+- Every other Wiom repo is read only, from a fetched clone at a recorded commit. The list is in each builder's Boundary Map (`csp-design-builder/00-shared/rulebook/README.md` §2e, `customer-design-builder/00-shared/rulebook/README.md` §2f). A change the design needs in another repo (a backend rule, a message template) is a flag naming that repo, never made, and never faked in the UI as if shipped.
 - A PRD whose screens live in the Technician App has no build source here yet: the run asks the builder for the repo and branch.
 - No Android build environment: the run pauses at the build and says what is missing. It never shows a drawn prototype instead.
 
 ## A run's files
 
-All in the working repo, never in this folder.
+All in a `design-runs/` folder beside the work, never inside this folder.
 
 ```
 design-runs/<slug>/
@@ -115,8 +127,8 @@ design-runs/<slug>/
 ## Folder map
 
 ```
-README.md · RUN_PROMPT.md · MANIFEST.md · CHANGELOG.md
-01-solution-to-design-agent/
+README.md · RUN_PROMPT.md · MANIFEST.md · CHANGELOG.md · VENDORED.md
+01-solution-to-design-agent/                the new part
   README.md                                 the agent card
   skills/solution-to-design-agent/SKILL.md  the procedure: the agent itself
   skills/solution-notebook/SKILL.md         MISSION_NOTEBOOK.md format
@@ -124,19 +136,57 @@ README.md · RUN_PROMPT.md · MANIFEST.md · CHANGELOG.md
   skills/flow-prototype/SKILL.md            the pass prototypes, from the APK
   agents/                                   prd-reader · solution-critic · solution-workflow · corner-case
   formats/                                  prd-trace · workflow · corner-cases · coverage
-  checks/                                   s2dcheck.py, its tests and a synthetic fixture
+  checks/                                   s2dcheck.py, sync_lanes.py, tests and a synthetic fixture
+csp-design-builder/                         copied: the CSP-side lanes (00-shared, 02, 90, 99, cited 01 files)
+customer-design-builder/                    copied: the customer-side lanes (the same, plus _build/)
+context/                                    copied: the org context (without its _maintainer/ working area)
 ```
+
+## Checks
+
+Run from inside this folder:
+
+```bash
+python3 01-solution-to-design-agent/checks/s2dcheck.py paths
+```
+
+```bash
+python3 01-solution-to-design-agent/checks/sync_lanes.py
+```
+
+```bash
+python3 -m unittest discover -s 01-solution-to-design-agent/checks -v
+```
+
+- `s2dcheck.py paths` checks that every path and link in this folder's own files resolves **inside this folder**; a path that leads outside it fails.
+- `sync_lanes.py` verifies the copies. Beside V2.0 and the repo's `context/`, it compares them with their sources byte for byte. On its own, it checks them against the file list and hashes recorded in `VENDORED.md`.
+- The tests (21) break a synthetic run on purpose and confirm each check fails, and confirm the copies match `VENDORED.md`.
+
+## Keeping the copies current
+
+The copies are generated; never edit them here.
+
+1. Change a lane in Wiom Unified Design Builder (C+I) V2.0, or a file in the repo's `context/`, and merge it there.
+2. From a clone of `wiom-tech/wiom-builder-documents`, run `python3 "Solution to Design V1.0/01-solution-to-design-agent/checks/sync_lanes.py" --build`.
+3. Commit the refreshed copies and the new `VENDORED.md` together.
+
+Without step 2 the copies stay at the commit `VENDORED.md` names. That is safe: a run uses that version until someone refreshes it. Run `sync_lanes.py` without `--build` in the repo to see whether the copies have fallen behind; it lists every file that differs.
 
 ## Why it exists
 
 The Unified Design Builder starts from a problem. Product increasingly hands over a PRD in which the solution is already decided, and the design work is to make it real in the app. A run on the CSP Availability R1 PRD (November 2026) took that path by hand with V2.0's Implementation Design Agent and had to record five deviations from it: the PRD stood in for the confirmed concept, the lanes were condensed into one file, the copy was written outside the copy lane, QA was skipped, and the gates were decided under a delegation. Each of those is now a stage or a gate here: the PRD of record with its own workflow gate, the lanes run per pass, the copy lane after a per-pass spec lock, QA and a coverage check before acceptance, and the builder's own three gates.
 
-## Decisions awaiting your ruling
+## Decisions
+
+### Ruled
+
+1. **The lanes and the org context are copied in, and the folder is independent.** Ruled by Ashish Agrawal, 2026-11-23: "Copy them in", then "Make this folder independent". The copies are generated by `sync_lanes.py` from their sources, verified byte for byte, and recorded in `VENDORED.md`. The trade-off is about 25 MB of copies, and a refresh after every change to their sources.
+
+### Awaiting your ruling
 
 Each is reversible. None is locked until you say so.
 
-1. **Reused lanes run from V2.0 by path, not copied in.** One home, no drift: a change to a V2.0 lane reaches this folder at once, and `s2dcheck.py paths` fails if a path moves. The alternative is a generated, self-contained copy (as V2.0's two packages are), which can be shared on its own but must be rebuilt after every V2.0 change.
-2. **The PRD stands in for the concept through `EXEMPTION (c)` and the alias table; the reused lanes are not edited.** The alternative is to add a Solution to Design entry to each lane's own file.
+2. **The PRD stands in for the concept through `EXEMPTION (c)` and the alias table; the copied lanes are not edited.** The alternative is to add a Solution to Design entry to each lane's own file, in V2.0, and copy again.
 3. **The persona brief is applied from the canon at S3, without an interview.** Every downstream lane checks against it. The alternative is to skip it and pass the persona canon directly.
 4. **A spec lock in each pass (Gates L·F and L·E).** The copy lane writes Hindi strings only on locked specs, and the prototype has to carry real words to be readable. The alternative, prototype copy on unlocked drafts, would need a change to the copy lane's contract.
 5. **Both pass prototypes are made from the APK**, never drawn: what the builder aligns on is what the app does. The cost is a build before Gate F. The alternative is an HTML prototype for pass F and the APK only for pass E.
@@ -149,12 +199,14 @@ Each is reversible. None is locked until you say so.
 
 ## Known gaps, declared rather than hidden
 
-- **Not yet run end to end.** The paths resolve and the checker passes its tests; no PRD has yet been driven through every stage.
+- **Not yet run end to end.** The paths resolve and the checks pass; no PRD has yet been driven through every stage.
+- **The copies can fall behind their sources.** They are a snapshot at the commit `VENDORED.md` names, until `sync_lanes.py --build` is run again.
+- **Some links inside the copied org context point at repo tooling** (`skills/product/workflow-context/`, the context maintainers' area). They are for whoever maintains the context, and no lane needs them.
 - **The checker reads the Wiom PRD format** (the sample: CSP Availability R1 v1.1). A PRD in another format is traced with its own IDs (`--id-regex`) or the reader's `X-` IDs, flagged `TR-NO-IDS`.
-- **The reused lanes' text still names concept files and V2.0 stage numbers.** The alias table carries the mapping on every launch; a lane that reports a missing concept file has not been given it. A cold review on 2026-11-23 (24 findings) found the places where a lane would otherwise stall; they are fixed in v1.0.1 (`CHANGELOG.md`).
+- **The copied lanes' text still names concept files and V2.0 stage numbers.** The alias table carries the mapping on every launch; a lane that reports a missing concept file has not been given it. A cold review on 2026-11-23 (24 findings) found the places where a lane would otherwise stall; they were fixed in v1.0.1 (`CHANGELOG.md`).
 - **The customer app has no mock flavour.** Each run's build lane names how mock data and corner-case scenarios are supplied inside `qaDebug`.
 - **The Technician App has no build source named, and no copy lane.** The CSP copy lane covers CSP app surfaces only, so a Technician App run builds with label keys showing and asks Gates F and E "with copy pending" (`O-NO-COPY-LANE`).
 - **The customer side has no shipped-screen baseline.** The customer builder never ported that stage; its build is checked against the package and the branch diff instead.
 - **Flows that open from a push or a deep link** are walked by hand in the prototype: the capture kit measures reachability from one start screen.
-- **The V2.0 lanes this folder runs are themselves DRAFT**, awaiting their own lock.
+- **The copied lanes are themselves DRAFT** in V2.0, awaiting their own lock.
 - **Not installed** into `~/.claude`. Runtime isolation applies: lanes run from their files, never from installed agents of the same name.

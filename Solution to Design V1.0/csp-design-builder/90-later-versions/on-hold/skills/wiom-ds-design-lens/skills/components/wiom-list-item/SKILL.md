@@ -1,0 +1,337 @@
+---
+name: wiom-list-item
+description: >
+  Wiom List Item — the unified row component for every list pattern
+  in the Wiom apps: navigation, settings, selection (multi /
+  single), toggle, and information rows. 1 component · 5 types
+  (Default · icon with bg · Checkbox · Radio · Switch) × 2 states
+  (Default · Disabled) = **10 ship variants**, plus 5 booleans
+  (Pressed, Selected, Has Leading, Has Trailing Icon, Has Secondary,
+  Has Trailing Meta) and 3 text props (Primary, Secondary, Trailing
+  Meta). Hosts `wiom-icon-badge` (icon-with-bg type), `wiom-selection-
+  controls` (Checkbox / Radio / Switch types). Reference for
+  generating Jetpack Compose code with `WiomListItem` and its 4 type-
+  specific helpers, and for instancing the Figma component (set
+  `1655:487`) via MCP. Use this skill EVERY TIME you place a list row,
+  settings entry, multi-select / single-select picker row, toggle
+  row, contact / profile row, or information row in the Wiom Partner
+  or Customer Android app, or when assembling Figma frames with
+  stacked rows. Trigger on: list item, list row, settings list,
+  selection list, toggle list, list cell, navigation row, picker row,
+  contact row, instance of 1655:487. Pairs with wiom-design-foundations
+  (tokens), wiom-icon-badge (icon-with-bg leading), wiom-selection-
+  controls (Checkbox / Radio / Switch leading or trailing), wiom-cta
+  (don't put a CTA in a row — route via row tap), and wiom-compose-
+  layout-rules (Modifier discipline).
+---
+
+# Wiom List Item
+
+Built from Figma file `ZPErh7YU7omdbyy2o268Qo` (Wiom DS V2), component
+set `1655:487`, and the `wiom-design-foundations` token set. Hosts
+`wiom-icon-badge` (icon-with-bg type) and `wiom-selection-controls`
+(Checkbox / Radio / Switch types) as nested instances.
+
+**1 component · 5 types · 2 states · 10 ship variants · 360 dp width · 48 dp min-height.**
+
+| Type | Leading | Trailing | Use for |
+|---|---|---|---|
+| `Default` | 24 dp icon (`icon.nonAction`) | 20 dp `chevron_right` (`icon.brand`) | Navigation · settings · info rows |
+| `icon with bg` | 48 dp `WiomIconBadge` (Md, tone-swappable) | 20 dp `chevron_right` (`icon.brand`) | Prominent settings sections · feature entry · status summary |
+| `Checkbox` | 24 dp `WiomCheckbox` (selection × state) | (none) | Multi-select picker row |
+| `Radio` | 24 dp `WiomRadio` (selected × state) | (none) | Single-select picker row |
+| `Switch` | 24 dp icon (`icon.nonAction`) | 52 × 32 dp `WiomSwitch` (off/on × state) | Settings toggles — instant-apply binary settings |
+
+The list item **owns the row**: padding, tap target, ripple, Pressed / Selected / Disabled overlays. Selection controls and the icon badge **own their indicators**. The skill split is: row layout & states here; indicator anatomy in `wiom-selection-controls` / `wiom-icon-badge`.
+
+---
+
+## 1. Figma — instancing the component
+
+Instance the component set `1655:487` and set `Type` + `State`. Strings are **case-sensitive**.
+
+### Variants — 10 ship combinations (5 Type × 2 State)
+
+| `Type` | `State = Default` | `State = Disabled` |
+|---|---|---|
+| `Default` | `1655:421` | `3106:1101` |
+| `icon with bg` | `3064:7588` | `3106:1114` |
+| `Checkbox` | `1655:435` | `3106:1128` |
+| `Radio` | `1655:453` | `3106:1140` |
+| `Switch` | `1655:469` | `3106:1152` |
+
+> **`State = Disabled` is a Figma ship variant** (foundations Pattern A — fill / text / icon all swap to the disabled token family), **not an opacity overlay**. Older skill drafts implemented Disabled as `alpha(0.38f)` — that fails AAA contrast and disagrees with foundations. Use the disabled tokens directly.
+
+### Properties (apply per instance)
+
+| Property | Type | Default | Applies to | Purpose |
+|---|---|---|---|---|
+| `Pressed` | Boolean | `false` | All | Reveals `bg.subtle` (#F1EDF7) overlay across the row — runtime tap feedback |
+| `Selected` | Boolean | `false` | Default · icon with bg · Checkbox · Radio | Reveals `bg.selected` (#FFCCED) overlay across the row — current / chosen menu item. Skipped on Switch |
+| `Has Leading` | Boolean | `true` | Default · Switch | Hide the leading icon slot (rarely useful — most rows have a leading) |
+| `Has Trailing Icon` | Boolean | `true` | Default · icon with bg | Hide the trailing chevron — used for menu rows (no nav implied) and status rows (info display) |
+| `Has Secondary` | Boolean | `false` | All | Reveal the supporting-text line below the primary |
+| `Has Trailing Meta` | Boolean | `false` | Default · icon with bg | Reveal the trailing meta text (e.g. "English", "12.4 GB", "v3.4.1") between content and chevron |
+| `Primary Text` | Text | `"Primary text"` | All | The primary (clickable headline) — `type.body.lg` |
+| `Secondary Text` | Text | `"Supporting text"` | All | The supporting line — `type.body.sm` |
+| `Trailing Meta Text` | Text | `"Meta"` | Default · icon with bg | The meta value — `type.body.sm` |
+
+### Bubbled-up nested-instance properties
+
+For Type=`Checkbox` / `Radio` / `Switch` / `icon with bg`, the nested control / badge exposes its own variants on the list-item instance properties panel:
+
+| Type | Bubbled props |
+|---|---|
+| `icon with bg` | Leading `WiomIconBadge` glyph (instance swap to any 24 dp icon). **Tone is not bubbled in Figma** — it ships Neutral; in code the helper accepts a `tone` parameter |
+| `Checkbox` | `Selection` (No · Indeterminate · Selected) · `State` (Default · Disabled · Error) |
+| `Radio` | `Selection` (No · Yes) · `State` (Default · Disabled · Error) |
+| `Switch` | `Selection` (Off · On) · `State` (Default · Pressed · Disabled). Pressed is runtime-driven, not authored |
+
+> The list-item's Primary Text **is** the label for Checkbox / Radio / Switch types — the selection controls themselves are indicator-only (see `wiom-selection-controls` §3). Do NOT add a label inside the control instance; the row owns it.
+
+### Code enum ↔ Figma variant string
+
+| Kotlin | Figma `Type` value |
+|---|---|
+| `WiomListItemType.Default` | `Default` |
+| `WiomListItemType.IconBg` | `icon with bg` *(case-sensitive — lowercase, with spaces)* |
+| `WiomListItemType.Checkbox` | `Checkbox` |
+| `WiomListItemType.Radio` | `Radio` |
+| `WiomListItemType.Switch` | `Switch` |
+
+| Kotlin | Figma `State` value |
+|---|---|
+| `WiomListItemState.Default` | `Default` |
+| `WiomListItemState.Disabled` | `Disabled` |
+
+---
+
+## 2. Anatomy
+
+```
+┌──────────────────────── 360 dp wide · 48 dp min-height ───────────────────────────┐
+│                                                                                    │
+│ [ space-16 padding all sides ]                                                     │
+│                                                                                    │
+│  ●Lead    Primary text (type.body.lg, text.default)         Meta  ●Trail          │
+│  24 dp    ↓ space-4 ↓                                       12 sp 20 dp           │
+│  (or      Secondary text (type.body.sm, text.subtle)                              │
+│   48 dp                                                                            │
+│   for                                                                              │
+│   icon                                                                             │
+│   with                                                                             │
+│   bg)                                                                              │
+│                                                                                    │
+└────────────────────────────────────────────────────────────────────────────────────┘
+   ↑                                                                            ↑
+  space-16 L                                          space-8 (meta↔chevron)  space-16 R
+   ↑
+  space-12 (leading→content)
+```
+
+| Slot | Value |
+|---|---|
+| Width | 360 dp (edge-to-edge in screen body, or `fillMaxWidth()` in code) |
+| Min-height | 48 dp (action touch target — WCAG ≥ 48) |
+| Outer padding | `space-16` all sides |
+| Leading → content gap | `space-12` |
+| Content → trailing gap | `space-12` |
+| Primary → secondary gap | `space-4` (only when `Has Secondary = true`) |
+| Trailing meta → trailing icon gap | `space-8` |
+| Leading | 24 dp icon (Default · Switch) · 48 dp `WiomIconBadge` (icon with bg) · 24 dp control (Checkbox · Radio) |
+| Content (Column, fills remaining width) | Primary `type.body.lg` (16 / 24) · Secondary `type.body.sm` (12 / 16) when shown |
+| Trailing | `chevron_right` 20 dp (Default · icon with bg) · `WiomSwitch` 52 × 32 dp (Switch) · (none) for Checkbox · Radio |
+
+> **Switch row computed height ≈ 64 dp** — the 32 dp switch track + 16 × 2 padding = 64. The 48 dp `min-height` is satisfied by the larger trailing. All other types compute to 56 dp (24 dp content + 16 × 2). Don't fix heights — let them hug intrinsically.
+
+---
+
+## 3. Surface contract — the row is the surface
+
+The list item **owns the row** as a self-contained surface: full-width fill, 16 dp inner gutter, 48 dp tap target, Pressed / Selected / Disabled overlays. It hosts but does not add to the indicator components — `wiom-icon-badge` and `wiom-selection-controls` render their atoms; the row supplies the rest.
+
+### What this means in code
+
+- `Modifier.fillMaxWidth()` on the row (`360 dp` in Figma, but in code the screen body or card width drives it).
+- `heightIn(min = 48.dp)` — never `height(56.dp)` or any other fixed value. Switch type computes to ~64 dp because of the trailing track height; let it hug.
+- The row owns `Modifier.clickable { onClick() }` — even on Checkbox / Radio / Switch types, the **row tap** flips the control's value. The control itself stays decorative inside the row's a11y semantics (per `wiom-selection-controls` §3).
+- Pressed and Selected ship as **`bg.*` overlays under the content**, not as recolours of the content. Pressed = `bg.subtle`. Selected = `bg.selected`. Disabled state swaps the content tokens directly.
+
+### Stacking lists
+
+- Stack rows directly with **0 gap** — the 16 dp vertical padding on each row creates natural separation. Don't add explicit dividers. **Exception:** inside a `wiom-dialog` Selection body, rows sit `space-8` apart (Figma ship `2151:113`).
+- Place the stack inside a card with `radius-large` (16 dp) corners and `bg.default` or `bg.subtle` fill. **Card padding = 0 all sides** — rows own their padding.
+- Inside a bottom-sheet picker, the stack hosts ≤ 4 rows for quick pickers (or unlimited rows in scrollable pickers); the sheet handle + handle padding is handled by `wiom-bottomsheet`.
+
+### Disabled = foundations Pattern A · not opacity
+
+`state = Disabled` swaps every content token to its `*.disabled` variant — text → `text.disabled`, icons → `icon.disabled`, icon-badge fill → `bg.disabled`; nested checkbox / radio / switch flip to their own Disabled state. Row tap is suppressed. **Never `Modifier.alpha(0.38f)`** — opacity fails AAA contrast and disagrees with foundations. Per-slot tokens in §5.
+
+---
+
+## 4. Pressed · Selected · Disabled — runtime states
+
+| State | Visual signal | When |
+|---|---|---|
+| `Pressed` (boolean) | `bg.subtle` overlay across the row | Compose `InteractionSource` press — runtime tap feedback. Don't author this in Figma except when illustrating the press visual |
+| `Selected` (boolean) | `bg.selected` overlay across the row | Currently-chosen menu item · current page in a side-nav · selected option in a confirmation dialog. Skipped on Switch (the switch position IS the selection signal) |
+| `Disabled` (variant) | All content tokens swap to `*.disabled` family | Row is non-interactive — feature gated, prerequisite missing, or context-disabled. Tap is suppressed |
+
+**Pressed XOR Selected** — they don't combine. If a row is the current selection AND being pressed, prefer Selected (overlay continues to read).
+
+**Disabled overrides Pressed / Selected** — a disabled row never shows press feedback or selection.
+
+---
+
+## 5. Tokens
+
+All tokens are **element-first**. Don't reference raw hex.
+
+### Layout
+
+| Slot | Token |
+|---|---|
+| Outer padding | `space-16` |
+| Leading → content gap | `space-12` |
+| Primary → secondary gap | `space-4` |
+| Trailing meta → trailing icon gap | `space-8` |
+| Min-height | 48 dp (action touch target) |
+| Width | `fillMaxWidth()` (360 dp in Figma) |
+
+### Default state
+
+| Slot | Token |
+|---|---|
+| Row background | transparent (adopts parent surface) |
+| Pressed overlay | `bg.subtle` (#F1EDF7) |
+| Selected overlay | `bg.selected` (#FFCCED) |
+| Primary text | `type.body.lg` + `text.default` (#161021) |
+| Secondary text | `type.body.sm` + `text.subtle` (#5C5570) |
+| Trailing meta text | `type.body.sm` + `text.subtle` |
+| Leading icon (Default · Switch) | 24 dp · `icon.nonAction` (#898296) — decorative-in-tappable-row |
+| Trailing chevron | 20 dp · **`icon.brand` (#D9008D)** — pink, signalling tap affordance |
+
+> **Trailing chevron is `icon.brand`, not `icon.nonAction` / `icon.action`.** Per Figma ship: the chevron is the row's affordance signal and ships in brand pink to call out the tap. Decorative leading icons stay neutral; the chevron pulls the eye.
+
+### Disabled state (foundations Pattern A)
+
+| Slot | Token |
+|---|---|
+| Primary text | `type.body.lg` + `text.disabled` (#A7A1B2) |
+| Secondary text | `type.body.sm` + `text.disabled` |
+| Trailing meta text | `type.body.sm` + `text.disabled` |
+| Leading icon (Default · Switch) | 24 dp · `icon.disabled` (#A7A1B2) |
+| Leading icon-with-bg | `bg.disabled` (#D7D3E0) fill + `icon.disabled` glyph |
+| Leading Checkbox · Radio | per `wiom-selection-controls` Disabled state |
+| Trailing chevron | 20 dp · `icon.disabled` |
+| Trailing Switch | per `wiom-selection-controls` Disabled state |
+| Row tap | suppressed |
+
+No shadow on the row. No stroke. No tonal elevation. Pressed / Selected / Disabled are all token swaps, never opacity.
+
+---
+
+## 6. Universal rules
+
+1. **Min-height 48 dp · let it hug above that.** Don't fix `height(56.dp)`. Switch type computes to ~64 dp; that's correct.
+2. **Row owns the tap.** Even on Checkbox / Radio / Switch types, `Modifier.clickable` is on the row, not on the nested control. The control's `onToggle` / `onSelect` / `onCheckedChange` is wired to the **same** lambda as the row's `onClick` (tapping anywhere flips the state).
+3. **Selection controls and icon-badge are nested instances — never re-implemented.** Use `WiomCheckbox` · `WiomRadio` · `WiomSwitch` from `wiom-selection-controls`. Use `WiomIconBadge` (Md size) from `wiom-icon-badge`. The list-item supplies the row; those skills supply the indicator.
+4. **Primary Text is the label for Checkbox / Radio / Switch types.** The selection controls ship indicator-only — never put a label inside the control instance.
+5. **Disabled is Pattern A, not opacity.** Swap content tokens directly to the `*.disabled` family. Never `Modifier.alpha`.
+6. **Trailing chevron is `icon.brand` (pink).** It's the tap-affordance signal — leading icons stay `icon.nonAction` (neutral), trailing chevron pulls the eye.
+7. **Pressed XOR Selected.** Don't render both overlays together. Selected wins when the row is the current item.
+8. **Stack lists with 0 gap and no dividers** (one exception: `space-8` between rows in a `wiom-dialog` Selection body). The 16 dp vertical padding on each row provides separation. Cards hosting the stack have 0 internal padding.
+9. **Don't put a CTA in a row.** If the row leads to an action that needs a button, route via row tap; the action page below shows the CTA. Rows are navigation / selection / display, not action surfaces.
+10. **Tokens only — element-first.** No raw hex. No legacy `WiomColor.surfaceSubtle` / `WiomColor.textPrimary` namespaces; use `Wiom.bg.subtle` / `Wiom.text.default`.
+
+---
+
+## 7. Compose API + code
+
+> _Engineering section — omitted from the design lens. Code ships to engineers in the `wiom-android` plugin (wiom-builder-documents `skills/code-generation/wiom-design-system/`)._
+
+## 8. Recipes
+
+### Settings list (Default rows in a card)
+
+> _kotlin snippet omitted (design lens)._
+
+### Status list (no chevron — info display)
+
+> _kotlin snippet omitted (design lens)._
+
+### Prominent settings sections (icon-with-bg)
+
+> _kotlin snippet omitted (design lens)._
+
+### Multi-select picker (Checkbox)
+
+> _kotlin snippet omitted (design lens)._
+
+### Single-select picker (Radio) — language picker as the canonical case
+
+> _kotlin snippet omitted (design lens)._
+
+### Toggle settings (Switch — the primary instant-apply pattern)
+
+> _kotlin snippet omitted (design lens)._
+
+### Bottom-sheet picker (Default rows with `Selected` overlay)
+
+> _kotlin snippet omitted (design lens)._
+
+---
+
+## 9. Anti-patterns
+
+(Universal rules in §6 cover the bans. Listed here are extras.)
+
+- ❌ Putting a CTA inside a row — rows route navigation / selection / display. CTAs go on the destination page.
+- ❌ Adding a `Divider()` between stacked rows — the 16 dp vertical padding handles separation. Dividers are noise.
+- ❌ `Modifier.alpha(0.38f)` for Disabled — use the `*.disabled` token family directly (Pattern A). Opacity fails AAA contrast.
+- ❌ Wrapping the entire row in `Modifier.alpha(…)` for any reason — alpha kills affordance contrast. Use tokens.
+- ❌ Putting both Pressed and Selected overlays on the same row — they don't combine. Selected wins.
+- ❌ Implementing a row with raw `Row` + `Text` + `Icon` from scratch — always use `WiomListItem` (or one of the 4 type helpers).
+- ❌ Adding a label inside `WiomCheckbox` / `WiomRadio` / `WiomSwitch` — those are indicator-only. The row's primary text is the label.
+- ❌ Nested-control `onToggle` / `onSelect` / `onCheckedChange` set to a non-null lambda inside a row — the row owns the click. Pass `null` to the control and wire the lambda to the row.
+- ❌ Using `WiomColor.surfaceSubtle` / `WiomColor.textPrimary` legacy namespaces — current foundations is `Wiom.bg.subtle` / `Wiom.text.default`.
+
+---
+
+## 10. Figma traceability
+
+File: `ZPErh7YU7omdbyy2o268Qo`. List Item canvas: `3069:6035`. Component set: `1655:487`.
+Re-pull `get_variable_defs` on `1655:487` if foundations token names ever change.
+
+| Node | Variant |
+|---|---|
+| `1655:487` | List Item component set — 10 ship variants (5 Type × 2 State) |
+| `1655:421` | Type=Default · State=Default |
+| `3106:1101` | Type=Default · State=Disabled |
+| `3064:7588` | Type=icon with bg · State=Default |
+| `3106:1114` | Type=icon with bg · State=Disabled |
+| `1655:435` | Type=Checkbox · State=Default |
+| `3106:1128` | Type=Checkbox · State=Disabled |
+| `1655:453` | Type=Radio · State=Default |
+| `3106:1140` | Type=Radio · State=Disabled |
+| `1655:469` | Type=Switch · State=Default |
+| `3106:1152` | Type=Switch · State=Disabled |
+
+**Description-vs-ship discrepancies** — if a stale doc says otherwise, trust ship values:
+
+- The component set ships **10 variants** (5 Type × 2 State), not 5. Older skill drafts described `Disabled` as a boolean — the Figma ship promotes it to a State variant alongside `Default`. The Compose API surfaces this as `state: WiomListItemState`, not a boolean.
+- **Trailing chevron is `icon.brand` (#D9008D pink)**, not `icon.nonAction` / `icon.action`. The chevron is the row's affordance signal — it ships in brand pink to call out the tap. Decorative leading icons stay `icon.nonAction`. Older skill drafts said the chevron uses neutral; the V2 ship corrects this.
+- **Disabled uses foundations Pattern A** — content tokens swap to the `*.disabled` family (`text.disabled` / `icon.disabled` / `bg.disabled` for icon-badge fill). Older drafts implemented disabled as `alpha(0.38f)`; that's a foundations violation and is corrected here.
+- **`Has Leading` applies to `Default` / `Switch`; `Has Trailing Icon` applies to `Default` / `icon with bg`** — not all booleans apply to all types. Checkbox / Radio's leading IS the control (can't be hidden); Switch's trailing IS the switch.
+- **Selected boolean does NOT apply to Switch** — the switch position is the selection signal. Adding a `bg.selected` overlay on top would double-encode. Other types (Default · icon with bg · Checkbox · Radio) all support Selected.
+
+---
+
+## See also
+
+- `wiom-design-foundations` — token source. Especially: `bg.subtle` (Pressed) / `bg.selected` (Selected) / `bg.disabled`, `text.default` / `text.subtle` / `text.disabled`, `icon.nonAction` / `icon.brand` / `icon.disabled`, `space-4` / `space-8` / `space-12` / `space-16`, `type.body.lg` / `type.body.sm`, `radius-large` (16 dp) for hosting cards. Disabled = Pattern A (token swap, not opacity).
+- `wiom-selection-controls` — `WiomCheckbox` / `WiomRadio` / `WiomSwitch` — embedded in the Checkbox / Radio / Switch types. Indicator-only; label is the row's primary text. Row owns the tap.
+- `wiom-icon-badge` — `WiomIconBadge` Md — embedded in the `icon with bg` type. Tone-swappable via the helper's `leadingTone` parameter.
+- `wiom-bottomsheet` — primary host for picker rows (Checkbox / Radio for short lists, Default with `selected` overlay for longer single-select pickers).
+- `wiom-cta` — **don't put a CTA inside a row.** The row routes; the destination page or sheet hosts the CTA.
+- `wiom-compose-layout-rules` — Modifier discipline; `heightIn(min = 48.dp)` not fixed heights; `Arrangement.spacedBy` for stacked lists; no dividers between rows.
