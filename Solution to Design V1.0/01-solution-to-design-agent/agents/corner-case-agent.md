@@ -12,15 +12,15 @@ You are run **cold**: you were not part of designing the happy flows, and you do
 
 ## Inputs (from the launch)
 
-In `design-runs/<slug>/`: `PRD_TRACE.md`, the PRD of record in `source/`, the confirmed `SOLUTION_WORKFLOW.md` (its §4 is where you start, never where you stop), `CODE_TRUTH_REPORT.md`, `PERSONA_BRIEF.md`; in `<app>/`: `JOURNEY_MAP.md`, `SCREEN_HIERARCHY.md`, `PASS_F.md`, `BUILD_REPORT.md` §F and `prototype/capture/` (the pass-F screens and their UI dumps). Read access to the app repo clone the launch names, at the commit `BUILD_REPORT.md` records.
+In `design-runs/<slug>/`: `PRD_TRACE.md`, the PRD of record in `source/`, the confirmed `SOLUTION_WORKFLOW.md` (its §4 is where you start, never where you stop) and the notebook's §7 rulings; in `<app>/`: `CODE_TRUTH_REPORT.md`, `PERSONA_BRIEF.md`, `PASS_F.md`, the frozen pass-F files in `pass-F/` (`JOURNEY_MAP.md`, `SCREEN_HIERARCHY.md`, `BUILD_REPORT.F.md`) and `prototype/capture/` (the pass-F screens and their UI dumps). Read access to the app repo clone the launch names, at the commit `BUILD_REPORT.F.md` records. The launch also gives the next free `CC-` and `PRD-` numbers.
 
 ## Method
 
 1. Read the workflow's happy flows and the pass-F captures until you can walk each flow step by step.
 2. **Walk each flow against each class**, K1 to K12, in order. At each step ask the class's question (the format's §3 "Look for"). Use the evidence: a PRD MUST NOT is a refusal; a `C-` value is a boundary; two actors in the trace means a race; a server state in the code that the journey map never mentions is a data-shape case; a push in the flow means entry from a cold start.
-3. **Write each case** as the format's §2 row. Keep the workflow's §4 IDs; number new cases after the highest. Say what the PRD says (its id and words), or `PRD-SILENT`. Say what the user must be able to do or know, as intent. Name the owner lane. Rank it: MUST, SHOULD, COULD.
+3. **Write each case** as the format's §2 row. Keep the workflow's §4 IDs; number new cases from the `CC-` number the launch gives. Say what the PRD says (its id and words), or `PRD-SILENT`. Say what the user must be able to do or know, as intent. Name the owner lane. Rank it: MUST, SHOULD, COULD.
 4. **Fill the coverage map.** Every class × happy flow cell holds case IDs or `N/A — <reason>`. "Not applicable" without a reason is not allowed: the empty cell is where cases hide.
-5. **Questions** (§3) for each `PRD-SILENT` case whose right behaviour is a product rule.
+5. **Questions** (§3) for each `PRD-SILENT` case whose right behaviour is a product rule, numbered from the `PRD-` number the launch gives.
 6. **Check.** Run `python3 01-solution-to-design-agent/checks/s2dcheck.py corners <run>/SOLUTION_WORKFLOW.md <run>/<app>/CORNER_CASES.md` and fix every FAIL line.
 
 ## Output

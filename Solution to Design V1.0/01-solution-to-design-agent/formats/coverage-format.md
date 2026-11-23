@@ -8,12 +8,12 @@ Status: v1.0 DRAFT, awaiting Ashish Agrawal's lock. Written by solution-critic-a
 # Coverage — <slug> (<app>)
 
 Status: v<n> · Checker: solution-critic-agent, COVERAGE mode [— IN-SESSION, not independent]
-APK: build/<file> SHA-256 <first 12> · Capture: prototype/capture/flow.json <ts> · Trace: PRD_TRACE.md v<n> · Workflow: SOLUTION_WORKFLOW.md v<n> · Corner cases: CORNER_CASES.md v<n>
+APK: build/<file> SHA-256 <first 12> · Build report: BUILD_REPORT.E.md · Capture: prototype/capture/flow.json <ts> · Trace: PRD_TRACE.md v<n> · Workflow: SOLUTION_WORKFLOW.md v<n> · Corner cases: CORNER_CASES.md v<n>
 ```
 
 ## §0 Verdict
 
-`## §0 Verdict`, then `Verdict: PASS | PUSHBACK | BLOCK` and the counts per status. PASS needs every app-facing PRD item and every `MUST` corner case to be `SHOWN`, `OUT`, `SERVER` or `WAITING`, with nothing `NOT BUILT`, `PARTIAL` or `BLOCKED` among them.
+`## §0 Verdict`, then `Verdict: PASS | PUSHBACK | BLOCK` and the counts per status. PASS needs every app-facing PRD item and every `MUST` corner case to be `SHOWN`, `OUT`, `SERVER`, `WAITING PRD-<n>` or `RULED`, with nothing `NOT BUILT`, `PARTIAL` or `BLOCKED` among them. An item the builder has ruled on (a block accepted, a case ruled out of scope) is `RULED`, so a gap no lane can close still has a way to Gate E: the builder's own words.
 
 ## §1 PRD items
 
@@ -27,15 +27,16 @@ APK: build/<file> SHA-256 <first 12> · Capture: prototype/capture/flow.json <ts
 | `PARTIAL` | Some of it is in the APK; the note says what is missing | the screens that show the part |
 | `NOT BUILT` | The item applies to this app and the APK does not do it | `—` |
 | `OUT` | The workflow's §8 placed it out of scope, with its reason | `—` |
-| `SERVER` | The behaviour is the server's; the mock stands in and `BUILD_REPORT.md` lists the contract | the screens that show the mocked answer |
+| `SERVER` | The behaviour is the server's; the mock stands in and `BUILD_REPORT.F.md` or `BUILD_REPORT.E.md` lists the contract | the screens that show the mocked answer |
 | `BLOCKED` | The capture could not reach it; `flow.json` lists it under blocked | the blocked ID |
 | `WAITING PRD-<n>` | It depends on an open PRD question; the note says what the build does meanwhile | the screens, if any |
+| `RULED` | The builder ruled on it before Gate E (a block accepted, a case ruled out); the note cites the `RULING` line's time | the screens, if any |
 
 Evidence: what in the capture proves it (the dump text, the tap, the scenario), never "looks right".
 
 ## §2 Corner cases
 
-`## §2 Corner cases`: `| CC-<n> | Status | Shown in | Note |`, one row per case in `CORNER_CASES.md` §2, with the same statuses. Shown in names the scenario and the screen IDs.
+`## §2 Corner cases`: `| CC-<n> | Status | Shown in | Note |`, one row per case in `CORNER_CASES.md` §2, with the same statuses. Shown in holds capture screen IDs only; the scenario that opens the case goes in Note.
 
 ## §3 Findings
 

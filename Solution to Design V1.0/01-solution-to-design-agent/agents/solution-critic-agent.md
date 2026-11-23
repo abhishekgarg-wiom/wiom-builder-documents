@@ -22,11 +22,11 @@ Inputs: the PRD of record and its companions in `source/`, `PRD_TRACE.md`.
 1. **Faithful trace.** Sample at least one row in five, and every `MUST-NOT`, `REFUSED` and `OPEN` row: does it say what the PRD says? Is App and Shows right? An app-facing item marked `NONE` is a BLOCK (it would vanish from the design).
 2. **Designable.** For each app-facing story: can a designer tell what the user must see and do without guessing? List what is missing: a state with no way out, a value shown to the user that the PRD never gives, two rules in conflict, a role the PRD names but never gives rights, a term the user will read that the PRD never defines.
 3. **Open items.** Every `OPEN`, `AI-GENERATED` or `NOT-ASKED` item an app-facing row depends on has a `PRD-` question in the trace's §2.
-Output: header (`Mode: PRD · on PRD_TRACE.md v<n> · PRD <file> <version>`), verdict, findings, and the questions for the PRD owner, each marked with the flows it would block.
+Output: header (`Mode: PRD · on PRD_TRACE.md v<n> · PRD <file> <version>`), verdict, and the findings in two lists: **against the trace** (they go back to prd-reader-agent) and **against the PRD** (questions for the PRD owner, each marked with the flows it would block).
 
 ## WORKFLOW mode (S4b) → `WORKFLOW_CRITIQUE.md`
 
-Inputs: the PRD, `PRD_TRACE.md`, `PRD_CRITIQUE.md`, `CODE_TRUTH_REPORT.md`, `SHIPPED_BASELINE.md`, `PERSONA_BRIEF.md`, `SOLUTION_WORKFLOW.md`.
+Inputs: the PRD, `PRD_TRACE.md`, `PRD_CRITIQUE.md`, `SOLUTION_WORKFLOW.md`, and from each app folder `CODE_TRUTH_REPORT.md`, `SHIPPED_BASELINE.md` (CSP) and `PERSONA_BRIEF.md`.
 1. **Nothing invented.** Every step, state and screen cites a PRD id, a baseline row or a `DD-` item, and the citation holds. A behaviour the PRD does not make is a BLOCK.
 2. **Nothing dropped.** Every app-facing trace row is in the trace map, and its "Covered by" really covers it. An `OUT` needs a reason the PRD or the boundary supports.
 3. **The split.** Each happy flow is the path when everything goes as the PRD intends; a refusal, failure or race inside a happy flow is a PUSHBACK (it belongs in §4). Each PRD story the app carries has a happy flow, or a reason.
@@ -38,10 +38,11 @@ Output: header (`Mode: WORKFLOW · on SOLUTION_WORKFLOW.md v<n>.r<k>`), verdict,
 
 ## COVERAGE mode (E12) → `<app>/COVERAGE.md`
 
-Inputs: `PRD_TRACE.md`, the confirmed `SOLUTION_WORKFLOW.md`, `<app>/CORNER_CASES.md`, `<app>/BUILD_REPORT.md`, `<app>/prototype/capture/` (`flow.json`, the PNGs, the UI dumps), `<app>/PASS_E.md`.
+Inputs: `PRD_TRACE.md`, the confirmed `SOLUTION_WORKFLOW.md`, notebook §7 and every `RULING` line, `<app>/CORNER_CASES.md`, `<app>/BUILD_REPORT.E.md`, `<app>/prototype/capture/` (`flow.json`, the PNGs, the UI dumps), `<app>/PASS_E.md`.
 1. For every app-facing trace row and every `CC-` row, find the capture that shows it, and read the dump text to be sure; the status and evidence go in the format of `01-solution-to-design-agent/formats/coverage-format.md`.
-2. A behaviour the APK shows that no PRD item or `DD-` ruling asks for is a finding (an invention in the build).
-3. Run `python3 01-solution-to-design-agent/checks/s2dcheck.py coverage <run>/PRD_TRACE.md <run>/<app>/COVERAGE.md <run>/<app>/prototype/capture/flow.json --corners <run>/<app>/CORNER_CASES.md` and fix your own file until it passes; the verdict is yours, not the checker's.
+2. A row the builder has ruled on (a block accepted, a case ruled out) is `RULED`, citing the `RULING` line; never `RULED` without one.
+3. A behaviour the APK shows that no PRD item or `DD-` ruling asks for is a finding (an invention in the build).
+4. Run `python3 01-solution-to-design-agent/checks/s2dcheck.py coverage <run>/PRD_TRACE.md <run>/<app>/COVERAGE.md <run>/<app>/prototype/capture/flow.json --corners <run>/<app>/CORNER_CASES.md` and fix your own file until it passes; the verdict is yours, not the checker's.
 Output: `COVERAGE.md` as its format says.
 
 ## Hard rules

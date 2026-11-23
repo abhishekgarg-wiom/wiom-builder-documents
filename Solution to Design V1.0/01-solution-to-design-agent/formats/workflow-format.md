@@ -11,7 +11,7 @@ Contents: 1 Header · 2 Sections §0–§10 · 3 IDs · 4 What the workflow may 
 
 Status: DRAFT v<n>.r<k> | CONFIRMED v<n> by <name>, <YYYY-MM-DD HH:MM>
 PRD of record: source/<file> <version> SHA-256 <first 12> · Trace: PRD_TRACE.md v<n> · Apps: <CSP | Customer | CSP + Customer> · Builder: <name>
-Built on: CODE_TRUTH_REPORT.md <ts> · SHIPPED_BASELINE.md <ts> · PERSONA_BRIEF.md <ts>
+Built on: <app>/CODE_TRUTH_REPORT.md <ts> · <app>/SHIPPED_BASELINE.md <ts> (CSP only) · <app>/PERSONA_BRIEF.md <ts>, for each app
 ```
 
 `v<n>.r<k>`: `n` moves when content changes; `k` when only a record changes (a ruling recorded, a critic answer noted).
@@ -25,13 +25,13 @@ Built on: CODE_TRUTH_REPORT.md <ts> · SHIPPED_BASELINE.md <ts> · PERSONA_BRIEF
 | §2 | What the user can be in | The states as the app's user meets them, as one `stateDiagram-v2` mermaid block drawn from the PRD's own lifecycle (or from its rules, when it has no diagram), then `| State | What the user should understand in it (intent, never copy) | PRD ids |` |
 | §3 | Happy flows | One `### HF-<n> · <name>` block per happy flow (below) |
 | §4 | Corner cases known now | `| CC-<n> | Class | From | Trigger | PRD says | Outcome |` (classes: `corner-cases-format.md` §3). The full scan comes at E0; this is what the PRD already names (its refusals, races, duplicates, failures, boundaries) |
-| §5 | Screens and surfaces | `| S-<n> | Name | App | New or extends | Flows | Entry points |`. Name is descriptive ("status screen"), never copy. "Extends" names the shipped screen and its `SHIPPED_BASELINE.md` row. Push, SMS, WhatsApp and in-app messages are surfaces too |
+| §5 | Screens and surfaces | `| S-<n> | Name | App | New or extends | Flows | Entry points |`. Name is descriptive ("status screen"), never copy. "Extends" names the shipped screen and its `SHIPPED_BASELINE.md` row (customer side: its `CODE_TRUTH_REPORT.md` finding, since that builder has no baseline). Push, SMS, WhatsApp and in-app messages are surfaces too. Mark each surface that asks for, shows or promises money, teaches the recharge model, or is a chat state: the customer checkpoints are set from these marks at Gate W |
 | §6 | Design decisions for the builder | One `### DD-<n> · <question>` block per choice the PRD leaves open (below) |
 | §7 | Questions for the PRD owner | `| PRD-<n> | Question | Owner | Blocks | Meanwhile |` (carried from the trace's §2, plus new ones). Meanwhile says what the build will do until answered, or "blocked" |
 | §8 | Trace map | `| PRD id | Covered by | Note |`: one row per app-facing trace row. Covered by lists `HF-`, `CC-` and `S-` ids, or reads `OUT — <reason>` |
 | §9 | Out of scope | `| What | Why (PRD id or boundary) | Who owns it |`: what this run will not design (another app, the ops tool, backend rules, later releases) |
 | §10 | Build notes | For F8 and E8: the mock data each happy flow needs to run end to end; the scenarios each known corner case needs; every server contract the app assumes (each a flag for backend) |
-| §F | Flags | `SW-` flags, one per line, each with its owner |
+| §F | Flags | `SW-` flags, one per line, each with its owner. Those owned by the builder are shown on the Gate W page and asked at Gate W |
 | §G | Revision log | `v<n>.r<k> — <ts> — <what changed and why>` |
 
 **A happy flow block:**
@@ -54,7 +54,7 @@ flowchart TD
 ```
 ~~~
 
-A happy flow is the path a user takes when everything goes as the PRD intends: the main way each story is done. Each PRD story the app carries has at least one happy flow, or its trace-map row says why not.
+A happy flow is the path a user takes when everything goes as the PRD intends: the main way each story is done. Each app-facing PRD story has at least one happy flow in its trace-map row, or the row reads `OUT — <reason>`; the checker enforces it.
 
 **A design decision block:**
 
@@ -67,14 +67,14 @@ Options:
 - (b) <option> — …
 Recommendation: (<letter>) — <why, citing the persona brief, the baseline or a doctrine>
 PRD ids: <ids>
-Ruling: pending | RULING DD-<n> by <name>, <ts> (gate log)
+Ruling: pending   (always: the builder's ruling lives in the gate log and notebook §7, which every lane receives; this file is never edited to record it)
 ```
 
 Typical decisions: where the feature enters the app (home card, drawer, new tab), whether a step is a screen or a sheet, the order of two steps the PRD leaves unordered, what the user sees while the server confirms. Not a decision: anything the PRD settles. If the PRD settles it, it is followed.
 
 ## 3. IDs
 
-`HF-<n>`, `CC-<n>`, `S-<n>`, `DD-<n>`, `PRD-<n>`: numbered from 1 in each run, never reused. A removed item keeps its ID with `(removed in v<n>)`. `CC-` numbers continue at E0, so the scan's new cases follow the workflow's.
+`HF-<n>`, `CC-<n>`, `S-<n>`, `DD-<n>`, `PRD-<n>`: numbered from 1 in each run, never reused. A removed item keeps its ID with `(removed in v<n>)`. `CC-` and `PRD-` numbers are one series per run, handed out by the operator (solution-notebook §5): start from the numbers your launch gives.
 
 ## 4. What the workflow may and may not say
 
@@ -84,4 +84,4 @@ Typical decisions: where the feature enters the app (home card, drawer, new tab)
 
 ## 5. Versions
 
-The file is edited only by solution-workflow-agent. After Gate W it is frozen at the confirmed version. An amendment (a PRD answer, a new PRD version, a gate change that departs from it) is a new version by the same agent, critiqued and confirmed again; the old file is kept as `SOLUTION_WORKFLOW.<YYYYMMDD-HHMM>.md`.
+The file is edited only by solution-workflow-agent, with one exception: on the builder's recorded yes at Gate W the operator writes its `Status:` line as `CONFIRMED v<n> by <name>, <ts>`. After Gate W it is frozen at the confirmed version. An amendment (a PRD answer, a new PRD version, a gate change that departs from it) is a new version by the same agent, critiqued and confirmed again; the old file is kept as `SOLUTION_WORKFLOW.<YYYYMMDD-HHMM>.md`.

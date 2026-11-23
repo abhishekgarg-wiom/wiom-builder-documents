@@ -29,11 +29,12 @@ KINDS = {'STORY', 'MUST', 'MUST-NOT', 'AC', 'GUARDRAIL', 'BOUNDARY', 'CONFIG', '
 APPS = {'CSP', 'Customer', 'Technician', 'Hub', 'Backend', '—', '-'}
 USER_APPS = {'CSP', 'Customer', 'Technician'}
 SHOWS = {'SEES', 'DOES', 'TOLD', 'REFUSED', 'WAITS', 'NONE'}
-TSTATUS = {'SETTLED', 'OPEN', 'AI-GENERATED', 'CLARIFY'}
+TSTATUS = {'SETTLED', 'OPEN', 'AI-GENERATED'}
 CLASSES = {f'K{i}' for i in range(0, 13)}
-OWNERS = {'journey', 'hierarchy', 'ui-elements', 'copy', 'attention', 'comms', 'measurement', 'backend', 'PRD owner'}
+OWNERS = {'journey', 'hierarchy', 'ui-elements', 'motion', 'spec-author', 'copy', 'attention', 'comms', 'measurement',
+          'payment-flows', 'recharge-understanding', 'belief-stabilization', 'backend', 'PRD owner'}
 SEVERITIES = {'MUST', 'SHOULD', 'COULD'}
-COV = re.compile(r'^(SHOWN|PARTIAL|NOT BUILT|OUT|SERVER|BLOCKED|WAITING PRD-\d+)$')
+COV = re.compile(r'^(SHOWN|PARTIAL|NOT BUILT|OUT|SERVER|BLOCKED|RULED|WAITING PRD-\d+)$')
 
 TABLE_ID = re.compile(r'^(AC-[A-Z0-9]+(?:-[A-Z0-9]+)*|G\d+|B\d+|C-\d+|T-\d+)$')
 
@@ -201,17 +202,18 @@ def load_trace(path):
     return text, header, rows
 
 
-def app_facing(header, rows, app=None):
-    """[(id, app_cell)] of app-facing trace rows, optionally for one app."""
+def app_facing(header, rows, app=None, kinds=False):
+    """[(id, app_cell)] of app-facing trace rows, optionally for one app; with kinds, (id, app_cell, kind)."""
     out = []
-    ci, ca, cs = col(header, 'ID'), col(header, 'App'), col(header, 'Shows')
+    ci, ca, cs, ck = col(header, 'ID'), col(header, 'App'), col(header, 'Shows'), col(header, 'Kind')
     for r in rows:
         if max(ci, ca, cs) >= len(r):
             continue
         apps = {a.strip() for a in clean(r[ca]).split('+')}
         if apps & USER_APPS and clean(r[cs]) != 'NONE':
             if app is None or app in apps:
-                out.append((clean(r[ci]), clean(r[ca])))
+                row = (clean(r[ci]), clean(r[ca]))
+                out.append(row + (clean(r[ck]) if ck is not None and ck < len(r) else '',) if kinds else row)
     return out
 
 
@@ -292,6 +294,13 @@ def workflow_parts(text):
         flows[hid] = {'text': b, 'app': app}
     s5 = section(text, r'§5') or ''
     screens = re.findall(r'^\|\s*(S-\d+)\s*\|', s5, re.M)
+    h5, r5 = table_with(s5, 'App')
+    screen_app = {}
+    if h5:
+        ca5 = col(h5, 'App')
+        for r in r5:
+            if r and re.fullmatch(r'S-\d+', clean(r[0])) and ca5 < len(r):
+                screen_app[clean(r[0])] = clean(r[ca5])
     s4 = section(text, r'§4') or ''
     cc_rows = [c for c in (cells(l) for l in s4.splitlines()) if c and re.fullmatch(r'CC-\d+', clean(c[0]))]
     s6 = section(text, r'§6') or ''
@@ -300,7 +309,7 @@ def workflow_parts(text):
         m = re.match(r'(DD-\d+)\b', b)
         if m:
             dds[m.group(1)] = b
-    return flows, screens, cc_rows, dds
+    return flows, screens, cc_rows, dds, screen_app
 
 
 def cmd_workflow(a):
@@ -309,10 +318,10 @@ def cmd_workflow(a):
     text = read(a.workflow)
     if not re.search(r'^Status: (DRAFT v\d+\.r\d+|CONFIRMED v\d+ by .+, \d{4}-\d\d-\d\d \d\d:\d\d)', text, re.M):
         rep.fail('header has no "Status: DRAFT v<n>.r<k>" or "Status: CONFIRMED v<n> by <name>, <ts>" line')
-    for n in range(0, 11):
+    for n in [str(i) for i in range(0, 11)] + ['F', 'G']:
         if not re.search(rf'^## §{n}\b', text, re.M):
             rep.fail(f'no "## §{n}" section')
-    flows, screens, cc_rows, dds = workflow_parts(text)
+    flows, screens, cc_rows, dds, _screen_app = workflow_parts(text)
     if not flows:
         rep.fail('§3 has no "### HF-<n> · <name>" happy flow')
     for s in {x for x in screens if screens.count(x) > 1}:
@@ -356,7 +365,7 @@ def cmd_workflow(a):
             if max(ci, cc) < len(r):
                 placed[clean(r[ci])] = clean(r[cc])
         defined = set(flows) | set(cc_ids) | set(screens)
-        for i, _app in app_facing(th, trows):
+        for i, _app, kind in app_facing(th, trows, kinds=True):
             if i not in placed:
                 rep.fail(f'app-facing {i} has no row in the §8 trace map')
                 continue
@@ -368,6 +377,8 @@ def cmd_workflow(a):
             refs = re.findall(r'\b(?:HF|CC|S)-\d+\b', cov)
             if not refs:
                 rep.fail(f'{i}: Covered by "{cov}" names no HF-, CC- or S- id')
+            if kind == 'STORY' and not any(r.startswith('HF-') for r in refs):
+                rep.fail(f'{i}: an app-facing story needs at least one happy flow (HF-) in its trace-map row, or OUT with a reason')
             for ref in refs:
                 if ref not in defined:
                     rep.fail(f'{i}: Covered by cites {ref}, which the workflow does not define')
@@ -401,7 +412,7 @@ def cmd_corners(a):
     for lab in ('Cases:', 'PRD-silent:', 'New beyond'):
         if lab not in s0:
             rep.fail(f'§0 has no "{lab}" line')
-    flows, _, wcc, _ = workflow_parts(wtext)
+    flows, _, wcc, _, screen_app = workflow_parts(wtext)
     mine = [h for h, f in flows.items() if app and app in f['app']]
     s1 = section(text, r'§1') or ''
     h1, r1 = table_with(s1, 'Class')
@@ -463,6 +474,9 @@ def cmd_corners(a):
         frm = clean(c[2]) if len(c) > 2 else ''
         hf = re.search(r'HF-\d+', frm)
         if hf and hf.group(0) not in mine:
+            continue
+        sc = re.search(r'S-\d+', frm)
+        if not hf and sc and app and app not in screen_app.get(sc.group(0), app):
             continue
         if cid not in got:
             rep.fail(f'{cid} (workflow §4) is not carried into §2')

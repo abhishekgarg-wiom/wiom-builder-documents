@@ -48,15 +48,15 @@ flowchart TD
 
 ## The gates
 
-The builder is the person who runs the prompt. They hold Gates W, F and E, and lock the specs at L·F and L·E unless they name someone else at Gate W. Each gate is one question, answered in their own words, recorded with their name and the time.
+The builder is the person who runs the prompt. They hold Gates W, F and E. The spec locks at L·F and L·E are the builder's on the CSP side (unless they name someone else) and Rukmum's on the customer side, by the customer builder's settled ruling that she holds its gates. Each gate is one question, answered in their own words, recorded with their name and the time.
 
 | Gate | When | What the builder sees | The question | Passes on |
 |---|---|---|---|---|
 | **W** · solution workflow | after S4c | a page: the states the user meets, each happy flow as steps and a flowchart, the screens new and changed, the corner cases the PRD names, the decisions the PRD leaves open (options and a recommendation each), the questions for the PRD owner, the critic's check | "Is this the solution workflow to build, with these rulings?" | `WORKFLOW CONFIRMED v<n>` |
 | **L·F** · spec lock | after F6 | the spec drafts for the happy flows, beside structure frames | lock or amend | `SoT LOCKED (pass F)` |
-| **F** · happy flows | after F10 | **the interactive prototype**: the pass-F APK's own screens in a phone frame, each happy flow walkable by tapping from its entry screen; the values verdict; open flags and PRD questions | "Are the happy flows right, as they work in this prototype?" | `HAPPY FLOWS ALIGNED v<n>` |
+| **F** · happy flows | after F10 | **the interactive prototype**: the pass-F APK's own screens in a phone frame, each happy flow walkable by tapping from its entry screen; the values verdict; open flags and PRD questions | "Are the happy flows right, as they work in this prototype?" | `HAPPY FLOWS ALIGNED`, on a named APK |
 | **L·E** · spec lock | after E6 | the amended specs, beside structure frames of the corner states | lock or amend | `SoT LOCKED (pass E)` |
-| **E** · corner cases and the whole solution | after E12 | the same prototype link, now with every corner case opening from its scenario; every change to a happy flow, with both captures; QA, values and coverage | "Accept this as the solution: the happy flows and every corner case, as built?" | `SOLUTION ACCEPTED v<n>` |
+| **E** · corner cases and the whole solution | after E12 | the same prototype link, now with every corner case opening from its scenario; every change to a happy flow, with both captures; QA, values and coverage | "Accept this as the solution: the happy flows and every corner case, as built?" | `SOLUTION ACCEPTED`, on a named APK |
 
 A change asked at a gate goes back to the lane that owns it; everything after that lane runs again, and the gate is asked again. A change that departs from the confirmed workflow amends the workflow first, and the builder confirms the amended version.
 
@@ -82,7 +82,7 @@ A change asked at a gate goes back to the lane that owns it; everything after th
 | New | `checks/s2dcheck.py` | Mechanical checks of the trace, workflow, corner cases, coverage and this folder's paths |
 | Reused | code-truth, persona-brief, journey, hierarchy, ui-elements, wiom-motion, spec-author, visual-render, copy, ui-builder, apk-handoff, wioms-way, design-qa; on demand attention, comms, language, measurement, ds-steward; customer payment-flows, recharge-understanding, belief-stabilization | Run from the V2.0 builder of the run's app (`csp-design-builder/` or `customer-design-builder/`), as general-purpose subagents with their file's text verbatim |
 
-**How the reused lanes are run.** They were written for a run that starts from a confirmed concept. Here the PRD and the confirmed workflow stand in for it, recorded in the notebook as `EXEMPTION (c) — PRD of record`. Every launch carries an alias table (procedure §4): where a lane's file says `SOLUTION_CONCEPT.md` it reads `SOLUTION_WORKFLOW.md` and the PRD; `DIAGNOSIS.md` becomes the PRD's objective and guardrails; `CONCEPT CONFIRMED` becomes `WORKFLOW CONFIRMED`; a return to the conceptual agent becomes a question for the PRD owner. Nothing else in a reused lane changes. The lanes stay in one home, so a change to them in V2.0 reaches this folder at once.
+**How the reused lanes are run.** They were written for a run that starts from a confirmed concept. Here the PRD and the confirmed workflow stand in for it, recorded in the notebook as `EXEMPTION (c) — PRD of record`. Every launch carries an alias table (procedure §4): where a lane's file says `SOLUTION_CONCEPT.md` it reads `SOLUTION_WORKFLOW.md` and the PRD, and its concept-element IDs become the workflow's flow and screen IDs; `DIAGNOSIS.md` becomes the PRD's objective and guardrails; QA's concept checks are replaced by checks on the PRD of record and the Gate W confirmation; a return to the conceptual agent becomes a question for the PRD owner. Four named overrides (pass scope, the run's branch, per-pass build reports, no final visuals pass) are stated on every launch; everything else in a reused lane binds as written. The lanes stay in one home, so a change to them in V2.0 reaches this folder at once.
 
 ## The apps
 
@@ -103,12 +103,13 @@ All in the working repo, never in this folder.
 ```
 design-runs/<slug>/
   MISSION_NOTEBOOK.md  source/  PRD_TRACE.md  PRD_CRITIQUE.md
-  CODE_TRUTH_REPORT.md  SHIPPED_BASELINE.md  baseline/  PERSONA_BRIEF.md
   SOLUTION_WORKFLOW.md  WORKFLOW_CRITIQUE.md  SOLUTION_WORKFLOW.html
-  csp/ or customer/      the lanes' files for that app, both passes:
-    JOURNEY_MAP.md … OUTPUT.md  visuals/structure/  PASS_F.md  PASS_E.md  CORNER_CASES.md
-    BUILD_REPORT.md  build/  prototype/  handoff/  WIOMS_WAY_SCORECARD*.md  QA_REPORT.md  COVERAGE.md
-  SOLUTION_PACKAGE.md
+  csp/ or customer/      everything that differs by app, both passes:
+    CODE_TRUTH_REPORT.md  SHIPPED_BASELINE.md (CSP)  baseline/ (CSP)  PERSONA_BRIEF.md
+    JOURNEY_MAP.md … OUTPUT.md  visuals/structure/  PASS_F.md  PASS_E.md  pass-F/  CORNER_CASES.md
+    BUILD_REPORT.F.md  BUILD_REPORT.E.md  build/  prototype/  handoff/
+    WIOMS_WAY_SCORECARD.F.md  WIOMS_WAY_SCORECARD.md  QA_REPORT.md  COVERAGE.md
+  SOLUTION_PACKAGE.md    assembled after the handoff
 ```
 
 ## Folder map
@@ -144,13 +145,16 @@ Each is reversible. None is locked until you say so.
 8. **The values check runs at the end of pass F too** (F10), so tone and words are caught before the corner cases multiply them.
 9. **Gate W is the builder's.** The PRD owner answers `PRD-` questions and may sit in on Gate W, but holds no gate. The alternative is to have the PRD owner co-sign the workflow.
 10. **New flag prefixes** `PRD-`, `TR-`, `SW-`, `WB-`, `CC-`, `PT-` and the suffix `-AMENDS-F`, PROPOSED until locked (solution-notebook §5).
+11. **Customer-side spec locks default to Rukmum**, following the customer builder's settled ruling that she holds its gates; Gates W, F and E stay with the builder. The alternative is that Rukmum holds every gate on the customer side, or that the builder holds the locks too.
 
 ## Known gaps, declared rather than hidden
 
 - **Not yet run end to end.** The paths resolve and the checker passes its tests; no PRD has yet been driven through every stage.
 - **The checker reads the Wiom PRD format** (the sample: CSP Availability R1 v1.1). A PRD in another format is traced with its own IDs (`--id-regex`) or the reader's `X-` IDs, flagged `TR-NO-IDS`.
-- **The reused lanes' text still names concept files and V2.0 stage numbers.** The alias table carries the mapping on every launch; a lane that reports a missing concept file has not been given it.
+- **The reused lanes' text still names concept files and V2.0 stage numbers.** The alias table carries the mapping on every launch; a lane that reports a missing concept file has not been given it. A cold review on 2026-11-23 (24 findings) found the places where a lane would otherwise stall; they are fixed in v1.0.1 (`CHANGELOG.md`).
 - **The customer app has no mock flavour.** Each run's build lane names how mock data and corner-case scenarios are supplied inside `qaDebug`.
-- **The Technician App has no build source named.**
+- **The Technician App has no build source named, and no copy lane.** The CSP copy lane covers CSP app surfaces only, so a Technician App run builds with label keys showing and asks Gates F and E "with copy pending" (`O-NO-COPY-LANE`).
+- **The customer side has no shipped-screen baseline.** The customer builder never ported that stage; its build is checked against the package and the branch diff instead.
+- **Flows that open from a push or a deep link** are walked by hand in the prototype: the capture kit measures reachability from one start screen.
 - **The V2.0 lanes this folder runs are themselves DRAFT**, awaiting their own lock.
 - **Not installed** into `~/.claude`. Runtime isolation applies: lanes run from their files, never from installed agents of the same name.

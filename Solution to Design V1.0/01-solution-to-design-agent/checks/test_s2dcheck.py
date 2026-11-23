@@ -87,6 +87,16 @@ class TestWorkflow(Base):
         self.edit('SOLUTION_WORKFLOW.md', '| T-1 | OUT — accepted trade-off, no reminder in this release | |', '| T-1 | OUT | |')
         self.assertEqual(run('workflow', self.f('PRD_TRACE.md'), self.f('SOLUTION_WORKFLOW.md'))[0], 1)
 
+    def test_story_without_happy_flow_fails(self):
+        self.edit('SOLUTION_WORKFLOW.md', '| R2 | HF-2 | |', '| R2 | CC-1 | |')
+        code, out = run('workflow', self.f('PRD_TRACE.md'), self.f('SOLUTION_WORKFLOW.md'))
+        self.assertEqual(code, 1)
+        self.assertIn('R2: an app-facing story needs at least one happy flow', out)
+
+    def test_missing_flags_section_fails(self):
+        self.edit('SOLUTION_WORKFLOW.md', '## §F Flags', '## Flags')
+        self.assertEqual(run('workflow', self.f('PRD_TRACE.md'), self.f('SOLUTION_WORKFLOW.md'))[0], 1)
+
 
 class TestCorners(Base):
     def test_pass(self):
@@ -122,6 +132,18 @@ class TestCoverage(Base):
         code, out = run(*self.args())
         self.assertEqual(code, 1)
         self.assertIn('verdict PASS, but', out)
+
+    def test_ruled_status_passes(self):
+        self.edit('COVERAGE.md', '| CC-1 | SHOWN | cc1-already |', '| CC-1 | RULED | — |')
+        self.assertEqual(run(*self.args())[0], 0)
+
+    def test_corner_case_from_other_app_screen_is_not_required(self):
+        self.edit('SOLUTION_WORKFLOW.md', '| S-3 | callback confirmation | CSP | New | HF-2 | — |',
+                  '| S-3 | callback confirmation | Customer | New | HF-2 | — |')
+        self.edit('SOLUTION_WORKFLOW.md', '| CC-2 | K6 | HF-2 step 1 |', '| CC-2 | K6 | S-3 |')
+        self.edit('CORNER_CASES.md', '| CC-2 | K6 | HF-2 step 1 | no network |', '| CC-9 | K6 | HF-2 step 1 | no network |')
+        code, out = run('corners', self.f('SOLUTION_WORKFLOW.md'), self.f('CORNER_CASES.md'))
+        self.assertNotIn('CC-2 (workflow §4) is not carried', out)
 
 
 class TestPaths(unittest.TestCase):

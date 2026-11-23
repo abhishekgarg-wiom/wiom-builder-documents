@@ -23,7 +23,7 @@ This skill puts you in the workflow-board lane: render the workflow so the build
 | `WORKFLOW_CRITIQUE.md` | header, verdict, findings |
 | `PRD_TRACE.md` | header line (counts) |
 | `MISSION_NOTEBOOK.md` | the builder's name, any `RULING DD-` lines already recorded |
-| `baseline/` | the capture of each shipped screen a flow extends (thumbnail beside its §5 row) |
+| `<app>/baseline/` (CSP) | the capture of each shipped screen a flow extends (thumbnail beside its §5 row); customer rows show their code-truth finding instead |
 
 Template: `01-solution-to-design-agent/skills/solution-workflow-board/template.html`. Output: `design-runs/<slug>/SOLUTION_WORKFLOW.html`, the only file this lane writes, published as an Artifact. Load the Artifact tool's design guidance before the first publish, and keep the same URL for every later version.
 
@@ -41,6 +41,7 @@ Template: `01-solution-to-design-agent/skills/solution-workflow-board/template.h
 | 7 | Decisions for you | each `DD-` block as a card: question, why open, options, recommendation, ruling state |
 | 8 | Corner cases known now | §4 table, grouped by class; a line saying the full scan comes after Gate F |
 | 9 | Questions for the PRD owner | §7 table |
+| 9a | Flags for you | the §F flags whose owner is the builder (`SW-SHIPPED-CONFLICT`, `SW-NO-ENTRY`, `SW-CROSS-APP`), each with its line |
 | 10 | Out of scope | §9 table |
 | 11 | Trace map | §8 table, collapsed by default, with a filter for `OUT` rows |
 | 12 | The critic's check | the critique's verdict and findings |
@@ -58,5 +59,5 @@ Template: `01-solution-to-design-agent/skills/solution-workflow-board/template.h
 
 1. No `{{` placeholder is left in the page.
 2. The stamp's version equals the workflow's header.
-3. Every `HF-`, `DD-`, `CC-` and `PRD-` ID in the workflow appears on the page; count them.
+3. Every `HF-`, `DD-`, `CC-` and `PRD-` ID in the workflow, and every builder-owned `SW-` flag, appears on the page; count them.
 4. The page opens with section 1 and its Gate W question.

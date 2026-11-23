@@ -27,7 +27,7 @@ Contents: 1 Files in this folder · 2 Reused lanes (CSP) · 3 Reused lanes (cust
 | `01-solution-to-design-agent/formats/corner-cases-format.md` | Format of `CORNER_CASES.md`, with the twelve classes |
 | `01-solution-to-design-agent/formats/coverage-format.md` | Format of `COVERAGE.md` |
 | `01-solution-to-design-agent/checks/s2dcheck.py` | Mechanical checks: `ids`, `trace`, `workflow`, `corners`, `coverage`, `paths` |
-| `01-solution-to-design-agent/checks/test_s2dcheck.py` | 16 tests: each check passes on the fixture and fails on a broken copy |
+| `01-solution-to-design-agent/checks/test_s2dcheck.py` | 20 tests: each check passes on the fixture and fails on a broken copy |
 | `01-solution-to-design-agent/checks/fixtures/` | A synthetic example run (an invented payout-delay PRD, its trace, workflow, corner cases, coverage and `flow.json`). Not a real PRD |
 
 ## 2. Reused lanes, CSP side
