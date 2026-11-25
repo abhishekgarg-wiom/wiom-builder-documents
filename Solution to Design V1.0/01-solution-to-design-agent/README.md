@@ -1,6 +1,6 @@
 # 01 · Solution to Design Agent: agent card
 
-Status: **v1.2 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; lanes copied in the same day; base-commit rule the same day; pass-E speed-ups 2026-11-25). Paths are relative to the root of `Solution to Design V1.0/`.
+Status: **v1.3 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; lanes copied in the same day; base-commit rule the same day; pass-E and happy-flow speed-ups 2026-11-25). Paths are relative to the root of `Solution to Design V1.0/`.
 
 ## What it is
 
@@ -28,6 +28,7 @@ S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app · S3 who �
 | `agents/corner-case-agent.md` | E0: `CORNER_CASES.md`, cold |
 | `formats/` | The four file formats: trace, workflow, corner cases, coverage |
 | `checks/s2dcheck.py` | `ids`, `trace`, `workflow`, `corners`, `coverage`, `paths`; tests in `checks/test_s2dcheck.py` on the synthetic fixture in `checks/fixtures/` |
+| `checks/ds_index.py` | Writes a run's `DS_INDEX.md` (the copied design system's table of contents, for F3/E3); tests in `checks/test_ds_index.py` |
 | `checks/sync_lanes.py` | Copies the lanes and the org context in (`--build`) or verifies them; writes `VENDORED.md` |
 
 ## What it runs from the copied builders

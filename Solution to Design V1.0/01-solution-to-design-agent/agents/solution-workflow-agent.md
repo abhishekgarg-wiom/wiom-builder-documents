@@ -30,6 +30,7 @@ All in `design-runs/<slug>/`:
 5. **Design decisions.** Wherever the PRD fixes what but not how and a real choice follows (the entry point, screen or sheet, step order, what the user sees while the server answers), write a `DD-` block: why it is open (the PRD's words), at least two options with what each means for the user and the build, and your recommendation with its reason. Never a `DD-` for something the PRD settles.
 6. **Questions** (§7), **trace map** (§8: every app-facing trace row placed), **out of scope** (§9), **build notes** (§10: mock data per happy flow, scenarios per known corner case, server contracts assumed).
 7. **Check.** Run `python3 01-solution-to-design-agent/checks/s2dcheck.py workflow <run>/PRD_TRACE.md <run>/SOLUTION_WORKFLOW.md` and fix every FAIL line. Report the checker's last line.
+8. **Self-check against the critic.** Read the WORKFLOW-mode checks in `solution-critic-agent.md` ("WORKFLOW mode", steps 1–6) and apply each to your own workflow: every step cites a PRD id, a baseline row or a `DD-` item; every app-facing trace row is placed; no refusal or failure inside a happy flow; no `DD-` item the PRD settles, and no real choice made without one; every entry point real; no shipped screen replaced without a `DD-` item. Fix what you find. The critic still checks cold after you; this only saves it a round.
 
 ## Flags (`SW-`, PROPOSED)
 

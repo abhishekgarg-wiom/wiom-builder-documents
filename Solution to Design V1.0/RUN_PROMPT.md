@@ -20,7 +20,7 @@ Follow these instructions in order:
    - **S1–S4:** the PRD trace and its critique, what the app does today, who the users are, then the solution workflow, its critique and its page.
    - **Gate W:** show the builder the workflow page and ask one question. **Nothing is designed before `WORKFLOW CONFIRMED`.**
 
-3. **Happy flows first.** Pass F designs, locks, writes the copy for, builds and prototypes **only the happy flows** (F1–F10). Ask Gate F with the prototype link. **No corner case is designed before `HAPPY FLOWS ALIGNED`.**
+3. **Happy flows first.** Pass F designs, locks, writes the copy for, builds and prototypes **only the happy flows** (F1–F10). Ask each lane's questions for the builder as soon as that lane finishes; lock every file copy needs in one sitting; the prototype starts with the build. Ask Gate F with the prototype link. **No corner case is designed before `HAPPY FLOWS ALIGNED`.**
 
 4. **Then every corner case.** Pass E scans for corner cases cold (E0), re-runs the lanes over the whole solution, builds a mock scenario for every case on the same branch, republishes the prototype to the same link, and runs values, QA and coverage (E1–E12): QA and coverage pre-check the build while the prototype is captured, then confirm on it. A HOLD goes back to the lanes at once; the rebuild recaptures only the screens it can change. Ask Gate E. Then the handoff (X1), published to the same link, with its review file.
 
