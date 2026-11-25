@@ -1,6 +1,6 @@
 # 01 · Solution to Design Agent: agent card
 
-Status: **v1.1.1 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; lanes copied in the same day; base-commit rule the same day). Paths are relative to the root of `Solution to Design V1.0/`.
+Status: **v1.2 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; lanes copied in the same day; base-commit rule the same day; pass-E speed-ups 2026-11-25). Paths are relative to the root of `Solution to Design V1.0/`.
 
 ## What it is
 
@@ -12,7 +12,7 @@ It starts from a PRD with app-facing stories. A problem without a decided soluti
 
 ## Stages and gates at a glance
 
-S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app · S3 who · S4 solution workflow · S4b critique · S4c page · **Gate W** · F1–F5 happy-flow design · F6 frames · **Gate L·F** · F7 copy · F8 build · F9 prototype · F10 values · **Gate F** · E0 corner-case scan · E1–E5 whole-solution design · E6 frames · **Gate L·E** · E7 copy · E8 build with scenarios · E9 prototype · E10 values · E11 QA · E12 coverage · **Gate E** · X1 handoff.
+S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app · S3 who · S4 solution workflow · S4b critique · S4c page · **Gate W** · F1–F5 happy-flow design · F6 frames · **Gate L·F** · F7 copy · F8 build · F9 prototype · F10 values · **Gate F** · E0 corner-case scan · E1–E5 whole-solution design · E6 frames · **Gate L·E** · E7 copy · E8 build with scenarios · E9 prototype, while E11 QA and E12 coverage pre-check the build · E10 values · E11, E12 confirm on the prototype · **Gate E** · X1 handoff.
 
 ## Files in this section
 

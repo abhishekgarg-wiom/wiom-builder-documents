@@ -1,6 +1,6 @@
 # Solution to Design V1.0
 
-**Status:** v1.1.1 DRAFT, awaiting Ashish Agrawal's lock · **Built:** 2026-11-23 · **To run it:** paste [`RUN_PROMPT.md`](RUN_PROMPT.md) to Claude with this folder's path and the PRD.
+**Status:** v1.2 DRAFT, awaiting Ashish Agrawal's lock · **Built:** 2026-11-23 · pass-E speed-ups 2026-11-25 · **To run it:** paste [`RUN_PROMPT.md`](RUN_PROMPT.md) to Claude with this folder's path and the PRD.
 
 The product team has written a PRD and the solution is already decided. This folder takes that PRD to **the solution inside the app**: the CSP app or the customer app, built as a mock APK, shown as an interactive prototype of the APK's own screens, and handed to engineering as a page made from that APK.
 
@@ -48,7 +48,10 @@ flowchart TD
   E0 --> E15[E1–E5 Every corner case<br/>the same lanes, whole solution]
   E15 --> E6[E6 Structure frames] --> GLE{{Gate L·E<br/>spec lock}}
   GLE --> E7[E7 Copy] --> E8[E8 Build<br/>same branch + a scenario per case]
-  E8 --> E9[E9 Prototype, same link] --> E1012[E10 Values · E11 QA · E12 Coverage]
+  E8 --> E9[E9 Prototype, same link] --> E1012[E10 Values · E11 QA and E12 Coverage confirm]
+  E8 --> PRE[E11 QA · E12 Coverage pre-check<br/>while E9 captures]
+  PRE -. "HOLD or BLOCK: fix, rebuild,<br/>recapture changed screens" .-> E8
+  PRE --> E1012
   E1012 --> GE{{Gate E · the builder<br/>accepts the whole solution}}
   GE --> X1[X1 Handoff page from the APK<br/>same link · review file]
   GF -. "change asked" .-> F15

@@ -36,7 +36,11 @@ Inputs: the PRD, `PRD_TRACE.md`, `PRD_CRITIQUE.md`, `SOLUTION_WORKFLOW.md`, and 
 7. Run `python3 01-solution-to-design-agent/checks/s2dcheck.py workflow <run>/PRD_TRACE.md <run>/SOLUTION_WORKFLOW.md` and report its result.
 Output: header (`Mode: WORKFLOW · on SOLUTION_WORKFLOW.md v<n>.r<k>`), verdict, findings, and the questions for the builder at Gate W.
 
-## COVERAGE mode (E12) → `<app>/COVERAGE.md`
+## COVERAGE mode (E12) → `<app>/COVERAGE.PRE.md`, then `<app>/COVERAGE.md`
+
+COVERAGE runs twice in pass E (procedure §8). The launch names which:
+- **Pre-check**, while the prototype is being captured: the evidence is the build's own captures named in `BUILD_REPORT.E.md`, cited by their capture ids; write `COVERAGE.PRE.md`, same format, and skip the checker run in step 4. Every question for the builder goes in it, so it can be asked at once.
+- **Confirm**, on the prototype's capture: start from `COVERAGE.PRE.md`, re-read every row whose evidence is now a `flow.json` screen, plus whatever the parity report and the `PT-` flags change, and write `COVERAGE.md` with `flow.json` ids in "Shown in". Step 4 must pass. Gate E reads only this one.
 
 Inputs: `PRD_TRACE.md`, the confirmed `SOLUTION_WORKFLOW.md`, notebook §7 and every `RULING` line, `<app>/CORNER_CASES.md`, `<app>/BUILD_REPORT.E.md`, `<app>/prototype/capture/` (`flow.json`, the PNGs, the UI dumps), `<app>/PASS_E.md`.
 1. For every app-facing trace row and every `CC-` row, find the capture that shows it, and read the dump text to be sure; the status and evidence go in the format of `01-solution-to-design-agent/formats/coverage-format.md`.
