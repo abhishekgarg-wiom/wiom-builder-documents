@@ -1,5 +1,15 @@
 # Changelog — Solution to Design V1.0
 
+## v1.2 DRAFT — 2026-11-25
+
+Pass E made faster, at Ashish Agrawal's request ("Apply all three", then "add these updates in the rule and add it to the process", 2026-11-25), from the first end-to-end run (CSP Availability R1).
+
+- **Why.** In that run the build lane's own walk (E8) captured 430 screens over about 4 h, and the prototype (E9) then captured 494 of the same screens over 3 h 42 m. QA and coverage started only after E9, so their HOLD and PUSHBACK arrived about 3 h 40 m after the build was ready, and the fix round then faced a full recapture.
+- **The build proves itself; the prototype is the one capture** (override 5). E8 walks one capture per corner-case scenario showing that it opens, plus the happy flows; a HOLD-path rebuild walks one proof per fix, plus the happy flows. Every later lane reads E9's capture.
+- **QA and coverage pre-check while E9 captures** (§8). From E8 DONE, design-qa and solution-critic-agent (COVERAGE) run side by side with E9 on the build and its own captures (`QA_REPORT.PRE.md`, `COVERAGE.PRE.md`). A HOLD or BLOCK starts the fix round at once, and builder-only items are asked then. After E9 they confirm on the prototype's capture, re-reading only what moved; Gate E reads the confirms. Coverage's format and the critic's COVERAGE mode describe both passes.
+- **The HOLD path is narrowed to what changed** (§8, override 6). The rebuild lists, per commit, every prototype screen it can change; E9 recaptures only those, each screen naming its APK, and the page header naming every APK it holds; E10 re-scores only the recaptured screens. The builder may still ask for a full recapture (`RULING E9-SCOPE`).
+- **Expected saving**, on a run like the first: about 3–4 h per build round from capturing once, about 3 h 40 m earlier on any HOLD, and about 2 h per fix round from the narrowed recapture.
+
 ## v1.1.1 DRAFT — 2026-11-23
 
 One gap fixed, at Ashish Agrawal's go-ahead ("Yes, fix it", 2026-11-23): the run read the app at one commit and built on another.

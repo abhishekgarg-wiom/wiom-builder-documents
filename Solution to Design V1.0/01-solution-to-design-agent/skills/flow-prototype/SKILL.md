@@ -5,7 +5,7 @@ description: F9 and E9 of the Solution to Design Agent - turns the pass's APK in
 
 # Flow prototype: F9 and E9, show the pass as the app
 
-Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23). Flags: `PT-`. Paths are relative to the root of `Solution to Design V1.0/`; `<CSP>` and `<CUS>` as in the procedure (`solution-to-design-agent/SKILL.md`).
+Status: **v1.1 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; HOLD-path recapture, 2026-11-25). Flags: `PT-`. Paths are relative to the root of `Solution to Design V1.0/`; `<CSP>` and `<CUS>` as in the procedure (`solution-to-design-agent/SKILL.md`).
 
 The builder aligns on what the app does, not on a picture of what it should do. So the prototype of each pass is made from that pass's APK: every screen is a capture, every tap target a recorded tap. This skill adds the pass rules to the apk-handoff skill and its kit (copied into this folder with the builders), which do the capturing and the page:
 
@@ -21,7 +21,7 @@ Read the app's apk-handoff `SKILL.md` and its `reference/handoff-format.md` in f
 | APK | the pass-F APK from `BUILD_REPORT.F.md` | the pass-E APK from `BUILD_REPORT.E.md` |
 | Flows to capture | every `HF-` in the confirmed workflow for this app | every `HF-` again, plus every `CC-` in `CORNER_CASES.md` |
 | Design files (comparison only) | `PASS_F.md`, `visuals/structure/` | `PASS_E.md`, `visuals/structure/` |
-| Output | `<app>/prototype/` (`apk-truth/`, `capture/`, `flow-input.json`, `handoff.json`, `out/handoff.html` + parity + `handoff.md`), the published page | the same folder, rebuilt; the old capture kept as `capture-passF/` |
+| Output | `<app>/prototype/` (`apk-truth/`, `capture/`, `flow-input.json`, `handoff.json`, `out/handoff.html` + parity + `handoff.md`), the published page | the same folder, rebuilt; the old capture kept as `capture-passF/`. On a HOLD-path rebuild: the last pass-E capture kept as `capture-E<n>/`, and only the screens the rebuild can change recaptured (step 4b) |
 
 ## 2. Steps
 
@@ -31,6 +31,7 @@ Read the app's apk-handoff `SKILL.md` and its `reference/handoff-format.md` in f
    - **An entry that is not a tap** (a push, a deep link) is opened by a setup step, and the flow is checked by hand from its own entry: list each such flow in the page's flow table as "opens from the screen list", and say so in the gate turn.
 3. **Corner cases (E9).** Each `CC-` starts from the scenario list: a tap on its scenario (the name `BUILD_REPORT.E.md` gives), then what the user meets and every move out of it. A case the scenario list lacks is `PT-SCENARIO-MISSING <CC id>`: back to E8, never captured some other way.
 4. **Capture** on a read-only emulator (`emulator -avd <AVD> -read-only -no-snapshot-save`), as apk-handoff H2 says. A screen the capture cannot reach goes under `blocked` with its reason and log line; it is `PT-BLOCKED-<id>`, and the page lists it. Never draw it.
+4b. **After a HOLD-path rebuild (E9 again).** Recapture exactly the screens `BUILD_REPORT.E.md` lists under "Screens this round can change", plus any new screen, on the new APK, by the same flow-file steps. Keep every other screen's capture. Set each recaptured screen's `note` to name its APK (the first 12 of its SHA-256), and say in the page header which APKs the page holds and that the unmarked screens were captured on the earlier one. A listed screen the new APK cannot reach is blocked, never left as its old capture. Then build and check on the merged capture (step 6). The builder may rule a full recapture instead (procedure §8, `RULING E9-SCOPE`).
 5. **Write `handoff.json`** with these sections, in this order:
    - pass F: `screens`; a `table` "Happy flows in this prototype" (`HF` id, name, start screen, what to tap, PRD ids); one `mermaid` per happy flow (verbatim from the workflow); a `table` "Decisions applied" (each `DD-` ruling with its words); a `gaps` register of open flags (each with its owner); `questions` (the open `PRD-` questions with their owner).
    - pass E: the pass-F sections, plus a `table` "Corner cases" (`CC` id, class, scenario, how to open it, what the user meets, PRD id or PRD-SILENT) placed after the happy flows; and a `table` "Changed since Gate F" listing every `-AMENDS-F` change. To show both captures, copy each changed screen's pass-F PNG from `capture-passF/` into `prototype/src/passF/` and add it as that screen's `prototype.compare` overlay ("the pass-F capture"); the kit embeds only captures and `src/` images, never an image in a table cell.
@@ -50,8 +51,8 @@ Read the app's apk-handoff `SKILL.md` and its `reference/handoff-format.md` in f
 
 ## 4. Hard rules
 
-- Every screen is a capture of this pass's APK; every tap target is a recorded tap (apk-handoff H-R1). The F6/E6 structure frames and any spec image appear only as labelled comparison overlays.
+- Every screen is a capture of this pass's APK, or after a HOLD-path rebuild of the APK its note names; every tap target is a recorded tap (apk-handoff H-R1, procedure override 6). The F6/E6 structure frames and any spec image appear only as labelled comparison overlays.
 - Blocked, never drawn (H-R2). A missing screen is a finding about the build.
 - The page decides nothing (H-R3). What the builder asks to change at Gate F or E goes to its owning lane through the procedure.
-- Rebuild, never patch (H-R5). A new APK means a new capture and a rebuild, republished to the same URL.
+- Rebuild, never patch (H-R5). A new APK means a new capture (after a HOLD-path rebuild, of the screens it can change) and a rebuild, republished to the same URL.
 - No pass shows a flow it was not scoped to: pass F shows no corner case, even if the build happens to reach one.

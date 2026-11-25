@@ -1,6 +1,6 @@
 # COVERAGE.md format
 
-Status: v1.0 DRAFT, awaiting Ashish Agrawal's lock. Written by solution-critic-agent in COVERAGE mode at E12; checked by `checks/s2dcheck.py coverage`; shown at Gate E and carried into the handoff.
+Status: v1.1 DRAFT, awaiting Ashish Agrawal's lock (pre-check added 2026-11-25). Written by solution-critic-agent in COVERAGE mode at E12; checked by `checks/s2dcheck.py coverage`; shown at Gate E and carried into the handoff.
 
 ## Header
 
@@ -10,6 +10,8 @@ Status: v1.0 DRAFT, awaiting Ashish Agrawal's lock. Written by solution-critic-a
 Status: v<n> · Checker: solution-critic-agent, COVERAGE mode [— IN-SESSION, not independent]
 APK: build/<file> SHA-256 <first 12> · Build report: BUILD_REPORT.E.md · Capture: prototype/capture/flow.json <ts> · Trace: PRD_TRACE.md v<n> · Workflow: SOLUTION_WORKFLOW.md v<n> · Corner cases: CORNER_CASES.md v<n>
 ```
+
+**Pre-check (`COVERAGE.PRE.md`).** The same format, written while the prototype is being captured (procedure §8). The header's `Capture:` names the build's capture folder from `BUILD_REPORT.E.md` instead of `flow.json`, and "Shown in" holds those capture ids. The checker is not run on a pre-check; Gate E reads only `COVERAGE.md`.
 
 ## §0 Verdict
 

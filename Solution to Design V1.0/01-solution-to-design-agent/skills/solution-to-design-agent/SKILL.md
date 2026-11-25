@@ -6,7 +6,7 @@ description: >-
 
 # Solution to Design Agent
 
-Status: **v1.1 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; lanes and org context copied in, 2026-11-23). Paths are relative to the root of `Solution to Design V1.0/`. The folder is self-contained: the builders whose lanes this agent runs, and the org context they read, are copies inside it (`VENDORED.md`). Two short names stand for the copied builders:
+Status: **v1.2 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; lanes and org context copied in, 2026-11-23; pass-E speed-ups, 2026-11-25). Paths are relative to the root of `Solution to Design V1.0/`. The folder is self-contained: the builders whose lanes this agent runs, and the org context they read, are copies inside it (`VENDORED.md`). Two short names stand for the copied builders:
 
 - `<CSP>` = `csp-design-builder` (the CSP app and the Technician App)
 - `<CUS>` = `customer-design-builder` (the customer app)
@@ -96,11 +96,13 @@ Work that belongs to another lane: launch that lane, never fill its output "to b
   | I-stage numbers | I1–I5 → F1–F5, E1–E5 · I1b → S2 and F1b, E1b · I6 → F6, E6 · I7 → F7, E7 · I8 → not run (the prototype is made from the APK; log `SKIPPED I8`) · I9 → F10, E10 · I10 → E11 · I11 → F8, E8 · I12 → F9, E9, X1 |
   | `J-CONCEPT-CONFLICT`, `RETURNED to conceptual-design-agent` | the PRD return path (§11): the finding is raised as a `PRD-` question, or as a workflow amendment when the workflow, not the PRD, is wrong |
 
-- **Overrides.** This procedure changes four rules of the reused lanes. Every launch names the ones that apply, and they win over the lane's file:
+- **Overrides.** This procedure changes six rules of the reused lanes. Every launch names the ones that apply, and they win over the lane's file:
   1. **Pass scope.** In pass F, journey R2 (full state space) and R3 (no dead ends, money failures reach a human) hold for every state on a happy flow's path. A state off that path is listed with `N/A — pass E` and its `CC-` id, or `N/A — pass E (new)` when no case has it yet; pass E closes every such row. design-qa (E11) checks the full rules on the pass-E files.
   2. **The build branch.** ui-builder works on `s2d/<slug>`, cut once in pass F from the run's base commit for the app (§7, "The base commit"), never from a newer tip; pass E extends it and never cuts a new one.
   3. **Report names.** The build reports are `BUILD_REPORT.F.md` and `BUILD_REPORT.E.md`; the prototype and handoff are in `<app>/prototype/` and `<app>/handoff/`.
   4. **No final visuals pass.** visual-render runs its structure pass only (F6, E6). Its final pass (I8) is replaced by the prototype made from the APK.
+  5. **The build's own walk proves the build; it is not the prototype's capture.** ui-builder's walk at E8 is one capture per `CC-` scenario showing that it opens, plus a regression walk of the happy flows; on a HOLD-path rebuild, one before-and-after proof per fix, plus the happy flows. The full capture is flow-prototype's (F9, E9), and every later lane reads that one.
+  6. **Partial recapture on the HOLD path.** apk-handoff's rule that every screen is a capture of the APK (H-R1, H-R5) holds per screen: after a HOLD-path rebuild, the screens the rebuild can change are recaptured on the new APK and the rest keep their capture, each screen naming the APK it was captured on (§8).
 
   Everything else in a reused lane binds as written: its hard rules, flags and output formats.
 - **Reports are kept.** Before relaunching a lane whose report exists, move the old file to `<NAME>.<YYYYMMDD-HHMM>.md`. Never overwrite, never delete.
@@ -163,10 +165,10 @@ design-runs/<slug>/
 | ⏸ L·E | Spec lock, corner cases | the lock authority | E5 amendments + E6 frames | `SoT LOCKED (pass E) …` | Gate L |
 | E7 | Copy | copy-agent | the locked specs + `pass-F/OUTPUT.md` (reference) | `OUTPUT.md` + `LOG.md` (re-run) | I7 |
 | E8 | Build | ui-builder | `PASS_E.md` + locked specs | the same branch, the pass-E APK with its scenario list, `BUILD_REPORT.E.md` | I11 |
-| E9 | Prototype | flow-prototype | the pass-E APK | the same page, republished | I12 |
-| E10 | Values | wioms-way | `PASS_E.md` + captures | `WIOMS_WAY_SCORECARD.md` | I9 |
-| E11 | QA | design-qa | `PASS_E.md` + every stage file + captures + scorecard + notebook | `QA_REPORT.md` | I10 |
-| E12 | Coverage | solution-critic-agent, COVERAGE mode | trace + workflow + corner cases + `prototype/flow.json` | `COVERAGE.md`; `checks/s2dcheck.py coverage` passes | — |
+| E9 | Prototype | flow-prototype | the pass-E APK (on a HOLD-path rebuild: the screens it can change) | the same page, republished | I12 |
+| E10 | Values | wioms-way | `PASS_E.md` + E9's capture (on a HOLD-path re-run: the recaptured screens only) | `WIOMS_WAY_SCORECARD.md` | I9 |
+| E11 | QA | design-qa | pre-check, from E8 DONE and while E9 captures: `PASS_E.md` + every stage file + `BUILD_REPORT.E.md` and the build's captures + notebook; confirm, after E9: E9's capture + parity + scorecard | `QA_REPORT.PRE.md`, then `QA_REPORT.md` | I10 |
+| E12 | Coverage | solution-critic-agent, COVERAGE mode | pre-check, from E8 DONE and while E9 captures: trace + workflow + corner cases + `BUILD_REPORT.E.md` and the build's captures; confirm, after E9: `prototype/flow.json` | `COVERAGE.PRE.md`, then `COVERAGE.md`; `checks/s2dcheck.py coverage` passes on the confirm | — |
 | ⏸ E | **Corner cases and the whole solution** | the builder | the prototype page + QA + scorecard + coverage | `SOLUTION ACCEPTED …` | Gate V |
 | X1 | Handoff | apk-handoff, the full section set | the accepted APK + the PRD + `PASS_E.md` (comparison only) | `<app>/handoff/` + the page (same URL) + `handoff.md`; `HANDOFF PUBLISHED …`; then `SOLUTION_PACKAGE.md` | I12 |
 
@@ -252,10 +254,16 @@ A requested change becomes an `O-` flag for its owning lane. Re-run that lane an
 
 **E9 — prototype.** flow-prototype, pass E: the same URL, republished. The page lists every happy flow and every corner case; each corner case opens from its scenario, then walks by tapping. Parity PASS is required.
 
-**E10–E12.** Values on `PASS_E.md` (`WIOMS_WAY_SCORECARD.md`). QA by design-qa on the pass-E package, every stage file, the captures and the notebook (`QA_REPORT.md`, SHIP or HOLD), with the alias table's F-D row. Coverage by solution-critic-agent in COVERAGE mode, then `s2dcheck.py coverage`: every app-facing PRD item and every `CC-` row is `SHOWN`, `OUT`, `SERVER`, `WAITING PRD-<n>` or `RULED` (coverage-format.md).
+**E10–E12, started early.** QA and coverage do not wait for the prototype.
+- **Pre-check, while E9 captures.** As soon as E8 is DONE, launch design-qa and solution-critic-agent (COVERAGE mode) side by side with E9, on what E8 produced: the pass-E package, every stage file, `BUILD_REPORT.E.md` with the build's own captures (override 5), and the notebook. They write `QA_REPORT.PRE.md` (SHIP or HOLD, with the alias table's F-D row) and `COVERAGE.PRE.md` (evidence cites the build's capture ids; `s2dcheck.py coverage` is not run yet). A HOLD, BLOCK or PUSHBACK starts the HOLD path below at once, and what only the builder can rule is asked then, one item per question, not held for the gate. E9 keeps capturing unless the fixes will change what it is capturing.
+- **Confirm, after E9.** Values by wioms-way on `PASS_E.md` and E9's capture (`WIOMS_WAY_SCORECARD.md`). Beside it, design-qa and solution-critic-agent confirm their pre-checks on E9's capture: the parity report, E9's `PT-` flags, and every row whose evidence moves from the build's captures to the prototype's screen ids. Each starts from its pre-check and re-reads only what moved. They write `QA_REPORT.md` (SHIP or HOLD) and `COVERAGE.md`, then `s2dcheck.py coverage`: every app-facing PRD item and every `CC-` row is `SHOWN`, `OUT`, `SERVER`, `WAITING PRD-<n>` or `RULED` (coverage-format.md). Gate E reads the confirms, never a pre-check.
 
 **When the gate cannot be reached as things stand.**
-- A QA HOLD or a coverage BLOCK goes back to the owning lanes (R5), and E8–E12 run again.
+- A QA HOLD or a coverage BLOCK goes back to the owning lanes (R5), and E8–E12 run again, each narrowed to what the fixes change:
+  - **E8** rebuilds on the same branch. Its report lists, per commit, every screen id in E9's `flow.json` that the commit can change ("Screens this round can change"), erring on the side of more. Its walk is one proof per fix plus the happy flows (override 5).
+  - **E9** recaptures exactly those screens, and any new ones, on the new APK. Each recaptured screen's note names the APK it was captured on; the page header names every APK the page holds. The earlier capture is kept as `capture-E<n>/`. The builder may ask for a full recapture instead (`RULING E9-SCOPE`).
+  - **E10** re-scores only the recaptured screens and the `W-` flags they touch; the rest of the scorecard carries, and its header says so.
+  - **E11, E12** pre-check the rebuild while E9 recaptures, then confirm on the updated capture, as above.
 - What no lane can fix is put to the builder, one item per question, before Gate E: a screen the capture cannot reach (accept it as blocked, with its reason), a corner case the builder would rule out of scope, an `-AMENDS-F` change the builder rejects (then the case is either served another way by its lane, or ruled out). Each answer is a `RULING <id> …` line; coverage re-runs and marks the row `RULED`.
 - A QA S1 that only the PRD owner can clear stays open: deliver the HOLD package as the I-procedure does ("Hand off", step 7): `PASS_E.md`, `QA_REPORT.md`, `COVERAGE.md` and the prototype link, led by HOLD and the open S1 list with owners. Gate E waits for the re-runs that clear every S1.
 

@@ -22,7 +22,7 @@ Follow these instructions in order:
 
 3. **Happy flows first.** Pass F designs, locks, writes the copy for, builds and prototypes **only the happy flows** (F1–F10). Ask Gate F with the prototype link. **No corner case is designed before `HAPPY FLOWS ALIGNED`.**
 
-4. **Then every corner case.** Pass E scans for corner cases cold (E0), re-runs the lanes over the whole solution, builds a mock scenario for every case on the same branch, republishes the prototype to the same link, then runs values, QA and coverage (E1–E12). Ask Gate E. Then the handoff (X1), published to the same link, with its review file.
+4. **Then every corner case.** Pass E scans for corner cases cold (E0), re-runs the lanes over the whole solution, builds a mock scenario for every case on the same branch, republishes the prototype to the same link, and runs values, QA and coverage (E1–E12): QA and coverage pre-check the build while the prototype is captured, then confirm on it. A HOLD goes back to the lanes at once; the rebuild recaptures only the screens it can change. Ask Gate E. Then the handoff (X1), published to the same link, with its review file.
 
 5. **Launch lanes from these folders only.** The machine's `~/.claude/agents/` and `~/.claude/skills/` hold older lanes under the same names. Never use them. Run every agent lane as a general-purpose subagent whose instructions are that lane's file, verbatim, plus the launch block the procedure's §4 lists, including **the alias table** for every reused lane.
 
