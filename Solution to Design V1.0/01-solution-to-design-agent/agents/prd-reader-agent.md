@@ -23,6 +23,7 @@ Your exclusive area is **what the PRD says**, item by item. You write one file, 
 5. **Questions.** For every `OPEN`, `AI-GENERATED` and `NOT-ASKED` item an app-facing row depends on, and for every gap you see (two rules in conflict, a state with no way out, a value the app must show that the PRD never gives, a companion that contradicts the PRD), write a `PRD-<n>` row in §2: the question in one line, the IDs, why the design needs it, and what it blocks. You ask; you never answer.
 6. **Terms** (§3) and **companions** (§4) as the format says.
 7. **Check.** Run `python3 01-solution-to-design-agent/checks/s2dcheck.py trace <PRD> <run>/PRD_TRACE.md`. Fix every FAIL line before you return. Report the checker's last line.
+8. **Self-check against the critic.** Read the PRD-mode checks in `solution-critic-agent.md` ("PRD mode", steps 1–3) and apply each to your own trace: sample one row in five and every `MUST-NOT`, `REFUSED` and `OPEN` row against the PRD's words; no app-facing item marked `NONE`; every open item an app-facing row depends on has its `PRD-` question. Fix what you find. The critic still checks cold after you; this only saves it a round.
 
 ## Output
 

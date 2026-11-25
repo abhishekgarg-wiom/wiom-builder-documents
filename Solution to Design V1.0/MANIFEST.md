@@ -1,6 +1,6 @@
 # MANIFEST — Solution to Design V1.0
 
-Status: v1.2 DRAFT, awaiting Ashish Agrawal's lock · Built 2026-11-23 (pass-E speed-ups 2026-11-25) in `wiom-tech/wiom-builder-documents`. Self-contained: everything a run reads is in this folder, except the app repos it builds and reads.
+Status: v1.3 DRAFT, awaiting Ashish Agrawal's lock · Built 2026-11-23 (pass-E and happy-flow speed-ups 2026-11-25) in `wiom-tech/wiom-builder-documents`. Self-contained: everything a run reads is in this folder, except the app repos it builds and reads.
 
 Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (customer) · 4 Read as reference · 5 Org context and outside sources · 6 Checks
 
@@ -32,6 +32,8 @@ Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (cust
 | `01-solution-to-design-agent/formats/coverage-format.md` | Format of `COVERAGE.md` |
 | `01-solution-to-design-agent/checks/s2dcheck.py` | Mechanical checks: `ids`, `trace`, `workflow`, `corners`, `coverage`, `paths` (this folder's own files resolve inside it) |
 | `01-solution-to-design-agent/checks/sync_lanes.py` | Copies the lanes and the org context in (`--build`) or verifies them, against their sources or against `VENDORED.md` |
+| `01-solution-to-design-agent/checks/ds_index.py` | Writes `<run>/<app>/DS_INDEX.md`, the table of contents of the copied design system the components lane reads first (written while Gate W waits) |
+| `01-solution-to-design-agent/checks/test_ds_index.py` | 3 tests: headings and tables with their lines, code blocks skipped, the folder's copy indexes |
 | `01-solution-to-design-agent/checks/test_s2dcheck.py` | 21 tests: each check passes on the fixture and fails on a broken copy; the copies match `VENDORED.md` |
 | `01-solution-to-design-agent/checks/fixtures/` | A synthetic example run (an invented payout-delay PRD, its trace, workflow, corner cases, coverage and `flow.json`). Not a real PRD |
 

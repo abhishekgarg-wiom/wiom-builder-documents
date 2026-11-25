@@ -1,5 +1,20 @@
 # Changelog — Solution to Design V1.0
 
+## v1.3 DRAFT — 2026-11-25
+
+The happy-flow prototype comes faster, and so does every round after Gate F, at Ashish Agrawal's request ("I want the prototype of happy flow to be produced faster so that we can check it and make iterations faster", then "Yes, all of them", 2026-11-25). Each change only overlaps steps, removes repeated work or asks questions sooner: every lane, check and rule stays.
+
+- **Why.** In the first run the path from the PRD to the happy-flow prototype took about 12 h of working time (front 2 h 11 m, pass F about 9 h 45 m), besides the overnight wait and the lock review. Of that: the 14 questions the lanes raised for the builder were held until Gate L·F, and his answers then re-ran hierarchy, components, specs and frames (1 h 13 m); the comms and glossary locks came in a second sitting (38 m); copy waited for the lock (39 m); the build walked the happy flows (23 m) and the prototype then prepared (46 m) and captured them again; components spent 1 h 42 m finding its way through 16,000 lines of design system; each critic needed three rounds (30 m).
+- **Questions asked as lanes finish** (§7 F1–F6). Every flag only the builder can rule is asked before the next lane launches, one at a time with the recommended option first, so no later lane is built on an answer that changes. If the builder cannot be reached, the next lane goes on with the recommended option, marked `pending ruling`; only an answer that differs re-runs anything, narrowed to what it touches.
+- **One lock sitting** (§7 Gate L·F). The four drafts, the comms spec's string hand-off and the glossary rows are locked together, with F6's open items asked first.
+- **Copy drafts during the lock review** (override 7). copy-agent drafts in its work folder while the lock authority reviews, and its JUDGMENT and PC items are asked in the same sitting; it writes `OUTPUT.md` only after the lock, once the locked files' SHA-256 match what it drafted from (K0b). The copy-stage gate and R5 still hold for every string the run keeps.
+- **Comms and language run beside hierarchy and components** (§6 on-demand lanes): comms reads only the journey, persona and attention; language only the terms.
+- **A design-system index** (`checks/ds_index.py`, written while Gate W waits): every file, heading and table of the copied design system with its line number (16,000 lines → about 1,300). It restates no rule; the components lane still opens and cites the skills.
+- **The capture is the walk** (override 5 extended to F8). The build smoke-tests each happy flow's entry; flow-prototype starts with the build, prepares its flow file while F8 codes, captures once when the APK lands, and F10 runs on that capture beside the page build.
+- **Critic self-check** (prd-reader, solution-workflow). Each author applies its critic's checks to its own file before handing over; the critic still checks cold.
+- **Changes asked at Gate F, narrowed** (§7, override 6 extended). Every later lane writes only the change for the screens and keys it touches; the lock covers only amended rows; copy redoes only changed keys; only changed screens are recaptured, with a "Changed since the last version" table; values re-scores only those. Gate E's changes are handled the same way.
+- **Expected saving**, on a run like the first: the PRD to the happy-flow prototype in about 6 h 35 m of working time instead of about 12 h; a one-screen change after Gate F in about 1.5–2.5 h instead of 6–7 h. The components estimate (about 50 m saved) is to be tested on the next run.
+
 ## v1.2 DRAFT — 2026-11-25
 
 Pass E made faster, at Ashish Agrawal's request ("Apply all three", then "add these updates in the rule and add it to the process", 2026-11-25), from the first end-to-end run (CSP Availability R1).

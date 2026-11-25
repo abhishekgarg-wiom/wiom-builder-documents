@@ -1,6 +1,6 @@
 # Solution to Design V1.0
 
-**Status:** v1.2 DRAFT, awaiting Ashish Agrawal's lock · **Built:** 2026-11-23 · pass-E speed-ups 2026-11-25 · **To run it:** paste [`RUN_PROMPT.md`](RUN_PROMPT.md) to Claude with this folder's path and the PRD.
+**Status:** v1.3 DRAFT, awaiting Ashish Agrawal's lock · **Built:** 2026-11-23 · pass-E and happy-flow speed-ups 2026-11-25 · **To run it:** paste [`RUN_PROMPT.md`](RUN_PROMPT.md) to Claude with this folder's path and the PRD.
 
 The product team has written a PRD and the solution is already decided. This folder takes that PRD to **the solution inside the app**: the CSP app or the customer app, built as a mock APK, shown as an interactive prototype of the APK's own screens, and handed to engineering as a page made from that APK.
 
@@ -72,7 +72,7 @@ The builder is the person who runs the prompt. They hold Gates W, F and E. The s
 | **L·E** · spec lock | after E6 | the amended specs, beside structure frames of the corner states | lock or amend | `SoT LOCKED (pass E)` |
 | **E** · corner cases and the whole solution | after E12 | the same prototype link, now with every corner case opening from its scenario; every change to a happy flow, with both captures; QA, values and coverage | "Accept this as the solution: the happy flows and every corner case, as built?" | `SOLUTION ACCEPTED`, on a named APK |
 
-A change asked at a gate goes back to the lane that owns it; everything after that lane runs again, and the gate is asked again. A change that departs from the confirmed workflow amends the workflow first, and the builder confirms the amended version. What no lane can fix (a screen the capture cannot reach, a case the builder would rather rule out) is put to the builder one item at a time before Gate E, so the gate always has a way through.
+A change asked at a gate goes back to the lane that owns it; everything after that lane runs again, narrowed to the screens and keys the change touches (only the changed screens are recaptured), and the gate is asked again. Questions a lane raises for the builder are asked as soon as that lane finishes, not held for the next gate, so no later lane is built on an answer that changes. A change that departs from the confirmed workflow amends the workflow first, and the builder confirms the amended version. What no lane can fix (a screen the capture cannot reach, a case the builder would rather rule out) is put to the builder one item at a time before Gate E, so the gate always has a way through.
 
 ## Happy flows first, then corner cases
 
