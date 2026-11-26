@@ -23,7 +23,7 @@ There is one writer: the operator (solution-to-design-agent). Lanes write their 
 | §4 Stage plan and status | one row per stage of the procedure's table, per app for the passes | S0, then as each stage moves |
 | §5 Gate log | append-only lines (§4 below) | as events happen |
 | §6 Flag ledger | every open flag with its owner | at each stage gate |
-| §7 Workflow of record | the confirmed `SOLUTION_WORKFLOW.md` version, the confirmation line, every `DD-` ruling and every ruling on a builder-owned flag, quoted; on the customer side the `CHECKPOINTS` and `BELIEF GATE` lines; the lock authority per app; the app order | at Gate W; frozen until an amendment is confirmed, when the old §7 is kept verbatim under `§7 (superseded <ts>)`. Every lane launch receives it |
+| §7 Workflow of record | the confirmed `SOLUTION_WORKFLOW.md` version, the confirmation line, the locked storyboard version and its `STORYBOARD LOCKED` line with the picks, every `DD-` ruling and every ruling on a builder-owned flag, quoted; on the customer side the `CHECKPOINTS` and `BELIEF GATE` lines; the lock authority per app; the app order | at Gate W·V; frozen until an amendment is confirmed, when the old §7 is kept verbatim under `§7 (superseded <ts>)`. Every lane launch receives it |
 | §8 Decisions index | each ruling, lock and acceptance, with where its words are | as they happen |
 | §9 Work completed | the files each stage produced, the APKs, the page links | as they happen |
 | §10 Learning | what the run taught, as proposals for this folder's maintainer | at the end, never applied mid-run |
@@ -62,8 +62,15 @@ CHECK <trace|workflow|corners|coverage> — PASS | FAIL (<n> lines) — s2dcheck
 <stage> DONE — <file> present; <n> flags → §6
 CRITIC <PRD|WORKFLOW|COVERAGE> mode on <file> v<n> — PASS | PUSHBACK (<k>) | BLOCK [— IN-SESSION, not independent]
 WORKFLOW PAGE PUBLISHED <url>, <ts> — SOLUTION_WORKFLOW.md v<n>
+CHECK storyboard — PASS | FAIL (<n> lines) — s2dcheck.py; BUILD storyboard — BUILT | FAIL — build_storyboard.py
+STORYBOARD PUBLISHED v<m> <url>, <ts> — workflow v<n>.r<k>; flows <n>; screen steps <n>; boards <n>; drawn without a capture <n>
+STORYBOARD REVIEW READ v<m>, <ts> — OK <n>, changes <n>, not reviewed <n>; picks <DD-n (x), … | none>; page lock <yes, by …, at … | no> — STORYBOARD_REVIEW.md
+STORYBOARD CHANGED v<m> → v<m+1> — <the notes or rulings it answers> — steps <ids>
 RULING DD-<n> by <name>, <ts> — "<words>"
+RULING DD-<n> (<letter>) by <name>, <ts> — "<words>" — picked on the page <ts>
 WORKFLOW CONFIRMED v<n> by <name>, <ts> — "<words>"
+STORYBOARD LOCKED v<m> by <name>, <ts> — workflow v<n> — picks <DD-n (x), …> — page <url> — PNGs <n | SP-PNG-SKIPPED>
+SKIPPED F6 — the locked storyboard stands in its place (override 4)
 EXEMPTION (c) — PRD of record <file> <version> (SHA-256 <first 12>); workflow of record SOLUTION_WORKFLOW.md v<n>, confirmed <ts>
 CHECKPOINTS — payment-flows: <REQUIRED | N/A — "<workflow §5 rows quoted>"> · recharge-understanding: <REQUIRED | N/A — "<rows quoted>">   (customer side; the customer builder's format)
 BELIEF GATE — chat keys <present: <n> | none>; BELIEF_REVIEW.md <path | not required>   (customer side)
@@ -93,7 +100,7 @@ PAUSED AT <stage> — <reason>
 RESUMED at <stage> — last entry read: <time>
 ```
 
-A human gate passes only on its line carrying the words of the person who holds it: Gates W, F and E the builder; Gates L·F and L·E the lock authority (CSP side: the builder unless they named another; customer side: Rukmum by default, solution-to-design-agent §2). `v<n>` in `WORKFLOW CONFIRMED` is the workflow's own version; the F and E lines name the APK they were asked on instead, so a rebuild asked again is a new line on a new APK.
+A human gate passes only on its line carrying the words of the person who holds it: Gates W·V, F and E the builder (Gate W·V on both its lines, `WORKFLOW CONFIRMED` and `STORYBOARD LOCKED`, written in the same minute on the same words); Gates L·F and L·E the lock authority (CSP side: the builder unless they named another; customer side: Rukmum by default, solution-to-design-agent §2). `v<n>` in `WORKFLOW CONFIRMED` is the workflow's own version; the F and E lines name the APK they were asked on instead, so a rebuild asked again is a new line on a new APK.
 
 ## 5. Flag ledger
 
@@ -111,8 +118,11 @@ A human gate passes only on its line carrying the words of the person who holds 
 | `TR-` | prd-reader-agent (for example `TR-NO-IDS`, `TR-COMPANION-CONFLICT`) | S1 | the reader, or the PRD owner when the source itself is unclear |
 | `SW-` | solution-workflow-agent (for example `SW-PRD-SILENT`, `SW-SHIPPED-CONFLICT`, `SW-CROSS-APP`) | S4 | the workflow agent, or the owner its file names per code |
 | `WB-` | solution-workflow-board (`WB-STALE`, `WB-MISSING-INPUT`) | S4c | the operator |
+| `SB-` | storyboard-agent (`SB-NO-CAPTURE`, `SB-PART-MISSING`, `SB-TERM`, `SB-WORKFLOW-GAP`) | S4d | the owner its file names per code |
+| `SP-` | solution-storyboard (`SP-STALE`, `SP-UNSAVED`, `SP-PNG-SKIPPED`) | S4e, Gate W·V | the operator |
 | `CC-` | corner-case-agent: the case IDs are the flags, until each is shown in the APK | E0 | the lane its row names |
-| `PT-` | flow-prototype (`PT-BLOCKED-<screen>`, `PT-UNREACHED`, `PT-PARITY-FAIL`, `PT-SCENARIO-MISSING`) | F9, E9 | the build (back to F8 or E8), or the operator |
+| `PT-` | flow-prototype (`PT-BLOCKED-<screen>`, `PT-UNREACHED`, `PT-PARITY-FAIL`, `PT-SCENARIO-MISSING`, `PT-SB-DRIFT`) | F9, E9 | the build (back to F8 or E8), or the operator |
+| `-DEPARTS-SB` | a suffix: any pass-F lane whose rules make it differ from the locked storyboard (`J-DEPARTS-SB`, `H-DEPARTS-SB`, `U-DEPARTS-SB`), with the step id | F1–F5 | the builder, asked at once |
 | `-AMENDS-F` | a suffix, not a prefix: any lane in pass E that changes a decision aligned at Gate F (`J-AMENDS-F`, `H-AMENDS-F`) | E1–E7 | the builder, at Gate E |
 
 `DD-<n>` (design decisions to rule) and `HF-<n>` (happy flows) are IDs in `SOLUTION_WORKFLOW.md`, not flags: an unruled `DD-` is ledgered as `SW-DD-OPEN DD-<n>`.
@@ -131,7 +141,7 @@ A human gate passes only on its line carrying the words of the person who holds 
 
 Folder:          Solution to Design V1.0 (<repo> @ <commit>)
 Run dir:         design-runs/<slug>/
-Builder:         <name> (holds Gates W, F, E; CSP-side lock authority unless named otherwise)
+Builder:         <name> (holds Gates W·V, F, E; CSP-side lock authority unless named otherwise)
 Lock authority:  CSP <name> · Customer <Rukmum, unless a LOCK AUTHORITY line names another>
 PRD owner:       <name, from the PRD header>
 PRD of record:   source/<file> <version> SHA-256 <first 12>
@@ -168,7 +178,7 @@ Current stage:   <stage> · <status>
 |---|---|---|---|---|---|---|
 
 ## §7 Workflow of record
-(pending Gate W)
+(pending Gate W·V)
 
 ## §8 Decisions index
 | Decision | By | When | Words at |
