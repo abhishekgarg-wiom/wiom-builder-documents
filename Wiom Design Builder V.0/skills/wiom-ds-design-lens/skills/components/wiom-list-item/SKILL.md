@@ -165,7 +165,7 @@ The list item **owns the row** as a self-contained surface: full-width fill, 16 
 
 ### Disabled = foundations Pattern A · not opacity
 
-`state = Disabled` swaps every content token to its `*.disabled` variant — text → `text.disabled`, icons → `icon.disabled`, icon-badge fill → `bg.disabled`; nested checkbox / radio / switch flip to their own Disabled state. Row tap is suppressed. **Never `Modifier.alpha(0.38f)`** — opacity fails AAA contrast and disagrees with foundations. Per-slot tokens in §5.
+`state = Disabled` swaps every content token to its `*.disabled` variant — text → `text.disabled`, icons → `icon.disabled`; an icon-with-bg leading keeps the Neutral badge look (`bg.subtle` + `icon.nonAction`), as shipped; nested checkbox / radio / switch flip to their own Disabled state. Row tap is suppressed. **Never `Modifier.alpha(0.38f)`** — opacity fails AAA contrast and disagrees with foundations. Per-slot tokens in §5.
 
 ---
 
@@ -180,6 +180,8 @@ The list item **owns the row** as a self-contained surface: full-width fill, 16 
 **Pressed XOR Selected** — they don't combine. If a row is the current selection AND being pressed, prefer Selected (overlay continues to read).
 
 **Disabled overrides Pressed / Selected** — a disabled row never shows press feedback or selection.
+
+**Motion:** the `bg.selected` overlay fades in and out on `WiomMotion.selection()` (200 ms, foundations § Motion), together with the hosted checkbox / radio. Pressed `bg.subtle` snaps (instant feedback). The tap commits immediately; nothing waits for the fade.
 
 ---
 
@@ -221,7 +223,7 @@ All tokens are **element-first**. Don't reference raw hex.
 | Secondary text | `type.body.sm` + `text.disabled` |
 | Trailing meta text | `type.body.sm` + `text.disabled` |
 | Leading icon (Default · Switch) | 24 dp · `icon.disabled` (#A7A1B2) |
-| Leading icon-with-bg | `bg.disabled` (#D7D3E0) fill + `icon.disabled` glyph |
+| Leading icon-with-bg | Neutral badge look: `bg.subtle` fill + `icon.nonAction` glyph (as shipped, `WiomListItem.kt:257-271`; aligned with the shipped library and iOS skills, 26 Nov 2026). Text and chevron still carry the disabled signal |
 | Leading Checkbox · Radio | per `wiom-selection-controls` Disabled state |
 | Trailing chevron | 20 dp · `icon.disabled` |
 | Trailing Switch | per `wiom-selection-controls` Disabled state |
@@ -286,6 +288,7 @@ No shadow on the row. No stroke. No tonal elevation. Pressed / Selected / Disabl
 
 (Universal rules in §6 cover the bans. Listed here are extras.)
 
+- ❌ Selected overlay snapping on while the hosted radio / checkbox fades. The row and its control ease together (§4 Motion); only Pressed snaps.
 - ❌ Putting a CTA inside a row — rows route navigation / selection / display. CTAs go on the destination page.
 - ❌ Adding a `Divider()` between stacked rows — the 16 dp vertical padding handles separation. Dividers are noise.
 - ❌ `Modifier.alpha(0.38f)` for Disabled — use the `*.disabled` token family directly (Pattern A). Opacity fails AAA contrast.
@@ -321,7 +324,7 @@ Re-pull `get_variable_defs` on `1655:487` if foundations token names ever change
 
 - The component set ships **10 variants** (5 Type × 2 State), not 5. Older skill drafts described `Disabled` as a boolean — the Figma ship promotes it to a State variant alongside `Default`. The Compose API surfaces this as `state: WiomListItemState`, not a boolean.
 - **Trailing chevron is `icon.brand` (#D9008D pink)**, not `icon.nonAction` / `icon.action`. The chevron is the row's affordance signal — it ships in brand pink to call out the tap. Decorative leading icons stay `icon.nonAction`. Older skill drafts said the chevron uses neutral; the V2 ship corrects this.
-- **Disabled uses foundations Pattern A** — content tokens swap to the `*.disabled` family (`text.disabled` / `icon.disabled` / `bg.disabled` for icon-badge fill). Older drafts implemented disabled as `alpha(0.38f)`; that's a foundations violation and is corrected here.
+- **Disabled uses foundations Pattern A** — content tokens swap to the `*.disabled` family (`text.disabled` / `icon.disabled`; the icon-with-bg leading keeps the Neutral badge look, as shipped). Older drafts implemented disabled as `alpha(0.38f)`; that's a foundations violation and is corrected here.
 - **`Has Leading` applies to `Default` / `Switch`; `Has Trailing Icon` applies to `Default` / `icon with bg`** — not all booleans apply to all types. Checkbox / Radio's leading IS the control (can't be hidden); Switch's trailing IS the switch.
 - **Selected boolean does NOT apply to Switch** — the switch position is the selection signal. Adding a `bg.selected` overlay on top would double-encode. Other types (Default · icon with bg · Checkbox · Radio) all support Selected.
 
