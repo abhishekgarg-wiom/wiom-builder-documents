@@ -62,14 +62,15 @@ Pill Track (bg.muted, radius-medium 12dp, padding space-4 all sides)
 | Slot | Value | Token |
 |---|---|---|
 | Track width | Fills parent (`fillMaxWidth()`) — never a hard width | — |
-| Track height | Derived: `space-4 + item content + space-4` ≈ 40 dp at default tokens (consequence, not input) | — |
+| Track height | Derived: `space-4 + item content + space-4` = 44 dp at default tokens (consequence, not input) | — |
 | Track radius | 12 dp | `radius-medium` |
 | Track fill | `bg.muted` (#E8E4F0) | `bg.muted` |
 | Track padding (all sides) | 4 dp | `space-4` |
 | Item width | Splits track interior evenly (`weight(1f)`) | — |
-| Item height | Fills cross-axis of track (32 dp at default tokens) | — |
+| Item height | 36 dp: `space-8` + 20 LH + `space-8` (as shipped) | — |
 | Item radius | 8 dp | `radius-small` |
 | Item horizontal padding | 12 dp | `space-12` |
+| Item vertical padding | 8 dp | `space-8` |
 | Item label-to-badge gap | 8 dp | `space-8` |
 | Label style | Noto Sans SemiBold 14 / 20 LH | `type.label.md` |
 | Inner row | Horizontally and vertically centered | — |
@@ -101,40 +102,42 @@ Source: `get_design_context` on `1043:316` (Pill Track Count=2),
 
 ### 1.4 Track variants (Count)
 
-Figma ships three Pill Track variants: **Count = 1 · 2 · 3** (per
-metadata `1043:313 / 1043:316 / 1043:320`). The published doc says "Count:
-2 / 3 / 4" — that's an outdated description. **Use the ship value: 1–3
-fixed counts. Pill Track is hard-capped at 3.**
+**Pill Track takes 2 to 4 pills** (owner decision, 23 Nov 2026; same
+on iOS). This matches what the Android library ships (`2..4`) and
+supersedes the older 1–3 rule.
 
 | Count | Layout |
 |---|---|
-| 1 | Single full-width pill (rare; usually used when only one mode applies but the chrome is preserved for layout consistency) |
-| 2 | Two equal-width pills (most common — Customer / Partner, Hindi / English, Active / All) |
+| 2 | Two equal-width pills (most common: Customer / Partner, Hindi / English, Active / All) |
 | 3 | Three equal-width pills |
+| 4 | Four equal-width pills. Keep labels short (one word); check Hindi at 360 dp |
 
-### 1.5 4+ tabs — not supported
+A single pill is not a valid Pill Tab: with one mode there is nothing to
+switch. Drop the track.
 
-**Pill Track is hard-capped at 3.** There is no 4-tab variant and no
-horizontally-scrollable Pill Track fallback — both have been considered
-and explicitly excluded from Wiom DS. 4+ Pill Tabs almost always
+> **Figma:** the Pill Track set ships `Count = 1 · 2 · 3` (`1043:313 /
+> 1043:316 / 1043:320`). Count 4 needs to be added to Figma, and Count 1
+> marked unused. Until then, build 4 from four Pill Tab Items in the
+> track's Auto Layout.
+
+### 1.5 5+ tabs: not supported
+
+**Pill Track is hard-capped at 4.** There is no 5-tab variant and no
+horizontally-scrollable Pill Track fallback. 5+ Pill Tabs almost always
 indicate the wrong component. Route to one of these instead:
 
-- 4+ items that are **mutually exclusive views of different data** →
+- 5+ items that are **mutually exclusive views of different data** →
   Bottom Navigation (`wiom-navigation-bar`, 2–5 tabs) or list-of-rows
   navigation.
-- 4+ items that are **slices of the same data** → Underline Filter is
+- 5+ items that are **slices of the same data** → Underline Filter is
   the right component, not Pill Tab. Underline Filter has no cap and
   can scroll horizontally.
-- 4+ items that are **categories / sub-pages** → section headers,
+- 5+ items that are **categories / sub-pages** → section headers,
   list-of-rows, or a separate screen per category.
 
-Implementations must enforce the cap in code (`require(count in 1..3)`).
-If a screen looks like it needs 4+ pills, that's the signal to revisit
-the design — not to relax the cap.
-
-> **Implementor note:** Android v0.3.0 currently caps at `2..4` and
-> should tighten to `1..3` in the next minor release to match this
-> skill. Other consumers should ship with the `1..3` cap from day one.
+Implementations must enforce the range in code (`require(count in 2..4)`).
+If a screen looks like it needs 5+ pills, that's the signal to revisit
+the design, not to relax the cap.
 
 ---
 
@@ -163,7 +166,7 @@ Underline Filter Bar (fillMaxWidth, bottom border 1dp stroke.subtle)
 | Bar height | Derived: `item content + bottom border` ≈ 46 dp at default tokens | — |
 | Bar bottom border | 1 dp `stroke.subtle` (#D7D3E0) | `stroke-small` + `stroke.subtle` |
 | Bar background | None (transparent — sits on `bg.default` screen) | — |
-| Item width | Hugs content (multiple labels of varying length) | — |
+| Item width | **Fixed mode (no scroll): equal width** (`weight(1f)`). **Scrolling mode: hugs content** | — |
 | Item layout | Column: Content row above 2 dp Indicator row | — |
 | Content horizontal padding | 16 dp | `space-16` |
 | Content vertical padding | 12 dp | `space-12` |
@@ -171,7 +174,9 @@ Underline Filter Bar (fillMaxWidth, bottom border 1dp stroke.subtle)
 | Inner row (Content) | Horizontally and vertically centered | — |
 | Indicator height | 2 dp | `stroke-medium` |
 | Indicator radius | full pill | `radius-full` |
-| Indicator width | Fills item width (matches the content row above) | — |
+| Indicator position / width | Drawn at the bottom of the label's padded content box (inside the 12 dp vertical padding, not the item's bottom edge): label width when scrolling, item width minus 32 dp when fixed (as shipped). **Needs a design ruling**; may be unintended | — |
+
+> Pill height, filter width, indicator position and chip border aligned with the shipped library and iOS skills, 26 Nov 2026 (`WiomTabsFilters.kt:100`, `:170-232`, `:283-284`).
 | Label style | Noto Sans SemiBold 14 / 20 LH | `type.label.md` |
 | Icon size (icon-only / "More") | 20 dp | `icon.sm` |
 
@@ -358,7 +363,7 @@ Source: `get_design_context` on `1043:302` / `1043:304` / `1043:309`,
 
 | State | Container fill | Border | Label | Trailing icon |
 |---|---|---|---|---|
-| **Unselected** | transparent | 1 dp `stroke.default` (#E8E4F0) | `text.default` (#161021) | none |
+| **Unselected** | transparent | 1 dp `stroke.subtle` (#D7D3E0) | `text.default` (#161021) | none |
 | **Selected** | `bg.selected` (#FFCCED) | 1 dp `stroke.selected` (#D9008D) | `text.selected` (#D9008D) | 16 dp close ✕, `icon.brand` (#D9008D) |
 | **Disabled** | `bg.disabled` (#D7D3E0) | none | `text.disabled` (#A7A1B2) | none |
 
@@ -452,7 +457,7 @@ data class WiomChip(
   `verticalArrangement` both `spacedBy(space.s8)`.
 - Each item is a `Surface` of fixed `height(36.dp)`, `RoundedCornerShape(8.dp)`,
   `clickable(enabled = chip.enabled)`. Selected adds a 1 dp `BorderStroke`
-  with `stroke.selected`; Unselected uses `stroke.default`; Disabled has
+  with `stroke.selected`; Unselected uses `stroke.subtle` (as shipped); Disabled has
   no border (foundations Pattern A).
 - Inner `Row(padding horizontal = space.s12, arrangement spacedBy(space.s4,
   CenterHorizontally), verticalAlignment = CenterVertically)`: label
@@ -491,15 +496,13 @@ Both components follow the same contract as `wiom-cta`:
    `Modifier.fillMaxWidth()`. Width emerges from the surface; do not
    pin it.
 3. **Pill Tab Item width** = track interior width / item count
-   (via `Row.weight(1f)`). **Underline Filter Item width** = hug content
-   (because labels vary in length and indicator must align with label
-   bounds, not divide bar width evenly).
+   (via `Row.weight(1f)`). **Underline Filter Item width** = equal
+   width (`weight(1f)`) when the bar is fixed; hug content when it
+   scrolls (as shipped).
 4. **Heights** derive from padding + content where possible (Underline
    Filter Item: 12 V pad + 20 LH + 12 V pad + 2 indicator = 46 dp).
-   Pill Tab Item is the one place a fixed 32 dp item height is justified —
-   inside the Track all items must align to the same baseline regardless
-   of label length, and the Track's 40 dp height = `space-4` (top) + 32
-   item + `space-4` (bottom).
+   Pill Tab Item = 8 V pad + 20 LH + 8 V pad = 36 dp, and the Track's
+   44 dp height = `space-4` (top) + 36 item + `space-4` (bottom).
 5. **Inner content of every item is centered** both axes. No leading
    alignment; no space-between.
 
@@ -510,7 +513,7 @@ Anti-patterns this rules out:
   (defeats the point of variable-width labels).
 - ❌ `Modifier.padding(horizontal = 16.dp)` on the Pill Track or Bar
   itself — the surface owns the gutter.
-- ❌ Underline Filter items splitting bar width evenly (use hug content).
+- ❌ Underline Filter items hugging content in a fixed (non-scrolling) bar, or splitting evenly in a scrolling bar.
 - ❌ Pill Tab items hugging label width (must split evenly via
   `weight(1f)`).
 
@@ -702,7 +705,8 @@ without scroll on a 360 dp screen.
    from `fillMaxWidth()`; height emerges from internal padding + content
    per the rules above.
 2. **Pill Tab Items split track width evenly** via `weight(1f)`. **Underline
-   Filter Items hug content** (do not split evenly).
+   Filter Items** split evenly in a fixed bar and hug content in a
+   scrolling bar.
 3. **One Active per group.** Pill Tab is exactly-one selection;
    Underline Filter is exactly-one selection. Multi-select is out of
    scope — use chip filters in a sort/filter sheet.
@@ -722,13 +726,17 @@ without scroll on a 360 dp screen.
 8. **Tab / filter copy reflects the data, not the action.** "Active jobs"
    not "Show active". The user is choosing what they're looking at, not
    issuing a command.
-9. **Switching state is instant and free.** No confirmation, no loading
-   spinner blocking the tap — the new dataset / slice can resolve while
+9. **Switching state is immediate and free.** No confirmation, no loading
+   spinner blocking the tap. Visually, the old and new item's colours
+   ease in place on `WiomMotion.selection()` (200 ms, foundations
+   § Motion): pill fill, shadow and label; underline indicator and
+   label; chip fill, border, label and close icon. Nothing slides from
+   one item to another — the new dataset / slice can resolve while
    the user is already looking at the new tab. If a network call is
    required, show a skeleton in the content area, not on the tab.
 10. **Single-row only — never wrap to a second row.** Overflow is
     handled differently per component:
-    - **Pill Tab:** capped at 3 in Figma. 4+ is a design-review smell;
+    - **Pill Tab:** 2 to 4 pills. 5+ is a design-review smell;
       see §1.5.
     - **Underline Filter:** count-based per §2.4 — 1–6 fits or scrolls,
       7+ uses fit-N + More icon. **Never combine horizontal scroll with
@@ -737,7 +745,7 @@ without scroll on a 360 dp screen.
     same screen. Tab = context, Filter = subset. Flipping the Tab resets
     the Filter to default.
 12. **Touch target 48 dp minimum** even when the visual height is
-    smaller (Pill item 32 dp visual). Wrap in a 48 dp hit Box, or use
+    smaller (Pill item 36 dp visual). Wrap in a 48 dp hit Box, or use
     `Modifier.minimumInteractiveComponentSize()`. Underline Filter Item
     at 46 dp is borderline — pad to 48 if your accessibility audit
     requires.
@@ -753,7 +761,7 @@ without scroll on a 360 dp screen.
 @Composable
 fun WiomPillTabRow(
     selectedIndex: Int,
-    tabs: List<WiomPillTab>,            // 1–3 tabs ship; 4+ falls back to scrollable
+    tabs: List<WiomPillTab>,            // 2–4 tabs; require(tabs.size in 2..4)
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 )
@@ -806,7 +814,7 @@ Derive component bodies from the anatomy + state tables (§1.1, §1.2,
 `Modifier.weight(1f)` (split track interior evenly). Active item =
 `Surface(color = bg.default, shadowElevation = shadow.sm)`; Inactive =
 transparent; Disabled = `bg.disabled`. Inner `Row(padding horizontal =
-space.s12, arrangement spacedBy(space.s8, CenterHorizontally),
+space.s12, vertical = space.s8, arrangement spacedBy(space.s8, CenterHorizontally),
 verticalAlignment = CenterVertically)` with `type.label.md` label +
 optional `WiomCountBadge` (tone Brand on Active, Neutral otherwise).
 Label color: Active = `text.selected`, Inactive = `text.subtle`,
@@ -817,11 +825,12 @@ Disabled = `text.disabled`.
 `horizontalScroll(rememberScrollState())` only when `overflow ==
 HorizontalScroll`; otherwise plain `Row`. Iterate `filters` then append
 a "More" item only when `overflow is FilterOverflow.More`. Each item is
-a `Column(horizontalAlignment = CenterHorizontally)`: a Content Row
-(`padding horizontal = space.s16, vertical = space.s12, spacedBy
-(space.s8, CenterHorizontally)`) above a 2 dp Indicator
-(`Box.fillMaxWidth().height(2.dp).background(if (isActive) bg.brand
-else Color.Transparent, RoundedCornerShape(radius.full))`). The
+`Modifier.weight(1f)` in a fixed bar and hugs in a scrolling bar: a
+`Column(horizontalAlignment = CenterHorizontally)` with a Content Box
+(`padding horizontal = space.s16, vertical = space.s12`) whose 2 dp
+indicator is drawn at the bottom of that padded box
+(`drawBehind { drawLine(bg.brand, …, strokeWidth = 2.dp, cap = Round) }`
+when active), as shipped. The
 indicator is a **filled `Box`, not a `BorderStroke`** — the token
 `bg.brand` is a fill slot, not a stroke slot. More item is icon-only
 (20 dp `Icons.Rounded.FilterList`, tint `icon.action`) inside the same
@@ -829,17 +838,31 @@ padding.
 
 **WiomChipRow** — see §3.7 implementation notes.
 
+**Motion (all three):** wrap every state colour in
+`animateColorAsState(target, WiomMotion.selection())`; a colour that
+appears or disappears (inactive pill, hidden underline, chip fill)
+fades to `color.clear()`, never `Color.Transparent`; Pill Tab active
+elevation in `animateDpAsState(…, WiomMotion.selection())`; chip close
+icon in `AnimatedVisibility(fadeIn + fadeOut)` on the same spec. Keep
+each item's identity stable (`key(item.id)`, never keyed on selected).
+Pill Tab: every item draws its own `Surface`; only colour and elevation
+change. Don't render one shared pill that moves across the track, and
+don't animate chip width or row layout. Programmatic scroll to the
+active filter uses `animateScrollTo` on the same spec.
+
 ---
 
 ## 9. Anti-patterns
 
+- ❌ A sliding pill / underline that travels between items, or a bounce / scale on select. Colours ease in place (§8.2 Motion).
+- ❌ Hard colour swap on selection. Use `WiomMotion.selection()` (foundations § Motion).
 - ❌ Using Pill Tab for narrowing within a dataset (use Underline Filter).
 - ❌ Using Underline Filter for context switching (use Pill Tab).
 - ❌ More than one Active item in a group.
 - ❌ No Active item ("nothing selected" state — there must always be one
   active item, even on first load).
 - ❌ Pill Tab Items hugging content width (must split evenly).
-- ❌ Underline Filter Items splitting bar width evenly (must hug content).
+- ❌ Underline Filter Items hugging in a fixed bar or splitting evenly in a scrolling bar.
 - ❌ `Modifier.width(...)` on the Track or Bar.
 - ❌ `Modifier.padding(horizontal = 16.dp)` on the Track or Bar (surface
   owns the gutter).
@@ -893,7 +916,7 @@ gives a design that maps 1-to-1 to the Compose API.
 | Component | Node | Properties to set | Mapping to Compose |
 |---|---|---|---|
 | **Pill Tab Item** | `1043:250` | `State` (`Active` / `Inactive` / `Disabled`), `Badge` (boolean) | One element of `tabs: List<WiomPillTab>`; `selectedIndex` derives Active. `Badge` → `WiomPillTab.badgeCount != null`. |
-| **Pill Track** | `1043:312` | `Count` (1 / 2 / 3) | `WiomPillTabRow(tabs = listOf(... .size 1–3))` |
+| **Pill Track** | `1043:312` | `Count` (2 / 3; 4 to be added, see §1.4) | `WiomPillTabRow(tabs = listOf(... .size 2–4))` |
 | **Underline Filter Item** | `2941:6683` | `State` (`Active` / `Default` / `Disabled`), `Badge` (`On` / `Off`), `Icon Only` (`Yes` / `No`) | One element of `filters: List<WiomUnderlineFilter>`; `Icon Only=Yes` is reserved for the More item only. |
 | **Underline Filter Bar** | `2941:6714` | `Scrollable` (`No` / `Yes`), `tab3..tab6` booleans, `moreIconTab` boolean | `FilterOverflow.None` (Scrollable=No, no More) · `FilterOverflow.HorizontalScroll` (Scrollable=Yes, no More) · `FilterOverflow.More(...)` (Scrollable=No, moreIconTab=true) |
 | **Chip** | `1043:301` | `State` (`Unselected` / `Selected` / `Disabled`) | One element of `chips: List<WiomChip>`; `selected: Boolean` toggles between Unselected ↔ Selected; `enabled = false` → Disabled |
@@ -910,7 +933,7 @@ Column {
     WiomTopBar(title = …)
     WiomPillTabRow(            // optional — only when there's a context switch
         selectedIndex = mode,
-        tabs = …,              // 1–3 WiomPillTab
+        tabs = …,              // 2–4 WiomPillTab
         onSelect = { mode = it; status = 0 },   // reset filter on context flip
     )
     WiomUnderlineFilterBar(    // optional — only when there's a slice filter
@@ -964,7 +987,7 @@ File: `ZPErh7YU7omdbyy2o268Qo` (Wiom Design System V2). Confirmed via
 | `2941:6736` | Underline Filter Bar Scrollable=Yes | `stroke.subtle` 1 dp bottom border · items hug content |
 | `2124:2823` | Chip section | Chip frame + Chip Row instance |
 | `1043:301` | Chip component set | 3 states · 36 dp height · `radius-small` |
-| `1043:302` | Chip Unselected | transparent fill · 1 dp `stroke.default` border · `text.default` |
+| `1043:302` | Chip Unselected | transparent fill · 1 dp `stroke.default` border in Figma; skill and code use `stroke.subtle` · `text.default` |
 | `1043:304` | Chip Selected | `bg.selected` fill · 1 dp `stroke.selected` border · `text.selected` · 16 dp close icon |
 | `1043:309` | Chip Disabled | `bg.disabled` fill · no border · `text.disabled` |
 | `2124:2801` | Chip Row instance | wraps · `space-8` H + V gaps · `space-16` H padding |
@@ -973,14 +996,14 @@ File: `ZPErh7YU7omdbyy2o268Qo` (Wiom Design System V2). Confirmed via
 
 - Pill Tab gap: doc says `space-4`, code uses `space-8`. Ship value
   wins (`space-8`).
-- Pill Track count: doc says 2 / 3 / 4, variants ship 1 / 2 / 3. Ship
-  values win.
+- Pill Track count: 2 / 3 / 4 (owner decision, 23 Nov 2026; library
+  ships 2..4). Figma's Count = 1 / 2 / 3 needs a Count 4.
 - Pill Tab Disabled: doc says "40% opacity", node ships `bg.disabled`.
   Ship value wins (also matches foundations Pattern A).
 - Underline Bar bottom border: doc says `stroke.default`, code uses
   `stroke.subtle`. Ship value wins.
-- Underline Bar items: doc says "Filter items = Fill width", code
-  renders items as `shrink-0` (hug). Ship behavior wins.
+- Underline Bar items: Figma renders `shrink-0` (hug); the library
+  splits evenly in a fixed bar and hugs when scrolling. Library wins.
 - Underline indicator color: doc says `stroke.selected` (a stroke
   slot), code uses `bg.brand` (a fill slot). Element-first wins:
   `bg.brand`.

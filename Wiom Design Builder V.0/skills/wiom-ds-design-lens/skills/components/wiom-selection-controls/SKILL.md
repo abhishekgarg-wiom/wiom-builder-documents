@@ -265,7 +265,8 @@ All tokens are **element-first**. Don't reference raw hex.
 9. **Pre-checking consent is banned.** Consent (T&C, auto-debit, marketing) checkboxes start `Selection = No`. The user must actively opt in.
 10. **Standalone Radio is not a valid pattern.** Always part of a group of 2+ mutually-exclusive options.
 11. **Switch is for instant-apply only.** If the change requires a "Save" tap to take effect, use a Checkbox. (Switches that wait for submission are a pattern bug.)
-12. **Tokens only — element-first.** No raw hex except the Switch thumb's `#FFFFFF`. No legacy `color.brand.primary`.
+12. **Selection eases; the value doesn't wait.** Fill, stroke, glyph and switch track colours change with `WiomMotion.selection()` (200 ms, `FastOutSlowInEasing`, foundations § Motion) in both directions. The thumb slides on the same 200 ms spec. Pressed colours snap. The callback fires on tap, never after the animation.
+13. **Tokens only — element-first.** No raw hex except the Switch thumb's `#FFFFFF`. No legacy `color.brand.primary`.
 
 ---
 
@@ -305,6 +306,8 @@ All tokens are **element-first**. Don't reference raw hex.
 
 (Universal rules in §6 cover the bans. Listed here are extras.)
 
+- ❌ Instant colour swap on selection, or a bounce / scale / draw-on tick. Colours ease on `WiomMotion.selection()` (§6 rule 12).
+- ❌ Delaying `onToggle` / `onCheckedChange` until the animation ends. The value commits on tap.
 - ❌ Material `Checkbox` / `RadioButton` / `Switch` directly — wrong tokens, wrong sizing, wrong stroke weight.
 - ❌ Pre-checking consent on first render — must start `No`; user actively opts in.
 - ❌ Standalone Radio without a peer group — wrong control; use Checkbox or a confirmation dialog.

@@ -201,6 +201,32 @@ Every spacing/sizing/padding/margin value must be a **multiple of 4px**. Primiti
 
 ---
 
+### Motion: selection transitions · 1 token
+
+| Token | Value | Compose | Use |
+|---|---|---|---|
+| `motion.micro` + `ease.standard` | 200 ms · cubic (0.4, 0, 0.2, 1) | `tween(200, easing = FastOutSlowInEasing)` | Selection colour changes: checkbox, radio, switch (track + thumb), pill tab, underline filter, chip, selected list row |
+
+```kotlin
+object WiomMotion {
+    const val MICRO_MS = 200
+    /** Selection / state colour change. Same curve as iOS `motion/micro` + `ease/standard`. */
+    fun <T> selection(): FiniteAnimationSpec<T> = tween(MICRO_MS, easing = FastOutSlowInEasing)
+}
+
+/** Clear version of a colour: fade to / from this, never Color.Transparent. */
+fun Color.clear(): Color = copy(alpha = 0f)
+```
+
+- **The value commits on tap; only the look eases.** Callbacks, state and TalkBack fire immediately. Never wait for the animation.
+- **Animate colours in place** with `animateColorAsState(target, WiomMotion.selection())` (and `animateDpAsState` for the switch thumb). Selection and deselection use the same spec.
+- **Fade to `color.clear()`, never `Color.Transparent`.** `Color.Transparent` is transparent *black*, so pink → Transparent passes through a muddy dark mid-frame. A fill that appears or disappears animates between `bg.x` and `bg.x.clear()`.
+- **Pressed stays instant.** Press feedback (`bg.subtle`, `bg.brand.pressed`) snaps; use `snap()` while pressed.
+- **Nothing moves between controls.** No sliding pill or underline from one item to another, no bounce, no scale, no width animation.
+- **Keep control identity stable** (no `key()` change on toggle) so a quick second tap reverses from the current colour.
+- **System "Remove animations"** is honoured automatically by Compose. Don't override it.
+- Same rule on iOS, so both apps feel the same. Owner decision, 23 Nov 2026.
+
 ## Cross-Foundation Rules
 
 These rules span multiple foundations. Violations are common — check these first.
@@ -393,14 +419,14 @@ A glyph inside a filled, circular container. Used as a leading affordance in lis
 | `neutral` | `bg.subtle` (#F1EDF7) | `icon.nonAction` (#898296) | Default · decorative leading slot in list rows (row itself carries the tap target) |
 | `brand` | `bg.brand.subtle` (#FFE5F6) | `icon.brand` (#D9008D) | Featured / promoted rows · brand-flagged settings entry |
 | `positive` | `bg.positive.subtle` (#E1FAED) | `icon.positive` (#008043) | Success summary · confirmed / completed rows |
-| `warning` | `bg.warning.subtle` (#FFE9A1) | `icon.warning` (#E2B203) | Warning summary · attention rows (glyph is inside warning-tinted surface — one of the sanctioned uses of `icon.warning`) |
+| `warning` | `bg.warning.subtle` (#FFE9A1) | `icon.action` (#352D42) | Warning summary · attention rows (dark glyph, 10.85:1; gold `icon.warning` is ratings-only) |
 | `critical` | `bg.critical.subtle` (#FFE5E7) | `icon.critical` (#D92130) | Error summary · attention-required rows |
 | `info` | `bg.info.subtle` (#F1E5FF) | `icon.info` (#6D17CE) | Informational rows · tips · helper cards |
 
 **Rules:**
 - No border, no shadow — container fill is the only visual weight (Shadow vs Border rule).
 - Icon Badge is a **display element**. Tap lives on the parent row or CTA, never on the badge itself.
-- `icon.warning` is invisible on `bg.default`, but valid inside `bg.warning.subtle` here where context carries the meaning.
+- Warning icons: dark `icon.action` on `bg.warning.subtle` (10.85:1) or `bg.warning` (6.60:1); gold `icon.warning` is for rating stars only (owner decision, 23 Nov 2026; same on iOS).
 - Neutral tone uses `icon.nonAction` by default (decorative-inside-tappable-row). Use `icon.action` (#352D42) instead only when the badge is genuinely the sole affordance — a rare case; prefer restructuring.
 
 ---
