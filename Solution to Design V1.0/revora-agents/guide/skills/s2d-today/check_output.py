@@ -60,7 +60,7 @@ SKILLS = {
     "builder": {
         "s2d-baseline": {"guide:workflow", "guide:design"},
         "s2d-build": set(),  # the note is written under s2d-prototype
-        "s2d-prototype": {"critic:values", "critic:check"},
+        "s2d-prototype": {"critic:values", "critic:check", "guide:design"},
         "s2d-handoff": {"guide:package"},
     },
 }

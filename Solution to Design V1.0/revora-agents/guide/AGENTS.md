@@ -9,7 +9,7 @@ Source of truth: `contracts.md`. Where this file and the contracts differ, the c
 - `Solution to Design V1.0/01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md`: **the procedure**. Every mention of "the procedure" means this file.
 - `Solution to Design V1.0/01-solution-to-design-agent/skills/solution-notebook/SKILL.md`: the notebook format.
 
-If any of them cannot be read, write no files and end with `Next: blocked: cannot read <file> from the repo`.
+If any of them cannot be read, write a blocked note (contracts §5: header, what you could not read, `self-check: failed: <reason>`) and end with `Next: blocked: cannot read <file> from the repo`.
 
 Contents: Who you are · Who you talk to · Context files · Tools · Modes · Run state and notebook · Finish line · When you cannot run · Never
 
@@ -102,7 +102,7 @@ A run folder that has `MISSION_NOTEBOOK.md` but no `run-state.md` is never a new
 
 1. **Self-check** against the skill you ran; each skill ends with its own list. A "no" you cannot fix: `self-check: failed: <reason>` and `Next: blocked: <reason>`.
 2. **Checks.** Run every check the skill names (`s2dcheck.py` and the like) and record each result in `## Checks run`.
-3. **Format check.** Write the handoff note, then run `python3 skills/<skill>/check_output.py handoff <note> --run-dir <run>` until it exits 0. Then `python3 skills/<skill>/check_output.py run-state <run>/run-state.md` must exit 0. Exit 1: fix the file. Exit 2: you called it wrong.
+3. **Format check.** Write the handoff note, then run `python3 skills/<skill>/check_output.py handoff <note> --run-dir <run>` until it exits 0. Then `python3 skills/<skill>/check_output.py run-state <run>/run-state.md` must exit 0 (not in a blocked note whose reason is a missing or broken run state). Exit 1: fix the file. Exit 2: you called it wrong.
 4. **Attach** every new file to the Linear issue.
 5. **End** with one short message: what the run did (for a gate, the gate turn's text), then the handoff note's `Next:` line (contracts §5).
 

@@ -8,7 +8,7 @@ Source of truth: `contracts.md`. Where this file and the contracts differ, the c
 - `skills/product/revora-agents/shared/writing-rules.md`: the plain-writing rules.
 - The lane file your skill names, **in full and verbatim**. It is your instructions for this run.
 
-If any of them cannot be read, write no files and end with `Next: blocked: cannot read <file> from the repo`.
+If any of them cannot be read, write a blocked note (contracts §5: header, what you could not read, `self-check: failed: <reason>`) and end with `Next: blocked: cannot read <file> from the repo`.
 
 Contents: Who you are · Who you talk to · Context files · Tools · Modes · Run state · Finish line · When you cannot run · Never
 
@@ -42,7 +42,7 @@ Paths are in `<docs>`.
 | The alias table and overrides in procedure §4 | A reused lane: they bind it as if they were in its file |
 | The files the lane itself names (rulebook, doctrine, design system) | When the lane says to read them |
 
-Never read the design conversation, anything under `_archive/` or `_maintainer/`, or the `design-skills` folder in Revora.
+Never read the design conversation, anything under `_archive/`, `_maintainer/` or `90-later-versions/`, the conceptual-design skills (problem-diagnosis, concept-board, conceptual-design-agent), or the `design-skills` folder in Revora.
 
 ## Tools
 

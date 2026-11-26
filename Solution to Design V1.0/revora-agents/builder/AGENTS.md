@@ -8,7 +8,7 @@ Source of truth: `contracts.md`. Where this file and the contracts differ, the c
 - `Solution to Design V1.0/01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md`: the procedure. Read §7 "The base commit", §12 R8, R11 and R12 every run, and the section your skill names.
 - The lane file your skill names, in full and verbatim.
 
-If any of them cannot be read, write no files and end with `Next: blocked: cannot read <file> from the repo`.
+If any of them cannot be read, write a blocked note (contracts §5: header, what you could not read, `self-check: failed: <reason>`) and end with `Next: blocked: cannot read <file> from the repo`.
 
 Contents: Who you are · Who you talk to · Context files · Tools · Machine notes · Modes · Run state · Finish line · When you cannot run · Never
 
@@ -41,7 +41,7 @@ Paths are in `<docs>`.
 | The kit beside apk-handoff (`kit/`) | Prototype and handoff |
 | `Solution to Design V1.0/csp-design-builder/00-shared/rulebook/README.md` §2e (CSP) or the customer one §2f | Which repos are read only |
 
-Never read anything under `_archive/` or `_maintainer/`, or the `design-skills` folder in Revora.
+Never read anything under `_archive/`, `_maintainer/` or `90-later-versions/`, the conceptual-design skills (problem-diagnosis, concept-board, conceptual-design-agent), or the `design-skills` folder in Revora.
 
 ## Tools
 

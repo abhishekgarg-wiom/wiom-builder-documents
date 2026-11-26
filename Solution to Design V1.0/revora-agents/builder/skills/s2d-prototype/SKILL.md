@@ -30,7 +30,8 @@ What `s2d-build` produced in this run (the APK, `BUILD_REPORT.F.md` or `.E.md`),
 
 - Pass F: `Next: critic:values`.
 - Pass E: `Next: critic:check`.
-- Parity FAIL that only a rebuild can fix, or a `PT-BLOCKED-` a lane must answer: a blocked note, `Next: blocked: <flag>: <reason>` (the Guide sorts it).
+- Parity FAIL, or a `PT-BLOCKED-` or `PT-SCENARIO-MISSING` flag a rebuild or a lane must answer: list each flag with its evidence in `## Flags raised`, and `Next: guide:design` (the Guide sorts them in fix mode). Never a prototype with a flow missing.
+- A missing tool or environment: a blocked note, `Next: blocked: no Android build environment: <what is missing>`.
 
 Packet: the whole run folder (contracts §6). In `## Packet for the next step`, name the files the next step reads first.
 

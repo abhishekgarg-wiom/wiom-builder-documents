@@ -24,7 +24,7 @@ Run state: `formats/run-state.md`. Handoff note: `formats/handoff-note.md`.
 5. **Base commit.** For each app, read the tip of its branch (CSP `wiom-tech/wiom-csp-app-apr09` `master`, never `main`; customer `wiom-tech/customer-app-kotlin` `main`). That commit is the app's base commit for the whole run: `REPO <owner/repo> @ <commit> (base, <app>)`.
 6. **Linear.** If the starter gave an issue ID, write it into the run state. If not, ask the starter once; on no answer, `Linear issue: not set` and carry on (contracts §11). A missing Linear issue never parks the run.
 7. **Notebook.** Start `MISSION_NOTEBOOK.md` from the starter template. Fill the header, §1 (the PRD's objective and guardrails, quoted), §2 (success, quoted, or "the PRD names no measure"), §4 (one row per stage, all PENDING, S0 DONE). Log `STARTED`, every `SOURCE`, `APP`, `REPO` line.
-8. **Run state.** Write `run-state.md`: Pass `front`, Stage `S0`, the base commit(s), every version `none`, counters `0/2`, Status `active`. Lock authority: CSP = the builder; customer = Rukmum.
+8. **Run state.** Write `run-state.md`: Pass `front`, Stage `S0`, the base commit(s), every version `none`, counters `0/2`, Status `active`. `App:` the app(s), `now:` the first named, `order: n/a` until Gate W rules it. Lock authority: CSP = the builder; customer = Rukmum.
 9. Go straight on to `skills/s2d-prd-trace/SKILL.md` in the same run. Its handoff note routes; this skill writes no note of its own unless it stops.
 
 ## If the builder does not answer

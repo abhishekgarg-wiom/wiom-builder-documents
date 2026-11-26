@@ -45,8 +45,8 @@ One Revora run of one agent does one step. The step writes one handoff note (§5
 
 | # | Step | Procedure stages | Agent | Skill(s), in order | Next |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Start | S0, S1 | guide | `intake`, `prd-trace` | `critic:prd` |
-| 2 | PRD critique | S1b | critic | `prd-critique` | `guide:trace-fix` (findings against the trace, trace-loops below 2) · `guide:today` (otherwise, `Pass: front`) · `guide:workflow-fix` (otherwise, a PRD answer or new PRD version mid-run) |
+| 1 | Start | S0, S1 | guide | `intake`, `prd-trace` | `critic:prd` · `parked` (who the builder is, or which app, not yet answered) |
+| 2 | PRD critique | S1b | critic | `prd-critique` | `guide:trace-fix` (findings against the trace, trace-loops below 2; in answer mode up to two rounds per answer, uncounted) · `guide:today` (otherwise, no `SOLUTION_WORKFLOW.md` yet) · `guide:workflow-fix` (otherwise, a workflow exists: an answer amends it) |
 | 3 | Trace fix | S1 again | guide | `prd-trace` (fix or answer mode) | `critic:prd` |
 | 4 | Today in the app | S2 code truth, S3 persona | guide | `today` | `builder:baseline` (a CSP app is in the run) · `guide:workflow` (customer app only) |
 | 5 | Baseline | S2 baseline (CSP); F1b, E1b top-ups; re-captures after a base move | builder | `baseline` | `guide:workflow` (at S2) · `guide:design` (inside a pass) |
@@ -59,13 +59,13 @@ One Revora run of one agent does one step. The step writes one handoff note (§5
 | 12 | Design pass | F1–F6 or E1–E6, on-demand lanes, F1b/E1b requests; fixes | guide | `design-pass` | `guide:copy` (drafts ready, or a fix changed spec rows or keys) · `builder:baseline` (a capture is needed first) · `builder:build` (a fix that changed no spec row and no key) · `guide:design` (a long pass goes on in a new run) · `guide:workflow-fix` (a change departs from the confirmed workflow) |
 | 13 | Copy draft | F7 / E7 draft (override 7) | guide | `copy` (draft mode) | `gate-lock` |
 | 14 | Copy final, pass package | F7 / E7, `PASS_F.md` / `PASS_E.md` | guide | `copy` (final mode), `package` | `builder:build` |
-| 15 | Build and prototype | F8 + F9, or E8 + E9 | builder | `build`, `prototype` | `critic:values` (pass F) · `critic:check` (pass E) |
+| 15 | Build and prototype | F8 + F9, or E8 + E9 | builder | `build`, `prototype` | `critic:values` (pass F) · `critic:check` (pass E) · `guide:design` (`PT-` flags: parity FAIL, a screen or scenario the capture cannot reach) |
 | 16 | Values, pass F | F10 | critic | `values-check` | `guide:gate-f` |
 | 17 | Gate F turn | — | guide | `package` (gate mode) | `gate-f` |
 | 18 | Corner-case scan | E0 | critic | `corner-cases` | `guide:design` |
 | 19 | Checks, pass E | E10, E11, E12 | critic | `values-check`, `design-qa`, `coverage` | `guide:hold` (QA HOLD, or coverage BLOCK or PUSHBACK, with a finding a lane can fix, hold-rounds below 2) · `guide:gate-e` (QA SHIP and coverage PASS; or the only open items are for the PRD owner; or hold-rounds at the cap) |
 | 20 | HOLD | sorts the findings to their lanes | guide | `design-pass` (fix mode) | as step 12 |
-| 21 | Gate E turn | — | guide | `package` (gate mode) | `gate-e` (QA SHIP and coverage PASS) · `critic:check` (after rulings at the cap, §8) · `parked` (open items only the PRD owner can clear) |
+| 21 | Gate E turn | — | guide | `package` (gate mode) | `gate-e` (QA SHIP and coverage PASS) · `parked` (open items only the PRD owner can clear; or the HOLD-cap turn waiting on the builder, §8) · `guide:design` (gate F: parity not PASS) |
 | 22 | Handoff | X1 | builder | `handoff` | `guide:package` |
 | 23 | Package | `SOLUTION_PACKAGE.md` | guide | `package` (final mode) | `guide:design` (another app is next in `APP ORDER`) · `closed` |
 
@@ -100,7 +100,7 @@ Then one table:
 ```
 
 - `none` for a value that does not exist yet, never `—`.
-- A counter goes up by one each time its fix runs. A fix runs only while its counter is below 2 (§8).
+- A counter goes up by one each time its fix runs. A fix runs only while its counter is below 2 (§8). `hold-rounds` is per app: it goes back to 0 when `now:` moves to the next app.
 - `Status: parked` when a person has not answered the same in-chat ask twice in a row, or the run waits on the PRD owner (§8): `Stage:` names the stage that waits; any reply resumes it.
 - The notebook (`MISSION_NOTEBOOK.md`, solution-notebook format) is the run's design record: gate log, flag ledger, rulings. The run state is only what Revora routing needs. Both are the Guide's alone.
 
@@ -174,11 +174,12 @@ Each wait for a person is a Revora human-input step. Its prompt names who must a
 | W, an amendment mid-run | a yes to the amended version | `guide:design` (fix mode, narrowed to what the amendment touches; `Pass` kept) |
 | W | rulings, no yes yet; or open critique findings unruled | `gate-w` (ask what is left, then the question again) |
 | W | a change to the workflow | `guide:workflow-fix` (not counted in workflow-loops) |
-| L·F, L·E | lock | `guide:copy` (final mode) |
+| L·F, L·E | lock, and every copy JUDGMENT and PC item answered by the builder | `guide:copy` (final mode); JUDGMENT or PC items still open: `gate-lock` for the builder |
 | L·F, L·E | amend | `guide:design` (fix mode, narrowed to the amended rows) |
 | F | yes | `critic:corners` (after the E0 snapshot) |
 | F, E | a change | `guide:design` (fix mode, narrowed), or `guide:workflow-fix` when it departs from the workflow |
 | E | yes | `builder:handoff` |
+| Parked | the answer to the ask that parked the run | resume that stage in the same run (intake and trace at S0/S1); at the HOLD cap: (a) `guide:hold`, (b) `critic:check`, (c) `parked` |
 | Parked or any | a PRD owner's answer to a `PRD-` question | `PRD ANSWER` logged; no rule changed: back to the stage that waited; a rule changed: `guide:trace-fix` (answer mode, procedure §11) |
 | Parked or any | a new PRD version | asked once "Switch the run to v<new>?"; on yes `guide:trace-fix` (answer mode) |
 | Blocked | the reason resolved (a tool back, a file added) | the step that blocked, again |
@@ -197,7 +198,7 @@ Each wait for a person is a Revora human-input step. Its prompt names who must a
 | --- | --- | --- | --- |
 | PRD critique → trace fix | `trace-loops` | 2 | The critic's open trace findings go to Gate W as open items; the run goes on |
 | Workflow critique → workflow fix | `workflow-loops` | 2 | Each open finding goes to the builder at Gate W as its own item; Gate W passes only when each has a `RULING` (procedure §7: "until the critic says PASS, or the builder rules on what is left at Gate W") |
-| Pass-E checks → HOLD fix → rebuild | `hold-rounds` | 2 | Each open item goes to the builder, one per question, with three options: (a) one more fix round for that item (`RULING HOLD-EXTRA <id>`; the counter stays at 2 and the round covers only the items so ruled), (b) a ruling the procedure allows (a screen accepted as blocked, a case ruled out, an `-AMENDS-F` change rejected: procedure §8, "When the gate cannot be reached as things stand"), (c) leave it open. After the rulings the Critic checks again (`critic:check`). Gate E is asked only on QA SHIP and coverage PASS |
+| Pass-E checks → HOLD fix → rebuild | `hold-rounds` | 2 | The Guide writes a HOLD-cap turn and parks the run for the builder (no person is in that chat). Each open item the builder can rule goes to them, with three options: (a) one more fix round for that item (`RULING HOLD-EXTRA <id>`; the counter stays at 2 and the round covers only the items so ruled), (b) a ruling the procedure allows (a screen accepted as blocked, a case ruled out, an `-AMENDS-F` change rejected: procedure §8, "When the gate cannot be reached as things stand"), (c) leave it open. After the rulings the Critic checks again (`critic:check`). Gate E is asked only on QA SHIP and coverage PASS |
 
 - Findings only the PRD owner can clear (a QA S1 that waits on a `PRD-` answer) never count as a hold round. The Guide writes the HOLD package (procedure §8), posts it to the PRD owner, and parks the run at its stage until the answer comes.
 - A person's change at a gate is not a loop and has no cap: the person decides when to stop. A gate's rework is still narrowed to what the change touches (procedure §7, "Changes asked at Gate F").

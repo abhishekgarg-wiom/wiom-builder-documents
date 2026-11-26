@@ -21,13 +21,13 @@ The run folder (contracts §6): `run-state.md`, `MISSION_NOTEBOOK.md`, the lates
 
 ## Gate W
 
-- **First confirmation.** Before any stamp: every open critique finding left at the cap (contracts §8) and every builder-owned flag has a `RULING` line. If not, ask what is left, one item per question, then the gate question again; on no answer, `Next: gate-w`. Then, on the builder's yes to a named version: `WORKFLOW CONFIRMED v<n> by <name>, <ts> — "<words>"`, and in the same run, before routing: the workflow's `Status:` line `CONFIRMED v<n> by <name>, <ts>`; notebook §7 filled with the confirmed version and every ruling, verbatim; `EXEMPTION (c) — PRD of record`; on the customer side the `CHECKPOINTS` and `BELIEF GATE` lines from the workflow's §5 surfaces (procedure §7, "Gate W"); `APP ORDER` with two apps; any `LOCK AUTHORITY` the builder names. Run state `Pass: F`. `Next: guide:design`.
+- **First confirmation.** Before any stamp: every open critique finding left at the cap (contracts §8) and every builder-owned flag has a `RULING` line. If not, ask what is left, one item per question, then the gate question again; on no answer, `Next: gate-w`. Then, on the builder's yes to a named version: `WORKFLOW CONFIRMED v<n> by <name>, <ts> — "<words>"`, and in the same run, before routing: the workflow's `Status:` line `CONFIRMED v<n> by <name>, <ts>`; notebook §7 filled with the confirmed version and every ruling, verbatim; `EXEMPTION (c) — PRD of record`; on the customer side the `CHECKPOINTS` and `BELIEF GATE` lines from the workflow's §5 surfaces (procedure §7, "Gate W"); `APP ORDER` with two apps; any `LOCK AUTHORITY` the builder names. Run state: `Pass: F`; `App:` with `now:` the first app in `APP ORDER` (or the only app) and `order:` as ruled (`n/a` for one app); `Lock authority:` as recorded. `Next: guide:design`.
 - **An amendment mid-run** (the notebook already holds a `WORKFLOW CONFIRMED`). On a yes to the amended version: keep the old §7 verbatim under `§7 (superseded <ts>)`, write the new §7 with the amendment's rulings, stamp the workflow's `Status:` line, keep `EXEMPTION (c)` as it is, keep `Pass`. Every stage the amendment touches is STALE in §4. `Next: guide:design` (fix mode, narrowed to what the amendment touches).
 - **A change asked:** an `O-` flag for the workflow lane. `Next: guide:workflow-fix`. Not counted in `workflow-loops`.
 
 ## Spec lock (L·F, L·E)
 
-- **Lock:** write line 1 of each locked file as `LOCKED v<n> by <name>, <ts> — per gate log <ts>`, only for the files the lock authority locked (the four specs; the comms §4 hand-off and the glossary rows when they were in the sitting). Log `SoT LOCKED (pass F|E) …`. Copy's JUDGMENT and PC answers come from the builder; ask any still open. `Next: guide:copy` (final mode).
+- **Lock:** write line 1 of each locked file as `LOCKED v<n> by <name>, <ts> — per gate log <ts>`, only for the files the lock authority locked (the four specs; the comms §4 hand-off and the glossary rows when they were in the sitting). Log `SoT LOCKED (pass F|E) …`. Copy's JUDGMENT and PC items need the builder's own answers (procedure §7, "Gate L·F"): if any is still open, ask the builder; if the builder is not the one replying, end `Next: gate-lock` with those items for the builder. Only when the locks and every JUDGMENT and PC answer are recorded: `Next: guide:copy` (final mode).
 - **Amend:** an `O-` flag per amended row for its owning lane. `Next: guide:design` (fix mode, narrowed to the amended rows).
 
 ## Gate F
@@ -54,6 +54,15 @@ Each change becomes an `O-` flag for its owning lane (procedure §7, "Changes as
   - Keep: `Next: builder:build`.
   - Move: log a new `REPO … (base, <app>)` line and update `Base commit` in the run state. Mark STALE in §4 every stage whose input the changed files touch (procedure §7). `Next: guide:design` (fix mode: base move).
 - **Environment missing** (no SDK, emulator or jadx) and not fixed: log `PAUSED AT <stage> — <reason>`, keep the open item, `Status: parked`, `Next: parked`.
+
+## A reply to a parked ask
+
+The run state says `Status: parked`, and the reply answers the open item that parked it (who the builder is, which app, a HOLD-cap ruling, anything an in-chat ask waited on):
+- Record it, set the open item done and `Status: active`, log `RESUMED at <stage>`.
+- **Parked at S0 or S1** (intake waited): carry on in this same run with `skills/s2d-intake/SKILL.md` from the step that waited, then `skills/s2d-prd-trace/SKILL.md`, and route as they do (`Next: critic:prd`).
+- **Parked at the HOLD cap** (contracts §8): each item's answer is (a) one more fix round (`RULING HOLD-EXTRA <id>`), (b) a ruling the procedure allows, or (c) leave it open. Any (a): `Next: guide:hold`. Any (b) and no (a): `Next: critic:check`. Only (c): stay parked, `Next: parked`.
+- **Parked on a PRD owner**: as "A PRD owner's answer" below.
+- Any other stage: apply that stage's skill in this same run and route as it does.
 
 ## A delegation
 
