@@ -1,6 +1,6 @@
 # Wiom product agents
 
-Nine skills for Wiom product work: a six-skill chain that takes a problem from symptom to specified solution, plus three standalone packaged skills for problem diagnosis, PRD generation and CleverTap event instrumentation.
+Ten skills for Wiom product work: a six-skill chain that takes a problem from symptom to specified solution, plus four standalone packaged skills for problem diagnosis, PRD generation, CleverTap event instrumentation, and the CleverTap implementor agent developers run before UAT.
 
 ## The chain
 
@@ -34,9 +34,10 @@ wiom-agents/
   wiom-problem-diagnosis/wiom-problem-diagnosis.skill  ← standalone, self-contained
   wiom-prd-gen/wiom-prd-gen.skill                       ← standalone, self-contained
   wiom-clevertap-instrumentation/wiom-clevertap-instrumentation.skill  ← standalone, self-contained
+  wiom-clevertap-implement/wiom-clevertap-implement.skill              ← standalone, self-contained
 ```
 
-Each chain `SKILL.md` is a loader: it reads `../reference/agents.md` in full, then its own instruction file. The methods are not duplicated into the chain skills, so `reference/` is the single place to change them. The three standalone `.skill` archives carry their own `SKILL.md` and `references/` inside the zip and do not use this `reference/` folder.
+Each chain `SKILL.md` is a loader: it reads `../reference/agents.md` in full, then its own instruction file. The methods are not duplicated into the chain skills, so `reference/` is the single place to change them. The four standalone `.skill` archives carry their own `SKILL.md` and `references/` inside the zip and do not use this `reference/` folder.
 
 ## Installing
 
@@ -67,6 +68,7 @@ Three further skills live in this folder but are **not part of the chain above**
 | `wiom-problem-diagnosis` | Interviews a PM adversarially to prove a problem before anyone writes a PRD — issue, who's affected, root cause chain, reframe, desired outcome, JTBD — then checks it for quality, logic, and format | `<Problem_Name>_Diagnosis.md` |
 | `wiom-prd-gen` | Interviews a PM adversarially, generates a Wiom-format PRD (Template v6), and lints the result with a judgement checklist plus a mechanical check script (`scripts/check_prd.py`); can also update, shorten or split a PRD into build phases, hunt for open product gaps, evaluate ACs, re-lint and finalise | `<Feature>_PRD.md` (+ phase PRDs, engineering note, change log, tradeoffs register) |
 | `wiom-clevertap-instrumentation` | CleverTap events for the CSP, Technician and Customer apps. **Audit:** inventory a version's events and user properties, diff against the previous release, reconcile with a CleverTap schema export, attribute every event to its sender, and grade triggered events Red / Yellow / Green against a numbered rulebook. **Instrument:** turn Figma / PRD / plain-English requirements into a requirements CSV for engineering, with a checker that grades each new definition; a quick check for single events. **Verify:** code check, unit tests, Maestro on an emulator, live data. Existing events are accepted as they are; the rules govern new definitions | Requirements CSV · master catalog · grade report |
+| `wiom-clevertap-implement` | CleverTap implementor agent for **developers**. Run on a feature branch just before UAT: finds the ticket from the branch name (Linear or GitHub), reads the latest PRD and the PM's answers in the thread, the Figma designs and the branch diff; decides the events by the same rulebook (the PRD's analytics clauses bind; reuse first); adds the code and unit tests on the same branch; checks nothing outside the spec changed; writes the PR's CleverTap section with the UAT checks. Implements a PM-written spec instead when one exists. Never merges, never pushes without being asked | Derived `ct_spec.csv` · code + tests commit · PR section |
 
 `wiom-prd-gen` can take a `wiom-problem-diagnosis` output as input, but does not require one. `wiom-problem-diagnosis` and `wiom-prd-gen` fetch Wiom's global terminology fresh from the published context server on every use rather than relying on a local copy — see each skill's own `SKILL.md` (inside its `.skill` archive) for the exact URLs and step order.
 
@@ -77,7 +79,7 @@ These ship as `.skill` zip archives, not directories of loose files. Unpack in p
 ```
 cd wiom-prd-gen && unzip wiom-prd-gen.skill
 ln -s <this>/wiom-agents/wiom-prd-gen/wiom-prd-gen  ~/.claude/skills/wiom-prd-gen
-# …and likewise for wiom-problem-diagnosis and wiom-clevertap-instrumentation
+# …and likewise for wiom-problem-diagnosis, wiom-clevertap-instrumentation and wiom-clevertap-implement
 ```
 
 ## Planned: the solver agent
