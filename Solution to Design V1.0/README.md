@@ -17,6 +17,7 @@ Everything a run needs is inside this folder. Copy it anywhere, or share it with
 | `customer-design-builder/` | **The customer-side lanes**, for the customer app: the same set, plus the customer builder's payment-flows, recharge-understanding and belief-stabilization lanes |
 | `context/` | **The org context** the lanes read: terminology, company and solution context, the CSP and customer OS rules, the workflow context, the organisation synthesis |
 | `VENDORED.md` | Where every copied file came from, its hash, and the one path rewrite made |
+| `revora-agents/` | **The same workflow as three Revora agents** (Design Guide, Design Critic, App Builder): their prompts, skills and shared rules. They read everything else from this folder at run time. DRAFT, not yet run end to end |
 
 The two builder folders and `context/` are copies. They come from Wiom Unified Design Builder (C+I) V2.0 and from the repo's `context/` in `wiom-tech/wiom-builder-documents`. They are the same set of files V2.0's own Implementation Design Agent package carries, byte for byte, with one change: in `csp-design-builder/`, the path to the org context is rewritten to lead to this folder's `context/` instead of the repo's. Nothing in a run reaches outside this folder, except the app repos it builds and reads.
 
@@ -144,6 +145,7 @@ README.md · RUN_PROMPT.md · MANIFEST.md · CHANGELOG.md · VENDORED.md
 csp-design-builder/                         copied: the CSP-side lanes (00-shared, 02, 90, 99, cited 01 files)
 customer-design-builder/                    copied: the customer-side lanes (the same, plus _build/)
 context/                                    copied: the org context (without its _maintainer/ working area)
+revora-agents/                              the workflow as three Revora agents: shared/contracts.md, guide/, critic/, builder/
 ```
 
 ## Checks

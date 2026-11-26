@@ -1,5 +1,15 @@
 # Changelog — Solution to Design V1.0
 
+## Revora agents v1.1 DRAFT — 2026-11-26
+
+The workflow set up as three Revora agents, at Ashish Agrawal's request ("setup similar for the design", 2026-11-26), on the pattern of the Product team's Revora agents (`skills/product/revora-agents/`, Dhruv Mathur) and Dhruv's guide "Setting up agents in Revora" v0.3. New folder `revora-agents/`; nothing else in this folder changes.
+
+- **Three agents.** Design Guide (talks to the builder, runs the non-cold lanes, keeps the notebook and the run state), Design Critic (the cold lanes: solution-critic, corner-case, wioms-way, design-qa, now truly independent as a separate agent), App Builder (baseline captures, build, prototype, handoff). Rulings by Ashish, 2026-11-26: "3: Guide, Critic, Builder", "Test a Revora machine first", "Yes, open a PR".
+- **The rules stay here.** The agents read the procedure, the lanes, the formats, the checks and the org context from this folder at run time; Revora holds only the prompts and 19 thin skills (`s2d-` prefix), each with `check_output.py` and its format files.
+- **What Revora changes** is listed once, in `revora-agents/shared/contracts.md` §9 (RV-1 to RV-13): who runs each stage, gate pages as Linear attachments, the notebook written only by the Guide, critic and HOLD loops capped at 2 (at the HOLD cap the builder rules item by item; Gate E still needs SHIP and PASS), no QA/coverage pre-check (one check after E9), the build branch carried between runs as a per-app git bundle, a PM may start a run and names the designer who is the builder, `RESUMED` only after a wait.
+- **Tested by hand** (Dhruv's guide §5): a cold agent walked the synthetic payout-delay PRD through every step and ten unhappy paths, acting only from the files. 21 findings, 6 blockers (packets dropping files, no route after `blocked`, the branch-moved path, Gate E asked at the HOLD cap, PRD answers mid-run, a two-app run closing after the first app); all fixed in v1.1: the whole run folder travels as the packet, gate intake handles every reply (gates, parks, blocks, PRD answers, base moves, delegations), copy picks its mode per locked file version.
+- **Not yet run in Revora**, and not yet tested on a Revora machine (APK build and emulator).
+
 ## v1.3 DRAFT — 2026-11-25
 
 The happy-flow prototype comes faster, and so does every round after Gate F, at Ashish Agrawal's request ("I want the prototype of happy flow to be produced faster so that we can check it and make iterations faster", then "Yes, all of them", 2026-11-25). Each change only overlaps steps, removes repeated work or asks questions sooner: every lane, check and rule stays.
