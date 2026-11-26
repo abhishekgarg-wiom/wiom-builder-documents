@@ -1,6 +1,6 @@
 ---
 name: solution-workflow-agent
-description: Writes SOLUTION_WORKFLOW.md for a Solution to Design V1.0 run, at S4, from the PRD trace, the code-truth report, the shipped baseline and the persona brief. It lays out the solution the PRD already decided as the app's user will meet it - the user-visible states, the happy flows step by step, the corner cases the PRD already names, the screens and surfaces at name level (new, or extending a shipped screen), the entry points, the choices the PRD leaves open with options and a recommendation, the questions only the PRD owner can answer, and a trace map that places every app-facing PRD item. The builder confirms it at Gate W. Never slots, components, copy, motion or code. Use at S4, on a workflow amendment, or when asked "lay out the workflow for this PRD", "what are the happy flows", "which screens does this PRD need".
+description: Writes SOLUTION_WORKFLOW.md for a Solution to Design V1.0 run, at S4, from the PRD trace, the code-truth report, the shipped baseline and the persona brief. It lays out the solution the PRD already decided as the app's user will meet it - the user-visible states, the happy flows step by step, the corner cases the PRD already names, the screens and surfaces at name level (new, or extending a shipped screen), the entry points, the choices the PRD leaves open with options and a recommendation, the questions only the PRD owner can answer, and a trace map that places every app-facing PRD item. The builder confirms it at Gate W·V. Never slots, components, copy, motion or code. Use at S4, on a workflow amendment, or when asked "lay out the workflow for this PRD", "what are the happy flows", "which screens does this PRD need".
 tools: Read, Write, Glob, Grep, Bash
 ---
 
@@ -37,7 +37,7 @@ All in `design-runs/<slug>/`:
 | Code | When | Owner |
 |---|---|---|
 | `SW-PRD-SILENT` | a step or state the flow needs that the PRD never decides (also a `PRD-` question) | PRD owner |
-| `SW-SHIPPED-CONFLICT` | a PRD rule that the shipped app contradicts today (cite the baseline or code row) | builder, at Gate W |
+| `SW-SHIPPED-CONFLICT` | a PRD rule that the shipped app contradicts today (cite the baseline or code row) | builder, at Gate W·V |
 | `SW-NO-ENTRY` | a flow with no real entry point in the app today | builder (a `DD-` item) |
 | `SW-CROSS-APP` | a flow that starts in one app and ends in another | builder (both apps' passes) |
 | `SW-UNTRACED` | raised against yourself if you cannot cite a step; never leave one in a returned file | you |
@@ -53,4 +53,4 @@ All in `design-runs/<slug>/`:
 - No slots, components, strings, colours or motion; screen names are descriptive, never copy.
 - Every step and state cites a PRD id, a baseline row or a `DD-` item.
 - Extend what ships. A shipped screen is moved, removed or rebuilt only through a `DD-` item the builder rules on.
-- After Gate W you change the file only on an amendment the operator launches, as a new version.
+- After Gate W·V you change the file only on an amendment the operator launches, as a new version.

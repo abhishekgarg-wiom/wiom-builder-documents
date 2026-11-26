@@ -146,6 +146,89 @@ class TestCoverage(Base):
         self.assertNotIn('CC-2 (workflow §4) is not carried', out)
 
 
+class TestStoryboard(Base):
+    def args(self):
+        return 'storyboard', self.f('SOLUTION_WORKFLOW.md'), self.f('storyboard.json')
+
+    def test_pass(self):
+        code, out = run(*self.args())
+        self.assertEqual(code, 0, out)
+
+    def test_missing_flow_fails(self):
+        self.edit('SOLUTION_WORKFLOW.md', '### HF-2 · Ask for a callback', '### HF-3 · Ask for a callback')
+        code, out = run(*self.args())
+        self.assertEqual(code, 1)
+        self.assertIn('HF-3 is a happy flow of CSP', out)
+
+    def test_stale_workflow_version_fails(self):
+        self.edit('SOLUTION_WORKFLOW.md', 'Status: DRAFT v1.r0', 'Status: DRAFT v2.r0')
+        code, out = run(*self.args())
+        self.assertEqual(code, 1)
+        self.assertIn('SP-STALE', out)
+
+    def test_recommendation_mismatch_fails(self):
+        self.edit('storyboard.json', '"rec": "a"', '"rec": "b"')
+        code, out = run(*self.args())
+        self.assertEqual(code, 1)
+        self.assertIn('the storyboard recommends (b)', out)
+
+    def test_shipped_screen_without_capture_fails(self):
+        self.edit('storyboard.json', '"name": "delay details", "tag": "extends", "capture": "earnings",',
+                  '"name": "delay details", "tag": "extends", "body": [{"type": "text", "text": "x"}],')
+        code, out = run(*self.args())
+        self.assertEqual(code, 1)
+        self.assertIn('S-2 extends a shipped screen', out)
+
+    def test_unknown_screen_id_fails(self):
+        self.edit('storyboard.json', '"s": ["S-1"]', '"s": ["S-9"]')
+        code, out = run(*self.args())
+        self.assertEqual(code, 1)
+        self.assertIn('cites S-9', out)
+
+
+class TestStoryboardBuild(Base):
+    def build(self, *extra):
+        import importlib.util
+        kit = Path(__file__).resolve().parents[1] / 'skills' / 'solution-storyboard' / 'kit' / 'build_storyboard.py'
+        spec = importlib.util.spec_from_file_location('build_storyboard', kit)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = mod.main([str(self.f('storyboard.json')), '--no-shrink', *extra])
+        return code, out.getvalue()
+
+    def test_builds_one_file_page_and_listing(self):
+        code, out = self.build()
+        self.assertEqual(code, 0, out)
+        page = self.f('STORYBOARD.html').read_text(encoding='utf-8')
+        self.assertTrue(page.startswith('<title>Payout delay (example) Storyboard</title>'))
+        self.assertNotIn('{{', page.split('id="sb-data"')[0])
+        self.assertIn('data:image/png;base64,', page)
+        listing = self.f('STORYBOARD.md').read_text(encoding='utf-8')
+        self.assertIn('Status: DRAFT v1', listing)
+        self.assertIn('hf2-sheet', listing)
+
+    def test_unknown_part_fails_and_writes_nothing(self):
+        self.edit('storyboard.json', '{"type": "title", "text": "हम आपको कॉल करेंगे"}', '{"type": "carousel", "text": "x"}')
+        code, out = self.build()
+        self.assertEqual(code, 1)
+        self.assertIn('unknown part type "carousel"', out)
+        self.assertFalse(self.f('STORYBOARD.html').exists())
+
+    def test_tap_on_missing_key_fails(self):
+        self.edit('storyboard.json', '"tap": "open"', '"tap": "nowhere"')
+        code, out = self.build()
+        self.assertEqual(code, 1)
+        self.assertIn('no part with that key', out)
+
+    def test_locked_needs_picks(self):
+        self.edit('storyboard.json', '"status": "DRAFT v1"', '"status": "LOCKED v1 by Example Builder, 2027-01-02 12:00"')
+        code, out = self.build()
+        self.assertEqual(code, 1)
+        self.assertIn('"picks" has no option for DD-1', out)
+
+
 class TestPaths(unittest.TestCase):
     def test_folder_paths_resolve(self):
         code, out = run('paths')
