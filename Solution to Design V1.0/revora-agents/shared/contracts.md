@@ -211,7 +211,7 @@ The procedure (`Solution to Design V1.0/01-solution-to-design-agent/skills/solut
 | --- | --- | --- |
 | RV-1 | The operator launches every lane as a subagent | The Design Guide applies the non-cold lanes itself, one lane at a time, from the lane's file read in full, under the launch block of procedure §4 (the procedure's "No subagent tool" path). The cold lanes (solution-critic, corner-case, wioms-way, design-qa) run in the Design Critic, a separate agent with no memory of the design conversation, so they **are** independent: never mark them `IN-SESSION` |
 | RV-2 | The operator builds and captures | The App Builder runs code-truth's baseline capture (S2, F1b, E1b), ui-builder (F8, E8), flow-prototype (F9, E9) and apk-handoff (X1) |
-| RV-3 | Publish the page as an Artifact, one URL kept for the run | Save the page in the run folder and attach it to the Linear issue. "One URL" becomes one file name per app (`prototype-<app>.html`), each new version attached. Gate turns name the file and its version |
+| RV-3 | Publish the page as an Artifact, one URL kept for the run | Save the page in the run folder and attach it to the Linear issue. "One URL" becomes one file name per app (`prototype-<app>.html`), each new version attached. Gate turns name the file and its version. The workflow also puts each gate turn on the approval card (an `emit_artifact` step from the Guide's last message) |
 | RV-4 | The operator keeps the notebook; lanes never write it | Only the Guide writes `MISSION_NOTEBOOK.md` and `run-state.md`. The Critic and the Builder put their gate-log lines in their handoff note's `## Notebook lines` |
 | RV-5 | Critic and workflow loops run until PASS or a gate ruling | Capped at 2 rounds (§8) |
 | RV-6 | E11 and E12 pre-check while E9 captures (`QA_REPORT.PRE.md`, `COVERAGE.PRE.md`) | Not run. The Builder does E8 and E9 in one run; the Critic then checks once, on E9's capture. The procedure's HOLD path holds as written |
@@ -250,7 +250,8 @@ Tested in the Product workflow (Dhruv's guide, marked [tested] there): prompts p
 Tested here: one made-up case (the synthetic payout-delay PRD) walked by hand through every step and ten unhappy paths, acting only from these files (26 Nov 2026). Its 21 findings are fixed in v1.1.
 
 Not yet tested here:
-- The whole workflow, end to end, in Revora. No PRD has run through it.
+- The whole workflow, end to end, in Revora. No PRD has run through it. It is set up there as a draft (README, "Setting it up in Revora").
+- Runs clone repositories as the person who starts them: each designer must connect their own GitHub in Revora first. The first machine test failed on exactly this ("could not read Username for github.com").
 - Whether a Revora machine can build the CSP mock APK and run an emulator for the captures (another team's workflow compiles the CSP app on Revora machines with JDK 21 and `$ANDROID_HOME`; none is known to run an emulator).
 - How Revora passes the run folder between steps, and how big a folder or Linear attachment it carries (APK, capture zips, bundles).
 - Whether the Guide can hold a whole pass (F1–F6) in one run, or needs the pass split per lane.

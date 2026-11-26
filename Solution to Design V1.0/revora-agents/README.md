@@ -52,25 +52,30 @@ revora-agents/
 
 ## Setting it up in Revora
 
-Project `wiom-main`. Agents and skills go in a folder named `solution-to-design` (not `design-skills`, which holds older, unrelated copies).
+Project `wiom-main`. Set up on 26 Nov 2026; everything below exists in Revora as a draft until this folder is on `main`.
 
-1. **Skills.** Upload each skill folder (`<agent>/skills/<skill>/`: `SKILL.md`, `check_output.py`, `formats/`) to Revora's Skills, folder `solution-to-design`. 19 skills.
-2. **Prompts.** Paste each `AGENTS.md` into Revora Prompts: "Design Guide", "Design Critic", "App Builder".
-3. **Agents**, in folder `solution-to-design`, each with its prompt and its own skills only. The Guide and the Critic are deep agents, as Dhruv's are. The Builder is a Claude Code agent, as the CSP app workflow's build steps are, so it runs on a Revora machine with JDK 21 and the Android SDK, with full builds allowed:
+| What | Name in Revora | Notes |
+| --- | --- | --- |
+| Skill folder | `solution-to-design` | the 19 `s2d-*` skills, each with `check_output.py` and `formats/`; checked byte for byte against this folder after import |
+| Prompts | `design-guide`, `design-critic`, `app-builder` | each `AGENTS.md`, verbatim |
+| Agent folder | `solution-to-design` | |
+| Design Guide | deep agent, Claude Opus 5.5 | its 9 skills; repo `wiom-builder-documents` plus the CSP app (`master`) and the customer app (`main`); Linear (`linear-mcp`), code search, GitHub; no memory |
+| Design Critic | deep agent, Claude Opus 5.5 | its 6 skills; the same repos, read only; no tools; no memory, so its checks stay cold |
+| App Builder | Claude Code agent, Claude Opus 5.5 | its 4 skills; full builds allowed; runs on a Revora machine (JDK 21, Android SDK); repos given by the workflow step |
+| Workflow | `Solution to Design` (draft) | below |
 
-   | Agent | Repos | Tools | Memory |
-   | --- | --- | --- | --- |
-   | Design Guide | `wiom-tech/wiom-builder-documents`; `wiom-tech/wiom-csp-app-apr09`; `wiom-tech/customer-app-kotlin` | Linear; code search | shared notes |
-   | Design Critic | `wiom-tech/wiom-builder-documents`; the two app repos (read) | none | none |
-   | App Builder | `wiom-tech/wiom-builder-documents`; the two app repos | Linear (attach) | none; runs on a machine with JDK 21, the Android SDK and an emulator |
+**The workflow.** start → Design Guide → `extract_next` (reads the last `Next:` line; stops the run as `blocked` after 14 agent steps in a row without a person) → `router_next` (one case per `Next:` value, contracts §3) → the Design Guide, the Design Critic, or the App Builder (behind a Loop guard: at most 12 Builder runs per run). Each gate (`gate-w`, `gate-lock`, `gate-f`, `gate-e`) goes through an `emit_artifact` step that puts the Design Guide's gate turn on the approval card, then a human-input step that names who answers. `parked` and `blocked` are human-input steps too. Every reply goes back to the Design Guide, which handles it in gate intake; `closed` ends with a short closing message. Revora's validator passes it with no errors or warnings.
 
-4. **Workflow** "Solution to Design": start → Design Guide → a step that reads the last `Next:` line → a router with one case per `Next:` value (contracts §3) → the agent or human-input step it names. The human-input steps `gate-w`, `gate-lock`, `gate-f`, `gate-e`, `parked` and `blocked` each name who must answer, and send the reply to the Design Guide as `guide:gate` (its gate-intake mode); `closed` ends. A safety cap on the router stops the run as `blocked` if it loops without reaching a person.
-5. **Test before use.** Run the hand test and the machine test below.
+**Before the first run:**
+1. Merge this folder to `main`: the agents read `shared/contracts.md`, the procedure and the lanes from there.
+2. Each person who starts a run connects their own GitHub in Revora (Settings → Your accounts → Your GitHub → Sign in with GitHub). Runs clone repositories as the person who starts them; without it every repo step fails ("could not read Username for github.com").
+3. Run the machine test (`TEMP S2D machine test (delete me)`): one CSP mock build and an emulator boot on a Revora machine. If no emulator can run there, the App Builder stops with a blocked note at the first build, as RV-10 says.
+4. Publish the workflow.
 
 ## Keeping it current
 
 - Change a rule: edit `shared/contracts.md` here; the agents read it from `main` at run time, so it takes effect when merged.
-- Change a prompt or a skill: edit it here, merge, then paste or upload it again in Revora. The repo is the master; never edit in Revora only.
+- Change a prompt or a skill: edit it here, merge, then update it in Revora (a skill re-import with `on_conflict: replace` keeps the old version; a prompt edit makes a new prompt version). The repo is the master; never edit in Revora only.
 - Change the check or a format: edit the master in `scripts/` or `shared/formats/`, run `python3 scripts/sync_copies.py --build`, run the tests, then upload the changed skills.
 - The design rules themselves (procedure, lanes, formats) change in `Solution to Design V1.0/` as before; the agents pick them up from `main`.
 
