@@ -130,6 +130,7 @@
       "context/04-workflow-context/service-task-to-resolution/_maintainer/",
       "context/_maintainer/",
       "skills/product/_archive/",
+      "skills/product/revora-agents/repo-finder/tests/",
       "skills/product/workflow-context/_archive/",
       "v1/evaluations/",
       "v1/examples/",
