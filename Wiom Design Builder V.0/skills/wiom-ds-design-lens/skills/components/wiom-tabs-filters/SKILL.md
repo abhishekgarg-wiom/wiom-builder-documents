@@ -174,9 +174,9 @@ Underline Filter Bar (fillMaxWidth, bottom border 1dp stroke.subtle)
 | Inner row (Content) | Horizontally and vertically centered | — |
 | Indicator height | 2 dp | `stroke-medium` |
 | Indicator radius | full pill | `radius-full` |
-| Indicator position / width | Drawn at the bottom of the label's padded content box (inside the 12 dp vertical padding, not the item's bottom edge): label width when scrolling, item width minus 32 dp when fixed (as shipped). **Needs a design ruling**; may be unintended | — |
+| Indicator position / width | On the bar's bottom edge, full item width (owner decision 27 Nov 2026, same on iOS, D55) | n/a |
 
-> Pill height, filter width, indicator position and chip border aligned with the shipped library and iOS skills, 26 Nov 2026 (`WiomTabsFilters.kt:100`, `:170-232`, `:283-284`).
+> Pill height, filter width and chip border aligned with the shipped library and iOS skills, 26 Nov 2026 (`WiomTabsFilters.kt:100`, `:170-232`, `:283-284`).
 | Label style | Noto Sans SemiBold 14 / 20 LH | `type.label.md` |
 | Icon size (icon-only / "More") | 20 dp | `icon.sm` |
 
