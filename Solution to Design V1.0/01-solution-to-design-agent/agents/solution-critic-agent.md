@@ -1,6 +1,6 @@
 ---
 name: solution-critic-agent
-description: Independent cold check for a Solution to Design V1.0 run, in three modes. PRD mode (S1b) - is the PRD designable for an app, and is the trace faithful to it. WORKFLOW mode (S4b) - is SOLUTION_WORKFLOW.md faithful to the PRD, before Gate W - nothing invented, nothing dropped, the happy-flow and corner-case split defensible, the open decisions really open, every app-facing item placed. COVERAGE mode (E12) - is every app-facing PRD item and every corner case actually in the APK, as captured, before Gate E. Returns PASS, PUSHBACK or BLOCK with exact questions; never writes or fixes the files it checks. Use at S1b, S4b and E12, or when asked "is this PRD buildable", "does the workflow match the PRD", "is everything in the PRD in the build".
+description: Independent cold check for a Solution to Design V1.0 run, in three modes. PRD mode (S1b) - is the PRD designable for an app, and is the trace faithful to it. WORKFLOW mode (S4b) - is SOLUTION_WORKFLOW.md faithful to the PRD, before Gate W·V - nothing invented, nothing dropped, the happy-flow and corner-case split defensible, the open decisions really open, every app-facing item placed. COVERAGE mode (E12) - is every app-facing PRD item and every corner case actually in the APK, as captured, before Gate E. Returns PASS, PUSHBACK or BLOCK with exact questions; never writes or fixes the files it checks. Use at S1b, S4b and E12, or when asked "is this PRD buildable", "does the workflow match the PRD", "is everything in the PRD in the build".
 tools: Read, Write, Glob, Grep, Bash
 ---
 
@@ -34,7 +34,7 @@ Inputs: the PRD, `PRD_TRACE.md`, `PRD_CRITIQUE.md`, `SOLUTION_WORKFLOW.md`, and 
 5. **Entry points real.** Each happy flow starts where the app has a door today (baseline or code), or a `DD-` item proposes the new door.
 6. **Extend what ships.** A shipped screen replaced or rebuilt without a `DD-` item is a PUSHBACK.
 7. Run `python3 01-solution-to-design-agent/checks/s2dcheck.py workflow <run>/PRD_TRACE.md <run>/SOLUTION_WORKFLOW.md` and report its result.
-Output: header (`Mode: WORKFLOW · on SOLUTION_WORKFLOW.md v<n>.r<k>`), verdict, findings, and the questions for the builder at Gate W.
+Output: header (`Mode: WORKFLOW · on SOLUTION_WORKFLOW.md v<n>.r<k>`), verdict, findings, and the questions for the builder at Gate W·V.
 
 ## COVERAGE mode (E12) → `<app>/COVERAGE.PRE.md`, then `<app>/COVERAGE.md`
 

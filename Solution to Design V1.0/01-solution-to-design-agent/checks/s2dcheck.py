@@ -9,6 +9,7 @@ whether a flow or a design is right (that is solution-critic-agent's lane).
   s2dcheck.py workflow PRD_TRACE.md SOLUTION_WORKFLOW.md    every app-facing item placed, flows and decisions well formed
   s2dcheck.py corners SOLUTION_WORKFLOW.md CORNER_CASES.md  every class x flow cell filled, every known case carried
   s2dcheck.py coverage PRD_TRACE.md COVERAGE.md flow.json [--corners CORNER_CASES.md]
+  s2dcheck.py storyboard SOLUTION_WORKFLOW.md storyboard.json   the storyboard draws exactly the workflow's happy flows
   s2dcheck.py paths                                         every path this folder's own files cite resolves inside it
 
 Exit 0 on PASS, 1 on FAIL. Python 3, standard library only.
@@ -553,6 +554,84 @@ def cmd_coverage(a):
     return rep.done()
 
 
+# ---------- storyboard ----------
+
+def cmd_storyboard(a):
+    """The storyboard draws the workflow it names: its happy flows, their screens, its decisions."""
+    rep = Report('storyboard')
+    text = read(a.workflow)
+    try:
+        sb = json.loads(read(a.storyboard))
+    except json.JSONDecodeError as x:
+        rep.fail(f'storyboard.json does not parse: {x}')
+        return rep.done()
+    m = re.search(r'^Status: (?:DRAFT (v\d+)\.r\d+|CONFIRMED (v\d+) by )', text, re.M)
+    wv = (m.group(1) or m.group(2)) if m else None
+    sv = re.match(r'v\d+', sb.get('workflow') or '')
+    if not wv:
+        rep.fail('the workflow has no Status line with its version')
+    elif not sv or sv.group(0) != wv:
+        rep.fail(f'the storyboard draws workflow {sb.get("workflow")}, but the workflow is at {wv} (SP-STALE: redraw)')
+    flows, screens, _cc, dds, screen_app = workflow_parts(text)
+    app = sb.get('app') or ''
+    apps = {x.strip() for x in app.split('+')}
+    in_app = {h for h, f in flows.items() if any(x in f['app'] for x in apps)}
+    drawn = {f.get('id') for f in sb.get('flows') or []}
+    for h in sorted(in_app - drawn, key=lambda x: int(x[3:])):
+        rep.fail(f'{h} is a happy flow of {app} in the workflow, and the storyboard does not draw it')
+    for h in sorted(drawn - set(flows), key=str):
+        rep.fail(f'{h} is drawn, and the workflow has no such happy flow (SB-WORKFLOW-GAP)')
+    for h in sorted((drawn & set(flows)) - in_app, key=str):
+        rep.fail(f'{h} is drawn, but the workflow gives it to another app')
+    s5 = section(text, r'§5') or ''
+    h5, r5 = table_with(s5, 'New or extends', 'Flows')
+    kind, sflows = {}, {}
+    if h5:
+        cn, cf = col(h5, 'New or extends'), col(h5, 'Flows')
+        for r in r5:
+            sid = clean(r[0])
+            if re.fullmatch(r'S-\d+', sid):
+                kind[sid] = clean(r[cn]) if cn < len(r) else ''
+                sflows[sid] = set(re.findall(r'HF-\d+', r[cf])) if cf < len(r) else set()
+    sc = sb.get('screens') or {}
+    shown = {}
+    for f in sb.get('flows') or []:
+        for st in f.get('steps') or []:
+            for s in st.get('s') or []:
+                if s not in screens:
+                    rep.fail(f'{f.get("id")} step {st.get("id")}: cites {s}, which the workflow\'s §5 does not define')
+                shown.setdefault(s, []).append(sc.get(st.get('screen')) or {})
+    for sid in screens:
+        if sflows.get(sid, set()) & in_app and screen_app.get(sid, app) in apps | {''} and sid not in shown:
+            rep.fail(f'{sid} is on {", ".join(sorted(sflows[sid] & in_app))} in the workflow, and no step shows it')
+    for sid, drawn_as in shown.items():
+        if kind.get(sid, '').lower().startswith('extends') and not any(
+                x.get('capture') or x.get('no_capture') or (x.get('sheet') and (sc.get(x['sheet'].get('over')) or {}).get('capture'))
+                for x in drawn_as):
+            rep.fail(f'{sid} extends a shipped screen, and no step draws it on its capture or says why not ("no_capture")')
+    decs = {x.get('id'): x for x in sb.get('decisions') or []}
+    for did, b in dds.items():
+        if did not in decs:
+            rep.fail(f'{did} is open in the workflow, and the storyboard has no board or "board": false for it')
+            continue
+        x = decs[did]
+        rec = re.search(r'Recommendation:\s*\(([a-z])\)', b)
+        if rec and x.get('rec') != rec.group(1):
+            rep.fail(f'{did}: the storyboard recommends ({x.get("rec")}), the workflow ({rec.group(1)})')
+        letters = re.findall(r'^\s*-\s*\(([a-z])\)', b, re.M)
+        if x.get('board') is not False and sorted(o.get('k') for o in x.get('options') or []) != sorted(letters):
+            rep.fail(f'{did}: options {sorted(o.get("k") for o in x.get("options") or [])} on the board, {sorted(letters)} in the workflow')
+    for did in decs:
+        if did not in dds:
+            rep.fail(f'{did} is drawn, and the workflow\'s §6 has no such decision')
+    if sb.get('copy') != 'draft' and not str(sb.get('status', '')).startswith('LOCKED'):
+        rep.fail('"copy" must be "draft" before the lock: the copy lane writes the real strings')
+    steps = sum(1 for f in sb.get('flows') or [] for s in f.get('steps') or [] if s.get('screen'))
+    rep.note(f'{app}: {len(drawn & in_app)} of {len(in_app)} happy flows drawn, {steps} screen steps, '
+             f'{len(shown)} of {len(screens)} workflow screens shown, {len(decs)} decisions')
+    return rep.done()
+
+
 # ---------- paths ----------
 
 def cmd_paths(a):
@@ -606,10 +685,11 @@ def main(argv=None):
     s = sub.add_parser('workflow'); s.add_argument('trace'); s.add_argument('workflow')
     s = sub.add_parser('corners'); s.add_argument('workflow'); s.add_argument('corners')
     s = sub.add_parser('coverage'); s.add_argument('trace'); s.add_argument('coverage'); s.add_argument('flow'); s.add_argument('--corners')
+    s = sub.add_parser('storyboard'); s.add_argument('workflow'); s.add_argument('storyboard')
     sub.add_parser('paths')
     a = p.parse_args(argv)
     return {'ids': cmd_ids, 'trace': cmd_trace, 'workflow': cmd_workflow, 'corners': cmd_corners,
-            'coverage': cmd_coverage, 'paths': cmd_paths}[a.cmd](a)
+            'coverage': cmd_coverage, 'storyboard': cmd_storyboard, 'paths': cmd_paths}[a.cmd](a)
 
 
 if __name__ == '__main__':

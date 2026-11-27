@@ -1,6 +1,6 @@
 # MANIFEST — Solution to Design V1.0
 
-Status: v1.3 DRAFT, awaiting Ashish Agrawal's lock · Built 2026-11-23 (pass-E and happy-flow speed-ups 2026-11-25) in `wiom-tech/wiom-builder-documents`. Self-contained: everything a run reads is in this folder, except the app repos it builds and reads.
+Status: v1.4 DRAFT, awaiting Ashish Agrawal's lock · Built 2026-11-23 (pass-E and happy-flow speed-ups 2026-11-25; the storyboard at Gate W·V 2026-11-26) in `wiom-tech/wiom-builder-documents`. Self-contained: everything a run reads is in this folder, except the app repos it builds and reads.
 
 Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (customer) · 4 Read as reference · 5 Org context and outside sources · 6 Checks
 
@@ -17,25 +17,31 @@ Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (cust
 | `customer-design-builder/` | Copied: the customer builder's implementation half (§3), with the same |
 | `context/` | Copied: the repo's org context, without its top-level `_maintainer/` (§5) |
 | `01-solution-to-design-agent/README.md` | Agent card |
-| `01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md` | **The procedure: the agent.** S0–X1, Gates W, L·F, F, L·E, E; Lane Map; launch rules and alias table; hard rules R1–R12 |
+| `01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md` | **The procedure: the agent.** S0–X1, Gates W·V, L·F, F, L·E, E; Lane Map; launch rules and alias table; hard rules R1–R12 |
 | `01-solution-to-design-agent/skills/solution-notebook/SKILL.md` | `MISSION_NOTEBOOK.md` format: sections, statuses, gate-log lines, flag ledger and prefixes, starter |
-| `01-solution-to-design-agent/skills/solution-workflow-board/SKILL.md` | S4c: rules for the Gate W page |
+| `01-solution-to-design-agent/skills/solution-workflow-board/SKILL.md` | S4c: rules for the workflow page, the full text the Gate W·V page links to |
 | `01-solution-to-design-agent/skills/solution-workflow-board/template.html` | S4c: the page template |
+| `01-solution-to-design-agent/skills/solution-storyboard/SKILL.md` | S4e and Gate W·V: build, publish and read back the storyboard page; the lock; the PNG export |
+| `01-solution-to-design-agent/skills/solution-storyboard/kit/storyboard.html` | S4e: the page template (the review desk, the kit's design-system parts, the review store) |
+| `01-solution-to-design-agent/skills/solution-storyboard/kit/build_storyboard.py` | S4e: checks `storyboard.json`'s structure, embeds the captures, writes `STORYBOARD.html` and `STORYBOARD.md`; `--png` exports each screen for Gate F |
+| `01-solution-to-design-agent/skills/solution-storyboard/kit/PARTS.md` | The kit's parts, the design-system component each stands for, and its tokens |
 | `01-solution-to-design-agent/skills/flow-prototype/SKILL.md` | F9, E9: the pass prototype from the APK, through the V2.0 apk-handoff kit |
 | `01-solution-to-design-agent/agents/prd-reader-agent.md` | S1: `PRD_TRACE.md` |
 | `01-solution-to-design-agent/agents/solution-critic-agent.md` | S1b, S4b, E12: independent check in PRD, WORKFLOW and COVERAGE modes |
 | `01-solution-to-design-agent/agents/solution-workflow-agent.md` | S4: `SOLUTION_WORKFLOW.md` |
+| `01-solution-to-design-agent/agents/storyboard-agent.md` | S4d: `storyboard.json`, and each change round at Gate W·V |
 | `01-solution-to-design-agent/agents/corner-case-agent.md` | E0: `CORNER_CASES.md`, cold |
 | `01-solution-to-design-agent/formats/prd-trace-format.md` | Format of `PRD_TRACE.md` |
 | `01-solution-to-design-agent/formats/workflow-format.md` | Format of `SOLUTION_WORKFLOW.md` |
+| `01-solution-to-design-agent/formats/storyboard-format.md` | Format of `storyboard.json`, `STORYBOARD.md` and `STORYBOARD_REVIEW.md` |
 | `01-solution-to-design-agent/formats/corner-cases-format.md` | Format of `CORNER_CASES.md`, with the twelve classes |
 | `01-solution-to-design-agent/formats/coverage-format.md` | Format of `COVERAGE.md` |
-| `01-solution-to-design-agent/checks/s2dcheck.py` | Mechanical checks: `ids`, `trace`, `workflow`, `corners`, `coverage`, `paths` (this folder's own files resolve inside it) |
+| `01-solution-to-design-agent/checks/s2dcheck.py` | Mechanical checks: `ids`, `trace`, `workflow`, `storyboard`, `corners`, `coverage`, `paths` (this folder's own files resolve inside it) |
 | `01-solution-to-design-agent/checks/sync_lanes.py` | Copies the lanes and the org context in (`--build`) or verifies them, against their sources or against `VENDORED.md` |
-| `01-solution-to-design-agent/checks/ds_index.py` | Writes `<run>/<app>/DS_INDEX.md`, the table of contents of the copied design system the components lane reads first (written while Gate W waits) |
+| `01-solution-to-design-agent/checks/ds_index.py` | Writes `<run>/<app>/DS_INDEX.md`, the table of contents of the copied design system the components lane reads first (written while Gate W·V waits) |
 | `01-solution-to-design-agent/checks/test_ds_index.py` | 3 tests: headings and tables with their lines, code blocks skipped, the folder's copy indexes |
-| `01-solution-to-design-agent/checks/test_s2dcheck.py` | 21 tests: each check passes on the fixture and fails on a broken copy; the copies match `VENDORED.md` |
-| `01-solution-to-design-agent/checks/fixtures/` | A synthetic example run (an invented payout-delay PRD, its trace, workflow, corner cases, coverage and `flow.json`). Not a real PRD |
+| `01-solution-to-design-agent/checks/test_s2dcheck.py` | 31 tests: each check passes on the fixture and fails on a broken copy; the fixture's storyboard builds into a page; the copies match `VENDORED.md` |
+| `01-solution-to-design-agent/checks/fixtures/` | A synthetic example run (an invented payout-delay PRD, its trace, workflow, storyboard with a generated stand-in capture, corner cases, coverage and `flow.json`). Not a real PRD |
 | `revora-agents/README.md` | The Revora version: three agents, how to set them up in Revora, what is tested and what is not |
 | `revora-agents/shared/contracts.md` | The shared rules for the three Revora agents: steps and `Next:` values, run state, handoff note, packets, gates and replies, loop caps, and the thirteen places Revora changes this procedure (RV-1 to RV-13) |
 | `revora-agents/shared/formats/` | Masters of the two formats the Revora agents write: `handoff-note.md`, `run-state.md` |
@@ -57,7 +63,7 @@ Root: `csp-design-builder/` in this folder (written `<CSP>` in the procedure), c
 | F3, E3 | ui-elements-agent | `<CSP>/02-implementation-design-agent/agents/ui-elements-agent.md` |
 | F4, E4 | wiom-motion §9 | `<CSP>/02-implementation-design-agent/skills/wiom-motion/SKILL.md` |
 | F5, E5 | spec-author-agent | `<CSP>/02-implementation-design-agent/agents/spec-author-agent.md` |
-| F6, E6 | visual-render | `<CSP>/02-implementation-design-agent/skills/visual-render/SKILL.md` |
+| E6 (pass F: none, override 4) | visual-render | `<CSP>/02-implementation-design-agent/skills/visual-render/SKILL.md` |
 | F7, E7 | copy-agent | `<CSP>/02-implementation-design-agent/agents/copy-agent.md` |
 | F8, E8 | ui-builder | `<CSP>/02-implementation-design-agent/agents/ui-builder.md` |
 | F9, E9, X1 | apk-handoff (and its kit) | `<CSP>/02-implementation-design-agent/skills/apk-handoff/SKILL.md` |
@@ -85,7 +91,7 @@ Root: `customer-design-builder/` in this folder (written `<CUS>`), copied from t
 | F3→F4, E3→E4 | customer-recharge-understanding-agent (checkpoint) | `<CUS>/02-implementation-design-agent/agents/customer-recharge-understanding-agent.md` |
 | F4, E4 | wiom-motion §9 | `<CUS>/02-implementation-design-agent/skills/wiom-motion/SKILL.md` |
 | F5, E5 | customer-spec-author-agent | `<CUS>/02-implementation-design-agent/agents/customer-spec-author-agent.md` |
-| F6, E6 | customer-visual-render | `<CUS>/02-implementation-design-agent/skills/customer-visual-render/SKILL.md` |
+| E6 (pass F: none, override 4) | customer-visual-render | `<CUS>/02-implementation-design-agent/skills/customer-visual-render/SKILL.md` |
 | F7, E7 | customer-belief-stabilization-agent (chat-key gate) | `<CUS>/02-implementation-design-agent/agents/customer-belief-stabilization-agent.md` |
 | F7, E7 | customer-copy-agent | `<CUS>/02-implementation-design-agent/agents/customer-copy-agent.md` |
 | F8, E8 | customer-ui-builder | `<CUS>/02-implementation-design-agent/agents/customer-ui-builder.md` |

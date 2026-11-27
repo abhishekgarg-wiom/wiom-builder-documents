@@ -1,10 +1,10 @@
 # Solution to Design V1.0
 
-**Status:** v1.3 DRAFT, awaiting Ashish Agrawal's lock · **Built:** 2026-11-23 · pass-E and happy-flow speed-ups 2026-11-25 · **To run it:** paste [`RUN_PROMPT.md`](RUN_PROMPT.md) to Claude with this folder's path and the PRD.
+**Status:** v1.4 DRAFT, awaiting Ashish Agrawal's lock · **Built:** 2026-11-23 · pass-E and happy-flow speed-ups 2026-11-25 · the storyboard at Gate W·V 2026-11-26 · **To run it:** paste [`RUN_PROMPT.md`](RUN_PROMPT.md) to Claude with this folder's path and the PRD.
 
 The product team has written a PRD and the solution is already decided. This folder takes that PRD to **the solution inside the app**: the CSP app or the customer app, built as a mock APK, shown as an interactive prototype of the APK's own screens, and handed to engineering as a page made from that APK.
 
-It has no diagnosis and no conceptual stage. In their place is one gate of its own: the **solution workflow**, which the builder confirms before anything is designed. Then it works in two passes: the **happy flows** first, designed, built and shown as a prototype until the builder is aligned, and only then **every corner case**, the same way.
+It has no diagnosis and no conceptual stage. In their place is one gate of its own, **Gate W·V**: the **solution workflow** and a **storyboard** of its happy flows, phone screens drawn on the shipped app's own captures and the design system's parts, which the builder reviews on one page by looking, and locks, about two hours into a run, before anything else is designed. Then it works in two passes: the **happy flows** first, designed, built and shown as a prototype until the builder is aligned, and only then **every corner case**, the same way.
 
 ## A folder that stands on its own
 
@@ -12,7 +12,7 @@ Everything a run needs is inside this folder. Copy it anywhere, or share it with
 
 | Inside | What it is |
 |---|---|
-| `01-solution-to-design-agent/` | **The new part.** The Solution to Design Agent, its four sub-agents, three skills, four file formats and the checks |
+| `01-solution-to-design-agent/` | **The new part.** The Solution to Design Agent, its five sub-agents, four skills, five file formats, the storyboard kit and the checks |
 | `csp-design-builder/` | **The CSP-side lanes**, for the CSP app and the Technician App: the Implementation Design Agent's journey, hierarchy, components, motion, specs, structure visuals, copy, build, APK handoff, values and QA lanes, plus code-truth, the shared rulebook and design doctrine, and the persona-brief skill |
 | `customer-design-builder/` | **The customer-side lanes**, for the customer app: the same set, plus the customer builder's payment-flows, recharge-understanding and belief-stabilization lanes |
 | `context/` | **The org context** the lanes read: terminology, company and solution context, the CSP and customer OS rules, the workflow context, the organisation synthesis |
@@ -39,12 +39,16 @@ flowchart TD
   S2 --> S3[S3 Who<br/>persona-brief, from the canon]
   S3 --> S4[S4 Solution workflow<br/>solution-workflow-agent]
   S4 --> S4b[S4b Workflow critique] --> S4c[S4c Workflow page]
-  S4c --> GW{{Gate W · the builder<br/>confirms the solution workflow}}
-  GW --> F15[F1–F5 Happy flows<br/>journey · hierarchy · components · motion · specs]
-  F15 --> F6[F6 Structure frames] --> GLF{{Gate L·F<br/>spec lock}}
+  S4 --> S4d[S4d Storyboard<br/>storyboard-agent, beside the critic]
+  S4d --> S4e[S4e Storyboard page<br/>review on the page]
+  S4c --> GW{{Gate W·V · the builder<br/>reviews and locks the workflow<br/>and its storyboard}}
+  S4e --> GW
+  GW -. "change notes: redraw<br/>the touched screens" .-> S4d
+  GW --> F15[F1–F5 Happy flows, formalised<br/>from the locked storyboard]
+  F15 --> GLF{{Gate L·F<br/>spec lock}}
   GLF --> F7[F7 Copy] --> F8[F8 Build in the app<br/>mock APK, happy flows]
   F8 --> F9[F9 Prototype from the APK] --> F10[F10 Values]
-  F10 --> GF{{Gate F · the builder<br/>aligns on the happy flows}}
+  F10 --> GF{{Gate F · the builder<br/>checks the build against<br/>the storyboard}}
   GF --> E0[E0 Corner-case scan<br/>corner-case-agent, cold]
   E0 --> E15[E1–E5 Every corner case<br/>the same lanes, whole solution]
   E15 --> E6[E6 Structure frames] --> GLE{{Gate L·E<br/>spec lock}}
@@ -63,15 +67,17 @@ flowchart TD
 
 ## The gates
 
-The builder is the person who runs the prompt. They hold Gates W, F and E. The spec locks at L·F and L·E are the builder's on the CSP side (unless they name someone else) and Rukmum's on the customer side, by the customer builder's settled ruling that she holds its gates. Each gate is one question, answered in the holder's own words, recorded with their name and the time.
+The builder is the person who runs the prompt. They hold Gates W·V, F and E. The spec locks at L·F and L·E are the builder's on the CSP side (unless they name someone else) and Rukmum's on the customer side, by the customer builder's settled ruling that she holds its gates. Each gate is one question, answered in the holder's own words, recorded with their name and the time.
 
 | Gate | When | What the builder sees | The question | Passes on |
 |---|---|---|---|---|
-| **W** · solution workflow | after S4c | a page: the states the user meets, each happy flow as steps and a flowchart, the screens new and changed, the corner cases the PRD names, the decisions the PRD leaves open (options and a recommendation each), the flags only the builder can settle, the questions for the PRD owner, the critic's check | "Is this the solution workflow to build, with these rulings?" | `WORKFLOW CONFIRMED v<n>` |
-| **L·F** · spec lock | after F6 | the spec drafts for the happy flows, beside structure frames | lock or amend | `SoT LOCKED (pass F)` |
-| **F** · happy flows | after F10 | **the interactive prototype**: the pass-F APK's own screens in a phone frame, each happy flow walkable by tapping; the values verdict; open flags and PRD questions | "Are the happy flows right, as they work in this prototype?" | `HAPPY FLOWS ALIGNED`, on a named APK |
-| **L·E** · spec lock | after E6 | the amended specs, beside structure frames of the corner states | lock or amend | `SoT LOCKED (pass E)` |
+| **W·V** · solution workflow and storyboard | after S4e, about two hours in | **the storyboard page**: each happy flow as a strip of phone screens (shipped screens are their real captures with the new part drawn in; new screens are drawn from the design system's parts; every string a marked draft), a tap-through, each open decision as screen options that redraw the flows when picked, and an OK or a change note on every screen; beside it, the workflow page in full (states, flows, corner cases the PRD names, trace map, PRD questions, the critic's check) | "Review the storyboard on the page and lock it when it is right. Is this the solution to build?" | `WORKFLOW CONFIRMED v<n>` and `STORYBOARD LOCKED v<m>`, in the same minute |
+| **L·F** · spec lock | after F5 | the spec drafts for the happy flows, beside the locked storyboard and any ruled departure from it | lock or amend | `SoT LOCKED (pass F)` |
+| **F** · happy flows | after F10 | **the interactive prototype**: the pass-F APK's own screens in a phone frame, each happy flow walkable by tapping, led by the screens that differ from the locked storyboard (each capture can be laid over its storyboard screen); the values verdict; open flags and PRD questions | "Are the happy flows right as built: the storyboard you locked, with these differences?" | `HAPPY FLOWS ALIGNED`, on a named APK |
+| **L·E** · spec lock | after E6 | the amended specs, beside structure frames of the whole solution | lock or amend | `SoT LOCKED (pass E)` |
 | **E** · corner cases and the whole solution | after E12 | the same prototype link, now with every corner case opening from its scenario; every change to a happy flow, with both captures; QA, values and coverage | "Accept this as the solution: the happy flows and every corner case, as built?" | `SOLUTION ACCEPTED`, on a named APK |
+
+**How Gate W·V works.** The storyboard is drawn while the workflow critic runs, so the first thing the builder sees, about two hours into a run, is the solution as screens, not a workflow in text. They mark each screen OK or ask for a change with a note, pick an option on each decision board (the flows redraw), and press Lock when it is right. Their marks are saved on the page and read back into the run's record. A change round redraws only the touched screens, in minutes, on the same link. A pick or a page lock is never the ruling: the operator quotes each back in chat, and the builder's words there are what the gate records. After the lock, pass F formalises what was locked and checks every rule; a lane that has to depart from the storyboard asks at once, with both screens side by side. Pass F draws no structure frames: the locked storyboard stands in their place.
 
 A change asked at a gate goes back to the lane that owns it; everything after that lane runs again, narrowed to the screens and keys the change touches (only the changed screens are recaptured), and the gate is asked again. Questions a lane raises for the builder are asked as soon as that lane finishes, not held for the next gate, so no later lane is built on an answer that changes. A change that departs from the confirmed workflow amends the workflow first, and the builder confirms the amended version. What no lane can fix (a screen the capture cannot reach, a case the builder would rather rule out) is put to the builder one item at a time before Gate E, so the gate always has a way through.
 
@@ -90,15 +96,17 @@ A change asked at a gate goes back to the lane that owns it; everything after th
 | New | `prd-reader-agent` | S1: the PRD, item by item, in `PRD_TRACE.md`: who each item is for, which app, what the user meets |
 | New | `solution-critic-agent` | Independent check in three modes: PRD (S1b), WORKFLOW (S4b), COVERAGE (E12) |
 | New | `solution-workflow-agent` | S4: the solution workflow: states, happy flows, known corner cases, screens, entry points, decisions, trace map |
-| New | `solution-workflow-board` (skill) | S4c: the Gate W page |
+| New | `solution-workflow-board` (skill) | S4c: the workflow page, the full text the Gate W·V page links to |
+| New | `storyboard-agent` | S4d: each happy flow drawn as phone screens, each open decision as a board; every change round at Gate W·V |
+| New | `solution-storyboard` (skill and kit) | S4e: the Gate W·V page built from `storyboard.json` with the kit (design-system parts, captures, review store), the review read back, the lock and the screens exported for Gate F |
 | New | `corner-case-agent` | E0: the cold corner-case scan |
 | New | `flow-prototype` (skill) | F9, E9: the pass prototype made from the APK, with the apk-handoff kit |
 | New | `solution-notebook` (skill) | The notebook's format |
-| New | `checks/s2dcheck.py` | Mechanical checks of the trace, workflow, corner cases, coverage and this folder's own paths |
+| New | `checks/s2dcheck.py` | Mechanical checks of the trace, workflow, storyboard, corner cases, coverage and this folder's own paths |
 | New | `checks/sync_lanes.py` | Copies the lanes and the org context in, or verifies them |
 | Copied | code-truth, persona-brief, journey, hierarchy, ui-elements, wiom-motion, spec-author, visual-render, copy, ui-builder, apk-handoff, wioms-way, design-qa; on demand attention, comms, language, measurement, ds-steward; customer payment-flows, recharge-understanding, belief-stabilization | Run from `csp-design-builder/` or `customer-design-builder/` in this folder, as general-purpose subagents with their file's text verbatim |
 
-**How the copied lanes are run.** They were written for a run that starts from a confirmed concept. Here the PRD and the confirmed workflow stand in for it, recorded in the notebook as `EXEMPTION (c) — PRD of record`. Every launch carries an alias table (procedure §4): where a lane's file says `SOLUTION_CONCEPT.md` it reads `SOLUTION_WORKFLOW.md` and the PRD, and its concept-element IDs become the workflow's flow and screen IDs; `DIAGNOSIS.md` becomes the PRD's objective and guardrails; QA's concept checks are replaced by checks on the PRD of record and the Gate W confirmation; a return to the conceptual agent becomes a question for the PRD owner. Four named overrides (pass scope, the run's branch, per-pass build reports, no final visuals pass) are stated on every launch; everything else in a copied lane binds as written. The copies are never edited here (see "Keeping the copies current").
+**How the copied lanes are run.** They were written for a run that starts from a confirmed concept. Here the PRD and the confirmed workflow stand in for it, recorded in the notebook as `EXEMPTION (c) — PRD of record`. Every launch carries an alias table (procedure §4): where a lane's file says `SOLUTION_CONCEPT.md` it reads `SOLUTION_WORKFLOW.md` and the PRD, and its concept-element IDs become the workflow's flow and screen IDs; `DIAGNOSIS.md` becomes the PRD's objective and guardrails; QA's concept checks are replaced by checks on the PRD of record and the Gate W·V confirmation; a return to the conceptual agent becomes a question for the PRD owner. Eight named overrides (pass scope, the run's branch, per-pass build reports, no final visuals and no pass-F frames, the capture is the walk, partial recapture, copy drafts during the lock review, the locked storyboard bounds pass F) are stated on every launch; everything else in a copied lane binds as written. The copies are never edited here (see "Keeping the copies current").
 
 ## The apps
 
@@ -121,6 +129,7 @@ All in a `design-runs/` folder beside the work, never inside this folder.
 design-runs/<slug>/
   MISSION_NOTEBOOK.md  source/  PRD_TRACE.md  PRD_CRITIQUE.md
   SOLUTION_WORKFLOW.md  WORKFLOW_CRITIQUE.md  SOLUTION_WORKFLOW.html
+  storyboard.json  STORYBOARD.md  STORYBOARD.html  STORYBOARD_REVIEW.md  storyboard/png/
   csp/ or customer/      everything that differs by app, both passes:
     CODE_TRUTH_REPORT.md  SHIPPED_BASELINE.md (CSP)  baseline/ (CSP)  PERSONA_BRIEF.md
     JOURNEY_MAP.md … OUTPUT.md  visuals/structure/  PASS_F.md  PASS_E.md  pass-F/  CORNER_CASES.md
@@ -137,10 +146,11 @@ README.md · RUN_PROMPT.md · MANIFEST.md · CHANGELOG.md · VENDORED.md
   README.md                                 the agent card
   skills/solution-to-design-agent/SKILL.md  the procedure: the agent itself
   skills/solution-notebook/SKILL.md         MISSION_NOTEBOOK.md format
-  skills/solution-workflow-board/           the Gate W page: SKILL.md, template.html
+  skills/solution-workflow-board/           the workflow page: SKILL.md, template.html
+  skills/solution-storyboard/               the Gate W·V page: SKILL.md, kit/ (storyboard.html, build_storyboard.py, PARTS.md)
   skills/flow-prototype/SKILL.md            the pass prototypes, from the APK
-  agents/                                   prd-reader · solution-critic · solution-workflow · corner-case
-  formats/                                  prd-trace · workflow · corner-cases · coverage
+  agents/                                   prd-reader · solution-critic · solution-workflow · storyboard · corner-case
+  formats/                                  prd-trace · workflow · storyboard · corner-cases · coverage
   checks/                                   s2dcheck.py, sync_lanes.py, tests and a synthetic fixture
 csp-design-builder/                         copied: the CSP-side lanes (00-shared, 02, 90, 99, cited 01 files)
 customer-design-builder/                    copied: the customer-side lanes (the same, plus _build/)
@@ -166,7 +176,7 @@ python3 -m unittest discover -s 01-solution-to-design-agent/checks -v
 
 - `s2dcheck.py paths` checks that every path and link in this folder's own files resolves **inside this folder**; a path that leads outside it fails.
 - `sync_lanes.py` verifies the copies. Beside V2.0 and the repo's `context/`, it compares them with their sources byte for byte. On its own, it checks them against the file list and hashes recorded in `VENDORED.md`.
-- The tests (21) break a synthetic run on purpose and confirm each check fails, and confirm the copies match `VENDORED.md`.
+- The tests (34) break a synthetic run on purpose and confirm each check fails, build the synthetic storyboard into a page, and confirm the copies match `VENDORED.md`.
 
 ## Keeping the copies current
 
@@ -199,13 +209,22 @@ Each is reversible. None is locked until you say so.
 6. **Gate E is also the final acceptance.** Values, QA and coverage run before it, so the builder accepts once, informed.
 7. **One branch per run** (`s2d/<slug>`), extended by pass E, and **one prototype link per app**, republished through to the handoff.
 8. **The values check runs at the end of pass F too** (F10), so tone and words are caught before the corner cases multiply them.
-9. **Gate W is the builder's.** The PRD owner answers `PRD-` questions and may sit in on Gate W, but holds no gate. The alternative is to have the PRD owner co-sign the workflow.
-10. **New flag prefixes** `PRD-`, `TR-`, `SW-`, `WB-`, `CC-`, `PT-` and the suffix `-AMENDS-F`, PROPOSED until locked (solution-notebook §5).
-11. **Customer-side spec locks default to Rukmum**, following the customer builder's settled ruling that she holds its gates; Gates W, F and E stay with the builder. The alternative is that Rukmum holds every gate on the customer side, or that the builder holds the locks too.
+9. **Gate W·V is the builder's.** The PRD owner answers `PRD-` questions and may sit in on Gate W·V, but holds no gate. The alternative is to have the PRD owner co-sign the workflow.
+10. **New flag prefixes** `PRD-`, `TR-`, `SW-`, `WB-`, `SB-`, `SP-`, `CC-`, `PT-` and the suffixes `-AMENDS-F` and `-DEPARTS-SB`, PROPOSED until locked (solution-notebook §5).
+11. **Customer-side spec locks default to Rukmum**, following the customer builder's settled ruling that she holds its gates; Gates W·V, F and E stay with the builder. The alternative is that Rukmum holds every gate on the customer side, or that the builder holds the locks too.
+12. **The workflow gate becomes Gate W·V, with a storyboard drawn before it** (v1.4): the one thing designed before the workflow is confirmed, and it binds nothing until it is locked with it. The alternative is the text-only Gate W of v1.3, with the first visuals at the F6 frames.
+13. **The locked storyboard bounds pass F** (override 8): the lanes formalise it, and a lane that must differ asks at once (`-DEPARTS-SB`). The alternative is that the lanes design from the workflow, as in v1.3, and the storyboard is only a picture for the gate.
+14. **No structure frames in pass F** (F6 dropped); E6 draws the whole solution in pass E. The alternative is to keep F6 as a second look before the spec lock.
+15. **Marks on the page count only once confirmed in chat.** A pick, an OK, a note or a page lock is the cue; the builder's words in chat are the ruling. The alternative is to treat a signed-in pick or lock on the page as the builder's recorded answer.
+16. **Gate F checks the build against the storyboard**, led by the screens that differ. The alternative is the full review of v1.3.
 
 ## Known gaps, declared rather than hidden
 
 - **Not yet run end to end.** The paths resolve and the checks pass; no PRD has yet been driven through every stage.
+- **The storyboard is tested on a demo only.** A page drawn by hand on the finished CSP Availability R1 run (three of its nine flows, two of its eleven decisions) was approved as the review format on 2026-11-26; the agent, the kit and the build script that produce it for a run are new in v1.4 and have run on the synthetic fixture only. The timings in `CHANGELOG.md` are estimates until a run measures them.
+- **The kit has 19 parts.** A screen that needs a component it lacks (a dialog, a toast, tabs, a loader) is drawn with the closest part and flagged `SB-PART-MISSING`; adding a part is a change to this folder.
+- **The kit's parts are drawn from the CSP app's design system.** On the customer side, with no baseline captures, shipped screens are drawn from the kit and flagged `SB-NO-CAPTURE`.
+- **The Gate F overlays need Chrome or Chromium** on the machine for the PNG export; without it the comparison links the storyboard page instead.
 - **The copies can fall behind their sources.** They are a snapshot at the commit `VENDORED.md` names, until `sync_lanes.py --build` is run again.
 - **Some links inside the copied org context point at repo tooling** (`skills/product/workflow-context/`, the context maintainers' area). They are for whoever maintains the context, and no lane needs them.
 - **The checker reads the Wiom PRD format** (the sample: CSP Availability R1 v1.1). A PRD in another format is traced with its own IDs (`--id-regex`) or the reader's `X-` IDs, flagged `TR-NO-IDS`.

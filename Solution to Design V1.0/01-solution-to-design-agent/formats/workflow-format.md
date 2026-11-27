@@ -1,6 +1,6 @@
 # SOLUTION_WORKFLOW.md format
 
-Status: v1.0 DRAFT, awaiting Ashish Agrawal's lock. Written by solution-workflow-agent at S4; checked by `checks/s2dcheck.py workflow`; critiqued by solution-critic-agent (WORKFLOW mode); shown by solution-workflow-board; confirmed by the builder at Gate W. Once confirmed it is the **workflow of record**: the reused lanes read it where their files say "the confirmed concept".
+Status: v1.0 DRAFT, awaiting Ashish Agrawal's lock. Written by solution-workflow-agent at S4; checked by `checks/s2dcheck.py workflow`; critiqued by solution-critic-agent (WORKFLOW mode); shown by solution-workflow-board; confirmed by the builder at Gate W·V. Once confirmed it is the **workflow of record**: the reused lanes read it where their files say "the confirmed concept".
 
 Contents: 1 Header · 2 Sections §0–§10 · 3 IDs · 4 What the workflow may and may not say · 5 Versions
 
@@ -25,13 +25,13 @@ Built on: <app>/CODE_TRUTH_REPORT.md <ts> · <app>/SHIPPED_BASELINE.md <ts> (CSP
 | §2 | What the user can be in | The states as the app's user meets them, as one `stateDiagram-v2` mermaid block drawn from the PRD's own lifecycle (or from its rules, when it has no diagram), then `| State | What the user should understand in it (intent, never copy) | PRD ids |` |
 | §3 | Happy flows | One `### HF-<n> · <name>` block per happy flow (below) |
 | §4 | Corner cases known now | `| CC-<n> | Class | From | Trigger | PRD says | Outcome |` (classes: `corner-cases-format.md` §3). The full scan comes at E0; this is what the PRD already names (its refusals, races, duplicates, failures, boundaries) |
-| §5 | Screens and surfaces | `| S-<n> | Name | App | New or extends | Flows | Entry points |`. Name is descriptive ("status screen"), never copy. "Extends" names the shipped screen and its `SHIPPED_BASELINE.md` row (customer side: its `CODE_TRUTH_REPORT.md` finding, since that builder has no baseline). Push, SMS, WhatsApp and in-app messages are surfaces too. Mark each surface that asks for, shows or promises money, teaches the recharge model, or is a chat state: the customer checkpoints are set from these marks at Gate W |
+| §5 | Screens and surfaces | `| S-<n> | Name | App | New or extends | Flows | Entry points |`. Name is descriptive ("status screen"), never copy. "Extends" names the shipped screen and its `SHIPPED_BASELINE.md` row (customer side: its `CODE_TRUTH_REPORT.md` finding, since that builder has no baseline). Push, SMS, WhatsApp and in-app messages are surfaces too. Mark each surface that asks for, shows or promises money, teaches the recharge model, or is a chat state: the customer checkpoints are set from these marks at Gate W·V |
 | §6 | Design decisions for the builder | One `### DD-<n> · <question>` block per choice the PRD leaves open (below) |
 | §7 | Questions for the PRD owner | `| PRD-<n> | Question | Owner | Blocks | Meanwhile |` (carried from the trace's §2, plus new ones). Meanwhile says what the build will do until answered, or "blocked" |
 | §8 | Trace map | `| PRD id | Covered by | Note |`: one row per app-facing trace row. Covered by lists `HF-`, `CC-` and `S-` ids, or reads `OUT — <reason>` |
 | §9 | Out of scope | `| What | Why (PRD id or boundary) | Who owns it |`: what this run will not design (another app, the ops tool, backend rules, later releases) |
 | §10 | Build notes | For F8 and E8: the mock data each happy flow needs to run end to end; the scenarios each known corner case needs; every server contract the app assumes (each a flag for backend) |
-| §F | Flags | `SW-` flags, one per line, each with its owner. Those owned by the builder are shown on the Gate W page and asked at Gate W |
+| §F | Flags | `SW-` flags, one per line, each with its owner. Those owned by the builder are shown on the Gate W·V page and asked at Gate W·V |
 | §G | Revision log | `v<n>.r<k> — <ts> — <what changed and why>` |
 
 **A happy flow block:**
@@ -84,4 +84,4 @@ Typical decisions: where the feature enters the app (home card, drawer, new tab)
 
 ## 5. Versions
 
-The file is edited only by solution-workflow-agent, with one exception: on the builder's recorded yes at Gate W the operator writes its `Status:` line as `CONFIRMED v<n> by <name>, <ts>`. After Gate W it is frozen at the confirmed version. An amendment (a PRD answer, a new PRD version, a gate change that departs from it) is a new version by the same agent, critiqued and confirmed again; the old file is kept as `SOLUTION_WORKFLOW.<YYYYMMDD-HHMM>.md`.
+The file is edited only by solution-workflow-agent, with one exception: on the builder's recorded yes at Gate W·V the operator writes its `Status:` line as `CONFIRMED v<n> by <name>, <ts>`. After Gate W·V it is frozen at the confirmed version. An amendment (a PRD answer, a new PRD version, a gate change that departs from it) is a new version by the same agent, critiqued and confirmed again; the old file is kept as `SOLUTION_WORKFLOW.<YYYYMMDD-HHMM>.md`.

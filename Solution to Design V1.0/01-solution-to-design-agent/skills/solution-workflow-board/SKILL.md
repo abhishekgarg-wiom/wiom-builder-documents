@@ -1,18 +1,18 @@
 ---
 name: solution-workflow-board
-description: S4c of the Solution to Design Agent - renders SOLUTION_WORKFLOW.md and its critique as one self-contained page (SOLUTION_WORKFLOW.html) for the builder to read and rule on at Gate W - the states the user meets, each happy flow as steps and a flowchart, the screens new and changed, the corner cases known so far, the design decisions with their options and recommendation, the questions for the PRD owner, the trace map and the critic's verdict. Applied in-flow by the operator; a view, never a source. Use at S4c, and again before any Gate W turn in which the workflow's version differs from the page's.
+description: S4c of the Solution to Design Agent - renders SOLUTION_WORKFLOW.md and its critique as one self-contained page (SOLUTION_WORKFLOW.html) for the builder to read and rule on at Gate W·V - the states the user meets, each happy flow as steps and a flowchart, the screens new and changed, the corner cases known so far, the design decisions with their options and recommendation, the questions for the PRD owner, the trace map and the critic's verdict. Applied in-flow by the operator; a view, never a source. Use at S4c, and again before any Gate W·V turn in which the workflow's version differs from the page's.
 ---
 
 # Solution workflow board: S4c, show the workflow
 
 Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23). Flags: `WB-`. Paths are relative to the root of `Solution to Design V1.0/`.
 
-This skill puts you in the workflow-board lane: render the workflow so the builder can read it on a laptop or a phone and decide. The page is a **view**: the files stay the source, and the builder confirms the file's version, never the page.
+This skill puts you in the workflow-board lane: render the workflow so the builder can read it on a laptop or a phone. From v1.4 the builder decides on the storyboard page (solution-storyboard, Gate W·V), which links here for the workflow in full: the trace map, the critic's findings, out of scope and the build notes. The page is a **view**: the files stay the source, and the builder confirms the file's version, never the page.
 
 ## 1. When it runs
 
 - **S4c**, once `SOLUTION_WORKFLOW.md` passes `s2dcheck.py workflow` and `WORKFLOW_CRITIQUE.md` exists for that version.
-- **Before every Gate W turn** in which the workflow's `v<n>.r<k>` differs from the page's stamp. A page whose stamp does not match is stale (`WB-STALE`) and is never shown as current.
+- **Before every Gate W·V turn** in which the workflow's `v<n>.r<k>` differs from the page's stamp. A page whose stamp does not match is stale (`WB-STALE`) and is never shown as current.
 - **Once at WORKFLOW CONFIRMED**, to stamp it confirmed.
 
 ## 2. Inputs and output
@@ -32,7 +32,7 @@ Template: `01-solution-to-design-agent/skills/solution-workflow-board/template.h
 | # | Section | Source |
 |---|---|---|
 | 0 | Header stamp: slug, workflow status and version, PRD of record, apps, builder, generated-at | workflow header; the clock |
-| 1 | What to decide: the number of happy flows, screens new and changed, open `DD-` items, open `PRD-` questions, the critic's verdict, and the Gate W question | derived: counts from §3, §5, §6, §7; verdict from the critique |
+| 1 | What to decide: the number of happy flows, screens new and changed, open `DD-` items, open `PRD-` questions, the critic's verdict, and the Gate W·V question | derived: counts from §3, §5, §6, §7; verdict from the critique |
 | 2 | The solution in one paragraph | §0, verbatim |
 | 3 | Who acts | §1 table |
 | 4 | What the user can be in | §2 mermaid, verbatim, and its table |
@@ -60,4 +60,4 @@ Template: `01-solution-to-design-agent/skills/solution-workflow-board/template.h
 1. No `{{` placeholder is left in the page.
 2. The stamp's version equals the workflow's header.
 3. Every `HF-`, `DD-`, `CC-` and `PRD-` ID in the workflow, and every builder-owned `SW-` flag, appears on the page; count them.
-4. The page opens with section 1 and its Gate W question.
+4. The page opens with section 1 and its Gate W·V question.
