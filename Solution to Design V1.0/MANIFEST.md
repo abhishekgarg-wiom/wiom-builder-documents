@@ -42,6 +42,13 @@ Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (cust
 | `01-solution-to-design-agent/checks/test_ds_index.py` | 3 tests: headings and tables with their lines, code blocks skipped, the folder's copy indexes |
 | `01-solution-to-design-agent/checks/test_s2dcheck.py` | 31 tests: each check passes on the fixture and fails on a broken copy; the fixture's storyboard builds into a page; the copies match `VENDORED.md` |
 | `01-solution-to-design-agent/checks/fixtures/` | A synthetic example run (an invented payout-delay PRD, its trace, workflow, storyboard with a generated stand-in capture, corner cases, coverage and `flow.json`). Not a real PRD |
+| `revora-agents/README.md` | The Revora version: three agents, how to set them up in Revora, what is tested and what is not |
+| `revora-agents/shared/contracts.md` | The shared rules for the three Revora agents: steps and `Next:` values, run state, handoff note, packets, gates and replies, loop caps, and the sixteen places Revora changes this procedure (RV-1 to RV-13) |
+| `revora-agents/shared/formats/` | Masters of the two formats the Revora agents write: `handoff-note.md`, `run-state.md` |
+| `revora-agents/guide/AGENTS.md`, `revora-agents/guide/skills/` | Design Guide: prompt and 10 skills (`s2d-intake` … `s2d-package`, with `s2d-storyboard` for Gate W·V) |
+| `revora-agents/critic/AGENTS.md`, `revora-agents/critic/skills/` | Design Critic: prompt and 6 skills (`s2d-prd-critique` … `s2d-coverage`) |
+| `revora-agents/builder/AGENTS.md`, `revora-agents/builder/skills/` | App Builder: prompt and 4 skills (`s2d-baseline` … `s2d-handoff`) |
+| `revora-agents/scripts/` | `check_output.py` (master format check; each skill carries a copy), `sync_copies.py`, 21 tests on a synthetic run in `fixtures/` |
 
 ## 2. Copied lanes, CSP side
 

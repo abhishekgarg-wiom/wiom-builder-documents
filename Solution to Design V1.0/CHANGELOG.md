@@ -1,5 +1,16 @@
 # Changelog — Solution to Design V1.0
 
+## Revora agents v1.2 DRAFT — 2026-11-27
+
+The three Revora agents brought up to v1.4 (the storyboard and Gate W·V), at Ashish Agrawal's request ("Yes, update #114", 2026-11-27). The agents already read the procedure from `main`; this changes their own steps, gate turns and skills to match it.
+
+- **The storyboard in the Guide.** A new skill, `s2d-storyboard`, draws it right after the workflow in the same run (steps 6 and 8), redraws only the touched screens on a fix, an amendment or the builder's notes, and stamps it at the lock (RV-14: Revora runs one step at a time, so it is not drawn beside the critic).
+- **Gate W·V in Revora.** `s2d-workflow-page` builds both pages and attaches them to Linear; the turn tells the builder to review the storyboard page and reply with changes by step id, picks and the yes. The page has no review store in Revora, so the reply is the record (RV-16): gate intake writes `STORYBOARD_REVIEW.md` from it, logs each pick as a `RULING`, runs a change round in the same run and asks again, and on the yes writes `WORKFLOW CONFIRMED` and `STORYBOARD LOCKED` together.
+- **Pass F from the locked storyboard.** `s2d-design-pass` runs F1–F5 with override 8 (a difference is a `-DEPARTS-SB` item asked at once) and skips F6; `s2d-copy` locks the drafts beside the storyboard; `s2d-package` adds "Departures from the storyboard" to `PASS_F.md` and leads the Gate F turn with the differences.
+- **The App Builder** exports the storyboard's screens at F9 with headless Chrome (RV-15), pairs each capture with its storyboard step, and flags an unexplained difference as `PT-SB-DRIFT`.
+- **Routing unchanged.** No new `Next:` value: `gate-w` and `guide:gate-w` now name Gate W·V, so the Revora workflow's router needs no change. The run state gains `storyboard vN` and stages S4d, S4e; the format check (1.2) knows `s2d-storyboard`; 21 tests.
+- **Not yet in Revora.** The uploaded skills and prompts there are still v1.1 until they are re-uploaded; nothing here has run in Revora.
+
 ## v1.4 DRAFT — 2026-11-26
 
 The first review of the solution is now visual, at about hour 2, and it is where the solution is locked, at Ashish Agrawal's request ("Suggest a way where reviewing the design is easy and faster so that the reviewer can see the design and flow visually to lock the solution for this step and once it is locked you can go further to make it perfect", 2026-11-26). He reviewed a demo page drawn on the CSP Availability R1 run first ("Build the demo first"), then: "Yes, write v1.4".
@@ -14,6 +25,16 @@ The first review of the solution is now visual, at about hour 2, and it is where
 - **Checks.** `s2dcheck.py storyboard` holds the storyboard to the workflow: the same version, every happy flow of the app and no other, every §5 screen of those flows shown, every shipped screen on its capture, every `DD-` with the workflow's letters and recommendation. The fixture gains a storyboard and a generated stand-in capture; 10 new tests (34 in all).
 - **Housekeeping.** `VENDORED.md` regenerated: the copies were refreshed with the design system at 228bf1c (#113) but the record was not, so the "copies match VENDORED.md" test failed on main. The copies themselves are unchanged by this version.
 - **Expected effect**, on a run like the first, to be measured on the next one: the first thing the builder can look at moves from about 3 h 40 m (frames) to about 2 h (the storyboard); the solution is locked at about 2–2.5 h instead of at Gate F (about 6 h 35 m); a change round before the lock takes 5–15 minutes instead of 1.5–2.5 h; the clickable APK prototype lands at about the same time as before (fewer questions in pass F, no F6), and Gate F becomes a check of the differences (about 10 minutes of the builder's time instead of about 20).
+
+## Revora agents v1.1 DRAFT — 2026-11-26
+
+The workflow set up as three Revora agents, at Ashish Agrawal's request ("setup similar for the design", 2026-11-26), on the pattern of the Product team's Revora agents (`skills/product/revora-agents/`, Dhruv Mathur) and Dhruv's guide "Setting up agents in Revora" v0.3. New folder `revora-agents/`; nothing else in this folder changes.
+
+- **Three agents.** Design Guide (talks to the builder, runs the non-cold lanes, keeps the notebook and the run state), Design Critic (the cold lanes: solution-critic, corner-case, wioms-way, design-qa, now truly independent as a separate agent), App Builder (baseline captures, build, prototype, handoff). Rulings by Ashish, 2026-11-26: "3: Guide, Critic, Builder", "Test a Revora machine first", "Yes, open a PR".
+- **The rules stay here.** The agents read the procedure, the lanes, the formats, the checks and the org context from this folder at run time; Revora holds only the prompts and 19 thin skills (`s2d-` prefix), each with `check_output.py` and its format files.
+- **What Revora changes** is listed once, in `revora-agents/shared/contracts.md` §9 (RV-1 to RV-13): who runs each stage, gate pages as Linear attachments, the notebook written only by the Guide, critic and HOLD loops capped at 2 (at the HOLD cap the builder rules item by item; Gate E still needs SHIP and PASS), no QA/coverage pre-check (one check after E9), the build branch carried between runs as a per-app git bundle, a PM may start a run and names the designer who is the builder, `RESUMED` only after a wait.
+- **Tested by hand** (Dhruv's guide §5): a cold agent walked the synthetic payout-delay PRD through every step and ten unhappy paths, acting only from the files. 21 findings, 6 blockers (packets dropping files, no route after `blocked`, the branch-moved path, Gate E asked at the HOLD cap, PRD answers mid-run, a two-app run closing after the first app); all fixed in v1.1: the whole run folder travels as the packet, gate intake handles every reply (gates, parks, blocks, PRD answers, base moves, delegations), copy picks its mode per locked file version.
+- **Not yet run in Revora**, and not yet tested on a Revora machine (APK build and emulator).
 
 ## v1.3 DRAFT — 2026-11-25
 
