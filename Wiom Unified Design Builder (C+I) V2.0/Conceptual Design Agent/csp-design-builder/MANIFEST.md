@@ -125,7 +125,7 @@ Every file in this folder, where it came from, and why it sits in its section. *
 | `02-implementation-design-agent/skills/wiom-design-system/README.md` | identical | `skills/wiom-design-system/README.md` | Vendored DS canon (owner Abhishek Garg) — ui-elements-agent and visual-render. |
 | `02-implementation-design-agent/skills/wiom-design-system/assets/**` (4 files) | identical | `skills/wiom-design-system/assets/fonts/**` | Vendored DS canon (owner Abhishek Garg) — ui-elements-agent and visual-render. |
 | `02-implementation-design-agent/skills/wiom-design-system/clarifications-from-android-v2-rebuild.md` | identical | `skills/wiom-design-system/clarifications-from-android-v2-rebuild.md` | Vendored DS canon (owner Abhishek Garg) — ui-elements-agent and visual-render. |
-| `02-implementation-design-agent/skills/wiom-design-system/skills/**` (30 files) | identical | `skills/wiom-design-system/skills/**` | Vendored DS canon (owner Abhishek Garg) — ui-elements-agent and visual-render. |
+| `02-implementation-design-agent/skills/wiom-design-system/skills/**` (34 files) | identical | `skills/wiom-design-system/skills/**` | Vendored DS canon (owner Abhishek Garg) — ui-elements-agent and visual-render. |
 | `02-implementation-design-agent/skills/wiom-design-ui/SKILL.md` | identical | `skills/wiom-design-ui/SKILL.md` | DS reference used by visual-render and build-side readers. |
 | `02-implementation-design-agent/skills/wiom-design-ui/components.md` | identical | `skills/wiom-design-ui/components.md` | DS reference used by visual-render and build-side readers. |
 | `02-implementation-design-agent/skills/wiom-motion/SKILL.md` | identical | `skills/wiom-motion/SKILL.md` | I4 motion (LOCKED doctrine + §9 procedure). |
