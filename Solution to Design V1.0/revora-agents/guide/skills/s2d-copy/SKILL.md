@@ -25,8 +25,8 @@ Decide per file, never per pass (R5: a changed spec is relocked before copy cons
 
 1. **Append** the notebook lines of every handoff note written after your own last note. Apply the copy lane in full, on the spec drafts, writing **only into its work folder** (`<app>/copy-draft/`). Nothing else reads it (override 7). Record each spec file's SHA-256 you drafted from, in `copy-draft/SOURCES.md`.
 2. **Lock sitting.** Write `gate-lock-turn-<n>.md` for the lock authority for the app (contracts §1), with the parts for the builder marked:
-   - any item F6/E6 raised for the builder, one at a time, first;
-   - the spec drafts (or, in a fix, the amended rows) with the F6/E6 frames, attached to Linear;
+   - first, one at a time: in pass F, any draft that differs from the locked storyboard with no `-DEPARTS-SB` ruling; in pass E, any item E6 raised for the builder;
+   - the spec drafts (or, in a fix, the amended rows) beside the locked storyboard (pass F: `STORYBOARD.md`, `STORYBOARD.html`) or the E6 frames (pass E), attached to Linear;
    - every other file copy will treat as locked, in the same sitting: the comms spec's §4 string hand-off and the glossary proposal's rows, when they exist;
    - copy-agent's JUDGMENT and PC items from the draft, one per question, the recommended option first. These are the builder's, even when the lock authority is someone else;
    - if the notebook holds a delegation `DEVIATION`, one line saying so and that the holders' own words are still owed;

@@ -23,8 +23,8 @@ Lane: `01-solution-to-design-agent/agents/solution-critic-agent.md`, "Verdicts",
 ## Next
 
 Read `trace-loops` from the run state.
-- `Next: guide:trace-fix` when there is at least one finding **against the trace** and `trace-loops` is below 2. In answer mode (the trace's change log says the version answers a `PRD ANSWER` or a new PRD version), `trace-loops` is not read: route trace findings to `guide:trace-fix` up to twice per answer, counted from the trace's change log; after that, they go to the builder at the amendment's Gate W.
-- Otherwise (PASS; or only PRD findings, which become `PRD-` flags and do not stop the run, procedure §7; or `trace-loops` is 2/2, and open trace findings go to Gate W, contracts §8):
+- `Next: guide:trace-fix` when there is at least one finding **against the trace** and `trace-loops` is below 2. In answer mode (the trace's change log says the version answers a `PRD ANSWER` or a new PRD version), `trace-loops` is not read: route trace findings to `guide:trace-fix` up to twice per answer, counted from the trace's change log; after that, they go to the builder at the amendment's Gate W·V.
+- Otherwise (PASS; or only PRD findings, which become `PRD-` flags and do not stop the run, procedure §7; or `trace-loops` is 2/2, and open trace findings go to Gate W·V, contracts §8):
   - `Next: guide:today` when the run folder has no `SOLUTION_WORKFLOW.md` yet;
   - `Next: guide:workflow-fix` when `SOLUTION_WORKFLOW.md` exists (an answer-mode trace: the workflow is amended from the changed rows, procedure §11).
 - In answer mode, check the changed rows and every row they touch.

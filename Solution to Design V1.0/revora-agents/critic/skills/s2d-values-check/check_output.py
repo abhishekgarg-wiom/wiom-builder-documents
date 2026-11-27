@@ -22,7 +22,7 @@ import os
 import re
 import sys
 
-VERSION = "1.1"
+VERSION = "1.2"
 
 # Which skill belongs to which agent, and the Next values each may write
 # (contracts.md §3). "blocked: <reason>" is always allowed.
@@ -39,7 +39,8 @@ SKILLS = {
         "s2d-intake": {"parked"},
         "s2d-prd-trace": {"critic:prd"},
         "s2d-today": {"builder:baseline", "guide:workflow"},
-        "s2d-solution-workflow": {"critic:workflow"},
+        "s2d-solution-workflow": set(),  # the note is written under s2d-storyboard, in the same run
+        "s2d-storyboard": {"critic:workflow"},
         "s2d-workflow-page": {"gate-w"},
         # gate intake routes every kind of reply, so it may write any value but its own
         "s2d-gate-intake": ALL_NEXT - {"guide:gate"},
@@ -92,9 +93,9 @@ RUN_STATE_LINES = [
     ("Lock authority:", r"Lock authority: CSP \S.* · Customer \S.*$"),
     ("App:", r"App: (csp|customer|csp \+ customer) · now: (csp|customer) · order: (csp, customer|customer, csp|n/a)$"),
     ("Pass:", r"Pass: (front|F|E|handoff|done)$"),
-    ("Stage:", r"Stage: (S0|S1b?|S2|S3|S4[bc]?|W|F1b?|F[2-9]|F10|L·F|F|E0|E1b?|E[2-9]|E1[0-2]|L·E|E|X1|done)$"),
+    ("Stage:", r"Stage: (S0|S1b?|S2|S3|S4[b-e]?|W|F1b?|F[2-9]|F10|L·F|F|E0|E1b?|E[2-9]|E1[0-2]|L·E|E|X1|done)$"),
     ("Base commit:", r"Base commit: (none|(csp [0-9a-f]{7,40})( · customer [0-9a-f]{7,40})?|customer [0-9a-f]{7,40})$"),
-    ("Latest versions:", r"Latest versions: trace (v\d+|none) · workflow (v\d+(\.r\d+)?|none) · specs (F v\d+|E v\d+|none) · APK ([0-9a-f]{12}|none) · prototype (\S+ v\d+|none)$"),
+    ("Latest versions:", r"Latest versions: trace (v\d+|none) · workflow (v\d+(\.r\d+)?|none) · storyboard (v\d+|none) · specs (F v\d+|E v\d+|none) · APK ([0-9a-f]{12}|none) · prototype (\S+ v\d+|none)$"),
     ("Counters:", r"Counters: trace-loops ([0-2])/2 · workflow-loops ([0-2])/2 · hold-rounds ([0-2])/2$"),
     ("Status:", r"Status: (active|parked|closed|accepted)$"),
 ]

@@ -5,7 +5,7 @@ description: Records a person's reply after a gate, a spec lock, a parked run or
 
 # Gate intake: every reply from a person
 
-Procedure: §7 "Gate W", "The base commit", "Gate L·F", "Gate F"; §8 "E0", "When the gate cannot be reached as things stand", "Gate E"; §11 (the PRD changes); §12 R4 and R10. Notebook: the solution-notebook skill §1 (§7 "superseded"), §4 (gate-log lines). Contracts §7 (the routing table), §8, RV-8, RV-11, RV-13.
+Procedure: §7 "Gate W·V", "The base commit", "Gate L·F", "Gate F"; §8 "E0", "When the gate cannot be reached as things stand", "Gate E"; §11 (the PRD changes); §12 R4 and R10. Notebook: the solution-notebook skill §1 (§7 "superseded"), §4 (gate-log lines). Contracts §7 (the routing table), §8, RV-8, RV-11, RV-13, RV-16. The storyboard: `skills/s2d-storyboard/SKILL.md` (change round and lock modes).
 
 ## Input
 
@@ -19,11 +19,16 @@ The run folder (contracts §6): `run-state.md`, `MISSION_NOTEBOOK.md`, the lates
 4. **Record the words**, verbatim, with the name and the reply time (RV-8), in the notebook line format. Never paraphrase. Each ruling on a `DD-` item or a flag gets its own `RULING <id> by <name>, <ts> — "<words>"` line.
 5. **Act on the wait**, as below.
 
-## Gate W
+## Gate W·V (the wait `gate-w`)
 
-- **First confirmation.** Before any stamp: every open critique finding left at the cap (contracts §8) and every builder-owned flag has a `RULING` line. If not, ask what is left, one item per question, then the gate question again; on no answer, `Next: gate-w`. Then, on the builder's yes to a named version: `WORKFLOW CONFIRMED v<n> by <name>, <ts> — "<words>"`, and in the same run, before routing: the workflow's `Status:` line `CONFIRMED v<n> by <name>, <ts>`; notebook §7 filled with the confirmed version and every ruling, verbatim; `EXEMPTION (c) — PRD of record`; on the customer side the `CHECKPOINTS` and `BELIEF GATE` lines from the workflow's §5 surfaces (procedure §7, "Gate W"); `APP ORDER` with two apps; any `LOCK AUTHORITY` the builder names. Run state: `Pass: F`; `App:` with `now:` the first app in `APP ORDER` (or the only app) and `order:` as ruled (`n/a` for one app); `Lock authority:` as recorded. `Next: guide:design`.
-- **An amendment mid-run** (the notebook already holds a `WORKFLOW CONFIRMED`). On a yes to the amended version: keep the old §7 verbatim under `§7 (superseded <ts>)`, write the new §7 with the amendment's rulings, stamp the workflow's `Status:` line, keep `EXEMPTION (c)` as it is, keep `Pass`. Every stage the amendment touches is STALE in §4. `Next: guide:design` (fix mode, narrowed to what the amendment touches).
-- **A change asked:** an `O-` flag for the workflow lane. `Next: guide:workflow-fix`. Not counted in `workflow-loops`.
+The builder reviews the storyboard page and answers in the reply (RV-16). Read the reply into `STORYBOARD_REVIEW.md` (format: `01-solution-to-design-agent/formats/storyboard-format.md` §5), quoting every note exactly; with no page store, the "Screens" rows come from the reply, by step id, and "Seen on" is the storyboard version the turn named. Keep the previous read as `STORYBOARD_REVIEW.<YYYYMMDD-HHMM>.md`. Log `STORYBOARD REVIEW READ v<m>, <ts> — …`. Then:
+
+- **Picks.** Each pick in the reply (`DD-1 (c)`, "the chip") is the builder's own words: log `RULING DD-<n> (<letter>) by <name>, <ts> — "<words>"`. A pick that is unclear (no letter, or two options named) is asked back once, quoting the options.
+- **Change notes on screens** that keep the workflow's flows, steps and screens: one change round, all notes together: apply `skills/s2d-storyboard/SKILL.md` (change round), rebuild both pages as `skills/s2d-workflow-page/SKILL.md` steps 3–4 say, write the next `gate-w-turn-<n>.md` saying what changed (the storyboard's "changed since" rows), and end `Next: gate-w`. Not counted in any loop: the builder decides when to stop.
+- **A note that changes a flow, a step or a screen** of the workflow: an `O-` flag for the workflow lane, `SB-WORKFLOW-GAP` in the ledger, `Next: guide:workflow-fix` (amendment mode; the storyboard follows in that run).
+- **First confirmation.** Before any stamp: every open critique finding left at the cap (contracts §8) and every builder-owned flag has a `RULING` line, every board has a ruled pick or the builder took its recommendation in words, and no change note is open. If not, ask what is left, one item per question, then the gate question again; on no answer, `Next: gate-w`. Then, on the builder's yes to a named workflow version and storyboard version: `WORKFLOW CONFIRMED v<n> by <name>, <ts> — "<words>"` and, in the same minute, `STORYBOARD LOCKED v<m> by <name>, <ts> — workflow v<n> — picks <DD-…> — page STORYBOARD.html v<m> — PNGs at F9 (RV-15)`; and in the same run, before routing: the workflow's `Status:` line `CONFIRMED v<n> by <name>, <ts>`; the storyboard stamped (`skills/s2d-storyboard/SKILL.md`, lock: `status`, `picks`, rebuild, attach); notebook §7 filled with the confirmed version, the locked storyboard version with its picks, and every ruling, verbatim; `EXEMPTION (c) — PRD of record`; on the customer side the `CHECKPOINTS` and `BELIEF GATE` lines from the workflow's §5 surfaces (procedure §7, "Gate W·V"); `APP ORDER` with two apps; any `LOCK AUTHORITY` the builder names. Run state: `Pass: F`; `App:` with `now:` the first app in `APP ORDER` (or the only app) and `order:` as ruled (`n/a` for one app); `Lock authority:` as recorded. `Next: guide:design`.
+- **An amendment mid-run** (the notebook already holds a `WORKFLOW CONFIRMED`). On a yes to the amended version: keep the old §7 verbatim under `§7 (superseded <ts>)`, write the new §7 with the amendment's rulings, stamp the workflow's `Status:` line and the storyboard's new version (`STORYBOARD LOCKED v<m>`, the redrawn screens), keep `EXEMPTION (c)` as it is, keep `Pass`. Every stage the amendment touches is STALE in §4. `Next: guide:design` (fix mode, narrowed to what the amendment touches).
+- **A change to the workflow asked in words** (not a screen note): an `O-` flag for the workflow lane. `Next: guide:workflow-fix`. Not counted in `workflow-loops`.
 
 ## Spec lock (L·F, L·E)
 
@@ -76,7 +81,8 @@ Any value in contracts §3. Run state: `Pass`, `Stage`, `Status`, open items set
 
 - [ ] The reply came from the holder of this wait; name, time and words recorded verbatim.
 - [ ] Every stamp is backed by a recorded line, and only the files named were stamped.
-- [ ] No gate passed on a delegation, a document or silence; Gate W only with every open critique finding ruled.
+- [ ] No gate passed on a delegation, a document or silence; Gate W·V only with every open critique finding ruled, every board picked or its recommendation taken in words, and no change note open.
+- [ ] Gate W·V: `STORYBOARD_REVIEW.md` quotes the reply; both confirmation lines written in the same minute; the storyboard stamped and rebuilt.
 - [ ] An amendment kept the old §7 as superseded and kept `Pass`.
 - [ ] Gate F: the `pass-F/` snapshot made before routing.
 - [ ] A base move: new `REPO` line, run state updated, STALE stages marked.

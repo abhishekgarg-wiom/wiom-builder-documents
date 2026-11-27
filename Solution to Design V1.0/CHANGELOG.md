@@ -1,5 +1,16 @@
 # Changelog — Solution to Design V1.0
 
+## Revora agents v1.2 DRAFT — 2026-11-27
+
+The three Revora agents brought up to v1.4 (the storyboard and Gate W·V), at Ashish Agrawal's request ("Yes, update #114", 2026-11-27). The agents already read the procedure from `main`; this changes their own steps, gate turns and skills to match it.
+
+- **The storyboard in the Guide.** A new skill, `s2d-storyboard`, draws it right after the workflow in the same run (steps 6 and 8), redraws only the touched screens on a fix, an amendment or the builder's notes, and stamps it at the lock (RV-14: Revora runs one step at a time, so it is not drawn beside the critic).
+- **Gate W·V in Revora.** `s2d-workflow-page` builds both pages and attaches them to Linear; the turn tells the builder to review the storyboard page and reply with changes by step id, picks and the yes. The page has no review store in Revora, so the reply is the record (RV-16): gate intake writes `STORYBOARD_REVIEW.md` from it, logs each pick as a `RULING`, runs a change round in the same run and asks again, and on the yes writes `WORKFLOW CONFIRMED` and `STORYBOARD LOCKED` together.
+- **Pass F from the locked storyboard.** `s2d-design-pass` runs F1–F5 with override 8 (a difference is a `-DEPARTS-SB` item asked at once) and skips F6; `s2d-copy` locks the drafts beside the storyboard; `s2d-package` adds "Departures from the storyboard" to `PASS_F.md` and leads the Gate F turn with the differences.
+- **The App Builder** exports the storyboard's screens at F9 with headless Chrome (RV-15), pairs each capture with its storyboard step, and flags an unexplained difference as `PT-SB-DRIFT`.
+- **Routing unchanged.** No new `Next:` value: `gate-w` and `guide:gate-w` now name Gate W·V, so the Revora workflow's router needs no change. The run state gains `storyboard vN` and stages S4d, S4e; the format check (1.2) knows `s2d-storyboard`; 21 tests.
+- **Not yet in Revora.** The uploaded skills and prompts there are still v1.1 until they are re-uploaded; nothing here has run in Revora.
+
 ## v1.4 DRAFT — 2026-11-26
 
 The first review of the solution is now visual, at about hour 2, and it is where the solution is locked, at Ashish Agrawal's request ("Suggest a way where reviewing the design is easy and faster so that the reviewer can see the design and flow visually to lock the solution for this step and once it is locked you can go further to make it perfect", 2026-11-26). He reviewed a demo page drawn on the CSP Availability R1 run first ("Build the demo first"), then: "Yes, write v1.4".

@@ -51,6 +51,17 @@ class Handoff(Base):
         self.assertEqual(code, 1)
         self.assertIn("not a value s2d-prd-trace may write", out)
 
+    def test_storyboard_writes_the_workflow_runs_note(self):
+        """Steps 6 and 8 run s2d-solution-workflow then s2d-storyboard; the storyboard's note routes."""
+        self.edit(self.note, "skill: s2d-prd-trace", "skill: s2d-storyboard")
+        self.edit(self.note, "Next: critic:prd", "Next: critic:workflow")
+        code, out = run("handoff", self.note)
+        self.assertEqual(code, 0, out)
+        self.edit(self.note, "skill: s2d-storyboard", "skill: s2d-solution-workflow")
+        code, out = run("handoff", self.note)
+        self.assertEqual(code, 1)
+        self.assertIn("not a value s2d-solution-workflow may write", out)
+
     def test_blocked_is_always_allowed(self):
         self.edit(self.note, "Next: critic:prd", "Next: blocked: cannot read contracts.md from the repo")
         code, out = run("handoff", self.note)
@@ -134,7 +145,7 @@ class Copies(unittest.TestCase):
         import re
         root = HERE.parent
         skills = sorted(root.glob("*/skills/*/SKILL.md"))
-        self.assertEqual(len(skills), 19)
+        self.assertEqual(len(skills), 20)
         for f in skills:
             t = f.read_text(encoding="utf-8")
             m = re.match(r"---\nname: (.+)\ndescription: (.+)\n---\n", t)

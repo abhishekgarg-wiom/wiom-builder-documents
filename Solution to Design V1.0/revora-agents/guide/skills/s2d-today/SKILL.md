@@ -20,7 +20,7 @@ You apply both lanes yourself (contracts RV-1), under the launch block of proced
 
 ## Steps
 
-1. **Append** the notebook lines of every handoff note written after your own last note. Log every finding **against the PRD** as a `PRD-` flag if the critic's note lists it and it is not yet in the ledger. Open trace findings left at the cap (`trace-loops` 2/2) become open items for Gate W.
+1. **Append** the notebook lines of every handoff note written after your own last note. Log every finding **against the PRD** as a `PRD-` flag if the critic's note lists it and it is not yet in the ledger. Open trace findings left at the cap (`trace-loops` 2/2) become open items for Gate W·V.
 2. **Code truth, per app.** Check out the app repo at the base commit from the run state, never a newer tip. Apply the code-truth lane on that app's app-facing trace rows: what the app shows and does today in that area, the entry points, the server states, each claim with `file:line`. Write `<app>/CODE_TRUTH_REPORT.md`. Other repos in the Boundary Map: read only, at a recorded commit (`REPO … (read only)`).
 3. **Shipped screens (CSP).** The CSP side also needs the shipped-screen baseline (`SHIPPED_BASELINE.md`, `baseline/`): that is a capture from the running app, so it is the App Builder's (contracts RV-2). Write the screens and entry points the PRD touches, from your code truth, as `<app>/BASELINE_REQUEST.md` (screen, how to reach it in the mock flavour, the trace rows). The customer side has no baseline stage: log `SKIPPED S2 baseline — customer builder has no baseline stage`.
 4. **Persona, per app.** Apply that app's persona-brief from the canon for the PRD's actors, **without an interview**: every claim tagged `[SOURCE]` or `[ASSUMPTION]`. Write `<app>/PERSONA_BRIEF.md`.

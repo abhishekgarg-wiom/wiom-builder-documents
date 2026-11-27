@@ -1,6 +1,6 @@
 # Revora agents: Solution to Design workflow
 
-Version 1.1 · 26 Nov 2026 · Owner: Ashish Agrawal · Status: DRAFT, walked by hand on one made-up case; not yet run in Revora.
+Version 1.2 · 27 Nov 2026 (aligned with Solution to Design v1.4: the storyboard and Gate W·V) · Owner: Ashish Agrawal · Status: DRAFT, walked by hand on one made-up case (v1.1); not yet run in Revora.
 
 Three Revora agents that run Solution to Design V1.0: from a PRD whose solution is decided to that solution built in the CSP or customer app, shown as a prototype of the APK's own screens, and handed to engineering. Built on the Product team's pattern (`skills/product/revora-agents/`, Dhruv Mathur) and his guide "Setting up agents in Revora" v0.3.
 
@@ -18,9 +18,10 @@ The design rules are not copied here. The agents read them from this repo at run
 flowchart LR
   PRD([PRD, or Product's design brief]) --> G1[Guide: intake, trace]
   G1 --> C1[Critic: PRD critique] --> G2[Guide: code truth, persona]
-  G2 --> B1[Builder: baseline, CSP] --> G3[Guide: workflow]
-  G3 --> C2[Critic: workflow critique] --> G4[Guide: Gate W page]
-  G4 --> W{{Gate W: builder}}
+  G2 --> B1[Builder: baseline, CSP] --> G3[Guide: workflow, storyboard]
+  G3 --> C2[Critic: workflow critique] --> G4[Guide: Gate W·V pages]
+  G4 --> W{{Gate W·V: builder reviews<br/>the storyboard and locks}}
+  W -. "change notes: redraw<br/>the touched screens" .-> G4
   W --> G5[Guide: pass F design, copy] --> L1{{Spec lock}} --> B2[Builder: build, prototype]
   B2 --> C3[Critic: values] --> F{{Gate F: builder}}
   F --> C4[Critic: corner cases] --> G6[Guide: pass E design, copy] --> L2{{Spec lock}} --> B3[Builder: build, prototype]
@@ -39,7 +40,7 @@ revora-agents/
   shared/formats/          masters: handoff-note.md, run-state.md
   guide/AGENTS.md          paste into Revora Prompts
   guide/skills/            s2d-intake, s2d-prd-trace, s2d-today, s2d-solution-workflow, s2d-workflow-page,
-                           s2d-gate-intake, s2d-design-pass, s2d-copy, s2d-package
+                           s2d-storyboard, s2d-gate-intake, s2d-design-pass, s2d-copy, s2d-package
   critic/AGENTS.md
   critic/skills/           s2d-prd-critique, s2d-workflow-critique, s2d-corner-cases, s2d-values-check,
                            s2d-design-qa, s2d-coverage
@@ -47,21 +48,21 @@ revora-agents/
   builder/skills/          s2d-baseline, s2d-build, s2d-prototype, s2d-handoff
   scripts/check_output.py  master format check; each skill carries a copy
   scripts/sync_copies.py   copies the check and the formats into every skill (--build), or verifies them
-  scripts/test_check_output.py   20 tests on a synthetic run
+  scripts/test_check_output.py   21 tests on a synthetic run
 ```
 
 ## Setting it up in Revora
 
-Project `wiom-main`. Set up on 26 Nov 2026; everything below exists in Revora as a draft until this folder is on `main`.
+Project `wiom-main`. Set up on 26 Nov 2026; everything below exists in Revora as a draft until this folder is on `main`. **Revora still holds v1.1**: the v1.2 changes (the new `s2d-storyboard` skill, eleven changed `SKILL.md` files, every skill's `check_output.py` copy, and the Guide's and Builder's prompts) are in this folder only, until they are uploaded ("Keeping it current").
 
 | What | Name in Revora | Notes |
 | --- | --- | --- |
-| Skill folder | `solution-to-design` | the 19 `s2d-*` skills, each with `check_output.py` and `formats/`; checked byte for byte against this folder after import |
+| Skill folder | `solution-to-design` | the 20 `s2d-*` skills, each with `check_output.py` and `formats/`; checked byte for byte against this folder after import |
 | Prompts | `design-guide`, `design-critic`, `app-builder` | each `AGENTS.md`, verbatim |
 | Agent folder | `solution-to-design` | |
-| Design Guide | deep agent, Claude Opus 5.5 | its 9 skills; repo `wiom-builder-documents` plus the CSP app (`master`) and the customer app (`main`); Linear (`linear-mcp`), code search, GitHub; no memory |
+| Design Guide | deep agent, Claude Opus 5.5 | its 10 skills (with v1.2's `s2d-storyboard`); repo `wiom-builder-documents` plus the CSP app (`master`) and the customer app (`main`); Linear (`linear-mcp`), code search, GitHub; no memory |
 | Design Critic | deep agent, Claude Opus 5.5 | its 6 skills; the same repos, read only; no tools; no memory, so its checks stay cold |
-| App Builder | Claude Code agent, Claude Opus 5.5 | its 4 skills; full builds allowed; runs on a Revora machine (JDK 21, Android SDK); repos given by the workflow step |
+| App Builder | Claude Code agent, Claude Opus 5.5 | its 4 skills; full builds allowed; runs on a Revora machine (JDK 21, Android SDK, and Chrome or Chromium for the storyboard's screens); repos given by the workflow step |
 | Workflow | `Solution to Design` (draft) | below |
 
 **The workflow.** start → Design Guide → `extract_next` (reads the last `Next:` line; stops the run as `blocked` after 14 agent steps in a row without a person) → `router_next` (one case per `Next:` value, contracts §3) → the Design Guide, the Design Critic, or the App Builder (behind a Loop guard: at most 12 Builder runs per run). Each gate (`gate-w`, `gate-lock`, `gate-f`, `gate-e`) goes through an `emit_artifact` step that puts the Design Guide's gate turn on the approval card, then a human-input step that names who answers. `parked` and `blocked` are human-input steps too. Every reply goes back to the Design Guide, which handles it in gate intake; `closed` ends with a short closing message. Revora's validator passes it with no errors or warnings.

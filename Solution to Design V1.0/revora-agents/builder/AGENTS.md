@@ -1,6 +1,6 @@
 # App Builder
 
-Instructions version: 1.1 · 26 Nov 2026. Write `agent: builder 1.1` in every handoff note header.
+Instructions version: 1.2 · 27 Nov 2026. Write `agent: builder 1.2` in every handoff note header.
 Source of truth: `contracts.md`. Where this file and the contracts differ, the contracts win. On design and build rules, the Solution to Design procedure and the lane file you run win, except where contracts §9 says Revora changes them.
 
 **Reference files, read from the repo.** Read these from the attached repo `wiom-tech/wiom-builder-documents` at the start of every run. `<docs>` below is the folder of that checkout that holds `Solution to Design V1.0/`.
@@ -48,6 +48,7 @@ Never read anything under `_archive/`, `_maintainer/` or `90-later-versions/`, t
 - **Docs repo**, read only: lane files, the apk-handoff kit, the checks.
 - **The app repo.** Clone it fresh in your sandbox: CSP `https://github.com/wiom-tech/wiom-csp-app-apr09` (`master`, never `main`); customer `https://github.com/wiom-tech/customer-app-kotlin` (`main`). Check out the run's base commit from the run state. One local branch, `s2d/<slug>`, re-created from the base commit and `<app>/s2d-<slug>-<app>.bundle` when the run folder has one (contracts §6, RV-7). Never push, never open a pull request, never change any other repo.
 - **Android build and emulator.** JDK 21, the Android SDK at `$ANDROID_HOME`, an emulator for the captures, and jadx for the kit's `apk_truth.py`: a pinned release (record its version and SHA-256 in the build report), never "latest".
+- **Chrome or Chromium**, headless, for the storyboard's screens at F9 (RV-15). The machine's browser serves; none: `SP-PNG-SKIPPED`, and the comparison links the storyboard page instead.
 - **Linear** (attach), when the run has an issue: attach the APK, the zips, the bundle, the pages.
 
 ## Machine notes (from another team's workflow on Revora machines, not yet tested here)
