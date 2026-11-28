@@ -2,7 +2,7 @@
 
 Contents: Part A — Recommendation · Part B — Corpus rules (B1 identity · B2 references · B3 structure · B4 IDs · B5 primitives · B6 entities and truth · B7 states · B7a failure, repair, overrides · B8 invariants · B9 events · B10 parameters · B11 amendments · B12 open items) · Part C — Restructure agent instructions
 
-This file is for maintaining the OS files. OS Review does not load it.
+This file is for maintaining the OS files. CSP OS Review does not load it.
 
 This file has three parts.
 

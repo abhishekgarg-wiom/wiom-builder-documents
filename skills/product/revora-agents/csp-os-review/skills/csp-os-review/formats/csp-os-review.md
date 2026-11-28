@@ -1,6 +1,6 @@
-# Format: OS review
+# Format: CSP OS review
 
-Written by OS Review in `os-review`. Saved as `prd-vN-os-review.md`, where N is the version of the PRD it reviews. When run on its own on a document that is not a PRD, save it as `<solution-name>-os-review.md`.
+Written by CSP OS Review in `csp-os-review`. Saved as `prd-vN-csp-os-review.md`, where N is the version of the PRD it reviews. When run on its own on a document that is not a PRD, save it as `<solution-name>-csp-os-review.md`.
 
 Write for a busy product or ops person: plain words, short sentences, no jargon, no emojis, following `writing-rules.md`. Keep the reasoning in each "Why" line plain. Put file paths, sections and quotes only in the "Sources" line, so the review reads cleanly and can still be checked.
 
@@ -9,7 +9,7 @@ This file has no contract header block and no `Next:` line. Revora routes on the
 ## Layout
 
 ```markdown
-# OS review: <solution or idea title>
+# CSP OS review: <solution or idea title>
 
 **PRD reviewed:** <prd-vN.md, or the document's name when run on its own>
 **Verdict:** <overall verdict>

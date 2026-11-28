@@ -1,6 +1,6 @@
-# OS Review agent
+# CSP OS Review agent
 
-OS Review checks a proposed solution against the Wiom CSP OS. It asks whether the solution keeps each OS's objective and principles, keeps what entities and states mean, creates no second source of truth, puts each piece of work in the right OS, and breaks no invariant. It leaves how the work gets done (flows, screens, tools, timings, parameter values) free.
+CSP OS Review checks a proposed solution against the Wiom CSP OS. It asks whether the solution keeps each OS's objective and principles, keeps what entities and states mean, creates no second source of truth, puts each piece of work in the right OS, and breaks no invariant. It leaves how the work gets done (flows, screens, tools, timings, parameter values) free.
 
 Status: version 1.0, not yet tested on a real PRD.
 
@@ -18,13 +18,13 @@ The aim is to build in line with the OS and still move fast.
 | File | What it is |
 | --- | --- |
 | `AGENTS.md` | Who the agent is, its sources, workflow rules, behaviour and finish line |
-| `skills/os-review/SKILL.md` | How to run a review: parts, owners, the five checks, verdicts |
-| `skills/os-review/formats/os-review.md` | The review file's layout |
-| `maintenance/CORPUS_RULES_AND_RESTRUCTURE.md` | Rules the OS files should meet, and a separate agent that lints them and builds registers. Not loaded by OS Review |
+| `skills/csp-os-review/SKILL.md` | How to run a review: parts, owners, the five checks, verdicts |
+| `skills/csp-os-review/formats/csp-os-review.md` | The review file's layout |
+| `maintenance/CORPUS_RULES_AND_RESTRUCTURE.md` | Rules the OS files should meet, and a separate agent that lints them and builds registers. Not loaded by CSP OS Review |
 
 ## Where it fits
 
-In the Revora problem-owner workflow (`../shared/contracts.md`), OS Review is the "OS Review" agent at steps 6 and 7. It runs in parallel with the Reviewer on each PRD version, writes `prd-vN-os-review.md`, and writes no `Next:` line. The contracts map its verdicts: `PASS WITH CONDITIONS` becomes a blocker the Guide fixes with the owner; `NEEDS AMENDMENT`, `CONFLICT`, `CANNOT DETERMINE` and low-confidence findings become Gate 2 open items for the OS owner.
+In the Revora problem-owner workflow (`../shared/contracts.md`), CSP OS Review is the agent the contracts call "OS Review" at steps 6 and 7, started with the value `os-review`. The name has the CSP prefix because other reviewers will join; the contracts still use the old name. It runs in parallel with the Reviewer on each PRD version, writes `prd-vN-csp-os-review.md`, and writes no `Next:` line. The contracts map its verdicts: `PASS WITH CONDITIONS` becomes a blocker the Guide fixes with the owner; `NEEDS AMENDMENT`, `CONFLICT`, `CANNOT DETERMINE` and low-confidence findings become Gate 2 open items for the OS owner.
 
 It can also run on its own on any solution doc or note.
 
@@ -61,6 +61,6 @@ These lower review accuracy until fixed. Details and more are in `maintenance/CO
 
 ## Not done yet
 
-- No `check_output.py` format check. The other agents' script does not know the OS review format; adding it means changing the shared script at its master.
+- No `check_output.py` format check. The other agents' script does not know the CSP OS review format; adding it means changing the shared script at its master.
 - Not run on a real PRD. Run it on one before relying on its verdicts.
-- This folder was added by hand. The folder README says masters live elsewhere and are copied here by `scripts/sync_copies.sh`. Add `os-review/` to the masters and the sync script, or the next sync may overwrite or drop it.
+- This folder was added by hand. The folder README says masters live elsewhere and are copied here by `scripts/sync_copies.sh`. Add `csp-os-review/` to the masters and the sync script, or the next sync may overwrite or drop it.

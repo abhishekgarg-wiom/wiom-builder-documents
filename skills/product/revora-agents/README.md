@@ -1,13 +1,13 @@
 # Revora agents: problem-owner PRD workflow (v3)
 
-Three Revora agents that take a problem owner's idea to a reviewed PRD, a coding spec and a design brief, plus OS Review, which checks each PRD against the CSP OS.
+Three Revora agents that take a problem owner's idea to a reviewed PRD, a coding spec and a design brief, plus CSP OS Review, which checks each PRD against the CSP OS.
 
 | Folder | What Revora loads directly | Reads from this repo at run time |
 | --- | --- | --- |
 | `guide/` | `AGENTS.md`, skills in `skills/` | `shared/contracts.md`, `shared/writing-rules.md`, context files |
 | `reviewer/` | `AGENTS.md`, skills in `skills/` | `shared/contracts.md`, `shared/writing-rules.md`, context files |
 | `spec-writer/` | `AGENTS.md`, skills in `skills/` | `shared/contracts.md`, `shared/writing-rules.md`, context files |
-| `os-review/` | `AGENTS.md`, skills in `skills/` | `shared/writing-rules.md`, its own 14 source files (see `os-review/README.md`) |
+| `csp-os-review/` | `AGENTS.md`, skills in `skills/` | `shared/writing-rules.md`, its own 14 source files (see `csp-os-review/README.md`) |
 
 Each skill folder holds its `SKILL.md`, the format files it writes (`formats/`) and its own copy of `check_output.py`.
 

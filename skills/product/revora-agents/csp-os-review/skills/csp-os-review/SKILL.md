@@ -1,9 +1,9 @@
 ---
-name: os-review
-description: Judge a proposed solution, PRD or solution note against the Wiom CSP OS principles and OS files, and write a readable OS review with a verdict per part. Use when OS Review is started with os-review (workflow steps 6 and 7), or when a person or agent asks for an OS check of a solution. Trigger on: os-review, OS review, OS check, governance check, CSP OS compliance.
+name: csp-os-review
+description: Judge a proposed solution, PRD or solution note against the Wiom CSP OS principles and OS files, and write a readable CSP OS review with a verdict per part. Use when CSP OS Review is started with os-review (workflow steps 6 and 7), or when a person or agent asks for an OS check of a solution. Trigger on: csp-os-review, os-review, OS review, OS check, governance check, CSP OS compliance.
 ---
 
-# OS review
+# CSP OS review
 
 Follow `AGENTS.md` for sources, unsettled text, workflow rules and the finish line. This file adds how to run the review.
 
@@ -87,4 +87,4 @@ Set `**Needs a person:** yes` if any part is `NEEDS AMENDMENT`, `CONFLICT` or `C
 
 ## 6. Write the review
 
-Write it in the format `formats/os-review.md`, then run the finish line in `AGENTS.md` section 9.
+Write it in the format `formats/csp-os-review.md`, then run the finish line in `AGENTS.md` section 9.
