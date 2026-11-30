@@ -235,6 +235,100 @@ class TestPaths(unittest.TestCase):
         self.assertEqual(code, 0, out)
 
 
+class TestContext(unittest.TestCase):
+    """Override 9: the customer lanes read context/, so every org-context path they cite must exist there."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / 'builder' / 'agents').mkdir(parents=True)
+        (self.tmp / 'context' / '00-global-context').mkdir(parents=True)
+        (self.tmp / 'context' / '00-global-context' / 'Terms.md').write_text('terms', encoding='utf-8')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def lane(self, text):
+        (self.tmp / 'builder' / 'agents' / 'lane.md').write_text(text, encoding='utf-8')
+        return run('context', '--builder', self.tmp / 'builder', '--context', self.tmp / 'context')
+
+    def test_folder_passes(self):
+        code, out = run('context')
+        self.assertEqual(code, 0, out)
+
+    def test_cited_path_present_passes(self):
+        code, out = self.lane('Read `00-shared/rulebook/org-context/00-global-context/Terms.md`. See also org-context/SNAPSHOT.md.')
+        self.assertEqual(code, 0, out)
+
+    def test_cited_path_missing_fails(self):
+        code, out = self.lane('Read `00-shared/rulebook/org-context/02-os-context/Old_OS_Draft.md`.')
+        self.assertEqual(code, 1, out)
+        self.assertIn('Old_OS_Draft.md', out)
+
+    def test_glob_without_match_fails(self):
+        code, out = self.lane('Read `org-context/00-global-context/*no-such*.md`.')
+        self.assertEqual(code, 1, out)
+
+    def test_glob_with_match_passes(self):
+        code, out = self.lane('Read `org-context/00-global-context/Te*.md`.')
+        self.assertEqual(code, 0, out)
+
+    def test_row_paths_resolve_against_the_cited_folder(self):
+        (self.tmp / 'context' / '00-global-context' / 'steps').mkdir()
+        (self.tmp / 'context' / '00-global-context' / 'steps' / '01-start.md').write_text('x', encoding='utf-8')
+        code, out = self.lane('| `org-context/00-global-context/` | what | `Terms.md`; `steps/01`, `02` |')
+        self.assertEqual(code, 1, out)
+        self.assertIn('steps/02', out)
+        self.assertNotIn('steps/01:', out)
+
+    def test_snapshot_folder_itself_is_not_a_lane(self):
+        snap = self.tmp / 'builder' / '00-shared' / 'rulebook' / 'org-context'
+        snap.mkdir(parents=True)
+        (snap / 'SNAPSHOT.md').write_text('org-context/only-in-the-snapshot.md', encoding='utf-8')
+        code, out = self.lane('No citations here.')
+        self.assertEqual(code, 0, out)
+
+
+class TestAmends(unittest.TestCase):
+    """Procedure §8: every pass-F line that pass E no longer holds is listed, flagged or not."""
+
+    ROWS = '# Journey Map v1\n\n## 2 Screens\n| Screen | Flow |\n|---|---|\n| S-1 Home | HF-1 |\n| S-2 Details | HF-1 |\n'
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / 'csp' / 'pass-F').mkdir(parents=True)
+        (self.tmp / 'csp' / 'pass-F' / 'JOURNEY_MAP.md').write_text(self.ROWS, encoding='utf-8')
+        (self.tmp / 'csp' / 'pass-F' / 'OUTPUT.md').write_text('# Output\nkey = old\n', encoding='utf-8')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def current(self, text):
+        (self.tmp / 'csp' / 'JOURNEY_MAP.md').write_text(text, encoding='utf-8')
+        return run('amends', self.tmp / 'csp' / 'pass-F', self.tmp / 'csp')
+
+    def test_only_additions_pass(self):
+        code, out = self.current(self.ROWS.replace('# Journey Map v1', '# Journey Map v2') + '| S-3 Error | CC-1 |\n')
+        self.assertEqual(code, 0, out)
+        self.assertIn('nothing to raise', out)
+
+    def test_changed_row_is_listed(self):
+        code, out = self.current(self.ROWS.replace('| S-2 Details | HF-1 |', '| S-2 Details (moved) | HF-1 |'))
+        self.assertEqual(code, 1, out)
+        self.assertIn('S-2 Details | HF-1', out)
+
+    def test_removed_file_is_listed(self):
+        code, out = run('amends', self.tmp / 'csp' / 'pass-F', self.tmp / 'csp')
+        self.assertEqual(code, 1, out)
+        self.assertIn('REMOVED', out)
+
+    def test_amendment_files_named_for_reading(self):
+        (self.tmp / 'csp' / 'SC_Amendment_1_DRAFT.md').write_text('# SC amendment\n', encoding='utf-8')
+        code, out = self.current(self.ROWS)
+        self.assertEqual(code, 0, out)
+        self.assertIn('read by hand: SC_Amendment_1_DRAFT.md', out)
+        self.assertIn('OUTPUT.md not compared', out)
+
+
 class TestVendored(unittest.TestCase):
     def test_copies_match_their_record(self):
         """The copied lanes and context match VENDORED.md, with or without the sources beside the folder."""

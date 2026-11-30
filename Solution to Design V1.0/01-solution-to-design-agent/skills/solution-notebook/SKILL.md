@@ -6,13 +6,13 @@ description: >-
 
 # Solution notebook: format and conventions
 
-Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23). Built on the copied builders' mission-notebook format (`csp-design-builder/00-shared/skills/mission-notebook/SKILL.md`), with the conceptual sections replaced by the PRD of record and the workflow of record. The file keeps the name `MISSION_NOTEBOOK.md`, because the reused lanes look for it by that name.
+Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; the v1.5 lines for context, delegation, locks by exception, reconcile and repair added 2026-11-30). Built on the copied builders' mission-notebook format (`csp-design-builder/00-shared/skills/mission-notebook/SKILL.md`), with the conceptual sections replaced by the PRD of record and the workflow of record. The file keeps the name `MISSION_NOTEBOOK.md`, because the reused lanes look for it by that name.
 
 Contents: 1 Sections and writers · 2 Quote, never paraphrase · 3 Stage statuses · 4 Gate-log lines · 5 Flag ledger and prefixes · 6 Staleness and resuming · 7 Starter template
 
 ## 1. Sections and writers
 
-There is one writer: the operator (solution-to-design-agent). Lanes write their own files, never the notebook. The operator writes into a lane's file only the two stamps its R4 allows: a spec's line-1 `LOCKED` and the workflow's `CONFIRMED` status line, each on the gate holder's recorded words.
+There is one writer: the operator (solution-to-design-agent). Lanes write their own files, never the notebook. The operator changes a lane's file only as its R4 allows: a reconcile or a repair inside the mandate, as a new revision with its `LANES RECONCILED` or `REPAIRED` line; and the stamps written on the gate holder's recorded words (a spec's line-1 `LOCKED`, the workflow's `CONFIRMED` status line, the storyboard's `LOCKED` status and `picks`).
 
 | Section | Holds | When it is written |
 |---|---|---|
@@ -54,11 +54,17 @@ SOURCE <file> <version> SHA-256 <first 12> — from <who>, <how received>
 APP <CSP|Customer|CSP + Customer> — from PRD <ids or sections>[; asked: "<question>" → "<answer>"]
 REPO <owner/repo> @ <commit> (base, <CSP|Customer>)   (the app repo; S0, or a move ruled by the builder)
 REPO <owner/repo> @ <commit> (read only) | REPO <owner/repo> — cannot read: <why>
+CONTEXT context/ @ <commit> (content hash <hash>, from VENDORED.md) — CSP and Customer   (S0; override 9)
+RULING CONTEXT by <name>, <ts> — "<words>" — <the rule, the two files, what the run reads>
+ENV-PATCH <app> <file> SHA-256 <first 12> — <why>; carried as the run branch's first commit at F8
 REPO MOVED <owner/repo> <branch> <base 12> → <tip 12> — <n> commits; changed files the run read: <paths | none> — check before <F8|E8|X1> | at RESUMED
 RULING REPO-BASE <CSP|Customer> by <name>, <ts> — "<words>" — keep <base 12> | move to <commit 12>
 LAUNCHED <lane> (<stage>) from `<file>` — in: <files> — out: <file> — scope: <happy flows | whole solution | n/a>
+LAUNCHED <lane> + <lane> (<stage> + <stage>) as one agent — from `<file>`, `<file>` — out: <files> — scope: <…>   (§6, two pens)
+LAUNCHED <lane> (<stage>) — pen held by the operator — from `<file>` — out: <file> — scope: <the small scope>   (§3)
 APPLIED <skill> (<stage>) — out: <file> <version>
-CHECK <trace|workflow|corners|coverage> — PASS | FAIL (<n> lines) — s2dcheck.py
+CHECK <trace|workflow|corners|coverage|context> — PASS | FAIL (<n> lines) — s2dcheck.py
+CHECK amends <app> — <n> pass-F lines changed or removed in <k> files → <ids raised as -AMENDS-F | none> — s2dcheck.py
 <stage> DONE — <file> present; <n> flags → §6
 CRITIC <PRD|WORKFLOW|COVERAGE> mode on <file> v<n> — PASS | PUSHBACK (<k>) | BLOCK [— IN-SESSION, not independent]
 WORKFLOW PAGE PUBLISHED <url>, <ts> — SOLUTION_WORKFLOW.md v<n>
@@ -77,6 +83,7 @@ BELIEF GATE — chat keys <present: <n> | none>; BELIEF_REVIEW.md <path | not re
 LOCK AUTHORITY <name> for <CSP|Customer> — named by <name>, <ts> — "<words>"
 APP ORDER <first app>, then <second app> — by <name>, <ts> — "<words>"
 SoT LOCKED (pass <F|E>) by <name>, <ts> — "<words>" — <files + versions>
+SoT LOCKED (pass <F|E>, by exception) by <name> — standing lock <ts> "<words>" — exceptions <n>: <id → answer, ts | none> — <files + versions> — settled without asking: <files and rows>, shown to <name> at <ts>
 PAUSED AT <F7|E7> — operator runs copy-agent
 COPY: PENDING SoT LOCK
 SKIPPED <F7|E7> — O-NO-COPY-LANE (<app>)
@@ -92,15 +99,22 @@ PRD ANSWER PRD-<n> by <name>, <ts> — "<words>"
 PRD CHANGED <file> <old version> → <new version> — builder: "<words>" — STALE <stages>
 WORKFLOW AMENDED v<n> → v<n+1> — <reason> — STALE <stages>
 RULING <flag, CC id, screen id or PRD item> by <name>, <ts> — "<words>"
+DELEGATION by <name>, <ts> — "<words>" — covers <scope | the routine items of F1–F5 and E1–E5>   (R10; never a gate, a DD-, copy JUDGMENT/PC, an item with no recommendation, -AMENDS-F, -DEPARTS-SB, a shipped-section departure, a term or glossary ruling, an item from a file whose pen the operator held, a case removed, REPO-BASE, CONTEXT)
+DELEGATION WITHDRAWN by <name>, <ts> — "<words>"
+RULING <id> (<option>) — under DELEGATION <ts> — recommended by <lane>: "<the recommendation, quoted>"
+STANDING LOCK by <name>, <ts> — "<words>" — <CSP|Customer> — pass <F | E | F and E>
+STANDING LOCK WITHDRAWN by <name>, <ts> — "<words>"
 STALE <stages> — cause: <entry time, or file + version>
 SKIPPED <stage> — <reason>
-DEVIATION — <what differs from which contract> — authorised by <name>: "<words>" | operator-recorded
-RECONCILED — <what disagreed> → <how settled>; files changed: <none | list>
+DEVIATION — <what differs from which contract> — authorised by <name>: "<words>" | operator-recorded   (not for a launch by path, a skill applied by a subagent holding its pen, an ENV-PATCH, a delegation or a standing lock: those have lines of their own)
+RECONCILED — <what disagreed> → <how settled>; files changed: <none | list>   (the notebook against a stage file, as in the copied mission notebook)
+LANES RECONCILED <flag> — <what disagreed between which lanes> → <how settled> — files: <file r<n> → r<n+1>, rows> — rule: <the lane rule followed> — checks: <re-run, result>   (R4)
+REPAIRED <finding> — <what was wrong> → <the change> — files: <file r<n> → r<n+1>, rows> — rule: <the lane rule followed> — checks: <re-run, result>   (R4)
 PAUSED AT <stage> — <reason>
 RESUMED at <stage> — last entry read: <time>
 ```
 
-A human gate passes only on its line carrying the words of the person who holds it: Gates W·V, F and E the builder (Gate W·V on both its lines, `WORKFLOW CONFIRMED` and `STORYBOARD LOCKED`, written in the same minute on the same words); Gates L·F and L·E the lock authority (CSP side: the builder unless they named another; customer side: Rukmum by default, solution-to-design-agent §2). `v<n>` in `WORKFLOW CONFIRMED` is the workflow's own version; the F and E lines name the APK they were asked on instead, so a rebuild asked again is a new line on a new APK.
+A human gate passes only on its line carrying the words of the person who holds it: Gates W·V, F and E the builder (Gate W·V on both its lines, `WORKFLOW CONFIRMED` and `STORYBOARD LOCKED`, written in the same minute on the same words); Gates L·F and L·E the lock authority (CSP side: the builder unless they named another; customer side: Rukmum by default, solution-to-design-agent §2). A lock by exception carries two sets of the lock authority's words: the `STANDING LOCK` line it cites, and the answer to each item on its exception list. A `RULING … under DELEGATION` line rests on the builder's words in the `DELEGATION` line it cites. `v<n>` in `WORKFLOW CONFIRMED` is the workflow's own version; the F and E lines name the APK they were asked on instead, so a rebuild asked again is a new line on a new APK.
 
 ## 5. Flag ledger
 
@@ -147,6 +161,8 @@ PRD owner:       <name, from the PRD header>
 PRD of record:   source/<file> <version> SHA-256 <first 12>
 App(s):          <CSP | Customer | CSP + Customer> — app folder(s): <csp/ | customer/>
 Base commit:     <app> <owner/repo @ commit> (S0; moves only on a RULING REPO-BASE line)
+Context:         context/ @ <commit> (content hash <hash>), both apps (S0; override 9)
+Standing:        DELEGATION <ts, scope | none> · STANDING LOCK <ts, app, pass | none>
 Repos read:      <owner/repo @ commit>, …
 Run branch:      s2d/<slug> in <standalone clone path>, cut from the base commit (local, never pushed)
 Prototype:       <url per app, once published>

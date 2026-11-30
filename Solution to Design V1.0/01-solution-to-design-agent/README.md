@@ -1,10 +1,10 @@
 # 01 · Solution to Design Agent: agent card
 
-Status: **v1.4 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; lanes copied in the same day; base-commit rule the same day; pass-E and happy-flow speed-ups 2026-11-25; the storyboard at Gate W·V 2026-11-26). Paths are relative to the root of `Solution to Design V1.0/`.
+Status: **v1.5 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; lanes copied in the same day; base-commit rule the same day; pass-E and happy-flow speed-ups 2026-11-25; the storyboard at Gate W·V 2026-11-26; the agent owns the solution within its mandate 2026-11-30). Paths are relative to the root of `Solution to Design V1.0/`.
 
 ## What it is
 
-A procedure skill, `skills/solution-to-design-agent/SKILL.md`: the session that loads it **is** the agent. From a PRD whose solution is decided, it runs S0 to X1: it reads the PRD into a trace, maps what the app does today, has the solution workflow written and its happy flows drawn as a storyboard, reviewed and locked together on one page (Gate W·V), then runs the copied Implementation Design Agent's lanes twice, once for the happy flows (pass F, Gate F) and once for every corner case (pass E, Gate E), building the app and making the prototype from the APK each time, and ends with the engineering handoff. It makes no design decision of its own.
+A procedure skill, `skills/solution-to-design-agent/SKILL.md`: the session that loads it **is** the agent. From a PRD whose solution is decided, it runs S0 to X1: it reads the PRD into a trace, maps what the app does today, has the solution workflow written and its happy flows drawn as a storyboard, reviewed and locked together on one page (Gate W·V), then runs the copied Implementation Design Agent's lanes twice, once for the happy flows (pass F, Gate F) and once for every corner case (pass E, Gate E), building the app and making the prototype from the APK each time, and ends with the engineering handoff. It owns the solution within its mandate (the PRD, the locked workflow and storyboard, the rulings): it chooses how the lanes run and reconciles and repairs their outputs on the record, and asks the gate holders for anything that would change the mandate. It never writes a Hindi string, an independent lane's verdict or a gate answer.
 
 ## When it starts, and when it does not
 
@@ -29,7 +29,7 @@ S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app · S3 who �
 | `agents/storyboard-agent.md` | S4d: `storyboard.json`, and each change round at Gate W·V |
 | `agents/corner-case-agent.md` | E0: `CORNER_CASES.md`, cold |
 | `formats/` | The five file formats: trace, workflow, storyboard, corner cases, coverage |
-| `checks/s2dcheck.py` | `ids`, `trace`, `workflow`, `storyboard`, `corners`, `coverage`, `paths`; tests in `checks/test_s2dcheck.py` on the synthetic fixture in `checks/fixtures/` |
+| `checks/s2dcheck.py` | `ids`, `trace`, `workflow`, `storyboard`, `corners`, `coverage`, `paths`, `context`; tests in `checks/test_s2dcheck.py` on the synthetic fixture in `checks/fixtures/` |
 | `checks/ds_index.py` | Writes a run's `DS_INDEX.md` (the copied design system's table of contents, for F3/E3); tests in `checks/test_ds_index.py` |
 | `checks/sync_lanes.py` | Copies the lanes and the org context in (`--build`) or verifies them; writes `VENDORED.md` |
 

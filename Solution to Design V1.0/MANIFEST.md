@@ -1,6 +1,6 @@
 # MANIFEST — Solution to Design V1.0
 
-Status: v1.4 DRAFT, awaiting Ashish Agrawal's lock · Built 2026-11-23 (pass-E and happy-flow speed-ups 2026-11-25; the storyboard at Gate W·V 2026-11-26) in `wiom-tech/wiom-builder-documents`. Self-contained: everything a run reads is in this folder, except the app repos it builds and reads.
+Status: v1.5 DRAFT, awaiting Ashish Agrawal's lock · Built 2026-11-23 (pass-E and happy-flow speed-ups 2026-11-25; the storyboard at Gate W·V 2026-11-26; the agent owns the solution within its mandate 2026-11-30) in `wiom-tech/wiom-builder-documents`. Self-contained: everything a run reads is in this folder, except the app repos it builds and reads.
 
 Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (customer) · 4 Read as reference · 5 Org context and outside sources · 6 Checks
 
@@ -17,7 +17,7 @@ Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (cust
 | `customer-design-builder/` | Copied: the customer builder's implementation half (§3), with the same |
 | `context/` | Copied: the repo's org context, without its top-level `_maintainer/` (§5) |
 | `01-solution-to-design-agent/README.md` | Agent card |
-| `01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md` | **The procedure: the agent.** S0–X1, Gates W·V, L·F, F, L·E, E; Lane Map; launch rules and alias table; hard rules R1–R12 |
+| `01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md` | **The procedure: the agent.** S0–X1, Gates W·V, L·F, F, L·E, E; Lane Map; launch rules, alias table and nine overrides; hard rules R1–R13 |
 | `01-solution-to-design-agent/skills/solution-notebook/SKILL.md` | `MISSION_NOTEBOOK.md` format: sections, statuses, gate-log lines, flag ledger and prefixes, starter |
 | `01-solution-to-design-agent/skills/solution-workflow-board/SKILL.md` | S4c: rules for the workflow page, the full text the Gate W·V page links to |
 | `01-solution-to-design-agent/skills/solution-workflow-board/template.html` | S4c: the page template |
@@ -36,11 +36,11 @@ Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (cust
 | `01-solution-to-design-agent/formats/storyboard-format.md` | Format of `storyboard.json`, `STORYBOARD.md` and `STORYBOARD_REVIEW.md` |
 | `01-solution-to-design-agent/formats/corner-cases-format.md` | Format of `CORNER_CASES.md`, with the twelve classes |
 | `01-solution-to-design-agent/formats/coverage-format.md` | Format of `COVERAGE.md` |
-| `01-solution-to-design-agent/checks/s2dcheck.py` | Mechanical checks: `ids`, `trace`, `workflow`, `storyboard`, `corners`, `coverage`, `paths` (this folder's own files resolve inside it) |
+| `01-solution-to-design-agent/checks/s2dcheck.py` | Mechanical checks: `ids`, `trace`, `workflow`, `storyboard`, `corners`, `coverage`, `paths` (this folder's own files resolve inside it), `context` (every org-context path a customer lane cites exists in `context/`, override 9), `amends` (every pass-F line a pass-E file no longer holds, §8) |
 | `01-solution-to-design-agent/checks/sync_lanes.py` | Copies the lanes and the org context in (`--build`) or verifies them, against their sources or against `VENDORED.md` |
 | `01-solution-to-design-agent/checks/ds_index.py` | Writes `<run>/<app>/DS_INDEX.md`, the table of contents of the copied design system the components lane reads first (written while Gate W·V waits) |
 | `01-solution-to-design-agent/checks/test_ds_index.py` | 3 tests: headings and tables with their lines, code blocks skipped, the folder's copy indexes |
-| `01-solution-to-design-agent/checks/test_s2dcheck.py` | 31 tests: each check passes on the fixture and fails on a broken copy; the fixture's storyboard builds into a page; the copies match `VENDORED.md` |
+| `01-solution-to-design-agent/checks/test_s2dcheck.py` | 42 tests: each check passes on the fixture and fails on a broken copy; the fixture's storyboard builds into a page; the customer lanes' context paths resolve in `context/`; `amends` lists changed pass-F rows; the copies match `VENDORED.md` |
 | `01-solution-to-design-agent/checks/fixtures/` | A synthetic example run (an invented payout-delay PRD, its trace, workflow, storyboard with a generated stand-in capture, corner cases, coverage and `flow.json`). Not a real PRD |
 | `revora-agents/README.md` | The Revora version: three agents, how to set them up in Revora, what is tested and what is not |
 | `revora-agents/shared/contracts.md` | The shared rules for the three Revora agents: steps and `Next:` values, run state, handoff note, packets, gates and replies, loop caps, and the sixteen places Revora changes this procedure (RV-1 to RV-13) |
@@ -121,7 +121,7 @@ Root: `customer-design-builder/` in this folder (written `<CUS>`), copied from t
 | Source | Where | Read by |
 |---|---|---|
 | Wiom Operational and System Terminology | `context/00-global-context/Wiom-Operational-Terminology.md`, `Wiom-System-Terminology.md` | prd-reader (§3 terms); language and copy (flag-only) |
-| Company, solution, OS and workflow context | `context/` (entry point `context/context-index.md`) | the CSP builder's lanes, through `<CSP>/00-shared/rulebook/ORG-CONTEXT.md` |
+| Company, solution, OS and workflow context | `context/` (entry point `context/context-index.md`) | the CSP builder's lanes, through `<CSP>/00-shared/rulebook/ORG-CONTEXT.md`; the customer builder's lanes too, in place of their own snapshot (procedure override 9) |
 | `https://github.com/wiom-tech/wiom-csp-app-apr09` (`master`) | outside: an app repo | S2, F8, E8 (CSP app) |
 | `https://github.com/wiom-tech/customer-app-kotlin` (`main`) | outside: an app repo | S2, F8, E8 (customer app) |
 | The other read-only repos in the Boundary Maps | outside | code-truth, when a lane needs them |
@@ -132,6 +132,10 @@ Run from inside this folder:
 
 ```bash
 python3 01-solution-to-design-agent/checks/s2dcheck.py paths
+```
+
+```bash
+python3 01-solution-to-design-agent/checks/s2dcheck.py context
 ```
 
 ```bash
