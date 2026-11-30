@@ -1,0 +1,71 @@
+# Context files: machine copy of contract section 15
+
+The check script reads this block to test each output's `## Files read`. A path is allowed if it matches a pattern for `all` or for the writing agent (`*` matches within one folder level, `**` across levels). A Reviewer dimension file is checked against `all` plus `reviewer-<dimension>` lines only; the merged review against `all`. `never` patterns fail even if another line allows them. Paths in another repo are written `<repo>:<path>`. Keep this file in step with contract section 15.
+
+```context
+all: skills/product/revora-agents/shared/contract.md
+all: skills/product/revora-agents/shared/writing-rules.md
+all: skills/product/revora-agents/shared/formats/*.md
+all: context/00-global-context/Wiom-Operational-Terminology.md
+all: context/00-global-context/Wiom-System-Terminology.md
+guide: context/00-global-context/00-Wiom-Company-Context.md
+guide: context/00-global-context/02-Wiom-Strategic-Tradeoffs.md
+guide: context/00-global-context/03-Wiom-Platform-Overview.md
+guide: context/01-solution-context/15-Wiom-Evidence-Principles-WIP.md
+guide: context/01-solution-context/10-Wiom-Systems-Thinking.md
+guide: context/01-solution-context/13-CSP-Persona.md
+guide: context/01-solution-context/14-Customer-Persona.md
+guide: context/03-interdependence-context/HANDOFFS.md
+guide: context/03-interdependence-context/SHARED-RECORDS.md
+guide: context/04-workflow-context/*/00-core.md
+guide: skills/product/revora-agents/repo-finder/skills/find-repos/repo-index.md
+guide: skills/product/revora-agents/repo-finder/skills/find-repos/word-index.md
+guide: skills/product/revora-agents/repo-finder/skills/find-repos/flows.md
+guide: skills/product/revora-agents/repo-finder/skills/find-repos/gaps.md
+reviewer-strategy: context/00-global-context/00-Wiom-Company-Context.md
+reviewer-strategy: context/00-global-context/02-Wiom-Strategic-Tradeoffs.md
+reviewer-strategy: context/00-global-context/01-Wiom-Market-Context.md
+reviewer-strategy: context/01-solution-context/10-Wiom-Systems-Thinking.md
+reviewer-strategy: context/01-solution-context/13-CSP-Persona.md
+reviewer-strategy: context/01-solution-context/14-Customer-Persona.md
+reviewer-evidence-measure-size: context/01-solution-context/15-Wiom-Evidence-Principles-WIP.md
+reviewer-simpler-option: context/04-workflow-context/*/00-core.md
+reviewer-simpler-option: context/03-interdependence-context/HANDOFFS.md
+reviewer-simpler-option: context/03-interdependence-context/SHARED-RECORDS.md
+reviewer-risk-check-metrics: context/04-workflow-context/*/00-core.md
+reviewer-risk-check-metrics: context/03-interdependence-context/HANDOFFS.md
+reviewer-risk-check-metrics: context/03-interdependence-context/SHARED-RECORDS.md
+reviewer-what-else-could-break: context/04-workflow-context/*/00-core.md
+reviewer-what-else-could-break: context/03-interdependence-context/HANDOFFS.md
+reviewer-what-else-could-break: context/03-interdependence-context/SHARED-RECORDS.md
+reviewer-completeness: context/04-workflow-context/*/00-core.md
+reviewer-completeness: context/03-interdependence-context/HANDOFFS.md
+reviewer-completeness: context/03-interdependence-context/SHARED-RECORDS.md
+reviewer-small-change-bar: context/04-workflow-context/*/00-core.md
+reviewer-small-change-bar: context/03-interdependence-context/HANDOFFS.md
+reviewer-small-change-bar: context/03-interdependence-context/SHARED-RECORDS.md
+reviewer-requirement-ac-quality: context/04-workflow-context/*/00-core.md
+reviewer-requirement-ac-quality: context/03-interdependence-context/HANDOFFS.md
+reviewer-requirement-ac-quality: context/03-interdependence-context/SHARED-RECORDS.md
+reviewer-flows-states: context/04-workflow-context/*/00-core.md
+reviewer-flows-states: context/03-interdependence-context/HANDOFFS.md
+reviewer-flows-states: context/03-interdependence-context/SHARED-RECORDS.md
+reviewer-consistency: context/04-workflow-context/*/00-core.md
+reviewer-consistency: context/03-interdependence-context/HANDOFFS.md
+reviewer-consistency: context/03-interdependence-context/SHARED-RECORDS.md
+reviewer-edge-cases: context/04-workflow-context/*/00-core.md
+reviewer-edge-cases: context/03-interdependence-context/HANDOFFS.md
+reviewer-edge-cases: context/03-interdependence-context/SHARED-RECORDS.md
+reviewer-scope-bound: context/04-workflow-context/*/00-core.md
+reviewer-scope-bound: context/03-interdependence-context/HANDOFFS.md
+reviewer-scope-bound: context/03-interdependence-context/SHARED-RECORDS.md
+reviewer-brief-matches-prd: context/04-workflow-context/*/00-core.md
+reviewer-brief-matches-prd: context/03-interdependence-context/HANDOFFS.md
+reviewer-brief-matches-prd: context/03-interdependence-context/SHARED-RECORDS.md
+os-review: context/01-solution-context/11-Wiom-Customer-OS-Principles-WIP.md
+os-review: context/01-solution-context/12-Wiom-CSP-OS-Principles-WIP.md
+os-review: context/02-os-context/01-csp-os/*.md
+os-review: customers-os:os-specs/*.md
+never: context/02-os-context/02-customer-os/**
+never: customers-os:os-specs/../*
+```

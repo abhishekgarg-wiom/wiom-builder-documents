@@ -1,153 +1,115 @@
 ---
 name: specify
-description: Writes the PRD from an approved solution case with the problem owner, ready for the PRD review and OS review. Use when started with Next guide:specify, after Gate 1 said go or after the Reviewer confirmed a small change with verdict go.
+description: Writes the PRD from the approved concept to the contract 13 standard, drafting behaviour from code facts and having the owner confirm product choices in plain words. Use when started with Next guide:specify after Gate 1 said go, or when the owner answers the behaviour questions specify asked.
 ---
 
-# Specify (step 5)
+# Specify
 
-Contents: 1 Set up · 2 Work out what the change touches · 3 Ask the owner about behaviour · 4 Write the PRD ·
-5 Update the run state · 6 Self-check
+Output: `prd-vN.md` (format `formats/prd.md`), last line `Next: none`. In the same run, `design-brief` writes `design-brief-vN.md` (same N, `Next: none`). The run state ends `Next: review:prd`.
 
-**Input packet:** the approved `solution-case-vN.md`, the latest `gate-1-decision-N.md` (if Gate 1 ran), the latest
-`validation-review-vN.md`, `run-state.md`.
-**Output:** `prd-v1.md` (format: `formats/prd.md`), `run-state.md`.
-**Next:** `reviewer:prd + os-review` (both, in parallel), or `parked`.
+Steps in `## Steps run`, in order: `read-inputs`, `stories-requirements`, `acceptance-criteria`, `flows-states`, `edge-cases`, `values-terms`, `nonfunctional`, `scope-bound`, `standard-walk`, `check`.
 
-The PRD says why and what, never how to build it. It is complete enough that the Spec Writer can write a coding
-spec and a design brief from it alone. Every guess is marked, and every key tradeoff is decided by a person.
+The PRD says why and what, never how to build. It cites no code: no repo paths, file names, field names or endpoints, and no CF IDs except in the `## Review answers` Evidence column. Code facts travel beside it.
 
-## 1. Set up
+**Two phases.** Phase 1 drafts everything and lists the product choices only the owner can make. If there are any, ask them in one Linear comment through `post-to-linear` (kind `owner-questions`), set Stage `prd`, `Waiting on: owner — specify: <OI IDs>`, run state `Next: wait`. Phase 2 (the owner's reply, `guide:input` at Stage `prd`) writes the PRD. If there are no such choices, run both phases in one run.
 
-1. If Gate 1 ran, gate intake has already saved `gate-1-decision-N.md` and copied every override into the run
-   state, in an earlier run. If the packet lacks a gate file the run state says exists, write
-   `Next: blocked: gate-1 decision missing from packet`.
-2. Update the run state: `Stage: Specify`; `Size:` from the validation review (`small` if the Reviewer confirmed
-   it, otherwise `not small`).
-3. Read the approved solution case, the gate decision and the latest validation review end to end. Everything
-   the gate or the Reviewer asked for carries into the PRD. Every override and every open item carries into
-   `## Open items and overrides`.
-4. Load the persona and OS principles file for the side the change lands on, the touched workflow's `00-core.md`,
-   and `10-Wiom-Systems-Thinking.md`, `HANDOFFS.md`, `SHARED-RECORDS.md` when the change crosses workflows.
+## 1. Read inputs (`read-inputs`)
 
-## 2. Work out what the change touches
+1. The approved concept (the version Gate 1 approved), the gate-1 file, both concept-stage reviews, code facts, run state.
+2. List every point of the approved concept: problem, measures, first slice, chosen rung, check metrics, side effects. Each must map to a US or R.
+3. List every gate decision, owner answer and override. Each decision that changes behaviour must land in an R or AC (contract 13), not only in the decisions log.
+4. Read the workflow `00-core.md`, `HANDOFFS.md`, `SHARED-RECORDS.md` and `10-Wiom-Systems-Thinking.md` when the slice crosses workflows or actors.
+5. If the code facts lack a fact you need (today's behaviour, a caller, an old app version), run `read-code` for a new code facts version first.
 
-Before you ask the owner anything, search the code repos:
+Evidence: the files read and the concept-point list.
 
-- What exists today, step by step, for the behaviour that changes. This becomes "today" in the today-and-after
-  section.
-- Every area the change touches: screens, services, records, messages, other workflows. This becomes the
-  engineering view.
-- **Blast radius: what else could break.** For each touched area, find what else reads or writes it: other
-  workflows, other actors, reports, partner screens, money flows. List what must not break.
-- Questions only an engineer can answer (load, how a record is shared, a limit you could not find). These become
-  open engineering questions `EQ1`, `EQ2`... Never put them to the owner.
+## 2. Stories and requirements (`stories-requirements`)
 
-Then explain to the owner, in plain words, what the change touches and what else it reaches: "this changes what
-the CSP sees on the task screen, and the same record feeds the customer's status message". No code names.
+1. US rows: `| ID | As a | I want | So that |`, a named user (CSP, customer, a Wiom team).
+2. R rows: `| ID | Requirement | User story |`. Each R: one meaning, testable, numbers and units, names its US. No vague word ("fast", "smooth", "etc.", "as needed", "soon") without a number.
+3. Every US has an R. Every concept point maps to a US or R.
 
-## 3. Ask the owner about behaviour
+Evidence: US and R IDs.
 
-One or two questions at a time. For every rule and every customer-facing moment, use these questions (the
-behaviour part of the nine owner questions):
+## 3. Acceptance criteria (`acceptance-criteria`)
 
-1. **What must never happen?** Every rule needs its "must not".
-2. **When it fails, what does the customer get, and by when?** Take the outcome and its time window. Retry counts
-   and mechanisms are not the owner's to decide and not in the PRD.
-3. **Who may do this, and what happens when someone who may not, tries?**
-4. **What if two things happen at once, or the same thing happens twice?** Say which wins.
-5. **What did you consider and reject, and why?** for each big call.
-6. **Who outside your area does this affect?** Confirm against the blast radius you found.
+Draft them yourself from the code facts and the concept. `| ID | Requirement | Kind | Given | When | Then |`.
+- Every R has at least one AC. Each AC: a starting state, one action, one observable result, with exact values, states, messages and times. One behaviour each.
+- Each business rule: one `rule held` and one `rule broken`.
+- Each limit: one `at limit` and one `past limit`.
+- Each failure path: a `failure` AC. Each flow branch: a `branch` AC.
+- No AC asks for behaviour no story or requirement states. None contradicts an R, a rule, a flow, a decision or the OS.
 
-Also ask, for each customer-facing moment, "how fast does the customer see this?" and turn any vague word into a
-number.
+Where the code facts and the concept settle the behaviour, write it. Where it is a product choice (what the customer sees when it fails, which wins when two things happen at once, who may do it), propose a default with its options and add it to the owner questions. A default not yet confirmed is marked `[OIn]` (Kind `guess`, For `owner`).
 
-**Edge cases: propose, do not interrogate.** For every limit, work out the cases yourself: at the limit, one
-past it, at zero, empty, the same thing twice, and for a time limit, at the instant and one past. Propose a
-default behaviour for each with its options and what each costs, and let the owner pick. A default the owner has
-not confirmed stays marked `⚠️ *AI GENERATED — review*`.
+Evidence: AC IDs, with the count per Kind.
 
-**Big calls.** Before any decision that cannot be undone, touches money, or affects customers, lay out the
-options and what each costs. If you cannot know a cost, say so. Example:
+## 4. Flows and states (`flows-states`)
 
-> You want the refund within 24 hours. The options:
-> | Option | For the customer | Cost |
-> | --- | --- | --- |
-> | 24 hours | Strong trust signal | Every edge case must be automatic from day one |
-> | 48 hours | Still competitive | A manual fallback works at launch |
->
-> Which do you want, knowing that?
+1. Flows, Mermaid only: required when a flow has 3 or more steps, a branch, more than one actor or system, a status change, a timer or retry, or data moving between systems. FL rows `| ID | Flow | Actors | Trigger | End states |`, each with a ```mermaid block below the table.
+2. Every step, actor, branch and number in a diagram matches the text. Every path, failures included, ends in a named end state. Show timeout, failure, duplicate, offline and partner-down paths where they can happen.
+3. If no flow meets the trigger: `None needed: <reason>` and an empty FL table.
+4. States: when any status changes, a Mermaid `stateDiagram-v2` and a transitions table; every change has a trigger; every timer has a start and an end. Otherwise `No status changes.`
 
-If the owner does not reply, follow the parking rule in AGENTS.md. Close the questions with: "If an engineer
-builds exactly what we wrote and nothing more, what will disappoint you?" The answer is a missing requirement
-(go back) or later scope (record it as out of scope).
+Evidence: FL IDs and the state diagram.
 
-## 4. Write the PRD
+## 5. Edge cases (`edge-cases`)
 
-Fill every section of `formats/prd.md` in order, with its tables and fields exactly as named there. Header block
-per contracts §4: `doc: prd`, `version: 1`, `agent: guide 1.3`, the input files. Then `# PRD: <idea title>` and
-`**Status:** Draft`.
+For each R, one row per case that can happen, `| Case | Requirement | What happens | AC |`: errors, retries and reruns after a partial failure (checked against code), timeouts, offline (fresh and with saved data), two actions at once, the same action twice, payment failure and refund, partner outage, a service or data source this depends on being down or slow, empty, first-time and at-limit states, one person holding two roles, who may not do it, old app versions (from code facts callers), what must never happen. Each row names an AC; add the AC if missing. A case that cannot happen gets a row saying why, with evidence.
 
-What goes in:
+Evidence: `## Edge cases and failure behaviour`.
 
-- **Problem, measure and guardrail.** Carry `M1` and `G1` from the solution case. Change them only when the gate
-  or the owner changed them, or an official-term fix applies to them too (then log it in the decisions log).
-- **Who it affects:** every person, partner and team the change lands on, from the solution case plus the
-  blast radius. The plain summary and the handoff check use this section.
-- **Today and after.** What happens now (from the code, in product words) and what happens after the change.
-- **Scope in and out** (`**In scope:**`, `**Out of scope:**`). Out of scope includes everything the owner pushed
-  to later.
-- **User stories** `US1`, `US2`...: a named user (CSP, customer, Wiom team), what they want, and why.
-- **Requirements** `R1`, `R2`...: each one testable, each belongs to a user story, each says what and never how.
-  IDs are unique.
-- **Use cases,** including edge and failure cases: the main path, every edge case from step 3 with the behaviour
-  the owner picked, and for every failure what the customer gets and by when.
-- **Rollout:** who gets it first and what someone outside the rollout sees (expected: today's behaviour).
-- **Data changes,** in product words: what new facts must be kept, what existing facts change meaning.
-- **Engineering view:** `**Areas affected:**` (from the code, named in product words), `**Must not break:**` (the
-  blast radius), open engineering questions `EQ1`...
-- **Decisions log** `D1`, `D2`...: every decided tradeoff. For each: what was decided, who decided, why, options
-  rejected, and whether it reaches beyond the owner's area. A decision that reaches beyond the owner's area
-  also becomes an open item `OI1` for the gate.
-- **Open items and overrides:** every open item (`OI1`...) and every gate override (`OV1`...), copied from the
-  run state with the same IDs.
-- **Guesses to confirm** and **Not asked**: one row per marker.
+## 6. Values and terms (`values-terms`)
 
-Rules:
+One V table: every value, limit, status and term with unit and meaning. Each appears with the same value everywhere in the PRD. Exact terms from the two terminology files; define every code or short form.
 
-- Never write how to build it: no code paths, field names, setting names, endpoints, screen layouts, estimates
-  or tickets. Name an existing system's fact in product words.
-- Mark every value, behaviour or decision the owner did not state with `⚠️ *AI GENERATED — review*` at each
-  place it is used, and one row in `## Guesses to confirm`. An ordering, a trigger, a state you introduced all
-  count. Restating is not inventing: if striking your words loses a fact, mark it; if it only loses polish,
-  do not.
-- If the owner gave a range ("a minute or two"), take the safer end and mark it. If there is no anchor at all,
-  write `[CLARIFY: <question>]` and add an open item.
-- Anything never asked: `[TBD — not asked]` and a row in `## Not asked`.
-- Never two markers in one cell.
-- Technical blockers and unknowns are open items for the engineering manager at Gate 2, never owner questions.
-- Official terms exactly; plain words (`writing-rules.md`).
-- End with `Next: reviewer:prd + os-review`.
+Evidence: V IDs, and a pass over the PRD for mismatched values.
 
-**Source check before you finish.** Walk every requirement and use case and name the owner's sentence it came
-from. No sentence: mark it. Recompute every date, duration and amount in the examples from their inputs; two
-places describing the same thing must agree.
+## 7. Surfaces, dependencies, data, rollout (`nonfunctional`)
 
-## 5. Update the run state
+1. `### Affected surfaces`: SF rows for every surface the change touches (backend, customer app, partner app, web, router firmware, CSP, data, billing, support), what changes, and the behaviour on old app and firmware versions still in use (from code facts).
+2. `### Dependencies`: DP rows for every team, partner and outside service, each with an owner.
+3. `## Data and reporting`: new or changed data, events and reports, and what happens to existing records, in product words. `None.` if none.
+4. `## Rollout and non-functional needs`: who gets it first and how it widens; then one row each for scale, response time, security, personal data, audit, monitoring, feature flag, rollback, with a target or `does not apply: <reason>`.
+5. `## Engineering questions`: EQ rows for how-to-build questions. `Decide before build` is `yes` or `no`; a `yes` names who decides and by when. Never put these to the owner. They never block.
+6. `## Decisions log`: D rows for every decision: who, why, options rejected.
 
-`Stage: PRD review`, `Latest versions: solution case vN · PRD v1 · specs none`, open items for every
-`[CLARIFY]`, every decision reaching beyond the owner's area, every technical unknown (For: engineering manager).
+Evidence: SF, DP and EQ IDs.
 
-## 6. Self-check
+## 8. Scope bound (`scope-bound`)
 
-- [ ] Every requirement has a unique ID and belongs to a user story.
-- [ ] Every requirement says what, not how.
-- [ ] Every edge and failure case has a behaviour, either owner-picked or marked as a guess.
-- [ ] Every big call has a decisions-log row with options rejected and who decided.
-- [ ] Blast radius came from the code, and each item says what must not break.
-- [ ] Every gate override and open item from the case stage is carried into the PRD.
-- [ ] `## Who it affects` names every person, partner and team the change lands on.
-- [ ] No unmarked guess; every marker has its row or open item; never two markers in one cell.
-- [ ] No technical question went to the owner.
+1. Copy `**First slice:**`, `**Out of scope:**`, `**Later:**` from the approved concept.
+2. Check every US, R and AC against the first slice. **Nothing past the approved slice** (contract 9). If the owner asks for more, or the behaviour needs more, do not add it: tell the owner it goes back to Gate 1, write a new concept version holding the addition (`concept` skill), and end that run's run state `Next: review:concept`, with no PRD (contract 3).
+3. Carry the options ladder, risk table, side effects, tradeoffs and check metrics (the guardrails) from the concept; update numbers only by re-running their queries.
 
-Then run the finish line in AGENTS.md:
-`python3 skills/specify/check_output.py prd prd-v1.md`
+Evidence: `every R within first slice` or the concept version written instead.
+
+## 9. Owner questions (phase 1) and the PRD (phase 2)
+
+Owner questions: plain words, one product choice each, with the options and what each means for them. No technical question. If the owner answers a question about the system, check it against the code facts; the code fact wins and you tell them so.
+
+Phase 2: write the answers into R and AC, set their open items `confirmed` or `corrected`. Copy every run-state override into `### Overrides` and every open item that concerns the PRD into `### Open items`.
+
+`**Status:**` is `Ready for gate 2` only when no open item of Kind `guess` or `question` is For `owner`; otherwise `Draft`.
+
+## 10. Standard walk (`standard-walk`)
+
+Before review, walk contract 13 item by item against the draft and fix each gap now. Write one line per item in the step evidence (`ok` or what you fixed). At least:
+1. **Story promises kept:** each US's "so that" is fully delivered by its R rows; no R narrower or wider than its story.
+2. **Must, never, only, always, at most:** every such statement anywhere in the PRD (rules, flows, notes, values) has its own AC.
+3. **R vs AC scope:** each AC stays inside its R and contradicts no R, state table or decision; each AC is testable with exact values.
+4. **Terms:** each V term is used in every AC with the meaning the V table gives, no wider.
+5. **User actions:** every tap or action names what it opens or where it leads.
+6. **Boundaries:** which window, day or record an item belongs to; what "current" and "previous" mean; what an empty or earlier window shows; whether a closed record can still change (matches the state table).
+7. **Diagrams vs AC:** every branch and failure path in each diagram has an AC with the same outcome, including reruns after partial failure.
+8. **Edge-case list** (step 5) complete, including dependency down or slow and one person in two roles.
+9. **Decisions land in R or AC;** every concept point maps to a US or R.
+
+Evidence: the walk lines.
+
+## 11. Close (`check`)
+
+1. Header (contract 6): `doc: prd`, `agent: guide 2.1`. Then `# PRD: <idea title>`, `**Status:**`, `**Approved concept:** concept-vN.md`, `**Side:**`, `**Risk:**`. Sections in format order. `## Review answers` header only in v1.
+2. `## Steps run`, `## Files read`, last line `Next: none`.
+3. Run `check_output.py prd prd-vN.md --agent guide` (add `--prev-review` above v1). Fix until exit 0.
+4. Run `design-brief`. Then run state: Stage `prd-review`, `Latest:` PRD vN and design brief vN, `Waiting on: none — reviews running`, last line `Next: review:prd`.
