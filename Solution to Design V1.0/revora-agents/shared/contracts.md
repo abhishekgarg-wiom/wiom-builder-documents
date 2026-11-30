@@ -27,7 +27,7 @@ The design rules are not copied into Revora. Each agent reads them from the atta
 | --- | --- | --- |
 | This file | `Solution to Design V1.0/revora-agents/shared/contracts.md` | No. Read at the start of every run |
 | Plain-writing rules (shared with Product) | `skills/product/revora-agents/shared/writing-rules.md` | No. Read at the start of every run |
-| The procedure (stages, gates, overrides, hard rules R1–R12) | `Solution to Design V1.0/01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md` | No. Read the section a skill names |
+| The procedure (stages, gates, overrides, hard rules R1–R13) | `Solution to Design V1.0/01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md` | No. Read the section a skill names |
 | The notebook format | `Solution to Design V1.0/01-solution-to-design-agent/skills/solution-notebook/SKILL.md` | No |
 | The five new lanes, five formats, checks | `Solution to Design V1.0/01-solution-to-design-agent/agents/`, `formats/`, `checks/` | No |
 | The storyboard kit (page template, build script, parts) | `Solution to Design V1.0/01-solution-to-design-agent/skills/solution-storyboard/kit/` | No. Run from the repo |
@@ -227,6 +227,7 @@ The procedure (`Solution to Design V1.0/01-solution-to-design-agent/skills/solut
 | RV-14 | The storyboard (S4d) is drawn beside the workflow critic | Revora runs one step at a time, so the Guide draws it in the same run as the workflow, right after it (steps 6 and 8), and the Critic then checks the workflow. A fix or amendment redraws only the screens its workflow version touches |
 | RV-15 | The storyboard's screens are exported as PNGs at the lock (solution-storyboard §5) | The App Builder exports them at the start of F9, on its machine's Chrome or Chromium (`build_storyboard.py --png`). None there: `SP-PNG-SKIPPED`, and "Built vs storyboard" links the storyboard page |
 | RV-16 | The storyboard page keeps the builder's marks in its own store; a pick there counts only once confirmed in chat | The page is a Linear attachment with no store: picks and OKs made on it stay in that browser. The builder reviews the page and answers in the gate reply (changes by step id, picks, the yes). The reply is the record: the Guide writes `STORYBOARD_REVIEW.md` from it, and a pick in the reply is the builder's own words, so it is the ruling |
+| RV-17 | Procedure v1.5: the operator reconciles and repairs lane outputs (R4), chooses the order once inputs exist and may merge two lanes (R3, §6), takes a delegation and a standing lock as rulings (R10, §7, Gate L·F), runs a reconcile step after E4 and E5, and the customer lanes read `context/` (override 9) | Not yet adopted in Revora: until these agents are aligned with v1.5, the Guide keeps v1.4's rules on these points. It does not edit another lane's output, runs the stages in the procedure's table order, records a delegation as a `DEVIATION` (§7 below), and holds every lock sitting. Where this file or an agent's `AGENTS.md` and the procedure differ on them, this file wins. Override 9, the `CONTEXT` line and `s2dcheck.py amends` (listing pass-F rows changed in pass E, each asked at Gate E) are adopted as written: they only add checks |
 
 ## 10. Context files
 
