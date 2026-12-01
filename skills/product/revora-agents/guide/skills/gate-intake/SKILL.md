@@ -26,7 +26,7 @@ Evidence: comment links or IDs.
    - sign-off: `signed off`, `changes asked`, `switch to full`, `stop` or `unclear`
    Members disagree and the product leader has not ruled: `unclear`. Never guess.
 2. **Second Gate 1 rework:** count from every gate file in the packet; if a gate-1 file with outcome `rework` already exists, record this one as `unclear` and ask the gate to choose go or stop (`contract#loops-and-caps`).
-3. **Answers to open items:** one row per open item put to this gate (Kind `finding`, and any For this gate or `OS owner`): `accepted as open`, `decided: <answer>` or `not answered`, with who answered. Gate 1 `go` with an OS item still open is still `go`, but the part that waits on an OS change leaves the first slice: log it in the decisions log and `**Later:**`, and `specify` writes the PRD without it (`standards/prd-standard.md#pending-os-changes`). Why: in C5, 3 of 5 engineering gaps were OS changes still pending at Gate 2.
+3. **Answers to open items:** one row per open item put to this gate (Kind `finding`, and any For this gate or `OS owner`): `accepted as open`, `decided: <answer>` or `not answered`, with who answered. Gate 1 `go` with an OS item still open is still `go`. If the OS owner answered B, the part stays and the amendment becomes a dependency; if the OS owner gave no answer, the part leaves the first slice: log it in the decisions log and `**Later:**`, and `specify` writes the PRD without it (`standards/prd-standard.md#pending-os-changes`).
 4. **Approval rule** (`contract#ids-and-open-items`), for `approved` and `signed off`: every open Critical or High finding needs `accepted as open` in writing from the person its For names. The problem owner can accept product findings, never OS findings. An OS finding option B stays open until the OS file changes. Anything missing: `not answered`, and the outcome is not yet approved.
 5. **Overrides:** only in writing with a reason, each the next free `OV<n>`: `| ID | Finding | Overridden by | Reason | Date |`. Copy to the run state. No reason: not an override; keep the finding open and ask for one. An override of an OS finding is refused: record it as not applied and say so to the gate.
 6. `## Decision`: quoted word for word, with author and link. `## What happens next`: one line.
@@ -37,7 +37,7 @@ Evidence: `## Decision` and `## Answers to open items`.
 
 | Outcome | Run state Next |
 | --- | --- |
-| gate-1 `go` (parts waiting on an OS change leave the slice) | `guide:specify` |
+| gate-1 `go` (parts with no OS-owner answer leave the slice) | `guide:specify` |
 | gate-1 `rework` (first) | `guide:revise` |
 | gate-2 or sign-off `changes asked` | `guide:revise` |
 | sign-off `switch to full` | `guide:switch-full` |

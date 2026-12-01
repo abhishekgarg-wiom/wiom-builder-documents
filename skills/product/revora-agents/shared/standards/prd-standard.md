@@ -27,8 +27,9 @@ Why: in C3 and C5 a fix changed a rule in one place and left the old wording whe
 
 - Each rule, limit and must/never statement is written in full once, in one R row: its home. Each value, unit, window and term is written once, in one V row.
 - A case's outcome has its home in its `## Edge cases and failure behaviour` row; a status change has its home in the transitions table.
-- Everywhere else (flows, states, edge rows, surfaces, existing records, rollout, data, decisions log, design brief) cites the home by ID (`R4`, `V2`) and adds only what is particular to that place. It never rewords the rule.
+- Everywhere else (flows and their diagram nodes, states, edge rows, surfaces, existing records, rollout, data, decisions log, design brief items and states) cites the home by ID (`R4`, `V2`) and adds only what is particular to that place. It never rewords the rule.
 - An R row or AC that uses a value writes the number with its ID, `24 hours (V3)`, so one search for the ID finds every use.
+- A diagram node or design brief item that needs a number writes it with its ID (`2 days before the end (V9)`). In the phase 1 test a diagram node and the brief kept an old limit after a fix.
 - An AC states exact results (V11). It is a test of a rule, not a second home for it: its Requirement column names the home.
 
 ## Bugs and today's behaviour
@@ -49,6 +50,7 @@ An AC is **essential** if building it wrong would do one of these:
 3. lose or corrupt a record;
 4. break the main path of the change for its users;
 5. fail in a way users meet often: at least weekly at today's volume, or about 1 in 100 attempts or more (a guess to tune with use).
+6. break a branch that a common user action starts during the change's window: a recharge, refund, cancel or transfer (in the phase 1 test both engineering graders asked for the recharge-during-the-trip AC the Guide had cut).
 
 An AC is **optional**, and is cut, if it only tests: a rare case that needs two unlikely things at once; how something looks or reads; something another AC already tests; behaviour the change does not touch; or an internal step no user or partner sees.
 
@@ -58,7 +60,11 @@ An AC is **optional**, and is cut, if it only tests: a rare case that needs two 
 
 ## Pending OS changes
 
-A part of the slice that waits on a change to an OS rule is settled with the OS owner before Gate 1, or it leaves the first slice. It never goes to Gate 2 waiting on an OS change, because engineering counts a pending OS change as Critical or High.
+A part of the slice that waits on a change to an OS rule is settled with the OS owner before Gate 1: the OS owner answers option A (match the OS) or option B (the OS will be amended). A part with no OS-owner answer at Gate 1 leaves the first slice.
+
+- Option B keeps the part in the slice. The PRD names the amendment as a dependency (`### Dependencies`, Owner: the OS owner) and is written as if the amendment is in.
+- OS-owner findings that only restate the pending amendment do not start a review round. Once a PRD round has no other blocking finding, the Guide posts Gate 2 with the amendment listed as a blocking dependency. Gate 2 may approve the PRD; the run reaches `approved` only once the amendment is merged (`blocked: waiting on OS change` until then).
+- Why: in the phase 1 test the core of the idea waited on an amendment the OS owners had agreed to. Cutting it would have emptied the PRD, and three review rounds ran against a finding no PRD change could close.
 
 ## How to run the checks
 
@@ -162,7 +168,7 @@ A part of the slice that waits on a change to an OS rule is settled with the OS 
 
 **V10. Every rule has its essential AC, and no AC is optional**
 - Check: list every business rule, guardrail, constraint, and every statement anywhere with "must", "never", "only", "always" or "at most". Each rule on the main path has one AC where it holds. Then, for each limit, failure path, branch, change of state and edge-case row, decide whether its AC is essential (`#essential-ac`): if essential, it has an AC that tests that outcome; if optional, it has none. Also list every AC in the PRD that is optional.
-- How to judge: one row per rule, per limit, per failure path, with `essential` or `optional` and which of the five tests made it essential. Search the whole document for rule words, not only requirements and AC. Check that the cited AC really tests the case (in the autopsy an edge check passed on an AC that tested something else). Optional AC go in one Low finding titled "Optional AC to cut", listing their IDs and why each is optional.
+- How to judge: one row per rule, per limit, per failure path, with `essential` or `optional` and which of the six tests made it essential. Search the whole document for rule words, not only requirements and AC. Check that the cited AC really tests the case (in the autopsy an edge check passed on an AC that tested something else). Optional AC go in one Low finding titled "Optional AC to cut", listing their IDs and why each is optional.
 - Severity: a rule, limit, failure path or branch whose outcome is stated nowhere goes to V06, V14 or V15, not here. With the outcome stated: no held AC for a rule on a main path → H2; a missing essential AC on a money or device path → H2; any other missing essential AC → M; an AC cited for a case on a money or device path that tests something else → H2. Optional AC → L. Most are one-line fixes; mark them cheap fix (`standards/severity.md#tb7`).
 - Code: n · CR: y · Sources: E PV-18, PV-19, PV-20 (narrowed to essential AC, Dhruv 1 Dec 2026); D requirement-ac-quality C12b, C13, C14, C15; D edge-cases C3; P1 §5.1 "every branch has an AC", §5.2 "negative paths".
 

@@ -42,4 +42,4 @@ The owner also answers facts only they hold. Data gaps, guardrail levels, displa
 
 - `shared/os-owners.md` names the owner of each OS. Until it is filled, the OS owner is "not named".
 - With no OS-owner answer, the Guide takes the OS-safe option (match the OS text). Only approval waits, and only if the idea truly needs the other option.
-- OS-owner findings do not block fix loops. They are settled at Gate 1: a part still waiting on an OS change after Gate 1 leaves the first slice (`prd-standard.md#pending-os-changes`).
+- OS-owner findings do not block fix loops. They are settled at Gate 1: the OS owner answers A or B, and a part with no answer leaves the first slice (`prd-standard.md#pending-os-changes`).

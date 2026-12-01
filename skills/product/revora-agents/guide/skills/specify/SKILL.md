@@ -31,7 +31,9 @@ For each code facts `## Suspected bugs` row of Kind `on the change's path`, one 
 
 ## Acceptance criteria (`acceptance-criteria`)
 
-Draft from code facts and the concept, to V09 to V12, writing essential AC only (`standards/prd-standard.md#essential-ac`): every R has AC; each rule on the main path has `rule held`; add `rule broken`, `at limit`, `past limit`, `failure` or `branch` only where that AC passes one of the five essential tests. Cut the rest. One AC may test a rule across a small table of inputs. Each AC names the rule it tests. Where it is a product choice off the owner list, write a default (Kind `default`), not a question. Evidence: AC IDs with the count per Kind, and the optional AC you did not write, in one line.
+Never add a rule in the first draft to carry a Medium or Low finding from the concept stage; carry it to `## Carry into solutioning` instead, as `resolve-findings` does. Why: in the phase 1 test, rules the Guide added in v1 for accepted Mediums caused two blocking findings.
+
+Draft from code facts and the concept, to V09 to V12, writing essential AC only (`standards/prd-standard.md#essential-ac`): every R has AC; each rule on the main path has `rule held`; add `rule broken`, `at limit`, `past limit`, `failure` or `branch` only where that AC passes one of the six essential tests. Cut the rest. One AC may test a rule across a small table of inputs. Each AC names the rule it tests. Where it is a product choice off the owner list, write a default (Kind `default`), not a question. Evidence: AC IDs with the count per Kind, and the optional AC you did not write, in one line.
 
 ## Flows and states (`flows-states`)
 
@@ -79,8 +81,8 @@ Then four checks the Validator often misses:
 2. **Every stuck state has an exit.** Any state a record can wait in (pending, on hold, waiting for a partner) names what moves it on and what happens if that never comes.
 3. **A silent change to a figure users already see.** If any figure, count or label users see today changes meaning, period or source, the PRD says so and states what they see.
 4. **A known code path that skips an "always" step.** For each step the PRD says always happens, check code facts for a path that skips it today (a retry job, an admin tool, an old app). Name it and state the outcome.
-5. **One home for each rule.** For each R and V row, search the PRD and brief for its words and numbers. Any place that rewords it instead of citing its ID: replace the wording with the ID.
-6. **Essential AC only.** Run each AC through the five tests in `standards/prd-standard.md#essential-ac`. Cut any that pass none.
+5. **One home for each rule.** For each R and V row, search the PRD, its diagrams and the brief for its words and numbers. Any place that rewords it instead of citing its ID: replace the wording with the ID.
+6. **Essential AC only.** Run each AC through the six tests in `standards/prd-standard.md#essential-ac`. Cut any that pass none.
 
 The walk is a self-check, not a review: it never replaces the Validator's fresh run.
 
