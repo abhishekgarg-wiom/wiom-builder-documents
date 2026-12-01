@@ -1,8 +1,8 @@
 # Format: design brief
 
-Written by the Guide alongside the PRD (`design-brief` skill). Saved as `design-brief-vN.md`, same N as the PRD it matches. Goes to the design agent with the PRD after Gate 2. Says what each screen, message or moment must do, never how it looks.
+Written by the Guide alongside the PRD (`specify` skill). Saved as `design-brief-vN.md`, same N as the PRD it matches. Goes to the design agent with the PRD after Gate 2. Says what each screen, message or moment must do, never how it looks.
 
-First line: `# Design brief: <idea title>`, then `**PRD:** prd-vN.md`.
+First line after the header: `# Design brief: <idea title>`, then `**PRD:** prd-vN.md`.
 
 | Section | What goes in it |
 | --- | --- |

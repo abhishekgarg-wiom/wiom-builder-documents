@@ -1,58 +1,92 @@
 ---
 name: resolve-findings
-description: Answers review, OS review and gate findings and writes the next version of the concept, change request or PRD with a Review answers row for every blocking finding. Use when guide reviewed chose a fix loop, a gate sent a document back with Next guide revise, or the owner answered the product questions this skill asked.
+description: Reads the reviews of a concept, change request or PRD, decides whether to fix, switch path or post to a gate, and writes the next version with every Guide-owned finding fixed at its cause. Use when started with guide reviewed on a concept, change request or PRD, when a gate sent a document back with guide revise, or when the owner answers questions this skill asked.
 ---
 
 # Resolve findings
 
-Contract 8. Output: the next version of the document (`concept-vN.md`, `change-request-vN.md`, or `prd-vN.md` plus `design-brief-vN.md`), written with that document's skill and format. Its `## Steps run` uses that format's steps; a step not affected by the findings is `yes` with evidence `carried from <doc>-v<N-1>, unchanged`. Its last line is `Next: none`; the run state ends `Next: review:<kind>` (`review:concept`, `review:change`, `review:prd`).
+Output: the next version of the document, written with its own skill and format (`concept` for a concept or change request, `specify` for a PRD and design brief), plus the run state. Steps not touched by the findings are `yes` with evidence `carried from <doc>-v<N-1>, unchanged`.
 
-**Two phases.** Phase 1 sorts the findings and fixes what you can. If any finding needs the owner, ask once (step 4); run state `Next: wait`. Phase 2 (the owner's reply) writes the new version. With no owner findings, run both phases in one run.
+Findings follow `contract#findings`; levels follow `standards/severity.md`. Counts come from the files in the packet, never from a counter, and restart after the latest gate file (`contract#loops-and-caps`, counting from files).
 
-## 1. Check the cap and the inputs
+## Pair check
 
-1. Fix loops (contract 3), from files only: Reviewer reviews of this document kind dated after the latest gate file (`gate-1-*`, `gate-2-*`, `sign-off-*`), minus 1. If already 2, write no new version: stop and let `guide:reviewed` (AGENTS.md) carry the findings to the gate, or switch a change request to full.
-2. A gate sending the document back (`guide:revise`) is not a fix loop: its reviews count from the new gate file.
-3. Gather: the latest review and OS review of this document, every dimension file, the gate file if `guide:revise`, the run state (open items, overrides), code facts.
+The packet holds every output the triggering Next value expects for the latest version N (`contract#next-values`): for a concept, `review-concept-vN.md` and one OS review per side in scope; for a change request, `validation-change-request-vN.md` and the OS reviews; for a PRD, `validation-prd-vN.md` after `review:prd`, or `validation-prd-vN-a.md` and `-b.md` after `review:prd-final`, and the OS reviews. If one is missing: `Next: blocked: <file> missing`.
 
-## 2. Sort every finding
+Blocking = Critical or High with Status `open` in any of them, less findings the run state overrides. An override never applies to an OS finding.
 
-Take every finding, blocking first. Skip a finding the run state overrides, **except an OS finding: overrides never apply to OS findings** (contract 7). Never raise or "fix" an overridden finding again, in any wording.
+## Decide (first row that fits)
+
+| Document | Condition | Do | Run state Next |
+| --- | --- | --- | --- |
+| change request | verdict `full-path` (binding) | Tell the owner why, in plain words. Path `full`. | `guide:switch-full` |
+| change request | verdict `simpler-option`, and no `answered` open item holds the owner's choice on this simpler option | One owner question: keep this change, or take the simpler option, with what each means; the Item starts `rung:`. `Waiting on: owner - resolve-findings: <OI>`, Stage unchanged. | `wait` |
+| change request | the owner answered the simpler-option question | Keep: log their answer as an `answered` open item and a `## Review answers` row with Status `owner kept`, fix any other findings, write the next version; this counts as a fix loop. Next `review:change`. Simpler: back to `concept` triage at that rung; Next as `concept` sets it (`review:change`, or `review:concept` on the full path, where the concept-stage OS review checks the new rung). | `review:change` or as `concept` sets it |
+| change request | blocking open, fix loops below 2, every blocking finding Who answers `guide` or `owner` | Fix. | `review:change` |
+| change request | blocking open otherwise | Path `full`. | `guide:switch-full` |
+| change request | blocking 0, verdict `small-ok` | `post-to-linear` small-path post. Stage `sign-off`. | `wait` |
+| concept | verdict `stop`, owner not yet told | No fix loop. Tell the owner in chat and ask for their view. Stage unchanged, `Waiting on: owner - resolve-findings: stop`. | `wait` |
+| concept | verdict `stop`, owner's view recorded | Gate 1 post with the stop recommendation and their view. Stage `gate-1`. | `wait` |
+| concept | at least one blocking finding Who answers `guide` or `owner`, fix loops below 2 | Fix those; carry the rest. | `review:concept` |
+| concept | otherwise | Gate 1 post rule (`contract#ids-and-open-items`); carry each blocking finding as an open item (Kind `finding`, For `gate-1` or `OS owner`); `post-to-linear` Gate 1 post, or a re-submission comment if the issue exists. Stage `gate-1`. | `wait` |
+| PRD | after `review:prd` | Fix every blocking `guide` finding; Medium and Low as `#write` says. A clean v1 goes to its round on v1 itself (`contract#loops-and-caps`). | `review:prd-final` |
+| PRD | Gate 2 is due (a round passed, 3 rounds done, or a send-back round done) and the Gate 2 entry rule fails | Ask the owner the open owner items (`## Ask the owner`); unanswered ones follow `standards/owner-decisions.md#asking`. | `wait` |
+| PRD | latest round passes | `## After a round passes`, then `post-to-linear` Gate 2 post. Stage `gate-2`. | `wait` |
+| PRD | after a Gate 2 send-back, its one round done | Gate 2 re-submission with the open findings listed. | `wait` |
+| PRD | fewer than 3 `review:prd-final` rounds done | Fix. | `review:prd-final` |
+| PRD | 3 rounds done | Gate 2 post with the open findings listed. | `wait` |
+
+- A "Fix" row first checks for blocking `owner` findings: if any, ask them (`## Ask the owner`), run state `Next: wait`, and write the version on the reply with the row's review Next.
+- Fix loops and PRD rounds are counted as `contract#loops-and-caps` says. A round passes by the PRD pass rule there: open or disputed Critical and High count; OS findings whose Who answers is `OS owner` do not stop a pass and go to Gate 2.
+- Medium and Low findings alone never start a loop. In any version, fix only those marked `cheap fix` that change no behaviour; carry the rest to the next gate (PRD: `## Carry into solutioning`), because each behaviour change is a new chance to break something (C2).
+
+## Sort every finding
+
+Take every finding, blocking first, from all the files: one root cause found by runs `a` and `b` is one fix, answered under both IDs. Disputed, overridden and OS-owner findings from the last set before the latest gate carry on with the same IDs (`contract#next-values`, packets).
 
 | Who answers | Do |
 | --- | --- |
-| `guide` | Answer it yourself with evidence: code facts (run `read-code` for a new version if a fact is missing), a query, or what the owner already said (a run-state answered item). Change the document. |
-| `engineering` | PRD: an EQ row with `Decide before build` and, for `yes`, who and by when. Concept: an open item For `engineering`. Change request: answer it from code facts as a `guide` finding; if code facts cannot answer it, the change is not small: hand back to `guide:reviewed`, which switches to full. |
-| `owner` | Blocking: add it to the owner questions (step 4). Medium or Low: do not ask now; carry it as an open item (Kind `question`, For `owner`) that goes with the next gate post (contract 3). |
-| `OS owner` | Carry it: open item Kind `finding`, For `OS owner`. OS `PASS WITH CONDITIONS` findings answered by `guide` or `owner` are not carried: write the conditions into the document. |
-| `gate` | Carry it: open item Kind `finding`, For `gate-1` or `gate-2`. This includes a simpler option the Reviewer found when the owner keeps the higher rung: record the owner's reason; no further fix loop on it (contract 3). A strategy `breaks` finding clears only by changing the idea or by the owner calling it a deliberate strategy change, which goes to the gate. |
+| `guide` | Fix it in the next version, whatever its severity. A `cheap fix` is closed without asking anyone. |
+| `engineering` | PRD: an EQ row (`Decide before build` yes or no). Concept: an open item For `engineering`. Change request: answer it from code facts; if they cannot, the change is not small (switch to full). |
+| `owner` | Blocking: an owner question (`## Ask the owner`). Medium or Low: a default where `standards/owner-decisions.md#defaults` allows, else an open item for the next gate. |
+| `OS owner` | Carry as an open item (Kind `finding`, For `OS owner`). Conditions of a `PASS WITH CONDITIONS` answered by `guide` or `owner` are written into the document instead. After Gate 1, an OS finding whose fix would change the approved concept goes back to Gate 1 as `concept`, `## Scope added after Gate 1` says (`contract#loops-and-caps`). |
+| `gate` | Carry as an open item (Kind `finding`, For `gate-1`, `gate-2`, or `code owner` on the small path). A simpler option the owner declined: record their reason; no further loop. A strategy `breaks` clears only by changing the idea or by the owner calling it a deliberate strategy change. |
 
-Gate asks (`guide:revise`): treat each ask in the gate file's Decision as a blocking finding, named `<gate file>: "<ask>"`, Who answers `guide` unless it is a product choice.
+A finding the owner disagrees with: Status `disputed`, their reason quoted, carried to the next gate. Never drop it. Never re-raise or "fix" an overridden finding.
 
-A finding the owner disagrees with: Status `disputed`, the owner's reason quoted, carried as an open item (Kind `finding`) to the next gate. Never drop it.
+**Verify before you fix.** Check a finding's claim about the code in code facts, or run `read-code`. If the code says otherwise, answer it with the CF ID and change nothing; mark it `disputed`. In round 2 the Guide followed a reviewer claim that the next review reversed.
 
-## 3. Check the owner's claims
+## Fix at the cause (`standards/scope-and-size.md`)
 
-If the owner's answer says something about how the system works, check it against code facts. If code disagrees, the code fact wins: tell the owner what the code shows (CF ID, plain words) and record the claim as `owner, <date>: "...", contradicted by CF<n>`.
+1. **Cut or keep before adding.** First ask whether cutting the part, or keeping today's behaviour, closes the finding and still serves the first slice. Prefer it, unless an owner answer decided that part (`standards/owner-decisions.md#no-reversal`). Log each cut in the decisions log (PRD) or `**Later:**` (concept); cuts are shown at the next gate.
+2. **Fix the cause everywhere.** Before changing a value, state or rule, find every place it appears (requirements, AC, flows and diagrams, states, edge rows, values table, rollout, design brief) and change them together. In round 2, 7 of 23 engineering Highs came from a fix that changed a rule but not the places that restated it.
+3. **Stop rule** (`contract#loops-and-caps`, counted as it says): if Critical plus High did not fall since the last round, add no new rules this version. Close the rest by a cut or the OS-safe default, and say so in the gate post.
+4. On a PRD, re-run the `specify` steps `standard-walk` (on the changed parts) and `size-line`.
+5. **Check each added or changed rule** before writing the version: against every other rule in the PRD with a condition on the same figure, screen or state (can both hold at once?), against the quoted words of every owner answer it touches (dates, start points, scope), and for what old app versions do with it. In C2, fix-added rules made 3 of engineering's 10 Critical/High in round 1 and 2 of 8 in round 2.
+6. **Owner answers written in this version** are checked against each other, and any finding whose fix would change an answer's effect becomes an owner question (`standards/owner-decisions.md#cannot-build`, `#answers-agree`).
+7. **Never add a rule for a Medium or Low finding.** Fix those only by a `cheap fix` that changes no behaviour; else carry them. In C2 round 2 a rule added for a Medium clashed with an older rule and became a Critical.
 
-## 4. Ask the owner (product choices only)
+## Ask the owner (owner-list items only)
 
-One message for all blocking owner findings in this run (contract 8), grouped, plain words, one product choice per question, with the options and what each means for them. Never a technical question. **Every option you offer must meet every condition in the latest OS review** (contract 8); drop or reshape any that would not.
-- Before Gate 1 (no Linear issue): in chat, as your reply.
-- Once a Linear issue exists: a Linear comment through `post-to-linear` (kind `owner-questions`).
+One message for all blocking owner findings this run, within the budget in `standards/owner-decisions.md#asking` (read `Owner questions asked:` first). Before sending, check every option against earlier answers and each other (`standards/owner-decisions.md#answers-agree`); an answer code makes impossible goes here too (`#cannot-build`). Every option offered must meet every condition in the latest OS reviews. Never re-ask a logged decision unless the finding names new evidence. Show any new defaults in the same message. Before any Linear issue: in chat. After: a Linear comment through `post-to-linear` (`owner-questions`). Add each to the count; money and rung items start `money:` or `rung:`. Set `Waiting on: owner - resolve-findings: <OI IDs>`, Stage unchanged, run state `Next: wait`. On the reply, record each answer as `contract#ids-and-open-items` says (the chosen option's words, not "all (a)"), then write the version. Unanswered: flagged default, except money and rung.
 
-Record each as an open item (Kind `question`, For `owner`). Set `Waiting on: owner — resolve-findings: <OI IDs>`, Stage `chat` before Gate 1 or `prd` after it (unchanged at `gate-1` or `sign-off` during a rework); run state `Next: wait`.
+## Write the next version
 
-## 5. Write the next version
+1. Use the document's skill for sections and checks. Never add scope past the approved first slice; that goes back to Gate 1 (`concept` skill, `## Scope added after Gate 1`).
+2. Fold every answer into the body: a PRD decision lands in an R or AC.
+3. `## Review answers`: one row for every blocking finding of the last round (validations, reviews, OS reviews) and every gate ask, shaped as the document's format says. Status is one of the values in `contract#findings`. Put the ID the answer created in Answer: an engineering finding turned into `EQ<n>` is `fixed`; an overridden finding is `carried` with its `OV<n>`; an OS-owner finding is `carried` with its `OI<n>`. On a PRD, the size-growth reason goes where `standards/scope-and-size.md` puts it.
+4. PRD: `## Carry into solutioning` (`| Finding | Severity | Item |`) holds the Medium and Low findings not fixed, each with its ID and one line.
+5. Keep run-state overrides and carried open items in the document's open items.
 
-1. Use the document's own skill (`concept`, `change-request`, or `specify` then `design-brief`) for sections and checks. Never add scope past the approved first slice; that goes back to Gate 1 (contract 9).
-2. Fold every answer into the body: a PRD decision lands in an R or AC, not only the decisions log.
-3. `## Review answers`: one row for **every blocking finding of the last review and OS review**, plus every gate ask: `| Finding | Answer | Evidence | Status |`. Finding as `F3, review-concept-v2` or `F1, os-review-concept-v2`. Answer = what changed or why not. Evidence = section, CF ID, query or owner quote. Status: `fixed`, `EQ<n>`, `asked: OI<n>`, `carried: OI<n>`, `disputed: OI<n>`, or `overridden: OV<n>` (never for an OS finding).
-4. Medium and Low findings may be fixed in the same version; they never start a loop alone.
-5. Keep the run-state overrides and carried open items in the document's open items.
+## After a round passes
 
-## 6. Close
+Per `contract#findings` and `contract#loops-and-caps`: run no further round. You may write one more version holding only `cheap fix` items that change no behaviour, the Status line, and `## Carry into solutioning` with every other open Medium and Low finding, plus a same-N design brief changed only where a cheap fix touched it. Its `## Review answers` gives open OS-owner findings Status `carried`. Check it with `--final` (and `--prev` for each file of the passing round). The Gate 2 post names the last validated version and lists this diff. Without such a version, the last validated version goes to Gate 2 as it is.
 
-1. Run the document's check with `--prev-review <latest review file>`. Fix until exit 0.
-2. Run state: Stage `<kind>-review`, `Latest:` updated, `Waiting on: none — reviews running`, new open items, last line `Next: review:<kind>`.
-3. Last line of the document: `Next: none`.
+## A gate sent it back (`guide:revise`)
+
+Read the gate file: Gate 1 rework means the concept; Gate 2 changes asked means the PRD and brief; sign-off changes asked means the change request. Treat each ask as a blocking finding named `<gate file>: "<ask>"`, Who answers `guide` unless it is an owner-list choice. Sort, fix and write the next version as above. Run state `Next: review:concept`, `review:prd-final` or `review:change`. Counts restart from the new gate file; after a Gate 2 send-back, one round, then Gate 2 again. After review, the post is a re-submission comment.
+
+## Close
+
+1. Run the document's check. Add one `--prev <file>` for each review, validation and OS review of the previous version (never the previous document; never on the design brief). On the version for the Gate 2 post or the small-path post, add `--final`. Fix until exit 0.
+2. Run state: Stage and `Waiting on:` as the Decide row sets them (`gate-1`, `gate-2` or `sign-off` after a post; unchanged while the owner is asked); else `concept-review`, `change-review` or `prd-review` with `Waiting on: none - reviews running`. `Latest:` updated; new open items; last line the Next from `## Decide`.

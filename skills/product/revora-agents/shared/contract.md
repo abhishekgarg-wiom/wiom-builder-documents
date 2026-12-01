@@ -1,163 +1,169 @@
-# Contract: PRD workflow v4
+# Contract: PRD workflow
 
-Version 2.1 · 28 Nov 2026 (fixes from evaluation round 1) · The one source of truth for every agent, skill, format and script in this workflow. Where an agent or skill file differs from this file, this file wins. There are no other rule layers.
+Version 3.0 · 30 Nov 2026 · Owner: workflow owner. This file holds only what agents, Revora and gates rely on to hand work to each other. Standards live in `shared/standards/`; each agent's own rules live in its `AGENTS.md` and skills. Where an agent or skill file differs from this file, this file wins.
 
-Contents: 1 Objective · 2 Agents · 3 Flow · 4 Where people meet the agents · 5 Run state · 6 Every output · 7 IDs and open items · 8 Findings · 9 Smallest change first · 10 Size, risk and check metrics · 11 Small-change bar · 12 Strategy check · 13 PRD standard · 14 Evidence · 15 Context files · 16 Formats and the check script · 17 Writing
+Sections (cite by id): `#objective` · `#agents` · `#flow` · `#next-values` · `#loops-and-caps` · `#linear` · `#run-state` · `#every-output` · `#ids-and-open-items` · `#findings` · `#reading` · `#formats-and-check` · `#writing`
 
-## 1. Objective
+## Objective
 
 A problem owner with a solution in mind, but no system knowledge, gets a sound idea built correctly. Weak ideas are caught before anyone spends effort on a spec.
 
 The workflow has done its job when:
-1. A finished PRD passes engineering's validation first time, with zero Critical or High gaps.
-2. OS conflicts on objectives, principles, primitives and rules are raised before Gate 1.
-3. A small change reaches the coding agent as a change request it can build without asking a question.
+1. **PRD quality.** At Gate 2, two fresh PRD Validator runs each find zero Critical and zero High, and no OS review in scope has an open conflict. Cross-check in evals: engineering's own prompts on the same PRD.
+2. **OS early.** No OS conflict is first seen after Gate 1.
+3. **Small changes.** A small change reaches the coding agent by the small path and is built with no questions.
+4. **Owner load.** At most 10 owner questions per idea, nearly all on the owner list (`standards/owner-decisions.md`).
+5. **Cost.** Gate 1 after at most 2 concept reviews; Gate 2 within 20 agent runs after Gate 1, not counting Gate 2 send-backs. An agent run is one agent started by Revora (each dimension sub-agent is part of its Concept Reviewer run). The loop caps below are backstops, not targets.
 
-Tracked once live, from Revora and Linear: time from idea to handoff, owner time spent, questions engineering asks after handoff, small changes reverted or moved to the full path. Each question engineering asks after handoff becomes a new seeded defect in the evaluation set.
+Measures 4 and 5 stop the workflow from passing measure 1 by piling on text and questions. When a rule gets in the way of these, say so in the output's open items rather than bend the rule.
 
-Everything below serves these three. When a rule here gets in the way of them, say so in the output's open items rather than bend the rule.
+## Agents
 
-## 2. Agents
+| Agent | Folder | Talks to a person | Linear | Writes |
+| --- | --- | --- | --- | --- |
+| Guide | `guide/` | Problem owner (Revora chat, then Linear) | write, only through `guide/skills/post-to-linear` | code facts, options, concept, change request, PRD, design brief, gate file, run state |
+| Concept Reviewer | `concept-reviewer/` | No | none | dimension files, concept review |
+| PRD Validator | `prd-validator/` | No | none | validation |
+| CSP OS Review | `csp-os-review/` | No | none | OS review (CSP side) |
+| Customer OS Review | `customer-os-review/` | No | none | OS review (customer side) |
 
-| Agent | Talks to a person | Reads | Writes |
-| --- | --- | --- | --- |
-| PRD Guide | Problem owner (Revora chat, then Linear) | Code (via read-code sub-agents), data (Metabase, Wiom Analytics MCP), Repo Finder index, listed context files | code facts, concept, change request, PRD, design brief, gate file, run state; the only agent that writes to Linear |
-| PRD Reviewer | No | Code, data, listed context files | One result file per dimension, merged into one review |
-| OS Review | No | CSP OS files, customers-os `os-specs/`, the two OS principles files | OS review |
+- Every reviewing agent runs in a fresh context with only its packet. A review run in a shared context is void.
+- Agents share no folder. Each handoff passes files; Revora passes the files named in `#next-values`.
+- Only the Guide has Linear instructions. No agent has instructions for any other workflow's tools (engineering's validator, git, branches). Engineering's own validation runs after handoff, outside this workflow.
+- Repo Finder is a separate agent. The Guide reads its own copy of the four index files (in its `read-code` skill folder); it does not call it.
 
-- Agents share no folder. Each handoff passes files. Revora passes the files named in section 3.
-- Repo Finder stays a separate agent. The Guide reads its index files directly (section 15); it does not call it.
-- Spec Writer is retired. Engineering builds from the PRD; design works from the design brief.
-- The Guide resolves most review findings itself, from code facts, data and what the owner already said. It asks the owner only for product choices (section 8).
-
-## 3. Flow
+## Flow
 
 ```mermaid
 flowchart TD
-  A[Owner idea in Revora chat] --> B[Guide: understand, read code, size, options ladder, risk, triage]
-  B -->|small| C[Change request]
-  B -->|full| D[Concept]
-  C --> E[Reviewer change review + OS Review concept stage]
-  D --> F[Reviewer concept review + OS Review concept stage]
-  E --> G{Guide: open Critical or High it can fix, fewer than 2 fix loops?}
+  A[Owner idea in Revora chat] --> B[Guide: understand, read code, size, options ladder, risk, OS impact test]
+  B --> OP[OS agents in scope: options pass]
+  OP --> T{Guide: triage}
+  T -->|small| C[Change request]
+  T -->|full| D[Concept v1, core owner decisions asked once]
+  C --> E[PRD Validator change mode + OS agents in scope]
+  D --> F[Concept Reviewer + OS agents in scope]
+  E --> G{Guide: blocking open and fewer than 2 fix loops?}
   F --> G
   G -->|yes| H[Guide resolves findings, new version] --> E & F
-  G -->|no, small| I[Linear: change request + reviews, code owner signs off] --> J[Coding agent]
-  G -->|no, full| K[Linear: Gate 1 post, reviewers group decides]
-  K -->|go| L[Guide: PRD + design brief]
+  G -->|no, small| I[Linear: change request, code owner signs off] --> J[Coding agent]
+  G -->|no, full| K[Linear: Gate 1 post]
+  K -->|go| L[Guide: PRD v1 + design brief]
   K -->|rework, once| H
   K -->|stop| Z[Closed]
-  L --> M[Reviewer PRD review + OS Review PRD stage]
-  M --> N{Guide: open Critical or High it can fix, fewer than 2 fix loops?}
-  N -->|yes| O[Guide resolves findings, questions to owner as Linear comments] --> M
-  N -->|no| P[Linear: Gate 2 post] -->|approved| Q[Engineering gets PRD + code facts; design gets PRD + design brief]
-  P -->|changes asked| O
+  L --> M[PRD Validator once + OS agents on changed parts]
+  M --> N[Guide resolves findings, new version]
+  N --> P[PRD Validator twice, fresh + OS agents on changed parts]
+  P --> Q{Both runs zero Critical/High and no OS conflict, or 3 rounds done?}
+  Q -->|no| N
+  Q -->|yes| R[Linear: Gate 2 post] -->|approved| S[Engineering gets PRD + code facts; design gets PRD + design brief]
+  R -->|changes asked| N
   I -->|changes asked| H
   I -->|switch to full| D
   I -->|stop| Z
 ```
 
-### Steps and Next values
+## Next values
 
-Every output ends with one line `Next: <value>`. Revora reads it and starts the next step. Only the values below exist.
+Every routing output ends with one line `Next: <value>`. Revora reads it and starts the next step. Only these values exist. "OS agents in scope" means CSP OS Review when the run state says `Side: csp`, Customer OS Review when `customer`, both when `both` or `not decided` (`standards/os-routing.md`). Revora passes the run letter (`run: a` or `run: b`) and the stage as the first line of the task it gives the agent.
 
 | Next value | Written by | Revora starts | Files Revora passes |
 | --- | --- | --- | --- |
-| `guide:start` | Revora | — (the first run: PRD Guide with the owner's first chat message) | the message |
-| `review:change` | Guide | PRD Reviewer mode `change-review` AND OS Review stage `change` (concept and PRD checks), at the same time | latest change request, code facts, run state, earlier change reviews and OS reviews |
-| `review:concept` | Guide | PRD Reviewer mode `concept-review` AND OS Review stage `concept`, at the same time | latest concept, code facts, run state, earlier concept reviews and OS reviews, latest gate-1 file if any |
-| `review:prd` | Guide | PRD Reviewer mode `prd-review` AND OS Review stage `prd`, at the same time | latest PRD, latest design brief, approved concept, latest gate-1 file, code facts, run state, earlier PRD reviews and OS reviews |
-| `guide:reviewed` | Reviewer (review file) | Hold it. When the OS review for the same document and version also exists: PRD Guide with `guide:reviewed` | the reviewed document, both reviews and every dimension file, code facts, run state |
-| `wait` | Guide | Nothing. On the next message from the owner in chat, or the next comment on the run's Linear issue: PRD Guide with `guide:input` (the Guide's AGENTS.md routes it by the run state's Stage) | the message or comment, run state, the latest version of each document, the latest Reviewer review, OS review and dimension files, code facts |
-| `guide:specify` | Guide (gate intake) | PRD Guide with `guide:specify` | approved concept, both latest concept-stage reviews, gate-1 file, code facts, run state |
-| `guide:revise` | Guide (gate intake) | PRD Guide with `guide:revise` (Gate 1 rework, Gate 2 changes asked, sign-off changes asked) | the document the gate sent back, its latest reviews, the gate file, code facts, run state |
-| `guide:switch-full` | Guide or gate intake | PRD Guide with `guide:switch-full`: writes a concept from the change request, code facts and owner answers | latest change request, its reviews, code facts, run state, gate file if any |
+| `guide:start` | Revora | Guide, with the owner's first chat message | the message |
+| `review:options` | Guide | OS agents in scope, stage `options` | latest options file, code facts, run state |
+| `review:change` | Guide | PRD Validator task `change` AND OS agents in scope, stage `change` | latest change request, code facts, run state, every validation and OS review of it since the latest gate file, latest options OS reviews |
+| `review:concept` | Guide | Concept Reviewer AND OS agents in scope, stage `concept` | latest concept, code facts, run state, every concept review and OS review since the latest gate file, latest options OS reviews, every gate file |
+| `review:prd` | Guide | PRD Validator task `prd`, one run, AND OS agents in scope, stage `prd` | latest PRD, latest design brief, approved concept, latest gate-1 file, code facts, run state, latest concept-stage OS reviews |
+| `review:prd-final` | Guide | PRD Validator task `prd` as two separate fresh runs (`run: a` and `run: b`) AND OS agents in scope, stage `prd-changes`. If this PRD version already has an OS review for a side, Revora does not start that side's agent again | as `review:prd`, plus the previous PRD version if any, and every validation and OS review of every PRD version since the latest gate file |
+| `guide:reviewed` | each reviewing agent, on its routing output | Hold it. When every output the triggering Next value expects exists for the same document and version: Guide with `guide:reviewed` | the reviewed document, every review, validation, dimension and OS review file of every version of it since the latest gate file, every gate file, code facts, run state; for a PRD also the latest design brief, the approved concept and the latest gate-1 file |
+| `wait` | Guide | Nothing. On the owner's next chat message or the next comment on the run's Linear issue: Guide with `guide:input` | the message or comment, run state, the latest version of each document and of each review, every gate file, code facts |
+| `guide:input` | Revora (after `wait`) | Guide, routed by the run state's Stage | the message or comment, and the files listed for `wait` |
+| `guide:specify` | Guide (gate intake) | Guide with `guide:specify` | approved concept, its latest reviews, gate-1 file, code facts, run state |
+| `guide:revise` | Guide (gate intake) | Guide with `guide:revise` | the document the gate sent back, every review, validation and OS review of it, every gate file, code facts, run state; for a PRD also the latest design brief and the approved concept |
+| `guide:switch-full` | Guide | Guide with `guide:switch-full` | latest change request, its reviews, code facts, run state, gate file if any |
 | `approved` | Guide (gate intake) | End the run. PRD + code facts to engineering; PRD + design brief to the design agent | PRD, design brief, code facts |
 | `approved-small` | Guide (gate intake) | End the run. Change request + code facts to the coding agent | change request, code facts |
-| `closed` | Guide | End the run as stopped | — |
-| `none` | any agent | Nothing: this output does not route (another output of the same run does) | — |
-| `blocked: <reason>` | any agent, including OS Review (its only allowed Next line) | Pause and show the reason to a person on the Linear issue, or in chat if there is none. Resume at the same step when fixed | — |
-
-The first run starts with `guide:start` and the owner's first message.
+| `closed` | Guide | End the run as stopped | none |
+| `none` | any agent | Nothing: this output does not route | none |
+| `blocked: <reason>` | any agent | Pause and show the reason to a person on the Linear issue, or in chat if there is none. Resume at the same step when fixed | none |
 
 Rules:
-- OS Review writes no `Next:` line, except `Next: blocked: <reason>` when it cannot finish. The Reviewer's review ends `Next: guide:reviewed`; Revora holds it until the matching OS review exists.
-- The Reviewer's change-review verdict `switch-to-full` is binding: the Guide writes `Next: guide:switch-full`.
-- A concept-review verdict `stop` skips fix loops: the Guide posts the concept to Gate 1 with the stop recommendation and the owner's view, so people decide early. It tells the owner in chat first, in plain words.
-- If the owner keeps a higher rung than a simpler option the Reviewer found, the Guide records the owner's reason and the finding goes to Gate 1 (Who answers `gate`). No further fix loop on it.
-- One routing output per run. For the Guide it is always `run-state.md`, which it writes on every run and which ends with the `Next:` line, even when the run wrote no other document (a chat question, a post). Every other Guide output ends `Next: none`. For the Reviewer it is the review file (dimension files end `Next: none`).
-- If an agent cannot finish (missing input, a check it cannot pass, a file it cannot read), it hands off nothing and ends with `Next: blocked: <reason>`.
+- One routing output per run. The Guide's is always `run-state.md`, written on every run. Every other Guide output ends `Next: none`. A reviewing agent's routing output is its review, validation or OS review file; dimension files end `Next: none`.
+- A PRD Validator change verdict `full-path` is binding: the Guide writes `Next: guide:switch-full`. A verdict `simpler-option` goes to the owner as one question (keep the change, or take the simpler option).
+- A concept-review verdict `stop` skips fix loops: the Guide tells the owner in chat, then posts the concept to Gate 1 with the stop recommendation and the owner's view.
+- If the owner keeps a higher rung than a simpler option the Concept Reviewer found, the Guide records the owner's reason and the finding goes to Gate 1 (Who answers `gate`).
+- If an agent cannot finish, it writes only its routing output in short form: the header, `## In short` with the reason, and `Next: blocked: <reason>`. It hands off nothing else. The check script accepts this short form. The Guide instead writes its full run state, unchanged except the `Next: blocked: <reason>` line.
 
-### Loops and caps
+## Loops and caps
 
-Counted from the files in the packet, never from a counter.
-- **Fix loops:** at most 2 per document kind (change request, concept, PRD), counted since the latest gate file. Count = Reviewer reviews of that kind dated after the latest gate file, minus 1. At 2: concept and PRD go to their gate with open Critical or High findings as open items (section 7); a change request moves to the full path (`guide:switch-full`).
-- **Gate 1 rework:** at most once. Count = gate-1 files with outcome `rework`. A second rework request is recorded as `unclear` and the gate is asked to choose go or stop.
-- **Owner questions inside a fix loop:** only blocking findings with Who answers `owner` go to the owner, all in one message. Medium and Low owner findings wait and go to the owner with the next gate post, as open items.
+Counted from the files in the packet, never from a counter. All counts restart after the latest gate file.
+- **Concept and change request:** at most 2 fix loops. Count = reviews of that kind after the latest gate file, minus 1. At 2: a concept goes to Gate 1 with open blocking findings as open items; a change request moves to the full path (`guide:switch-full`).
+- **Counting from files.** Every gate file states `**Decided on:** <doc>-vN.md`. "After the latest gate file" means reviews of versions above the one it decided on; for a document of another kind (a PRD after Gate 1), every review of it counts.
+- **Carrying across a gate.** Packets that say "since the latest gate file" also hold the last review, validation and OS review set from before that gate, so reviewers can carry disputed, overridden and OS-owner findings forward, each traced to its earlier ID.
+- **PRD:** one `review:prd` on v1, then at most 3 `review:prd-final` rounds. Count = PRD validation pairs (`run: a` and `run: b`) after the latest gate file. A clean v1 still needs one `review:prd-final` round; it may run on v1 itself. The PRD passes when both runs of the latest round have zero Critical and zero High with Status `open` or `disputed`, and no OS review in scope has an open Critical or High whose Who answers is not `OS owner`. OS-owner findings go to Gate 2 as open items and block only approval. A disputed finding still counts, because engineering does not read our disputes; it goes to Gate 2 with the reason. After round 3 the PRD goes to Gate 2 with the open findings listed.
+- **Stop rule:** if Critical plus High (open and disputed, counted on run `a` plus run `b` without double-counting one root cause) do not fall between two rounds, the Guide stops adding text and cuts or defaults (`standards/scope-and-size.md`).
+- **Gate 2 send-back:** after `changes asked`, at most one `review:prd-final` round, then back to Gate 2. Send-backs are human decisions and are not capped, but are left out of measure 5.
+- **After a round passes:** the Guide may write one more version holding only `cheap fix` wording, the Status line and `## Carry into solutioning`, with a design brief of the same N (changed only where a cheap fix touched it). The Gate 2 post names the last validated version and lists this diff.
+- **An OS finding that changes the approved concept** (for example after a side is added at PRD stage) is handled like scope added after Gate 1: a new concept version, `review:concept`, and re-submission to Gate 1.
+- **Gate 1 rework:** at most once. A second rework request is recorded as `unclear` and the gate is asked to choose go or stop.
 - **Scope added after Gate 1:** the Guide writes a new concept version holding the addition, runs `review:concept`, and re-submits to Gate 1 as a Linear comment. This does not use up the rework.
-- No timers and no parking: a run waits as long as people take. Linear shows waiting issues.
+- **Path switch:** the Guide, the PRD Validator (verdict `full-path`), the code owner or the fix-loop cap can move a small change to the full path; never the other way after Gate 1. A switch carries the code facts and everything the owner said. When unsure, take the full path.
+- No timers and no parking: a run waits as long as people take.
 
-### Path switch
+## Linear
 
-The Guide, the Reviewer (verdict `switch-to-full`), the code owner (sign-off outcome `switch to full`) or the fix-loop cap can move a small change to the full path; never the other way after Gate 1. A switch carries the code facts and everything the owner said. When unsure, take the full path.
-
-## 4. Where people meet the agents
+Only the Guide writes to Linear, only through `guide/skills/post-to-linear`, and only these posts. It records each post in the run state's `Linear posts` line.
 
 | Where | When | What is posted | Who acts |
 | --- | --- | --- | --- |
-| Revora chat | From the first message until the Gate 1 post (full path) or the sign-off post (small path), review loops included | Guide questions and drafts | Problem owner |
-| Linear post 1, full path | Gate 1 | Creates the issue. Concept + Reviewer review + OS review | Reviewers group: go / rework once / stop. Product leader breaks ties |
-| Linear comments | Between Gate 1 and Gate 2, and after the small-path post | Guide questions to the owner, product choices only; a Gate 1 re-submission (rework, added scope, or a concept after a switch to full on an existing issue); a Gate 2 re-submission after changes asked; a revised change request after changes asked; asking a gate for a missing answer; a short reply to the owner (an answer, or the gate outcome in plain words) | Problem owner, gate, code owner |
-| Linear post 2, full path | Gate 2 | Final PRD + design brief + code facts + engineering questions | Problem owner approves; then engineering and design |
-| Linear post, small path | When the change request is ready | Creates the issue. Change request + code facts + reviews | Receiving team's code owner: signs off / changes asked / switch to full / stop; then the coding agent |
+| Revora chat | From the first message until the Gate 1 post (full path) or the sign-off post (small path) | Guide questions, default lists and drafts | Problem owner |
+| Linear post 1, full path | Gate 1 | Creates the issue. Concept + concept review + OS reviews | Reviewers group: go / rework once / stop. Product leader breaks ties |
+| Linear comments | Between Gate 1 and Gate 2, and after the small-path post | Owner-list questions; default lists; re-submissions; asking a gate for a missing answer; a short reply to the owner | Problem owner, gate, code owner |
+| Linear post 2, full path | Gate 2 | PRD + design brief + code facts + validation rounds + OS reviews + open findings + carry-into-solutioning items + scope cuts | Problem owner approves; then engineering and design |
+| Linear post, small path | When the change request passes | Creates the issue. Change request + code facts + validation + OS reviews | Code owner: signs off / changes asked / switch to full / stop; then the coding agent |
 
-Rules:
-- Only the Guide's `post-to-linear` skill writes to Linear. It refuses any post not in this table and records each post in the run state's `Linear posts` line.
-- The Guide creates the Linear issue at the first Linear post. No issue before that. No other Linear posts, no file attachments outside these posts.
-- **OS owner at Gate 1.** When an OS review holds a `CANNOT DETERMINE` on a core part of the idea, or a conflict the owner chose to keep (option B), the Gate 1 post names the OS owner (by role from the OS file, or ask the reviewers group to name one) and asks the question. Gate intake records the OS owner's answer. Gate 1 can say go with the item open (For `OS owner`); the PRD is written while it waits, and only approval waits on it (section 7).
+- No issue before the first Linear post. No other Linear posts, no file attachments outside these posts.
+- **OS owner at Gate 1:** when an OS review holds a `CANNOT DETERMINE` on a core part, or a conflict the owner chose to keep (option B), the Gate 1 post names the OS owner (from `shared/os-owners.md`, else "not named") and asks the question (`standards/owner-decisions.md#os-owners`).
 - **Code owner on the small path:** from the repo's `CODEOWNERS`; else the team of the most frequent recent committers to the touched paths; else the post asks the reviewers group to name one.
-- Engineering does not join Gate 1. Engineering first sees the PRD at Gate 2 handoff.
-- No gate timers. Wait times are watched in Linear.
+- Engineering first sees the PRD at Gate 2 handoff.
 
-## 5. Run state
+## Run state
 
 `run-state.md` travels with every handoff. Only the Guide writes it. It holds only what cannot be worked out from the files:
 
 ```
 # Run state: <idea title>
-Stage: <chat | change-review | sign-off | concept-review | gate-1 | prd | prd-review | gate-2 | approved | closed>
+Stage: <chat | options-review | change-review | sign-off | concept-review | gate-1 | prd | prd-review | gate-2 | approved | closed>
 Path: <small | full | not decided>
 Side: <csp | customer | both | not decided>
 Linear issue: <ID or "none">
-Linear posts: <list of posts made, e.g. "gate-1 2026-11-28" or "none">
-Latest: code facts vN · concept vN · change request vN · PRD vN · design brief vN   (none where it does not exist)
-Waiting on: <owner | gate | none> — <what>
+Linear posts: <"<kind> <doc>-vN <YYYY-MM-DD>" per post, e.g. "gate-1 concept-v3 2026-11-28", or "none">
+Latest: code facts vN · options vN · concept vN · change request vN · PRD vN · design brief vN   (none where it does not exist)
+Waiting on: <owner | gate | none> - <what>
+Owner questions asked: <number>
 ```
 
-Then `## Open items` and `## Overrides` tables (section 7), then the run's `Next:` line. Owner answers given in chat are kept as `answered` open items, so the next run has them.
+Then `## Open items` and `## Overrides` tables (`#ids-and-open-items`), then the run's `Next:` line. Owner answers, in chat or Linear, are kept as `answered` open items whose Item quotes the chosen option word for word ("All (a)" is expanded to each option's text), because a later version is checked against those words.
 
-## 6. Every output
+## Every output
 
-Every output except `run-state.md` (section 5) has this header:
+Every output except `run-state.md` has this header:
 ```
 ---
-doc: <code-facts | concept | change-request | prd | design-brief | dimension | review | os-review | gate>
+doc: <code-facts | options | concept | change-request | prd | design-brief | dimension | review | validation | os-review | gate>
 idea: <idea title>
 version: <N>
-agent: <guide | reviewer | os-review> <instructions version>
+agent: <agent-id> <AGENTS.md version>
 date: <YYYY-MM-DD>
 inputs: <file names used>
 ---
 ```
 
-Then the body in its format (section 16), then two sections every output has, then the `Next:` line:
+Then the body in its format, then two sections every output has, then the `Next:` line:
+- `## Steps run`: `| Step | Done | Evidence |`, one row per required step (listed in the format file). Done is `yes` or `no: <reason>`. Evidence names the file, section, query or `repo@SHA:path:line` the step produced. A step with no evidence counts as not run.
+- `## Files read`: every context, OS and index file read, by repo path. Every path must be on the agent's reading list (`#reading`).
 
-- `## Steps run`: one row per required step for that document (the list is in its format file): `| Step | Done | Evidence |`. Done is `yes` or `no: <reason>`. Evidence names the file, section, query or `repo@SHA:path:line` the step produced. A step with no evidence counts as not run.
-- `## Files read`: every context file, OS file and index file read, by repo path. Code and data go in evidence, not here. Every path must be on that agent's list (section 15).
-
-The check script fails the output if a required step is missing, `no` without a reason, or has empty evidence, or if a file read is not on the list.
-
-## 7. IDs and open items
+## IDs and open items
 
 | ID | Meaning | Lives in |
 | --- | --- | --- |
@@ -165,7 +171,7 @@ The check script fails the output if a required step is missing, `no` without a 
 | E1 | Evidence item | Concept, change request |
 | M1 | Success measure | Concept, change request, PRD |
 | CM1 | Check metric | Concept, change request, PRD |
-| O0–O3 | Option on the ladder (rung number) | Concept, change request |
+| O0-O3 | Option on the ladder (rung number) | Options, concept, change request |
 | US1 | User story | PRD |
 | R1 | Requirement | PRD, change request |
 | AC1 | Acceptance criterion | PRD, change request |
@@ -176,176 +182,66 @@ The check script fails the output if a required step is missing, `no` without a 
 | D1 | Decision | PRD |
 | EQ1 | Engineering question | PRD |
 | OI1 | Open item | Any Guide document, run state |
-| F1 | Finding | Dimension files, reviews, OS reviews |
+| F1 | Finding | Dimension, review, validation, OS review |
 | OV1 | Override | Run state, PRD |
 
-**One way to track anything unsettled.** Put `[OIn]` right after the text it concerns, and give it one row in `## Open items`:
-
-`| ID | Kind | Item | For | Status |`
-- Kind: `guess` (the Guide supplied it; nobody confirmed it), `question` (needs an answer), `finding` (a review finding carried to a gate).
+**One way to track anything unsettled.** Put `[OIn]` right after the text it concerns, and give it one row in `## Open items`: `| ID | Kind | Item | For | Status |`
+- Kind: `guess` (the Guide supplied it; nobody confirmed it), `default` (a Guide default under `standards/owner-decisions.md`), `question` (needs an answer), `finding` (a review finding carried to a gate).
 - For: `owner`, `gate-1`, `gate-2`, `code owner`, `engineering`, `OS owner`, `design`.
-- Status: `open`, `confirmed`, `corrected`, `answered`, `accepted as open` (a gate accepted it as open, in writing).
+- Status: `open`, `confirmed`, `corrected`, `answered`, `accepted as open`.
+- **Marking owner-list questions:** an open item that asks about money (owner list 3) or the rung (owner list 2) starts its Item with `money:` or `rung:`.
+- **Defaults:** stay `open` until the owner changes one (`corrected`) or a gate approves the document (`confirmed`). Open defaults never block a gate post; the post lists them.
 
 Rules:
-- OI IDs are one sequence per run, owned by the run state: a new OI takes the next number after the highest in the run state and every document. The same ID means the same item everywhere.
+- OI IDs are one sequence per run, owned by the run state. The same ID means the same item everywhere.
 - Every `[OIn]` in the text has a row; every `open` row's ID appears in the text or is Kind `finding`.
-- An empty table is the header row only.
-- **Gate 1 post rule:** no `open` row with Kind `guess` and For `owner` on a core product choice (who gets what, what the user sees, money, limits). The Guide asks the owner in chat before posting.
-- **Gate 2 entry rule:** no `open` row with Kind `guess` or `question` and For `owner`. Engineering questions live as EQ rows and never block.
-- **Approval rule:** the run reaches `approved` or `approved-small` only if every open Critical or High finding (Kind `finding`) has a written `accepted as open` in the gate file from the person its For names. An OS finding needs the OS owner's answer: option A (the idea changed) closes it; option B stays open until the OS file has changed, and the Guide writes `Next: blocked: waiting on OS change: <finding>`. The problem owner can accept product findings, never OS or engineering-safety findings.
-- **Overrides:** a gate can override a finding only in writing, with a reason. `| ID | Finding | Overridden by | Reason | Date |`. The Finding column names the finding, e.g. `F3, review-concept-v2`. No agent raises an overridden finding again, in any wording. **Overrides never apply to OS findings**: nothing but an OS change or a changed idea clears them.
+- **Gate 1 post rule:** no `open` row with Kind `guess` and For `owner` on an owner-list item.
+- **Gate 2 entry rule:** no `open` row with Kind `guess` or `question` and For `owner`, except rows whose Item starts `money:` or `rung:`, which go to Gate 2 as lines that need a yes. Defaults and engineering questions never block.
+- **Approval rule:** the run reaches `approved` or `approved-small` only if every open Critical or High finding has a written `accepted as open` in the gate file from the person its For names. An OS finding needs the OS owner's answer: option A (the idea changed) closes it; option B stays open until the OS file has changed, and the Guide writes `Next: blocked: waiting on OS change: <finding>`. The problem owner can accept product findings, never OS findings. On the small path, an `os-parameter` finding also needs the OS owner's written sign-off in the gate file before `approved-small` (`standards/small-change-bar.md`).
+- **Overrides:** a gate can override a finding only in writing, with a reason: `| ID | Finding | Overridden by | Reason | Date |`. A reviewer still lists an overridden finding with Status `overridden`; it does not block. Overrides never apply to OS findings.
 
-## 8. Findings
+## Findings
 
-Every dimension file, review and OS review uses one findings table:
+Every dimension file, review, validation and OS review uses one findings table:
 
-`| ID | Severity | Dimension | Where | Finding | Evidence | Why it matters | Question or fix | Who answers | Status |`
+`| ID | Severity | Rule | Dimension | Where | Finding | Evidence | Why it matters | Question or fix | Who answers | Status |`
 
-- **Severity** is engineering's scale: `Critical` (a builder would build the wrong thing on a core path, or a required part is missing), `High` (a builder would have to guess about behaviour, or the idea breaks a strategic tradeoff or an OS rule), `Medium` (missing detail that does not change behaviour on a core path), `Low` (wording, labels). A core path touches money, service state, the CSP, a device, or what the customer sees.
-- **Behaviour test** before Critical or High: would a builder guess, or build the wrong thing? If not, cap at Medium.
+- **Severity** and **Rule**: the level and the rule that set it, from `standards/severity.md`. Blocking = Critical or High with Status `open`; in a validation also `disputed` (see Verdicts).
+- **Dimension**: the check or dimension that found it (for the Validator, one check ID, for example `V08`; an OS review may list several checks).
 - **Search before "missing":** quote the closest text and say why it falls short.
-- **Check everything:** review every item; do not stop at the first gap.
-- **Not applicable needs evidence:** a check marked not applicable says why the case cannot happen, with evidence from code or the document.
-- **Merge:** one row per root cause, listing every dimension that found it; Evidence keeps the shortest quote that proves it. Critical only when a builder would build the wrong thing on a core path; otherwise High at most.
+- **One root cause, one row.** Evidence keeps the shortest quote that proves it.
 - **Pipes in cells:** write `\|` for a literal `|` inside a table cell.
-- **Question or fix:** one decision question, as "A or B?" where possible, or what a fix must achieve. A reviewer never rewrites the document.
-- **Who answers:** `guide` (answerable from code facts, data or what the owner already said), `owner` (a product choice), `engineering` (how to build), `OS owner`, `gate`.
-- **Status:** `open`, `closed` (the next review confirms the fix), `disputed` (the owner disagrees; carried to the gate with the reason), `overridden`.
-- **Blocking** = Severity Critical or High and Status `open`. Only blocking findings start a fix loop.
-- **OS verdicts when the owner keeps a conflict:** `CONFLICT` until the owner chooses option B; then `NEEDS AMENDMENT`, Who answers `OS owner`, until the OS file changes.
-- **Review verdicts.** Concept review: `stop` when the evidence shows the problem is not real or too small to matter, a strategy `breaks` sits at the core of the idea so no change keeps it, or something that exists already solves the whole problem; `rework` when any blocking finding is open; else `go`. Change review: `switch-to-full` when any small-change bar item fails or any risk area is high; `rework` when blocking findings are open; else `small-ok`. PRD review: `rework` when blocking findings are open; else `ready`. Gate 1 humans decide; the verdict is a recommendation.
-- **Engineering questions never block.** A finding whose answer is how to build becomes an EQ row in the PRD, not a blocking finding. A finding that leaves an outcome unstated stays a product finding, even if engineering would implement it.
+- **Question or fix:** one decision question, as "A or B?" where possible, or what a fix must achieve. A reviewer never rewrites the document. Mark `cheap fix` when one line with no product choice closes it.
+- **Who answers:** `guide`, `owner` (owner-list items only), `engineering` (how to build), `OS owner`, `gate`.
+- **Status:** `open`, `closed` (the next review confirms the fix), `disputed` (carried to the gate with the reason), `overridden`.
+- **Re-raising:** a finding on a logged owner, gate or OS-owner decision is raised only with new evidence, named in the finding.
+- **Engineering questions never block.** A finding whose answer is only how to build becomes an EQ row in the PRD.
 
-How the Guide handles findings (`resolve-findings`): any option it offers the owner must meet every condition in the latest OS review; answer every `guide` finding itself, with evidence; turn `engineering` findings into EQ rows; ask the owner only `owner` findings, grouped into one message per wake; carry `OS owner` and `gate` findings, and anything disputed, to the next gate as open items. Every blocking finding of the last review gets a row in the next version's `## Review answers`.
+**How the Guide handles findings.** Every blocking `guide` finding is fixed in the next version; a Medium or Low `guide` finding is fixed only when it is a `cheap fix` that changes no behaviour, else carried, because each behaviour change can create new gaps (C2). No fix, default or cut may reverse an owner answer (`standards/owner-decisions.md#no-reversal`). Once a PRD round passes (`#loops-and-caps`), the Guide runs no further round for Medium or Low findings: it fixes only `cheap fix` items that change no behaviour, moves the rest to `## Carry into solutioning`, and posts Gate 2, because each extra round costs steps and fixes can create new gaps. `engineering` findings become EQ rows. `owner` findings are asked under `standards/owner-decisions.md`. `OS owner` and `gate` findings, and anything disputed, go to the next gate as open items. Medium and Low findings not fixed go to `## Carry into solutioning`. Every blocking finding of the last round gets a row in the next version's `## Review answers`. Its Status is one of `fixed`, `cut` (the part was removed), `default` (an open item of Kind `default`), `asked` (an owner question is open), `disputed` (with the reason), `owner kept` (the owner chose to keep it; the decision is logged) or `carried` (to the next gate as an open item).
 
-## 9. Smallest change first
+**Verdicts.**
+- Concept review: `stop` when the evidence shows the problem is not real or too small, a strategy `breaks` sits at the core of the idea, or something that exists already solves the whole problem; `rework` when any blocking finding is open; else `go`. A recommendation; Gate 1 decides.
+- Validation, task `change`: `full-path` when X0 fails; `simpler-option` when X0 finds one; `rework` when blocking findings are open; else `small-ok`.
+- Validation, task `prd`: `rework` when blocking findings are open; else `ready`.
+- In a validation, `**Blocking open:**` counts Critical and High rows with Status `open` or `disputed`, because engineering does not read our disputes.
+- OS review: the most severe part verdict, in this order from most severe: `CONFLICT`, `NEEDS AMENDMENT`, `CANNOT DETERMINE`, `PASS WITH CONDITIONS`, `PASS`.
 
-The overarching rule: **make the minimal change that drives the most impact first, before making a solution larger in scope.**
+## Reading
 
-The Guide places options on a ladder, cheapest first:
+Each agent reads only the files in the ```reading block of its `AGENTS.md#what-you-can-reach`. Never list, search or open any other context file, even if a listed file links to it. One exception: list `04-workflow-context/` to pick a workflow folder, then read only that folder's `00-core.md`. If a listed file does not exist, stop with `Next: blocked: listed file missing: <path>`; never guess a replacement. Every agent's list includes: this contract, `shared/writing-rules.md`, the standards it is named as a reader of, its formats, and the two terminology files.
 
-| Rung | Option |
-| --- | --- |
-| O0 | Fix a bug that may be causing the problem. Found from code reading and data (error rates, funnel drops, failed jobs). |
-| O1 | Use what already exists: a config value, copy, an existing feature, or an ops change. |
-| O2 | A small change inside one existing workflow. |
-| O3 | A larger solution. |
+## Formats and check
 
-- The owner's own solution is placed on the ladder as one of the options.
-- Each rung gets one row: `| Rung | Option | Expected effect on M1 | Risk | Why or why not |`. A rung with no workable option says so and why ("searched: …, found none").
-- The concept chooses the **lowest rung likely to move the measure most**. Choosing a higher rung needs a reason with evidence for why each lower rung will not work.
-- **Scope bound.** The concept names the first slice (the smallest thing that moves the measure), `Out of scope`, and `Later` (parked ideas). The PRD cannot add scope past the approved slice; a needed addition goes back to Gate 1 as a re-submission (section 3).
-
-## 10. Size, risk and check metrics
-
-**Size** (in the concept and change request):
-- How many users or CSPs are affected, the expected gain on M1, and the source of each number: a query (Metabase question ID or the SQL/metric call, and run date) or `owner: <what they said>, not checked`.
-- Weak or unsourced sizing is a Medium finding, not a stop.
-
-**Risk** (never "effort"): `low`, `medium` or `high`, rated from code facts on three things, each with a reason:
-- **Scope:** services, screens, states and data touched.
-- **Impact area:** money, device custody, entitlement, legal meaning, how many users reached.
-- **Undo:** a config flag, a value revert, a contained code path, or hard to undo.
-Overall risk is the highest of the three.
-
-**Check metrics** (CM rows, under `### Check metrics`): what could get worse because of this change, each with a query and a current baseline: `| ID | Metric | Why it could move | Query | Baseline | Alarm level |`. In the PRD these are the guardrails.
-
-**Side effects and tradeoffs:** who or what else is affected (from the callers in code facts), and what we give up.
-
-## 11. Small-change bar
-
-All must hold, each backed by searches in the code facts (queries run, every hit classified, other repos checked):
-1. Changes behaviour inside one existing workflow, in services it already uses.
-2. No new state, entity, data field, table, event, service, integration or screen flow.
-3. No change to money, device custody, entitlement, legal meaning, or any OS-owned rule.
-4. Every caller and consumer listed: config read by several services, events, analytics and metrics, old app versions.
-5. Behaviour fits in acceptance criteria with no open question.
-6. A named rollback (config flag, value revert, contained code path).
-7. Worth doing: a three-line why, one line on simpler options, risk, and check metrics.
-
-When unsure, take the full path. The Reviewer's `small-change-bar` dimension re-derives callers itself; it does not trust the Guide's list.
-
-## 12. Strategy check
-
-The Reviewer's `strategy` dimension reads its fixed files (section 15) and writes one row for each item in the ```strategy block of `formats/dimension.md`: every `##` section of `02-Wiom-Strategic-Tradeoffs.md`, every bold model truth in section 4 of `00-Wiom-Company-Context.md`, and the purpose and direction (section 2) and how-to-decide rules (section 5) of that file. When those files change, update the block in the same change.
-
-`| Item | Holds / breaks / not relevant | Quote | Reason |` (Quote is file — section — words)
-
-- Every row must be present; a missing row fails the check.
-- A `breaks` row is a High finding. It clears only by changing the idea, or by the owner calling it a deliberate strategy change, which goes to the product leader at Gate 1 (Who answers `gate`). Rework alone cannot clear it.
-- These files are settled decisions (context tier rule): agents follow them and do not argue with them.
-
-## 13. PRD standard
-
-The PRD says why and what, never how to build. It cites no code; code facts travel beside it.
-
-**Sections, in order:** Problem and why now; Who it affects and size; Goals, measures and guardrails; Options considered; Scope, out of scope and later; Risk, check metrics, side effects and tradeoffs; User stories; Requirements; Acceptance criteria; Flows; States and lifecycle; Edge cases and failure behaviour; Values, units and terms; Affected surfaces and dependencies; Data and reporting; Rollout and non-functional needs; Decisions log; Engineering questions; Open items and overrides; Review answers.
-
-**Decisions land in requirements.** Every decision from a gate, the owner or the decisions log that changes behaviour sits in an R or AC, not only in the log or a comment. Every point of the approved concept maps to a US or R.
-
-**Requirements:** each one meaning, testable, with numbers and units, naming the user story it serves. Together they keep every promise their user stories make (a story that promises "matches the wallet" needs requirements that make it match). Every statement anywhere in the PRD with must, never, only, always or at most has its own AC. Every user action names what it opens or where it leads. Every boundary is defined (which window, day or record an item belongs to; what "previous" or "current" means). No vague words ("fast", "smooth", "etc.", "as needed", "soon") without a number.
-
-**Acceptance criteria** (`| ID | Requirement | Kind | Given | When | Then |`; Kind is `normal`, `rule held`, `rule broken`, `at limit`, `past limit`, `failure` or `branch`):
-- Every requirement has at least one AC. Every user story has a requirement.
-- Each AC: a starting state, one action, one observable result, with exact values, states, messages and times. One behaviour each.
-- Each business rule has one AC where it holds and one where it is broken.
-- Each limit has an AC at the limit and one just past it.
-- Each failure path and each flow branch has an AC.
-- No AC asks for behaviour no story or requirement states. No AC contradicts a requirement, a rule, a flow, a decision or the OS.
-
-**Flows** (Mermaid only): required when a flow has 3 or more steps, a branch, more than one actor or system, a status change, a timer or retry, or data moving between systems. Every step, actor, branch and number in the diagram matches the text. Every path, failures included, ends in a named end state. Timeout, failure, duplicate, offline and partner-down paths are shown where they can happen.
-
-**States** (Mermaid state diagram) when any status changes: every change has a trigger; every timer has a start and an end.
-
-**Edge cases:** for each requirement, state the outcome of each case that can happen: errors, retries and reruns after a partial failure, timeouts, offline (fresh and with saved data), two actions at once, the same action twice, payment failure and refund, partner outage, a service or data source this depends on being down or slow, empty, first-time and at-limit states, one person holding two roles, who may not do it, old app versions, what must never happen.
-
-**Values, units and terms:** one table, every value, limit, status and term with its unit and meaning. Each appears with the same value everywhere in the PRD. Exact terms from the terminology files; every code or short form defined.
-
-**Affected surfaces and dependencies:** every surface the change touches (backend, customer app, partner app, web, router firmware, CSP, data, billing, support), what changes, and the behaviour on old app and firmware versions still in use. Every team, partner and outside service needed, with an owner.
-
-**Engineering questions** carry `Decide before build: yes | no`; a `yes` row names who decides and by when.
-
-**Rollout and non-functional needs:** who gets it first and how it widens; scale, response time, security, personal data, audit, monitoring, feature flag and rollback, each with a target or "does not apply: <reason>".
-
-**Before review:** the Guide's `specify` skill walks this section item by item against the draft PRD and fixes what it can before ending `review:prd`. It records the walk as the `standard-walk` step.
-
-**Design brief:** written alongside the PRD. Each item cites R, US or AC IDs. It says what each screen or message must do, not how it looks.
-
-## 14. Evidence
-
-- **Code:** `repo@SHA:path:line` for every claim, pointing at code that runs (not an API description, comment, README or spec). Read both sides of a flow (customer and CSP, caller and called). Never a claim from memory or a document alone. A document that says something the code was not checked for is tagged `from a document, not confirmed in code`.
-- **Data:** the Metabase question ID, or the SQL or analytics metric call, the filters, the table grain (one row per what; a status-history table needs a current-row filter), and the run date. Data older than 30 days is tagged `stale` (a Medium finding). The Reviewer's `evidence-measure-size` dimension writes its own query from the metric's definition, without copying the Guide's SQL, and compares; a result off by more than 10% or a query that does not run is a High finding.
-- **Owner:** `owner, <date>: "<their words>"`, tagged `not checked` unless code or data backs it.
-- **Tool down:** `not checked: <tool> unavailable`. Never fill the gap with a guess passed as fact. If the Reviewer cannot re-run any number because the data tools are down, it ends `Next: blocked: data tools unavailable` rather than pass unchecked numbers.
-
-## 15. Context files: read only these
-
-Paths are in `wiom-tech/wiom-builder-documents` unless named otherwise. **Read only the files listed for you. Never list, search or open any other file in that repo**, even if a listed file links to it. The one exception: list `context/04-workflow-context/` to pick a workflow folder (a listing is not recorded in `## Files read`), then read only that folder's `00-core.md`. If no folder fits, read none and say so. If a listed file does not exist, stop with `Next: blocked: listed file missing: <path>`; never guess a replacement.
-
-| Who | Files |
-| --- | --- |
-| Every agent | `skills/product/revora-agents/shared/contract.md`, `skills/product/revora-agents/shared/writing-rules.md`, `skills/product/revora-agents/shared/formats/<its formats>`, `context/00-global-context/Wiom-Operational-Terminology.md`, `context/00-global-context/Wiom-System-Terminology.md` |
-| Guide, always | `context/00-global-context/00-Wiom-Company-Context.md`, `context/00-global-context/02-Wiom-Strategic-Tradeoffs.md`, `context/00-global-context/03-Wiom-Platform-Overview.md`, `context/01-solution-context/15-Wiom-Evidence-Principles-WIP.md`, `skills/product/revora-agents/repo-finder/skills/find-repos/repo-index.md`, `.../word-index.md`, `.../flows.md`, `.../gaps.md` |
-| Guide, when needed | `context/01-solution-context/10-Wiom-Systems-Thinking.md` (crosses workflows or actors), `context/01-solution-context/13-CSP-Persona.md` or `14-Customer-Persona.md` (by side), `context/03-interdependence-context/HANDOFFS.md`, `context/03-interdependence-context/SHARED-RECORDS.md`, `context/04-workflow-context/<workflow>/00-core.md` |
-| Reviewer: `strategy` | `context/00-global-context/00-Wiom-Company-Context.md`, `context/00-global-context/02-Wiom-Strategic-Tradeoffs.md`, `context/01-solution-context/10-Wiom-Systems-Thinking.md`, persona file by side; `context/00-global-context/01-Wiom-Market-Context.md` only when the idea is about positioning |
-| Reviewer: `evidence-measure-size` | `context/01-solution-context/15-Wiom-Evidence-Principles-WIP.md` |
-| Reviewer: other dimensions | Code in the repos named in the code facts (plus any it finds itself), `context/04-workflow-context/<workflow>/00-core.md`, `context/03-interdependence-context/HANDOFFS.md`, `context/03-interdependence-context/SHARED-RECORDS.md` |
-| OS Review | `context/01-solution-context/12-Wiom-CSP-OS-Principles-WIP.md`, `context/01-solution-context/11-Wiom-Customer-OS-Principles-WIP.md`, the 13 CSP OS files in `context/02-os-context/01-csp-os/`, and in repo `wiom-tech/customers-os` only `os-specs/*.md`. **Never** anything under `context/02-os-context/02-customer-os/` |
-
-The machine-readable copy of this table is `formats/context-files.md`; the check script reads it, per agent and, for Reviewer dimension files, per dimension. `## Files read` is self-reported: the script catches a listed file that is not allowed, not a file read and left off the list. The evaluation's step grader checks the run traces for that.
-
-**Tools:** Guide and Reviewer: read access to code repos, Metabase and the Wiom Analytics MCP. Guide: Linear (create issue, post, comment, read comments), only through `post-to-linear` for writes, in the Linear team named in the agent's Revora setup. OS Review: the two repos above, read only.
-
-## 16. Formats and the check script
-
-- One format file per document in `shared/formats/<doc>.md`: a human description and a ```format block (`headings:`, `tables:`, `fields:`, `steps:`). More blocks: ```dimensions and ```verdicts in `review.md` (dimension list and allowed verdicts per review mode), ```stages in `os-review.md` (the checks per OS stage), ```strategy and ```dimension-tables in `dimension.md` (strategy items; extra tables each dimension must have), and ```context in `context-files.md` (allowed reading).
-- One check script, `shared/check_output.py`, read from the repo: `python3 <repo>/skills/product/revora-agents/shared/check_output.py <doc> <file> [--agent <agent>] [--final] [--prev-review <file>]`. It checks the header, headings, tables, fields, `## Steps run` against the format's `steps:`, `## Files read` against `context-files.md`, IDs and `[OIn]` rows, computed fields (blocking count, verdicts that need zero blocking findings, most severe OS verdict, high risk never small), `## Review answers` against the previous review's blocking findings (`--prev-review`), and the `Next:` line. Exit 0 pass, 1 fail, 2 usage. Python 3 standard library only.
+- One format file per document in `shared/formats/<doc>.md`: a description and a ```format block (`headings:`, `tables:`, `fields:`, `steps:`).
+- One check script, `shared/check_output.py`: `python3 shared/check_output.py <doc> <file> [--agent <agent-id>] [--final] [--direct] [--prev <file>]...`. It checks shape, not judgement. Exit 0 pass, 1 fail, 2 usage.
+- `--prev` takes an earlier review, validation or OS review of the previous version (never the previous document itself), once per file. On a revised Guide document it checks `## Review answers`; on a validation it checks `## Earlier findings`. Never on `design-brief`.
+- `--direct` is for an OS review a person asked for outside a run: it allows `Next: none` and any `**Reviewed:**` file.
 - Every agent runs it on every output and hands off only on exit 0. It records the run as the last row of `## Steps run` (`check | yes | check_output.py exit 0`).
-- The script checks shape, not judgement. Judgement is checked by the Reviewer, OS Review and the evaluation graders.
+- `scripts/check_agents.py` lints the agent files against `shared/AGENTS-TEMPLATE.md`.
 
-## 17. Writing
+## Writing
 
 - Everything a person reads follows `shared/writing-rules.md`: short familiar words, active voice, no jargon.
-- Exact terms from the two terminology files, and OS terms in OS findings. Never a synonym for an official term.
+- Exact terms from the two terminology files, and OS terms in OS findings.
 - Mermaid only for diagrams.
-- Questions to the owner are in plain words, one product choice each, with the options and what each means for them. Never ask the owner a technical question.
+- Questions to the owner: plain words, one product choice each, with the options and what each means for them. Never a technical question.
