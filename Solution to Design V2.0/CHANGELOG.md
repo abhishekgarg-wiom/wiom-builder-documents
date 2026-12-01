@@ -14,7 +14,7 @@ At S2, before the storyboard, the run no longer builds the app to see what it sh
 - **Reviewed cold before commit.** No blocker; 6 major (the check failed real baselines; a source pattern could run into the next capture; the freshness rule missed late merges; the customer code-truth lane was not allowed to write a baseline; no flag for a customer shipped-section departure; stale captures would show as drift at F9) and 7 minor findings. All fixed above.
 - **ENV-PATCH** moves to F8, the run's first build. In Revora, no read access to a screenshot repo writes `CODE ONLY` sections and asks for access, as the procedure does.
 - **Changed files:** the procedure (§3, §4 override 10, §6, §7 S0, base commit, S2, F1b, F8, Gate W·V, §8 E1b, R11), storyboard-agent, solution-workflow-agent, solution-critic-agent, solution-notebook (`SCREENSHOTS`, `CHECK baseline`, `SB-CAPTURE-STALE`), solution-workflow-board, the workflow and storyboard formats, the storyboard page's banner, the Revora agents (Guide S2, App Builder baseline, contracts), README, RUN_PROMPT, MANIFEST. The copied lanes are unchanged.
-- **Open for ruling** (README decision 22): `CODE ONLY` screens drawn from the kit vs a mock build at S2 for them; stale captures used and marked vs dropped; a full customer baseline vs screenshots for the storyboard only.
+- **Ruled 2026-12-01** (README decision 22, now under Ruled): Ashish Agrawal, "Go with your recommendations for all three": `CODE ONLY` screens are drawn from the kit, with no build at S2; captures older than the base are used and marked, the code winning; the customer side has a full baseline.
 
 ## V2.0 folder created — 2026-12-01
 
