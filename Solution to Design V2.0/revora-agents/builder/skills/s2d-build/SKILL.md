@@ -13,7 +13,7 @@ Procedure: §4 overrides 2, 3 and 5; §7 "The base commit" and "F8 — build the
 
 ## Input
 
-The run folder (contracts §6). You read: `run-state.md` (the app `now:`, its base commit), `MISSION_NOTEBOOK.md` (read only: `REPO` and `RULING REPO-BASE` lines), and in the app folder: `PASS_F.md` or `PASS_E.md`, the locked specs, `OUTPUT.md`, `COMPONENT_SPEC.md`, `MOTION_SPEC.md`, (CSP) `SHIPPED_BASELINE.md` and `baseline.zip`, (pass E) `CORNER_CASES.md`, `s2d-<slug>-<app>.bundle` when an earlier build made one, and on a rebuild the Guide's handoff note naming what to fix.
+The run folder (contracts §6). You read: `run-state.md` (the app `now:`, its base commit), `MISSION_NOTEBOOK.md` (read only: `REPO` and `RULING REPO-BASE` lines), and in the app folder: `PASS_F.md` or `PASS_E.md`, the locked specs, `OUTPUT.md`, `COMPONENT_SPEC.md`, `MOTION_SPEC.md`, `SHIPPED_BASELINE.md` and `baseline.zip`, (pass E) `CORNER_CASES.md`, `s2d-<slug>-<app>.bundle` when an earlier build made one, and on a rebuild the Guide's handoff note naming what to fix.
 
 ## Steps
 
@@ -32,7 +32,7 @@ The run folder (contracts §6). You read: `run-state.md` (the app `now:`, its ba
    - A locked spec you cannot build as written: a flag for the Guide with the spec row and the reason; never a design change of your own.
 5. **Compile and assemble.** CSP `./gradlew assembleMockDebug`; customer `./gradlew assembleQaDebug -PwiomEnvGate=false`. Commit on `s2d/<slug>`, one commit per logical change.
 6. **Smoke test** (override 5): install on a read-only emulator; each happy flow's entry opens and its first move lands; in pass E, each scenario opens. One capture each. The end-to-end walk is the prototype's capture, next.
-7. **Baseline check (CSP):** every changed shipped screen against its `baseline/` capture, row by row, as I11 says. Customer: the package-and-diff check its I11 prescribes.
+7. **Baseline check:** CSP, every changed shipped screen against its `baseline/` capture, row by row, as I11 says; customer, the package-and-diff check its I11 prescribes, with the baseline's rows beside it. The captures are screenshots, not this build's base: a section marked `MAY DIFFER FROM BASE` is checked against its code rows where the two differ, a `CODE ONLY` section against its code rows alone, and a difference the screenshot's older build explains is noted, not a build fault (procedure §7, F8).
 8. **Report.** `<app>/BUILD_REPORT.F.md` or `<app>/BUILD_REPORT.E.md` (override 3): the repo, the base commit and the drift check, the branch tip, the APK's SHA-256, the environment found (JDK, SDK, emulator, jadx versions), each flow's smoke result, the baseline rows, server contract assumptions, and in pass E the scenario list (`CC-` id, how to reach it, what it shows). On a rebuild: "Screens this round can change", per commit, listing every screen id in the last `flow.json` the commit can change, erring on the side of more.
 9. **Package** in the run folder: the APK in `<app>/build/`, and `git bundle create <app>/s2d-<slug>-<app>.bundle <base>..s2d/<slug>`, each with its SHA-256.
 10. Notebook lines: `BUILT APK (pass F|E) <file> SHA-256 <12> — branch s2d/<slug> @ <tip 12> on base <base 12>`.

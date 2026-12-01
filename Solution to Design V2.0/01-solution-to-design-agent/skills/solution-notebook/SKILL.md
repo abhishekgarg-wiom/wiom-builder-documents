@@ -6,7 +6,7 @@ description: >-
 
 # Solution notebook: format and conventions
 
-Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; the v1.5 lines for context, delegation, locks by exception, reconcile and repair added 2026-11-30). Built on the copied builders' mission-notebook format (`csp-design-builder/00-shared/skills/mission-notebook/SKILL.md`), with the conceptual sections replaced by the PRD of record and the workflow of record. The file keeps the name `MISSION_NOTEBOOK.md`, because the reused lanes look for it by that name.
+Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; the v1.5 lines for context, delegation, locks by exception, reconcile and repair added 2026-11-30; the `SCREENSHOTS` and `CHECK baseline` lines added 2026-12-01). Built on the copied builders' mission-notebook format (`csp-design-builder/00-shared/skills/mission-notebook/SKILL.md`), with the conceptual sections replaced by the PRD of record and the workflow of record. The file keeps the name `MISSION_NOTEBOOK.md`, because the reused lanes look for it by that name.
 
 Contents: 1 Sections and writers · 2 Quote, never paraphrase · 3 Stage statuses · 4 Gate-log lines · 5 Flag ledger and prefixes · 6 Staleness and resuming · 7 Starter template
 
@@ -54,6 +54,7 @@ SOURCE <file> <version> SHA-256 <first 12> — from <who>, <how received>
 APP <CSP|Customer|CSP + Customer> — from PRD <ids or sections>[; asked: "<question>" → "<answer>"]
 REPO <owner/repo> @ <commit> (base, <CSP|Customer>)   (the app repo; S0, or a move ruled by the builder)
 REPO <owner/repo> @ <commit> (read only) | REPO <owner/repo> — cannot read: <why>
+SCREENSHOTS <owner/repo> @ <commit> (<CSP|Customer>) — <n> flows, latest run <date> | SCREENSHOTS <owner/repo> — cannot read: <why>   (S0, or again on a base move; override 10)
 CONTEXT context/ @ <commit> (content hash <hash>, from VENDORED.md) — CSP and Customer   (S0; override 9)
 RULING CONTEXT by <name>, <ts> — "<words>" — <the rule, the two files, what the run reads>
 ENV-PATCH <app> <file> SHA-256 <first 12> — <why>; carried as the run branch's first commit at F8
@@ -64,6 +65,7 @@ LAUNCHED <lane> + <lane> (<stage> + <stage>) as one agent — from `<file>`, `<f
 LAUNCHED <lane> (<stage>) — pen held by the operator — from `<file>` — out: <file> — scope: <the small scope>   (§3)
 APPLIED <skill> (<stage>) — out: <file> <version>
 CHECK <trace|workflow|corners|coverage|context> — PASS | FAIL (<n> lines) — s2dcheck.py
+CHECK baseline <app> — PASS | FAIL (<n> lines) — s2dcheck.py; screens <n>: captured <n>, CODE ONLY <n>, MAY DIFFER FROM BASE <n>   (S2, F1b, E1b)
 CHECK amends <app> — <n> pass-F lines changed or removed in <k> files → <ids raised as -AMENDS-F | none> — s2dcheck.py
 <stage> DONE — <file> present; <n> flags → §6
 CRITIC <PRD|WORKFLOW|COVERAGE> mode on <file> v<n> — PASS | PUSHBACK (<k>) | BLOCK [— IN-SESSION, not independent]
@@ -132,7 +134,7 @@ A human gate passes only on its line carrying the words of the person who holds 
 | `TR-` | prd-reader-agent (for example `TR-NO-IDS`, `TR-COMPANION-CONFLICT`) | S1 | the reader, or the PRD owner when the source itself is unclear |
 | `SW-` | solution-workflow-agent (for example `SW-PRD-SILENT`, `SW-SHIPPED-CONFLICT`, `SW-CROSS-APP`) | S4 | the workflow agent, or the owner its file names per code |
 | `WB-` | solution-workflow-board (`WB-STALE`, `WB-MISSING-INPUT`) | S4c | the operator |
-| `SB-` | storyboard-agent (`SB-NO-CAPTURE`, `SB-PART-MISSING`, `SB-TERM`, `SB-WORKFLOW-GAP`) | S4d | the owner its file names per code |
+| `SB-` | storyboard-agent (`SB-NO-CAPTURE`, `SB-CAPTURE-STALE`, `SB-PART-MISSING`, `SB-TERM`, `SB-WORKFLOW-GAP`) | S4d | the owner its file names per code |
 | `SP-` | solution-storyboard (`SP-STALE`, `SP-UNSAVED`, `SP-PNG-SKIPPED`) | S4e, Gate W·V | the operator |
 | `CC-` | corner-case-agent: the case IDs are the flags, until each is shown in the APK | E0 | the lane its row names |
 | `PT-` | flow-prototype (`PT-BLOCKED-<screen>`, `PT-UNREACHED`, `PT-PARITY-FAIL`, `PT-SCENARIO-MISSING`, `PT-SB-DRIFT`) | F9, E9 | the build (back to F8 or E8), or the operator |
@@ -163,7 +165,7 @@ App(s):          <CSP | Customer | CSP + Customer> — app folder(s): <csp/ | cu
 Base commit:     <app> <owner/repo @ commit> (S0; moves only on a RULING REPO-BASE line)
 Context:         context/ @ <commit> (content hash <hash>), both apps (S0; override 9)
 Standing:        DELEGATION <ts, scope | none> · STANDING LOCK <ts, app, pass | none>
-Repos read:      <owner/repo @ commit>, …
+Repos read:      <owner/repo @ commit>, … (the screenshot repos included)
 Run branch:      s2d/<slug> in <standalone clone path>, cut from the base commit (local, never pushed)
 Prototype:       <url per app, once published>
 Current stage:   <stage> · <status>

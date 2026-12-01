@@ -11,7 +11,7 @@ Contents: 1 Header · 2 Sections §0–§10 · 3 IDs · 4 What the workflow may 
 
 Status: DRAFT v<n>.r<k> | CONFIRMED v<n> by <name>, <YYYY-MM-DD HH:MM>
 PRD of record: source/<file> <version> SHA-256 <first 12> · Trace: PRD_TRACE.md v<n> · Apps: <CSP | Customer | CSP + Customer> · Builder: <name>
-Built on: <app>/CODE_TRUTH_REPORT.md <ts> · <app>/SHIPPED_BASELINE.md <ts> (CSP only) · <app>/PERSONA_BRIEF.md <ts>, for each app
+Built on: <app>/CODE_TRUTH_REPORT.md <ts> · <app>/SHIPPED_BASELINE.md <ts> · <app>/PERSONA_BRIEF.md <ts>, for each app
 ```
 
 `v<n>.r<k>`: `n` moves when content changes; `k` when only a record changes (a ruling recorded, a critic answer noted).
@@ -25,7 +25,7 @@ Built on: <app>/CODE_TRUTH_REPORT.md <ts> · <app>/SHIPPED_BASELINE.md <ts> (CSP
 | §2 | What the user can be in | The states as the app's user meets them, as one `stateDiagram-v2` mermaid block drawn from the PRD's own lifecycle (or from its rules, when it has no diagram), then `| State | What the user should understand in it (intent, never copy) | PRD ids |` |
 | §3 | Happy flows | One `### HF-<n> · <name>` block per happy flow (below) |
 | §4 | Corner cases known now | `| CC-<n> | Class | From | Trigger | PRD says | Outcome |` (classes: `corner-cases-format.md` §3). The full scan comes at E0; this is what the PRD already names (its refusals, races, duplicates, failures, boundaries) |
-| §5 | Screens and surfaces | `| S-<n> | Name | App | New or extends | Flows | Entry points |`. Name is descriptive ("status screen"), never copy. "Extends" names the shipped screen and its `SHIPPED_BASELINE.md` row (customer side: its `CODE_TRUTH_REPORT.md` finding, since that builder has no baseline). Push, SMS, WhatsApp and in-app messages are surfaces too. Mark each surface that asks for, shows or promises money, teaches the recharge model, or is a chat state: the customer checkpoints are set from these marks at Gate W·V |
+| §5 | Screens and surfaces | `| S-<n> | Name | App | New or extends | Flows | Entry points |`. Name is descriptive ("status screen"), never copy. "Extends" names the shipped screen and its `SHIPPED_BASELINE.md` section, on both sides. Push, SMS, WhatsApp and in-app messages are surfaces too. Mark each surface that asks for, shows or promises money, teaches the recharge model, or is a chat state: the customer checkpoints are set from these marks at Gate W·V |
 | §6 | Design decisions for the builder | One `### DD-<n> · <question>` block per choice the PRD leaves open (below) |
 | §7 | Questions for the PRD owner | `| PRD-<n> | Question | Owner | Blocks | Meanwhile |` (carried from the trace's §2, plus new ones). Meanwhile says what the build will do until answered, or "blocked" |
 | §8 | Trace map | `| PRD id | Covered by | Note |`: one row per app-facing trace row. Covered by lists `HF-`, `CC-` and `S-` ids, or reads `OUT — <reason>` |

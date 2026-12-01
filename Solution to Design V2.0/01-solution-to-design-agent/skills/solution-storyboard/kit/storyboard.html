@@ -485,7 +485,7 @@ function renderHead(){
   facts.forEach(x=>f.appendChild(el("span","fact",x)));
   const b=$("banner");
   if(LOCKED){b.className="banner lockd";b.textContent=`${D.status}. The page is read only: picks and reviews are closed for this version.`;}
-  else b.textContent=`Status: ${D.status||"DRAFT"}. ${D.copy==="draft"?"Every string on these screens is a draft, marked DRAFT COPY; the copy lane writes the real strings after the lock. ":""}Shipped screens are the real captures from S2 with the new part drawn in, outlined in blue. New screens are drawn from the design-system kit. Picks and comments are saved on this page. A pick counts as a ruling only after Claude confirms it with you in chat.`;
+  else b.textContent=`Status: ${D.status||"DRAFT"}. ${D.copy==="draft"?"Every string on these screens is a draft, marked DRAFT COPY; the copy lane writes the real strings after the lock. ":""}Shipped screens are the app's screenshots (from its screenshot repo, at S2) with the new part drawn in, outlined in blue. New screens are drawn from the design-system kit. Picks and comments are saved on this page. A pick counts as a ruling only after Claude confirms it with you in chat.`;
   const l=$("links"); l.textContent="";
   Object.entries(D.links||{}).forEach(([k,u])=>{if(/^https:\/\//.test(u)){const a=el("a","",{workflow_page:"The workflow in full",prototype:"The prototype"}[k]||k);a.href=u;a.target="_blank";a.rel="noopener";l.appendChild(a);}});
   $("toLock").textContent=LOCKED?"Locked":`Lock ${D.version||""}`;

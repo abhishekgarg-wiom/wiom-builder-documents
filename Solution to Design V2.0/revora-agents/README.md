@@ -12,13 +12,13 @@ The design rules are not copied here. The agents read them from this repo at run
 | --- | --- | --- | --- |
 | **Design Guide** (`guide/`) | The builder; the PRD owner through `PRD-` questions | Intake, PRD trace, code truth, persona, solution workflow, the design lanes of both passes, copy, the gate turns, the notebook | The one voice; the design lanes build on one conversation |
 | **Design Critic** (`critic/`) | No one | PRD and workflow critique, corner-case scan, values check, design QA, coverage | Needs a fresh view: the procedure's cold lanes |
-| **App Builder** (`builder/`) | No one | Shipped-screen baseline, mock APK build, prototype from the APK, handoff page | Needs app-repo write access (one local branch) and an Android machine |
+| **App Builder** (`builder/`) | No one | Shipped-screen baseline (copied from the screenshot repos, no build), mock APK build, prototype from the APK, handoff page | Needs app-repo write access (one local branch), read access to the screenshot repos, and an Android machine for the builds |
 
 ```mermaid
 flowchart LR
   PRD([PRD, or Product's design brief]) --> G1[Guide: intake, trace]
   G1 --> C1[Critic: PRD critique] --> G2[Guide: code truth, persona]
-  G2 --> B1[Builder: baseline, CSP] --> G3[Guide: workflow, storyboard]
+  G2 --> B1[Builder: baseline from screenshots] --> G3[Guide: workflow, storyboard]
   G3 --> C2[Critic: workflow critique] --> G4[Guide: Gate W·V pages]
   G4 --> W{{Gate W·V: builder reviews<br/>the storyboard and locks}}
   W -. "change notes: redraw<br/>the touched screens" .-> G4

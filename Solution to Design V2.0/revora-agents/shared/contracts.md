@@ -49,8 +49,8 @@ One Revora run of one agent does one step. The step writes one handoff note (§5
 | 1 | Start | S0, S1 | guide | `intake`, `prd-trace` | `critic:prd` · `parked` (who the builder is, or which app, not yet answered) |
 | 2 | PRD critique | S1b | critic | `prd-critique` | `guide:trace-fix` (findings against the trace, trace-loops below 2; in answer mode up to two rounds per answer, uncounted) · `guide:today` (otherwise, no `SOLUTION_WORKFLOW.md` yet) · `guide:workflow-fix` (otherwise, a workflow exists: an answer amends it) |
 | 3 | Trace fix | S1 again | guide | `prd-trace` (fix or answer mode) | `critic:prd` |
-| 4 | Today in the app | S2 code truth, S3 persona | guide | `today` | `builder:baseline` (a CSP app is in the run) · `guide:workflow` (customer app only) |
-| 5 | Baseline | S2 baseline (CSP); F1b, E1b top-ups; re-captures after a base move | builder | `baseline` | `guide:workflow` (at S2) · `guide:design` (inside a pass) |
+| 4 | Today in the app | S2 code truth, S3 persona | guide | `today` | `builder:baseline` (any run with a shipped screen) · `guide:workflow` (every screen new) |
+| 5 | Baseline | S2 baseline, both apps, from the screenshot repos (override 10, nothing built); F1b, E1b top-ups; re-picks after a base move | builder | `baseline` | `guide:workflow` (at S2) · `guide:design` (inside a pass) |
 | 6 | Workflow and storyboard | S4, DS index, S4d | guide | `solution-workflow`, `storyboard` (draw) | `critic:workflow` |
 | 7 | Workflow critique | S4b | critic | `workflow-critique` | `guide:workflow-fix` (PUSHBACK or BLOCK, workflow-loops below 2) · `guide:gate-w` (PASS, or at the cap) |
 | 8 | Workflow fix or amendment | S4 again, S4d where touched | guide | `solution-workflow` (fix or amendment mode), `storyboard` (draw: only the touched screens) | `critic:workflow` |
@@ -150,7 +150,7 @@ Next: <value>
 
 - **The run folder** is `design-runs/<slug>/`, laid out as the procedure §5 says. It is never inside `<docs>`.
 - **The packet is always the whole run folder**, big files included, passed by Revora to the next step (as one zip, `run-<slug>.zip`, when it must be). No step trims it. This keeps every file a later step needs (the notebook, the earlier notes, `DS_INDEX.md`, `copy-draft/`, the bundle) in reach.
-- **Big files live in the run folder too:** the APK in `<app>/build/`; `csp/baseline.zip`; `<app>/prototype.zip` (the whole `<app>/prototype/` folder); the build branch as `<app>/s2d-<slug>-<app>.bundle`, made with `git bundle create <file> <base>..s2d/<slug>`. The next build re-creates the branch from the base commit and the bundle. The branch is never pushed (procedure R11).
+- **Big files live in the run folder too:** the APK in `<app>/build/`; `<app>/baseline.zip`; `<app>/prototype.zip` (the whole `<app>/prototype/` folder); the build branch as `<app>/s2d-<slug>-<app>.bundle`, made with `git bundle create <file> <base>..s2d/<slug>`. The next build re-creates the branch from the base commit and the bundle. The branch is never pushed (procedure R11).
 - **Every new file version is also attached to the run's Linear issue** when one is set, as the Product workflow does. The Linear issue is where a person finds the gate pages and the prototype.
 - **A file the skill needs is missing**: write a blocked note and end `Next: blocked: <file> missing from the run folder`.
 
@@ -212,7 +212,7 @@ The procedure (`Solution to Design V2.0/01-solution-to-design-agent/skills/solut
 | # | Procedure says | In Revora |
 | --- | --- | --- |
 | RV-1 | The operator launches every lane as a subagent | The Design Guide applies the non-cold lanes itself, one lane at a time, from the lane's file read in full, under the launch block of procedure §4 (the procedure's "No subagent tool" path). The cold lanes (solution-critic, corner-case, wioms-way, design-qa) run in the Design Critic, a separate agent with no memory of the design conversation, so they **are** independent: never mark them `IN-SESSION` |
-| RV-2 | The operator builds and captures | The App Builder runs code-truth's baseline capture (S2, F1b, E1b), ui-builder (F8, E8), flow-prototype (F9, E9) and apk-handoff (X1) |
+| RV-2 | The operator builds and captures | The App Builder runs code-truth's shipped-screen baseline (S2, F1b, E1b: copied from the screenshot repos, no build and no emulator), ui-builder (F8, E8), flow-prototype (F9, E9) and apk-handoff (X1) |
 | RV-3 | Publish the page as an Artifact, one URL kept for the run | Save the page in the run folder and attach it to the Linear issue. "One URL" becomes one file name per app (`prototype-<app>.html`), each new version attached. Gate turns name the file and its version. The workflow also puts each gate turn on the approval card (an `emit_artifact` step from the Guide's last message) |
 | RV-4 | The operator keeps the notebook; lanes never write it | Only the Guide writes `MISSION_NOTEBOOK.md` and `run-state.md`. The Critic and the Builder put their gate-log lines in their handoff note's `## Notebook lines` |
 | RV-5 | Critic and workflow loops run until PASS or a gate ruling | Capped at 2 rounds (§8) |
@@ -258,7 +258,7 @@ Tested here: one made-up case (the synthetic payout-delay PRD) walked by hand th
 Not yet tested here:
 - The whole workflow, end to end, in Revora. No PRD has run through it. It is set up there as a draft (README, "Setting it up in Revora").
 - Runs clone repositories as the person who starts them: each designer must connect their own GitHub in Revora first. The first machine test failed on exactly this ("could not read Username for github.com").
-- Whether a Revora machine can build the CSP mock APK and run an emulator for the captures (another team's workflow compiles the CSP app on Revora machines with JDK 21 and `$ANDROID_HOME`; none is known to run an emulator).
+- Whether a Revora machine can build the CSP mock APK and run an emulator for the F9 and E9 captures (another team's workflow compiles the CSP app on Revora machines with JDK 21 and `$ANDROID_HOME`; none is known to run an emulator). The S2 baseline no longer needs either: it is copied from the screenshot repos, which the designer's GitHub must be able to read.
 - How Revora passes the run folder between steps, and how big a folder or Linear attachment it carries (APK, capture zips, bundles).
 - Whether the Guide can hold a whole pass (F1–F5) in one run, or needs the pass split per lane.
 - Gate pages as Linear attachments, in place of a hosted link (RV-3).
