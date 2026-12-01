@@ -68,47 +68,47 @@ customer-os-review/    AGENTS.md, CHANGELOG.md, README.md, skills/ (os-review-co
 shared/                contract.md, writing-rules.md, os-owners.md, check_output.py, standards/, formats/
 ```
 
-Every agent needs `shared/` and its own folder **side by side** in its workspace, with its `AGENTS.md` kept as a file too (the check script reads the reading list from `<agent>/AGENTS.md`). Agents run the check as `python3 shared/check_output.py <doc> <file> --agent <agent>`. If Revora cannot keep this layout, tell me how it stores files and I will adjust the paths.
+Agents read `shared/`, their own `AGENTS.md` and the context files from repo `wiom-builder-documents` on branch `main`, at the full paths listed in each `AGENTS.md#what-you-can-reach`. They never browse the repo; they open only those paths. The check script runs from the repo root as `python3 skills/product/revora-agents/shared/check_output.py <doc> <file> --agent <agent>` and reads the agent's reading list from `skills/product/revora-agents/<agent>/AGENTS.md`. Nothing needs uploading as a file.
 
 You can edit one agent's folder without touching the others. Edit `shared/` only for changes that apply to all agents, and note them in each affected CHANGELOG.
 
 ## 3. Set-up per agent
 
-For every agent: paste `AGENTS.md` into **Prompts**, upload each folder under `skills/` as a skill (with the files inside it), and add `shared/` and the agent's own folder as files.
+For every agent: paste `AGENTS.md` into **Prompts**, upload each folder under `skills/` as a skill (with the files inside it), and connect repo `wiom-builder-documents` (read, branch `main`). Do not attach context files or `shared/` as files: the agent reads them from the repo. The lists below say which context files each agent reads; the 'must not read' lines are enforced by its reading list and the check script, not by access, because the whole repo is connected.
 
 ### Guide
 - **Skills:** understand, read-code (with repo-index.md, word-index.md, flows.md, gaps.md), options, concept, specify, resolve-findings, gate-intake, post-to-linear.
-- **Context files:** Wiom-Operational-Terminology.md, Wiom-System-Terminology.md, 03-Wiom-Platform-Overview.md, 00-Wiom-Company-Context.md, 02-Wiom-Strategic-Tradeoffs.md, 15-Wiom-Evidence-Principles-WIP.md, 10-Wiom-Systems-Thinking.md, 13-CSP-Persona.md, 14-Customer-Persona.md, HANDOFFS.md, SHARED-RECORDS.md, and the 04-workflow-context folder (it reads one workflow's 00-core.md).
-- **Must not have:** 02-os-context folder, 11-Wiom-Customer-OS-Principles-WIP.md, 12-Wiom-CSP-OS-Principles-WIP.md, repo customers-os. (OS judgement belongs to the OS agents.)
+- **Context files it reads:** Wiom-Operational-Terminology.md, Wiom-System-Terminology.md, 03-Wiom-Platform-Overview.md, 00-Wiom-Company-Context.md, 02-Wiom-Strategic-Tradeoffs.md, 15-Wiom-Evidence-Principles-WIP.md, 10-Wiom-Systems-Thinking.md, 13-CSP-Persona.md, 14-Customer-Persona.md, HANDOFFS.md, SHARED-RECORDS.md, and the 04-workflow-context folder (it reads one workflow's 00-core.md).
+- **Must not read:** 02-os-context folder, 11-Wiom-Customer-OS-Principles-WIP.md, 12-Wiom-CSP-OS-Principles-WIP.md, repo customers-os. (OS judgement belongs to the OS agents.)
 - **Repos:** the code repos (read only). The repo index names them.
 - **Tools:** Metabase (read), Wiom Analytics MCP (read), Linear (read; write only through post-to-linear), sub-agent tool (one per repo read), shell (check script).
 - **People:** the owner in chat; gate members, code owners and OS owners on Linear.
 
 ### Concept Reviewer
 - **Skills:** review (with dimension-rules.md), dim-strategy, dim-evidence-measure-size, dim-simpler-option, dim-risk-check-metrics, dim-what-else-could-break, dim-completeness.
-- **Context files:** Wiom-Operational-Terminology.md, Wiom-System-Terminology.md, 00-Wiom-Company-Context.md, 01-Wiom-Market-Context.md, 02-Wiom-Strategic-Tradeoffs.md, 10-Wiom-Systems-Thinking.md, 13-CSP-Persona.md, 14-Customer-Persona.md, 15-Wiom-Evidence-Principles-WIP.md, HANDOFFS.md, SHARED-RECORDS.md, 04-workflow-context folder.
-- **Must not have:** 02-os-context folder, repo customers-os.
+- **Context files it reads:** Wiom-Operational-Terminology.md, Wiom-System-Terminology.md, 00-Wiom-Company-Context.md, 01-Wiom-Market-Context.md, 02-Wiom-Strategic-Tradeoffs.md, 10-Wiom-Systems-Thinking.md, 13-CSP-Persona.md, 14-Customer-Persona.md, 15-Wiom-Evidence-Principles-WIP.md, HANDOFFS.md, SHARED-RECORDS.md, 04-workflow-context folder.
+- **Must not read:** 02-os-context folder, repo customers-os.
 - **Repos:** the code repos (read only).
 - **Tools:** Metabase, Wiom Analytics MCP, **sub-agent tool (required: each dimension runs in its own fresh context; without it the agent stops)**, shell.
 
 ### PRD Validator
 - **Skills:** validate (with code-reading.md).
-- **Context files:** Wiom-Operational-Terminology.md, Wiom-System-Terminology.md, HANDOFFS.md, SHARED-RECORDS.md, 04-workflow-context folder.
-- **Must not have:** 02-os-context folder; the OS spec folders in customers-os (os-specs, proposals) and csp-os-yaml (os/). OS checks belong to the OS agents.
+- **Context files it reads:** Wiom-Operational-Terminology.md, Wiom-System-Terminology.md, HANDOFFS.md, SHARED-RECORDS.md, 04-workflow-context folder.
+- **Must not read:** 02-os-context folder; the OS spec folders in customers-os (os-specs, proposals) and csp-os-yaml (os/). OS checks belong to the OS agents.
 - **Repos:** the code repos, including service code in csp-os-yaml; customers-os only for consumer-feedback/.
 - **Tools:** Metabase, Wiom Analytics MCP, shell. No Linear, no sub-agents.
 
 ### CSP OS Review
 - **Skills:** os-review-core (with checks.md), csp-os-sources (with csp-sources.md).
-- **Context files:** Wiom-Operational-Terminology.md, Wiom-System-Terminology.md, 12-Wiom-CSP-OS-Principles-WIP.md, the 13 CSP OS files in 02-os-context/01-csp-os/.
-- **Must not have:** 02-os-context/02-customer-os/, 11-Wiom-Customer-OS-Principles-WIP.md, repo customers-os.
+- **Context files it reads:** Wiom-Operational-Terminology.md, Wiom-System-Terminology.md, 12-Wiom-CSP-OS-Principles-WIP.md, the 13 CSP OS files in 02-os-context/01-csp-os/.
+- **Must not read:** 02-os-context/02-customer-os/, 11-Wiom-Customer-OS-Principles-WIP.md, repo customers-os.
 - **Repos:** csp-os-yaml (SPR files under os/, only when a number is touched).
 - **Tools:** shell only.
 
 ### Customer OS Review
 - **Skills:** os-review-core (with checks.md), customer-os-sources (with customer-sources.md).
-- **Context files:** Wiom-Operational-Terminology.md, Wiom-System-Terminology.md, 11-Wiom-Customer-OS-Principles-WIP.md.
-- **Must not have:** the 02-os-context folder (its customer OS files are an older version engineering does not use), 12-Wiom-CSP-OS-Principles-WIP.md.
+- **Context files it reads:** Wiom-Operational-Terminology.md, Wiom-System-Terminology.md, 11-Wiom-Customer-OS-Principles-WIP.md.
+- **Must not read:** the 02-os-context folder (its customer OS files are an older version engineering does not use), 12-Wiom-CSP-OS-Principles-WIP.md.
 - **Repos:** customers-os (os-specs/ and proposals/ only).
 - **Tools:** shell only.
 

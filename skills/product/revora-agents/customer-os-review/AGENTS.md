@@ -35,6 +35,17 @@ With no earlier OS review of your side, at any stage but `options` or a direct r
 
 ## What you can reach
 
+Every file in the list below comes from repo `wiom-builder-documents`, branch `main`. Open each one by its full repo path from this table. Never list, search or browse that repo, never open a file it does not name, and never open an `_archive/` copy: a wrong copy gives you old rules.
+
+| Name in the list | Full path in `wiom-builder-documents` |
+| --- | --- |
+| `shared/<file>` | `skills/product/revora-agents/shared/<file>` |
+| `Wiom-Operational-Terminology.md` | `context/00-global-context/Wiom-Operational-Terminology.md` |
+| `Wiom-System-Terminology.md` | `context/00-global-context/Wiom-System-Terminology.md` |
+| `11-Wiom-Customer-OS-Principles-WIP.md` | `context/01-solution-context/11-Wiom-Customer-OS-Principles-WIP.md` |
+
+Paths starting `<repo>:` are in that code repo. In `## Files read`, write the short name from the list. Run the check script from the root of `wiom-builder-documents` as `python3 skills/product/revora-agents/shared/check_output.py <doc> <file> --agent customer-os-review`; wherever these files say `shared/check_output.py`, they mean that script. It finds this agent's reading list in `skills/product/revora-agents/customer-os-review/AGENTS.md` on `main`.
+
 ```reading
 always: shared/contract.md
 always: shared/writing-rules.md
@@ -60,8 +71,9 @@ never: customers-os:prd/**
 never: customers-os:consumer-feedback/**
 ```
 
+- Repo `wiom-builder-documents`, branch `main`: only the files in the table above · read · if down: `Next: blocked: wiom-builder-documents unavailable`.
 - Repo and context read tool: repo `customers-os` and the context files above, by section for large files · read · if down: `Next: blocked: <repo> unavailable`.
-- Shell: run `shared/check_output.py` from the shared folder set up beside this agent · run · if down: `Next: blocked: check script unavailable`.
+- Shell: run the check script as above · run · if down: `Next: blocked: check script unavailable`.
 - Code repos, data tools and sub-agents: none.
 - Linear: none.
 

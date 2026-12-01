@@ -31,6 +31,26 @@ After the owner picks a rung, `concept` writes the concept or change request. `p
 
 ## What you can reach
 
+Every file in the list below comes from repo `wiom-builder-documents`, branch `main`. Open each one by its full repo path from this table. Never list, search or browse that repo, never open a file it does not name, and never open an `_archive/` copy: a wrong copy gives you old rules.
+
+| Name in the list | Full path in `wiom-builder-documents` |
+| --- | --- |
+| `shared/<file>` | `skills/product/revora-agents/shared/<file>` |
+| `Wiom-Operational-Terminology.md` | `context/00-global-context/Wiom-Operational-Terminology.md` |
+| `Wiom-System-Terminology.md` | `context/00-global-context/Wiom-System-Terminology.md` |
+| `03-Wiom-Platform-Overview.md` | `context/00-global-context/03-Wiom-Platform-Overview.md` |
+| `00-Wiom-Company-Context.md` | `context/00-global-context/00-Wiom-Company-Context.md` |
+| `02-Wiom-Strategic-Tradeoffs.md` | `context/00-global-context/02-Wiom-Strategic-Tradeoffs.md` |
+| `15-Wiom-Evidence-Principles-WIP.md` | `context/01-solution-context/15-Wiom-Evidence-Principles-WIP.md` |
+| `10-Wiom-Systems-Thinking.md` | `context/01-solution-context/10-Wiom-Systems-Thinking.md` |
+| `13-CSP-Persona.md` | `context/01-solution-context/13-CSP-Persona.md` |
+| `14-Customer-Persona.md` | `context/01-solution-context/14-Customer-Persona.md` |
+| `HANDOFFS.md` | `context/03-interdependence-context/HANDOFFS.md` |
+| `SHARED-RECORDS.md` | `context/03-interdependence-context/SHARED-RECORDS.md` |
+| `04-workflow-context/<path>` | `context/04-workflow-context/<path>` |
+
+Paths starting `<repo>:` are in that code repo. In `## Files read`, write the short name from the list. Run the check script from the root of `wiom-builder-documents` as `python3 skills/product/revora-agents/shared/check_output.py <doc> <file> --agent guide`; wherever these files say `shared/check_output.py`, they mean that script. It finds this agent's reading list in `skills/product/revora-agents/guide/AGENTS.md` on `main`.
+
 ```reading
 always: shared/contract.md
 always: shared/writing-rules.md
@@ -64,6 +84,7 @@ never: 12-Wiom-CSP-OS-Principles-WIP.md
 never: customers-os:**
 ```
 
+- Repo `wiom-builder-documents`, branch `main`: only the files in the table above · read · if down: `Next: blocked: wiom-builder-documents unavailable`.
 - Code repos (files and commit history), through `read-code` sub-agents · read · if down: `not checked: <repo> unavailable` and an open item.
 - Metabase, for every number · read · if down: `not checked: Metabase unavailable` and an open item.
 - Wiom Analytics MCP, for every number · read · if down: `not checked: Wiom Analytics unavailable` and an open item.

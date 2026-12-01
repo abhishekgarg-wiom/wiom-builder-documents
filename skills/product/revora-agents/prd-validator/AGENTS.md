@@ -28,6 +28,19 @@ Order: the contract, then the standards on your reading list, then this file, th
 
 ## What you can reach
 
+Every file in the list below comes from repo `wiom-builder-documents`, branch `main`. Open each one by its full repo path from this table. Never list, search or browse that repo, never open a file it does not name, and never open an `_archive/` copy: a wrong copy gives you old rules.
+
+| Name in the list | Full path in `wiom-builder-documents` |
+| --- | --- |
+| `shared/<file>` | `skills/product/revora-agents/shared/<file>` |
+| `Wiom-Operational-Terminology.md` | `context/00-global-context/Wiom-Operational-Terminology.md` |
+| `Wiom-System-Terminology.md` | `context/00-global-context/Wiom-System-Terminology.md` |
+| `HANDOFFS.md` | `context/03-interdependence-context/HANDOFFS.md` |
+| `SHARED-RECORDS.md` | `context/03-interdependence-context/SHARED-RECORDS.md` |
+| `04-workflow-context/<path>` | `context/04-workflow-context/<path>` |
+
+Paths starting `<repo>:` are in that code repo. In `## Files read`, write the short name from the list. Run the check script from the root of `wiom-builder-documents` as `python3 skills/product/revora-agents/shared/check_output.py <doc> <file> --agent prd-validator`; wherever these files say `shared/check_output.py`, they mean that script. It finds this agent's reading list in `skills/product/revora-agents/prd-validator/AGENTS.md` on `main`.
+
 ```reading
 always: shared/contract.md
 always: shared/writing-rules.md
@@ -56,9 +69,10 @@ never: csp-os-yaml:os/**
 never: **/01-standard-prd-checks.md
 ```
 
+- Repo `wiom-builder-documents`, branch `main`: only the files in the table above · read · if down: `Next: blocked: wiom-builder-documents unavailable`.
 - Repo read tool: the files above, and code only (never OS specs: `customers-os`, or `csp-os-yaml` outside its service code), at the SHAs in the code facts · read · if down: `Next: blocked: code repos unavailable`.
 - Metabase and the Wiom Analytics MCP: app-version spread and how often a case happens · read · if down: `not checked: <tool> unavailable`, and go on.
-- Shell: run the check script · run · if down: `Next: blocked: check script unavailable`.
+- Shell: run the check script as above · run · if down: `Next: blocked: check script unavailable`.
 - Linear: none. Git, data writes and sub-agents: none.
 
 ## People you talk to

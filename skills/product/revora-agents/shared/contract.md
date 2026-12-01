@@ -230,7 +230,7 @@ Every dimension file, review, validation and OS review uses one findings table:
 
 ## Reading
 
-Each agent reads only the files in the ```reading block of its `AGENTS.md#what-you-can-reach`. Never list, search or open any other context file, even if a listed file links to it. One exception: list `04-workflow-context/` to pick a workflow folder, then read only that folder's `00-core.md`. If a listed file does not exist, stop with `Next: blocked: listed file missing: <path>`; never guess a replacement. Every agent's list includes: this contract, `shared/writing-rules.md`, the standards it is named as a reader of, its formats, and the two terminology files.
+Each agent reads only the files in the ```reading block of its `AGENTS.md#what-you-can-reach`, from repo `wiom-builder-documents` on branch `main`, at the full paths in the table above that block. Never list, search or open any other file in that repo, even if a listed file links to it, and never an `_archive/` copy. One exception: list the folder names in `context/04-workflow-context/` to pick a workflow folder, then read only that folder's `00-core.md`. If a listed file does not exist, stop with `Next: blocked: listed file missing: <path>`; never guess a replacement. Every agent's list includes: this contract, `shared/writing-rules.md`, the standards it is named as a reader of, its formats, and the two terminology files.
 
 ## Formats and check
 
