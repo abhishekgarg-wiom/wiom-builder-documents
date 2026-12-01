@@ -53,7 +53,7 @@ revora-agents/
 
 ## Setting it up in Revora
 
-Project `wiom-main`. Set up on 26 Nov 2026; everything below exists in Revora as a draft until this folder is on `main`. **Revora still holds v1.1**: the v1.2 changes (the new `s2d-storyboard` skill, eleven changed `SKILL.md` files, every skill's `check_output.py` copy, and the Guide's and Builder's prompts) are in this folder only, until they are uploaded ("Keeping it current").
+Project `wiom-main`. Set up on 26 Nov 2026 from `Solution to Design V1.0/`. **Revora holds this folder (V2.0) since 1 Dec 2026**: the 20 skills (updated in place, same ids, version 3; `s2d-storyboard` version 2), the three prompts and the three agents' copied system prompts, each checked byte for byte against this folder after the upload. The V1.0 versions stay in Revora's version history. The agents read the procedure and the lanes from `Solution to Design V2.0/` on `main`.
 
 | What | Name in Revora | Notes |
 | --- | --- | --- |
@@ -62,10 +62,10 @@ Project `wiom-main`. Set up on 26 Nov 2026; everything below exists in Revora as
 | Agent folder | `solution-to-design` | |
 | Design Guide | deep agent, Claude Opus 5.5 | its 10 skills (with v1.2's `s2d-storyboard`); repo `wiom-builder-documents` plus the CSP app (`master`) and the customer app (`main`); Linear (`linear-mcp`), code search, GitHub; no memory |
 | Design Critic | deep agent, Claude Opus 5.5 | its 6 skills; the same repos, read only; no tools; no memory, so its checks stay cold |
-| App Builder | Claude Code agent, Claude Opus 5.5 | its 4 skills; full builds allowed; runs on a Revora machine (JDK 21, Android SDK, and Chrome or Chromium for the storyboard's screens); repos given by the workflow step |
+| App Builder | Claude Code agent, Claude Opus 5.5 | its 4 skills; full builds allowed; runs on a Revora machine (JDK 21, Android SDK, and Chrome or Chromium for the storyboard's screens; the S2 baseline needs none of these, since it copies screenshots); repos given by the workflow step: the docs repo, both app repos, and both screenshot repos (`csp-app-screenshots`, `customer-app-screenshots`, `main`), checked out with the person's own GitHub |
 | Workflow | `Solution to Design` (draft) | below |
 
-**The workflow.** start → Design Guide → `extract_next` (reads the last `Next:` line; stops the run as `blocked` after 14 agent steps in a row without a person) → `router_next` (one case per `Next:` value, contracts §3) → the Design Guide, the Design Critic, or the App Builder (behind a Loop guard: at most 12 Builder runs per run). Each gate (`gate-w`, `gate-lock`, `gate-f`, `gate-e`) goes through an `emit_artifact` step that puts the Design Guide's gate turn on the approval card, then a human-input step that names who answers. `parked` and `blocked` are human-input steps too. Every reply goes back to the Design Guide, which handles it in gate intake; `closed` ends with a short closing message. Revora's validator passes it with no errors or warnings.
+**The workflow** (simplified on 1 Dec 2026 to 10 steps): start → Design Guide → `next_step` (reads the last `Next:` line and picks the lane: guide, critic, builder, gate, wait or done; stops after 8 agent steps in a row without a person) → `route` → the Design Guide, the Design Critic, or the App Builder. A gate or a wait goes through `save_turn` (the gate turn on the card, `gate-turn.md`) and one human-input step, `your_turn`, whose question is the gate's own; every reply goes back to the Design Guide, which handles it in gate intake; `closing_message` ends the run. The builder step checks out the docs repo, both app repos and both screenshot repos.
 
 **Before the first run:**
 1. Merge this folder to `main`: the agents read `shared/contracts.md`, the procedure and the lanes from there.
