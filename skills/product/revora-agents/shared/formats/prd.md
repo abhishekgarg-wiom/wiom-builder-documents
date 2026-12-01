@@ -14,10 +14,10 @@ First line after the header: `# PRD: <idea title>`, then `**Status:** Draft | Re
 | Risk, check metrics, side effects and tradeoffs | Risk table, `**Side effects:**`, `**Tradeoffs:**`. |
 | User stories | US rows. |
 | Requirements | R rows, each naming its US. |
-| Acceptance criteria | AC rows (`standards/prd-standard.md`). Kind is `normal`, `rule held`, `rule broken`, `at limit`, `past limit`, `failure`, `branch`. |
+| Acceptance criteria | Essential AC rows only (`standards/prd-standard.md#essential-ac`); the Requirement column names the rule each tests. Kind is `normal`, `rule held`, `rule broken`, `at limit`, `past limit`, `failure`, `branch`. |
 | Flows | FL rows, each with a Mermaid diagram below the table (```mermaid). `None needed: <reason>` only if no flow needs one (`standards/prd-standard.md#v13`). |
 | States and lifecycle | A Mermaid state diagram and a transitions table, or `No status changes.` |
-| Edge cases and failure behaviour | One row per case that can happen, with the outcome and AC ID. |
+| Edge cases and failure behaviour | One row per case that can happen on the parts the change touches, with the outcome and its AC ID, or `none: optional` when its AC would not be essential. |
 | Values, units and terms | V rows: every value, limit, status and term in one place. |
 | Affected surfaces and dependencies | `### Affected surfaces` (SF rows, with old-version behaviour) and `### Dependencies` (DP rows, each with an owner). |
 | Existing records on day one | One row per kind of record that exists at launch (customers, CSPs, bookings, payments, devices) and what happens to it on day one, with the AC that tests it. `None: <reason>` only if the change touches no existing record. |
@@ -29,7 +29,7 @@ First line after the header: `# PRD: <idea title>`, then `**Status:** Draft | Re
 | Open items and overrides | `### Open items` and `### Overrides`. |
 | Review answers | One row per blocking finding of the last validation and OS reviews. Header row only in v1. Status is `fixed`, `cut`, `default`, `asked`, `disputed`, `owner kept` or `carried` (`contract#findings`). |
 
-The `standard-walk` step walks `standards/prd-standard.md` V01 to V18 before asking for review; its evidence says what the walk changed. The `size-line` step sets `**Size:**`. When the PRD grew more than 25% over the last version, the first line of `## Review answers`, above its table, gives the reason in one line.
+The `standard-walk` step walks `standards/prd-standard.md` V01 to V18 before asking for review; its evidence says what the walk changed. The `size-line` step sets `**Size:**`. Each rule has one home (`standards/prd-standard.md#one-home-for-each-rule`): rules in R rows, values and terms in V rows, case outcomes in edge rows, status changes in the transitions table. Other sections cite the ID. AC are essential only (`#essential-ac`).
 
 Rules the check enforces (besides `contract#every-output` and `contract#ids-and-open-items`):
 - Every R names a real US; every AC names a real R; every R has at least one AC; every US has at least one R.

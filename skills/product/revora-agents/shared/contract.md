@@ -123,7 +123,7 @@ Only the Guide writes to Linear, only through `guide/skills/post-to-linear`, and
 | Linear post, small path | When the change request passes | Creates the issue. Change request + code facts + validation + OS reviews | Code owner: signs off / changes asked / switch to full / stop; then the coding agent |
 
 - No issue before the first Linear post. No other Linear posts, no file attachments outside these posts.
-- **OS owner at Gate 1:** when an OS review holds a `CANNOT DETERMINE` on a core part, or a conflict the owner chose to keep (option B), the Gate 1 post names the OS owner (from `shared/os-owners.md`, else "not named") and asks the question (`standards/owner-decisions.md#os-owners`).
+- **OS owner at Gate 1:** when an OS review holds a `CANNOT DETERMINE` on a core part, or a conflict the owner chose to keep (option B), the Gate 1 post names the OS owner (from `shared/os-owners.md`, else "not named") and asks the question (`standards/owner-decisions.md#os-owners`). A part still waiting on an OS change after Gate 1 leaves the first slice; it never goes to Gate 2 waiting on one (`standards/prd-standard.md#pending-os-changes`).
 - **Code owner on the small path:** from the repo's `CODEOWNERS`; else the team of the most frequent recent committers to the touched paths; else the post asks the reviewers group to name one.
 - **Team:** the Guide asks the owner in chat which Linear team to post in, before the first Linear post. The answer is an `answered` open item; it does not count toward the owner question cap.
 - **Status:** `PRD` from issue creation and through every review and gate; `Todo` when Gate 2 is `approved` or the small path is `signed off`. No other status changes (`guide/skills/post-to-linear#status`).
