@@ -114,10 +114,10 @@ For every agent: paste `AGENTS.md` into **Prompts**, upload each folder under `s
 
 ## 4. Before the first live run
 
-- **Name the OS owners** in `shared/os-owners.md`. CSP OS owners are still "not named". Small changes that move an OS parameter need their written sign-off, and Gate 1 asks them OS questions.
+- **OS owners** are named in `shared/os-owners.md`: Dhruv Mathur (CSP OS), Manas Jaiswal (Customer OS). Small changes that move an OS parameter need their written sign-off, and Gate 1 asks them OS questions.
 - **Sub-agent tool:** the Guide and the Concept Reviewer need it. Check Revora gives it to them.
 - **Repo index date:** the Guide's repo index copy is dated 27 Nov 2026. Update the four files in `guide/skills/read-code/` when the Repo Finder index changes.
-- **Linear:** only the Guide writes to Linear. Give it a team and labels to post under.
+- **Linear:** only the Guide writes to Linear. It asks the owner in chat which team to post in, before the first post. Status: PRD while in review, To Do (Todo) when the PRD and design brief are ready to hand off, or the small change is signed off. Give the Guide Linear write access to those teams.
 
 ## 5. Known limits (from the 1 Dec checks)
 

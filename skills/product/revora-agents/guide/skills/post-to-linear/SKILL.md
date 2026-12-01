@@ -34,9 +34,21 @@ Owner questions before the issue exists go in chat, never to Linear.
 ## Creating the issue
 
 1. Only for `gate-1` or `small-path`, and only when `Linear issue: none`. First search Linear for an issue with the same idea title from this workflow; if one exists, use it and record it.
-2. Team: the Linear team in the Guide's Revora setup. None set: `Next: blocked: no Linear team set for posts`.
-3. Title: the idea title. Description: a few plain lines (the problem, the chosen option, what the gate must decide), then a collapsible `Agent notes` section listing the attached files.
-4. Write the issue ID into `Linear issue:` at once.
+2. Team: the team the owner named in chat (an `answered` open item, Item `Linear team: <team>`). None yet: ask the owner in chat "Which Linear team should this go to?", list the teams Linear shows, and end `Next: wait`; post when the answer comes. This is a set-up question: it does not count toward `Owner questions asked`. Ask it together with the last chat questions before the post when there are any.
+3. Status: `PRD` (see `## Status`).
+4. Title: the idea title. Description: a few plain lines (the problem, the chosen option, what the gate must decide), then a collapsible `Agent notes` section listing the attached files.
+5. Write the issue ID into `Linear issue:` at once.
+
+## Status
+
+The Guide sets the issue status only here, and only to these two values (names as the team's Linear workflow shows them):
+
+| Status | When |
+| --- | --- |
+| `PRD` | Set when the issue is created (`gate-1` or `small-path`) and kept while the concept, PRD or change request is in review or at a gate |
+| `Todo` (shown as To Do) | Set once, with the outcome `reply`, when gate intake records Gate 2 `approved` (PRD and design brief ready to hand off) or sign-off `signed off` (`approved-small`, change request ready for the coding agent) |
+
+If the team has no status with that name, keep the current status, say so in the `reply`, and go on: a missing status never blocks the handoff. Never move the status anywhere else, for example back after `stop`; the gate does that.
 
 ## Writing the post
 

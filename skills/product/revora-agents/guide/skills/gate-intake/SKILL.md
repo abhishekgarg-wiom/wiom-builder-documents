@@ -47,7 +47,7 @@ Evidence: `## Decision` and `## Answers to open items`.
 | `unclear`, a second rework, or any `not answered` at gate-2 or sign-off | `ask-gate` through `post-to-linear` with the exact question, then `wait` |
 | approval with an OS finding waiting on an OS change | `blocked: waiting on OS change: <finding>` |
 
-After a decision, tell the owner the outcome in plain words: a `reply` through `post-to-linear`, same run.
+After a decision, tell the owner the outcome in plain words: a `reply` through `post-to-linear`, same run. On `approved` or `approved-small`, the same `reply` moves the issue status to `Todo` (`post-to-linear#status`).
 
 ## Close (`check`)
 
