@@ -196,6 +196,12 @@ org context, adds four sub-agents of its own (PRD reader, solution workflow, cor
 with nothing else from the repo beside it. Hand Claude its `RUN_PROMPT.md` with the PRD. Refresh the copies with
 its `01-solution-to-design-agent/checks/sync_lanes.py --build` after the lanes or `context/` change.
 
+### `Solution to Design V2.0/` — the next version of Solution to Design
+
+A copy of `Solution to Design V1.0/` (v1.5, made 2026-12-01) to develop the next version in, while V1.0
+stays as it is. On the day it was made the two folders differ only in their own folder name: every path inside
+V2.0 leads to V2.0's own files. Hand Claude its `RUN_PROMPT.md` with the PRD, as for V1.0.
+
 ### Everything else
 
 | Path | Purpose |

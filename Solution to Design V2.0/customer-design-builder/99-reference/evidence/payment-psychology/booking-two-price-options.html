@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>बुकिंग कन्फर्म — ₹250 बनाम ₹25</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brand-primary:#D9008D;
+    --brand-soft:#FFB2E4;
+    --brand-tint:#FFE5F6;
+    --cta:#FF66C9;
+
+    --text-primary:#161021;
+    --text-secondary:#5C5570;
+    --text-disabled:#A7A1B2;
+    --text-on-color:#FFFFFF;
+
+    --surface-base:#FAF9FC;
+    --surface-subtle:#F1EDF7;
+    --surface-muted:#E8E4F0;
+
+    --border-default:#D7D3E0;
+    --border-subtle:#E8E4F0;
+    --border-selected:#D9008D;
+
+    --positive-primary:#008043;
+    --positive-subtle:#C9F0DD;
+    --positive-tint:#E1FAED;
+
+    --r-tiny:4px; --r-small:8px; --r-medium:12px; --r-large:16px; --r-full:9999px;
+    --shadow-md:0 2px 6px 0 rgba(0,0,0,.15);
+    --shadow-up:0 -4px 12px 0 rgba(0,0,0,.10);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Noto Sans Devanagari','Noto Sans',system-ui,sans-serif;
+    background:#EEECF2;color:var(--text-primary);padding:48px 24px 96px;
+  }
+
+  .page-head{max-width:1240px;margin:0 auto 40px;font-family:'Noto Sans',system-ui,sans-serif}
+  .page-head h1{font-size:32px;line-height:44px;font-weight:700;letter-spacing:-.01em}
+  .page-head p{margin-top:8px;font-size:16px;line-height:24px;color:var(--text-secondary);max-width:74ch}
+  .rule{max-width:1240px;margin:0 auto 40px;height:1px;background:var(--border-default)}
+
+  .grid{
+    max-width:1240px;margin:0 auto;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));
+    gap:56px 40px;align-items:start;
+  }
+  .col-head{margin-bottom:20px;font-family:'Noto Sans',system-ui,sans-serif}
+  .eyebrow{display:inline-block;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--brand-primary);margin-bottom:6px}
+  .col-head h2{font-size:20px;line-height:28px;font-weight:700}
+  .col-head p{margin-top:6px;font-size:14px;line-height:20px;color:var(--text-secondary)}
+
+  /* ---------- phone ---------- */
+  .phone{
+    width:360px;height:720px;position:relative;overflow:hidden;
+    border-radius:28px;background:var(--surface-base);box-shadow:var(--shadow-md);
+    display:flex;flex-direction:column;
+  }
+  .status{flex:none;height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-family:'Noto Sans',system-ui,sans-serif;font-size:12px;font-weight:600}
+  .status .dots{display:flex;gap:4px;align-items:center}
+
+  /* topbar carries no title — the H1 below owns it */
+  .topbar{flex:none;height:56px;display:flex;align-items:center;padding:0 16px}
+  .iconbtn{width:40px;height:40px;margin-inline-start:-8px;border:0;background:transparent;border-radius:var(--r-full);display:grid;place-items:center;cursor:pointer;color:var(--text-primary)}
+  .iconbtn:hover{background:var(--surface-subtle)}
+
+  .screen{flex:1;min-height:0;overflow-y:auto;padding:8px 16px 24px;display:flex;flex-direction:column;gap:24px}
+  .screen::-webkit-scrollbar{width:0}
+
+  /* ---------------------------------------------------------
+     NOTICE — passive confirmation, NOT a button.
+     tinted fill · dark text · colour lives only in the icon
+     --------------------------------------------------------- */
+  .notice{
+    display:flex;align-items:center;gap:10px;
+    background:var(--positive-tint);
+    border-radius:var(--r-medium);
+    padding:10px 12px;
+    font-size:14px;line-height:20px;font-weight:400;
+    color:var(--text-primary);
+  }
+  .notice svg{flex:none;color:var(--positive-primary)}
+  .notice b{font-weight:600}
+
+  .title{font-size:24px;line-height:32px;font-weight:700;letter-spacing:-.01em}
+  .title .amt{color:var(--brand-primary)}
+
+  .footer{flex:none;padding:16px;box-shadow:var(--shadow-up);background:var(--surface-base)}
+  .cta{
+    display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;
+    padding:12px 16px;border:0;background:var(--cta);color:var(--text-primary);
+    border-radius:var(--r-large);font-family:inherit;font-size:16px;line-height:24px;font-weight:600;cursor:pointer;
+  }
+  .cta:active{transform:translateY(1px)}
+  .foot{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;line-height:16px;color:var(--text-secondary)}
+  .foot svg{flex:none;color:var(--positive-primary)}
+
+  .ctx{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;line-height:16px;color:var(--text-secondary)}
+  .ctx svg{flex:none;color:var(--text-disabled)}
+  .ctx b{font-weight:600;color:var(--text-primary)}
+
+  /* the only mention of days */
+  .tag{
+    position:absolute;top:-10px;inset-inline-start:14px;z-index:2;
+    display:flex;align-items:center;gap:4px;
+    background:var(--brand-primary);color:var(--text-on-color);
+    font-size:10px;line-height:20px;font-weight:600;padding:0 8px;border-radius:var(--r-tiny);
+    white-space:nowrap;
+  }
+  .tag svg{flex:none}
+  .tag-inline{
+    display:inline-flex;align-items:center;gap:4px;
+    background:var(--brand-primary);color:var(--text-on-color);
+    font-size:10px;line-height:18px;font-weight:600;padding:0 6px;border-radius:var(--r-tiny);white-space:nowrap;
+  }
+
+  /* selected tick — makes "chosen" unambiguous */
+  .check{
+    position:absolute;top:8px;inset-inline-end:8px;
+    width:18px;height:18px;border-radius:var(--r-full);
+    background:var(--brand-primary);color:var(--text-on-color);
+    display:none;place-items:center;
+  }
+
+  /* =========================================================
+     V1 — Flipkart split card
+     ========================================================= */
+  .split{
+    position:relative;display:grid;grid-template-columns:1fr 1fr;
+    background:var(--brand-tint);border:1px solid var(--brand-soft);
+    border-radius:var(--r-large);padding:4px;
+  }
+  .seg{
+    position:relative;
+    appearance:none;border:0;background:transparent;font-family:inherit;text-align:right;
+    padding:20px 14px;border-radius:var(--r-medium);cursor:pointer;
+    display:flex;flex-direction:column;gap:4px;justify-content:center;
+    transition:background .15s ease,box-shadow .15s ease;
+  }
+  .seg[aria-pressed="false"]{background:var(--surface-base);box-shadow:0 0 0 1px var(--border-subtle) inset}
+  .seg[aria-pressed="true"] .check{display:grid}
+
+  .seg .price{font-size:24px;line-height:32px;font-weight:700;letter-spacing:-.01em}
+  .seg .price .tail{font-size:14px;font-weight:600;letter-spacing:0}
+  .seg .note{font-size:12px;line-height:16px}
+
+  .seg[aria-pressed="true"] .price{color:var(--text-primary)}
+  .seg[aria-pressed="true"] .note{color:var(--brand-primary);font-weight:600}
+  .seg[aria-pressed="false"] .price{color:var(--text-secondary);font-size:20px;line-height:28px;font-weight:600}
+  .seg[aria-pressed="false"] .note{color:var(--text-disabled)}
+
+  .or{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:32px;height:32px;border-radius:var(--r-full);
+    background:var(--surface-base);box-shadow:0 0 0 1px var(--border-subtle);
+    display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--text-secondary);
+    pointer-events:none;
+  }
+
+  /* =========================================================
+     V2 — hero price + demoted alternative
+     ========================================================= */
+  .hero{position:relative;background:var(--brand-tint);border:1px solid var(--brand-soft);border-radius:var(--r-large);padding:20px}
+  .hero .price{font-size:32px;line-height:44px;font-weight:700;letter-spacing:-.02em;color:var(--text-primary)}
+  .hero .price .qual{font-size:16px;line-height:24px;font-weight:600;color:var(--text-secondary)}
+  .hero .note{margin-top:4px;font-size:14px;line-height:20px;color:var(--text-secondary)}
+
+  .demote{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+    appearance:none;background:transparent;border:1px solid var(--border-default);
+    border-radius:var(--r-large);font-family:inherit;text-align:right;cursor:pointer;padding:14px 16px;
+  }
+  .demote:hover{background:var(--surface-subtle)}
+  .demote .l1{display:block;font-size:14px;line-height:20px;font-weight:600;color:var(--text-secondary)}
+  .demote .l2{display:block;margin-top:2px;font-size:12px;line-height:16px;color:var(--text-disabled)}
+  .demote svg{flex:none;color:var(--text-disabled)}
+
+  /* =========================================================
+     V3 — selectable rows
+     ========================================================= */
+  .rows{display:flex;flex-direction:column;gap:12px}
+  .row{
+    position:relative;display:flex;gap:12px;align-items:flex-start;width:100%;
+    appearance:none;font-family:inherit;text-align:right;cursor:pointer;
+    padding:16px;border-radius:var(--r-large);
+    background:var(--surface-base);border:1px solid var(--border-default);
+    transition:border-color .15s ease,background .15s ease;
+  }
+  .row[aria-checked="true"]{border:2px solid var(--border-selected);background:var(--brand-tint);padding:15px}
+  .radio{flex:none;width:20px;height:20px;margin-top:4px;border-radius:var(--r-full);border:2px solid var(--border-default);display:grid;place-items:center}
+  .row[aria-checked="true"] .radio{border-color:var(--brand-primary)}
+  .radio i{width:10px;height:10px;border-radius:var(--r-full);background:transparent}
+  .row[aria-checked="true"] .radio i{background:var(--brand-primary)}
+
+  .row .body{flex:1;min-width:0}
+  .row .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .row .amount{font-size:20px;line-height:28px;font-weight:700;color:var(--text-primary)}
+  .row .desc{margin-top:2px;font-size:12px;line-height:16px;color:var(--text-secondary)}
+
+  .row.quiet .amount{font-size:16px;line-height:24px;font-weight:600;color:var(--text-secondary)}
+  .row.quiet[aria-checked="true"] .amount{color:var(--text-primary)}
+  .row.quiet .desc{color:var(--text-disabled)}
+  .row.quiet[aria-checked="true"] .desc{color:var(--text-secondary)}
+
+  /* =========================================================
+     V4 — segmented switch + two-moment timeline
+     ========================================================= */
+  .switch{
+    display:grid;grid-template-columns:1fr 1fr;gap:4px;
+    background:var(--surface-subtle);padding:4px;border-radius:var(--r-large);
+  }
+  .switch button{
+    appearance:none;border:0;background:transparent;font-family:inherit;cursor:pointer;
+    padding:10px 8px;border-radius:var(--r-medium);
+    font-size:14px;line-height:20px;font-weight:600;color:var(--text-secondary);
+    transition:background .15s ease,color .15s ease;
+  }
+  .switch button[aria-pressed="true"]{
+    background:var(--surface-base);color:var(--text-primary);
+    box-shadow:0 1px 3px 0 rgba(0,0,0,.15);
+  }
+
+  .tl{margin-top:24px}
+  .tl-item{display:grid;grid-template-columns:16px 1fr;gap:14px}
+  .tl-rail{display:flex;flex-direction:column;align-items:center}
+  .tl-dot{width:12px;height:12px;border-radius:var(--r-full);background:var(--brand-primary);margin-top:5px;flex:none}
+  .tl-dot.hollow{background:var(--surface-base);box-shadow:0 0 0 2px var(--border-default) inset}
+  .tl-dot.done{background:var(--positive-primary)}
+  .tl-line{flex:1;width:2px;background:var(--border-subtle);margin:4px 0}
+  .tl-body{padding-bottom:24px}
+  .tl-item:last-child .tl-body{padding-bottom:0}
+  .tl-when{font-size:12px;line-height:16px;color:var(--text-secondary)}
+  .tl-amt{margin-top:2px;font-size:20px;line-height:28px;font-weight:700;color:var(--text-primary)}
+  .tl-amt .zero{color:var(--positive-primary)}
+  .tl-note{margin-top:2px;font-size:12px;line-height:16px;color:var(--text-secondary)}
+  .tl-chip{
+    display:inline-flex;align-items:center;gap:4px;margin-top:8px;
+    background:var(--brand-tint);color:var(--brand-primary);
+    font-size:12px;line-height:20px;font-weight:600;padding:0 8px;border-radius:var(--r-tiny);
+  }
+  .tl-chip svg{flex:none}
+
+  /* =========================================================
+     V5 — the choice IS the action (dual CTA)
+     ========================================================= */
+  .statement{position:relative;background:var(--brand-tint);border:1px solid var(--brand-soft);border-radius:var(--r-large);padding:20px}
+  .statement .big{font-size:32px;line-height:44px;font-weight:700;letter-spacing:-.02em}
+  .statement .lbl{font-size:14px;line-height:20px;font-weight:600;color:var(--text-secondary);margin-top:2px}
+  .statement .hr{height:1px;background:var(--brand-soft);margin:14px 0}
+  .statement .kv{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:14px;line-height:20px}
+  .statement .kv + .kv{margin-top:6px}
+  .statement .k{color:var(--text-secondary)}
+  .statement .v{font-weight:700;color:var(--text-primary)}
+  .statement .v.zero{color:var(--positive-primary)}
+
+  .cta-text{
+    display:block;width:100%;min-height:48px;margin-top:8px;
+    appearance:none;background:transparent;border:0;cursor:pointer;font-family:inherit;
+    font-size:14px;line-height:20px;font-weight:600;color:var(--text-secondary);
+  }
+  .cta-text:hover{color:var(--text-primary)}
+  .cta-text .sub{display:block;margin-top:2px;font-size:12px;line-height:16px;font-weight:400;color:var(--text-disabled)}
+
+  /* =========================================================
+     V6 — compare matrix
+     ========================================================= */
+  .mx{border:1px solid var(--border-default);border-radius:var(--r-large);overflow:hidden;background:var(--surface-base)}
+  .mx-head{
+    display:grid;grid-template-columns:32px 1fr 1fr;gap:8px;
+    padding:10px 14px;background:var(--surface-subtle);
+    font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary);
+  }
+  .mx-head span:first-child{grid-column:1}
+  .mx-row{
+    display:grid;grid-template-columns:32px 1fr 1fr;gap:8px 8px;align-items:center;
+    width:100%;padding:14px;border:0;border-top:1px solid var(--border-subtle);
+    background:transparent;font-family:inherit;text-align:right;cursor:pointer;
+    transition:background .15s ease;
+  }
+  .mx-row[aria-checked="true"]{background:var(--brand-tint)}
+  .mx-row .num{font-size:20px;line-height:28px;font-weight:700;color:var(--text-secondary)}
+  .mx-row[aria-checked="true"] .num{color:var(--text-primary)}
+  .mx-row .num.zero{color:var(--positive-primary)}
+  .mx-row.quiet .num{font-size:16px;line-height:24px;font-weight:600}
+  .mx-row .chipslot{grid-column:2 / -1}
+  .mx-row .chip{
+    display:inline-flex;align-items:center;gap:4px;
+    background:var(--brand-primary);color:var(--text-on-color);
+    font-size:10px;line-height:18px;font-weight:600;padding:0 6px;border-radius:var(--r-tiny);
+  }
+  .mx-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:12px 14px;border-top:1px solid var(--border-subtle);background:var(--surface-subtle);
+    font-size:12px;line-height:16px;color:var(--text-secondary);
+  }
+  .mx-foot b{font-weight:700;color:var(--text-primary)}
+  .mx-row .radio{margin-top:0}
+  .mx-row[aria-checked="true"] .radio{border-color:var(--brand-primary)}
+  .mx-row[aria-checked="true"] .radio i{background:var(--brand-primary)}
+
+  /* section break between the two batches */
+  .batch{max-width:1240px;margin:96px auto 40px;font-family:'Noto Sans',system-ui,sans-serif}
+  .batch h2{font-size:24px;line-height:32px;font-weight:700}
+  .batch p{margin-top:8px;font-size:16px;line-height:24px;color:var(--text-secondary);max-width:74ch}
+  .batch .line{margin-top:24px;height:1px;background:var(--border-default)}
+
+  /* ---------- notes ---------- */
+  .notes{max-width:1240px;margin:72px auto 0;padding-top:40px;border-top:1px solid var(--border-default);font-family:'Noto Sans',system-ui,sans-serif}
+  .notes h3{font-size:20px;line-height:28px;font-weight:700;margin-bottom:16px}
+  .notes ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+  .notes li{font-size:14px;line-height:22px;color:var(--text-secondary)}
+  .notes li strong{display:block;color:var(--text-primary);font-weight:600;margin-bottom:4px}
+
+  /* before/after swatch for the banner */
+  .compare{display:flex;gap:16px;margin-top:12px;flex-wrap:wrap}
+  .compare > div{flex:1;min-width:220px}
+  .compare .lbl{font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:6px}
+  .old-banner{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--positive-primary);color:#fff;border-radius:var(--r-large);padding:12px;
+    font-size:14px;line-height:20px;font-weight:600;font-family:'Noto Sans Devanagari',sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>बुकिंग कन्फर्म — ₹250 बनाम ₹25</h1>
+  <p>हरा banner अब button जैसा नहीं दिखता — भरा हुआ हरा हटाकर हल्का tint, गहरा text, और रंग सिर्फ़ icon में। Screen पर अब सिर्फ़ <b>एक</b> भरी हुई चीज़ है: नीचे वाला गुलाबी CTA.</p>
+</div>
+<div class="rule"></div>
+
+<div class="grid">
+
+  <!-- ================= V1 ================= -->
+  <div>
+    <div class="col-head">
+      <span class="eyebrow">Variation 1</span>
+      <h2>Split card — Flipkart pattern</h2>
+      <p>दोनों दाम एक ही card में, बीच में “या”. चुने हुए हिस्से पर टिक।</p>
+    </div>
+
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="dots">
+        <svg width="16" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" width="3" height="12" rx="1" opacity=".3"/></svg>
+        <svg width="14" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l3.5-4.4a4.5 4.5 0 00-7 0L12 21zm0-16C7.9 5 4.2 6.6 1.5 9.2l2 2.5A12 12 0 0112 8c3.4 0 6.5 1.3 8.6 3.7l2-2.5C19.8 6.6 16.1 5 12 5z"/></svg>
+        <svg width="20" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3" stroke="currentColor"/><rect x="2" y="2" width="18" height="8" rx="1.5" fill="currentColor"/><path d="M23 4v4a2.5 2.5 0 000-4z" fill="currentColor"/></svg>
+      </span></div>
+
+      <div class="topbar">
+        <button class="iconbtn" aria-label="वापस जाएँ"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
+      </div>
+
+      <div class="screen">
+        <p class="notice">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1 14.6l-4-4L8.4 11l2.6 2.6L15.6 9 17 10.4l-6 6.2z"/></svg>
+          <span><b>14 दिन का नेट वाला ऑफर</b> लगा दिया गया है</span>
+        </p>
+
+        <h2 class="title"><span data-t1>पूरे <span class="amt">₹250</span> देकर बुकिंग कन्फर्म करें</span></h2>
+
+        <div>
+          <div style="position:relative">
+            <span class="tag">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.5L21 9.6l-4.8 4.3L17.6 21 12 17.6 6.4 21l1.4-7.1L3 9.6l6.4-1.1L12 2z"/></svg>
+              +1 दिन नेट मुफ़्त
+            </span>
+            <div class="split" data-v1>
+              <button class="seg" aria-pressed="true" data-opt="full">
+                <span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span>
+                <span class="price">₹250 <span class="tail">पूरा</span></span>
+                <span class="note">बाद में कुछ नहीं देना</span>
+              </button>
+              <div class="or">या</div>
+              <button class="seg" aria-pressed="false" data-opt="advance">
+                <span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span>
+                <span class="price">₹25 <span class="tail">अभी</span></span>
+                <span class="note">बाकी ₹225 बाद में</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="ctx">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            <span data-c1>सिक्योरिटी कुल <b>₹250</b> — नेट सेटअप के दिन कुछ नहीं देना</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="footer">
+        <button class="cta">विज़िट कन्फर्म करने के लिए फ़ोन नंबर दें</button>
+        <p class="foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3.5v5.2c0 4.8-3.4 9.3-8 10.3-4.6-1-8-5.5-8-10.3V5.5L12 2z"/></svg> सिक्योरिटी पूरी वापस मिलती है</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= V2 ================= -->
+  <div>
+    <div class="col-head">
+      <span class="eyebrow">Variation 2</span>
+      <h2>Hero + demoted — Amazon pattern</h2>
+      <p>₹250 बड़ा, ₹25 नीचे एक शांत row में।</p>
+    </div>
+
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="dots">
+        <svg width="16" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" width="3" height="12" rx="1" opacity=".3"/></svg>
+        <svg width="14" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l3.5-4.4a4.5 4.5 0 00-7 0L12 21zm0-16C7.9 5 4.2 6.6 1.5 9.2l2 2.5A12 12 0 0112 8c3.4 0 6.5 1.3 8.6 3.7l2-2.5C19.8 6.6 16.1 5 12 5z"/></svg>
+        <svg width="20" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3" stroke="currentColor"/><rect x="2" y="2" width="18" height="8" rx="1.5" fill="currentColor"/><path d="M23 4v4a2.5 2.5 0 000-4z" fill="currentColor"/></svg>
+      </span></div>
+
+      <div class="topbar">
+        <button class="iconbtn" aria-label="वापस जाएँ"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
+      </div>
+
+      <div class="screen">
+        <p class="notice">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1 14.6l-4-4L8.4 11l2.6 2.6L15.6 9 17 10.4l-6 6.2z"/></svg>
+          <span><b>14 दिन का नेट वाला ऑफर</b> लगा दिया गया है</span>
+        </p>
+
+        <h2 class="title">पूरे <span class="amt">₹250</span> देकर बुकिंग कन्फर्म करें</h2>
+
+        <div style="position:relative">
+          <span class="tag">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.5L21 9.6l-4.8 4.3L17.6 21 12 17.6 6.4 21l1.4-7.1L3 9.6l6.4-1.1L12 2z"/></svg>
+            +1 दिन नेट मुफ़्त
+          </span>
+          <div class="hero">
+            <div class="price">₹250 <span class="qual">पूरी सिक्योरिटी</span></div>
+            <div class="note">नेट सेटअप के दिन कुछ नहीं देना</div>
+          </div>
+        </div>
+
+        <button class="demote">
+          <span>
+            <span class="l1">या अभी सिर्फ ₹25 दें</span>
+            <span class="l2">बाकी ₹225 नेट सेटअप के समय</span>
+          </span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.4 7.4L14 6l-6 6 6 6 1.4-1.4-4.6-4.6z"/></svg>
+        </button>
+      </div>
+
+      <div class="footer">
+        <button class="cta">विज़िट कन्फर्म करने के लिए फ़ोन नंबर दें</button>
+        <p class="foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3.5v5.2c0 4.8-3.4 9.3-8 10.3-4.6-1-8-5.5-8-10.3V5.5L12 2z"/></svg> सिक्योरिटी पूरी वापस मिलती है</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= V3 ================= -->
+  <div>
+    <div class="col-head">
+      <span class="eyebrow">Variation 3</span>
+      <h2>Selectable rows</h2>
+      <p>दो rows, radio के साथ। ₹250 भरा-पूरा + tag, ₹25 आधी आवाज़ में।</p>
+    </div>
+
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="dots">
+        <svg width="16" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" width="3" height="12" rx="1" opacity=".3"/></svg>
+        <svg width="14" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l3.5-4.4a4.5 4.5 0 00-7 0L12 21zm0-16C7.9 5 4.2 6.6 1.5 9.2l2 2.5A12 12 0 0112 8c3.4 0 6.5 1.3 8.6 3.7l2-2.5C19.8 6.6 16.1 5 12 5z"/></svg>
+        <svg width="20" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3" stroke="currentColor"/><rect x="2" y="2" width="18" height="8" rx="1.5" fill="currentColor"/><path d="M23 4v4a2.5 2.5 0 000-4z" fill="currentColor"/></svg>
+      </span></div>
+
+      <div class="topbar">
+        <button class="iconbtn" aria-label="वापस जाएँ"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
+      </div>
+
+      <div class="screen">
+        <p class="notice">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1 14.6l-4-4L8.4 11l2.6 2.6L15.6 9 17 10.4l-6 6.2z"/></svg>
+          <span><b>14 दिन का नेट वाला ऑफर</b> लगा दिया गया है</span>
+        </p>
+
+        <h2 class="title"><span data-t3>पूरे <span class="amt">₹250</span> देकर बुकिंग कन्फर्म करें</span></h2>
+
+        <div>
+          <div class="rows" data-v3>
+            <button class="row" role="radio" aria-checked="true" data-opt="full">
+              <span class="radio"><i></i></span>
+              <span class="body">
+                <span class="top">
+                  <span class="amount">₹250 पूरा अभी</span>
+                  <span class="tag-inline">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.5L21 9.6l-4.8 4.3L17.6 21 12 17.6 6.4 21l1.4-7.1L3 9.6l6.4-1.1L12 2z"/></svg>
+                    +1 दिन नेट मुफ़्त
+                  </span>
+                </span>
+                <span class="desc">बाद में कुछ नहीं देना</span>
+              </span>
+            </button>
+
+            <button class="row quiet" role="radio" aria-checked="false" data-opt="advance">
+              <span class="radio"><i></i></span>
+              <span class="body">
+                <span class="top"><span class="amount">₹25 अभी</span></span>
+                <span class="desc">बाकी ₹225 नेट सेटअप के समय</span>
+              </span>
+            </button>
+          </div>
+
+          <p class="ctx">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            <span data-c3>सिक्योरिटी कुल <b>₹250</b> — नेट सेटअप के दिन कुछ नहीं देना</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="footer">
+        <button class="cta">विज़िट कन्फर्म करने के लिए फ़ोन नंबर दें</button>
+        <p class="foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3.5v5.2c0 4.8-3.4 9.3-8 10.3-4.6-1-8-5.5-8-10.3V5.5L12 2z"/></svg> सिक्योरिटी पूरी वापस मिलती है</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================================
+     BATCH 2 — बिना किसी reference के
+     ============================================================ -->
+<div class="batch">
+  <h2>अपने तरीके से — 3 और variations</h2>
+  <p>ऊपर वाले तीन Flipkart/Amazon से उधार लिए थे। ये तीन उस screen की असली दिक्कत पर बने हैं — customer को ये नहीं पता कि <b>कब कितना</b> देना है, और कहीं दो बार तो नहीं देना पड़ेगा। हर variation एक अलग सवाल उठाकर हल करता है।</p>
+  <div class="line"></div>
+</div>
+
+<div class="grid">
+
+  <!-- ================= V4 — timeline ================= -->
+  <div>
+    <div class="col-head">
+      <span class="eyebrow">Variation 4</span>
+      <h2>दो पल की timeline</h2>
+      <p>सवाल “कितना?” नहीं, <b>“कब कितना?”</b> है। इसलिए धुरी पैसा नहीं, समय है — आज, और नेट लगने वाला दिन।</p>
+    </div>
+
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="dots">
+        <svg width="16" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" width="3" height="12" rx="1" opacity=".3"/></svg>
+        <svg width="14" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l3.5-4.4a4.5 4.5 0 00-7 0L12 21zm0-16C7.9 5 4.2 6.6 1.5 9.2l2 2.5A12 12 0 0112 8c3.4 0 6.5 1.3 8.6 3.7l2-2.5C19.8 6.6 16.1 5 12 5z"/></svg>
+        <svg width="20" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3" stroke="currentColor"/><rect x="2" y="2" width="18" height="8" rx="1.5" fill="currentColor"/><path d="M23 4v4a2.5 2.5 0 000-4z" fill="currentColor"/></svg>
+      </span></div>
+
+      <div class="topbar">
+        <button class="iconbtn" aria-label="वापस जाएँ"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
+      </div>
+
+      <div class="screen">
+        <p class="notice">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1 14.6l-4-4L8.4 11l2.6 2.6L15.6 9 17 10.4l-6 6.2z"/></svg>
+          <span><b>14 दिन का नेट वाला ऑफर</b> लगा दिया गया है</span>
+        </p>
+
+        <h2 class="title">कितना, कब देना है?</h2>
+
+        <div>
+          <div style="position:relative">
+            <span class="tag">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.5L21 9.6l-4.8 4.3L17.6 21 12 17.6 6.4 21l1.4-7.1L3 9.6l6.4-1.1L12 2z"/></svg>
+              +1 दिन नेट मुफ़्त
+            </span>
+            <div class="switch" data-v4>
+              <button aria-pressed="true" data-opt="full">₹250 पूरा</button>
+              <button aria-pressed="false" data-opt="advance">₹25 अभी</button>
+            </div>
+          </div>
+
+          <div class="tl">
+            <div class="tl-item">
+              <div class="tl-rail"><span class="tl-dot"></span><span class="tl-line"></span></div>
+              <div class="tl-body">
+                <div class="tl-when">आज, बुकिंग के समय</div>
+                <div class="tl-amt" data-tl-today>₹250</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-rail"><span class="tl-dot done" data-tl-dot></span></div>
+              <div class="tl-body">
+                <div class="tl-when">नेट लगने वाले दिन</div>
+                <div class="tl-amt" data-tl-later><span class="zero">₹0</span></div>
+                <div class="tl-note" data-tl-note>कुछ नहीं देना</div>
+              </div>
+            </div>
+          </div>
+
+          <p class="ctx">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            <span>दोनों तरीकों में सिक्योरिटी कुल <b>₹250</b> ही है</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="footer">
+        <button class="cta">विज़िट कन्फर्म करने के लिए फ़ोन नंबर दें</button>
+        <p class="foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3.5v5.2c0 4.8-3.4 9.3-8 10.3-4.6-1-8-5.5-8-10.3V5.5L12 2z"/></svg> सिक्योरिटी पूरी वापस मिलती है</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= V5 — dual CTA ================= -->
+  <div>
+    <div class="col-head">
+      <span class="eyebrow">Variation 5</span>
+      <h2>चुनाव ही कदम है</h2>
+      <p>पहले चुनो फिर दबाओ — दो काम। यहाँ button ही option है। एक tap कम, और hierarchy button से ही आ जाती है।</p>
+    </div>
+
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="dots">
+        <svg width="16" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" width="3" height="12" rx="1" opacity=".3"/></svg>
+        <svg width="14" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l3.5-4.4a4.5 4.5 0 00-7 0L12 21zm0-16C7.9 5 4.2 6.6 1.5 9.2l2 2.5A12 12 0 0112 8c3.4 0 6.5 1.3 8.6 3.7l2-2.5C19.8 6.6 16.1 5 12 5z"/></svg>
+        <svg width="20" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3" stroke="currentColor"/><rect x="2" y="2" width="18" height="8" rx="1.5" fill="currentColor"/><path d="M23 4v4a2.5 2.5 0 000-4z" fill="currentColor"/></svg>
+      </span></div>
+
+      <div class="topbar">
+        <button class="iconbtn" aria-label="वापस जाएँ"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
+      </div>
+
+      <div class="screen">
+        <p class="notice">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1 14.6l-4-4L8.4 11l2.6 2.6L15.6 9 17 10.4l-6 6.2z"/></svg>
+          <span><b>14 दिन का नेट वाला ऑफर</b> लगा दिया गया है</span>
+        </p>
+
+        <h2 class="title">पूरे <span class="amt">₹250</span> देकर बुकिंग कन्फर्म करें</h2>
+
+        <div style="position:relative">
+          <span class="tag">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.5L21 9.6l-4.8 4.3L17.6 21 12 17.6 6.4 21l1.4-7.1L3 9.6l6.4-1.1L12 2z"/></svg>
+            +1 दिन नेट मुफ़्त
+          </span>
+          <div class="statement">
+            <div class="big">₹250</div>
+            <div class="lbl">पूरी सिक्योरिटी, अभी</div>
+            <div class="hr"></div>
+            <div class="kv"><span class="k">आज देना</span><span class="v">₹250</span></div>
+            <div class="kv"><span class="k">नेट सेटअप के दिन</span><span class="v zero">₹0</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <button class="cta">पूरे ₹250 के साथ आगे बढ़ें</button>
+        <button class="cta-text">
+          अभी सिर्फ ₹25 दें
+          <span class="sub">बाकी ₹225 नेट सेटअप के समय</span>
+        </button>
+        <p class="foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3.5v5.2c0 4.8-3.4 9.3-8 10.3-4.6-1-8-5.5-8-10.3V5.5L12 2z"/></svg> सिक्योरिटी पूरी वापस मिलती है</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= V6 — compare matrix ================= -->
+  <div>
+    <div class="col-head">
+      <span class="eyebrow">Variation 6</span>
+      <h2>हिसाब की table</h2>
+      <p>दो कॉलम, दो पंक्तियाँ, चार अंक। पढ़ना लगभग शून्य — <b>₹0</b> अपने आप जीत जाता है।</p>
+    </div>
+
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="dots">
+        <svg width="16" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" width="3" height="12" rx="1" opacity=".3"/></svg>
+        <svg width="14" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l3.5-4.4a4.5 4.5 0 00-7 0L12 21zm0-16C7.9 5 4.2 6.6 1.5 9.2l2 2.5A12 12 0 0112 8c3.4 0 6.5 1.3 8.6 3.7l2-2.5C19.8 6.6 16.1 5 12 5z"/></svg>
+        <svg width="20" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3" stroke="currentColor"/><rect x="2" y="2" width="18" height="8" rx="1.5" fill="currentColor"/><path d="M23 4v4a2.5 2.5 0 000-4z" fill="currentColor"/></svg>
+      </span></div>
+
+      <div class="topbar">
+        <button class="iconbtn" aria-label="वापस जाएँ"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
+      </div>
+
+      <div class="screen">
+        <p class="notice">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1 14.6l-4-4L8.4 11l2.6 2.6L15.6 9 17 10.4l-6 6.2z"/></svg>
+          <span><b>14 दिन का नेट वाला ऑफर</b> लगा दिया गया है</span>
+        </p>
+
+        <h2 class="title"><span data-t6>पूरे <span class="amt">₹250</span> देकर बुकिंग कन्फर्म करें</span></h2>
+
+        <div class="mx" data-v6>
+          <div class="mx-head">
+            <span></span><span>आज</span><span>नेट सेटअप के दिन</span>
+          </div>
+
+          <button class="mx-row" role="radio" aria-checked="true" data-opt="full">
+            <span class="radio"><i></i></span>
+            <span class="num">₹250</span>
+            <span class="num zero">₹0</span>
+            <span class="chipslot">
+              <span class="chip">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.5L21 9.6l-4.8 4.3L17.6 21 12 17.6 6.4 21l1.4-7.1L3 9.6l6.4-1.1L12 2z"/></svg>
+                +1 दिन नेट मुफ़्त
+              </span>
+            </span>
+          </button>
+
+          <button class="mx-row quiet" role="radio" aria-checked="false" data-opt="advance">
+            <span class="radio"><i></i></span>
+            <span class="num">₹25</span>
+            <span class="num">₹225</span>
+          </button>
+
+          <div class="mx-foot">
+            <span>कुल सिक्योरिटी</span>
+            <span><b>₹250</b> · पूरी वापस मिलती है</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <button class="cta">विज़िट कन्फर्म करने के लिए फ़ोन नंबर दें</button>
+        <p class="foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3.5v5.2c0 4.8-3.4 9.3-8 10.3-4.6-1-8-5.5-8-10.3V5.5L12 2z"/></svg> सिक्योरिटी पूरी वापस मिलती है</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="notes">
+  <h3>क्या बदला और क्यों</h3>
+
+  <div class="compare" style="margin-bottom:32px">
+    <div>
+      <div class="lbl">पहले — button जैसा</div>
+      <div class="old-banner">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.1 3.2-.3.6 3.1 2.8 1.6-1.4 2.9 1.4 2.9-2.8 1.6-.6 3.1-3.2-.3L12 21l-2.4-2.1-3.2.3-.6-3.1-2.8-1.6L4.4 12 3 9.1l2.8-1.6.6-3.1 3.2.3L12 2z"/></svg>
+        14 दिन का नेट वाला ऑफर लगा दिया गया है
+      </div>
+    </div>
+    <div>
+      <div class="lbl">अब — सिर्फ़ ख़बर</div>
+      <p class="notice">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1 14.6l-4-4L8.4 11l2.6 2.6L15.6 9 17 10.4l-6 6.2z"/></svg>
+        <span><b>14 दिन का नेट वाला ऑफर</b> लगा दिया गया है</span>
+      </p>
+    </div>
+  </div>
+
+  <ul>
+    <li>
+      <strong>Banner button क्यों लग रहा था</strong>
+      भरा हुआ रंग + पूरी चौड़ाई + 16px radius + बीच में सफ़ेद bold text — ये चारों मिलकर button की परिभाषा हैं। ऊपर हरा और नीचे गुलाबी, दोनों दबाने लायक दिख रहे थे।
+    </li>
+    <li>
+      <strong>अब क्या है</strong>
+      हल्का हरा tint, गहरा text, रंग सिर्फ़ tick icon में। Radius 16 → 12px, text बाएँ से शुरू, weight हल्का। ये हो चुकी बात की ख़बर है, कोई काम नहीं — इसलिए दबाने का कोई इशारा नहीं।
+    </li>
+    <li>
+      <strong>एक screen, एक भरा हुआ element</strong>
+      अब पूरे screen पर सिर्फ़ CTA भरा हुआ है। यही उसे अपने आप सबसे ज़ोरदार बना देता है — उसे और चमकाने की ज़रूरत नहीं पड़ी।
+    </li>
+    <li>
+      <strong>Topbar का title हटाया</strong>
+      Topbar भी “बुकिंग कन्फर्म करें” कह रहा था और heading भी। एक ही बात दो बार। अब topbar में सिर्फ़ back arrow है, और heading 20 → 24px की हो गई — जगह भी बची, hierarchy भी साफ़ हुई।
+    </li>
+    <li>
+      <strong>चुने हुए option पर टिक</strong>
+      V1 में सिर्फ़ रंग से पता चलता था कि क्या चुना है। धूप में सस्ते फ़ोन पर वो फ़र्क़ ग़ायब हो जाता है। अब एक गुलाबी टिक भी है — रंग के अलावा एक दूसरा संकेत।
+    </li>
+    <li>
+      <strong>दो सवाल बाकी</strong>
+      (1) “बुकिंग कन्फर्म” (heading) बनाम “विज़िट कन्फर्म” (CTA) — एक शब्द चुनें। (2) वो +1 दिन हमेशा मिलता है या limited offer है? Limited हो तो tag पर समय-सीमा चाहिए।
+    </li>
+  </ul>
+
+  <h3 style="margin-top:48px">Variations 4–6 — सोच क्या थी</h3>
+  <ul>
+    <li>
+      <strong>4 · असली उलझन “कब” की है, “कितना” की नहीं</strong>
+      पुराना screen कहता था “₹25 + ₹225 = ₹250”. जो customer तेज़ी से पढ़ता है उसे लगता है दो बार पैसे लगेंगे। Timeline वो शक़ जड़ से काटती है — दो पल दिखते हैं, बस। ₹250 चुनने पर दूसरा पल हरा और <b>₹0</b> हो जाता है; वो ख़ाली पल ही सबसे बड़ा इनाम है।
+    </li>
+    <li>
+      <strong>5 · चुनना और आगे बढ़ना एक ही tap</strong>
+      बाकी सब variations में customer पहले option चुनता है, फिर CTA दबाता है — दो काम, और बीच में भूलने की जगह। यहाँ button ही option है। भरा हुआ button = ₹250, नीचे शांत text button = ₹25. Hierarchy अपने आप बन जाती है, किसी tint या border की ज़रूरत नहीं।
+    </li>
+    <li>
+      <strong>5 · जोखिम, ईमानदारी से</strong>
+      Text button दबा हुआ है — यही उसका मक़सद है, पर इतना दबा नहीं होना चाहिए कि दिखे ही न। 48px touch target पूरा है। अगर ₹25 वाला रास्ता व्यापार के लिए ज़रूरी है, तो V5 सबसे आक्रामक विकल्प है — आँख खोलकर चुनें।
+    </li>
+    <li>
+      <strong>6 · चार अंक, कोई वाक्य नहीं</strong>
+      दो कॉलम (आज · नेट सेटअप के दिन), दो पंक्तियाँ। पढ़ने को कुछ नहीं — बस ₹250/₹0 बनाम ₹25/₹225. कम पढ़ने वाले customer के लिए सबसे तेज़ रास्ता, और <b>₹0</b> हरे रंग में अपने आप जीत जाता है। नीचे “कुल सिक्योरिटी ₹250” पंक्ति दोनों पंक्तियों को एक ही रकम से बाँध देती है।
+    </li>
+    <li>
+      <strong>तीनों में क्या common है</strong>
+      Screen पर एक ही भरा हुआ element (CTA), दिन की बात सिर्फ़ tag में, banner passive, और हर जगह “₹250 कुल” कहीं न कहीं लिखा — ताकि ₹225 कभी नया charge न लगे।
+    </li>
+    <li>
+      <strong>मैं क्या भेजूँगा</strong>
+      Test के लिए <b>V6 (table)</b> बनाम <b>V1 (split card)</b>। V6 सबसे कम पढ़वाता है और शक़ सबसे कम छोड़ता है; V1 सबसे परिचित लगता है क्योंकि लोग वही pattern Flipkart पर रोज़ देखते हैं। V4 तब चुनें जब support calls में “दो बार पैसे?” वाला सवाल सबसे ऊपर हो।
+    </li>
+  </ul>
+</div>
+
+<script>
+  const COPY = {
+    full:    { t:'पूरे <span class="amt">₹250</span> देकर बुकिंग कन्फर्म करें',
+               c:'सिक्योरिटी कुल <b>₹250</b> — नेट सेटअप के दिन कुछ नहीं देना' },
+    advance: { t:'अभी <span class="amt">₹25</span> दें, बाकी ₹225 नेट सेटअप के समय',
+               c:'आज <b>₹25</b> · नेट सेटअप के दिन <b>₹225</b> = कुल ₹250' }
+  };
+
+  function wire(root, titleSel, ctxSel, itemSel, attr){
+    const items = root.querySelectorAll(itemSel);
+    items.forEach(el => el.addEventListener('click', () => {
+      items.forEach(i => i.setAttribute(attr, String(i === el)));
+      const c = COPY[el.dataset.opt];
+      document.querySelector(titleSel).innerHTML = c.t;
+      if (ctxSel) document.querySelector(ctxSel).innerHTML = c.c;
+    }));
+  }
+
+  wire(document.querySelector('[data-v1]'), '[data-t1]', '[data-c1]', '.seg', 'aria-pressed');
+  wire(document.querySelector('[data-v3]'), '[data-t3]', '[data-c3]', '.row', 'aria-checked');
+  wire(document.querySelector('[data-v6]'), '[data-t6]', null, '.mx-row', 'aria-checked');
+
+  // V4 — switch drives the timeline
+  const v4    = document.querySelector('[data-v4]');
+  const today = document.querySelector('[data-tl-today]');
+  const later = document.querySelector('[data-tl-later]');
+  const note  = document.querySelector('[data-tl-note]');
+  const dot   = document.querySelector('[data-tl-dot]');
+
+  v4.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+    v4.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    const full = btn.dataset.opt === 'full';
+    today.textContent  = full ? '₹250' : '₹25';
+    later.innerHTML    = full ? '<span class="zero">₹0</span>' : '₹225';
+    note.textContent   = full ? 'कुछ नहीं देना' : 'बाकी रकम उसी दिन देनी है';
+    dot.className      = full ? 'tl-dot done' : 'tl-dot hollow';
+  }));
+</script>
+</body>
+</html>

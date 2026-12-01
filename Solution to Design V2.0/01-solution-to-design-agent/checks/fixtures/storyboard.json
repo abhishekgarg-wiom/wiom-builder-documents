@@ -1,0 +1,69 @@
+{
+  "format": "storyboard/1",
+  "slug": "example-payout-delay",
+  "title": "Payout delay (example)",
+  "version": "v1",
+  "status": "DRAFT v1",
+  "workflow": "v1.r0",
+  "app": "CSP",
+  "builder": "Example Builder",
+  "copy": "draft",
+  "summary": "A CSP owner whose payout is late sees it with its new date, from a push or from home, and can ask once for a call (R1, R2).",
+  "links": {},
+  "images": {"earnings": "baseline-earnings.png"},
+  "states": [
+    {"id": "On time", "label": "समय पर", "tone": "positive", "intent": "nothing is late"},
+    {"id": "Delayed", "label": "देरी", "tone": "warning", "intent": "the payout is late, and when it will come"}
+  ],
+  "screens": {
+    "push-delay": {
+      "name": "delay push", "tag": "new", "surface": "push",
+      "push": {"time": "10:02", "date": "मंगलवार, 3 जनवरी", "items": [
+        {"app": "Wiom Partner", "time": "अभी", "title": "आपका भुगतान देर से आएगा", "body": "नई तारीख: 5 जनवरी", "key": "open"}
+      ]}
+    },
+    "details": {
+      "name": "delay details", "tag": "extends", "capture": "earnings",
+      "inserts": [{"y": 108, "bg": "#FAF9FC", "parts": [
+        {"type": "card", "parts": [
+          {"type": "status", "tone": "warning", "text": "भुगतान में देरी"},
+          {"type": "text", "style": "subtle", "text": "नई तारीख: 5 जनवरी"},
+          {"type": "door", "text": "कॉल के लिए कहें", "key": "ask"}
+        ]}
+      ]}]
+    },
+    "confirm-screen": {
+      "name": "callback confirmation", "tag": "new",
+      "top_bar": {"title": "कॉल"},
+      "body": [
+        {"type": "title", "text": "हम आपको कॉल करेंगे"},
+        {"type": "note", "tone": "positive", "text": "आपकी बात दर्ज हुई"}
+      ],
+      "bottom": [{"kind": "primary", "text": "ठीक है", "key": "done"}]
+    },
+    "confirm-sheet": {
+      "name": "callback confirmation", "tag": "new",
+      "sheet": {"over": "details", "title": "हम आपको कॉल करेंगे", "lines": ["आपकी बात दर्ज हुई"],
+                "buttons": [{"kind": "tertiary", "text": "ठीक है", "key": "done"}]}
+    }
+  },
+  "decisions": [
+    {"id": "DD-1", "question": "Is the callback confirmation a screen or a sheet?", "why": "The PRD fixes what, not how (R2a).", "rec": "a",
+     "options": [
+       {"k": "a", "name": "A sheet over the delay details", "notes": ["One step; the owner stays in context"], "effect": "HF-2: no new screen.", "show": ["confirm-sheet"]},
+       {"k": "b", "name": "A new screen", "notes": ["Room for what happens next"], "effect": "HF-2: one more screen to leave.", "show": ["confirm-screen"]}
+     ]}
+  ],
+  "flows": [
+    {"id": "HF-1", "title": "See a delay from the push", "ends": "From the push to the delay, understood.", "steps": [
+      {"id": "hf1-push", "screen": "push-delay", "s": ["S-1"], "tap": "open", "cap": "A push says a payout is late.", "act": "Opens it"},
+      {"id": "hf1-details", "screen": "details", "s": ["S-2"], "cap": "The delay and its new date, on the earnings screen.", "act": "Done: he knows when it comes"}
+    ]},
+    {"id": "HF-2", "title": "Ask for a callback", "ends": "From the delay details to a callback asked.", "steps": [
+      {"id": "hf2-details", "screen": "details", "s": ["S-2"], "tap": "ask", "cap": "The same delay details.", "act": "Taps **कॉल के लिए कहें**"},
+      {"id": "hf2-sheet", "screen": "confirm-sheet", "s": ["S-3"], "when": {"DD-1": "a"}, "tap": "done", "cap": "A sheet confirms the request.", "act": "Closes it"},
+      {"id": "hf2-screen", "screen": "confirm-screen", "s": ["S-3"], "when": {"DD-1": "b"}, "tap": "done", "cap": "A screen confirms the request.", "act": "Goes back"}
+    ]}
+  ],
+  "changes": []
+}

@@ -1,0 +1,496 @@
+<meta charset="utf-8">
+<title>Wiom Customer Design Lanes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Devanagari:wght@400;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --bg:#FBF8F3; --surface:#FFFFFF; --surface-2:#F5EFE6; --ink:#241B10; --ink-soft:#6A5C49; --ink-faint:#998A74;
+    --line:#E9DFCE; --line-strong:#D4C6AE;
+    --brand:#D9008D; --brand-ink:#B00073; --brand-tint:#FCE9F4;
+    --cust:#6D17CE; --cust-ink:#5A10AC; --cust-tint:#F0E8FC;
+    --lock:#9A6A00; --lock-tint:#F7EDD6;
+    --ok:#1E7A4C; --ok-tint:#E3F2E9; --hold:#B3261E; --hold-tint:#F9E7E5;
+    --shadow:0 1px 2px rgba(36,27,16,.05),0 5px 18px rgba(36,27,16,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:#1B140C; --surface:#261E12; --surface-2:#312718; --ink:#F4ECDF; --ink-soft:#C2B298; --ink-faint:#8F7F67;
+      --line:#3E3423; --line-strong:#564830;
+      --brand:#F14FB4; --brand-ink:#F87BC8; --brand-tint:#3C1230;
+      --cust:#B388F5; --cust-ink:#C7A5F8; --cust-tint:#2C1C4A;
+      --lock:#E0A62E; --lock-tint:#3A2E12;
+      --ok:#5BC98C; --ok-tint:#15301F; --hold:#F2726B; --hold-tint:#3C1512;
+      --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 22px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#1B140C; --surface:#261E12; --surface-2:#312718; --ink:#F4ECDF; --ink-soft:#C2B298; --ink-faint:#8F7F67;
+    --line:#3E3423; --line-strong:#564830;
+    --brand:#F14FB4; --brand-ink:#F87BC8; --brand-tint:#3C1230;
+    --cust:#B388F5; --cust-ink:#C7A5F8; --cust-tint:#2C1C4A;
+    --lock:#E0A62E; --lock-tint:#3A2E12;
+    --ok:#5BC98C; --ok-tint:#15301F; --hold:#F2726B; --hold-tint:#3C1512;
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 22px rgba(0,0,0,.3);
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{animation:none!important;transition:none!important;} }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.62 "Noto Sans","Noto Sans Devanagari",system-ui,sans-serif; }
+  .devan, td, th { font-family:"Noto Sans","Noto Sans Devanagari",system-ui,sans-serif; }
+  code, .mono { font-family:"Spline Sans Mono",ui-monospace,monospace; font-size:.86em; }
+  a { color:var(--brand-ink); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  :focus-visible { outline:2px solid var(--brand); outline-offset:2px; border-radius:3px; }
+
+  .nav { position:sticky; top:0; z-index:40; background:var(--bg); border-bottom:1px solid var(--line);
+    display:flex; gap:2px; overflow-x:auto; padding:0 16px; }
+  .nav a { flex:0 0 auto; padding:11px 11px 9px; font-size:12.5px; font-weight:600; color:var(--ink-soft);
+    border-bottom:2px solid transparent; letter-spacing:.01em; }
+  .nav a:hover { color:var(--ink); text-decoration:none; }
+  .nav a b { color:var(--ink-faint); font-weight:600; margin-right:4px; font-family:"Spline Sans Mono",monospace; font-size:11px; }
+
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+  .hero { padding:72px 0 44px; }
+  .kicker { font-family:"Spline Sans Mono",monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--brand-ink); margin:0 0 18px; }
+  h1 { font-family:"Bricolage Grotesque","Noto Sans",sans-serif; font-weight:800; font-size:clamp(44px,7vw,84px);
+    line-height:.98; margin:0 0 20px; letter-spacing:-.02em; text-wrap:balance; }
+  h1 .tail { color:var(--brand); }
+  .lede { max-width:62ch; font-size:18px; color:var(--ink-soft); margin:0; text-wrap:pretty; }
+  .lede b { color:var(--ink); font-weight:600; }
+
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:1px; background:var(--line);
+    border:1px solid var(--line); border-radius:14px; overflow:hidden; margin:40px 0 0; }
+  .stat { background:var(--surface); padding:16px 14px 13px; }
+  .stat .n { font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:30px; line-height:1;
+    font-variant-numeric:tabular-nums; }
+  .stat .l { font-size:11.5px; color:var(--ink-faint); margin-top:5px; letter-spacing:.02em; }
+  .stat.c .n { color:var(--cust); } .stat.b .n { color:var(--brand); } .stat.g .n { color:var(--lock); }
+
+  section { padding:54px 0 10px; border-top:1px solid var(--line); margin-top:54px; }
+  .secno { font-family:"Spline Sans Mono",monospace; font-size:12px; color:var(--brand-ink); letter-spacing:.14em; margin:0 0 8px; }
+  h2 { font-family:"Bricolage Grotesque",sans-serif; font-weight:700; font-size:clamp(26px,3.4vw,38px);
+    margin:0 0 10px; letter-spacing:-.01em; text-wrap:balance; }
+  .sub { max-width:72ch; color:var(--ink-soft); margin:0 0 26px; text-wrap:pretty; }
+  .sub b { color:var(--ink); font-weight:600; }
+  h3 { font-family:"Bricolage Grotesque",sans-serif; font-weight:700; font-size:19px; margin:34px 0 10px; }
+
+  .tablewrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--surface); box-shadow:var(--shadow); }
+  table { border-collapse:collapse; width:100%; font-size:13.5px; }
+  th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-faint);
+    padding:10px 12px; border-bottom:1px solid var(--line-strong); background:var(--surface-2); white-space:nowrap; }
+  td { padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:last-child td { border-bottom:none; }
+  td .mono { white-space:nowrap; }
+
+  .chip { display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.05em; padding:2px 8px;
+    border-radius:99px; border:1px solid transparent; white-space:nowrap; vertical-align:1px; }
+  .chip.locked { background:var(--lock-tint); color:var(--lock); border-color:var(--lock); }
+  .chip.binding { background:transparent; color:var(--lock); border-color:var(--lock); }
+  .chip.precedent { background:var(--surface-2); color:var(--ink-soft); border-color:var(--line-strong); }
+  .chip.draft { background:transparent; color:var(--ink-faint); border-color:var(--line-strong); border-style:dashed; }
+  .chip.advisory { background:transparent; color:var(--ink-faint); border-color:var(--line); }
+  .chip.cust { background:var(--cust-tint); color:var(--cust-ink); border-color:var(--cust); }
+  .chip.mirror { background:var(--surface-2); color:var(--ink-soft); border-color:var(--line-strong); }
+  .chip.code { background:var(--ok-tint); color:var(--ok); border-color:var(--ok); }
+  .chip.design { background:var(--brand-tint); color:var(--brand-ink); border-color:var(--brand); }
+  .chip.spec { background:var(--lock-tint); color:var(--lock); border-color:var(--lock); }
+  .chip.problem { background:var(--hold-tint); color:var(--hold); border-color:var(--hold); }
+  .chip.ref { background:transparent; color:var(--ink-faint); border-color:var(--line-strong); text-decoration:line-through; }
+  .chip.gate { background:var(--lock-tint); color:var(--lock); border-color:var(--lock); }
+  .chip.cp { background:var(--cust-tint); color:var(--cust-ink); border-color:var(--cust); }
+
+  .grid { display:grid; gap:14px; }
+  .grid.g2 { grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); }
+  .grid.g3 { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px 18px 15px;
+    box-shadow:var(--shadow); }
+  .card.cl { border-top:3px solid var(--cust); }
+  .card h4 { margin:0 0 2px; font-family:"Bricolage Grotesque",sans-serif; font-weight:700; font-size:16.5px; }
+  .card .q { color:var(--brand-ink); font-weight:600; font-size:13.5px; margin:6px 0 8px; }
+  .card p { margin:0 0 10px; font-size:13.5px; color:var(--ink-soft); text-wrap:pretty; }
+  .card .meta { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:11.5px; color:var(--ink-faint);
+    border-top:1px solid var(--line); padding-top:10px; margin-top:4px; }
+  .card .meta code { font-size:11px; }
+
+  .feature { border:1px solid var(--cust); background:
+    linear-gradient(0deg, var(--surface), var(--surface)); border-radius:16px; padding:22px 22px 18px; box-shadow:var(--shadow); position:relative; }
+  .feature::before { content:""; position:absolute; inset:0 auto 0 0; width:4px; border-radius:16px 0 0 16px; background:var(--cust); }
+  .feature h4 { margin:0; font-family:"Bricolage Grotesque",sans-serif; font-size:19px; font-weight:800; }
+  .feature .hook { color:var(--cust-ink); font-weight:700; font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+    font-family:"Spline Sans Mono",monospace; margin:0 0 8px; }
+  .feature p { color:var(--ink-soft); font-size:14px; margin:10px 0; text-wrap:pretty; }
+  .feature .meta { font-size:12px; color:var(--ink-faint); }
+
+  .filters { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; align-items:center; }
+  .filters input[type=search] { flex:1 1 220px; min-width:180px; padding:9px 13px; border:1px solid var(--line-strong);
+    border-radius:10px; background:var(--surface); color:var(--ink); font:14px "Noto Sans","Noto Sans Devanagari",sans-serif; }
+  .fbtn { padding:6px 12px; font-size:12.5px; font-weight:600; border-radius:99px; border:1px solid var(--line-strong);
+    background:var(--surface); color:var(--ink-soft); cursor:pointer; }
+  .fbtn[aria-pressed="true"] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .count { font-size:12px; color:var(--ink-faint); margin-left:auto; font-variant-numeric:tabular-nums; }
+
+  .rule-id { font-family:"Spline Sans Mono",monospace; font-weight:600; font-size:12px; white-space:nowrap; }
+  .rule-id.new { color:var(--cust-ink); }
+  details.rrow { border-bottom:1px solid var(--line); background:var(--surface); }
+  details.rrow:last-child { border-bottom:none; }
+  details.rrow summary { display:grid; grid-template-columns:86px 1fr auto; gap:12px; padding:11px 14px; cursor:pointer;
+    list-style:none; align-items:baseline; font-size:13.5px; }
+  details.rrow summary::-webkit-details-marker { display:none; }
+  details.rrow summary:hover { background:var(--surface-2); }
+  details.rrow .body { padding:4px 14px 14px 112px; font-size:13px; color:var(--ink-soft); }
+  details.rrow .body .lbl { font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-faint); margin:8px 0 2px; }
+  @media (max-width:640px){ details.rrow summary{grid-template-columns:1fr auto;} details.rrow summary .rtext{grid-column:1/-1;} details.rrow .body{padding-left:14px;} }
+  .rulebox { border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow:var(--shadow); }
+
+  .wfcard .slug { font-family:"Spline Sans Mono",monospace; font-size:12.5px; font-weight:600; color:var(--brand-ink); }
+  .wfcard .nums { display:flex; gap:12px; font-size:11.5px; color:var(--ink-faint); font-variant-numeric:tabular-nums; }
+  .wfcard .edge { font-size:12px; color:var(--cust-ink); font-family:"Spline Sans Mono",monospace; }
+  .wfcard .gaps { font-size:12.5px; color:var(--ink-soft); margin:8px 0 0; padding-left:16px; }
+  .wfcard .gaps li { margin:2px 0; }
+  .todo { font-size:12px; color:var(--lock); background:var(--lock-tint); border-radius:8px; padding:6px 9px; margin-top:9px; }
+
+  .twin { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:760px){ .twin{grid-template-columns:1fr;} }
+  .twin .card ul { margin:8px 0 0; padding-left:18px; font-size:13.5px; color:var(--ink-soft); }
+  .twin .card li { margin:4px 0; }
+
+  pre.tree { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 20px;
+    overflow-x:auto; font-family:"Spline Sans Mono",monospace; font-size:12.5px; line-height:1.75; color:var(--ink-soft);
+    box-shadow:var(--shadow); }
+  pre.tree b { color:var(--ink); font-weight:600; }
+  pre.tree .cm { color:var(--ink-faint); }
+
+  .callout { border:1px solid var(--lock); background:var(--lock-tint); border-radius:12px; padding:14px 18px;
+    font-size:14px; color:var(--ink); margin:20px 0; text-wrap:pretty; }
+  .callout.pink { border-color:var(--brand); background:var(--brand-tint); }
+  footer { margin:70px 0 0; border-top:1px solid var(--line); padding:26px 0 56px; font-size:12.5px; color:var(--ink-faint); }
+  footer .mono { font-size:11.5px; }
+</style>
+
+<nav class="nav" aria-label="sections"><div style="display:flex;margin:0 auto;gap:2px;">
+  <a href="#rule"><b>01</b>The one rule</a>
+  <a href="#pipeline"><b>02</b>Pipeline</a>
+  <a href="#custlanes"><b>03</b>Customer lanes</a>
+  <a href="#catalog"><b>04</b>Agents</a>
+  <a href="#flags"><b>05</b>Flags &amp; locks</a>
+  <a href="#doctrine"><b>06</b>Doctrines</a>
+  <a href="#rules"><b>07</b>Rules</a>
+  <a href="#inventory"><b>08</b>Inventory</a>
+  <a href="#twin"><b>09</b>Two systems</a>
+  <a href="#where"><b>10</b>Where it lives</a>
+</div></nav>
+
+<div class="wrap">
+
+<header class="hero">
+  <p class="kicker">Customer Design · Wiom · Oct 2026</p>
+  <h1>Eighteen lanes.<br><span class="tail">One discipline.</span></h1>
+  <p class="lede">The <b>Wiom Customer Design Builder</b> is the customer-side twin of the CSP team's Design Builder — the same architecture (<b>doctrine&nbsp;=&nbsp;skill · judgment&nbsp;=&nbsp;agent · verification&nbsp;=&nbsp;independent agent · procedure&nbsp;=&nbsp;skill</b>), the same 0+9 pipeline, the same lane law — pointed at the customer app, where the surface is a chat thread, the product is flexibility, and the acquisition event is the <b>First Recharge</b>.</p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<section id="rule">
+  <p class="secno">§01</p>
+  <h2>The one rule: exclusive lanes</h2>
+  <p class="sub">Every agent owns exactly <b>one question</b> and produces exactly <b>one contracted file</b>. Work that belongs to another lane is handed off — never filled in "to be helpful." Every one of the 18 agent files carries the identical Lane Map, ending in the row that keeps the two builders honest: <b>CSP-side or technician work hands off to the Wiom Design Builder V.0</b>. A customer run never writes a CSP surface; a CSP run never writes a customer one.</p>
+  <div class="tablewrap"><table id="lanetable"></table></div>
+</section>
+
+<section id="pipeline">
+  <p class="secno">§02</p>
+  <h2>The pipeline: nine stages, three checkpoints</h2>
+  <p class="sub">Identical stage spine to the CSP builder — <b>"stage 6 SoT lock" means the same thing in both systems</b>. Every run starts at stage 0: diagnose first, two human gates, nothing designed before <code>CONCEPT CONFIRMED</code>. What the customer pipeline adds: two conditional checkpoints between stages 4→5 (money staging, model teaching) and a chat-belief check at stage 7 — <span class="chip cp">✓ checkpoint</span> rows below.</p>
+  <div class="tablewrap"><table id="stagetable"></table></div>
+  <p class="sub" style="margin-top:16px;">Skipping stages is allowed; reordering is not. Stage 0 is <b>never</b> skippable — no urgency, seniority, or claimed approval changes that. A checkpoint whose condition is true is not skippable either: recording it false while the run plainly shows money or chat keys is an S1 defect design-qa catches (F-PF / F-RU / F-BS).</p>
+</section>
+
+<section id="custlanes">
+  <p class="secno">§03</p>
+  <h2>The three customer lanes</h2>
+  <p class="sub">Fifteen lanes mirror the CSP builder one-for-one. These three exist only here — the judgment the customer app needs that no CSP lane carries. They review and rule; they never redraw screens: a rejected call routes back to the owning lane as a <code>PF-</code> / <code>RU-</code> / <code>BS-</code> flag.</p>
+  <div class="grid g3" id="featcards"></div>
+</section>
+
+<section id="catalog">
+  <p class="secno">§04</p>
+  <h2>Agent catalog</h2>
+  <p class="sub">All 18 judgment lanes. Each card: the lane's one question, its contracted output, its flag prefix, and the customer adaptation worth knowing about.</p>
+  <div class="filters" id="agfilters">
+    <button class="fbtn" data-k="all" aria-pressed="true">All 18</button>
+    <button class="fbtn" data-k="mirrored" aria-pressed="false">15 mirrored</button>
+    <button class="fbtn" data-k="customer" aria-pressed="false">3 customer</button>
+    <span class="count" id="agcount"></span>
+  </div>
+  <div class="grid g2" id="agcards"></div>
+</section>
+
+<section id="flags">
+  <p class="secno">§05</p>
+  <h2>The flag ledger &amp; the human locks</h2>
+  <p class="sub"><b>Never guess — flag.</b> Every ambiguity becomes a prefixed flag that lives in the run ledger to the end; a silently dropped flag is a QA failure. And the human holds every lock: nothing is LOCKED until the named lock-holder says so, recorded with their words, date and time.</p>
+  <h3>21 flag prefixes</h3>
+  <div class="tablewrap"><table id="flagtable"></table></div>
+  <h3>4 human locks</h3>
+  <div class="grid g2" id="lockcards"></div>
+</section>
+
+<section id="doctrine">
+  <p class="secno">§06</p>
+  <h2>Doctrines — and what each one actually is</h2>
+  <p class="sub">The honesty rule of this whole system: <b>a doctrine binds at the status of its source, and a draft never pretends otherwise.</b> Three things bind today. Nine ship as v0.1 DRAFT with empty sitting-record sections, waiting for <b>Ashish Agrawal</b> — they guide, they cannot HOLD a ship. Nothing here self-locks.</p>
+  <div class="tablewrap"><table id="doctable"></table></div>
+  <div class="callout">The vendored canon (adoption doctrine, glossary, motion, the question bank, the personas) is <b>byte-identical</b> to the CSP home @ bbca195 — single-home rule: changes route through their owners' channels, never edited here first.</div>
+</section>
+
+<section id="rules">
+  <p class="secno">§07</p>
+  <h2>The workflow &amp; funnel rules</h2>
+  <p class="sub"><b>94 rules</b> that bind customer flows — <b>72 inherited</b> from the CSP consolidation with their original IDs (citation stability: WF-04a here IS WF-04a there) and <b>22 new</b> DRAFT rows for chat (CH-), payment staging (PS-) and recharge belief (RBX-). A rule binds through its <b>source</b>, never through the file; status chips below are the <i>source's</i> status.</p>
+  <div class="filters" id="rfilters">
+    <input type="search" id="rq" placeholder="Search rules — try 'celebration', 'anchor', 'pinned', 'dead end'…" aria-label="search rules">
+    <span class="count" id="rcount"></span>
+  </div>
+  <div class="filters" id="rsecf"></div>
+  <div class="filters" id="rstatf"></div>
+  <div class="rulebox" id="rlist"></div>
+</section>
+
+<section id="inventory">
+  <p class="secno">§08</p>
+  <h2>The customer workflow inventory</h2>
+  <p class="sub"><b>22 workflows, two evidence classes, never mixed.</b> Seven are <span class="chip code">CODE-VERIFIED</span> — inherited whole from the CSP inventory's cross-app profiling (three of them REFUTED: a mode or branch, not a workflow). Fifteen are <span class="chip design">DESIGN-STAGE</span> / <span class="chip spec">SPEC-STAGE</span> / <span class="chip problem">PROBLEM-STAGE</span> — built from real PRDs, OS specs and prototypes, and <b>not verified against code</b>: their states are proposals, each closing with a Verification TODO for code-truth. Before designing any flow that exists, find it here and use its real states — never invent a state machine the app does not have.</p>
+  <div class="filters" id="wfilters">
+    <input type="search" id="wq" placeholder="Search workflows — try 'closure', 'pause', 'reward', 'slot'…" aria-label="search workflows">
+    <span class="count" id="wcount"></span>
+  </div>
+  <div class="filters" id="wevf"></div>
+  <div class="grid g2" id="wlist"></div>
+</section>
+
+<section id="twin">
+  <p class="secno">§09</p>
+  <h2>Two systems, one discipline</h2>
+  <p class="sub">The CSP builder and the customer builder are twins, not forks. Same stage numbers, same lane law, same honesty rules — and a hard boundary: each system writes only its own audience's surfaces. They meet in exactly two places: the Lane Map's hand-off row, and the <b>14 cross-app edges</b> below, where a customer journey becomes CSP work (or arrives from it).</p>
+  <div class="twin">
+    <div class="card"><h4>Shared, never forked</h4>
+      <ul>
+        <li><b>The Wiom Design System</b> — one system, both apps; owner <b>Abhishek Garg</b>; the code-free lens stays homed in the CSP builder, read from there.</li>
+        <li><b>The glossary</b> (incl. Usage Rule 7: रिचार्ज on customer surfaces, रिन्यूअल never) — owner Ashish; the नेट / नेट सेटअप / लगाना overlay is a standing DRAFT proposal to him.</li>
+        <li><b>The problem-diagnosis question bank</b> v1.0 — org canon, vendored byte-identical.</li>
+        <li><b>The motion doctrine</b> v1.0 LOCKED — binds both Android apps.</li>
+        <li><b>The personas</b> — Ramesh &amp; Sunil, the two shapes of the buying decision; post-install moments are U5 extrapolations, this builder's loudest declared persona gap.</li>
+      </ul>
+    </div>
+    <div class="card"><h4>Owned here</h4>
+      <ul>
+        <li><b>The three customer lanes</b> + their checkpoint machinery and flags.</li>
+        <li><b>The CUSTOMER copy register as the only register</b> — every resolved value is customer-read; every batch carries the W-10 customer-wioms-way gate; CSP-labeled keys hand off, never resolve.</li>
+        <li><b>The chat surface class</b> — BELIEF_REVIEW §4 does for chat keys what COMMS_SPEC §4 does for message keys.</li>
+        <li><b>The four v0.1 DRAFT doctrines</b> — payment flows, recharge belief, belief stabilization, customer attention (an honest GAP map, not a pretend UAF).</li>
+        <li><b>The 22-workflow inventory</b> with its two evidence classes and verification debt, declared.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Cross-app edges — where a customer journey crosses the boundary</h3>
+  <div class="tablewrap"><table id="edgetable"></table></div>
+</section>
+
+<section id="where">
+  <p class="secno">§10</p>
+  <h2>Where everything lives</h2>
+  <p class="sub">One versioned folder is the document home: <code>~/Documents/wiom-customer-design-builder/Wiom Customer Design Builder V.0/</code> — repo-ready. To run the system, paste <code>RUN_PROMPT.md</code> to Claude with a problem statement; stage 0 interviews you before anything is designed.</p>
+  <pre class="tree"><b>Wiom Customer Design Builder V.0/</b>
+├── MANIFEST.md                <span class="cm">← start here: the map of everything</span>
+├── RUN_PROMPT.md              <span class="cm">← paste to Claude + a problem statement</span>
+├── agents/                    <span class="cm">18 lanes, identical Lane Map in each</span>
+├── skills/
+│   ├── customer-design-run/            <span class="cm">THE PIPELINE — the operator loads this</span>
+│   ├── problem-diagnosis/     <span class="cm">stage 0 · vendored org canon (bank v1.0)</span>
+│   ├── customer-persona-brief/         <span class="cm">Ramesh/Sunil canon + the U5 post-install gap</span>
+│   ├── wiom-motion/           <span class="cm">v1.0 LOCKED · vendored</span>
+│   ├── wiom-customer-ux/      <span class="cm">doctrine home: adoption (LOCKED) · glossary + overlay</span>
+│   │                          <span class="cm">  chat guidelines · belief model · inventory · rules</span>
+│   └── wiom-ds-design-lens/   <span class="cm">POINTER — the lens stays homed in the CSP builder</span>
+├── doctrines/                 <span class="cm">4 × v0.1 DRAFT + the shared-locked pointer registry</span>
+├── documents/                 <span class="cm">this page's source</span>
+├── evidence/                  <span class="cm">5 precedent pointers (A/B test, experiments, iterations)</span>
+└── _build/                    <span class="cm">LANE_MAP_CANON · DECISIONS · VERIFICATION</span></pre>
+  <div class="callout pink"><b>Three rules that keep it honest:</b> a claim about today's app cites a code-verified profile or wears <code>[ASSUMPTION — verify via customer-code-truth-agent]</code> · a DRAFT doctrine guides but never HOLDs · nothing self-locks — Ashish locks doctrine, Abhishek locks the DS, the decider named at D0.2 confirms every run's gates.</div>
+</section>
+
+<footer>
+  <div><b style="color:var(--ink)">Wiom Customer Design Lanes</b> · assembled Oct 6 2026 · owner/maintainer <b style="color:var(--ink)">Rukmum (Design)</b> · lock authority Ashish Agrawal · DS owner Abhishek Garg</div>
+  <div style="margin-top:6px;" class="mono">architecture mirrored from the Wiom Design Builder V.0 (wiom-tech/wiom-builder-documents @ bbca195) · customer app: wiom-tech/customer-app-kotlin · design system: abhishekgarg-wiom/wiom-design-system · principles: ashishagrawal-iam.github.io/wiom-principles-of-design</div>
+</footer>
+</div>
+
+<script type="application/json" id="data">__DATA_JSON__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* status → chip class */
+function stClass(s){ s=(s||'').toUpperCase();
+  if(s.startsWith('LOCKED')||s.startsWith('GLOSSARY ROWS LOCKED')) return 'locked';
+  if(s.startsWith('BINDING')) return 'binding';
+  if(s.startsWith('PRECEDENT')) return 'precedent';
+  if(s.startsWith('ADVISORY')) return 'advisory';
+  return 'draft'; }
+function stShort(s){ const c=stClass(s); return c==='locked'?'LOCKED':c==='binding'?'BINDING':c==='precedent'?'PRECEDENT':c==='advisory'?'ADVISORY':'DRAFT'; }
+function evClass(e,ref){ if(ref) return 'ref'; e=e||''; if(e==='CODE-VERIFIED')return 'code'; if(e.includes('PROBLEM'))return 'problem'; if(e.includes('SPEC'))return 'spec'; return 'design'; }
+
+/* hero stats */
+const M = D.meta.counts;
+document.getElementById('stats').innerHTML = [
+  ['18','agent lanes','b'],['15 + 3','mirrored + customer','c'],['6','skill lanes',''],['0+9','stages, CSP-parity',''],
+  ['3','checkpoints','c'],['21','flag prefixes',''],['4','human locks','g'],[M.rules,'rules (72 + 22)',''],
+  ['22','workflows mapped',''],[D.crossAppEdges.length,'cross-app edges','']
+].map(([n,l,k])=>`<div class="stat ${k}"><div class="n">${n}</div><div class="l">${esc(l)}</div></div>`).join('');
+
+/* §01 lane table */
+document.getElementById('lanetable').innerHTML =
+  '<thead><tr><th>Lane</th><th>Owns — the one question</th><th>Contracted output</th><th>Flag</th></tr></thead><tbody>' +
+  D.agents.map(a=>`<tr>
+    <td><span class="mono" style="font-weight:600">${esc(a.slug)}</span>${a.kind==='customer'?' <span class="chip cust">customer</span>':''}</td>
+    <td>${esc(a.question)}</td>
+    <td><code>${esc(Array.isArray(a.output)?a.output.join(' + '):a.output)}</code></td>
+    <td><span class="rule-id${a.kind==='customer'?' new':''}">${esc(a.flagPrefix||'—')}</span></td></tr>`).join('') +
+  `<tr><td><b>CSP-side / technician work</b></td><td colspan="3">Hands off to the <b>Wiom Design Builder V.0</b> — its lanes, its doctrines, its lock authority.</td></tr></tbody>`;
+
+/* §02 stages */
+document.getElementById('stagetable').innerHTML =
+  '<thead><tr><th>#</th><th>Stage</th><th>Lane</th><th>Consumes</th><th>Produces</th></tr></thead><tbody>' +
+  D.stages.map(s=>{
+    const gate=s.gate, cp=(s.num==='✓'), hum=(s.num==='⏸');
+    const chip = cp?'<span class="chip cp">✓ checkpoint</span> ': hum?'<span class="chip gate">⏸ human gate</span> ':'';
+    return `<tr${cp?' style="background:var(--cust-tint)"':hum?' style="background:var(--lock-tint)"':''}>
+      <td class="mono" style="font-weight:600">${esc(s.num)}</td>
+      <td>${chip}<b>${esc(s.name)}</b>${gate?`<div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">${esc(gate)}</div>`:''}</td>
+      <td style="font-size:12.5px">${esc(s.lane||'—')}</td>
+      <td style="font-size:12.5px">${esc(s.consumes||'—')}</td>
+      <td><code>${esc(Array.isArray(s.produces)?s.produces.join(' + '):(s.produces||'—'))}</code></td></tr>`;
+  }).join('')+'</tbody>';
+
+/* §03 customer feature cards */
+const hooks = {
+  'customer-payment-flows-agent':'How money asks are staged',
+  'customer-recharge-understanding-agent':'What the flow teaches about the model',
+  'customer-belief-stabilization-agent':'What the thread makes the customer believe'};
+document.getElementById('featcards').innerHTML =
+  D.agents.filter(a=>a.kind==='customer').map(a=>`<div class="feature">
+    <p class="hook">${esc(hooks[a.slug]||'')}</p><h4>${esc(a.title)}</h4>
+    <p>${esc(a.exclusiveArea)}</p><p>${esc(a.notable)}</p>
+    <div class="meta"><span class="chip cp">${esc(a.stage)}</span> &nbsp;→&nbsp; <code>${esc(a.output)}</code> &nbsp;·&nbsp; flags <span class="rule-id new">${esc(a.flagPrefix)}</span></div>
+  </div>`).join('');
+
+/* §04 agent cards */
+let agMode='all';
+function drawAgents(){
+  const list=D.agents.filter(a=>agMode==='all'||a.kind===agMode);
+  document.getElementById('agcards').innerHTML=list.map(a=>`<div class="card${a.kind==='customer'?' cl':''}">
+    <h4>${esc(a.title)} <span class="chip ${a.kind==='customer'?'cust':'mirror'}">${a.kind==='customer'?'customer lane':'mirrored'}</span></h4>
+    <p class="q">${esc(a.question)}</p>
+    <p>${esc(a.notable||a.exclusiveArea)}</p>
+    <div class="meta"><span>${esc(a.stage)}</span> · <code>${esc(Array.isArray(a.output)?a.output.join(' + '):a.output)}</code> · <span class="rule-id${a.kind==='customer'?' new':''}">${esc(a.flagPrefix||'—')}</span> · ${a.hardRuleCount} hard rules</div>
+  </div>`).join('');
+  document.getElementById('agcount').textContent=list.length+' of 18';
+}
+document.getElementById('agfilters').addEventListener('click',e=>{
+  const b=e.target.closest('.fbtn'); if(!b)return; agMode=b.dataset.k;
+  document.querySelectorAll('#agfilters .fbtn').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  drawAgents();});
+drawAgents();
+
+/* §05 flags + locks */
+document.getElementById('flagtable').innerHTML =
+  '<thead><tr><th>Prefix</th><th>Lane</th><th>Means</th></tr></thead><tbody>'+
+  D.flags.map(f=>`<tr><td><span class="rule-id${['PF-','RU-','BS-'].includes(f.prefix)?' new':''}">${esc(f.prefix)}</span></td><td style="font-size:12.5px">${esc(f.lane)}</td><td style="font-size:12.5px">${esc(f.meaning)}</td></tr>`).join('')+'</tbody>';
+document.getElementById('lockcards').innerHTML =
+  D.locks.map(l=>`<div class="card"><h4><span class="chip gate">⏸</span> ${esc(l.name)}</h4><p>${esc(l.when)}</p><div class="meta">who: ${esc(l.who)}</div></div>`).join('');
+
+/* §06 doctrines */
+document.getElementById('doctable').innerHTML =
+  '<thead><tr><th>Doctrine</th><th>Status</th><th>Governs</th><th>Home</th></tr></thead><tbody>'+
+  D.doctrines.map(x=>`<tr>
+    <td><b>${esc(x.name)}</b><div class="mono" style="font-size:11px;color:var(--ink-faint);margin-top:2px;">${esc(x.file)}</div></td>
+    <td><span class="chip ${stClass(x.status)}">${esc(stShort(x.status))}</span><div style="font-size:11.5px;color:var(--ink-faint);margin-top:3px;max-width:26ch;">${esc(x.status)}</div></td>
+    <td style="font-size:12.5px">${esc(x.governs)}</td>
+    <td style="font-size:12px;color:var(--ink-soft)">${esc(x.home)}</td></tr>`).join('')+'</tbody>';
+
+/* §07 rules — filterable */
+const SECS=[['all','All'],['workflow-structure','Structure'],['state-space','States'],['renderer','Renderer'],['funnel','Funnel'],['attention','Attention'],['escalation-campaign','Campaigns'],['process','Process gates'],['chat','Chat (new)'],['payment-staging','Payment (new)'],['recharge-belief','Belief (new)']];
+const STATS=[['all','Any status'],['locked','LOCKED'],['binding','BINDING'],['precedent','PRECEDENT'],['draft','DRAFT'],['advisory','ADVISORY']];
+let rSec='all', rStat='all', rQ='';
+document.getElementById('rsecf').innerHTML=SECS.map(([k,l],i)=>`<button class="fbtn" data-k="${k}" aria-pressed="${i===0}">${l}</button>`).join('');
+document.getElementById('rstatf').innerHTML=STATS.map(([k,l],i)=>`<button class="fbtn" data-k="${k}" aria-pressed="${i===0}">${l}</button>`).join('');
+function drawRules(){
+  const q=rQ.toLowerCase();
+  const list=D.rules.filter(r=>
+    (rSec==='all'||r.section===rSec) &&
+    (rStat==='all'||stClass(r.status)===rStat) &&
+    (!q || (r.id+' '+r.rule+' '+r.test+' '+r.source+' '+r.lane).toLowerCase().includes(q)));
+  document.getElementById('rcount').textContent=list.length+' of '+D.rules.length+' rules';
+  document.getElementById('rlist').innerHTML = list.length? list.map(r=>`<details class="rrow">
+    <summary><span class="rule-id${r.inherited?'':' new'}">${esc(r.id)}</span>
+      <span class="rtext">${esc(r.rule)}</span>
+      <span class="chip ${stClass(r.status)}">${esc(stShort(r.status))}</span></summary>
+    <div class="body">
+      <div class="lbl">Decision test</div><div>${esc(r.test)}</div>
+      <div class="lbl">Status (of the source)</div><div>${esc(r.status)}${r.inherited?' · inherited — original ID, binds through its source':' · new DRAFT row, binds nobody until a sitting rules'}</div>
+      <div class="lbl">Source</div><div class="mono" style="font-size:11.5px">${esc(r.source)}</div>
+      <div class="lbl">Owning lane</div><div class="mono" style="font-size:11.5px">${esc(r.lane)}</div>
+    </div></details>`).join('') : '<div style="padding:22px;color:var(--ink-faint);">No rules match.</div>';
+}
+document.getElementById('rq').addEventListener('input',e=>{rQ=e.target.value;drawRules();});
+document.getElementById('rsecf').addEventListener('click',e=>{const b=e.target.closest('.fbtn');if(!b)return;rSec=b.dataset.k;
+  document.querySelectorAll('#rsecf .fbtn').forEach(x=>x.setAttribute('aria-pressed',x===b));drawRules();});
+document.getElementById('rstatf').addEventListener('click',e=>{const b=e.target.closest('.fbtn');if(!b)return;rStat=b.dataset.k;
+  document.querySelectorAll('#rstatf .fbtn').forEach(x=>x.setAttribute('aria-pressed',x===b));drawRules();});
+drawRules();
+
+/* §08 inventory — filterable */
+const EVS=[['all','All 22'],['code','✔ code-verified'],['design','design-stage'],['spec','spec-stage'],['problem','problem-stage'],['ref','refuted']];
+let wEv='all', wQ='';
+document.getElementById('wevf').innerHTML=EVS.map(([k,l],i)=>`<button class="fbtn" data-k="${k}" aria-pressed="${i===0}">${l}</button>`).join('');
+function drawWf(){
+  const q=wQ.toLowerCase();
+  const list=D.workflows.filter(w=>{
+    const c=evClass(w.evidence,false);
+    const evOk = wEv==='all' || (wEv==='ref' ? !!w.ref : c===wEv);
+    return evOk && (!q || (w.slug+' '+w.name+' '+w.summary+' '+(w.gaps||[]).join(' ')).toLowerCase().includes(q));});
+  document.getElementById('wcount').textContent=list.length+' of 22';
+  document.getElementById('wlist').innerHTML=list.map(w=>`<div class="card wfcard">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;">
+      <span class="slug">${esc(w.slug)}</span>
+      <span><span class="chip ${evClass(w.evidence,false)}">${esc(w.evidence)}</span>${w.ref?' <span class="chip ref">REF</span>':''}</span>
+    </div>
+    <h4 style="margin:6px 0 6px;">${esc(w.name)}</h4>
+    <div class="nums">
+      <span>states ${w.states==null?'?':w.states}</span>
+      <span>terminal ${w.terminal===true?'✓':w.terminal===false?'✗':'?'}</span>
+      <span>funnel ${w.funnel===true?'✓':'✗'}</span>
+      <span>built ${w.built===true?'✓':w.built===false?'✗':'?'}</span>
+      ${w.conf?`<span>conf ${esc(w.conf)}</span>`:''}
+    </div>
+    <p style="margin:9px 0 0;">${esc(w.summary)}</p>
+    ${w.edge?`<div class="edge" style="margin-top:8px;">hands off → ${esc(w.edge.replace(/^→\s*/,''))}</div>`:''}
+    ${(w.gaps&&w.gaps.length)?`<ul class="gaps">${w.gaps.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>`:''}
+    ${w.verifyTodo?`<div class="todo"><b>Verify before designing:</b> ${esc(w.verifyTodo)}</div>`:''}
+  </div>`).join('');
+}
+document.getElementById('wq').addEventListener('input',e=>{wQ=e.target.value;drawWf();});
+document.getElementById('wevf').addEventListener('click',e=>{const b=e.target.closest('.fbtn');if(!b)return;wEv=b.dataset.k;
+  document.querySelectorAll('#wevf .fbtn').forEach(x=>x.setAttribute('aria-pressed',x===b));drawWf();});
+drawWf();
+
+/* §09 edges */
+document.getElementById('edgetable').innerHTML =
+  '<thead><tr><th>Customer workflow</th><th>Crosses to</th><th>What crosses</th><th>Which side is code-verified</th></tr></thead><tbody>'+
+  D.crossAppEdges.map(e=>`<tr>
+    <td class="mono" style="font-weight:600">${esc(e.from)}</td>
+    <td class="mono" style="color:var(--cust-ink)">${esc(e.to)}</td>
+    <td style="font-size:12.5px">${esc(e.what)}</td>
+    <td style="font-size:12px;color:var(--ink-soft)">${esc(e.verifiedSide)}</td></tr>`).join('')+'</tbody>';
+</script>
