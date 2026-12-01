@@ -11,6 +11,8 @@ whether a flow or a design is right (that is solution-critic-agent's lane).
   s2dcheck.py coverage PRD_TRACE.md COVERAGE.md flow.json [--corners CORNER_CASES.md]
   s2dcheck.py storyboard SOLUTION_WORKFLOW.md storyboard.json   the storyboard draws exactly the workflow's happy flows
   s2dcheck.py paths                                         every path this folder's own files cite resolves inside it
+  s2dcheck.py context [--builder DIR] [--context DIR]      every org-context path a customer lane cites exists in context/ (override 9)
+  s2dcheck.py amends PASS_F_DIR APP_DIR                    every pass-F line a pass-E file no longer holds (raise as -AMENDS-F)
 
 Exit 0 on PASS, 1 on FAIL. Python 3, standard library only.
 """
@@ -677,6 +679,131 @@ def cmd_paths(a):
     return rep.done()
 
 
+ORG_CITE = re.compile(r'org-context/([A-Za-z0-9_./*-]*)')
+ROW_TOKEN = re.compile(r'`([^`\n]+)`')
+REL_PATH = re.compile(r'^(?:[\w.-]+/)*[\w.*-]+$')
+
+
+def _exists(ctx, path):
+    """A cited path exists in ctx: a file or folder, or at least one match of a glob or of a file-name prefix."""
+    path = path.rstrip('/')
+    if any(ch in path for ch in '*?['):
+        return any(ctx.glob(path))
+    if (ctx / path).exists():
+        return True
+    parent, _, stem = path.rpartition('/')
+    return '.' not in stem and any((ctx / parent).glob(stem + '*')) if (ctx / parent).is_dir() else False
+
+
+def _row_paths(rest, folder, builder):
+    """In a table row that cites an org-context folder, the backticked paths after the citation are relative to it
+    (`00-core.md`; `steps/01`, `05`): a bare name follows the folder of the path before it in the row.
+    A path that resolves inside the builder itself (`00-shared/...`) is the builder's own, not the context's."""
+    out, base = [], folder
+    rest = rest[1:] if rest.startswith('`') else rest  # the citation's own closing backtick
+    for tok in ROW_TOKEN.findall(rest):
+        tok = tok.strip()
+        if 'org-context/' in tok or tok.startswith(('<', 'http')) or not REL_PATH.match(tok):
+            continue
+        if '/' in tok and (builder / tok.rstrip('/')).exists():
+            continue
+        if not ('/' in tok or tok.endswith(('.md', '.json')) or re.fullmatch(r'\d{2}', tok)):
+            continue
+        if '/' in tok:
+            rel = f'{folder}/{tok}'
+            base = f'{folder}/{tok.rsplit("/", 1)[0]}'
+        else:
+            rel = f'{base}/{tok}'
+        out.append(rel)
+    return out
+
+
+def cmd_context(a):
+    """One context for both sides (procedure override 9): a customer lane that cites a path under its builder's
+    `00-shared/rulebook/org-context/` reads the same path under this folder's `context/`, so every such path must
+    exist there: plain paths, globs, and the paths a table row gives relative to the folder it cites.
+    `SNAPSHOT.md` reads as VENDORED.md's org-context record. It checks that the paths exist, not what they say."""
+    rep = Report('context')
+    builder = Path(a.builder) if a.builder else FOLDER / 'customer-design-builder'
+    ctx = Path(a.context) if a.context else FOLDER / 'context'
+    snapshot_dir = builder / '00-shared' / 'rulebook' / 'org-context'
+    cited = {}
+    for f in sorted(builder.rglob('*.md')):
+        if f.is_relative_to(snapshot_dir):
+            continue  # the snapshot itself, not a lane
+        where = f.relative_to(builder)
+        for line in f.read_text(encoding='utf-8').splitlines():
+            for m in ORG_CITE.finditer(line):
+                path = m.group(1).rstrip('.')
+                if not path:
+                    continue
+                cited.setdefault(path, where)
+                if path.endswith('/') and line.lstrip().startswith('|'):
+                    for rel in _row_paths(line[m.end():], path.rstrip('/'), builder):
+                        cited.setdefault(rel, where)
+    for path, where in sorted(cited.items()):
+        if path == 'SNAPSHOT.md':
+            if not (FOLDER / 'VENDORED.md').exists():
+                rep.fail(f'{where} cites org-context/SNAPSHOT.md and VENDORED.md is missing')
+            continue
+        if not _exists(ctx, path):
+            rep.fail(f'{where} cites org-context/{path}: nothing in {ctx.name}/ matches '
+                     '(name its current file in override 9, or refresh context/)')
+    rep.note(f'{len(cited)} org-context paths cited by the customer lanes, checked against {ctx.name}/ (existence only)')
+    return rep.done()
+
+
+AMENDS_SKIP = {'OUTPUT.md': 'compared key by key at E7', 'LOG.md': "copy's log",
+               'BUILD_REPORT.F.md': 'pass E writes BUILD_REPORT.E.md', 'PASS_F.md': 'the pass-F package'}
+
+
+def _content_lines(text):
+    """The lines that carry content: not the first line (title or status), not headings, not table separators."""
+    lines = []
+    for i, raw in enumerate(text.splitlines()):
+        line = ' '.join(raw.split())
+        if i == 0 or not line or line.startswith('#'):
+            continue
+        if line.startswith('|') and is_sep(cells(line)):
+            continue
+        lines.append(line)
+    return lines
+
+
+def cmd_amends(a):
+    """What pass E changed in the happy flows (procedure §8): every line of a pass-F stage file (the E0 snapshot)
+    that the current file of the same name no longer holds. Each content row it lists is an -AMENDS-F item.
+    Exit 1 when there is anything to raise. Amendment files beside the locked specs are named for reading by hand."""
+    passf, app = Path(a.pass_f), Path(a.app)
+    if not passf.is_dir():
+        print(f'amends: FAIL — no pass-F snapshot at {passf}')
+        return 1
+    total, files = 0, 0
+    for f in sorted(passf.glob('*.md')):
+        if f.name in AMENDS_SKIP:
+            print(f'  note: {f.name} not compared ({AMENDS_SKIP[f.name]})')
+            continue
+        old = _content_lines(f.read_text(encoding='utf-8'))
+        cur_path = app / f.name
+        if not cur_path.exists():
+            files += 1
+            total += len(old)
+            print(f'  {f.name}: REMOVED in pass E ({len(old)} pass-F lines)')
+            continue
+        cur = set(_content_lines(cur_path.read_text(encoding='utf-8')))
+        gone = list(dict.fromkeys(line for line in old if line not in cur))
+        if gone:
+            files += 1
+            total += len(gone)
+            print(f'  {f.name}: {len(gone)} pass-F lines no longer present')
+            for line in gone:
+                print(f'    - {line[:300]}')
+    for f in sorted(app.glob('*Amendment*.md')):
+        print(f'  read by hand: {f.name} (every item that changes or removes a locked row is -AMENDS-F)')
+    verdict = 'nothing to raise' if not total else f'{total} pass-F lines changed or removed in {files} files: raise each content row as -AMENDS-F'
+    print(f'amends: {verdict}')
+    return 1 if total else 0
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest='cmd', required=True)
@@ -687,9 +814,12 @@ def main(argv=None):
     s = sub.add_parser('coverage'); s.add_argument('trace'); s.add_argument('coverage'); s.add_argument('flow'); s.add_argument('--corners')
     s = sub.add_parser('storyboard'); s.add_argument('workflow'); s.add_argument('storyboard')
     sub.add_parser('paths')
+    s = sub.add_parser('context'); s.add_argument('--builder'); s.add_argument('--context')
+    s = sub.add_parser('amends'); s.add_argument('pass_f'); s.add_argument('app')
     a = p.parse_args(argv)
     return {'ids': cmd_ids, 'trace': cmd_trace, 'workflow': cmd_workflow, 'corners': cmd_corners,
-            'coverage': cmd_coverage, 'storyboard': cmd_storyboard, 'paths': cmd_paths}[a.cmd](a)
+            'coverage': cmd_coverage, 'storyboard': cmd_storyboard, 'paths': cmd_paths,
+            'context': cmd_context, 'amends': cmd_amends}[a.cmd](a)
 
 
 if __name__ == '__main__':
