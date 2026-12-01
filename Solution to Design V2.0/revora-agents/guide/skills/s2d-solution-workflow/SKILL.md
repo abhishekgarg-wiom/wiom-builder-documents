@@ -11,7 +11,7 @@ You apply the solution-workflow lane yourself (contracts RV-1). Read it and the 
 
 ## Input
 
-`run-state.md`, `MISSION_NOTEBOOK.md`, `source/`, `PRD_TRACE.md`, `PRD_CRITIQUE.md`, and from each app folder `CODE_TRUTH_REPORT.md`, `PERSONA_BRIEF.md`, and (CSP) `SHIPPED_BASELINE.md` and `baseline/` from the App Builder. Fix mode also: the latest `WORKFLOW_CRITIQUE.md`, or the gate reply that asked for the change (`gate-w-turn-<n>.md` and the notebook's ruling lines).
+`run-state.md`, `MISSION_NOTEBOOK.md`, `source/`, `PRD_TRACE.md`, `PRD_CRITIQUE.md`, and from each app folder `CODE_TRUTH_REPORT.md`, `PERSONA_BRIEF.md`, and `SHIPPED_BASELINE.md` and `baseline/` from the App Builder (both apps). Fix mode also: the latest `WORKFLOW_CRITIQUE.md`, or the gate reply that asked for the change (`gate-w-turn-<n>.md` and the notebook's ruling lines).
 
 ## Steps
 

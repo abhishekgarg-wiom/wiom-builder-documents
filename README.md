@@ -199,8 +199,9 @@ its `01-solution-to-design-agent/checks/sync_lanes.py --build` after the lanes o
 ### `Solution to Design V2.0/` — the next version of Solution to Design
 
 A copy of `Solution to Design V1.0/` (v1.5, made 2026-12-01) to develop the next version in, while V1.0
-stays as it is. On the day it was made the two folders differ only in their own folder name: every path inside
-V2.0 leads to V2.0's own files. Hand Claude its `RUN_PROMPT.md` with the PRD, as for V1.0.
+stays as it is. Every path inside V2.0 leads to V2.0's own files. What differs from V1.0 is in its `CHANGELOG.md`:
+first, at S2 it takes what the app shows today from the screenshot repos (`wiom-tech/csp-app-screenshots`,
+`wiom-tech/customer-app-screenshots`) instead of building the app. Hand Claude its `RUN_PROMPT.md` with the PRD.
 
 ### Everything else
 

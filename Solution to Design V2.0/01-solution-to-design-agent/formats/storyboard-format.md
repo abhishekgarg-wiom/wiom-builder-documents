@@ -52,11 +52,11 @@ Kept versions: before a new version, the old JSON and listing are moved to `stor
 | `tag` | Meaning | Kind allowed |
 |---|---|---|
 | `new` | a screen or surface the workflow's §5 marks New | kit screen, sheet or push; never a capture |
-| `extends` | a shipped screen with a new part | a capture with `inserts` and/or `overlays`; or, where no capture exists (customer side), a kit screen with `"no_capture": "<reason>"` |
+| `extends` | a shipped screen with a new part | a capture with `inserts` and/or `overlays`; or, where no screenshot run shows the screen (`CODE ONLY` in the baseline), a kit screen with `"no_capture": "<reason>"` |
 | `shipped` | a shipped screen the flow passes through unchanged | a capture with nothing added, or `no_capture` |
 
 - **Kit screen:** `top_bar` {`title`, `back`}, `progress` [step, of], `body` [parts], `bottom` [buttons], `time`.
-- **Capture:** `capture` (an `images` id), `bg` (the screen's background, #RRGGBB, read from the capture), `inserts` [{`y`, `bg`, `parts`, `when`}]: the capture is cut at `y` (CSS px on the 360-wide screen) and the parts are placed there; the capture continues below. `overlays` [{`x`, `y`, `w`, `h`, `bg`, `parts`, `when`}]: parts laid over the capture, for a new part that replaces a shipped one in place.
+- **Capture:** `capture` (an `images` id: a screenshot in `<app>/baseline/`, copied from the app's screenshot repo), `bg` (the screen's background, #RRGGBB, read from the capture), `inserts` [{`y`, `bg`, `parts`, `when`}]: the capture is cut at `y` (CSS px on the 360-wide screen) and the parts are placed there; the capture continues below. `overlays` [{`x`, `y`, `w`, `h`, `bg`, `parts`, `when`}]: parts laid over the capture, for a new part that replaces a shipped one in place.
 - **Sheet:** `sheet` {`over`: a screen id, `title`, `lines`, `parts`, `buttons`}.
 - **Push:** `"surface": "push"`, `push` {`time`, `date`, `items` [{`app`, `time`, `title`, `body`, `key`, `dim`}]}; a `dim` item is another app's notification, for context.
 - `tap`: the default key a step on this screen taps (a step may name its own).

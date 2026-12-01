@@ -19,7 +19,7 @@ You apply the storyboard lane yourself (contracts RV-1). Read the lane, the form
 
 ## Input
 
-`run-state.md`, `MISSION_NOTEBOOK.md`, `SOLUTION_WORKFLOW.md` (the version this run wrote or confirmed), `PRD_TRACE.md` §3, each app folder's `PERSONA_BRIEF.md`, (CSP) `SHIPPED_BASELINE.md` and `baseline/` (unzip `csp/baseline.zip` when the folder is not there), (customer) `CODE_TRUTH_REPORT.md`. A change round also: the gate reply and `STORYBOARD_REVIEW.md`. A redraw also: the previous `storyboard.json`.
+`run-state.md`, `MISSION_NOTEBOOK.md`, `SOLUTION_WORKFLOW.md` (the version this run wrote or confirmed), `PRD_TRACE.md` §3, each app folder's `PERSONA_BRIEF.md`, `SHIPPED_BASELINE.md` and `baseline/` (screenshots from the app's screenshot repo; unzip `<app>/baseline.zip` when the folder is not there), and `CODE_TRUTH_REPORT.md` for a `CODE ONLY` screen. A change round also: the gate reply and `STORYBOARD_REVIEW.md`. A redraw also: the previous `storyboard.json`.
 
 ## Steps: draw and change round
 

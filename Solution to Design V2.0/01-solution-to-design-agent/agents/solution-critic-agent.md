@@ -26,7 +26,7 @@ Output: header (`Mode: PRD · on PRD_TRACE.md v<n> · PRD <file> <version>`), ve
 
 ## WORKFLOW mode (S4b) → `WORKFLOW_CRITIQUE.md`
 
-Inputs: the PRD, `PRD_TRACE.md`, `PRD_CRITIQUE.md`, `SOLUTION_WORKFLOW.md`, and from each app folder `CODE_TRUTH_REPORT.md`, `SHIPPED_BASELINE.md` (CSP) and `PERSONA_BRIEF.md`.
+Inputs: the PRD, `PRD_TRACE.md`, `PRD_CRITIQUE.md`, `SOLUTION_WORKFLOW.md`, and from each app folder `CODE_TRUTH_REPORT.md`, `SHIPPED_BASELINE.md` and `PERSONA_BRIEF.md`.
 1. **Nothing invented.** Every step, state and screen cites a PRD id, a baseline row or a `DD-` item, and the citation holds. A behaviour the PRD does not make is a BLOCK.
 2. **Nothing dropped.** Every app-facing trace row is in the trace map, and its "Covered by" really covers it. An `OUT` needs a reason the PRD or the boundary supports.
 3. **The split.** Each happy flow is the path when everything goes as the PRD intends; a refusal, failure or race inside a happy flow is a PUSHBACK (it belongs in §4). Each PRD story the app carries has a happy flow, or a reason.

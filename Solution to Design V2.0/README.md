@@ -1,10 +1,10 @@
 # Solution to Design V2.0
 
-**Status:** v1.5 DRAFT, awaiting Ashish Agrawal's lock · **Built:** 2026-11-23 · pass-E and happy-flow speed-ups 2026-11-25 · the storyboard at Gate W·V 2026-11-26 · the agent owns the solution within its mandate 2026-11-30 · **To run it:** paste [`RUN_PROMPT.md`](RUN_PROMPT.md) to Claude with this folder's path and the PRD.
+**Status:** v2.0 DRAFT, awaiting Ashish Agrawal's lock · **Built:** 2026-11-23 · pass-E and happy-flow speed-ups 2026-11-25 · the storyboard at Gate W·V 2026-11-26 · the agent owns the solution within its mandate 2026-11-30 · shipped screens from the screenshot repos 2026-12-01 · **To run it:** paste [`RUN_PROMPT.md`](RUN_PROMPT.md) to Claude with this folder's path and the PRD.
 
 The product team has written a PRD and the solution is already decided. This folder takes that PRD to **the solution inside the app**: the CSP app or the customer app, built as a mock APK, shown as an interactive prototype of the APK's own screens, and handed to engineering as a page made from that APK.
 
-It has no diagnosis and no conceptual stage. In their place is one gate of its own, **Gate W·V**: the **solution workflow** and a **storyboard** of its happy flows, phone screens drawn on the shipped app's own captures and the design system's parts, which the builder reviews on one page by looking, and locks, about two hours into a run, before anything else is designed. Then it works in two passes: the **happy flows** first, designed, built and shown as a prototype until the builder is aligned, and only then **every corner case**, the same way.
+It has no diagnosis and no conceptual stage. In their place is one gate of its own, **Gate W·V**: the **solution workflow** and a **storyboard** of its happy flows, phone screens drawn on the shipped app's own screenshots (from the app's screenshot repo, nothing built) and the design system's parts, which the builder reviews on one page by looking, and locks, about two hours into a run, before anything else is designed. Then it works in two passes: the **happy flows** first, designed, built and shown as a prototype until the builder is aligned, and only then **every corner case**, the same way.
 
 ## A folder that stands on its own
 
@@ -35,7 +35,7 @@ flowchart TD
   P([PRD from the product team]) --> S0[S0 Intake<br/>PRD copied unchanged · app named · repos fetched]
   S0 --> S1[S1 PRD trace<br/>prd-reader-agent]
   S1 --> S1b[S1b PRD critique<br/>solution-critic-agent]
-  S1b --> S2[S2 Today in the app<br/>code-truth · shipped baseline, per app]
+  S1b --> S2[S2 Today in the app<br/>code-truth · shipped baseline from the<br/>screenshot repos, per app, no build]
   S2 --> S3[S3 Who<br/>persona-brief, from the canon]
   S3 --> S4[S4 Solution workflow<br/>solution-workflow-agent]
   S4 --> S4b[S4b Workflow critique] --> S4c[S4c Workflow page]
@@ -71,7 +71,7 @@ The builder is the person who runs the prompt. They hold Gates W·V, F and E. Th
 
 | Gate | When | What the builder sees | The question | Passes on |
 |---|---|---|---|---|
-| **W·V** · solution workflow and storyboard | after S4e, about two hours in | **the storyboard page**: each happy flow as a strip of phone screens (shipped screens are their real captures with the new part drawn in; new screens are drawn from the design system's parts; every string a marked draft), a tap-through, each open decision as screen options that redraw the flows when picked, and an OK or a change note on every screen; beside it, the workflow page in full (states, flows, corner cases the PRD names, trace map, PRD questions, the critic's check) | "Review the storyboard on the page and lock it when it is right. Is this the solution to build?" | `WORKFLOW CONFIRMED v<n>` and `STORYBOARD LOCKED v<m>`, in the same minute |
+| **W·V** · solution workflow and storyboard | after S4e, about two hours in | **the storyboard page**: each happy flow as a strip of phone screens (shipped screens are the app's screenshots with the new part drawn in; new screens are drawn from the design system's parts; every string a marked draft), a tap-through, each open decision as screen options that redraw the flows when picked, and an OK or a change note on every screen; beside it, the workflow page in full (states, flows, corner cases the PRD names, trace map, PRD questions, the critic's check) | "Review the storyboard on the page and lock it when it is right. Is this the solution to build?" | `WORKFLOW CONFIRMED v<n>` and `STORYBOARD LOCKED v<m>`, in the same minute |
 | **L·F** · spec lock | after F5 | the spec drafts for the happy flows, beside the locked storyboard and any ruled departure from it; under a standing lock, only the exception list | lock or amend | `SoT LOCKED (pass F)`, or `SoT LOCKED (pass F, by exception)` |
 | **F** · happy flows | after F10 | **the interactive prototype**: the pass-F APK's own screens in a phone frame, each happy flow walkable by tapping, led by the screens that differ from the locked storyboard (each capture can be laid over its storyboard screen); the values verdict; open flags and PRD questions | "Are the happy flows right as built: the storyboard you locked, with these differences?" | `HAPPY FLOWS ALIGNED`, on a named APK |
 | **L·E** · spec lock | after E6 | the amended specs, beside structure frames of the whole solution; under a standing lock, only the exception list | lock or amend | `SoT LOCKED (pass E)`, or `SoT LOCKED (pass E, by exception)` |
@@ -121,7 +121,15 @@ Never delegated: a gate answer, a `DD-` decision, copy's JUDGMENT and PC items, 
 | CSP app | `https://github.com/wiom-tech/wiom-csp-app-apr09` | `master` (never `main`) | mock flavour, `./gradlew assembleMockDebug` |
 | Customer app | `https://github.com/wiom-tech/customer-app-kotlin` | `main` | `qaDebug`, `./gradlew assembleQaDebug -PwiomEnvGate=false` |
 
-- A standalone clone, fetched fresh for the run. The commit fetched at intake is the run's **base commit**: the code truth and the shipped-screen baseline are read at it, and the run's **one local branch** `s2d/<slug>` is cut from it, so the build changes the code the run actually read. Pass F builds the happy flows on it; pass E extends it. The branch is never pushed, and no pull request is opened unless the builder asks.
+- A standalone clone, fetched fresh for the run. The commit fetched at intake is the run's **base commit**: the code truth and the shipped-screen baseline's rows are read at it, and the run's **one local branch** `s2d/<slug>` is cut from it, so the build changes the code the run actually read. Pass F builds the happy flows on it; pass E extends it. The branch is never pushed, and no pull request is opened unless the builder asks.
+- **What the app looks like today comes from its screenshot repo, not a build** (override 10). Nothing is built and no emulator runs before pass F's build (F8).
+
+  | App | Screenshots | What they are |
+  |---|---|---|
+  | CSP app | `https://github.com/wiom-tech/csp-app-screenshots` (`main`, private) | Maestro runs of 78 flows (Nov 24 runs), one folder per flow (`<area>__<flow>`), one PNG per step plus `final.png` |
+  | Customer app | `https://github.com/wiom-tech/customer-app-screenshots` (`main`, private) | Maestro runs of 20 flows (Nov 29 runs), one folder per flow, one PNG per step plus `final.png` |
+
+  The run pins each repo at a commit (`SCREENSHOTS` line). S2 picks the settled frame of each shipped screen a flow touches and copies it unchanged into `<app>/baseline/`, naming the screenshot it came from; `s2dcheck.py baseline` checks every copy byte for byte at the recorded commit. The repos do not say which app build the runs were made on, so S2 finds it (the version a screenshot prints, else the branch's commit on the run date) and marks each capture whose screen's code changed since then `MAY DIFFER FROM BASE`; the code at the base commit wins where they differ. A screen no run shows is `CODE ONLY` and is drawn from the kit on the storyboard. Both apps now have a baseline.
 - Before each build and before the handoff, the run checks whether the app's branch has moved on since. If it changed files the run read, the builder chooses: keep building on the base commit (the handoff then lists those files for engineering), or move the run to the new commit (the code truth re-reads them and the stages they touch re-run). The base never moves without the builder's words.
 - Every other Wiom repo is read only, from a fetched clone at a recorded commit. The list is in each builder's Boundary Map (`csp-design-builder/00-shared/rulebook/README.md` §2e, `customer-design-builder/00-shared/rulebook/README.md` §2f). A change the design needs in another repo (a backend rule, a message template) is a flag naming that repo, never made, and never faked in the UI as if shipped.
 - A PRD whose screens live in the Technician App has no build source here yet: the run asks the builder for the repo and branch.
@@ -137,7 +145,7 @@ design-runs/<slug>/
   SOLUTION_WORKFLOW.md  WORKFLOW_CRITIQUE.md  SOLUTION_WORKFLOW.html
   storyboard.json  STORYBOARD.md  STORYBOARD.html  STORYBOARD_REVIEW.md  storyboard/png/
   csp/ or customer/      everything that differs by app, both passes:
-    CODE_TRUTH_REPORT.md  SHIPPED_BASELINE.md (CSP)  baseline/ (CSP)  PERSONA_BRIEF.md
+    CODE_TRUTH_REPORT.md  SHIPPED_BASELINE.md  baseline/  PERSONA_BRIEF.md
     JOURNEY_MAP.md … OUTPUT.md  visuals/structure/  PASS_F.md  PASS_E.md  pass-F/  CORNER_CASES.md
     BUILD_REPORT.F.md  BUILD_REPORT.E.md  build/  prototype/  handoff/
     WIOMS_WAY_SCORECARD.F.md  WIOMS_WAY_SCORECARD.md  QA_REPORT.md  COVERAGE.md
@@ -186,9 +194,10 @@ python3 -m unittest discover -s 01-solution-to-design-agent/checks -v
 
 - `s2dcheck.py paths` checks that every path and link in this folder's own files resolves **inside this folder**; a path that leads outside it fails.
 - `s2dcheck.py context` checks that every org-context path a customer lane cites (plain, glob, or relative to a cited folder) exists in `context/`, so both apps read one context (override 9). It checks that the paths exist, not what the files say.
+- `s2dcheck.py baseline <app>/SHIPPED_BASELINE.md --screens <screenshot clone>` runs inside a run, at S2, F1b and E1b: the header names the screenshot repo and commit; every shipped screen pairs each capture with the screenshot it came from, or is `CODE ONLY` with `CD-NO-CAPTURE`; every capture is a byte-identical copy of that screenshot at the recorded commit; a capture marked `MAY DIFFER FROM BASE` names the commits and `CD-STALE`.
 - `s2dcheck.py amends <app>/pass-F <app>` runs inside a run, in pass E: it lists every pass-F line the pass-E files no longer hold, so no change to a happy flow reaches the lock or Gate E unseen.
 - `sync_lanes.py` verifies the copies. Beside V2.0 and the repo's `context/`, it compares them with their sources byte for byte. On its own, it checks them against the file list and hashes recorded in `VENDORED.md`.
-- The tests (45) break a synthetic run on purpose and confirm each check fails, build the synthetic storyboard into a page, check that every context path the customer lanes cite resolves in `context/`, and confirm the copies match `VENDORED.md`.
+- The tests (58) break a synthetic run on purpose and confirm each check fails, build the synthetic storyboard into a page, check that every context path the customer lanes cite resolves in `context/`, and confirm the copies match `VENDORED.md`.
 
 ## Keeping the copies current
 
@@ -235,6 +244,11 @@ Each is reversible. None is locked until you say so.
 20. **Order is the agent's once inputs exist** (R3, §6). Lanes start side by side, two authoring lanes may run as one agent, and a small scope may be written holding the lane's pen. The independent checks, the builds and the prototypes are never skipped or merged. The alternative is v1.4's fixed order.
 21. **One context for both sides** (override 9, R13). The customer lanes read this folder's `context/` instead of their builder's 14 October snapshot: 82 files there differ from `context/`, including older CSP OS versions. The alternative is to keep two contexts, or to refresh the customer builder's snapshot at its source in V2.0 (the customer builder's owners' call).
 
+22. **Shipped screens come from the screenshot repos, not from a build** (v2.0, override 10). Requested by Ashish Agrawal, 2026-12-01. S2 copies the shipped screens a flow touches from `wiom-tech/csp-app-screenshots` and `wiom-tech/customer-app-screenshots`; nothing is built before F8. Open within it, each with its recommendation first:
+    - **a screen no run shows** is `CODE ONLY` and drawn from the kit (`SB-NO-CAPTURE`), and is first seen in the app at F9. The alternative is a mock build at S2 for just those screens, as before.
+    - **a capture older than the base commit** is used, marked `MAY DIFFER FROM BASE`, with the code rows winning. The alternative is to drop such a capture and draw the screen from the kit.
+    - **the customer side now has a baseline**, in the CSP lane's format, and the "Extend the shipped screen" rule holds there too. The alternative is to keep the customer side as before, with the screenshots used by the storyboard only.
+
 ## Known gaps, declared rather than hidden
 
 - **Not yet run end to end.** The paths resolve and the checks pass; no PRD has yet been driven through every stage.
@@ -243,7 +257,9 @@ Each is reversible. None is locked until you say so.
 - **The customer builder's own context snapshot is still copied in**, byte-identical, though a run no longer reads it (override 9). `s2dcheck.py context` fails if a customer lane ever cites a path `context/` lacks.
 - **The storyboard is tested on a demo only.** A page drawn by hand on the finished CSP Availability R1 run (three of its nine flows, two of its eleven decisions) was approved as the review format on 2026-11-26; the agent, the kit and the build script that produce it for a run are new in v1.4 and have run on the synthetic fixture only. The timings in `CHANGELOG.md` are estimates until a run measures them.
 - **The kit has 19 parts.** A screen that needs a component it lacks (a dialog, a toast, tabs, a loader) is drawn with the closest part and flagged `SB-PART-MISSING`; adding a part is a change to this folder.
-- **The kit's parts are drawn from the CSP app's design system.** On the customer side, with no baseline captures, shipped screens are drawn from the kit and flagged `SB-NO-CAPTURE`.
+- **The kit's parts are drawn from the CSP app's design system.** On the customer side, a new part drawn into a customer screenshot uses CSP parts until the kit has customer ones.
+- **The screenshot repos cover what their Maestro flows walk**: 78 CSP flows and 20 customer flows on 2026-12-01. A shipped screen outside them is `CODE ONLY` until a Maestro flow captures it. The repos record no app commit, so freshness is judged from the run date and the code's history (override 10). Their data is Maestro test data. A Maestro step frame can be mid-load; S2 picks a settled one by looking.
+- **v2.0 has not run yet.** Its rule follows the CSP Attendance R1 run, which took its baseline from the screenshots on 2026-11-30 under a one-off ruling; that run's baseline passes `s2dcheck.py baseline` (20 captures, byte for byte). No run has yet gone through v2.0 as written.
 - **The Gate F overlays need Chrome or Chromium** on the machine for the PNG export; without it the comparison links the storyboard page instead.
 - **The copies can fall behind their sources.** They are a snapshot at the commit `VENDORED.md` names, until `sync_lanes.py --build` is run again.
 - **Some links inside the copied org context point at repo tooling** (`skills/product/workflow-context/`, the context maintainers' area). They are for whoever maintains the context, and no lane needs them.
@@ -251,7 +267,7 @@ Each is reversible. None is locked until you say so.
 - **The copied lanes' text still names concept files and V2.0 stage numbers.** The alias table carries the mapping on every launch; a lane that reports a missing concept file has not been given it. A cold review on 2026-11-23 (24 findings) found the places where a lane would otherwise stall; they were fixed in v1.0.1 (`CHANGELOG.md`).
 - **The customer app has no mock flavour.** Each run's build lane names how mock data and corner-case scenarios are supplied inside `qaDebug`.
 - **The Technician App has no build source named, and no copy lane.** The CSP copy lane covers CSP app surfaces only, so a Technician App run builds with label keys showing and asks Gates F and E "with copy pending" (`O-NO-COPY-LANE`).
-- **The customer side has no shipped-screen baseline.** The customer builder never ported that stage; its build is checked against the package and the branch diff instead.
+- **The customer builder's own build check is unchanged.** Its I11 checks the build against the package and the branch diff; the run adds the baseline's rows beside it (procedure §7, F8).
 - **Flows that open from a push or a deep link** are walked by hand in the prototype: the capture kit measures reachability from one start screen.
 - **The copied lanes are themselves DRAFT** in V2.0, awaiting their own lock.
 - **Not installed** into `~/.claude`. Runtime isolation applies: lanes run from their files, never from installed agents of the same name.

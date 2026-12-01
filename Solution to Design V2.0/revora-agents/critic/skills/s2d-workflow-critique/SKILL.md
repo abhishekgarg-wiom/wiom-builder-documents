@@ -9,7 +9,7 @@ Lane: `01-solution-to-design-agent/agents/solution-critic-agent.md`, "Verdicts",
 
 ## Input
 
-`run-state.md`, `source/`, `PRD_TRACE.md`, `PRD_CRITIQUE.md`, `SOLUTION_WORKFLOW.md`, earlier `WORKFLOW_CRITIQUE*.md` if any, and from each app folder `CODE_TRUTH_REPORT.md`, `PERSONA_BRIEF.md` and (CSP) `SHIPPED_BASELINE.md`.
+`run-state.md`, `source/`, `PRD_TRACE.md`, `PRD_CRITIQUE.md`, `SOLUTION_WORKFLOW.md`, earlier `WORKFLOW_CRITIQUE*.md` if any, and from each app folder `CODE_TRUTH_REPORT.md`, `PERSONA_BRIEF.md` and `SHIPPED_BASELINE.md`.
 
 ## Steps
 

@@ -1,6 +1,6 @@
 # 01 · Solution to Design Agent: agent card
 
-Status: **v1.5 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; lanes copied in the same day; base-commit rule the same day; pass-E and happy-flow speed-ups 2026-11-25; the storyboard at Gate W·V 2026-11-26; the agent owns the solution within its mandate 2026-11-30). Paths are relative to the root of `Solution to Design V2.0/`.
+Status: **v2.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; lanes copied in the same day; base-commit rule the same day; pass-E and happy-flow speed-ups 2026-11-25; the storyboard at Gate W·V 2026-11-26; the agent owns the solution within its mandate 2026-11-30; shipped screens from the screenshot repos 2026-12-01). Paths are relative to the root of `Solution to Design V2.0/`.
 
 ## What it is
 
@@ -12,7 +12,7 @@ It starts from a PRD with app-facing stories. A problem without a decided soluti
 
 ## Stages and gates at a glance
 
-S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app · S3 who · S4 solution workflow · S4b critique · S4c page · S4d storyboard, beside the critique · S4e storyboard page · **Gate W·V** · F1–F5 happy-flow design, from the locked storyboard · **Gate L·F** · F7 copy · F8 build · F9 prototype · F10 values · **Gate F** · E0 corner-case scan · E1–E5 whole-solution design · E6 frames · **Gate L·E** · E7 copy · E8 build with scenarios · E9 prototype, while E11 QA and E12 coverage pre-check the build · E10 values · E11, E12 confirm on the prototype · **Gate E** · X1 handoff.
+S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app (code truth, and the shipped screens from the screenshot repos, nothing built) · S3 who · S4 solution workflow · S4b critique · S4c page · S4d storyboard, beside the critique · S4e storyboard page · **Gate W·V** · F1–F5 happy-flow design, from the locked storyboard · **Gate L·F** · F7 copy · F8 build · F9 prototype · F10 values · **Gate F** · E0 corner-case scan · E1–E5 whole-solution design · E6 frames · **Gate L·E** · E7 copy · E8 build with scenarios · E9 prototype, while E11 QA and E12 coverage pre-check the build · E10 values · E11, E12 confirm on the prototype · **Gate E** · X1 handoff.
 
 ## Files in this section
 
@@ -29,7 +29,7 @@ S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app · S3 who �
 | `agents/storyboard-agent.md` | S4d: `storyboard.json`, and each change round at Gate W·V |
 | `agents/corner-case-agent.md` | E0: `CORNER_CASES.md`, cold |
 | `formats/` | The five file formats: trace, workflow, storyboard, corner cases, coverage |
-| `checks/s2dcheck.py` | `ids`, `trace`, `workflow`, `storyboard`, `corners`, `coverage`, `paths`, `context`; tests in `checks/test_s2dcheck.py` on the synthetic fixture in `checks/fixtures/` |
+| `checks/s2dcheck.py` | `ids`, `trace`, `workflow`, `storyboard`, `corners`, `coverage`, `paths`, `context`, `amends`, `baseline`; tests in `checks/test_s2dcheck.py` on the synthetic fixture in `checks/fixtures/` |
 | `checks/ds_index.py` | Writes a run's `DS_INDEX.md` (the copied design system's table of contents, for F3/E3); tests in `checks/test_ds_index.py` |
 | `checks/sync_lanes.py` | Copies the lanes and the org context in (`--build`) or verifies them; writes `VENDORED.md` |
 

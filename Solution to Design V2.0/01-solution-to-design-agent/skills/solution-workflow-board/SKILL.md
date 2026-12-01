@@ -23,7 +23,7 @@ This skill puts you in the workflow-board lane: render the workflow so the build
 | `WORKFLOW_CRITIQUE.md` | header, verdict, findings |
 | `PRD_TRACE.md` | header line (counts) |
 | `MISSION_NOTEBOOK.md` | the builder's name, any `RULING DD-` lines already recorded |
-| `<app>/baseline/` (CSP) | the capture of each shipped screen a flow extends (thumbnail beside its §5 row); customer rows show their code-truth finding instead |
+| `<app>/baseline/` | the capture of each shipped screen a flow extends (thumbnail beside its §5 row), on both sides: a screenshot from the app's screenshot repo; a row whose baseline section is `CODE ONLY` shows its code-truth finding instead |
 
 Template: `01-solution-to-design-agent/skills/solution-workflow-board/template.html`. Output: `design-runs/<slug>/SOLUTION_WORKFLOW.html`, the only file this lane writes, published as an Artifact. Load the Artifact tool's design guidance before the first publish, and keep the same URL for every later version.
 

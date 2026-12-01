@@ -329,6 +329,140 @@ class TestAmends(unittest.TestCase):
         self.assertIn('OUTPUT.md not compared', out)
 
 
+class TestBaseline(unittest.TestCase):
+    """Override 10: captures are screenshots copied unchanged from the app's screenshot repo."""
+    PNG = b'\x89PNG\r\n\x1a\n' + b'stand-in screenshot bytes'
+    TAIL = 'step-016-tapOnElement-(i)^Continue.png'
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.app = self.tmp / 'run' / 'csp'
+        (self.app / 'baseline').mkdir(parents=True)
+        self.clone = self.tmp / 'csp-app-screenshots'
+        for folder, name, data in [('home__home_earnings_card', self.TAIL, self.PNG),
+                                   ('home__home_earnings_card', 'final.png', self.PNG + b'2'),
+                                   ('Booking cancel and rebook', 'step-020-tapOnPointV2-20%,30%.png', self.PNG + b'3')]:
+            (self.clone / folder).mkdir(parents=True, exist_ok=True)
+            (self.clone / folder / name).write_bytes(data)
+        for name, data in [('home-1.png', self.PNG), ('home-2.png', self.PNG + b'2'), ('book-1.png', self.PNG + b'3')]:
+            (self.app / 'baseline' / name).write_bytes(data)
+        self.text = (
+            '# Shipped Baseline — payout-delay @ 1f4e642c9a01\n\n'
+            '- **Captures:** `wiom-tech/csp-app-screenshots` @ `fc19ea0`, Maestro runs of 24 Nov, 606×1280 PNG.\n\n'
+            '## Screen index\n| S1 | home | CODE ONLY not used here |\n\n'
+            '## S1 home — `HomeScreen`, home/HomeScreen.kt:40\n'
+            '| # | section | composable | title key | shows when | contents |\n'
+            'Captures:\n'
+            f'- `baseline/home-1.png` ← `home__home_earnings_card/{self.TAIL}` (settled).\n'
+            '- `baseline/home-2.png` ← `…/final.png`.\n'
+            'Freshness: FRESH.\n\n'
+            '## S2 booking — `BookingScreen`, booking/Booking.kt:9\n'
+            'Capture: `baseline/book-1.png` ← `Booking cancel and rebook/step-020-tapOnPointV2-20%,30%.png`.\n\n'
+            '## S3 drawer — `DrawerSheet`, home/Drawer.kt:12\n'
+            '**CODE ONLY, CD-NO-CAPTURE.** Searched home__home_drawer_rows, home__home_drawer_navigation.\n\n'
+            '## Open flags\n- none\n')
+        self.write(self.text)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def write(self, text):
+        (self.app / 'SHIPPED_BASELINE.md').write_text(text, encoding='utf-8')
+
+    def check(self, screens=True):
+        args = ['baseline', self.app / 'SHIPPED_BASELINE.md']
+        return run(*(args + (['--screens', self.clone] if screens else [])))
+
+    def test_copied_captures_pass(self):
+        code, out = self.check()
+        self.assertEqual(code, 0, out)
+        self.assertIn('3 captures compared byte for byte', out)
+        self.assertIn('screen sections 3', out)   # the index and the flags are not screens
+
+    def test_changed_bytes_fail(self):
+        (self.app / 'baseline' / 'home-1.png').write_bytes(self.PNG + b'cropped')
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn('not a byte-identical copy', out)
+
+    def test_repeated_folder_resolves(self):
+        (self.app / 'baseline' / 'home-2.png').write_bytes(b'other')
+        code, out = self.check()
+        self.assertIn('home-2.png is not a byte-identical copy of home__home_earnings_card/final.png', out)
+
+    def test_capture_without_source_fails(self):
+        self.write(self.text.replace('- `baseline/home-1.png` ← `home__home_earnings_card/' + self.TAIL + '`', '- `baseline/home-1.png` from a mock build'))
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn('home-1.png names no source', out)
+
+    def test_header_without_source_fails(self):
+        self.write(self.text.replace('- **Captures:** `wiom-tech/csp-app-screenshots` @ `fc19ea0`', '- **Captures:** from the app'))
+        code, out = self.check(screens=False)
+        self.assertEqual(code, 1)
+        self.assertIn('names no screenshot source', out)
+
+    def test_two_captures_on_one_line(self):
+        self.write(self.text.replace('Capture: `baseline/book-1.png`',
+                                     f'Captures: `baseline/home-1.png` ← `home__home_earnings_card/{self.TAIL}`, `baseline/book-1.png`'))
+        code, out = self.check()
+        self.assertEqual(code, 0, out)
+
+    def test_source_missing_from_clone_fails(self):
+        self.write(self.text.replace(self.TAIL, 'step-099-runFlow.png'))
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn('which is not in', out)
+
+    def test_cited_capture_missing_fails(self):
+        (self.app / 'baseline' / 'home-1.png').unlink()
+        code, out = self.check(screens=False)
+        self.assertEqual(code, 1)
+        self.assertIn('is cited and not in', out)
+
+    def test_code_only_needs_flag(self):
+        self.write(self.text.replace('**CODE ONLY, CD-NO-CAPTURE.**', '**CODE ONLY.**'))
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn('CODE ONLY without CD-NO-CAPTURE', out)
+
+    def test_section_with_neither_fails(self):
+        self.write(self.text + '\n## S4 sheet — `PickupSheet`, pickup/Sheet.kt:8\n| # | section |\n')
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn('S4 sheet: no capture', out)
+
+    def test_stale_capture_needs_commit_and_flag(self):
+        self.write(self.text.replace('Freshness: FRESH.', 'Freshness: MAY DIFFER FROM BASE — the card moved'))
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn('names no commit', out)
+        self.assertIn('without CD-STALE', out)
+        self.write(self.text.replace('Freshness: FRESH.', 'Freshness: MAY DIFFER FROM BASE 3c9e1d2 (2026-11-27), CD-STALE'))
+        code, out = self.check()
+        self.assertEqual(code, 0, out)
+
+    def test_superseded_section_not_compared(self):
+        self.write(self.text.replace('## S1 home — ', '## S1 home (superseded 2026-12-02 10:00) — '))
+        (self.app / 'baseline' / 'home-1.png').write_bytes(self.PNG + b'older')
+        code, out = self.check()
+        self.assertEqual(code, 0, out)
+
+    def test_compares_at_the_recorded_commit(self):
+        import subprocess
+        g = ['git', '-C', str(self.clone), '-c', 'user.name=t', '-c', 'user.email=t@t']
+        if subprocess.run(['git', '--version'], capture_output=True).returncode:
+            self.skipTest('no git')
+        subprocess.run(g[:3] + ['init', '-q'], check=True)
+        subprocess.run(g + ['add', '-A'], check=True)
+        subprocess.run(g + ['commit', '-qm', 'runs'], check=True)
+        sha = subprocess.run(g[:3] + ['rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
+        (self.clone / 'home__home_earnings_card' / self.TAIL).write_bytes(b'changed after the run')
+        self.write(self.text.replace('`fc19ea0`', f'`{sha}`'))
+        code, out = self.check()
+        self.assertEqual(code, 0, out)
+
+
 class TestVendored(unittest.TestCase):
     def test_copies_match_their_record(self):
         """The copied lanes and context match VENDORED.md, with or without the sources beside the folder."""
