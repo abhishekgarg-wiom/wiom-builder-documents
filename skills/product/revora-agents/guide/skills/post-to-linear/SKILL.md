@@ -41,12 +41,12 @@ Owner questions before the issue exists go in chat, never to Linear.
 
 ## Status
 
-The Guide sets the issue status only here, and only to these two values (names as the team's Linear workflow shows them):
+The Guide sets the issue status only here, and only to these two values (exact Linear names):
 
 | Status | When |
 | --- | --- |
 | `PRD` | Set when the issue is created (`gate-1` or `small-path`) and kept while the concept, PRD or change request is in review or at a gate |
-| `Todo` (shown as To Do) | Set once, with the outcome `reply`, when gate intake records Gate 2 `approved` (PRD and design brief ready to hand off) or sign-off `signed off` (`approved-small`, change request ready for the coding agent) |
+| `Todo` | Set once, with the outcome `reply`, when gate intake records Gate 2 `approved` (PRD and design brief ready to hand off) or sign-off `signed off` (`approved-small`, change request ready for the coding agent) |
 
 If the team has no status with that name, keep the current status, say so in the `reply`, and go on: a missing status never blocks the handoff. Never move the status anywhere else, for example back after `stop`; the gate does that.
 
