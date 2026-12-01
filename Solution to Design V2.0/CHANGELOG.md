@@ -1,5 +1,9 @@
 # Changelog — Solution to Design V2.0
 
+## Revora — 2026-12-01: V2.0 uploaded
+
+At Ashish Agrawal's request ("based on this change, make the changes/ improvements on Revora"), the Revora agents now run V2.0: the 20 skills, the three prompts and the agents' copied system prompts were replaced with this folder's `revora-agents/` (checked byte for byte), and the `Solution to Design` workflow's builder step now checks out `csp-app-screenshots` and `customer-app-screenshots` too (saved as a draft, nothing else in it changed). This removes the two blockers of the 1 Dec Revora run at the S2 baseline: the CSP mock flavour that does not compile on `master`, and Revora machines with no Android emulator. `revora-agents/README.md`'s set-up section now says what Revora holds and describes the simplified workflow.
+
 ## v2.0 DRAFT — 2026-12-01: shipped screens from the screenshot repos
 
 At S2, before the storyboard, the run no longer builds the app to see what it shows today. It takes the shipped screens from the app's screenshot repo. Requested by Ashish Agrawal (2026-12-01): "instead of creating a build from scratch from the App builder repo, we would refer to the screenshots of the app from a repo". First tried on the CSP Attendance R1 run (`RULING BASELINE-SOURCE`, 2026-11-30); its baseline's shape (the source named once, one `` `baseline/…png` ← `<folder>/<file>.png` `` line per capture, a `Freshness:` line per screen) is the format here.
