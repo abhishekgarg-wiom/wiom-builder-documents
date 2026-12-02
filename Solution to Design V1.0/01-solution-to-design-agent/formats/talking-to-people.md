@@ -163,7 +163,7 @@ Same steps, same order, same meaning: only the words changed. Progress lines fol
 
 Anyone may open a file the run writes: the builder, a PM, a fresher. So **every `.md` file the run writes opens with a plain-words block**, directly under its first line (the title), before anything else. Only the hand-over to engineering stays technical: `handoff/` and `SOLUTION_PACKAGE.md`, the deliverable that goes into the Linear ticket. Even those open with one plain line saying what they are and who they are for.
 
-The block is a view for people. Lanes and checkers ignore it (`s2dcheck.py` skips it), so it can be rewritten at any time without changing the file's content. Everything below it keeps its codes and its format.
+Write the block **before** a file is locked: a locked file's fingerprint covers the whole file, so the block is never changed after the lock. The block is a view for people. Lanes and checkers ignore it (`s2dcheck.py` skips it), so it can be rewritten at any time without changing the file's content. Everything below it keeps its codes and its format.
 
 The shape, at most eight lines:
 

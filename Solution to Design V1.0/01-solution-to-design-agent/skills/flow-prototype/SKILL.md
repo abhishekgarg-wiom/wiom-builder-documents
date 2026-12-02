@@ -58,3 +58,4 @@ Read the app's apk-handoff `SKILL.md` and its `reference/handoff-format.md` in f
 - The page decides nothing (H-R3). What the builder asks to change at Gate F or E goes to its owning lane through the procedure.
 - Rebuild, never patch (H-R5). A new APK means a new capture (after a rebuild, of the screens it can change) and a rebuild, republished to the same URL.
 - No pass shows a flow it was not scoped to: pass F shows no corner case, even if the build happens to reach one.
+- A step only the server can cause (a status that changes on a date, a push) opens from the page's screen list, captured from the APK in that state through the test build's made-up data, and is labelled "starts on the server". That is a capture, not a drawing.
