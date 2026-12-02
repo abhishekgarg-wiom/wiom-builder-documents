@@ -79,7 +79,7 @@ def build(ds_dir):
 
 
 def main(argv):
-    if not argv or len(argv) > 2:
+    if not argv or len(argv) > 2 or any(a.startswith('-') for a in argv):
         print(__doc__.strip().splitlines()[2].strip())
         return 2
     out = Path(argv[0])

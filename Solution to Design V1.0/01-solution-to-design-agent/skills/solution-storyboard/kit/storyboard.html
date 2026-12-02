@@ -535,7 +535,7 @@ function renderHead(){
   const b=$("banner");
   if(FI){b.textContent="A first idea, made from the PRD alone, before looking at today's app: so it is not biased by how the app works now, and it is not the final design. The words on the screens are placeholders. Nothing to approve here.";}
   else if(LOCKED){b.className="banner lockd";b.textContent=`Approved${/by (.+?),/.test(D.status||"")?" by "+(D.status.match(/by (.+?),/)[1]):""}. This page is now read only.`;}
-  else b.textContent=`Draft, waiting for your review. ${D.copy==="draft"?"The words on these screens are placeholders; the final Hindi text comes after you lock. ":""}Screens from today's app are real screenshots, with the new part outlined in blue. Your OKs, notes and picks save on this page automatically.`;
+  else b.textContent=`Draft, waiting for your review. ${D.copy==="draft"?"The words on these screens are placeholders; the final Hindi text comes after you lock. ":""}${Object.keys(D.images||{}).length?"Screens from today's app are real screenshots, with the new part outlined in blue.":"There are no screenshots of today's app yet, so every screen is drawn."} Your OKs, notes and picks save on this page automatically.`;
   const l=$("links"); l.textContent="";
   Object.entries(D.links||{}).forEach(([k,u])=>{if(/^https:\/\//.test(u)){const a=el("a","",{workflow_page:"How it works, step by step",prototype:"Clickable test app"}[k]||k);a.href=u;a.target="_blank";a.rel="noopener";l.appendChild(a);}});
   $("toLock").textContent=LOCKED?"Locked":"Lock";
