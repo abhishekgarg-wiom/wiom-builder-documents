@@ -1,0 +1,21 @@
+name: Revora PRD agents lint
+on:
+  pull_request:
+    paths:
+      - 'skills/product/revora-agents/**'
+      - '.github/workflows/revora-agents.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  revora-agents-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Lint agent files, deliberate copies and shared files
+        run: python3 skills/product/revora-agents/scripts/check_agents.py
+      - name: Check script loads
+        run: python3 skills/product/revora-agents/shared/check_output.py --help

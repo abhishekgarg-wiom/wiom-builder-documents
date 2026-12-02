@@ -2,6 +2,8 @@
 
 Owner: Dhruv
 
+Versions before 3.4 were numbered per change stream and repeat across rows; rows are in date order. From 3.4 every agent and the contract share one version number.
+
 | Date | Version | Section | Change | Why (evidence) | Knock-on checked | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-11-30 | 3.0 | all | Rebuilt for contract 3.0 | SPEC-3.0, round 2 evals | n/a | pending C1-C5 |
@@ -11,3 +13,5 @@ Owner: Dhruv
 | 2026-12-01 | 3.0 | what-you-can-reach; shared contract | Shared files and context read from repo wiom-builder-documents on main at full repo paths (table above the reading list); never browse the repo or open _archive/ copies; check script run from the repo root | Dhruv, 1 Dec: agents pull shared files and context from the repo, reading only what they need | check_agents.py OK; script tests pass | not re-run |
 | 2026-12-01 | 3.1 | shared prd-standard 1.3, formats, contract | Shared files only (phase 1): one home for each rule, essential AC, bugs only if they affect the change, parts waiting on an OS change leave the slice after Gate 1. No change to this agent's steps. | Dhruv, 1 Dec | check_agents.py OK | not re-run |
 | 2026-12-01 | 3.1 | shared prd-standard, contract | Shared files only: OS owner option B keeps the part in the slice with the amendment as a Gate 2 dependency; sixth essential-AC test; one home covers diagrams and the brief | evals/runs-4/c-p1/P1-RESULT.md | check_agents.py OK | not re-run |
+| 2026-12-02 | 3.2 | shared contract, prd-standard 1.4 | Shared files only (phase 2): concept capped at 1 fix loop, so Gate 1 after at most 2 concept reviews; OS owners named per side. No change to this agent's steps. | Dhruv, 2 Dec; evals/C5-RESULT.md problem 19 | check_agents.py | not re-run |
+| 2026-12-02 | 3.4 | review, dimension-rules, dims completeness, risk-check-metrics, what-else-could-break, simpler-option, evidence-measure-size; AGENTS; shared contract 3.4, severity 1.3, prd-standard 1.5, small-change-bar 1.2, owner-decisions, os-owners, change-request format, check_output, check_agents | Hygiene fixes after the best-practice review: core path cited from severity.md; review file check capped at 2 fixes; version from the header; descriptions say what and when | phase2/REVIEW-FINDINGS.md fixes 1-13; Dhruv's decisions 2 Dec (OS owner answers all, in-range parameter stays small with OS owner sign-off, lint in CI, Gate 2 approver is the problem owner) | check_agents.py OK, 72 script tests | re-test pending on Dhruv's problem statements |

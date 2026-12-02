@@ -2,6 +2,8 @@
 
 Owner: Dhruv
 
+Versions before 3.4 were numbered per change stream and repeat across rows; rows are in date order. From 3.4 every agent and the contract share one version number.
+
 | Date | Version | Section | Change | Why (evidence) | Knock-on checked | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-11-30 | 3.0 | all | Rebuilt for contract 3.0 | SPEC-3.0, round 2 evals | n/a | pending C1-C5 |
@@ -21,3 +23,5 @@ Owner: Dhruv
 | 2026-12-01 | 3.0 | what-you-can-reach; shared contract | Shared files and context read from repo wiom-builder-documents on main at full repo paths (table above the reading list); never browse the repo or open _archive/ copies; check script run from the repo root | Dhruv, 1 Dec: agents pull shared files and context from the repo, reading only what they need | check_agents.py OK; script tests pass | not re-run |
 | 2026-12-01 | 3.1 | validate V07, V09-V10, V15, V16; how to judge; shared prd-standard 1.3 | Phase 1: V10 asks only for essential AC and lists optional AC to cut (Low); no findings on untouched behaviour; restated rules outside their home flagged under V07 | Dhruv, 1 Dec; C3, C5 | check_agents.py OK; 70 script tests pass | idea c replay from Gate 1 |
 | 2026-12-01 | 3.1 | validate V09-V10; shared prd-standard | Six essential-AC tests (common user action branch added); one home covers diagram nodes and the brief | evals/runs-4/c-p1/P1-RESULT.md | check_agents.py OK | not re-run |
+| 2026-12-02 | 3.2 | validate V05, V07, V08, check command; shared prd-standard 1.4 | Phase 2: V05 flags a state term with no single record named; V07 searches edge, decisions-log, open-item rows and diagrams; V08 rates two AC that cannot both pass on a main path as a conflict; essential-AC test 6 adds closure and pickup; check run with --run | Dhruv, 2 Dec; evals/phase1/P1-RETEST-RESULT.md; runs-4/c-p1b/LOG.md; evals/C4-RESULT.md | check_agents.py; script tests | re-test with Dhruv's inputs |
+| 2026-12-02 | 3.4 | validate severity steps, code-reading; AGENTS; shared contract 3.4, severity 1.3, prd-standard 1.5, small-change-bar 1.2, owner-decisions, os-owners, change-request format, check_output, check_agents | Hygiene fixes after the best-practice review: TB10 applies to every Critical or High, named or not; H1 tested before calling a gap secondary; borderline Mediums listed first in Findings; customers-os bar limited to os-specs and proposals; version from the header | phase2/REVIEW-FINDINGS.md fixes 1-13; Dhruv's decisions 2 Dec (OS owner answers all, in-range parameter stays small with OS owner sign-off, lint in CI, Gate 2 approver is the problem owner) | check_agents.py OK, 72 script tests | re-test pending on Dhruv's problem statements |

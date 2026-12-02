@@ -1,6 +1,6 @@
 # Format: concept
 
-Written by the Guide (`concept` skill, then `resolve-findings`). Saved as `concept-vN.md`. The high level solution concept that goes to Gate 1. Product words only; code facts sit in their own file and are cited by CF ID.
+Written by the Guide (`prd-concept` skill, then `prd-resolve-findings`). Saved as `concept-vN.md`. The high level solution concept that goes to Gate 1. Product words only; code facts sit in their own file and are cited by CF ID.
 
 First line after the header: `# Concept: <idea title>`, then `**Path:** full`, `**Side:** csp | customer | both`, `**Risk:** low | medium | high`.
 

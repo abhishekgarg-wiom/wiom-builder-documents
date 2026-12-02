@@ -1,6 +1,6 @@
 # Owner decisions and defaults
 
-Version 1.0 · 30 Nov 2026 · Read by: Guide (all skills that ask the owner), every reviewing agent (to set Who answers).
+Version 1.1 · 2 Dec 2026 · Read by: Guide (all skills that ask the owner), every reviewing agent (to set Who answers).
 
 **Why:** in round 2 the owner got about 61 questions on one idea, and about 10 were real product choices. The owner decides a fixed list. The Guide decides the rest with a stated default the owner can change.
 
@@ -33,13 +33,13 @@ The owner also answers facts only they hold. Data gaps, guardrail levels, displa
 
 ## Asking
 
-- At most 5 owner questions per round, in one message, and at most 10 per idea (`contract#objective`, measure 4). Past 10, an item that is not money (item 3) or rung (item 2) becomes a flagged default. One product choice per question, with the options and what each means for them. Never a technical question.
-- An unanswered question becomes a flagged default, except money (item 3) and rung (item 2), which go to Gate 2 as lines that need a yes.
+- At most 5 owner questions per round, in one message, and at most 10 per idea (`contract#objective`, measure 4). Three kinds sit outside the 10: the Linear team question, a [cannot-build](#cannot-build) question and an [answers-collide](#answers-agree) question. They are counted in the run state's `Owner questions asked:` line, but never push an item past 10 into a default. Past 10, an item that is not money (item 3) or rung (item 2) becomes a flagged default. One product choice per question, with the options and what each means for them. Never a technical question.
+- An unanswered question becomes a flagged default, except money (item 3) and rung (item 2), which go to Gate 2 as lines that need a yes. The rung cannot wait for Gate 2, because the concept needs `**Chosen:**`: an unanswered rung keeps the run at `wait`; the Guide asks once more with its recommended rung, then offers the owner the choice to stop.
 - **Core decisions are asked once, at concept v1**, each as one framed choice with its code and OS facts: rollout and old app versions; records that exist on day one, and day-one money; who sees what; measure scope; who runs it.
 - **No re-asking.** A logged owner, gate or OS-owner decision may be raised again only with new code, data, OS or OS-owner evidence, named in the finding.
 
 ## OS owners
 
-- `shared/os-owners.md` names the owner of each OS. Until it is filled, the OS owner is "not named".
-- With no OS-owner answer, the Guide takes the OS-safe option (match the OS text). Only approval waits, and only if the idea truly needs the other option.
+- `shared/os-owners.md` names the owner of every OS. Name them as that file does, never by a role. The OS owner answers every OS question, including principles, primitives and constitutional parameters; no other person or role does.
+- Until the OS owner answers, the Guide takes the OS-safe option (match the OS text). Only approval waits, and only if the idea truly needs the other option.
 - OS-owner findings do not block fix loops. They are settled at Gate 1: the OS owner answers A or B, and a part with no answer leaves the first slice (`prd-standard.md#pending-os-changes`).

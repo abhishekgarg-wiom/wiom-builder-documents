@@ -1,6 +1,6 @@
 # Format: options
 
-Written by the Guide before the owner picks a rung (`options` skill). Saved as `options-vN.md`. Goes to the OS agents in scope with `review:options` for a quick pass, so options that break an OS rule are dropped before the owner sees them (`standards/smallest-change.md`, `standards/os-routing.md`). Product words only; code is cited by CF ID from the code facts.
+Written by the Guide before the owner picks a rung (`prd-options` skill). Saved as `options-vN.md`. Goes to the OS agents in scope with `review:options` for a quick pass, so options that break an OS rule are dropped before the owner sees them (`standards/smallest-change.md`, `standards/os-routing.md`). Product words only; code is cited by CF ID from the code facts.
 
 First line after the header: `# Options: <idea title>`, then `**Side:** csp | customer | both`, from the OS impact table.
 

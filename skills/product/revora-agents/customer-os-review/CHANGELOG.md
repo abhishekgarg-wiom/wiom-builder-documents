@@ -2,6 +2,8 @@
 
 Owner: Dhruv
 
+Versions before 3.4 were numbered per change stream and repeat across rows; rows are in date order. From 3.4 every agent and the contract share one version number.
+
 | Date | Version | Section | Change | Why (evidence) | Knock-on checked | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-11-30 | 3.0 | all | Rebuilt for contract 3.0 | SPEC-3.0, round 2 evals | n/a | pending C1-C5 |
@@ -12,3 +14,5 @@ Owner: Dhruv
 | 2026-12-01 | 3.0 | what-you-can-reach; shared contract | Shared files and context read from repo wiom-builder-documents on main at full repo paths (table above the reading list); never browse the repo or open _archive/ copies; check script run from the repo root | Dhruv, 1 Dec: agents pull shared files and context from the repo, reading only what they need | check_agents.py OK; script tests pass | not re-run |
 | 2026-12-01 | 3.1 | shared prd-standard 1.3, formats, contract | Shared files only (phase 1): one home for each rule, essential AC, bugs only if they affect the change, parts waiting on an OS change leave the slice after Gate 1. No change to this agent's steps. | Dhruv, 1 Dec | check_agents.py OK | not re-run |
 | 2026-12-01 | 3.1 | shared prd-standard, contract | Shared files only: OS owner option B keeps the part in the slice with the amendment as a Gate 2 dependency; sixth essential-AC test; one home covers diagrams and the brief | evals/runs-4/c-p1/P1-RESULT.md | check_agents.py OK | not re-run |
+| 2026-12-02 | 3.2 | os-review-core, sources file, reading list; shared contract | Phase 2: os-owners.md on the reading list; name the OS owner by name (one owner per side covers every OS), never a role alone; stop rule counts only OS findings the Guide answers | Dhruv, 2 Dec: all CSP OS owned by Dhruv Mathur, all Customer OS by Manas Jaiswal; evals/phase1/P1-RETEST-RESULT.md; runs-4/c-p1b/LOG.md | check_agents.py | re-test with Dhruv's inputs |
+| 2026-12-02 | 3.4 | os-review-core, checks, customer-sources; AGENTS; shared contract 3.4, severity 1.3, prd-standard 1.5, small-change-bar 1.2, owner-decisions, os-owners, change-request format, check_output, check_agents | Hygiene fixes after the best-practice review: OS owner answers every OS question; os-parameter Who answers OS owner; worked example says the PROPOSED- row is Accepted; header line names the author, not the OS owner; shared lines aligned with CSP OS Review | phase2/REVIEW-FINDINGS.md fixes 1-13; Dhruv's decisions 2 Dec (OS owner answers all, in-range parameter stays small with OS owner sign-off, lint in CI, Gate 2 approver is the problem owner) | check_agents.py OK, 72 script tests | re-test pending on Dhruv's problem statements |
