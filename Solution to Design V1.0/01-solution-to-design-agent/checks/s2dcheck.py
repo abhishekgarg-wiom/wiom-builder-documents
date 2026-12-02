@@ -835,8 +835,14 @@ def cmd_plain(a):
             continue
         n += 1
         lines = md.read_text(encoding='utf-8').splitlines()
+        # the block sits under the title; a status stamp may come before the title (spec files: line 1 is the stamp)
+        start = 1
+        if lines and not lines[0].startswith('#'):
+            k = next((i for i, l in enumerate(lines[:4]) if l.startswith('# ')), None)
+            if k is not None:
+                start = k + 1
         block = []
-        for ln in lines[1:]:
+        for ln in lines[start:]:
             if not block and not ln.strip():
                 continue
             if ln.startswith('>'):
