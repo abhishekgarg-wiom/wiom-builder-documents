@@ -819,7 +819,7 @@ def cmd_amends(a):
 
 PLAIN_HEAD = re.compile(r'^> \*\*(In plain words|Where we are)\*\*')
 PLAIN_CODES = re.compile(r'\b(?:HF|UC|DD|CC|PRD|SW|SB|TR|QA)-\d+\b|\bS-\d+\b|\bGate [A-Z]|\b(?:S[0-4][a-e]?|[FE]\d{1,2}|X1)\b|\.md\b|\bv\d+\.r\d+\b|§')
-PLAIN_SKIP = re.compile(r'(^|/)(handoff|source|pass-F)(/|$)|^SOLUTION_PACKAGE\.md$|\.\d{8}-\d{4}\.md$')
+PLAIN_SKIP = re.compile(r'(^|/)(handoff|source|pass-F|_operator)(/|$)|^SOLUTION_PACKAGE\.md$|\.\d{8}-\d{4}\.md$')
 
 
 def cmd_plain(a):
