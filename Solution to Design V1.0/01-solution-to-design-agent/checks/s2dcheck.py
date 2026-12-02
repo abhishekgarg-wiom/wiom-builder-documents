@@ -895,6 +895,9 @@ def score(text, saved=None):
               'WORKFLOW AMENDED', 'PRD QUESTION', 'PRD ANSWER', 'BUILT APK', 'DIRECTION', 'LAUNCHED'):
         sc[k] = len(starts(k))
     sc['feedback'] = [e for e in starts('FEEDBACK by')]
+    sc['speculative'] = sum(1 for e in starts('LAUNCHED') if 'speculative' in e)
+    sc['promoted'] = len(starts('PROMOTED'))
+    sc['discarded'] = len(starts('DISCARDED'))
     sc['in-session'] = sum(1 for _, e in log if 'IN-SESSION' in e)
     sc['clock'] = []
     for (t0, _), (t1, e1) in zip(log, log[1:]):
@@ -939,6 +942,7 @@ def score_md(sc):
           f'| Pauses | {sc["PAUSED AT"]} |',
           f'| Test app builds | {sc["BUILT APK"]} |',
           f'| Cold checks done in-session, not independent | {sc["in-session"]} |',
+          f'| Speculative starts / kept / thrown away | {sc["speculative"]} / {sc["promoted"]} / {sc["discarded"]} |',
           f'| Lane launches | {sc["LAUNCHED"]} |',
           '', '## §4 What people said about the agent', '']
     clock = ['', '## §4b Clock problems', ''] + ([f'- {c}' for c in sc['clock']] or ['- None: every stamp is in order.'])

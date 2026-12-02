@@ -97,6 +97,35 @@
     "01-solution-to-design-agent/formats/talking-to-people.md",
     "01-solution-to-design-agent/skills/solution-notebook/SKILL.md"
    ]
+  },
+  "2s": {
+   "budget_kb": 90,
+   "start": [
+    "01-solution-to-design-agent/agents/stretch-runner.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-2-main-journeys.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md",
+    "01-solution-to-design-agent/skills/solution-notebook/SKILL.md"
+   ]
+  },
+  "3s": {
+   "budget_kb": 90,
+   "start": [
+    "01-solution-to-design-agent/agents/stretch-runner.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-3-what-can-go-wrong.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md",
+    "01-solution-to-design-agent/skills/solution-notebook/SKILL.md"
+   ]
+  },
+  "4s": {
+   "budget_kb": 70,
+   "start": [
+    "01-solution-to-design-agent/agents/stretch-runner.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-4-hand-over.md",
+    "01-solution-to-design-agent/skills/solution-notebook/SKILL.md"
+   ]
   }
  },
  "lanes": {

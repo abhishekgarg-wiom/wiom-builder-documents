@@ -334,6 +334,7 @@ class TestScore(Base):
         self.assertIn('| Settled under a delegation, not asked | 1 |', md)
         self.assertIn('| Critic rounds (pushbacks) | 2 (1) |', md)
         self.assertIn('the sign-off message was too long', md)
+        self.assertIn('| Speculative starts / kept / thrown away | 1 / 1 / 0 |', md)
         self.assertIn('| example-payout-delay | 2027-01-02 | v1.6 | 2.0 h | 6.0 h | 9.5 h | 2 | 50% | 2 | 1 | 0 | 1 |', md)
 
     def test_score_flags_clock_problems(self):

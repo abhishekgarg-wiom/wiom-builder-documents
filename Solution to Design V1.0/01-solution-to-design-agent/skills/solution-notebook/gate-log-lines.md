@@ -65,6 +65,9 @@ PROCEDURE UPDATED <commit> — <what changed, in a few words> — applies from <
 LOCK SUMMARY SENT to <name>, <ts> — <a confirmation of the lock, or the question that asks for it>
 STANDING OFFERS SENT <ts> — delegation to <builder>; standing lock to <lock authority>, in her or his own message
 REVIEW ASKED <Gate> to <name>, <ts> — <page path or url>
+LAUNCHED <lane> (<stage>, speculative) — on <the suggested options / the APK sent> — out: _speculative/<stage>/
+PROMOTED <stage> — inputs unchanged (<hashes compared>) — into <files>
+DISCARDED <stage> — <what changed> — redo: <the flows or screens touched>
 FEEDBACK by <name>, <ts> — "<words>"   (anything a person says about the agent itself: confusing, slow, too long, helpful; word for word, never a ruling; when nothing was said, write no line)
 WATCHING <ledger rows, in a few words>   (S0: what the learning ledger asks this run to show)
 RUN SCORED <ts> — RUN_SCORE.md   (X2)

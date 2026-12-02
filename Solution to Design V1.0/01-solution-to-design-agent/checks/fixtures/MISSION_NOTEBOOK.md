@@ -16,6 +16,8 @@ Builder:         Example Builder
 - 2027-01-02 12:00 · RULING DD-1 (a) by Example Builder, 11:58 — "accept all suggestions" — as suggested
 - 2027-01-02 12:00 · RULING DD-2 (b) by Example Builder, 11:58 — "b for the sheet" — not as suggested: suggested (a)
 - 2027-01-02 12:00 · WORKFLOW CONFIRMED v2 by Example Builder, 11:58 — "lock it"
+- 2027-01-02 12:01 · LAUNCHED journey (F1, speculative) — on the suggested options — out: _speculative/F1/
+- 2027-01-02 12:06 · PROMOTED F1 — inputs unchanged (workflow v2, storyboard v1) — into customer/JOURNEY_MAP.md
 - 2027-01-02 13:00 · RULING J-3 (a) — under DELEGATION 2027-01-02 12:05 — recommended by journey: "keep the order"
 - 2027-01-02 13:30 · FEEDBACK by Example Builder, 13:29 — "the sign-off message was too long"
 - 2027-01-02 15:00 · DEVIATION — copy started before the lock — operator-recorded
