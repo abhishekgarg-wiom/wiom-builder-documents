@@ -438,7 +438,7 @@ const I={
 
 /* ---------- picks ---------- */
 const S={reviews:{},decisions:{},lock:null,uid:null,names:{}};
-function effPicks(){const p={...REC};if(LOCKED&&D.picks){Object.assign(p,D.picks);return p;}for(const k in S.decisions){if(S.decisions[k]&&S.decisions[k].pick)p[k]=S.decisions[k].pick;}return p;}
+function effPicks(){const p={...REC};if(D.picks)Object.assign(p,D.picks);if(LOCKED)return p;for(const k in S.decisions){if(S.decisions[k]&&S.decisions[k].pick)p[k]=S.decisions[k].pick;}return p;}
 const variantStr=(P)=>{P=P||effPicks();return BOARDS.map(b=>`${b.id} ${P[b.id]}`).join(" · ")||"no decisions";};
 const holds=(when,P)=>!when||Object.entries(when).every(([dd,v])=>(Array.isArray(v)?v:[v]).includes(P[dd]));
 

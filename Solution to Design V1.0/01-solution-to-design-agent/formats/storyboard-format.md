@@ -32,7 +32,7 @@ Kept versions: before a new version, the old JSON and listing are moved to `stor
   "builder": "<name>",
   "copy": "draft",                     // every string is a draft until F7
   "summary": "<workflow §0, in plain words for the page: what changes for the user, no ids, no § references>",
-  "facts": ["<optional chips>"],
+  "facts": ["<optional chips, plain words: \"3 main journeys\", never \"happy flows\" or ids>"],
   "links": {"workflow_page": "https://claude.ai/artifact/…"},
   "images": {"<image id>": "<path under the run dir, e.g. csp/baseline/home-1.png>"},
   "states": [{"id": "<state as in workflow §2>", "label": "<draft string>", "tone": "<tone>", "intent": "<workflow §2 intent, verbatim>"}],

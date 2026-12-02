@@ -865,7 +865,8 @@ def score(text, saved=None):
     """The numbers a run leaves in its gate log. Wall-clock hours include time spent waiting for people."""
     import datetime as dt
     log = []
-    for ln in text.splitlines():
+    m5 = re.search(r'^## §5 Gate log.*?$(.*?)(?=^## §6|\Z)', text, re.M | re.S)
+    for ln in (m5.group(1) if m5 else text).splitlines():
         m = LOG_LINE.match(ln.strip())
         if m:
             log.append((dt.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M'), m.group(2)))

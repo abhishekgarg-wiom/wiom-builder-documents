@@ -103,6 +103,10 @@ PRD CHANGED <file> <old version> → <new version> — builder: "<words>" — ST
 WORKFLOW AMENDED v<n> → v<n+1> — <reason> — STALE <stages>
 RULING <flag, CC id, screen id or PRD item> by <name>, <ts> — "<words>"
    (every RULING line on an item that had a suggestion ends `— as suggested` or `— not as suggested: suggested (<letter>)`; the scorecard counts them)
+PROCEDURE UPDATED <commit> — <what changed, in a few words> — applies from <the next stage started>; files already written stay valid unless the change alters their contract (then STALE)
+LOCK SUMMARY SENT to <name>, <ts> — <a confirmation of the lock, or the question that asks for it>
+STANDING OFFERS SENT <ts> — delegation to <builder>; standing lock to <lock authority>, in her or his own message
+REVIEW ASKED <Gate> to <name>, <ts> — <page path or url>
 FEEDBACK by <name>, <ts> — "<words>"   (anything a person says about the agent itself: confusing, slow, too long, helpful; word for word, never a ruling; when nothing was said, write no line)
 WATCHING <ledger rows, in a few words>   (S0: what the learning ledger asks this run to show)
 RUN SCORED <ts> — RUN_SCORE.md   (X2)
@@ -179,6 +183,7 @@ Standing:        DELEGATION <ts, scope | none> · STANDING LOCK <ts, app, pass |
 Repos read:      <owner/repo @ commit>, …
 Run branch:      s2d/<slug> in <standalone clone path>, cut from the base commit (local, never pushed)
 Prototype:       <url per app, once published>
+Of record:       <the confirmed workflow and locked storyboard files every later lane reads, by file name and version; rewritten when an amendment is confirmed>
 Current stage:   <stage> · <status>
 
 ## §1 PRD of record
