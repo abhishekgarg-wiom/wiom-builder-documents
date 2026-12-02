@@ -18,7 +18,7 @@
     "push-delay": {
       "name": "delay push", "tag": "new", "surface": "push",
       "push": {"time": "10:02", "date": "मंगलवार, 3 जनवरी", "items": [
-        {"app": "Wiom Partner", "time": "अभी", "title": "आपका भुगतान देर से आएगा", "body": "नई तारीख: 5 जनवरी", "key": "open"}
+        {"app": "Wiom CSP", "time": "अभी", "title": "आपका भुगतान देर से आएगा", "body": "नई तारीख: 5 जनवरी", "key": "open"}
       ]}
     },
     "earnings": {
@@ -96,11 +96,12 @@
     ]}
   ],
   "cases": [
-    {"case": "Finance raises a delay", "gets": "A push, then the delay with its new date", "prd": ["R1a", "R1b", "G1"], "flow": "HF-1"},
-    {"case": "The owner wants to talk about it", "gets": "Can ask for a call, once", "prd": ["R2a"], "flow": "HF-2"},
+    {"case": "Finance raises a delay", "gets": "A push, then the delay with its new date", "prd": ["R1", "R1a", "R1b", "G1", "R1 MUST NOT (i)", "AC-R1-1", "T2"], "flow": "HF-1"},
+    {"case": "The owner wants to talk about it", "gets": "Can ask for a call, once", "prd": ["R2", "R2a"], "flow": "HF-2"},
     {"case": "Asks for a call a second time", "gets": "Refused, and told it's already asked", "prd": ["R2 MUST NOT (i)", "AC-R2-1"], "flow": "UC-1"},
     {"case": "No network when asking", "gets": "The request is kept and sent when online", "prd": ["AC-FAIL-1"], "flow": "UC-2"},
-    {"case": "The payout is made", "gets": "The delay goes away", "prd": ["T3"], "flow": "UC-3"},
+    {"case": "The payout is made", "gets": "The delay goes away", "prd": ["T3", "T1"], "flow": "UC-3"},
+    {"case": "The new date passes too", "gets": "The notice stays as it is (no reminder)", "prd": ["T-1"], "flow": "HF-1"},
     {"case": "Finance has no expected date", "gets": "Not known yet", "prd": ["OQ-1"], "q": "PRD-1"},
     {"case": "After asking: who calls, and when", "gets": "Not known yet", "prd": [], "q": "PRD-2"}
   ],

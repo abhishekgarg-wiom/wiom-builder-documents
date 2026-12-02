@@ -95,7 +95,7 @@ SOLUTION ACCEPTED by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first
 SOLUTION ACCEPTED (COPY PENDING) by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12>
 HANDOFF PUBLISHED <url>, <ts> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; blocked <ids or none>; review file <app>/handoff/handoff.md
 PRD QUESTION PRD-<n> to <owner>, <ts> — "<question>" — blocks <flow ids or nothing>
-FIRST IDEA SHARED <ts> — <FIRST_IDEA.html url> — optional, the run goes on   (S1c)
+FIRST IDEA SHARED <ts> — <FIRST_IDEA.html url | local file, not published> — optional, the run goes on   (S1c)
 DIRECTION by <name>, <ts> — "<words>" — on FIRST_IDEA.md   (S1c reply: direction for S4 and S4d, never a ruling)
 PRD ANSWER PRD-<n> by <name>, <ts> — "<words>"
 PRD CHANGED <file> <old version> → <new version> — builder: "<words>" — STALE <stages>

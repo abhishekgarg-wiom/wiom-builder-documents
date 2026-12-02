@@ -41,7 +41,7 @@ Inputs: `source/` (the PRD and its companions, such as a problem diagnosis), `PR
 2. **Every case.** Walk the trace: each app-facing `MUST`, `MUST-NOT`, `AC`, `TRANSITION`, `TRADEOFF` and open item becomes a case, or joins one with the same situation. Then add what the critique found missing. A case the PRD settles points at the flow that plays it; a case it does not settle points at its `PRD-` question. Leave no app-facing trace row out of every case.
 3. **Draw the journeys.** Main journeys first (`HF-`), then one short flow per unusual case (`UC-`), from the kit (Method steps 3, 4 and 6; there are no captures). Keep each case to the fewest screens that show what the user gets. Where a case waits on a question, draw your guess and say so in its `cap`.
 4. **Different ways.** At most three places where the PRD leaves a real choice, drawn as boards with `because`.
-5. **Build.** `python3 01-solution-to-design-agent/skills/solution-storyboard/kit/build_storyboard.py <run>/first_idea.json`; fix every FAIL line. Report its last lines.
+5. **Build.** `python3 01-solution-to-design-agent/skills/solution-storyboard/kit/build_storyboard.py <run>/first_idea.json --trace <run>/PRD_TRACE.md` (it also fails when an app-facing trace row is in no case); fix every FAIL line. Report its last lines.
 
 The first idea is not the storyboard: at S4d you draw from the confirmed workflow and today's app, and may draw differently. Nothing in it binds S4.
 
@@ -66,8 +66,9 @@ Flags go in the file's `flags` list, with the step they belong to and their owne
 - Every `.md` you write opens, under its first line, with the plain-words block of `01-solution-to-design-agent/formats/talking-to-people.md` §4b: what the file is, what it says, what is open, and what the reader needs to do, in words a fresher understands. No codes in it. Nothing below it changes.
 
 - Draw the workflow, never a new one: no flow, step, state or screen it lacks. A gap goes back as `SB-WORKFLOW-GAP`.
-- Happy flows only. No refusal, error, race or empty state: pass E designs those.
+- At S4d, happy flows only: no refusal, error, race or empty state (pass E designs those). In first-idea mode (S1c) you draw the PRD's unusual cases too, as `UC-` flows, because the first idea's job is to show every case; nothing of it binds pass E.
 - Every shipped screen is its capture with the new part placed in, or carries `no_capture` with the reason. Never redraw a shipped screen from memory.
 - Kit parts only; never a colour, size or component the kit does not have, apart from an overlay's `bg` read from its capture.
-- Every string is a draft and is marked so. The copy lane writes the real strings after the lock.
+- Every string is a draft and is marked so. The copy lane writes the real strings after the lock. Draft strings are the one exception to "only the copy lane writes Hindi" (procedure R1): they are placeholders the page labels as such, never kept.
+- In first-idea mode, `why` and `because` are plain words with no PRD ids (the page shows them as text); the ids go in `prd` only.
 - After the lock you never change the file. A departure the lanes need is theirs to raise.

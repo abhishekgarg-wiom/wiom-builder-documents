@@ -119,6 +119,8 @@ Optional fifth part, after a blank line: other people's open items (rule 9) and 
 
 A message that only reports (nothing asked) is three lines or fewer and says what happens next.
 
+A one-line acknowledgement ("Got it: …") needs no 📍 line and no shape: just the line. When a message points to a guide or a page, give the **link**, never the file name.
+
 ## 4a. Progress updates and the to-do list
 
 The to-do list and the progress lines are on the person's screen the whole run, so they follow the same rules: plain step names from `HOW_IT_WORKS.md`, no codes, no file or lane names, and say what is being done for the user, not to which file. Keep the record's exact wording in the notebook, not in the list.
@@ -302,10 +304,7 @@ After:
 
 ## 7. Self-check before sending
 
-For a file: does it open with the §4b block, and would a fresher understand that block without opening anything else?
-
-
-Before any message or page goes to a person, check it against this list. Fix and re-check until all pass.
+Before any message or page goes to a person, check it against this list. Fix and re-check until all pass. For a file: does it open with the §4b block, and would a fresher understand that block without opening anything else?
 
 - [ ] No ID or code from rule 2 in a sentence (search the text for `HF-`, `DD-`, `S-`, `CC-`, `PRD-`, `§`, `v1.`, `.md`, `Gate `, `lane`, `pass `, `SHA`).
 - [ ] No word from the left column of §3.

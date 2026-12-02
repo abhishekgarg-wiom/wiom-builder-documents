@@ -147,6 +147,7 @@ section.sec{border-top:1px solid var(--line);padding-block:30px}
 .reply{display:grid;gap:8px;max-width:84ch;font-size:14.5px}
 .reply ul{margin:0;padding-left:20px;display:grid;gap:4px}
 .dd-h .bec{font-size:13.5px;color:var(--rec)}
+td.ids{font:500 11.5px/1.5 var(--f-mono);color:var(--muted)}
 .fi .rv,.fi #lock,.fi .counts,.fi #save,.fi .tgl,.fi #toLock,.fi #howto{display:none!important}
 .chlist li{border-left:3px solid var(--chg);padding:4px 0 4px 12px;display:grid;gap:2px;font-size:13.5px;overflow-wrap:anywhere}
 .chlist .meta{font-size:12px;color:var(--muted)}
@@ -558,7 +559,7 @@ function renderBrief(){
   br.append(card("The problem today",D.problem),card("What we're asked to do",D.task),card("The goal",(D.goal||{}).what,(D.goal||{}).target?"Target: "+D.goal.target:""));
   (D.users||[]).forEach(u=>br.appendChild(card("Who it's for",u.who,u.moment)));
   const t=$("cases"); t.innerHTML="<thead><tr><th>#</th><th>Situation</th><th>What the user should get</th><th>From the PRD</th><th>Try it</th></tr></thead><tbody></tbody>";
-  (D.cases||[]).forEach((c,i)=>{const tr=el("tr");[String(i+1),c.case,c.gets,(c.prd||[]).length?c.prd.join(", "):"The PRD doesn't say"].forEach(v=>tr.appendChild(el("td","",v)));
+  (D.cases||[]).forEach((c,i)=>{const tr=el("tr");[String(i+1),c.case,c.gets].forEach(v=>tr.appendChild(el("td","",v)));tr.appendChild(el("td",(c.prd||[]).length?"ids":"",(c.prd||[]).length?c.prd.join(", "):"The PRD doesn't say"));
     const td=el("td","case-go");
     if(c.flow){const b=el("button","btn-ui","See it");b.type="button";b.addEventListener("click",()=>openTT(c.flow,0));td.appendChild(b);}
     if(c.q){const q=(D.questions||[]).find(x=>x.id===c.q);td.appendChild(el("div","waits",`Waits on question ${(D.questions||[]).indexOf(q)+1}`));}

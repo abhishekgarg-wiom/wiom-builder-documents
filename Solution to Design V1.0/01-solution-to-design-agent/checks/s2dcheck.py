@@ -881,7 +881,7 @@ def score(text):
     sc['untagged'] = sc['asked'] - sc['as suggested'] - sc['not as suggested']
     crit = starts('CRITIC')
     sc['critic rounds'] = len(crit)
-    sc['critic pushbacks'] = sum(1 for e in crit if 'PUSHBACK' in e or 'BLOCK' in e)
+    sc['critic pushbacks'] = sum(1 for e in crit if ('PUSHBACK' in e or 'BLOCK' in e) and not e.startswith('CRITIC PRD'))   # PRD gaps are questions, not rework
     sc['check fails'] = sum(1 for e in starts('CHECK') if 'FAIL' in e)
     for k in ('DEVIATION', 'LANES RECONCILED', 'REPAIRED', 'MODEL UP', 'STALE', 'PAUSED AT', 'STORYBOARD CHANGED',
               'WORKFLOW AMENDED', 'PRD QUESTION', 'PRD ANSWER', 'BUILT APK', 'DIRECTION', 'LAUNCHED'):

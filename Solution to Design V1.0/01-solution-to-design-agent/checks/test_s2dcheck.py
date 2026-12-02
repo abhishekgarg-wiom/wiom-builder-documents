@@ -248,8 +248,22 @@ class TestFirstIdeaBuild(Base):
         self.assertTrue(page.startswith('<title>Payout delay (example) · First idea</title>'))
         listing = self.f('FIRST_IDEA.md').read_text(encoding='utf-8')
         self.assertIn('Status: FIRST IDEA v1', listing)
-        self.assertIn('| 7 | After asking: who calls, and when | Not known yet | PRD-SILENT | — | PRD-2 |', listing)
+        self.assertIn('| 8 | After asking: who calls, and when | Not known yet | PRD-SILENT | — | PRD-2 |', listing)
         self.assertFalse(self.f('STORYBOARD.html').exists())
+
+    def test_trace_rows_all_in_cases(self):
+        code, out = self.fi('--trace', str(self.f('PRD_TRACE.md')))
+        self.assertEqual(code, 0, out)
+        self.edit('first_idea.json', '"prd": ["T-1"], "flow": "HF-1"}', '"prd": [], "q": "PRD-1"}')
+        code, out = self.fi('--trace', str(self.f('PRD_TRACE.md')))
+        self.assertEqual(code, 1)
+        self.assertIn('trace row T-1 is app-facing', out)
+
+    def test_listing_opens_in_plain_words(self):
+        code, out = self.fi()
+        self.assertEqual(code, 0, out)
+        md = self.f('FIRST_IDEA.md').read_text(encoding='utf-8').splitlines()
+        self.assertTrue(md[1].startswith('> **In plain words**'))
 
     def test_first_idea_refuses_captures(self):
         self.edit('first_idea.json', '"images": {}', '"images": {"earnings": "baseline-earnings.png"}')
@@ -258,7 +272,7 @@ class TestFirstIdeaBuild(Base):
         self.assertIn('"images" must be empty', out)
 
     def test_case_must_point_somewhere(self):
-        self.edit('first_idea.json', '"prd": ["T3"], "flow": "UC-3"}', '"prd": ["T3"]}')
+        self.edit('first_idea.json', '"prd": ["T3", "T1"], "flow": "UC-3"}', '"prd": ["T3", "T1"]}')
         code, out = self.fi()
         self.assertEqual(code, 1)
         self.assertIn('points at nothing', out)

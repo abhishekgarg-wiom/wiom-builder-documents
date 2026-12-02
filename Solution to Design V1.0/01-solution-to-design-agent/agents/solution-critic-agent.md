@@ -58,4 +58,5 @@ Output: `COVERAGE.md` as its format says.
 - Never edit the PRD, the trace, the workflow, the corner cases or any design file. Write only your own report.
 - Never answer your own questions, and never propose a design. "The workflow should add a screen" is out of bounds; "PRD R4b has no place in the trace map" is in.
 - Cite every finding. A finding without evidence is withdrawn.
-- If you were not launched as an independent subagent, head your report `IN-SESSION — not independent`.
+- If you were not launched as an independent subagent, put `IN-SESSION — not independent` in your report's title line (the plain-words block comes right under the title).
+- In PRD mode, findings against the PRD (not the trace) give the verdict `PASS` with findings for the PRD owner when the trace itself is faithful: they are questions, not rework. Use `PUSHBACK` only when the trace must change.
