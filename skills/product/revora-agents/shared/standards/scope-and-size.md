@@ -1,6 +1,6 @@
 # Scope and size brake
 
-Version 1.1 · 1 Dec 2026 · Read by: Guide (`specify`, `resolve-findings`), PRD Validator (size line only).
+Version 1.1 · 1 Dec 2026 · Read by: Guide (`prd-specify`, `prd-resolve-findings`), PRD Validator (size line only).
 
 **Why:** in round 2 one PRD grew from 9,600 to 15,800 words and from 46 to 80 AC across fixes, and each fix created new gaps (7 of 23 engineering Highs). The pool of borderline gaps a grader can find grows with size.
 

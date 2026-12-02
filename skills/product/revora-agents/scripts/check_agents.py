@@ -22,7 +22,7 @@ Checks, per AGENTS.md:
 Per skill: `name:` equals the folder; a description of the form "<what it does>. Use when <trigger>." with no ": "
 and no numbered steps; SKILL.md under 500 lines; reference files beside SKILL.md (one level deep); a reference
 file over 100 lines opens with a contents list.
-Across agents: every copy of the os-review-core skill is byte-identical; in the two OS reviewers' AGENTS.md the
+Across agents: every copy of the prd-os-review-core skill is byte-identical; in the two OS reviewers' AGENTS.md the
 sections in OS_SAME_SECTIONS match once side words are set aside; the repo-path paragraph (the one that starts
 PATH_PARAGRAPH) is identical in every agent.
 Shared copy: when <agents>/shared/ exists and --sources (default: the folder above this script) holds
@@ -45,7 +45,7 @@ LINTED = ["guide", "concept-reviewer", "prd-validator", "csp-os-review", "custom
 WRITES = {"guide": ["code-facts", "options", "concept", "change-request", "prd", "design-brief", "gate"],
           "concept-reviewer": ["dimension", "review"], "prd-validator": ["validation"],
           "csp-os-review": ["os-review"], "customer-os-review": ["os-review"]}
-SHARED_CORE = "os-review-core"
+SHARED_CORE = "prd-os-review-core"
 OS_PAIR = ("csp-os-review", "customer-os-review")
 OS_SAME_SECTIONS = ["Which text wins", "What starts a run", "People you talk to", "Run steps", "Output and handoff",
                     "When to stop or assume"]

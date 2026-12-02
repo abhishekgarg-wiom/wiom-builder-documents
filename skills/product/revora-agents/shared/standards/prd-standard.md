@@ -1,6 +1,6 @@
 # PRD standard
 
-Version 1.5 · 2 Dec 2026 · Read by: Guide (`specify`, `concept`, `resolve-findings`), PRD Validator. Owner: workflow owner.
+Version 1.5 · 2 Dec 2026 · Read by: Guide (`prd-specify`, `prd-concept`, `prd-resolve-findings`), PRD Validator. Owner: workflow owner.
 
 **What this is.** The one standard a PRD and a change request are written to and checked against. The Guide writes to it and walks it before asking for review. The PRD Validator checks against it, in a fresh context. Nothing else grades a PRD inside the workflow.
 

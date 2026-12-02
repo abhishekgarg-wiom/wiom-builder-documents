@@ -21,7 +21,7 @@ Measures 4 and 5 stop the workflow from passing measure 1 by piling on text and 
 
 | Agent | Folder | Talks to a person | Linear | Writes |
 | --- | --- | --- | --- | --- |
-| Guide | `guide/` | Problem owner (Revora chat, then Linear) | write, only through `guide/skills/post-to-linear` | code facts, options, concept, change request, PRD, design brief, gate file, run state |
+| Guide | `guide/` | Problem owner (Revora chat, then Linear) | write, only through `guide/skills/prd-post-to-linear` | code facts, options, concept, change request, PRD, design brief, gate file, run state |
 | Concept Reviewer | `concept-reviewer/` | No | none | dimension files, concept review |
 | PRD Validator | `prd-validator/` | No | none | validation |
 | CSP OS Review | `csp-os-review/` | No | none | OS review (CSP side) |
@@ -30,7 +30,7 @@ Measures 4 and 5 stop the workflow from passing measure 1 by piling on text and 
 - Every reviewing agent runs in a fresh context with only its packet. A review run in a shared context is void.
 - Agents share no folder. Each handoff passes files; Revora passes the files named in `#next-values`.
 - Only the Guide has Linear instructions. No agent has instructions for any other workflow's tools (engineering's validator, git, branches). Engineering's own validation runs after handoff, outside this workflow.
-- Repo Finder is a separate agent. The Guide reads its own copy of the four index files (in its `read-code` skill folder); it does not call it.
+- Repo Finder is a separate agent. The Guide reads its own copy of the four index files (in its `prd-read-code` skill folder); it does not call it.
 
 ## Flow
 
@@ -112,7 +112,7 @@ Counted from the files in the packet, never from a counter. All counts restart a
 
 ## Linear
 
-Only the Guide writes to Linear, only through `guide/skills/post-to-linear`, and only these posts. It records each post in the run state's `Linear posts` line.
+Only the Guide writes to Linear, only through `guide/skills/prd-post-to-linear`, and only these posts. It records each post in the run state's `Linear posts` line.
 
 | Where | When | What is posted | Who acts |
 | --- | --- | --- | --- |
@@ -126,7 +126,7 @@ Only the Guide writes to Linear, only through `guide/skills/post-to-linear`, and
 - **OS owner at Gate 1:** when an OS review holds a `CANNOT DETERMINE` on a core part, or a conflict the owner chose to keep (option B), the Gate 1 post names the OS owner by name from `shared/os-owners.md` and asks the question (`standards/owner-decisions.md#os-owners`). A part with no OS-owner answer at Gate 1 leaves the first slice; a part the OS owner agreed to amend (B) stays, goes to Gate 2 with the amendment as a blocking dependency, and the run is approved only once it is merged (`standards/prd-standard.md#pending-os-changes`).
 - **Code owner on the small path:** from the repo's `CODEOWNERS`; else the team of the most frequent recent committers to the touched paths; else the post asks the reviewers group to name one.
 - **Team:** the Guide asks the owner in chat which Linear team to post in, before the first Linear post. The answer is an `answered` open item; it does not count toward the owner question cap.
-- **Status:** `PRD` from issue creation and through every review and gate; `Todo` when Gate 2 is `approved` or the small path is `signed off`. No other status changes (`guide/skills/post-to-linear#status`).
+- **Status:** `PRD` from issue creation and through every review and gate; `Todo` when Gate 2 is `approved` or the small path is `signed off`. No other status changes (`guide/skills/prd-post-to-linear#status`).
 - Engineering first sees the PRD at Gate 2 handoff.
 
 ## Run state
@@ -242,7 +242,7 @@ Each agent reads only the files in the ```reading block of its `AGENTS.md#what-y
 - `--direct` is for an OS review a person asked for outside a run: it allows `Next: none` and any `**Reviewed:**` file.
 - Every agent runs it on every output and hands off only on exit 0. It records the run as the last row of `## Steps run` (`check | yes | check_output.py exit 0`).
 - **Retries:** if the check still fails after two fixes, write `Next: blocked: check failed: <file>`. This cap is the same for every agent.
-- `scripts/check_agents.py` (in the repo beside `shared/`) lints the agent files against `shared/AGENTS-TEMPLATE.md`, checks that deliberate copies stay identical (the two OS reviewers' `os-review-core`, their `AGENTS.md` with side words set aside, and the five path paragraphs), and runs in CI on every pull request that touches the agents.
+- `scripts/check_agents.py` (in the repo beside `shared/`) lints the agent files against `shared/AGENTS-TEMPLATE.md`, checks that deliberate copies stay identical (the two OS reviewers' `prd-os-review-core`, their `AGENTS.md` with side words set aside, and the five path paragraphs), and runs in CI on every pull request that touches the agents.
 
 ## Writing
 

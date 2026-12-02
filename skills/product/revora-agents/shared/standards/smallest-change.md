@@ -1,6 +1,6 @@
 # Smallest change first, size and risk
 
-Version 1.0 · 30 Nov 2026 · Read by: Guide (options, concept and change request skills), Concept Reviewer (`simpler-option`, `evidence-measure-size`, `risk-check-metrics`), PRD Validator (X0 risk rating).
+Version 1.0 · 30 Nov 2026 · Read by: Guide (prd-options, prd-concept and change request skills), Concept Reviewer (`simpler-option`, `evidence-measure-size`, `risk-check-metrics`), PRD Validator (X0 risk rating).
 
 **Rule:** make the minimal change that drives the most impact first, before making a solution larger in scope.
 

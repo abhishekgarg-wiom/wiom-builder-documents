@@ -7,7 +7,7 @@ Names the main code repo, and other repos worth exploring, for a Linear ticket, 
 | Part | What to do |
 | --- | --- |
 | Prompts | Paste `AGENTS.md` |
-| Skills | Upload the `skills/find-repos/` folder with all its files |
+| Skills | Upload the `skills/repofinder-find-repos/` folder with all its files |
 | Tools | Linear, read only |
 | Repos | None. This agent works from its index only |
 | Context files | None beyond the skill folder |
@@ -15,9 +15,9 @@ Names the main code repo, and other repos worth exploring, for a Linear ticket, 
 ## Files
 
 - `AGENTS.md`: the prompt.
-- `skills/find-repos/SKILL.md`: the steps.
-- `skills/find-repos/repo-index.md`, `word-index.md`, `flows.md`, `gaps.md`: the index.
-- `skills/find-repos/formats/repo-pointer.md`: the output shape. `check_output.py` checks it.
+- `skills/repofinder-find-repos/SKILL.md`: the steps.
+- `skills/repofinder-find-repos/repo-index.md`, `word-index.md`, `flows.md`, `gaps.md`: the index.
+- `skills/repofinder-find-repos/formats/repo-pointer.md`: the output shape. `check_output.py` checks it.
 - `tests/`: 15 test inputs, expected answers and two test runs (`results.md`).
 
 ## Updating the index

@@ -1,6 +1,6 @@
 # Format: code facts
 
-Written by the Guide's `read-code` skill, from its sub-agents. Saved as `code-facts-vN.md`. The only Guide document that cites code. Every claim is a CF row with `repo@SHA:path:line`. Engineering and the coding agent receive it with the PRD or change request.
+Written by the Guide's `prd-read-code` skill, from its sub-agents. Saved as `code-facts-vN.md`. The only Guide document that cites code. Every claim is a CF row with `repo@SHA:path:line`. Engineering and the coding agent receive it with the PRD or change request.
 
 | Section | What goes in it |
 | --- | --- |

@@ -1,6 +1,6 @@
 # Format: PRD
 
-Written by the Guide (`specify`, then `resolve-findings`). Saved as `prd-vN.md`. Says why and what, never how to build. Cites no code; the code facts travel beside it. Written to `standards/prd-standard.md`, the standard the PRD Validator checks.
+Written by the Guide (`prd-specify`, then `prd-resolve-findings`). Saved as `prd-vN.md`. Says why and what, never how to build. Cites no code; the code facts travel beside it. Written to `standards/prd-standard.md`, the standard the PRD Validator checks.
 
 First line after the header: `# PRD: <idea title>`, then `**Status:** Draft | Ready for gate 2`, `**Approved concept:** concept-vN.md`, `**Side:**`, `**Risk:**`, `**Size:** <words> words · <n> AC` (`standards/scope-and-size.md`; n is the number of AC rows).
 

@@ -1,6 +1,6 @@
 # Severity
 
-Version 1.3 · 2 Dec 2026 · Read by: every reviewing agent (Concept Reviewer, PRD Validator, CSP OS Review, Customer OS Review) and the Guide. One scale for the whole workflow. No skill may hard-code "this is High"; it gives the test and cites a rule here. The one exception is the OS levels, whose home is the `os-review-core` skill.
+Version 1.3 · 2 Dec 2026 · Read by: every reviewing agent (Concept Reviewer, PRD Validator, CSP OS Review, Customer OS Review) and the Guide. One scale for the whole workflow. No skill may hard-code "this is High"; it gives the test and cites a rule here. The one exception is the OS levels, whose home is the `prd-os-review-core` skill.
 
 ## The scale
 
@@ -32,7 +32,7 @@ The Concept Reviewer judges whether the idea is worth building, not whether a bu
 
 ## OS reviews
 
-Set in the OS core skill (`os-review-core`), summarised here: money differs = Critical; a state, gate, cut-off, principle or rule differs = Critical if an AC or rule asserts it, else High; only names or ownership differ with the same behaviour = Medium. `CONFLICT` and `NEEDS AMENDMENT` are Critical or High. `CANNOT DETERMINE` is High. A parameter value changed within a range the OS allows is Medium (`os-parameter`, Who answers `OS owner`), unless the parameter is constitutional or the change removes or bypasses a window or clock (High; Critical on money or service state). The other side is affected and not yet reviewed: High (`os-side`), Who answers `guide`. When two levels both fit, an OS reviewer takes the higher, unlike TB4, because an OS break found late costs an OS change. If this summary and `os-review-core` (Severity and Rule) ever differ, the skill wins.
+Set in the OS core skill (`prd-os-review-core`), summarised here: money differs = Critical; a state, gate, cut-off, principle or rule differs = Critical if an AC or rule asserts it, else High; only names or ownership differ with the same behaviour = Medium. `CONFLICT` and `NEEDS AMENDMENT` are Critical or High. `CANNOT DETERMINE` is High. A parameter value changed within a range the OS allows is Medium (`os-parameter`, Who answers `OS owner`), unless the parameter is constitutional or the change removes or bypasses a window or clock (High; Critical on money or service state). The other side is affected and not yet reviewed: High (`os-side`), Who answers `guide`. When two levels both fit, an OS reviewer takes the higher, unlike TB4, because an OS break found late costs an OS change. If this summary and `prd-os-review-core` (Severity and Rule) ever differ, the skill wins.
 
 ## PRD and change request: the rule ladder
 

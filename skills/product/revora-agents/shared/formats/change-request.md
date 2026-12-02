@@ -1,6 +1,6 @@
 # Format: change request for code
 
-Written by the Guide on the small path (`concept` skill, then `resolve-findings`). Saved as `change-request-vN.md`. Goes to the PRD Validator (task `change`) and the OS agents in scope, then to Linear for the receiving team's code owner to sign off, then to the coding agent with the code facts. A coding agent must be able to build it without asking a question.
+Written by the Guide on the small path (`prd-concept` skill, then `prd-resolve-findings`). Saved as `change-request-vN.md`. Goes to the PRD Validator (task `change`) and the OS agents in scope, then to Linear for the receiving team's code owner to sign off, then to the coding agent with the code facts. A coding agent must be able to build it without asking a question.
 
 First line after the header: `# Change request: <idea title>`, then `**Path:** small`, `**Side:**`, `**Risk:** low | medium` (high is never small), `**Code owner:**` (team and person, from code facts or the Repo Finder index).
 

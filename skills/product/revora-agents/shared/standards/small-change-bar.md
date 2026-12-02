@@ -1,6 +1,6 @@
 # Small-change bar
 
-Version 1.2 · 2 Dec 2026 · Read by: Guide (`concept`), PRD Validator (X0).
+Version 1.2 · 2 Dec 2026 · Read by: Guide (`prd-concept`), PRD Validator (X0).
 
 A change takes the small path only if all seven hold, each backed by searches in the code facts (queries run, every hit classified, other repos checked):
 1. Changes behaviour inside one existing workflow, in services it already uses.
