@@ -116,3 +116,15 @@ These protect the solution, and the first run's record supports every one:
 | This folder's `CHANGELOG.md` (first run, CSP Availability R1) | Every number about our own runs in this document |
 
 Star counts and figures from outside sources were read on 2026-12-02 and are as their pages stated them.
+
+## Test 3, Review 2 change round (procedure after 2a92ce2)
+| # | What the test found | What changed |
+|---|---|---|
+| T-102 | A question sent just before a rule change: unclear what to do with its answer | It stands; record the answer as given |
+| T-103 | A one-number spec change needed a whole helper launch | The operator copies a builder's ruled number into the spec and logs it as REPAIRED |
+| T-104 | Unclear if the build waits for the lock stamp | The recorded "yes" is the lock; the build starts on it |
+| T-105 | The chat-wording check ran twice in one round | It runs once, on copy's words |
+| T-106 | Rebuild took 53 of 69 minutes (two emulator walks) | Build and recapture share one emulator session; the captures are the proof |
+| T-107 | Copy and the builder each guessed the keys for a list of lengths | Override 11: spec-author writes one key per list length |
+| T-108 | "Switch off analytics" was vague | Switch off anything carrying the test customer's id, listed with proof |
+| T-109 | The builder was asked about the same words twice | The risk goes into the suggestion of the first message |
