@@ -42,6 +42,8 @@ The first row is from the run's own record, as `CHANGELOG.md` (v1.5, v1.4) quote
 | Review 1 screens start from the first idea | v1.6 | to review 1 (hours) | about 2 h | 0 | TOO EARLY |
 | Plain language for people; plain block on every file | v1.6 | feedback lines about clarity | — | 0 | TOO EARLY |
 | Goal-and-user check in the workflow critic | v1.6 | review 1 change rounds | — | 0 | TOO EARLY |
+| Instructions split by phase | v1.6 | rework from missed rules; to review 1 (hours) | 94 KB read for phase 1 | 0 | TOO EARLY |
+| Shorter first-idea page (8 cases, 5 big questions) | v1.6 | directions on the first idea; feedback lines about length | 21 cases, 12 questions on one page (test run) | 0 | TOO EARLY |
 
 ## §4 Proposals decided
 

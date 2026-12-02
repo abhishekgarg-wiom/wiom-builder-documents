@@ -336,6 +336,14 @@ class TestScore(Base):
         self.assertIn('the sign-off message was too long', md)
         self.assertIn('| example-payout-delay | 2027-01-02 | v1.6 | 2.0 h | 6.0 h | 9.5 h | 2 | 50% | 2 | 1 | 0 | 1 |', md)
 
+    def test_score_flags_clock_problems(self):
+        self.edit('MISSION_NOTEBOOK.md', '- 2027-01-02 19:30 · SOLUTION ACCEPTED', '- 2027-01-02 09:30 · SOLUTION ACCEPTED')
+        out_file = self.tmp / 'RUN_SCORE.md'
+        code, out = run('score', self.f('MISSION_NOTEBOOK.md'), '--out', out_file)
+        md = out_file.read_text(encoding='utf-8')
+        self.assertIn('2027-01-02 09:30 comes after 16:00', md)
+        self.assertIn('time stamp problem', md)
+
     def test_score_needs_a_gate_log(self):
         (self.tmp / 'empty.md').write_text('# Mission Notebook — x\n')
         code, out = run('score', self.tmp / 'empty.md')

@@ -148,6 +148,8 @@ section.sec{border-top:1px solid var(--line);padding-block:30px}
 .reply ul{margin:0;padding-left:20px;display:grid;gap:4px}
 .dd-h .bec{font-size:13.5px;color:var(--rec)}
 td.ids{font:500 11.5px/1.5 var(--f-mono);color:var(--muted)}
+.more{margin-top:10px}
+.more>summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:14px;padding:6px 0}
 .fi .rv,.fi #lock,.fi .counts,.fi #save,.fi .tgl,.fi #toLock,.fi #howto{display:none!important}
 .chlist li{border-left:3px solid var(--chg);padding:4px 0 4px 12px;display:grid;gap:2px;font-size:13.5px;overflow-wrap:anywhere}
 .chlist .meta{font-size:12px;color:var(--muted)}
@@ -559,13 +561,18 @@ function renderBrief(){
   br.append(card("The problem today",D.problem),card("What we're asked to do",D.task),card("The goal",(D.goal||{}).what,(D.goal||{}).target?"Target: "+D.goal.target:""));
   (D.users||[]).forEach(u=>br.appendChild(card("Who it's for",u.who,u.moment)));
   const t=$("cases"); t.innerHTML="<thead><tr><th>#</th><th>Situation</th><th>What the user should get</th><th>From the PRD</th><th>Try it</th></tr></thead><tbody></tbody>";
+  const SHOW=8, nC=(D.cases||[]).length;
+  if(nC>SHOW){const tb2=document.createElement("tbody");tb2.hidden=true;t.appendChild(tb2);const d=el("details","more");const sm=el("summary","",`Show all ${nC} cases`);d.appendChild(sm);d.addEventListener("toggle",()=>{tb2.hidden=!d.open;sm.textContent=d.open?"Show fewer":`Show all ${nC} cases`;});t.parentNode.appendChild(d);}
   (D.cases||[]).forEach((c,i)=>{const tr=el("tr");[String(i+1),c.case,c.gets].forEach(v=>tr.appendChild(el("td","",v)));tr.appendChild(el("td",(c.prd||[]).length?"ids":"",(c.prd||[]).length?c.prd.join(", "):"The PRD doesn't say"));
     const td=el("td","case-go");
     if(c.flow){const b=el("button","btn-ui","See it");b.type="button";b.addEventListener("click",()=>openTT(c.flow,0));td.appendChild(b);}
     if(c.q){const q=(D.questions||[]).find(x=>x.id===c.q);td.appendChild(el("div","waits",`Waits on question ${(D.questions||[]).indexOf(q)+1}`));}
-    tr.appendChild(td);t.tBodies[0].appendChild(tr);});
-  const ql=$("qs"); ql.textContent="";
-  (D.questions||[]).forEach((q,i)=>{const li=el("li");li.appendChild(el("span","",`${i+1}. ${q.text}`));if(q.why)li.appendChild(el("span","meta","Why it matters: "+q.why));if(q.guess)li.appendChild(el("span","guess","Our guess meanwhile: "+q.guess));li.appendChild(el("span","meta",`Who can answer: ${q.who}`));ql.appendChild(li);});
+    tr.appendChild(td);t.tBodies[i<SHOW?0:1].appendChild(tr);});
+  const ql=$("qs"); ql.textContent=""; const QS=D.questions||[];
+  const big=QS.filter(q=>q.big).length?QS.filter(q=>q.big):QS.slice(0,5), rest=QS.filter(q=>!big.includes(q));
+  const qli=(q)=>{const li=el("li");li.appendChild(el("span","",`${QS.indexOf(q)+1}. ${q.text}`));if(q.why)li.appendChild(el("span","meta","Why it matters: "+q.why));if(q.guess)li.appendChild(el("span","guess","Our guess meanwhile: "+q.guess));li.appendChild(el("span","meta",`Who can answer: ${q.who}`));return li;};
+  big.forEach(q=>ql.appendChild(qli(q)));
+  if(rest.length){const d=el("details","more");d.appendChild(el("summary","",`${rest.length} smaller question${rest.length===1?"":"s"}`));const ul=el("ul","chlist qlist");rest.forEach(q=>ul.appendChild(qli(q)));d.appendChild(ul);ql.parentNode.appendChild(d);}
   if(!(D.questions||[]).length) ql.appendChild(el("li","","None: the PRD answers everything this idea needs."));
   const r=$("reply"); r.textContent="";
   r.appendChild(el("p","","Reply in chat with any of these, in your own words:"));

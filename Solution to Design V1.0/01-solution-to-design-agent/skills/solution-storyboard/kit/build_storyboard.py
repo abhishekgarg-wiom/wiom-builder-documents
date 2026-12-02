@@ -306,8 +306,13 @@ def check(d, run):
             if qid in qids:
                 e(f'{qid}: listed twice')
             qids.add(qid)
+            if q.get('big') not in (None, True, False):
+                e(f'{qid}: "big" is true or absent')
             if not q.get('text') or not q.get('who'):
                 e(f'{qid or "question " + str(i + 1)}: needs "text" and "who" (the person who can answer)')
+        nbig = sum(1 for q in d.get('questions') or [] if q.get('big'))
+        if nbig > 5:
+            e(f'{nbig} questions marked "big": at most 5 (the ones that change the solution most); the rest fold away on the page')
         fids = {f.get('id') for f in flows}
         used = set()
         if not d.get('cases'):

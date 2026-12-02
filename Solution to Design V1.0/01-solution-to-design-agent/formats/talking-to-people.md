@@ -287,6 +287,7 @@ After:
 > Made from the PRD alone, before looking at today's app, so it isn't shaped by how the app works now.
 > - **What it's about:** CSPs don't know when a payout is late. The PRD asks us to tell them, with the new date, and let them ask for a call once.
 > - **On the page:** 2 main journeys and 3 unusual situations to tap through, all 7 cases the PRD needs, and 2 things the PRD doesn't answer yet (I've asked Priya).
+> - **The biggest open question:** what if the new date also passes? (Name at most the top one or two here, never the whole list.)
 >
 > No need to reply: I'm carrying on. If you already have an approach in mind, or something here looks right or wrong, tell me now and I'll build on it.
 

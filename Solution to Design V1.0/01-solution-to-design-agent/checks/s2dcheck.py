@@ -857,7 +857,7 @@ MILESTONES = [('First idea shared', 'FIRST IDEA SHARED'), ('Review 1 passed', 'W
               ('Handed over', 'HANDOFF PUBLISHED')]
 
 
-def score(text):
+def score(text, saved=None):
     """The numbers a run leaves in its gate log. Wall-clock hours include time spent waiting for people."""
     import datetime as dt
     log = []
@@ -887,6 +887,13 @@ def score(text):
               'WORKFLOW AMENDED', 'PRD QUESTION', 'PRD ANSWER', 'BUILT APK', 'DIRECTION', 'LAUNCHED'):
         sc[k] = len(starts(k))
     sc['feedback'] = [e for e in starts('FEEDBACK')]
+    sc['in-session'] = sum(1 for _, e in log if 'IN-SESSION' in e)
+    sc['clock'] = []
+    for (t0, _), (t1, e1) in zip(log, log[1:]):
+        if t1 < t0:
+            sc['clock'].append(f'{t1:%Y-%m-%d %H:%M} comes after {t0:%H:%M}: "{e1[:60]}"')
+    if saved and log and max(t for t, _ in log) > saved:
+        sc['clock'].append(f'a stamp ({max(t for t, _ in log):%Y-%m-%d %H:%M}) is later than the notebook was last saved ({saved:%H:%M}): written ahead of the clock')
     return sc
 
 
@@ -898,7 +905,8 @@ def score_md(sc):
          f'> **In plain words** · How this run went, in numbers, so we can see whether the agent is getting better.',
          f'> - **What it says:** review 1 after {h(sc["Review 1 passed"])}, the last review after {h(sc["Review 3 passed"])}; '
          f'{sc["asked"]} questions asked one by one, {pct} answered with the suggestion; {sc["DEVIATION"]} times the agent went off its own rules.',
-         f'> - **What you need to do:** nothing. The learning helper reads this.', '',
+         f'> - **What you need to do:** nothing. The learning helper reads this.'
+         + (f' Note: {len(sc["clock"])} time stamp problem(s), so some hours may be wrong.' if sc['clock'] else ''), '',
          f'Procedure: {sc["procedure"]} · Started: {sc["started"]} · Written by `s2dcheck.py score` from the gate log. Hours are wall-clock, waiting included.', '',
          '## §1 Time from the start', '', '| Milestone | Hours |', '|---|---|']
     L += [f'| {n} | {h(sc[n])} |' for n, _ in MILESTONES]
@@ -921,9 +929,12 @@ def score_md(sc):
           f'| Model raised after failures | {sc["MODEL UP"]} |',
           f'| Pauses | {sc["PAUSED AT"]} |',
           f'| Test app builds | {sc["BUILT APK"]} |',
+          f'| Cold checks done in-session, not independent | {sc["in-session"]} |',
           f'| Lane launches | {sc["LAUNCHED"]} |',
           '', '## §4 What people said about the agent', '']
+    clock = ['', '## §4b Clock problems', ''] + ([f'- {c}' for c in sc['clock']] or ['- None: every stamp is in order.'])
     L += [f'- {e}' for e in sc['feedback']] or ['- No FEEDBACK lines.']
+    L += clock
     L += ['', '## §5 Ledger row', '', 'Copied by learning-agent into `01-solution-to-design-agent/learning/LEDGER.md` §1:', '',
           f'| {sc["slug"]} | {sc["started"][:10]} | {sc["procedure"]} | {h(sc["Review 1 passed"])} | {h(sc["Review 2 passed"])} | '
           f'{h(sc["Review 3 passed"])} | {sc["asked"]} | {pct} | {sc["critic rounds"]} | {sc["DEVIATION"]} | '
@@ -936,7 +947,8 @@ def cmd_score(a):
     if not any(LOG_LINE.match(l.strip()) for l in text.splitlines()):
         print('score: FAIL — no gate-log lines ("- <YYYY-MM-DD HH:MM> · <entry>") in the notebook')
         return 1
-    md = score_md(score(text))
+    import datetime as dt
+    md = score_md(score(text, dt.datetime.fromtimestamp(Path(a.notebook).stat().st_mtime).replace(second=0, microsecond=0)))
     if a.out:
         Path(a.out).write_text(md + '\n', encoding='utf-8')
         print(f'score: written {a.out}')

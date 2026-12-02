@@ -95,6 +95,7 @@ SOLUTION ACCEPTED by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first
 SOLUTION ACCEPTED (COPY PENDING) by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12>
 HANDOFF PUBLISHED <url>, <ts> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; blocked <ids or none>; review file <app>/handoff/handoff.md
 PRD QUESTION PRD-<n> to <owner>, <ts> — "<question>" — blocks <flow ids or nothing>
+BUILT first idea — first_idea.json v<n> — <c> cases, <q> open questions — build_storyboard.py --trace PASS
 FIRST IDEA SHARED <ts> — <FIRST_IDEA.html url | local file, not published> — optional, the run goes on   (S1c)
 DIRECTION by <name>, <ts> — "<words>" — on FIRST_IDEA.md   (S1c reply: direction for S4 and S4d, never a ruling)
 PRD ANSWER PRD-<n> by <name>, <ts> — "<words>"
@@ -127,7 +128,7 @@ A human gate passes only on its line carrying the words of the person who holds 
 
 `| Flag | Raised by | Stage | Summary | Owner | Blocks | State |`
 
-- **Enters:** every flag in each stage file, at its stage gate; each open critic finding as `<MODE> critique v<n> #<k>`; each persona-brief §8 assumption listed for confirmation as `P-A<n>`; every `W-` from either scorecard; every QA finding as `QA<run>-<id>`; every `CC-` row that is not yet shown in an APK; every `PRD-` question.
+- **Enters:** every flag in each stage file, at its stage gate; each open critic finding as `<MODE> critique v<n> #<k>`, except a finding against the PRD, which enters once, as its `PRD-` question (never twice); each persona-brief §8 assumption listed for confirmation as `P-A<n>`; every `W-` from either scorecard; every QA finding as `QA<run>-<id>`; every `CC-` row that is not yet shown in an APK; every `PRD-` question.
 - **Blocks:** the stage, gate or flow whose required input it holds, else `—`.
 - **State:** OPEN · RESOLVED (cite the file and section or the §5 line that closed it) · STANCE (the builder held a position, recorded verbatim) · CARRIED (open, blocks nothing now, travels into the package with a named owner).
 
@@ -196,7 +197,8 @@ Current stage:   <stage> · <status>
 |---|---|---|---|---|---|
 | S0 Intake | — | operator | source/ | this notebook | RUNNING |
 | S1 PRD trace | — | prd-reader-agent | source/ | PRD_TRACE.md | PENDING |
-| … one row per stage of the procedure's table, per app for S2, S3, F1–F10 (with F1b), E0–E12 (with E1b) and X1 … |
+| Phase 2 · Build the main journeys | CSP | — | — | — | PENDING |
+| … add a stage's own row when it starts (per app for S2, S3, F1–F10, E0–E12); a phase not yet reached stays one row … |
 
 ## §5 Gate log (append-only)
 - <YYYY-MM-DD HH:MM> · STARTED by solution-to-design-agent — run dir … — builder … — PRD owner …
