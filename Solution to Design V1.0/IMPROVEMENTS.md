@@ -130,3 +130,12 @@ Star counts and figures from outside sources were read on 2026-12-02 and are as 
 | T-107 | Copy and the builder each guessed the keys for a list of lengths | Override 12: spec-author writes one key per list length |
 | T-108 | "Switch off analytics" was vague | Switch off anything carrying the test customer's id, listed with proof |
 | T-109 | The builder was asked about the same words twice | The risk goes into the suggestion of the first message |
+
+## Speed round 1 (from test 3's timings)
+Test 3 showed the compile itself takes about 75 seconds; the 30 to 53 minute "builds" were the emulator starting again, separate proof walks, and a build lane hand-editing words.
+
+| # | What changes | Proof it works |
+|---|---|---|
+| S-1 | Warm builds: never clean, keep the build daemon, one test variant, minutes written in the report (override 13) | Test 3: warm `assembleQaDebug` = 1 min 15 s |
+| S-2 | One emulator for the whole run: `skills/flow-prototype/emu.sh` (up / fresh / down, with a time log). Install over and clear data instead of a reboot | Script written; first real use is test 4 |
+| S-3 | A words-only change needs no build lane: `checks/words_sync.py apply` moves the changed words from the old OUTPUT to the app; `check` proves every word is in the app before a gate | On test 3's real files: 30/30 found; the old OUTPUT shows exactly the 4 lines changed at Review 2; the 3 new list keys are sent to ui-builder. 6 unit tests |
