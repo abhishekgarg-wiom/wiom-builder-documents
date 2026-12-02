@@ -49,6 +49,7 @@ Template: `01-solution-to-design-agent/skills/solution-workflow-board/template.h
 
 ## 4. Rules
 
+- **Plain labels.** The page's own fixed labels, headings and the section-1 question use the plain names and words of `HOW_IT_WORKS.md` and `talking-to-people.md` (e.g. "Review 1 · Agree the solution", "main journeys", "choices for you"). The quoted content is unchanged.
 - **Quote, never restate.** Every block carries `data-src="<file> <§>"`. Your own words are limited to fixed labels, headings and the counts of section 1.
 - **Mermaid verbatim.** Copy each mermaid block from the workflow unchanged, in a `pre.mermaid` with `data-from`. A block that does not render is shown as its source text, and raises `WB-MERMAID <HF id>` for the workflow agent.
 - **A missing input** replaces its block's content with "Not written yet: `<file> <§>`" and raises `WB-MISSING-INPUT`. Never fill a gap from memory or the conversation.

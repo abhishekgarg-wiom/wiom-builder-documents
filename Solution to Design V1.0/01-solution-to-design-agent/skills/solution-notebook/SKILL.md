@@ -95,10 +95,17 @@ SOLUTION ACCEPTED by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first
 SOLUTION ACCEPTED (COPY PENDING) by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12>
 HANDOFF PUBLISHED <url>, <ts> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; blocked <ids or none>; review file <app>/handoff/handoff.md
 PRD QUESTION PRD-<n> to <owner>, <ts> — "<question>" — blocks <flow ids or nothing>
+FIRST IDEA SHARED <ts> — <FIRST_IDEA.html url> — optional, the run goes on   (S1c)
+DIRECTION by <name>, <ts> — "<words>" — on FIRST_IDEA.md   (S1c reply: direction for S4 and S4d, never a ruling)
 PRD ANSWER PRD-<n> by <name>, <ts> — "<words>"
 PRD CHANGED <file> <old version> → <new version> — builder: "<words>" — STALE <stages>
 WORKFLOW AMENDED v<n> → v<n+1> — <reason> — STALE <stages>
 RULING <flag, CC id, screen id or PRD item> by <name>, <ts> — "<words>"
+   (every RULING line on an item that had a suggestion ends `— as suggested` or `— not as suggested: suggested (<letter>)`; the scorecard counts them)
+FEEDBACK by <name>, <ts> — "<words>"   (anything a person says about the agent itself: confusing, slow, too long, helpful; word for word, never a ruling)
+WATCHING <ledger rows, in a few words>   (S0: what the learning ledger asks this run to show)
+RUN SCORED <ts> — RUN_SCORE.md   (X2)
+LEARNED <n> learnings, <k> proposals — LEARNINGS.md — ledger updated   (X2)
 DELEGATION by <name>, <ts> — "<words>" — covers <scope | the routine items of F1–F5 and E1–E5>   (R10; never a gate, a DD-, copy JUDGMENT/PC, an item with no recommendation, -AMENDS-F, -DEPARTS-SB, a shipped-section departure, a term or glossary ruling, an item from a file whose pen the operator held, a case removed, REPO-BASE, CONTEXT)
 DELEGATION WITHDRAWN by <name>, <ts> — "<words>"
 RULING <id> (<option>) — under DELEGATION <ts> — recommended by <lane>: "<the recommendation, quoted>"
@@ -152,9 +159,14 @@ A human gate passes only on its line carrying the words of the person who holds 
 
 ```markdown
 # Mission Notebook — <slug>
+> **Where we are** · <phase in plain words, e.g. "Phase 2 · Build the main journeys">
+> - **Done:** <what's finished, in plain words>
+> - **Next:** <what the agent does next>
+> - **Waiting on:** <who, for what> (or "nobody")
 
 Folder:          Solution to Design V1.0 (<repo> @ <commit>)
 Run dir:         design-runs/<slug>/
+Procedure:       <top version in CHANGELOG.md, e.g. v1.6> (the scorecard ties the run's numbers to it)
 Builder:         <name> (holds Gates W·V, F, E; CSP-side lock authority unless named otherwise)
 Lock authority:  CSP <name> · Customer <Rukmum, unless a LOCK AUTHORITY line names another>
 PRD owner:       <name, from the PRD header>
@@ -205,5 +217,5 @@ Current stage:   <stage> · <status>
 |---|---|---|
 
 ## §10 Learning
-(at the end of the run)
+(the operator's own notes for the learning helper; its findings are in LEARNINGS.md)
 ```

@@ -1,5 +1,24 @@
 # Changelog — Solution to Design V1.0
 
+## v1.6 DRAFT, 2026-12-02 (not yet locked)
+
+Easier for every user, fewer questions, faster runs. Requested by the product designer testing the agent ("whenever agent ask me tell me should be understandable for non technical people as well"; "my goal is to create a effortless agent"). Full reasons, sources and evidence: `IMPROVEMENTS.md`.
+
+- **Plain language for people, codes kept for the record.** New `01-solution-to-design-agent/formats/talking-to-people.md` and `HOW_IT_WORKS.md`; review page relabelled; progress lines and to-do lists included.
+- **Purpose stated** (procedure, top): move the PRD's goal, best user experience, least team effort. Every review says how the solution helps the goal and the user.
+- **Goal-and-user check** added to the workflow critic (WORKFLOW mode, check 6b).
+- **Fewer questions:** at most five decisions per review message; "accept all suggestions" and one-message confirmation of picks are rulings in the builder's words (R10), accepted by design-qa (alias table); both standing offers recommended.
+- **R14, two rounds then the person** for every check-and-fix loop.
+- **F2 with F3 (E2 with E3) launched as one agent by default.**
+- **Model per lane** (§4).
+- **S1c, the quick first idea** (optional, never a gate): a **clickable prototype from the PRD alone** (`first_idea.json` → `FIRST_IDEA.html`, built by the storyboard kit in its new first-idea mode, `storyboard-format.md` §8), drawn by storyboard-agent beside S2 and S3: the brief, every main journey (`HF-`) and unusual case (`UC-`), every case the PRD needs pointing at its journey or its open question, and the open questions. A reply is logged as `DIRECTION` and weighed by the workflow agent, never a ruling and never above the PRD. Its cases are checked by the workflow critic (check 6a) and cross-checked last by corner-case-agent. Five new tests in `test_s2dcheck.py`.
+- **A plain opening on every file** (`talking-to-people.md` §4b, override 10, a hard rule in each own lane): every `.md` the run writes opens with an "In plain words" block; the notebook's is "Where we are". Only `handoff/` and `SOLUTION_PACKAGE.md` (the Linear-ticket deliverable) stay technical. `s2dcheck.py amends` skips the block, so it never counts as a change; one new test.
+- **A scorecard for every run** (`s2dcheck.py score`, from the gate log; `Procedure:` in the notebook header; every `RULING` line tagged `as suggested` or `not as suggested`). Two tests.
+- **X2, learn: a new cold lane, learning-agent**, with a cross-run ledger (`01-solution-to-design-agent/learning/LEDGER.md`, seeded with the first run's numbers and lessons) and `learning/proposals/`. It scores the run, names what went wrong and the rule behind it, judges each change on trial (KEEP, TOO EARLY, REVERT?), and drafts at most three evidence-backed proposals. It never edits the agent's files or weakens a kept guideline; the procedure owner decides. New gate-log lines `FEEDBACK`, `WATCHING` (S0 reads the ledger), `RUN SCORED`, `LEARNED`; one optional feedback question at hand-off.
+- **Review 1 screens start from the first idea** (storyboard-agent Method step 0) and **every board says why its suggestion helps** (`because`, shown on the page).
+- **HOW_IT_WORKS corrected on sign-offs**: with the standing yes (recommended since v1.5) a sign-off asks only what differs, and nothing when nothing differs.
+- **Expected effect**, to be measured on the next run against the first run's numbers (about 118 answers asked, 115 matching the suggestion; 3 rounds per critic; 4 reconcile rounds; about 12 h to the happy-flow prototype): far fewer questions, at most two check rounds, and the same cases and QA findings caught.
+
 ## v1.5 DRAFT — 2026-11-30
 
 The agent owns the solution within its mandate, and only the decisions that matter go to a person. Requested by Ashish Agrawal ("Yes, write v1.5", 2026-11-30), after comparing v1.4 with Satyam Darmora's four-pillar way of writing design agents (Slack, 21 Nov 2026; PR #102, `wiom-v1/agency-design-pilot/`). That way: give the agent the objective, the context, the boundaries it must protect and optional methods, then let it own the answer. v1.5 takes the parts the first run's record supports, and keeps every rule that protects the happy flows and the corner cases.

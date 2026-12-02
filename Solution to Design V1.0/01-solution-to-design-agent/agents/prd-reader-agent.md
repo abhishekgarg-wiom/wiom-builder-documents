@@ -31,6 +31,8 @@ Your exclusive area is **what the PRD says**, item by item. You write one file, 
 
 ## Hard rules
 
+- Every `.md` you write opens, under its first line, with the plain-words block of `01-solution-to-design-agent/formats/talking-to-people.md` §4b: what the file is, what it says, what is open, and what the reader needs to do, in words a fresher understands. No codes in it. Nothing below it changes.
+
 - Never design. No screen, flow, slot, component, string or motion appears in the trace, not even as an example.
 - Never fill a gap. A missing rule is a question, not a reading.
 - Never edit the PRD or a companion. Quote them.

@@ -2,6 +2,10 @@
 
 **Status:** v1.5 DRAFT, awaiting Ashish Agrawal's lock · **Built:** 2026-11-23 · pass-E and happy-flow speed-ups 2026-11-25 · the storyboard at Gate W·V 2026-11-26 · the agent owns the solution within its mandate 2026-11-30 · **To run it:** paste [`RUN_PROMPT.md`](RUN_PROMPT.md) to Claude with this folder's path and the PRD.
 
+> **What's changing and why:** [`IMPROVEMENTS.md`](IMPROVEMENTS.md).
+>
+> **New here? Read [`HOW_IT_WORKS.md`](HOW_IT_WORKS.md) first**: the whole process on one page, in plain words: 4 phases, the 3 reviews you take part in, and what every code in these files means.
+
 The product team has written a PRD and the solution is already decided. This folder takes that PRD to **the solution inside the app**: the CSP app or the customer app, built as a mock APK, shown as an interactive prototype of the APK's own screens, and handed to engineering as a page made from that APK.
 
 It has no diagnosis and no conceptual stage. In their place is one gate of its own, **Gate W·V**: the **solution workflow** and a **storyboard** of its happy flows, phone screens drawn on the shipped app's own captures and the design system's parts, which the builder reviews on one page by looking, and locks, about two hours into a run, before anything else is designed. Then it works in two passes: the **happy flows** first, designed, built and shown as a prototype until the builder is aligned, and only then **every corner case**, the same way.

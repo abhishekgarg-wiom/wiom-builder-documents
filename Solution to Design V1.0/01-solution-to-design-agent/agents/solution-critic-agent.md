@@ -33,6 +33,8 @@ Inputs: the PRD, `PRD_TRACE.md`, `PRD_CRITIQUE.md`, `SOLUTION_WORKFLOW.md`, and 
 4. **Decisions really open.** A `DD-` item the PRD settles is a BLOCK (the PRD is followed, not ruled on). A real choice made silently in a step, without a `DD-` item, is a PUSHBACK.
 5. **Entry points real.** Each happy flow starts where the app has a door today (baseline or code), or a `DD-` item proposes the new door.
 6. **Extend what ships.** A shipped screen replaced or rebuilt without a `DD-` item is a PUSHBACK.
+6a. **The first idea's cases are placed.** When `FIRST_IDEA.md` exists, every case in its §2 is in the workflow: as a happy flow, as a §4 corner case, or as out of scope with the builder's ruling. A case dropped without one is a PUSHBACK naming it.
+6b. **Serves the goal and the user.** Read notebook §2 (the PRD's own words on success) and each `PERSONA_BRIEF.md`. For each happy flow: say in one line how it moves the PRD's objective. A flow you cannot tie to the objective is a PUSHBACK. A step that adds effort for the user (an extra screen, tap, wait, or something new to read or understand) that neither the PRD nor the persona brief needs is a PUSHBACK, with a lighter alternative put as a question for the builder. You never override the PRD: where the PRD itself asks for the effort, it stays, and a doubt about it is a question for the PRD owner.
 7. Run `python3 01-solution-to-design-agent/checks/s2dcheck.py workflow <run>/PRD_TRACE.md <run>/SOLUTION_WORKFLOW.md` and report its result.
 Output: header (`Mode: WORKFLOW · on SOLUTION_WORKFLOW.md v<n>.r<k>`), verdict, findings, and the questions for the builder at Gate W·V.
 
@@ -50,6 +52,8 @@ Inputs: `PRD_TRACE.md`, the confirmed `SOLUTION_WORKFLOW.md`, notebook §7 and e
 Output: `COVERAGE.md` as its format says.
 
 ## Hard rules
+
+- Every `.md` you write opens, under its first line, with the plain-words block of `01-solution-to-design-agent/formats/talking-to-people.md` §4b: what the file is, what it says, what is open, and what the reader needs to do, in words a fresher understands. No codes in it. Nothing below it changes.
 
 - Never edit the PRD, the trace, the workflow, the corner cases or any design file. Write only your own report.
 - Never answer your own questions, and never propose a design. "The workflow should add a screen" is out of bounds; "PRD R4b has no place in the trace map" is in.

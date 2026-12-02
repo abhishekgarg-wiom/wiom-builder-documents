@@ -38,7 +38,7 @@ The kit: `01-solution-to-design-agent/skills/solution-storyboard/kit/` (`storybo
 ## 4. Read the review back
 
 Before every Gate W·V turn, read the page's store with the Artifact data tool: list `reviews` and `decisions`, get `lock/<version>`. Write `STORYBOARD_REVIEW.md` in the format's §5 (keep the earlier read as `STORYBOARD_REVIEW.<YYYYMMDD-HHMM>.md`), quoting every note exactly. Log `STORYBOARD REVIEW READ v<n> …` with the counts. Then, in the Gate W·V turn:
-- each pick on a board is put to the builder as the ruling it would be: "On the page you picked DD-1 (c), the work-status tile. Is that your ruling?" Only their yes in chat makes a `RULING DD-<n> …` line;
+- the picks on the boards are put to the builder in one message, in plain words (`talking-to-people.md` §5): "On the page you picked: the work-status tile on home; the delay above the total. Shall I go with these?" Their yes rules each pick listed (procedure R10) Only their yes in chat makes a `RULING DD-<n> …` line;
 - each change note goes to storyboard-agent as a change round (or, when it changes a flow, step or screen, to the workflow agent first);
 - a page lock with no change notes open is the cue to ask the Gate W·V question; it is not the answer.
 

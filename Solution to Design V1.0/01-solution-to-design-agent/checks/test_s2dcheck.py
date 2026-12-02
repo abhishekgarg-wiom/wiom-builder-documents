@@ -229,6 +229,105 @@ class TestStoryboardBuild(Base):
         self.assertIn('"picks" has no option for DD-1', out)
 
 
+class TestFirstIdeaBuild(Base):
+    def fi(self, *extra):
+        import importlib.util
+        kit = Path(__file__).resolve().parents[1] / 'skills' / 'solution-storyboard' / 'kit' / 'build_storyboard.py'
+        spec = importlib.util.spec_from_file_location('build_storyboard', kit)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = mod.main([str(self.f('first_idea.json')), *extra])
+        return code, out.getvalue()
+
+    def test_builds_first_idea_page_and_listing(self):
+        code, out = self.fi()
+        self.assertEqual(code, 0, out)
+        page = self.f('FIRST_IDEA.html').read_text(encoding='utf-8')
+        self.assertTrue(page.startswith('<title>Payout delay (example) · First idea</title>'))
+        listing = self.f('FIRST_IDEA.md').read_text(encoding='utf-8')
+        self.assertIn('Status: FIRST IDEA v1', listing)
+        self.assertIn('| 7 | After asking: who calls, and when | Not known yet | PRD-SILENT | — | PRD-2 |', listing)
+        self.assertFalse(self.f('STORYBOARD.html').exists())
+
+    def test_first_idea_refuses_captures(self):
+        self.edit('first_idea.json', '"images": {}', '"images": {"earnings": "baseline-earnings.png"}')
+        code, out = self.fi()
+        self.assertEqual(code, 1)
+        self.assertIn('"images" must be empty', out)
+
+    def test_case_must_point_somewhere(self):
+        self.edit('first_idea.json', '"prd": ["T3"], "flow": "UC-3"}', '"prd": ["T3"]}')
+        code, out = self.fi()
+        self.assertEqual(code, 1)
+        self.assertIn('points at nothing', out)
+        self.assertIn('UC-3: no case points at it', out)
+
+    def test_silent_case_needs_a_question(self):
+        self.edit('first_idea.json', '"prd": [], "q": "PRD-2"}', '"prd": [], "flow": "HF-2"}')
+        code, out = self.fi()
+        self.assertEqual(code, 1)
+        self.assertIn('the PRD is silent on it', out)
+
+    def test_step_cites_prd(self):
+        self.edit('first_idea.json', '"id": "uc3-paid", "screen": "paid", "prd": ["T3"],', '"id": "uc3-paid", "screen": "paid",')
+        code, out = self.fi()
+        self.assertEqual(code, 1)
+        self.assertIn('"prd" lists the PRD_TRACE ids', out)
+
+
+class TestPlainBlock(unittest.TestCase):
+    """talking-to-people.md §4b: the plain-words block under a file's title is a view; amends never counts it."""
+    def test_plain_block_is_not_content(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('s2dcheck', Path(__file__).resolve().parent / 's2dcheck.py')
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        a = mod._content_lines('# Journey map\n> **In plain words** · old\n> - one\n\nStatus: v1\n> a quote that is content\n| x |')
+        b = mod._content_lines('# Journey map\n> **In plain words** · new and longer\n\nStatus: v1\n> a quote that is content\n| x |')
+        self.assertEqual(a, b)
+        self.assertIn('> a quote that is content', a)
+
+    def test_plain_command(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            (tmp / 'handoff').mkdir()
+            (tmp / 'handoff' / 'handoff.md').write_text('# Handoff\nTechnical only.\n')
+            (tmp / 'SOLUTION_PACKAGE.md').write_text('# Package\n')
+            (tmp / 'PRD_TRACE.md').write_text('# PRD Trace\n> **In plain words** · Everything the PRD asks for.\n> - **What you need to do:** nothing.\n\nStatus: v1\n')
+            code, out = run('plain', tmp)
+            self.assertEqual(code, 0, out)
+            (tmp / 'CORNER_CASES.md').write_text('# Corner cases\nStatus: v1\n')
+            (tmp / 'JOURNEY_MAP.md').write_text('# Journey\n> **In plain words** · The order of screens in HF-2.\n')
+            code, out = run('plain', tmp)
+            self.assertEqual(code, 1)
+            self.assertIn('CORNER_CASES.md: does not open', out)
+            self.assertIn('uses the code "HF-2"', out)
+        finally:
+            shutil.rmtree(tmp)
+
+
+class TestScore(Base):
+    def test_score_reads_the_gate_log(self):
+        out_file = self.tmp / 'RUN_SCORE.md'
+        code, out = run('score', self.f('MISSION_NOTEBOOK.md'), '--out', out_file)
+        self.assertEqual(code, 0, out)
+        md = out_file.read_text(encoding='utf-8')
+        self.assertIn('| Review 1 passed | 2.0 h |', md)
+        self.assertIn('| Review 3 passed | 9.5 h |', md)
+        self.assertIn('| … answered with the suggestion | 1 (50%) |', md)
+        self.assertIn('| Settled under a delegation, not asked | 1 |', md)
+        self.assertIn('| Critic rounds (pushbacks) | 2 (1) |', md)
+        self.assertIn('the sign-off message was too long', md)
+        self.assertIn('| example-payout-delay | 2027-01-02 | v1.6 | 2.0 h | 6.0 h | 9.5 h | 2 | 50% | 2 | 1 | 0 | 1 |', md)
+
+    def test_score_needs_a_gate_log(self):
+        (self.tmp / 'empty.md').write_text('# Mission Notebook — x\n')
+        code, out = run('score', self.tmp / 'empty.md')
+        self.assertEqual(code, 1)
+
+
 class TestPaths(unittest.TestCase):
     def test_folder_paths_resolve(self):
         code, out = run('paths')

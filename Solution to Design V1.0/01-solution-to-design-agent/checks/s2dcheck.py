@@ -13,6 +13,8 @@ whether a flow or a design is right (that is solution-critic-agent's lane).
   s2dcheck.py paths                                         every path this folder's own files cite resolves inside it
   s2dcheck.py context [--builder DIR] [--context DIR]      every org-context path a customer lane cites exists in context/ (override 9)
   s2dcheck.py amends PASS_F_DIR APP_DIR                    every pass-F line a pass-E file no longer holds (raise as -AMENDS-F)
+  s2dcheck.py plain RUN_DIR                                every .md the run wrote opens in plain words (talking-to-people.md §4b)
+  s2dcheck.py score MISSION_NOTEBOOK.md [--out RUN_SCORE.md]   the run's scorecard from its gate log (learning-agent reads it)
 
 Exit 0 on PASS, 1 on FAIL. Python 3, standard library only.
 """
@@ -758,11 +760,18 @@ AMENDS_SKIP = {'OUTPUT.md': 'compared key by key at E7', 'LOG.md': "copy's log",
 
 
 def _content_lines(text):
-    """The lines that carry content: not the first line (title or status), not headings, not table separators."""
+    """The lines that carry content: not the first line (title or status), not the plain-words block right under it
+    (talking-to-people.md §4b: a view for people, rewritten freely, never content), not headings, not table separators."""
     lines = []
+    plain = True
     for i, raw in enumerate(text.splitlines()):
         line = ' '.join(raw.split())
-        if i == 0 or not line or line.startswith('#'):
+        if i == 0 or not line:
+            continue
+        if plain and line.startswith('>'):
+            continue
+        plain = False
+        if line.startswith('#'):
             continue
         if line.startswith('|') and is_sep(cells(line)):
             continue
@@ -804,6 +813,138 @@ def cmd_amends(a):
     print(f'amends: {verdict}')
     return 1 if total else 0
 
+PLAIN_HEAD = re.compile(r'^> \*\*(In plain words|Where we are)\*\*')
+PLAIN_CODES = re.compile(r'\b(?:HF|UC|DD|CC|PRD|SW|SB|TR|QA)-\d+\b|\bS-\d+\b|\bGate [A-Z]|\b(?:S[0-4][a-e]?|[FE]\d{1,2}|X1)\b|\.md\b|\bv\d+\.r\d+\b|§')
+PLAIN_SKIP = re.compile(r'(^|/)(handoff|source|pass-F)(/|$)|^SOLUTION_PACKAGE\.md$|\.\d{8}-\d{4}\.md$')
+
+
+def cmd_plain(a):
+    """Every .md the run wrote opens, under its first line, with the plain-words block, and the block uses no codes.
+    The hand-over (handoff/, SOLUTION_PACKAGE.md), the PRD in source/, the frozen pass-F copies and kept old reports
+    are skipped."""
+    rep = Report('plain')
+    run = Path(a.run)
+    n = 0
+    for md in sorted(run.rglob('*.md')):
+        rel = md.relative_to(run).as_posix()
+        if PLAIN_SKIP.search(rel):
+            continue
+        n += 1
+        lines = md.read_text(encoding='utf-8').splitlines()
+        block = []
+        for ln in lines[1:]:
+            if not block and not ln.strip():
+                continue
+            if ln.startswith('>'):
+                block.append(ln)
+            else:
+                break
+        if not block or not PLAIN_HEAD.match(block[0]):
+            rep.fail(f'{rel}: does not open with "> **In plain words** · …" under its title')
+            continue
+        if len(block) > 8:
+            rep.fail(f'{rel}: the plain block has {len(block)} lines; at most 8')
+        for ln in block:
+            for code in sorted(set(m.group(0) for m in PLAIN_CODES.finditer(ln))):
+                rep.fail(f'{rel}: the plain block uses the code "{code}"; say it in plain words')
+    rep.note(f'{n} files read')
+    return rep.done()
+
+
+LOG_LINE = re.compile(r'^- (\d{4}-\d\d-\d\d \d\d:\d\d) · (.+)$')
+MILESTONES = [('First idea shared', 'FIRST IDEA SHARED'), ('Review 1 passed', 'WORKFLOW CONFIRMED'),
+              ('Review 2 passed', 'HAPPY FLOWS ALIGNED'), ('Review 3 passed', 'SOLUTION ACCEPTED'),
+              ('Handed over', 'HANDOFF PUBLISHED')]
+
+
+def score(text):
+    """The numbers a run leaves in its gate log. Wall-clock hours include time spent waiting for people."""
+    import datetime as dt
+    log = []
+    for ln in text.splitlines():
+        m = LOG_LINE.match(ln.strip())
+        if m:
+            log.append((dt.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M'), m.group(2)))
+    sc = {'procedure': (re.search(r'^Procedure:\s*(\S+)', text, re.M) or [None, '?'])[1],
+          'slug': (re.search(r'^# Mission Notebook — (\S+)', text, re.M) or [None, '?'])[1]}
+    start = next((t for t, e in log if e.startswith('STARTED')), log[0][0] if log else None)
+    sc['started'] = start.strftime('%Y-%m-%d %H:%M') if start else '?'
+    for name, key in MILESTONES:
+        t = next((t for t, e in log if e.startswith(key)), None)
+        sc[name] = round((t - start).total_seconds() / 3600, 1) if (t and start) else None
+    starts = lambda k: [e for _, e in log if e.startswith(k)]
+    rulings = [e for e in starts('RULING') if 'under DELEGATION' not in e]
+    sc['asked'] = len(rulings)
+    sc['delegated'] = len(starts('RULING')) - len(rulings)
+    sc['as suggested'] = sum(1 for e in rulings if re.search(r'— as suggested\b', e))
+    sc['not as suggested'] = sum(1 for e in rulings if 'not as suggested' in e)
+    sc['untagged'] = sc['asked'] - sc['as suggested'] - sc['not as suggested']
+    crit = starts('CRITIC')
+    sc['critic rounds'] = len(crit)
+    sc['critic pushbacks'] = sum(1 for e in crit if 'PUSHBACK' in e or 'BLOCK' in e)
+    sc['check fails'] = sum(1 for e in starts('CHECK') if 'FAIL' in e)
+    for k in ('DEVIATION', 'LANES RECONCILED', 'REPAIRED', 'MODEL UP', 'STALE', 'PAUSED AT', 'STORYBOARD CHANGED',
+              'WORKFLOW AMENDED', 'PRD QUESTION', 'PRD ANSWER', 'BUILT APK', 'DIRECTION', 'LAUNCHED'):
+        sc[k] = len(starts(k))
+    sc['feedback'] = [e for e in starts('FEEDBACK')]
+    return sc
+
+
+def score_md(sc):
+    h = lambda v: '—' if v is None else f'{v} h'
+    pct = (f'{round(100 * sc["as suggested"] / (sc["as suggested"] + sc["not as suggested"]))}%'
+           if sc['as suggested'] + sc['not as suggested'] else '—')
+    L = [f'# Run score — {sc["slug"]}',
+         f'> **In plain words** · How this run went, in numbers, so we can see whether the agent is getting better.',
+         f'> - **What it says:** review 1 after {h(sc["Review 1 passed"])}, the last review after {h(sc["Review 3 passed"])}; '
+         f'{sc["asked"]} questions asked one by one, {pct} answered with the suggestion; {sc["DEVIATION"]} times the agent went off its own rules.',
+         f'> - **What you need to do:** nothing. The learning helper reads this.', '',
+         f'Procedure: {sc["procedure"]} · Started: {sc["started"]} · Written by `s2dcheck.py score` from the gate log. Hours are wall-clock, waiting included.', '',
+         '## §1 Time from the start', '', '| Milestone | Hours |', '|---|---|']
+    L += [f'| {n} | {h(sc[n])} |' for n, _ in MILESTONES]
+    L += ['', '## §2 People', '', '| Measure | Count |', '|---|---|',
+          f'| Questions asked one by one (RULING lines) | {sc["asked"]} |',
+          f'| … answered with the suggestion | {sc["as suggested"]} ({pct}) |',
+          f'| … answered otherwise | {sc["not as suggested"]} |',
+          f'| … not tagged | {sc["untagged"]} |',
+          f'| Settled under a delegation, not asked | {sc["delegated"]} |',
+          f'| Directions on the first idea | {sc["DIRECTION"]} |',
+          f'| Change rounds on the draft screens | {sc["STORYBOARD CHANGED"]} |',
+          f'| Questions to the PRD owner / answered | {sc["PRD QUESTION"]} / {sc["PRD ANSWER"]} |',
+          '', '## §3 Rework', '', '| Measure | Count |', '|---|---|',
+          f'| Critic rounds (pushbacks) | {sc["critic rounds"]} ({sc["critic pushbacks"]}) |',
+          f'| Checker fails | {sc["check fails"]} |',
+          f'| Deviations | {sc["DEVIATION"]} |',
+          f'| Lanes reconciled / repaired | {sc["LANES RECONCILED"]} / {sc["REPAIRED"]} |',
+          f'| Workflow amended after confirm | {sc["WORKFLOW AMENDED"]} |',
+          f'| Stale stages | {sc["STALE"]} |',
+          f'| Model raised after failures | {sc["MODEL UP"]} |',
+          f'| Pauses | {sc["PAUSED AT"]} |',
+          f'| Test app builds | {sc["BUILT APK"]} |',
+          f'| Lane launches | {sc["LAUNCHED"]} |',
+          '', '## §4 What people said about the agent', '']
+    L += [f'- {e}' for e in sc['feedback']] or ['- No FEEDBACK lines.']
+    L += ['', '## §5 Ledger row', '', 'Copied by learning-agent into `01-solution-to-design-agent/learning/LEDGER.md` §1:', '',
+          f'| {sc["slug"]} | {sc["started"][:10]} | {sc["procedure"]} | {h(sc["Review 1 passed"])} | {h(sc["Review 2 passed"])} | '
+          f'{h(sc["Review 3 passed"])} | {sc["asked"]} | {pct} | {sc["critic rounds"]} | {sc["DEVIATION"]} | '
+          f'{sc["LANES RECONCILED"] + sc["REPAIRED"]} | {len(sc["feedback"])} |', '']
+    return '\n'.join(L)
+
+
+def cmd_score(a):
+    text = read(a.notebook)
+    if not any(LOG_LINE.match(l.strip()) for l in text.splitlines()):
+        print('score: FAIL — no gate-log lines ("- <YYYY-MM-DD HH:MM> · <entry>") in the notebook')
+        return 1
+    md = score_md(score(text))
+    if a.out:
+        Path(a.out).write_text(md + '\n', encoding='utf-8')
+        print(f'score: written {a.out}')
+    else:
+        print(md)
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest='cmd', required=True)
@@ -816,10 +957,12 @@ def main(argv=None):
     sub.add_parser('paths')
     s = sub.add_parser('context'); s.add_argument('--builder'); s.add_argument('--context')
     s = sub.add_parser('amends'); s.add_argument('pass_f'); s.add_argument('app')
+    s = sub.add_parser('plain'); s.add_argument('run')
+    s = sub.add_parser('score'); s.add_argument('notebook'); s.add_argument('--out')
     a = p.parse_args(argv)
     return {'ids': cmd_ids, 'trace': cmd_trace, 'workflow': cmd_workflow, 'corners': cmd_corners,
             'coverage': cmd_coverage, 'storyboard': cmd_storyboard, 'paths': cmd_paths,
-            'context': cmd_context, 'amends': cmd_amends}[a.cmd](a)
+            'context': cmd_context, 'amends': cmd_amends, 'plain': cmd_plain, 'score': cmd_score}[a.cmd](a)
 
 
 if __name__ == '__main__':
