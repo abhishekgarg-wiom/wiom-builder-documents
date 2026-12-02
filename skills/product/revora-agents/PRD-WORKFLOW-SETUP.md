@@ -115,7 +115,7 @@ For every agent: paste `AGENTS.md` into **Prompts**, upload each folder under `s
 
 ## Before the first live run
 
-- **OS owners** are named in `shared/os-owners.md`: Dhruv Mathur owns every CSP OS, Manas Jaiswal owns every Customer OS. They answer every OS question; no one else does. Small changes that move an OS parameter inside its range need their written sign-off, and Gate 1 asks them OS questions.
+- **OS owners** are named in `shared/os-owners.md` (one owner for every CSP OS, one for every Customer OS). They answer every OS question; no one else does. Small changes that move an OS parameter inside its range need their written sign-off, and Gate 1 asks them OS questions.
 - **Gate 2:** the problem owner is the only approver. Engineering and design receive the PRD after approval.
 - **Sub-agent tool:** the Guide and the Concept Reviewer need it. Check Revora gives it to them.
 - **Repo index date:** the Guide's repo index copy is dated 27 Nov 2026. Update the four files in `guide/skills/read-code/` when the Repo Finder index changes.

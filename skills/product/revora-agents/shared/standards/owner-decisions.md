@@ -1,6 +1,6 @@
 # Owner decisions and defaults
 
-Version 1.0 · 30 Nov 2026 · Read by: Guide (all skills that ask the owner), every reviewing agent (to set Who answers).
+Version 1.1 · 2 Dec 2026 · Read by: Guide (all skills that ask the owner), every reviewing agent (to set Who answers).
 
 **Why:** in round 2 the owner got about 61 questions on one idea, and about 10 were real product choices. The owner decides a fixed list. The Guide decides the rest with a stated default the owner can change.
 

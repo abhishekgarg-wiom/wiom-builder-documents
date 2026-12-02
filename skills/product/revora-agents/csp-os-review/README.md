@@ -2,7 +2,7 @@
 
 CSP OS Review checks an idea against the Wiom CSP OS: the principles file, the 13 CSP OS files and the System Parameter Registry (SPR). It protects what entities and states mean, who owns each truth, the invariants, primitives and principles, and every governed number. It leaves how the work gets done free.
 
-Version 3.0 (contract 3.0). It runs in the PRD workflow whenever the run state's `Side:` is `csp` or `both`, at stages options, concept, change, prd and prd-changes (`shared/standards/os-routing.md`). A person can also ask it directly for an OS check of any solution note (check script `--direct`).
+Version 3.4 (contract 3.4). It runs in the PRD workflow whenever the run state's `Side:` is `csp`, `both` or `not decided`, at stages options, concept, change, prd and prd-changes (`shared/standards/os-routing.md`). A person can also ask it directly for an OS check of any solution note (check script `--direct`).
 
 | File | What it is |
 | --- | --- |

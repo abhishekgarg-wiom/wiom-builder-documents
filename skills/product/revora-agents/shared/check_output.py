@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Format check for PRD workflow outputs, contract 3.0 (contract#every-output, #ids-and-open-items, #findings,
+"""Format check for PRD workflow outputs, contract 3.4 (contract#every-output, #ids-and-open-items, #findings,
 #reading, #formats-and-check). Shape only, never judgement.
 
 Usage: check_output.py <doc> <file> [--agent <agent-id>] [--run a|b|single] [--final] [--direct] [--prev <file>]...
@@ -788,7 +788,7 @@ def usage(msg):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(description="Format check for PRD workflow outputs (contract 3.0).")
+    ap = argparse.ArgumentParser(description="Format check for PRD workflow outputs (contract 3.4).")
     for arg in ("doc", "file"):
         ap.add_argument(arg)
     ap.add_argument("--agent", choices=AGENTS, help="whose reading list checks ## Files read (default: header)")

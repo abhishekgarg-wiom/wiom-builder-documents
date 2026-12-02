@@ -2,7 +2,7 @@
 
 Customer OS Review checks an idea against the Wiom Customer OS: `customers-os` (`os-specs/`, `proposals/register.md`, `proposals/entity-model-rulings.md`) and the customer principles file. It protects what entities and states mean, who owns each truth, the Constitution, invariants and rules, and every governed number. It leaves how the work gets done free.
 
-Version 3.0 (contract 3.0). It runs in the PRD workflow whenever the run state's `Side:` is `customer`, `both` or `not decided`, at stages options, concept, change, prd and prd-changes (`shared/standards/os-routing.md`). A person can also ask it directly (check script `--direct`).
+Version 3.4 (contract 3.4). It runs in the PRD workflow whenever the run state's `Side:` is `customer`, `both` or `not decided`, at stages options, concept, change, prd and prd-changes (`shared/standards/os-routing.md`). A person can also ask it directly (check script `--direct`).
 
 | File | What it is |
 | --- | --- |
