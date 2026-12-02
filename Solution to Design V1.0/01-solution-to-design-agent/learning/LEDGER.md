@@ -44,6 +44,9 @@ The first row is from the run's own record, as `CHANGELOG.md` (v1.5, v1.4) quote
 | Goal-and-user check in the workflow critic | v1.6 | review 1 change rounds | — | 0 | TOO EARLY |
 | Instructions split by phase | v1.6 | rework from missed rules; to review 1 (hours) | 94 KB read for phase 1 | 0 | TOO EARLY |
 | Shorter first-idea page (8 cases, 5 big questions) | v1.6 | directions on the first idea; feedback lines about length | 21 cases, 12 questions on one page (test run) | 0 | TOO EARLY |
+| Review 1 message short by placement; every open item a choice on the page | v1.6 | replies at review 1; feedback lines about length | about 45-line message (test run 2) | 0 | TOO EARLY |
+| PRD checked against the org's locked rules | v1.6 | conflicts found before review 1 vs later | 1 found only by chance (test run 2) | 0 | TOO EARLY |
+| Scorecard counts replies, not ruling lines | v1.6 | — (fixes the measure itself) | 3 miscounts (test run 2) | 0 | TOO EARLY |
 
 ## §4 Proposals decided
 
