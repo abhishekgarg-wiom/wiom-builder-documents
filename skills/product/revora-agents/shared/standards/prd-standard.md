@@ -1,6 +1,6 @@
 # PRD standard
 
-Version 1.2 · 30 Nov 2026 · Read by: Guide (`specify`, `concept`, `resolve-findings`), PRD Validator. Owner: workflow owner.
+Version 1.3 · 1 Dec 2026 · Read by: Guide (`specify`, `concept`, `resolve-findings`), PRD Validator. Owner: workflow owner.
 
 **What this is.** The one standard a PRD and a change request are written to and checked against. The Guide writes to it and walks it before asking for review. The PRD Validator checks against it, in a fresh context. Nothing else grades a PRD inside the workflow.
 
@@ -14,12 +14,57 @@ The PRD says why and what, never how to build. It cites no code; code facts trav
 
 Sections, in order (exact headings in `formats/prd.md`): Problem and why now; Who it affects and size; Goals, measures and guardrails; Options considered; Scope, out of scope and later; Risk, check metrics, side effects and tradeoffs; User stories; Requirements; Acceptance criteria; Flows; States and lifecycle; Edge cases and failure behaviour; Values, units and terms; Affected surfaces and dependencies; Existing records on day one; Data and reporting; Rollout and non-functional needs; Decisions log; Engineering questions; Carry into solutioning; Open items and overrides; Review answers.
 
-- **Size line** in the header: `**Size:** <words> words · <n> AC`. If a version grows more than 25% over the last, the first line of `## Review answers` gives a one-line reason (`standards/scope-and-size.md`).
+- **Size line** in the header: `**Size:** <words> words · <n> AC`. It is for information; there is no growth limit.
 - **Acceptance criteria** table: `| ID | Requirement | Kind | Given | When | Then |`. Kind is `normal`, `rule held`, `rule broken`, `at limit`, `past limit`, `failure` or `branch`.
 - **Flows and states:** Mermaid only.
 - **Engineering questions** carry `Decide before build: yes | no`; a `yes` row names who decides and by when. They never block.
 - **Carry into solutioning:** Medium and Low findings the Guide chose not to fix, each with its finding ID and one line. Engineering reads them; they do not block.
 - **Design brief:** written alongside the PRD. Each item cites R, US or AC IDs and says what each screen or message must do, not how it looks.
+
+## One home for each rule
+
+Why: in C3 and C5 a fix changed a rule in one place and left the old wording where it was restated, and the next review found a new blocker each time.
+
+- Each rule, limit and must/never statement is written in full once, in one R row: its home. Each value, unit, window and term is written once, in one V row.
+- A case's outcome has its home in its `## Edge cases and failure behaviour` row; a status change has its home in the transitions table.
+- Everywhere else (flows and their diagram nodes, states, edge rows, surfaces, existing records, rollout, data, decisions log, design brief items and states) cites the home by ID (`R4`, `V2`) and adds only what is particular to that place. It never rewords the rule.
+- An R row or AC that uses a value writes the number with its ID, `24 hours (V3)`, so one search for the ID finds every use.
+- A diagram node or design brief item that needs a number writes it with its ID (`2 days before the end (V9)`). In the phase 1 test a diagram node and the brief kept an old limit after a fix.
+- An AC states exact results (V11). It is a test of a rule, not a second home for it: its Requirement column names the home.
+
+## Bugs and today's behaviour
+
+Why: in C2 to C5 about 6 of 15 engineering Critical or High gaps came from today's system (old app builds, legacy paths, existing quirks), not from the change.
+
+- A bug or quirk in code belongs in the PRD only if it causes the problem, or the change runs through it (the new behaviour reads, writes or depends on that code). Then the PRD says in one line whether it is kept or fixed, and why. Fix it only if the change breaks without the fix.
+- Everything the change does not touch keeps today's behaviour. The PRD need not state it, and the Validator raises no finding on it. This includes old app versions and surfaces that do not read or show what the change alters.
+- Old app versions that do read what changes get one line per version group in `### Affected surfaces`: what they show after the change.
+
+## Essential AC
+
+Why: the old rule (a pass and a fail AC for every rule, limit, failure path and branch) grew PRD c from 36 to 58 AC with the same 12 rules, and every extra AC was one more place for a rule to drift.
+
+An AC is **essential** if building it wrong would do one of these:
+1. give a wrong amount of money to anyone;
+2. block, or wrongly give, service, access or a device;
+3. lose or corrupt a record;
+4. break the main path of the change for its users;
+5. fail in a way users meet often: at least weekly at today's volume, or about 1 in 100 attempts or more (a guess to tune with use).
+6. break a branch that a common user action starts during the change's window: a recharge, refund, cancel or transfer (in the phase 1 test both engineering graders asked for the recharge-during-the-trip AC the Guide had cut).
+
+An AC is **optional**, and is cut, if it only tests: a rare case that needs two unlikely things at once; how something looks or reads; something another AC already tests; behaviour the change does not touch; or an internal step no user or partner sees.
+
+- Every rule on the main path has one essential `rule held` AC. It gets a `rule broken`, `at limit` or `past limit` AC only when that AC is essential.
+- Every essential AC names the rule it tests in its Requirement column. One AC may test one rule across a small table of inputs (at limit, past limit, empty) in its Given and Then.
+- A case that can happen still needs a stated outcome (V15). It needs an AC only when that AC is essential.
+
+## Pending OS changes
+
+A part of the slice that waits on a change to an OS rule is settled with the OS owner before Gate 1: the OS owner answers option A (match the OS) or option B (the OS will be amended). A part with no OS-owner answer at Gate 1 leaves the first slice.
+
+- Option B keeps the part in the slice. The PRD names the amendment as a dependency (`### Dependencies`, Owner: the OS owner) and is written as if the amendment is in.
+- OS-owner findings that only restate the pending amendment do not start a review round. Once a PRD round has no other blocking finding, the Guide posts Gate 2 with the amendment listed as a blocking dependency. Gate 2 may approve the PRD; the run reaches `approved` only once the amendment is merged (`blocked: waiting on OS change` until then).
+- Why: in the phase 1 test the core of the idea waited on an amendment the OS owners had agreed to. Cutting it would have emptied the PRD, and three review rounds ran against a finding no PRD change could close.
 
 ## How to run the checks
 
@@ -36,7 +81,8 @@ Sections, in order (exact headings in `formats/prd.md`): Problem and why now; Wh
    - J7 (ours) "Does not apply" needs proof. Say why the case cannot happen, from the document or from code.
 5. **Code is evidence, not the subject.** The Validator reads code to find what the PRD leaves out or gets wrong. It never reviews the code's design (P2 scope rule). Findings are always about the PRD.
 6. **No personal data or secrets** in any finding. Write `[redacted]` (P1).
-7. **Overridden items.** If the run state marks a finding as overridden by the owner, still report it, with Status `overridden` and the reason. It does not block: a gate decided it. Engineering does not read our overrides and may raise the gap again, so the gate sees it.
+7. **Scope of findings.** Raise no finding on behaviour the change does not touch (`#bugs-and-todays-behaviour`), and never ask for an optional AC (`#essential-ac`).
+8. **Overridden items.** If the run state marks a finding as overridden by the owner, still report it, with Status `overridden` and the reason. It does not block: a gate decided it. Engineering does not read our overrides and may raise the gap again, so the gate sees it.
 
 ## The checks
 
@@ -100,7 +146,7 @@ Sections, in order (exact headings in `formats/prd.md`): Problem and why now; Wh
 
 **V07. Each value, term, role, state and unit means the same everywhere**
 - Check: list every role, entity, status, number, threshold, unit, window and boundary, with every place it appears (stories, requirements, AC, flows, states, edge cases, values table, rollout, data, measures). All places match. Each values-table term is used in every AC with the same meaning, no wider and no narrower. Role and state names map to one role or state in the code and terminology files.
-- How to judge: quote both places. A synonym with the same meaning is wording. One word for two things, or two values for one thing, is a real finding.
+- How to judge: quote both places. A synonym with the same meaning is wording. One word for two things, or two values for one thing, is a real finding. Also list each rule or value written out in full outside its home (`#one-home-for-each-rule`) without its ID: same meaning → L, cheap fix "cite R<n> instead"; different meaning → as below.
 - Severity: two values or meanings that change behaviour on a main path → H1 (K2 if the two values would give different money, device or customer-told results). A PRD name that maps to no code state, where the PRD's own definition fixes the behaviour → M (mapping is solutioning, TB9). A name that maps to two code states that behave differently for the customer or CSP → V05, H1. A label set missing kinds → M (copy). Same meaning, different word → L.
 - Code: y (role and state names) · CR: n · Sources: E PV-07; D consistency C1, C1b, C3, C7; D flows-states C6; P1 §5.2; P2 "shared values and terms".
 
@@ -115,16 +161,16 @@ Sections, in order (exact headings in `formats/prd.md`): Problem and why now; Wh
 ### Group 5. Acceptance criteria
 
 **V09. Every story, requirement and promise has AC**
-- Check: each story has a requirement; each requirement has at least one AC; each promise a story makes is kept by its requirements and tested; each item a requirement lists (each kind, line, role, case) is exercised by some AC.
+- Check: each story has a requirement; each requirement has at least one AC; each promise a story makes is kept by its requirements and tested; each item a requirement lists (each kind, line, role, case) is exercised by some AC where that AC is essential (`#essential-ac`).
 - How to judge: build the coverage matrix from the V02 inventory: story → requirements → AC. An AC cited that does not test the promise counts as none.
-- Severity: no AC in the document → K1. A story or requirement with no AC → H2. One listed item left out of every AC → M.
+- Severity: no AC in the document → K1. A story or requirement with no AC → H2. One listed item left out of every AC, where that AC would be essential → M.
 - Code: n · CR: y (each behaviour row in a change request counts as a promise) · Sources: E PV-11, PV-17; D requirement-ac-quality C6, C12; P1 §5.2 coverage; P2 "story's promises covered".
 
-**V10. Every rule, limit, failure path and branch has its AC**
-- Check: every business rule, guardrail, constraint, and every statement anywhere with "must", "never", "only", "always" or "at most" has one AC where it holds and one where someone breaks it. Every number, limit and window has an AC at the limit and one just past it. Every failure path, flow branch, change of state and edge-case row has an AC that tests that outcome.
-- How to judge: one row per rule, per limit, per failure path. Search the whole document for rule words, not only requirements and AC. Check that the cited AC really tests the case (in the autopsy an edge check passed on an AC that tested something else).
-- Severity: a rule, limit, failure path or branch whose outcome is stated nowhere goes to V06, V14 or V15, not here. With the outcome stated in a requirement: no held AC for a rule or must/never statement in a requirement on a main path → H2; for a rule stated only in a values, security, audit or access row, or on a secondary path → M (P1 caps security and audit at Medium); no broken AC, no edge AC for a limit, or no AC for a failure path or branch → M (C1: engineering rated missing broken and boundary AC Medium in all six runs). Exception: an AC cited for a case on a money or device path that tests something else → H2. Most are one-line fixes; mark them cheap fix (`standards/severity.md#tb7`).
-- Code: n · CR: y · Sources: E PV-18, PV-19, PV-20; D requirement-ac-quality C12b, C13, C14, C15; D edge-cases C3; P1 §5.1 "every branch has an AC", §5.2 "negative paths".
+**V10. Every rule has its essential AC, and no AC is optional**
+- Check: list every business rule, guardrail, constraint, and every statement anywhere with "must", "never", "only", "always" or "at most". Each rule on the main path has one AC where it holds. Then, for each limit, failure path, branch, change of state and edge-case row, decide whether its AC is essential (`#essential-ac`): if essential, it has an AC that tests that outcome; if optional, it has none. Also list every AC in the PRD that is optional.
+- How to judge: one row per rule, per limit, per failure path, with `essential` or `optional` and which of the six tests made it essential. Search the whole document for rule words, not only requirements and AC. Check that the cited AC really tests the case (in the autopsy an edge check passed on an AC that tested something else). Optional AC go in one Low finding titled "Optional AC to cut", listing their IDs and why each is optional.
+- Severity: a rule, limit, failure path or branch whose outcome is stated nowhere goes to V06, V14 or V15, not here. With the outcome stated: no held AC for a rule on a main path → H2; a missing essential AC on a money or device path → H2; any other missing essential AC → M; an AC cited for a case on a money or device path that tests something else → H2. Optional AC → L. Most are one-line fixes; mark them cheap fix (`standards/severity.md#tb7`).
+- Code: n · CR: y · Sources: E PV-18, PV-19, PV-20 (narrowed to essential AC, Dhruv 1 Dec 2026); D requirement-ac-quality C12b, C13, C14, C15; D edge-cases C3; P1 §5.1 "every branch has an AC", §5.2 "negative paths".
 
 **V11. Each AC is testable, specific, single and traced**
 - Check: each AC has a starting state, one action and one result the system produces that someone can observe, with exact values, states, messages and times (for a message, where it shows and for how long). It tests one behaviour. It names a requirement that exists.
@@ -156,13 +202,13 @@ Sections, in order (exact headings in `formats/prd.md`): Problem and why now; Wh
 
 **V15. Every edge case that can happen has a stated outcome**
 - Check: for each requirement, go through this list: errors; retries and reruns after a partial failure; timeouts; offline (fresh, and with saved data); two actions at once; the same action twice; payment failure and refund; partner outage; each service or data source this depends on being down or slow, at each point it is read; empty, first-time and at-limit states; every party who can start the action (the customer, a support or CX team acting for them, the CSP, the system, an admin tool), found in code, each with its outcome; one person holding two roles; who may not do it and what happens when they try; what must never happen (double charge, service cut while paid, device marked returned when not).
-- How to judge: decide from code and data whether each case can happen (a network call can time out, a button can be tapped twice). A case that cannot happen needs proof (J7). Never rule out an outage without naming every outside service the requirement needs. The outcome must say what the customer or partner sees, the end state, and by when. Search the edge table, AC, flows and requirements before calling it missing (J2).
+- How to judge: only cases on the parts the change touches (`#bugs-and-todays-behaviour`). Decide from code and data whether each case can happen (a network call can time out, a button can be tapped twice). A case that cannot happen needs proof (J7). Never rule out an outage without naming every outside service the requirement needs. The outcome must say what the customer or partner sees, the end state, and by when. Search the edge table, AC, flows and requirements before calling it missing (J2).
 - Severity: no outcome on a money or device path → K4. On another core path → H6. Otherwise M. "What must never happen" missing on a core path → H6.
 - Code: y · CR: y · Sources: E PV-27; D edge-cases C1, C2, C5; P1 V7.
 
 **V16. Every surface, caller and old app version the change reaches has stated behaviour**
 - Check: from code, find yourself everything that reads, writes or depends on what changes: callers of each function, endpoint or job; readers and writers of each record or field; readers of each config key; consumers of each event, metric, dashboard and report; partner app, CSP app, web, router firmware, billing, ISP and other outside partners, and support tools. Find old app and firmware versions still in use (version spread over the last 30 days, minimum supported version) and what each does after the change. Then check the PRD names each affected surface and states what each party sees after the change. Do this for every rule the latest version added or changed, even when its finding is closed.
-- How to judge: write your own list before reading the code facts' caller list. Two quiet cases count too: a figure users already see that changes meaning, period or source; and a code path that skips a step the PRD says "always" happens (E1 tripwires, b G-010 and e G-014). Say that effects through data copies or manual steps may be missed.
+- How to judge: only parties and versions that read, write or show what the change alters; the rest keep today's behaviour and raise nothing (`#bugs-and-todays-behaviour`). Write your own list before reading the code facts' caller list. Two quiet cases count too: a figure users already see that changes meaning, period or source; and a code path that skips a step the PRD says "always" happens (E1 tripwires, b G-010 and e G-014). Say that effects through data copies or manual steps may be missed.
 - Severity: a party or old version would see different behaviour on a core path and the PRD states no outcome → H6 (K4 if the party would see wrong money or wrong device state). A requirement the code shows cannot hold for that party as written → K2 if it clashes with another statement, else H6. An old version whose outcome the PRD states but code shows may not hold → M, listed as decide before build (engineering rated b's built-in Bonus rates Medium in 3 of 3 runs), unless it would show a wrong amount owed or charged. An old version given two outcomes → V08. An old version where the PRD says nothing about what a money card or failure screen shows after a server change → H6. A surface not named, or old-version behaviour unstated but harmless → M (P1 caps listing gaps at Medium).
 - Code: y · CR: y · Sources: E PV-28; D what-else-could-break C1–C7; D completeness C4; D edge-cases C4; D risk-check-metrics C5; P1 V6; A b G-008.
 

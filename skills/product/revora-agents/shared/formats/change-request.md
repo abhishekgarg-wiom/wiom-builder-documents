@@ -16,7 +16,7 @@ First line after the header: `# Change request: <idea title>`, then `**Path:** s
 | Behaviour today and after | One row per behaviour, with CF IDs for today. |
 | Requirements | R rows. |
 | Acceptance criteria | AC rows, Given/When/Then, exact values (`standards/prd-standard.md`). |
-| Edge cases | One row per case that can happen, old app versions included, with the outcome and AC ID. |
+| Edge cases | One row per case that can happen on the parts the change touches, old app versions that read what changes included, with the outcome and its AC ID, or `none: optional` when that AC would not be essential (`standards/prd-standard.md#essential-ac`). |
 | Values and terms | Every value, limit and term, with unit. |
 | Small-change bar | One row per bar item 1 to 7 (`standards/small-change-bar.md`), with evidence. |
 | Risk and check metrics | Risk table (Scope, Impact area, Undo), then `### Check metrics` with the CM table. |

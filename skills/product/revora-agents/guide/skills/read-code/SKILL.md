@@ -24,7 +24,7 @@ Evidence: `## Repos`.
 
 Start one sub-agent per repo, or per question when a repo is large. Give each this brief:
 
-> Read only repo `<repo>` at `<SHA>`. Cite only code that runs, never API descriptions, comments, READMEs or specs. Question: `<what the idea touches, in code words from the index>`. Search for: the feature's names, config keys, event names, API fields, analytics and metric names, report and job names. For every search return the query, the hit count and each hit classified ("reads it", "writes it", "test only", "name clash, unrelated", "dead code"). Return facts as `fact | repo@SHA:path:line`. Return every caller and consumer. Return anything that looks like a bug on this path. Read no other repo and no documents repo. Say what you could not read and why.
+> Read only repo `<repo>` at `<SHA>`. Cite only code that runs, never API descriptions, comments, READMEs or specs. Question: `<what the idea touches, in code words from the index>`. Trace today's path the change will reuse, end to end: each step it passes through and each value it reads, not only the files the change would edit. Search for: the feature's names, config keys, event names, API fields, analytics and metric names, report and job names. For every search return the query, the hit count and each hit classified ("reads it", "writes it", "test only", "name clash, unrelated", "dead code"). Return facts as `fact | repo@SHA:path:line`. Return every caller and consumer. Return a bug only if it may cause the problem or sits on the path the change runs through; say which. Read no other repo and no documents repo. Say what you could not read and why.
 
 Then:
 1. Merge the returns into `## Searches`, every hit classified. Classify any left over yourself or re-ask.
@@ -38,28 +38,31 @@ Evidence: `## Searches`.
 2. Read both sides of every flow: customer and CSP, caller and called. A fact about one side is not a fact about the other.
 3. Read what the next steps need: what exists already, what a cheap fix could touch, what is shared, today's behaviour, and the records that exist today in each state the idea touches (for `specify`, step `existing-records`).
 4. A claim to check (the owner's, or a reviewer finding the Guide will act on) gets a CF row that confirms or contradicts it. In round 2 a reviewer said one thing in v2 and the opposite in v3; the Guide followed v2 without checking and was wrong.
-5. On the small path, when the touched repo has no `CODEOWNERS`, read its commit history (read only) for the team of the most frequent recent committers to the touched paths, and record it as a CF row for the change request's `**Code owner:**`.
-6. In this codebase single config values are often dead or overridden. Confirm the value is read on the live path before relying on it.
+5. **Today's path.** Trace, end to end, the existing path the change will reuse or run through: each step, service, job and value it passes, in order, including what happens today on failure. One CF row per step, starting `Today's path:`. Why: in C5 the Guide learned late that today's service-failure path is a Rs 0 recharge, and two rounds went into working around it; in C3 it missed today's note on the same path.
+6. On the small path, when the touched repo has no `CODEOWNERS`, read its commit history (read only) for the team of the most frequent recent committers to the touched paths, and record it as a CF row for the change request's `**Code owner:**`.
+7. In this codebase single config values are often dead or overridden. Confirm the value is read on the live path before relying on it.
 
 Evidence: CF IDs.
 
 ## Callers and consumers (`callers`)
 
-List everything that reads or depends on what the idea touches. Check each kind, and write `none found: <searches>` if empty:
+List everything that reads or depends on what the idea changes. Things that only sit nearby keep today's behaviour and are not listed (`standards/prd-standard.md#bugs-and-todays-behaviour`). Check each kind, and write `none found: <searches>` if empty:
 - services and jobs that read the same config value or record
 - events and their subscribers
 - analytics events, metrics, dashboards and reports, including figures users already see
 - partner app, customer app and web screens
-- old app versions in use: minimum supported version, force-update rule, how older versions behave
+- old app versions in use that read or show what changes: minimum supported version, force-update rule, how those versions behave
 - billing, support tools and data exports
 
 Evidence: `## Callers and consumers`.
 
 ## Suspected bugs (`bugs`)
 
-1. Look on the path for code that could cause the owner's problem: wrong conditions, stale caches, swallowed errors, timeouts, retries that give up, wrong defaults, a config that is off.
-2. Use data too: error rates, funnel drops, failed jobs, cited per `standards/evidence.md`.
-3. One row per suspected bug. If none, write `None found` under the table with the searches and queries run. These feed rung O0.
+Write down only bugs that matter to the change (`standards/prd-standard.md#bugs-and-todays-behaviour`). Why: in C2 to C5 bugs and quirks with no bearing on the change became findings, then rules, then AC.
+1. Kind `causes the problem`: code that could cause the owner's problem: wrong conditions, stale caches, swallowed errors, timeouts, retries that give up, wrong defaults, a config that is off. Use data too: error rates, funnel drops, failed jobs, cited per `standards/evidence.md`. These feed rung O0.
+2. Kind `on the change's path`: a bug or quirk in code the new behaviour reads, writes or depends on (from `Today's path` rows). Say in Why it matters what the change would do with it.
+3. Any other bug: leave it out. No list, no open item.
+4. One row per bug. If none, write `None found` under the table with the searches and queries run.
 
 Evidence: `## Suspected bugs`.
 

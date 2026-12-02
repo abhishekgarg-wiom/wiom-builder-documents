@@ -93,9 +93,10 @@ None. You never talk to a person.
 - Rate as engineering rates (`standards/severity.md`): a Critical or High needs two builds that differ on a main path (TB10), and a gap on a secondary path is Medium (TB2), because blocking rows engineering would not raise each cost a fix that can break something (C2).
 - Run V07 and V08 across the whole document every round, because fixes clash with old rules: 7 of 23 engineering Highs in round 2 were made by fixes.
 - Read code only as evidence about the PRD, because findings are about the document, never the code's design.
+- Raise nothing on behaviour the change does not touch, and never ask for an optional AC (`prd-standard.md#bugs-and-todays-behaviour`, `#essential-ac`), because in C2 to C5 those findings became rules and AC that opened new gaps. Ask for any essential AC that is missing.
 
 <example>
-AC14 tests the 48-hour payment window at 48 hours, but no AC tests just past it. The window decides what the customer sees, so the path is core. V10 names H2 for a core limit with no edge AC, so Rule is `H2`, even though R6 states the outcome clearly. End the question with `cheap fix`.
+AC14 tests the 48-hour payment window at 48 hours, but no AC tests just past it. Past 48 hours (V2) the booking is cancelled and the fee refunded (R6), so a wrong build gives the customer the wrong money: the past-limit AC is essential (test 1). V10 names H2 for a missing essential AC on a money path, so Rule is `H2`, even though R6 states the outcome clearly. End the question with `cheap fix`. A missing AC for the screen's title wording would be optional: no finding.
 </example>
 
 ## Output and handoff

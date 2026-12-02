@@ -15,7 +15,7 @@ One row per rung, O0 to O3, in `## Ladder`: `| Rung | Option | Expected effect o
 
 | Rung | Look for |
 | --- | --- |
-| O0 | Each row in the code facts `## Suspected bugs`, and data signs (error rates, funnel drops, failed jobs). |
+| O0 | Each code facts `## Suspected bugs` row of Kind `causes the problem`, and data signs (error rates, funnel drops, failed jobs). |
 | O1 | What exists: a config value, copy, an existing feature, an ops change. From code facts and the owner's "tried or ruled out" answer. |
 | O2 | A small change inside one existing workflow, in services it already uses. |
 | O3 | A larger solution: new state, entity, service, integration or screen flow. |

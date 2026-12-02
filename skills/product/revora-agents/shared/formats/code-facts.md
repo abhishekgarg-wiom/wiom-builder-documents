@@ -6,9 +6,9 @@ Written by the Guide's `read-code` skill, from its sub-agents. Saved as `code-fa
 | --- | --- |
 | Repos | Each repo read: name, commit SHA, why (from the Repo Finder index or found while reading). |
 | Searches | Every search run: query, repo, hits, how each hit was classified. Needed for the small-change bar. |
-| Facts | CF1 and on: what the code does today, with its location. |
+| Facts | CF1 and on: what the code does today, with its location. Rows that trace today's path start `Today's path:`. |
 | Callers and consumers | Every service, job, event, metric, report and app version that reads or depends on what the idea touches. |
-| Suspected bugs | Anything in code or data that may be causing the problem (rung O0). `None found` with the searches that were run, if none. |
+| Suspected bugs | Only bugs that matter to the change: Kind `causes the problem` (feeds rung O0) or `on the change's path` (the new behaviour reads, writes or depends on that code). Other bugs are not written down. `None found` with the searches that were run, if none. |
 | Not checked | What could not be read, and why. |
 
 ```format
@@ -24,7 +24,7 @@ tables:
 ## Searches => | Query | Repo | Hits | Classified as |
 ## Facts => | ID | Fact | Location |
 ## Callers and consumers => | Caller | Kind | What it reads or does | Location |
-## Suspected bugs => | Bug | Evidence | Location | Could cause the problem because |
+## Suspected bugs => | Bug | Kind | Evidence | Location | Why it matters |
 steps:
 - repo-pick
 - search
