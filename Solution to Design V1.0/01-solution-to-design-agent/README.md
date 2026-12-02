@@ -21,6 +21,10 @@ S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app · S3 who �
 | Path | Role |
 |---|---|
 | `skills/solution-to-design-agent/SKILL.md` | The procedure: the agent itself (the core: lanes, launching, files, stages, hard rules) |
+| `READING_MAP.json` | What each role (the operator, each stretch, each helper) reads at the start, with a size budget; `checks/s2dcheck.py budget` checks it |
+| `agents/stretch-runner.md` | Runs the work between two human stops, so the operator's own reading stays small |
+| `skills/solution-to-design-agent/reference/` | Rarely needed parts of the procedure (lane map, run files, two apps, PRD changes), read only when needed |
+| `formats/talking-card.md` | The short card of how to talk to people; the full rulebook is opened at reviews |
 | `skills/solution-to-design-agent/phases/` | One file per phase (1 understand and Review 1, 2 main journeys, 3 what can go wrong, 4 hand over and learn), plus `reused-lanes.md` (aliases and overrides); a session loads only the phase it is in |
 | `skills/solution-notebook/SKILL.md` | The notebook format: sections, gate-log lines, flag prefixes, starter |
 | `skills/solution-workflow-board/` | S4c: the workflow page (`SKILL.md`, `template.html`) |

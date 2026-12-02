@@ -15,6 +15,7 @@ whether a flow or a design is right (that is solution-critic-agent's lane).
   s2dcheck.py amends PASS_F_DIR APP_DIR                    every pass-F line a pass-E file no longer holds (raise as -AMENDS-F)
   s2dcheck.py plain RUN_DIR                                every .md the run wrote opens in plain words (talking-to-people.md §4b)
   s2dcheck.py score MISSION_NOTEBOOK.md [--out RUN_SCORE.md]   the run's scorecard from its gate log (learning-agent reads it)
+  s2dcheck.py budget [--map READING_MAP.json]              what each role reads at the start stays within its budget
 
 Exit 0 on PASS, 1 on FAIL. Python 3, standard library only.
 """
@@ -965,6 +966,57 @@ def cmd_score(a):
     return 0
 
 
+def cmd_budget(a):
+    """Every role in READING_MAP.json: its start files exist, and their total size is within its budget.
+    Every own agent in agents/ and every stretch of the core procedure's table has a role."""
+    rep = Report('budget')
+    mp = Path(a.map) if a.map else FOLDER / '01-solution-to-design-agent' / 'READING_MAP.json'
+    try:
+        m = json.loads(mp.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as x:
+        print(f'budget: FAIL — cannot read {mp}: {x}')
+        return 1
+
+    def size(paths, who):
+        n = 0
+        for raw in paths:
+            path = raw
+            for tok, real in TOKENS.items():
+                path = path.replace(tok, str(real))
+            f = Path(path) if Path(path).is_absolute() else FOLDER / path
+            if not f.is_file():
+                rep.fail(f'{who}: {raw} does not exist')
+                continue
+            n += f.stat().st_size
+        return n
+
+    rows = []
+    def role(who, r):
+        n = size(r.get('start') or [], who)
+        b = r.get('budget_kb')
+        rows.append((who, round(n / 1024, 1), b))
+        if b is not None and n > b * 1024:
+            rep.fail(f'{who}: reads {n / 1024:.1f} KB at the start, over its budget of {b} KB')
+    role('operator', m.get('operator') or {})
+    for k, r in (m.get('stretches') or {}).items():
+        role(f'stretch {k}', r)
+    for k, r in (m.get('lanes') or {}).items():
+        role(k, r)
+    for k, r in (m.get('reused_lanes') or {}).items():
+        for app, paths in r.items():
+            rows.append((f'{k} ({app})', round(size(paths, f'{k} ({app})') / 1024, 1), None))
+    own = {f.stem for f in (FOLDER / '01-solution-to-design-agent' / 'agents').glob('*.md')}
+    for o in sorted(own - set(m.get('lanes') or {})):
+        rep.fail(f'agents/{o}.md has no role in the reading map')
+    core = (FOLDER / '01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md').read_text(encoding='utf-8')
+    for st in re.findall(r'^\| (\d[a-z]?) \| [^|]*→', core, re.M):
+        if st not in (m.get('stretches') or {}):
+            rep.fail(f'stretch {st} is in the procedure\'s table but not in the reading map')
+    for who, kb, b in rows:
+        rep.note(f'{who}: {kb} KB' + (f' (budget {b} KB)' if b is not None else ' (reused lane, reported only)'))
+    return rep.done()
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest='cmd', required=True)
@@ -979,10 +1031,11 @@ def main(argv=None):
     s = sub.add_parser('amends'); s.add_argument('pass_f'); s.add_argument('app')
     s = sub.add_parser('plain'); s.add_argument('run')
     s = sub.add_parser('score'); s.add_argument('notebook'); s.add_argument('--out')
+    s = sub.add_parser('budget'); s.add_argument('--map')
     a = p.parse_args(argv)
     return {'ids': cmd_ids, 'trace': cmd_trace, 'workflow': cmd_workflow, 'corners': cmd_corners,
             'coverage': cmd_coverage, 'storyboard': cmd_storyboard, 'paths': cmd_paths,
-            'context': cmd_context, 'amends': cmd_amends, 'plain': cmd_plain, 'score': cmd_score}[a.cmd](a)
+            'context': cmd_context, 'amends': cmd_amends, 'plain': cmd_plain, 'score': cmd_score, 'budget': cmd_budget}[a.cmd](a)
 
 
 if __name__ == '__main__':

@@ -21,7 +21,7 @@ You, the session loading this skill, **are the Solution to Design Agent**: the o
 
 **When this procedure changes during a run.** Read the changed files before your next stage, log `PROCEDURE UPDATED <commit> — <what changed>`, and apply it from the next stage you start. Files already written stay valid unless the change alters the contract they were written to; then mark them STALE (R5).
 
-**How you talk to people.** Everything a person reads from you follows `01-solution-to-design-agent/formats/talking-to-people.md`: every gate turn, question, confirmation and page label, and also your progress updates and your to-do list. That contract changes only the **words**: plain language about the user, no internal codes (stage and gate codes, `HF-`, `DD-`, `PRD-` and other IDs, lane and file names, versions, hashes), the plain step names of `HOW_IT_WORKS.md`, and a line saying how to reply. It never changes the steps, their order, what you must ask, or what you must tell: everything this file says a turn must cover is still covered, said plainly. The run's records (notebook, gate log, stage files) keep their codes and formats; you translate the person's plain answer into them, quoting their words. **Every `.md` file the run writes opens with a plain-words block** under its title (`talking-to-people.md` §4b), so anyone who opens it understands it; only the hand-over to engineering (`handoff/`, `SOLUTION_PACKAGE.md`, what goes into the Linear ticket) stays technical. Each launch tells the lane so (override 10), and you keep the notebook's "Where we are" block current at every step. Before every review and sign-off, run `python3 01-solution-to-design-agent/checks/s2dcheck.py plain <run>`; a FAIL goes back to the lane that wrote the file (or you write the block, for your own files), and never holds the run beyond that.
+**How you talk to people.** Keep the short card `01-solution-to-design-agent/formats/talking-card.md` in mind for every message, and open the full rulebook `01-solution-to-design-agent/formats/talking-to-people.md` when you write a review or sign-off message, a progress update or a file's plain block. Everything a person reads from you follows it: every gate turn, question, confirmation and page label, and also your progress updates and your to-do list. That contract changes only the **words**: plain language about the user, no internal codes (stage and gate codes, `HF-`, `DD-`, `PRD-` and other IDs, lane and file names, versions, hashes), the plain step names of `HOW_IT_WORKS.md`, and a line saying how to reply. It never changes the steps, their order, what you must ask, or what you must tell: everything this file says a turn must cover is still covered, said plainly. The run's records (notebook, gate log, stage files) keep their codes and formats; you translate the person's plain answer into them, quoting their words. **Every `.md` file the run writes opens with a plain-words block** under its title (`talking-to-people.md` §4b), so anyone who opens it understands it; only the hand-over to engineering (`handoff/`, `SOLUTION_PACKAGE.md`, what goes into the Linear ticket) stays technical. Each launch tells the lane so (override 10), and you keep the notebook's "Where we are" block current at every step. Before every review and sign-off, run `python3 01-solution-to-design-agent/checks/s2dcheck.py plain <run>`; a FAIL goes back to the lane that wrote the file (or you write the block, for your own files), and never holds the run beyond that.
 
 ## 1. When it runs, and when it does not
 
@@ -45,40 +45,7 @@ When the PRD owner is also the builder, record both roles at S0. When a decision
 
 ## 3. Lane Map: who owns what
 
-New lanes live in `01-solution-to-design-agent/`. Reused lanes are the copied builders in this folder: the CSP column (`<CSP>`) for the CSP app and the Technician App, the Customer column (`<CUS>`) for the customer app.
-
-| Lane | Kind | Stage | File (CSP · Customer) | Exclusive area |
-|---|---|---|---|---|
-| **solution-to-design-agent** (you) | skill: the operator is the agent | all | `01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md` | Owns the solution within its mandate (R1): sequences and launches the lanes, reconciles and repairs their outputs on the record (R4), gates, notebook, assembly. Never a Hindi string, an independent verdict, or a gate or lock answer |
-| solution-notebook | skill: format | all | `01-solution-to-design-agent/skills/solution-notebook/SKILL.md` | `MISSION_NOTEBOOK.md`: sections, gate-log lines, flag ledger |
-| prd-reader-agent | agent, new | S1 | `01-solution-to-design-agent/agents/prd-reader-agent.md` | WHAT THE PRD SAYS: every item of the PRD in `PRD_TRACE.md`, with who it is for, which app, what the user would see. Reads, never designs, never fills a gap |
-| solution-critic-agent | agent, new, cold | S1b, S4b, E12 | `01-solution-to-design-agent/agents/solution-critic-agent.md` | INDEPENDENT CHECK: PRD mode (is the PRD designable), WORKFLOW mode (is the workflow faithful to the PRD), COVERAGE mode (is every app-facing PRD item in the APK). Returns questions, never answers |
-| solution-workflow-agent | agent, new | S4 | `01-solution-to-design-agent/agents/solution-workflow-agent.md` | THE SOLUTION WORKFLOW: the user-visible states, the happy flows and the corner cases, the screens at name level, entry points, the design decisions the PRD leaves open, the trace map. Never slots, components, copy, motion or code |
-| solution-workflow-board | skill, new | S4c | `01-solution-to-design-agent/skills/solution-workflow-board/SKILL.md` | SHOW THE WORKFLOW: the workflow in full (trace map, critic, out of scope, build notes), linked from the Gate W·V page. A view, never a source |
-| storyboard-agent | agent, new | S1c (first-idea mode), S4d, each Gate W·V change round | `01-solution-to-design-agent/agents/storyboard-agent.md` | THE FIRST LOOK: each happy flow as phone screens (shipped screens on their capture with the new part placed in, new screens from the kit), the tap on each, draft strings marked draft, each open `DD-` as a board of screen options. Never a flow the workflow lacks, a corner case, a final string or a spec |
-| learning-agent | agent, new, cold | X2, or when a run stops | `01-solution-to-design-agent/agents/learning-agent.md` | HOW THE AGENT GETS BETTER: the run's score against earlier runs, what went wrong, slow or hard and why in the agent's own files, whether changes on trial worked, and at most three evidence-backed proposals for the procedure owner. Never edits the agent's files, never weakens a guideline |
-| solution-storyboard | skill, new | S4e, Gate W·V | `01-solution-to-design-agent/skills/solution-storyboard/SKILL.md` | SHOW THE SOLUTION AND TAKE THE REVIEW: the Gate W·V page built with the kit, the builder's marks kept in the page's store and read back into `STORYBOARD_REVIEW.md`, the lock stamp and the PNGs for Gate F. A view, never a source |
-| corner-case-agent | agent, new, cold | E0 | `01-solution-to-design-agent/agents/corner-case-agent.md` | WHAT CAN GO OTHERWISE: every corner case of the confirmed happy flows, from a closed class list. Finds, never fixes |
-| flow-prototype | skill, new | F9, E9 | `01-solution-to-design-agent/skills/flow-prototype/SKILL.md` | SHOW THE BUILD: the pass's interactive prototype, made from the APK with the apk-handoff kit; in pass F, each capture beside its locked storyboard screen. Blocked screens are listed, never drawn |
-| code-truth-agent | agent, reused | S2, any | `<CSP>/00-shared/agents/code-truth-agent.md` · `<CUS>/00-shared/agents/customer-code-truth-agent.md` | WHAT THE APP DOES TODAY, with file:line citations |
-| persona-brief | skill, reused | S3 | `<CSP>/01-conceptual-design-agent/skills/persona-brief/SKILL.md` · `<CUS>/01-conceptual-design-agent/skills/customer-persona-brief/SKILL.md` | WHO: the user and their moment, from the persona canon |
-| journey | agent, reused | F1, E1 | `<CSP>/02-implementation-design-agent/agents/journey-agent.md` · `<CUS>/02-implementation-design-agent/agents/customer-journey-agent.md` | CROSS-SCREEN: which screens and states exist and how they connect |
-| hierarchy | agent, reused | F2, E2 | `<CSP>/02-implementation-design-agent/agents/hierarchy-agent.md` · `<CUS>/02-implementation-design-agent/agents/customer-hierarchy-agent.md` | WITHIN-SCREEN: slots and their order |
-| ui-elements | agent, reused | F3, E3 | `<CSP>/02-implementation-design-agent/agents/ui-elements-agent.md` · `<CUS>/02-implementation-design-agent/agents/customer-ui-elements-agent.md` | Design-system component, variant and token per slot |
-| wiom-motion §9 | skill, reused | F4, E4 | `<CSP>/02-implementation-design-agent/skills/wiom-motion/SKILL.md` · `<CUS>/02-implementation-design-agent/skills/wiom-motion/SKILL.md` | HOW IT MOVES |
-| spec-author | agent, reused | F5, E5 | `<CSP>/02-implementation-design-agent/agents/spec-author-agent.md` · `<CUS>/02-implementation-design-agent/agents/customer-spec-author-agent.md` | VS, SC, Module Template and slot-key map drafts for human lock |
-| visual-render | skill, reused | E6 | `<CSP>/02-implementation-design-agent/skills/visual-render/SKILL.md` · `<CUS>/02-implementation-design-agent/skills/customer-visual-render/SKILL.md` | Structure frames for the pass-E spec lock. Not run in pass F: the locked storyboard stands in its place (override 4). Not the prototype |
-| copy | agent, reused | F7, E7 | `<CSP>/02-implementation-design-agent/agents/copy-agent.md` · `<CUS>/02-implementation-design-agent/agents/customer-copy-agent.md` | The exact Hindi string per label key, on locked specs |
-| ui-builder | agent, reused | F8, E8 | `<CSP>/02-implementation-design-agent/agents/ui-builder.md` · `<CUS>/02-implementation-design-agent/agents/customer-ui-builder.md` | BUILD IN THE APP: the pass's locked design in a standalone clone, on the run's branch |
-| apk-handoff | skill, reused | F9, E9 (through flow-prototype), X1 | `<CSP>/02-implementation-design-agent/skills/apk-handoff/SKILL.md` · `<CUS>/02-implementation-design-agent/skills/customer-apk-handoff/SKILL.md` | The page made from the APK: captures, decompile facts, prototype, gaps, checklist |
-| wioms-way | agent, reused | F10, E10 | `<CSP>/00-shared/agents/wioms-way.md` · `<CUS>/00-shared/agents/customer-wioms-way.md` | Values verdict. Rewrites are routed, never applied |
-| design-qa | agent, reused | E11 | `<CSP>/02-implementation-design-agent/agents/design-qa-agent.md` · `<CUS>/02-implementation-design-agent/agents/customer-design-qa-agent.md` | Mechanical conformance of the finished package. Reports, never fixes |
-| attention · comms · language · measurement · ds-steward | agents, reused, on demand | any pass | `<CSP>/02-implementation-design-agent/agents/<name>-agent.md` · `<CUS>/02-implementation-design-agent/agents/customer-<name>-agent.md` | As in the I-procedure's Lane Map |
-| payment-flows · recharge-understanding · belief-stabilization | agents, reused, customer only | F3→F4, E3→E4, F7, E7 | `<CUS>/02-implementation-design-agent/agents/customer-payment-flows-agent.md` · `customer-recharge-understanding-agent.md` · `customer-belief-stabilization-agent.md` (same folder) | The customer builder's checkpoints and chat-key belief gate, under its procedure's rules |
-
-The two I-procedures are **read as reference** for the rules this file points to (the copy gate, the customer checkpoints, the build and handoff details). They are never loaded as the operator of this run.
-
-Work that belongs to another lane: launch that lane. When a lane's scope in this run is small (one screen, a handful of rows), you may write its file yourself holding its pen: read its file in full first; its hard rules and output format bind you; log it as `LAUNCHED <lane> (<stage>) — pen held by the operator`. Never for copy-agent or the independent lanes (solution-critic, corner-case, wioms-way, design-qa). An item raised in a file whose pen you held is never settled under a delegation, and a spec draft written holding spec-author's pen is locked in a full sitting, never by exception: you do not rule on your own recommendations (R10). The conceptual files copied in with the builders (diagnosis, concepts, proofs, gap finder, concept board) are there because QA cites them; they never run here, apart from persona-brief at S3.
+Moved to `01-solution-to-design-agent/skills/solution-to-design-agent/reference/lane-map.md`: read it when you need it.
 
 ## 4. Launching lanes
 
@@ -91,36 +58,7 @@ Work that belongs to another lane: launch that lane. When a lane's scope in this
 
 ## 5. Where the files go
 
-All in the working repo, never inside this folder.
-
-```
-design-runs/<slug>/
-  MISSION_NOTEBOOK.md        the notebook (solution-notebook format)
-  source/                    the PRD and its companions, copied unchanged
-  PRD_TRACE.md  PRD_CRITIQUE.md
-  first_idea.json            S1c: the quick first idea, drawn from the PRD alone before today's app is read (optional, never a gate)
-  FIRST_IDEA.html, FIRST_IDEA.md   built from it by the kit: the clickable page, and its listing
-  SOLUTION_WORKFLOW.md  WORKFLOW_CRITIQUE.md  SOLUTION_WORKFLOW.html
-  storyboard.json  STORYBOARD.md  STORYBOARD.html    S4d, S4e: the storyboard, its listing, its page
-  STORYBOARD_REVIEW.md       the builder's marks on the page, read back before each Gate W·V turn
-  storyboard/png/            each storyboard screen alone, exported at the lock for Gate F
-  <app>/                     one per app the PRD reaches: csp/ or customer/ (the lanes' run dir)
-    CODE_TRUTH_REPORT.md  SHIPPED_BASELINE.md  baseline/  PERSONA_BRIEF.md   S2, S3 (per app)
-    JOURNEY_MAP.md  SCREEN_HIERARCHY.md  COMPONENT_SPEC.md  MOTION_SPEC.md
-    VS_DRAFT.md  SC_DRAFT.md  MODULE_TEMPLATE_DRAFT.md  SLOT_KEY_MAP.md  OUTPUT.md  LOG.md
-    visuals/structure/       E6 (pass F has none: the locked storyboard stands in its place)
-    PASS_F.md  PASS_E.md     the pass packages
-    pass-F/                  at E0: an unchanged copy of every pass-F stage file, frozen
-    CORNER_CASES.md          E0
-    BUILD_REPORT.F.md  BUILD_REPORT.E.md  build/   the APK of each pass
-    prototype/               F9, E9 (capture, flow.json, page); handoff/ at X1
-    WIOMS_WAY_SCORECARD.F.md  WIOMS_WAY_SCORECARD.md  QA_REPORT.md  COVERAGE.md
-  SOLUTION_PACKAGE.md        the final package, after X1
-  RUN_SCORE.md               X2: the run in numbers, from the gate log (s2dcheck.py score)
-  LEARNINGS.md               X2: what the run taught about the agent itself (learning-agent)
-```
-
-`<slug>` is short and names the PRD (`csp-availability-r1`). Every lane launch names both the run dir and the app folder, because the notebook and the front files sit one level above the lanes' run dir. What differs by app (the code truth, the baseline, the persona) lives in the app folder, so a PRD for both apps never overwrites one app's file with the other's.
+Moved to `01-solution-to-design-agent/skills/solution-to-design-agent/reference/run-files.md`: read it when you need it.
 
 ## 6. The stages
 
@@ -168,6 +106,23 @@ design-runs/<slug>/
 
 **On-demand lanes** run inside a pass when the workflow or a lane calls for them, never before Gate W·V: attention (any interrupting surface, before F2/E2), comms (push, SMS, WhatsApp, in-app messages; done before F5/E5 so spec-author mints their keys; it reads only the journey, the persona and the attention spec, so launch it as soon as attention is done, beside F2–F3), language (any term question; before F5 when the trace's §3 holds a term the app will show; launch it as soon as F1 is done, beside F2–F3), measurement (before E11 when the PRD names a metric or the workflow changes a funnel), ds-steward (any `GAP-` or `ST-`). On the customer side the payment-flows and recharge-understanding checkpoints and the chat-key belief gate run exactly as `<CUS>/…/customer-implementation-design-agent/SKILL.md` says ("The I3→I4 checkpoints", "The chat-key belief gate"), inside each pass.
 
+**Read only what the moment needs.** This file is the router: it says who does each stage, in which file the rules live, and what comes back. Do not read the phase files, the reference files or a lane's files yourself unless you are doing that work in this session. `01-solution-to-design-agent/READING_MAP.json` lists, for you, for each stretch and for each lane, the files read at the start and a size budget; `python3 01-solution-to-design-agent/checks/s2dcheck.py budget` checks it. A lane's launch passes only the files the map lists for it (plus the run's own inputs).
+
+**Stretches: the work between two human stops is done by a helper.** You (the operator) hold every conversation with people, record every ruling, and keep the notebook. The work between two human stops is one **stretch**, launched as one agent (`01-solution-to-design-agent/agents/stretch-runner.md`) with the stretch's name, the run dir and the notebook. It reads its phase file, launches the lanes, runs the checks, and comes back with the messages to send, the questions to ask and a hand-over; then it ends, and its reading leaves with it. Your own context stays small for the whole run.
+
+| Stretch | From → to | Its rules | Comes back with |
+|---|---|---|---|
+| 1a | S0 → S1c | `phases/phase-1-understand.md` (S0–S1c) | the first-idea message (send it; do not wait) |
+| 1b | S2 → S4e | `phases/phase-1-understand.md` (S2–Gate W·V), `phases/reused-lanes.md` | the Review 1 message, the note for the PM |
+| 1r | each Review 1 round | `phases/phase-1-understand.md` (Rounds; lock) | the next Review 1 message, or the lock lines and the standing offers |
+| 2a | F1 → the Gate L·F list | `phases/phase-2-main-journeys.md` (to Gate L·F), `phases/reused-lanes.md` | must-ask items, the exception list for the lock authority |
+| 2b | F7 → F10 | `phases/phase-2-main-journeys.md` (F7–Gate F), `phases/reused-lanes.md` | copy's judgment items, the Review 2 message |
+| 3a | E0 → the Gate L·E list | `phases/phase-3-what-can-go-wrong.md` (to Gate L·E), `phases/reused-lanes.md` | must-ask items, the exception list |
+| 3b | E7 → E12 | `phases/phase-3-what-can-go-wrong.md` (E7–Gate E), `phases/reused-lanes.md` | copy's judgment items, the Review 3 message |
+| 4 | X1 → X2 | `phases/phase-4-hand-over.md` | the hand-off message and the learning summary |
+
+A stretch stops early when a person must answer and its next lane cannot go on without the answer ("ask, and keep going" otherwise). You send its messages, record the answers, and launch the next stretch (or the same one again) with them. With no subagent tool, run the stretch yourself, reading only its rules, and drop them from mind when it ends.
+
 **Order, parallel work and scale.** A lane starts as soon as every input it reads exists, and lanes whose inputs exist run side by side; nothing starts before its inputs (R3). Two authoring lanes that follow each other are launched as one agent holding both pens by default, writing both files under both contracts (F2 with F3, E2 with E3; F4 or E4 with them when the motion is small), logged as one `LAUNCHED` line naming both: one agent carrying the screen's order and its parts decides them together and leaves nothing for a reconcile. Launch them apart only when one of them is large enough to need its own context, and say why on the `LAUNCHED` lines. Such an agent stops at the boundary between its lanes when the first lane's file raises an item only the builder can rule that no delegation covers: the item is asked, and the second lane goes on with the `RULING` line, as §7 F1–F5 (c) requires. Scale the work to the change: a stage with nothing in scope is skipped with its reason (`SKIPPED <stage> — <reason>`), never filled, and a small scope may be written by you holding the lane's pen (§3). Never skipped, and never merged with another lane: S1b, S4b, E0, F10, E10, E11 and E12 (the independent checks), F8 and E8 (the builds) and F9 and E9 (the prototypes made from them). The independent checks are never held by you; F9 and E9 you apply under flow-prototype's contract (R1).
 
 ## 7. Gate W·V, then pass F: the happy flows
@@ -187,14 +142,11 @@ design-runs/<slug>/
 
 ## 10. Two apps in one PRD
 
-The front runs once for the whole PRD: S0, S1, S1b, S4–S4e and Gate W·V (one storyboard, each flow drawn on its own app's captures). S2 and S3 run once per app, into each app folder. The workflow marks each flow and screen with its app. Then each app runs its own pass F and pass E, in its own app folder, with its own branch, APK and prototype URL, in the order the builder ranks at Gate W·V (`APP ORDER`). `CC-` and `PRD-` numbers come from one series for the run, given out by you from the §6 ledger, so the two apps never mint the same ID. Gates F and E are asked per app. A flow that crosses apps (the CSP does something the customer then sees) is designed in both, and each app's prototype says where the other side picks up.
+Moved to `01-solution-to-design-agent/skills/solution-to-design-agent/reference/two-apps.md`: read it when you need it.
 
 ## 11. The PRD changes, or the PRD is wrong
 
-- **A question for the PRD owner.** Any lane may find something only the PRD can settle: a rule missing, two rules in conflict, a rule the app cannot honour (code-truth evidence), a state with no exit. You record it as `PRD-<n>` (§6 ledger, owner = the PRD owner) and log `PRD QUESTION …`. You never answer it, never design around it as if answered, and never edit the PRD. Flows that do not depend on it go on (R2).
-- **An answer.** Logged verbatim (`PRD ANSWER …`). An answer that changes a rule makes the trace, the workflow and everything after them STALE where touched (R5): S1 updates the trace, S4 amends the workflow, and the builder confirms the amendment (Gate W·V for the changed part only: the workflow, and the storyboard screens it touches, redrawn as a new storyboard version) before the lanes re-run.
-- **A new PRD version.** Copy it into `source/` beside the old one (never over it), log `PRD CHANGED …`, and ask the builder once: "Switch the run to v<new>?" Their words are recorded. On a yes, S1 re-runs, the trace's diff drives a workflow amendment, and the stages it touches go STALE. The build of the old version stays on its own branch.
-- **The workflow is wrong, not the PRD.** Back to solution-workflow-agent: a new workflow version, the critic, the page, the builder's yes, then STALE downstream.
+Moved to `01-solution-to-design-agent/skills/solution-to-design-agent/reference/prd-changes.md`: read it when you need it.
 
 ## 12. Hard rules
 

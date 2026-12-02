@@ -350,6 +350,28 @@ class TestScore(Base):
         self.assertEqual(code, 1)
 
 
+class TestBudget(unittest.TestCase):
+    def test_real_map_passes(self):
+        code, out = run('budget')
+        self.assertEqual(code, 0, out)
+        self.assertIn('operator:', out)
+
+    def test_over_budget_and_missing_file_fail(self):
+        import json
+        m = json.loads((s2dcheck.FOLDER / '01-solution-to-design-agent' / 'READING_MAP.json').read_text(encoding='utf-8'))
+        m['operator']['budget_kb'] = 1
+        m['lanes']['prd-reader-agent']['start'].append('01-solution-to-design-agent/nope.md')
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            (tmp / 'map.json').write_text(json.dumps(m))
+            code, out = run('budget', '--map', tmp / 'map.json')
+            self.assertEqual(code, 1)
+            self.assertIn('over its budget of 1 KB', out)
+            self.assertIn('nope.md does not exist', out)
+        finally:
+            shutil.rmtree(tmp)
+
+
 class TestPaths(unittest.TestCase):
     def test_folder_paths_resolve(self):
         code, out = run('paths')
