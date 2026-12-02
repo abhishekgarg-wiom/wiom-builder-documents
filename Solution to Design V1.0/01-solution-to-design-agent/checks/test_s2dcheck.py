@@ -461,7 +461,8 @@ class TestAmends(unittest.TestCase):
     def test_changed_row_is_listed(self):
         code, out = self.current(self.ROWS.replace('| S-2 Details | HF-1 |', '| S-2 Details (moved) | HF-1 |'))
         self.assertEqual(code, 1, out)
-        self.assertIn('S-2 Details | HF-1', out)
+        self.assertIn('~ S-2: Screen: "S-2 Details" → "S-2 Details (moved)"', out)
+        self.assertIn('amends: 1 changed rows, 0 removed', out)
 
     def test_removed_file_is_listed(self):
         code, out = run('amends', self.tmp / 'csp' / 'pass-F', self.tmp / 'csp')
@@ -475,6 +476,104 @@ class TestAmends(unittest.TestCase):
         self.assertIn('read by hand: SC_Amendment_1_DRAFT.md', out)
         self.assertIn('OUTPUT.md not compared', out)
 
+
+
+class TestAmendsById(unittest.TestCase):
+    """Table rows are matched by (table header, id), not by line: a whole-file rewrite is not a pile of amendments."""
+
+    F = ('LOCKED v2 by X, 2026-12-02 19:09\n\n# Slot to Key Map v1\n\n> **In plain words** · old view\n\n'
+         'Scope: the happy flows.\n\n## Keys\n'
+         '| slot-id | Key | Meaning | Notes |\n|---|---|---|---|\n'
+         '| `pause-screen.title` | pause.title | screen title | from HF-1 |\n'
+         '| `return-offer.support` | pause.return_offer.support | help line | shipped |\n'
+         '| HF-1 | pause.flow | the flow | — |\n')
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / 'pass-F').mkdir()
+        (self.tmp / 'pass-F' / 'SLOT_KEY_MAP.md').write_text(self.F, encoding='utf-8')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def current(self, text):
+        (self.tmp / 'SLOT_KEY_MAP.md').write_text(text, encoding='utf-8')
+        return run('amends', self.tmp / 'pass-F', self.tmp)
+
+    def rows(self):
+        return self.F.split('|---|---|---|---|\n')
+
+    def test_reorder_only(self):
+        head, body = self.rows()
+        lines = body.splitlines(keepends=True)
+        code, out = self.current(head + '|---|---|---|---|\n' + ''.join(reversed(lines)))
+        self.assertEqual(code, 0, out)
+        self.assertIn('amends: 0 changed rows, 0 removed, 0 added (not amendments), 0 notes-only', out)
+
+    def test_inserted_rows_are_added_only(self):
+        text = self.F.replace('| HF-1 |', '| `paused.pinned.cta` | pause.cta | button | new |\n| HF-1 |')
+        text += '| CC-12 | pause.corner | corner | new |\n'
+        code, out = self.current(text)
+        self.assertEqual(code, 0, out)
+        self.assertIn('0 changed rows, 0 removed, 2 added (not amendments)', out)
+
+    def test_one_cell_changed_names_column(self):
+        code, out = self.current(self.F.replace('| help line |', '| help line, now a link |'))
+        self.assertEqual(code, 1, out)
+        self.assertIn('amends: 1 changed rows, 0 removed', out)
+        self.assertIn('~ return-offer.support: Meaning: "help line" → "help line, now a link"', out)
+
+    def test_row_removed(self):
+        code, out = self.current(self.F.replace('| HF-1 | pause.flow | the flow | — |\n', ''))
+        self.assertEqual(code, 1, out)
+        self.assertIn('0 changed rows, 1 removed', out)
+        self.assertIn('REMOVED HF-1', out)
+
+    def test_notes_only_not_counted(self):
+        code, out = self.current(self.F.replace('| shipped |', '| shipped, see code truth §2 |'))
+        self.assertEqual(code, 0, out)
+        self.assertIn('0 changed rows, 0 removed, 0 added (not amendments), 1 notes-only', out)
+        self.assertIn('notes only return-offer.support: Notes', out)
+
+    def test_whitespace_reflow_and_new_view(self):
+        text = self.F.replace('LOCKED v2 by X, 2026-12-02 19:09\n\n', '').replace('old view', 'a new, longer view')
+        text = text.replace('| HF-1 | pause.flow | the flow | — |', '|HF-1|   pause.flow |the   flow| — |')
+        text = text.replace('|---|---|---|---|', '| :--- | --- | --- | --- |').replace('Scope: the', 'Scope:   the')
+        code, out = self.current(text)
+        self.assertEqual(code, 0, out)
+        self.assertIn('amends: 0 changed rows, 0 removed, 0 added (not amendments), 0 notes-only', out)
+        self.assertIn('nothing to raise', out)
+
+    def test_repeated_ids_narrowed_by_heading(self):
+        f = ('# Hierarchy\n\n## Screen A\n| # | Item |\n|---|---|\n| 1 | title |\n| 2 | body |\n\n'
+             '## Screen B\n| # | Item |\n|---|---|\n| 1 | header |\n')
+        (self.tmp / 'pass-F' / 'SLOT_KEY_MAP.md').write_text(f, encoding='utf-8')
+        cur = f.replace('## Screen B\n| # | Item |\n|---|---|\n| 1 | header |\n', '')
+        cur = '# Hierarchy\n\n## Screen B\n| # | Item |\n|---|---|\n| 1 | header, bold |\n\n' + cur.split('\n\n', 1)[1]
+        code, out = self.current(cur)
+        self.assertEqual(code, 1, out)
+        self.assertIn('1 changed rows, 0 removed', out)
+        self.assertIn('~ 1: Item: "header" → "header, bold"', out)
+
+
+    def test_na_pass_e_closed_is_not_an_amendment(self):
+        text = self.F.replace('| HF-1 | pause.flow | the flow | — |', '| HF-1 | pause.flow | the flow, CC-3 | E18 |')
+        f = self.F.replace('| the flow |', '| the flow, N/A — pass E |')
+        (self.tmp / 'pass-F' / 'SLOT_KEY_MAP.md').write_text(f, encoding='utf-8')
+        code, out = self.current(text)
+        self.assertEqual(code, 0, out)
+        self.assertIn('1 N/A closed', out)
+        self.assertIn('N/A closed HF-1: Meaning, Notes', out)
+
+    def test_repeated_id_with_renamed_section(self):
+        f = ('# Spec\n\n## Default\n| slot-id | component | tokens |\n|---|---|---|\n| a.cta | cta | brand |\n\n'
+             '## Loading\n| slot-id | component | tokens |\n|---|---|---|\n| a.cta | spinner | brand |\n')
+        (self.tmp / 'pass-F' / 'SLOT_KEY_MAP.md').write_text(f, encoding='utf-8')
+        code, out = self.current(f.replace('## Default', '## 3a Default state').replace('## Loading', '## 3b Waits')
+                                 .replace('| spinner | brand |', '| spinner | inverse |'))
+        self.assertEqual(code, 1, out)
+        self.assertIn('amends: 1 changed rows, 0 removed, 0 added', out)
+        self.assertIn('~ a.cta: tokens: "brand" → "inverse"', out)
 
 class TestVendored(unittest.TestCase):
     def test_copies_match_their_record(self):

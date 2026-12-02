@@ -12,7 +12,7 @@ whether a flow or a design is right (that is solution-critic-agent's lane).
   s2dcheck.py storyboard SOLUTION_WORKFLOW.md storyboard.json   the storyboard draws exactly the workflow's happy flows
   s2dcheck.py paths                                         every path this folder's own files cite resolves inside it
   s2dcheck.py context [--builder DIR] [--context DIR]      every org-context path a customer lane cites exists in context/ (override 9)
-  s2dcheck.py amends PASS_F_DIR APP_DIR                    every pass-F line a pass-E file no longer holds (raise as -AMENDS-F)
+  s2dcheck.py amends PASS_F_DIR APP_DIR                    every pass-F row (by id) a pass-E file changed or dropped (raise as -AMENDS-F)
   s2dcheck.py plain RUN_DIR                                every .md the run wrote opens in plain words (talking-to-people.md §4b)
   s2dcheck.py score MISSION_NOTEBOOK.md [--out RUN_SCORE.md]   the run's scorecard from its gate log (learning-agent reads it)
   s2dcheck.py budget [--map READING_MAP.json]              what each role reads at the start stays within its budget
@@ -764,57 +764,240 @@ AMENDS_SKIP = {'OUTPUT.md': 'compared key by key at E7', 'LOG.md': "copy's log",
                'BUILD_REPORT.F.md': 'pass E writes BUILD_REPORT.E.md', 'PASS_F.md': 'the pass-F package'}
 
 
+STAMP = re.compile(r'^(?:LOCKED|DRAFT|CONFIRMED|AMENDED|SUPERSEDED|Status\s*:)', re.I)
+NOTES_COL = re.compile(r'\b(?:notes?|evidence|sources?|status)\b', re.I)
+ROW_ID = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.:/#-]*$')
+OPEN_CELL = re.compile(r'^(?:|[—–-]|tbd|open|n/?a\b.*\bpass e\b.*)$', re.I)   # a pass-F cell left for pass E to close
+OPEN_CLAUSE = re.compile(r'^\W{0,3}n/?a\s*[—–:-]?\s*pass e\b(?:\s*\(new\))?\s*:?', re.I)
+
+
+def _closes_open(old, new):
+    """True when the only change to a cell is pass E filling what pass F left open: the whole old cell is a
+    placeholder (`N/A — pass E…`, empty, `—`, TBD), or the two first differ at an `N/A — pass E` clause and every word
+    the old cell has after it is still in the new one (nothing taken away)."""
+    old, new = clean(old), clean(new)
+    if OPEN_CELL.match(old):
+        return True
+    k = next((i for i, (x, y) in enumerate(zip(old, new)) if x != y), min(len(old), len(new)))
+    at = max(old.rfind(' ', 0, k), old.rfind('(', 0, k), old.rfind(',', 0, k)) + 1
+    m = OPEN_CLAUSE.match(old[at:])
+    if not m:
+        return False
+    rest = set(re.findall(r'\w+', old[at + m.end():].lower()))
+    return rest <= set(re.findall(r'\w+', new[at:].lower()))
+
+
+def _norm(text):
+    return ' '.join(text.split())
+
+
+def _parse_md(text):
+    """Split a stage file into (prose lines, table rows). Skipped: the status/stamp line above the title, the title,
+    the plain-words block right under it (talking-to-people.md §4b: a view for people, rewritten freely, never
+    content), headings, blank lines and table separators. Each table row is (header, heading, cells), whitespace
+    normalised."""
+    prose, rows = [], []
+    lines = text.splitlines()
+    i, n = 0, len(lines)
+    while i < n and (not lines[i].strip() or STAMP.match(lines[i].strip())):
+        i += 1
+    if i < n:
+        i += 1                                    # the title (or, without a heading, the first line)
+    while i < n and (not lines[i].strip() or lines[i].strip().startswith('>')):
+        i += 1                                    # the plain-words block
+    heading, header = '', None
+    for raw in lines[i:]:
+        line = _norm(raw)
+        parts = cells(line) if line.startswith('|') else None
+        if parts is None:
+            header = None
+            if not line:
+                continue
+            if line.startswith('#'):
+                heading = line.lstrip('#').strip().lower()
+                continue
+            prose.append(line)
+            continue
+        parts = [_norm(c) for c in parts]
+        if header is None:
+            header = parts
+        elif not is_sep(parts):
+            rows.append((tuple(header), heading, parts))
+    return prose, rows
+
+
 def _content_lines(text):
-    """The lines that carry content: not the first line (title or status), not the plain-words block right under it
-    (talking-to-people.md §4b: a view for people, rewritten freely, never content), not headings, not table separators."""
-    lines = []
-    plain = True
-    for i, raw in enumerate(text.splitlines()):
-        line = ' '.join(raw.split())
-        if i == 0 or not line:
-            continue
-        if plain and line.startswith('>'):
-            continue
-        plain = False
-        if line.startswith('#'):
-            continue
-        if line.startswith('|') and is_sep(cells(line)):
-            continue
-        lines.append(line)
-    return lines
+    """The lines that carry content (prose, and table rows as whole lines): no stamp, title, plain-words block,
+    headings or table separators."""
+    prose, rows = _parse_md(text)
+    return prose + ['| ' + ' | '.join(c) + ' |' for _, _, c in rows]
+
+
+def _row_id(first):
+    """The row's id: the first cell without backticks/bold when it is one token (HF-1, S-3, pause.x.y,
+    return-offer.support, 2), or its leading id token (`S-1 Home` -> S-1, `RU-GAP-3 the reason` -> RU-GAP-3); a short
+    label is its own key."""
+    t = clean(first).strip()
+    if not t:
+        return None
+    if ROW_ID.match(t):
+        return t
+    tok = t.split(' ', 1)[0].rstrip(':,·')
+    if ROW_ID.match(tok) and re.search(r'\d|[.]\w', tok) and re.search(r'[A-Za-z]', tok):
+        return tok
+    return t.lower()
+
+
+def _sig(header):
+    return tuple(clean(h).lower() for h in header)
+
+
+def _cell_eq(a, b):
+    return clean(a) == clean(b)
+
+
+def _short(text, n=80, other=None):
+    """text cut to n characters; with other given, the window starts a little before where the two first differ."""
+    text = clean(text)
+    start = 0
+    if other is not None:
+        other = clean(other)
+        k = next((i for i, (x, y) in enumerate(zip(text, other)) if x != y), min(len(text), len(other)))
+        start = max(0, k - 20) if k > n - 20 else 0
+    out = text[start:start + n]
+    return ('…' if start else '') + out + ('…' if start + n < len(text) else '')
+
+
+def diff_rows(old_rows, cur_rows):
+    """Match pass-F table rows to pass-E rows by (table header, id), wherever they sit. When an id repeats inside one
+    kind of table (a slot listed per state), its rows pair up: identical rows first, then rows under the same section
+    heading, then each left-over pass-F row with the most alike left-over pass-E row (at least half the cells equal).
+    A row with no id must reappear whole. Returns (changed, notes_only, closed, removed, added): changed/notes_only/
+    closed items are (id, [(column, old, new)]); closed = only cells pass F left open (`N/A — pass E…`, empty, `—`,
+    TBD) were filled; removed items are (id or None, row text)."""
+    groups = {}
+    for side, rows in ((0, old_rows), (1, cur_rows)):
+        for header, heading, c in rows:
+            rid = _row_id(c[0]) if c else None
+            key = (_sig(header), rid) if rid else (_sig(header), None, tuple(clean(x) for x in c))
+            groups.setdefault(key, ([], []))[side].append((heading, header, c))
+
+    def same(x, y):
+        return len(x) == len(y) and all(_cell_eq(p, q) for p, q in zip(x, y))
+
+    def alike(x, y):
+        return sum(1 for p, q in zip(x, y) if _cell_eq(p, q))
+
+    changed, notes_only, closed, removed = [], [], [], []
+    added = 0
+    for key, (olds, curs) in groups.items():
+        rid = key[1]
+        curs = list(curs)
+        pairs, left = [], []
+        for o in olds:                                     # 1. identical rows
+            hit = next((x for x in curs if same(o[2], x[2])), None)
+            if hit:
+                curs.remove(hit)
+            else:
+                left.append(o)
+        rest = []
+        for o in left:                                     # 2. same section heading
+            hit = next((x for x in curs if x[0] == o[0]), None) if len(olds) > 1 else None
+            if hit:
+                curs.remove(hit)
+                pairs.append((o, hit))
+            else:
+                rest.append(o)
+        for o in rest:                                     # 3. the most alike left-over row
+            if rid is None or not curs:
+                removed.append((rid, '| ' + ' | '.join(o[2]) + ' |'))
+                continue
+            best = max(curs, key=lambda x: alike(o[2], x[2]))
+            if len(olds) == 1 and len(curs) == 1 or alike(o[2], best[2]) * 2 >= len(o[2]):
+                curs.remove(best)
+                pairs.append((o, best))
+            else:
+                removed.append((rid, '| ' + ' | '.join(o[2]) + ' |'))
+        added += len(curs)
+        for (_, hd, c), (_, _, nc) in pairs:
+            diffs = []
+            for i in range(max(len(c), len(nc))):
+                a = c[i] if i < len(c) else ''
+                b = nc[i] if i < len(nc) else ''
+                if not _cell_eq(a, b):
+                    name = clean(hd[i]) if i < len(hd) and clean(hd[i]) else f'column {i + 1}'
+                    diffs.append((name, a, b))
+            if not diffs:
+                continue
+            if all(_closes_open(o, nw) for _, o, nw in diffs):
+                closed.append((rid, diffs))
+            elif all(NOTES_COL.search(name) or _closes_open(o, nw) for name, o, nw in diffs):
+                notes_only.append((rid, diffs))
+            else:
+                changed.append((rid, diffs))
+    return changed, notes_only, closed, removed, added
 
 
 def cmd_amends(a):
-    """What pass E changed in the happy flows (procedure §8): every line of a pass-F stage file (the E0 snapshot)
-    that the current file of the same name no longer holds. Each content row it lists is an -AMENDS-F item.
-    Exit 1 when there is anything to raise. Amendment files beside the locked specs are named for reading by hand."""
+    """What pass E changed in the happy flows (procedure §8). Table rows of a pass-F stage file (the E0 snapshot) are
+    matched to the pass-E file by their id, wherever they now sit: a row whose cells differ is CHANGED (each is an
+    -AMENDS-F item, named with the columns that moved), a row that is gone is REMOVED (also -AMENDS-F). Rows only
+    pass E has are ADDED: counted, never amendments. A change only in a Notes/Evidence/Source/Status column is
+    listed as notes-only, and a cell pass F left open for pass E (`N/A — pass E…`, empty, `—`, TBD) now filled is
+    listed as N/A closed (also when only an `N/A — pass E` clause inside the cell was filled); neither is counted. Prose lines the current file no longer holds (whitespace aside) count as
+    removed. Exit 1 when there is anything to raise. Amendment files beside the locked specs are named for reading
+    by hand."""
     passf, app = Path(a.pass_f), Path(a.app)
     if not passf.is_dir():
         print(f'amends: FAIL — no pass-F snapshot at {passf}')
         return 1
-    total, files = 0, 0
+    n_changed = n_removed = n_added = n_notes = n_closed = n_prose = 0
     for f in sorted(passf.glob('*.md')):
         if f.name in AMENDS_SKIP:
             print(f'  note: {f.name} not compared ({AMENDS_SKIP[f.name]})')
             continue
-        old = _content_lines(f.read_text(encoding='utf-8'))
+        old_prose, old_rows = _parse_md(f.read_text(encoding='utf-8'))
         cur_path = app / f.name
         if not cur_path.exists():
-            files += 1
-            total += len(old)
-            print(f'  {f.name}: REMOVED in pass E ({len(old)} pass-F lines)')
+            n_removed += len(old_rows)
+            n_prose += len(old_prose)
+            print(f'  {f.name}: REMOVED in pass E ({len(old_rows)} rows, {len(old_prose)} prose lines)')
             continue
-        cur = set(_content_lines(cur_path.read_text(encoding='utf-8')))
-        gone = list(dict.fromkeys(line for line in old if line not in cur))
-        if gone:
-            files += 1
-            total += len(gone)
-            print(f'  {f.name}: {len(gone)} pass-F lines no longer present')
-            for line in gone:
-                print(f'    - {line[:300]}')
+        cur_prose, cur_rows = _parse_md(cur_path.read_text(encoding='utf-8'))
+        changed, notes_only, closed, removed, added = diff_rows(old_rows, cur_rows)
+        cur_set = set(cur_prose)
+        gone = list(dict.fromkeys(line for line in old_prose if line not in cur_set))
+        n_changed += len(changed)
+        n_removed += len(removed)
+        n_added += added
+        n_notes += len(notes_only)
+        n_closed += len(closed)
+        n_prose += len(gone)
+        if not (changed or notes_only or closed or removed or gone or added):
+            continue
+        print(f'  {f.name}: {len(changed)} changed, {len(removed)} removed, {added} added, '
+              f'{len(notes_only)} notes-only, {len(closed)} N/A closed, {len(gone)} prose lines gone')
+        for rid, diffs in changed:
+            print(f'    ~ {rid or "(row)"}: ' + '; '.join(f'{c}: "{_short(o, other=nw)}" → "{_short(nw, other=o)}"'
+                                                     for c, o, nw in diffs))
+        for rid, row in removed:
+            print(f'    - REMOVED {rid or "(row)"}: {row[:200]}')
+        for rid, diffs in notes_only:
+            print(f'    · notes only {rid or "(row)"}: ' + '; '.join(f'{c}: "{_short(o, 50)}" → "{_short(nw, 50)}"'
+                                                                     for c, o, nw in diffs))
+        for rid, diffs in closed:
+            print(f'    · N/A closed {rid or "(row)"}: ' + ', '.join(c for c, _, _ in diffs))
+        for line in gone:
+            print(f'    - prose: {line[:200]}')
     for f in sorted(app.glob('*Amendment*.md')):
         print(f'  read by hand: {f.name} (every item that changes or removes a locked row is -AMENDS-F)')
-    verdict = 'nothing to raise' if not total else f'{total} pass-F lines changed or removed in {files} files: raise each content row as -AMENDS-F'
+    print(f'amends: {n_changed} changed rows, {n_removed} removed, {n_added} added (not amendments), '
+          f'{n_notes} notes-only' + (f', {n_closed} N/A closed' if n_closed else '')
+          + (f', {n_prose} prose lines gone' if n_prose else ''))
+    total = n_changed + n_removed
+    verdict = 'nothing to raise' if not total else f'{total} to raise as -AMENDS-F (each changed or removed row)'
+    if n_prose:
+        verdict += f'; {n_prose} prose lines gone: read by hand, raise only a line that held a decision'
     print(f'amends: {verdict}')
     return 1 if total else 0
 

@@ -139,3 +139,15 @@ Test 3 showed the compile itself takes about 75 seconds; the 30 to 53 minute "bu
 | S-1 | Warm builds: never clean, keep the build daemon, one test variant, minutes written in the report (override 13) | Test 3: warm `assembleQaDebug` = 1 min 15 s |
 | S-2 | One emulator for the whole run: `skills/flow-prototype/emu.sh` (up / fresh / down, with a time log). Install over and clear data instead of a reboot | Script written; first real use is test 4 |
 | S-3 | A words-only change needs no build lane: `checks/words_sync.py apply` moves the changed words from the old OUTPUT to the app; `check` proves every word is in the app before a gate | On test 3's real files: 30/30 found; the old OUTPUT shows exactly the 4 lines changed at Review 2; the 3 new list keys are sent to ui-builder. 6 unit tests |
+
+## Test 3, Phase 3 (pass E) fixes
+| # | What the test found | What changed |
+|---|---|---|
+| T-129 | Phase 3 always stopped for the lock authority before the build | New screens made only from approved patterns are listed, not asked; the build goes on during her answer; Review 3 still waits for it |
+| T-123 | The changes check listed 491 lines, almost all reflowed text | Lanes keep approved rows as they are and add beside them; the check compares rows by id (code in `s2dcheck amends`) |
+| T-117, T-130 | The builder heard about changed screens twice, in three message sets | At most three builder messages in Phase 3: after E3, at the lock, at Review 3. Each change is asked once |
+| T-115, T-120 | The PM got three messages, one correcting the operator's own guesses | One PM message after E5, with the meantime behaviour quoted from the lanes |
+| T-126 | A ruling settled earlier became a question again once written into a locked row | It stays settled; it is listed for the record |
+| T-127, T-128 | Frames came after the last reconcile, and redrew screens the app already showed | Frames come before it, for new and changed screens only |
+| T-113 | The scan split into 3 groups gave duplicates | Each group gets its own number range; a cold assembler merges and renumbers |
+| T-132 | Lists too long for a phone | More than 5 items: give the count and the top 5, and put the full list on the linked page |
