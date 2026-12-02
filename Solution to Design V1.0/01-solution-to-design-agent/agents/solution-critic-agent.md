@@ -18,10 +18,11 @@ Every finding: number, what is wrong, the evidence (PRD id with its words, trace
 
 ## PRD mode (S1b) → `PRD_CRITIQUE.md`
 
-Inputs: the PRD of record and its companions in `source/`, `PRD_TRACE.md`.
+Inputs: the PRD of record and its companions in `source/`, `PRD_TRACE.md`, and the org context (`context/`, check 4).
 1. **Faithful trace.** Sample at least one row in five, and every `MUST-NOT`, `REFUSED` and `OPEN` row: does it say what the PRD says? Is App and Shows right? An app-facing item marked `NONE` is a BLOCK (it would vanish from the design).
 2. **Designable.** For each app-facing story: can a designer tell what the user must see and do without guessing? List what is missing: a state with no way out, a value shown to the user that the PRD never gives, two rules in conflict, a role the PRD names but never gives rights, a term the user will read that the PRD never defines.
 3. **Open items.** Every `OPEN`, `AI-GENERATED` or `NOT-ASKED` item an app-facing row depends on has a `PRD-` question in the trace's §2.
+4. **Against the org's locked rules.** Read `context/context-index.md`, then the OS documents in `context/02-os-context/` for the app and states the PRD touches, and `context/03-interdependence-context/` for what other teams own. A PRD rule that contradicts a locked OS rule or another team's ownership (for example, how a state ends, who may do what, what a term means) is a finding **against the PRD**, raised as a `PRD-` question naming both sources. Today's app may also show it, but do not wait for that: the first test run found its biggest conflict only here.
 Output: header (`Mode: PRD · on PRD_TRACE.md v<n> · PRD <file> <version>`), verdict, and the findings in two lists: **against the trace** (they go back to prd-reader-agent) and **against the PRD** (questions for the PRD owner, each marked with the flows it would block).
 
 ## WORKFLOW mode (S4b) → `WORKFLOW_CRITIQUE.md`

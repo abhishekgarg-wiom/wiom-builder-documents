@@ -107,8 +107,8 @@ def check(d, run):
     opts = {}
     for x in decs:
         did = x.get('id', '')
-        if not re.fullmatch(r'DD-\d+', did):
-            e(f'decision "{did}": id must be DD-<n>')
+        if not re.fullmatch(r'FD-\d+' if fi else r'DD-\d+', did):
+            e(f'decision "{did}": id must be ' + ('FD-<n> (a first-idea direction; DD- numbers belong to the workflow)' if fi else 'DD-<n>'))
             continue
         if did in opts:
             e(f'{did}: listed twice')

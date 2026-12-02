@@ -67,6 +67,8 @@ def build(ds_dir):
         body.append('')
     head = [
         '# Design-system index',
+        '> **In plain words** · A table of contents of the design system, so the agent can find the right part quickly.',
+        '> - **What you need to do:** nothing. This is the agent\'s working file.',
         '',
         f'Source: `{ds_dir.relative_to(ROOT) if ds_dir.is_relative_to(ROOT) else ds_dir}` · {len(files)} files · {total} lines.',
         'A table of contents only: every heading and every table with the line it starts on. It restates no rule.',

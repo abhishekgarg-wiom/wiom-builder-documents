@@ -512,8 +512,8 @@ function pushScr(s,P,tap){
 }
 const phone=(html,scale,cls)=>`<div class="ph${cls?" "+cls:""}" style="width:${360*scale}px;height:${800*scale}px"><div class="scl" style="transform:scale(${scale})">${html}</div></div>`;
 const tagFor=(id)=>{const s=(D.screens||{})[id]||{};return ["new","extends","shipped"].includes(s.tag)?s.tag:"new";};
-const tagLabel={new:"New screen",extends:"Shipped + new part",shipped:"Shipped, unchanged"};
-const tagHtml=(id)=>{const t=tagFor(id);const s=(D.screens||{})[id]||{};return `<span class="tag ${t}">${tagLabel[t]}</span>${s.no_capture?'<span class="tag nc">No capture: drawn</span>':""}`;};
+const tagLabel={new:"New screen",extends:"Today's screen + new part",shipped:"Today's screen, unchanged"};
+const tagHtml=(id)=>{const t=tagFor(id);const s=(D.screens||{})[id]||{};return `<span class="tag ${t}">${tagLabel[t]}</span>${s.no_capture?'<span class="tag nc">Drawn: no screenshot of today\'s screen</span>':""}`;};
 
 /* ---------- flows ---------- */
 let FLOWS=[];
@@ -545,7 +545,7 @@ function renderHead(){
   (D.states||[]).forEach(x=>{const d=el("div","st");const hi=el("span","hi");const sw=el("i","sw");sw.style.background={positive:"#008043",warning:"#E2B203",info:"#6D17CE",critical:"#D92130",neutral:"#898296",brand:"#D9008D"}[tone(x.tone)];hi.append(sw,el("span","",x.label||x.id));d.append(hi,el("span","eyebrow",x.id),el("p","",x.intent||""));st.appendChild(d);});
   if(!BOARDS.length&&!DEC.length) $("secDds").hidden=true;
   const fl=D.flags||[];
-  if(fl.length){$("secFlags").hidden=false;fl.forEach(x=>{const li=el("li");li.appendChild(el("span","",`${x.id}${x.step?" "+x.step:""}: ${x.text||""}`));li.appendChild(el("span","meta",`Owner: ${x.owner||""}`));$("flags").appendChild(li);});}
+  if(fl.length){$("secFlags").hidden=false;fl.forEach(x=>{const li=el("li");li.appendChild(el("span","",x.text||""));li.appendChild(el("span","meta",`Who sorts it out: ${x.owner||""} · ${x.id}${x.step?" "+x.step:""}`));$("flags").appendChild(li);});}
   const ch=D.changes||[];
   if(ch.length){$("secChanged").hidden=false;const t=$("changed");t.innerHTML="<thead><tr><th>Version</th><th>Step</th><th>What changed</th><th>Why</th></tr></thead><tbody></tbody>";ch.forEach(c=>{const tr=el("tr");[c.version,c.step,c.what,c.why].forEach(v=>tr.appendChild(el("td","",v||"")));t.tBodies[0].appendChild(tr);});}
 }
@@ -794,7 +794,7 @@ if(FI) return;
   let got=false;
   const timer=setTimeout(()=>{if(!got)setSave("Not connected: picks and comments stay in this view only");},10000);
   try{
-    if(!window.claude||!window.claude.use){clearTimeout(timer);setSave("Preview: picks and comments stay in this view only");return;}
+    if(!window.claude||!window.claude.use){clearTimeout(timer);setSave(LOCKED?"Approved: read only":"Preview: picks and notes stay on this screen only");if(!LOCKED&&!FI){const b=$("banner");b.textContent=b.textContent.replace("Your OKs, notes and picks save on this page automatically.","This is a local preview: your OKs, notes and picks are not saved, so tell Claude in chat.");}return;}
     db=await window.claude.use("db"); user=await window.claude.use("user");
     if(!db){clearTimeout(timer);setSave("Not saved: open this page signed in to claude.ai to keep your review");return;}
     try{S.uid=user?await user.id():null;}catch(e){}

@@ -119,6 +119,8 @@ Optional fifth part, after a blank line: other people's open items (rule 9) and 
 
 A message that only reports (nothing asked) is three lines or fewer and says what happens next.
 
+A review message that must cover much (Review 1 above all) stays short by placing: the journeys and the choices in the message, a **Good to know** block of at most four lines (a count and the one item that matters most each), and everything else on the page or on "details". Covering everything never means writing everything in chat.
+
 A one-line acknowledgement ("Got it: …") needs no 📍 line and no shape: just the line. When a message points to a guide or a page, give the **link**, never the file name.
 
 ## 4a. Progress updates and the to-do list

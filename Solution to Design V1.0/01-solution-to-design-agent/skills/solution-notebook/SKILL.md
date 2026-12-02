@@ -103,7 +103,7 @@ PRD CHANGED <file> <old version> → <new version> — builder: "<words>" — ST
 WORKFLOW AMENDED v<n> → v<n+1> — <reason> — STALE <stages>
 RULING <flag, CC id, screen id or PRD item> by <name>, <ts> — "<words>"
    (every RULING line on an item that had a suggestion ends `— as suggested` or `— not as suggested: suggested (<letter>)`; the scorecard counts them)
-FEEDBACK by <name>, <ts> — "<words>"   (anything a person says about the agent itself: confusing, slow, too long, helpful; word for word, never a ruling)
+FEEDBACK by <name>, <ts> — "<words>"   (anything a person says about the agent itself: confusing, slow, too long, helpful; word for word, never a ruling; when nothing was said, write no line)
 WATCHING <ledger rows, in a few words>   (S0: what the learning ledger asks this run to show)
 RUN SCORED <ts> — RUN_SCORE.md   (X2)
 LEARNED <n> learnings, <k> proposals — LEARNINGS.md — ledger updated   (X2)

@@ -370,6 +370,8 @@ def cmd_workflow(a):
             if max(ci, cc) < len(r):
                 placed[clean(r[ci])] = clean(r[cc])
         defined = set(flows) | set(cc_ids) | set(screens)
+        ci_, cs_ = col(th, 'ID'), col(th, 'Shows')
+        shows = {clean(r[ci_]): clean(r[cs_]) for r in trows if max(ci_, cs_) < len(r)}
         for i, _app, kind in app_facing(th, trows, kinds=True):
             if i not in placed:
                 rep.fail(f'app-facing {i} has no row in the §8 trace map')
@@ -382,8 +384,10 @@ def cmd_workflow(a):
             refs = re.findall(r'\b(?:HF|CC|S)-\d+\b', cov)
             if not refs:
                 rep.fail(f'{i}: Covered by "{cov}" names no HF-, CC- or S- id')
-            if kind == 'STORY' and not any(r.startswith('HF-') for r in refs):
-                rep.fail(f'{i}: an app-facing story needs at least one happy flow (HF-) in its trace-map row, or OUT with a reason')
+            refusal = shows.get(i) == 'REFUSED' and any(r.startswith('CC-') for r in refs)
+            if kind == 'STORY' and not refusal and not any(r.startswith('HF-') for r in refs):
+                rep.fail(f'{i}: an app-facing story needs at least one happy flow (HF-) in its trace-map row, or OUT with a reason '
+                         '(a story whose Shows is REFUSED may be placed by its corner case, CC-, alone)')
             for ref in refs:
                 if ref not in defined:
                     rep.fail(f'{i}: Covered by cites {ref}, which the workflow does not define')
@@ -873,9 +877,11 @@ def score(text, saved=None):
         t = next((t for t, e in log if e.startswith(key)), None)
         sc[name] = round((t - start).total_seconds() / 3600, 1) if (t and start) else None
     starts = lambda k: [e for _, e in log if e.startswith(k)]
-    rulings = [e for e in starts('RULING') if 'under DELEGATION' not in e]
+    real = [e for e in starts('RULING') if re.search(r' by [^,—]+, ', e) or 'under DELEGATION' in e]
+    rulings = [e for e in real if 'under DELEGATION' not in e]
     sc['asked'] = len(rulings)
-    sc['delegated'] = len(starts('RULING')) - len(rulings)
+    sc['delegated'] = len(real) - len(rulings)
+    sc['answer messages'] = len({m.group(1) + m.group(2) for e in rulings for m in [re.search(r' by ([^,—]+), ([^—]+?) —', e)] if m})
     sc['as suggested'] = sum(1 for e in rulings if re.search(r'— as suggested\b', e))
     sc['not as suggested'] = sum(1 for e in rulings if 'not as suggested' in e)
     sc['untagged'] = sc['asked'] - sc['as suggested'] - sc['not as suggested']
@@ -886,7 +892,7 @@ def score(text, saved=None):
     for k in ('DEVIATION', 'LANES RECONCILED', 'REPAIRED', 'MODEL UP', 'STALE', 'PAUSED AT', 'STORYBOARD CHANGED',
               'WORKFLOW AMENDED', 'PRD QUESTION', 'PRD ANSWER', 'BUILT APK', 'DIRECTION', 'LAUNCHED'):
         sc[k] = len(starts(k))
-    sc['feedback'] = [e for e in starts('FEEDBACK')]
+    sc['feedback'] = [e for e in starts('FEEDBACK by')]
     sc['in-session'] = sum(1 for _, e in log if 'IN-SESSION' in e)
     sc['clock'] = []
     for (t0, _), (t1, e1) in zip(log, log[1:]):
@@ -904,20 +910,21 @@ def score_md(sc):
     L = [f'# Run score — {sc["slug"]}',
          f'> **In plain words** · How this run went, in numbers, so we can see whether the agent is getting better.',
          f'> - **What it says:** review 1 after {h(sc["Review 1 passed"])}, the last review after {h(sc["Review 3 passed"])}; '
-         f'{sc["asked"]} questions asked one by one, {pct} answered with the suggestion; {sc["DEVIATION"]} times the agent went off its own rules.',
+         f'{sc["asked"]} rulings in {sc["answer messages"]} replies, {pct} with the suggestion; {sc["DEVIATION"]} times the agent went off its own rules.',
          f'> - **What you need to do:** nothing. The learning helper reads this.'
          + (f' Note: {len(sc["clock"])} time stamp problem(s), so some hours may be wrong.' if sc['clock'] else ''), '',
          f'Procedure: {sc["procedure"]} · Started: {sc["started"]} · Written by `s2dcheck.py score` from the gate log. Hours are wall-clock, waiting included.', '',
          '## §1 Time from the start', '', '| Milestone | Hours |', '|---|---|']
     L += [f'| {n} | {h(sc[n])} |' for n, _ in MILESTONES]
     L += ['', '## §2 People', '', '| Measure | Count |', '|---|---|',
-          f'| Questions asked one by one (RULING lines) | {sc["asked"]} |',
+          f'| Rulings by people (RULING lines) | {sc["asked"]} |',
+          f'| … in how many replies (one "accept all" is one reply) | {sc["answer messages"]} |',
           f'| … answered with the suggestion | {sc["as suggested"]} ({pct}) |',
           f'| … answered otherwise | {sc["not as suggested"]} |',
           f'| … not tagged | {sc["untagged"]} |',
           f'| Settled under a delegation, not asked | {sc["delegated"]} |',
           f'| Directions on the first idea | {sc["DIRECTION"]} |',
-          f'| Change rounds on the draft screens | {sc["STORYBOARD CHANGED"]} |',
+          f'| Draft screens redrawn (any reason) | {sc["STORYBOARD CHANGED"]} |',
           f'| Questions to the PRD owner / answered | {sc["PRD QUESTION"]} / {sc["PRD ANSWER"]} |',
           '', '## §3 Rework', '', '| Measure | Count |', '|---|---|',
           f'| Critic rounds (pushbacks) | {sc["critic rounds"]} ({sc["critic pushbacks"]}) |',

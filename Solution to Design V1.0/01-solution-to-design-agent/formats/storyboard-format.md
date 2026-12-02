@@ -31,7 +31,7 @@ Kept versions: before a new version, the old JSON and listing are moved to `stor
   "app": "CSP" | "Customer" | "CSP + Customer",
   "builder": "<name>",
   "copy": "draft",                     // every string is a draft until F7
-  "summary": "<workflow §0, verbatim>",
+  "summary": "<workflow §0, in plain words for the page: what changes for the user, no ids, no § references>",
   "facts": ["<optional chips>"],
   "links": {"workflow_page": "https://claude.ai/artifact/…"},
   "images": {"<image id>": "<path under the run dir, e.g. csp/baseline/home-1.png>"},
@@ -40,8 +40,8 @@ Kept versions: before a new version, the old JSON and listing are moved to `stor
   "decisions": [ … ],
   "flows": [ … ],
   "picks": {"DD-<n>": "<letter>"},      // written only with the LOCKED status, from the RULING lines
-  "flags": [{"id": "SB-<CODE>", "step": "<step id>", "text": "…", "owner": "<lane or person>"}],
-  "changes": [{"version": "v<n>", "step": "<step id>", "what": "…", "why": "<the review note, RULING or finding, quoted>"}]
+  "flags": [{"id": "SB-<CODE>", "step": "<step id>", "text": "<plain words: what is not drawn yet and why>", "owner": "<a person, or \"the agent\">"}],
+  "changes": [{"version": "v<n>", "step": "<step id>", "what": "<plain words, no ids>", "why": "<the review note quoted, or the reason in plain words>"}]
 }
 ```
 

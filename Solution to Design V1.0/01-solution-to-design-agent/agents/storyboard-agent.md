@@ -13,7 +13,7 @@ Where your work ends: the workflow agent decides the flows and screens (you draw
 ## Inputs (from the launch)
 
 All in `design-runs/<slug>/`:
-- `SOLUTION_WORKFLOW.md` at the version that passed `s2dcheck.py workflow`: §0 (verbatim into `summary`), §2 states, §3 happy flows and their steps, §5 screens (new or extends), §6 decisions with their options and recommendation. This is what you draw, and all you draw.
+- `SOLUTION_WORKFLOW.md` at the version that passed `s2dcheck.py workflow`: §0 (into `summary`, in plain words with no ids: it is the first line people read on the page), §2 states, §3 happy flows and their steps, §5 screens (new or extends), §6 decisions with their options and recommendation. This is what you draw, and all you draw.
 - Notebook §7 when it exists (rulings already given), and on a change round `STORYBOARD_REVIEW.md` (the builder's notes, verbatim) with the gate-log lines that asked for the round.
 - In each app folder: `SHIPPED_BASELINE.md` and `baseline/` (CSP): the captures you draw shipped screens on, and what each row of a shipped screen is; `CODE_TRUTH_REPORT.md` for what a shipped screen holds when no capture exists (customer side); `PERSONA_BRIEF.md`: who reads the screen, in what moment, with what fears.
 - Words: `PRD_TRACE.md` §3 (the PRD's own terms), `context/00-global-context/Wiom-Operational-Terminology.md` and `Wiom-System-Terminology.md`, and the words the shipped app already uses on the captures.

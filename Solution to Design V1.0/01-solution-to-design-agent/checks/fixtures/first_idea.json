@@ -66,7 +66,7 @@
     }
   },
   "decisions": [
-    {"id": "DD-1", "question": "Where does the owner see the delay when they open the app?", "why": "The PRD says what to show (R1a), not where.", "rec": "a",
+    {"id": "FD-1", "question": "Where does the owner see the delay when they open the app?", "why": "The PRD says what to show (R1a), not where.", "rec": "a",
      "because": "Owners go to earnings when they worry about money, so the delay is where they look, with no new place to learn.",
      "options": [
        {"k": "a", "name": "On the earnings screen", "notes": ["Where they check money"], "effect": "One card, no new screen.", "show": ["earnings"]},
@@ -76,8 +76,8 @@
   "flows": [
     {"id": "HF-1", "title": "Hear about a delay", "ends": "The owner knows the payout is late, and the new date.", "steps": [
       {"id": "hf1-push", "screen": "push-delay", "prd": ["R1b"], "tap": "open", "cap": "A push says the payout is late.", "act": "Opens it"},
-      {"id": "hf1-earnings", "screen": "earnings", "prd": ["R1a", "G1"], "when": {"DD-1": "a"}, "cap": "The delay and its new date.", "act": "Done: they know when it comes"},
-      {"id": "hf1-home", "screen": "home", "prd": ["R1a", "G1"], "when": {"DD-1": "b"}, "cap": "A banner with the delay and its new date.", "act": "Done: they know when it comes"}
+      {"id": "hf1-earnings", "screen": "earnings", "prd": ["R1a", "G1"], "when": {"FD-1": "a"}, "cap": "The delay and its new date.", "act": "Done: they know when it comes"},
+      {"id": "hf1-home", "screen": "home", "prd": ["R1a", "G1"], "when": {"FD-1": "b"}, "cap": "A banner with the delay and its new date.", "act": "Done: they know when it comes"}
     ]},
     {"id": "HF-2", "title": "Ask for a call", "ends": "A callback is asked, once.", "steps": [
       {"id": "hf2-earnings", "screen": "earnings", "prd": ["R2a"], "tap": "ask", "cap": "The delay card.", "act": "Taps **कॉल के लिए कहें**"},
