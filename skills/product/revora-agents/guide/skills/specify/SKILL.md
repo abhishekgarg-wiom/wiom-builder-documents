@@ -1,6 +1,6 @@
 ---
 name: specify
-description: Writes the PRD from the approved concept to the PRD standard, walks that standard as a self-check, and writes the matching design brief in the same run. Use when started with guide specify after Gate 1 said go, when the owner answers the questions specify asked, or when resolve-findings needs a new PRD and design brief version.
+description: Writes the PRD and its matching design brief from the approved concept. Use when started with guide specify after Gate 1 said go, when the owner answers the questions specify asked, or when resolve-findings needs a new PRD and design brief version.
 ---
 
 # Specify: PRD and design brief
@@ -29,9 +29,9 @@ US rows with a named user; R rows each with one testable meaning, numbers and un
 
 For each code facts `## Suspected bugs` row of Kind `on the change's path`, one line in the R it affects: kept as today or fixed, and why. Fix it only if the change breaks without the fix. Anything the change does not touch keeps today's behaviour and is not written into the PRD (`#bugs-and-todays-behaviour`).
 
-## Acceptance criteria (`acceptance-criteria`)
+**Concept-stage findings still open, Medium and Low included.** For each, ask whether the PRD standard would rate the gap High once the PRD exists: a term, boundary or record on a main path left undefined (V05), or a case that can happen on a core path with no outcome (V15). If so, close it in v1 with a rule or a stated default (Kind `default`), choosing today's behaviour or the OS-safe option first, and check the code behind it (`resolve-findings#verify-before-you-fix`). If not, carry it to `## Carry into solutioning`. Why: in the re-test, specify carried such Mediums, the Validator rated the same gaps High, and the defaults made under pressure caused 4 of the 8 blockers on v1.
 
-Never add a rule in the first draft to carry a Medium or Low finding from the concept stage; carry it to `## Carry into solutioning` instead, as `resolve-findings` does. Why: in the phase 1 test, rules the Guide added in v1 for accepted Mediums caused two blocking findings.
+## Acceptance criteria (`acceptance-criteria`)
 
 Draft from code facts and the concept, to V09 to V12, writing essential AC only (`standards/prd-standard.md#essential-ac`): every R has AC; each rule on the main path has `rule held`; add `rule broken`, `at limit`, `past limit`, `failure` or `branch` only where that AC passes one of the six essential tests. Cut the rest. One AC may test a rule across a small table of inputs. Each AC names the rule it tests. Where it is a product choice off the owner list, write a default (Kind `default`), not a question. Evidence: AC IDs with the count per Kind, and the optional AC you did not write, in one line.
 
@@ -41,7 +41,7 @@ Mermaid flows where V13 needs one, each path ending in a named end state, failur
 
 ## Edge cases (`edge-cases`)
 
-The V15 list for each R on the parts the change touches, decided from code; a case that cannot happen gets a row with proof. Each row names its AC if that AC is essential, else `none: optional`. The row is the home of that case's outcome. Evidence: `## Edge cases and failure behaviour`.
+The V15 list for each R on the parts the change touches, decided from code; a case that cannot happen gets a row with proof from code (a CF ID, never a guess: in the re-test a "cannot happen" pickup row was wrong). Each row names its AC if that AC is essential, else `none: optional`. The row is the home of that case's outcome; where a rule or value decides it, cite the R or V ID instead of restating it. Evidence: `## Edge cases and failure behaviour`.
 
 ## Existing records on day one (`existing-records`)
 
@@ -55,7 +55,7 @@ Evidence: the section and its query.
 
 ## Values, surfaces and the rest (`values-terms`, `nonfunctional`)
 
-1. `values-terms`: one V table; each value the same everywhere (V07). Exact terms from the terminology files.
+1. `values-terms`: one V table; each value the same everywhere (V07). Exact terms from the terminology files. For each state or term that an OS names one way and code holds in more than one record, the V row names the one record builders read to decide it, from code facts, and what each other record means for it (`standards/prd-standard.md#one-home-for-each-rule`).
 2. `nonfunctional`: affected surfaces that read or show what changes, with one line per old-version group that does (V16), dependencies with owners, data and reporting, rollout and non-functional needs (V17), engineering questions (`Decide before build` yes or no; never to the owner), decisions log.
 3. `## Carry into solutioning`: header only in v1; `resolve-findings` fills it.
 
@@ -76,12 +76,12 @@ Phase 2: write the answers into R and AC; set their open items `answered`. Unans
 
 Before handing off, walk `standards/prd-standard.md` V01 to V18 against the draft as if you were the Validator, and fix each gap now. Most of engineering's round 2 Highs were one-line gaps a walk would have caught. Write one line per check in the step evidence: `V08 ok`, or what you fixed.
 
-Then four checks the Validator often misses:
+Then six checks the Validator often misses:
 1. **Recompute every worked number.** Every amount, count, date and window in an example, AC or table: redo the sum. In round 2 a wrong worked figure in an AC stayed open across three versions.
 2. **Every stuck state has an exit.** Any state a record can wait in (pending, on hold, waiting for a partner) names what moves it on and what happens if that never comes.
 3. **A silent change to a figure users already see.** If any figure, count or label users see today changes meaning, period or source, the PRD says so and states what they see.
 4. **A known code path that skips an "always" step.** For each step the PRD says always happens, check code facts for a path that skips it today (a retry job, an admin tool, an old app). Name it and state the outcome.
-5. **One home for each rule.** For each R and V row, search the PRD, its diagrams and the brief for its words and numbers. Any place that rewords it instead of citing its ID: replace the wording with the ID.
+5. **One home for each rule.** For each R and V row, search the PRD (edge rows, decisions-log rows and open-item rows included), its diagrams and the brief for its words and numbers. Any place that rewords it instead of citing its ID: replace the wording with the ID.
 6. **Essential AC only.** Run each AC through the six tests in `standards/prd-standard.md#essential-ac`. Cut any that pass none.
 
 The walk is a self-check, not a review: it never replaces the Validator's fresh run.
@@ -98,8 +98,8 @@ Never add behaviour the PRD lacks. If design needs one, fix the PRD in the same 
 
 ## Close (`check`)
 
-1. PRD header per `contract#every-output`: `doc: prd`, `agent: guide 3.0`; `**Status:**`, `**Approved concept:**`, `**Side:**`, `**Risk:**`, `**Size:**`. Brief: `doc: design-brief`.
+1. PRD header per `contract#every-output`: `doc: prd`, `agent: guide <version from the AGENTS.md header>`; `**Status:**`, `**Approved concept:**`, `**Side:**`, `**Risk:**`, `**Size:**`. Brief: `doc: design-brief`.
 2. `## Steps run`, `## Files read`, last line `Next: none` on each.
 3. `**Status:**` is `Ready for gate 2` on every version that meets the Gate 2 entry rule (`contract#ids-and-open-items`), else `Draft`, so whichever version Gate 2 gets already passes `--final`.
-4. Run `check_output.py prd prd-vN.md --agent guide` and `check_output.py design-brief design-brief-vN.md --agent guide`. Above v1, add one `--prev <file>` for each validation and OS review of the previous PRD version, on the PRD only; never `--prev` on the brief. Fix until exit 0.
+4. Run `check_output.py prd prd-vN.md --agent guide` and `check_output.py design-brief design-brief-vN.md --agent guide`. Above v1, add one `--prev <file>` for each validation and OS review of the previous PRD version, on the PRD only; never `--prev` on the brief. Fix until exit 0, at most two fixes (`contract#formats-and-check`).
 5. Run state (v1): Stage `prd-review`, `Latest:` PRD vN and design brief vN, `Waiting on: none - validation running`, last line `Next: review:prd`.

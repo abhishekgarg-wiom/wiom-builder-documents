@@ -1,16 +1,12 @@
-# Revora agents: problem-owner PRD workflow (v3)
+# Revora agents: PRD workflow
 
-Three Revora agents that take a problem owner's idea to a reviewed PRD, a coding spec and a design brief, plus CSP OS Review, which checks each PRD against the CSP OS.
+Five Revora agents take a problem owner's idea to a PRD and design brief that engineering can build, or a change request for a small change: Guide, Concept Reviewer, PRD Validator, CSP OS Review and Customer OS Review.
 
-| Folder | What Revora loads directly | Reads from this repo at run time |
-| --- | --- | --- |
-| `guide/` | `AGENTS.md`, skills in `skills/` | `shared/contracts.md`, `shared/writing-rules.md`, context files |
-| `reviewer/` | `AGENTS.md`, skills in `skills/` | `shared/contracts.md`, `shared/writing-rules.md`, context files |
-| `spec-writer/` | `AGENTS.md`, skills in `skills/` | `shared/contracts.md`, `shared/writing-rules.md`, context files |
-| `csp-os-review/` | `AGENTS.md`, skills in `skills/` | `shared/writing-rules.md`, its own 14 source files (see `csp-os-review/README.md`) |
+- **Set-up and how they work together:** `PRD-WORKFLOW-SETUP.md`.
+- **Rules every agent follows:** `shared/contract.md`; shared changes are logged in `shared/CHANGELOG.md`.
+- **Each agent:** its own folder (`AGENTS.md` for the Revora prompt, `skills/`, `CHANGELOG.md`).
+- **Lint:** `python3 skills/product/revora-agents/scripts/check_agents.py` from the repo root; CI runs it on pull requests that touch this folder.
 
-`repo-finder/` is a separate, stand-alone agent: it names the code repos to look at for a ticket, document or question, and any agent (such as the Guide) can call it. It works from its own index in `repo-finder/skills/find-repos/` and reads nothing from this repo at run time. See `repo-finder/README.md`.
+Edit an agent's folder directly, in a pull request. Text copied on purpose between agents must stay the same; the lint says where.
 
-Each skill folder holds its `SKILL.md`, the format files it writes (`formats/`) and its own copy of `check_output.py`.
-
-Do not edit this folder by hand. The masters live with the workflow's working files; change them there, run `scripts/sync_copies.sh <path to this repo>`, then open a pull request. `shared/contracts.md` is the source of truth for every agent.
+Not part of this workflow: `repo-finder/` (a separate agent; see its README) and `working/` (reference notes).

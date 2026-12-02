@@ -1,6 +1,6 @@
 ---
 name: dim-simpler-option
-description: Build your own options ladder from code and data before reading the concept's, then test whether the concept chose the lowest workable rung, missed nothing that already exists, and kept clear of options the OS agents found break a rule. Use when the Concept Reviewer starts the simpler-option dimension sub-agent.
+description: Tests whether a concept chose the lowest workable rung and missed nothing that already exists. Use when the Concept Reviewer starts the simpler-option dimension sub-agent.
 ---
 
 # Dimension: simpler-option

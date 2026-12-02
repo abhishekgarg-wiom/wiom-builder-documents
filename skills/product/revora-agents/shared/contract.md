@@ -1,6 +1,6 @@
 # Contract: PRD workflow
 
-Version 3.0 · 30 Nov 2026 · Owner: workflow owner. This file holds only what agents, Revora and gates rely on to hand work to each other. Standards live in `shared/standards/`; each agent's own rules live in its `AGENTS.md` and skills. Where an agent or skill file differs from this file, this file wins.
+Version 3.4 · 2 Dec 2026 · Owner: workflow owner. This file holds only what agents, Revora and gates rely on to hand work to each other. Standards live in `shared/standards/`; each agent's own rules live in its `AGENTS.md` and skills. Where an agent or skill file differs from this file, this file wins.
 
 Sections (cite by id): `#objective` · `#agents` · `#flow` · `#next-values` · `#loops-and-caps` · `#linear` · `#run-state` · `#every-output` · `#ids-and-open-items` · `#findings` · `#reading` · `#formats-and-check` · `#writing`
 
@@ -12,7 +12,7 @@ The workflow has done its job when:
 1. **PRD quality.** At Gate 2, two fresh PRD Validator runs each find zero Critical and zero High, and no OS review in scope has an open conflict. Cross-check in evals: engineering's own prompts on the same PRD.
 2. **OS early.** No OS conflict is first seen after Gate 1.
 3. **Small changes.** A small change reaches the coding agent by the small path and is built with no questions.
-4. **Owner load.** At most 10 owner questions per idea, nearly all on the owner list (`standards/owner-decisions.md`).
+4. **Owner load.** At most 10 owner questions per idea and 5 a round, nearly all on the owner list. Which questions sit outside the 10 is set once in `standards/owner-decisions.md#asking`.
 5. **Cost.** Gate 1 after at most 2 concept reviews; Gate 2 within 20 agent runs after Gate 1, not counting Gate 2 send-backs. An agent run is one agent started by Revora (each dimension sub-agent is part of its Concept Reviewer run). The loop caps below are backstops, not targets.
 
 Measures 4 and 5 stop the workflow from passing measure 1 by piling on text and questions. When a rule gets in the way of these, say so in the output's open items rather than bend the rule.
@@ -43,7 +43,7 @@ flowchart TD
   T -->|full| D[Concept v1, core owner decisions asked once]
   C --> E[PRD Validator change mode + OS agents in scope]
   D --> F[Concept Reviewer + OS agents in scope]
-  E --> G{Guide: blocking open and fewer than 2 fix loops?}
+  E --> G{Guide: blocking open and a fix loop left?}
   F --> G
   G -->|yes| H[Guide resolves findings, new version] --> E & F
   G -->|no, small| I[Linear: change request, code owner signs off] --> J[Coding agent]
@@ -85,7 +85,7 @@ Every routing output ends with one line `Next: <value>`. Revora reads it and sta
 | `approved-small` | Guide (gate intake) | End the run. Change request + code facts to the coding agent | change request, code facts |
 | `closed` | Guide | End the run as stopped | none |
 | `none` | any agent | Nothing: this output does not route | none |
-| `blocked: <reason>` | any agent | Pause and show the reason to a person on the Linear issue, or in chat if there is none. Resume at the same step when fixed | none |
+| `blocked: <reason>` | any agent | Pause and show the reason to a person on the Linear issue, or in chat if there is none. Resume at the same step when fixed. For `blocked: waiting on OS change`, a comment on the Linear issue saying the OS file has changed starts the Guide with `guide:input`, and gate intake checks the approval rule again | none |
 
 Rules:
 - One routing output per run. The Guide's is always `run-state.md`, written on every run. Every other Guide output ends `Next: none`. A reviewing agent's routing output is its review, validation or OS review file; dimension files end `Next: none`.
@@ -97,13 +97,13 @@ Rules:
 ## Loops and caps
 
 Counted from the files in the packet, never from a counter. All counts restart after the latest gate file.
-- **Concept and change request:** at most 2 fix loops. Count = reviews of that kind after the latest gate file, minus 1. At 2: a concept goes to Gate 1 with open blocking findings as open items; a change request moves to the full path (`guide:switch-full`).
+- **Concept:** at most 1 fix loop, so Gate 1 comes after at most 2 concept reviews (measure 5). **Change request:** at most 2 fix loops. Count = reviews of that kind after the latest gate file, minus 1. At the cap: a concept goes to Gate 1 with open blocking findings as open items; a change request moves to the full path (`guide:switch-full`).
 - **Counting from files.** Every gate file states `**Decided on:** <doc>-vN.md`. "After the latest gate file" means reviews of versions above the one it decided on; for a document of another kind (a PRD after Gate 1), every review of it counts.
 - **Carrying across a gate.** Packets that say "since the latest gate file" also hold the last review, validation and OS review set from before that gate, so reviewers can carry disputed, overridden and OS-owner findings forward, each traced to its earlier ID.
 - **PRD:** one `review:prd` on v1, then at most 3 `review:prd-final` rounds. Count = PRD validation pairs (`run: a` and `run: b`) after the latest gate file. A clean v1 still needs one `review:prd-final` round; it may run on v1 itself. The PRD passes when both runs of the latest round have zero Critical and zero High with Status `open` or `disputed`, and no OS review in scope has an open Critical or High whose Who answers is not `OS owner`. OS-owner findings go to Gate 2 as open items and block only approval. A disputed finding still counts, because engineering does not read our disputes; it goes to Gate 2 with the reason. After round 3 the PRD goes to Gate 2 with the open findings listed.
-- **Stop rule:** if Critical plus High (open and disputed, counted on run `a` plus run `b` without double-counting one root cause) do not fall between two rounds, the Guide stops adding text and cuts or defaults (`standards/scope-and-size.md`).
+- **Stop rule:** if Critical plus High do not fall between two rounds, the Guide stops adding text and cuts or defaults (`standards/scope-and-size.md`). Count the validation findings (open and disputed, run `a` plus run `b`, one root cause once) and the OS findings whose Who answers is `guide`. OS-owner findings do not count, because no PRD text can close them.
 - **Gate 2 send-back:** after `changes asked`, at most one `review:prd-final` round, then back to Gate 2. Send-backs are human decisions and are not capped, but are left out of measure 5.
-- **After a round passes:** the Guide may write one more version holding only `cheap fix` wording, the Status line and `## Carry into solutioning`, with a design brief of the same N (changed only where a cheap fix touched it). The Gate 2 post names the last validated version and lists this diff.
+- **Last cheap fixes, no extra run:** in the same run that writes the Gate 2 post (a round passed, or round 3 is done) or the small-path post (`small-ok`), the Guide may write one more version holding only `cheap fix` items, the Status line and `## Carry into solutioning`, with a design brief of the same N changed only where a cheap fix touched it. After a passed round or `small-ok`, only cheap fixes that change no behaviour. After round 3, any open `cheap fix` finding, blocking ones too. No review runs on this version: the post names the last validated version and lists each fix as `applied, not reviewed`, so the gate and engineering can check it.
 - **An OS finding that changes the approved concept** (for example after a side is added at PRD stage) is handled like scope added after Gate 1: a new concept version, `review:concept`, and re-submission to Gate 1.
 - **Gate 1 rework:** at most once. A second rework request is recorded as `unclear` and the gate is asked to choose go or stop.
 - **Scope added after Gate 1:** the Guide writes a new concept version holding the addition, runs `review:concept`, and re-submits to Gate 1 as a Linear comment. This does not use up the rework.
@@ -119,11 +119,11 @@ Only the Guide writes to Linear, only through `guide/skills/post-to-linear`, and
 | Revora chat | From the first message until the Gate 1 post (full path) or the sign-off post (small path) | Guide questions, default lists and drafts | Problem owner |
 | Linear post 1, full path | Gate 1 | Creates the issue. Concept + concept review + OS reviews | Reviewers group: go / rework once / stop. Product leader breaks ties |
 | Linear comments | Between Gate 1 and Gate 2, and after the small-path post | Owner-list questions; default lists; re-submissions; asking a gate for a missing answer; a short reply to the owner | Problem owner, gate, code owner |
-| Linear post 2, full path | Gate 2 | PRD + design brief + code facts + validation rounds + OS reviews + open findings + carry-into-solutioning items + scope cuts | Problem owner approves; then engineering and design |
+| Linear post 2, full path | Gate 2 | PRD + design brief + code facts + validation rounds + OS reviews + open findings + carry-into-solutioning items + scope cuts | Problem owner approves (the only Gate 2 approver); then handed to engineering and design |
 | Linear post, small path | When the change request passes | Creates the issue. Change request + code facts + validation + OS reviews | Code owner: signs off / changes asked / switch to full / stop; then the coding agent |
 
 - No issue before the first Linear post. No other Linear posts, no file attachments outside these posts.
-- **OS owner at Gate 1:** when an OS review holds a `CANNOT DETERMINE` on a core part, or a conflict the owner chose to keep (option B), the Gate 1 post names the OS owner (from `shared/os-owners.md`, else "not named") and asks the question (`standards/owner-decisions.md#os-owners`). A part with no OS-owner answer at Gate 1 leaves the first slice; a part the OS owner agreed to amend (B) stays, goes to Gate 2 with the amendment as a blocking dependency, and the run is approved only once it is merged (`standards/prd-standard.md#pending-os-changes`).
+- **OS owner at Gate 1:** when an OS review holds a `CANNOT DETERMINE` on a core part, or a conflict the owner chose to keep (option B), the Gate 1 post names the OS owner by name from `shared/os-owners.md` and asks the question (`standards/owner-decisions.md#os-owners`). A part with no OS-owner answer at Gate 1 leaves the first slice; a part the OS owner agreed to amend (B) stays, goes to Gate 2 with the amendment as a blocking dependency, and the run is approved only once it is merged (`standards/prd-standard.md#pending-os-changes`).
 - **Code owner on the small path:** from the repo's `CODEOWNERS`; else the team of the most frequent recent committers to the touched paths; else the post asks the reviewers group to name one.
 - **Team:** the Guide asks the owner in chat which Linear team to post in, before the first Linear post. The answer is an `answered` open item; it does not count toward the owner question cap.
 - **Status:** `PRD` from issue creation and through every review and gate; `Todo` when Gate 2 is `approved` or the small path is `signed off`. No other status changes (`guide/skills/post-to-linear#status`).
@@ -163,7 +163,7 @@ inputs: <file names used>
 
 Then the body in its format, then two sections every output has, then the `Next:` line:
 - `## Steps run`: `| Step | Done | Evidence |`, one row per required step (listed in the format file). Done is `yes` or `no: <reason>`. Evidence names the file, section, query or `repo@SHA:path:line` the step produced. A step with no evidence counts as not run.
-- `## Files read`: every context, OS and index file read, by repo path. Every path must be on the agent's reading list (`#reading`).
+- `## Files read`: every context, OS and index file read, by its name in the agent's reading list (`shared/standards/severity.md`, `Wiom-System-Terminology.md`), not the full repo path. Every name must be on that list (`#reading`).
 
 ## IDs and open items
 
@@ -199,7 +199,8 @@ Rules:
 - Every `[OIn]` in the text has a row; every `open` row's ID appears in the text or is Kind `finding`.
 - **Gate 1 post rule:** no `open` row with Kind `guess` and For `owner` on an owner-list item.
 - **Gate 2 entry rule:** no `open` row with Kind `guess` or `question` and For `owner`, except rows whose Item starts `money:` or `rung:`, which go to Gate 2 as lines that need a yes. Defaults and engineering questions never block.
-- **Approval rule:** the run reaches `approved` or `approved-small` only if every open Critical or High finding has a written `accepted as open` in the gate file from the person its For names. An OS finding needs the OS owner's answer: option A (the idea changed) closes it; option B stays open until the OS file has changed, and the Guide writes `Next: blocked: waiting on OS change: <finding>`. The problem owner can accept product findings, never OS findings. On the small path, an `os-parameter` finding also needs the OS owner's written sign-off in the gate file before `approved-small` (`standards/small-change-bar.md`).
+- **Approval rule:** the run reaches `approved` or `approved-small` only if every open Critical or High finding has a written `accepted as open` in the gate file from the person its For names. An OS finding needs the OS owner's answer: option A (the idea changed) closes it; option B stays open until the OS file has changed, and the Guide writes `Next: blocked: waiting on OS change: <finding>`. The problem owner can accept product findings, never OS findings. Only the OS owner answers an OS finding; anyone else's answer is recorded and the finding stays open.
+- **Small-path sign-off rule:** the change request passes `--final` with no `open` row except Kind `default`, and Kind `finding` For `OS owner` on an `os-parameter` finding, whose Item starts `os-parameter:`. An `os-parameter` finding (a governed number changed inside its allowed range) keeps the change on the small path; the run reaches `approved-small` only once the OS owner's written sign-off is in the gate file. An OS part verdict `CONFLICT` or `NEEDS AMENDMENT`, or any other OS finding whose Who answers is `OS owner`, moves the change to the full path (`guide:switch-full`), because an open OS question means the change is not small. This rule's home is here; `standards/small-change-bar.md` and the OS sources files point to it.
 - **Overrides:** a gate can override a finding only in writing, with a reason: `| ID | Finding | Overridden by | Reason | Date |`. A reviewer still lists an overridden finding with Status `overridden`; it does not block. Overrides never apply to OS findings.
 
 ## Findings
@@ -219,7 +220,7 @@ Every dimension file, review, validation and OS review uses one findings table:
 - **Re-raising:** a finding on a logged owner, gate or OS-owner decision is raised only with new evidence, named in the finding.
 - **Engineering questions never block.** A finding whose answer is only how to build becomes an EQ row in the PRD.
 
-**How the Guide handles findings.** Every blocking `guide` finding is fixed in the next version; a Medium or Low `guide` finding is fixed only when it is a `cheap fix` that changes no behaviour, else carried, because each behaviour change can create new gaps (C2). No fix, default or cut may reverse an owner answer (`standards/owner-decisions.md#no-reversal`). Once a PRD round passes (`#loops-and-caps`), the Guide runs no further round for Medium or Low findings: it fixes only `cheap fix` items that change no behaviour, moves the rest to `## Carry into solutioning`, and posts Gate 2, because each extra round costs steps and fixes can create new gaps. `engineering` findings become EQ rows. `owner` findings are asked under `standards/owner-decisions.md`. `OS owner` and `gate` findings, and anything disputed, go to the next gate as open items. Medium and Low findings not fixed go to `## Carry into solutioning`. Every blocking finding of the last round gets a row in the next version's `## Review answers`. Its Status is one of `fixed`, `cut` (the part was removed), `default` (an open item of Kind `default`), `asked` (an owner question is open), `disputed` (with the reason), `owner kept` (the owner chose to keep it; the decision is logged) or `carried` (to the next gate as an open item).
+**How the Guide handles findings.** Every blocking `guide` finding is fixed in the next version; a Medium or Low `guide` finding is fixed only when it is a `cheap fix` that changes no behaviour, else carried, because each behaviour change can create new gaps (C2). No fix, default or cut may reverse an owner answer (`standards/owner-decisions.md#no-reversal`). Once a PRD round passes (`#loops-and-caps`), the Guide runs no further round for Medium or Low findings: it fixes only `cheap fix` items that change no behaviour, moves the rest to `## Carry into solutioning`, and posts Gate 2, because each extra round costs steps and fixes can create new gaps. `engineering` findings become EQ rows. `owner` findings are asked under `standards/owner-decisions.md`. `OS owner` and `gate` findings, and anything disputed, go to the next gate as open items. **A fix with a money effect** the owner has not decided: the Guide writes a default and an open item whose Item starts `money:`; it goes to Gate 2 as a line that needs a yes, and the round goes on without waiting. Medium and Low findings not fixed go to `## Carry into solutioning`. Every blocking finding of the last round gets its own row in the next version's `## Review answers`: one finding ID per row, even when runs `a` and `b` found one root cause. Its Status is one of `fixed`, `cut` (the part was removed), `default` (an open item of Kind `default`), `asked` (an owner question is open), `disputed` (with the reason), `owner kept` (the owner chose to keep it; the decision is logged) or `carried` (to the next gate as an open item).
 
 **Verdicts.**
 - Concept review: `stop` when the evidence shows the problem is not real or too small, a strategy `breaks` sits at the core of the idea, or something that exists already solves the whole problem; `rework` when any blocking finding is open; else `go`. A recommendation; Gate 1 decides.
@@ -235,11 +236,13 @@ Each agent reads only the files in the ```reading block of its `AGENTS.md#what-y
 ## Formats and check
 
 - One format file per document in `shared/formats/<doc>.md`: a description and a ```format block (`headings:`, `tables:`, `fields:`, `steps:`).
-- One check script, `shared/check_output.py`: `python3 shared/check_output.py <doc> <file> [--agent <agent-id>] [--final] [--direct] [--prev <file>]...`. It checks shape, not judgement. Exit 0 pass, 1 fail, 2 usage.
+- One check script, `shared/check_output.py`: `python3 shared/check_output.py <doc> <file> [--agent <agent-id>] [--run a|b|single] [--final] [--direct] [--prev <file>]...`. It checks shape, not judgement. Exit 0 pass, 1 fail, 2 usage.
+- `--run` is for a validation: the run letter from the task's first line (`single` when it names none). The check fails if `**Run:**` or the file name says another run.
 - `--prev` takes an earlier review, validation or OS review of the previous version (never the previous document itself), once per file. On a revised Guide document it checks `## Review answers`; on a validation it checks `## Earlier findings`. Never on `design-brief`.
 - `--direct` is for an OS review a person asked for outside a run: it allows `Next: none` and any `**Reviewed:**` file.
 - Every agent runs it on every output and hands off only on exit 0. It records the run as the last row of `## Steps run` (`check | yes | check_output.py exit 0`).
-- `scripts/check_agents.py` lints the agent files against `shared/AGENTS-TEMPLATE.md`.
+- **Retries:** if the check still fails after two fixes, write `Next: blocked: check failed: <file>`. This cap is the same for every agent.
+- `scripts/check_agents.py` (in the repo beside `shared/`) lints the agent files against `shared/AGENTS-TEMPLATE.md`, checks that deliberate copies stay identical (the two OS reviewers' `os-review-core`, their `AGENTS.md` with side words set aside, and the five path paragraphs), and runs in CI on every pull request that touches the agents.
 
 ## Writing
 

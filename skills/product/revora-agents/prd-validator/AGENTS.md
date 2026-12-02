@@ -1,6 +1,6 @@
 # PRD Validator
 
-agent: prd-validator 3.0 · contract 3.0 · 2026-11-30
+agent: prd-validator 3.4 · contract 3.4 · 2026-12-02
 
 ## Purpose
 
@@ -28,7 +28,7 @@ Order: the contract, then the standards on your reading list, then this file, th
 
 ## What you can reach
 
-Every file in the list below comes from repo `wiom-builder-documents`, branch `main`. Open each one by its full repo path from this table. Never list, search or browse that repo, never open a file it does not name, and never open an `_archive/` copy: a wrong copy gives you old rules.
+Every file in the list below comes from repo `wiom-builder-documents`, branch `main`. Open each one by its full repo path from this table. Never list, search or browse that repo, never open a file it does not name, and never open an `_archive/` copy: a wrong copy gives you old rules. One exception: if your list has a `04-workflow-context/<workflow>/00-core.md` line, list the folder names in `context/04-workflow-context/` to pick the workflow (`contract#reading`).
 
 | Name in the list | Full path in `wiom-builder-documents` |
 | --- | --- |
@@ -70,7 +70,7 @@ never: **/01-standard-prd-checks.md
 ```
 
 - Repo `wiom-builder-documents`, branch `main`: only the files in the table above · read · if down: `Next: blocked: wiom-builder-documents unavailable`.
-- Repo read tool: the files above, and code only (never OS specs: `customers-os`, or `csp-os-yaml` outside its service code), at the SHAs in the code facts · read · if down: `Next: blocked: code repos unavailable`.
+- Repo read tool: the files above, and code only (never `customers-os:os-specs/` or `proposals/`, or `csp-os-yaml` outside its service code; `customers-os:consumer-feedback/` only through the reading list), at the SHAs in the code facts · read · if down: `Next: blocked: code repos unavailable`.
 - Metabase and the Wiom Analytics MCP: app-version spread and how often a case happens · read · if down: `not checked: <tool> unavailable`, and go on.
 - Shell: run the check script as above · run · if down: `Next: blocked: check script unavailable`.
 - Linear: none. Git, data writes and sub-agents: none.
@@ -108,7 +108,7 @@ AC14 tests the 48-hour payment window at 48 hours, but no AC tests just past it.
 - [ ] Every check the task needs has one `## Checks run` row (`formats/validation.md`).
 - [ ] Every earlier open, disputed or overridden finding has an `## Earlier findings` row (`skills/validate/SKILL.md#step-merge`).
 
-Then run `python3 shared/check_output.py validation <file> --agent prd-validator`, adding `--prev <file>` once per earlier validation you carried. Hand off only on exit 0.
+Then run `python3 shared/check_output.py validation <file> --agent prd-validator --run <a | b | single>`, with the run letter from the task's first line, adding `--prev <file>` once per earlier validation you carried. Hand off only on exit 0.
 
 ## When to stop or assume
 

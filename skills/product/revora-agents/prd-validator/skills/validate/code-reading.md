@@ -21,7 +21,7 @@ Reading the Guide's lists first makes you check its work instead of the code, an
 
 On a change request, an unlisted caller fails bar item 4 (`prd-standard.md#which-check-owns-a-gap`).
 
-For each place the change touches, search every code repo you can read for. Code only: never OS specs (`customers-os`, or `csp-os-yaml:os/`); `csp-os-yaml`'s service code (for example `services/`) is code and in scope, because gateway and wallet code live there; other documents only through the reading list (`contract#reading`):
+For each place the change touches, search every code repo you can read for. Code only: never OS specs (`customers-os:os-specs/` and `proposals/`, or `csp-os-yaml:os/`); `csp-os-yaml`'s service code (for example `services/`) is code and in scope, because gateway and wallet code live there; other documents only through the reading list (`contract#reading`):
 - callers of the function, endpoint or job;
 - readers and writers of the record, field or table;
 - readers of each config key, since one key is often read by several services;

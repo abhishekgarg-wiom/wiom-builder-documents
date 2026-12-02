@@ -1,10 +1,10 @@
 # PRD workflow agents: Revora set-up
 
-Version 3.0 · 1 Dec 2026 · Owner: Dhruv
+Version 3.4 · 2 Dec 2026 · Owner: Dhruv
 
 Five agents turn a problem owner's idea into a PRD (or, for a small change, a change request) that engineering can build. Each agent has its own folder. Common files sit in `shared/`. Nothing names a local path: context files are named by file name, repos by repo name.
 
-## 1. How the agents work together
+## How the agents work together
 
 ```mermaid
 flowchart TD
@@ -13,26 +13,26 @@ flowchart TD
     OS1 -->|guide:reviewed| G2{Guide: small change?}
     G2 -->|small| CR[Guide: change request]
     CR -->|review:change| V1[PRD Validator X0 + OS reviews]
-    V1 -->|guide:reviewed| SO[Guide: Linear post, sign-off by code owner and OS owner if needed]
+    V1 -->|guide:reviewed| SO[Guide: Linear post, sign-off by code owner, plus OS owner for an in-range OS parameter]
     SO --> AS[approved-small: change request to coding agent]
     G2 -->|full| C[Guide: concept]
     C -->|review:concept| CRV[Concept Reviewer + OS reviews]
-    CRV -->|guide:reviewed| G3[Guide: fix, at most 2 loops]
+    CRV -->|guide:reviewed| G3[Guide: fix, at most 1 loop]
     G3 --> GT1[Gate 1 on Linear]
     GT1 -->|guide:specify| P[Guide: PRD + design brief]
     P -->|review:prd| V2[PRD Validator one run + OS reviews]
     V2 -->|guide:reviewed| P2[Guide: fix]
     P2 -->|review:prd-final| V3[PRD Validator runs a and b + OS reviews, at most 3 rounds]
-    V3 -->|guide:reviewed| GT2[Gate 2 on Linear]
-    GT2 --> AP[approved: PRD to engineering, design brief to design agent]
+    V3 -->|guide:reviewed| GT2[Guide: last cheap fixes, then Gate 2 on Linear]
+    GT2 -->|problem owner approves| AP[approved: PRD to engineering, design brief to design agent]
 ```
 
 In words:
 1. The owner writes to the **Guide** in Revora chat. The Guide reads code and data, sizes the problem and lists options from the smallest change up.
 2. The **OS review agents** check the options against the OS rules before the owner picks. Which side runs depends on who the idea touches: CSP OS Review for CSPs, Customer OS Review for customers, both if both or unsure.
-3. **Small change:** the Guide writes a change request. The PRD Validator (check X0) and the OS reviews check it. The Guide posts once on Linear for sign-off, then the change goes to the coding agent.
+3. **Small change:** the Guide writes a change request. The PRD Validator (check X0) and the OS reviews check it. The Guide posts once on Linear. The code owner signs off; if the change moves an OS parameter inside its allowed range, the OS owner signs off too. An OS conflict moves the change to the full path. Then the change goes to the coding agent.
 4. **Full path:** the Guide writes a concept. The **Concept Reviewer** and the OS reviews check it. The Guide fixes findings, then posts to Gate 1 on Linear.
-5. After Gate 1 the Guide writes the PRD and design brief. The **PRD Validator** and the OS reviews check it, first once, then in up to three final rounds of two Validator runs each. Then Gate 2 on Linear.
+5. After Gate 1 the Guide writes the PRD and design brief. The **PRD Validator** and the OS reviews check it, first once, then in up to three final rounds of two Validator runs each. Then Gate 2 on Linear, where the problem owner is the only approver.
 6. Only the Guide talks to people (chat before Gate 1, Linear from Gate 1 on). Reviewing agents only read and write files.
 
 ### What Revora does with each `Next:` value
@@ -57,7 +57,7 @@ Every agent ends its main output with one line `Next: <value>`. Revora reads it 
 
 Revora puts the task line first in each agent's task, for example `run: a · task: prd` or `stage: options`.
 
-## 2. Folder layout
+## Folder layout
 
 ```
 guide/                 AGENTS.md, CHANGELOG.md, skills/ (8 skills; read-code holds the 4 repo index files)
@@ -65,16 +65,17 @@ concept-reviewer/      AGENTS.md, CHANGELOG.md, skills/ (review + 6 dimension sk
 prd-validator/         AGENTS.md, CHANGELOG.md, skills/validate (with code-reading.md)
 csp-os-review/         AGENTS.md, CHANGELOG.md, README.md, skills/ (os-review-core, csp-os-sources)
 customer-os-review/    AGENTS.md, CHANGELOG.md, README.md, skills/ (os-review-core, customer-os-sources)
-shared/                contract.md, writing-rules.md, os-owners.md, check_output.py, standards/, formats/
+shared/                contract.md, CHANGELOG.md, writing-rules.md, os-owners.md, check_output.py, standards/, formats/
+scripts/               check_agents.py (lint, run in CI)
 ```
 
 Agents read `shared/`, their own `AGENTS.md` and the context files from repo `wiom-builder-documents` on branch `main`, at the full paths listed in each `AGENTS.md#what-you-can-reach`. They never browse the repo; they open only those paths. The check script runs from the repo root as `python3 skills/product/revora-agents/shared/check_output.py <doc> <file> --agent <agent>` and reads the agent's reading list from `skills/product/revora-agents/<agent>/AGENTS.md`. Nothing needs uploading as a file.
 
-You can edit one agent's folder without touching the others. Edit `shared/` only for changes that apply to all agents, and note them in each affected CHANGELOG.
+You can edit one agent's folder without touching the others. Edit `shared/` only for changes that apply to all agents, and log them in `shared/CHANGELOG.md`. Some text is copied on purpose so each prompt stands alone: the two OS reviewers' `os-review-core` skill, the shared sections of their `AGENTS.md`, and the repo-path paragraph in all five `AGENTS.md`. `scripts/check_agents.py` keeps those copies the same; it runs in CI (`.github/workflows/revora-agents.yml`) on every pull request that touches this folder. Run it from the repo root: `python3 skills/product/revora-agents/scripts/check_agents.py`.
 
-## 3. Set-up per agent
+## Set-up per agent
 
-For every agent: paste `AGENTS.md` into **Prompts**, upload each folder under `skills/` as a skill (with the files inside it), and connect repo `wiom-builder-documents` (read, branch `main`). Do not attach context files or `shared/` as files: the agent reads them from the repo. The lists below say which context files each agent reads; the 'must not read' lines are enforced by its reading list and the check script, not by access, because the whole repo is connected.
+For every agent: paste `AGENTS.md` into **Prompts**, upload each folder under `skills/` as a skill (with the files inside it), and connect repo `wiom-builder-documents` (read, branch `main`). Do not attach context files or `shared/` as files: the agent reads them from the repo. The lists below say which context files each agent reads; the 'must not read' lines are declared in its reading list and checked against what the agent reports in `## Files read`, not blocked by access, because the whole repo is connected.
 
 ### Guide
 - **Skills:** understand, read-code (with repo-index.md, word-index.md, flows.md, gaps.md), options, concept, specify, resolve-findings, gate-intake, post-to-linear.
@@ -112,17 +113,16 @@ For every agent: paste `AGENTS.md` into **Prompts**, upload each folder under `s
 - **Repos:** customers-os (os-specs/ and proposals/ only).
 - **Tools:** shell only.
 
-## 4. Before the first live run
+## Before the first live run
 
-- **OS owners** are named in `shared/os-owners.md`: Dhruv Mathur (CSP OS), Manas Jaiswal (Customer OS). Small changes that move an OS parameter need their written sign-off, and Gate 1 asks them OS questions.
+- **OS owners** are named in `shared/os-owners.md`: Dhruv Mathur owns every CSP OS, Manas Jaiswal owns every Customer OS. They answer every OS question; no one else does. Small changes that move an OS parameter inside its range need their written sign-off, and Gate 1 asks them OS questions.
+- **Gate 2:** the problem owner is the only approver. Engineering and design receive the PRD after approval.
 - **Sub-agent tool:** the Guide and the Concept Reviewer need it. Check Revora gives it to them.
 - **Repo index date:** the Guide's repo index copy is dated 27 Nov 2026. Update the four files in `guide/skills/read-code/` when the Repo Finder index changes.
 - **Linear:** only the Guide writes to Linear. It asks the owner in chat which team to post in, before the first post. Status: PRD while in review, Todo when the PRD and design brief are ready to hand off, or the small change is signed off. Give the Guide Linear write access to those teams.
 
-## 5. Known limits (from the 1 Dec checks)
+## Known limits (from the 1 Dec checks)
 
-These are open and will be addressed in the next round of changes:
-- A Guide fix often changes a rule in one place but not where it is restated, so the next review finds a new blocker.
-- The small path has no step for fixing cheap Medium findings before the coding agent gets the change request.
-- Review round caps do not fit the cost targets (Gate 1 after 2 concept reviews; Gate 2 within 20 agent runs) when both OS sides are in scope.
+These are open after phase 2 (2 Dec):
+- With both OS sides in scope, three final PRD rounds cost about 21 agent runs after Gate 1, against a target of 20.
 - OS-owner findings may go to Gate 2 open; engineering counts a pending OS change as Critical/High.

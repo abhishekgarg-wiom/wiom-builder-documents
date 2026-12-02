@@ -72,6 +72,6 @@ Everything you could not read: a repo with no access, an old build not available
 
 ## Write and check (`check`)
 
-1. Header per `contract#every-output`: `doc: code-facts`, `agent: guide 3.0`.
+1. Header per `contract#every-output`: `doc: code-facts`, `agent: guide <version from the AGENTS.md header>`.
 2. `# Code facts: <idea title>`, then the sections in format order, `## Steps run` with the six rows, `## Files read`, last line `Next: none`.
-3. Run `check_output.py code-facts code-facts-vN.md --agent guide`. Fix until exit 0. Update `Latest:` in the run state.
+3. Run `check_output.py code-facts code-facts-vN.md --agent guide`. Fix until exit 0, at most two fixes (`contract#formats-and-check`). Update `Latest:` in the run state.

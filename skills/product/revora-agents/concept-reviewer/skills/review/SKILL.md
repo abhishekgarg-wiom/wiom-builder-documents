@@ -1,6 +1,6 @@
 ---
 name: review
-description: Run a concept review end to end by starting one fresh sub-agent per concept dimension, then merging their files into one review with a go, rework or stop verdict. Use when the Concept Reviewer is started with Next value review:concept.
+description: Produces the concept review with a go, rework or stop verdict. Use when the Concept Reviewer is started with Next value review:concept.
 ---
 
 # Review a concept
@@ -92,14 +92,14 @@ Evidence: the rule applied and the finding IDs behind it.
 
 1. Write `review-concept-vN.md` (Output below).
 2. Run `python3 shared/check_output.py review review-concept-vN.md --agent concept-reviewer`.
-3. On exit 1, fix the shape it names, never a finding's substance, and run again.
+3. On exit 1, fix the shape it names, never a finding's substance, and run again. Still failing after two fixes: `Next: blocked: check failed: <file>` (`contract#formats-and-check`).
 
 Evidence: `check_output.py exit 0`. This is the last `## Steps run` row.
 
 ## Output
 
 `review-concept-vN.md` in `formats/review.md`:
-- Header (`contract#every-output`): `doc: review`, `version:` the concept's N, `agent: concept-reviewer 3.0`, `inputs:` every packet file used and every dimension file.
+- Header (`contract#every-output`): `doc: review`, `version:` the concept's N, `agent: concept-reviewer <version from the AGENTS.md header>`, `inputs:` every packet file used and every dimension file.
 - First line `# Review: concept-vN`, then `**Mode:** concept-review`, `**Reviewed:** concept-vN.md`, `**Verdict:**`, `**Blocking open:**`.
 - `## In short`: three to five plain sentences for a busy gate: is the idea worth building, the biggest risk, the one thing to fix first.
 - `## Dimensions`, `## Findings`, `## Overrides carried forward` as built above.

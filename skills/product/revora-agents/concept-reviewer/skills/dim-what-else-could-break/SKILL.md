@@ -33,7 +33,7 @@ Classify every hit: affected, or not affected and why.
 
 **C4. Write your list** in `## Checks run`: one row per affected caller, consumer or old version, with location. Then read the code facts' `## Callers and consumers` and `## Searches`.
 
-**C5. Who it lands on.** Now read `**Side effects:**` and `## Who it affects and size`. For each affected party from C4, test: would a party or user group the concept does not name be harmed on a core path (money, service state, the CSP, a device, what the customer sees), so that Gate 1 cannot weigh it?
+**C5. Who it lands on.** Now read `**Side effects:**` and `## Who it affects and size`. For each affected party from C4, test: would a party or user group the concept does not name be harmed on a core path (`standards/severity.md#core-path`), so that Gate 1 cannot weigh it?
 - Yes → `concept-H decide`. Who answers `guide` when code shows the effect; `owner` only when someone must choose an owner-list item (for example `owner (owner list: rollout for old app versions)`).
 - The party is named but its behaviour after the change is unstated → `concept-M` (PRD detail).
 - Off the core path → `concept-M`.

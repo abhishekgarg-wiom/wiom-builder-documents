@@ -20,7 +20,7 @@ Contents: objectives · principles · primitives · rules · capability · state
 
 - **Test:** every primitive (CSP side) or entity-tier rule (customer side) holds.
 - **Pass:** all hold.
-- **Fail:** a part breaks one: `CONFLICT`, and `**Needs a person:**` names the founder for a CSP primitive. If the owner chooses option B it becomes `NEEDS AMENDMENT`, Who answers `OS owner`, like every other kept conflict.
+- **Fail:** a part breaks one: `CONFLICT`, and `**Needs a person:**` names the CSP OS owner for a CSP primitive. If the owner chooses option B it becomes `NEEDS AMENDMENT`, Who answers `OS owner`, like every other kept conflict.
 
 ## rules
 

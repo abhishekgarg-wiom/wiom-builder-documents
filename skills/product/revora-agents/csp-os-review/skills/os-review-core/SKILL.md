@@ -1,6 +1,6 @@
 ---
 name: os-review-core
-description: Review one OS side of an options file, concept, change request or PRD and write the OS review file with part verdicts, graded findings, one question per conflict and notes for the OS owner. Use when CSP OS Review or Customer OS Review starts a run at any stage, or when a person asks either agent directly for an OS check of a solution.
+description: Writes one OS side's review of an options file, concept, change request or PRD, with part verdicts and graded findings. Use when CSP OS Review or Customer OS Review starts a run at any stage, or when a person asks either agent directly for an OS check of a solution.
 ---
 
 # OS review core
@@ -106,7 +106,7 @@ Confidence on every part:
 - `medium`: you combined clauses, or the finding rests only on the reasoning sections of a principles file (say so);
 - `low`: you had to interpret, or the sources are silent or unsettled.
 
-`**Needs a person:** yes` when any part is `CONFLICT`, `NEEDS AMENDMENT` or `CANNOT DETERMINE`, when any confidence is `low`, when sources disagree, or when a fix would make today's behaviour official. Name the person by role: the owner of the OS involved, both OS owners for a domain question, or the founder for a principle or primitive.
+`**Needs a person:** yes` when any part is `CONFLICT`, `NEEDS AMENDMENT` or `CANNOT DETERMINE`, when any confidence is `low`, when sources disagree, or when a fix would make today's behaviour official. Name the person: the owner of the OS involved, by name from `shared/os-owners.md`, for every question, principles and primitives included; both OS owners for a domain question.
 
 Evidence: `**Verdict:**` and the finding IDs.
 
@@ -127,7 +127,7 @@ This table is the home of the OS levels; `standards/severity.md#os-reviews` summ
 
 - `CONFLICT` and `NEEDS AMENDMENT` findings are Critical or High. A `PASS WITH CONDITIONS` finding takes the level of what the condition protects. A Medium or Low finding may sit on a `PASS` part.
 - **Behaviour test before Critical or High**, for `os-money`, `os-rule-asserted` and `os-rule` only; `os-side` and `os-unclear` keep their level. At `prd`, `prd-changes` and `change`: would a builder, following the document, build something that breaks the OS? At `options` and `concept`: would building this idea as written break the OS? If not, cap at Medium.
-- When two levels both fit, take the higher and write `borderline` after the rule ID (`os-rule borderline`).
+- When two levels both fit, take the higher and write `borderline` after the rule ID (`os-rule borderline`). This differs from the PRD tie-break on purpose (`standards/severity.md#os-reviews`): an OS break found late costs an OS change, so err high.
 - One root cause, one row (`contract#findings`). When several checks find it, list every check in Dimension (`rules, ac-vs-os`).
 
 ## Who answers
@@ -140,11 +140,11 @@ First row that fits wins.
 | `NEEDS AMENDMENT` | `OS owner` |
 | `CANNOT DETERMINE`: sources silent, unsettled or in disagreement | `OS owner` |
 | `CANNOT DETERMINE`: document too vague | `guide` |
-| A parameter value that moves money (owner-list item 3) | `owner`; name the parameter's own approver in the finding |
+| A parameter value that moves money (owner-list item 3) | `owner`; name the OS owner in the finding too |
 | `CONFLICT` whose real choice is A or B: no compliant change keeps the owner's goal, slice and money, so the choice is to change the idea or wait for an OS change (owner-list item 7) | `owner` |
 | `CONFLICT` with a compliant change that keeps the owner's goal, slice and money | `guide` |
+| `os-parameter` | `OS owner`, whatever the tier or range, because only the OS owner answers OS questions; on the small path this is the OS owner's sign-off (`contract#ids-and-open-items`) |
 | `PASS WITH CONDITIONS` | `guide`, or `owner` when the condition is an owner-list choice |
-| `os-parameter` | as your sources file says for that parameter |
 | `os-side`, `os-names`, `os-wording` | `guide` |
 
 Set `owner` only for an owner-list item (`standards/owner-decisions.md#the-owner-list`).
@@ -156,11 +156,11 @@ Set `owner` only for an owner-list item (`standards/owner-decisions.md#the-owner
 - **After Gate 1**, if the fix a finding needs would change the approved concept, say so in Question or fix: the Guide takes it back to Gate 1 with a new concept version (`contract#loops-and-caps`).
 - **`NEEDS AMENDMENT`** states the proposed OS change: which file and rule, what would change, and why the owner wants it. It stays open until the OS file has changed; a decision, a ruling in a comment or an approval does not close it.
 
-**When the owner keeps a conflict.** The part stays `CONFLICT` until the owner chooses option B in writing (in the document, the run state's open items or a gate file). From then it is `NEEDS AMENDMENT`, Who answers `OS owner`, until the OS file changes. Never soften the finding and never stop the run for it. For a customer-side OS addition, say which of the four gates in `global-rules-and-gates.md` §2 it passes.
+**When the owner keeps a conflict.** The part stays `CONFLICT` until the owner chooses option B in writing (in the document, the run state's open items or a gate file). From then it is `NEEDS AMENDMENT`, Who answers `OS owner`, until the OS file changes. Never soften the finding and never stop the run for it. For a customer-side OS addition, say which of the four gates in `global-rules-and-gates.md` (Constitution) it passes.
 
 ## OS owner and the OS-safe default
 
-- Name the OS owner by role in `**Needs a person:**` and in the finding: `<side> OS owner for <OS name>`. The Guide takes the name from `shared/os-owners.md` (`standards/owner-decisions.md#os-owners`).
+- Name the OS owner in `**Needs a person:**` and in the finding as `<name> (<side> OS owner, <OS name>)`, with the name from `shared/os-owners.md`: one owner covers every OS on a side (`standards/owner-decisions.md#os-owners`). Never a role alone.
 - In every finding whose Who answers is `OS owner`, state the **OS-safe default**: what the idea does if it matches the OS text today. With no OS-owner answer, the Guide takes it; only approval waits.
 - OS-owner findings never block fix loops or PRD rounds: they go to the next gate and block only approval (`contract#loops-and-caps`). Grade them on the table above all the same; never raise or lower one because of how it routes.
 - For every `CANNOT DETERMINE` on a core part whose sources are silent or unsettled, and every option-B conflict, write the exact question the gate post should put to the OS owner. A vague-document `CANNOT DETERMINE` goes to the Guide, not the gate.
@@ -206,7 +206,7 @@ Findings columns follow `contract#findings`. Here:
 Then:
 - `## In short`: three to five sentences. Does the idea hold to the OS, the biggest conflict, the one thing to settle first.
 - `## What is fine`: the parts that pass, briefly, so nobody changes them.
-- `## Files read`: every context and OS file you opened, by repo path, each on your reading list.
+- `## Files read`: every context and OS file you opened, by its name in your reading list (`contract#every-output`).
 
 Plain words for a busy product or ops person (`writing-rules.md`). File paths and quotes go only in the Evidence column. OS terms exactly as the OS files spell them.
 

@@ -14,11 +14,11 @@ Contents:
 - The org has about 226 repos. This index covers 57. Absence here does not mean a thing does not exist.
 - Not indexed and known to exist: a customer OS family (`customer-agentic-platform`, `customers-os`, `customer-os-internal`, plus b2i, recovery, routing and payment services) and parts of the router and telemetry cluster. If the input points there, say "not in index" and name the likely area.
 - The index is a snapshot. Each repo entry shows its last-checked date. Treat entries older than 60 days before the index date (before 28 Sep 2026) as "may be out of date" and say so.
-- The index does not update itself. When the input names a repo or service that is not here, report it under "Not in index"; do not guess its owner.
+- The index does not update itself. When the input names a repo or service that is not here, say so in code facts `## Not checked`; do not guess its owner.
 
 ## 2. Services with no repo in the index
 
-Code calls these, but no readable repo was found. If the input leads to one, name the calling repo as main or other, and list the missing one under "Not in index".
+Code calls these, but no readable repo was found. If the input leads to one, list the calling repo in code facts `## Repos` and the missing one in `## Not checked`.
 
 | Service | Seen from |
 | --- | --- |
@@ -39,7 +39,7 @@ Name aliases (same thing, different name): `booking-service` = `booking-service-
 
 ## 3. Old and new pairs
 
-Both sides are live. Name the newer one as main only if it owns the thing today (see `SKILL.md` step 6); name the other under "Other repos" with role `old copy` or `new copy`.
+Both sides are live. Read the newer one first only if it owns the thing today (find the owner in code); list both in code facts `## Repos`, with `old copy` or `new copy` in Why.
 
 | Older | Newer | State |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ Both sides are live. Name the newer one as main only if it owns the thing today 
 ## 4. Names that mislead
 
 - 13 CSP services also have same-name deploy repos (for example a repo named `csp-tas-service`). Those hold synced copies for deployment. The code is in `csp-os-yaml`; point there.
-- `csp-os-yaml` code is generated from the specs in `os/` and `yaml-prd/`. A change to business rules usually starts in the spec. When the main repo is a `csp-os-yaml` folder, say this in Index warnings (see `SKILL.md` step 8).
+- `csp-os-yaml` code is generated from the specs in `os/` and `yaml-prd/`. A change to business rules usually starts in the spec. When the change lives in a `csp-os-yaml` folder, say this in code facts `## Not checked` or the fact it affects.
 - `customer-gateway` is an empty repo; the code is `customer-gateway-service`.
 - `CspApp` is an old prototype; the live CSP app is `wiom-csp-app-apr09`.
 - `wiom-payment-java` is a rewrite that is not live; nothing calls it.
@@ -66,4 +66,4 @@ Both sides are live. Name the newer one as main only if it owns the thing today 
 
 ## 5. Repos to never name
 
-Tooling, docs, sites, test rigs or prototypes. Never name these as main or other repos: `sample-oms-test`, `ros-review-sandbox`, `wiom-builder-documents`, `builder-mode-workspace`, `wiom-tv-legal`, `.github-private`, `agent-hub`, `agentic`, `bunnyshell-env-config`, `bunnyshell-mcp`, `datadog-monitor`, `devops-workflows`, `e2e-test-service`, `regression-suite`, `wiom-dashboard`, `wiom-marketing`, `wiom-official`, `wiom-os-docs`, `wiom-ops`, `CspApp`, `customer-gateway`, `wiom-payment-java`.
+Tooling, docs, sites, test rigs or prototypes. Never read these for code facts: `sample-oms-test`, `ros-review-sandbox`, `wiom-builder-documents`, `builder-mode-workspace`, `wiom-tv-legal`, `.github-private`, `agent-hub`, `agentic`, `bunnyshell-env-config`, `bunnyshell-mcp`, `datadog-monitor`, `devops-workflows`, `e2e-test-service`, `regression-suite`, `wiom-dashboard`, `wiom-marketing`, `wiom-official`, `wiom-os-docs`, `wiom-ops`, `CspApp`, `customer-gateway`, `wiom-payment-java`.

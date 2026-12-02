@@ -37,7 +37,7 @@ Every earlier finding you were given gets one of these rows; the merge re-runs a
 ## Output
 
 `dim-<dimension>-concept-vN.md` in `formats/dimension.md`:
-- Header (`contract#every-output`): `doc: dimension`, `version:` the concept's N, `agent: concept-reviewer 3.0`, `inputs:` the packet files used.
+- Header (`contract#every-output`): `doc: dimension`, `version:` the concept's N, `agent: concept-reviewer <version from the AGENTS.md header>`, `inputs:` the packet files used.
 - First line `# Dimension: <dimension> — concept-vN`, then `**Dimension:**`, `**Reviewed:** concept-vN.md`, `**Result:** pass` or `findings`.
 - `## Checks run`: one row per check in your skill, then one per earlier finding.
 - `## Findings`: the findings table, Dimension your id.

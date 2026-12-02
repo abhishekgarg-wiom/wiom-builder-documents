@@ -1,6 +1,6 @@
 ---
 name: dim-evidence-measure-size
-description: Re-run every number in a concept with your own queries and test that its evidence shows a real problem, its size is sourced and its success measure tracks the problem. Use when the Concept Reviewer starts the evidence-measure-size dimension sub-agent.
+description: Tests that a concept's evidence shows a real problem, its size is sourced and its success measure tracks the problem. Use when the Concept Reviewer starts the evidence-measure-size dimension sub-agent.
 ---
 
 # Dimension: evidence-measure-size

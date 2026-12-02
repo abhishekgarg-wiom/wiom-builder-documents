@@ -27,7 +27,7 @@ For C1 to C4 the test is: would Gate 1 read the idea's risk differently if the r
 
 **C4. Overall.** `**Risk:**` is the highest of the three (`standards/smallest-change.md#risk`). Lower than the highest → `cheap fix`, judged by the test above.
 
-**C5. A check metric for each harm.** For each touched core path (money, service state, the CSP, a device, what the customer sees), is there a CM row that would show harm? Missing → `concept-M`, `guide`. Guardrail levels are Guide work, never `owner` (`standards/owner-decisions.md`).
+**C5. A check metric for each harm.** For each touched core path (`standards/severity.md#core-path`), is there a CM row that would show harm? Missing → `concept-M`, `guide`. Guardrail levels are Guide work, never `owner` (`standards/owner-decisions.md`).
 
 **C6. Each CM works.** Each CM row has Metric, Why it could move, Query, Baseline and Alarm level. Write your own query and run the cited one too (`standards/evidence.md`, Data).
 - The cited query does not run, or your baseline is off the stated one by more than `standards/evidence.md` allows → `concept-H evidence`, `guide`, both values and both queries shown.

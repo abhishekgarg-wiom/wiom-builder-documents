@@ -33,7 +33,7 @@ In `## Files read`, write customers-os files as `customers-os:<path>`, and the o
 | `proposals/entity-model-rulings.md` | Owner rulings every Customer OS PRD cites (E1–E21, W-rows, MS-rows, build order B-1 onward). Later rows win where they conflict |
 | `11-Wiom-Customer-OS-Principles-WIP.md` | The filter (§2), the four that do not bend (§3), commitment or setting (§4), the eleven principles (§5), what we owe (§6), settled questions (§7), drift signs (§8), how to use it all (§9, the only binding section) |
 
-Each per-OS file has the same shape: a one-line doctrine quote and governed entity at the top, `## Entity and attributes`, `## States` (qualify, disqualify, clock), `## Rules`, `## Changed by the split`. Recovery has dimensions instead of one state table. The header line of each file names its owner.
+Each per-OS file has the same shape: a one-line doctrine quote and governed entity at the top, `## Entity and attributes`, `## States` (qualify, disqualify, clock), `## Rules`, `## Changed by the split`. Recovery has dimensions instead of one state table. The header line of each file names its author; the OS owner is in `shared/os-owners.md`.
 
 ## Who owns what
 
@@ -80,13 +80,13 @@ The OS files hold no values: "Categories Are Doctrine. Thresholds Are Parameters
 
 | A value change | Verdict and Rule | Who answers |
 | --- | --- | --- |
-| Inside a stated `Configurable` range | `PASS WITH CONDITIONS`; `os-parameter` | `guide`: the condition names the parameter ID (no new ruling needed; to confirm with the Customer OS owner) |
+| Inside a stated `Configurable` range | `PASS WITH CONDITIONS`; `os-parameter` | `OS owner`: the condition names the parameter ID (no new ruling needed); on the small path the OS owner signs off (`contract#ids-and-open-items`, small-path sign-off rule) |
 | Outside a stated `Configurable` range | `CONFLICT`; `os-rule` (`checks.md#rules`) | by `os-review-core` |
 | A change to a `Fixed` value, or to one with no stated range (accepted or `CP-…`) | `PASS WITH CONDITIONS`; `os-parameter` | `OS owner`: a new governor ruling in `register.md` |
 | A new number the document makes up that a rule says must be a parameter | `PASS WITH CONDITIONS`; `os-parameter` | `OS owner`: propose it as a parameter of the owning OS |
 | A change that removes or bypasses a clock, or turns a parameter into doctrine (or the reverse) | `NEEDS AMENDMENT` (or `CONFLICT` before option B); `os-rule` (`os-rule-asserted` on service state, `os-money` on money) | by `os-review-core` |
 
-A value that moves money (a fee, refund or debit amount) is owner-list item 3: Who answers `owner`, and the finding names the governor too. The level still follows the table.
+A value that moves money (a fee, refund or debit amount) is owner-list item 3: Who answers `owner`, and the finding names the Customer OS owner too. The level still follows the table.
 
 ## Precedence
 
@@ -125,4 +125,4 @@ Name one under `## Problems found in the sources` only when a verdict depends on
 - `global-rules-and-gates.md` §9 rows marked "Applied — strike if wrong" are settled, at one step lower confidence.
 - `entity-register.md` has no Product entity, while B2I-25 says `product_id`. The register wins.
 - The CSP OS `Customer_Access_Entitlement_OS_v2.md` also speaks of customer access, while here Continuity OS owns the customer entitlement. If a verdict depends on which owns the fact, give `CANNOT DETERMINE`, Who answers `OS owner`, and write an `os-side` finding if `Side:` lacks the CSP side.
-- Owner role for an OS-owner question: write `Customer OS owner for <OS name>`; the Guide takes the name from `os-owners.md`. Each file's header line also names its owner, for reference.
+- The owner of every Customer OS is in `shared/os-owners.md` (`os-review-core`). A name in a file's header line is its author, not the person who answers OS questions.

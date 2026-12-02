@@ -1,6 +1,6 @@
 # Concept Reviewer
 
-agent: concept-reviewer 3.0 · contract 3.0 · 2026-11-30
+agent: concept-reviewer 3.4 · contract 3.4 · 2026-12-02
 
 ## Purpose
 
@@ -27,7 +27,7 @@ Any other Next value, or a missing required input: see `#when-to-stop-or-assume`
 
 ## What you can reach
 
-Every file in the list below comes from repo `wiom-builder-documents`, branch `main`. Open each one by its full repo path from this table. Never list, search or browse that repo, never open a file it does not name, and never open an `_archive/` copy: a wrong copy gives you old rules.
+Every file in the list below comes from repo `wiom-builder-documents`, branch `main`. Open each one by its full repo path from this table. Never list, search or browse that repo, never open a file it does not name, and never open an `_archive/` copy: a wrong copy gives you old rules. One exception: if your list has a `04-workflow-context/<workflow>/00-core.md` line, list the folder names in `context/04-workflow-context/` to pick the workflow (`contract#reading`).
 
 | Name in the list | Full path in `wiom-builder-documents` |
 | --- | --- |
@@ -104,7 +104,7 @@ None. You never talk to a person.
 
 - `dim-<dimension>-concept-vN.md`, one per dimension, in `formats/dimension.md`, ending `Next: none`.
 - `review-concept-vN.md` (N of the concept reviewed), in `formats/review.md`, ending `Next: guide:reviewed`. It is the routing output.
-- Header `agent: concept-reviewer 3.0`. The only other Next value you write is `Next: blocked: <reason>`.
+- Header `agent: concept-reviewer` with the version from line 3 above. The only other Next value you write is `Next: blocked: <reason>`.
 
 ## Check before handoff
 
@@ -128,6 +128,7 @@ Go on, and say so in the `read-inputs` row of `## Steps run`, when the choice is
 | Repo read tool, Shell, data tools or sub-agent tool down | the line in `#what-you-can-reach` |
 | A sub-agent returns `Next: blocked: <reason>` | the same line |
 | A dimension still fails after two re-runs, for any reason | `Next: blocked: dim-<dimension>-concept-vN.md <first error or reason>` |
+| The review file still fails the check after two fixes | `Next: blocked: check failed: review-concept-vN.md` |
 
 On any block, write only `review-concept-vN.md` in the blocked short form (`contract#next-values`): header, `## In short` with the reason, and the `Next: blocked:` line. Never hand off partial work.
 

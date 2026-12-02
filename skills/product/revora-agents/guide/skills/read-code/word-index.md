@@ -5,7 +5,7 @@ Index date: 27 Nov 2026. Everyday words and short forms, mapped to the repo (and
 Contents:
 1. Short forms and terms
 2. Words to repo (A to Z)
-3. Words that mean more than one thing (see also `gaps.md` section 4)
+3. Words that mean more than one thing (see also `gaps.md`, Names that mislead)
 
 ## 1. Short forms and terms
 

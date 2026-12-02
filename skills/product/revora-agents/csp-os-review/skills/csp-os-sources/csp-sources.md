@@ -103,11 +103,11 @@ The SPR holds every CSP-side number: "SPR governs numbers. OS govern logic." Any
 
 | Tier | Change process (SPR text) | Verdict and Rule | Who answers |
 | --- | --- | --- | --- |
-| Tier 1, Constitutional (also P15 and P104 by name; "Constitutional" in an OS file) | "Founder approval + OS amendment + minimum stability period" | `NEEDS AMENDMENT` (or `CONFLICT` before option B); `os-rule`, `os-money` on money | `OS owner`; Needs a person names the founder |
+| Tier 1, Constitutional (also P15 and P104 by name; "Constitutional" in an OS file) | "Founder approval + OS amendment + minimum stability period" | `NEEDS AMENDMENT` (or `CONFLICT` before option B); `os-rule`, `os-money` on money | `OS owner` (the OS owner answers even where the SPR names founder approval) |
 | Tier 2, Calibration | "OS owner review + SPR version update + forward-effective" | `PASS WITH CONDITIONS`; `os-parameter` | `OS owner` |
-| Tier 3, Operational | "Engineering owner + logged change" | `PASS WITH CONDITIONS`; `os-parameter` | `guide`: the condition names the P-ID and asks for the logged SPR change |
+| Tier 3, Operational | "Engineering owner + logged change" | `PASS WITH CONDITIONS`; `os-parameter` | `OS owner`: the condition names the P-ID and asks for the logged SPR change; on the small path the OS owner signs off (`contract#ids-and-open-items`, small-path sign-off rule) |
 
-- A value that moves money (rate card RC-01–RC-07, bonus rates, carry fee) is owner-list item 3: Who answers `owner`, and the finding names the tier's approver too (`os-review-core/SKILL.md#who-answers`). The level still follows the tier.
+- A value that moves money (rate card RC-01–RC-07, bonus rates, carry fee) is owner-list item 3: Who answers `owner`, and the finding names the CSP OS owner too (`os-review-core/SKILL.md#who-answers`). The level still follows the tier.
 - Check "Cross-Parameter Dependencies" and the SPR guard `P101 ≤ P06`: a change that breaks a guard is `CONFLICT`, `os-rule`.
 - `Symbolic` defaults have no value in the SPR. Name the parameter; state no value yourself.
 
@@ -144,5 +144,5 @@ Name one under `## Problems found in the sources` only when a verdict depends on
 - The OS files are named v2, v3, v4, but cite each other by older versions. The SPR sections name older OS versions too (for example "§1 Quality OS v1.12").
 - Quality OS parameters P01–P18 are "almost entirely undefined placeholders"; about 24 new keys wait on SPR v1.22.
 - No CSP OS covers install task execution (the technician's work at the customer's home). For such a part, `capability`, `rules` and `states` report `not relevant: no CSP OS covers install execution`, and the part is judged on the principles file and `domain`, at medium confidence. The same holds for a part governed only by an SPR row outside the 13 OS files (Request Handling, incident management): `#who-owns-what`.
-- No CSP OS file names its owner. Write the role (`CSP OS owner for <OS name>`); the Guide takes the name from `os-owners.md`.
+- No CSP OS file names its owner. The owner of every CSP OS is in `shared/os-owners.md` (`os-review-core`).
 - `Customer_Access_Entitlement_OS_v2.md` overlaps the customer side's Continuity OS on the customer entitlement. If a verdict depends on which owns the fact, give `CANNOT DETERMINE`, Who answers `OS owner`, and write an `os-side` finding if `Side:` lacks the customer side.

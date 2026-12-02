@@ -1,6 +1,6 @@
 ---
 name: options
-description: Builds the options ladder with a risk rating per option, answers the OS impact test, writes the options file for the OS agents' quick pass, and drops options they find break a rule before the owner chooses. Use when the Guide has code facts and a measure and must lay out what could be built, when the options pass comes back with guide reviewed, or on a switch to the full path.
+description: Writes the options file, the ladder of what could be built with a risk rating per option. Use when the Guide has code facts and a measure and must lay out what could be built, when the options pass comes back with guide reviewed, or on a switch to the full path.
 ---
 
 # Options
@@ -41,8 +41,8 @@ Evidence: `## OS impact`.
 
 1. `## The ask`: the idea line, the owner's words, M1 and its baseline.
 2. `## Open items`: every `[OIn]`, with run-state IDs.
-3. Header per `contract#every-output`: `doc: options`, `agent: guide 3.0`. `## Steps run` (`understand` and `read-code` name where they stand), `## Files read`, last line `Next: none`.
-4. Run `check_output.py options options-vN.md --agent guide`. Fix until exit 0.
+3. Header per `contract#every-output`: `doc: options`, `agent: guide <version from the AGENTS.md header>`. `## Steps run` (`understand` and `read-code` name where they stand), `## Files read`, last line `Next: none`.
+4. Run `check_output.py options options-vN.md --agent guide`. Fix until exit 0, at most two fixes (`contract#formats-and-check`).
 5. Run state: Stage `options-review`, `Latest:` options vN, `Waiting on: none - options pass running`, last line `Next: review:options`. Tell the owner in one line that you are checking the options against the system rules.
 
 ## When the options pass comes back (`guide:reviewed`, doc `options`)
@@ -56,7 +56,7 @@ The packet holds one OS review per side in scope, stage `options`, with one Part
 5. **The owner's own idea dropped.** Tell them in plain words which rule it breaks. Whether to wait for an OS change is on the owner list (`standards/owner-decisions.md#the-owner-list`): ask it as one question in the rung message, with the OS-safe option beside it. If they choose to wait, the idea stays as `**Chosen:**` with the OS finding as an open item (Kind `finding`, For `OS owner`); the concept is written as normal, and approval later waits on the OS change (`contract#ids-and-open-items`, approval rule).
 6. **Nothing left.** If every option is dropped, tell the owner plainly, and either rebuild the ladder (new options version, `Next: review:options`) or offer to stop (`Next: closed` on their word).
 7. **Triage each remaining option** with the `concept` skill's triage test, so you know which take the small path. Record the result per option; it is not yet the path.
-8. **Rung question.** The rung is an owner-list item. Ask it as one question: the remaining options in plain words, the one you recommend and why, what each means for them, and which path each takes. If every remaining option takes the full path and the rung plus the core decisions still open fit in 5 questions, ask the core decisions in the same message (`concept`, `## Core decisions`); otherwise ask the rung alone, and the core decisions in the next round. Count each in `Owner questions asked:`; the rung item starts `rung:`.
+8. **Rung question.** The rung is an owner-list item. Ask it as one question: the remaining options in plain words, the one you recommend and why, what each means for them, and which path each takes. If every remaining option takes the full path and the rung plus the core decisions still open fit in one round's budget (`standards/owner-decisions.md#asking`), ask the core decisions in the same message (`concept`, `## Core decisions`); otherwise ask the rung alone, and the core decisions in the next round. Count each in `Owner questions asked:`; the rung item starts `rung:`.
 9. Set Stage `chat`, `Waiting on: owner - concept: <OI IDs>`, run state `Next: wait`. On the reply, `concept` runs.
 
 If only one option remains, it is the recommended rung: tell the owner and go straight to `concept` with no rung question.
