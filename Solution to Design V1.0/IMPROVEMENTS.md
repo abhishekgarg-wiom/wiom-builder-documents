@@ -173,3 +173,12 @@ Test 3 showed the compile itself takes about 75 seconds; the 30 to 53 minute "bu
 | T-151, T-156 | The builder's last word answers were not in the accepted test app | Words answered at Review 3 go in by script, are rechecked and rebuilt before the yes is recorded |
 | T-153 | The learning helper assumed it could write into the procedure folder | When the folder is read-only it writes into the run, with the target path |
 | — | No fair way to compare two runs | `s2dcheck compare` puts two runs side by side from their logs |
+
+## Test 4, Phase 1 fixes (lean version)
+| # | What the test found | What changed |
+|---|---|---|
+| T4-2 | A stretch helper could end its reply while its own helpers were still running | It waits for them, with a timeout |
+| T4-3, T4-9 | A local page can't save the builder's marks | The message says so and lists every other choice under "details" |
+| T4-7, T4-4 | A critic round could keep the same version number, so an out-of-date storyboard could slip through | A critic round always makes a new version; advice under a PASS is kept, not sent back |
+| T4-8 | No example for the PM's question note | Example 6: up to 5 big ones first, numbered, our guess in brackets |
+| T4-5, T4-10, T4-1 | Small unclear spots (first idea vs the workflow start, two different closings, an old count of overrides) | Clarified |

@@ -244,7 +244,9 @@ After:
 > - We've already spotted 3 unusual situations (like no network, or asking for a call twice). We design those after Review 2.
 > - An independent check of this solution against the PRD found no problems.
 >
-> On each screen, tap **OK** or write what to change. When it looks right, press **Lock** or reply **Lock it**.
+> On each screen, tap **OK** or write what to change.
+>
+> Is this the solution to build? Reply **Lock it**, or **Change:** and what you want different.
 >
 > How this helps: fewer "where is my money?" calls to support (the PRD's goal), and CSPs know the new date without having to ask.
 >
@@ -304,6 +306,25 @@ After:
 > 6 screens match what you approved. 1 is different: the delay card is a little taller because the date needs two lines (both versions are side by side on the page).
 >
 > Are the main journeys right? Reply **Yes**, or **Change:** and what to fix.
+
+
+**6. Questions for the PM (the note sent with Review 1, and the one message after E5).** The PM is the slowest person to answer, so the note is short to read and easy to answer by number.
+
+> 📍 Phase 1 · Questions for <PM name> (<feature>)
+>
+> Hi <name>, the builder is reviewing the solution now. Your PRD leaves a few things open. Nothing is blocked: the app uses the guess in brackets until you answer.
+>
+> **The ones that could change the solution:**
+> 1. **<plain question>?** <one line on why it matters for the customer>
+> 2. …
+>
+> **Smaller ones (our guess in brackets):**
+> 6. <question>? (<guess>)
+> 7. …
+>
+> Reply with numbers and answers, in any order. If one isn't yours, say whose it is.
+
+At most five in the first group; every question numbered; a guess for every smaller one; no internal codes; a question that belongs to another team names that team.
 
 ## 7. Self-check before sending
 

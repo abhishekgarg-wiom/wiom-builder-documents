@@ -28,6 +28,8 @@ Do not read other phases, the lane files of lanes you do not launch, or the copi
 - **Ask, and keep going**: a question a person must answer goes into your return; the next lane goes on with the suggestion unless the answer would change most of its work.
 - Write nothing outside the run dir and the app clone. Never push.
 
+**Waiting on lanes.** Never end your reply while a lane you launched is still running: wait for its completion notice, or for its output file with a background `until [ -f <file> ]; do sleep 20; done` loop that has a timeout. Ending early returns half a stretch.
+
 ## When you stop
 At the end of your stretch, or earlier when a person must answer and nothing else can go on, or when your context is getting heavy. Return:
 1. **Messages to send**, each addressed (builder, PM, lock authority), exactly as they should be sent (`talking-to-people.md`).
