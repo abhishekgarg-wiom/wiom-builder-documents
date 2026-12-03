@@ -19,7 +19,7 @@
     "push-delay": {
       "name": "delay push", "tag": "new", "surface": "push",
       "push": {"time": "10:02", "date": "मंगलवार, 3 जनवरी", "items": [
-        {"app": "Wiom Partner", "time": "अभी", "title": "आपका भुगतान देर से आएगा", "body": "नई तारीख: 5 जनवरी", "key": "open"}
+        {"app": "Wiom CSP", "time": "अभी", "title": "आपका भुगतान देर से आएगा", "body": "नई तारीख: 5 जनवरी", "key": "open"}
       ]}
     },
     "details": {

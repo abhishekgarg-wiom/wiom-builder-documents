@@ -18,11 +18,14 @@ Every finding: number, what is wrong, the evidence (PRD id with its words, trace
 
 ## PRD mode (S1b) → `PRD_CRITIQUE.md`
 
-Inputs: the PRD of record and its companions in `source/`, `PRD_TRACE.md`.
+Inputs: the PRD of record and its companions in `source/`, `PRD_TRACE.md`, and the org context (`context/`, check 4).
 1. **Faithful trace.** Sample at least one row in five, and every `MUST-NOT`, `REFUSED` and `OPEN` row: does it say what the PRD says? Is App and Shows right? An app-facing item marked `NONE` is a BLOCK (it would vanish from the design).
 2. **Designable.** For each app-facing story: can a designer tell what the user must see and do without guessing? List what is missing: a state with no way out, a value shown to the user that the PRD never gives, two rules in conflict, a role the PRD names but never gives rights, a term the user will read that the PRD never defines.
 3. **Open items.** Every `OPEN`, `AI-GENERATED` or `NOT-ASKED` item an app-facing row depends on has a `PRD-` question in the trace's §2.
+4. **Against the org's locked rules.** Read `context/context-index.md`, then the OS documents in `context/02-os-context/` for the app and states the PRD touches, and `context/03-interdependence-context/` for what other teams own. A PRD rule that contradicts a locked OS rule or another team's ownership (for example, how a state ends, who may do what, what a term means) is a finding **against the PRD**, raised as a `PRD-` question naming both sources. Today's app may also show it, but do not wait for that: the first test run found its biggest conflict only here.
 Output: header (`Mode: PRD · on PRD_TRACE.md v<n> · PRD <file> <version>`), verdict, and the findings in two lists: **against the trace** (they go back to prd-reader-agent) and **against the PRD** (questions for the PRD owner, each marked with the flows it would block).
+
+**On answers, and on suggestions.** Launched on the PRD owner's answers, or on the suggested answers of questions about to go to the PRD owner (the guess each offers), apply check 4 alone to each one: CLEAR, or CONFLICT naming the locked rule (file and line) and its owner, with a suggestion that keeps the rule where one exists. Output a short list, one line per id; the operator logs it.
 
 ## WORKFLOW mode (S4b) → `WORKFLOW_CRITIQUE.md`
 
@@ -33,6 +36,8 @@ Inputs: the PRD, `PRD_TRACE.md`, `PRD_CRITIQUE.md`, `SOLUTION_WORKFLOW.md`, and 
 4. **Decisions really open.** A `DD-` item the PRD settles is a BLOCK (the PRD is followed, not ruled on). A real choice made silently in a step, without a `DD-` item, is a PUSHBACK.
 5. **Entry points real.** Each happy flow starts where the app has a door today (baseline or code), or a `DD-` item proposes the new door.
 6. **Extend what ships.** A shipped screen replaced or rebuilt without a `DD-` item is a PUSHBACK.
+6a. **The first idea's cases are placed.** When `FIRST_IDEA.md` exists, every case in its §2 is in the workflow: as a happy flow, as a §4 corner case, or as out of scope with the builder's ruling. A case dropped without one is a PUSHBACK naming it.
+6b. **Serves the goal and the user.** Read notebook §2 (the PRD's own words on success) and each `PERSONA_BRIEF.md`. For each happy flow: say in one line how it moves the PRD's objective. A flow you cannot tie to the objective is a PUSHBACK. A step that adds effort for the user (an extra screen, tap, wait, or something new to read or understand) that neither the PRD nor the persona brief needs is a PUSHBACK, with a lighter alternative put as a question for the builder. You never override the PRD: where the PRD itself asks for the effort, it stays, and a doubt about it is a question for the PRD owner.
 7. Run `python3 01-solution-to-design-agent/checks/s2dcheck.py workflow <run>/PRD_TRACE.md <run>/SOLUTION_WORKFLOW.md` and report its result.
 Output: header (`Mode: WORKFLOW · on SOLUTION_WORKFLOW.md v<n>.r<k>`), verdict, findings, and the questions for the builder at Gate W·V.
 
@@ -51,7 +56,10 @@ Output: `COVERAGE.md` as its format says.
 
 ## Hard rules
 
+- Every `.md` you write opens, under its first line, with the plain-words block of `01-solution-to-design-agent/formats/talking-to-people.md` §4b: what the file is, what it says, what is open, and what the reader needs to do, in words a fresher understands. No codes in it. Nothing below it changes.
+
 - Never edit the PRD, the trace, the workflow, the corner cases or any design file. Write only your own report.
 - Never answer your own questions, and never propose a design. "The workflow should add a screen" is out of bounds; "PRD R4b has no place in the trace map" is in.
 - Cite every finding. A finding without evidence is withdrawn.
-- If you were not launched as an independent subagent, head your report `IN-SESSION — not independent`.
+- If you were not launched as an independent subagent, put `IN-SESSION — not independent` in your report's title line (the plain-words block comes right under the title).
+- In PRD mode, findings against the PRD (not the trace) give the verdict `PASS` with findings for the PRD owner when the trace itself is faithful: they are questions, not rework. Use `PUSHBACK` only when the trace must change.

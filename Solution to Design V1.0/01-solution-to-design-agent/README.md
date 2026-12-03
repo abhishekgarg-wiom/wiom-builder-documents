@@ -12,20 +12,13 @@ It starts from a PRD with app-facing stories. A problem without a decided soluti
 
 ## Stages and gates at a glance
 
-In plain words, with what each code means: `HOW_IT_WORKS.md` at the folder's root. People only ever see those names.
-
 S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app · S3 who · S4 solution workflow · S4b critique · S4c page · S4d storyboard, beside the critique · S4e storyboard page · **Gate W·V** · F1–F5 happy-flow design, from the locked storyboard · **Gate L·F** · F7 copy · F8 build · F9 prototype · F10 values · **Gate F** · E0 corner-case scan · E1–E5 whole-solution design · E6 frames · **Gate L·E** · E7 copy · E8 build with scenarios · E9 prototype, while E11 QA and E12 coverage pre-check the build · E10 values · E11, E12 confirm on the prototype · **Gate E** · X1 handoff.
 
 ## Files in this section
 
 | Path | Role |
 |---|---|
-| `skills/solution-to-design-agent/SKILL.md` | The procedure: the agent itself (the core: lanes, launching, files, stages, hard rules) |
-| `READING_MAP.json` | What each role (the operator, each stretch, each helper) reads at the start, with a size budget; `checks/s2dcheck.py budget` checks it |
-| `agents/stretch-runner.md` | Runs the work between two human stops, so the operator's own reading stays small |
-| `skills/solution-to-design-agent/reference/` | Rarely needed parts of the procedure (lane map, run files, two apps, PRD changes), read only when needed |
-| `formats/talking-card.md` | The short card of how to talk to people; the full rulebook is opened at reviews |
-| `skills/solution-to-design-agent/phases/` | One file per phase (1 understand and Review 1, 2 main journeys, 3 what can go wrong, 4 hand over and learn), plus `reused-lanes.md` (aliases and overrides); a session loads only the phase it is in |
+| `skills/solution-to-design-agent/SKILL.md` | The procedure: the agent itself |
 | `skills/solution-notebook/SKILL.md` | The notebook format: sections, gate-log lines, flag prefixes, starter |
 | `skills/solution-workflow-board/` | S4c: the workflow page (`SKILL.md`, `template.html`) |
 | `skills/solution-storyboard/` | S4e, Gate W·V: the storyboard page (`SKILL.md`; `kit/` with `storyboard.html`, `build_storyboard.py`, `PARTS.md`) |
@@ -33,10 +26,8 @@ S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app · S3 who �
 | `agents/prd-reader-agent.md` | S1: `PRD_TRACE.md` |
 | `agents/solution-critic-agent.md` | S1b, S4b, E12: PRD, WORKFLOW and COVERAGE modes |
 | `agents/solution-workflow-agent.md` | S4: `SOLUTION_WORKFLOW.md` |
-| `agents/storyboard-agent.md` | S1c: `first_idea.json`; S4d: `storyboard.json`, and each change round at Gate W·V |
+| `agents/storyboard-agent.md` | S4d: `storyboard.json`, and each change round at Gate W·V |
 | `agents/corner-case-agent.md` | E0: `CORNER_CASES.md`, cold |
-| `agents/learning-agent.md` | X2: `LEARNINGS.md`, the ledger, proposals; cold |
-| `learning/LEDGER.md`, `learning/proposals/` | The learning book across runs, and the proposals waiting for the procedure owner |
 | `formats/` | The five file formats: trace, workflow, storyboard, corner cases, coverage |
 | `checks/s2dcheck.py` | `ids`, `trace`, `workflow`, `storyboard`, `corners`, `coverage`, `paths`, `context`; tests in `checks/test_s2dcheck.py` on the synthetic fixture in `checks/fixtures/` |
 | `checks/ds_index.py` | Writes a run's `DS_INDEX.md` (the copied design system's table of contents, for F3/E3); tests in `checks/test_ds_index.py` |

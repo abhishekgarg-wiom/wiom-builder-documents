@@ -17,7 +17,7 @@ Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (cust
 | `customer-design-builder/` | Copied: the customer builder's implementation half (§3), with the same |
 | `context/` | Copied: the repo's org context, without its top-level `_maintainer/` (§5) |
 | `01-solution-to-design-agent/README.md` | Agent card |
-| `01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md` | **The procedure: the agent.** S0–X1, Gates W·V, L·F, F, L·E, E; Lane Map; launch rules, alias table and ten overrides; hard rules R1–R13 |
+| `01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md` | **The procedure: the agent.** S0–X1, Gates W·V, L·F, F, L·E, E; Lane Map; launch rules; the alias table and the sixteen overrides are in `01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md`; hard rules R1–R13 |
 | `01-solution-to-design-agent/skills/solution-notebook/SKILL.md` | `MISSION_NOTEBOOK.md` format: sections, statuses, gate-log lines, flag ledger and prefixes, starter |
 | `01-solution-to-design-agent/skills/solution-workflow-board/SKILL.md` | S4c: rules for the workflow page, the full text the Gate W·V page links to |
 | `01-solution-to-design-agent/skills/solution-workflow-board/template.html` | S4c: the page template |
@@ -36,7 +36,7 @@ Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (cust
 | `01-solution-to-design-agent/formats/storyboard-format.md` | Format of `storyboard.json`, `STORYBOARD.md` and `STORYBOARD_REVIEW.md` |
 | `01-solution-to-design-agent/formats/corner-cases-format.md` | Format of `CORNER_CASES.md`, with the twelve classes |
 | `01-solution-to-design-agent/formats/coverage-format.md` | Format of `COVERAGE.md` |
-| `01-solution-to-design-agent/checks/s2dcheck.py` | Mechanical checks: `ids`, `trace`, `workflow`, `storyboard`, `corners`, `coverage`, `paths` (this folder's own files resolve inside it), `context` (every org-context path a customer lane cites exists in `context/`, override 9), `amends` (every pass-F line a pass-E file no longer holds, §8), `baseline` (every shipped-screen capture names its screenshot source and is a byte-identical copy of it, override 10) |
+| `01-solution-to-design-agent/checks/s2dcheck.py` | Mechanical checks: `ids`, `trace`, `workflow`, `storyboard`, `corners`, `coverage`, `paths` (this folder's own files resolve inside it), `context` (every org-context path a customer lane cites exists in `context/`, override 9), `amends` (every pass-F line a pass-E file no longer holds, §8), `baseline` (every shipped-screen capture names its screenshot source and is a byte-identical copy of it, override 16) |
 | `01-solution-to-design-agent/checks/sync_lanes.py` | Copies the lanes and the org context in (`--build`) or verifies them, against their sources or against `VENDORED.md` |
 | `01-solution-to-design-agent/checks/ds_index.py` | Writes `<run>/<app>/DS_INDEX.md`, the table of contents of the copied design system the components lane reads first (written while Gate W·V waits) |
 | `01-solution-to-design-agent/checks/test_ds_index.py` | 3 tests: headings and tables with their lines, code blocks skipped, the folder's copy indexes |
@@ -124,8 +124,8 @@ Root: `customer-design-builder/` in this folder (written `<CUS>`), copied from t
 | Company, solution, OS and workflow context | `context/` (entry point `context/context-index.md`) | the CSP builder's lanes, through `<CSP>/00-shared/rulebook/ORG-CONTEXT.md`; the customer builder's lanes too, in place of their own snapshot (procedure override 9) |
 | `https://github.com/wiom-tech/wiom-csp-app-apr09` (`master`) | outside: an app repo | S2, F8, E8 (CSP app) |
 | `https://github.com/wiom-tech/customer-app-kotlin` (`main`) | outside: an app repo | S2, F8, E8 (customer app) |
-| `https://github.com/wiom-tech/csp-app-screenshots` (`main`, private) | outside: the CSP app's Maestro screenshots | S2, F1b, E1b: the baseline's captures (override 10) |
-| `https://github.com/wiom-tech/customer-app-screenshots` (`main`, private) | outside: the customer app's Maestro screenshots | S2, F1b, E1b: the baseline's captures (override 10) |
+| `https://github.com/wiom-tech/csp-app-screenshots` (`main`, private) | outside: the CSP app's Maestro screenshots | S2, F1b, E1b: the baseline's captures (override 16) |
+| `https://github.com/wiom-tech/customer-app-screenshots` (`main`, private) | outside: the customer app's Maestro screenshots | S2, F1b, E1b: the baseline's captures (override 16) |
 | The other read-only repos in the Boundary Maps | outside | code-truth, when a lane needs them |
 
 ## 6. Checks

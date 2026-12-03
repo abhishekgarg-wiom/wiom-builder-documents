@@ -1,7 +1,5 @@
 # How to run Solution to Design V1.0 with Claude
 
-**New to this?** Read [`HOW_IT_WORKS.md`](HOW_IT_WORKS.md) first (one page): what happens, and the 3 times you'll be asked to review. You don't need to understand the prompt below to run it.
-
 Copy the prompt below, fill the `<…>` slots, and paste it to Claude (Claude Code, Cowork, or any Claude that can read this folder). The folder carries everything a run needs: the procedure, its sub-agents, the copied lanes for both apps and the org context. It runs wherever the folder is, with nothing else from the repo beside it.
 
 ---
@@ -15,7 +13,7 @@ You are operating **Solution to Design V1.0**: the **Solution to Design Agent**,
 
 Follow these instructions in order:
 
-1. **Orient first.** Read `HOW_IT_WORKS.md` (the plain names every message to a person must use), then `README.md`, then `MANIFEST.md`. The procedure is `01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md`. The lanes it reuses are copied into this folder: `csp-design-builder/` (CSP app, Technician App) and `customer-design-builder/` (customer app); the org context they read is `context/`. A copied lane's own paths are relative to its builder folder. Never edit the copies; `VENDORED.md` says where they came from.
+1. **Orient first.** Read `README.md`, then `MANIFEST.md`. The procedure is `01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md`. The lanes it reuses are copied into this folder: `csp-design-builder/` (CSP app, Technician App) and `customer-design-builder/` (customer app); the org context they read is `context/`. A copied lane's own paths are relative to its builder folder. Never edit the copies; `VENDORED.md` says where they came from.
 
 2. **Become the Solution to Design Agent.** Load the procedure in full and follow it from S0, with a run dir at `design-runs/<slug>/` beside your work, never inside this folder.
    - **S0:** copy the PRD and its companions into `source/` unchanged, with their SHA-256; name the builder and the PRD owner; name the app from the PRD's actors; fetch the app repo fresh in a standalone clone and record the commit as the run's base commit: everything is read at it and the build branch is cut from it, and it moves only on the builder's words; and record the one org context both apps read (`context/`, as `VENDORED.md` records it).

@@ -56,7 +56,6 @@ pre.mermaid{background:var(--paper);border:1px dashed var(--line);border-radius:
 details summary{cursor:pointer;font-weight:600}
 .gap{color:var(--bad);font-weight:600}
 .verdict-PASS{color:var(--ok)}.verdict-PUSHBACK{color:var(--warn)}.verdict-BLOCK{color:var(--bad)}
-.vt.verdict-PASS::after{content:"All good"}.vt.verdict-PUSHBACK::after{content:"Some fixes asked"}.vt.verdict-BLOCK::after{content:"Blocked: must be fixed"}
 nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:10px}
 nav.toc a{color:var(--accent)}
 footer{color:var(--muted);font-size:13px;margin-top:24px}
@@ -67,7 +66,7 @@ footer{color:var(--muted);font-size:13px;margin-top:24px}
 
 <!-- SOURCE: SOLUTION_WORKFLOW.md header -->
 <header data-src="SOLUTION_WORKFLOW.md header">
-  <div class="eyebrow">Review 1 of 3 · Agree the solution · the solution, step by step</div>
+  <div class="eyebrow">Solution to Design V1.0 · Gate W·V · solution workflow</div>
   <h1>{{PRD_TITLE}}</h1>
   <div class="chips">
     <span class="chip {{STATUS_CLASS}}">{{WORKFLOW_STATUS}}</span>
@@ -75,21 +74,21 @@ footer{color:var(--muted);font-size:13px;margin-top:24px}
     <span class="chip">{{APPS}}</span>
     <span class="chip">Builder: {{BUILDER}}</span>
   </div>
-  <nav class="toc"><a href="#decide">What to decide</a><a href="#states">States</a><a href="#flows">Main journeys</a><a href="#screens">Screens</a><a href="#dd">Decisions</a><a href="#cc">Unusual situations</a><a href="#prd">Questions for the PM</a><a href="#flags">Not settled yet</a><a href="#trace">Every PRD point, placed</a><a href="#critic">Independent check</a></nav>
+  <nav class="toc"><a href="#decide">What to decide</a><a href="#states">States</a><a href="#flows">Happy flows</a><a href="#screens">Screens</a><a href="#dd">Decisions</a><a href="#cc">Corner cases</a><a href="#prd">PRD questions</a><a href="#flags">Flags</a><a href="#trace">Trace map</a><a href="#critic">Critic</a></nav>
 </header>
 
 <!-- SOURCE: derived counts (§3, §5, §6, §7) + WORKFLOW_CRITIQUE.md verdict -->
 <section id="decide" class="decide" data-src="SOLUTION_WORKFLOW.md §3 §5 §6 §7 (counted); WORKFLOW_CRITIQUE.md verdict">
   <h2>What to decide</h2>
   <div class="counts">
-    <div class="count"><b>{{N_HF}}</b>main journeys</div>
-    <div class="count"><b>{{N_SCREENS_NEW}} + {{N_SCREENS_EXT}}</b>new screens + changes to today's screens</div>
+    <div class="count"><b>{{N_HF}}</b>happy flows</div>
+    <div class="count"><b>{{N_SCREENS_NEW}} + {{N_SCREENS_EXT}}</b>screens new + extended</div>
     <div class="count"><b>{{N_DD_OPEN}}</b>decisions for you</div>
-    <div class="count"><b>{{N_PRD_OPEN}}</b>questions for the PM</div>
-    <div class="count"><b class="vt verdict-{{CRITIC_VERDICT}}"></b>independent check</div>
+    <div class="count"><b>{{N_PRD_OPEN}}</b>questions for the PRD owner</div>
+    <div class="count"><b class="verdict-{{CRITIC_VERDICT}}">{{CRITIC_VERDICT}}</b>critic's check</div>
   </div>
-  <p class="question">Is this the solution to build, with these choices? You review it and lock it together with the draft screens, on the draft-screens page.</p>
-  <p>Nothing is designed or built until you approve it. Answer each choice in your own words; anything you change comes back to you as a new version.</p>
+  <p class="question">Is this the solution workflow to build, with these rulings? You review it and lock it with its storyboard, on the storyboard page (Gate W·V).</p>
+  <p>Nothing is designed or built until you confirm a version of this workflow. Rule on each decision in your own words; anything you change goes back to the workflow agent as a new version.</p>
 </section>
 
 <section data-src="SOLUTION_WORKFLOW.md §0">
@@ -161,8 +160,8 @@ footer{color:var(--muted);font-size:13px;margin-top:24px}
 </section>
 
 <section id="cc" data-src="SOLUTION_WORKFLOW.md §4">
-  <h2>Unusual situations known now</h2>
-  <p>The unusual situations the PRD already names. A full search runs after Review 2, and every one is then designed and built.</p>
+  <h2>Corner cases known now</h2>
+  <p>These are the corner cases the PRD already names. The full scan runs after you align the happy flows (Gate F), and every case is then designed and built.</p>
   <div class="tbl"><table><thead><tr><th>ID</th><th>Class</th><th>From</th><th>Trigger</th><th>PRD says</th><th>Outcome</th></tr></thead><tbody>
   <!-- REPEAT -->
   <tr><td>{{CC_ID}}</td><td>{{CC_CLASS}}</td><td>{{CC_FROM}}</td><td>{{CC_TRIGGER}}</td><td>{{CC_PRD}}</td><td>{{CC_OUTCOME}}</td></tr>
@@ -171,7 +170,7 @@ footer{color:var(--muted);font-size:13px;margin-top:24px}
 </section>
 
 <section id="prd" data-src="SOLUTION_WORKFLOW.md §7">
-  <h2>Questions for the PM</h2>
+  <h2>Questions for the PRD owner</h2>
   <div class="tbl"><table><thead><tr><th>ID</th><th>Question</th><th>Owner</th><th>Blocks</th><th>Meanwhile</th></tr></thead><tbody>
   <!-- REPEAT -->
   <tr><td>{{PRD_Q_ID}}</td><td>{{PRD_Q}}</td><td>{{OWNER}}</td><td>{{BLOCKS}}</td><td>{{MEANWHILE}}</td></tr>
@@ -212,7 +211,7 @@ footer{color:var(--muted);font-size:13px;margin-top:24px}
 </section>
 
 <section id="critic" data-src="WORKFLOW_CRITIQUE.md">
-  <h2>Independent check: <span class="vt verdict-{{CRITIC_VERDICT}}"></span></h2>
+  <h2>The critic's check: <span class="verdict-{{CRITIC_VERDICT}}">{{CRITIC_VERDICT}}</span></h2>
   <ol>
     <!-- REPEAT -->
     <li>{{CRITIC_FINDING}}</li>

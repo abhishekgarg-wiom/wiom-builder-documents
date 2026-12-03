@@ -50,7 +50,7 @@ One Revora run of one agent does one step. The step writes one handoff note (§5
 | 2 | PRD critique | S1b | critic | `prd-critique` | `guide:trace-fix` (findings against the trace, trace-loops below 2; in answer mode up to two rounds per answer, uncounted) · `guide:today` (otherwise, no `SOLUTION_WORKFLOW.md` yet) · `guide:workflow-fix` (otherwise, a workflow exists: an answer amends it) |
 | 3 | Trace fix | S1 again | guide | `prd-trace` (fix or answer mode) | `critic:prd` |
 | 4 | Today in the app | S2 code truth, S3 persona | guide | `today` | `builder:baseline` (any run with a shipped screen) · `guide:workflow` (every screen new) |
-| 5 | Baseline | S2 baseline, both apps, from the screenshot repos (override 10, nothing built); F1b, E1b top-ups; re-picks after a base move | builder | `baseline` | `guide:workflow` (at S2) · `guide:design` (inside a pass) |
+| 5 | Baseline | S2 baseline, both apps, from the screenshot repos (override 16, nothing built); F1b, E1b top-ups; re-picks after a base move | builder | `baseline` | `guide:workflow` (at S2) · `guide:design` (inside a pass) |
 | 6 | Workflow and storyboard | S4, DS index, S4d | guide | `solution-workflow`, `storyboard` (draw) | `critic:workflow` |
 | 7 | Workflow critique | S4b | critic | `workflow-critique` | `guide:workflow-fix` (PUSHBACK or BLOCK, workflow-loops below 2) · `guide:gate-w` (PASS, or at the cap) |
 | 8 | Workflow fix or amendment | S4 again, S4d where touched | guide | `solution-workflow` (fix or amendment mode), `storyboard` (draw: only the touched screens) | `critic:workflow` |

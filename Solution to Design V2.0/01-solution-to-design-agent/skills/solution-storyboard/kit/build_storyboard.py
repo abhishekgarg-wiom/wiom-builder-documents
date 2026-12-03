@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""build_storyboard.py: build the Gate W·V page from a run's storyboard.json.
+"""build_storyboard.py: build the Gate W·V page from a run's storyboard.json, or the quick-first-idea page
+(S1c) from a run's first_idea.json.
 
     python3 -I build_storyboard.py <run>/storyboard.json [--run <run dir>] [--out <run>/STORYBOARD.html]
                                    [--md <run>/STORYBOARD.md] [--png <dir>] [--picks DD-1=c,DD-6=a] [--no-shrink]
@@ -11,6 +12,10 @@ What it does, in order:
   3. writes the page from kit/storyboard.html, and STORYBOARD.md, the readable listing the pass-F lanes read;
   4. with --png, exports every phone step as a 360 x 800 PNG through headless Chrome, under the locked picks
      (or the recommendations, or --picks), for flow-prototype's "Built vs storyboard" overlays at Gate F.
+
+A first idea ("format": "first-idea/1", storyboard-format.md §8) is built the same way into FIRST_IDEA.html and
+FIRST_IDEA.md: kit screens only (it is drawn before today's app is read, so no captures), every step cites the PRD
+items it shows, and every case the PRD needs points at the journey that plays it or at the open question it waits on.
 
 It checks structure only. Whether the storyboard draws the confirmed workflow is `s2dcheck.py storyboard`.
 Exit 0 when built, 1 on a structure error (nothing is written). Python 3, standard library only.
@@ -35,8 +40,9 @@ PARTS = {'title', 'text', 'link', 'card', 'status', 'badge', 'note', 'list', 'ra
 TONES = {'positive', 'warning', 'info', 'critical', 'neutral', 'brand'}
 TAGS = {'new', 'extends', 'shipped'}
 ICONS = {'hub', 'server', 'person', 'clock'}
-STEP_ID = re.compile(r'^hf(\d+)-[a-z0-9][a-z0-9-]*$')
 STATUS = re.compile(r'^(DRAFT (v\d+)|LOCKED (v\d+) by .+, \d{4}-\d\d-\d\d \d\d:\d\d)$')
+FI_STATUS = re.compile(r'^FIRST IDEA (v\d+)$')
+FI_FLOW = re.compile(r'^(HF|UC)-(\d+)$')
 HEX = re.compile(r'^#[0-9A-Fa-f]{6}$')
 CHROME = ('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
           '/Applications/Chromium.app/Contents/MacOS/Chromium',
@@ -47,26 +53,50 @@ def check(d, run):
     """Return a list of structure errors; empty means the page can be built."""
     errs = []
     e = errs.append
-    if d.get('format') != 'storyboard/1':
-        e('"format" must be "storyboard/1"')
+    fi = d.get('format') == 'first-idea/1'
+    if d.get('format') not in ('storyboard/1', 'first-idea/1'):
+        e('"format" must be "storyboard/1" (the Review 1 page) or "first-idea/1" (the quick first idea)')
     ver = d.get('version', '')
     if not re.fullmatch(r'v\d+', ver or ''):
         e('"version" must be v<n>')
-    m = STATUS.match(d.get('status', '') or '')
-    if not m:
-        e('"status" must be "DRAFT v<n>" or "LOCKED v<n> by <name>, <YYYY-MM-DD HH:MM>"')
-    elif (m.group(2) or m.group(3)) != ver:
-        e(f'"status" names {m.group(2) or m.group(3)} but "version" is {ver}')
-    locked = bool(m and m.group(3))
-    if d.get('copy') not in ('draft', 'final'):
-        e('"copy" must be "draft" (every string a draft until F7) or "final"')
-    for k in ('slug', 'title', 'workflow', 'app'):
-        if not d.get(k):
-            e(f'"{k}" is missing')
-    if not re.fullmatch(r'v\d+(\.r\d+)?', d.get('workflow', '') or ''):
-        e('"workflow" must be the workflow version it draws, v<n> or v<n>.r<k>')
+    if fi:
+        mf = FI_STATUS.match(d.get('status', '') or '')
+        if not mf:
+            e('"status" must be "FIRST IDEA v<n>" (a first idea is never locked)')
+        elif mf.group(1) != ver:
+            e(f'"status" names {mf.group(1)} but "version" is {ver}')
+        locked = False
+        if d.get('copy') != 'draft':
+            e('"copy" must be "draft": every word in a first idea is a placeholder')
+        for k in ('slug', 'title', 'app', 'problem', 'task'):
+            if not d.get(k):
+                e(f'"{k}" is missing')
+        g = d.get('goal') or {}
+        if not g.get('what'):
+            e('"goal" needs "what": the number or outcome the PRD wants to move, in its words')
+        if not d.get('users'):
+            e('"users" is empty: who meets this, and in what moment')
+        for i, u in enumerate(d.get('users') or []):
+            if not u.get('who') or not u.get('moment'):
+                e(f'user {i + 1}: needs "who" and "moment"')
+    else:
+        m = STATUS.match(d.get('status', '') or '')
+        if not m:
+            e('"status" must be "DRAFT v<n>" or "LOCKED v<n> by <name>, <YYYY-MM-DD HH:MM>"')
+        elif (m.group(2) or m.group(3)) != ver:
+            e(f'"status" names {m.group(2) or m.group(3)} but "version" is {ver}')
+        locked = bool(m and m.group(3))
+        if d.get('copy') not in ('draft', 'final'):
+            e('"copy" must be "draft" (every string a draft until F7) or "final"')
+        for k in ('slug', 'title', 'workflow', 'app'):
+            if not d.get(k):
+                e(f'"{k}" is missing')
+        if not re.fullmatch(r'v\d+(\.r\d+)?', d.get('workflow', '') or ''):
+            e('"workflow" must be the workflow version it draws, v<n> or v<n>.r<k>')
 
     images = d.get('images') or {}
+    if fi and images:
+        e('a first idea is drawn from the PRD alone, before today\'s app is read: "images" must be empty')
     for k, p in images.items():
         if not re.fullmatch(r'[a-z0-9_-]+', k):
             e(f'image id "{k}": lowercase letters, digits, - and _ only')
@@ -77,8 +107,8 @@ def check(d, run):
     opts = {}
     for x in decs:
         did = x.get('id', '')
-        if not re.fullmatch(r'DD-\d+', did):
-            e(f'decision "{did}": id must be DD-<n>')
+        if not re.fullmatch(r'FD-\d+' if fi else r'DD-\d+', did):
+            e(f'decision "{did}": id must be ' + ('FD-<n> (a first-idea direction; DD- numbers belong to the workflow)' if fi else 'DD-<n>'))
             continue
         if did in opts:
             e(f'{did}: listed twice')
@@ -174,7 +204,11 @@ def check(d, run):
             e(f'{w}: one of "capture", "sheet", "surface": "push" or a kit body, not several')
         if not kinds and not kit:
             e(f'{w}: draws nothing (no capture, sheet, push or body)')
-        if s.get('capture'):
+        if fi and s.get('tag') not in ('new', 'extends'):
+            e(f'{w}: a first idea draws only "new" or "extends" screens, from the kit')
+        if fi and s.get('capture'):
+            e(f'{w}: a first idea draws every screen from the kit, never on a capture')
+        elif s.get('capture'):
             if s['capture'] not in images:
                 e(f'{w}: capture "{s["capture"]}" is not in "images"')
             if s.get('tag') == 'new':
@@ -190,7 +224,7 @@ def check(d, run):
                 e(f'{w}: every insert needs a numeric "y" between 0 and 800')
             for o in s.get('inserts') or []:
                 when_ok(o.get('when'), f'{w} insert')
-        elif s.get('tag') in ('extends', 'shipped') and not s.get('no_capture'):
+        elif not fi and s.get('tag') in ('extends', 'shipped') and not s.get('no_capture'):
             e(f'{w}: a shipped screen is drawn on its capture, or carries "no_capture": <reason>')
         if s.get('sheet') and s['sheet'].get('over') not in screens:
             e(f'{w}: sheet "over" names {s["sheet"].get("over")}, which is not a screen')
@@ -203,9 +237,15 @@ def check(d, run):
     seen_steps = set()
     for f in flows:
         fid = f.get('id', '')
-        fm = re.fullmatch(r'HF-(\d+)', fid)
+        if fi:
+            fm2 = FI_FLOW.match(fid)
+            fm = fm2 and re.fullmatch(r'\w+-(\d+)', fid)
+            pre = fm2.group(1).lower() if fm2 else ''
+        else:
+            fm = re.fullmatch(r'HF-(\d+)', fid)
+            pre = 'hf'
         if not fm:
-            e(f'flow "{fid}": id must be HF-<n>')
+            e(f'flow "{fid}": id must be ' + ('HF-<n> (a main journey) or UC-<n> (an unusual case)' if fi else 'HF-<n>'))
             continue
         if not f.get('title'):
             e(f'{fid}: "title" is missing')
@@ -215,9 +255,9 @@ def check(d, run):
         for st in steps:
             sid = st.get('id', '')
             w = f'{fid} step {sid}'
-            sm = STEP_ID.match(sid)
+            sm = re.match(rf'^{pre}(\d+)-[a-z0-9][a-z0-9-]*$', sid)
             if not sm or sm.group(1) != fm.group(1):
-                e(f'{w}: step id must start "hf{fm.group(1)}-"')
+                e(f'{w}: step id must start "{pre}{fm.group(1)}-"')
             if sid in seen_steps:
                 e(f'{w}: step id used twice')
             seen_steps.add(sid)
@@ -237,7 +277,10 @@ def check(d, run):
                 continue
             if not st.get('cap') or not st.get('act'):
                 e(f'{w}: a screen step needs "cap" (what the user meets) and "act" (what they do)')
-            if not all(re.fullmatch(r'S-\d+', x) for x in st.get('s') or ['?']):
+            if fi:
+                if not st.get('prd') or not all(isinstance(x, str) and x.strip() for x in st['prd']):
+                    e(f'{w}: "prd" lists the PRD_TRACE ids this step shows (a first idea has no workflow yet)')
+            elif not all(re.fullmatch(r'S-\d+', x) for x in st.get('s') or ['?']):
                 e(f'{w}: "s" lists the workflow S- ids this step shows')
             tap = st.get('tap', screens[st['screen']].get('tap'))
             if tap and tap not in screen_keys(st['screen']):
@@ -254,12 +297,74 @@ def check(d, run):
     for i, fl in enumerate(d.get('flags') or []):
         if not re.fullmatch(r'SB-[A-Z][A-Z-]*', fl.get('id', '') or '') or not fl.get('text') or not fl.get('owner'):
             e(f'flag {i + 1}: needs "id" (SB-<CODE>), "text" and "owner"')
+    if fi:
+        qids = set()
+        for i, q in enumerate(d.get('questions') or []):
+            qid = q.get('id', '')
+            if not re.fullmatch(r'PRD-\d+', qid):
+                e(f'question {i + 1}: id must be the PRD-<n> it is in PRD_TRACE.md or PRD_CRITIQUE.md')
+            if qid in qids:
+                e(f'{qid}: listed twice')
+            qids.add(qid)
+            if q.get('big') not in (None, True, False):
+                e(f'{qid}: "big" is true or absent')
+            if not q.get('text') or not q.get('who'):
+                e(f'{qid or "question " + str(i + 1)}: needs "text" and "who" (the person who can answer)')
+        nbig = sum(1 for q in d.get('questions') or [] if q.get('big'))
+        if nbig > 5:
+            e(f'{nbig} questions marked "big": at most 5 (the ones that change the solution most); the rest fold away on the page')
+        fids = {f.get('id') for f in flows}
+        used = set()
+        if not d.get('cases'):
+            e('"cases" is empty: every case the PRD needs, each pointing at the journey that plays it or the question it waits on')
+        for i, c in enumerate(d.get('cases') or []):
+            w = f'case {i + 1} ("{(c.get("case") or "")[:40]}")'
+            if not c.get('case') or not c.get('gets'):
+                e(f'{w}: needs "case" (the situation) and "gets" (what the user should get)')
+            if not isinstance(c.get('prd'), list):
+                e(f'{w}: "prd" lists the PRD_TRACE ids it comes from ([] when the PRD is silent)')
+            if not c.get('flow') and not c.get('q'):
+                e(f'{w}: points at nothing: give "flow" (the journey that plays it) or "q" (the question it waits on)')
+            if c.get('flow') and c['flow'] not in fids:
+                e(f'{w}: "flow" is {c["flow"]}, which is not in "flows"')
+            if c.get('q') and c['q'] not in qids:
+                e(f'{w}: "q" is {c["q"]}, which is not in "questions"')
+            if c.get('prd') == [] and not c.get('q'):
+                e(f'{w}: the PRD is silent on it, so it needs "q", the question for the PRD owner')
+            used.add(c.get('flow'))
+        for fid in sorted(x for x in fids - used if x):
+            e(f'{fid}: no case points at it (every journey is there to play a case)')
     if locked:
         picks = d.get('picks') or {}
         for x in decs:
             if x.get('board') is not False and picks.get(x.get('id')) not in opts.get(x.get('id'), set()):
                 e(f'LOCKED, but "picks" has no option for {x.get("id")} (the RULING lines give it)')
     return errs
+
+
+def trace_gaps(d, trace):
+    """Every app-facing row of PRD_TRACE.md §1 (App not Backend, Hub or —; Shows not NONE) is cited by a case."""
+    try:
+        text = trace.read_text(encoding='utf-8')
+    except OSError as x:
+        return [f'--trace: cannot read {trace}: {x}']
+    cited = {i for c in d.get('cases') or [] for i in c.get('prd') or []}
+    head, gaps = None, []
+    for ln in text.split('## §2')[0].splitlines():
+        if not ln.startswith('|'):
+            continue
+        cells = [c.strip() for c in ln.strip().strip('|').split('|')]
+        if head is None:
+            head = cells
+            continue
+        if set(''.join(cells)) <= set('-: '):
+            continue
+        row = dict(zip(head, cells))
+        if row.get('App') in ('Backend', 'Hub', '—', '-', '') or row.get('Shows') == 'NONE':
+            continue
+        if row.get('ID') and row['ID'] not in cited:
+            gaps.append(f'trace row {row["ID"]} is app-facing ({row.get("App")}, {row.get("Shows")}) but no case cites it')
+    return gaps
 
 
 def shrink(path, tmp):
@@ -276,7 +381,11 @@ def shrink(path, tmp):
 
 def listing(d):
     """STORYBOARD.md: the readable listing of storyboard.json that the pass-F lanes read."""
-    L = [f'# Storyboard — {d["slug"]}', '',
+    nb = sum(1 for x in d.get('decisions') or [] if x.get('board') is not False)
+    L = [f'# Storyboard — {d["slug"]}',
+         f'> **In plain words** · The draft screens of the solution, as a list: what the user sees on each screen of each main journey.',
+         f'> - **What it says:** {len(d["flows"])} main journeys on {len(d["screens"])} screens, with {nb} choices drawn as screens.',
+         '> - **What you need to do:** nothing here. Review the screens on the page you were sent; this list is for the agent\'s helpers.', '',
          f'Status: {d["status"]}',
          f'Workflow drawn: {d["workflow"]} · App: {d["app"]} · Copy: {d["copy"]} · Builder: {d.get("builder", "")}',
          f'Generated from `storyboard.json` by build_storyboard.py. Do not edit this file; edit storyboard.json and rebuild.', '']
@@ -363,6 +472,45 @@ def listing(d):
     return '\n'.join(L)
 
 
+def listing_fi(d):
+    """FIRST_IDEA.md: the readable listing of first_idea.json, read by the workflow and storyboard agents."""
+    nq = len(d.get('questions') or [])
+    L = [f'# First idea — {d["slug"]}',
+         f'> **In plain words** · The quick first idea, as a list: what the PRD asks for, every case it needs, and what it doesn\'t answer yet.',
+         f'> - **What it says:** {len(d["cases"])} cases, {len(d["flows"])} journeys to try; {nq} question{"" if nq == 1 else "s"} still open.',
+         '> - **What you need to do:** nothing. Try the page you were sent; reply only if you want to steer.', '',
+         f'Status: {d["status"]} · App: {d["app"]} · Builder: {d.get("builder", "")}',
+         'A first idea from the PRD alone, before today\'s app was read. Binds nothing; never a ruling.',
+         'Generated from `first_idea.json` by build_storyboard.py. Do not edit this file; edit first_idea.json and rebuild.', '',
+         '## §1 The brief', '', f'- Problem: {d["problem"]}', f'- Task: {d["task"]}',
+         f'- Goal: {d["goal"]["what"]}' + (f' (target: {d["goal"]["target"]})' if d['goal'].get('target') else '')]
+    L += [f'- User: {u["who"]}: {u["moment"]}' for u in d['users']]
+    L += ['', '## §2 Cases the PRD needs', '', '| # | Case | What the user should get | PRD | Played in | Waits on |', '|---|---|---|---|---|---|']
+    L += [f'| {i} | {c["case"]} | {c["gets"]} | {", ".join(c["prd"]) or "PRD-SILENT"} | {c.get("flow") or "—"} | {c.get("q") or "—"} |'
+          for i, c in enumerate(d['cases'], 1)]
+    L += ['', '## §3 Questions the PRD does not answer yet', '', '| ID | Question | Why it matters | Who can answer | Our guess meanwhile |', '|---|---|---|---|---|']
+    L += [f'| {q["id"]} | {q["text"]} | {q.get("why", "")} | {q["who"]} | {q.get("guess", "—")} |' for q in d.get('questions') or []] or ['None.']
+    L += ['', '## §4 Where it could go different ways', '', '| ID | Question | Options | Suggested | Why |', '|---|---|---|---|---|']
+    L += [f'| {x["id"]} | {x.get("question", "")} | ' + '; '.join(f'({o["k"]}) {o.get("name", "")}' for o in x.get('options') or [])
+          + f' | ({x.get("rec")}) | {x.get("because", x.get("why", ""))} |' for x in d.get('decisions') or []] or ['None.']
+    L += ['', '## §5 Journeys and cases, step by step', '']
+    for f in d['flows']:
+        L += [f'### {f["id"]} · {f.get("title", "")}', '', f.get('ends', ''), '',
+              '| Step | PRD | Screen | What the user meets | What they do | Only when |', '|---|---|---|---|---|---|']
+        for st in f['steps']:
+            when = ', '.join(f'{k} ({"/".join(v) if isinstance(v, list) else v})' for k, v in (st.get('when') or {}).items())
+            if st.get('event'):
+                L.append(f'| {st["id"]} | — | outside the app | {st["event"].get("head", "")}: {st["event"].get("text", "")} | — | {when} |')
+            else:
+                L.append(f'| {st["id"]} | {", ".join(st.get("prd", []))} | `{st["screen"]}` {d["screens"].get(st["screen"], {}).get("name", "")} | '
+                         f'{st.get("cap", "")} | {st.get("act", "")} | {when} |')
+        L.append('')
+    L += ['## §6 What the run checks next in today\'s app', '']
+    L += [f'- {x}' for x in d.get('next') or []] or ['- (none listed)']
+    L.append('')
+    return '\n'.join(L)
+
+
 def find_chrome():
     for c in CHROME:
         p = Path(c)
@@ -404,6 +552,7 @@ def main(argv=None):
     ap.add_argument('--png')
     ap.add_argument('--picks', help='DD-1=c,DD-6=a: the picks the PNGs are drawn with (default: locked picks, else the recommendations)')
     ap.add_argument('--no-shrink', action='store_true')
+    ap.add_argument('--trace', help='PRD_TRACE.md: for a first idea, check every app-facing trace row is in a case')
     a = ap.parse_args(argv)
     src = Path(a.storyboard).resolve()
     run = Path(a.run).resolve() if a.run else src.parent
@@ -413,6 +562,8 @@ def main(argv=None):
         print(f'storyboard: cannot read {src}: {x}')
         return 1
     errs = check(d, run)
+    if a.trace and d.get('format') == 'first-idea/1':
+        errs += trace_gaps(d, Path(a.trace))
     if errs:
         for x in errs:
             print(f'  FAIL: {x}')
@@ -431,7 +582,11 @@ def main(argv=None):
         data['png_picks'] = dict(x.split('=', 1) for x in a.picks.split(',') if '=' in x)
     blob = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     page = TEMPLATE.read_text(encoding='utf-8')
-    fills = {'{{TITLE}}': html.escape(f'{d["title"]} Storyboard'), '{{STATUS}}': html.escape(d['status']),
+    fi = d.get('format') == 'first-idea/1'
+    if fi and a.png:
+        print('build_storyboard: --png is for the locked storyboard, not a first idea')
+        return 1
+    fills = {'{{TITLE}}': html.escape(f'{d["title"]} · First idea' if fi else f'{d["title"]} Storyboard'), '{{STATUS}}': html.escape(d['status']),
              '{{GENERATED_AT}}': dt.datetime.now().strftime('%Y-%m-%d %H:%M')}
     for k, v in fills.items():
         page = page.replace(k, v)
@@ -440,10 +595,11 @@ def main(argv=None):
     if left:
         print(f'build_storyboard: FAIL; placeholders left: {sorted(set(left))}')
         return 1
-    out = Path(a.out).resolve() if a.out else run / 'STORYBOARD.html'
-    md = Path(a.md).resolve() if a.md else run / 'STORYBOARD.md'
+    stem = 'FIRST_IDEA' if fi else 'STORYBOARD'
+    out = Path(a.out).resolve() if a.out else run / f'{stem}.html'
+    md = Path(a.md).resolve() if a.md else run / f'{stem}.md'
     out.write_text(page, encoding='utf-8')
-    md.write_text(listing(d) + '\n', encoding='utf-8')
+    md.write_text((listing_fi(d) if fi else listing(d)) + '\n', encoding='utf-8')
     picks = {x['id']: x.get('rec') for x in d.get('decisions') or []}
     picks.update(d.get('picks') or {})
     picks.update(data.get('png_picks') or {})
@@ -454,7 +610,8 @@ def main(argv=None):
     steps = [s['id'] for f in d['flows'] for s in f['steps'] if s.get('screen') and holds(s.get('when'))]
     print(f'  page: {out} ({len(page.encode()) / 1e6:.2f} MB) · listing: {md}')
     print(f'  {len(d["flows"])} flows, {len(steps)} screen steps, {len(d["screens"])} screens, '
-          f'{sum(1 for x in d.get("decisions") or [] if x.get("board") is not False)} boards')
+          f'{sum(1 for x in d.get("decisions") or [] if x.get("board") is not False)} boards'
+          + (f', {len(d["cases"])} cases, {len(d.get("questions") or [])} open questions' if fi else ''))
     if a.png:
         export_png(page, steps, Path(a.png).resolve())
     print('build_storyboard: BUILT')

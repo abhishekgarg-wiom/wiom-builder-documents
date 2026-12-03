@@ -229,6 +229,207 @@ class TestStoryboardBuild(Base):
         self.assertIn('"picks" has no option for DD-1', out)
 
 
+class TestFirstIdeaBuild(Base):
+    def fi(self, *extra):
+        import importlib.util
+        kit = Path(__file__).resolve().parents[1] / 'skills' / 'solution-storyboard' / 'kit' / 'build_storyboard.py'
+        spec = importlib.util.spec_from_file_location('build_storyboard', kit)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = mod.main([str(self.f('first_idea.json')), *extra])
+        return code, out.getvalue()
+
+    def test_builds_first_idea_page_and_listing(self):
+        code, out = self.fi()
+        self.assertEqual(code, 0, out)
+        page = self.f('FIRST_IDEA.html').read_text(encoding='utf-8')
+        self.assertTrue(page.startswith('<title>Payout delay (example) · First idea</title>'))
+        listing = self.f('FIRST_IDEA.md').read_text(encoding='utf-8')
+        self.assertIn('Status: FIRST IDEA v1', listing)
+        self.assertIn('| 8 | After asking: who calls, and when | Not known yet | PRD-SILENT | — | PRD-2 |', listing)
+        self.assertFalse(self.f('STORYBOARD.html').exists())
+
+    def test_trace_rows_all_in_cases(self):
+        code, out = self.fi('--trace', str(self.f('PRD_TRACE.md')))
+        self.assertEqual(code, 0, out)
+        self.edit('first_idea.json', '"prd": ["T-1"], "flow": "HF-1"}', '"prd": [], "q": "PRD-1"}')
+        code, out = self.fi('--trace', str(self.f('PRD_TRACE.md')))
+        self.assertEqual(code, 1)
+        self.assertIn('trace row T-1 is app-facing', out)
+
+    def test_listing_opens_in_plain_words(self):
+        code, out = self.fi()
+        self.assertEqual(code, 0, out)
+        md = self.f('FIRST_IDEA.md').read_text(encoding='utf-8').splitlines()
+        self.assertTrue(md[1].startswith('> **In plain words**'))
+
+    def test_first_idea_refuses_captures(self):
+        self.edit('first_idea.json', '"images": {}', '"images": {"earnings": "baseline-earnings.png"}')
+        code, out = self.fi()
+        self.assertEqual(code, 1)
+        self.assertIn('"images" must be empty', out)
+
+    def test_case_must_point_somewhere(self):
+        self.edit('first_idea.json', '"prd": ["T3", "T1"], "flow": "UC-3"}', '"prd": ["T3", "T1"]}')
+        code, out = self.fi()
+        self.assertEqual(code, 1)
+        self.assertIn('points at nothing', out)
+        self.assertIn('UC-3: no case points at it', out)
+
+    def test_silent_case_needs_a_question(self):
+        self.edit('first_idea.json', '"prd": [], "q": "PRD-2"}', '"prd": [], "flow": "HF-2"}')
+        code, out = self.fi()
+        self.assertEqual(code, 1)
+        self.assertIn('the PRD is silent on it', out)
+
+    def test_step_cites_prd(self):
+        self.edit('first_idea.json', '"id": "uc3-paid", "screen": "paid", "prd": ["T3"],', '"id": "uc3-paid", "screen": "paid",')
+        code, out = self.fi()
+        self.assertEqual(code, 1)
+        self.assertIn('"prd" lists the PRD_TRACE ids', out)
+
+
+class TestPlainBlock(unittest.TestCase):
+    """talking-to-people.md §4b: the plain-words block under a file's title is a view; amends never counts it."""
+    def test_plain_block_is_not_content(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('s2dcheck', Path(__file__).resolve().parent / 's2dcheck.py')
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        a = mod._content_lines('# Journey map\n> **In plain words** · old\n> - one\n\nStatus: v1\n> a quote that is content\n| x |')
+        b = mod._content_lines('# Journey map\n> **In plain words** · new and longer\n\nStatus: v1\n> a quote that is content\n| x |')
+        self.assertEqual(a, b)
+        self.assertIn('> a quote that is content', a)
+
+    def test_plain_command(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            (tmp / 'handoff').mkdir()
+            (tmp / 'handoff' / 'handoff.md').write_text('# Handoff\nTechnical only.\n')
+            (tmp / 'SOLUTION_PACKAGE.md').write_text('# Package\n')
+            (tmp / 'PRD_TRACE.md').write_text('# PRD Trace\n> **In plain words** · Everything the PRD asks for.\n> - **What you need to do:** nothing.\n\nStatus: v1\n')
+            code, out = run('plain', tmp)
+            self.assertEqual(code, 0, out)
+            (tmp / 'VS_DRAFT.md').write_text('DRAFT — NOT LOCKED\n\n# Visual spec\n\n> **In plain words** · How each screen is built.\n')
+            code, out = run('plain', tmp)
+            self.assertEqual(code, 0, out)
+            (tmp / 'CORNER_CASES.md').write_text('# Corner cases\nStatus: v1\n')
+            (tmp / 'JOURNEY_MAP.md').write_text('# Journey\n> **In plain words** · The order of screens in HF-2.\n')
+            code, out = run('plain', tmp)
+            self.assertEqual(code, 1)
+            self.assertIn('CORNER_CASES.md: does not open', out)
+            self.assertIn('uses the code "HF-2"', out)
+            for kept in ('CORNER_CASES.20261202-2143.md', 'X.20261202-2143.v4r0-draft.md'):
+                (tmp / kept).write_text('# Old\nno plain block\n')
+            code, out = run('plain', tmp)
+            self.assertNotIn('20261202-2143', out)
+        finally:
+            shutil.rmtree(tmp)
+
+
+class TestScore(Base):
+    def test_score_reads_the_gate_log(self):
+        out_file = self.tmp / 'RUN_SCORE.md'
+        code, out = run('score', self.f('MISSION_NOTEBOOK.md'), '--out', out_file)
+        self.assertEqual(code, 0, out)
+        md = out_file.read_text(encoding='utf-8')
+        self.assertIn('| Review 1 passed | 2.0 h |', md)
+        self.assertIn('| Review 3 passed | 9.5 h |', md)
+        self.assertIn('| … answered with the suggestion | 1 (50%) |', md)
+        self.assertIn('| Settled under a delegation, not asked | 1 |', md)
+        self.assertIn('| Critic rounds (pushbacks) | 2 (1) |', md)
+        self.assertIn('the sign-off message was too long', md)
+        self.assertIn('| Speculative starts / kept / thrown away | 1 / 1 / 0 |', md)
+        self.assertIn('| example-payout-delay | 2027-01-02 | v1.6 | 2.0 h | 6.0 h | 9.5 h | 2 | 50% | 2 | 1 | 0 | 1 |', md)
+
+    def test_score_flags_clock_problems(self):
+        self.edit('MISSION_NOTEBOOK.md', '- 2027-01-02 19:30 · SOLUTION ACCEPTED', '- 2027-01-02 09:30 · SOLUTION ACCEPTED')
+        out_file = self.tmp / 'RUN_SCORE.md'
+        code, out = run('score', self.f('MISSION_NOTEBOOK.md'), '--out', out_file)
+        md = out_file.read_text(encoding='utf-8')
+        self.assertIn('2027-01-02 09:30 comes after 16:00', md)
+        self.assertIn('time stamp problem', md)
+
+    def test_score_needs_a_gate_log(self):
+        (self.tmp / 'empty.md').write_text('# Mission Notebook — x\n')
+        code, out = run('score', self.tmp / 'empty.md')
+        self.assertEqual(code, 1)
+
+
+class TestDelegated(unittest.TestCase):
+    """The Gate E count of items settled without asking comes from the gate log, not memory."""
+
+    NB = ('# Mission Notebook — x\n\n## §5 Gate log (append-only)\n\n'
+          '- 2027-01-02 12:05 · DELEGATION by B, 2027-01-02 12:05 — "pick the small ones" — covers the routine items\n'
+          '- 2027-01-02 13:00 · RULING J-3 (a) — under DELEGATION 2027-01-02 12:05 — recommended by journey: "keep the order"\n'
+          '- 2027-01-02 13:30 · RULING DD-1 (a) by B, 13:29 — "yes" — as suggested\n'
+          '- 2027-01-02 14:00 · RULING CM-ROUTE (home, no route) — under DELEGATION 2027-01-02 12:05 — as the lane recommends\n'
+          '- 2027-01-02 14:00 · RULING SA-KEYS, -YEAR (keep) — under DELEGATION 2027-01-02 12:05 — as the lane recommends\n'
+          '- 2027-01-02 14:10 · RULING E8-1 (accept) — under DELEGATION 2027-01-02 12:05 — as the lane recommends\n'
+          '- 2027-01-02 14:20 · CORRECTION — the 14:10 RULING E8-1 line is withdrawn: not in scope; CM-ROUTE goes to the builder too\n'
+          '\n## §6 Flag ledger\n- 2027-01-02 15:00 · RULING X-9 (a) — under DELEGATION 2027-01-02 12:05 — outside §5\n')
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.nb = self.tmp / 'MISSION_NOTEBOOK.md'
+        self.nb.write_text(self.NB, encoding='utf-8')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def test_counts_delegated_lines(self):
+        code, out = run('delegated', self.nb)
+        self.assertEqual(code, 0, out)
+        self.assertIn('2027-01-02 13:00 · J-3 (a)', out)
+        self.assertNotIn('DD-1', out)
+        self.assertIn('X-9', out)  # a ruling line outside §5 still counts, with a note to move it
+        self.assertIn('1 gate-log line(s) sit outside', out)
+        self.assertIn('CM-ROUTE (home, no route)  [named by CORRECTION 2027-01-02 14:20', out)
+        self.assertIn('withdrawn, not counted: 2027-01-02 14:10 · E8-1', out)
+        self.assertIn('delegated: 4 since the start', out)
+
+    def test_loose_delegation_line_is_flagged(self):
+        self.nb.write_text(self.NB + '- 2027-01-02 16:00 · DONE payment lane — kept-days line settled under DELEGATION 12:05\n', encoding='utf-8')
+        code, out = run('delegated', self.nb)
+        self.assertEqual(code, 1)
+        self.assertIn('NOT A RULING LINE', out)
+
+    def test_since(self):
+        code, out = run('delegated', self.nb, '--since', '2027-01-02 14:00')
+        self.assertEqual(code, 0, out)
+        self.assertNotIn('J-3', out)
+        self.assertIn('delegated: 3 since 2027-01-02 14:00', out)
+
+    def test_bad_input(self):
+        self.assertEqual(run('delegated', self.nb, '--since', 'yesterday')[0], 1)
+        (self.tmp / 'empty.md').write_text('# x\n')
+        self.assertEqual(run('delegated', self.tmp / 'empty.md')[0], 1)
+
+
+class TestBudget(unittest.TestCase):
+    def test_real_map_passes(self):
+        code, out = run('budget')
+        self.assertEqual(code, 0, out)
+        self.assertIn('operator:', out)
+
+    def test_over_budget_and_missing_file_fail(self):
+        import json
+        m = json.loads((s2dcheck.FOLDER / '01-solution-to-design-agent' / 'READING_MAP.json').read_text(encoding='utf-8'))
+        m['operator']['budget_kb'] = 1
+        m['lanes']['prd-reader-agent']['start'].append('01-solution-to-design-agent/nope.md')
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            (tmp / 'map.json').write_text(json.dumps(m))
+            code, out = run('budget', '--map', tmp / 'map.json')
+            self.assertEqual(code, 1)
+            self.assertIn('over its budget of 1 KB', out)
+            self.assertIn('nope.md does not exist', out)
+        finally:
+            shutil.rmtree(tmp)
+
+
 class TestPaths(unittest.TestCase):
     def test_folder_paths_resolve(self):
         code, out = run('paths')
@@ -314,7 +515,8 @@ class TestAmends(unittest.TestCase):
     def test_changed_row_is_listed(self):
         code, out = self.current(self.ROWS.replace('| S-2 Details | HF-1 |', '| S-2 Details (moved) | HF-1 |'))
         self.assertEqual(code, 1, out)
-        self.assertIn('S-2 Details | HF-1', out)
+        self.assertIn('~ S-2: Screen: "S-2 Details" → "S-2 Details (moved)"', out)
+        self.assertIn('amends: 1 changed rows, 0 removed', out)
 
     def test_removed_file_is_listed(self):
         code, out = run('amends', self.tmp / 'csp' / 'pass-F', self.tmp / 'csp')
@@ -328,9 +530,115 @@ class TestAmends(unittest.TestCase):
         self.assertIn('read by hand: SC_Amendment_1_DRAFT.md', out)
         self.assertIn('OUTPUT.md not compared', out)
 
+    def test_kept_amendment_copies_not_named(self):
+        for name in ('SC_Amendment_3_DRAFT.md', 'SC_Amendment_3_DRAFT.20261202-2143.md',
+                     'VS_Amendment_3.20261202-2143.v4r0-draft.md'):
+            (self.tmp / 'csp' / name).write_text('# amendment\n', encoding='utf-8')
+        code, out = self.current(self.ROWS)
+        self.assertIn('read by hand: SC_Amendment_3_DRAFT.md ', out)
+        self.assertNotIn('20261202-2143', out)
+
+
+
+class TestAmendsById(unittest.TestCase):
+    """Table rows are matched by (table header, id), not by line: a whole-file rewrite is not a pile of amendments."""
+
+    F = ('LOCKED v2 by X, 2026-12-02 19:09\n\n# Slot to Key Map v1\n\n> **In plain words** · old view\n\n'
+         'Scope: the happy flows.\n\n## Keys\n'
+         '| slot-id | Key | Meaning | Notes |\n|---|---|---|---|\n'
+         '| `pause-screen.title` | pause.title | screen title | from HF-1 |\n'
+         '| `return-offer.support` | pause.return_offer.support | help line | shipped |\n'
+         '| HF-1 | pause.flow | the flow | — |\n')
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / 'pass-F').mkdir()
+        (self.tmp / 'pass-F' / 'SLOT_KEY_MAP.md').write_text(self.F, encoding='utf-8')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def current(self, text):
+        (self.tmp / 'SLOT_KEY_MAP.md').write_text(text, encoding='utf-8')
+        return run('amends', self.tmp / 'pass-F', self.tmp)
+
+    def rows(self):
+        return self.F.split('|---|---|---|---|\n')
+
+    def test_reorder_only(self):
+        head, body = self.rows()
+        lines = body.splitlines(keepends=True)
+        code, out = self.current(head + '|---|---|---|---|\n' + ''.join(reversed(lines)))
+        self.assertEqual(code, 0, out)
+        self.assertIn('amends: 0 changed rows, 0 removed, 0 added (not amendments), 0 notes-only', out)
+
+    def test_inserted_rows_are_added_only(self):
+        text = self.F.replace('| HF-1 |', '| `paused.pinned.cta` | pause.cta | button | new |\n| HF-1 |')
+        text += '| CC-12 | pause.corner | corner | new |\n'
+        code, out = self.current(text)
+        self.assertEqual(code, 0, out)
+        self.assertIn('0 changed rows, 0 removed, 2 added (not amendments)', out)
+
+    def test_one_cell_changed_names_column(self):
+        code, out = self.current(self.F.replace('| help line |', '| help line, now a link |'))
+        self.assertEqual(code, 1, out)
+        self.assertIn('amends: 1 changed rows, 0 removed', out)
+        self.assertIn('~ return-offer.support: Meaning: "help line" → "help line, now a link"', out)
+
+    def test_row_removed(self):
+        code, out = self.current(self.F.replace('| HF-1 | pause.flow | the flow | — |\n', ''))
+        self.assertEqual(code, 1, out)
+        self.assertIn('0 changed rows, 1 removed', out)
+        self.assertIn('REMOVED HF-1', out)
+
+    def test_notes_only_not_counted(self):
+        code, out = self.current(self.F.replace('| shipped |', '| shipped, see code truth §2 |'))
+        self.assertEqual(code, 0, out)
+        self.assertIn('0 changed rows, 0 removed, 0 added (not amendments), 1 notes-only', out)
+        self.assertIn('notes only return-offer.support: Notes', out)
+
+    def test_whitespace_reflow_and_new_view(self):
+        text = self.F.replace('LOCKED v2 by X, 2026-12-02 19:09\n\n', '').replace('old view', 'a new, longer view')
+        text = text.replace('| HF-1 | pause.flow | the flow | — |', '|HF-1|   pause.flow |the   flow| — |')
+        text = text.replace('|---|---|---|---|', '| :--- | --- | --- | --- |').replace('Scope: the', 'Scope:   the')
+        code, out = self.current(text)
+        self.assertEqual(code, 0, out)
+        self.assertIn('amends: 0 changed rows, 0 removed, 0 added (not amendments), 0 notes-only', out)
+        self.assertIn('nothing to raise', out)
+
+    def test_repeated_ids_narrowed_by_heading(self):
+        f = ('# Hierarchy\n\n## Screen A\n| # | Item |\n|---|---|\n| 1 | title |\n| 2 | body |\n\n'
+             '## Screen B\n| # | Item |\n|---|---|\n| 1 | header |\n')
+        (self.tmp / 'pass-F' / 'SLOT_KEY_MAP.md').write_text(f, encoding='utf-8')
+        cur = f.replace('## Screen B\n| # | Item |\n|---|---|\n| 1 | header |\n', '')
+        cur = '# Hierarchy\n\n## Screen B\n| # | Item |\n|---|---|\n| 1 | header, bold |\n\n' + cur.split('\n\n', 1)[1]
+        code, out = self.current(cur)
+        self.assertEqual(code, 1, out)
+        self.assertIn('1 changed rows, 0 removed', out)
+        self.assertIn('~ 1: Item: "header" → "header, bold"', out)
+
+
+    def test_na_pass_e_closed_is_not_an_amendment(self):
+        text = self.F.replace('| HF-1 | pause.flow | the flow | — |', '| HF-1 | pause.flow | the flow, CC-3 | E18 |')
+        f = self.F.replace('| the flow |', '| the flow, N/A — pass E |')
+        (self.tmp / 'pass-F' / 'SLOT_KEY_MAP.md').write_text(f, encoding='utf-8')
+        code, out = self.current(text)
+        self.assertEqual(code, 0, out)
+        self.assertIn('1 N/A closed', out)
+        self.assertIn('N/A closed HF-1: Meaning, Notes', out)
+
+    def test_repeated_id_with_renamed_section(self):
+        f = ('# Spec\n\n## Default\n| slot-id | component | tokens |\n|---|---|---|\n| a.cta | cta | brand |\n\n'
+             '## Loading\n| slot-id | component | tokens |\n|---|---|---|\n| a.cta | spinner | brand |\n')
+        (self.tmp / 'pass-F' / 'SLOT_KEY_MAP.md').write_text(f, encoding='utf-8')
+        code, out = self.current(f.replace('## Default', '## 3a Default state').replace('## Loading', '## 3b Waits')
+                                 .replace('| spinner | brand |', '| spinner | inverse |'))
+        self.assertEqual(code, 1, out)
+        self.assertIn('amends: 1 changed rows, 0 removed, 0 added', out)
+        self.assertIn('~ a.cta: tokens: "brand" → "inverse"', out)
 
 class TestBaseline(unittest.TestCase):
-    """Override 10: captures are screenshots copied unchanged from the app's screenshot repo."""
+    """Override 16: captures are screenshots copied unchanged from the app's screenshot repo."""
     PNG = b'\x89PNG\r\n\x1a\n' + b'stand-in screenshot bytes'
     TAIL = 'step-016-tapOnElement-(i)^Continue.png'
 
@@ -475,3 +783,108 @@ class TestVendored(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestCompare(unittest.TestCase):
+    def test_compare_same_run_has_zero_change(self):
+        import s2dcheck as s
+        text = (Path(__file__).parent / 'fixtures' / 'MISSION_NOTEBOOK.md').read_text(encoding='utf-8')
+        out = s.compare_md(s.score(text), s.score(text), 'one', 'two')
+        self.assertIn('| Start → first idea |', out)
+        self.assertIn('In plain words', out)
+        self.assertNotRegex(out, r'\| [+-][1-9]')
+
+
+class TestTablesBlankLine(unittest.TestCase):
+    def test_blank_line_inside_table_continues_it(self):
+        import s2dcheck as s
+        text = '| A | B |\n|---|---|\n| 1 | x |\n\n| 2 | y |\n\n| C | D |\n|---|---|\n| 3 | z |\n'
+        got = list(s.tables(text))
+        self.assertEqual(len(got), 2)
+        self.assertEqual([r[0] for r in got[0][1]], ['1', '2'])
+        self.assertEqual(got[1][0], ['C', 'D'])
+
+
+class TestLogline(unittest.TestCase):
+    """Gate-log lines are stamped by the helper, never ahead of the clock or out of order, and land in §5."""
+
+    NB = ('# Mission Notebook — x\n\n## §5 Gate log (append-only)\n\n'
+          '- 2027-01-02 12:05 · STARTED by solution-to-design-agent\n'
+          '- 2027-01-02 12:10 · RULING DD-1 (a) by B, 12:09 — "yes" — as suggested\n'
+          '\n## §6 Flag ledger\n| Flag |\n|---|\n\n## §10 Learning\n'
+          '- 2027-01-02 12:08 · CHECK trace — PASS — s2dcheck.py\n')
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.nb = self.tmp / 'MISSION_NOTEBOOK.md'
+        self.nb.write_text(self.NB, encoding='utf-8')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def test_writes_stamped_line_at_end_of_section_5(self):
+        code, out = run('logline', self.nb, 'CHECK workflow — PASS — s2dcheck.py', '--now', '2027-01-02 12:20')
+        self.assertEqual(code, 0, out)
+        text = self.nb.read_text(encoding='utf-8')
+        want = '- 2027-01-02 12:20 · CHECK workflow — PASS — s2dcheck.py\n\n## §6 Flag ledger'
+        self.assertIn('as suggested\n' + want, text)
+        self.assertIn('1 gate-log line(s) sit after §5', out)
+
+    def test_refuses_when_the_log_is_ahead_of_the_clock(self):
+        code, out = run('logline', self.nb, 'LAUNCHED journey (F1)', '--now', '2027-01-02 12:09')
+        self.assertEqual(code, 1)
+        self.assertIn('later than the clock', out)
+        self.assertEqual(self.nb.read_text(encoding='utf-8'), self.NB)
+        code, out = run('logline', self.nb, 'CORRECTION — the 12:10 line was stamped ahead of the clock', '--now', '2027-01-02 12:09')
+        self.assertEqual(code, 0, out)   # a correction may name the line it corrects
+        self.assertIn('- 2027-01-02 12:09 · CORRECTION', self.nb.read_text(encoding='utf-8'))
+
+    def test_refuses_a_time_in_the_entry_ahead_of_the_clock(self):
+        code, out = run('logline', self.nb, 'RULING DD-2 (b) by B, 12:31 — "B"', '--now', '2027-01-02 12:29')
+        self.assertEqual(code, 1)
+        self.assertIn('"12:31"', out)
+        code, out = run('logline', self.nb, 'RULING DD-2 (b) by B, 2027-01-02 12:31 — "B"', '--now', '2027-01-02 12:29')
+        self.assertEqual(code, 1)
+        code, out = run('logline', self.nb, 'RESUMED at F1 — last entry read: 23:50', '--now', '2027-01-03 08:00')
+        self.assertEqual(code, 0, out)   # a time far ahead on the clock is from an earlier day
+
+    def test_refuses_an_entry_with_its_own_stamp(self):
+        code, out = run('logline', self.nb, '- 2027-01-02 12:20 · LAUNCHED journey', '--now', '2027-01-02 12:20')
+        self.assertEqual(code, 1)
+        self.assertIn('own stamp', out)
+
+    def test_no_section_5(self):
+        self.nb.write_text('# Mission Notebook — x\n', encoding='utf-8')
+        code, out = run('logline', self.nb, 'STARTED', '--now', '2027-01-02 12:20')
+        self.assertEqual(code, 1)
+
+
+class TestNames(unittest.TestCase):
+    """A name a lane uses that the plan never gave is listed, so it is raised at once."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / 'JOURNEY_MAP.md').write_text(
+            '| screen | state |\n|---|---|\n| `pause-length` | `pause-length.loading` |\n| `S-2` | `WiomButton` |\n'
+            'keys: `pause.bar.title`\n', encoding='utf-8')
+        (self.tmp / 'COMPONENT_SPEC.md').write_text(
+            '| slot | component |\n|---|---|\n| `pause-length` | `WiomButton` (`text.brand`, `space-8`) |\n'
+            '| `pause-length.loading` | see `JOURNEY_MAP.md` |\n| `pause-confirm.sheet` | `WiomFancyCard` |\n'
+            '| `S-2` | `S-9` · `.bar.title` · flag `H-DEPARTS-SB` |\n', encoding='utf-8')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def test_lists_invented_names_only(self):
+        code, out = run('names', self.tmp / 'COMPONENT_SPEC.md', '--plan', self.tmp / 'JOURNEY_MAP.md')
+        self.assertEqual(code, 1)
+        for made_up in ('`pause-confirm.sheet`', '`WiomFancyCard`', '`S-9`'):
+            self.assertIn(made_up, out)
+        for given in ('`pause-length`', '`WiomButton`', '`text.brand`', '`space-8`', 'JOURNEY_MAP', '`.bar.title`', 'H-DEPARTS-SB'):
+            self.assertNotIn(given + ' is in no plan', out)
+        self.assertIn('FAIL (3 lines)', out)
+
+    def test_pass_when_all_given(self):
+        (self.tmp / 'L.md').write_text('uses `pause-length` and `S-2`\n', encoding='utf-8')
+        code, out = run('names', self.tmp / 'L.md', '--plan', self.tmp / 'JOURNEY_MAP.md')
+        self.assertEqual(code, 0, out)

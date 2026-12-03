@@ -2,7 +2,7 @@
 
 Status: v1.0 DRAFT, awaiting Ashish Agrawal's lock (written 2026-11-26). Written by storyboard-agent at S4d; built into a page by the solution-storyboard skill's kit (`build_storyboard.py`); checked against the workflow by `checks/s2dcheck.py storyboard`; reviewed and locked by the builder at Gate W·V. Once locked, it stands beside the confirmed workflow as the reference pass F formalises (procedure override 8).
 
-Contents: 1 Files · 2 Top level · 3 Screens, parts, flows and decisions · 4 Versions and the lock · 5 The review read back · 6 Checks · 7 What a storyboard may and may not say
+Contents: 1 Files · 2 Top level · 3 Screens, parts, flows and decisions · 4 Versions and the lock · 5 The review read back · 6 Checks · 7 What a storyboard may and may not say · 8 The quick first idea: `first_idea.json`
 
 ## 1. Files
 
@@ -31,8 +31,8 @@ Kept versions: before a new version, the old JSON and listing are moved to `stor
   "app": "CSP" | "Customer" | "CSP + Customer",
   "builder": "<name>",
   "copy": "draft",                     // every string is a draft until F7
-  "summary": "<workflow §0, verbatim>",
-  "facts": ["<optional chips>"],
+  "summary": "<workflow §0, in plain words for the page: what changes for the user, no ids, no § references>",
+  "facts": ["<optional chips, plain words: \"3 main journeys\", never \"happy flows\" or ids>"],
   "links": {"workflow_page": "https://claude.ai/artifact/…"},
   "images": {"<image id>": "<path under the run dir, e.g. csp/baseline/home-1.png>"},
   "states": [{"id": "<state as in workflow §2>", "label": "<draft string>", "tone": "<tone>", "intent": "<workflow §2 intent, verbatim>"}],
@@ -40,8 +40,8 @@ Kept versions: before a new version, the old JSON and listing are moved to `stor
   "decisions": [ … ],
   "flows": [ … ],
   "picks": {"DD-<n>": "<letter>"},      // written only with the LOCKED status, from the RULING lines
-  "flags": [{"id": "SB-<CODE>", "step": "<step id>", "text": "…", "owner": "<lane or person>"}],
-  "changes": [{"version": "v<n>", "step": "<step id>", "what": "…", "why": "<the review note, RULING or finding, quoted>"}]
+  "flags": [{"id": "SB-<CODE>", "step": "<step id>", "text": "<plain words: what is not drawn yet and why>", "owner": "<a person, or \"the agent\">"}],
+  "changes": [{"version": "v<n>", "step": "<step id>", "what": "<plain words, no ids>", "why": "<the review note quoted, or the reason in plain words>"}]
 }
 ```
 
@@ -70,7 +70,7 @@ Kept versions: before a new version, the old JSON and listing are moved to `stor
 Step ids start with their flow's number (`hf2-…`) and are unique in the run: they are the review keys on the page, and flow-prototype names its capture steps after them so Gate F can pair the APK's screen with the storyboard's.
 
 **A decision** is one per `DD-` in the workflow's §6, in its order:
-- a board: `{"id": "DD-<n>", "question": "<workflow §6, verbatim>", "why": "<its Why open, verbatim>", "rec": "<the workflow's recommendation letter>", "options": [{"k": "a", "name": "<the workflow's option, shortened>", "notes": ["<what it means for the user>", "<what it costs>"], "effect": "<what it does to the flows: one more step in HF-2…>", "show": ["<screen id>", …]}]}`. Option letters are the workflow's.
+- a board: `{"id": "DD-<n>", "question": "<workflow §6, in plain words>", "why": "<why it is open, in plain words for a non-technical reader: no ids, no status names, no § references; at most two sentences>", "rec": "<the workflow's recommendation letter>", "because": "<why the suggested option helps the user or the goal, one plain sentence, from the workflow's reason>", "options": [{"k": "a", "name": "<the workflow's option, shortened>", "notes": ["<what it means for the user>", "<what it costs>"], "effect": "<what it does to the flows: one more step in HF-2…>", "show": ["<screen id>", …]}]}`. Option letters are the workflow's. `because` is shown on the page as "Why we suggest (<letter>)": every suggestion says why (`talking-to-people.md` §2a).
 - no board, when the options look the same on a screen (an order of server steps, a rule the user never sees): `{"id": "DD-<n>", "question": "…", "why": "…", "rec": "<letter>", "board": false, "no_board": "<why there is nothing to see>"}`. The builder rules on it in chat.
 
 Every screen that differs by a decision carries the difference with `when`, so one storyboard holds every option and the page redraws the flows as the builder picks.
@@ -110,3 +110,30 @@ Notes are quoted exactly, never summarised. The "Confirmed in chat" column is fi
 
 - **May:** which screens each happy flow passes through and in what order, what is on each screen top to bottom as kit parts, where a new part sits on a shipped screen, what the user taps, draft strings, each decision drawn as options.
 - **May not:** a flow, step, state or screen the workflow does not have (a gap is `SB-UNTRACED` and goes back to the workflow agent); a corner case (pass E); a final string (F7 writes them; a draft string is reference only, flag-only like the PRD's own terms); a motion; a component variant or token beyond the kit's parts (F3 decides).
+
+## 8. The quick first idea: `first_idea.json`
+
+Written by storyboard-agent at S1c (first-idea mode), from the PRD alone, and built by the same kit into `FIRST_IDEA.html` (the clickable page) and `FIRST_IDEA.md` (its listing, read by the workflow and storyboard agents). Its purpose: let the builder **experience** what the PRD asks for, and see every case it must cover and every gap it leaves, before today's app can bias the idea. It binds nothing and is never locked.
+
+It is a storyboard file (§2, §3) with these differences:
+
+| Field | In a first idea |
+|---|---|
+| `format` | `"first-idea/1"` |
+| `status` | `"FIRST IDEA v<n>"`; never locked, never picks |
+| `copy` | always `"draft"` |
+| `workflow` | none (there is no workflow yet) |
+| `images` | empty: every screen is drawn from the kit, `tag` `new` or `extends` (a screen the PRD changes), never on a capture |
+| `problem`, `task` | one plain sentence each: what is wrong for the user today, and what the PRD asks us to do, in the PRD's terms |
+| `goal` | `{"what", "target"}`: the outcome the PRD wants to move and its target, if it gives one |
+| `users` | `[{"who", "moment"}]`: who meets this, and in what moment (from the PRD; no persona research yet) |
+| `flows` | `HF-<n>` for each main journey, then `UC-<n>` for each unusual case the PRD names (refusals, no network, expiry, a second try…). Step ids start `hf<n>-` / `uc<n>-`. Each screen step lists `prd`, the `PRD_TRACE.md` ids it shows, instead of `s` |
+| `cases` | `[{"case", "gets", "prd", "flow" or "q"}]`: **every** situation the PRD needs the solution to handle, what the user should get, the trace ids (`[]` when the PRD is silent), and the journey that plays it (`flow`) or the open question it waits on (`q`). Every flow is pointed at by at least one case |
+| `questions` | `[{"id": "PRD-<n>", "text", "why", "who", "guess", "big"}]`: what the PRD (or its problem diagnosis) does not answer, with the person who can, and the guess the prototype shows meanwhile. Ids are the `PRD-` ids of `PRD_TRACE.md` §2 and `PRD_CRITIQUE.md`, or new ones from the operator's series. `big: true` on the **at most 5** that would change the solution most: the page shows those and folds the rest (with none marked, it shows the first 5). Cases beyond the first 8 fold too, so a non-technical reader meets a short page first |
+| `decisions` | where the solution could go more than one way (at most three), drawn as boards; ids are `FD-<n>` (first-idea directions; `DD-` numbers belong to the workflow); each with `because`, why the suggested option helps the user or the goal; `"board": false` with `no_board` as in §3 when nothing differs on a screen |
+| `next` | what the run will check next in today's app, one line each |
+
+`build_storyboard.py` checks all of the above (a case that points nowhere, a silent case with no question, a journey no case needs, a capture, a step that cites no PRD id: each a FAIL) and writes `FIRST_IDEA.html` and `FIRST_IDEA.md`. The page has no review store: no OK, notes, picks or lock. The builder replies in chat, if at all.
+
+**May:** draw the PRD's journeys and cases as plainly as the kit allows; show a guess where the PRD is silent, marked as waiting on its question. **May not:** read or draw today's app; claim a component, a final string or a rule the PRD does not make; leave out a case because it is hard to draw (draw it with the closest parts, or point it at its question).
+

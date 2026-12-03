@@ -12,8 +12,14 @@ whether a flow or a design is right (that is solution-critic-agent's lane).
   s2dcheck.py storyboard SOLUTION_WORKFLOW.md storyboard.json   the storyboard draws exactly the workflow's happy flows
   s2dcheck.py paths                                         every path this folder's own files cite resolves inside it
   s2dcheck.py context [--builder DIR] [--context DIR]      every org-context path a customer lane cites exists in context/ (override 9)
-  s2dcheck.py amends PASS_F_DIR APP_DIR                    every pass-F line a pass-E file no longer holds (raise as -AMENDS-F)
-  s2dcheck.py baseline SHIPPED_BASELINE.md [--screens CLONE]  every capture copied unchanged from the screenshot repo (override 10)
+  s2dcheck.py amends PASS_F_DIR APP_DIR                    every pass-F row (by id) a pass-E file changed or dropped (raise as -AMENDS-F)
+  s2dcheck.py plain RUN_DIR                                every .md the run wrote opens in plain words (talking-to-people.md §4b)
+  s2dcheck.py score MISSION_NOTEBOOK.md [--out RUN_SCORE.md]   the run's scorecard from its gate log (learning-agent reads it)
+  s2dcheck.py delegated MISSION_NOTEBOOK.md [--since TS]   the RULING … under DELEGATION lines in §5 (the "settled without asking you (N)" count)
+  s2dcheck.py budget [--map READING_MAP.json]              what each role reads at the start stays within its budget
+  s2dcheck.py logline MISSION_NOTEBOOK.md "ENTRY"          write one gate-log line into §5, stamped by the clock; refuses one out of order or ahead of it
+  s2dcheck.py names LANE_FILE --plan FILE [FILE ...]       names (screens, states, keys, components) a lane file uses that no plan file gives
+  s2dcheck.py baseline SHIPPED_BASELINE.md [--screens CLONE]  every capture copied unchanged from the screenshot repo (override 16)
 
 Exit 0 on PASS, 1 on FAIL. Python 3, standard library only.
 """
@@ -99,21 +105,35 @@ def section(text, heading_re):
 
 
 def tables(text):
-    """Yield (header, rows) for each markdown table in text; rows are lists of cells."""
-    header, rows = None, []
-    for ln in (text or '').splitlines():
-        parts = cells(ln)
+    """Yield (header, rows) for each markdown table in text; rows are lists of cells.
+    Blank lines inside a table do not end it: a row with the same number of cells after
+    blank lines, that is not itself a new header (no separator under it), continues it."""
+    lines = (text or '').splitlines()
+    header, rows, i = None, [], 0
+    while i < len(lines):
+        parts = cells(lines[i])
         if parts is None:
+            if header is not None and not lines[i].strip():
+                j = i
+                while j < len(lines) and not lines[j].strip():
+                    j += 1
+                nxt = cells(lines[j]) if j < len(lines) else None
+                after = cells(lines[j + 1]) if j + 1 < len(lines) else None
+                if nxt is not None and len(nxt) == len(header) and not is_sep(nxt) and not (after and is_sep(after)):
+                    i = j
+                    continue
             if header is not None:
                 yield header, rows
             header, rows = None, []
+            i += 1
             continue
         if header is None:
             header = parts
         elif is_sep(parts):
-            continue
+            pass
         else:
             rows.append(parts)
+        i += 1
     if header is not None:
         yield header, rows
 
@@ -369,6 +389,8 @@ def cmd_workflow(a):
             if max(ci, cc) < len(r):
                 placed[clean(r[ci])] = clean(r[cc])
         defined = set(flows) | set(cc_ids) | set(screens)
+        ci_, cs_ = col(th, 'ID'), col(th, 'Shows')
+        shows = {clean(r[ci_]): clean(r[cs_]) for r in trows if max(ci_, cs_) < len(r)}
         for i, _app, kind in app_facing(th, trows, kinds=True):
             if i not in placed:
                 rep.fail(f'app-facing {i} has no row in the §8 trace map')
@@ -381,8 +403,10 @@ def cmd_workflow(a):
             refs = re.findall(r'\b(?:HF|CC|S)-\d+\b', cov)
             if not refs:
                 rep.fail(f'{i}: Covered by "{cov}" names no HF-, CC- or S- id')
-            if kind == 'STORY' and not any(r.startswith('HF-') for r in refs):
-                rep.fail(f'{i}: an app-facing story needs at least one happy flow (HF-) in its trace-map row, or OUT with a reason')
+            refusal = shows.get(i) == 'REFUSED' and any(r.startswith('CC-') for r in refs)
+            if kind == 'STORY' and not refusal and not any(r.startswith('HF-') for r in refs):
+                rep.fail(f'{i}: an app-facing story needs at least one happy flow (HF-) in its trace-map row, or OUT with a reason '
+                         '(a story whose Shows is REFUSED may be placed by its corner case, CC-, alone)')
             for ref in refs:
                 if ref not in defined:
                     rep.fail(f'{i}: Covered by cites {ref}, which the workflow does not define')
@@ -758,52 +782,668 @@ AMENDS_SKIP = {'OUTPUT.md': 'compared key by key at E7', 'LOG.md': "copy's log",
                'BUILD_REPORT.F.md': 'pass E writes BUILD_REPORT.E.md', 'PASS_F.md': 'the pass-F package'}
 
 
+STAMP = re.compile(r'^(?:LOCKED|DRAFT|CONFIRMED|AMENDED|SUPERSEDED|Status\s*:)', re.I)
+NOTES_COL = re.compile(r'\b(?:notes?|evidence|sources?|status)\b', re.I)
+ROW_ID = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.:/#-]*$')
+OPEN_CELL = re.compile(r'^(?:|[—–-]|tbd|open|n/?a\b.*\bpass e\b.*)$', re.I)   # a pass-F cell left for pass E to close
+OPEN_CLAUSE = re.compile(r'^\W{0,3}n/?a\s*[—–:-]?\s*pass e\b(?:\s*\(new\))?\s*:?', re.I)
+
+
+def _closes_open(old, new):
+    """True when the only change to a cell is pass E filling what pass F left open: the whole old cell is a
+    placeholder (`N/A — pass E…`, empty, `—`, TBD), or the two first differ at an `N/A — pass E` clause and every word
+    the old cell has after it is still in the new one (nothing taken away)."""
+    old, new = clean(old), clean(new)
+    if OPEN_CELL.match(old):
+        return True
+    k = next((i for i, (x, y) in enumerate(zip(old, new)) if x != y), min(len(old), len(new)))
+    at = max(old.rfind(' ', 0, k), old.rfind('(', 0, k), old.rfind(',', 0, k)) + 1
+    m = OPEN_CLAUSE.match(old[at:])
+    if not m:
+        return False
+    rest = set(re.findall(r'\w+', old[at + m.end():].lower()))
+    return rest <= set(re.findall(r'\w+', new[at:].lower()))
+
+
+def _norm(text):
+    return ' '.join(text.split())
+
+
+def _parse_md(text):
+    """Split a stage file into (prose lines, table rows). Skipped: the status/stamp line above the title, the title,
+    the plain-words block right under it (talking-to-people.md §4b: a view for people, rewritten freely, never
+    content), headings, blank lines and table separators. Each table row is (header, heading, cells), whitespace
+    normalised."""
+    prose, rows = [], []
+    lines = text.splitlines()
+    i, n = 0, len(lines)
+    while i < n and (not lines[i].strip() or STAMP.match(lines[i].strip())):
+        i += 1
+    if i < n:
+        i += 1                                    # the title (or, without a heading, the first line)
+    while i < n and (not lines[i].strip() or lines[i].strip().startswith('>')):
+        i += 1                                    # the plain-words block
+    heading, header = '', None
+    for raw in lines[i:]:
+        line = _norm(raw)
+        parts = cells(line) if line.startswith('|') else None
+        if parts is None:
+            header = None
+            if not line:
+                continue
+            if line.startswith('#'):
+                heading = line.lstrip('#').strip().lower()
+                continue
+            prose.append(line)
+            continue
+        parts = [_norm(c) for c in parts]
+        if header is None:
+            header = parts
+        elif not is_sep(parts):
+            rows.append((tuple(header), heading, parts))
+    return prose, rows
+
+
 def _content_lines(text):
-    """The lines that carry content: not the first line (title or status), not headings, not table separators."""
-    lines = []
-    for i, raw in enumerate(text.splitlines()):
-        line = ' '.join(raw.split())
-        if i == 0 or not line or line.startswith('#'):
-            continue
-        if line.startswith('|') and is_sep(cells(line)):
-            continue
-        lines.append(line)
-    return lines
+    """The lines that carry content (prose, and table rows as whole lines): no stamp, title, plain-words block,
+    headings or table separators."""
+    prose, rows = _parse_md(text)
+    return prose + ['| ' + ' | '.join(c) + ' |' for _, _, c in rows]
+
+
+def _row_id(first):
+    """The row's id: the first cell without backticks/bold when it is one token (HF-1, S-3, pause.x.y,
+    return-offer.support, 2), or its leading id token (`S-1 Home` -> S-1, `RU-GAP-3 the reason` -> RU-GAP-3); a short
+    label is its own key."""
+    t = clean(first).strip()
+    if not t:
+        return None
+    if ROW_ID.match(t):
+        return t
+    tok = t.split(' ', 1)[0].rstrip(':,·')
+    if ROW_ID.match(tok) and re.search(r'\d|[.]\w', tok) and re.search(r'[A-Za-z]', tok):
+        return tok
+    return t.lower()
+
+
+def _sig(header):
+    return tuple(clean(h).lower() for h in header)
+
+
+def _cell_eq(a, b):
+    return clean(a) == clean(b)
+
+
+def _short(text, n=80, other=None):
+    """text cut to n characters; with other given, the window starts a little before where the two first differ."""
+    text = clean(text)
+    start = 0
+    if other is not None:
+        other = clean(other)
+        k = next((i for i, (x, y) in enumerate(zip(text, other)) if x != y), min(len(text), len(other)))
+        start = max(0, k - 20) if k > n - 20 else 0
+    out = text[start:start + n]
+    return ('…' if start else '') + out + ('…' if start + n < len(text) else '')
+
+
+def diff_rows(old_rows, cur_rows):
+    """Match pass-F table rows to pass-E rows by (table header, id), wherever they sit. When an id repeats inside one
+    kind of table (a slot listed per state), its rows pair up: identical rows first, then rows under the same section
+    heading, then each left-over pass-F row with the most alike left-over pass-E row (at least half the cells equal).
+    A row with no id must reappear whole. Returns (changed, notes_only, closed, removed, added): changed/notes_only/
+    closed items are (id, [(column, old, new)]); closed = only cells pass F left open (`N/A — pass E…`, empty, `—`,
+    TBD) were filled; removed items are (id or None, row text)."""
+    groups = {}
+    for side, rows in ((0, old_rows), (1, cur_rows)):
+        for header, heading, c in rows:
+            rid = _row_id(c[0]) if c else None
+            key = (_sig(header), rid) if rid else (_sig(header), None, tuple(clean(x) for x in c))
+            groups.setdefault(key, ([], []))[side].append((heading, header, c))
+
+    def same(x, y):
+        return len(x) == len(y) and all(_cell_eq(p, q) for p, q in zip(x, y))
+
+    def alike(x, y):
+        return sum(1 for p, q in zip(x, y) if _cell_eq(p, q))
+
+    changed, notes_only, closed, removed = [], [], [], []
+    added = 0
+    for key, (olds, curs) in groups.items():
+        rid = key[1]
+        curs = list(curs)
+        pairs, left = [], []
+        for o in olds:                                     # 1. identical rows
+            hit = next((x for x in curs if same(o[2], x[2])), None)
+            if hit:
+                curs.remove(hit)
+            else:
+                left.append(o)
+        rest = []
+        for o in left:                                     # 2. same section heading
+            hit = next((x for x in curs if x[0] == o[0]), None) if len(olds) > 1 else None
+            if hit:
+                curs.remove(hit)
+                pairs.append((o, hit))
+            else:
+                rest.append(o)
+        for o in rest:                                     # 3. the most alike left-over row
+            if rid is None or not curs:
+                removed.append((rid, '| ' + ' | '.join(o[2]) + ' |'))
+                continue
+            best = max(curs, key=lambda x: alike(o[2], x[2]))
+            if len(olds) == 1 and len(curs) == 1 or alike(o[2], best[2]) * 2 >= len(o[2]):
+                curs.remove(best)
+                pairs.append((o, best))
+            else:
+                removed.append((rid, '| ' + ' | '.join(o[2]) + ' |'))
+        added += len(curs)
+        for (_, hd, c), (_, _, nc) in pairs:
+            diffs = []
+            for i in range(max(len(c), len(nc))):
+                a = c[i] if i < len(c) else ''
+                b = nc[i] if i < len(nc) else ''
+                if not _cell_eq(a, b):
+                    name = clean(hd[i]) if i < len(hd) and clean(hd[i]) else f'column {i + 1}'
+                    diffs.append((name, a, b))
+            if not diffs:
+                continue
+            if all(_closes_open(o, nw) for _, o, nw in diffs):
+                closed.append((rid, diffs))
+            elif all(NOTES_COL.search(name) or _closes_open(o, nw) for name, o, nw in diffs):
+                notes_only.append((rid, diffs))
+            else:
+                changed.append((rid, diffs))
+    return changed, notes_only, closed, removed, added
 
 
 def cmd_amends(a):
-    """What pass E changed in the happy flows (procedure §8): every line of a pass-F stage file (the E0 snapshot)
-    that the current file of the same name no longer holds. Each content row it lists is an -AMENDS-F item.
-    Exit 1 when there is anything to raise. Amendment files beside the locked specs are named for reading by hand."""
+    """What pass E changed in the happy flows (procedure §8). Table rows of a pass-F stage file (the E0 snapshot) are
+    matched to the pass-E file by their id, wherever they now sit: a row whose cells differ is CHANGED (each is an
+    -AMENDS-F item, named with the columns that moved), a row that is gone is REMOVED (also -AMENDS-F). Rows only
+    pass E has are ADDED: counted, never amendments. A change only in a Notes/Evidence/Source/Status column is
+    listed as notes-only, and a cell pass F left open for pass E (`N/A — pass E…`, empty, `—`, TBD) now filled is
+    listed as N/A closed (also when only an `N/A — pass E` clause inside the cell was filled); neither is counted. Prose lines the current file no longer holds (whitespace aside) count as
+    removed. Exit 1 when there is anything to raise. Amendment files beside the locked specs are named for reading
+    by hand."""
     passf, app = Path(a.pass_f), Path(a.app)
     if not passf.is_dir():
         print(f'amends: FAIL — no pass-F snapshot at {passf}')
         return 1
-    total, files = 0, 0
+    n_changed = n_removed = n_added = n_notes = n_closed = n_prose = 0
     for f in sorted(passf.glob('*.md')):
         if f.name in AMENDS_SKIP:
             print(f'  note: {f.name} not compared ({AMENDS_SKIP[f.name]})')
             continue
-        old = _content_lines(f.read_text(encoding='utf-8'))
+        old_prose, old_rows = _parse_md(f.read_text(encoding='utf-8'))
         cur_path = app / f.name
         if not cur_path.exists():
-            files += 1
-            total += len(old)
-            print(f'  {f.name}: REMOVED in pass E ({len(old)} pass-F lines)')
+            n_removed += len(old_rows)
+            n_prose += len(old_prose)
+            print(f'  {f.name}: REMOVED in pass E ({len(old_rows)} rows, {len(old_prose)} prose lines)')
             continue
-        cur = set(_content_lines(cur_path.read_text(encoding='utf-8')))
-        gone = list(dict.fromkeys(line for line in old if line not in cur))
-        if gone:
-            files += 1
-            total += len(gone)
-            print(f'  {f.name}: {len(gone)} pass-F lines no longer present')
-            for line in gone:
-                print(f'    - {line[:300]}')
+        cur_prose, cur_rows = _parse_md(cur_path.read_text(encoding='utf-8'))
+        changed, notes_only, closed, removed, added = diff_rows(old_rows, cur_rows)
+        cur_set = set(cur_prose)
+        gone = list(dict.fromkeys(line for line in old_prose if line not in cur_set))
+        n_changed += len(changed)
+        n_removed += len(removed)
+        n_added += added
+        n_notes += len(notes_only)
+        n_closed += len(closed)
+        n_prose += len(gone)
+        if not (changed or notes_only or closed or removed or gone or added):
+            continue
+        print(f'  {f.name}: {len(changed)} changed, {len(removed)} removed, {added} added, '
+              f'{len(notes_only)} notes-only, {len(closed)} N/A closed, {len(gone)} prose lines gone')
+        for rid, diffs in changed:
+            print(f'    ~ {rid or "(row)"}: ' + '; '.join(f'{c}: "{_short(o, other=nw)}" → "{_short(nw, other=o)}"'
+                                                     for c, o, nw in diffs))
+        for rid, row in removed:
+            print(f'    - REMOVED {rid or "(row)"}: {row[:200]}')
+        for rid, diffs in notes_only:
+            print(f'    · notes only {rid or "(row)"}: ' + '; '.join(f'{c}: "{_short(o, 50)}" → "{_short(nw, 50)}"'
+                                                                     for c, o, nw in diffs))
+        for rid, diffs in closed:
+            print(f'    · N/A closed {rid or "(row)"}: ' + ', '.join(c for c, _, _ in diffs))
+        for line in gone:
+            print(f'    - prose: {line[:200]}')
     for f in sorted(app.glob('*Amendment*.md')):
+        if KEPT_STAMP.search(f.name):
+            continue
         print(f'  read by hand: {f.name} (every item that changes or removes a locked row is -AMENDS-F)')
-    verdict = 'nothing to raise' if not total else f'{total} pass-F lines changed or removed in {files} files: raise each content row as -AMENDS-F'
+    print(f'amends: {n_changed} changed rows, {n_removed} removed, {n_added} added (not amendments), '
+          f'{n_notes} notes-only' + (f', {n_closed} N/A closed' if n_closed else '')
+          + (f', {n_prose} prose lines gone' if n_prose else ''))
+    total = n_changed + n_removed
+    verdict = 'nothing to raise' if not total else f'{total} to raise as -AMENDS-F (each changed or removed row)'
+    if n_prose:
+        verdict += f'; {n_prose} prose lines gone: read by hand, raise only a line that held a decision'
     print(f'amends: {verdict}')
     return 1 if total else 0
+
+PLAIN_HEAD = re.compile(r'^> \*\*(In plain words|Where we are)\*\*')
+PLAIN_CODES = re.compile(r'\b(?:HF|UC|DD|CC|PRD|SW|SB|TR|QA)-\d+\b|\bS-\d+\b|\bGate [A-Z]|\b(?:S[0-4][a-e]?|[FE]\d{1,2}|X1)\b|\.md\b|\bv\d+\.r\d+\b|§')
+KEPT_STAMP = re.compile(r'\.\d{8}-\d{4}\.')   # a kept old copy: X.20261202-2143.md, X.20261202-2143.v4r0-draft.md
+PLAIN_SKIP = re.compile(r'(^|/)(handoff|source|pass-F|_operator|prototype|_speculative)(/|$)|^SOLUTION_PACKAGE\.md$|\.\d{8}-\d{4}\.[^/]*$')
+
+
+def cmd_plain(a):
+    """Every .md the run wrote opens, under its first line, with the plain-words block, and the block uses no codes.
+    The hand-over (handoff/, SOLUTION_PACKAGE.md), the PRD in source/, the frozen pass-F copies and kept old reports
+    are skipped."""
+    rep = Report('plain')
+    run = Path(a.run)
+    n = 0
+    for md in sorted(run.rglob('*.md')):
+        rel = md.relative_to(run).as_posix()
+        if PLAIN_SKIP.search(rel):
+            continue
+        n += 1
+        lines = md.read_text(encoding='utf-8').splitlines()
+        # the block sits under the title; a status stamp may come before the title (spec files: line 1 is the stamp)
+        start = 1
+        if lines and not lines[0].startswith('#'):
+            k = next((i for i, l in enumerate(lines[:4]) if l.startswith('# ')), None)
+            if k is not None:
+                start = k + 1
+        block = []
+        for ln in lines[start:]:
+            if not block and not ln.strip():
+                continue
+            if ln.startswith('>'):
+                block.append(ln)
+            else:
+                break
+        if not block or not PLAIN_HEAD.match(block[0]):
+            rep.fail(f'{rel}: does not open with "> **In plain words** · …" under its title')
+            continue
+        if len(block) > 8:
+            rep.fail(f'{rel}: the plain block has {len(block)} lines; at most 8')
+        for ln in block:
+            for code in sorted(set(m.group(0) for m in PLAIN_CODES.finditer(ln))):
+                rep.fail(f'{rel}: the plain block uses the code "{code}"; say it in plain words')
+    rep.note(f'{n} files read')
+    return rep.done()
+
+
+LOG_LINE = re.compile(r'^- (\d{4}-\d\d-\d\d \d\d:\d\d) · (.+)$')
+MILESTONES = [('First idea shared', 'FIRST IDEA SHARED'), ('Review 1 passed', 'WORKFLOW CONFIRMED'),
+              ('Review 2 passed', 'HAPPY FLOWS ALIGNED'), ('Review 3 passed', 'SOLUTION ACCEPTED'),
+              ('Handed over', 'HANDOFF PUBLISHED')]
+
+
+def score(text, saved=None):
+    """The numbers a run leaves in its gate log. Wall-clock hours include time spent waiting for people."""
+    import datetime as dt
+    log = []
+    # Every gate-log line wherever it sits (a run may append past the last section).
+    for ln in text.splitlines():
+        m = LOG_LINE.match(ln.strip())
+        if m:
+            log.append((dt.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M'), m.group(2)))
+    # Kept in file order: the clock check below reports a line written out of order.
+    sc = {'procedure': (re.search(r'^Procedure:\s*(\S+)', text, re.M) or [None, '?'])[1],
+          'slug': (re.search(r'^# Mission Notebook — (\S+)', text, re.M) or [None, '?'])[1]}
+    start = next((t for t, e in log if e.startswith('STARTED')), log[0][0] if log else None)
+    sc['started'] = start.strftime('%Y-%m-%d %H:%M') if start else '?'
+    for name, key in MILESTONES:
+        t = next((t for t, e in log if e.startswith(key)), None)
+        sc[name] = round((t - start).total_seconds() / 3600, 1) if (t and start) else None
+    starts = lambda k: [e for _, e in log if e.startswith(k)]
+    WHO = re.compile(r'(?: by |— )([^,—()]+), ((?:\d{4}-\d\d-\d\d )?\d\d:\d\d)')
+    all_rulings = starts('RULING')
+    real = [e for e in all_rulings if WHO.search(e) or 'under DELEGATION' in e]
+    sc['unread rulings'] = [e[:90] for e in all_rulings if e not in real]
+    rulings = [e for e in real if 'under DELEGATION' not in e]
+    sc['asked'] = len(rulings)
+    sc['delegated'] = len(real) - len(rulings)
+    sc['answer messages'] = len({m.group(1).strip() + m.group(2) for e in rulings for m in [WHO.search(e)] if m})
+    sc['not as suggested'] = sum(1 for e in rulings if 'not as suggested' in e)
+    sc['as suggested'] = sum(1 for e in rulings if 'as suggested' in e and 'not as suggested' not in e)
+    sc['untagged'] = sc['asked'] - sc['as suggested'] - sc['not as suggested']
+    crit = starts('CRITIC')
+    sc['critic rounds'] = len(crit)
+    sc['critic pushbacks'] = sum(1 for e in crit if ('PUSHBACK' in e or 'BLOCK' in e) and not e.startswith('CRITIC PRD'))   # PRD gaps are questions, not rework
+    sc['check fails'] = sum(1 for e in starts('CHECK') if 'FAIL' in e)
+    for k in ('DEVIATION', 'LANES RECONCILED', 'REPAIRED', 'MODEL UP', 'STALE', 'PAUSED AT', 'STORYBOARD CHANGED',
+              'WORKFLOW AMENDED', 'PRD QUESTION', 'PRD ANSWER', 'BUILT APK', 'DIRECTION', 'LAUNCHED'):
+        sc[k] = len(starts(k))
+    sc['feedback'] = list(dict.fromkeys(re.sub(r'^FEEDBACK (by )?', '', e) for e in starts('FEEDBACK')))
+    sc['speculative'] = sum(1 for e in starts('LAUNCHED') if 'speculative' in e)
+    sc['promoted'] = len(starts('PROMOTED'))
+    sc['discarded'] = len(starts('DISCARDED'))
+    sc['in-session'] = sum(1 for _, e in log if 'IN-SESSION' in e)
+    sc['clock'] = []
+    for (t0, _), (t1, e1) in zip(log, log[1:]):
+        if t1 < t0:
+            sc['clock'].append(f'{t1:%Y-%m-%d %H:%M} comes after {t0:%H:%M}: "{e1[:60]}"')
+    if saved and log and max(t for t, _ in log) > saved:
+        sc['clock'].append(f'a stamp ({max(t for t, _ in log):%Y-%m-%d %H:%M}) is later than the notebook was last saved ({saved:%H:%M}): written ahead of the clock')
+    return sc
+
+
+def score_md(sc):
+    h = lambda v: '—' if v is None else f'{v} h'
+    pct = (f'{round(100 * sc["as suggested"] / (sc["as suggested"] + sc["not as suggested"]))}%'
+           if sc['as suggested'] + sc['not as suggested'] else '—')
+    L = [f'# Run score — {sc["slug"]}',
+         f'> **In plain words** · How this run went, in numbers, so we can see whether the agent is getting better.',
+         f'> - **What it says:** review 1 after {h(sc["Review 1 passed"])}, the last review after {h(sc["Review 3 passed"])}; '
+         f'{sc["asked"]} rulings in {sc["answer messages"]} replies, {pct} with the suggestion; {sc["DEVIATION"]} times the agent went off its own rules.',
+         f'> - **What you need to do:** nothing. The learning helper reads this.'
+         + (f' Note: {len(sc["clock"])} time stamp problem(s), so some hours may be wrong.' if sc['clock'] else ''), '',
+         f'Procedure: {sc["procedure"]} · Started: {sc["started"]} · Written by `s2dcheck.py score` from the gate log. Hours are wall-clock, waiting included.', '',
+         '## §1 Time from the start', '', '| Milestone | Hours |', '|---|---|']
+    L += [f'| {n} | {h(sc[n])} |' for n, _ in MILESTONES]
+    L += ['', '## §2 People', '', '| Measure | Count |', '|---|---|',
+          f'| Rulings by people (RULING lines) | {sc["asked"]} |',
+          f'| … in how many replies (one "accept all" is one reply) | {sc["answer messages"]} |',
+          f'| … answered with the suggestion | {sc["as suggested"]} ({pct}) |',
+          f'| … answered otherwise | {sc["not as suggested"]} |',
+          f'| … not tagged | {sc["untagged"]} |',
+          f'| Settled under a delegation, not asked | {sc["delegated"]} |',
+          f'| Directions on the first idea | {sc["DIRECTION"]} |',
+          f'| Draft screens redrawn (any reason) | {sc["STORYBOARD CHANGED"]} |',
+          f'| Questions to the PRD owner / answered | {sc["PRD QUESTION"]} / {sc["PRD ANSWER"]} |',
+          '', '## §3 Rework', '', '| Measure | Count |', '|---|---|',
+          f'| Critic rounds (pushbacks) | {sc["critic rounds"]} ({sc["critic pushbacks"]}) |',
+          f'| Checker fails | {sc["check fails"]} |',
+          f'| Deviations | {sc["DEVIATION"]} |',
+          f'| Lanes reconciled / repaired | {sc["LANES RECONCILED"]} / {sc["REPAIRED"]} |',
+          f'| Workflow amended after confirm | {sc["WORKFLOW AMENDED"]} |',
+          f'| Stale stages | {sc["STALE"]} |',
+          f'| Model raised after failures | {sc["MODEL UP"]} |',
+          f'| Pauses | {sc["PAUSED AT"]} |',
+          f'| Test app builds | {sc["BUILT APK"]} |',
+          f'| Cold checks done in-session, not independent | {sc["in-session"]} |',
+          f'| Speculative starts / kept / thrown away | {sc["speculative"]} / {sc["promoted"]} / {sc["discarded"]} |',
+          f'| Lane launches | {sc["LAUNCHED"]} |',
+          '', '## §4 What people said about the agent', '']
+    clock = ['', '## §4b Clock problems', ''] + ([f'- {c}' for c in sc['clock']] or ['- None: every stamp is in order.'])
+    L += [f'- {e}' for e in sc['feedback']] or ['- No FEEDBACK lines.']
+    L += clock
+    L += ['', '## §5 Ledger row', '', 'Copied by learning-agent into `01-solution-to-design-agent/learning/LEDGER.md` §1:', '',
+          f'| {sc["slug"]} | {sc["started"][:10]} | {sc["procedure"]} | {h(sc["Review 1 passed"])} | {h(sc["Review 2 passed"])} | '
+          f'{h(sc["Review 3 passed"])} | {sc["asked"]} | {pct} | {sc["critic rounds"]} | {sc["DEVIATION"]} | '
+          f'{sc["LANES RECONCILED"] + sc["REPAIRED"]} | {len(sc["feedback"])} |', '']
+    return '\n'.join(L)
+
+
+def compare_md(a_sc, b_sc, a_name='A', b_name='B'):
+    """Two runs side by side, from their gate logs: phase hours, people and rework."""
+    names = [n for n, _ in MILESTONES]
+    def phases(sc):
+        out, prev = [], 0.0
+        for n in names:
+            v = sc[n]
+            out.append(None if v is None else round(v - prev, 1))
+            prev = v if v is not None else prev
+        return out
+    def d(x, y):
+        if x is None or y is None:
+            return '—'
+        return f'{y - x:+g}'
+    pa, pb = phases(a_sc), phases(b_sc)
+    L = [f'# Run comparison — {a_name} vs {b_name}',
+         f'> **In plain words** · Two runs side by side, from their logs, to see whether a change to the agent made it faster or asked people less.',
+         f'> - **What you need to do:** nothing. A minus in the last column means {b_name} needed less.', '',
+         'Hours are wall-clock (waiting for people and outages included); read them beside the run notes.', '',
+         f'## §1 Time', '', f'| Phase | {a_name} (h) | {b_name} (h) | Change |', '|---|---|---|---|']
+    labels = ['Start → first idea', 'First idea → Review 1', 'Review 1 → Review 2', 'Review 2 → Review 3', 'Review 3 → hand-over']
+    fmt = lambda v: '—' if v is None else f'{v}'
+    for lab, x, y in zip(labels, pa, pb):
+        L.append(f'| {lab} | {fmt(x)} | {fmt(y)} | {d(x, y)} |')
+    L.append(f'| **Start → last milestone reached** | {fmt(max([v for v in (a_sc[n] for n in names) if v is not None], default=None))} | '
+             f'{fmt(max([v for v in (b_sc[n] for n in names) if v is not None], default=None))} | |')
+    rows = [('Rulings asked of people', 'asked'), ('… in how many replies', 'answer messages'),
+            ('Settled under a delegation', 'delegated'), ('Questions to the PRD owner', 'PRD QUESTION'),
+            ('Critic rounds', 'critic rounds'), ('Critic pushbacks', 'critic pushbacks'), ('Checker fails', 'check fails'),
+            ('Repairs', 'REPAIRED'), ('Reconciles', 'LANES RECONCILED'), ('Deviations', 'DEVIATION'),
+            ('Stale stages', 'STALE'), ('Test apps built', 'BUILT APK'), ('Lanes launched', 'LAUNCHED'),
+            ('Speculative starts / kept / thrown away', None)]
+    L += ['', '## §2 People and rework', '', f'| Measure | {a_name} | {b_name} | Change |', '|---|---|---|---|']
+    for lab, k in rows:
+        if k is None:
+            L.append(f'| {lab} | {a_sc["speculative"]}/{a_sc["promoted"]}/{a_sc["discarded"]} | '
+                     f'{b_sc["speculative"]}/{b_sc["promoted"]}/{b_sc["discarded"]} | |')
+        else:
+            L.append(f'| {lab} | {a_sc[k]} | {b_sc[k]} | {d(a_sc[k], b_sc[k])} |')
+    for nm, sc in ((a_name, a_sc), (b_name, b_sc)):
+        if sc['clock']:
+            L.append(f'\nClock problems in {nm}: ' + '; '.join(sc['clock'][:3]))
+    return '\n'.join(L) + '\n'
+
+
+def cmd_compare(a):
+    scs = []
+    for nb in (a.a, a.b):
+        text = Path(nb).read_text(encoding='utf-8')
+        scs.append(score(text))
+    out = compare_md(scs[0], scs[1], a.a_name, a.b_name)
+    if a.out:
+        Path(a.out).write_text(out, encoding='utf-8')
+    print(out)
+    return 0
+
+
+def cmd_score(a):
+    text = read(a.notebook)
+    if not any(LOG_LINE.match(l.strip()) for l in text.splitlines()):
+        print('score: FAIL — no gate-log lines ("- <YYYY-MM-DD HH:MM> · <entry>") in the notebook')
+        return 1
+    import datetime as dt
+    md = score_md(score(text, dt.datetime.fromtimestamp(Path(a.notebook).stat().st_mtime).replace(second=0, microsecond=0)))
+    if a.out:
+        Path(a.out).write_text(md + '\n', encoding='utf-8')
+        print(f'score: written {a.out}')
+    else:
+        print(md)
+    return 0
+
+
+DELEGATED = re.compile(r'^RULING\s+(.+?)\s+—\s+under DELEGATION\b')
+RULING_ID = re.compile(r'[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+')
+
+
+def cmd_delegated(a):
+    """The gate-log lines `RULING <id> (<option>) — under DELEGATION <ts> — …` (gate-log-lines.md): items settled
+    for the builder without asking. One line each (a line that settles several ids counts once, as written), then
+    `delegated: <n> since <ts>`. With --since only lines stamped at or after it. A line a later log line withdraws
+    (`RULING <id> line is withdrawn`) is listed apart and not counted; one a later CORRECTION names is counted and
+    marked for reading by hand. The Gate E message's "settled without asking you (N)" takes N from here."""
+    import datetime as dt
+    text = read(a.notebook)
+    m5 = re.search(r'^## §5 Gate log.*?$(.*?)(?=^## §6|\Z)', text, re.M | re.S)
+    if not m5:
+        print('delegated: FAIL — no "## §5 Gate log" section in the notebook')
+        return 1
+    since = None
+    if a.since:
+        try:
+            since = dt.datetime.strptime(a.since.strip(), '%Y-%m-%d %H:%M')
+        except ValueError:
+            print(f'delegated: FAIL — --since "{a.since}" is not "YYYY-MM-DD HH:MM"')
+            return 1
+    # Gate-log lines are read wherever they sit: a run that kept appending after the last section
+    # (test 4: §5 lines after §10) must still be counted. Lines outside §5 are reported, to move.
+    log, stray, loose = [], 0, []
+    start5, end5 = m5.start(1), m5.end(1)
+    pos = 0
+    for ln in text.splitlines(keepends=True):
+        here = pos
+        pos += len(ln)
+        m = LOG_LINE.match(ln.strip())
+        if not m:
+            continue
+        log.append((dt.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M'), m.group(1), m.group(2)))
+        if not (start5 <= here < end5):
+            stray += 1
+        if re.search(r'(settled|decided|ruled) under DELEGATION|^RULING\b.*\bDELEGATION\b', m.group(2)) and not DELEGATED.match(m.group(2)):
+            loose.append((m.group(1), m.group(2)))
+    log.sort(key=lambda x: x[0])
+    n = 0
+    withdrawn = []
+    for i, (t, ts, entry) in enumerate(log):
+        m = DELEGATED.match(entry)
+        if not m or (since and t < since):
+            continue
+        head = m.group(1)
+        idm = RULING_ID.search(head)
+        rid = idm.group(0) if idm else head.split(' (')[0]
+        pat = re.compile(r'(?<![\w-])' + re.escape(rid) + r'(?![\w-])')
+        later = [(lts, e) for _, lts, e in log[i + 1:] if pat.search(e) and not DELEGATED.match(e)]
+        if any(re.search(r'RULING\s+' + re.escape(rid) + r'\b.*\bwithdrawn\b', e) for _, e in later):
+            withdrawn.append((ts, head))
+            continue
+        n += 1
+        corr = [lts for lts, e in later if e.startswith('CORRECTION')]
+        print(f'  {ts} · {_short(head, 140)}' + (f'  [named by CORRECTION {corr[0]}: read by hand]' if corr else ''))
+    for ts, head in withdrawn:
+        print(f'  withdrawn, not counted: {ts} · {_short(head, 140)}')
+    for ts, entry in loose:
+        print(f'  NOT A RULING LINE, not counted: {ts} · {_short(entry, 140)}  (write it as `RULING <id> (<option>) — under DELEGATION <ts> — …`)')
+    if stray:
+        print(f'  note: {stray} gate-log line(s) sit outside "## §5 Gate log": counted, but move them into §5')
+    print(f'delegated: {n} since {a.since.strip() if a.since else "the start"}')
+    return 1 if loose else 0
+
+
+FULL_TS = re.compile(r'\b(\d{4}-\d\d-\d\d) (\d\d:\d\d)\b')
+BARE_TS = re.compile(r'(?<![\d:-])(\d\d):(\d\d)(?![\d:])')
+
+
+def cmd_logline(a):
+    """Write one gate-log line into §5, stamped by the clock here (never by hand). Refuses a line that would be
+    out of order (the log already holds a later stamp: an earlier line was written ahead of the clock), an entry
+    that carries its own stamp, and a time inside the entry later than the clock (test 3: "17:31" typed at 17:29).
+    The line goes at the end of §5, before "## §6", never after the last section (test 4: 210 lines after §10)."""
+    import datetime as dt
+    now = dt.datetime.strptime(a.now, '%Y-%m-%d %H:%M') if a.now else dt.datetime.now().replace(second=0, microsecond=0)
+    entry = ' '.join(a.entry.split())
+    path = Path(a.notebook)
+    text = path.read_text(encoding='utf-8')
+    m5 = re.search(r'^## §5 Gate log.*?$(.*?)(?=^## §6|\Z)', text, re.M | re.S)
+    if not m5:
+        print('logline: FAIL — no "## §5 Gate log" section in the notebook')
+        return 1
+    bad = []
+    if not entry:
+        bad.append('the entry is empty')
+    if re.match(r'^-?\s*\d{4}-\d\d-\d\d \d\d:\d\d\s*·', entry):
+        bad.append('the entry carries its own stamp: give the entry only, the helper stamps it')
+    stamps = [dt.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M')
+              for ln in text.splitlines() for m in [LOG_LINE.match(ln.strip())] if m]
+    if stamps and max(stamps) > now and not entry.startswith('CORRECTION'):
+        bad.append(f'the log already holds a line stamped {max(stamps):%Y-%m-%d %H:%M}, later than the clock '
+                   f'({now:%Y-%m-%d %H:%M}): that line was written ahead of the clock. Write a CORRECTION line for it first')
+    fix = entry.startswith('CORRECTION')   # a correction names the line written ahead, by its time
+    for d, t in ([] if fix else FULL_TS.findall(entry)):
+        if dt.datetime.strptime(f'{d} {t}', '%Y-%m-%d %H:%M') > now:
+            bad.append(f'the time "{d} {t}" in the entry is later than the clock ({now:%Y-%m-%d %H:%M})')
+    for h, mi in ([] if fix else BARE_TS.findall(FULL_TS.sub('', entry))):
+        if int(h) > 23 or int(mi) > 59:
+            continue
+        ahead = (int(h) * 60 + int(mi)) - (now.hour * 60 + now.minute)
+        if 0 < ahead <= 90:
+            bad.append(f'the time "{h}:{mi}" in the entry is later than the clock ({now:%H:%M}); '
+                       'if it is from an earlier day, write it with its date')
+    if bad:
+        for b in bad:
+            print(f'  FAIL: {b}')
+        print('logline: REFUSED — nothing written')
+        return 1
+    line = f'- {now:%Y-%m-%d %H:%M} · {entry}'
+    body = text[m5.start(1):m5.end(1)]
+    keep = body.rstrip('\n')
+    tail = body[len(keep):] or '\n'
+    if m5.end(1) < len(text) and tail.count('\n') < 2:
+        tail = '\n\n'
+    new = text[:m5.start(1)] + keep + '\n' + line + tail + text[m5.end(1):]
+    path.write_text(new, encoding='utf-8')
+    stray = sum(1 for ln in text[m5.end(1):].splitlines() if LOG_LINE.match(ln.strip()))
+    if stray:
+        print(f'  note: {stray} gate-log line(s) sit after §5; they stay (append-only), new lines go into §5')
+    print(line)
+    return 0
+
+
+NAME_TOKEN = re.compile(r'`([^`\s]+)`')
+NAME_SHAPE = re.compile(r'^(?:[a-z][a-z0-9_]*(?:[.-][a-z0-9_]+)+|[A-Z][A-Z0-9_]+(?:_[A-Z0-9]+)+|S-\d+[a-z]?|HF-\d+|Wiom[A-Z]\w+)$')
+NOT_NAME = re.compile(r'\.(?:md|kt|kts|java|json|xml|png|html|py|sh|txt|gradle)$|/'
+                      r'|^(?:text|bg|stroke|icon|space|radius|shadow|elevation|motion|duration|easing|font|type|chat\.bg)[.-]')   # design-system tokens
+
+
+def cmd_names(a):
+    """Names a lane file uses (a screen, state, slot, key or component, written in backticks) that no plan file
+    gives: each is a name the lane invented, to raise as a flag at once (launch block contract). Prints each with
+    its first line; exit 1 when any. Files, paths and flag ids are ignored. Names the lane may mint (journey's
+    screens, spec-author's keys) are fine: pass the earlier files as --plan, and read the list, not the exit code,
+    for those lanes."""
+    plan = '\n'.join(read(p) for p in a.plan)
+    lane = read(a.lane)
+    seen, rep = {}, Report(f'names {Path(a.lane).name}')
+    for i, ln in enumerate(lane.splitlines(), 1):
+        for tok in NAME_TOKEN.findall(ln):
+            tok = tok.strip('.,;:()')
+            if tok in seen or NOT_NAME.search(tok) or not NAME_SHAPE.match(tok):
+                continue
+            seen[tok] = i
+            if not re.search(r'(?<![\w-])' + re.escape(tok) + r'(?![\w-])', plan):   # a short form (`.a.b`) counts
+                rep.fail(f'line {i}: `{tok}` is in no plan file: raise it as a name this lane made up, or point to where the plan gives it')
+    rep.note(f'{len(seen)} names read; plan files: {", ".join(Path(p).name for p in a.plan)}')
+    return rep.done()
+
+
+def cmd_budget(a):
+    """Every role in READING_MAP.json: its start files exist, and their total size is within its budget.
+    Every own agent in agents/ and every stretch of the core procedure's table has a role."""
+    rep = Report('budget')
+    mp = Path(a.map) if a.map else FOLDER / '01-solution-to-design-agent' / 'READING_MAP.json'
+    try:
+        m = json.loads(mp.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as x:
+        print(f'budget: FAIL — cannot read {mp}: {x}')
+        return 1
+
+    def size(paths, who):
+        n = 0
+        for raw in paths:
+            path = raw
+            for tok, real in TOKENS.items():
+                path = path.replace(tok, str(real))
+            f = Path(path) if Path(path).is_absolute() else FOLDER / path
+            if not f.is_file():
+                rep.fail(f'{who}: {raw} does not exist')
+                continue
+            n += f.stat().st_size
+        return n
+
+    rows = []
+    def role(who, r):
+        n = size(r.get('start') or [], who)
+        b = r.get('budget_kb')
+        rows.append((who, round(n / 1024, 1), b))
+        if b is not None and n > b * 1024:
+            rep.fail(f'{who}: reads {n / 1024:.1f} KB at the start, over its budget of {b} KB')
+    role('operator', m.get('operator') or {})
+    for k, r in (m.get('stretches') or {}).items():
+        role(f'stretch {k}', r)
+    for k, r in (m.get('lanes') or {}).items():
+        role(k, r)
+    for k, r in (m.get('reused_lanes') or {}).items():
+        for app, paths in r.items():
+            rows.append((f'{k} ({app})', round(size(paths, f'{k} ({app})') / 1024, 1), None))
+    own = {f.stem for f in (FOLDER / '01-solution-to-design-agent' / 'agents').glob('*.md')}
+    for o in sorted(own - set(m.get('lanes') or {})):
+        rep.fail(f'agents/{o}.md has no role in the reading map')
+    core = (FOLDER / '01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md').read_text(encoding='utf-8')
+    for st in re.findall(r'^\| (\d[a-z]?) \| [^|]*→', core, re.M):
+        if st not in (m.get('stretches') or {}):
+            rep.fail(f'stretch {st} is in the procedure\'s table but not in the reading map')
+    for who, kb, b in rows:
+        rep.note(f'{who}: {kb} KB' + (f' (budget {b} KB)' if b is not None else ' (reused lane, reported only)'))
+    return rep.done()
+
 
 BASE_HEAD = re.compile(r'^#\s+Shipped Baseline\s+[—-]\s+.+@\s*`?([0-9a-f]{7,40})\b', re.M)
 BASE_SRC = re.compile(r'Captures:?\**:?\s*`?([\w.-]+/[\w.-]+)`?\s*@\s*`?([0-9a-f]{7,40})`?')
@@ -841,7 +1481,7 @@ def _screenshot_bytes(clone, commit, rel):
 
 
 def cmd_baseline(a):
-    """Override 10: the baseline's captures are screenshots copied unchanged from the app's screenshot repo.
+    """Override 16: the baseline's captures are screenshots copied unchanged from the app's screenshot repo.
     The header names the screenshot repo and commit; each screen section pairs every capture with its source
     (`baseline/<file>.png` ← `<folder>/<file>.png`, where `…/` repeats the previous folder), or is CODE ONLY
     with CD-NO-CAPTURE; a capture marked MAY DIFFER FROM BASE names commits and CD-STALE; with --screens,
@@ -941,11 +1581,20 @@ def main(argv=None):
     sub.add_parser('paths')
     s = sub.add_parser('context'); s.add_argument('--builder'); s.add_argument('--context')
     s = sub.add_parser('amends'); s.add_argument('pass_f'); s.add_argument('app')
+    s = sub.add_parser('plain'); s.add_argument('run')
+    s = sub.add_parser('score'); s.add_argument('notebook'); s.add_argument('--out')
+    s = sub.add_parser('compare'); s.add_argument('a'); s.add_argument('b'); s.add_argument('--a-name', default='A'); s.add_argument('--b-name', default='B'); s.add_argument('--out')
+    s = sub.add_parser('budget'); s.add_argument('--map')
+    s = sub.add_parser('delegated'); s.add_argument('notebook'); s.add_argument('--since')
+    s = sub.add_parser('logline'); s.add_argument('notebook'); s.add_argument('entry'); s.add_argument('--now', help=argparse.SUPPRESS)
+    s = sub.add_parser('names'); s.add_argument('lane'); s.add_argument('--plan', nargs='+', required=True)
     s = sub.add_parser('baseline'); s.add_argument('baseline'); s.add_argument('--screens')
     a = p.parse_args(argv)
     return {'ids': cmd_ids, 'trace': cmd_trace, 'workflow': cmd_workflow, 'corners': cmd_corners,
             'coverage': cmd_coverage, 'storyboard': cmd_storyboard, 'paths': cmd_paths,
-            'context': cmd_context, 'amends': cmd_amends, 'baseline': cmd_baseline}[a.cmd](a)
+            'context': cmd_context, 'amends': cmd_amends, 'plain': cmd_plain, 'score': cmd_score, 'compare': cmd_compare, 'budget': cmd_budget,
+            'delegated': cmd_delegated, 'logline': cmd_logline, 'names': cmd_names,
+            'baseline': cmd_baseline}[a.cmd](a)
 
 
 if __name__ == '__main__':

@@ -17,17 +17,20 @@ In `design-runs/<slug>/`: `PRD_TRACE.md`, the PRD of record in `source/`, the co
 ## Method
 
 1. Read the workflow's happy flows and the pass-F captures until you can walk each flow step by step.
-2. **Walk each flow against each class**, K1 to K12, in order. At each step ask the class's question (the format's §3 "Look for"). Use the evidence: a PRD MUST NOT is a refusal; a `C-` value is a boundary; two actors in the trace means a race; a server state in the code that the journey map never mentions is a data-shape case; a push in the flow means entry from a cold start.
+2. **Walk each flow against each class**, K1 to K12, in order. When the launch gives you a **class group** (for example K5–K8, one of three cold agents run side by side), walk only those classes, fill only their coverage-map cells, and number new cases from the block of `CC-` numbers the launch gives you; the operator merges the three files and runs the checker on the merged one. At each step ask the class's question (the format's §3 "Look for"). Use the evidence: a PRD MUST NOT is a refusal; a `C-` value is a boundary; two actors in the trace means a race; a server state in the code that the journey map never mentions is a data-shape case; a push in the flow means entry from a cold start.
 3. **Write each case** as the format's §2 row. Keep the workflow's §4 IDs; number new cases from the `CC-` number the launch gives. Say what the PRD says (its id and words), or `PRD-SILENT`. Say what the user must be able to do or know, as intent. Name the owner lane. Rank it: MUST, SHOULD, COULD.
 4. **Fill the coverage map.** Every class × happy flow cell holds case IDs or `N/A — <reason>`. "Not applicable" without a reason is not allowed: the empty cell is where cases hide.
 5. **Questions** (§3) for each `PRD-SILENT` case whose right behaviour is a product rule, numbered from the `PRD-` number the launch gives.
-6. **Check.** Run `python3 01-solution-to-design-agent/checks/s2dcheck.py corners <run>/SOLUTION_WORKFLOW.md <run>/<app>/CORNER_CASES.md` and fix every FAIL line.
+6. **Cross-check, last.** Only after steps 1–5, open `FIRST_IDEA.md` §2 (the cases the quick first idea listed from the PRD, when it exists). Each case there that is not a happy flow and not in your file is added now, as a row citing its PRD ids, or written in your §0 as "first-idea case <n>: not a case because <reason>". Reading it last keeps your scan cold; it only catches what you missed.
+7. **Check.** Run `python3 01-solution-to-design-agent/checks/s2dcheck.py corners <run>/SOLUTION_WORKFLOW.md <run>/<app>/CORNER_CASES.md` and fix every FAIL line.
 
 ## Output
 
 `design-runs/<slug>/<app>/CORNER_CASES.md`. Return: the path, the §0 verdict lines and highlights, the `PRD-` questions, and the checker's result.
 
 ## Hard rules
+
+- Every `.md` you write opens, under its first line, with the plain-words block of `01-solution-to-design-agent/formats/talking-to-people.md` §4b: what the file is, what it says, what is open, and what the reader needs to do, in words a fresher understands. No codes in it. Nothing below it changes.
 
 - Find, never fix: no screen, slot, component, string or motion in your file.
 - Every case cites its evidence: a PRD id, a capture, a code reference (`repo file:line @ commit`) or a persona-brief line.

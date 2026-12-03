@@ -18,8 +18,6 @@ All in `design-runs/<slug>/`:
 - In each app folder (`csp/`, `customer/`): `CODE_TRUTH_REPORT.md`, and on the CSP side `SHIPPED_BASELINE.md` and `baseline/` (the customer builder has no baseline: cite its code-truth findings instead). What the app shows and does today, its entry points, the server states. A flow that enters the app enters it where the app actually has a door.
 - Each app folder's `PERSONA_BRIEF.md`: who the users are and what they fear. Your recommendations cite it.
 - The next free `PRD-` and `CC-` numbers, from the launch.
-- `01-solution-to-design-agent/learning/DECISIONS.md`: past decisions that apply beyond one feature. A `DD-` item that matches a row's **Applies when** takes that decision as its recommendation and cites it (`per DECISIONS D-<n>`), unless the PRD, a locked rule or this run's shipped app says otherwise (then say why it is not offered).
-- `FIRST_IDEA.md` and every `DIRECTION` line from the gate log (the builder's early steer on the quick first idea; may be none). Weigh each: where the PRD leaves a choice open, make the direction that `DD-` item's recommendation and cite the line; where it asks for what the PRD does not settle, raise a `PRD-` question; where it conflicts with the PRD, the PRD wins and you raise the conflict as a `PRD-` question. A direction is never a ruling and never a citation for a step on its own.
 - The Boundary Map of the app's builder (`csp-design-builder/00-shared/rulebook/README.md`, or `customer-design-builder/00-shared/rulebook/README.md`) and, for flow-level doctrine, `csp-design-builder/00-shared/skills/wiom-design-ux/workflow-inventory.md` (the customer builder has its own, `customer-design-builder/00-shared/skills/wiom-customer-ux/workflow-inventory.md`): if the flow you lay out already exists, start from its real states.
 - On an amendment: the previous confirmed version, the gate-log line that caused the amendment, and the critic's last findings.
 
@@ -50,8 +48,6 @@ All in `design-runs/<slug>/`:
 `design-runs/<slug>/SOLUTION_WORKFLOW.md`. Return: the path, the status line, the happy flows (one line each), the corner cases counted by class, the screens (new and extended), the `DD-` items with your recommendation, the `PRD-` questions, the flags, and the checker's result.
 
 ## Hard rules
-
-- Every `.md` you write opens, under its first line, with the plain-words block of `01-solution-to-design-agent/formats/talking-to-people.md` §4b: what the file is, what it says, what is open, and what the reader needs to do, in words a fresher understands. No codes in it. Nothing below it changes.
 
 - The PRD is the solution of record. Never change, add or drop a rule; never design a second solution.
 - No slots, components, strings, colours or motion; screen names are descriptive, never copy.

@@ -1,0 +1,98 @@
+# Gate-log lines: every line format
+> **In plain words** · The exact shape of every line the agent writes in the run diary's log.
+> - **What you need to do:** nothing. This is the agent's reference file.
+
+Part of the solution-notebook skill (`01-solution-to-design-agent/skills/solution-notebook/SKILL.md` §4). Look up a line here when you write one; you need not read it all.
+
+One line per entry, never edited: `- <YYYY-MM-DD HH:MM> · <entry>`. Write it with `python3 01-solution-to-design-agent/checks/s2dcheck.py logline <run>/MISSION_NOTEBOOK.md "<entry>"`, which takes the stamp from the clock, puts the line at the end of §5, and refuses a line out of order or a time in the entry ahead of the clock (a `CORRECTION` line may name the line it corrects). A time inside an entry is when the person acted.
+
+```
+STARTED by solution-to-design-agent — run dir <path> — builder <name> — PRD owner <name>
+SOURCE <file> <version> SHA-256 <first 12> — from <who>, <how received>
+APP <CSP|Customer|CSP + Customer> — from PRD <ids or sections>[; asked: "<question>" → "<answer>"]
+REPO <owner/repo> @ <commit> (base, <CSP|Customer>)   (the app repo; S0, or a move ruled by the builder)
+REPO <owner/repo> @ <commit> (read only) | REPO <owner/repo> — cannot read: <why>
+SCREENSHOTS <owner/repo> @ <commit> (<CSP|Customer>) — <n> flows, latest run <date> | SCREENSHOTS <owner/repo> — cannot read: <why>   (S0, or again on a base move; override 16)
+CONTEXT context/ @ <commit> (content hash <hash>, from VENDORED.md) — CSP and Customer   (S0; override 9)
+RULING CONTEXT by <name>, <ts> — "<words>" — <the rule, the two files, what the run reads>
+ENV-PATCH <app> <file> SHA-256 <first 12> — <why>; carried as the run branch's first commit at F8
+REPO MOVED <owner/repo> <branch> <base 12> → <tip 12> — <n> commits; changed files the run read: <paths | none> — check before <F8|E8|X1> | at RESUMED
+RULING REPO-BASE <CSP|Customer> by <name>, <ts> — "<words>" — keep <base 12> | move to <commit 12>
+LAUNCHED <lane> (<stage>) from `<file>` — in: <files> — out: <file> — scope: <happy flows | whole solution | n/a>
+LAUNCHED <lane> + <lane> (<stage> + <stage>) as one agent — from `<file>`, `<file>` — out: <files> — scope: <…>   (§6, two pens)
+LAUNCHED <lane> (<stage>) — pen held by the operator — from `<file>` — out: <file> — scope: <the small scope>   (§3)
+APPLIED <skill> (<stage>) — out: <file> <version>
+CHECK <trace|workflow|corners|coverage|context> — PASS | FAIL (<n> lines) — s2dcheck.py
+CHECK baseline <app> — PASS | FAIL (<n> lines) — s2dcheck.py; screens <n>: captured <n>, CODE ONLY <n>, MAY DIFFER FROM BASE <n>   (S2, F1b, E1b)
+CHECK amends <app> — <n> pass-F lines changed or removed in <k> files → <ids raised as -AMENDS-F | none> — s2dcheck.py
+<stage> DONE — <file> present; <n> flags → §6
+CRITIC <PRD|WORKFLOW|COVERAGE> mode on <file> v<n> — PASS | PUSHBACK (<k>) | BLOCK [— IN-SESSION, not independent]
+WORKFLOW PAGE PUBLISHED <url>, <ts> — SOLUTION_WORKFLOW.md v<n>
+CHECK storyboard — PASS | FAIL (<n> lines) — s2dcheck.py; BUILD storyboard — BUILT | FAIL — build_storyboard.py
+STORYBOARD PUBLISHED v<m> <url>, <ts> — workflow v<n>.r<k>; flows <n>; screen steps <n>; boards <n>; drawn without a capture <n>
+STORYBOARD REVIEW READ v<m>, <ts> — OK <n>, changes <n>, not reviewed <n>; picks <DD-n (x), … | none>; page lock <yes, by …, at … | no> — STORYBOARD_REVIEW.md
+STORYBOARD CHANGED v<m> → v<m+1> — <the notes or rulings it answers> — steps <ids>
+RULING DD-<n> by <name>, <ts> — "<words>"
+RULING DD-<n> (<letter>) by <name>, <ts> — "<words>" — picked on the page <ts>
+WORKFLOW CONFIRMED v<n> by <name>, <ts> — "<words>"
+STORYBOARD LOCKED v<m> by <name>, <ts> — workflow v<n> — picks <DD-n (x), …> — page <url> — PNGs <n | SP-PNG-SKIPPED>
+SKIPPED F6 — the locked storyboard stands in its place (override 4)
+EXEMPTION (c) — PRD of record <file> <version> (SHA-256 <first 12>); workflow of record SOLUTION_WORKFLOW.md v<n>, confirmed <ts>
+CHECKPOINTS — payment-flows: <REQUIRED | N/A — "<workflow §5 rows quoted>"> · recharge-understanding: <REQUIRED | N/A — "<rows quoted>">   (customer side; the customer builder's format)
+BELIEF GATE — chat keys <present: <n> | none>; BELIEF_REVIEW.md <path | not required>   (customer side)
+LOCK AUTHORITY <name> for <CSP|Customer> — named by <name>, <ts> — "<words>"
+APP ORDER <first app>, then <second app> — by <name>, <ts> — "<words>"
+SoT LOCKED (pass <F|E>) by <name>, <ts> — "<words>" — <files + versions>
+SoT LOCKED (pass <F|E>, by exception) by <name> — standing lock <ts> "<words>" — exceptions <n>: <id → answer, ts | none> — <files + versions> — settled without asking: <files and rows>, shown to <name> at <ts>
+PAUSED AT <F7|E7> — operator runs copy-agent
+COPY: PENDING SoT LOCK
+SKIPPED <F7|E7> — O-NO-COPY-LANE (<app>)
+BUILT APK (pass <F|E>) <file> (<package> <versionName>, SHA-256 <first 12>) from <repo> branch s2d/<slug> @ <commit>, cut from the base commit <commit 12> (<base branch>) — BUILD_REPORT.<F|E>.md
+PAUSED AT <F8|E8> — no Android build environment: <what is missing>
+PROTOTYPE PUBLISHED (pass <F|E>) <url>, <ts> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; screens <n>; tap targets <n>; flows walkable <ids>; blocked <ids or none>
+HAPPY FLOWS ALIGNED by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12> — <HF ids>
+SOLUTION ACCEPTED by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12>
+SOLUTION ACCEPTED (COPY PENDING) by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12>
+HANDOFF PUBLISHED <url>, <ts> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; blocked <ids or none>; review file <app>/handoff/handoff.md
+PRD QUESTION PRD-<n> to <owner>, <ts> — "<question>" — blocks <flow ids or nothing>
+BUILT first idea — first_idea.json v<n> — <c> cases, <q> open questions — build_storyboard.py --trace PASS
+FIRST IDEA SHARED <ts> — <FIRST_IDEA.html url | local file, not published> — optional, the run goes on   (S1c)
+DIRECTION by <name>, <ts> — "<words>" — on FIRST_IDEA.md   (S1c reply: direction for S4 and S4d, never a ruling)
+PRD ANSWER PRD-<n> by <name>, <ts> — "<words>"
+PRD CHANGED <file> <old version> → <new version> — builder: "<words>" — STALE <stages>
+WORKFLOW AMENDED v<n> → v<n+1> — <reason> — STALE <stages>
+RULING <flag, CC id, screen id or PRD item> by <name>, <ts> — "<words>"
+   (every RULING line on an item that had a suggestion ends `— as suggested` or `— not as suggested: suggested (<letter>)`; the scorecard counts them)
+PROCEDURE UPDATED <commit> — <what changed, in a few words> — applies from <the next stage started>; files already written stay valid unless the change alters their contract (then STALE)
+LOCK SUMMARY SENT to <name>, <ts> — <a confirmation of the lock, or the question that asks for it>
+STANDING OFFERS SENT <ts> — delegation to <builder>; standing lock to <lock authority>, in her or his own message
+REVIEW ASKED <Gate> to <name>, <ts> — <page path or url> [— map: <message letter>=<workflow letter>, …]
+LAUNCHED <lane> (<stage>, speculative) — on <the suggested options / the APK sent> — out: _speculative/<stage>/
+PROMOTED <stage> — inputs unchanged (<hashes compared>) — into <files>
+DISCARDED <stage> — <what changed> — redo: <the flows or screens touched> [— reused as a starting draft]
+PROMOTED <stage> — <n> rows redone — <what changed>
+CRITIC PRD mode on answers <ts> — CLEAR <ids> · CONFLICT <ids> · AMBIGUOUS <ids>
+CRITIC PRD mode on suggestions <ts> — CLEAR <ids> · CHANGED <ids: the rule kept> · NAMED <ids: the rule named in the question>   (before a note to the PM)
+CHECK names <file> — <n> new names → <flags raised | none> — s2dcheck.py
+CHECK same <app> — <n> same-meaning groups, <k> with different words → <back to copy | none> — words_sync.py
+DESIGN FOLLOWS <ids> (clear) — keeps the guess for <ids>
+FEEDBACK by <name>, <ts> — "<words>"   (anything a person says about the agent itself: confusing, slow, too long, helpful; word for word, never a ruling; when nothing was said, write no line)
+WATCHING <ledger rows, in a few words>   (S0: what the learning ledger asks this run to show)
+RUN SCORED <ts> — RUN_SCORE.md   (X2)
+LEARNED <n> learnings, <k> proposals — LEARNINGS.md — ledger updated   (X2)
+DELEGATION by <name>, <ts> — "<words>" — covers <scope | the routine items of F1–F5 and E1–E5>   (R10; never a gate, a DD-, copy JUDGMENT/PC, an item with no recommendation, -AMENDS-F, -DEPARTS-SB, a shipped-section departure, a term or glossary ruling, an item from a file whose pen the operator held, a case removed, REPO-BASE, CONTEXT)
+DELEGATION WITHDRAWN by <name>, <ts> — "<words>"
+RULING <id> (<option>) — under DELEGATION <ts> — recommended by <lane>: "<the recommendation, quoted>"
+STANDING LOCK by <name>, <ts> — "<words>" — <CSP|Customer> — pass <F | E | F and E>
+STANDING LOCK WITHDRAWN by <name>, <ts> — "<words>"
+STALE <stages> — cause: <entry time, or file + version>
+SKIPPED <stage> — <reason>
+DEVIATION — <what differs from which contract> — authorised by <name>: "<words>" | operator-recorded   (not for a launch by path, a skill applied by a subagent holding its pen, an ENV-PATCH, a delegation or a standing lock: those have lines of their own)
+RECONCILED — <what disagreed> → <how settled>; files changed: <none | list>   (the notebook against a stage file, as in the copied mission notebook)
+LANES RECONCILED <flag> — <what disagreed between which lanes> → <how settled> — files: <file r<n> → r<n+1>, rows> — rule: <the lane rule followed> — checks: <re-run, result>   (R4)
+REPAIRED <finding> — <what was wrong> → <the change> — files: <file r<n> → r<n+1>, rows> — rule: <the lane rule followed> — checks: <re-run, result>   (R4)
+PAUSED AT <stage> — <reason>
+RESUMED at <stage> — last entry read: <time>
+```
+
+A human gate passes only on its line carrying the words of the person who holds it: Gates W·V, F and E the builder (Gate W·V on both its lines, `WORKFLOW CONFIRMED` and `STORYBOARD LOCKED`, written in the same minute on the same words); Gates L·F and L·E the lock authority (CSP side: the builder unless they named another; customer side: Rukmum by default, solution-to-design-agent §2). A lock by exception carries two sets of the lock authority's words: the `STANDING LOCK` line it cites, and the answer to each item on its exception list. A `RULING … under DELEGATION` line rests on the builder's words in the `DELEGATION` line it cites. `v<n>` in `WORKFLOW CONFIRMED` is the workflow's own version; the F and E lines name the APK they were asked on instead, so a rebuild asked again is a new line on a new APK.
