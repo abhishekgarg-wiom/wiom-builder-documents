@@ -1,6 +1,6 @@
 # Format: PRD
 
-Written by the Guide (`specify`, then `resolve-findings`). Saved as `prd-vN.md`. Says why and what, never how to build. Cites no code; the code facts travel beside it. Written to `standards/prd-standard.md`, the standard the PRD Validator checks.
+Written by the Guide (`prd-specify`, then `prd-resolve-findings`). Saved as `prd-vN.md`. Says why and what, never how to build. Cites no code; the code facts travel beside it. Written to `standards/prd-standard.md`, the standard the PRD Validator checks.
 
 First line after the header: `# PRD: <idea title>`, then `**Status:** Draft | Ready for gate 2`, `**Approved concept:** concept-vN.md`, `**Side:**`, `**Risk:**`, `**Size:** <words> words · <n> AC` (`standards/scope-and-size.md`; n is the number of AC rows).
 
@@ -17,17 +17,17 @@ First line after the header: `# PRD: <idea title>`, then `**Status:** Draft | Re
 | Acceptance criteria | Essential AC rows only (`standards/prd-standard.md#essential-ac`); the Requirement column names the rule each tests. Kind is `normal`, `rule held`, `rule broken`, `at limit`, `past limit`, `failure`, `branch`. |
 | Flows | FL rows, each with a Mermaid diagram below the table (```mermaid). `None needed: <reason>` only if no flow needs one (`standards/prd-standard.md#v13`). |
 | States and lifecycle | A Mermaid state diagram and a transitions table, or `No status changes.` |
-| Edge cases and failure behaviour | One row per case that can happen on the parts the change touches, with the outcome and its AC ID, or `none: optional` when its AC would not be essential. |
+| Edge cases and failure behaviour | One row per case that can happen on the parts the change touches, with the outcome and its AC ID, or `none: optional` when its AC would not be essential. Where a rule or value decides the outcome, cite its ID instead of restating it. |
 | Values, units and terms | V rows: every value, limit, status and term in one place. |
 | Affected surfaces and dependencies | `### Affected surfaces` (SF rows, with old-version behaviour) and `### Dependencies` (DP rows, each with an owner). |
 | Existing records on day one | One row per kind of record that exists at launch (customers, CSPs, bookings, payments, devices) and what happens to it on day one, with the AC that tests it. `None: <reason>` only if the change touches no existing record. |
 | Data and reporting | New or changed data, events and reports, and what happens to existing records. `None.` if none. |
 | Rollout and non-functional needs | Rollout plan, then one row per need (scale, response time, security, personal data, audit, monitoring, feature flag, rollback). |
-| Decisions log | D rows. |
+| Decisions log | D rows. Why gives the reason and cites the R or V ID; it never restates the rule or number. |
 | Engineering questions | EQ rows: how-to-build questions for engineering. Never block. `Decide before build` is `yes` or `no`; Decide by is a person and date, or `—` for `no`. |
 | Carry into solutioning | Medium and Low findings the Guide chose not to fix (`contract#findings`): the finding ID with its file, its severity, one line. Header row only if none. |
 | Open items and overrides | `### Open items` and `### Overrides`. |
-| Review answers | One row per blocking finding of the last validation and OS reviews. Header row only in v1. Status is `fixed`, `cut`, `default`, `asked`, `disputed`, `owner kept` or `carried` (`contract#findings`). |
+| Review answers | One row per blocking finding of the last validation and OS reviews, one finding ID per row (runs `a` and `b` finding one root cause still get a row each). Header row only in v1. Status is `fixed`, `cut`, `default`, `asked`, `disputed`, `owner kept` or `carried` (`contract#findings`). |
 
 The `standard-walk` step walks `standards/prd-standard.md` V01 to V18 before asking for review; its evidence says what the walk changed. The `size-line` step sets `**Size:**`. Each rule has one home (`standards/prd-standard.md#one-home-for-each-rule`): rules in R rows, values and terms in V rows, case outcomes in edge rows, status changes in the transitions table. Other sections cite the ID. AC are essential only (`#essential-ac`).
 

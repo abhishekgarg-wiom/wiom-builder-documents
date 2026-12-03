@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Format check for PRD workflow outputs, contract 3.0 (contract#every-output, #ids-and-open-items, #findings,
+"""Format check for PRD workflow outputs, contract 3.4 (contract#every-output, #ids-and-open-items, #findings,
 #reading, #formats-and-check). Shape only, never judgement.
 
-Usage: check_output.py <doc> <file> [--agent <agent-id>] [--final] [--direct] [--prev <file>]...
+Usage: check_output.py <doc> <file> [--agent <agent-id>] [--run a|b|single] [--final] [--direct] [--prev <file>]...
                        [--formats DIR] [--agents-dir DIR]
 --prev: an earlier review, validation or OS review of the previous version (never the previous document),
 once per file; for concept, change-request, prd (## Review answers) and validation (## Earlier findings).
+--run: a validation's run letter from the task line; fails if **Run:** says another run.
 --direct: an OS review a person asked for outside a run (allows Next: none and any **Reviewed:** file).
 Blocked short form: a doc whose only ## heading is ## In short and that ends `Next: blocked: <reason>`
 passes with its header alone (contract#next-values).
@@ -53,7 +54,7 @@ ENUMS = {  # table heading -> allowed values per column
 ZERO_BLOCKING_VERDICTS = ["go", "small-ok", "ready"]
 RULE_LEVEL = {"K": "Critical", "H": "High", "M": "Medium", "L": "Low"}
 RULE_ID = re.compile(r"(K[1-4]|H[1-7]|M|L)( borderline)?")
-OS_RULE = re.compile(r"(os-[a-z]+(?:-[a-z]+)*)( borderline)?")     # codes set in the os-review-core skill
+OS_RULE = re.compile(r"(os-[a-z]+(?:-[a-z]+)*)( borderline)?")     # codes set in the prd-os-review-core skill
 CONCEPT_RULE = re.compile(r"concept-(C (?:not-real|exists)|H (?:evidence|strategy|simpler|decide)|M|L)( borderline)?")
 X0_RESULTS = ["small path holds", "full-path", "simpler-option"]
 STEPS_RUN, FILES_READ = "## Steps run", "## Files read"
@@ -233,6 +234,7 @@ class Checker:
         self.name, self.spec, self.reading, self.agent, self.final = name, spec, reading, agent, final
         self.d, self.prev, self.fails, self.tables, self.fields = Doc(text), prev or [], [], {}, {}
         self.filename, self.extra_spec, self.direct = os.path.basename(filename), extra_spec or {}, direct
+        self.want_run = None              # --run: the run letter the task gave (validation only)
         self.dim = unquote(self.d.field("**Dimension:**") or "") if name == "dimension" else ""
         self.extra = spec["dim_tables"].get(self.dim)       # (heading, cols) of a dimension's own table
         self.writer = ((self.d.header or {}).get("agent") or "").split(" ")[0]
@@ -449,13 +451,15 @@ class Checker:
                 continue
             if r.get("Kind") != "finding" and self.name != "run-state" and r["ID"] not in cited:
                 self.fail("%s: open %s is not marked [%s] in the text" % (heading, r["ID"], r["ID"]), n)
-            exempt = r.get("Kind") == "default" or (self.name == "prd" and re.match(r"(money|rung):", r.get("Item", "")))
+            exempt = (r.get("Kind") == "default" or (self.name == "prd" and re.match(r"(money|rung):", r.get("Item", "")))
+                      or (self.name == "change-request" and r.get("Kind") == "finding" and r.get("For") == "OS owner"
+                          and re.match(r"os-parameter:", r.get("Item", ""))))
             if exempt:
                 continue
             if self.final and self.name == "prd" and r.get("Kind") in ("guess", "question") and r.get("For") == "owner":
                 self.fail("--final: %s is an open %s for the owner (Gate 2 entry rule)" % (r["ID"], r["Kind"]), n)
             if self.final and self.name == "change-request":
-                self.fail("--final: %s is open; a change request has no open item at sign-off" % r["ID"], n)
+                self.fail("--final: %s is open; at sign-off a change request holds only defaults and os-parameter sign-offs (small-path sign-off rule)" % r["ID"], n)
 
     def check_enums(self):
         for heading, rules in ENUMS.items():
@@ -605,6 +609,8 @@ class Checker:
         m = re.fullmatch(r"validation-.+-v\d+(?:-([ab]))?\.md", self.filename)
         if m and run in ("single", "a", "b") and (m.group(1) or "single") != run:
             self.fail("**Run:** is '%s', but the file name says %s" % (run, m.group(1) or "single"))
+        if self.want_run and run != self.want_run:
+            self.fail("**Run:** is '%s', but the task gave run %s (--run)" % (run, self.want_run))
         size = self.value("**Size checked:**")
         if not (SIZE.fullmatch(size) or (task == "change" and size == "not applicable")):
             self.fail("**Size checked:** '%s' must read '<words> words · <n> AC'%s" % (
@@ -782,10 +788,11 @@ def usage(msg):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(description="Format check for PRD workflow outputs (contract 3.0).")
+    ap = argparse.ArgumentParser(description="Format check for PRD workflow outputs (contract 3.4).")
     for arg in ("doc", "file"):
         ap.add_argument(arg)
     ap.add_argument("--agent", choices=AGENTS, help="whose reading list checks ## Files read (default: header)")
+    ap.add_argument("--run", choices=("a", "b", "single"), help="validation: the run letter the task gave")
     ap.add_argument("--final", action="store_true", help="gate entry rules (prd: Gate 2; change request: sign-off)")
     ap.add_argument("--direct", action="store_true", help="os-review a person asked for outside a run")
     ap.add_argument("--prev", "--prev-review", dest="prev", action="append", default=[],
@@ -804,6 +811,8 @@ def main(argv):
         return usage("--prev applies only to %s" % ", ".join(sorted(PREV_DOCS)))
     if a.direct and a.doc != "os-review":
         return usage("--direct applies only to os-review")
+    if a.run and a.doc != "validation":
+        return usage("--run applies only to validation")
     if len(set(map(os.path.abspath, a.prev))) != len(a.prev):
         return usage("--prev names the same file twice; pass each file once")
     prev = []
@@ -820,8 +829,10 @@ def main(argv):
         prev.append((os.path.basename(path), table))
     review = os.path.join(fdir, "review.md")
     extra = load_format(review) if a.doc == "dimension" and os.path.isfile(review) else None
-    fails = Checker(a.doc, read(a.file), load_format(fmt), reading_lists(a.agents_dir), a.agent, a.final, prev,
-                    a.file, extra, a.direct).run()
+    checker = Checker(a.doc, read(a.file), load_format(fmt), reading_lists(a.agents_dir), a.agent, a.final, prev,
+                      a.file, extra, a.direct)
+    checker.want_run = a.run
+    fails = checker.run()
     print("\n".join(fails + ["FAIL" if fails else "OK"]))
     return 1 if fails else 0
 

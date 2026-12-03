@@ -1,6 +1,6 @@
 # Which OS review runs, and when
 
-Version 1.0 · 30 Nov 2026 · Read by: Guide (`understand`, `options`, `concept`), CSP OS Review, Customer OS Review. Revora reads the run state's `Side:` line.
+Version 1.0 · 30 Nov 2026 · Read by: Guide (`prd-understand`, `prd-options`, `prd-concept`), CSP OS Review, Customer OS Review. Revora reads the run state's `Side:` line.
 
 ## Impact test
 
