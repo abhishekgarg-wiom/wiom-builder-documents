@@ -187,3 +187,7 @@ Test 3 showed the compile itself takes about 75 seconds; the 30 to 53 minute "bu
 | T4-S5 | Early drafts were thrown away because one line changed | Promotion compares only what the draft used; a few changed rows are redone, the rest kept |
 | T4-S2 | Early screen drafts had placeholder attention slots | Attention and language may run in the early stretch |
 | T4-S4, T4-15, T4-20, T4-21 | Helpers skipped their rule reading under time pressure; small gaps for stretch helpers | "Never trade reading for speed"; drift check on resume; rulings only in the notebook; message files exempt from the plain block |
+| T4-32, T4-31, T4-25, T4-28, T4-27 | After an amendment, the plain file name held an unconfirmed draft; lock stamps used the writing time | The plain name is always the record (drafts are named `-draft`); stamps use the time of the person's words |
+| T4-40 | The draft screens simplified a shipped screen (the net-box return), found only at Phase 2 | Extended shipped screens are drawn as the code says they are today |
+| T4-37 | The same owner question went round three times | A PM naming the owner is taken as clear, with a written-confirmation condition; never a third ask |
+| T4-36, T4-41, T4-39, T4-29, T4-38 | Times typed by hand; one departure under several ids; missing log forms | Time from `date` on every log write; one id per departure; new log forms |

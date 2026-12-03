@@ -27,7 +27,7 @@ Do not read other phases, the lane files of lanes you do not launch, or the copi
 - First record the answers you were given, as the procedure says (rulings, PRD answers, feedback), with the time received.
 - Launch every lane as its own agent, with the launch block (by file, `<run>/_operator/scratch/LAUNCH_BLOCK_<stretch>.md`) and only the files the reading map lists for it. Run lanes whose inputs exist side by side.
 - Run every check the procedure names at the point it names it. A fail goes back to the lane, at most twice (R14); then it is a question for a person.
-- Keep the notebook current, with real timestamps, never ahead of the clock.
+- Keep the notebook current, with real timestamps, never ahead of the clock: every log write takes its time from `date` in the same command. One id per carried departure across lanes (the first lane's). The money and recharge-teaching checkpoints may run beside motion; their flags go back to the F2–F4 agent in one revision.
 - **Ask, and keep going**: a question a person must answer goes into your return; the next lane goes on with the suggestion unless the answer would change most of its work.
 - Write nothing outside the run dir and the app clone. Never push.
 

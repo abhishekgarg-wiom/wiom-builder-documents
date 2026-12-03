@@ -67,7 +67,10 @@ STANDING OFFERS SENT <ts> — delegation to <builder>; standing lock to <lock au
 REVIEW ASKED <Gate> to <name>, <ts> — <page path or url> [— map: <message letter>=<workflow letter>, …]
 LAUNCHED <lane> (<stage>, speculative) — on <the suggested options / the APK sent> — out: _speculative/<stage>/
 PROMOTED <stage> — inputs unchanged (<hashes compared>) — into <files>
-DISCARDED <stage> — <what changed> — redo: <the flows or screens touched>
+DISCARDED <stage> — <what changed> — redo: <the flows or screens touched> [— reused as a starting draft]
+PROMOTED <stage> — <n> rows redone — <what changed>
+CRITIC PRD mode on answers <ts> — CLEAR <ids> · CONFLICT <ids> · AMBIGUOUS <ids>
+DESIGN FOLLOWS <ids> (clear) — keeps the guess for <ids>
 FEEDBACK by <name>, <ts> — "<words>"   (anything a person says about the agent itself: confusing, slow, too long, helpful; word for word, never a ruling; when nothing was said, write no line)
 WATCHING <ledger rows, in a few words>   (S0: what the learning ledger asks this run to show)
 RUN SCORED <ts> — RUN_SCORE.md   (X2)
