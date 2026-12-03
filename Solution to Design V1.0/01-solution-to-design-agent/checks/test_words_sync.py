@@ -77,10 +77,6 @@ class WordsSync(unittest.TestCase):
         self.assertIn('found 2 times', out)
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class Uses(WordsSync):
     def test_uses_finds_term_at_base(self):
         g = lambda *a: subprocess.run(['git', '-C', self.repo, *a], check=True, capture_output=True)
@@ -91,3 +87,27 @@ class Uses(WordsSync):
         self.assertEqual(rc, 1)
         self.assertIn('Old.kt:1', out)
         self.assertIn('ब्रेक: 0 use(s)', out)
+
+
+class Group(WordsSync):
+    def test_same_meaning_group_moves_together(self):
+        with open(os.path.join(self.repo, 'Strings.kt'), 'a') as f:
+            f.write('val a = "प्लान रोकें"\nval b = "प्लान रोकें"\n')
+        old = self.write('og.md', output([('g.one', 'प्लान रोकें'), ('g.two', 'प्लान रोकें')]))
+        new = self.write('ng.md', output([('g.one', 'ब्रेक पर रखें'), ('g.two', 'ब्रेक पर रखें')]))
+        rc, out = self.run_cmd(['apply', '--old', old, '--output', new, '--repo', self.repo, '--base', self.base])
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(open(os.path.join(self.repo, 'Strings.kt')).read().count('"ब्रेक पर रखें"'), 2)
+
+    def test_group_split_two_ways_is_left(self):
+        with open(os.path.join(self.repo, 'Strings.kt'), 'a') as f:
+            f.write('val a = "प्लान रोकें"\nval b = "प्लान रोकें"\n')
+        old = self.write('og.md', output([('g.one', 'प्लान रोकें'), ('g.two', 'प्लान रोकें')]))
+        new = self.write('ng.md', output([('g.one', 'ब्रेक पर रखें'), ('g.two', 'ब्रेक लें')]))
+        rc, out = self.run_cmd(['apply', '--old', old, '--output', new, '--repo', self.repo, '--base', self.base])
+        self.assertEqual(rc, 1)
+        self.assertIn('found 2 times', out)
+
+
+if __name__ == '__main__':
+    unittest.main()

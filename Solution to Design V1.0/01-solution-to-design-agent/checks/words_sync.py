@@ -9,8 +9,10 @@
   apply  --old OLD_OUTPUT.md --output OUTPUT.md --repo CLONE --base COMMIT
          For each key whose string changed between the two OUTPUT versions,
          replace the old string with the new one in the branch's files. A
-         string found zero times or more than once is not touched: it is
-         reported for ui-builder. Exit 1 if anything is left for ui-builder.
+         same-meaning group (n keys that shared one old string and all move to
+         the same new string) is replaced in all n places when it is found
+         exactly n times. Any other string found zero times or more than once
+         is not touched: it is reported for ui-builder. Exit 1 if anything is left for ui-builder.
 
   uses   --repo CLONE --base COMMIT TERM [TERM ...]
          Every string literal in today's app (the base commit) that holds a term,
@@ -114,9 +116,20 @@ def cmd_apply(a):
     changed = {k: (old[k], s) for k, s in new.items() if k in old and old[k] != s}
     added = [k for k in new if k not in old]
     left, done = [], []
+    group = {}  # old string -> keys that had it (a same-meaning group)
+    for k, (o, n) in changed.items():
+        group.setdefault(o, []).append(k)
     for k, (o, n) in changed.items():
         hits = count(texts, o)
         total = sum(hits.values())
+        keys = group[o]
+        same = {changed[x][1] for x in keys} == {n}
+        if total > 1 and same and total == len(keys):
+            if k == keys[0]:
+                for f in hits:
+                    texts[f] = texts[f].replace('"' + literal(o) + '"', '"' + literal(n) + '"')
+                done.append(f'APPLIED {", ".join(keys)} (same-meaning group, {total} places)')
+            continue
         if total != 1:
             if not total and count(texts, n):
                 done.append(f'ALREADY {k}')
