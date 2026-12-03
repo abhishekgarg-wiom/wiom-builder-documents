@@ -151,3 +151,17 @@ Test 3 showed the compile itself takes about 75 seconds; the 30 to 53 minute "bu
 | T-127, T-128 | Frames came after the last reconcile, and redrew screens the app already showed | Frames come before it, for new and changed screens only |
 | T-113 | The scan split into 3 groups gave duplicates | Each group gets its own number range; a cold assembler merges and renumbers |
 | T-132 | Lists too long for a phone | More than 5 items: give the count and the top 5, and put the full list on the linked page |
+
+## Test 3, end of Phase 3 (build to Review 3) fixes
+| # | What the test found | What changed |
+|---|---|---|
+| T-139 | The build step took 10.6 hours on the clock: it waited on its own background job overnight | Every walk has a 30-minute time box, a progress line every 10 screens, no wait without a timeout |
+| T-140 | All 97 situations were photographed twice | In Phase 3 the prototype's capture is the only walk; the build just smoke-tests the entries |
+| T-146 | The builder was asked a question, then asked again for final approval | Review 3 carries builder-only questions first: "answer these, then accept" |
+| T-142 | A fact about today's app (the no-internet cover skips home) surfaced only at the build | Every shipped screen a situation extends is checked against the code first |
+| T-135, T-137, T-138 | Sign-off fixes changed approved screens or words without the builder seeing them; word questions came in pieces | The sign-off list says what words and approved screens change; the builder gets them in the same round, in one message |
+| T-141 | Unphotographed cases counted as failures in the early check | "Waiting for pictures" is its own status |
+| T-143, T-149 | Build items had no rule; the "settled for you" count was typed from memory (45, really 34) | Build items are settled like the others; the count comes from `s2dcheck delegated` |
+| T-144 | A one-door fix recaptured about 60 screens | A pixel diff first; only screens that really differ are recaptured |
+| T-145, T-148 | After the overnight stall nobody was told; resuming after the outage had no steps | An overrun line for people; a resume checklist |
+| T-147 | Fixing a plain block meant relaunching an independent checker | The operator rewrites the block and logs it |

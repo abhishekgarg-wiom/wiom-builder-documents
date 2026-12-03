@@ -15,6 +15,7 @@ whether a flow or a design is right (that is solution-critic-agent's lane).
   s2dcheck.py amends PASS_F_DIR APP_DIR                    every pass-F row (by id) a pass-E file changed or dropped (raise as -AMENDS-F)
   s2dcheck.py plain RUN_DIR                                every .md the run wrote opens in plain words (talking-to-people.md §4b)
   s2dcheck.py score MISSION_NOTEBOOK.md [--out RUN_SCORE.md]   the run's scorecard from its gate log (learning-agent reads it)
+  s2dcheck.py delegated MISSION_NOTEBOOK.md [--since TS]   the RULING … under DELEGATION lines in §5 (the "settled without asking you (N)" count)
   s2dcheck.py budget [--map READING_MAP.json]              what each role reads at the start stays within its budget
 
 Exit 0 on PASS, 1 on FAIL. Python 3, standard library only.
@@ -990,6 +991,8 @@ def cmd_amends(a):
         for line in gone:
             print(f'    - prose: {line[:200]}')
     for f in sorted(app.glob('*Amendment*.md')):
+        if KEPT_STAMP.search(f.name):
+            continue
         print(f'  read by hand: {f.name} (every item that changes or removes a locked row is -AMENDS-F)')
     print(f'amends: {n_changed} changed rows, {n_removed} removed, {n_added} added (not amendments), '
           f'{n_notes} notes-only' + (f', {n_closed} N/A closed' if n_closed else '')
@@ -1003,7 +1006,8 @@ def cmd_amends(a):
 
 PLAIN_HEAD = re.compile(r'^> \*\*(In plain words|Where we are)\*\*')
 PLAIN_CODES = re.compile(r'\b(?:HF|UC|DD|CC|PRD|SW|SB|TR|QA)-\d+\b|\bS-\d+\b|\bGate [A-Z]|\b(?:S[0-4][a-e]?|[FE]\d{1,2}|X1)\b|\.md\b|\bv\d+\.r\d+\b|§')
-PLAIN_SKIP = re.compile(r'(^|/)(handoff|source|pass-F|_operator|prototype|_speculative)(/|$)|^SOLUTION_PACKAGE\.md$|\.\d{8}-\d{4}\.md$')
+KEPT_STAMP = re.compile(r'\.\d{8}-\d{4}\.')   # a kept old copy: X.20261202-2143.md, X.20261202-2143.v4r0-draft.md
+PLAIN_SKIP = re.compile(r'(^|/)(handoff|source|pass-F|_operator|prototype|_speculative)(/|$)|^SOLUTION_PACKAGE\.md$|\.\d{8}-\d{4}\.[^/]*$')
 
 
 def cmd_plain(a):
@@ -1159,6 +1163,57 @@ def cmd_score(a):
     return 0
 
 
+DELEGATED = re.compile(r'^RULING\s+(.+?)\s+—\s+under DELEGATION\b')
+RULING_ID = re.compile(r'[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+')
+
+
+def cmd_delegated(a):
+    """The gate-log lines `RULING <id> (<option>) — under DELEGATION <ts> — …` (gate-log-lines.md): items settled
+    for the builder without asking. One line each (a line that settles several ids counts once, as written), then
+    `delegated: <n> since <ts>`. With --since only lines stamped at or after it. A line a later log line withdraws
+    (`RULING <id> line is withdrawn`) is listed apart and not counted; one a later CORRECTION names is counted and
+    marked for reading by hand. The Gate E message's "settled without asking you (N)" takes N from here."""
+    import datetime as dt
+    text = read(a.notebook)
+    m5 = re.search(r'^## §5 Gate log.*?$(.*?)(?=^## §6|\Z)', text, re.M | re.S)
+    if not m5:
+        print('delegated: FAIL — no "## §5 Gate log" section in the notebook')
+        return 1
+    since = None
+    if a.since:
+        try:
+            since = dt.datetime.strptime(a.since.strip(), '%Y-%m-%d %H:%M')
+        except ValueError:
+            print(f'delegated: FAIL — --since "{a.since}" is not "YYYY-MM-DD HH:MM"')
+            return 1
+    log = []
+    for ln in m5.group(1).splitlines():
+        m = LOG_LINE.match(ln.strip())
+        if m:
+            log.append((dt.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M'), m.group(1), m.group(2)))
+    n = 0
+    withdrawn = []
+    for i, (t, ts, entry) in enumerate(log):
+        m = DELEGATED.match(entry)
+        if not m or (since and t < since):
+            continue
+        head = m.group(1)
+        idm = RULING_ID.search(head)
+        rid = idm.group(0) if idm else head.split(' (')[0]
+        pat = re.compile(r'(?<![\w-])' + re.escape(rid) + r'(?![\w-])')
+        later = [(lts, e) for _, lts, e in log[i + 1:] if pat.search(e) and not DELEGATED.match(e)]
+        if any(re.search(r'RULING\s+' + re.escape(rid) + r'\b.*\bwithdrawn\b', e) for _, e in later):
+            withdrawn.append((ts, head))
+            continue
+        n += 1
+        corr = [lts for lts, e in later if e.startswith('CORRECTION')]
+        print(f'  {ts} · {_short(head, 140)}' + (f'  [named by CORRECTION {corr[0]}: read by hand]' if corr else ''))
+    for ts, head in withdrawn:
+        print(f'  withdrawn, not counted: {ts} · {_short(head, 140)}')
+    print(f'delegated: {n} since {a.since.strip() if a.since else "the start"}')
+    return 0
+
+
 def cmd_budget(a):
     """Every role in READING_MAP.json: its start files exist, and their total size is within its budget.
     Every own agent in agents/ and every stretch of the core procedure's table has a role."""
@@ -1225,10 +1280,12 @@ def main(argv=None):
     s = sub.add_parser('plain'); s.add_argument('run')
     s = sub.add_parser('score'); s.add_argument('notebook'); s.add_argument('--out')
     s = sub.add_parser('budget'); s.add_argument('--map')
+    s = sub.add_parser('delegated'); s.add_argument('notebook'); s.add_argument('--since')
     a = p.parse_args(argv)
     return {'ids': cmd_ids, 'trace': cmd_trace, 'workflow': cmd_workflow, 'corners': cmd_corners,
             'coverage': cmd_coverage, 'storyboard': cmd_storyboard, 'paths': cmd_paths,
-            'context': cmd_context, 'amends': cmd_amends, 'plain': cmd_plain, 'score': cmd_score, 'budget': cmd_budget}[a.cmd](a)
+            'context': cmd_context, 'amends': cmd_amends, 'plain': cmd_plain, 'score': cmd_score, 'budget': cmd_budget,
+            'delegated': cmd_delegated}[a.cmd](a)
 
 
 if __name__ == '__main__':

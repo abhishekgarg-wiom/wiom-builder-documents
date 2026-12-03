@@ -321,6 +321,10 @@ class TestPlainBlock(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn('CORNER_CASES.md: does not open', out)
             self.assertIn('uses the code "HF-2"', out)
+            for kept in ('CORNER_CASES.20261202-2143.md', 'X.20261202-2143.v4r0-draft.md'):
+                (tmp / kept).write_text('# Old\nno plain block\n')
+            code, out = run('plain', tmp)
+            self.assertNotIn('20261202-2143', out)
         finally:
             shutil.rmtree(tmp)
 
@@ -352,6 +356,49 @@ class TestScore(Base):
         (self.tmp / 'empty.md').write_text('# Mission Notebook — x\n')
         code, out = run('score', self.tmp / 'empty.md')
         self.assertEqual(code, 1)
+
+
+class TestDelegated(unittest.TestCase):
+    """The Gate E count of items settled without asking comes from the gate log, not memory."""
+
+    NB = ('# Mission Notebook — x\n\n## §5 Gate log (append-only)\n\n'
+          '- 2027-01-02 12:05 · DELEGATION by B, 2027-01-02 12:05 — "pick the small ones" — covers the routine items\n'
+          '- 2027-01-02 13:00 · RULING J-3 (a) — under DELEGATION 2027-01-02 12:05 — recommended by journey: "keep the order"\n'
+          '- 2027-01-02 13:30 · RULING DD-1 (a) by B, 13:29 — "yes" — as suggested\n'
+          '- 2027-01-02 14:00 · RULING CM-ROUTE (home, no route) — under DELEGATION 2027-01-02 12:05 — as the lane recommends\n'
+          '- 2027-01-02 14:00 · RULING SA-KEYS, -YEAR (keep) — under DELEGATION 2027-01-02 12:05 — as the lane recommends\n'
+          '- 2027-01-02 14:10 · RULING E8-1 (accept) — under DELEGATION 2027-01-02 12:05 — as the lane recommends\n'
+          '- 2027-01-02 14:20 · CORRECTION — the 14:10 RULING E8-1 line is withdrawn: not in scope; CM-ROUTE goes to the builder too\n'
+          '\n## §6 Flag ledger\n- 2027-01-02 15:00 · RULING X-9 (a) — under DELEGATION 2027-01-02 12:05 — outside §5\n')
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.nb = self.tmp / 'MISSION_NOTEBOOK.md'
+        self.nb.write_text(self.NB, encoding='utf-8')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def test_counts_delegated_lines(self):
+        code, out = run('delegated', self.nb)
+        self.assertEqual(code, 0, out)
+        self.assertIn('2027-01-02 13:00 · J-3 (a)', out)
+        self.assertNotIn('DD-1', out)
+        self.assertNotIn('X-9', out)
+        self.assertIn('CM-ROUTE (home, no route)  [named by CORRECTION 2027-01-02 14:20', out)
+        self.assertIn('withdrawn, not counted: 2027-01-02 14:10 · E8-1', out)
+        self.assertIn('delegated: 3 since the start', out)
+
+    def test_since(self):
+        code, out = run('delegated', self.nb, '--since', '2027-01-02 14:00')
+        self.assertEqual(code, 0, out)
+        self.assertNotIn('J-3', out)
+        self.assertIn('delegated: 2 since 2027-01-02 14:00', out)
+
+    def test_bad_input(self):
+        self.assertEqual(run('delegated', self.nb, '--since', 'yesterday')[0], 1)
+        (self.tmp / 'empty.md').write_text('# x\n')
+        self.assertEqual(run('delegated', self.tmp / 'empty.md')[0], 1)
 
 
 class TestBudget(unittest.TestCase):
@@ -475,6 +522,14 @@ class TestAmends(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn('read by hand: SC_Amendment_1_DRAFT.md', out)
         self.assertIn('OUTPUT.md not compared', out)
+
+    def test_kept_amendment_copies_not_named(self):
+        for name in ('SC_Amendment_3_DRAFT.md', 'SC_Amendment_3_DRAFT.20261202-2143.md',
+                     'VS_Amendment_3.20261202-2143.v4r0-draft.md'):
+            (self.tmp / 'csp' / name).write_text('# amendment\n', encoding='utf-8')
+        code, out = self.current(self.ROWS)
+        self.assertIn('read by hand: SC_Amendment_3_DRAFT.md ', out)
+        self.assertNotIn('20261202-2143', out)
 
 
 
