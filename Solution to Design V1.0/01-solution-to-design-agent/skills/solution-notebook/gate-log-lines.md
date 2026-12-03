@@ -4,7 +4,7 @@
 
 Part of the solution-notebook skill (`01-solution-to-design-agent/skills/solution-notebook/SKILL.md` §4). Look up a line here when you write one; you need not read it all.
 
-One line per entry, never edited: `- <YYYY-MM-DD HH:MM> · <entry>`. The leading stamp is from the clock (`date "+%F %H:%M"`). A time inside an entry is when the person acted.
+One line per entry, never edited: `- <YYYY-MM-DD HH:MM> · <entry>`. Write it with `python3 01-solution-to-design-agent/checks/s2dcheck.py logline <run>/MISSION_NOTEBOOK.md "<entry>"`, which takes the stamp from the clock, puts the line at the end of §5, and refuses a line out of order or a time in the entry ahead of the clock (a `CORRECTION` line may name the line it corrects). A time inside an entry is when the person acted.
 
 ```
 STARTED by solution-to-design-agent — run dir <path> — builder <name> — PRD owner <name>
@@ -70,6 +70,9 @@ PROMOTED <stage> — inputs unchanged (<hashes compared>) — into <files>
 DISCARDED <stage> — <what changed> — redo: <the flows or screens touched> [— reused as a starting draft]
 PROMOTED <stage> — <n> rows redone — <what changed>
 CRITIC PRD mode on answers <ts> — CLEAR <ids> · CONFLICT <ids> · AMBIGUOUS <ids>
+CRITIC PRD mode on suggestions <ts> — CLEAR <ids> · CHANGED <ids: the rule kept> · NAMED <ids: the rule named in the question>   (before a note to the PM)
+CHECK names <file> — <n> new names → <flags raised | none> — s2dcheck.py
+CHECK same <app> — <n> same-meaning groups, <k> with different words → <back to copy | none> — words_sync.py
 DESIGN FOLLOWS <ids> (clear) — keeps the guess for <ids>
 FEEDBACK by <name>, <ts> — "<words>"   (anything a person says about the agent itself: confusing, slow, too long, helpful; word for word, never a ruling; when nothing was said, write no line)
 WATCHING <ledger rows, in a few words>   (S0: what the learning ledger asks this run to show)

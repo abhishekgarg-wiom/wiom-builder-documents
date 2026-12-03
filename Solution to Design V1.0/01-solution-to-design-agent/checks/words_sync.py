@@ -20,6 +20,22 @@
          a term today's app already uses for another state is a clash to show
          the builder. Exit 1 when any term is already used.
 
+  quote  --output OUTPUT.md [--column "English string"] [--repo CLONE --base COMMIT] KEY [KEY ...]
+         Each key's words exactly as OUTPUT.md holds them (a key may end in * for
+         a family). Paste these into a message: never quote app words from
+         memory. With --repo, each string is also looked up in the branch's
+         files and marked NOT IN THE APP when missing. Exit 1 on an unknown key
+         or a string not in the app.
+
+  same   --output OUTPUT.md [--slot-map SLOT_KEY_MAP.md] [--column "English string"]
+         Same-meaning lines must use matching words. Keys are grouped when their
+         "English meaning" cells are the same, when a Notes cell says "same
+         string as" or "same meaning" and names the other keys, or when the
+         slot map gives them one group (a "same meaning" or "group" column, or a
+         line "Same-meaning group <name>: `k1`, `k2`"). Exit 1 when the strings
+         of one group differ, unless one holds the other whole or a Notes cell
+         of the group says "differs on purpose" (then listed as KEPT ON PURPOSE).
+
 Keys are read as the first cell (`key`, or `key` · `.suffix` for a list
 variant). Placeholders such as {days_left} are kept as written; the check
 also accepts a filled-in value in their place (a mock that hard-codes a date).
@@ -33,16 +49,16 @@ def cells(line):
     return [c.strip() for c in line.strip().strip('|').split('|')]
 
 
-def read_output(path):
-    """Return {key: string} from every table whose header has 'Hindi string'."""
-    words, col = {}, None
+def read_output(path, column='hindi string'):
+    """Return {key: string} from every table whose header has the column ('Hindi string' by default)."""
+    words, col, column = {}, None, column.lower()
     for line in open(path, encoding='utf-8'):
         if not line.startswith('|'):
             col = None
             continue
         row = cells(line)
-        if any(c.lower() == 'hindi string' for c in row):
-            col = [c.lower() for c in row].index('hindi string')
+        if any(c.lower() == column for c in row):
+            col = [c.lower() for c in row].index(column)
             continue
         if col is None or set(''.join(row)) <= set('-: '):
             continue
@@ -173,6 +189,117 @@ def cmd_uses(a):
     return 1 if hits_any else 0
 
 
+def cmd_quote(a):
+    import fnmatch
+    words = read_output(a.output, a.column)
+    texts = load(a.repo, branch_files(a.repo, a.base)) if a.repo else None
+    bad = 0
+    for want in a.keys:
+        keys = [k for k in words if fnmatch.fnmatchcase(k, want)] if '*' in want else ([want] if want in words else [])
+        if not keys:
+            print(f'UNKNOWN {want}: no such key in {os.path.basename(a.output)}')
+            bad += 1
+        for k in keys:
+            miss = texts is not None and not found(texts, words[k])
+            print(f'{k}: "{words[k]}"' + ('  NOT IN THE APP' if miss else ''))
+            bad += miss
+    print('quote: ' + ('PASS, quote these words as they are' if not bad else f'FAIL ({bad})'))
+    return 1 if bad else 0
+
+
+SAME_NOTE = re.compile(r'same (?:string|words?) as|same meaning|same-meaning', re.I)
+
+
+def read_rows(path):
+    """Every table row with a key first cell: (key, {column name: cell})."""
+    rows, head = [], None
+    for line in open(path, encoding='utf-8'):
+        if not line.startswith('|'):
+            head = None
+            continue
+        row = cells(line)
+        if set(''.join(row)) <= set('-: '):
+            continue
+        m = KEY_CELL.match(row[0])
+        if not m:
+            if not any(c.startswith('`') for c in row):
+                head = [c.lower() for c in row]
+            continue
+        if head:
+            rows.append((m.group(1) + (m.group(2) or ''), dict(zip(head, row))))
+    return rows
+
+
+def groups_of(output, slot_map=None):
+    """Same-meaning groups: list of (why, [keys])."""
+    rows = read_rows(output)
+    keys = {k for k, _ in rows}
+    groups = {}
+    for k, r in rows:
+        meaning = re.sub(r'[^\w ]', '', r.get('english meaning', '').lower()).strip()
+        meaning = re.sub(r'\s+', ' ', meaning)
+        if meaning:
+            groups.setdefault(('same English meaning', meaning), set()).add(k)
+        notes = ' '.join(v for c, v in r.items() if c in ('notes', 'context'))
+        for part in re.split(r'[·;]', notes):
+            if SAME_NOTE.search(part):
+                named = {x for x in re.findall(r'`\.?([^`\s]+)`', part)}
+                named = {x for x in keys if any(x == n or x.endswith('.' + n) for n in named)} - {k}
+                if named:
+                    groups.setdefault(('a note says same meaning', k), {k}).update(named)
+    if slot_map:
+        for line in open(slot_map, encoding='utf-8'):
+            m = re.match(r'^\W*same[- ]meaning group\s+([^:]+):(.*)$', line.strip(), re.I)
+            if m:
+                groups.setdefault(('slot map group', m.group(1).strip()), set()).update(
+                    x for x in re.findall(r'`([^`]+)`', m.group(2)) if x in keys)
+        head, col = None, None
+        for line in open(slot_map, encoding='utf-8'):
+            if not line.startswith('|'):
+                head = col = None
+                continue
+            row = cells(line)
+            low = [c.lower() for c in row]
+            g = next((i for i, c in enumerate(low) if 'same meaning' in c or 'same-meaning' in c or c == 'group'), None)
+            if g is not None and not any(c.startswith('`') for c in row):
+                col = g
+                continue
+            if col is None or set(''.join(row)) <= set('-: ') or col >= len(row):
+                continue
+            name = row[col].strip('` ')
+            if name and name not in ('—', '-', 'n/a', 'N/A'):
+                for x in re.findall(r'`([^`]+)`', ' | '.join(row[:col] + row[col + 1:])):
+                    if x in keys:
+                        groups.setdefault(('slot map group', name), set()).add(x)
+    out, seen = [], set()
+    for (why, name), ks in groups.items():
+        ks = tuple(sorted(ks))
+        if len(ks) > 1 and ks not in seen:
+            seen.add(ks)
+            out.append((why, list(ks)))
+    return out
+
+
+def cmd_same(a):
+    words = read_output(a.output, a.column)
+    bad = 0
+    groups = groups_of(a.output, a.slot_map)
+    notes = {k: ' '.join(r.values()) for k, r in read_rows(a.output)}
+    for why, ks in groups:
+        strings = sorted({words[k] for k in ks if k in words}, key=len)
+        # one line that holds the other whole (a short title and its longer note) uses the same words
+        if len(strings) < 2 or all(x in strings[-1] for x in strings):
+            continue
+        listed = '; '.join(f'{k} "{words.get(k, "")}"' for k in ks)
+        if any(re.search(r'differs? on purpose', notes.get(k, ''), re.I) for k in ks):
+            print(f'KEPT ON PURPOSE ({why}): {listed}')
+            continue
+        bad += 1
+        print(f'DIFFERENT WORDS ({why}): {listed}')
+    print(f'same: {len(groups)} same-meaning groups, {bad} with different words' + (' — PASS' if not bad else ' — FAIL'))
+    return 1 if bad else 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     sub = p.add_subparsers(dest='cmd', required=True)
@@ -188,8 +315,20 @@ def main(argv=None):
         if name == 'apply':
             s.add_argument('--old', required=True)
             s.add_argument('--dry-run', action='store_true')
+    q = sub.add_parser('quote')
+    q.add_argument('--output', required=True)
+    q.add_argument('--column', default='hindi string')
+    q.add_argument('--repo')
+    q.add_argument('--base')
+    q.add_argument('keys', nargs='+')
+    m = sub.add_parser('same')
+    m.add_argument('--output', required=True)
+    m.add_argument('--slot-map')
+    m.add_argument('--column', default='hindi string')
     a = p.parse_args(argv)
-    return {'check': cmd_check, 'apply': cmd_apply, 'uses': cmd_uses}[a.cmd](a)
+    if a.cmd == 'quote' and bool(a.repo) != bool(a.base):
+        p.error('quote: --repo and --base go together')
+    return {'check': cmd_check, 'apply': cmd_apply, 'uses': cmd_uses, 'quote': cmd_quote, 'same': cmd_same}[a.cmd](a)
 
 
 if __name__ == '__main__':

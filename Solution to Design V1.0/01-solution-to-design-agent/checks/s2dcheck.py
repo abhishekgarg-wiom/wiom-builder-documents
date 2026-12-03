@@ -17,6 +17,8 @@ whether a flow or a design is right (that is solution-critic-agent's lane).
   s2dcheck.py score MISSION_NOTEBOOK.md [--out RUN_SCORE.md]   the run's scorecard from its gate log (learning-agent reads it)
   s2dcheck.py delegated MISSION_NOTEBOOK.md [--since TS]   the RULING … under DELEGATION lines in §5 (the "settled without asking you (N)" count)
   s2dcheck.py budget [--map READING_MAP.json]              what each role reads at the start stays within its budget
+  s2dcheck.py logline MISSION_NOTEBOOK.md "ENTRY"          write one gate-log line into §5, stamped by the clock; refuses one out of order or ahead of it
+  s2dcheck.py names LANE_FILE --plan FILE [FILE ...]       names (screens, states, keys, components) a lane file uses that no plan file gives
 
 Exit 0 on PASS, 1 on FAIL. Python 3, standard library only.
 """
@@ -1305,6 +1307,92 @@ def cmd_delegated(a):
     return 1 if loose else 0
 
 
+FULL_TS = re.compile(r'\b(\d{4}-\d\d-\d\d) (\d\d:\d\d)\b')
+BARE_TS = re.compile(r'(?<![\d:-])(\d\d):(\d\d)(?![\d:])')
+
+
+def cmd_logline(a):
+    """Write one gate-log line into §5, stamped by the clock here (never by hand). Refuses a line that would be
+    out of order (the log already holds a later stamp: an earlier line was written ahead of the clock), an entry
+    that carries its own stamp, and a time inside the entry later than the clock (test 3: "17:31" typed at 17:29).
+    The line goes at the end of §5, before "## §6", never after the last section (test 4: 210 lines after §10)."""
+    import datetime as dt
+    now = dt.datetime.strptime(a.now, '%Y-%m-%d %H:%M') if a.now else dt.datetime.now().replace(second=0, microsecond=0)
+    entry = ' '.join(a.entry.split())
+    path = Path(a.notebook)
+    text = path.read_text(encoding='utf-8')
+    m5 = re.search(r'^## §5 Gate log.*?$(.*?)(?=^## §6|\Z)', text, re.M | re.S)
+    if not m5:
+        print('logline: FAIL — no "## §5 Gate log" section in the notebook')
+        return 1
+    bad = []
+    if not entry:
+        bad.append('the entry is empty')
+    if re.match(r'^-?\s*\d{4}-\d\d-\d\d \d\d:\d\d\s*·', entry):
+        bad.append('the entry carries its own stamp: give the entry only, the helper stamps it')
+    stamps = [dt.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M')
+              for ln in text.splitlines() for m in [LOG_LINE.match(ln.strip())] if m]
+    if stamps and max(stamps) > now and not entry.startswith('CORRECTION'):
+        bad.append(f'the log already holds a line stamped {max(stamps):%Y-%m-%d %H:%M}, later than the clock '
+                   f'({now:%Y-%m-%d %H:%M}): that line was written ahead of the clock. Write a CORRECTION line for it first')
+    fix = entry.startswith('CORRECTION')   # a correction names the line written ahead, by its time
+    for d, t in ([] if fix else FULL_TS.findall(entry)):
+        if dt.datetime.strptime(f'{d} {t}', '%Y-%m-%d %H:%M') > now:
+            bad.append(f'the time "{d} {t}" in the entry is later than the clock ({now:%Y-%m-%d %H:%M})')
+    for h, mi in ([] if fix else BARE_TS.findall(FULL_TS.sub('', entry))):
+        if int(h) > 23 or int(mi) > 59:
+            continue
+        ahead = (int(h) * 60 + int(mi)) - (now.hour * 60 + now.minute)
+        if 0 < ahead <= 90:
+            bad.append(f'the time "{h}:{mi}" in the entry is later than the clock ({now:%H:%M}); '
+                       'if it is from an earlier day, write it with its date')
+    if bad:
+        for b in bad:
+            print(f'  FAIL: {b}')
+        print('logline: REFUSED — nothing written')
+        return 1
+    line = f'- {now:%Y-%m-%d %H:%M} · {entry}'
+    body = text[m5.start(1):m5.end(1)]
+    keep = body.rstrip('\n')
+    tail = body[len(keep):] or '\n'
+    if m5.end(1) < len(text) and tail.count('\n') < 2:
+        tail = '\n\n'
+    new = text[:m5.start(1)] + keep + '\n' + line + tail + text[m5.end(1):]
+    path.write_text(new, encoding='utf-8')
+    stray = sum(1 for ln in text[m5.end(1):].splitlines() if LOG_LINE.match(ln.strip()))
+    if stray:
+        print(f'  note: {stray} gate-log line(s) sit after §5; they stay (append-only), new lines go into §5')
+    print(line)
+    return 0
+
+
+NAME_TOKEN = re.compile(r'`([^`\s]+)`')
+NAME_SHAPE = re.compile(r'^(?:[a-z][a-z0-9_]*(?:[.-][a-z0-9_]+)+|[A-Z][A-Z0-9_]+(?:_[A-Z0-9]+)+|S-\d+[a-z]?|HF-\d+|Wiom[A-Z]\w+)$')
+NOT_NAME = re.compile(r'\.(?:md|kt|kts|java|json|xml|png|html|py|sh|txt|gradle)$|/'
+                      r'|^(?:text|bg|stroke|icon|space|radius|shadow|elevation|motion|duration|easing|font|type|chat\.bg)[.-]')   # design-system tokens
+
+
+def cmd_names(a):
+    """Names a lane file uses (a screen, state, slot, key or component, written in backticks) that no plan file
+    gives: each is a name the lane invented, to raise as a flag at once (launch block contract). Prints each with
+    its first line; exit 1 when any. Files, paths and flag ids are ignored. Names the lane may mint (journey's
+    screens, spec-author's keys) are fine: pass the earlier files as --plan, and read the list, not the exit code,
+    for those lanes."""
+    plan = '\n'.join(read(p) for p in a.plan)
+    lane = read(a.lane)
+    seen, rep = {}, Report(f'names {Path(a.lane).name}')
+    for i, ln in enumerate(lane.splitlines(), 1):
+        for tok in NAME_TOKEN.findall(ln):
+            tok = tok.strip('.,;:()')
+            if tok in seen or NOT_NAME.search(tok) or not NAME_SHAPE.match(tok):
+                continue
+            seen[tok] = i
+            if not re.search(r'(?<![\w-])' + re.escape(tok) + r'(?![\w-])', plan):   # a short form (`.a.b`) counts
+                rep.fail(f'line {i}: `{tok}` is in no plan file: raise it as a name this lane made up, or point to where the plan gives it')
+    rep.note(f'{len(seen)} names read; plan files: {", ".join(Path(p).name for p in a.plan)}')
+    return rep.done()
+
+
 def cmd_budget(a):
     """Every role in READING_MAP.json: its start files exist, and their total size is within its budget.
     Every own agent in agents/ and every stretch of the core procedure's table has a role."""
@@ -1373,11 +1461,13 @@ def main(argv=None):
     s = sub.add_parser('compare'); s.add_argument('a'); s.add_argument('b'); s.add_argument('--a-name', default='A'); s.add_argument('--b-name', default='B'); s.add_argument('--out')
     s = sub.add_parser('budget'); s.add_argument('--map')
     s = sub.add_parser('delegated'); s.add_argument('notebook'); s.add_argument('--since')
+    s = sub.add_parser('logline'); s.add_argument('notebook'); s.add_argument('entry'); s.add_argument('--now', help=argparse.SUPPRESS)
+    s = sub.add_parser('names'); s.add_argument('lane'); s.add_argument('--plan', nargs='+', required=True)
     a = p.parse_args(argv)
     return {'ids': cmd_ids, 'trace': cmd_trace, 'workflow': cmd_workflow, 'corners': cmd_corners,
             'coverage': cmd_coverage, 'storyboard': cmd_storyboard, 'paths': cmd_paths,
             'context': cmd_context, 'amends': cmd_amends, 'plain': cmd_plain, 'score': cmd_score, 'compare': cmd_compare, 'budget': cmd_budget,
-            'delegated': cmd_delegated}[a.cmd](a)
+            'delegated': cmd_delegated, 'logline': cmd_logline, 'names': cmd_names}[a.cmd](a)
 
 
 if __name__ == '__main__':

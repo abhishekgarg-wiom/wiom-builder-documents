@@ -6,7 +6,7 @@ Status: v1.0 DRAFT (written 2026-12-02). Binds every message the Solution to Des
 
 **Why this exists.** The people who run this agent and approve its work are product managers, designers, ops and business leads. Most of them have never read this folder. The run's files are written for the lanes and the checkers; the people need a different version: short, plain, and about their users. If a message needs this folder to be understood, it is the wrong message.
 
-Contents: 1 The reader · 2 Ten rules · 2a How to ask a question · 3 Words to swap · 4 The shape of a message · 4a Progress updates and the to-do list · 5 Taking feedback and approval · 6 Examples · 7 Self-check before sending
+Contents: 1 The reader · 2 Ten rules · 2a How to ask a question · 3 Words to swap · 4 The shape of a message · 4a Progress updates and the to-do list · 4b Files people open · 4c Each item once, only to who must act, in the app's own words · 5 Taking feedback and approval · 6 Examples · 7 Self-check before sending
 
 ## 1. The reader
 
@@ -185,6 +185,14 @@ Rules: the ten rules of §2 hold (no codes, swap the words of §3, say the resul
 
 The notebook (`MISSION_NOTEBOOK.md`) is the file people open most. Its block is **"Where we are"**, rewritten at every step: the phase in plain words, what is done, what is next, and what is waiting on whom.
 
+## 4c. Each item once, only to who must act, in the app's own words
+
+**One combined list per review.** Each item is in the message once, with its risk beside it, in the option it belongs to. An item asked as a choice is never also a "Good to know" line, a warning or a check's note, in the same message or the next one: a check that worries about an item being asked (the values check, the chat-wording check, a promise the server must keep) adds its worry to that item's option text ("B: the bar says on while the net is still off, so customers call support"). Once the person has answered, the item is not raised again unless their answer is still open. Test 4: "the bar says चालू है too early" was question 3 of Review 2, a Good-to-know line in the same message, and again a Good-to-know line in the next.
+
+**The sign-off person gets only what she must act on.** The lock authority's message body holds only items she must answer (a change to an approved screen, a promise the server must keep, a gap in the company's rules), each with its suggestion. Everything "listed only" (rows that follow approved patterns, the builder's own rulings, what the standing lock settled without asking, items shown "for you to see") goes on the details page, linked in one line: "<n> other changes follow what you already approved; they're listed here: <link>". An item the builder rules is the builder's question; she sees it on the page, not in her list. When nothing needs her, her message is one line: "Nothing for you to do: <n> changes all follow what you approved; the list is here: <link>."
+
+**App words are pasted, never typed.** A message, page or plain block that quotes words the app shows takes them from the build, by script: `python3 01-solution-to-design-agent/checks/words_sync.py quote --output <app>/OUTPUT.md --repo <clone> --base <base commit> <key> …` (add `--column "English string"` for English), and pastes each string exactly as printed. Words from memory, from a draft or from an older version are never quoted as the app's. Before copy's `OUTPUT.md` exists, say "draft words" and quote the draft file. When two lines carry the same idea in different words, say which screen each quote is from.
+
 ## 5. Taking feedback and approval
 
 **Any form of feedback counts.** On the page (OK or a note on a screen, a pick on a choice) or in chat, in any language, in a few words. The person never needs to know a format or an ID.
@@ -324,7 +332,7 @@ After:
 >
 > Reply with numbers and answers, in any order. If one isn't yours, say whose it is.
 
-At most five in the first group; every question numbered; a guess for every smaller one; no internal codes; a question that belongs to another team names that team.
+At most five in the first group; every question numbered; a guess for every smaller one; no internal codes; a question that belongs to another team names that team. Every guess is checked against the company's locked rules before the note is sent (phase 1, S1b): a guess that breaks one is changed, or the question names the rule.
 
 ## 7. Self-check before sending
 
@@ -340,4 +348,7 @@ Before any message or page goes to a person, check it against this list. Fix and
 - [ ] The suggestion says *why it helps*, in the user's or business's terms, not a rule or a lane's name.
 - [ ] It ends by saying how to reply (at a review, including **Accept all suggestions**).
 - [ ] At a review, it says how this helps the goal and the user, one line each.
+- [ ] Each item appears once, with its risk beside it; nothing asked here is also a warning here or in the last message (§4c).
+- [ ] To the sign-off person: only what she must act on; the rest is one line and a link (§4c).
+- [ ] Every app word quoted is pasted from `words_sync.py quote` (§4c).
 - [ ] Someone from ops who has not read the PRD would understand every line.

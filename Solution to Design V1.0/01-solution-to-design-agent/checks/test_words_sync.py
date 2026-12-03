@@ -109,5 +109,75 @@ class Group(WordsSync):
         self.assertIn('found 2 times', out)
 
 
+def rows_md(rows):
+    """rows: (key, meaning, hindi, notes)."""
+    return '# OUTPUT\n\n' + HEAD + ''.join(f'| `{k}` | C | {m} | {h} | c | {n} |\n' for k, m, h, n in rows) + '\n'
+
+
+class Quote(WordsSync):
+    def test_quote_prints_exact_words_and_families(self):
+        rc, out = self.run_cmd(['quote', '--output', self.old, 'a.quote', 'a.t*'])
+        self.assertEqual(rc, 0, out)
+        self.assertIn('a.quote: "वह "ठीक" है"', out)
+        self.assertIn('a.title: "पुराना शीर्षक"', out)
+
+    def test_quote_unknown_key_fails(self):
+        rc, out = self.run_cmd(['quote', '--output', self.old, 'a.nope'])
+        self.assertEqual(rc, 1)
+        self.assertIn('UNKNOWN a.nope', out)
+
+    def test_quote_with_repo_marks_words_not_in_app(self):
+        p = self.write('n.md', output([('a.title', 'पुराना शीर्षक'), ('a.new', 'कहीं नहीं')]))
+        rc, out = self.run_cmd(['quote', '--output', p, '--repo', self.repo, '--base', self.base, 'a.title', 'a.new'])
+        self.assertEqual(rc, 1)
+        self.assertIn('a.new: "कहीं नहीं"  NOT IN THE APP', out)
+        self.assertNotIn('a.title: "पुराना शीर्षक"  NOT', out)
+
+    def test_quote_english_column(self):
+        p = self.write('e.md', '| key | English string | Context |\n|---|---|---|\n| `a.title` | Pause | bar |\n')
+        rc, out = self.run_cmd(['quote', '--output', p, '--column', 'English string', 'a.title'])
+        self.assertEqual(rc, 0, out)
+        self.assertIn('a.title: "Pause"', out)
+
+
+class Same(WordsSync):
+    def test_same_english_meaning_different_hindi_fails(self):
+        p = self.write('s.md', rows_md([('a.one', 'Pause the plan', 'प्लान ब्रेक पर रखें', 'n'),
+                                        ('b.one', 'Pause the plan.', 'प्लान रोकें', 'n'),
+                                        ('c.one', 'Something else', 'कुछ और', 'n')]))
+        rc, out = self.run_cmd(['same', '--output', p])
+        self.assertEqual(rc, 1)
+        self.assertIn('DIFFERENT WORDS (same English meaning): a.one "प्लान ब्रेक पर रखें"; b.one "प्लान रोकें"', out)
+
+    def test_same_matching_words_pass(self):
+        p = self.write('s.md', rows_md([('a.one', 'Pause the plan', 'प्लान ब्रेक पर रखें', 'n'),
+                                        ('b.one', 'Pause the plan', 'प्लान ब्रेक पर रखें', 'n')]))
+        rc, out = self.run_cmd(['same', '--output', p])
+        self.assertEqual(rc, 0, out)
+        self.assertIn('1 same-meaning groups, 0 with different words', out)
+
+    def test_note_names_group_and_containment_passes(self):
+        p = self.write('s.md', rows_md([
+            ('x.row.title', 'Row title', 'प्लान ब्रेक पर रखें', 'n'),
+            ('x.bar.title', 'Bar title', 'प्लान रोकें', 'same string as the Manage row title `.row.title` (same meaning)'),
+            ('y.short', 'Short', 'अभी जानकारी नहीं मिल पाई', 'n'),
+            ('y.long', 'Long', 'अभी जानकारी नहीं मिल पाई, पिछली जानकारी दिख रही है', 'same meaning as `y.short`')]))
+        rc, out = self.run_cmd(['same', '--output', p])
+        self.assertEqual(rc, 1)
+        self.assertIn('x.bar.title "प्लान रोकें"; x.row.title', out)
+        self.assertNotIn('y.long "', out)   # one holds the other whole
+
+    def test_slot_map_group_and_on_purpose(self):
+        p = self.write('s.md', rows_md([('k.a', 'A', 'चालू है', 'n'), ('k.b', 'B', 'नेट चालू', 'n'),
+                                        ('k.c', 'C', 'एक', 'n'), ('k.d', 'D', 'दो', 'words differ on purpose: shorter bar')]))
+        sm = self.write('sm.md', '| slot | label key | same-meaning group |\n|---|---|---|\n'
+                                 '| bar.status | `k.a` | net-on |\n| chat.status | `k.b` | net-on |\n\n'
+                                 'Same-meaning group pair: `k.c`, `k.d`\n')
+        rc, out = self.run_cmd(['same', '--output', p, '--slot-map', sm])
+        self.assertEqual(rc, 1)
+        self.assertIn('DIFFERENT WORDS (slot map group): k.a "चालू है"; k.b "नेट चालू"', out)
+        self.assertIn('KEPT ON PURPOSE (slot map group): k.c', out)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -669,3 +669,88 @@ class TestTablesBlankLine(unittest.TestCase):
         self.assertEqual(len(got), 2)
         self.assertEqual([r[0] for r in got[0][1]], ['1', '2'])
         self.assertEqual(got[1][0], ['C', 'D'])
+
+
+class TestLogline(unittest.TestCase):
+    """Gate-log lines are stamped by the helper, never ahead of the clock or out of order, and land in §5."""
+
+    NB = ('# Mission Notebook — x\n\n## §5 Gate log (append-only)\n\n'
+          '- 2027-01-02 12:05 · STARTED by solution-to-design-agent\n'
+          '- 2027-01-02 12:10 · RULING DD-1 (a) by B, 12:09 — "yes" — as suggested\n'
+          '\n## §6 Flag ledger\n| Flag |\n|---|\n\n## §10 Learning\n'
+          '- 2027-01-02 12:08 · CHECK trace — PASS — s2dcheck.py\n')
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.nb = self.tmp / 'MISSION_NOTEBOOK.md'
+        self.nb.write_text(self.NB, encoding='utf-8')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def test_writes_stamped_line_at_end_of_section_5(self):
+        code, out = run('logline', self.nb, 'CHECK workflow — PASS — s2dcheck.py', '--now', '2027-01-02 12:20')
+        self.assertEqual(code, 0, out)
+        text = self.nb.read_text(encoding='utf-8')
+        want = '- 2027-01-02 12:20 · CHECK workflow — PASS — s2dcheck.py\n\n## §6 Flag ledger'
+        self.assertIn('as suggested\n' + want, text)
+        self.assertIn('1 gate-log line(s) sit after §5', out)
+
+    def test_refuses_when_the_log_is_ahead_of_the_clock(self):
+        code, out = run('logline', self.nb, 'LAUNCHED journey (F1)', '--now', '2027-01-02 12:09')
+        self.assertEqual(code, 1)
+        self.assertIn('later than the clock', out)
+        self.assertEqual(self.nb.read_text(encoding='utf-8'), self.NB)
+        code, out = run('logline', self.nb, 'CORRECTION — the 12:10 line was stamped ahead of the clock', '--now', '2027-01-02 12:09')
+        self.assertEqual(code, 0, out)   # a correction may name the line it corrects
+        self.assertIn('- 2027-01-02 12:09 · CORRECTION', self.nb.read_text(encoding='utf-8'))
+
+    def test_refuses_a_time_in_the_entry_ahead_of_the_clock(self):
+        code, out = run('logline', self.nb, 'RULING DD-2 (b) by B, 12:31 — "B"', '--now', '2027-01-02 12:29')
+        self.assertEqual(code, 1)
+        self.assertIn('"12:31"', out)
+        code, out = run('logline', self.nb, 'RULING DD-2 (b) by B, 2027-01-02 12:31 — "B"', '--now', '2027-01-02 12:29')
+        self.assertEqual(code, 1)
+        code, out = run('logline', self.nb, 'RESUMED at F1 — last entry read: 23:50', '--now', '2027-01-03 08:00')
+        self.assertEqual(code, 0, out)   # a time far ahead on the clock is from an earlier day
+
+    def test_refuses_an_entry_with_its_own_stamp(self):
+        code, out = run('logline', self.nb, '- 2027-01-02 12:20 · LAUNCHED journey', '--now', '2027-01-02 12:20')
+        self.assertEqual(code, 1)
+        self.assertIn('own stamp', out)
+
+    def test_no_section_5(self):
+        self.nb.write_text('# Mission Notebook — x\n', encoding='utf-8')
+        code, out = run('logline', self.nb, 'STARTED', '--now', '2027-01-02 12:20')
+        self.assertEqual(code, 1)
+
+
+class TestNames(unittest.TestCase):
+    """A name a lane uses that the plan never gave is listed, so it is raised at once."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / 'JOURNEY_MAP.md').write_text(
+            '| screen | state |\n|---|---|\n| `pause-length` | `pause-length.loading` |\n| `S-2` | `WiomButton` |\n'
+            'keys: `pause.bar.title`\n', encoding='utf-8')
+        (self.tmp / 'COMPONENT_SPEC.md').write_text(
+            '| slot | component |\n|---|---|\n| `pause-length` | `WiomButton` (`text.brand`, `space-8`) |\n'
+            '| `pause-length.loading` | see `JOURNEY_MAP.md` |\n| `pause-confirm.sheet` | `WiomFancyCard` |\n'
+            '| `S-2` | `S-9` · `.bar.title` · flag `H-DEPARTS-SB` |\n', encoding='utf-8')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def test_lists_invented_names_only(self):
+        code, out = run('names', self.tmp / 'COMPONENT_SPEC.md', '--plan', self.tmp / 'JOURNEY_MAP.md')
+        self.assertEqual(code, 1)
+        for made_up in ('`pause-confirm.sheet`', '`WiomFancyCard`', '`S-9`'):
+            self.assertIn(made_up, out)
+        for given in ('`pause-length`', '`WiomButton`', '`text.brand`', '`space-8`', 'JOURNEY_MAP', '`.bar.title`', 'H-DEPARTS-SB'):
+            self.assertNotIn(given + ' is in no plan', out)
+        self.assertIn('FAIL (3 lines)', out)
+
+    def test_pass_when_all_given(self):
+        (self.tmp / 'L.md').write_text('uses `pause-length` and `S-2`\n', encoding='utf-8')
+        code, out = run('names', self.tmp / 'L.md', '--plan', self.tmp / 'JOURNEY_MAP.md')
+        self.assertEqual(code, 0, out)

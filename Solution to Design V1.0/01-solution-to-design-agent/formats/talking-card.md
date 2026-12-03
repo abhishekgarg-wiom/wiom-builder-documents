@@ -40,4 +40,4 @@ One thing per question; about the user's experience; options that really differ;
 - Anything said about the agent itself is logged word for word as `FEEDBACK`.
 
 ## Self-check
-No code from rule 2 in a sentence · the first line says where we are · they can answer in one reply · every question has a suggestion and a why (or says there is none) · nothing they must rule lives only in chat.
+No code from rule 2 in a sentence · the first line says where we are · they can answer in one reply · every question has a suggestion and a why (or says there is none) · nothing they must rule lives only in chat · each item once, its risk beside it · the sign-off person gets only what she must act on · app words pasted from `words_sync.py quote`.
