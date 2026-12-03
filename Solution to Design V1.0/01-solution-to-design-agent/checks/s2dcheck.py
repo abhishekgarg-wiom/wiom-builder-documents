@@ -102,21 +102,35 @@ def section(text, heading_re):
 
 
 def tables(text):
-    """Yield (header, rows) for each markdown table in text; rows are lists of cells."""
-    header, rows = None, []
-    for ln in (text or '').splitlines():
-        parts = cells(ln)
+    """Yield (header, rows) for each markdown table in text; rows are lists of cells.
+    Blank lines inside a table do not end it: a row with the same number of cells after
+    blank lines, that is not itself a new header (no separator under it), continues it."""
+    lines = (text or '').splitlines()
+    header, rows, i = None, [], 0
+    while i < len(lines):
+        parts = cells(lines[i])
         if parts is None:
+            if header is not None and not lines[i].strip():
+                j = i
+                while j < len(lines) and not lines[j].strip():
+                    j += 1
+                nxt = cells(lines[j]) if j < len(lines) else None
+                after = cells(lines[j + 1]) if j + 1 < len(lines) else None
+                if nxt is not None and len(nxt) == len(header) and not is_sep(nxt) and not (after and is_sep(after)):
+                    i = j
+                    continue
             if header is not None:
                 yield header, rows
             header, rows = None, []
+            i += 1
             continue
         if header is None:
             header = parts
         elif is_sep(parts):
-            continue
+            pass
         else:
             rows.append(parts)
+        i += 1
     if header is not None:
         yield header, rows
 

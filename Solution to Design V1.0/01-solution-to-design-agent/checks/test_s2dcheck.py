@@ -652,3 +652,13 @@ class TestCompare(unittest.TestCase):
         self.assertIn('| Start → first idea |', out)
         self.assertIn('In plain words', out)
         self.assertNotRegex(out, r'\| [+-][1-9]')
+
+
+class TestTablesBlankLine(unittest.TestCase):
+    def test_blank_line_inside_table_continues_it(self):
+        import s2dcheck as s
+        text = '| A | B |\n|---|---|\n| 1 | x |\n\n| 2 | y |\n\n| C | D |\n|---|---|\n| 3 | z |\n'
+        got = list(s.tables(text))
+        self.assertEqual(len(got), 2)
+        self.assertEqual([r[0] for r in got[0][1]], ['1', '2'])
+        self.assertEqual(got[1][0], ['C', 'D'])

@@ -25,7 +25,7 @@ This skill puts you in the workflow-board lane: render the workflow so the build
 | `MISSION_NOTEBOOK.md` | the builder's name, any `RULING DD-` lines already recorded |
 | `<app>/baseline/` (CSP) | the capture of each shipped screen a flow extends (thumbnail beside its §5 row); customer rows show their code-truth finding instead |
 
-Template: `01-solution-to-design-agent/skills/solution-workflow-board/template.html`. Output: `design-runs/<slug>/SOLUTION_WORKFLOW.html`, the only file this lane writes, published as an Artifact. Load the Artifact tool's design guidance before the first publish, and keep the same URL for every later version.
+Build the page with `python3 01-solution-to-design-agent/skills/solution-workflow-board/build_board.py design-runs/<slug>` (`--out <path>` for a trial copy); it fills `template.html` from the files above and runs the §5 self-check. Never write a one-off generator: if the builder fails or misses something, fix `build_board.py` and its test (`checks/test_build_board.py`), then rebuild. Template: `01-solution-to-design-agent/skills/solution-workflow-board/template.html`. Output: `design-runs/<slug>/SOLUTION_WORKFLOW.html`, the only file this lane writes, published as an Artifact. Load the Artifact tool's design guidance before the first publish, and keep the same URL for every later version.
 
 ## 3. Page sections, in this order
 
@@ -57,6 +57,9 @@ Template: `01-solution-to-design-agent/skills/solution-workflow-board/template.h
 - **Readable on a phone.** The template's layout holds at 360 px: tables scroll inside their own box, never the page.
 
 ## 5. Self-check before publishing
+
+`build_board.py` runs these checks on the page it writes: it reads the page back with an HTML parser and compares every table row and cell, flow step, decision option, mermaid block and builder flag with the files, and every app-facing `PRD_TRACE.md` row with the trace map. Each miss is printed as `MISS:`, and it exits 1. Publish only on `self-check: PASS`.
+
 
 1. No `{{` placeholder is left in the page.
 2. The stamp's version equals the workflow's header.

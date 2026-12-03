@@ -191,3 +191,5 @@ Test 3 showed the compile itself takes about 75 seconds; the 30 to 53 minute "bu
 | T4-40 | The draft screens simplified a shipped screen (the net-box return), found only at Phase 2 | Extended shipped screens are drawn as the code says they are today |
 | T4-37 | The same owner question went round three times | A PM naming the owner is taken as clear, with a written-confirmation condition; never a third ask |
 | T4-36, T4-41, T4-39, T4-29, T4-38 | Times typed by hand; one departure under several ids; missing log forms | Time from `date` on every log write; one id per departure; new log forms |
+| T4-23, T4-33 | The plan page was built by throwaway scripts that broke 3 times, with false "missing" alarms | `solution-workflow-board/build_board.py`: reads by structure, self-checks the page cell by cell (23 tests; both real runs build with 0 misses) |
+| (found by the page builder) | The checker stopped reading a table at a blank line, so it skipped 31 of test 4's trace rows | Tables continue across blank lines (55 of 55 rows read) |
