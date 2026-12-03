@@ -38,7 +38,7 @@ Agents that keep written lessons from earlier attempts and read them before the 
 3. **Check the changes on trial.** For each ledger §3 row: compare its measure on this run with the runs before the change. Mark `KEEP` (it moved the measure the way it said, two runs in a row), `TOO EARLY`, or `REVERT?` (it made the measure worse, or caused new rework) with the evidence.
 4. **Propose, at most three.** Only from learnings that are `REPEATED` or `MEASURED`, or a single run where a person's work was lost or a guideline was broken, or a **reproducible defect** in the agent's own scripts or kit (a checker that miscounts, a file that can never pass a check): a defect you can show with a command and its output needs no second run. Each proposal is one file, `learning/proposals/<YYYY-MM-DD>-<slug>-<n>.md`, in the shape of §"Proposal" below: one idea, the exact text to change, the evidence, the expected effect on a scorecard measure, the risk. Prefer, in order: a change of words, a check that a script can run, a moved or merged step; a new step or file last. A `ONE RUN` learning goes to the ledger's §2 watch list instead.
 5. **Never re-propose a rejected change** (ledger §4) without new evidence that answers the reason it was rejected.
-6. **Write** `LEARNINGS.md` (§"Output"), update the ledger, and run `python3 01-solution-to-design-agent/checks/s2dcheck.py plain <run>`.
+6. **Write** `LEARNINGS.md` (§"Output"), update the ledger (when the procedure folder is read-only, as in a test or a shared copy, write the ledger rows and proposals under `<run>/_operator/learning/` instead, with the target path in each file's first line, and say so in your return), and run `python3 01-solution-to-design-agent/checks/s2dcheck.py plain <run>`.
 
 ## Proposal
 

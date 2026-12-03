@@ -165,3 +165,11 @@ Test 3 showed the compile itself takes about 75 seconds; the 30 to 53 minute "bu
 | T-144 | A one-door fix recaptured about 60 screens | A pixel diff first; only screens that really differ are recaptured |
 | T-145, T-148 | After the overnight stall nobody was told; resuming after the outage had no steps | An overrun line for people; a resume checklist |
 | T-147 | Fixing a plain block meant relaunching an independent checker | The operator rewrites the block and logs it |
+
+## Test 3, Phase 4 fixes
+| # | What the test found | What changed |
+|---|---|---|
+| T-154 (learning proposal 2) | The scorecard missed 21 answers written as "— name, time" (said 37 in 10; really 58 in 13) | Reads both forms, any time format; lists any ruling line it cannot read |
+| T-151, T-156 | The builder's last word answers were not in the accepted test app | Words answered at Review 3 go in by script, are rechecked and rebuilt before the yes is recorded |
+| T-153 | The learning helper assumed it could write into the procedure folder | When the folder is read-only it writes into the run, with the target path |
+| — | No fair way to compare two runs | `s2dcheck compare` puts two runs side by side from their logs |
