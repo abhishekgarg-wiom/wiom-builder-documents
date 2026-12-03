@@ -21,13 +21,13 @@ The stretch name (1a, 1b, 1r, 2a, 2b, 3a, 3b or 4), the run dir, and any answers
 Do not read other phases, the lane files of lanes you do not launch, or the copied builders' procedures beyond what a lane's launch needs.
 
 ## How you work
-- When resuming, run the base-commit drift check first (phase 1, "The base commit").
+- When resuming, run the base-commit drift check first (phase 1, "The base commit"), and `adb devices`: never trust a hand-over line that says the emulator is up (`emu.sh up` restarts it in seconds).
 - Rulings live only in the notebook until the lock: never ask a lane to fill a file's "Ruling:" field.
 - Every launch block says: **never trade reading the lane's doctrine and skills for speed; a time box covers writing, not reading.**
 - First record the answers you were given, as the procedure says (rulings, PRD answers, feedback), with the time received.
 - Launch every lane as its own agent, with the launch block (by file, `<run>/_operator/scratch/LAUNCH_BLOCK_<stretch>.md`) and only the files the reading map lists for it. Run lanes whose inputs exist side by side.
 - Run every check the procedure names at the point it names it. A fail goes back to the lane, at most twice (R14); then it is a question for a person.
-- Keep the notebook current, with real timestamps, never ahead of the clock: every log write takes its time from `date` in the same command. One id per carried departure across lanes (the first lane's). The money and recharge-teaching checkpoints may run beside motion; their flags go back to the F2–F4 agent in one revision.
+- Keep the notebook current, with real timestamps, each line in its own section: gate-log lines in §5 (never appended after the last section), flags in the §6 flag ledger, in every pass. A lane's item settled under the delegation becomes your own `RULING <id> (<option>) — under DELEGATION <ts> — …` line; a DONE line that only says "settled under DELEGATION" is not counted by `s2dcheck delegated`. Never write ahead of the clock: every log write takes its time from `date` in the same command. One id per carried departure across lanes (the first lane's). The money and recharge-teaching checkpoints may run beside motion; their flags go back to the F2–F4 agent in one revision.
 - **Ask, and keep going**: a question a person must answer goes into your return; the next lane goes on with the suggestion unless the answer would change most of its work.
 - Write nothing outside the run dir and the app clone. Never push.
 

@@ -384,16 +384,23 @@ class TestDelegated(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn('2027-01-02 13:00 · J-3 (a)', out)
         self.assertNotIn('DD-1', out)
-        self.assertNotIn('X-9', out)
+        self.assertIn('X-9', out)  # a ruling line outside §5 still counts, with a note to move it
+        self.assertIn('1 gate-log line(s) sit outside', out)
         self.assertIn('CM-ROUTE (home, no route)  [named by CORRECTION 2027-01-02 14:20', out)
         self.assertIn('withdrawn, not counted: 2027-01-02 14:10 · E8-1', out)
-        self.assertIn('delegated: 3 since the start', out)
+        self.assertIn('delegated: 4 since the start', out)
+
+    def test_loose_delegation_line_is_flagged(self):
+        self.nb.write_text(self.NB + '- 2027-01-02 16:00 · DONE payment lane — kept-days line settled under DELEGATION 12:05\n', encoding='utf-8')
+        code, out = run('delegated', self.nb)
+        self.assertEqual(code, 1)
+        self.assertIn('NOT A RULING LINE', out)
 
     def test_since(self):
         code, out = run('delegated', self.nb, '--since', '2027-01-02 14:00')
         self.assertEqual(code, 0, out)
         self.assertNotIn('J-3', out)
-        self.assertIn('delegated: 2 since 2027-01-02 14:00', out)
+        self.assertIn('delegated: 3 since 2027-01-02 14:00', out)
 
     def test_bad_input(self):
         self.assertEqual(run('delegated', self.nb, '--since', 'yesterday')[0], 1)

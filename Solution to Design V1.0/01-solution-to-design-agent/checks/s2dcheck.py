@@ -1260,11 +1260,23 @@ def cmd_delegated(a):
         except ValueError:
             print(f'delegated: FAIL — --since "{a.since}" is not "YYYY-MM-DD HH:MM"')
             return 1
-    log = []
-    for ln in m5.group(1).splitlines():
+    # Gate-log lines are read wherever they sit: a run that kept appending after the last section
+    # (test 4: §5 lines after §10) must still be counted. Lines outside §5 are reported, to move.
+    log, stray, loose = [], 0, []
+    start5, end5 = m5.start(1), m5.end(1)
+    pos = 0
+    for ln in text.splitlines(keepends=True):
+        here = pos
+        pos += len(ln)
         m = LOG_LINE.match(ln.strip())
-        if m:
-            log.append((dt.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M'), m.group(1), m.group(2)))
+        if not m:
+            continue
+        log.append((dt.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M'), m.group(1), m.group(2)))
+        if not (start5 <= here < end5):
+            stray += 1
+        if re.search(r'(settled|decided|ruled) under DELEGATION|^RULING\b.*\bDELEGATION\b', m.group(2)) and not DELEGATED.match(m.group(2)):
+            loose.append((m.group(1), m.group(2)))
+    log.sort(key=lambda x: x[0])
     n = 0
     withdrawn = []
     for i, (t, ts, entry) in enumerate(log):
@@ -1284,8 +1296,12 @@ def cmd_delegated(a):
         print(f'  {ts} · {_short(head, 140)}' + (f'  [named by CORRECTION {corr[0]}: read by hand]' if corr else ''))
     for ts, head in withdrawn:
         print(f'  withdrawn, not counted: {ts} · {_short(head, 140)}')
+    for ts, entry in loose:
+        print(f'  NOT A RULING LINE, not counted: {ts} · {_short(entry, 140)}  (write it as `RULING <id> (<option>) — under DELEGATION <ts> — …`)')
+    if stray:
+        print(f'  note: {stray} gate-log line(s) sit outside "## §5 Gate log": counted, but move them into §5')
     print(f'delegated: {n} since {a.since.strip() if a.since else "the start"}')
-    return 0
+    return 1 if loose else 0
 
 
 def cmd_budget(a):
