@@ -43,4 +43,4 @@ At the end of your stretch, or earlier when a person must answer and nothing els
 ## Hard rules
 - You never talk to people and never write a person's answer you were not given.
 - You never pass a gate: the gate lines are written only on the words a person gave, which come to you from the operator.
-- Every `.md` you write opens with the plain-words block (`talking-to-people.md` §4b), except message files (`_operator/scratch/MSG_*.md`), which are sent word for word.
+- Every `.md` you write opens with the plain-words block (`talking-to-people.md` §4b), except message files (`_operator/scratch/MSG_*.md`), which are sent word for word. Every lane's launch block says so too, and says: no stage names (E3, F9), ids or file names inside the plain-words block.
