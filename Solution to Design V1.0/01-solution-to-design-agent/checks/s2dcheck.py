@@ -1073,11 +1073,12 @@ def score(text, saved=None):
     """The numbers a run leaves in its gate log. Wall-clock hours include time spent waiting for people."""
     import datetime as dt
     log = []
-    m5 = re.search(r'^## §5 Gate log.*?$(.*?)(?=^## §6|\Z)', text, re.M | re.S)
-    for ln in (m5.group(1) if m5 else text).splitlines():
+    # Every gate-log line wherever it sits (a run may append past the last section).
+    for ln in text.splitlines():
         m = LOG_LINE.match(ln.strip())
         if m:
             log.append((dt.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M'), m.group(2)))
+    # Kept in file order: the clock check below reports a line written out of order.
     sc = {'procedure': (re.search(r'^Procedure:\s*(\S+)', text, re.M) or [None, '?'])[1],
           'slug': (re.search(r'^# Mission Notebook — (\S+)', text, re.M) or [None, '?'])[1]}
     start = next((t for t, e in log if e.startswith('STARTED')), log[0][0] if log else None)
