@@ -182,3 +182,8 @@ Test 3 showed the compile itself takes about 75 seconds; the 30 to 53 minute "bu
 | T4-7, T4-4 | A critic round could keep the same version number, so an out-of-date storyboard could slip through | A critic round always makes a new version; advice under a PASS is kept, not sent back |
 | T4-8 | No example for the PM's question note | Example 6: up to 5 big ones first, numbered, our guess in brackets |
 | T4-5, T4-10, T4-1 | Small unclear spots (first idea vs the workflow start, two different closings, an old count of overrides) | Clarified |
+| T4-12 | The message relabelled options, so "3A" could be recorded as the wrong option | The letter map is logged; every ruling names the plan's own letter |
+| T4-13, T4-14, T4-19, T4-22 | Unclear how to read a mixed reply; a conflicting answer was applied | Typed picks are rulings; an explicit request beats "as you suggest"; only clear answers are applied; a builder wish that breaks a company rule goes to the rule's owner through the PM |
+| T4-S5 | Early drafts were thrown away because one line changed | Promotion compares only what the draft used; a few changed rows are redone, the rest kept |
+| T4-S2 | Early screen drafts had placeholder attention slots | Attention and language may run in the early stretch |
+| T4-S4, T4-15, T4-20, T4-21 | Helpers skipped their rule reading under time pressure; small gaps for stretch helpers | "Never trade reading for speed"; drift check on resume; rulings only in the notebook; message files exempt from the plain block |

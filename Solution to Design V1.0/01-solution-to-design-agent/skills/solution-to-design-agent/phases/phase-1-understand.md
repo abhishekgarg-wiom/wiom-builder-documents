@@ -52,7 +52,12 @@ Every item above is said in plain words (`talking-to-people.md` §6, example 1):
 
 **When the lock comes early, or with news.** A reply that closes every open choice and says to lock ("Accept all suggestions. Lock it.") is the lock of the versions on the page it answered: write the gate lines, then send the summary as a confirmation (`LOCK SUMMARY SENT`), not as a new question. If a PM answer arrives with the lock and changes a rule, lock what the builder saw, then amend only the journeys the answer touches (§11, R2): the other journeys go ahead, and the changed one comes back to the builder alone. The notebook's `Of record:` header names the confirmed and locked files every later lane reads; an amendment in progress never replaces them until the builder confirms it.
 
-**Rounds.** Before each later turn, read the page back (solution-storyboard §4, `STORYBOARD_REVIEW.md`). Then:
+**Rounds.** Before each later turn, read the page back (solution-storyboard §4, `STORYBOARD_REVIEW.md`). Reading the builder's reply:
+- **Letters.** A message lists the suggestion first as **A**; when that is not the workflow's letter, the `REVIEW ASKED` line carries the map (`map: 3A=(b), 5A=(b)`), and every `RULING` names the workflow's letter.
+- Picks typed in reply to the review message are rulings; picks only marked on a page are confirmed first.
+- An explicit request beats a blanket "as you suggest": record it as a change note and rule it by name.
+- Apply only answers the answer check found clear; a conflicting answer goes back to its owner and the design keeps the guess meanwhile. A builder's change that breaks a locked company rule is shown to them with the rule, and its owner is asked through the PM.
+Then:
 - **Picks.** Put the builder's picks to them in one message, each pick quoting its option in plain words, and ask once (`talking-to-people.md` §5); their yes is the ruling on every pick in the list, each recorded on its own line with the same words; their yes in chat is the ruling (`RULING DD-<n> (<letter>) by <name>, <ts> — "<words>" — picked on the page <ts>`). A pick alone rules nothing. A decision with no board is asked in chat with the recommendation first.
 - **Change notes.** Each goes to storyboard-agent as one change round, all notes together: it redraws only the screens they touch, as a new version with a "changed since" row per step, and the page is republished to the same URL within minutes. A note that changes a flow, step or screen of the workflow goes to solution-workflow-agent first (a new workflow version, the critic, the workflow page), then to the storyboard. Then tell the builder what changed and ask again.
 - A builder who answers in chat instead of on the page is answered the same way; their words are what count.

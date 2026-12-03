@@ -64,7 +64,7 @@ RULING <flag, CC id, screen id or PRD item> by <name>, <ts> — "<words>"
 PROCEDURE UPDATED <commit> — <what changed, in a few words> — applies from <the next stage started>; files already written stay valid unless the change alters their contract (then STALE)
 LOCK SUMMARY SENT to <name>, <ts> — <a confirmation of the lock, or the question that asks for it>
 STANDING OFFERS SENT <ts> — delegation to <builder>; standing lock to <lock authority>, in her or his own message
-REVIEW ASKED <Gate> to <name>, <ts> — <page path or url>
+REVIEW ASKED <Gate> to <name>, <ts> — <page path or url> [— map: <message letter>=<workflow letter>, …]
 LAUNCHED <lane> (<stage>, speculative) — on <the suggested options / the APK sent> — out: _speculative/<stage>/
 PROMOTED <stage> — inputs unchanged (<hashes compared>) — into <files>
 DISCARDED <stage> — <what changed> — redo: <the flows or screens touched>

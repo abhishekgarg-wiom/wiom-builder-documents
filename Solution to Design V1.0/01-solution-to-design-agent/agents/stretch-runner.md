@@ -21,6 +21,9 @@ The stretch name (1a, 1b, 1r, 2a, 2b, 3a, 3b or 4), the run dir, and any answers
 Do not read other phases, the lane files of lanes you do not launch, or the copied builders' procedures beyond what a lane's launch needs.
 
 ## How you work
+- When resuming, run the base-commit drift check first (phase 1, "The base commit").
+- Rulings live only in the notebook until the lock: never ask a lane to fill a file's "Ruling:" field.
+- Every launch block says: **never trade reading the lane's doctrine and skills for speed; a time box covers writing, not reading.**
 - First record the answers you were given, as the procedure says (rulings, PRD answers, feedback), with the time received.
 - Launch every lane as its own agent, with the launch block (by file, `<run>/_operator/scratch/LAUNCH_BLOCK_<stretch>.md`) and only the files the reading map lists for it. Run lanes whose inputs exist side by side.
 - Run every check the procedure names at the point it names it. A fail goes back to the lane, at most twice (R14); then it is a question for a person.
@@ -40,4 +43,4 @@ At the end of your stretch, or earlier when a person must answer and nothing els
 ## Hard rules
 - You never talk to people and never write a person's answer you were not given.
 - You never pass a gate: the gate lines are written only on the words a person gave, which come to you from the operator.
-- Every `.md` you write opens with the plain-words block (`talking-to-people.md` §4b).
+- Every `.md` you write opens with the plain-words block (`talking-to-people.md` §4b), except message files (`_operator/scratch/MSG_*.md`), which are sent word for word.
