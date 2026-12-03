@@ -12,6 +12,12 @@
          string found zero times or more than once is not touched: it is
          reported for ui-builder. Exit 1 if anything is left for ui-builder.
 
+  uses   --repo CLONE --base COMMIT TERM [TERM ...]
+         Every string literal in today's app (the base commit) that holds a term,
+         with its file and line. Run it for every new word before it is proposed:
+         a term today's app already uses for another state is a clash to show
+         the builder. Exit 1 when any term is already used.
+
 Keys are read as the first cell (`key`, or `key` · `.suffix` for a list
 variant). Placeholders such as {days_left} are kept as written; the check
 also accepts a filled-in value in their place (a mock that hard-codes a date).
@@ -136,9 +142,31 @@ def cmd_apply(a):
     return 1 if left else 0
 
 
+def cmd_uses(a):
+    hits_any = False
+    for term in a.terms:
+        out = subprocess.run(['git', '-C', a.repo, 'grep', '-n', '-F', term, a.base, '--',
+                              '*.kt', '*.java', '*.xml', '*.json', '*.swift'],
+                             capture_output=True, text=True).stdout
+        lines = [l for l in out.splitlines() if '"' in l and '/test/' not in l and 'Test.' not in l]
+        print(f'{term}: {len(lines)} use(s) in today\'s app')
+        for l in lines[:12]:
+            parts = l.split(':', 3)
+            path, line, code = (parts[1], parts[2], parts[3]) if len(parts) == 4 else (l, '', l)
+            m = re.findall(r'"([^"\n]*' + re.escape(term) + r'[^"\n]*)"', code)
+            print(f'  {path}:{line}  "{m[0] if m else code.strip()[:80]}"')
+        hits_any = hits_any or bool(lines)
+    print('terms: ' + ('ALREADY USED, show each use to the builder' if hits_any else 'none used today'))
+    return 1 if hits_any else 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     sub = p.add_subparsers(dest='cmd', required=True)
+    u = sub.add_parser('uses')
+    u.add_argument('--repo', required=True)
+    u.add_argument('--base', required=True)
+    u.add_argument('terms', nargs='+')
     for name in ('check', 'apply'):
         s = sub.add_parser(name)
         s.add_argument('--output', required=True)
@@ -148,7 +176,7 @@ def main(argv=None):
             s.add_argument('--old', required=True)
             s.add_argument('--dry-run', action='store_true')
     a = p.parse_args(argv)
-    return cmd_check(a) if a.cmd == 'check' else cmd_apply(a)
+    return {'check': cmd_check, 'apply': cmd_apply, 'uses': cmd_uses}[a.cmd](a)
 
 
 if __name__ == '__main__':

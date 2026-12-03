@@ -79,3 +79,15 @@ class WordsSync(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Uses(WordsSync):
+    def test_uses_finds_term_at_base(self):
+        g = lambda *a: subprocess.run(['git', '-C', self.repo, *a], check=True, capture_output=True)
+        open(os.path.join(self.repo, 'Old.kt'), 'w').write('val s = "नेट रुका हुआ है"\n')
+        g('add', '-A'); g('commit', '-qm', 'old')
+        base = subprocess.run(['git', '-C', self.repo, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+        rc, out = self.run_cmd(['uses', '--repo', self.repo, '--base', base, 'रुका', 'ब्रेक'])
+        self.assertEqual(rc, 1)
+        self.assertIn('Old.kt:1', out)
+        self.assertIn('ब्रेक: 0 use(s)', out)

@@ -193,3 +193,4 @@ Test 3 showed the compile itself takes about 75 seconds; the 30 to 53 minute "bu
 | T4-36, T4-41, T4-39, T4-29, T4-38 | Times typed by hand; one departure under several ids; missing log forms | Time from `date` on every log write; one id per departure; new log forms |
 | T4-23, T4-33 | The plan page was built by throwaway scripts that broke 3 times, with false "missing" alarms | `solution-workflow-board/build_board.py`: reads by structure, self-checks the page cell by cell (23 tests; both real runs build with 0 misses) |
 | (found by the page builder) | The checker stopped reading a table at a blank line, so it skipped 31 of test 4's trace rows | Tables continue across blank lines (55 of 55 rows read) |
+| Test 4 Review 2 (builder's catch) | The agent suggested "रुका" for pause; today's app already says "नेट रुका हुआ है" for a lapsed recharge | Override 14 + `words_sync.py uses`: every new word is searched in today's app first; a used word is never suggested |
