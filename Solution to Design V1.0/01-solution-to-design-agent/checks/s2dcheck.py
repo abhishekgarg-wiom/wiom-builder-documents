@@ -1148,6 +1148,63 @@ def score_md(sc):
     return '\n'.join(L)
 
 
+def compare_md(a_sc, b_sc, a_name='A', b_name='B'):
+    """Two runs side by side, from their gate logs: phase hours, people and rework."""
+    names = [n for n, _ in MILESTONES]
+    def phases(sc):
+        out, prev = [], 0.0
+        for n in names:
+            v = sc[n]
+            out.append(None if v is None else round(v - prev, 1))
+            prev = v if v is not None else prev
+        return out
+    def d(x, y):
+        if x is None or y is None:
+            return '—'
+        return f'{y - x:+g}'
+    pa, pb = phases(a_sc), phases(b_sc)
+    L = [f'# Run comparison — {a_name} vs {b_name}',
+         f'> **In plain words** · Two runs side by side, from their logs, to see whether a change to the agent made it faster or asked people less.',
+         f'> - **What you need to do:** nothing. A minus in the last column means {b_name} needed less.', '',
+         'Hours are wall-clock (waiting for people and outages included); read them beside the run notes.', '',
+         f'## §1 Time', '', f'| Phase | {a_name} (h) | {b_name} (h) | Change |', '|---|---|---|---|']
+    labels = ['Start → first idea', 'First idea → Review 1', 'Review 1 → Review 2', 'Review 2 → Review 3', 'Review 3 → hand-over']
+    fmt = lambda v: '—' if v is None else f'{v}'
+    for lab, x, y in zip(labels, pa, pb):
+        L.append(f'| {lab} | {fmt(x)} | {fmt(y)} | {d(x, y)} |')
+    L.append(f'| **Start → last milestone reached** | {fmt(max([v for v in (a_sc[n] for n in names) if v is not None], default=None))} | '
+             f'{fmt(max([v for v in (b_sc[n] for n in names) if v is not None], default=None))} | |')
+    rows = [('Rulings asked of people', 'asked'), ('… in how many replies', 'answer messages'),
+            ('Settled under a delegation', 'delegated'), ('Questions to the PRD owner', 'PRD QUESTION'),
+            ('Critic rounds', 'critic rounds'), ('Critic pushbacks', 'critic pushbacks'), ('Checker fails', 'check fails'),
+            ('Repairs', 'REPAIRED'), ('Reconciles', 'LANES RECONCILED'), ('Deviations', 'DEVIATION'),
+            ('Stale stages', 'STALE'), ('Test apps built', 'BUILT APK'), ('Lanes launched', 'LAUNCHED'),
+            ('Speculative starts / kept / thrown away', None)]
+    L += ['', '## §2 People and rework', '', f'| Measure | {a_name} | {b_name} | Change |', '|---|---|---|---|']
+    for lab, k in rows:
+        if k is None:
+            L.append(f'| {lab} | {a_sc["speculative"]}/{a_sc["promoted"]}/{a_sc["discarded"]} | '
+                     f'{b_sc["speculative"]}/{b_sc["promoted"]}/{b_sc["discarded"]} | |')
+        else:
+            L.append(f'| {lab} | {a_sc[k]} | {b_sc[k]} | {d(a_sc[k], b_sc[k])} |')
+    for nm, sc in ((a_name, a_sc), (b_name, b_sc)):
+        if sc['clock']:
+            L.append(f'\nClock problems in {nm}: ' + '; '.join(sc['clock'][:3]))
+    return '\n'.join(L) + '\n'
+
+
+def cmd_compare(a):
+    scs = []
+    for nb in (a.a, a.b):
+        text = Path(nb).read_text(encoding='utf-8')
+        scs.append(score(text))
+    out = compare_md(scs[0], scs[1], a.a_name, a.b_name)
+    if a.out:
+        Path(a.out).write_text(out, encoding='utf-8')
+    print(out)
+    return 0
+
+
 def cmd_score(a):
     text = read(a.notebook)
     if not any(LOG_LINE.match(l.strip()) for l in text.splitlines()):
@@ -1279,12 +1336,13 @@ def main(argv=None):
     s = sub.add_parser('amends'); s.add_argument('pass_f'); s.add_argument('app')
     s = sub.add_parser('plain'); s.add_argument('run')
     s = sub.add_parser('score'); s.add_argument('notebook'); s.add_argument('--out')
+    s = sub.add_parser('compare'); s.add_argument('a'); s.add_argument('b'); s.add_argument('--a-name', default='A'); s.add_argument('--b-name', default='B'); s.add_argument('--out')
     s = sub.add_parser('budget'); s.add_argument('--map')
     s = sub.add_parser('delegated'); s.add_argument('notebook'); s.add_argument('--since')
     a = p.parse_args(argv)
     return {'ids': cmd_ids, 'trace': cmd_trace, 'workflow': cmd_workflow, 'corners': cmd_corners,
             'coverage': cmd_coverage, 'storyboard': cmd_storyboard, 'paths': cmd_paths,
-            'context': cmd_context, 'amends': cmd_amends, 'plain': cmd_plain, 'score': cmd_score, 'budget': cmd_budget,
+            'context': cmd_context, 'amends': cmd_amends, 'plain': cmd_plain, 'score': cmd_score, 'compare': cmd_compare, 'budget': cmd_budget,
             'delegated': cmd_delegated}[a.cmd](a)
 
 

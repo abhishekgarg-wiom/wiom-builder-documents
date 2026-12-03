@@ -642,3 +642,13 @@ class TestVendored(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestCompare(unittest.TestCase):
+    def test_compare_same_run_has_zero_change(self):
+        import s2dcheck as s
+        text = (Path(__file__).parent / 'fixtures' / 'MISSION_NOTEBOOK.md').read_text(encoding='utf-8')
+        out = s.compare_md(s.score(text), s.score(text), 'one', 'two')
+        self.assertIn('| Start → first idea |', out)
+        self.assertIn('In plain words', out)
+        self.assertNotRegex(out, r'\| [+-][1-9]')
