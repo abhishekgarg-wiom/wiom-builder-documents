@@ -287,7 +287,7 @@ After:
 
 **4. Offering to handle small choices (after the first review).**
 
-> One more thing, optional. While we build, the team will hit small choices (like a loader on a button vs. a separate screen). Should I pick my suggested option for those and show you the full list at the next review, where you can undo any of them?
+> One more thing, optional. While we design and build, the team will hit small choices (like a loader on a button vs. a separate screen). Should I pick my suggested option for those and show you the full list at the next review, where you can undo any of them?
 > Anything that changes what you approved, moves a part of today's app, or changes the words, I will still ask you.
 > Reply **Yes**, **No**, or tell me what to keep asking about.
 
@@ -331,8 +331,9 @@ After:
 > 7. …
 >
 > Reply with numbers and answers, in any order. If one isn't yours, say whose it is.
+> A plain **Guesses OK** settles all but 2 and 4, which need a name: "2 OK, confirmed by <name>".
 
-At most five in the first group; every question numbered; a guess for every smaller one; no internal codes; a question that belongs to another team names that team. Every guess is checked against the company's locked rules before the note is sent (phase 1, S1b): a guess that breaks one is changed, or the question names the rule.
+At most five in the first group; every question numbered; a guess for every smaller one; no internal codes; a question that belongs to another team names that team; the last line says what a plain "Guesses OK" settles and which items still need a person's name (drop it when none do). Every guess is checked against the company's locked rules before the note is sent (phase 1, S1b): a guess that breaks one is changed, or the question names the rule.
 
 ## 7. Self-check before sending
 

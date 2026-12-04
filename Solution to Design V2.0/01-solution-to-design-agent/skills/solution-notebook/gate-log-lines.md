@@ -44,6 +44,7 @@ LOCK AUTHORITY <name> for <CSP|Customer> — named by <name>, <ts> — "<words>"
 APP ORDER <first app>, then <second app> — by <name>, <ts> — "<words>"
 SoT LOCKED (pass <F|E>) by <name>, <ts> — "<words>" — <files + versions>
 SoT LOCKED (pass <F|E>, by exception) by <name> — standing lock <ts> "<words>" — exceptions <n>: <id → answer, ts | none> — <files + versions> — settled without asking: <files and rows>, shown to <name> at <ts>
+   (line 1 of a locked amendment file, stamped as phase 2 stamps a locked file: `LOCKED v1.1 (Amendment <n>) by <name>, <ts> — per gate log <ts>`; its name keeps `_DRAFT`)
    (optional on SoT LOCKED and STORYBOARD LOCKED: name a locked file with its hash as `<file> sha <first 12>`, taken with `s2dcheck.py sha <file>` (the body from line 2 when line 1 is a stamp, so stamping does not change it); `s2dcheck.py ready` fails with CHANGED AFTER APPROVAL if the file later differs)
 PAUSED AT <F7|E7> — operator runs copy-agent
 COPY: PENDING SoT LOCK
@@ -85,7 +86,7 @@ WATCHING <ledger rows, in a few words>   (S0: what the learning ledger asks this
 RUN SCORED <ts> — RUN_SCORE.md   (X2)
 RUN GRADED <PASS|FAIL> — RUN_GRADE.md — <failed dimensions | none>   (X2; s2dcheck.py grade)
 LEARNED <n> learnings, <k> proposals — LEARNINGS.md — ledger updated   (X2)
-DELEGATION by <name>, <ts> — "<words>" — covers <scope | the routine items of F1–F5 and E1–E5>   (R10; never a gate, a DD-, copy JUDGMENT/PC, an item with no recommendation, -AMENDS-F, -DEPARTS-SB, a shipped-section departure, a term or glossary ruling, an item from a file whose pen the operator held, a case removed, REPO-BASE, CONTEXT)
+DELEGATION by <name>, <ts> — "<words>" — covers <scope | the routine items of every lane in passes F and E (design and build)>   (R10; never a gate, a DD-, copy JUDGMENT/PC, an item with no recommendation, -AMENDS-F, -DEPARTS-SB, a shipped-section departure, a term or glossary ruling, an item from a file whose pen the operator held, a case removed, REPO-BASE, CONTEXT)
 DELEGATION WITHDRAWN by <name>, <ts> — "<words>"
 RULING <id> (<option>) — under DELEGATION <ts> — recommended by <lane>: "<the recommendation, quoted>"
 STANDING LOCK by <name>, <ts> — "<words>" — <CSP|Customer> — pass <F | E | F and E>

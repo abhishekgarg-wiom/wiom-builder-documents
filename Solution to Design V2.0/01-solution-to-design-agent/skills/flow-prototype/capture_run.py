@@ -6,7 +6,7 @@ The kit (capture.py, copied with the builders) stays unchanged: this wrapper onl
 
   capture_run.py plan FLOW.json                          the groups and segments a run would use (no emulator)
   capture_run.py run FLOW.json OUT_DIR [--from STEP] [--resume] [--retries N] [--stall S] [--checkpoints]
-                     [--app customer|csp | --kit CAPTURE_PY]
+                     [--dump-cap S] [--app customer|csp | --kit CAPTURE_PY]
         Group by group. A group starts at a reset step (one whose `before` runs `pm clear`, or that says
         "group_start": true). When a step fails, the step and the rest of its group go under "blocked" in
         OUT/flow.json with the log line, the screen at that moment is kept in OUT/_blocked/<step>.png + .nodes.txt,
@@ -16,6 +16,13 @@ The kit (capture.py, copied with the builders) stays unchanged: this wrapper onl
         checkpoint part) from its start N times before blocking it. --stall S: a kit call silent for S seconds
         (default 240) is stopped and counted as a failed step.
         OUT/flow.json must not exist unless --resume or --from is given (recapture into a new folder, then merge).
+        UI dumps: every `uiautomator dump` is stopped after --dump-cap seconds (default 15). A loader step
+        ("loading": true, or "then_wait": 0 on the step or one of its actions) keeps its PNG but gets no UI dump,
+        and the next step's tap skips the dump of the loader when it taps by "bounds" or "xy" (test 6: a dump
+        waits for an idle screen, so a skeleton cost about 6 minutes a step).
+  capture_run.py time FLOW.json OUT_DIR [--group N | --step ID] [run options]
+        Dry run on the emulator: walk one group (default: the first with a loader) into a throwaway OUT_DIR
+        and print the seconds each step took, plus the whole flow's time at that pace.
   capture_run.py merge FROM_DIR INTO_DIR ID [ID ...] [--apk SHA] [--marker PATH]
         Copy the recaptured screens (png + xml) into INTO_DIR, check each copy byte for byte, update those
         screens' entries in INTO_DIR/flow.json (capture time, activity, the APK that drew them) and the taps
@@ -77,6 +84,36 @@ def groups(steps):
 def captures(step):
     """True when the step saves a new screen."""
     return step.get('capture') is not False and not step.get('same_as')
+
+
+def is_loader(step):
+    """A step whose own screen is a loader: "loading": true, or "then_wait": 0 on the step or one of its actions."""
+    if not captures(step):
+        return False
+    acts = [a for k in ('before', 'after') for a in step.get(k, []) if isinstance(a, dict)]
+    return bool(step.get('loading')) or step.get('then_wait') == 0 or any(a.get('then_wait') == 0 for a in acts)
+
+
+def dump_mode(step, prev):
+    """Which UI dumps the shim skips for this step: 'before' the screenshot (the tap on a loader, when it taps by
+    bounds or xy and so needs no nodes), 'after' it (the step's own loader screen), 'both', or ''."""
+    tap = step.get('tap') or {}
+    before = bool(prev and is_loader(prev) and ('bounds' in tap or 'xy' in tap))
+    after = is_loader(step)
+    return 'both' if before and after else 'before' if before else 'after' if after else ''
+
+
+def split_dump(seg, prev=None):
+    """[(mode, steps)]: a step with a dump mode runs alone (the mode is set per kit call); others stay together."""
+    out = []
+    for st in seg:
+        m = dump_mode(st, prev)
+        if m or not out or out[-1][0]:
+            out.append((m, [st]))
+        else:
+            out[-1][1].append(st)
+        prev = st
+    return out
 
 
 def burst_shell(spec):
@@ -147,7 +184,8 @@ def cmd_plan(a):
     steps = flow['steps']
     gs = groups(steps)
     ncap = sum(captures(s) for s in steps)
-    print(f'{len(steps)} steps, {ncap} screens, {len(gs)} groups')
+    nload = sum(is_loader(s) for s in steps)
+    print(f'{len(steps)} steps, {ncap} screens, {len(gs)} groups, {nload} loader step(s) (no UI dump)')
     for gi, (s, e) in enumerate(gs):
         part = steps[s:e]
         items = plan(part, flow.get('package'))
@@ -269,9 +307,45 @@ def cmd_burst(a):
 
 
 # ---------------- run ----------------
-def stream(cmd, stall):
-    """Run cmd, echo its lines, return (exit code or None when it stalled, lines)."""
-    env = dict(os.environ, PYTHONUNBUFFERED='1')
+SHIM = '''import os, subprocess, sys
+from pathlib import Path
+real, args, e = os.environ['S2D_REAL_ADB'], sys.argv[1:], os.environ
+flag = Path(e['S2D_SHOT_FLAG'])
+if args[:1] == ['exec-out'] and 'screencap' in args:
+    flag.touch()
+if args[:3] != ['shell', 'uiautomator', 'dump']:
+    os.execv(real, [real] + args)
+skip = e.get('S2D_DUMP_SKIP', '')
+if skip == 'both' or skip == ('after' if flag.exists() else 'before'):
+    print('ui dump skipped by capture_run (loader screen)'); sys.exit(1)
+cap = float(e.get('S2D_DUMP_CAP', '15'))
+try:
+    r = subprocess.run([real] + args, capture_output=True, timeout=cap)
+except subprocess.TimeoutExpired:
+    subprocess.run([real, 'shell', 'pkill', '-f', 'uiautomator'], capture_output=True, timeout=10)
+    print(f'ui dump stopped by capture_run after {cap:g} s'); sys.exit(1)
+sys.stdout.buffer.write(r.stdout); sys.stderr.buffer.write(r.stderr); sys.exit(r.returncode)
+'''
+
+
+def shim_env(out, mode='', cap=15):
+    """Env for a kit call: ADB points at a shim that caps (or skips) `uiautomator dump` and passes the rest on."""
+    d = Path(out) / '_run'
+    d.mkdir(parents=True, exist_ok=True)
+    shim = d / 'adb_shim'
+    if not shim.exists():
+        shim.write_text(f'#!{sys.executable}\n' + SHIM, encoding='utf-8')
+        shim.chmod(0o755)
+    flag = d / 'shot.flag'
+    flag.unlink(missing_ok=True)
+    return {'ADB': str(shim), 'S2D_REAL_ADB': ADB, 'S2D_DUMP_SKIP': mode, 'S2D_DUMP_CAP': str(cap),
+            'S2D_SHOT_FLAG': str(flag)}
+
+
+def stream(cmd, stall, extra_env=None, seen=None):
+    """Run cmd, echo its lines, return (exit code or None when it stalled, lines).
+    seen (a list) gets (time.time(), line) for each line."""
+    env = dict(os.environ, PYTHONUNBUFFERED='1', **(extra_env or {}))
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True,
                          encoding='utf-8', errors='replace')
     q, lines = queue.Queue(), []
@@ -294,48 +368,75 @@ def stream(cmd, stall):
         if l is None:
             break
         lines.append(l.rstrip('\n'))
+        if seen is not None:
+            seen.append((time.time(), lines[-1]))
         print('    ' + lines[-1], flush=True)
     code = p.wait()
     p.stdout.close()
     return code, lines
 
 
-def run_kit(kit, flow_head, seg, out, tag, stall):
-    """Run one segment through capture.py. Returns (ok, index of the failed step in seg, reason)."""
-    tmp = out / '_run' / f'{tag}.json'
-    tmp.parent.mkdir(parents=True, exist_ok=True)
-    tmp.write_text(json.dumps(dict(flow_head, steps=seg), ensure_ascii=False, indent=1), encoding='utf-8')
-    code, lines = stream([sys.executable, str(kit), 'run', str(tmp), str(out), '--from', seg[0]['id']], stall)
-    done = {m.group(1) for l in lines for m in [DONE_LINE.match(l)] if m}
-    if code == 0 and all(s['id'] in done for s in seg):
-        return True, None, ''
-    idx = next((i for i, s in enumerate(seg) if s['id'] not in done), len(seg) - 1)
-    said = [l.strip() for l in lines if l.strip() and not DONE_LINE.match(l)]
-    if code is None:
-        reason = f'no output for {stall} s, stopped'
-    else:
-        reason = (said[-1] if said else f'capture.py exited {code}')
-    return False, idx, reason[:300]
+def run_kit(kit, flow_head, seg, out, tag, stall, cap=15, seen=None):
+    """Run one segment through capture.py, one kit call per dump mode (split_dump).
+    Returns (ok, index of the failed step in seg, reason)."""
+    base = 0
+    for n, (mode, sub) in enumerate(split_dump(seg)):
+        tmp = out / '_run' / f'{tag}.{n}.json'
+        tmp.parent.mkdir(parents=True, exist_ok=True)
+        tmp.write_text(json.dumps(dict(flow_head, steps=sub), ensure_ascii=False, indent=1), encoding='utf-8')
+        code, lines = stream([sys.executable, str(kit), 'run', str(tmp), str(out), '--from', sub[0]['id']], stall,
+                             shim_env(out, mode, cap), seen)
+        done = {m.group(1) for l in lines for m in [DONE_LINE.match(l)] if m}
+        if code == 0 and all(s['id'] in done for s in sub):
+            if mode in ('after', 'both'):
+                mark_no_dump(out, [s['id'] for s in sub])
+            base += len(sub)
+            continue
+        idx = next((i for i, s in enumerate(sub) if s['id'] not in done), len(sub) - 1)
+        said = [l.strip() for l in lines if l.strip() and not DONE_LINE.match(l)]
+        if code is None:
+            reason = f'no output for {stall} s, stopped'
+        else:
+            reason = (said[-1] if said else f'capture.py exited {code}')
+        return False, base + idx, reason[:300]
+    return True, None, ''
 
 
-def keep_screen(kit, out, sid):
+NO_DUMP = 'skipped: loader screen (capture_run)'
+
+
+def mark_no_dump(out, ids):
+    """Note in OUT/flow.json that these screens have a PNG but no UI dump (merge accepts their empty xml)."""
+    p = Path(out) / 'flow.json'
+    if not p.exists():
+        return
+    rec = read_json(p)
+    for i in ids:
+        if i in rec.get('screens', {}):
+            rec['screens'][i]['dump'] = NO_DUMP
+    write_json(p, rec)
+
+
+def keep_screen(kit, out, sid, cap=15):
     d = out / '_blocked'
     d.mkdir(exist_ok=True)
     png = adb('exec-out', 'screencap', '-p', binary=True)
     if png:
         (d / f'{sid}.png').write_bytes(png)
-    r = subprocess.run([sys.executable, str(kit), 'nodes'], capture_output=True, text=True, timeout=120)
+    r = subprocess.run([sys.executable, str(kit), 'nodes'], capture_output=True, text=True, timeout=120,
+                       env=dict(os.environ, **shim_env(out, '', cap)))
     (d / f'{sid}.nodes.txt').write_text(r.stdout + r.stderr, encoding='utf-8')
     return f'_blocked/{sid}.png, _blocked/{sid}.nodes.txt'
 
 
-def run_part(a, kit, head, package, part, out, gi):
+def run_part(a, kit, head, package, part, out, gi, seen=None):
     """Run part (a group, or its tail from a checkpoint), retrying from its first step. Returns (ok, step, reason)."""
     for attempt in range(a.retries + 1):
         ok, fail_step, reason = True, None, ''
         for k, item in enumerate(plan(part, package)):
             if item[0] == 'kit':
-                ok, idx, reason = run_kit(kit, head, item[1], out, f'g{gi + 1:02d}-{part[0]["id"]}-{k}', a.stall)
+                ok, idx, reason = run_kit(kit, head, item[1], out, f'g{gi + 1:02d}-{part[0]["id"]}-{k}', a.stall,
+                                          a.dump_cap, seen)
                 if not ok:
                     fail_step = item[1][idx]['id'].split('~pre')[0]
             else:
@@ -382,7 +483,7 @@ def cmd_run(a):
             fi = next(i for i, x in enumerate(part) if x['id'] == fail_step)
             nxt = next((j for j in range(fi + 1, len(part)) if part[j].get('checkpoint')), None) if a.checkpoints else None
             cut = part[fi:nxt]
-            where = keep_screen(kit, out, fail_step)
+            where = keep_screen(kit, out, fail_step, a.dump_cap)
             blocked += blocked_entries(cut, 0, reason, where)
             summary.append((fail_step, reason, where, [x['id'] for x in cut[1:]]))
             print(f'  group {gi + 1}: BLOCKED at {fail_step}: {reason} → '
@@ -401,6 +502,45 @@ def cmd_run(a):
     if summary:
         print(f'  to retry one: capture_run.py run {a.flow} {out} --from <step>   (or recapture into a new folder and merge)')
     return 2 if summary else 0
+
+
+def cmd_time(a):
+    """Walk one group on the emulator into a throwaway folder; print seconds per step."""
+    kit = Path(a.kit) if a.kit else KITS[a.app]
+    flow = read_json(a.flow)
+    out = Path(a.out)
+    if (out / 'flow.json').exists():
+        print(f'time: REFUSED, {out / "flow.json"} exists (give a throwaway folder)')
+        return 1
+    steps, gs = flow['steps'], groups(flow['steps'])
+    if a.step:
+        gi = next((g for g, (s, e) in enumerate(gs) if a.step in [x['id'] for x in steps[s:e]]), None)
+    elif a.group:
+        gi = a.group - 1 if 0 < a.group <= len(gs) else None
+    else:
+        gi = next((g for g, (s, e) in enumerate(gs) if any(is_loader(x) for x in steps[s:e])), 0)
+    if gi is None:
+        print('time: no such group or step')
+        return 1
+    s, e = gs[gi]
+    part = steps[s:e]
+    out.mkdir(parents=True, exist_ok=True)
+    seen = []
+    t0 = time.time()
+    ok, fail_step, reason = run_part(a, kit, {k: v for k, v in flow.items() if k != 'steps'}, flow.get('package'),
+                                     part, out, gi, seen)
+    total = time.time() - t0
+    print(f'time: group {gi + 1} ({part[0]["id"]} … {part[-1]["id"]}), {len(part)} steps, {total:.0f} s'
+          + ('' if ok else f', STOPPED at {fail_step}: {reason}'))
+    ends = [(t, m.group(1)) for t, l in seen for m in [DONE_LINE.match(l)] if m]
+    loaders = {x['id'] for x in part if is_loader(x)}
+    prev = t0
+    for t, sid in ends:
+        dt, prev = t - prev, t
+        flag = '  SLOW: is this screen a loader? mark it "loading": true' if dt > 30 and sid not in loaders else ''
+        print(f'  {dt:6.1f} s  {sid}' + ('  (loader, no UI dump)' if sid in loaders else '') + flag)
+    print(f'  whole flow at this pace: about {total / max(len(part), 1) * len(steps) / 60:.0f} min for {len(steps)} steps')
+    return 0 if ok else 2
 
 
 # ---------------- merge ----------------
@@ -430,8 +570,9 @@ def merge(src, dst, ids, apk=None, marker=None, now=None):
     for sid in ids:
         ent = srec.get('screens', {}).get(sid, {})
         names = [ent.get('png', f'{sid}.png'), ent.get('xml', f'{sid}.xml')]
-        for n in names:
-            if not (src / n).is_file() or (src / n).stat().st_size == 0:
+        for k, n in enumerate(names):
+            empty_ok = k == 1 and ent.get('dump') == NO_DUMP
+            if not (src / n).is_file() or ((src / n).stat().st_size == 0 and not empty_ok):
                 bad.append(f'{sid}: {src / n} missing or empty')
         if names[0] and (src / names[0]).is_file() and (src / names[0]).read_bytes()[:8] != b'\x89PNG\r\n\x1a\n':
             bad.append(f'{sid}: {names[0]} is not a PNG')
@@ -500,6 +641,12 @@ def main(argv=None):
     s.add_argument('--retries', type=int, default=0); s.add_argument('--stall', type=int, default=240)
     s.add_argument('--checkpoints', action='store_true')
     s.add_argument('--app', choices=sorted(KITS), default='customer'); s.add_argument('--kit')
+    s.add_argument('--dump-cap', type=float, default=15)
+    s = sub.add_parser('time'); s.add_argument('flow'); s.add_argument('out')
+    s.add_argument('--group', type=int); s.add_argument('--step')
+    s.add_argument('--retries', type=int, default=0); s.add_argument('--stall', type=int, default=240)
+    s.add_argument('--app', choices=sorted(KITS), default='customer'); s.add_argument('--kit')
+    s.add_argument('--dump-cap', type=float, default=15)
     s = sub.add_parser('merge'); s.add_argument('src'); s.add_argument('dst'); s.add_argument('ids', nargs='+')
     s.add_argument('--apk'); s.add_argument('--marker')
     s = sub.add_parser('kill'); s.add_argument('pkg'); s.add_argument('--mode', choices=['process', 'force-stop'], default='process')
@@ -507,7 +654,7 @@ def main(argv=None):
     s = sub.add_parser('burst'); s.add_argument('points', nargs='+'); s.add_argument('--times', type=int, default=1)
     s.add_argument('--gap-ms', type=int, default=0)
     a = p.parse_args(argv)
-    return {'plan': cmd_plan, 'run': cmd_run, 'merge': cmd_merge, 'kill': cmd_kill, 'burst': cmd_burst}[a.cmd](a)
+    return {'plan': cmd_plan, 'run': cmd_run, 'time': cmd_time, 'merge': cmd_merge, 'kill': cmd_kill, 'burst': cmd_burst}[a.cmd](a)
 
 
 if __name__ == '__main__':

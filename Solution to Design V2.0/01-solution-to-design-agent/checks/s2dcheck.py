@@ -866,6 +866,22 @@ def _closes_open(old, new):
     return rest <= set(re.findall(r'\w+', new[at:].lower()))
 
 
+DS_TOKEN = r'[a-z][\w-]*(?:\.[\w-]+)+'
+RAW_NUM = r'\(?[~≈]?\d+(?:\.\d+)?\s*(?:ms|s|dp|sp|px|%)?\)?'
+NUM_AFTER_TOKEN = re.compile(rf'({DS_TOKEN})\s*[=:]?\s*{RAW_NUM}(?![\w.])')
+NUM_BEFORE_TOKEN = re.compile(rf'(?<![\w.]){RAW_NUM}\s+({DS_TOKEN})')
+
+
+def _drops_number(old, new):
+    """True when the only change to a cell removes raw numbers that sat next to an unchanged token
+    (`motion.page` 300 ms → `motion.page`): a wording repair, no value changed (T6-46)."""
+    def squash(t):
+        return re.sub(r'\s+([,;.)])', r'\1', ' '.join(t.split()))
+    old, new = clean(old), clean(new)
+    cut = NUM_BEFORE_TOKEN.sub(r'\1', NUM_AFTER_TOKEN.sub(r'\1', old))
+    return cut != old and squash(cut) == squash(new)
+
+
 def _norm(text):
     return ' '.join(text.split())
 
@@ -1010,7 +1026,7 @@ def diff_rows(old_rows, cur_rows):
                 continue
             if all(_closes_open(o, nw) for _, o, nw in diffs):
                 closed.append((rid, diffs))
-            elif all(NOTES_COL.search(name) or _closes_open(o, nw) for name, o, nw in diffs):
+            elif all(NOTES_COL.search(name) or _closes_open(o, nw) or _drops_number(o, nw) for name, o, nw in diffs):
                 notes_only.append((rid, diffs))
             else:
                 changed.append((rid, diffs))
@@ -1022,7 +1038,7 @@ def cmd_amends(a):
     matched to the pass-E file by their id, wherever they now sit: a row whose cells differ is CHANGED (each is an
     -AMENDS-F item, named with the columns that moved), a row that is gone is REMOVED (also -AMENDS-F). Rows only
     pass E has are ADDED: counted, never amendments. A change only in a Notes/Evidence/Source/Status column is
-    listed as notes-only, and a cell pass F left open for pass E (`N/A — pass E…`, empty, `—`, TBD) now filled is
+    listed as notes-only (so is a cell whose only change drops a raw number beside an unchanged token), and a cell pass F left open for pass E (`N/A — pass E…`, empty, `—`, TBD) now filled is
     listed as N/A closed (also when only an `N/A — pass E` clause inside the cell was filled); neither is counted. Prose lines the current file no longer holds (whitespace aside) count as
     removed. Exit 1 when there is anything to raise. Amendment files beside the locked specs are named for reading
     by hand."""
@@ -1317,6 +1333,30 @@ def cmd_score(a):
 
 DELEGATED = re.compile(r'^RULING\s+(.+?)\s+—\s+under DELEGATION\b')
 RULING_ID = re.compile(r'[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+')
+DELEGATION_LINE = re.compile(r'^DELEGATION by [^,]+, (\d{4}-\d\d-\d\d \d\d:\d\d)\b.*?\bcovers (.+)$')
+LANE_STAGE = {'journey': 1, 'hierarchy': 2, 'ui-elements': 3, 'motion': 4, 'spec-author': 5, 'visual-render': 6,
+              'copy': 7, 'ui-builder': 8, 'builder': 8, 'flow-prototype': 9, 'wioms-way': 10, 'design-qa': 11}
+
+
+def delegation_scope(covers):
+    """None when the scope covers every lane; else the set of (pass, stage) it names, e.g. F1–F5 and E1–E5."""
+    if re.search(r'\b(?:every|all|each) lanes?\b', covers, re.I):
+        return None
+    got = set()
+    for p, a, b in re.findall(r'\b([FE])(\d+)\s*[–-]\s*[FE]?(\d+)\b', covers):
+        got |= {(p, n) for n in range(int(a), int(b) + 1)}
+    got |= {(p, int(n)) for p, n in re.findall(r'\b([FE])(\d+)\b', covers)}
+    return got
+
+
+def ruling_stage(head, entry):
+    """(pass or None, stage or None, lane) of a delegated ruling: from an id like E8-… / E8R1-…, else its lane."""
+    lm = re.search(r'recommended by ([\w-]+)', entry)
+    lane = re.sub(r'^(?:customer|csp)-|-agent$', '', lm.group(1)) if lm else ''
+    m = re.match(r'([FE])(\d+)', head)
+    if m:
+        return m.group(1), int(m.group(2)), lane
+    return None, LANE_STAGE.get(lane), lane
 
 
 def cmd_delegated(a):
@@ -1324,7 +1364,8 @@ def cmd_delegated(a):
     for the builder without asking. One line each (a line that settles several ids counts once, as written), then
     `delegated: <n> since <ts>`. With --since only lines stamped at or after it. A line a later log line withdraws
     (`RULING <id> line is withdrawn`) is listed apart and not counted; one a later CORRECTION names is counted and
-    marked for reading by hand. The Gate E message's "settled without asking you (N)" takes N from here."""
+    marked for reading by hand. A line whose lane or stage the cited DELEGATION line's scope leaves out is warned
+    about (the stage from an id like E8-…, else from `recommended by <lane>`). The Gate E message's "settled without asking you (N)" takes N from here."""
     import datetime as dt
     text = read(a.notebook)
     m5 = re.search(r'^## §5 Gate log.*?$(.*?)(?=^## §6|\Z)', text, re.M | re.S)
@@ -1356,7 +1397,9 @@ def cmd_delegated(a):
             loose.append((m.group(1), m.group(2)))
     log.sort(key=lambda x: x[0])
     n = 0
-    withdrawn = []
+    withdrawn, outside = [], []
+    scopes = {dm.group(1): (dm.group(2), delegation_scope(dm.group(2)))
+              for _, _, e in log for dm in [DELEGATION_LINE.match(e)] if dm}
     for i, (t, ts, entry) in enumerate(log):
         m = DELEGATED.match(entry)
         if not m or (since and t < since):
@@ -1370,12 +1413,21 @@ def cmd_delegated(a):
             withdrawn.append((ts, head))
             continue
         n += 1
+        cm = re.search(r'under DELEGATION (\d{4}-\d\d-\d\d \d\d:\d\d)', entry)
+        covers, scope = scopes.get(cm.group(1) if cm else '', ('', None))
+        if scope:
+            ps, st, lane = ruling_stage(head, entry)
+            if st is None or not any(q == (ps or q[0], st) for q in scope):
+                outside.append((ts, head, f'{lane or "lane not named"}, '
+                                + (f'{ps or "F/E"}{st}' if st else 'a lane run on demand') + f'; covers {_short(covers, 60)}'))
         corr = [lts for lts, e in later if e.startswith('CORRECTION')]
         print(f'  {ts} · {_short(head, 140)}' + (f'  [named by CORRECTION {corr[0]}: read by hand]' if corr else ''))
     for ts, head in withdrawn:
         print(f'  withdrawn, not counted: {ts} · {_short(head, 140)}')
     for ts, entry in loose:
         print(f'  NOT A RULING LINE, not counted: {ts} · {_short(entry, 140)}  (write it as `RULING <id> (<option>) — under DELEGATION <ts> — …`)')
+    for ts, head, why in outside:
+        print(f'  WARN outside the DELEGATION\'s scope: {ts} · {_short(head, 100)} ({why}): ask the builder')
     if stray:
         print(f'  note: {stray} gate-log line(s) sit outside "## §5 Gate log": counted, but move them into §5')
     print(f'delegated: {n} since {a.since.strip() if a.since else "the start"}')
@@ -1453,12 +1505,15 @@ def cmd_promised(a):
 
 FULL_TS = re.compile(r'\b(\d{4}-\d\d-\d\d) (\d\d:\d\d)\b')
 BARE_TS = re.compile(r'(?<![\d:-])(\d\d):(\d\d)(?![\d:])')
+FUTURE_TS = re.compile(r'\b(?:expected|due|planned|scheduled|ETA|about|around|until)\s+(?:(?:at|by|about|around)\s+)?'
+                       r'(?:\d{4}-\d\d-\d\d )?\d\d:\d\d\b', re.I)   # a time still to come (T6-43): not checked
 
 
 def cmd_logline(a):
     """Write one gate-log line into §5, stamped by the clock here (never by hand). Refuses a line that would be
     out of order (the log already holds a later stamp: an earlier line was written ahead of the clock), an entry
-    that carries its own stamp, and a time inside the entry later than the clock (test 3: "17:31" typed at 17:29).
+    that carries its own stamp, and a time inside the entry later than the clock (test 3: "17:31" typed at 17:29),
+    unless "expected", "due", "about" or the like comes before it (a time still to come).
     The line goes at the end of §5, before "## §6", never after the last section (test 4: 210 lines after §10)."""
     import datetime as dt
     now = dt.datetime.strptime(a.now, '%Y-%m-%d %H:%M') if a.now else dt.datetime.now().replace(second=0, microsecond=0)
@@ -1488,10 +1543,11 @@ def cmd_logline(a):
         bad.append(f'the log already holds a line stamped {max(stamps):%Y-%m-%d %H:%M}, later than the clock '
                    f'({now:%Y-%m-%d %H:%M}): that line was written ahead of the clock. Write a CORRECTION line for it first')
     fix = entry.startswith('CORRECTION')   # a correction names the line written ahead, by its time
-    for d, t in ([] if fix else FULL_TS.findall(entry)):
+    past = FUTURE_TS.sub('', entry)
+    for d, t in ([] if fix else FULL_TS.findall(past)):
         if dt.datetime.strptime(f'{d} {t}', '%Y-%m-%d %H:%M') > now:
             bad.append(f'the time "{d} {t}" in the entry is later than the clock ({now:%Y-%m-%d %H:%M})')
-    for h, mi in ([] if fix else BARE_TS.findall(FULL_TS.sub('', entry))):
+    for h, mi in ([] if fix else BARE_TS.findall(FULL_TS.sub('', past))):
         if int(h) > 23 or int(mi) > 59:
             continue
         ahead = (int(h) * 60 + int(mi)) - (now.hour * 60 + now.minute)
@@ -1813,6 +1869,7 @@ STAGE_ID = re.compile(r'\b(S\d[a-e]?|[FE]\d{1,2}[a-z]?|X\d)\b')
 APK_SHA = re.compile(r'\bAPK (?:SHA-256 )?([0-9a-f]{12})\b')
 APK_BUILT = re.compile(r'(\S+\.apk)\)?,?\s+\(?(?:[^()]*?\bSHA-256\s+)?([0-9a-f]{12})\b')
 FILE_SHA = re.compile(r'([\w./-]+\.[A-Za-z0-9]+) (?:sha|SHA-256) ([0-9a-f]{12})\b')
+VERSION_TOKEN = re.compile(r'^v?\d+(?:\.\d+)+[a-z]?$', re.I)
 STAMP_LINE = re.compile(rb'^(?:DRAFT|LOCKED|CONFIRMED|SIGNED|APPROVED|SUPERSEDED)\b')
 WORDS = re.compile(r'\bby [^,"“]+.*?["“][^"”]+["”]')
 APP_DIRS = ('customer', 'csp', 'technician')
@@ -1916,6 +1973,8 @@ def check_binding(rep, run, log, line, label):
         else:
             rep.note(f'{label}: APK file {rel} still has hash {sha}')
     for rel, sha in FILE_SHA.findall(e):
+        if VERSION_TOKEN.match(rel):   # "v1.2 sha …": a version, not a file (T6-45)
+            continue
         p = find_file(run, rel)
         if p is None:
             rep.note(f'{label}: {rel} is not in the run folder; its bytes are not checked')

@@ -43,6 +43,7 @@ Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (cust
 | `01-solution-to-design-agent/skills/solution-storyboard/kit/PARTS.md` | The kit's parts, the design-system component each stands for, and its tokens |
 | `01-solution-to-design-agent/skills/flow-prototype/SKILL.md` | F9, E9: the pass prototype from the APK, through the V2.0 apk-handoff kit |
 | `01-solution-to-design-agent/skills/flow-prototype/emu.sh` | One emulator session for the whole run: `up`, `fresh`, `net`, `down` (override 13) |
+| `01-solution-to-design-agent/skills/flow-prototype/capture_run.py` | Runs the kit's capture without babysitting: `plan`, `run` (keep-going, loader screens without a UI dump, every dump capped), `time` (seconds per step on one walk), `merge`, `kill`, `burst`; tested by `checks/test_capture_run.py` |
 | `01-solution-to-design-agent/agents/prd-reader-agent.md` | S1: `PRD_TRACE.md` |
 | `01-solution-to-design-agent/agents/solution-critic-agent.md` | S1b, S4b, E12: independent check in PRD, WORKFLOW and COVERAGE modes |
 | `01-solution-to-design-agent/agents/solution-workflow-agent.md` | S4: `SOLUTION_WORKFLOW.md` |

@@ -239,7 +239,7 @@ class TestMerge(unittest.TestCase):
 
 
 FAKE_KIT = r'''
-import json, sys, time
+import json, os, sys, time
 from pathlib import Path
 if sys.argv[1] == "nodes":
     print("activity: fake"); sys.exit(0)
@@ -247,6 +247,7 @@ flow = json.loads(Path(sys.argv[2]).read_text()); out = Path(sys.argv[3]); start
 rp = out / "flow.json"
 rec = json.loads(rp.read_text()) if rp.exists() else {"package": flow.get("package"), "screens": {}, "links": []}
 log = out / "calls.txt"; log.write_text((log.read_text() if log.exists() else "") + start + "\n")
+ml = out / "modes.txt"; ml.write_text((ml.read_text() if ml.exists() else "") + start + ":" + os.environ.get("S2D_DUMP_SKIP", "?") + "\n")
 on = False
 for st in flow["steps"]:
     on = on or st["id"] == start
@@ -316,6 +317,113 @@ class TestRunWithFakeKit(unittest.TestCase):
             self.assertEqual(code, 2, out)
             self.assertEqual(sorted(rec['screens']), ['a', 'c'])
             self.assertIn('no output for 2 s', rec['blocked'][0]['reason'])
+
+
+class TestLoaderDumps(unittest.TestCase):
+    """T6-42: no UI dump on a loader screen; every other dump capped."""
+    STEPS = [{'id': 'reset', 'capture': False, 'after_wait': 0, 'before': RESET},
+             {'id': 'manage', 'tap': {'desc': 'entry'}},
+             {'id': 'loading', 'loading': True, 'from': 'manage', 'tap': {'resource_id': 'row'}},
+             {'id': 'failed', 'from': 'loading', 'tap': {'bounds': [1, 2, 3, 4]}, 'after_wait': 10},
+             {'id': 'toast', 'from': 'failed', 'before': [{'tap': {'desc': 'copy'}, 'then_wait': 0}]},
+             {'id': 'help', 'from': 'toast', 'tap': {'resource_id': 'help'}}]
+
+    def test_marks_and_modes(self):
+        f = {s['id']: s for s in self.STEPS}
+        self.assertEqual([cr.is_loader(s) for s in self.STEPS], [False, False, True, False, True, False])
+        self.assertEqual(cr.dump_mode(f['loading'], f['manage']), 'after')
+        self.assertEqual(cr.dump_mode(f['failed'], f['loading']), 'before')
+        self.assertEqual(cr.dump_mode(f['help'], f['toast']), '')       # taps by id: needs the nodes
+        self.assertEqual(cr.dump_mode(dict(f['loading'], tap={'xy': [1, 2]}), f['loading']), 'both')
+        self.assertEqual([(m, [x['id'] for x in g]) for m, g in cr.split_dump(self.STEPS)],
+                         [('', ['reset', 'manage']), ('after', ['loading']), ('before', ['failed']),
+                          ('after', ['toast']), ('', ['help'])])
+
+    def test_run_sets_the_mode_per_kit_call_and_marks_the_screen(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            code, out, rec = TestRunWithFakeKit.run_flow(None, d, self.STEPS)
+            self.assertEqual(code, 0, out)
+            modes = (d / 'cap' / 'modes.txt').read_text().split()
+            self.assertEqual(modes, ['reset:', 'loading:after', 'failed:before', 'toast:after', 'help:'])
+            self.assertEqual(rec['screens']['loading']['dump'], cr.NO_DUMP)
+            self.assertNotIn('dump', rec['screens']['failed'])
+
+    def shim(self, d, mode, cap, shot=False, args=('shell', 'uiautomator', 'dump', '/sdcard/ui.xml')):
+        fake = d / 'adb'
+        fake.write_text(f'#!{sys.executable}\nimport sys, time\n'
+                        'a = sys.argv[1:]\n'
+                        'if a[:3] == ["shell", "uiautomator", "dump"]:\n'
+                        '    time.sleep(float(open(__file__ + ".sleep").read())); print("UI hierchary dumped to: x")\n'
+                        'else: print("real:" + " ".join(a))\n')
+        fake.chmod(0o755)
+        (d / 'adb.sleep').write_text('0')
+        old = cr.ADB
+        cr.ADB = str(fake)
+        try:
+            env = cr.shim_env(d, mode, cap)
+        finally:
+            cr.ADB = old
+        if shot:
+            Path(env['S2D_SHOT_FLAG']).touch()
+        return env, fake
+
+    def call(self, env, args):
+        import os
+        import subprocess
+        r = subprocess.run([env['ADB'], *args], capture_output=True, text=True, env=dict(os.environ, **env), timeout=20)
+        return r.stdout
+
+    def test_shim_passes_on_skips_and_caps(self):
+        dump = ['shell', 'uiautomator', 'dump', '/sdcard/ui.xml']
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            env, fake = self.shim(d, 'after', 2)
+            self.assertIn('real:shell input tap 1 2', self.call(env, ['shell', 'input', 'tap', '1', '2']))
+            self.assertIn('dumped', self.call(env, dump))                       # before the screenshot: dumped
+            self.call(env, ['exec-out', 'screencap', '-p'])
+            self.assertNotIn('dumped', self.call(env, dump))                    # after it: skipped
+            env, fake = self.shim(d, 'before', 2)
+            self.assertIn('skipped', self.call(env, dump))
+            env, fake = self.shim(d, '', 1)
+            (d / 'adb.sleep').write_text('5')
+            import time
+            t = time.time()
+            said = self.call(env, dump)
+            self.assertIn('stopped by capture_run after 1 s', said)
+            self.assertLess(time.time() - t, 4)
+
+    def test_merge_accepts_the_empty_dump_of_a_loader(self):
+        with tempfile.TemporaryDirectory() as d:
+            src, dst = Path(d) / 'new', Path(d) / 'cap'
+            src.mkdir(); dst.mkdir()
+            (src / 'l.png').write_bytes(PNG); (src / 'l.xml').write_text('')
+            cr.write_json(dst / 'flow.json', {'screens': {}, 'links': []})
+            cr.write_json(src / 'flow.json', {'screens': {'l': {'png': 'l.png', 'xml': 'l.xml'}}, 'links': []})
+            self.assertFalse(cr.merge(src, dst, ['l'])[0])
+            cr.write_json(src / 'flow.json', {'screens': {'l': {'png': 'l.png', 'xml': 'l.xml', 'dump': cr.NO_DUMP}},
+                                              'links': []})
+            ok, lines = cr.merge(src, dst, ['l'])
+            self.assertTrue(ok, lines)
+
+    def test_time_walks_one_group_and_reports_seconds(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / 'kit.py').write_text(FAKE_KIT)
+            f = d / 'f.json'
+            f.write_text(json.dumps({'package': PKG, 'steps': [{'id': 'a'}, {'id': 'r', 'group_start': True}]
+                                     + self.STEPS[1:]}))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = cr.main(['time', str(f), str(d / 't'), '--kit', str(d / 'kit.py')])
+            o = out.getvalue()
+            self.assertEqual(code, 0, o)
+            self.assertIn('time: group 2 (r … help), 6 steps', o)
+            self.assertRegex(o, r'\d+\.\d s  loading  \(loader, no UI dump\)')
+            self.assertIn('whole flow at this pace', o)
+            self.assertNotIn('a\n', (d / 't' / 'calls.txt').read_text())
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(cr.main(['time', str(f), str(d / 't'), '--kit', str(d / 'kit.py')]), 1)
 
 
 if __name__ == '__main__':

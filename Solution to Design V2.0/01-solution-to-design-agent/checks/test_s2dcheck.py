@@ -476,6 +476,23 @@ class TestDelegated(unittest.TestCase):
         self.assertIn('withdrawn, not counted: 2027-01-02 14:10 · E8-1', out)
         self.assertIn('delegated: 4 since the start', out)
 
+    def test_ruling_outside_the_scope_is_warned(self):
+        # T6-41: a delegation for F1–F5 and E1–E5 does not cover the build's or an on-demand lane's items.
+        nb = self.NB.replace('covers the routine items', 'covers the routine items of F1–F5 and E1–E5')
+        nb = nb.replace('\n## §6', '- 2027-01-02 14:30 · RULING MS-STOPLINE (accept) — under DELEGATION 2027-01-02 12:05 — '
+                        'recommended by customer-measurement-agent: "accept"\n'
+                        '- 2027-01-02 14:31 · RULING E8-INSET (keep) — under DELEGATION 2027-01-02 12:05 — '
+                        'recommended by customer-ui-builder: "keep"\n\n## §6')
+        self.nb.write_text(nb, encoding='utf-8')
+        code, out = run('delegated', self.nb)
+        self.assertEqual(code, 0, out)
+        self.assertIn("WARN outside the DELEGATION's scope: 2027-01-02 14:30 · MS-STOPLINE (accept) (measurement, a lane run on demand", out)
+        self.assertIn('E8-INSET (keep) (ui-builder, E8', out)
+        self.assertNotIn('J-3 (a) (journey', out)
+        self.nb.write_text(nb.replace('of F1–F5 and E1–E5', 'of every lane in passes F and E (design and build)'),
+                           encoding='utf-8')
+        self.assertNotIn('WARN', run('delegated', self.nb)[1])
+
     def test_loose_delegation_line_is_flagged(self):
         self.nb.write_text(self.NB + '- 2027-01-02 16:00 · DONE payment lane — kept-days line settled under DELEGATION 12:05\n', encoding='utf-8')
         code, out = run('delegated', self.nb)
@@ -650,6 +667,19 @@ class TestAmendsById(unittest.TestCase):
 
     def rows(self):
         return self.F.split('|---|---|---|---|\n')
+
+    def test_number_dropped_beside_a_token_is_notes_only(self):
+        # T6-46: "`motion.page` 300 ms" → "`motion.page`" is a wording repair, not an -AMENDS-F row.
+        self.assertTrue(s2dcheck._drops_number('`motion.page` 300 ms, `ease.standard`', '`motion.page`, `ease.standard`'))
+        self.assertTrue(s2dcheck._drops_number('gap (16 dp) `space.md`', 'gap `space.md`'))
+        self.assertFalse(s2dcheck._drops_number('`motion.page` 300 ms', '`motion.surface`'))
+        self.assertFalse(s2dcheck._drops_number('`motion.page` 300 ms', '`motion.page` 200 ms'))
+        self.assertFalse(s2dcheck._drops_number('wait 300 ms then fade', 'wait then fade'))
+        (self.tmp / 'pass-F' / 'SLOT_KEY_MAP.md').write_text(
+            self.F.replace('| pause.title | screen title |', '| pause.title 300 ms | screen title |'), encoding='utf-8')
+        code, out = self.current(self.F)
+        self.assertEqual(code, 0, out)
+        self.assertIn('1 notes-only', out)
 
     def test_reorder_only(self):
         head, body = self.rows()
@@ -924,6 +954,13 @@ class TestLogline(unittest.TestCase):
         code, out = run('logline', self.nb, 'CORRECTION — the 12:10 line was stamped ahead of the clock', '--now', '2027-01-02 12:09')
         self.assertEqual(code, 0, out)   # a correction may name the line it corrects
         self.assertIn('- 2027-01-02 12:09 · CORRECTION', self.nb.read_text(encoding='utf-8'))
+
+    def test_a_time_still_to_come_is_accepted_when_marked(self):
+        # T6-43: "expected 12:50" in an OVERRUN line is a plan, not a typed-ahead stamp.
+        code, out = run('logline', self.nb, 'OVERRUN E9 — close expected 12:47, Review 3 about 13:10', '--now', '2027-01-02 12:29')
+        self.assertEqual(code, 0, out)
+        code, out = run('logline', self.nb, 'OVERRUN E9 — close at 12:47', '--now', '2027-01-02 12:30')
+        self.assertEqual(code, 1, out)
 
     def test_refuses_a_time_in_the_entry_ahead_of_the_clock(self):
         code, out = run('logline', self.nb, 'RULING DD-2 (b) by B, 12:31 — "B"', '--now', '2027-01-02 12:29')
@@ -1219,6 +1256,13 @@ class TestReady(RunCopy):
         code, out = run('ready', self.nb, 'F8')
         self.assertEqual(code, 1)
         self.assertIn('CHANGED AFTER APPROVAL customer/VS_DRAFT.md: needs a new approval', out)
+
+    def test_version_token_is_not_a_file(self):
+        # T6-45: "v1.2 sha …" in a lock line names a version, not a file.
+        self.sub('— customer/VS_DRAFT.md', '— amendment v1.2 sha 0123456789ab')
+        code, out = run('ready', self.nb, 'F8')
+        self.assertEqual(code, 0, out)
+        self.assertNotIn('v1.2 is not in the run folder', out)
 
     def test_lock_line_sha_is_of_the_body_without_the_stamp(self):
         # T6-27: stamping line 1 at the lock does not change the body hash a lock line or copy's K0b names.
