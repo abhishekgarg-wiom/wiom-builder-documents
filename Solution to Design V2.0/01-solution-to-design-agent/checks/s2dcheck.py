@@ -1368,6 +1368,7 @@ def cmd_logline(a):
 
 
 NAME_TOKEN = re.compile(r'`([^`\s]+)`')
+JSON_NAME_KEYS = {'id', 'screen', 'state', 'part', 'component', 'key', 'slot', 'from', 'to'}
 NAME_SHAPE = re.compile(r'^(?:[a-z][a-z0-9_]*(?:[.-][a-z0-9_]+)+|[A-Z][A-Z0-9_]+(?:_[A-Z0-9]+)+|S-\d+[a-z]?|HF-\d+|Wiom[A-Z]\w+)$')
 NOT_NAME = re.compile(r'\.(?:md|kt|kts|java|json|xml|png|html|py|sh|txt|gradle)$|/'
                       r'|^(?:text|bg|stroke|icon|space|radius|shadow|elevation|motion|duration|easing|font|type|chat\.bg)[.-]')   # design-system tokens
@@ -1382,10 +1383,30 @@ def cmd_names(a):
     plan = '\n'.join(read(p) for p in a.plan)
     lane = read(a.lane)
     seen, rep = {}, Report(f'names {Path(a.lane).name}')
+    is_json = a.lane.endswith('.json')
+    if is_json:
+        # A storyboard or flow file: its names are the values of id-like keys, written here as `name` lines.
+        try:
+            data = json.loads(lane)
+        except ValueError as x:
+            print(f'names: FAIL — {a.lane} is not JSON: {x}')
+            return 1
+        found = []
+        def walk(o):
+            if isinstance(o, dict):
+                for k, v in o.items():
+                    if k in JSON_NAME_KEYS and isinstance(v, str):
+                        found.append(v)
+                    walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v)
+        walk(data)
+        lane = '\n'.join(f'`{v}`' for v in found)
     for i, ln in enumerate(lane.splitlines(), 1):
         for tok in NAME_TOKEN.findall(ln):
             tok = tok.strip('.,;:()')
-            if tok in seen or NOT_NAME.search(tok) or not NAME_SHAPE.match(tok):
+            if tok in seen or NOT_NAME.search(tok) or not (is_json and re.match(r'^[A-Za-z][\w.-]+$', tok) and not re.match(r'^[A-Z]{1,6}-[A-Z0-9-]+$', tok) or NAME_SHAPE.match(tok)):
                 continue
             seen[tok] = i
             if not re.search(r'(?<![\w-])' + re.escape(tok) + r'(?![\w-])', plan):   # a short form (`.a.b`) counts

@@ -33,7 +33,7 @@ All in `design-runs/<slug>/`:
 
 ## First-idea mode (S1c)
 
-Launched at S1c, as soon as `PRD_CRITIQUE.md` exists, and run beside S2 and S3, so it adds no wait. You write `first_idea.json` (`storyboard-format.md` §8), not `storyboard.json`. Target: about 30 minutes.
+Launched at S1c, as soon as `PRD_TRACE.md` passes its checker, beside the critic (S1b) and S2 and S3, so it adds no wait. Draft from the trace; before your final page build, check for `PRD_CRITIQUE.md` and fold in its questions and cases (wait for it with a timed loop if it is not there yet). You write `first_idea.json` (`storyboard-format.md` §8), not `storyboard.json`. Target: about 30 minutes.
 
 Inputs: `source/` (the PRD and its companions, such as a problem diagnosis), `PRD_TRACE.md`, `PRD_CRITIQUE.md`, the kit's `PARTS.md`, the terminology files. **Not** the app's code, baseline, captures or code-truth report: the point is an idea today's app has not shaped.
 

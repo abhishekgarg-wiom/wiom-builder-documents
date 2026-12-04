@@ -1,5 +1,7 @@
 # Changelog — Solution to Design V2.0
 
+**Current version: v2.0 + v1.6 improvements (merged 2026-12-03).** Entries below are newest first by date, not by heading.
+
 ## Revora — 2026-12-01: V2.0 uploaded
 
 At Ashish Agrawal's request ("based on this change, make the changes/ improvements on Revora"), the Revora agents now run V2.0: the 20 skills, the three prompts and the agents' copied system prompts were replaced with this folder's `revora-agents/` (checked byte for byte), and the `Solution to Design` workflow's builder step now checks out `csp-app-screenshots` and `customer-app-screenshots` too (saved as a draft, nothing else in it changed). This removes the two blockers of the 1 Dec Revora run at the S2 baseline: the CSP mock flavour that does not compile on `master`, and Revora machines with no Android emulator. `revora-agents/README.md`'s set-up section now says what Revora holds and describes the simplified workflow.

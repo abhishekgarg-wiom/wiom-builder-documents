@@ -4,6 +4,7 @@ Run: python3 -m unittest discover -s "Solution to Design V2.0/01-solution-to-des
 """
 import contextlib
 import io
+import json
 import shutil
 import tempfile
 import unittest
@@ -888,3 +889,12 @@ class TestNames(unittest.TestCase):
         (self.tmp / 'L.md').write_text('uses `pause-length` and `S-2`\n', encoding='utf-8')
         code, out = run('names', self.tmp / 'L.md', '--plan', self.tmp / 'JOURNEY_MAP.md')
         self.assertEqual(code, 0, out)
+
+    def test_reads_storyboard_json(self):
+        d = Path(tempfile.mkdtemp())
+        (d / 'sb.json').write_text(json.dumps({"states": [{"id": "PasswordHidden"}, {"id": "Loading"}], "screens": [{"id": "hf1-row", "parts": [{"part": "list-item"}]}]}), encoding='utf-8')
+        (d / 'plan.md').write_text('`PasswordHidden` and `hf1-row` and `list-item`\n', encoding='utf-8')
+        code, out = run('names', d / 'sb.json', '--plan', d / 'plan.md')
+        self.assertEqual(code, 1, out)
+        self.assertIn('`Loading`', out)
+        self.assertNotIn('`PasswordHidden` is in no plan', out)

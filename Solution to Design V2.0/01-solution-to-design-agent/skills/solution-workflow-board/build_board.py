@@ -780,14 +780,18 @@ class Board:
     def verdict(self):
         if self.cr is None:
             return None
+        # A critique gains a round each time it is re-run, appended at the end: the last verdict is the current one.
         _pre, secs = split_sections(self.cr)
+        found = None
         for h, b in secs:
             if 'verdict' in h.lower():
                 m = re.search(r'\b(' + '|'.join(VERDICTS) + r')\b', h + '\n' + b)
                 if m:
-                    return m.group(1)
-        m = re.search(r'verdict\W{0,6}(' + '|'.join(VERDICTS) + r')\b', self.cr, re.I)
-        return m.group(1).upper() if m else None
+                    found = m.group(1)
+        if found:
+            return found
+        ms = re.findall(r'verdict\W{0,6}(' + '|'.join(VERDICTS) + r')\b', self.cr, re.I)
+        return ms[-1].upper() if ms else None
 
     def sec_decide(self, whole):
         # counts come from the sections, so parse them first
