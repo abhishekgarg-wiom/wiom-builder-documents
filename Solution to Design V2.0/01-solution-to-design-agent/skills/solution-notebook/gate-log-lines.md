@@ -67,6 +67,8 @@ PROCEDURE UPDATED <commit> — <what changed, in a few words> — applies from <
 LOCK SUMMARY SENT to <name>, <ts> — <a confirmation of the lock, or the question that asks for it>
 STANDING OFFERS SENT <ts> — delegation to <builder>; standing lock to <lock authority>, in her or his own message
 REVIEW ASKED <Gate> to <name>, <ts> — <page path or url> [— map: <message letter>=<workflow letter>, …]
+QUESTION ASKED <ids> to <name>, <ts> — <message file> (questions outside a gate, written by the stretch runner; the operator adds the send time)
+<STAGE or LANE> DONE — <output file> <hash12> (any lane run on demand: LANGUAGE DONE, DS-STEWARD DONE, F7 DRAFT DONE)
 LAUNCHED <lane> (<stage>, speculative) — on <the suggested options / the APK sent> — out: _speculative/<stage>/
 PROMOTED <stage> — inputs unchanged (<hashes compared>) — into <files>
 DISCARDED <stage> — <what changed> — redo: <the flows or screens touched> [— reused as a starting draft]
