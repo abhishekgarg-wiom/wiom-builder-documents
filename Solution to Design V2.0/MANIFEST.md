@@ -44,6 +44,7 @@ Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (cust
 | `01-solution-to-design-agent/skills/flow-prototype/SKILL.md` | F9, E9: the pass prototype from the APK, through the V2.0 apk-handoff kit |
 | `01-solution-to-design-agent/skills/flow-prototype/emu.sh` | One emulator session for the whole run: `up`, `fresh`, `net`, `down` (override 13) |
 | `01-solution-to-design-agent/skills/flow-prototype/capture_run.py` | Runs the kit's capture without babysitting: `plan`, `run` (keep-going, loader screens without a UI dump, every dump capped), `time` (seconds per step on one walk), `merge`, `kill`, `burst`; tested by `checks/test_capture_run.py` |
+| `01-solution-to-design-agent/skills/flow-prototype/app_prototype.py` | X1: `build` writes the hand-over's `prototype.html` from the kit's capture (real captures, recorded taps; phone frame on desktop, full screen on a phone), `shots` the 3-width screenshot check, `responsive` the kit page's phone-fit copy; tested by `checks/test_app_prototype.py` |
 | `01-solution-to-design-agent/agents/prd-reader-agent.md` | S1: `PRD_TRACE.md` |
 | `01-solution-to-design-agent/agents/solution-critic-agent.md` | S1b, S4b, E12: independent check in PRD, WORKFLOW and COVERAGE modes |
 | `01-solution-to-design-agent/agents/solution-workflow-agent.md` | S4: `SOLUTION_WORKFLOW.md` |

@@ -94,7 +94,7 @@ Every file the agent writes starts with a short **"In plain words"** box: what t
 | `CORNER_CASES.md` | Every unusual situation found |
 | `BUILD_REPORT.F.md` / `.E.md` | How the test app was built and checked |
 | `QA_REPORT.md`, `COVERAGE.md` | Final checks: design rules followed, every PRD point in the app |
-| `handoff/`, `SOLUTION_PACKAGE.md` | **The hand-over to engineering** (technical, for the Linear ticket) |
+| `handoff/`, `SOLUTION_PACKAGE.md` | **The hand-over to engineering** (technical, for the Linear ticket): the solution page and its Markdown, and `prototype.html`, the real app to tap through (a phone on desktop, full screen on a phone) |
 | `RUN_SCORE.md`, `LEARNINGS.md` | The run in numbers, and what the agent learned about itself |
 
 ## If you see a code in the files
