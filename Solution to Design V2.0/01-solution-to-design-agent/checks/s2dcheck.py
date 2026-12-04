@@ -1353,6 +1353,10 @@ def cmd_logline(a):
         print('logline: REFUSED — nothing written')
         return 1
     line = f'- {now:%Y-%m-%d %H:%M} · {entry}'
+    if a.dry_run:   # the stamp the line would get, for a file that must cite it first (a lock stamp)
+        print(line)
+        print('logline: dry run, nothing written')
+        return 0
     body = text[m5.start(1):m5.end(1)]
     keep = body.rstrip('\n')
     tail = body[len(keep):] or '\n'
@@ -1369,7 +1373,7 @@ def cmd_logline(a):
 
 NAME_TOKEN = re.compile(r'`([^`\s]+)`')
 JSON_NAME_KEYS = {'id', 'screen', 'state', 'part', 'component', 'key', 'slot', 'from', 'to'}
-NAME_SHAPE = re.compile(r'^(?:[a-z][a-z0-9_]*(?:[.-][a-z0-9_]+)+|[A-Z][A-Z0-9_]+(?:_[A-Z0-9]+)+|S-\d+[a-z]?|HF-\d+|Wiom[A-Z]\w+)$')
+NAME_SHAPE = re.compile(r'^(?:[a-z][A-Za-z0-9_]*(?:[.-][A-Za-z0-9_]+)+|[a-z]+[A-Z][A-Za-z0-9]*|[A-Z][A-Z0-9_]+(?:_[A-Z0-9]+)+|S-\d+[a-z]?|HF-\d+|Wiom[A-Z]\w+)$')
 NOT_NAME = re.compile(r'\.(?:md|kt|kts|java|json|xml|png|html|py|sh|txt|gradle)$|/'
                       r'|^(?:text|bg|stroke|icon|space|radius|shadow|elevation|motion|duration|easing|font|type|chat\.bg)[.-]')   # design-system tokens
 
@@ -1412,6 +1416,8 @@ def cmd_names(a):
             if not re.search(r'(?<![\w-])' + re.escape(tok) + r'(?![\w-])', plan):   # a short form (`.a.b`) counts
                 rep.fail(f'line {i}: `{tok}` is in no plan file: raise it as a name this lane made up, or point to where the plan gives it')
     rep.note(f'{len(seen)} names read; plan files: {", ".join(Path(p).name for p in a.plan)}')
+    if not seen and lane.strip():
+        rep.fail('0 names read from a file that has content: the check cannot see this file\'s names, so it proves nothing; check them by hand and say so')
     return rep.done()
 
 
@@ -1607,7 +1613,7 @@ def main(argv=None):
     s = sub.add_parser('compare'); s.add_argument('a'); s.add_argument('b'); s.add_argument('--a-name', default='A'); s.add_argument('--b-name', default='B'); s.add_argument('--out')
     s = sub.add_parser('budget'); s.add_argument('--map')
     s = sub.add_parser('delegated'); s.add_argument('notebook'); s.add_argument('--since')
-    s = sub.add_parser('logline'); s.add_argument('notebook'); s.add_argument('entry'); s.add_argument('--now', help=argparse.SUPPRESS)
+    s = sub.add_parser('logline'); s.add_argument('notebook'); s.add_argument('entry'); s.add_argument('--now', help=argparse.SUPPRESS); s.add_argument('--dry-run', action='store_true')
     s = sub.add_parser('names'); s.add_argument('lane'); s.add_argument('--plan', nargs='+', required=True)
     s = sub.add_parser('baseline'); s.add_argument('baseline'); s.add_argument('--screens')
     a = p.parse_args(argv)
