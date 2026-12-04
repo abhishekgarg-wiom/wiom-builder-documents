@@ -13,7 +13,7 @@ The trace is the PRD, item by item, in one table every lane can cite. It adds on
 ```
 # PRD Trace — <slug>
 
-Status: v<n> · Source: source/<file> <version> SHA-256 <first 12> · Companions: <files, or none> · Read: <YYYY-MM-DD HH:MM> · Reader: prd-reader-agent
+Status: v<n> · Source: source/<file> <version> SHA-256 <first 12> · Companions: <files, or none> · Read: <YYYY-MM-DD HH:MM, from `date`> · Reader: prd-reader-agent
 IDs: <total> · App-facing: <n> · Open: <n>
 ```
 
@@ -54,7 +54,7 @@ A PRD in another format: use its own IDs when it has them (pass `--id-regex` to 
 
 ## 5. §2–§4 and §G
 
-- `## §2 Questions for the PRD owner`: `| PRD-<n> | Where (IDs) | Question | Why the design needs it | Blocks |`. Every `OPEN`, `AI-GENERATED` and `NOT-ASKED` row that an app-facing item depends on gets one, plus any gap the reader sees (two rules in conflict, a state with no exit, a value the app must show that the PRD never gives). `Blocks` names the IDs that cannot be designed without the answer, or `—`.
+- `## §2 Questions for the PRD owner`: `| PRD-<n> | Where (IDs) | Question | Why the design needs it | Blocks | Suggested meanwhile |`. Every `OPEN`, `AI-GENERATED` and `NOT-ASKED` row that an app-facing item depends on gets one, plus any gap the reader sees (two rules in conflict, a state with no exit, a value the app must show that the PRD never gives). `Blocks` names the IDs that cannot be designed without the answer, or `—`. `Suggested meanwhile` is the guess the design shows until the answer comes, in one line, never empty, so the critic checks it against the org's rules in the same pass (S1b).
 - `## §3 Terms the app will show`: `| Term | PRD meaning | PRD owner of the term | In the glossary? |` for each PRD term an app user would read. Flag-only context for language and copy; the trace never chooses a Hindi word.
 - `## §4 Companions`: one line per companion file (engineering note, change log, ops PRD): what it adds to an app-facing item, and every contradiction with the PRD as `TR-COMPANION-CONFLICT` (the PRD is the source of record; the conflict is a `PRD-` question).
 - `## §F Flags`: `TR-` flags, one per line.

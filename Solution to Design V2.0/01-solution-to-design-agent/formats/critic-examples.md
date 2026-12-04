@@ -1,5 +1,5 @@
 # Critic examples: what a fair finding looks like
-> **In plain words** · Ten short findings from real test runs, each marked with the verdict it deserved, so the independent checkers judge the same way every time.
+> **In plain words** · Eleven short findings from real test runs, each marked with the verdict it deserved, so the independent checkers judge the same way every time.
 > - **What it says:** which findings were real catches, which were false alarms, and which problems a checker missed and should have raised.
 > - **What you need to do:** nothing. The checkers read this before they judge.
 
@@ -23,10 +23,11 @@ Read by solution-critic-agent (all modes) and corner-case-agent before judging. 
 
 9. **WORKFLOW · a recommendation's reason contradicts a guess on the same page.** "Resuming early costs nothing" while the page's own guess counts an early resume as one of the year's two pauses. Round 1 missed it; round 2 caught it. Deserved: PUSHBACK in round 1. Why: the builder would have ruled on a false reason. Check every recommendation's "why" against the guesses it sits beside. (Test run 2)
 10. **COVERAGE · a ruling promises a later check that never ran.** Three rulings said the measurement lane would check the events before the gate; it was never launched. Coverage filed it as "information"; QA made it an open S2. Deserved: ADVISORY with owner and deadline, naming the ruling and the missing launch line. Why: nothing else stops the run when a promised check is skipped. (Test 5)
+11. **WORKFLOW · a platform question left to a later capture.** Whether the phone's copy bubble shows a copied password was marked CANNOT TELL, "settled by a capture at the build"; the capture showed it in clear, and it reached the builder only at Review 2. Deserved: answered from Android's documentation (Android 13 and later preview copied text unless the clip is marked sensitive), marked FOR THE BUILDER, so the choice was on the Review 1 page. Why: a known platform fact cost a build round. (Test 6)
 
 ## What these teach
 
 - Evidence first: a file and line, a PRD id with its words, a rule id, or a capture id. A claim about today's app needs code or a capture, not a process note.
 - Say what breaks: for a user (a wrong promise, a dead end, extra effort) or which org rule is broken and whose. Without that, ADVISORY at most.
 - Judge each item and each check on its own. One weak part does not fail the whole answer, and one strong part does not pass it.
-- When the evidence is not there, say CANNOT TELL and name what would settle it. Do not guess PASS or PUSHBACK.
+- When the evidence is not there, say CANNOT TELL and name what would settle it; a platform fact is settled from the platform's documentation first. Do not guess PASS or PUSHBACK.

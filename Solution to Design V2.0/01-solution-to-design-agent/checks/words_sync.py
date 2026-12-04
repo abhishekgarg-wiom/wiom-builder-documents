@@ -26,6 +26,10 @@
          memory. With --repo, each string is also looked up in the branch's
          files and marked NOT IN THE APP when missing. Exit 1 on an unknown key
          or a string not in the app.
+  quote  --repo CLONE --base COMMIT TEXT [TEXT ...]
+         Before copy has run (no OUTPUT.md): each shipped string, by its exact
+         text, with every file:line that holds it at the base commit. Exit 1
+         when a text is not in today's app (find it first with `uses`).
 
   same   --output OUTPUT.md [--slot-map SLOT_KEY_MAP.md] [--column "English string"]
          Same-meaning lines must use matching words. Keys are grouped when their
@@ -39,6 +43,9 @@
 Keys are read as the first cell (`key`, or `key` · `.suffix` for a list
 variant). Placeholders such as {days_left} are kept as written; the check
 also accepts a filled-in value in their place (a mock that hard-codes a date).
+A line break, written \\n in OUTPUT.md, matches the \\n escape in the app's
+source (Kotlin, Java, JSON, strings.xml); a string with a real backslash
+followed by n matches too.
 """
 import argparse, os, re, subprocess, sys
 
@@ -79,7 +86,20 @@ def branch_files(repo, base):
 
 def literal(s):
     """The string as it sits inside a Kotlin/Java/JSON double-quoted literal."""
-    return s.replace('\\', '\\\\').replace('"', '\\"')
+    return s.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n')
+
+
+def literals(s):
+    """Every form the string may take in source, most likely first: a \\n written in OUTPUT.md is a line
+    break (the \\n escape in source); taken as a backslash and an n, it is \\\\n in source."""
+    forms = [literal(s.replace('\\n', '\n')), literal(s)]
+    return list(dict.fromkeys(forms))
+
+
+def paired(old, new):
+    """[(old literal, new literal)] per source form, so a replacement keeps the form the source uses."""
+    nl = lambda x: x.replace('\\n', '\n')
+    return list(dict.fromkeys([(literal(nl(old)), literal(nl(new))), (literal(old), literal(new))]))
 
 
 def load(repo, files):
@@ -92,14 +112,20 @@ def load(repo, files):
     return texts
 
 
-def count(texts, s):
-    lit = '"' + literal(s) + '"'
-    return {f: t.count(lit) for f, t in texts.items() if lit in t}
+def count(texts, s, lit=None):
+    """{file: hits} of the string in any of its source forms (or of one given literal)."""
+    out = {}
+    for form in ([lit] if lit else literals(s)):
+        q = '"' + form + '"'
+        for f, t in texts.items():
+            if q in t:
+                out[f] = out.get(f, 0) + t.count(q)
+    return out
 
 
-def pattern(s):
+def pattern(lit):
     """A placeholder ({days_left}) also matches a filled-in value, as in a mock."""
-    parts = re.split(r'(\{[^{}]+\})', literal(s))
+    parts = re.split(r'(\{[^{}]+\})', lit)
     body = ''.join('(?:%s|[^"\\n]{1,40}?)' % re.escape(x) if i % 2 else re.escape(x)
                    for i, x in enumerate(parts))
     return re.compile('"' + body + '"')
@@ -110,8 +136,7 @@ def found(texts, s):
         return True
     if '{' not in s:
         return False
-    rx = pattern(s)
-    return any(rx.search(t) for t in texts.values())
+    return any(pattern(lit).search(t) for lit in literals(s) for t in texts.values())
 
 
 def cmd_check(a):
@@ -143,7 +168,8 @@ def cmd_apply(a):
         if total > 1 and same and total == len(keys):
             if k == keys[0]:
                 for f in hits:
-                    texts[f] = texts[f].replace('"' + literal(o) + '"', '"' + literal(n) + '"')
+                    for lo, ln in paired(o, n):
+                        texts[f] = texts[f].replace('"' + lo + '"', '"' + ln + '"')
                 done.append(f'APPLIED {", ".join(keys)} (same-meaning group, {total} places)')
             continue
         if total != 1:
@@ -153,7 +179,8 @@ def cmd_apply(a):
             left.append(f'{k}: old string found {total} times')
             continue
         f = next(iter(hits))
-        texts[f] = texts[f].replace('"' + literal(o) + '"', '"' + literal(n) + '"')
+        for lo, ln in paired(o, n):
+            texts[f] = texts[f].replace('"' + lo + '"', '"' + ln + '"')
         done.append(f'APPLIED {k} in {f}')
     if not a.dry_run:
         for f, t in texts.items():
@@ -189,8 +216,27 @@ def cmd_uses(a):
     return 1 if hits_any else 0
 
 
+def quote_shipped(a):
+    """quote without OUTPUT.md: each text as today's app (the base commit) holds it, with file:line."""
+    bad = 0
+    for text in a.keys:
+        hits = []
+        for lit in literals(text):
+            out = subprocess.run(['git', '-C', a.repo, 'grep', '-n', '-F', '"' + lit + '"', a.base, '--'],
+                                 capture_output=True, text=True).stdout
+            hits += [l.split(':', 3) for l in out.splitlines()]
+        print(f'"{text}"' + ('' if hits else '  NOT IN THE APP at the base commit (find it with `uses`)'))
+        for parts in hits[:12]:
+            print(f'  {parts[1]}:{parts[2]}' if len(parts) >= 3 else f'  {parts}')
+        bad += not hits
+    print('quote: ' + ('PASS, quote these words as they are (shipped today)' if not bad else f'FAIL ({bad})'))
+    return 1 if bad else 0
+
+
 def cmd_quote(a):
     import fnmatch
+    if not a.output:
+        return quote_shipped(a)
     words = read_output(a.output, a.column)
     texts = load(a.repo, branch_files(a.repo, a.base)) if a.repo else None
     bad = 0
@@ -316,7 +362,7 @@ def main(argv=None):
             s.add_argument('--old', required=True)
             s.add_argument('--dry-run', action='store_true')
     q = sub.add_parser('quote')
-    q.add_argument('--output', required=True)
+    q.add_argument('--output', help="copy's OUTPUT.md; without it, quote shipped strings by text (needs --repo --base)")
     q.add_argument('--column', default='hindi string')
     q.add_argument('--repo')
     q.add_argument('--base')
@@ -328,6 +374,9 @@ def main(argv=None):
     a = p.parse_args(argv)
     if a.cmd == 'quote' and bool(a.repo) != bool(a.base):
         p.error('quote: --repo and --base go together')
+    if a.cmd == 'quote' and not a.output and not a.repo:
+        p.error('quote needs --output OUTPUT.md (copy\'s words), or --repo and --base to quote shipped strings by text '
+                '(before copy has run; `uses` finds them by a word)')
     return {'check': cmd_check, 'apply': cmd_apply, 'uses': cmd_uses, 'quote': cmd_quote, 'same': cmd_same}[a.cmd](a)
 
 

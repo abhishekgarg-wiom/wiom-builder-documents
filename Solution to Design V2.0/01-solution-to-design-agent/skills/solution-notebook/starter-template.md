@@ -11,7 +11,7 @@ Part of `01-solution-to-design-agent/skills/solution-notebook/SKILL.md` (its §7
 > - **Next:** <what the agent does next>
 > - **Waiting on:** <who, for what> (or "nobody")
 
-Folder:          Solution to Design V2.0 (<repo> @ <commit>)
+Folder:          Solution to Design V2.0 (<repo> @ <commit>, or the line in its `VERSION` file)
 Run dir:         design-runs/<slug>/
 Procedure:       <top version in CHANGELOG.md, e.g. v1.6> (the scorecard ties the run's numbers to it)
 Builder:         <name> (holds Gates W·V, F, E; CSP-side lock authority unless named otherwise)

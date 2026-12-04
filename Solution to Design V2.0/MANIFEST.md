@@ -14,6 +14,7 @@ Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (cust
 | `IMPROVEMENTS.md` | What changed and why, with the test evidence moved out of the procedure |
 | `MANIFEST.md` | This file |
 | `CHANGELOG.md` | Versions |
+| `VERSION` | One line: the procedure's version; whoever copies the folder outside git adds the commit. S0 reads it for the notebook's `Folder:` line when the folder is not a git repo |
 | `VENDORED.md` | Generated: where every copied file came from, the content hash, the one path rewrite, and the file list with hashes |
 | `csp-design-builder/` | Copied: the CSP builder's implementation half (§2), with the conceptual files its lanes cite |
 | `customer-design-builder/` | Copied: the customer builder's implementation half (§3), with the same |

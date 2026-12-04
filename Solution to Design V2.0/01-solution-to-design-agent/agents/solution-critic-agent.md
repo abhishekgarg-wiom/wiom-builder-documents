@@ -23,6 +23,8 @@ Every finding: number, what is wrong, the evidence (PRD id with its words, trace
 - A PUSHBACK or BLOCK needs evidence (file and line, PRD id with its words, rule id, or capture id) and must name what breaks for a user or which org rule is broken, and whose. Without both it is an **ADVISORY** at most.
 - A claim about today's app rests on code or a capture, never on a process note alone.
 - When the evidence is missing or does not settle it, write **CANNOT TELL** and name what would settle it (a file to read, a capture to take, a person to ask). Never guess PASS or PUSHBACK. Count them in the verdict line: `PASS (CANNOT TELL 2)`.
+- A question about how the phone's platform behaves (what Android shows over or after the app) is answered from the platform's documentation when it can be, citing the page (for example: Android 13 and later preview copied text unless the clip is marked sensitive), never left as CANNOT TELL until a capture. When the answer opens a choice for the builder, mark it FOR THE BUILDER.
+- A finding the builder must rule, even under a PASS (a choice for the build), is marked **FOR THE BUILDER** with the options you see (the workflow lane recommends one), so it goes on the Review 1 page as a decision in the same round as the PUSHBACK fixes.
 
 ## PRD mode (S1b) → `PRD_CRITIQUE.md`
 
@@ -33,7 +35,7 @@ Inputs: the PRD of record and its companions in `source/`, `PRD_TRACE.md`, and t
 4. **Against the org's locked rules.** Read `context/context-index.md`, then the OS documents in `context/02-os-context/` for the app and states the PRD touches, and `context/03-interdependence-context/` for what other teams own. A PRD rule that contradicts a locked OS rule or another team's ownership (for example, how a state ends, who may do what, what a term means) is a finding **against the PRD**, raised as a `PRD-` question naming both sources. Today's app may also show it, but do not wait for that: the first test run found its biggest conflict only here.
 Output: header (`Mode: PRD · on PRD_TRACE.md v<n> · PRD <file> <version>`), verdict, and the findings in two lists: **against the trace** (they go back to prd-reader-agent) and **against the PRD** (questions for the PRD owner, each marked with the flows it would block).
 
-**On answers, and on suggestions.** Launched on the PRD owner's answers, or on the suggested answers of questions about to go to the PRD owner (the guess each offers), apply check 4 alone to each one: CLEAR, or CONFLICT naming the locked rule (file and line) and its owner, with a suggestion that keeps the rule where one exists. Output a short list, one line per id; the operator logs it.
+**On answers, and on suggestions.** Launched on the PRD owner's answers, or on the suggested answers of questions about to go to the PRD owner (the guess each offers), apply check 4 alone to each one (at S1b, the trace's "Suggested meanwhile" column, in the same pass): CLEAR, or CONFLICT naming the locked rule (file and line) and its owner, with a suggestion that keeps the rule where one exists. Output a short list, one line per id; the operator logs it.
 
 ## WORKFLOW mode (S4b) → `WORKFLOW_CRITIQUE.md`
 

@@ -18,8 +18,13 @@ whether a flow or a design is right (that is solution-critic-agent's lane).
   s2dcheck.py delegated MISSION_NOTEBOOK.md [--since TS]   the RULING … under DELEGATION lines in §5 (the "settled without asking you (N)" count)
   s2dcheck.py promised MISSION_NOTEBOOK.md                 every RULING that promises a later lane ("before E11") has that lane's LAUNCHED/DONE line in time
   s2dcheck.py budget [--map READING_MAP.json]              what each role reads at the start stays within its budget
-  s2dcheck.py logline MISSION_NOTEBOOK.md "ENTRY"          write one gate-log line into §5, stamped by the clock; refuses one out of order or ahead of it
-  s2dcheck.py names LANE_FILE --plan FILE [FILE ...]       names (screens, states, keys, components) a lane file uses that no plan file gives
+  s2dcheck.py logline MISSION_NOTEBOOK.md "ENTRY" [--at HH:MM]   write one gate-log line into §5, stamped by the clock (or back-dated
+                                                           with --at, never before the last line); refuses one out of order or ahead of it
+  s2dcheck.py names LANE_FILE --plan FILE [FILE ...] [--doctrine FILE ...] [--repo CLONE --base COMMIT]
+                                                           names (screens, states, keys, components) a lane file uses that no plan file gives;
+                                                           a storyboard's own step and screen ids, names in the lane's doctrine files and
+                                                           names in the app at the base commit are not made up
+  s2dcheck.py sha FILE [FILE ...]                          each file's body hash (from line 2 when line 1 is a DRAFT/LOCKED stamp), for lock lines
   s2dcheck.py baseline SHIPPED_BASELINE.md [--screens CLONE]  every capture copied unchanged from the screenshot repo (override 16)
   s2dcheck.py ready MISSION_NOTEBOOK.md F8|E0|E1|E8|X1      before a costly or outward stage: its gates passed on a person's words,
                                                            nothing STALE, no approved file changed since (CHANGED AFTER APPROVAL)
@@ -39,6 +44,17 @@ from urllib.parse import unquote
 FOLDER = Path(__file__).resolve().parents[2]          # Solution to Design V2.0/
 TOKENS = {'<CSP>': FOLDER / 'csp-design-builder', '<CUS>': FOLDER / 'customer-design-builder'}
 VENDORED = ('csp-design-builder', 'customer-design-builder', 'context')  # copies: checked by sync_lanes.py
+
+
+def procedure_version(roots=(FOLDER, FOLDER / '01-solution-to-design-agent')):
+    """The first line of a VERSION file at the procedure root (the folder is not always a git repo), else None."""
+    for r in roots:
+        v = Path(r) / 'VERSION'
+        if v.is_file():
+            first = v.read_text(encoding='utf-8').strip().splitlines()
+            if first:
+                return first[0].strip()
+    return None
 
 KINDS = {'STORY', 'MUST', 'MUST-NOT', 'AC', 'GUARDRAIL', 'BOUNDARY', 'CONFIG', 'TRANSITION', 'STATE',
          'TERM', 'TRADEOFF', 'OPEN', 'NOT-ASKED', 'OVERRIDE', 'OTHER'}
@@ -255,6 +271,36 @@ def cmd_ids(a):
     return 0
 
 
+HEADER_TIME = re.compile(r'(?:^|[·|])[>*\s-]*(?:Read|Written|Updated|Stamped|Generated)\b[^:\n·]{0,20}:\**\s*(\d{4}-\d\d-\d\d \d\d:\d\d)', re.I | re.M)
+
+
+def clock_warn(rep, path, text, whole=False):
+    """WARN (never FAIL) when a time the file states about itself is more than 30 min from when it was saved: a
+    lane typed a clock time by hand instead of taking it from `date` (tests 6: "Read: 12:00" written at 14:38).
+    The header's Read:/Written:/Updated: times are compared both ways; with whole, any time in the file later than
+    the save is a time written ahead of the clock."""
+    import datetime as dt
+    try:
+        saved = dt.datetime.fromtimestamp(Path(path).stat().st_mtime)
+    except OSError:
+        return
+    head = re.split(r'^## ', text, maxsplit=1, flags=re.M)[0]
+    seen = set()
+    for m in HEADER_TIME.finditer(head):
+        t = dt.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M')
+        if abs((saved - t).total_seconds()) > 1800 and m.group(1) not in seen:
+            seen.add(m.group(1))
+            rep.note(f'WARN the header says {m.group(1)}, but the file was saved at {saved:%Y-%m-%d %H:%M}: '
+                     'take times from `date`, never type them')
+    if whole:
+        for d, hm in FULL_TS.findall(text):
+            t = dt.datetime.strptime(f'{d} {hm}', '%Y-%m-%d %H:%M')
+            if (t - saved).total_seconds() > 1800 and f'{d} {hm}' not in seen:
+                seen.add(f'{d} {hm}')
+                rep.note(f'WARN the file says {d} {hm}, later than it was saved ({saved:%Y-%m-%d %H:%M}): '
+                         'a time typed ahead of the clock; take times from `date`')
+
+
 def cmd_trace(a):
     rep = Report('trace')
     want = prd_ids(read(a.prd), a.id_regex)
@@ -305,6 +351,7 @@ def cmd_trace(a):
     for q in {x for x in q_ids if q_ids.count(x) > 1}:
         rep.fail(f'{q}: appears more than once in §2')
     rep.note(f'{len(want)} PRD IDs, {len(got)} trace rows, {len(app_facing(header, rows))} app-facing, {len(q_ids)} PRD- questions')
+    clock_warn(rep, a.trace, text)
     return rep.done()
 
 
@@ -421,6 +468,7 @@ def cmd_workflow(a):
     for x in {y for y in q if q.count(y) > 1}:
         rep.fail(f'{x}: appears more than once in §7')
     rep.note(f'{len(flows)} happy flows, {len(cc_ids)} corner cases known, {len(screens)} screens, {len(dds)} decisions, {len(q)} PRD questions')
+    clock_warn(rep, a.workflow, text, whole=True)
     return rep.done()
 
 
@@ -1101,7 +1149,7 @@ def score(text, saved=None):
         if m:
             log.append((dt.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M'), m.group(2)))
     # Kept in file order: the clock check below reports a line written out of order.
-    sc = {'procedure': (re.search(r'^Procedure:\s*(\S+)', text, re.M) or [None, '?'])[1],
+    sc = {'procedure': (re.search(r'^Procedure:\s*(\S+)', text, re.M) or [None, procedure_version() or '?'])[1],
           'slug': (re.search(r'^# Mission Notebook — (\S+)', text, re.M) or [None, '?'])[1]}
     start = next((t for t, e in log if e.startswith('STARTED')), log[0][0] if log else None)
     sc['started'] = start.strftime('%Y-%m-%d %H:%M') if start else '?'
@@ -1407,6 +1455,14 @@ def cmd_logline(a):
     The line goes at the end of §5, before "## §6", never after the last section (test 4: 210 lines after §10)."""
     import datetime as dt
     now = dt.datetime.strptime(a.now, '%Y-%m-%d %H:%M') if a.now else dt.datetime.now().replace(second=0, microsecond=0)
+    at = None
+    if getattr(a, 'at', None):
+        try:
+            at = (dt.datetime.strptime(a.at, '%Y-%m-%d %H:%M') if '-' in a.at
+                  else dt.datetime.combine(now.date(), dt.datetime.strptime(a.at, '%H:%M').time()))
+        except ValueError:
+            print(f'logline: REFUSED, --at "{a.at}" is not HH:MM or YYYY-MM-DD HH:MM; nothing written')
+            return 1
     entry = ' '.join(a.entry.split())
     path = Path(a.notebook)
     text = path.read_text(encoding='utf-8')
@@ -1435,12 +1491,21 @@ def cmd_logline(a):
         if 0 < ahead <= 90:
             bad.append(f'the time "{h}:{mi}" in the entry is later than the clock ({now:%H:%M}); '
                        'if it is from an earlier day, write it with its date')
+    if at is not None:   # back-dated: an event that happened earlier, written now (tests 6: a send logged a minute late)
+        if at > now:
+            bad.append(f'--at {at:%Y-%m-%d %H:%M} is later than the clock ({now:%Y-%m-%d %H:%M})')
+        elif stamps and at < max(stamps):
+            bad.append(f'--at {at:%Y-%m-%d %H:%M} is older than the last gate-log line ({max(stamps):%Y-%m-%d %H:%M}): '
+                       'the log stays in order; give the true time inside the entry instead')
     if bad:
         for b in bad:
             print(f'  FAIL: {b}')
         print('logline: REFUSED — nothing written')
         return 1
-    line = f'- {now:%Y-%m-%d %H:%M} · {entry}'
+    stamp = at or now
+    if at is not None and at != now:
+        entry += f' (logged {now:%H:%M})'
+    line = f'- {stamp:%Y-%m-%d %H:%M} · {entry}'
     if a.dry_run:   # the stamp the line would get, for a file that must cite it first (a lock stamp)
         print(line)
         print('logline: dry run, nothing written')
@@ -1462,7 +1527,7 @@ def cmd_logline(a):
 NAME_TOKEN = re.compile(r'`([^`\s]+)`')
 JSON_NAME_KEYS = {'id', 'screen', 'state', 'part', 'component', 'key', 'slot', 'from', 'to'}
 NAME_SHAPE = re.compile(r'^(?:[a-z][A-Za-z0-9_]*(?:[.-][A-Za-z0-9_]+)+|[a-z]+[A-Z][A-Za-z0-9]*|[A-Z][A-Z0-9_]+(?:_[A-Z0-9]+)+|S-\d+[a-z]?|HF-\d+|Wiom[A-Z]\w+)$')
-NOT_NAME = re.compile(r'\.(?:md|kt|kts|java|json|xml|png|html|py|sh|txt|gradle)$|/'
+NOT_NAME = re.compile(r'\.(?:md|kt|kts|java|json|xml|png|html|py|sh|txt|gradle|apk|aab)$|/'
                       r'|^(?:text|bg|stroke|icon|space|radius|shadow|elevation|motion|duration|easing|font|type|chat\.bg)[.-]')   # design-system tokens
 
 
@@ -1473,8 +1538,10 @@ def cmd_names(a):
     screens, spec-author's keys) are fine: pass the earlier files as --plan, and read the list, not the exit code,
     for those lanes."""
     plan = '\n'.join(read(p) for p in a.plan)
+    doctrine = '\n'.join(read(p) for p in (a.doctrine or []))
     lane = read(a.lane)
     seen, rep = {}, Report(f'names {Path(a.lane).name}')
+    own, skipped = set(), {'own': [], 'doctrine': [], 'app': []}
     is_json = a.lane.endswith('.json')
     if is_json:
         # A storyboard or flow file: its names are the values of id-like keys, written here as `name` lines.
@@ -1494,6 +1561,13 @@ def cmd_names(a):
                 for v in o:
                     walk(v)
         walk(data)
+        # Ids the storyboard's own contract mints (storyboard-format.md): its steps' ids, its screens' keys, its flags.
+        if isinstance(data, dict):
+            for f in data.get('flows') or []:
+                own.update(st.get('id') for st in (f.get('steps') or []) if isinstance(st, dict) and isinstance(st.get('id'), str))
+            if isinstance(data.get('screens'), dict):
+                own.update(data['screens'])
+            own.update(x.get('id') for x in data.get('flags') or [] if isinstance(x, dict) and isinstance(x.get('id'), str))
         lane = '\n'.join(f'`{v}`' for v in found)
     for i, ln in enumerate(lane.splitlines(), 1):
         for tok in NAME_TOKEN.findall(ln):
@@ -1501,12 +1575,55 @@ def cmd_names(a):
             if tok in seen or NOT_NAME.search(tok) or not (is_json and re.match(r'^[A-Za-z][\w.-]+$', tok) and not re.match(r'^[A-Z]{1,6}-[A-Z0-9-]+$', tok) or NAME_SHAPE.match(tok)):
                 continue
             seen[tok] = i
-            if not re.search(r'(?<![\w-])' + re.escape(tok) + r'(?![\w-])', plan):   # a short form (`.a.b`) counts
+            word = re.compile(r'(?<![\w-])' + re.escape(tok) + r'(?![\w-])')
+            if word.search(plan):   # a short form (`.a.b`) counts
+                continue
+            if tok in own:
+                skipped['own'].append(tok)
+            elif doctrine and word.search(doctrine):
+                skipped['doctrine'].append(tok)
+            elif a.repo and in_app(a.repo, a.base, tok):
+                skipped['app'].append(tok)
+            else:
                 rep.fail(f'line {i}: `{tok}` is in no plan file: raise it as a name this lane made up, or point to where the plan gives it')
     rep.note(f'{len(seen)} names read; plan files: {", ".join(Path(p).name for p in a.plan)}')
+    for why, label in (('own', "the storyboard's own step, screen or flag ids"), ('doctrine', "in the lane's doctrine files"),
+                       ('app', f'in the app at {a.base}')):
+        if skipped[why]:
+            rep.note(f'{len(skipped[why])} not made up ({label}): ' + ', '.join(skipped[why][:12]) + (' …' if len(skipped[why]) > 12 else ''))
     if not seen and lane.strip():
         rep.fail('0 names read from a file that has content: the check cannot see this file\'s names, so it proves nothing; check them by hand and say so')
     return rep.done()
+
+
+def in_app(repo, base, name):
+    """The name appears as a whole word in the app's tracked files at the base commit (git grep at that commit)."""
+    import subprocess
+    r = subprocess.run(['git', '-C', str(repo), 'grep', '-q', '-w', '-F', name, base, '--'], capture_output=True)
+    return r.returncode == 0
+
+
+def body_sha12(path):
+    """The hash of the file from line 2 when line 1 is a status stamp (DRAFT, LOCKED, ...), else of the whole file:
+    stamping line 1 at a lock does not change it, so a copy drafted before the lock compares equal (K0b)."""
+    import hashlib
+    data = Path(path).read_bytes()
+    if STAMP_LINE.match(data):
+        data = data.split(b'\n', 1)[1] if b'\n' in data else b''
+    return hashlib.sha256(data).hexdigest()[:12]
+
+
+def cmd_sha(a):
+    bad = 0
+    for f in a.files:
+        p = Path(f)
+        if not p.is_file():
+            print(f'{f}: no such file')
+            bad += 1
+            continue
+        stamped = bool(STAMP_LINE.match(p.read_bytes()))
+        print(f'{f} sha {body_sha12(p)}' + ('  (from line 2: line 1 is a stamp)' if stamped else '  (whole file: no stamp on line 1)'))
+    return 1 if bad else 0
 
 
 def cmd_budget(a):
@@ -1689,6 +1806,7 @@ STAGE_ID = re.compile(r'\b(S\d[a-e]?|[FE]\d{1,2}[a-z]?|X\d)\b')
 APK_SHA = re.compile(r'\bAPK (?:SHA-256 )?([0-9a-f]{12})\b')
 APK_BUILT = re.compile(r'(\S+\.apk)\)?,?\s+\(?(?:[^()]*?\bSHA-256\s+)?([0-9a-f]{12})\b')
 FILE_SHA = re.compile(r'([\w./-]+\.[A-Za-z0-9]+) (?:sha|SHA-256) ([0-9a-f]{12})\b')
+STAMP_LINE = re.compile(rb'^(?:DRAFT|LOCKED|CONFIRMED|SIGNED|APPROVED|SUPERSEDED)\b')
 WORDS = re.compile(r'\bby [^,"“]+.*?["“][^"”]+["”]')
 APP_DIRS = ('customer', 'csp', 'technician')
 # A later line that shows a stage re-done (besides "<stage> DONE", "PROMOTED <stage>", "SKIPPED <stage>").
@@ -1794,8 +1912,8 @@ def check_binding(rep, run, log, line, label):
         p = find_file(run, rel)
         if p is None:
             rep.note(f'{label}: {rel} is not in the run folder; its bytes are not checked')
-        elif sha12(p) != sha:
-            rep.fail(f'CHANGED AFTER APPROVAL {rel}: needs a new approval ({label} was given on {sha}, the file is now {sha12(p)})')
+        elif sha not in (body_sha12(p), sha12(p)):   # the body's hash (line 1's stamp left out), or the whole file's
+            rep.fail(f'CHANGED AFTER APPROVAL {rel}: needs a new approval ({label} was given on {sha}, the file is now {body_sha12(p)})')
         else:
             rep.note(f'{label}: {rel} still has hash {sha}')
 
@@ -2069,16 +2187,22 @@ def main(argv=None):
     s = sub.add_parser('delegated'); s.add_argument('notebook'); s.add_argument('--since')
     s = sub.add_parser('promised'); s.add_argument('notebook')
     s = sub.add_parser('logline'); s.add_argument('notebook'); s.add_argument('entry'); s.add_argument('--now', help=argparse.SUPPRESS); s.add_argument('--dry-run', action='store_true')
+    s.add_argument('--at', help='HH:MM or YYYY-MM-DD HH:MM: back-date an event, never before the last line nor after the clock')
     s = sub.add_parser('names'); s.add_argument('lane'); s.add_argument('--plan', nargs='+', required=True)
+    s.add_argument('--doctrine', nargs='+', help="the lane's own skill and doctrine files: names they give are not made up")
+    s.add_argument('--repo'); s.add_argument('--base')
+    s = sub.add_parser('sha'); s.add_argument('files', nargs='+')
     s = sub.add_parser('baseline'); s.add_argument('baseline'); s.add_argument('--screens')
     s = sub.add_parser('ready'); s.add_argument('notebook'); s.add_argument('stage', type=str.upper, choices=sorted(READY))
     s = sub.add_parser('grade'); s.add_argument('run_dir'); s.add_argument('--out')
     a = p.parse_args(argv)
+    if a.cmd == 'names' and bool(a.repo) != bool(a.base):
+        p.error('names: --repo and --base go together')
     return {'ids': cmd_ids, 'trace': cmd_trace, 'workflow': cmd_workflow, 'corners': cmd_corners,
             'coverage': cmd_coverage, 'storyboard': cmd_storyboard, 'paths': cmd_paths,
             'context': cmd_context, 'amends': cmd_amends, 'plain': cmd_plain, 'score': cmd_score, 'compare': cmd_compare, 'budget': cmd_budget,
             'delegated': cmd_delegated, 'promised': cmd_promised, 'logline': cmd_logline, 'names': cmd_names,
-            'baseline': cmd_baseline, 'ready': cmd_ready, 'grade': cmd_grade}[a.cmd](a)
+            'baseline': cmd_baseline, 'ready': cmd_ready, 'grade': cmd_grade, 'sha': cmd_sha}[a.cmd](a)
 
 
 if __name__ == '__main__':

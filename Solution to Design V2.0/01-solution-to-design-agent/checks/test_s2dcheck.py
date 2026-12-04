@@ -55,6 +55,20 @@ class TestTrace(Base):
     def test_pass(self):
         self.assertEqual(run('trace', self.f('PRD_EXAMPLE.md'), self.f('PRD_TRACE.md'))[0], 0)
 
+    def test_hand_typed_read_time_warns_not_fails(self):
+        # T6-2: "Read: 12:00" in a file written at 14:38.
+        import os
+        p = self.f('PRD_TRACE.md')
+        text = p.read_text(encoding='utf-8')
+        text = re.sub(r'^(Status: v\d+[^\n]*)$', r'\1 · Read: 2026-12-04 12:00', text, count=1, flags=re.M)
+        p.write_text(text, encoding='utf-8')
+        import datetime as dt
+        saved = dt.datetime(2026, 12, 4, 14, 38).timestamp()
+        os.utime(p, (saved, saved))
+        code, out = run('trace', self.f('PRD_EXAMPLE.md'), p)
+        self.assertEqual(code, 0, out)
+        self.assertIn('WARN the header says 2026-12-04 12:00', out)
+
     def test_missing_row_fails(self):
         self.edit('PRD_TRACE.md', '| R2a | MUST |', '| R2x | MUST |')
         code, out = run('trace', self.f('PRD_EXAMPLE.md'), self.f('PRD_TRACE.md'))
@@ -231,6 +245,32 @@ class TestStoryboardBuild(Base):
         self.assertEqual(code, 1)
         self.assertIn('"picks" has no option for DD-1', out)
 
+    def _bottom_when_b(self, lock):
+        d = json.loads(self.f('storyboard.json').read_text(encoding='utf-8'))
+        d['screens']['confirm-screen']['bottom'].append({'kind': 'secondary', 'text': 'केवल बी में', 'when': {'DD-1': 'b'}})
+        if lock:
+            d['status'], d['picks'] = 'LOCKED v1 by Example Builder, 2027-01-02 12:00', {'DD-1': 'a'}
+        self.f('storyboard.json').write_text(json.dumps(d, ensure_ascii=False), encoding='utf-8')
+
+    def test_draft_listing_prints_each_parts_condition(self):
+        self._bottom_when_b(lock=False)
+        code, out = self.build()
+        self.assertEqual(code, 0, out)
+        listing = self.f('STORYBOARD.md').read_text(encoding='utf-8')
+        self.assertIn('केवल बी में (only when DD-1 b)', listing)
+        self.assertIn('hf2-screen', listing)
+
+    def test_locked_listing_keeps_only_the_picked_option(self):
+        # T6-16: after the lock, a part drawn only for the unpicked option is not listed.
+        self._bottom_when_b(lock=True)
+        code, out = self.build()
+        self.assertEqual(code, 0, out)
+        listing = self.f('STORYBOARD.md').read_text(encoding='utf-8')
+        self.assertIn('Listed under the locked picks only', listing)
+        self.assertNotIn('केवल बी में', listing)
+        self.assertIn('hf2-sheet', listing)
+        self.assertNotIn('hf2-screen', listing)
+
 
 class TestFirstIdeaBuild(Base):
     def fi(self, *extra):
@@ -359,6 +399,20 @@ class TestScore(Base):
         (self.tmp / 'empty.md').write_text('# Mission Notebook — x\n')
         code, out = run('score', self.tmp / 'empty.md')
         self.assertEqual(code, 1)
+
+    def test_procedure_version_from_version_file(self):
+        # T6-1: the folder is not always a git repo; a VERSION file names the procedure.
+        self.assertIsNone(s2dcheck.procedure_version([self.tmp]))
+        (self.tmp / 'VERSION').write_text('v2.0 1275ffa\n', encoding='utf-8')
+        self.assertEqual(s2dcheck.procedure_version([self.tmp]), 'v2.0 1275ffa')
+        text = self.f('MISSION_NOTEBOOK.md').read_text(encoding='utf-8')
+        text = re.sub(r'^Procedure:.*\n', '', text, flags=re.M)
+        old = s2dcheck.procedure_version
+        s2dcheck.procedure_version = lambda: 'v2.0'
+        try:
+            self.assertEqual(s2dcheck.score(text)['procedure'], 'v2.0')
+        finally:
+            s2dcheck.procedure_version = old
 
 
 class TestDelegated(unittest.TestCase):
@@ -861,6 +915,25 @@ class TestLogline(unittest.TestCase):
         code, out = run('logline', self.nb, 'STARTED', '--now', '2027-01-02 12:20')
         self.assertEqual(code, 1)
 
+    def test_at_back_dates_an_event(self):
+        # T6-6, T6-29: a send at 12:15 logged at 12:20 carries 12:15, and says when it was written.
+        code, out = run('logline', self.nb, 'SENT Review 1 message', '--now', '2027-01-02 12:20', '--at', '12:15')
+        self.assertEqual(code, 0, out)
+        self.assertIn('- 2027-01-02 12:15 · SENT Review 1 message (logged 12:20)', self.nb.read_text(encoding='utf-8'))
+        code, out = run('logline', self.nb, 'SENT x', '--now', '2027-01-02 12:20', '--at', '2027-01-02 12:16')
+        self.assertEqual(code, 0, out)
+
+    def test_at_refuses_before_the_last_line_or_after_the_clock(self):
+        code, out = run('logline', self.nb, 'SENT x', '--now', '2027-01-02 12:20', '--at', '12:09')
+        self.assertEqual(code, 1)
+        self.assertIn('older than the last gate-log line', out)
+        code, out = run('logline', self.nb, 'SENT x', '--now', '2027-01-02 12:20', '--at', '12:25')
+        self.assertEqual(code, 1)
+        self.assertIn('later than the clock', out)
+        code, out = run('logline', self.nb, 'SENT x', '--now', '2027-01-02 12:20', '--at', 'noon')
+        self.assertEqual(code, 1)
+        self.assertEqual(self.nb.read_text(encoding='utf-8'), self.NB)
+
 
 class TestNames(unittest.TestCase):
     """A name a lane uses that the plan never gave is listed, so it is raised at once."""
@@ -900,6 +973,50 @@ class TestNames(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn('`Loading`', out)
         self.assertNotIn('`PasswordHidden` is in no plan', out)
+
+    def test_storyboard_own_ids_are_not_made_up(self):
+        # T6-8: a storyboard's step ids, screen keys and flag ids are its own contract's.
+        d = Path(tempfile.mkdtemp())
+        (d / 'storyboard.json').write_text(json.dumps({
+            'flows': [{'id': 'HF-1', 'steps': [{'id': 'hf1-back', 'screen': 'details'}, {'id': 'hf1-ghost', 'screen': 'details'}]}],
+            'screens': {'details': {'body': [{'type': 'card', 'key': 'madeUpKey'}]}},
+            'flags': [{'id': 'SB-ONE'}]}), encoding='utf-8')
+        (d / 'plan.md').write_text('`HF-1`\n', encoding='utf-8')
+        code, out = run('names', d / 'storyboard.json', '--plan', d / 'plan.md')
+        self.assertEqual(code, 1, out)
+        self.assertIn('`madeUpKey` is in no plan', out)
+        for own in ('hf1-back', 'hf1-ghost', 'details'):
+            self.assertNotIn(f'`{own}` is in no plan', out)
+        self.assertIn("storyboard's own step, screen or flag ids", out)
+
+    def test_doctrine_names_are_not_made_up(self):
+        # T6-15: the motion skill's own tokens.
+        (self.tmp / 'MOTION.md').write_text('uses `spring.settle` and `animateContentSize` and `pause-length`\n', encoding='utf-8')
+        (self.tmp / 'SKILL.md').write_text('Tokens: `spring.settle`; Compose: animateContentSize\n', encoding='utf-8')
+        code, out = run('names', self.tmp / 'MOTION.md', '--plan', self.tmp / 'JOURNEY_MAP.md')
+        self.assertEqual(code, 1)
+        code, out = run('names', self.tmp / 'MOTION.md', '--plan', self.tmp / 'JOURNEY_MAP.md', '--doctrine', self.tmp / 'SKILL.md')
+        self.assertEqual(code, 0, out)
+        self.assertIn("in the lane's doctrine files", out)
+
+    def test_names_in_the_app_at_base_are_not_made_up(self):
+        # T6-23: a build report names the app's own code.
+        import subprocess
+        repo = self.tmp / 'app'
+        repo.mkdir()
+        g = lambda *x: subprocess.run(['git', '-C', str(repo), *x], check=True, capture_output=True)
+        g('init', '-q'); g('config', 'user.email', 't@t'); g('config', 'user.name', 't')
+        (repo / 'A.kt').write_text('fun trackCleverTapOnly() {}\n', encoding='utf-8')
+        g('add', '-A'); g('commit', '-qm', 'base')
+        base = subprocess.run(['git', '-C', str(repo), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+        (repo / 'B.kt').write_text('fun netDetailsStringsFor() {}\n', encoding='utf-8')
+        g('add', '-A'); g('commit', '-qm', 'branch')
+        (self.tmp / 'REPORT.md').write_text('off: `trackCleverTapOnly`; new: `netDetailsStringsFor`\n', encoding='utf-8')
+        code, out = run('names', self.tmp / 'REPORT.md', '--plan', self.tmp / 'JOURNEY_MAP.md', '--repo', repo, '--base', base)
+        self.assertEqual(code, 1)
+        self.assertIn('`netDetailsStringsFor` is in no plan', out)
+        self.assertNotIn('`trackCleverTapOnly` is in no plan', out)
+        self.assertIn(f'in the app at {base}', out)
 
 
 class TestPromised(unittest.TestCase):
@@ -1073,6 +1190,24 @@ class TestReady(RunCopy):
         code, out = run('ready', self.nb, 'F8')
         self.assertEqual(code, 1)
         self.assertIn('CHANGED AFTER APPROVAL customer/VS_DRAFT.md: needs a new approval', out)
+
+    def test_lock_line_sha_is_of_the_body_without_the_stamp(self):
+        # T6-27: stamping line 1 at the lock does not change the body hash a lock line or copy's K0b names.
+        spec = self.run_dir / 'customer' / 'VS_DRAFT.md'
+        spec.write_text('DRAFT — NOT LOCKED\n# Spec\n', encoding='utf-8')
+        body = s2dcheck.body_sha12(spec)
+        spec.write_text('LOCKED v1 by R, 2026-12-04 12:00\n# Spec\n', encoding='utf-8')
+        self.assertEqual(s2dcheck.body_sha12(spec), body)
+        code, out = run('sha', spec)
+        self.assertEqual(code, 0)
+        self.assertIn(f'sha {body}  (from line 2', out)
+        self.sub('— customer/VS_DRAFT.md', f'— customer/VS_DRAFT.md sha {body}')
+        code, out = run('ready', self.nb, 'F8')
+        self.assertEqual(code, 0, out)
+        spec.write_text('LOCKED v1 by R, 2026-12-04 12:00\n# Spec, edited\n', encoding='utf-8')
+        code, out = run('ready', self.nb, 'F8')
+        self.assertEqual(code, 1)
+        self.assertIn('CHANGED AFTER APPROVAL customer/VS_DRAFT.md', out)
 
     def test_apk_without_a_file_is_a_note(self):
         self.sub('SHA-256 3b84be432d46', 'SHA-256 000000000000')

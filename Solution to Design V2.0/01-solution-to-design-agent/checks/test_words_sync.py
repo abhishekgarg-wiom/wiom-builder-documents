@@ -139,6 +139,36 @@ class Quote(WordsSync):
         self.assertEqual(rc, 0, out)
         self.assertIn('a.title: "Pause"', out)
 
+    def test_line_break_matches_kotlin_escape(self):
+        # T6-22: OUTPUT.md writes the line break as \n; Kotlin source holds the same two-character escape.
+        open(os.path.join(self.repo, 'Share.kt'), 'w').write('val msg = "नेट का नाम: {net_name}\\nपासवर्ड: {password}"\n')
+        p = self.write('nl.md', output([('s.msg', 'नेट का नाम: {net_name}\\nपासवर्ड: {password}')]))
+        rc, out = self.run_cmd(['check', '--output', p, '--repo', self.repo, '--base', self.base])
+        self.assertEqual(rc, 0, out)
+        rc, out = self.run_cmd(['quote', '--output', p, '--repo', self.repo, '--base', self.base, 's.msg'])
+        self.assertEqual(rc, 0, out)
+        new = self.write('nl2.md', output([('s.msg', 'नाम: {net_name}\\nपासवर्ड: {password}')]))
+        rc, out = self.run_cmd(['apply', '--old', p, '--output', new, '--repo', self.repo, '--base', self.base])
+        self.assertEqual(rc, 0, out)
+        self.assertIn('"नाम: {net_name}\\nपासवर्ड: {password}"', open(os.path.join(self.repo, 'Share.kt')).read())
+
+    def test_quote_shipped_by_text_without_output(self):
+        # T6-9: before copy has run, quote today's words by text, with file:line at the base commit.
+        subprocess.run(['git', '-C', self.repo, 'add', '-A'], check=True)
+        subprocess.run(['git', '-C', self.repo, 'commit', '-qm', 'strings'], check=True)
+        head = subprocess.run(['git', '-C', self.repo, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+        rc, out = self.run_cmd(['quote', '--repo', self.repo, '--base', head, 'पुराना शीर्षक'])
+        self.assertEqual(rc, 0, out)
+        self.assertIn('Strings.kt:2', out)
+        rc, out = self.run_cmd(['quote', '--repo', self.repo, '--base', head, 'कहीं नहीं'])
+        self.assertEqual(rc, 1)
+        self.assertIn('NOT IN THE APP', out)
+
+    def test_quote_without_output_or_repo_names_both_ways(self):
+        with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+            ws.main(['quote', 'a.title'])
+        self.assertIn('--repo and --base', err.getvalue())
+
 
 class Same(WordsSync):
     def test_same_english_meaning_different_hindi_fails(self):
