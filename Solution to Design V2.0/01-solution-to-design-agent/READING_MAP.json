@@ -65,7 +65,7 @@
    ]
   },
   "3a": {
-   "budget_kb": 100,
+   "budget_kb": 103,
    "start": [
     "01-solution-to-design-agent/agents/stretch-runner.md",
     "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
@@ -109,7 +109,7 @@
    ]
   },
   "3s": {
-   "budget_kb": 97,
+   "budget_kb": 100,
    "start": [
     "01-solution-to-design-agent/agents/stretch-runner.md",
     "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
