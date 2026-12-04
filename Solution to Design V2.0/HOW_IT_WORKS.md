@@ -121,7 +121,7 @@ The agent's files and logs use short codes. You never need them, but if you see 
 | **Gate F** | **★ Review 2 · Check the main journeys** | You confirm the build is what you locked |
 | Pass E | Phase 3 · Handle what can go wrong | |
 | E0 | Find what can go wrong | A fresh look for every unusual situation |
-| E1 to E6 | Detailed design, unusual situations | As F1 to F5, plus layout drafts |
+| E1 to E6 | Detailed design, unusual situations | As F1 to F5, plus layout drafts; a fresh check of the questions for the product manager before they go out (E5b) |
 | **Gate L·E** | **✎ Sign-off · Detailed design, unusual situations** | |
 | E7 to E10 | Words, build, test app, values | As F7 to F10, with a test menu to open each situation |
 | E11, E12 | Final checks | Everything matches the design rules; every PRD point is in the app |

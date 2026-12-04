@@ -38,7 +38,7 @@ Evidence: what in the capture proves it (the dump text, the tap, the scenario), 
 
 ## §2 Corner cases
 
-`## §2 Corner cases`: `| CC-<n> | Status | Shown in | Note |`, one row per case in `CORNER_CASES.md` §2, with the same statuses. Shown in holds capture screen IDs only; the scenario that opens the case goes in Note.
+`## §2 Corner cases`: `| CC-<n> | Status | Shown in | Note |`, one row per row in `CORNER_CASES.md` §2 (a group row lists the same ids), with the same statuses. Shown in holds capture screen IDs only; the scenario that opens the case goes in Note.
 
 ## §3 Findings
 

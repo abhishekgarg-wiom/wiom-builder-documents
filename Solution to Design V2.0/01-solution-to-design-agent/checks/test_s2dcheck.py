@@ -129,6 +129,18 @@ class TestCorners(Base):
         self.assertEqual(code, 1)
         self.assertIn('CC-2 (workflow §4) is not carried', out)
 
+    def test_group_row_passes_and_carries_each_id(self):
+        # T6-32: cases landing on one state are one row listing each id.
+        self.edit('CORNER_CASES.md', '| CC-2 | K6 | HF-2 step 1 | no network |', '| CC-2, CC-7 | K6 | HF-2 step 1 | no network |')
+        code, out = run('corners', self.f('SOLUTION_WORKFLOW.md'), self.f('CORNER_CASES.md'))
+        self.assertEqual(code, 0, out)
+
+    def test_group_row_as_range_fails(self):
+        self.edit('CORNER_CASES.md', '| CC-2 | K6 | HF-2 step 1 | no network |', '| CC-2..7 | K6 | HF-2 step 1 | no network |')
+        code, out = run('corners', self.f('SOLUTION_WORKFLOW.md'), self.f('CORNER_CASES.md'))
+        self.assertEqual(code, 1)
+        self.assertIn('not CC-<n> or a group', out)
+
 
 class TestCoverage(Base):
     def args(self):
@@ -146,6 +158,23 @@ class TestCoverage(Base):
 
     def test_pass_verdict_with_gap_fails(self):
         self.edit('COVERAGE.md', '| CC-1 | SHOWN | cc1-already |', '| CC-1 | NOT BUILT | — |')
+        code, out = run(*self.args())
+        self.assertEqual(code, 1)
+        self.assertIn('verdict PASS, but', out)
+
+    def test_group_row_maps_each_case_id(self):
+        # T6-32: a grouped corner row needs each of its ids in coverage; a grouped coverage row gives them.
+        self.edit('CORNER_CASES.md', '| CC-2 | K6 | HF-2 step 1 | no network |', '| CC-2, CC-7 | K6 | HF-2 step 1 | no network |')
+        code, out = run(*self.args())
+        self.assertEqual(code, 1)
+        self.assertIn('no row for CC-7', out)
+        self.edit('COVERAGE.md', '| CC-2 | SHOWN | cc2-offline |', '| CC-2, CC-7 | SHOWN | cc2-offline |')
+        code, out = run(*self.args())
+        self.assertEqual(code, 0, out)
+
+    def test_group_row_with_must_gap_fails_pass(self):
+        self.edit('COVERAGE.md', '| CC-1 | SHOWN | cc1-already | |\n| CC-2 | SHOWN | cc2-offline | |',
+                  '| CC-1, CC-2 | NOT BUILT | — | |')
         code, out = run(*self.args())
         self.assertEqual(code, 1)
         self.assertIn('verdict PASS, but', out)

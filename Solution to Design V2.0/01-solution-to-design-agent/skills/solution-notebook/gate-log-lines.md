@@ -69,6 +69,7 @@ LOCK SUMMARY SENT to <name>, <ts> — <a confirmation of the lock, or the questi
 STANDING OFFERS SENT <ts> — delegation to <builder> (with the Review 1 message) | standing lock to <lock authority> (after Gate W·V), in her or his own message
 REVIEW ASKED <Gate> to <name>, <ts> — <page path or url> [— map: <message letter>=<workflow letter>, …]
 QUESTION ASKED <ids> to <name>, <ts> — <message file> (questions outside a gate, written by the stretch runner; the operator adds the send time)
+AMENDS-F QUESTION — not sent: <why>   (after E3, nothing to ask: for example each item is a ruling the builder already gave)
 <STAGE or LANE> DONE — <output file> <hash12> (any lane run on demand: LANGUAGE DONE, DS-STEWARD DONE, F7 DRAFT DONE)
 LAUNCHED <lane> (<stage>, speculative) — on <the suggested options / the APK sent> — out: _speculative/<stage>/
 PROMOTED <stage> — inputs unchanged (<hashes compared>) — into <files>

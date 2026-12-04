@@ -479,6 +479,12 @@ def file_app(text):
     return m.group(1) if m else None
 
 
+def case_ids_in(cell):
+    """A case row's id cell: one CC-<n>, or a group row listing each id ("CC-1, CC-4, CC-24"). None if neither."""
+    c = clean(cell)
+    return re.findall(r'CC-\d+', c) if re.fullmatch(r'CC-\d+(\s*,\s*CC-\d+)*', c) else None
+
+
 def cmd_corners(a):
     rep = Report('corners')
     wtext = read(a.workflow)
@@ -530,10 +536,11 @@ def cmd_corners(a):
         for r in r2:
             if r:
                 cid = clean(r[0])
-                if not re.fullmatch(r'CC-\d+', cid):
-                    rep.fail(f'§2 row id "{cid}" is not CC-<n>')
+                ids = case_ids_in(cid)
+                if not ids:
+                    rep.fail(f'§2 row id "{cid}" is not CC-<n> or a group "CC-<n>, CC-<m>, ..."')
                     continue
-                got.append(cid)
+                got.extend(ids)
 
                 def g(n):
                     i = idx.get(n)
@@ -596,7 +603,8 @@ def cmd_coverage(a):
             i = clean(r[0])
             st = clean(r[cs]) if cs < len(r) else ''
             sh = clean(r[cw]) if cw < len(r) else ''
-            seen[i] = st
+            for x in case_ids_in(i) or [i]:
+                seen[x] = st
             if not COV.match(st):
                 rep.fail(f'{label} {i}: Status "{st}" not one of SHOWN, PARTIAL, NOT BUILT, OUT, SERVER, BLOCKED, WAITING PRD-<n>')
                 continue
@@ -607,7 +615,7 @@ def cmd_coverage(a):
                 ref_id = ref.split(' ')[0]
                 if ref_id not in screens and ref_id not in blocked:
                     rep.fail(f'{label} {i}: "{ref_id}" is not a screen or blocked id in flow.json')
-            if st in ('NOT BUILT', 'PARTIAL', 'BLOCKED') and (must_ids is None or i in must_ids):
+            if st in ('NOT BUILT', 'PARTIAL', 'BLOCKED') and (must_ids is None or set(case_ids_in(i) or [i]) & must_ids):
                 bad_for_pass.append(f'{i} {st}')
         for i in ids_needed:
             if i not in seen:
@@ -619,16 +627,15 @@ def cmd_coverage(a):
         ctext = read(a.corners)
         s2 = section(ctext, r'§2') or ''
         h2, r2 = table_with(s2, 'Class', 'Severity')
-        cc_ids, must = [], set()
+        case_ids, must = [], set()
         if h2:
             cs = col(h2, 'Severity')
             for r in r2:
-                cid = clean(r[0])
-                if re.fullmatch(r'CC-\d+', cid):
-                    cc_ids.append(cid)
-                    if cs is not None and cs < len(r) and clean(r[cs]) == 'MUST':
-                        must.add(cid)
-        check_rows(r'§2', cc_ids, '§2', must)
+                ids = case_ids_in(r[0]) or []
+                case_ids.extend(ids)
+                if cs is not None and cs < len(r) and clean(r[cs]) == 'MUST':
+                    must.update(ids)
+        check_rows(r'§2', case_ids, '§2', must)
     if verdict == 'PASS' and bad_for_pass:
         rep.fail('verdict PASS, but these are not shown: ' + ', '.join(bad_for_pass))
     rep.note(f'app {app}: {len(facing)} app-facing PRD items; {len(screens)} captured screens, {len(blocked)} blocked; verdict {verdict}')

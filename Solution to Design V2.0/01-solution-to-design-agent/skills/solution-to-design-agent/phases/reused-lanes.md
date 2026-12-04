@@ -50,5 +50,6 @@ Part of §4 of the Solution to Design procedure (`01-solution-to-design-agent/sk
   19. **Amendments say CHANGE or ADD.** In amendment mode spec-author marks every row CHANGE (it alters a locked row, an invariant's wording included) or ADD; every CHANGE row is an `-AMENDS-F` item even when no lane raised it.
   20. **visual-render runs as its own agent** for the structure frames (E6), not from the operator's pen, so the items it raises can be settled under the delegation.
   21. **Spoken text.** hierarchy and ui-elements give every slot that is not text, or is masked (an icon, an image, a hidden password), the words a screen reader speaks, as a row of their checklists.
+  22. **Measurement asks first.** Before it writes "no analytics", the measurement lane checks the app's tracker at the base commit. Every extra event it proposes is a new name, asked as a `PRD-` question from the start.
 
   Everything else in a reused lane binds as written: its hard rules, flags and output formats.

@@ -92,6 +92,7 @@ Moved to `01-solution-to-design-agent/skills/solution-to-design-agent/reference/
 | E1 | Corner cases: journey | journey, scope = the whole solution (§8) | `pass-F/` files + `CORNER_CASES.md` + notebook §7 | `JOURNEY_MAP.md`, next version | I1 |
 | E1b | Baseline top-up | code-truth-agent | the new journey's shipped screens not yet in the baseline; the screenshot repo at the same commit (override 16) | the same files, extended, or N/A | I1b |
 | E2–E5 | Corner cases: hierarchy, components, motion, spec amendments | the reused lanes, scope = the whole solution | `pass-F/` files + E1 + `CORNER_CASES.md` | the same files, next version | I2–I5 |
+| E5b | PM questions check | solution-critic-agent, PRD mode on suggestions (as S1b) | the `PRD-` questions + the locked rules | the checked questions, before they are sent | — |
 | E6 | Structure frames, the whole solution | visual-render | E1–E5 | `<app>/visuals/structure/` (the run's first frames) | I6 |
 | ⏸ L·E | Spec lock, corner cases | the lock authority | E5 amendments + E6 frames | `SoT LOCKED (pass E) …` | Gate L |
 | E7 | Copy | copy-agent | the locked specs + `pass-F/OUTPUT.md` (reference) | `OUTPUT.md` + `LOG.md` (re-run) | I7 |

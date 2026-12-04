@@ -42,21 +42,23 @@ The scan walks every happy flow against every class. The list is closed; a case 
 
 ## 5. §2 Cases
 
-`## §2 Cases`: one row per case:
+`## §2 Cases`: one row per case, or per group:
 
 `| CC-<n> | Class | From | Trigger | PRD says | The user must be able to | Owner | Severity | Source |`
 
 | Column | Values |
 |---|---|
-| CC-<n> | The workflow's §4 IDs keep their numbers; new cases take the numbers the launch gives (one series per run, shared by both apps) |
+| CC-<n> | The workflow's §4 IDs keep their numbers; new cases take the numbers the launch gives (one series per run, shared by both apps). A group row lists each id (`CC-1, CC-4, CC-24`), never a range |
 | Class | `K0`–`K12` |
 | From | `HF-<n> step <k>`, or `S-<n>` |
 | Trigger | What makes the case happen, in one line |
 | PRD says | The PRD id and its words (at most 20), or `PRD-SILENT` |
 | The user must be able to | What the user needs to know or do in the case: intent, never copy, never a screen design |
 | Owner | The lane that must design it: `journey` · `hierarchy` · `ui-elements` · `motion` · `spec-author` · `copy` · `attention` · `comms` · `measurement`, and on the customer side `payment-flows` · `recharge-understanding` · `belief-stabilization`; or `backend` (the server must behave; the app shows it) · `PRD owner` (only the PRD can decide). Several owners are comma-separated |
-| Severity | `MUST` (a PRD rule or a guardrail depends on it, or the user is stuck or misled without it) · `SHOULD` (likely, and costly to the user) · `COULD` (rare, cheap to leave) |
+| Severity | `MUST` (a PRD rule or a guardrail depends on it, or the user is stuck or misled without it) · `SHOULD` (likely, costly to the user, and it changes a screen or a promise) · `COULD` (rare, cheap to leave, or served by a state already designed) |
 | Source | `WORKFLOW §4`, or `NEW — <evidence>`: a PRD id, a capture id, a code reference (`repo file:line @ commit`) |
+
+**Groups.** Cases whose user lands on the same state (one failed state, one "already done" state) are one group row: the lanes design that state once, and coverage still finds each id. **Size.** Lanes design states, not rows: for a PRD under about 10 screens, expect about as many rows as distinct states, not as causes.
 
 A case the PRD names is never `PRD-SILENT`. A `MUST` case is never left without an owner.
 
