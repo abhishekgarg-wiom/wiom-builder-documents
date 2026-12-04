@@ -21,10 +21,15 @@ whether a flow or a design is right (that is solution-critic-agent's lane).
   s2dcheck.py logline MISSION_NOTEBOOK.md "ENTRY"          write one gate-log line into §5, stamped by the clock; refuses one out of order or ahead of it
   s2dcheck.py names LANE_FILE --plan FILE [FILE ...]       names (screens, states, keys, components) a lane file uses that no plan file gives
   s2dcheck.py baseline SHIPPED_BASELINE.md [--screens CLONE]  every capture copied unchanged from the screenshot repo (override 16)
+  s2dcheck.py ready MISSION_NOTEBOOK.md F8|E0|E1|E8|X1      before a costly or outward stage: its gates passed on a person's words,
+                                                           nothing STALE, no approved file changed since (CHANGED AFTER APPROVAL)
+  s2dcheck.py grade RUN_DIR [--out RUN_GRADE.md]           a finished run graded on outcomes (coverage, gates, APK, prototype, flags, hand-over)
 
 Exit 0 on PASS, 1 on FAIL. Python 3, standard library only.
 """
 import argparse
+import contextlib
+import io
 import json
 import re
 import sys
@@ -1678,6 +1683,372 @@ def cmd_baseline(a):
                 if clone else 'not compared (no --screens)'))
     return rep.done()
 
+# ---------- ready, grade ----------
+
+STAGE_ID = re.compile(r'\b(S\d[a-e]?|[FE]\d{1,2}[a-z]?|X\d)\b')
+APK_SHA = re.compile(r'\bAPK (?:SHA-256 )?([0-9a-f]{12})\b')
+APK_BUILT = re.compile(r'(\S+\.apk)\)?,?\s+\(?(?:[^()]*?\bSHA-256\s+)?([0-9a-f]{12})\b')
+FILE_SHA = re.compile(r'([\w./-]+\.[A-Za-z0-9]+) (?:sha|SHA-256) ([0-9a-f]{12})\b')
+WORDS = re.compile(r'\bby [^,"“]+.*?["“][^"”]+["”]')
+APP_DIRS = ('customer', 'csp', 'technician')
+# A later line that shows a stage re-done (besides "<stage> DONE", "PROMOTED <stage>", "SKIPPED <stage>").
+STALE_CLOSERS = {'S1': [r'CHECK trace — PASS'], 'S4': [r'CHECK workflow — PASS'],
+                 'S4c': [r'^WORKFLOW PAGE PUBLISHED', r'^APPLIED solution-workflow-board'],
+                 'S4d': [r'^STORYBOARD CHANGED', r'^STORYBOARD PUBLISHED', r'CHECK storyboard — PASS'],
+                 'S4e': [r'^STORYBOARD PUBLISHED'],
+                 'F8': [r'^BUILT APK \(pass F'], 'E8': [r'^BUILT APK \(pass E'],
+                 'F9': [r'^PROTOTYPE PUBLISHED \(pass F'], 'E9': [r'^PROTOTYPE PUBLISHED \(pass E']}
+# What a stage needs before it starts: (plain name, line pattern, must carry a person's words).
+WV = [('Review 1: the builder confirmed the solution workflow', r'^WORKFLOW CONFIRMED v\d+ by ', True),
+      ('Review 1: the storyboard was locked', r'^STORYBOARD LOCKED v\d+ by ', False)]
+LF = ('Sign-off of the main journeys (SoT LOCKED, pass F)', r'^SoT LOCKED \(pass F\b', True)
+LE = ('Sign-off of the unusual situations (SoT LOCKED, pass E)', r'^SoT LOCKED \(pass E\b', True)
+GF = ('Review 2: the builder aligned the happy flows', r'^HAPPY FLOWS ALIGNED by ', True)
+GE = ('Review 3: the builder accepted the solution', r'^SOLUTION ACCEPTED (?:\(COPY PENDING\) )?by ', True)
+READY = {'F8': WV + [LF], 'E0': [GF], 'E1': [GF], 'E8': [LE], 'X1': [GE]}
+
+
+def gate_log(text):
+    """[(index, 'YYYY-MM-DD HH:MM', entry)] in file order, wherever the lines sit."""
+    out = []
+    for ln in text.splitlines():
+        m = LOG_LINE.match(ln.strip())
+        if m:
+            out.append((len(out), m.group(1), m.group(2)))
+    return out
+
+
+def last_line(log, pattern):
+    hits = [x for x in log if re.search(pattern, x[2])]
+    return hits[-1] if hits else None
+
+
+def open_stale(log):
+    """[(stamp, stage, entry)] for every stage a STALE line names that no later line shows re-done."""
+    out = []
+    for i, ts, e in log:
+        if not e.startswith('STALE'):
+            continue
+        head = re.split(r' — |: ', e, maxsplit=1)[0]
+        if re.match(r'STALE\s*\(closed\b', head):
+            continue
+        stages = list(dict.fromkeys(STAGE_ID.findall(head[5:])))
+        if not stages:
+            out.append((ts, '?', e))
+            continue
+        later = [x[2] for x in log[i + 1:]]
+        for s in stages:
+            pats = [rf'\b{s}\b[^—;]{{0,40}}\bDONE\b', rf'^(?:PROMOTED|SKIPPED) {s}\b'] + STALE_CLOSERS.get(s, [])
+            if not any(re.search(p, x) for x in later for p in pats):
+                out.append((ts, s, e))
+    return out
+
+
+def build_records(log):
+    """[(index, path, sha12)] from BUILT APK lines and from DONE lines that name an APK file and its hash."""
+    out = []
+    for i, _ts, e in log:
+        if not (e.startswith('BUILT APK') or re.search(r'\bDONE\b', e)):
+            continue
+        for m in APK_BUILT.finditer(e):
+            out.append((i, m.group(1).lstrip('(`').rstrip('`'), m.group(2)))
+    return out
+
+
+def find_file(run, rel):
+    for base in [run] + [run / d for d in APP_DIRS]:
+        p = base / rel
+        if p.is_file():
+            return p
+    return None
+
+
+def sha12(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()[:12]
+
+
+def check_binding(rep, run, log, line, label):
+    """Every file the approval names by its hash still has that hash; an APK is found through the build line that
+    names the same hash. A file that moved after approval needs a new approval."""
+    i, _ts, e = line
+    builds = build_records(log)
+    for sha in APK_SHA.findall(e):
+        rec = [b for b in builds if b[2] == sha]
+        if not rec:
+            rep.note(f'{label}: no build line names the file of APK {sha}; its bytes are not checked')
+            continue
+        rel = rec[-1][1]
+        p = find_file(run, rel)
+        if p is None:
+            rep.note(f'{label}: APK file {rel} is not in the run folder; its bytes are not checked')
+        elif sha12(p) != sha:
+            rep.fail(f'CHANGED AFTER APPROVAL {rel}: needs a new approval ({label} was given on {sha}, the file is now {sha12(p)})')
+        else:
+            rep.note(f'{label}: APK file {rel} still has hash {sha}')
+    for rel, sha in FILE_SHA.findall(e):
+        p = find_file(run, rel)
+        if p is None:
+            rep.note(f'{label}: {rel} is not in the run folder; its bytes are not checked')
+        elif sha12(p) != sha:
+            rep.fail(f'CHANGED AFTER APPROVAL {rel}: needs a new approval ({label} was given on {sha}, the file is now {sha12(p)})')
+        else:
+            rep.note(f'{label}: {rel} still has hash {sha}')
+
+
+def gate_status(log, need):
+    """(line or None, problem or None) for one requirement: the latest such line, with a person's words."""
+    name, pat, words = need
+    line = last_line(log, pat)
+    if not line:
+        return None, f'{name}: no line in the gate log'
+    if words and not WORDS.search(line[2]):
+        return line, f'{name}: the line at {line[1]} carries no person\'s words ("by <name> ... "<words>"")'
+    return line, None
+
+
+def cmd_ready(a):
+    """Fail-closed check before a costly or outward stage: the gates it needs passed on a person's words, no stage is
+    still STALE, and no file an approval named by its hash has changed since."""
+    stage = a.stage.upper()
+    rep = Report(f'ready {stage}')
+    path = Path(a.notebook)
+    log = gate_log(read(a.notebook))
+    run = path.resolve().parent
+    if not log:
+        rep.fail('no gate-log lines in the notebook')
+        return rep.done()
+    for need in READY[stage]:
+        line, problem = gate_status(log, need)
+        if problem:
+            rep.fail(f'MISSING {problem}')
+            continue
+        rep.note(f'OK {need[0]}: line at {line[1]}')
+        check_binding(rep, run, log, line, need[0].split(':')[0])
+    if stage == 'F8':
+        wc, sb = last_line(log, WV[0][1]), last_line(log, WV[1][1])
+        amended = last_line(log, r'\bWORKFLOW AMENDED v\d+|^PRD CHANGED\b')
+        changed = last_line(log, r'^STORYBOARD CHANGED\b')
+        if wc and amended and amended[0] > wc[0]:
+            rep.fail(f'MISSING Review 1 again: the workflow changed at {amended[1]}, after it was confirmed at {wc[1]}')
+        if sb and changed and changed[0] > sb[0]:
+            rep.fail(f'MISSING Review 1 again: the storyboard changed at {changed[1]}, after it was locked at {sb[1]}')
+    if stage == 'X1':
+        acc = last_line(log, GE[1])
+        builds = build_records(log)
+        if acc and builds:
+            sha = (APK_SHA.findall(acc[2]) or [None])[0]
+            _i, rel, last = builds[-1]
+            if sha and last != sha:
+                rep.fail(f'CHANGED AFTER APPROVAL {rel}: needs a new approval (the last build is {last}, '
+                         f'the solution was accepted on {sha})')
+    for ts, s, e in open_stale(log):
+        if s == '?':
+            rep.fail(f'STALE at {ts} names no stage, so nothing shows it re-done: "{e[:70]}"')
+        else:
+            rep.fail(f'STALE {s} (marked at {ts}) has no later line showing {s} done again')
+    if not rep.fails:
+        rep.note(f'{stage} may start')
+    return rep.done()
+
+
+def _quiet(fn, ns):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = fn(ns)
+    return code, [l.strip()[6:] for l in out.getvalue().splitlines() if l.strip().startswith('FAIL:')]
+
+
+def _flow_files(app_dir, cov_text):
+    named = re.search(r'Capture:\s*`?(\S+?flow\.json)', cov_text)
+    cands = []
+    if named:
+        cands += [app_dir / named.group(1), app_dir / 'prototype' / named.group(1)]
+    cands.append(app_dir / 'prototype' / 'flow.json')
+    rest = sorted(app_dir.glob('prototype/*/flow.json'), key=lambda p: (-len(json.loads(p.read_text(encoding='utf-8')).get('screens') or {}), -p.stat().st_mtime))
+    seen, out = set(), []
+    for p in cands + rest:
+        if p.is_file() and p.resolve() not in seen:
+            seen.add(p.resolve())
+            out.append(p)
+    return out
+
+
+def grade_coverage(run):
+    trace, wf = run / 'PRD_TRACE.md', run / 'SOLUTION_WORKFLOW.md'
+    if not trace.is_file() or not wf.is_file():
+        return 'UNKNOWN', 'no PRD_TRACE.md or SOLUTION_WORKFLOW.md in the run folder'
+    apps = [run / d for d in APP_DIRS if (run / d / 'COVERAGE.md').is_file()]
+    if not apps:
+        return 'FAIL', 'no final coverage file (<app>/COVERAGE.md)'
+    code, fails = _quiet(cmd_workflow, argparse.Namespace(trace=str(trace), workflow=str(wf)))
+    if code:
+        return 'FAIL', f'the workflow does not place every app-facing rule: {fails[0]}'
+    _, th, trows = load_trace(trace)
+    reasons, total = [], 0
+    for app_dir in apps:
+        cov = app_dir / 'COVERAGE.md'
+        text = cov.read_text(encoding='utf-8')
+        app = file_app(text)
+        corners = app_dir / 'CORNER_CASES.md'
+        flows = _flow_files(app_dir, text)
+        if not flows:
+            return 'FAIL', f'{app_dir.name}: no prototype flow.json to check the coverage against'
+        first = None
+        for fl in flows:
+            ns = argparse.Namespace(trace=str(trace), coverage=str(cov), flow=str(fl),
+                                    corners=str(corners) if corners.is_file() else None)
+            code, fails = _quiet(cmd_coverage, ns)
+            if code == 0:
+                break
+            first = first or fails
+        else:
+            return 'FAIL', f'{app_dir.name}: the coverage check fails: {first[0]}'
+        m = re.search(r'Verdict:\s*(PASS|PUSHBACK|BLOCK)', section(text, r'§0') or '')
+        if not m or m.group(1) != 'PASS':
+            return 'FAIL', f'{app_dir.name}: the coverage verdict is {m.group(1) if m else "missing"}, not PASS'
+        h, rows = table_with(section(text, r'§1') or '', 'Status', 'Shown in')
+        status = {clean(r[0]): clean(r[col(h, 'Status')]) for r in rows if col(h, 'Status') < len(r)}
+        facing = [i for i, _ in app_facing(th, trows, app)]
+        total += len(facing)
+        bad = [f'{i} {status.get(i, "no row")}' for i in facing if status.get(i, 'no row') in ('no row', 'NOT BUILT', 'BLOCKED', 'PARTIAL')]
+        if bad:
+            return 'FAIL', f'{app_dir.name}: app-facing rules not covered: {", ".join(bad[:5])}'
+        waiting = [i for i in facing if status.get(i, '').startswith('WAITING')]
+        counts = {}
+        for i in facing:
+            k = status[i].split(' ')[0]
+            counts[k] = counts.get(k, 0) + 1
+        reasons.append(f'{app_dir.name} {len(facing)} rules (' + ', '.join(f'{v} {k}' for k, v in sorted(counts.items()))
+                       + (f'; waiting on the PRD owner: {", ".join(waiting)}' if waiting else '') + ')')
+    return 'PASS', 'every app-facing rule is placed in the workflow and covered in the build: ' + '; '.join(reasons)
+
+
+def grade_gates(log):
+    needs = [('W·V',) + WV[0][1:], ('W·V lock',) + WV[1][1:], ('L·F',) + LF[1:], ('F',) + GF[1:],
+             ('L·E',) + LE[1:], ('E',) + GE[1:]]
+    missing = []
+    for need in needs:
+        _line, problem = gate_status(log, need)
+        if problem:
+            missing.append(problem)
+    if missing:
+        return 'FAIL', '; '.join(missing)
+    return 'PASS', 'Reviews 1, 2 and 3 and both sign-offs each carry a person\'s words'
+
+
+def grade_apk(run, log):
+    acc = last_line(log, GE[1])
+    builds = build_records(log)
+    if not builds:
+        return 'FAIL', 'no build line names an APK file and its hash'
+    if not acc:
+        return 'FAIL', 'no SOLUTION ACCEPTED line, so no accepted APK'
+    sha = (APK_SHA.findall(acc[2]) or [None])[0]
+    if not sha:
+        return 'FAIL', 'the SOLUTION ACCEPTED line names no APK hash'
+    _i, rel, last = builds[-1]
+    if last != sha:
+        return 'FAIL', f'the last build ({rel}, {last}) is not the accepted APK {sha}'
+    p = find_file(run, rel)
+    if p is not None and sha12(p) != sha:
+        return 'FAIL', f'CHANGED AFTER APPROVAL {rel}: the file is now {sha12(p)}, accepted on {sha}'
+    return 'PASS', f'the accepted APK {sha} is the last build ({rel}' + (', bytes checked)' if p else ', file not in the folder)')
+
+
+def grade_prototype(run, log):
+    line = last_line(log, r'^PROTOTYPE PUBLISHED \(pass E')
+    if not line:
+        return 'FAIL', 'no PROTOTYPE PUBLISHED (pass E) line'
+    if not re.search(r'\bparity PASS\b', line[2]):
+        return 'FAIL', f'the pass-E prototype at {line[1]} does not say parity PASS'
+    m = re.search(r'(https?://\S+|[\w./-]+\.html)', line[2])
+    if m and not m.group(1).startswith('http') and find_file(run, m.group(1)) is None:
+        return 'FAIL', f'the prototype page {m.group(1)} is not in the run folder'
+    return 'PASS', f'pass-E prototype published at {line[1]}, parity PASS' + (f', {m.group(1)}' if m else '')
+
+
+def grade_flags(log):
+    bad = [f'STALE {s} (marked at {ts}) never done again' for ts, s, _e in open_stale(log)]
+    last = {}
+    for _i, ts, e in log:
+        for m in re.finditer(r'\bCRITIC (PRD|WORKFLOW|COVERAGE) mode on [^—]*?— (PASS|PUSHBACK|BLOCK)\b', e):
+            last[m.group(1)] = (ts, m.group(2))
+    bad += [f'the last {mode} critic verdict ({ts}) is BLOCK' for mode, (ts, v) in last.items() if v == 'BLOCK']
+    if bad:
+        return 'FAIL', '; '.join(bad)
+    return 'PASS', 'no stage left stale; last critic verdicts: ' + (', '.join(f'{k} {v[1]}' for k, v in sorted(last.items())) or 'none logged')
+
+
+def grade_handoff(log):
+    line = last_line(log, r'^HANDOFF PUBLISHED\b') or last_line(log, r'^X1 DONE\b')
+    if not line:
+        return 'FAIL', 'no HANDOFF PUBLISHED or X1 DONE line'
+    return 'PASS', f'hand-over recorded at {line[1]}'
+
+
+GRADE_DIMS = [('a', 'Every app-facing PRD rule covered'), ('b', 'Every gate passed on a person\'s words'),
+              ('c', 'The accepted APK is the last build'), ('d', 'The prototype exists'),
+              ('e', 'No blocking flag left open'), ('f', 'Handed over'), ('g', 'Hours to final approval')]
+
+
+def grade(run):
+    run = Path(run)
+    nb = run / 'MISSION_NOTEBOOK.md'
+    text = nb.read_text(encoding='utf-8') if nb.is_file() else ''
+    log = gate_log(text)
+    res = {}
+    res['a'] = grade_coverage(run)
+    if not log:
+        for k in 'bcdef':
+            res[k] = ('UNKNOWN', 'no gate log (MISSION_NOTEBOOK.md)')
+    else:
+        res['b'] = grade_gates(log)
+        res['c'] = grade_apk(run, log)
+        res['d'] = grade_prototype(run, log)
+        res['e'] = grade_flags(log)
+        res['f'] = grade_handoff(log)
+    sc = score(text) if log else {'Review 3 passed': None, 'slug': run.name}
+    h = sc['Review 3 passed']
+    res['g'] = ('INFO', f'{h} h from the start to SOLUTION ACCEPTED (wall clock, waiting included)' if h is not None
+                else 'no SOLUTION ACCEPTED line, so no time')
+    overall = 'PASS' if all(res[k][0] == 'PASS' for k in 'abcdef') else 'FAIL'
+    slug = sc.get('slug') if sc.get('slug') not in (None, '?') else run.name
+    return slug, res, overall, h
+
+
+def grade_md(slug, res, overall, hours):
+    failed = [name for k, name in GRADE_DIMS[:6] if res[k][0] != 'PASS']
+    L = [f'# Run grade: {slug}',
+         '> **In plain words** · Whether this run delivered what a finished run must, judged on what it left behind, not on the order of its steps.',
+         f'> - **What it says:** {"the run delivered everything a finished run needs" if overall == "PASS" else "the run falls short on: " + "; ".join(n.lower() for n in failed)}'
+         + (f'; final approval came {hours} h after the start.' if hours is not None else '.'),
+         '> - **What you need to do:** nothing. The learning helper reads this beside the run score.', '',
+         f'Overall: **{overall}** (PASS only when the first six rows pass) · Written by `s2dcheck.py grade` from the run folder.', '',
+         '| | Dimension | Result | Why |', '|---|---|---|---|']
+    for k, name in GRADE_DIMS:
+        r, why = res[k]
+        L.append(f'| {k} | {name} | {r} | {why.replace("|", "/")} |')
+    return '\n'.join(L) + '\n'
+
+
+def cmd_grade(a):
+    run = Path(a.run_dir)
+    if not run.is_dir():
+        sys.exit(f'no such folder: {a.run_dir}')
+    slug, res, overall, hours = grade(run)
+    md = grade_md(slug, res, overall, hours)
+    if a.out:
+        Path(a.out).write_text(md, encoding='utf-8')
+        print(f'grade: written {a.out}')
+    print(md)
+    print(f'grade: {overall}')
+    return 0 if overall == 'PASS' else 1
+
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1700,12 +2071,14 @@ def main(argv=None):
     s = sub.add_parser('logline'); s.add_argument('notebook'); s.add_argument('entry'); s.add_argument('--now', help=argparse.SUPPRESS); s.add_argument('--dry-run', action='store_true')
     s = sub.add_parser('names'); s.add_argument('lane'); s.add_argument('--plan', nargs='+', required=True)
     s = sub.add_parser('baseline'); s.add_argument('baseline'); s.add_argument('--screens')
+    s = sub.add_parser('ready'); s.add_argument('notebook'); s.add_argument('stage', type=str.upper, choices=sorted(READY))
+    s = sub.add_parser('grade'); s.add_argument('run_dir'); s.add_argument('--out')
     a = p.parse_args(argv)
     return {'ids': cmd_ids, 'trace': cmd_trace, 'workflow': cmd_workflow, 'corners': cmd_corners,
             'coverage': cmd_coverage, 'storyboard': cmd_storyboard, 'paths': cmd_paths,
             'context': cmd_context, 'amends': cmd_amends, 'plain': cmd_plain, 'score': cmd_score, 'compare': cmd_compare, 'budget': cmd_budget,
             'delegated': cmd_delegated, 'promised': cmd_promised, 'logline': cmd_logline, 'names': cmd_names,
-            'baseline': cmd_baseline}[a.cmd](a)
+            'baseline': cmd_baseline, 'ready': cmd_ready, 'grade': cmd_grade}[a.cmd](a)
 
 
 if __name__ == '__main__':

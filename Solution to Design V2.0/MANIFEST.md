@@ -56,6 +56,7 @@ Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (cust
 | `01-solution-to-design-agent/formats/coverage-format.md` | Format of `COVERAGE.md` |
 | `01-solution-to-design-agent/formats/talking-card.md` | The short card for every message to a person |
 | `01-solution-to-design-agent/formats/talking-to-people.md` | The full rulebook for messages, questions, approvals and plain blocks |
+| `01-solution-to-design-agent/formats/critic-examples.md` | Real catches, false alarms and misses from past runs; the critic and corner-case agents read it before judging |
 | `01-solution-to-design-agent/learning/LEDGER.md` | The memory across runs: scores, the watch list, changes on trial |
 | `01-solution-to-design-agent/learning/DECISIONS.md` | Past decisions that apply beyond one feature, offered as suggestions (S0) |
 | `01-solution-to-design-agent/learning/proposals/README.md` | Where the learning helper's proposals go, and how one is approved |

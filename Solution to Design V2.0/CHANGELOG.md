@@ -2,6 +2,10 @@
 
 **Current version: v2.0 + v1.6 improvements (merged 2026-12-03).** Entries below are newest first by date, not by heading.
 
+## v2.0 checked against industry practice: 2026-12-04
+
+Compared with Anthropic's published guidance on long-running agents, context, evals and skills. Added: (1) `s2dcheck.py ready <notebook> F8|E1|E8|X1`, a fail-closed check before each costly or outward stage (the gate line with a person's words, no open STALE stage, and the approved file unchanged since approval: CHANGED AFTER APPROVAL asks for a new yes); (2) `s2dcheck.py grade <run>`, an outcome grade for a finished run (every PRD rule covered, every sign-off, the accepted APK is the last build, prototype, no open blockers, hand-over), written to `RUN_GRADE.md` at X2 and read by learning-agent; tests 4 and 5 both grade PASS, and `ready` caught test 4 publishing the hand-over before the final yes; (3) `formats/critic-examples.md`, ten calibrated examples (catches, false alarms, misses) from tests 2 to 5 that the critic and corner-case agents read before judging, with a CANNOT TELL answer when evidence is missing and one verdict per item. 206 tests pass.
+
 ## v2.0 lean start reads: 2026-12-04
 
 Every stretch now reads at most its original budget at start (2b and 3b 120 KB, 1b, 2a and 3a 100, 1r 110, 2s and 3s 90); `READING_MAP.json` budgets are back to those numbers. No rule was dropped: test evidence moved to `IMPROVEMENTS.md` ("Lean pass"), each repeated rule kept in one home with short pointers (the mandate in R1, plain blocks in override 10, made-up names in override 15, log lines in R6), the notebook's starter template moved to `skills/solution-notebook/starter-template.md` (read at S0), and override 16's screenshot-repo detail moved to `skills/solution-to-design-agent/reference/screenshot-repos.md` (passed to every code-truth launch). Added from test 5: a small ruled look-or-word change by the operator's pen (phase 2, T5-45); a change at Gate E with no new key, string, state or behaviour re-runs only E10 (phase 3, T5-46); one hand-off message per owner who must act before release (phase 4, T5-51). `MANIFEST.md` lists every file added since v1.5.

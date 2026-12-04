@@ -5,6 +5,7 @@ Run: python3 -m unittest discover -s "Solution to Design V2.0/01-solution-to-des
 import contextlib
 import io
 import json
+import re
 import shutil
 import tempfile
 import unittest
@@ -26,7 +27,8 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         for f in FIX.iterdir():
-            shutil.copy(f, self.tmp / f.name)
+            if f.is_file():   # folders (run-t5/) are whole runs, copied by the tests that use them
+                shutil.copy(f, self.tmp / f.name)
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
@@ -975,3 +977,162 @@ class TestPlainKitFiles(unittest.TestCase):
             code, text = run('plain', tmp)
             self.assertEqual(code, 1, text)
             self.assertIn('NOTES.md', text)
+
+
+class RunCopy(unittest.TestCase):
+    """A copy of fixtures/run-t5: the gate log, trace, workflow, coverage and two small stand-in APKs of a finished
+    small run (t5), trimmed."""
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.run_dir = self.tmp / 'run'
+        shutil.copytree(FIX / 'run-t5', self.run_dir)
+        self.nb = self.run_dir / 'MISSION_NOTEBOOK.md'
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def drop(self, start):
+        lines = self.nb.read_text(encoding='utf-8').splitlines()
+        kept = [l for l in lines if not (l.startswith('- 20') and l.split(' · ', 1)[1].startswith(start))]
+        self.assertLess(len(kept), len(lines), f'no line starts with {start}')
+        self.nb.write_text('\n'.join(kept) + '\n', encoding='utf-8')
+
+    def add(self, entry, stamp='2026-12-04 12:50'):
+        text = self.nb.read_text(encoding='utf-8').replace('\n## §6', f'- {stamp} · {entry}\n\n## §6', 1)
+        self.nb.write_text(text, encoding='utf-8')
+
+    def sub(self, old, new):
+        text = self.nb.read_text(encoding='utf-8')
+        self.assertIn(old, text)
+        self.nb.write_text(text.replace(old, new), encoding='utf-8')
+
+
+class TestReady(RunCopy):
+    def test_every_stage_the_run_reached_passes(self):
+        for stage in ('F8', 'E0', 'E1', 'E8', 'X1'):
+            code, out = run('ready', self.nb, stage)
+            self.assertEqual(code, 0, f'{stage}: {out}')
+            self.assertIn(f'{stage} may start', out)
+
+    def test_missing_lock_fails_f8(self):
+        self.drop('SoT LOCKED (pass F')
+        code, out = run('ready', self.nb, 'F8')
+        self.assertEqual(code, 1)
+        self.assertIn('MISSING Sign-off of the main journeys', out)
+
+    def test_missing_gate_fails_e0_and_x1(self):
+        self.drop('HAPPY FLOWS ALIGNED')
+        self.assertEqual(run('ready', self.nb, 'E0')[0], 1)
+        self.drop('SOLUTION ACCEPTED')
+        code, out = run('ready', self.nb, 'X1')
+        self.assertEqual(code, 1)
+        self.assertIn('MISSING Review 3', out)
+
+    def test_gate_without_words_fails(self):
+        self.sub('"Yes, A" —', 'as agreed —')
+        code, out = run('ready', self.nb, 'E0')
+        self.assertEqual(code, 1)
+        self.assertIn("carries no person's words", out)
+
+    def test_open_stale_fails_until_done_again(self):
+        self.add('STALE F3 — cause: COMPONENT_SPEC.md v3')
+        code, out = run('ready', self.nb, 'E8')
+        self.assertEqual(code, 1)
+        self.assertIn('STALE F3 (marked at 2026-12-04 12:50)', out)
+        self.add('F2 + F3 + F4 DONE (Customer) — redone', '2026-12-04 12:51')
+        self.assertEqual(run('ready', self.nb, 'E8')[0], 0)
+
+    def test_workflow_amended_after_confirm_fails_f8(self):
+        self.add('WORKFLOW AMENDED v2 → v3 — a new case — STALE F1')
+        code, out = run('ready', self.nb, 'F8')
+        self.assertEqual(code, 1)
+        self.assertIn('the workflow changed at 2026-12-04 12:50', out)
+
+    def test_apk_changed_after_approval(self):
+        (self.run_dir / 'build' / 'wiom-qa-debug-2026_12_01-qa-3126.G3A.apk').write_bytes(b'rebuilt after the yes\n')
+        code, out = run('ready', self.nb, 'X1')
+        self.assertEqual(code, 1)
+        self.assertIn('CHANGED AFTER APPROVAL build/wiom-qa-debug-2026_12_01-qa-3126.G3A.apk: needs a new approval', out)
+
+    def test_later_build_than_the_accepted_apk_fails_x1(self):
+        apk = self.run_dir / 'build' / 'later.apk'
+        apk.write_bytes(b'a build after acceptance\n')
+        self.add(f'BUILT APK (pass E) build/later.apk (com.x 1, SHA-256 {s2dcheck.sha12(apk)}) from r branch s2d/x @ 1')
+        code, out = run('ready', self.nb, 'X1')
+        self.assertEqual(code, 1)
+        self.assertIn('CHANGED AFTER APPROVAL build/later.apk', out)
+
+    def test_named_file_hash_in_a_lock_line(self):
+        spec = self.run_dir / 'customer' / 'VS_DRAFT.md'
+        spec.write_text('LOCKED v1\n# Spec\n', encoding='utf-8')
+        self.sub('— customer/VS_DRAFT.md', f'— customer/VS_DRAFT.md sha {s2dcheck.sha12(spec)}')
+        code, out = run('ready', self.nb, 'F8')
+        self.assertEqual(code, 0, out)
+        self.assertIn('customer/VS_DRAFT.md still has hash', out)
+        spec.write_text('LOCKED v1\n# Spec, edited after the lock\n', encoding='utf-8')
+        code, out = run('ready', self.nb, 'F8')
+        self.assertEqual(code, 1)
+        self.assertIn('CHANGED AFTER APPROVAL customer/VS_DRAFT.md: needs a new approval', out)
+
+    def test_apk_without_a_file_is_a_note(self):
+        self.sub('SHA-256 3b84be432d46', 'SHA-256 000000000000')
+        code, out = run('ready', self.nb, 'E0')
+        self.assertEqual(code, 0, out)
+        self.assertIn('its bytes are not checked', out)
+
+
+class TestGrade(RunCopy):
+    def dims(self, out):
+        return {m.group(1): m.group(2) for m in re.finditer(r'^\| ([a-g]) \| [^|]+ \| (PASS|FAIL|UNKNOWN|INFO) \|', out, re.M)}
+
+    def test_pass_and_written(self):
+        out_file = self.tmp / 'RUN_GRADE.md'
+        code, out = run('grade', self.run_dir, '--out', out_file)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(set(self.dims(out).values()), {'PASS', 'INFO'})
+        md = out_file.read_text(encoding='utf-8')
+        self.assertTrue(md.startswith('# Run grade: t5-net-details\n> **In plain words** ·'))
+        self.assertIn('4.2 h', md)
+        self.assertNotIn('\u2014', md.split('| | Dimension')[0])   # no long dash in the words written for people
+        code, text = run('plain', self.tmp)
+        self.assertEqual(code, 0, text)
+
+    def test_no_acceptance_fails(self):
+        self.drop('SOLUTION ACCEPTED')
+        code, out = run('grade', self.run_dir)
+        self.assertEqual(code, 1)
+        d = self.dims(out)
+        self.assertEqual((d['b'], d['c']), ('FAIL', 'FAIL'))
+        self.assertIn('no SOLUTION ACCEPTED line, so no time', out)
+
+    def test_accepted_apk_not_the_last_build_fails(self):
+        self.sub('APK a7342befa7b0 (G3A', 'APK 0123456789ab (G3A')
+        code, out = run('grade', self.run_dir)
+        self.assertEqual(code, 1)
+        self.assertEqual(self.dims(out)['c'], 'FAIL')
+        self.assertIn('is not the accepted APK 0123456789ab', out)
+
+    def test_uncovered_prd_rule_fails(self):
+        cov = self.run_dir / 'customer' / 'COVERAGE.md'
+        text = cov.read_text(encoding='utf-8')
+        cov.write_text(re.sub(r'^\| R1a \| SHOWN \|.*\n', '', text, count=1, flags=re.M), encoding='utf-8')
+        code, out = run('grade', self.run_dir)
+        self.assertEqual(code, 1)
+        self.assertEqual(self.dims(out)['a'], 'FAIL')
+        self.assertIn('R1a', out)
+
+    def test_last_critic_block_and_open_stale_fail(self):
+        self.add('CRITIC COVERAGE mode on COVERAGE.md v2 — BLOCK (1)')
+        self.add('STALE E9 — cause: a rebuild', '2026-12-04 12:51')
+        code, out = run('grade', self.run_dir)
+        self.assertEqual(code, 1)
+        self.assertEqual(self.dims(out)['e'], 'FAIL')
+        self.assertIn('the last COVERAGE critic verdict (2026-12-04 12:50) is BLOCK', out)
+        self.assertIn('STALE E9', out)
+
+    def test_no_handoff_fails(self):
+        self.drop('HANDOFF PUBLISHED')
+        self.drop('X1 DONE')
+        code, out = run('grade', self.run_dir)
+        self.assertEqual(code, 1)
+        self.assertEqual(self.dims(out)['f'], 'FAIL')

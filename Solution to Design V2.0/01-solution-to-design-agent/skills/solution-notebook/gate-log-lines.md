@@ -26,7 +26,7 @@ CHECK <trace|workflow|corners|coverage|context> — PASS | FAIL (<n> lines) — 
 CHECK baseline <app> — PASS | FAIL (<n> lines) — s2dcheck.py; screens <n>: captured <n>, CODE ONLY <n>, MAY DIFFER FROM BASE <n>   (S2, F1b, E1b)
 CHECK amends <app> — <n> pass-F lines changed or removed in <k> files → <ids raised as -AMENDS-F | none> — s2dcheck.py
 <stage> DONE — <file> present; <n> flags → §6
-CRITIC <PRD|WORKFLOW|COVERAGE> mode on <file> v<n> — PASS | PUSHBACK (<k>) | BLOCK [— IN-SESSION, not independent]
+CRITIC <PRD|WORKFLOW|COVERAGE> mode on <file> v<n> — PASS | PUSHBACK (<k>) | BLOCK [— CANNOT TELL (<c>): <what would settle each>] [— IN-SESSION, not independent]
 WORKFLOW PAGE PUBLISHED <url>, <ts> — SOLUTION_WORKFLOW.md v<n>
 CHECK storyboard — PASS | FAIL (<n> lines) — s2dcheck.py; BUILD storyboard — BUILT | FAIL — build_storyboard.py
 STORYBOARD PUBLISHED v<m> <url>, <ts> — workflow v<n>.r<k>; flows <n>; screen steps <n>; boards <n>; drawn without a capture <n>
@@ -44,6 +44,7 @@ LOCK AUTHORITY <name> for <CSP|Customer> — named by <name>, <ts> — "<words>"
 APP ORDER <first app>, then <second app> — by <name>, <ts> — "<words>"
 SoT LOCKED (pass <F|E>) by <name>, <ts> — "<words>" — <files + versions>
 SoT LOCKED (pass <F|E>, by exception) by <name> — standing lock <ts> "<words>" — exceptions <n>: <id → answer, ts | none> — <files + versions> — settled without asking: <files and rows>, shown to <name> at <ts>
+   (optional on SoT LOCKED and STORYBOARD LOCKED: name a locked file with its hash as `<file> sha <first 12>`, taken after the lock stamp is written; `s2dcheck.py ready` fails with CHANGED AFTER APPROVAL if the file later differs)
 PAUSED AT <F7|E7> — operator runs copy-agent
 COPY: PENDING SoT LOCK
 SKIPPED <F7|E7> — O-NO-COPY-LANE (<app>)
@@ -81,6 +82,7 @@ DESIGN FOLLOWS <ids> (clear) — keeps the guess for <ids>
 FEEDBACK by <name>, <ts> — "<words>"   (anything a person says about the agent itself: confusing, slow, too long, helpful; word for word, never a ruling; when nothing was said, write no line)
 WATCHING <ledger rows, in a few words>   (S0: what the learning ledger asks this run to show)
 RUN SCORED <ts> — RUN_SCORE.md   (X2)
+RUN GRADED <PASS|FAIL> — RUN_GRADE.md — <failed dimensions | none>   (X2; s2dcheck.py grade)
 LEARNED <n> learnings, <k> proposals — LEARNINGS.md — ledger updated   (X2)
 DELEGATION by <name>, <ts> — "<words>" — covers <scope | the routine items of F1–F5 and E1–E5>   (R10; never a gate, a DD-, copy JUDGMENT/PC, an item with no recommendation, -AMENDS-F, -DEPARTS-SB, a shipped-section departure, a term or glossary ruling, an item from a file whose pen the operator held, a case removed, REPO-BASE, CONTEXT)
 DELEGATION WITHDRAWN by <name>, <ts> — "<words>"

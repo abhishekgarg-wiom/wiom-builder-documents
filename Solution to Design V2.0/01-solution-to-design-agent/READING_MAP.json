@@ -139,7 +139,8 @@
   "solution-critic-agent": {
    "budget_kb": 25,
    "start": [
-    "01-solution-to-design-agent/agents/solution-critic-agent.md"
+    "01-solution-to-design-agent/agents/solution-critic-agent.md",
+    "01-solution-to-design-agent/formats/critic-examples.md"
    ]
   },
   "solution-workflow-agent": {
@@ -161,7 +162,8 @@
    "budget_kb": 20,
    "start": [
     "01-solution-to-design-agent/agents/corner-case-agent.md",
-    "01-solution-to-design-agent/formats/corner-cases-format.md"
+    "01-solution-to-design-agent/formats/corner-cases-format.md",
+    "01-solution-to-design-agent/formats/critic-examples.md"
    ]
   },
   "learning-agent": {

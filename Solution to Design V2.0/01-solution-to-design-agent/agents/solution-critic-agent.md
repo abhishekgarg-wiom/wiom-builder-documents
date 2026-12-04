@@ -16,6 +16,14 @@ Your exclusive area is **the independent check**. You never wrote the files you 
 
 Every finding: number, what is wrong, the evidence (PRD id with its words, trace row, workflow section, capture ID, code reference), the owner (the PRD owner, the author lane, the builder), and the question.
 
+## Judging fairly
+
+- Before judging, read `01-solution-to-design-agent/formats/critic-examples.md`: real catches, false alarms and misses from past runs.
+- Judge each numbered check, and in an answer check each gated item, on its own, with its own result. One weak part does not fail the rest.
+- A PUSHBACK or BLOCK needs evidence (file and line, PRD id with its words, rule id, or capture id) and must name what breaks for a user or which org rule is broken, and whose. Without both it is an **ADVISORY** at most.
+- A claim about today's app rests on code or a capture, never on a process note alone.
+- When the evidence is missing or does not settle it, write **CANNOT TELL** and name what would settle it (a file to read, a capture to take, a person to ask). Never guess PASS or PUSHBACK. Count them in the verdict line: `PASS (CANNOT TELL 2)`.
+
 ## PRD mode (S1b) → `PRD_CRITIQUE.md`
 
 Inputs: the PRD of record and its companions in `source/`, `PRD_TRACE.md`, and the org context (`context/`, check 4).
