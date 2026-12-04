@@ -1196,7 +1196,8 @@ def score(text, saved=None):
     sc['critic pushbacks'] = sum(1 for e in crit if ('PUSHBACK' in e or 'BLOCK' in e) and not e.startswith('CRITIC PRD'))   # PRD gaps are questions, not rework
     sc['check fails'] = sum(1 for e in starts('CHECK') if 'FAIL' in e)
     for k in ('DEVIATION', 'LANES RECONCILED', 'REPAIRED', 'MODEL UP', 'STALE', 'PAUSED AT', 'STORYBOARD CHANGED',
-              'WORKFLOW AMENDED', 'PRD QUESTION', 'PRD ANSWER', 'BUILT APK', 'DIRECTION', 'LAUNCHED'):
+              'WORKFLOW AMENDED', 'PRD QUESTION', 'PRD ANSWER', 'BUILT APK', 'DIRECTION', 'LAUNCHED',
+              'LOCKED ROW CHANGED'):
         sc[k] = len(starts(k))
     sc['feedback'] = list(dict.fromkeys(re.sub(r'^FEEDBACK (by )?', '', e) for e in starts('FEEDBACK')))
     sc['speculative'] = sum(1 for e in starts('LAUNCHED') if 'speculative' in e)
@@ -1241,6 +1242,7 @@ def score_md(sc):
           f'| Deviations | {sc["DEVIATION"]} |',
           f'| Lanes reconciled / repaired | {sc["LANES RECONCILED"]} / {sc["REPAIRED"]} |',
           f'| Workflow amended after confirm | {sc["WORKFLOW AMENDED"]} |',
+          f'| Locked rows changed after the last gate | {sc["LOCKED ROW CHANGED"]} |',
           f'| Stale stages | {sc["STALE"]} |',
           f'| Model raised after failures | {sc["MODEL UP"]} |',
           f'| Pauses | {sc["PAUSED AT"]} |',

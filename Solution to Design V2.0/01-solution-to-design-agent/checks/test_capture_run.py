@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'skills' / 'flow-prototype'))
 import capture_run as cr  # noqa: E402
@@ -424,6 +425,65 @@ class TestLoaderDumps(unittest.TestCase):
             self.assertNotIn('a\n', (d / 't' / 'calls.txt').read_text())
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(cr.main(['time', str(f), str(d / 't'), '--kit', str(d / 'kit.py')]), 1)
+
+
+class TestQuickShot(unittest.TestCase):
+    """T6-49: taps by remembered xy and a screenshot in one device call, no UI dump between."""
+    def fake_run(self, png=PNG, calls=None):
+        def run(cmd, **kw):
+            if calls is not None:
+                calls.append(cmd[1:])
+            out = png if cmd[1:3] == ['exec-out', 'cat'] else b''
+            return mock.Mock(stdout=out, returncode=0)
+        return run
+
+    def test_burst_shot_taps_then_screencaps_in_one_shell_line(self):
+        calls = []
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cr.subprocess, 'run', self.fake_run(calls=calls)):
+            shot = Path(d) / 's.png'
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = cr.main(['burst', '540,1200', '980,2200', '--shot', str(shot), '--within', '6'])
+            self.assertEqual(code, 0)
+            self.assertEqual(shot.read_bytes(), PNG)
+            self.assertEqual(calls[0], ['shell', f'input tap 540 1200; input tap 980 2200; screencap -p {cr.DEV_SHOT}'])
+            self.assertEqual(calls[1], ['exec-out', 'cat', cr.DEV_SHOT])
+            self.assertFalse(any('uiautomator' in ' '.join(c) for c in calls))
+
+    def test_no_png_or_late_shot_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            with mock.patch.object(cr.subprocess, 'run', self.fake_run(png=b'')):
+                self.assertFalse(cr.quick_shot([[1, 2]], Path(d) / 'a.png')[0])
+            with mock.patch.object(cr.subprocess, 'run', self.fake_run()), mock.patch.object(cr.time, 'time',
+                                                                                          side_effect=[0.0, 9.0]):
+                ok, took, why = cr.quick_shot([[1, 2]], Path(d) / 'b.png', within=6)
+            self.assertFalse(ok)
+            self.assertIn('more than 6 s', why)
+
+    def test_plan_runs_a_quick_step_itself_and_refuses_extra_keys(self):
+        q = {'id': 'cc40', 'from': 'cc39', 'quick': {'burst': [[1, 2], [3, 4]], 'within': 6}}
+        items = cr.plan([{'id': 'cc39'}, q, {'id': 'cc41'}])
+        self.assertEqual([i[0] for i in items], ['kit', 'quick', 'kit'])
+        with self.assertRaises(ValueError):
+            cr.plan([dict(q, tap={'desc': 'x'})])
+
+    def test_run_records_the_quick_screen_and_link(self):
+        steps = [{'id': 'reset', 'capture': False, 'before': RESET}, {'id': 'cc39', 'title': 'Copied'},
+                 {'id': 'cc40', 'title': 'Sent', 'from': 'cc39', 'quick': {'burst': [[1, 2], [3, 4]], 'within': 6}},
+                 {'id': 'cc41', 'from': 'cc40'}]
+        real = cr.subprocess.run
+        def run(cmd, **kw):
+            if cmd[0] == cr.ADB:
+                return mock.Mock(stdout=PNG if cmd[1:3] == ['exec-out', 'cat'] else b'', returncode=0)
+            return real(cmd, **kw)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cr.subprocess, 'run', run):
+            d = Path(d)
+            code, out, rec = TestRunWithFakeKit.run_flow(None, d, steps)
+            self.assertEqual(code, 0, out)
+            self.assertEqual(rec['screens']['cc40']['dump'], cr.NO_DUMP)
+            self.assertEqual((d / 'cap' / 'cc40.png').read_bytes(), PNG)
+            self.assertIn({'from': 'cc39', 'to': 'cc40', 'code': '', 'prd': '', 'label': '', 'key': '', 'xy': [3, 4]},
+                          rec['links'])
+            self.assertIn('cc41', rec['screens'])
 
 
 if __name__ == '__main__':

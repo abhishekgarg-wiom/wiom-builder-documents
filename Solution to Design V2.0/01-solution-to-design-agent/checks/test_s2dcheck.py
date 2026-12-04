@@ -424,6 +424,15 @@ class TestScore(Base):
         self.assertIn('2027-01-02 09:30 comes after 16:00', md)
         self.assertIn('time stamp problem', md)
 
+    def test_score_counts_locked_rows_changed_after_the_last_gate(self):
+        # T6-51: a ruling after Review 3 that changes a locked row is listed for the lock authority and counted.
+        self.edit('MISSION_NOTEBOOK.md', '- 2027-01-02 19:30 · SOLUTION ACCEPTED',
+                  '- 2027-01-02 19:30 · LOCKED ROW CHANGED VS row 4 — Critical → Warning — by RULING 19:25 after Gate E\n'
+                  '- 2027-01-02 19:30 · SOLUTION ACCEPTED')
+        out_file = self.tmp / 'RUN_SCORE.md'
+        run('score', self.f('MISSION_NOTEBOOK.md'), '--out', out_file)
+        self.assertIn('| Locked rows changed after the last gate | 1 |', out_file.read_text(encoding='utf-8'))
+
     def test_score_needs_a_gate_log(self):
         (self.tmp / 'empty.md').write_text('# Mission Notebook — x\n')
         code, out = run('score', self.tmp / 'empty.md')

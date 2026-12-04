@@ -55,6 +55,7 @@ PROTOTYPE PUBLISHED (pass <F|E>) <url>, <ts> — from APK <SHA-256 first 12>; pa
 HAPPY FLOWS ALIGNED by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12> — <HF ids>
 SOLUTION ACCEPTED by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12>
 SOLUTION ACCEPTED (COPY PENDING) by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12>
+LOCKED ROW CHANGED <file> <row> — <locked value> → <new value> — by RULING <ts> after Gate <F|E> — listed for <lock authority> in SOLUTION_PACKAGE.md   (phase 4)
 HANDOFF PUBLISHED <url>, <ts> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; blocked <ids or none>; review file <app>/handoff/handoff.md
 PRD QUESTION PRD-<n> to <owner>, <ts> — "<question>" — blocks <flow ids or nothing>
 BUILT first idea — first_idea.json v<n> — <c> cases, <q> open questions — build_storyboard.py --trace PASS

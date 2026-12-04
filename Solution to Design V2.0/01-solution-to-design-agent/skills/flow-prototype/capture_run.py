@@ -32,8 +32,10 @@ The kit (capture.py, copied with the builders) stays unchanged: this wrapper onl
         Close the app and prove it with `pidof` (am kill can leave the process alive: test 5, cc32-after).
         process (default): Home, `am kill`, then `kill -9` (run-as, then su) until pidof is empty; keeps the
         saved state, like the phone closing the app. force-stop: `am force-stop`. Exit 1 if it is still alive.
-  capture_run.py burst X,Y [X,Y ...] [--times N] [--gap-ms MS]
+  capture_run.py burst X,Y [X,Y ...] [--times N] [--gap-ms MS] [--shot OUT.png [--within S]]
         Raw `input tap`s in one adb call, no UI dump in between (fast taps, "copy x3 quickly").
+        --shot: a screencap in the same device call, right after the last tap (a state that lasts a few seconds,
+        e.g. a 6 s system bubble). --within S: exit 1 if the shot came more than S s after the last tap.
 
 Extra actions the run understands in a step's "before"/"after" (expanded before the kit sees the flow):
   {"burst": {"xy": [540, 1200], "times": 3, "gap_ms": 0}}  or  {"burst": [[540, 1200], [540, 1300]]}
@@ -41,6 +43,13 @@ Extra actions the run understands in a step's "before"/"after" (expanded before 
   {"kill": "com.pkg"}  or  {"kill": {"package": "com.pkg", "mode": "process"}}   ("before" only)
         the run stops the kit there, kills the app as `kill` does (verified with pidof), then goes on.
         A kill that cannot be verified blocks the step.
+
+Quick step (run here, not by the kit): taps by remembered xy, then a screenshot, no UI dump in between (test 6:
+a dump took longer than a 6 s bubble). Put every tap from the one that starts the short state in it:
+  {"id": "cc40", "title": "Sent after copy", "from": "cc39", "quick": {"burst": [[540, 1200], [980, 2200]],
+   "gap_ms": 300, "within": 6}}
+        Saves OUT/<id>.png with an empty xml (marked like a loader screen); a late or missing shot blocks the step.
+        No "before", "after", "tap" or "key" on a quick step.
 
 Python 3, standard library only.
 """
@@ -116,8 +125,8 @@ def split_dump(seg, prev=None):
     return out
 
 
-def burst_shell(spec):
-    """{"xy": [x, y], "times": n, "gap_ms": ms} or [[x, y], ...] → one shell line of raw taps."""
+def burst_points(spec):
+    """{"xy": [x, y], "times": n, "gap_ms": ms}, {"points": [...]} or [[x, y], ...] → (points, gap_ms)."""
     if isinstance(spec, dict):
         pts = [spec['xy']] * int(spec.get('times', 1)) if 'xy' in spec else list(spec.get('points', []))
         gap = spec.get('gap_ms', 0)
@@ -125,6 +134,12 @@ def burst_shell(spec):
         pts, gap = list(spec), 0
     if not pts:
         raise ValueError('burst has no taps')
+    return pts, gap
+
+
+def burst_shell(spec):
+    """One shell line of raw taps (see burst_points)."""
+    pts, gap = burst_points(spec)
     sep = f'; sleep {gap / 1000:g}; ' if gap else '; '
     return sep.join(f'input tap {int(x)} {int(y)}' for x, y in pts)
 
@@ -145,10 +160,20 @@ def kill_spec(a, package):
 
 
 def plan(steps, package=None):
-    """Split steps into items: ('kit', [steps]) runs through capture.py; ('kill', spec, step_id) runs here.
-    burst actions are expanded; a step whose `before` holds a kill is split around it."""
+    """Split steps into items: ('kit', [steps]) runs through capture.py; ('kill', spec, step_id) and
+    ('quick', step) run here. burst actions are expanded; a step whose `before` holds a kill is split around it."""
     items, cur = [], []
     for st in steps:
+        if 'quick' in st:
+            extra = [k for k in ('before', 'after', 'tap', 'key') if k in st]
+            if extra:
+                raise ValueError(f'step {st["id"]}: a quick step takes no {", ".join(extra)}')
+            burst_points(st['quick'].get('burst', []))
+            if cur:
+                items.append(('kit', cur))
+                cur = []
+            items.append(('quick', st))
+            continue
         if any(isinstance(a, dict) and 'kill' in a for a in st.get('after', [])):
             raise ValueError(f'step {st["id"]}: put "kill" in "before", not "after"')
         st = dict(st)
@@ -189,7 +214,8 @@ def cmd_plan(a):
     for gi, (s, e) in enumerate(gs):
         part = steps[s:e]
         items = plan(part, flow.get('package'))
-        segs = ' + '.join(f'kit[{len(it[1])}]' if it[0] == 'kit' else f'kill({it[1]["package"]})' for it in items)
+        segs = ' + '.join(f'kit[{len(it[1])}]' if it[0] == 'kit' else f'quick({it[1]["id"]})' if it[0] == 'quick'
+                          else f'kill({it[1]["package"]})' for it in items)
         print(f'  group {gi + 1}: {part[0]["id"]} … {part[-1]["id"]}  ({e - s} steps, '
               f'{sum(captures(x) for x in part)} screens)  {segs}')
     return 0
@@ -294,11 +320,59 @@ def cmd_kill(a):
     return 0 if gone else 1
 
 
+PNG_HEAD = b'\x89PNG\r\n\x1a\n'
+DEV_SHOT = '/sdcard/s2d_quick.png'
+
+
+def quick_shot(points, png, gap_ms=0, within=None):
+    """Taps then screencap in one device shell line (no adb round trip, no UI dump between), then pull the PNG.
+    Returns (ok, seconds from the last tap to the end of the shot, reason)."""
+    line = burst_shell({'points': points, 'gap_ms': gap_ms}) + f'; screencap -p {DEV_SHOT}'
+    t = time.time()
+    adb('shell', line)
+    took = max(0.0, time.time() - t - (len(points) - 1) * gap_ms / 1000)
+    data = adb('exec-out', 'cat', DEV_SHOT, binary=True)
+    adb('shell', f'rm -f {DEV_SHOT}')
+    if not data.startswith(PNG_HEAD):
+        return False, took, 'no screenshot came back from the phone'
+    Path(png).write_bytes(data)
+    if within and took > within:
+        return False, took, f'shot came {took:.1f} s after the last tap, more than {within:g} s'
+    return True, took, ''
+
+
+def run_quick(st, out, package=None):
+    """A quick step: taps + shot, then its screen (and link) in OUT/flow.json. Returns (ok, reason)."""
+    q = st['quick']
+    pts, gap = burst_points(q.get('burst', []))
+    ok, took, why = quick_shot(pts, out / f'{st["id"]}.png', gap, q.get('within'))
+    if not ok:
+        return False, why
+    (out / f'{st["id"]}.xml').write_text('', encoding='utf-8')
+    p = out / 'flow.json'
+    rec = read_json(p) if p.exists() else {'package': package, 'screens': {}, 'links': []}
+    rec['screens'][st['id']] = {'title': st.get('title', st['id']), 'file': st.get('file', ''),
+                                'png': f'{st["id"]}.png', 'xml': f'{st["id"]}.xml', 'note': st.get('note', ''),
+                                'captured': time.strftime('%Y-%m-%d %H:%M'), 'dump': NO_DUMP,
+                                'quick': f'shot {took:.1f} s after the last tap'}
+    if st.get('from'):
+        rec.setdefault('links', []).append({'from': st['from'], 'to': st['id'], 'code': st.get('code', ''),
+                                            'prd': st.get('prd', ''), 'label': st.get('label', ''), 'key': '',
+                                            'xy': list(pts[-1])})
+    write_json(p, rec)
+    print(f'    ✓ {st["id"]}  (quick shot, {took:.1f} s after the last tap)', flush=True)
+    return True, ''
+
+
 def cmd_burst(a):
     pts = []
     for p in a.points:
         x, y = (int(v) for v in p.split(','))
         pts.append([x, y])
+    if a.shot:
+        ok, took, why = quick_shot(pts * a.times, a.shot, a.gap_ms, a.within)
+        print(f'burst: {len(pts) * a.times} taps, shot {a.shot} {took:.2f} s after the last tap' + (f': {why}' if why else ''))
+        return 0 if ok else 1
     line = burst_shell({'points': pts * a.times, 'gap_ms': a.gap_ms})
     t = time.time()
     adb('shell', line)
@@ -439,6 +513,12 @@ def run_part(a, kit, head, package, part, out, gi, seen=None):
                                           a.dump_cap, seen)
                 if not ok:
                     fail_step = item[1][idx]['id'].split('~pre')[0]
+            elif item[0] == 'quick':
+                ok, reason = run_quick(item[1], out, package)
+                if not ok:
+                    fail_step = item[1]['id']
+                elif seen is not None:
+                    seen.append((time.time(), f'✓ {item[1]["id"]}'))
             else:
                 spec = item[1]
                 gone, log = kill_app(spec['package'], spec['mode'], spec['tries'])
@@ -652,7 +732,7 @@ def main(argv=None):
     s = sub.add_parser('kill'); s.add_argument('pkg'); s.add_argument('--mode', choices=['process', 'force-stop'], default='process')
     s.add_argument('--tries', type=int, default=3); s.add_argument('--no-home', action='store_true')
     s = sub.add_parser('burst'); s.add_argument('points', nargs='+'); s.add_argument('--times', type=int, default=1)
-    s.add_argument('--gap-ms', type=int, default=0)
+    s.add_argument('--gap-ms', type=int, default=0); s.add_argument('--shot'); s.add_argument('--within', type=float)
     a = p.parse_args(argv)
     return {'plan': cmd_plan, 'run': cmd_run, 'time': cmd_time, 'merge': cmd_merge, 'kill': cmd_kill, 'burst': cmd_burst}[a.cmd](a)
 
