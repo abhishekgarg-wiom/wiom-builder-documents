@@ -1,6 +1,6 @@
 # MANIFEST — Solution to Design V2.0
 
-Status: v2.0 DRAFT, awaiting Ashish Agrawal's lock · Built 2026-11-23 (pass-E and happy-flow speed-ups 2026-11-25; the storyboard at Gate W·V 2026-11-26; the agent owns the solution within its mandate 2026-11-30; shipped screens from the screenshot repos 2026-12-01) in `wiom-tech/wiom-builder-documents`. Self-contained: everything a run reads is in this folder, except the app repos it builds and reads.
+Status: v2.0 DRAFT, awaiting Ashish Agrawal's lock · Built 2026-11-23 (pass-E and happy-flow speed-ups 2026-11-25; the storyboard at Gate W·V 2026-11-26; the agent owns the solution within its mandate 2026-11-30; shipped screens from the screenshot repos 2026-12-01; plain words, phase files and stretches 2026-12-02; lean start reads 2026-12-04) in `wiom-tech/wiom-builder-documents`. Self-contained: everything a run reads is in this folder, except the app repos it builds and reads.
 
 Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (customer) · 4 Read as reference · 5 Org context and outside sources · 6 Checks
 
@@ -10,6 +10,8 @@ Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (cust
 |---|---|
 | `README.md` | What the folder is, the flow, the gates, new vs reused, the apps, rulings and gaps |
 | `RUN_PROMPT.md` | The prompt to paste, with the PRD and the builder's name |
+| `HOW_IT_WORKS.md` | The run in one page, with the plain step names people see |
+| `IMPROVEMENTS.md` | What changed and why, with the test evidence moved out of the procedure |
 | `MANIFEST.md` | This file |
 | `CHANGELOG.md` | Versions |
 | `VENDORED.md` | Generated: where every copied file came from, the content hash, the one path rewrite, and the file list with hashes |
@@ -17,30 +19,54 @@ Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (cust
 | `customer-design-builder/` | Copied: the customer builder's implementation half (§3), with the same |
 | `context/` | Copied: the repo's org context, without its top-level `_maintainer/` (§5) |
 | `01-solution-to-design-agent/README.md` | Agent card |
-| `01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md` | **The procedure: the agent.** S0–X1, Gates W·V, L·F, F, L·E, E; Lane Map; launch rules; the alias table and the sixteen overrides are in `01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md`; hard rules R1–R13 |
-| `01-solution-to-design-agent/skills/solution-notebook/SKILL.md` | `MISSION_NOTEBOOK.md` format: sections, statuses, gate-log lines, flag ledger and prefixes, starter |
+| `01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md` | **The procedure: the agent.** S0–X1, Gates W·V, L·F, F, L·E, E; Lane Map; launch rules; the alias table and the overrides are in `01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md`; hard rules R1–R13 |
+| `01-solution-to-design-agent/READING_MAP.json` | What the operator, each stretch and each lane read at the start, with a size budget (`s2dcheck.py budget`) |
+| `01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-1-understand.md` | Phase 1: S0 to Gate W·V, the base commit, the standing rulings (stretches 1a, 1b, 1r) |
+| `01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-2-main-journeys.md` | Phase 2: pass F to Gate F, Gate L·F and locks by exception (stretches 2s, 2a, 2b) |
+| `01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-3-what-can-go-wrong.md` | Phase 3: pass E to Gate E, reconcile steps, the amends check, the HOLD path (stretches 3s, 3a, 3b) |
+| `01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-4-hand-over.md` | Phase 4: X1, `SOLUTION_PACKAGE.md`, the hand-off messages, X2 (stretches 4s, 4) |
+| `01-solution-to-design-agent/skills/solution-to-design-agent/reference/lane-map.md` | §3 Lane Map: who owns what; when the operator may hold a lane's pen |
+| `01-solution-to-design-agent/skills/solution-to-design-agent/reference/run-files.md` | §5: where every file of a run goes |
+| `01-solution-to-design-agent/skills/solution-to-design-agent/reference/two-apps.md` | §10: two apps in one PRD |
+| `01-solution-to-design-agent/skills/solution-to-design-agent/reference/prd-changes.md` | §11: a new PRD version, or a PRD that is wrong |
+| `01-solution-to-design-agent/skills/solution-to-design-agent/reference/screenshot-repos.md` | Override 16 in full: reading the screenshot repos, picking, copying, pairing and dating a capture; passed to every code-truth launch |
+| `01-solution-to-design-agent/skills/solution-notebook/SKILL.md` | `MISSION_NOTEBOOK.md` format: sections, statuses, gate-log lines, flag ledger and prefixes; points to the starter |
+| `01-solution-to-design-agent/skills/solution-notebook/gate-log-lines.md` | Every gate-log line's exact form, looked up when a line is written |
+| `01-solution-to-design-agent/skills/solution-notebook/starter-template.md` | The empty `MISSION_NOTEBOOK.md`, read at S0 only |
 | `01-solution-to-design-agent/skills/solution-workflow-board/SKILL.md` | S4c: rules for the workflow page, the full text the Gate W·V page links to |
 | `01-solution-to-design-agent/skills/solution-workflow-board/template.html` | S4c: the page template |
+| `01-solution-to-design-agent/skills/solution-workflow-board/build_board.py` | S4c: builds `SOLUTION_WORKFLOW.html` from the run's files and checks the page against them |
 | `01-solution-to-design-agent/skills/solution-storyboard/SKILL.md` | S4e and Gate W·V: build, publish and read back the storyboard page; the lock; the PNG export |
 | `01-solution-to-design-agent/skills/solution-storyboard/kit/storyboard.html` | S4e: the page template (the review desk, the kit's design-system parts, the review store) |
 | `01-solution-to-design-agent/skills/solution-storyboard/kit/build_storyboard.py` | S4e: checks `storyboard.json`'s structure, embeds the captures, writes `STORYBOARD.html` and `STORYBOARD.md`; `--png` exports each screen for Gate F |
 | `01-solution-to-design-agent/skills/solution-storyboard/kit/PARTS.md` | The kit's parts, the design-system component each stands for, and its tokens |
 | `01-solution-to-design-agent/skills/flow-prototype/SKILL.md` | F9, E9: the pass prototype from the APK, through the V2.0 apk-handoff kit |
+| `01-solution-to-design-agent/skills/flow-prototype/emu.sh` | One emulator session for the whole run: `up`, `fresh`, `net`, `down` (override 13) |
 | `01-solution-to-design-agent/agents/prd-reader-agent.md` | S1: `PRD_TRACE.md` |
 | `01-solution-to-design-agent/agents/solution-critic-agent.md` | S1b, S4b, E12: independent check in PRD, WORKFLOW and COVERAGE modes |
 | `01-solution-to-design-agent/agents/solution-workflow-agent.md` | S4: `SOLUTION_WORKFLOW.md` |
 | `01-solution-to-design-agent/agents/storyboard-agent.md` | S4d: `storyboard.json`, and each change round at Gate W·V |
 | `01-solution-to-design-agent/agents/corner-case-agent.md` | E0: `CORNER_CASES.md`, cold |
+| `01-solution-to-design-agent/agents/stretch-runner.md` | Runs one stretch (the work between two human stops) for the operator and returns the messages, questions and hand-over |
+| `01-solution-to-design-agent/agents/learning-agent.md` | X2: `LEARNINGS.md`, the ledger updated, at most three proposals |
 | `01-solution-to-design-agent/formats/prd-trace-format.md` | Format of `PRD_TRACE.md` |
 | `01-solution-to-design-agent/formats/workflow-format.md` | Format of `SOLUTION_WORKFLOW.md` |
 | `01-solution-to-design-agent/formats/storyboard-format.md` | Format of `storyboard.json`, `STORYBOARD.md` and `STORYBOARD_REVIEW.md` |
 | `01-solution-to-design-agent/formats/corner-cases-format.md` | Format of `CORNER_CASES.md`, with the twelve classes |
 | `01-solution-to-design-agent/formats/coverage-format.md` | Format of `COVERAGE.md` |
-| `01-solution-to-design-agent/checks/s2dcheck.py` | Mechanical checks: `ids`, `trace`, `workflow`, `storyboard`, `corners`, `coverage`, `paths` (this folder's own files resolve inside it), `context` (every org-context path a customer lane cites exists in `context/`, override 9), `amends` (every pass-F line a pass-E file no longer holds, §8), `baseline` (every shipped-screen capture names its screenshot source and is a byte-identical copy of it, override 16) |
+| `01-solution-to-design-agent/formats/talking-card.md` | The short card for every message to a person |
+| `01-solution-to-design-agent/formats/talking-to-people.md` | The full rulebook for messages, questions, approvals and plain blocks |
+| `01-solution-to-design-agent/learning/LEDGER.md` | The memory across runs: scores, the watch list, changes on trial |
+| `01-solution-to-design-agent/learning/DECISIONS.md` | Past decisions that apply beyond one feature, offered as suggestions (S0) |
+| `01-solution-to-design-agent/learning/proposals/README.md` | Where the learning helper's proposals go, and how one is approved |
+| `01-solution-to-design-agent/checks/s2dcheck.py` | Mechanical checks: `ids`, `trace`, `workflow`, `storyboard`, `corners`, `coverage`, `paths` (this folder's own files resolve inside it), `context` (every org-context path a customer lane cites exists in `context/`, override 9), `amends` (every pass-F line a pass-E file no longer holds, §8), `baseline` (every shipped-screen capture names its screenshot source and is a byte-identical copy of it, override 16), `plain`, `score`, `delegated`, `budget`, `logline`, `names` |
 | `01-solution-to-design-agent/checks/sync_lanes.py` | Copies the lanes and the org context in (`--build`) or verifies them, against their sources or against `VENDORED.md` |
 | `01-solution-to-design-agent/checks/ds_index.py` | Writes `<run>/<app>/DS_INDEX.md`, the table of contents of the copied design system the components lane reads first (written while Gate W·V waits) |
+| `01-solution-to-design-agent/checks/words_sync.py` | Keeps the app's words equal to copy's `OUTPUT.md` without a build lane: `check`, `apply`, `same`, `quote`, `uses` (override 14) |
 | `01-solution-to-design-agent/checks/test_ds_index.py` | 3 tests: headings and tables with their lines, code blocks skipped, the folder's copy indexes |
-| `01-solution-to-design-agent/checks/test_s2dcheck.py` | 55 tests: each check passes on the fixture and fails on a broken copy; the fixture's storyboard builds into a page; the customer lanes' context paths resolve in `context/`; `amends` lists changed pass-F rows; `baseline` fails a changed, unsourced or missing capture; the copies match `VENDORED.md` |
+| `01-solution-to-design-agent/checks/test_s2dcheck.py` | Each check passes on the fixture and fails on a broken copy; the fixture's storyboard builds into a page; the customer lanes' context paths resolve in `context/`; `amends` lists changed pass-F rows; `baseline` fails a changed, unsourced or missing capture; the copies match `VENDORED.md` |
+| `01-solution-to-design-agent/checks/test_words_sync.py` | Tests for `words_sync.py` |
+| `01-solution-to-design-agent/checks/test_build_board.py` | Tests for the workflow page builder |
 | `01-solution-to-design-agent/checks/fixtures/` | A synthetic example run (an invented payout-delay PRD, its trace, workflow, storyboard with a generated stand-in capture, corner cases, coverage and `flow.json`). Not a real PRD |
 | `revora-agents/README.md` | The Revora version: three agents, how to set them up in Revora, what is tested and what is not |
 | `revora-agents/shared/contracts.md` | The shared rules for the three Revora agents: steps and `Next:` values, run state, handoff note, packets, gates and replies, loop caps, and the sixteen places Revora changes this procedure (RV-1 to RV-13) |

@@ -187,7 +187,7 @@ The notebook (`MISSION_NOTEBOOK.md`) is the file people open most. Its block is 
 
 ## 4c. Each item once, only to who must act, in the app's own words
 
-**One combined list per review.** Each item is in the message once, with its risk beside it, in the option it belongs to. An item asked as a choice is never also a "Good to know" line, a warning or a check's note, in the same message or the next one: a check that worries about an item being asked (the values check, the chat-wording check, a promise the server must keep) adds its worry to that item's option text ("B: the bar says on while the net is still off, so customers call support"). Once the person has answered, the item is not raised again unless their answer is still open. Test 4: "the bar says चालू है too early" was question 3 of Review 2, a Good-to-know line in the same message, and again a Good-to-know line in the next.
+**One combined list per review.** Each item is in the message once, with its risk beside it, in the option it belongs to. An item asked as a choice is never also a "Good to know" line, a warning or a check's note, in the same message or the next one: a check that worries about an item being asked (the values check, the chat-wording check, a promise the server must keep) adds its worry to that item's option text ("B: the bar says on while the net is still off, so customers call support"). Once the person has answered, the item is not raised again unless their answer is still open.
 
 **The sign-off person gets only what she must act on.** The lock authority's message body holds only items she must answer (a change to an approved screen, a promise the server must keep, a gap in the company's rules), each with its suggestion. Everything "listed only" (rows that follow approved patterns, the builder's own rulings, what the standing lock settled without asking, items shown "for you to see") goes on the details page, linked in one line: "<n> other changes follow what you already approved; they're listed here: <link>". An item the builder rules is the builder's question; she sees it on the page, not in her list. When nothing needs her, her message is one line: "Nothing for you to do: <n> changes all follow what you approved; the list is here: <link>."
 
@@ -201,7 +201,7 @@ The notebook (`MISSION_NOTEBOOK.md`) is the file people open most. Its block is 
 
 **Confirm picks together, in plain words.** List every pick from the page in one message and ask once: "On the page you picked: the delay card at the top of home; the delay above the total. Shall I go with these? Reply **Yes** or tell me what to change." Their yes counts for each pick listed, recorded with their words against each one.
 
-**"Accept all suggestions" is always a valid reply.** Every review message offers it. In the first run, 115 of about 118 answers went with the suggestion, so most people will want this. It covers every listed choice they didn't answer otherwise, and is recorded with their words against each one.
+**"Accept all suggestions" is always a valid reply.** Every review message offers it (most answers go with the suggestion). It covers every listed choice they didn't answer otherwise, and is recorded with their words against each one.
 
 **Approving (locking) is one easy step.** When nothing is left open, send the approval message (§6 example 3): what they are approving in 3 to 5 plain bullets, their choices, what happens after, and "Reply **Lock it** to approve." A Lock pressed on the page is your cue to send this message. Their reply in chat is the approval and is recorded word for word, as the procedure requires.
 
@@ -316,7 +316,7 @@ After:
 > Are the main journeys right? Reply **Yes**, or **Change:** and what to fix.
 
 
-**6. Questions for the PM (the note sent with Review 1, and the one message after E5).** The PM is the slowest person to answer, so the note is short to read and easy to answer by number.
+**7. Questions for the PM (the note sent with Review 1, and the one message after E5).** The PM is the slowest person to answer, so the note is short to read and easy to answer by number.
 
 > 📍 Phase 1 · Questions for <PM name> (<feature>)
 >

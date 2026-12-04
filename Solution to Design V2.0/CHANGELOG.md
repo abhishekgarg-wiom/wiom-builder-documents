@@ -2,6 +2,10 @@
 
 **Current version: v2.0 + v1.6 improvements (merged 2026-12-03).** Entries below are newest first by date, not by heading.
 
+## v2.0 lean start reads: 2026-12-04
+
+Every stretch now reads at most its original budget at start (2b and 3b 120 KB, 1b, 2a and 3a 100, 1r 110, 2s and 3s 90); `READING_MAP.json` budgets are back to those numbers. No rule was dropped: test evidence moved to `IMPROVEMENTS.md` ("Lean pass"), each repeated rule kept in one home with short pointers (the mandate in R1, plain blocks in override 10, made-up names in override 15, log lines in R6), the notebook's starter template moved to `skills/solution-notebook/starter-template.md` (read at S0), and override 16's screenshot-repo detail moved to `skills/solution-to-design-agent/reference/screenshot-repos.md` (passed to every code-truth launch). Added from test 5: a small ruled look-or-word change by the operator's pen (phase 2, T5-45); a change at Gate E with no new key, string, state or behaviour re-runs only E10 (phase 3, T5-46); one hand-off message per owner who must act before release (phase 4, T5-51). `MANIFEST.md` lists every file added since v1.5.
+
 ## Revora — 2026-12-01: V2.0 uploaded
 
 At Ashish Agrawal's request ("based on this change, make the changes/ improvements on Revora"), the Revora agents now run V2.0: the 20 skills, the three prompts and the agents' copied system prompts were replaced with this folder's `revora-agents/` (checked byte for byte), and the `Solution to Design` workflow's builder step now checks out `csp-app-screenshots` and `customer-app-screenshots` too (saved as a draft, nothing else in it changed). This removes the two blockers of the 1 Dec Revora run at the S2 baseline: the CSP mock flavour that does not compile on `master`, and Revora machines with no Android emulator. `revora-agents/README.md`'s set-up section now says what Revora holds and describes the simplified workflow.

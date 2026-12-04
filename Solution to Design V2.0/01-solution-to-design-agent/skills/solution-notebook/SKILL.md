@@ -6,13 +6,13 @@ description: >-
 
 # Solution notebook: format and conventions
 
-Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; the v1.5 lines for context, delegation, locks by exception, reconcile and repair added 2026-11-30; the `SCREENSHOTS` and `CHECK baseline` lines added 2026-12-01). Built on the copied builders' mission-notebook format (`csp-design-builder/00-shared/skills/mission-notebook/SKILL.md`), with the conceptual sections replaced by the PRD of record and the workflow of record. The file keeps the name `MISSION_NOTEBOOK.md`, because the reused lanes look for it by that name.
+Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; history in `CHANGELOG.md`). Built on the copied builders' mission-notebook format (`csp-design-builder/00-shared/skills/mission-notebook/SKILL.md`), with the conceptual sections replaced by the PRD of record and the workflow of record. The file keeps the name `MISSION_NOTEBOOK.md`, because the reused lanes look for it by that name.
 
-Contents: 1 Sections and writers · 2 Quote, never paraphrase · 3 Stage statuses · 4 Gate-log lines · 5 Flag ledger and prefixes · 6 Staleness and resuming · 7 Starter template
+Contents: 1 Sections and writers · 2 Quote, never paraphrase · 3 Stage statuses · 4 Gate-log lines · 5 Flag ledger and prefixes · 6 Staleness and resuming · 7 Starter template (own file)
 
 ## 1. Sections and writers
 
-There is one writer: the operator (solution-to-design-agent). Lanes write their own files, never the notebook. The operator changes a lane's file only as its R4 allows: a reconcile or a repair inside the mandate, as a new revision with its `LANES RECONCILED` or `REPAIRED` line; and the stamps written on the gate holder's recorded words (a spec's line-1 `LOCKED`, the workflow's `CONFIRMED` status line, the storyboard's `LOCKED` status and `picks`).
+There is one writer: the operator (solution-to-design-agent). Lanes write their own files, never the notebook. The operator changes a lane's file only as solution-to-design-agent R4 allows (a logged reconcile or repair, or a stamp on the gate holder's recorded words).
 
 | Section | Holds | When it is written |
 |---|---|---|
@@ -84,67 +84,4 @@ Every line's exact format is in `01-solution-to-design-agent/skills/solution-not
 
 ## 7. Starter template
 
-```markdown
-# Mission Notebook — <slug>
-> **Where we are** · <phase in plain words, e.g. "Phase 2 · Build the main journeys">
-> - **Done:** <what's finished, in plain words>
-> - **Next:** <what the agent does next>
-> - **Waiting on:** <who, for what> (or "nobody")
-
-Folder:          Solution to Design V2.0 (<repo> @ <commit>)
-Run dir:         design-runs/<slug>/
-Procedure:       <top version in CHANGELOG.md, e.g. v1.6> (the scorecard ties the run's numbers to it)
-Builder:         <name> (holds Gates W·V, F, E; CSP-side lock authority unless named otherwise)
-Lock authority:  CSP <name> · Customer <Rukmum, unless a LOCK AUTHORITY line names another>
-PRD owner:       <name, from the PRD header>
-PRD of record:   source/<file> <version> SHA-256 <first 12>
-App(s):          <CSP | Customer | CSP + Customer> — app folder(s): <csp/ | customer/>
-Base commit:     <app> <owner/repo @ commit> (S0; moves only on a RULING REPO-BASE line)
-Context:         context/ @ <commit> (content hash <hash>), both apps (S0; override 9)
-Standing:        DELEGATION <ts, scope | none> · STANDING LOCK <ts, app, pass | none>
-Repos read:      <owner/repo @ commit>, … (the screenshot repos included)
-Run branch:      s2d/<slug> in <standalone clone path>, cut from the base commit (local, never pushed)
-Prototype:       <url per app, once published>
-Of record:       <the confirmed workflow and locked storyboard files every later lane reads, by file name and version; rewritten when an amendment is confirmed>
-Current stage:   <stage> · <status>
-
-## §1 PRD of record
-> "<objective>" — <file> <version> §<n>
-> "<guardrails, or a pointer to them>" — …
-
-## §2 Success
-> "<what the PRD says success is>" — … | the PRD names no measure
-
-## §3 Boundary values
-| ID | Value | Quote |
-|---|---|---|
-
-## §4 Stage plan and status
-| Stage | App | Lane | Inputs | Output | Status |
-|---|---|---|---|---|---|
-| S0 Intake | — | operator | source/ | this notebook | RUNNING |
-| S1 PRD trace | — | prd-reader-agent | source/ | PRD_TRACE.md | PENDING |
-| Phase 2 · Build the main journeys | CSP | — | — | — | PENDING |
-| … add a stage's own row when it starts (per app for S2, S3, F1–F10, E0–E12); a phase not yet reached stays one row … |
-
-## §5 Gate log (append-only)
-- <YYYY-MM-DD HH:MM> · STARTED by solution-to-design-agent — run dir … — builder … — PRD owner …
-
-## §6 Flag ledger
-| Flag | Raised by | Stage | Summary | Owner | Blocks | State |
-|---|---|---|---|---|---|---|
-
-## §7 Workflow of record
-(pending Gate W·V)
-
-## §8 Decisions index
-| Decision | By | When | Words at |
-|---|---|---|---|
-
-## §9 Work completed
-| Stage | Files | Notes |
-|---|---|---|
-
-## §10 Learning
-(the operator's own notes for the learning helper; its findings are in LEARNINGS.md)
-```
+In `01-solution-to-design-agent/skills/solution-notebook/starter-template.md`: read it at S0 only.

@@ -20,7 +20,7 @@
    ]
   },
   "1b": {
-   "budget_kb": 107,
+   "budget_kb": 100,
    "start": [
     "01-solution-to-design-agent/agents/stretch-runner.md",
     "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
@@ -31,7 +31,7 @@
    ]
   },
   "1r": {
-   "budget_kb": 114,
+   "budget_kb": 110,
    "start": [
     "01-solution-to-design-agent/agents/stretch-runner.md",
     "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
@@ -42,7 +42,7 @@
    ]
   },
   "2a": {
-   "budget_kb": 102,
+   "budget_kb": 100,
    "start": [
     "01-solution-to-design-agent/agents/stretch-runner.md",
     "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
@@ -53,7 +53,7 @@
    ]
   },
   "2b": {
-   "budget_kb": 131,
+   "budget_kb": 120,
    "start": [
     "01-solution-to-design-agent/agents/stretch-runner.md",
     "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
@@ -65,7 +65,7 @@
    ]
   },
   "3a": {
-   "budget_kb": 103,
+   "budget_kb": 100,
    "start": [
     "01-solution-to-design-agent/agents/stretch-runner.md",
     "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
@@ -76,7 +76,7 @@
    ]
   },
   "3b": {
-   "budget_kb": 130,
+   "budget_kb": 120,
    "start": [
     "01-solution-to-design-agent/agents/stretch-runner.md",
     "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
@@ -99,7 +99,7 @@
    ]
   },
   "2s": {
-   "budget_kb": 99,
+   "budget_kb": 90,
    "start": [
     "01-solution-to-design-agent/agents/stretch-runner.md",
     "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
@@ -109,7 +109,7 @@
    ]
   },
   "3s": {
-   "budget_kb": 100,
+   "budget_kb": 90,
    "start": [
     "01-solution-to-design-agent/agents/stretch-runner.md",
     "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",

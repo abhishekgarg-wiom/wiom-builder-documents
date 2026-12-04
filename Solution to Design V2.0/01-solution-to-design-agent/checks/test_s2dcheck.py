@@ -898,3 +898,80 @@ class TestNames(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn('`Loading`', out)
         self.assertNotIn('`PasswordHidden` is in no plan', out)
+
+
+class TestPromised(unittest.TestCase):
+    """T5-42: a ruling that promises a later lane fails the check when that lane never ran before E11."""
+    HEAD = '# Mission notebook\n\n## §5 Gate log (append-only)\n\n'
+    RULE = ('- 2026-12-04 09:36 · RULING UB-F8a-8 (a) — under DELEGATION 2026-12-04 09:35 — recommended by '
+            'customer-ui-builder: "keep the names" (measurement lane checks before E11)\n')
+    QA = ('- 2026-12-04 11:39 · LAUNCHED customer-design-qa (E11 pre-check) from `x.md` — model opus — in: notes on the '
+          'measurement lane\n- 2026-12-04 11:48 · E11 PRE-CHECK DONE (Customer) — QA-5 measurement lane never ran\n')
+    MEAS = ('- 2026-12-04 11:00 · LAUNCHED customer-measurement-agent (E7, on demand) from '
+            '`customer-design-builder/x.md` — model sonnet\n')
+
+    def check(self, body):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'MISSION_NOTEBOOK.md'
+            p.write_text(self.HEAD + body + '\n## §6 Flag ledger\n', encoding='utf-8')
+            return run('promised', p)
+
+    def test_lane_never_run_fails(self):
+        code, out = self.check(self.RULE + self.QA)
+        self.assertEqual(code, 1, out)
+        self.assertIn('UB-F8a-8', out)
+        self.assertIn('measurement lane before E11 → NOT RUN', out)
+
+    def test_lane_launched_before_e11_passes(self):
+        code, out = self.check(self.RULE + self.MEAS + self.QA)
+        self.assertEqual(code, 0, out)
+        self.assertIn('kept: 2026-12-04 11:00', out)
+
+    def test_lane_launched_after_e11_fails(self):
+        late = self.MEAS.replace('11:00', '12:00')
+        code, out = self.check(self.RULE + self.QA + late)
+        self.assertEqual(code, 1, out)
+
+    def test_no_e11_yet_reads_whole_log(self):
+        code, out = self.check(self.RULE)
+        self.assertEqual(code, 1, out)
+        self.assertIn('no E11 line yet', out)
+        code, out = self.check(self.RULE + self.MEAS)
+        self.assertEqual(code, 0, out)
+
+    def test_other_stage_and_will_check(self):
+        rule = '- 2026-12-04 09:40 · RULING CP-2 (b) — the copy lane will check the toast words before E7\n'
+        e7 = '- 2026-12-04 10:00 · LAUNCHED customer-ui-builder (E7) from `x.md`\n'
+        code, out = self.check(rule + e7)
+        self.assertEqual(code, 1, out)
+        self.assertIn('copy lane before E7', out)
+        copy = '- 2026-12-04 09:50 · LAUNCHED customer-copy-agent (E7a) from `x.md`\n'
+        code, out = self.check(rule + copy + e7)
+        self.assertEqual(code, 0, out)
+
+    def test_withdrawn_and_plain_rulings_ignored(self):
+        w = '- 2026-12-04 10:00 · RULING UB-F8a-8 line is withdrawn — the builder dropped the names question\n'
+        plain = '- 2026-12-04 10:01 · RULING DD-1 (a) — keep the shipped row\n'
+        code, out = self.check(self.RULE + w + plain + self.QA)
+        self.assertEqual(code, 0, out)
+        self.assertIn('0 promise(s) read', out)
+
+
+class TestPlainKitFiles(unittest.TestCase):
+    """T5-50: files the apk-handoff kit writes (and forbids editing) are skipped by `plain`."""
+    def test_kit_files_skipped(self):
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            out = tmp / 'customer' / 'out'
+            out.mkdir(parents=True)
+            (out / 'handoff.html.parity.md').write_text('# Parity — handoff page vs APK\n\nResult: **PASS**\n')
+            (out / 'handoff.E9.md').write_text('# Net details · hand-off — review file\n\nThe content of the handoff '
+                                               'page `handoff.html` as Markdown, written by `build_handoff.py` from the same\n')
+            (out / 'APK_TRUTH.md').write_text('# APK truth — com.x 1.0\n\n- File: x.apk\n')
+            code, text = run('plain', tmp)
+            self.assertEqual(code, 0, text)
+            self.assertIn('3 written by the apk-handoff kit', text)
+            (out / 'NOTES.md').write_text('# Notes\nno block, and it mentions build_handoff.py and review file\n')
+            code, text = run('plain', tmp)
+            self.assertEqual(code, 1, text)
+            self.assertIn('NOTES.md', text)

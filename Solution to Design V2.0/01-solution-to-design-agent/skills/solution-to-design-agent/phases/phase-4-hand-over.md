@@ -2,7 +2,7 @@
 > **In plain words** · How the agent hands the work to engineering, asks for feedback, scores the run and learns from it.
 > - **What you need to do:** nothing. This is the agent's instruction file for this phase.
 
-Part of the Solution to Design procedure (`01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md`), §9: X1 and X2. Read it when the run reaches this phase; the core file's §1–§6 and §10–§12 (lanes, launching, files, stages, hard rules) still bind. Section and rule numbers (§4, R10…) point into the core file.
+Part of the Solution to Design procedure (`01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md`), §9: X1 and X2. The core file still binds; section and rule numbers (§4, R10…) point into it.
 
 **X1 starts as a draft.** When the Gate E APK is sent to the builder, run X1 on it into `<run>/_speculative/X1/` while they review; on `SOLUTION ACCEPTED` for that same APK, promote it and publish. A rebuild throws the draft away.
 
@@ -12,7 +12,9 @@ Part of the Solution to Design procedure (`01-solution-to-design-agent/skills/so
 
 **Languages.** When copy wrote only Hindi in this run, the handoff's English section says so in one line ("Hindi only in this phase, by the builder's ruling") instead of failing; the English pass comes with the English copy.
 
-**Hand off.** Give the builder the page link, the review file path, the APK path and the open flags. In the same message, ask one optional question, in plain words: "One last thing, optional: what was the hardest, slowest or most confusing part of working with me?" Log any answer as `FEEDBACK`. Close with notebook §9 and §10 (your own notes for the learning helper).
+**Hand off.** Give the builder the page link, the review file path, the APK path and the open flags. **One message per owner who must act before release:** for each owner in the open-flags table with an item that must be done before release (the server team, the word-list owner, the PM, the design-system owner, any other), draft one plain message holding only their items, each with what to do and why; the builder's message links them ("<n> messages for other teams, ready to forward: <link>"). In the builder's message, ask one optional question, in plain words: "One last thing, optional: what was the hardest, slowest or most confusing part of working with me?" Log any answer as `FEEDBACK`. Close with notebook §9 and §10 (your own notes for the learning helper).
+
+A small ruled change after the hand-off may be made by the operator's pen (phase 2), then republished to the same URL.
 
 When X1's captures are done, shut the emulator down (`emu.sh down <run>/_operator/scratch/emu.log`).
 

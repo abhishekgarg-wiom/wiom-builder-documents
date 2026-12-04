@@ -206,3 +206,32 @@ Test 3 showed the compile itself takes about 75 seconds; the 30 to 53 minute "bu
 | T4-111 (item 10) | App words in messages were typed by hand, so a reviewer could not tell which line a quote came from | `words_sync.py quote KEY…` prints each key's words exactly as the build has them (and flags any not in the app); messages paste from it (4 tests) |
 | T-22, T-53, T4-107 (item 11) | Helpers invented names (a field, log forms, list keys) that nobody asked for, found late | Every launch says "use only the names the plan gives; flag a new one at once"; `s2dcheck.py names` lists any name a helper's file uses that no plan file gives (2 tests; on test 4's final component file it lists one component name for a look) |
 | Tests 3 and 4 rulings (item 14) | The same choices (the pause word, what the bar says before the net is back, the English scope) were argued again in each run | `learning/DECISIONS.md`: 10 past decisions that apply beyond one feature; Phase 1 reads it and offers a matching one as the suggestion, saying it was decided before; the learning helper proposes new rows |
+
+## Lean pass: evidence moved out of the procedure (after test 5)
+Each rule below stays in the procedure, shortened; the test story that justified it now lives here, so stretches read less at start.
+
+| Rule (where it lives now) | The evidence behind it |
+|---|---|
+| Critics: at most two rounds per finding (core R14) | The first run's critics needed three rounds each |
+| Check every suggested answer before it goes to the PM (phase 1, S1 and S1b) | Test 4: 8 of the PM's 11 rule-setting answers clashed with locked rules and took 10 follow-up questions |
+| At most five decisions per review; "Accept all suggestions" (phase 1 Gate W·V; talking-to-people §5) | First run: 115 of about 118 answers went with the suggestion |
+| Both standing rulings recommended (phase 1, Standing rulings) | First run: all 37 spec-lock items and almost every lane item went with the suggestion; asking one by one cost hours and changed nothing |
+| Smoke test only the entries at F8 (phase 2, F8) | Test 5: the smoke and the capture walked the same screens |
+| Patch the mock layer when the mock build is broken (phase 2, F8) | The first run met a broken mock build at the base commit |
+| COULD cases listed, not designed (phase 3) | Test 5: 41 cases for an 8-screen feature, 17 of them COULD, each passing through five lanes |
+| One reconcile step after E4 and one after E5 (phase 3) | First run: lanes flagged each other one hop at a time; four reconcile rounds between E4 and the lock (learning L-6) |
+| `emu.sh net` checks name lookup (phase 3, When a step overruns) | Test 5: the emulator answered a ping by number while the app was offline; `emu.sh down` then `up` fixed it in seconds |
+| Scenario list fits one screen per group (phase 3, E8) | Test 5: a 47-row list became 7 groups |
+| Override 14: a word today's app uses elsewhere is never suggested (reused-lanes.md) | Test 4: "रुका" already meant "net stopped, recharge ran out" |
+| Override 16: shipped screens from the screenshot repos (reused-lanes.md; detail in `reference/screenshot-repos.md`) | First used on CSP Attendance R1 (`RULING BASELINE-SOURCE`, 2026-11-30); now the rule |
+| Override 17: every departure in one table (reused-lanes.md) | Test 5: the shipped language switch kept on a new screen reached no lane's flags; the table caught it |
+| Waiting on lanes: short loops, check files first (stretch-runner.md) | Test 4 lost 69 idle minutes waiting on a notice that had already come |
+| Each item once per review (talking-to-people §4c) | Test 4: "the bar says चालू है too early" was a question of Review 2, a Good-to-know line in the same message, and again in the next |
+
+## Test 5, late fixes (lean pass)
+| # | What the test found | What changed |
+|---|---|---|
+| T5-45 | A small ruled look-or-word change took about 12 minutes through the lanes; by the operator holding the pens, 3 | Phase 2 (and pointers in phases 3 and 4): a ruled change touching at most about two spec rows and one file may be made by the operator holding the lanes' pens |
+| T5-46 | A change at Review 3 with nothing new for QA or coverage to check still had no shorter path | Phase 3: a change with no new key, string, state or behaviour re-runs only the values check on the recaptured screens; QA and coverage carry |
+| T5-51 | The open-flags table named owners who must act before release (server team, word-list owner, PM, design-system owner), with no message for each | Phase 4: one hand-off message per such owner, linked from the builder's message |
+| Size | Start reads had grown past their budgets as rules were added | Evidence moved here; duplicates point to one home; the notebook's starter template and override 16's detail moved to files read only when needed. Budgets back to the originals |
