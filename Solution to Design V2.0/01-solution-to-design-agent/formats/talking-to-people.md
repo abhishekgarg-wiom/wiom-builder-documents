@@ -227,6 +227,7 @@ After:
 >
 > **Late payouts: the solution is ready for your first look.** It takes about 5 minutes.
 >
+> 👉 Working prototype, tap through everything working: <link>
 > 👉 Draft screens: <link>
 >
 > What changes for the CSP:

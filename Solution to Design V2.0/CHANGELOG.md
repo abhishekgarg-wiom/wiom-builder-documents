@@ -2,6 +2,10 @@
 
 **Current version: v2.0 + v1.6 improvements (merged 2026-12-03).** Entries below are newest first by date, not by heading.
 
+## v2.0 Review 1 working prototype: 2026-12-05
+
+The builder's standing rule (2026-12-05): "why can't we have the working prototype in the REVEIW 1 with all the cases so the builder can review everything working in the prototype with notifications and chat messages etc and all". New stage S4f, after the storyboard page and before the Review 1 message: `agents/review-prototype-agent.md` (the rule's one home) builds `REVIEW1_PROTOTYPE.html` + `.md` on the suggested option of every open decision. It plays every happy flow and known corner case with every channel the solution uses (app screens, chat bubbles, push, WhatsApp with its buttons, SMS), reactive replies, a simulator for the other actors and a case picker; it looks like the real app (shipped captures, DS tokens, the storyboard's Hindi), fits desktop and phone like the X1 prototype, and `?selftest=1` walks every flow. Rebuilt on every workflow or storyboard version until the lock; the Review 1 message links it first. It is HTML, not the APK: the app prototype still comes at Review 2 (F9) and X1, because building in the app before the solution is agreed means rebuilding on every change. R3 and R8 name it as a design draft. New check `s2dcheck.py reviewproto <workflow> <REVIEW1_PROTOTYPE.md>` (5 new tests); gate-log lines `REVIEW PROTOTYPE BUILT` and `PUBLISHED`; stretch 1b now ends at S4f.
+
 ## v2.0 hand-over prototype: 2026-12-04
 
 The tech hand-over always carries the solution page (every detail, each section traced), the same as Markdown, and `prototype.html` from the new `skills/flow-prototype/app_prototype.py`: the APK's own captures and recorded taps played like the app, in a phone frame on desktop and full screen on a phone, with a flow picker (happy flows, unusual situations); X1 is DONE only after its 3-width screenshot check (`shots`) passes. `responsive` writes a phone-fit copy of the kit's page without editing the kit (phase 4, flow-prototype step 9; 7 new tests in `checks/test_app_prototype.py`).

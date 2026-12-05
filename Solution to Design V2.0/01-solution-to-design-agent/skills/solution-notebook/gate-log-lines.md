@@ -32,6 +32,8 @@ CHECK storyboard — PASS | FAIL (<n> lines) — s2dcheck.py; BUILD storyboard �
 STORYBOARD PUBLISHED v<m> <url>, <ts> — workflow v<n>.r<k>; flows <n>; screen steps <n>; boards <n>; drawn without a capture <n>
 STORYBOARD REVIEW READ v<m>, <ts> — OK <n>, changes <n>, not reviewed <n>; picks <DD-n (x), … | none>; page lock <yes, by …, at … | no> — STORYBOARD_REVIEW.md
 STORYBOARD CHANGED v<m> → v<m+1> — <the notes or rulings it answers> — steps <ids>
+REVIEW PROTOTYPE BUILT v<n> — REVIEW1_PROTOTYPE.html — selftest <PASS|FAIL> — flows <n>, cases <n>, channels <list>   (S4f; workflow v<n>.r<k>, storyboard v<m>; CHECK reviewproto — PASS | FAIL (<n> lines) — s2dcheck.py)
+REVIEW PROTOTYPE PUBLISHED v<n> <url>, <ts> — workflow v<n>.r<k>; storyboard v<m>; options <DD-n (x), …>
 RULING DD-<n> by <name>, <ts> — "<words>"
 RULING DD-<n> (<letter>) by <name>, <ts> — "<words>" — picked on the page <ts>
 WORKFLOW CONFIRMED v<n> by <name>, <ts> — "<words>"

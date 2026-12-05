@@ -13,6 +13,7 @@ It works in **4 phases**. You are asked to step in **3 times** (the reviews). Be
  reads PRD, checks      final design, Hindi        no network, refusals,         page for
  today's app, users,    words, test app            expiry, errors…               engineering
  draws draft screens
+ and a working prototype
             │                          │                             │
             ▼                          ▼                             ▼
    ★ Review 1               ★ Review 2                    ★ Review 3
@@ -36,13 +37,13 @@ It's made while the agent studies today's app, so it never slows the run down.
 
 | Review | When | What you see | What you do | Time |
 |---|---|---|---|---|
-| **★ Review 1 · Agree the solution** | About 2 hours after you start | A page of **draft screens**: each main journey as a row of phone screens, plus a few choices drawn side by side | Press OK or write a note on each screen, answer each choice, then **Lock**. Claude sends a short summary; reply **Lock it** | 5 to 15 min |
+| **★ Review 1 · Agree the solution** | About 2 hours after you start | A **working prototype** first: every main journey and every unusual situation known so far, playing like the app, with notifications, chat and WhatsApp messages, and a panel to play the other people's part (the partner, payments, the system). Then a page of **draft screens**: each main journey as a row of phone screens, plus a few choices drawn side by side | Tap through the prototype. Press OK or write a note on each screen, answer each choice, then **Lock**. Claude sends a short summary; reply **Lock it** | 5 to 15 min |
 | **★ Review 2 · Check the main journeys** | After the test app is built | A **clickable test app** of the main journeys, with any screen that differs from what you locked shown side by side | Tap through it. Reply **Yes**, or **Change:** and what to fix | 10 min |
 | **★ Review 3 · Final approval** | After the unusual situations are built | The same test app, now with **every unusual situation** (no network, already requested, expired…) openable from a test menu | Check them. Reply **Yes**, or **Change:** and what to fix | 15 min |
 
 **The quickest answer:** at any review you can reply **Accept all suggestions**. Every choice comes with a suggested answer and why; in the first full run, 115 of about 118 answers went with the suggestion.
 
-Nothing is designed in detail before Review 1, and no unusual situation is designed before Review 2. So you never review work built on something you have not agreed.
+Nothing is designed in detail before Review 1, and no unusual situation is designed before Review 2. So you never review work built on something you have not agreed. The Review 1 prototype plays the unusual situations already known as rough drafts, so you see them working; they are designed properly after Review 2. It is a web prototype, not the app: building in the app before the solution is agreed would mean rebuilding it on every change, so the app version comes at Review 2.
 
 ## The 2 sign-offs (sometimes yours)
 
@@ -90,6 +91,7 @@ Every file the agent writes starts with a short **"In plain words"** box: what t
 | `PERSONA_BRIEF.md` | Who the users are, and in what moment they meet this |
 | `SOLUTION_WORKFLOW.md` (and its page) | The solution, step by step |
 | `STORYBOARD.html` | The draft screens you review at Review 1 |
+| `REVIEW1_PROTOTYPE.html` | The working prototype you tap through at Review 1 |
 | `JOURNEY_MAP.md`, `SCREEN_HIERARCHY.md`, `UI_ELEMENTS.md`, `MOTION_SPEC.md` | The detailed design: screen order, layout, design system parts, movement |
 | `CORNER_CASES.md` | Every unusual situation found |
 | `BUILD_REPORT.F.md` / `.E.md` | How the test app was built and checked |
@@ -110,6 +112,7 @@ The agent's files and logs use short codes. You never need them, but if you see 
 | S3 | The users | Who uses this and in what moment |
 | S4, S4b, S4c | The solution, step by step | How it works for the user, checked against the PRD, shown on a page |
 | S4d, S4e | Draft screens | The main journeys drawn as phone screens, on a page you can review |
+| S4f | Working prototype | Every journey and known unusual situation playing, with notifications and chat, so you review it working |
 | **Gate W·V** | **★ Review 1 · Agree the solution** | You lock the solution and the draft screens |
 | Pass F | Phase 2 · Build the main journeys | |
 | F1 to F5 | Detailed design | Screen order, layout, design system parts, motion, design documents |

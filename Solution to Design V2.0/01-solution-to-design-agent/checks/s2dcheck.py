@@ -720,6 +720,50 @@ def cmd_storyboard(a):
     return rep.done()
 
 
+def cmd_reviewproto(a):
+    """The Review 1 prototype's .md reaches every happy flow, corner case, surface and open decision of the workflow it names."""
+    rep = Report('reviewproto')
+    text, md = read(a.workflow), read(a.proto)
+    m = re.search(r'^Status: (?:DRAFT (v\d+)\.r\d+|CONFIRMED (v\d+) by )', text, re.M)
+    wv = (m.group(1) or m.group(2)) if m else None
+    pv = re.search(r'\bWorkflow: (v\d+)', md)
+    if not pv:
+        rep.fail('no "Workflow: v<n>" line: name the workflow version the prototype plays')
+    elif wv and pv.group(1) != wv:
+        rep.fail(f'the prototype plays workflow {pv.group(1)}, but the workflow is at {wv}: rebuild it')
+    st = re.search(r'^Selftest: (\S+)', md, re.M)
+    if not st or st.group(1) != 'PASS':
+        rep.fail('the "Selftest:" line does not say PASS (run the page with ?selftest=1)')
+    flows, screens, cc_rows, dds, _sa = workflow_parts(text)
+    want = [h for h, f in flows.items() if 'removed in' not in f['text'].splitlines()[0]]
+    want += [clean(r[0]) for r in cc_rows if 'removed in' not in ' '.join(r)]
+    h, rows = table_with(md, 'Id', 'How to reach')
+    if not h:
+        rep.fail('no coverage table with "Id" and "How to reach" columns')
+        return rep.done()
+    ch = col(h, 'How to reach')
+    got, seen = set(), ''
+    for r in rows:
+        ids = re.findall(r'(?:HF|CC)-\d+', clean(r[0]))
+        got.update(ids)
+        seen += ' ' + ' '.join(r)
+        if ids and (ch >= len(r) or not clean(r[ch]).strip('—- ')):
+            rep.fail(f'{", ".join(ids)}: no way to reach it in the prototype')
+    for i in want:
+        if i not in got:
+            rep.fail(f'{i} is in the workflow, and the prototype\'s coverage table does not reach it')
+    for i in sorted(got - set(want)):
+        rep.fail(f'{i} is in the coverage table, and the workflow has no such flow or case')
+    for s in screens:
+        if not re.search(rf'\b{s}\b', seen):
+            rep.fail(f'{s} (a §5 screen or surface) is shown by no row of the coverage table')
+    for d in dds:
+        if not re.search(rf'\b{d}\b', md):
+            rep.fail(f'{d} is open in the workflow, and the prototype does not say which option it plays')
+    rep.note(f'{len(got & set(want))} of {len(want)} flows and cases reached, {len(screens)} surfaces, {len(dds)} decisions')
+    return rep.done()
+
+
 # ---------- paths ----------
 
 def cmd_paths(a):
@@ -1867,7 +1911,7 @@ def cmd_baseline(a):
 
 # ---------- ready, grade ----------
 
-STAGE_ID = re.compile(r'\b(S\d[a-e]?|[FE]\d{1,2}[a-z]?|X\d)\b')
+STAGE_ID = re.compile(r'\b(S\d[a-f]?|[FE]\d{1,2}[a-z]?|X\d)\b')
 APK_SHA = re.compile(r'\bAPK (?:SHA-256 )?([0-9a-f]{12})\b')
 APK_BUILT = re.compile(r'(\S+\.apk)\)?,?\s+\(?(?:[^()]*?\bSHA-256\s+)?([0-9a-f]{12})\b')
 FILE_SHA = re.compile(r'([\w./-]+\.[A-Za-z0-9]+) (?:sha|SHA-256) ([0-9a-f]{12})\b')
@@ -1880,6 +1924,7 @@ STALE_CLOSERS = {'S1': [r'CHECK trace — PASS'], 'S4': [r'CHECK workflow — PA
                  'S4c': [r'^WORKFLOW PAGE PUBLISHED', r'^APPLIED solution-workflow-board'],
                  'S4d': [r'^STORYBOARD CHANGED', r'^STORYBOARD PUBLISHED', r'CHECK storyboard — PASS'],
                  'S4e': [r'^STORYBOARD PUBLISHED'],
+                 'S4f': [r'^REVIEW PROTOTYPE BUILT', r'^REVIEW PROTOTYPE PUBLISHED'],
                  'F8': [r'^BUILT APK \(pass F'], 'E8': [r'^BUILT APK \(pass E'],
                  'F9': [r'^PROTOTYPE PUBLISHED \(pass F'], 'E9': [r'^PROTOTYPE PUBLISHED \(pass E']}
 # What a stage needs before it starts: (plain name, line pattern, must carry a person's words).
@@ -2245,6 +2290,7 @@ def main(argv=None):
     s = sub.add_parser('corners'); s.add_argument('workflow'); s.add_argument('corners')
     s = sub.add_parser('coverage'); s.add_argument('trace'); s.add_argument('coverage'); s.add_argument('flow'); s.add_argument('--corners')
     s = sub.add_parser('storyboard'); s.add_argument('workflow'); s.add_argument('storyboard')
+    s = sub.add_parser('reviewproto'); s.add_argument('workflow'); s.add_argument('proto')
     sub.add_parser('paths')
     s = sub.add_parser('context'); s.add_argument('--builder'); s.add_argument('--context')
     s = sub.add_parser('amends'); s.add_argument('pass_f'); s.add_argument('app')
@@ -2267,7 +2313,7 @@ def main(argv=None):
     if a.cmd == 'names' and bool(a.repo) != bool(a.base):
         p.error('names: --repo and --base go together')
     return {'ids': cmd_ids, 'trace': cmd_trace, 'workflow': cmd_workflow, 'corners': cmd_corners,
-            'coverage': cmd_coverage, 'storyboard': cmd_storyboard, 'paths': cmd_paths,
+            'coverage': cmd_coverage, 'storyboard': cmd_storyboard, 'reviewproto': cmd_reviewproto, 'paths': cmd_paths,
             'context': cmd_context, 'amends': cmd_amends, 'plain': cmd_plain, 'score': cmd_score, 'compare': cmd_compare, 'budget': cmd_budget,
             'delegated': cmd_delegated, 'promised': cmd_promised, 'logline': cmd_logline, 'names': cmd_names,
             'baseline': cmd_baseline, 'ready': cmd_ready, 'grade': cmd_grade, 'sha': cmd_sha}[a.cmd](a)

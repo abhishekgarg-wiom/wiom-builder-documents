@@ -158,6 +158,13 @@
     "01-solution-to-design-agent/skills/solution-storyboard/kit/PARTS.md"
    ]
   },
+  "review-prototype-agent": {
+   "budget_kb": 15,
+   "start": [
+    "01-solution-to-design-agent/agents/review-prototype-agent.md",
+    "01-solution-to-design-agent/skills/solution-storyboard/kit/PARTS.md"
+   ]
+  },
   "corner-case-agent": {
    "budget_kb": 20,
    "start": [

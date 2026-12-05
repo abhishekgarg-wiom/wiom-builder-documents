@@ -232,6 +232,44 @@ class TestStoryboard(Base):
         self.assertIn('cites S-9', out)
 
 
+class TestReviewProto(Base):
+    def args(self):
+        return 'reviewproto', self.f('SOLUTION_WORKFLOW.md'), self.f('REVIEW1_PROTOTYPE.md')
+
+    def test_pass(self):
+        code, out = run(*self.args())
+        self.assertEqual(code, 0, out)
+
+    def test_missing_corner_case_fails(self):
+        self.edit('REVIEW1_PROTOTYPE.md', '| CC-2 | No network', '| CC-9 | No network')
+        code, out = run(*self.args())
+        self.assertEqual(code, 1)
+        self.assertIn('CC-2 is in the workflow', out)
+        self.assertIn('CC-9 is in the coverage table', out)
+
+    def test_unreachable_row_fails(self):
+        self.edit('REVIEW1_PROTOTYPE.md', 'Simulator: Network off, then tap "Call me back"', '—')
+        code, out = run(*self.args())
+        self.assertEqual(code, 1)
+        self.assertIn('CC-2: no way to reach it', out)
+
+    def test_stale_workflow_and_selftest_fail(self):
+        self.edit('SOLUTION_WORKFLOW.md', 'Status: DRAFT v1.r0', 'Status: DRAFT v2.r0')
+        self.edit('REVIEW1_PROTOTYPE.md', 'Selftest: PASS', 'Selftest: FAIL')
+        code, out = run(*self.args())
+        self.assertEqual(code, 1)
+        self.assertIn('rebuild it', out)
+        self.assertIn('does not say PASS', out)
+
+    def test_surface_and_decision_missing_fail(self):
+        self.edit('REVIEW1_PROTOTYPE.md', '| S-1, S-2 | push, app |', '| S-2 | push, app |')
+        self.edit('REVIEW1_PROTOTYPE.md', 'Options played: DD-1 (a)', 'Options played: (a)')
+        code, out = run(*self.args())
+        self.assertEqual(code, 1)
+        self.assertIn('S-1 (a §5 screen or surface)', out)
+        self.assertIn('DD-1 is open', out)
+
+
 class TestStoryboardBuild(Base):
     def build(self, *extra):
         import importlib.util

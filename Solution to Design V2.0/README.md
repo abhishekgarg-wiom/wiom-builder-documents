@@ -45,8 +45,9 @@ flowchart TD
   S4 --> S4b[S4b Workflow critique] --> S4c[S4c Workflow page]
   S4 --> S4d[S4d Storyboard<br/>storyboard-agent, beside the critic]
   S4d --> S4e[S4e Storyboard page<br/>review on the page]
+  S4e --> S4f[S4f Review 1 working prototype<br/>review-prototype-agent]
   S4c --> GW{{Gate W·V · the builder<br/>reviews and locks the workflow<br/>and its storyboard}}
-  S4e --> GW
+  S4f --> GW
   GW -. "change notes: redraw<br/>the touched screens" .-> S4d
   GW --> F15[F1–F5 Happy flows, formalised<br/>from the locked storyboard]
   F15 --> GLF{{Gate L·F<br/>spec lock}}
@@ -75,7 +76,7 @@ The builder is the person who runs the prompt. They hold Gates W·V, F and E. Th
 
 | Gate | When | What the builder sees | The question | Passes on |
 |---|---|---|---|---|
-| **W·V** · solution workflow and storyboard | after S4e, about two hours in | **the storyboard page**: each happy flow as a strip of phone screens (shipped screens are the app's screenshots with the new part drawn in; new screens are drawn from the design system's parts; every string a marked draft), a tap-through, each open decision as screen options that redraw the flows when picked, and an OK or a change note on every screen; beside it, the workflow page in full (states, flows, corner cases the PRD names, trace map, PRD questions, the critic's check) | "Review the storyboard on the page and lock it when it is right. Is this the solution to build?" | `WORKFLOW CONFIRMED v<n>` and `STORYBOARD LOCKED v<m>`, in the same minute |
+| **W·V** · solution workflow and storyboard | after S4f, about two hours in | **the working prototype** first (every flow and known corner case playing, with push, chat and WhatsApp, a simulator and a case picker), then **the storyboard page**: each happy flow as a strip of phone screens (shipped screens are the app's screenshots with the new part drawn in; new screens are drawn from the design system's parts; every string a marked draft), a tap-through, each open decision as screen options that redraw the flows when picked, and an OK or a change note on every screen; beside it, the workflow page in full (states, flows, corner cases the PRD names, trace map, PRD questions, the critic's check) | "Review the storyboard on the page and lock it when it is right. Is this the solution to build?" | `WORKFLOW CONFIRMED v<n>` and `STORYBOARD LOCKED v<m>`, in the same minute |
 | **L·F** · spec lock | after F5 | the spec drafts for the happy flows, beside the locked storyboard and any ruled departure from it; under a standing lock, only the exception list | lock or amend | `SoT LOCKED (pass F)`, or `SoT LOCKED (pass F, by exception)` |
 | **F** · happy flows | after F10 | **the interactive prototype**: the pass-F APK's own screens in a phone frame, each happy flow walkable by tapping, led by the screens that differ from the locked storyboard (each capture can be laid over its storyboard screen); the values verdict; open flags and PRD questions | "Are the happy flows right as built: the storyboard you locked, with these differences?" | `HAPPY FLOWS ALIGNED`, on a named APK |
 | **L·E** · spec lock | after E6 | the amended specs, beside structure frames of the whole solution; under a standing lock, only the exception list | lock or amend | `SoT LOCKED (pass E)`, or `SoT LOCKED (pass E, by exception)` |
@@ -108,6 +109,7 @@ Never delegated: a gate answer, a `DD-` decision, copy's JUDGMENT and PC items, 
 | New | `solution-workflow-agent` | S4: the solution workflow: states, happy flows, known corner cases, screens, entry points, decisions, trace map |
 | New | `solution-workflow-board` (skill) | S4c: the workflow page, the full text the Gate W·V page links to |
 | New | `storyboard-agent` | S4d: each happy flow drawn as phone screens, each open decision as a board; every change round at Gate W·V |
+| New | `review-prototype-agent` | S4f: the Review 1 working prototype, rebuilt on every workflow or storyboard version until the lock |
 | New | `solution-storyboard` (skill and kit) | S4e: the Gate W·V page built from `storyboard.json` with the kit (design-system parts, captures, review store), the review read back, the lock and the screens exported for Gate F |
 | New | `corner-case-agent` | E0: the cold corner-case scan |
 | New | `flow-prototype` (skill) | F9, E9: the pass prototype made from the APK, with the apk-handoff kit |

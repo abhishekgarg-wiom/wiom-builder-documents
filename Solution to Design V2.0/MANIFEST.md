@@ -1,6 +1,6 @@
 # MANIFEST — Solution to Design V2.0
 
-Status: v2.0 DRAFT, awaiting Ashish Agrawal's lock · Built 2026-11-23 (pass-E and happy-flow speed-ups 2026-11-25; the storyboard at Gate W·V 2026-11-26; the agent owns the solution within its mandate 2026-11-30; shipped screens from the screenshot repos 2026-12-01; plain words, phase files and stretches 2026-12-02; lean start reads 2026-12-04) in `wiom-tech/wiom-builder-documents`. Self-contained: everything a run reads is in this folder, except the app repos it builds and reads.
+Status: v2.0 DRAFT, awaiting Ashish Agrawal's lock · Built 2026-11-23 (pass-E and happy-flow speed-ups 2026-11-25; the storyboard at Gate W·V 2026-11-26; the agent owns the solution within its mandate 2026-11-30; shipped screens from the screenshot repos 2026-12-01; plain words, phase files and stretches 2026-12-02; lean start reads 2026-12-04; the Review 1 working prototype 2026-12-05) in `wiom-tech/wiom-builder-documents`. Self-contained: everything a run reads is in this folder, except the app repos it builds and reads.
 
 Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (customer) · 4 Read as reference · 5 Org context and outside sources · 6 Checks
 
@@ -49,6 +49,7 @@ Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (cust
 | `01-solution-to-design-agent/agents/solution-critic-agent.md` | S1b, S4b, E12: independent check in PRD, WORKFLOW and COVERAGE modes |
 | `01-solution-to-design-agent/agents/solution-workflow-agent.md` | S4: `SOLUTION_WORKFLOW.md` |
 | `01-solution-to-design-agent/agents/storyboard-agent.md` | S4d: `storyboard.json`, and each change round at Gate W·V |
+| `01-solution-to-design-agent/agents/review-prototype-agent.md` | S4f: `REVIEW1_PROTOTYPE.html` + `.md`, the Review 1 working prototype (every flow and known corner case, every channel, simulator, case picker, `?selftest=1`); the builder's standing rule |
 | `01-solution-to-design-agent/agents/corner-case-agent.md` | E0: `CORNER_CASES.md`, cold |
 | `01-solution-to-design-agent/agents/stretch-runner.md` | Runs one stretch (the work between two human stops) for the operator and returns the messages, questions and hand-over |
 | `01-solution-to-design-agent/agents/learning-agent.md` | X2: `LEARNINGS.md`, the ledger updated, at most three proposals |
@@ -63,7 +64,7 @@ Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (cust
 | `01-solution-to-design-agent/learning/LEDGER.md` | The memory across runs: scores, the watch list, changes on trial |
 | `01-solution-to-design-agent/learning/DECISIONS.md` | Past decisions that apply beyond one feature, offered as suggestions (S0) |
 | `01-solution-to-design-agent/learning/proposals/README.md` | Where the learning helper's proposals go, and how one is approved |
-| `01-solution-to-design-agent/checks/s2dcheck.py` | Mechanical checks: `ids`, `trace`, `workflow`, `storyboard`, `corners`, `coverage`, `paths` (this folder's own files resolve inside it), `context` (every org-context path a customer lane cites exists in `context/`, override 9), `amends` (every pass-F line a pass-E file no longer holds, §8), `baseline` (every shipped-screen capture names its screenshot source and is a byte-identical copy of it, override 16), `plain`, `score`, `delegated`, `budget`, `logline`, `names` |
+| `01-solution-to-design-agent/checks/s2dcheck.py` | Mechanical checks: `ids`, `trace`, `workflow`, `storyboard`, `reviewproto` (the Review 1 prototype's coverage table reaches every `HF-`, `CC-`, surface and open decision), `corners`, `coverage`, `paths` (this folder's own files resolve inside it), `context` (every org-context path a customer lane cites exists in `context/`, override 9), `amends` (every pass-F line a pass-E file no longer holds, §8), `baseline` (every shipped-screen capture names its screenshot source and is a byte-identical copy of it, override 16), `plain`, `score`, `delegated`, `budget`, `logline`, `names` |
 | `01-solution-to-design-agent/checks/sync_lanes.py` | Copies the lanes and the org context in (`--build`) or verifies them, against their sources or against `VENDORED.md` |
 | `01-solution-to-design-agent/checks/ds_index.py` | Writes `<run>/<app>/DS_INDEX.md`, the table of contents of the copied design system the components lane reads first (written while Gate W·V waits) |
 | `01-solution-to-design-agent/checks/words_sync.py` | Keeps the app's words equal to copy's `OUTPUT.md` without a build lane: `check`, `apply`, `same`, `quote`, `uses` (override 14) |

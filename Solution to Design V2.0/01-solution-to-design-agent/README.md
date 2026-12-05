@@ -14,7 +14,7 @@ It starts from a PRD with app-facing stories. A problem without a decided soluti
 
 In plain words, with what each code means: `HOW_IT_WORKS.md` at the folder's root. People only ever see those names.
 
-S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app (code truth, and the shipped screens from the screenshot repos, nothing built) · S3 who · S4 solution workflow · S4b critique · S4c page · S4d storyboard, beside the critique · S4e storyboard page · **Gate W·V** · F1–F5 happy-flow design, from the locked storyboard · **Gate L·F** · F7 copy · F8 build · F9 prototype · F10 values · **Gate F** · E0 corner-case scan · E1–E5 whole-solution design · E6 frames · **Gate L·E** · E7 copy · E8 build with scenarios · E9 prototype, while E11 QA and E12 coverage pre-check the build · E10 values · E11, E12 confirm on the prototype · **Gate E** · X1 handoff.
+S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app (code truth, and the shipped screens from the screenshot repos, nothing built) · S3 who · S4 solution workflow · S4b critique · S4c page · S4d storyboard, beside the critique · S4e storyboard page · S4f Review 1 working prototype · **Gate W·V** · F1–F5 happy-flow design, from the locked storyboard · **Gate L·F** · F7 copy · F8 build · F9 prototype · F10 values · **Gate F** · E0 corner-case scan · E1–E5 whole-solution design · E6 frames · **Gate L·E** · E7 copy · E8 build with scenarios · E9 prototype, while E11 QA and E12 coverage pre-check the build · E10 values · E11, E12 confirm on the prototype · **Gate E** · X1 handoff.
 
 ## Files in this section
 
@@ -34,6 +34,7 @@ S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app (code truth
 | `agents/solution-critic-agent.md` | S1b, S4b, E12: PRD, WORKFLOW and COVERAGE modes |
 | `agents/solution-workflow-agent.md` | S4: `SOLUTION_WORKFLOW.md` |
 | `agents/storyboard-agent.md` | S1c: `first_idea.json`; S4d: `storyboard.json`, and each change round at Gate W·V |
+| `agents/review-prototype-agent.md` | S4f: `REVIEW1_PROTOTYPE.html` + `.md`, the Review 1 working prototype (every flow and known corner case, every channel) |
 | `agents/corner-case-agent.md` | E0: `CORNER_CASES.md`, cold |
 | `agents/learning-agent.md` | X2: `LEARNINGS.md`, the ledger, proposals; cold |
 | `learning/LEDGER.md`, `learning/proposals/` | The learning book across runs, and the proposals waiting for the procedure owner |
