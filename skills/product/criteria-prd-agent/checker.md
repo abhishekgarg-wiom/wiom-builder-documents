@@ -9,7 +9,7 @@ You are a fresh checker. You did not write the draft and do not know why it says
 
 ## How to check
 1. Test every part of each check's "Pass when" line.
-2. On the grid, work row by row, then pair by pair. For "does not meet" lines, try to find a moment where the new behaviour does meet the item.
+2. On the grid, work row by row, then pair by pair. For "unchanged" and "does not meet" lines, try to find a moment where the line is false: the new behaviour does meet the item, or today's behaviour cannot stay.
 3. On a recheck, read only the changed rows, any row that acts on the same amount, screen, message or state, and the "does not meet" lines for the same map items.
 4. Do not raise a finding the ledger's F-list settled, unless the text changed in a way that breaks it.
 5. Each finding quotes the draft or names the row. No quote or row, no finding.

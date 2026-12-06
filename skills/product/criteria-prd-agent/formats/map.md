@@ -1,6 +1,6 @@
 # Map format
 
-The map lists everything in today's system that the approved change can meet. It is built from code before any behaviour is written. Two maps are made: yours, and one by a fresh reader who sees only the Gate 1 page. Merge them into `map.md` and keep every item either found.
+The map lists everything in today's system that the approved change can meet: what it reads, what it writes, and what can happen to the same record, screen or message while it is in play. An item the change cannot touch does not belong in the tables; if it is on the usual list, it goes under "Usual events not reached". A smaller, exact map makes a smaller grid. It is built from code before any behaviour is written. Two maps are made: yours, and one by a fresh reader who sees only the Gate 1 page. Merge them into `map.md` and keep every item either found.
 
 Each item is one line with an ID and a code location. No behaviour for the change is written here.
 

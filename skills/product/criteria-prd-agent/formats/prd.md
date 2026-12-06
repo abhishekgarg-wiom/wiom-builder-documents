@@ -23,7 +23,7 @@ Each term used in the grid, once, with one meaning.
 | N | New behaviour (one line: a new state, rule, money move, message or screen) | Traces to (Gate 1 section, D or A) |
 
 ## Behaviour grid
-One row per situation: a new behaviour meeting one map item. Group rows under a sub-heading per new behaviour, main path first. Keep a cell under 40 words: code evidence stays in the map, reasons stay in the ledger. A builder reads only this file, so name each map item in words beside its ID, and where a row keeps today's behaviour, say what today's behaviour is.
+One row per situation: a new behaviour meeting one map item, or a group of items that share every cell. Group rows under a sub-heading per new behaviour, main path first. Keep a cell under 40 words: code evidence stays in the map, reasons stay in the ledger. A builder reads only this file, so name each map item in words beside its ID, and where a row keeps today's behaviour, say what today's behaviour is.
 | G | N | Meets | Situation (start state and event) | System does | Customer sees | CSP and others see | End state | Kind | Core | Test |
 
 - **Meets**: map IDs. One row may cover several map items only when every cell is the same for all of them. `main` for the main path of the new behaviour itself.
@@ -33,6 +33,10 @@ One row per situation: a new behaviour meeting one map item. Group rows under a 
 - **Kind**: `new` (behaviour changes), `today` (today's behaviour stays, stated), `never` (must never happen: say what guards it), `decision` (owner's answer: D-id, or `open: <person>`). An open row states the outcome on each answer and which one is built until the person answers; for an OS question that is always the OS as written.
 - **Core**: `yes` when the row touches money, service state, a device, the CSP, or what the customer sees.
 - **Test**: for every `yes` row, the observable result a tester checks, with exact values. The row is the acceptance test: Situation is the start and action, Test is the result.
+
+## Unchanged
+Where a new behaviour meets a map item and today's behaviour stays exactly as it is. Use a grid row instead if a builder could get it wrong.
+| N | Map IDs | Today's behaviour that stays (one line, stated) |
 
 ## Does not meet
 | N | Map IDs | Why this new behaviour cannot meet them (evidence) |

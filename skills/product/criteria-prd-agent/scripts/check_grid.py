@@ -53,15 +53,17 @@ def main(folder):
         for x in row_ms - map_ids: errs.append(f'{g}: unknown {x}')
         if not row_ms and 'main' not in meets.lower(): errs.append(f'{g}: Meets names no map item')
         for x in row_ns & set(ns): covered[x] |= row_ms
-    for r in dnm:
+    unch = tables(prd, 'Unchanged') or []
+    for r in unch + dnm:
         if len(r) < 3: continue
-        if len(r[2]) < 15: errs.append(f'does not meet {r[0]} {r[1]}: no reason')
+        if len(r[2]) < 15: errs.append(f'line {r[0]} {r[1]}: no reason or behaviour stated')
         for x in ids(r[0], 'N') & set(ns): covered[x] |= ids(r[1], r'M-[SECUK]')
     for n in ns:
         miss = sorted(must - covered[n], key=lambda s: (s[2], int(s[3:])))
         if miss: errs.append(f'{n}: no row or does-not-meet line for {", ".join(miss)}')
     words = len(prd.split())
-    print(f'map items {len(map_ids)} (must cover {len(must)}) · new behaviours {len(ns)} · rows {len(grid)} · does-not-meet lines {len(dnm)} · PRD words {words}')
+    print(f'map items {len(map_ids)} (must cover {len(must)}) · new behaviours {len(ns)} · rows {len(grid)} · unchanged lines {len(unch)} · does-not-meet lines {len(dnm)} · PRD words {words}')
+    if len(grid) > 40 and len(ns) <= 3: print(f'NOTE: {len(grid)} rows for {len(ns)} new behaviours; aim for about 40 by grouping map items that share an outcome')
     opens = [e for e in errs if 'open owner decision' in e]
     hard = [e for e in errs if e not in opens]
     for e in errs: print(('NOTE: ' if e in opens else 'FAIL: ') + e)

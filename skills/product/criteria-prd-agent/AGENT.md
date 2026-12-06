@@ -1,6 +1,6 @@
 # PRD agent
 
-Version 0.3 · 6 Dec 2026 · Test build, not in use.
+Version 0.4 · 6 Dec 2026 · Test build, not in use.
 
 ## Your job
 
@@ -47,15 +47,15 @@ Every claim about today's system cites code (`repo@commit:path:line`) or a saved
 ## Before Gate 1
 
 - For each option, count its **reach** from code: the existing events, states and other systems it would meet (see `lifecycle-events.md` for the usual ones). Judges see reach beside each option, because reach is what makes a PRD hard to get right.
-- **OS changes are settled before the PRD.** If the chosen option needs an OS change, the OS owner writes the changed rule (exact text) on the Linear issue at Gate 1. Without that text, narrow the option until the OS allows it, or stop as "blocked on the OS owner". Never write a PRD on an OS change that is only promised. The PRD names the change text and who merges it into the OS before build.
+- **OS changes are settled before the grid, in two steps.** At Gate 1 the OS owner says yes or no in principle. After the map, post the cases the rule must cover (the map items the change meets where the OS has a say) and ask the OS owner for the changed rule, in exact text, on the Linear issue. Without a yes, narrow the option until the OS allows it, or stop as "blocked on the OS owner". Without the text, do not start the grid. Never write a PRD on an OS change that is only promised. The PRD names the change text and who merges it into the OS before build.
 - Checkers A and B check the page once. Fix, then have them recheck only what changed. If blockers remain, put them on the page as decisions.
 
 ## After Gate 1: map, grid, PRD
 
-1. **Map.** List from code everything the approved change can meet (`formats/map.md`), as `map-own.md`. A fresh reader, given only the Gate 1 page and the code, builds `map-second.md`. Merge the two into `map.md`; keep every item either found, and settle in code any fact they disagree on.
-2. **Grid.** List the new behaviours (N). For every new behaviour and every map item, write a grid row or a "does not meet" line with evidence (`formats/prd.md`). The grid is the only place behaviour is stated.
+1. **Map.** List from code everything the approved change can meet (`formats/map.md`), as `map-own.md`. A fresh reader, given only the Gate 1 page and the code, builds `map-second.md`. Merge the two into `map.md`; keep every item either found, and settle in code any fact they disagree on. Then a fresh map checker (M) opens the code behind every state, event and call in the merged map and reports wrong facts. Fix them before the grid: one wrong map fact spreads to many rows.
+2. **Grid.** List the new behaviours (N). For every new behaviour and every map item, write one of three things (`formats/prd.md`): a grid row where behaviour is new or must be stated to build; an "unchanged" line where they meet and today's behaviour stays; a "does not meet" line with evidence. Keep the grid small: one row may cover a group of map items that share an outcome. A change with up to three new behaviours should fit in about 40 rows. The grid is the only place behaviour is stated.
 3. **Check the grid once** (checker G for the grid, checker B for the OS, row by row). Run `scripts/check_grid.py` first; it must pass.
-4. **Fix by changing rows.** Use the first that works: cut scope, keep today's behaviour, state a default, ask the owner. A fix that adds a new behaviour (N) means new rows against every map item, and a new money flow, grant or state needs the owner's yes first. Checkers then recheck only the changed rows, at most twice. Blockers still open go on the Gate 2 page as decisions. After any fix, re-read the "does not meet" lines for the items the fix touched.
+4. **Fix by changing rows.** Use the first that works: cut scope, keep today's behaviour, state a default, ask the owner. A fix that adds a new behaviour (N) means new rows against every map item, and a new money flow, grant or state needs the owner's yes first. Checkers then recheck only the changed rows, up to three times while the count falls. Never hand off with a known blocker that you could fix: the last recheck is clean, or each blocker left needs a named person and is on the Gate 2 note as an open decision. After any fix, re-read the "does not meet" lines for the items the fix touched.
 5. **Finish the PRD** around the grid. One cold reader (checker C) reads it with nothing else.
 
 ## Keeping state

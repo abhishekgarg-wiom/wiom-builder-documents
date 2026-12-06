@@ -67,12 +67,12 @@ The agent and its checkers read this file word for word. The agent works until e
 - Pass when: every new behaviour (N) traces to a Gate 1 section, a D or an A; no D or A is contradicted; out of scope is stated; a new money flow, grant or state has the owner's yes.
 - Common miss: a fix that quietly adds a new behaviour.
 
-**13. Map complete.**
-- Pass when: every map item has a code location that shows it; both readers' items are in; every item of `lifecycle-events.md` has a map ID or a reason with evidence why the change cannot meet it; callers in other repos and old app versions are searched for, and the search is shown.
+**13. Map complete and true.**
+- Pass when: every map item has a code location that shows it, and the fact stated is what the code does (checker M opens each one); both readers' items are in; every item of `lifecycle-events.md` has a map ID or a reason with evidence why the change cannot meet it; callers in other repos and old app versions are searched for, and the search is shown.
 - Common miss: an event dropped as "not reached" with no evidence; a second record that holds the same fact and can disagree.
 
 **14. Grid complete.**
-- Pass when: every new behaviour meets every map state, event and call in a row or in a "does not meet" line with evidence (`scripts/check_grid.py` passes, and the checker tests the reasons); every screen, message, caller and old version the change alters is named in a row; every call has a failure row with a retry limit and, at the limit, an end state and a person or team who is told (a log line alone fails); every timer has a start, a limit and an outcome at the limit; every row ends in a named end state; what must never happen has `never` rows (double pay, service cut while paid, device marked returned when not); the same action twice, two parties at once, and each party who can start an action have rows.
+- Pass when: every new behaviour meets every map state, event and call in a row, an "unchanged" line or a "does not meet" line with evidence (`scripts/check_grid.py` passes, and the checker tests each line by looking for a moment where it is false); every screen, message, caller and old version the change alters is named in a row; every call has a failure row with a retry limit and, at the limit, an end state and a person or team who is told (a log line alone fails); every timer has a start, a limit and an outcome at the limit; every row ends in a named end state; what must never happen has `never` rows (double pay, service cut while paid, device marked returned when not); the same action twice, two parties at once, and each party who can start an action have rows.
 - Common miss: a "does not meet" reason that is true for the main path only; a later refund or reversal that pays the same thing twice.
 
 **15. Each row reads one way.**
@@ -98,7 +98,8 @@ All fresh, with no view of your reasoning. Each gets `checker.md`, this file, th
 | A | Before Gate 1 | Gate 1 page, ledger | Checks 1 to 8 and 11 |
 | B | Before Gate 1; on the grid | Gate 1 page or PRD, ledger; the only one who reads the OS | Checks 9 and 10; at the grid, check 9 row by row |
 | Second map reader | After Gate 1 | Gate 1 page and replies, `formats/map.md`, `lifecycle-events.md`, the code | Builds its own map, without seeing yours |
-| G | On the grid | PRD, map, ledger | Checks 12 to 16 |
+| M | On the merged map | Map, Gate 1 page and replies | Check 13: opens the code behind every state, event and call; lists wrong facts and missing items |
+| G | On the grid | PRD, map, ledger | Checks 12, 14, 15 and 16 |
 | C | On the finished PRD | The PRD only, no code, no ledger | Check 17's cold read: lists every question it would have to ask before building |
 
-Rounds: A and B check once, then recheck only what changed. G and B check the grid once, then recheck only changed rows, at most twice. C reads once.
+Rounds: A and B check once, then recheck only what changed. M checks the map once. G and B check the grid once, then recheck only changed rows, up to three times while the count falls. The last recheck is clean, or each blocker left waits on a named person. C reads once.
