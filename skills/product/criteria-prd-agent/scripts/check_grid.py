@@ -16,7 +16,7 @@ def tables(text, heading):
             cells = [c.strip() for c in line.strip().strip('|').split('|')]
             if all(re.fullmatch(r':?-+:?', c) for c in cells): continue
             rows.append(cells)
-    return rows[1:] if rows else []
+    return [r for r in rows[1:] if r[0] != rows[0][0]] if rows else []  # sub-tables may repeat the header
 
 def ids(cell, pat):
     out = set()
