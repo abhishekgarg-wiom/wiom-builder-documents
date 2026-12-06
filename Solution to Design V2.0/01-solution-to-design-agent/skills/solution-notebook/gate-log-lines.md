@@ -33,11 +33,11 @@ STORYBOARD PUBLISHED v<m> <url>, <ts> — workflow v<n>.r<k>; flows <n>; screen 
 STORYBOARD REVIEW READ v<m>, <ts> — OK <n>, changes <n>, not reviewed <n>; picks <DD-n (x), … | none>; page lock <yes, by …, at … | no> — STORYBOARD_REVIEW.md
 STORYBOARD CHANGED v<m> → v<m+1> — <the notes or rulings it answers> — steps <ids>
 REVIEW PROTOTYPE BUILT v<n> — REVIEW1_PROTOTYPE.html — selftest <PASS|FAIL> — flows <n>, cases <n>, channels <list>   (S4f; workflow v<n>.r<k>, storyboard v<m>; CHECK reviewproto — PASS | FAIL (<n> lines) — s2dcheck.py)
-REVIEW PROTOTYPE PUBLISHED v<n> <url>, <ts> — workflow v<n>.r<k>; storyboard v<m>; options <DD-n (x), …>
+REVIEW PROTOTYPE PUBLISHED v<n> <url>, <ts> — workflow v<n>.r<k>; storyboard v<m>; options <DD-n (x), …>; switches <n>; channels <list>
 RULING DD-<n> by <name>, <ts> — "<words>"
 RULING DD-<n> (<letter>) by <name>, <ts> — "<words>" — picked on the page <ts>
 WORKFLOW CONFIRMED v<n> by <name>, <ts> — "<words>"
-STORYBOARD LOCKED v<m> by <name>, <ts> — workflow v<n> — picks <DD-n (x), …> — page <url> — PNGs <n | SP-PNG-SKIPPED>
+STORYBOARD LOCKED v<m> by <name>, <ts> — workflow v<n> — picks <DD-n (x), …> — prototype v<p> REVIEW1_PROTOTYPE.html sha <first 12> — page <url> — PNGs <n | SP-PNG-SKIPPED>   (the builder's words lock the prototype they reviewed too; Review 1 is signed off on it)
 SKIPPED F6 — the locked storyboard stands in its place (override 4)
 EXEMPTION (c) — PRD of record <file> <version> (SHA-256 <first 12>); workflow of record SOLUTION_WORKFLOW.md v<n>, confirmed <ts>
 CHECKPOINTS — payment-flows: <REQUIRED | N/A — "<workflow §5 rows quoted>"> · recharge-understanding: <REQUIRED | N/A — "<rows quoted>">   (customer side; the customer builder's format)

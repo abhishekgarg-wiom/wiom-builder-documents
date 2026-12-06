@@ -49,7 +49,7 @@ Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (cust
 | `01-solution-to-design-agent/agents/solution-critic-agent.md` | S1b, S4b, E12: independent check in PRD, WORKFLOW and COVERAGE modes |
 | `01-solution-to-design-agent/agents/solution-workflow-agent.md` | S4: `SOLUTION_WORKFLOW.md` |
 | `01-solution-to-design-agent/agents/storyboard-agent.md` | S4d: `storyboard.json`, and each change round at Gate W·V |
-| `01-solution-to-design-agent/agents/review-prototype-agent.md` | S4f: `REVIEW1_PROTOTYPE.html` + `.md`, the Review 1 working prototype (every flow and known corner case, every channel, simulator, case picker, `?selftest=1`); the builder's standing rule |
+| `01-solution-to-design-agent/agents/review-prototype-agent.md` | S4f: `REVIEW1_PROTOTYPE.html` + `.md`, the Review 1 working prototype and its one review link (every flow and known corner case, every channel side by side, a switch per open decision, solution notes, simulator, case picker, `?selftest=1`); the builder's standing rules |
 | `01-solution-to-design-agent/agents/corner-case-agent.md` | E0: `CORNER_CASES.md`, cold |
 | `01-solution-to-design-agent/agents/stretch-runner.md` | Runs one stretch (the work between two human stops) for the operator and returns the messages, questions and hand-over |
 | `01-solution-to-design-agent/agents/learning-agent.md` | X2: `LEARNINGS.md`, the ledger updated, at most three proposals |

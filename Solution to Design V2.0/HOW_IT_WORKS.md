@@ -37,7 +37,7 @@ It's made while the agent studies today's app, so it never slows the run down.
 
 | Review | When | What you see | What you do | Time |
 |---|---|---|---|---|
-| **★ Review 1 · Agree the solution** | About 2 hours after you start | A **working prototype** first: every main journey and every unusual situation known so far, playing like the app, with notifications, chat and WhatsApp messages, and a panel to play the other people's part (the partner, payments, the system). Then a page of **draft screens**: each main journey as a row of phone screens, plus a few choices drawn side by side | Tap through the prototype. Press OK or write a note on each screen, answer each choice, then **Lock**. Claude sends a short summary; reply **Lock it** | 5 to 15 min |
+| **★ Review 1 · Agree the solution** | About 2 hours after you start | One link: a **working prototype** of every main journey and every unusual situation known so far, playing like the app. Every channel shows side by side (app, WhatsApp, notifications, SMS if any), each with an on/off switch; each open choice is an A/B switch beside the phones that redraws the screens, the suggested one already on; a panel plays the other people's part (the partner, payments, the system); the solution notes hold the full write-up | Tap through, flip the choices, then reply with your picks or changes, and **Lock it** | 5 to 15 min |
 | **★ Review 2 · Check the main journeys** | After the test app is built | A **clickable test app** of the main journeys, with any screen that differs from what you locked shown side by side | Tap through it. Reply **Yes**, or **Change:** and what to fix | 10 min |
 | **★ Review 3 · Final approval** | After the unusual situations are built | The same test app, now with **every unusual situation** (no network, already requested, expired…) openable from a test menu | Check them. Reply **Yes**, or **Change:** and what to fix | 15 min |
 
@@ -90,8 +90,8 @@ Every file the agent writes starts with a short **"In plain words"** box: what t
 | `CODE_TRUTH_REPORT.md`, `SHIPPED_BASELINE.md` | What today's app shows in this area, with screenshots |
 | `PERSONA_BRIEF.md` | Who the users are, and in what moment they meet this |
 | `SOLUTION_WORKFLOW.md` (and its page) | The solution, step by step |
-| `STORYBOARD.html` | The draft screens you review at Review 1 |
-| `REVIEW1_PROTOTYPE.html` | The working prototype you tap through at Review 1 |
+| `STORYBOARD.html` | The draft screens the prototype is built from (a record, not a review link) |
+| `REVIEW1_PROTOTYPE.html` | The working prototype you sign off on at Review 1 |
 | `JOURNEY_MAP.md`, `SCREEN_HIERARCHY.md`, `UI_ELEMENTS.md`, `MOTION_SPEC.md` | The detailed design: screen order, layout, design system parts, movement |
 | `CORNER_CASES.md` | Every unusual situation found |
 | `BUILD_REPORT.F.md` / `.E.md` | How the test app was built and checked |
@@ -111,9 +111,9 @@ The agent's files and logs use short codes. You never need them, but if you see 
 | S2 | Today's app | What the app shows today in this area, with screenshots from the app's screenshot collection (nothing is built) |
 | S3 | The users | Who uses this and in what moment |
 | S4, S4b, S4c | The solution, step by step | How it works for the user, checked against the PRD, shown on a page |
-| S4d, S4e | Draft screens | The main journeys drawn as phone screens, on a page you can review |
-| S4f | Working prototype | Every journey and known unusual situation playing, with notifications and chat, so you review it working |
-| **Gate W·V** | **★ Review 1 · Agree the solution** | You lock the solution and the draft screens |
+| S4d, S4e | Draft screens | The main journeys drawn as phone screens, the base of the prototype |
+| S4f | Working prototype | Every journey and known unusual situation playing on every channel, with a switch per choice: the one thing you review |
+| **Gate W·V** | **★ Review 1 · Agree the solution** | You lock the solution, the draft screens and the prototype |
 | Pass F | Phase 2 · Build the main journeys | |
 | F1 to F5 | Detailed design | Screen order, layout, design system parts, motion, design documents |
 | **Gate L·F** | **✎ Sign-off · Detailed design, main journeys** | |

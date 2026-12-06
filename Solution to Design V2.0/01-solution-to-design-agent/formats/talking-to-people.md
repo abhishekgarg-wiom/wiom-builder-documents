@@ -228,14 +228,13 @@ After:
 > **Late payouts: the solution is ready for your first look.** It takes about 5 minutes.
 >
 > 👉 Working prototype, tap through everything working: <link>
-> 👉 Draft screens: <link>
 >
 > What changes for the CSP:
 > - When a payout is late, they get a notification with the new date.
 > - The earnings screen shows the delay and the new date at the top.
 > - They can ask for a call back once; the app confirms it was sent.
 >
-> I need 2 answers from you (both are on the page too):
+> I need 2 answers from you (both are switches beside the phone):
 >
 > **1. Where should the CSP first see that a payout is late?**
 > **A.** A card at the top of home (suggested). They see it as soon as they open the app.
@@ -247,13 +246,11 @@ After:
 > **B.** Keep the total first. Nothing on today's screen moves, but the delay is easy to miss.
 > *Why A:* when money is late, "when will it come" matters more than "how much".
 >
-> Pick on the page, reply here, or say **Accept all suggestions**.
+> Reply with your picks, or say **Accept all suggestions**.
 >
 > Good to know:
 > - We've already spotted 3 unusual situations (like no network, or asking for a call twice). We design those after Review 2.
 > - An independent check of this solution against the PRD found no problems.
->
-> On each screen, tap **OK** or write what to change.
 >
 > Is this the solution to build? Reply **Lock it**, or **Change:** and what you want different.
 >
@@ -279,7 +276,7 @@ After:
 >
 > **Ready to lock the late-payout solution?**
 > You are approving:
-> - the 2 main journeys and their 7 draft screens, as on the page
+> - the 2 main journeys and their 7 draft screens, as in the prototype
 > - your choices: delay card at the top of home; delay shown above the total
 >
 > After you lock, we turn these screens into the final design and a clickable test app. If anything has to look different from what you approved, I'll show you both versions before building it.

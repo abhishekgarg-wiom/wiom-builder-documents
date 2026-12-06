@@ -8,6 +8,8 @@ description: >-
 
 Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-26). Flags: `SP-`. Paths are relative to the root of `Solution to Design V2.0/`.
 
+**Not a review link (builder's rule, 2026-12-06).** Review 1 is signed off on the working prototype (`01-solution-to-design-agent/agents/review-prototype-agent.md`); this page is still built and published as a record and an input (for the prototype and for tech), but never sent for review. Picks, change notes and the lock come in the builder's chat reply ("Lock it" and their picks); §4 applies only when the builder marks the page anyway.
+
 This skill puts you in the storyboard-page lane: turn `storyboard.json` into the page the builder decides on, keep it current through every change round, and bring their marks back into the run's record. The page is a **view**: `storyboard.json` stays the source, and a mark on the page is not a ruling until the builder confirms it in chat (procedure §7, Gate W·V).
 
 ## 1. When it runs

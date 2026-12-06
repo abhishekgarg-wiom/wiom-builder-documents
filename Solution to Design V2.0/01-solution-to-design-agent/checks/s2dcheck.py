@@ -721,7 +721,7 @@ def cmd_storyboard(a):
 
 
 def cmd_reviewproto(a):
-    """The Review 1 prototype's .md reaches every happy flow, corner case, surface and open decision of the workflow it names."""
+    """The Review 1 prototype's .md reaches every happy flow, corner case, surface and open decision of the workflow it names, with a switch per open decision."""
     rep = Report('reviewproto')
     text, md = read(a.workflow), read(a.proto)
     m = re.search(r'^Status: (?:DRAFT (v\d+)\.r\d+|CONFIRMED (v\d+) by )', text, re.M)
@@ -757,9 +757,12 @@ def cmd_reviewproto(a):
     for s in screens:
         if not re.search(rf'\b{s}\b', seen):
             rep.fail(f'{s} (a §5 screen or surface) is shown by no row of the coverage table')
+    op, sw = (re.search(rf'^{k}: (.*)$', md, re.M) for k in ('Options played', 'Switches'))
     for d in dds:
-        if not re.search(rf'\b{d}\b', md):
+        if not op or not re.search(rf'\b{d}\b', op.group(1)):
             rep.fail(f'{d} is open in the workflow, and the prototype does not say which option it plays')
+        if not sw or not re.search(rf'\b{d}\b', sw.group(1)):
+            rep.fail(f'{d} is open in the workflow, and the prototype has no switch for it (name it on the "Switches:" line)')
     rep.note(f'{len(got & set(want))} of {len(want)} flows and cases reached, {len(screens)} surfaces, {len(dds)} decisions')
     return rep.done()
 

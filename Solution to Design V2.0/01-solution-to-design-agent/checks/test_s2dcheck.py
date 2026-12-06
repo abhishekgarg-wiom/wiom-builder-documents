@@ -269,6 +269,12 @@ class TestReviewProto(Base):
         self.assertIn('S-1 (a §5 screen or surface)', out)
         self.assertIn('DD-1 is open', out)
 
+    def test_decision_without_switch_fails(self):
+        self.edit('REVIEW1_PROTOTYPE.md', 'Switches: DD-1 (A suggested / B)', 'Switches: none')
+        code, out = run(*self.args())
+        self.assertEqual(code, 1)
+        self.assertIn('DD-1 is open in the workflow, and the prototype has no switch', out)
+
 
 class TestStoryboardBuild(Base):
     def build(self, *extra):

@@ -2,6 +2,7 @@
 
 Version: v1 · Workflow: v1.r0 · Storyboard: v1 · Built: 2027-01-02 11:20
 Options played: DD-1 (a), the suggested option
+Switches: DD-1 (A suggested / B)
 Selftest: PASS (4 walks)
 Channels: app screens, push
 
