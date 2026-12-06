@@ -94,7 +94,7 @@ DELEGATION WITHDRAWN by <name>, <ts> — "<words>"
 RULING <id> (<option>) — under DELEGATION <ts> — recommended by <lane>: "<the recommendation, quoted>"
 STANDING LOCK by <name>, <ts> — "<words>" — <CSP|Customer> — pass <F | E | F and E>
 STANDING LOCK WITHDRAWN by <name>, <ts> — "<words>"
-STALE <stages> — cause: <entry time, or file + version>
+STALE <stages> — cause: <entry time, or file + version>   (A STALE line for a message names the message file; a later REVIEW ASKED or RECONCILED line quoting its time closes it.)
 SKIPPED <stage> — <reason>
 DEVIATION — <what differs from which contract> — authorised by <name>: "<words>" | operator-recorded   (not for a launch by path, a skill applied by a subagent holding its pen, an ENV-PATCH, a delegation or a standing lock: those have lines of their own)
 RECONCILED — <what disagreed> → <how settled>; files changed: <none | list>   (the notebook against a stage file, as in the copied mission notebook)

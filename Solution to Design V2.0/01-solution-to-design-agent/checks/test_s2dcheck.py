@@ -1278,6 +1278,33 @@ class TestReady(RunCopy):
         self.add('F2 + F3 + F4 DONE (Customer) — redone', '2026-12-04 12:51')
         self.assertEqual(run('ready', self.nb, 'E8')[0], 0)
 
+    def test_message_stale_closed_by_review_asked(self):
+        self.add('STALE MSG_1r_review1_update_to_builder.md — cause: WORKFLOW AMENDED v5')
+        code, out = run('ready', self.nb, 'E8')
+        self.assertEqual(code, 1)
+        self.assertIn('STALE at 2026-12-04 12:50 names no stage', out)
+        self.assertIn('log a RECONCILED line quoting 2026-12-04 12:50', out)
+        self.add('REVIEW ASKED Gate W·V (round 2) to the builder — MSG_1r2_review1_to_builder.md', '2026-12-04 12:51')
+        code, out = run('ready', self.nb, 'E8')
+        self.assertEqual(code, 0, out)
+        self.assertIn('STALE at 2026-12-04 12:50 (names no stage) closed by 2026-12-04 12:51', out)
+
+    def test_message_stale_closed_by_reconciled_quoting_time(self):
+        self.add('STALE the Review 1 message (MSG_1b_review1_to_builder.md) — cause: an amendment')
+        self.add('RECONCILED — the STALE line of 2026-12-04 11:00 → settled; files changed: none', '2026-12-04 12:51')
+        self.assertEqual(run('ready', self.nb, 'E8')[0], 1)
+        self.add('RECONCILED — the STALE line of 2026-12-04 12:50 → superseded; files changed: none', '2026-12-04 12:52')
+        code, out = run('ready', self.nb, 'E8')
+        self.assertEqual(code, 0, out)
+        self.assertIn('closed by 2026-12-04 12:52', out)
+
+    def test_unnamed_stale_fails_while_unclosed(self):
+        self.add('STALE the PM note — cause: an amendment')
+        self.add('NOTE — the PM note is being redrafted', '2026-12-04 12:51')
+        code, out = run('ready', self.nb, 'E8')
+        self.assertEqual(code, 1)
+        self.assertIn('STALE at 2026-12-04 12:50 names no stage and no later line closes it', out)
+
     def test_workflow_amended_after_confirm_fails_f8(self):
         self.add('WORKFLOW AMENDED v2 → v3 — a new case — STALE F1')
         code, out = run('ready', self.nb, 'F8')

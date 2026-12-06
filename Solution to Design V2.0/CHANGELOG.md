@@ -2,6 +2,10 @@
 
 **Current version: v2.0 + v1.6 improvements (merged 2026-12-03).** Entries below are newest first by date, not by heading.
 
+## v2.0 message STALE lines close (R-16): 2026-12-07
+
+`s2dcheck.py ready` failed forever on a STALE line naming a message instead of a stage (no "<stage> DONE" can close it). Now a STALE naming no stage but a message file (`MSG_*.md`) or "message" is closed by a later REVIEW ASKED / QUESTION ASKED line, and any stage-less STALE by a later RECONCILED or CORRECTION line quoting its time; reported as "closed by <ts>". An unclosed one still FAILs, with the hint to log a RECONCILED line quoting its time. Note added to `gate-log-lines.md`; 3 new tests.
+
 ## v2.0 Review 1 on the prototype alone, Wiom messaging default: 2026-12-06
 
 The builder's feedback (2026-12-06): "this prototyping artifact is the best one why do i need other artifact when i give sign off based on this"; "make sure whatsapp is going even when the app is there. and notification can go all the time even when the app is open also"; "try to send max 3 message in one go". Changes:

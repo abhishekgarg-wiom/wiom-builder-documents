@@ -1955,8 +1955,24 @@ def last_line(log, pattern):
     return hits[-1] if hits else None
 
 
-def open_stale(log):
-    """[(stamp, stage, entry)] for every stage a STALE line names that no later line shows re-done."""
+MSG_STALE = re.compile(r'\bMSG_[\w.-]*\.md\b|\bmessages?\b', re.I)
+
+
+def stale_closer(log, i, ts, e):
+    """The stamp of a later line that closes a STALE naming no stage, or None: for a message (MSG_*.md, "message"),
+    a REVIEW ASKED / QUESTION ASKED line; for any, a RECONCILED or CORRECTION line quoting the STALE's time (R-16)."""
+    msg = MSG_STALE.search(e)
+    for _j, lts, le in log[i + 1:]:
+        if msg and re.match(r'(?:REVIEW|QUESTION) ASKED\b', le):
+            return lts
+        if re.search(r'\b(?:RECONCILED|CORRECTION)\b', le) and ts in le:
+            return lts
+    return None
+
+
+def open_stale(log, closed=None):
+    """[(stamp, stage, entry)] for every stage a STALE line names that no later line shows re-done; a STALE naming
+    no stage gives stage '?' unless stale_closer finds a line, which goes to `closed` as (stamp, closer stamp)."""
     out = []
     for i, ts, e in log:
         if not e.startswith('STALE'):
@@ -1966,7 +1982,11 @@ def open_stale(log):
             continue
         stages = list(dict.fromkeys(STAGE_ID.findall(head[5:])))
         if not stages:
-            out.append((ts, '?', e))
+            by = stale_closer(log, i, ts, e)
+            if by is None:
+                out.append((ts, '?', e))
+            elif closed is not None:
+                closed.append((ts, by))
             continue
         later = [x[2] for x in log[i + 1:]]
         for s in stages:
@@ -2080,11 +2100,15 @@ def cmd_ready(a):
             if sha and last != sha:
                 rep.fail(f'CHANGED AFTER APPROVAL {rel}: needs a new approval (the last build is {last}, '
                          f'the solution was accepted on {sha})')
-    for ts, s, e in open_stale(log):
+    closed = []
+    for ts, s, e in open_stale(log, closed):
         if s == '?':
-            rep.fail(f'STALE at {ts} names no stage, so nothing shows it re-done: "{e[:70]}"')
+            rep.fail(f'STALE at {ts} names no stage and no later line closes it: "{e[:70]}" '
+                     f'(log a RECONCILED line quoting {ts} once it is settled)')
         else:
             rep.fail(f'STALE {s} (marked at {ts}) has no later line showing {s} done again')
+    for ts, by in closed:
+        rep.note(f'STALE at {ts} (names no stage) closed by {by}')
     if not rep.fails:
         rep.note(f'{stage} may start')
     return rep.done()
