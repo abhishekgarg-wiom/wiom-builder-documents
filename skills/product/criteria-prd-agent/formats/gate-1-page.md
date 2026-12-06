@@ -1,49 +1,35 @@
 # Gate 1 page format
 
-Written for busy human judges. They should be able to decide from the first screen. Plain English, at most 1,500 words plus the evidence appendix.
+Written for busy human judges. They decide from one screen: at most 600 words before the appendix. Plain English.
 
 ```
 # <Idea name>: Gate 1
 
-**Decision asked:** <one sentence: approve option X / choose between X and Y / stop>
+**Decision asked:** <one sentence>
 **Recommended:** <option and one-line reason>
 **Who decides:** <names or roles>
 
-## In short
-3 to 5 lines: the problem, its size, the cause, the recommendation, what it costs.
-
 ## The problem
-Who struggles to do what, today versus expected, examples. Why it is a problem without the owner's solution.
-
-## Size and cause
-Count with denominator and source; the cause and its evidence; rival causes tested; bug search.
+3 to 5 lines: who struggles to do what, how big (count, out of how many, source), the cause.
 
 ## Success measure
-Measure, baseline (source, date), target and its status, window, how it will be measured.
+One line: measure, baseline, target, window.
 
 ## Options
-| Option | What changes | Effect on the measure | Risk | Why or why not |
+| Option | What changes | Effect on the measure | Reach | OS fit | Why or why not |
 In order: fix a bug, existing config or feature, small change in one workflow, new build, do nothing. The owner's idea is one row.
+- **Reach**: how many existing events, states and other systems the option meets, with the three that matter most named. High reach means a long PRD and more risk.
+- **OS fit**: `fits`, or `needs OS change: <rule>`.
 
 ## Recommended solution
-How it works (Mermaid diagram if it has more than two steps), first slice, out of scope.
-
-## What else moves
-Callers, consumers, Wiom teams, old app versions, each with effect. Check metric per harm. Work shifted to CSP, customer or support. Ways it could be gamed, and the guard.
-
-## Guardrails
-OS: each rule touched, holds or conflicts; conflicts as A/B for the OS owner.
-Strategy and persona: holds, or what breaks and who must rule.
+How it works in at most 5 lines (Mermaid diagram if more than two steps). First slice. Out of scope.
 
 ## Decisions for you
-Numbered. Each: the question, the options, the recommended answer, who decides.
+Numbered: the question, the options, the recommended answer, who decides. An OS change asks the OS owner for the changed rule text.
 
 ## Defaults I set
-| A | What I decided | Why | Overturn by |
+| A | What I decided | Why |
 
-## Known notes
-Checker notes not fixed, one line each.
-
-## Evidence
-Code locations (repo@commit:path:line) and saved queries (query, result, run date) the page relies on.
+## Appendix (no word limit; judges need not read it)
+Examples; size and cause evidence with rival causes and the bug search; reach lists per option; what else moves (teams, check metric per harm, shifted work, ways to game it); strategy and persona fit; checker notes; code locations and saved queries.
 ```

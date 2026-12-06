@@ -4,15 +4,16 @@ The agent and its checkers read this file word for word. The agent works until e
 
 ## Terms used below
 
-- **Core path**: any path that touches money (charge, refund, payout), access to service, a device (install, pickup, return), or the main path the change exists for.
+- **Core path**: anything that touches money (charge, refund, payout), service state, a device (install, pickup, return), the CSP, what the customer sees, or the main path the change exists for. This is engineering's reading, and it is wide on purpose.
 - **Blocker**: on a core path, the engineering or design agent would build different behaviour from what is meant, or would have to ask before building; or a Gate 1 judge would decide on a wrong or missing fact. Everything else is a **note**: logged, does not block.
-- **A check fails only when it has a blocker.** Notes never fail a check. These are always notes: the size cap, a role named instead of a person, missing copy or language list, wording, an AC that bundles two actions but is otherwise clear.
-- **Missing AC is a blocker** when the case is essential and on a core path, even if the rule text is clear: engineering cannot test what it cannot see.
+- **A check fails only when it has a blocker.** Notes never fail a check. These are always notes: the size cap, a role named instead of a person, missing copy or language list, wording, a test that bundles two results but is otherwise clear.
+- **A missing row or test is a blocker** on a core path, even if the outcome seems plain: engineering cannot build or test what it cannot see.
 - **Sent to a human**: an owner question or an OS-owner A/B choice, listed as open on the gate page. A default (A) listed on the gate page also counts, unless it adds a money flow, grant or state, or changes an owner answer: those need the owner's yes before they enter the document.
 - **Timer**: any wait, window, retry or resend. Each needs a limit and an outcome when the limit is reached.
 - **Evidence**: a code location (repo@commit:file:line) or a data query with its result and run date. A context file, a summary or "as today" is not evidence.
-- **Complex flow**: three or more steps or branches, more than one actor or system, a status change, a timer or retry, or money moving.
-- **Essential case**: a case that touches money, access, data loss, the main path, or a common user action (such as cancel or move, where the change touches it).
+- **Map item**: a state, event, call, screen or caller listed in `map.md`.
+- **New behaviour (N)**: a new state, rule, money move, message or screen the change adds.
+- **Reach**: the map items a change or option can meet.
 
 ## Before Gate 1: problem, solution, guardrails
 
@@ -37,7 +38,7 @@ The agent and its checkers read this file word for word. The agent works until e
 - Common miss: a solution aimed at a symptom while the stated cause stays untouched.
 
 **6. Simplest option.**
-- Pass when: options are weighed in order (fix a bug, use an existing config or feature, a small change in one workflow, a new build, do nothing); each option below the chosen one is rejected with evidence; the owner's own idea is one of the options.
+- Pass when: options are weighed in order (fix a bug, use an existing config or feature, a small change in one workflow, a new build, do nothing); each option below the chosen one is rejected with evidence; the owner's own idea is one of the options; each option shows its reach, counted from code.
 - Common miss: "searched, found none" with no search shown; an existing config flag that already does it.
 
 **7. Today's system, from code.**
@@ -49,7 +50,7 @@ The agent and its checkers read this file word for word. The agent works until e
 - Common miss: missing callers in other repos; old app versions; a CSP incentive to game a new grant or payout.
 
 **9. OS rules hold.** (Checked only by the guardrail checker, which reads the OS parts the change touches.)
-- Pass when: no CSP or Customer OS rule, state, entity meaning or principle is broken; each conflict goes to the OS owner as A (OS-safe) or B (change the OS), and the plan proceeds on A unless B is approved.
+- Pass when: no CSP or Customer OS rule, state, entity meaning or principle is broken. Each conflict goes to the OS owner. The plan proceeds on the OS as it is, unless the OS owner has written the changed rule text on the issue; a promise to change is not enough.
 - Common miss: a new state or grant the OS has no place for; a rule the OS owns copied into the PRD with different values.
 
 **10. Strategy and people.**
@@ -60,38 +61,44 @@ The agent and its checkers read this file word for word. The agent works until e
 - Pass when: every owner answer is recorded as given (D), with source; every choice the agent made without asking is listed (A) on the Gate 1 page with its reason.
 - Common miss: a default buried in the body that judges never see.
 
-## Before Gate 2: handoff (engineering standards built in)
+## Before Gate 2: handoff (engineering's standards built in)
 
-**12. Traces to Gate 1, with scope fenced.**
-- Pass when: each requirement's "Traces to" column names a concept section or a D or A; nothing new appears without the owner's yes; no D or A is contradicted; out of scope is stated.
-- Common miss: a fix to a review finding that adds a new money flow, grant or state.
+**12. Scope fenced.**
+- Pass when: every new behaviour (N) traces to a Gate 1 section, a D or an A; no D or A is contradicted; out of scope is stated; a new money flow, grant or state has the owner's yes.
+- Common miss: a fix that quietly adds a new behaviour.
 
-**13. Reads one way.**
-- Pass when: every requirement and AC has one reading, with numbers and units; every term is defined and maps to one state or record in code; it states outcomes (what the user sees, the end state, by when), not how to build; nothing a user sees is left to engineering.
-- Common miss: one term that maps to several records in code that can disagree.
+**13. Map complete.**
+- Pass when: every map item has a code location that shows it; both readers' items are in; every item of `lifecycle-events.md` has a map ID or a reason with evidence why the change cannot meet it; callers in other repos and old app versions are searched for, and the search is shown.
+- Common miss: an event dropped as "not reached" with no evidence; a second record that holds the same fact and can disagree.
 
-**14. No clashes.**
-- Pass when: no two statements can apply at the same moment with different results. For every pair of rules acting on the same amount, screen, message or state, the checker names a moment where both conditions hold, or shows none exists.
-- Common miss: a failure rule and a fallback rule that both fire in one refresh; a rule added in the latest fix that clashes with an older one or an owner answer.
+**14. Grid complete.**
+- Pass when: every new behaviour meets every map state, event and call in a row or in a "does not meet" line with evidence (`scripts/check_grid.py` passes, and the checker tests the reasons); every screen, message, caller and old version the change alters is named in a row; every call has a failure row with a retry limit and, at the limit, an end state and a person or team who is told (a log line alone fails); every timer has a start, a limit and an outcome at the limit; every row ends in a named end state; what must never happen has `never` rows (double pay, service cut while paid, device marked returned when not); the same action twice, two parties at once, and each party who can start an action have rows.
+- Common miss: a "does not meet" reason that is true for the main path only; a later refund or reversal that pays the same thing twice.
 
-**15. Essential ACs.**
-- Pass when: every requirement has AC; every rule on a core path has an AC where it holds; every essential case has an AC; each AC has a start, one action and an observable result with exact values, and has the same people, values, limits and timing as its requirement; no AC tests something no requirement asks for.
-- Common miss: a common user action the change touches with no AC; an AC that tests something other than the case it is cited for.
+**15. Each row reads one way.**
+- Pass when: every cell has exact values, units, states and message keys; every term is in Terms and maps to one code record; cells state outcomes, not how to build; nothing a user sees is left to engineering; every core-path row has a Test a tester can run from the row alone.
+- Common miss: one term that maps to several records that can disagree; "as today" with today's behaviour not stated.
 
-**16. Flows and states.**
-- Pass when: every complex flow has a diagram that matches the text, with failure, timeout, duplicate and offline paths where they can happen; every state change has a trigger; every timer has a start, an end and an expiry outcome; every path ends in a named end state; every state, money flow and permission exists in code or the OS today or is approved as new.
-- Common miss: a failure branch that skips outcomes; a path the text allows that is missing from the state diagram.
+**16. One home, no clashes.**
+- Pass when: no two rows can apply at the same moment with different results (the checker names, for each pair of rows that act on the same amount, screen, message or state, a moment where both hold, or shows none exists); no section outside the grid, and no "does not meet" line, states behaviour the grid lacks or contradicts; the diagram's arrows all carry row IDs.
+- Common miss: a rule added in the latest fix that clashes with an older row or an owner answer; a design brief that asks for a state no row produces.
 
-**17. Edge cases and reach.**
-- Pass when: every case that can happen on the touched parts has an outcome (errors, retries after partial failure, timeouts, offline, two actions at once, the same action twice, a service down, every party who can start the action); what must never happen is stated (double pay, service cut while paid, device marked returned when not); every surface and old app version reached has stated behaviour.
-- Common miss: a later refund or reversal that pays the same thing twice; a second process that starts during a retry.
-
-**18. Ready to build.**
-- Pass when: the design brief section asks for exactly what the PRD asks, every user-facing state included; copy exists in every language users need; non-functional needs (scale, timing of messages to users, security, personal data, monitoring) are stated or "none: reason"; rollout says who gets it first and how to switch it off; data changes and dependencies are named with owners; decide-before-build items have an owner (person or role) and a date; the PRD is within the size cap (test only: 8k words, 18 AC); a fresh coding agent reading only the PRD could start without questions.
+**17. Ready to build.**
+- Pass when: the design brief lists every screen and message in the grid by row, with copy in every language users need; non-functional needs are stated or "none: reason"; rollout says who gets it first and how to switch it off; data changes and dependencies have owners; decide-before-build items have an owner and a date; every state, money flow and permission exists in code or the OS today or is approved as new; the OS change the PRD rests on, if any, is named with its text and who merges it; a fresh coding agent reading only the PRD could start without questions.
 - Common miss: a value taken by name from another document but never stated.
 
 ## Where engineering's standard (PV-01 to PV-32) went
-PV-01, 02 to PRD format · PV-03, 04 to 12 · PV-05 to 09 to 13 · PV-10 to 14 · PV-11 to 21 to 15 · PV-22 to 26 to 16 · PV-27, 28 to 17 · PV-29 to 32 to 18
+PV-01, 02 to the PRD format · PV-03, 04 to 12 · PV-05 to 09 to 15 · PV-10 to 16 · PV-11 to 21 to 14 and 15 (each core-path row is its own test) · PV-22 to 26 to 14 and the Flow section · PV-27, 28 to 13 and 14 · PV-29 to 32 to 17. Engineering's OS checks (OS-01 to OS-12) to 9, run row by row.
 
-## Checkers
-A: 1 to 8 and 11. B: 9 and 10 at Gate 1, and 9 again on changed parts at Gate 2 (the only checker that reads the OS). C: 12 to 18, including the cold-reader test.
+## Readers and checkers
+All fresh, with no view of your reasoning. Each gets `checker.md`, this file, the files named, and read access to code, data and context.
+
+| Who | When | Gets | Does |
+| --- | --- | --- | --- |
+| A | Before Gate 1 | Gate 1 page, ledger | Checks 1 to 8 and 11 |
+| B | Before Gate 1; on the grid | Gate 1 page or PRD, ledger; the only one who reads the OS | Checks 9 and 10; at the grid, check 9 row by row |
+| Second map reader | After Gate 1 | Gate 1 page and replies, `formats/map.md`, `lifecycle-events.md`, the code | Builds its own map, without seeing yours |
+| G | On the grid | PRD, map, ledger | Checks 12 to 16 |
+| C | On the finished PRD | The PRD only, no code, no ledger | Check 17's cold read: lists every question it would have to ask before building |
+
+Rounds: A and B check once, then recheck only what changed. G and B check the grid once, then recheck only changed rows, at most twice. C reads once.
