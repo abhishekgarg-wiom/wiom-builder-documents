@@ -1,6 +1,6 @@
 # Gate 1 page format
 
-Written for busy human judges. They decide from one screen: at most 600 words before the appendix. Plain English.
+Written for busy human judges. They decide from one screen: at most 600 words before the appendix (prose and tables; Mermaid code does not count). Plain English.
 
 ```
 # <Idea name>: Gate 1

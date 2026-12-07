@@ -30,7 +30,7 @@ One row per situation: a new behaviour meeting one map item, or a group of items
 - **System does**: the outcome, with exact values and limits. Not how to build it. For a failed call or a timer: the retry limit, and at the limit an end state plus who is told. A log line alone is not an outcome.
 - **Customer sees**, **CSP and others see**: exact screen state or message key, or `nothing`.
 - **End state**: a state named in Terms or in the map.
-- **Kind**: `new` (behaviour changes), `today` (today's behaviour stays, stated), `never` (must never happen: say what guards it), `decision` (owner's answer: D-id, or `open: <person>`). An open row states the outcome on each answer and which one is built until the person answers; for an OS question that is always the OS as written.
+- **Kind**: `new` (behaviour changes), `today` (today's behaviour stays, stated), `never` (must never happen: say what guards it), `decision` (a person's answer, or a fact only a person has: D-id, or `open: <person or role>`). An open row states the outcome on each answer and which one is built until the person answers; for an OS question that is always the OS as written.
 - **Core**: `yes` when the row touches money, service state, a device, the CSP, or what the customer sees.
 - **Test**: for every `yes` row, the observable result a tester checks, with exact values. The row is the acceptance test: Situation is the start and action, Test is the result.
 
@@ -51,6 +51,7 @@ Who gets it first, how to switch it off, data changes, events for the measure, s
 | Item | Who | By when |
 
 ## Design brief
+The brief may carry copy, look and layout. It states no behaviour: each screen or message points to the grid rows that produce it.
 | Screen or message | States to design (by grid row) | Copy, in each language users need | Must not change |
 
 ## Evidence

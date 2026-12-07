@@ -35,8 +35,12 @@ Other services, jobs, reports, teams and old app versions that read or write the
 | M-K1 | ... | ... | ... |
 
 ## Usual events not reached
-Each item of `lifecycle-events.md` that has no ID above.
-| Item | Why the change cannot meet it (evidence) |
+Each item of `lifecycle-events.md` that has no ID above, with the search you ran.
+| Item | Why the change cannot meet it (evidence, search run) |
+
+## Not reachable
+Items in repos that could not be cloned. Each goes to Decide before build in the PRD.
+| Item | Repo | Who owns it |
 
 ## Merge note
 Items only one reader found: <IDs>. Items dropped: none without evidence.

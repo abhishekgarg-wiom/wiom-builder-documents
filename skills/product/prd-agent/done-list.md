@@ -6,7 +6,7 @@ The agent and its checkers read this file word for word. The agent works until e
 
 - **Core path**: anything that touches money (charge, refund, payout), service state, a device (install, pickup, return), the CSP, what the customer sees, or the main path the change exists for. This is engineering's reading, and it is wide on purpose.
 - **Blocker**: on a core path, the engineering or design agent would build different behaviour from what is meant, or would have to ask before building; or a Gate 1 judge would decide on a wrong or missing fact. Everything else is a **note**: logged, does not block.
-- **A check fails only when it has a blocker.** Notes never fail a check. These are always notes: the size cap, a role named instead of a person, missing copy or language list, wording, a test that bundles two results but is otherwise clear.
+- **A check fails only when it has a blocker.** Notes never fail a check. These are always notes: length, a role named instead of a person, missing copy or language list, wording, a test that bundles two results but is otherwise clear.
 - **A missing row or test is a blocker** on a core path, even if the outcome seems plain: engineering cannot build or test what it cannot see.
 - **Sent to a human**: an owner question or an OS-owner A/B choice, listed as open on the gate page. A default (A) listed on the gate page also counts, unless it adds a money flow, grant or state, or changes an owner answer: those need the owner's yes before they enter the document.
 - **Timer**: any wait, window, retry or resend. Each needs a limit and an outcome when the limit is reached.
@@ -72,7 +72,7 @@ The agent and its checkers read this file word for word. The agent works until e
 - Common miss: an event dropped as "not reached" with no evidence; a second record that holds the same fact and can disagree.
 
 **14. Grid complete.**
-- Pass when: every new behaviour meets every map state, event and call in a row, an "unchanged" line or a "does not meet" line with evidence (`scripts/check_grid.py` passes, and the checker tests each line by looking for a moment where it is false); every screen, message, caller and old version the change alters is named in a row; every call has a failure row with a retry limit and, at the limit, an end state and a person or team who is told (a log line alone fails); every timer has a start, a limit and an outcome at the limit; every row ends in a named end state; what must never happen has `never` rows (double pay, service cut while paid, device marked returned when not); the same action twice, two parties at once, and each party who can start an action have rows.
+- Pass when: every new behaviour meets every map state, event and call in a row, an "unchanged" line or a "does not meet" line with evidence (skill `prd-grid-check` passes, and the checker tests each line by looking for a moment where it is false); every screen, message, caller and old version the change alters is named in a row; every call has a failure row with a retry limit and, at the limit, an end state and a person or team who is told (a log line alone fails); every timer has a start, a limit and an outcome at the limit; every row ends in a named end state; what must never happen has `never` rows (double pay, service cut while paid, device marked returned when not); the same action twice, two parties at once, and each party who can start an action have rows.
 - Common miss: a "does not meet" reason that is true for the main path only; a later refund or reversal that pays the same thing twice.
 
 **15. Each row reads one way.**
@@ -91,15 +91,15 @@ The agent and its checkers read this file word for word. The agent works until e
 PV-01, 02 to the PRD format · PV-03, 04 to 12 · PV-05 to 09 to 15 · PV-10 to 16 · PV-11 to 21 to 14 and 15 (each core-path row is its own test) · PV-22 to 26 to 14 and the Flow section · PV-27, 28 to 13 and 14 · PV-29 to 32 to 17. Engineering's OS checks (OS-01 to OS-12) to 9, run row by row.
 
 ## Readers and checkers
-All fresh, with no view of your reasoning. Each gets `checker.md`, this file, the files named, and read access to code, data and context.
+All are fresh sub-agents with no view of the writer's reasoning. Their briefs are in `helpers/`.
 
-| Who | When | Gets | Does |
-| --- | --- | --- | --- |
-| A | Before Gate 1 | Gate 1 page, ledger | Checks 1 to 8 and 11 |
-| B | Before Gate 1; on the grid | Gate 1 page or PRD, ledger; the only one who reads the OS | Checks 9 and 10; at the grid, check 9 row by row |
-| Second map reader | After Gate 1 | Gate 1 page and replies, `formats/map.md`, `lifecycle-events.md`, the code | Builds its own map, without seeing yours |
-| M | On the merged map | Map, Gate 1 page and replies | Check 13: opens the code behind every state, event and call; lists wrong facts and missing items |
-| G | On the grid | PRD, map, ledger | Checks 12, 14, 15 and 16 |
-| C | On the finished PRD | The PRD only, no code, no ledger | Check 17's cold read: lists every question it would have to ask before building |
+| Who | When | Checks |
+| --- | --- | --- |
+| A | Gate 1 page drafted | 1 to 8 and 11 |
+| B | Gate 1 page drafted; grid ready. The only one who reads the OS | 9 and 10 at Gate 1; 9 row by row on the grid |
+| Second map reader | After Gate 1 | Builds its own map, without seeing yours |
+| M | Merged map saved | 13 |
+| G | Grid ready | 12, 14, 15 and 16 |
+| Cold reader | PRD finished | 17's cold read |
 
-Rounds: A and B check once, then recheck only what changed. M checks the map once. G and B check the grid once, then recheck only changed rows, up to three times while the count falls. The last recheck is clean, or each blocker left waits on a named person. C reads once.
+Rounds: A and B check once, then recheck only what changed. M checks the map once. G and B check the grid once, then recheck only the changed list, up to three times while the blocker count falls. The last recheck is clean, or each blocker left waits on a named person.
