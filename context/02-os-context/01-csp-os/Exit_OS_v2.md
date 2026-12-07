@@ -221,7 +221,14 @@ EXIT_STAGE_CHANGED handshake is used.
 ### 4.12 — U2 bounded handling
 
 Connections in U2 (temporarily unavailable, no serving CSP) are time-bounded by
-P_U2_MAX_DAYS; after expiry, connections auto-deactivate with CL OS deactivation_reason =
+P_U2_MAX_DAYS, counted from the moment the connection becomes U2. In S4 a paid connection
+becomes U2 only on a system signal: (a) the Capacity & Coverage nearby-CSP signal
+(COVERAGE_STATE_ALTERNATE_AVAILABLE) says no other CSP can serve it; or (b) it is still U1 on
+the exiting CSP when P_U1_MAX_DAYS has passed since S4 entry. Its customer is told the day it
+becomes U2 (INV-EXO-08), and it stays served until its closure, also when its plan expires
+first. P_U1_MAX_DAYS plus P_U2_MAX_DAYS fits inside P32, so every paid connection is moved or
+closed by the end of S4. After
+P_U2_MAX_DAYS, connections auto-deactivate with CL OS deactivation_reason =
 ZONE_SUPPLY_EXHAUSTED. Downstream effects: no CSP penalty in Compensation (system-caused);
 user-facing visibility message "Service unavailable — no provider in your area"; analytics
 classify this as zone-churn, separate from voluntary churn. Customers deactivated with
@@ -258,7 +265,8 @@ P32 (S4 max, hard cutoff) = 21 days. Offboarding window P33 (S5 base duration) =
 Offboarding extension cap P36 (max total S5 duration, absolute cap / forced S6) =
 SPR-governed. Post-exit monitoring P34 (T_monitor from S6) = 90 days (max 180). Abort
 cooloff T_COOLOFF_ABORT = TBD. Re-entry cooloff T_COOLOFF_REENTRY = TBD. U2 max duration
-P_U2_MAX_DAYS = TBD.
+P_U2_MAX_DAYS (from U2 entry to auto-deactivation) = 7 days. U1 max wait P_U1_MAX_DAYS
+(from S4 entry, before a paid connection not yet moved becomes U2) = 14 days.
 
 ### 5.2 — B1 viability thresholds
 
