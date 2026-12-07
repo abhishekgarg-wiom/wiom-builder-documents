@@ -117,6 +117,11 @@ clearing device binding — no invariant by that ID is defined anywhere in this 
 (confirmed by grep). The behavior itself (clear device binding on cancellation) is clearly
 stated regardless; only the citation is unverifiable.
 
+**Reassignment, by state:** `REASSIGNMENT_COMPLETE` from D&A OS is accepted in ACTIVE and
+PAUSED. For an exit move it is also accepted in PENDING_DEACTIVATION when the connection is
+paid (its plan has not expired), so every paid connection of an exiting CSP can move to a
+staying CSP.
+
 ## S5 — Cross-OS Interfaces
 
 **Upstream (reads from):** D&A OS (`ALLOCATION_ACCEPTED`, `REASSIGNMENT_COMPLETE`),
