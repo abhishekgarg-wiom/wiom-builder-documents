@@ -165,6 +165,10 @@ absence, not an oversight, per the amendment's own text).
   deduction (if any) is computed deterministically off the FPV investigation outcome, not
   discretionarily (INV-COMP-03). Recovery-source instrument overflow: NETBOX_DEPOSIT first,
   WALLET for remainder — non-overridable sequence (INV-COMP-11).
+  For a CSP whose exit has started (S1–S5), Compensation sends Payment OS one FPV outcome for
+  each FPV hold as soon as its FPV case closes, without waiting for the exit settlement (§6.5):
+  either a full release of the hold, or a deduction no larger than the hold, with any rest
+  released. The exit settlement does not apply that outcome again.
 - **6.5 Exit Settlement:** computes final entitlement on exit trigger, which Exit OS sends at
   S6 entry, not S5 entry, so earnings for work done keep computing through S5; it includes pro-rata
   bonus for a partial month (earned recharges × tier rate at time of exit — "last confirmed
