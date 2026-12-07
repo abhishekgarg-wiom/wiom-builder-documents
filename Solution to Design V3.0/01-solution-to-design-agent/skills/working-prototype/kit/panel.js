@@ -1,0 +1,98 @@
+/* Working-prototype kit · panels: now playing, all situations, choices, open questions, play the others, log, notes, test mode. */
+const ROWS=[['goal',()=>'Effect on the goal'+(PAGE.goal?' ('+PAGE.goal+')':''),'Goal'],['effort',()=>'Customer effort','Customer effort'],['risk',()=>'Risk','Risk'],['team',()=>'Team effort','Team effort']];
+const L=k=>String(k).toUpperCase();
+const groupTitle=id=>((PAGE.groups||[]).find(g=>g.id===id)||{}).title||'Other situations';
+
+/* ---------- now playing ---------- */
+function vPlay(){
+  const c=CASES[P.fi],s=c.steps[P.si],key=c.id+'#'+P.si,r=Q.r[key]||{};
+  let h=`<div class="nowcard">${BUILD.apk?`<div class="apkline">APK ${esc(BUILD.apk)}${BUILD.wsha?' · words '+esc(BUILD.wsha):''}</div>`:''}<div class="kind">${c.kind==='journey'?'Main journey':'Unusual situation · '+esc(groupTitle(c.group))}</div><h2 class="ctitle">${esc(c.title)}</h2>`+
+    `<dl class="wwe"><dt>Who</dt><dd>${esc(c.who)}</dd><dt>When</dt><dd>${esc(c.when)}</dd><dt>Ends with</dt><dd>${esc(c.ends)}</dd></dl>`;
+  h+=`<div class="stepnow"><b>Step ${P.si+1} of ${c.steps.length}</b>${M.changed&&s.changed?`<div class="chgtag">${ms('bolt')}Changed since the last review: ${esc(s.changed)}</div>`:''}${s.caption?`<p>${esc(s.caption)}</p>`:''}${s.expect?`<div class="expect"><span>Expected result</span>${esc(s.expect)}</div>`:''}`;
+  if(M.real)h+=(s.shots&&s.shots.length)?`<button class="btn sec sm" data-real="1">${ms('visibility')}See it in the real app</button>`:'<p class="note">No recorded screen for this step.</p>';
+  h+=`</div><ol class="steps">${c.steps.map((x,i)=>{const rr=Q.r[c.id+'#'+i]||{};return `<li class="${i===P.si?'on':''}"><button data-step="${i}"><span class="sn ${rr.s||''}">${i+1}</span>${esc(x.title)}${M.changed&&x.changed?' <span class="chgdot" title="Changed since the last review"></span>':''}</button></li>`}).join('')}</ol>`;
+  if(P.err)h+=`<p class="note fail">This step could not be played: ${esc(P.err)}</p>`;
+  if(M.qa&&QA){const t=qtally();h+=`<div class="qabox"><div class="row"><button class="p" data-qa="pass" aria-pressed="${r.s==='pass'}">Pass</button><button class="f" data-qa="fail" aria-pressed="${r.s==='fail'}">Fail</button></div><textarea rows="2" id="qaNote" placeholder="Note: what you saw on the APK">${esc(r.n||'')}</textarea>
+    <div class="prog"><i style="width:${t.n?Math.round((t.p+t.f)/t.n*100):0}%"></i></div><div class="k">${t.p+t.f} of ${t.n} steps checked · ${t.p} pass · ${t.f} fail</div>
+    <input type="text" id="qaTested" placeholder="APK you are testing (its sha or version)" value="${esc(Q.tested)}"><div class="row"><button class="btn pri sm" data-qa="report">Copy test report</button><button class="btn sm" data-qa="clear">Clear results</button></div></div>`}
+  return h+'</div>';
+}
+/* ---------- all journeys and situations ---------- */
+let pickQ='';
+function vPicker(){
+  const q=pickQ.trim().toLowerCase(),hit=c=>!q||(c.title+' '+c.who+' '+c.when+' '+c.ends).toLowerCase().includes(q);
+  const item=(c)=>{const i=CASES.indexOf(c);return `<button class="pick ${i===P.fi?'on':''}" data-pick="${i}"><span class="pt">${esc(c.title)}</span><small>${esc(c.when)}</small></button>`};
+  let h=`<input class="search" id="pickSearch" placeholder="Search journeys and situations" value="${esc(pickQ)}">`;
+  const js=JOURNEYS().filter(hit);if(js.length)h+=`<details class="pgrp" open><summary>Main journeys <span class="cnt">${js.length}</span></summary>${js.map(item).join('')}</details>`;
+  const gids=[...(PAGE.groups||[]).map(g=>g.id),...new Set(CASES.filter(c=>c.kind!=='journey').map(c=>c.group))].filter((g,i,a)=>a.indexOf(g)===i);
+  for(const g of gids){const xs=CASES.filter(c=>c.kind!=='journey'&&c.group===g&&hit(c));if(xs.length)h+=`<details class="pgrp" ${q?'open':''}><summary>${esc(groupTitle(g))} <span class="cnt">${xs.length}</span></summary>${xs.map(item).join('')}</details>`}
+  return h;
+}
+/* ---------- choices: every open decision is a switch, with its objective comparison ---------- */
+function decTable(d,cur,cls){
+  return `<div class="tw"><table class="${cls}"><thead><tr><th></th>${d.opts.map(o=>`<th class="${o.k===cur?'pick':''}">${cls==='mini'?L(o.k)+(o.k===d.sug?' · suggested':''):(o.k===cur&&M.decided?'Decided: ':'')+esc(o.t)}</th>`).join('')}</tr></thead><tbody>`+
+    ROWS.map(([k,l,sh])=>`<tr data-row="${k}"><th>${esc(cls==='mini'?sh:l())}</th>${d.opts.map(o=>`<td class="${o.k===cur?'pick':''}">${esc(o[k])}</td>`).join('')}</tr>`).join('')+`</tbody></table></div>`;
+}
+const whyLine=d=>{const w=d.pick&&M.decided?d.pick:d.sug;return `<p class="whywon"><b>Why ${L(w)}${M.decided&&d.pick?' (decided)':' (suggested)'}:</b> ${esc(d.why)}</p>`};
+function vChoices(){
+  if(!DECISIONS.length)return '<p class="note">No open choice.</p>';
+  return `<p class="note">Each switch redraws the phones. The suggested option is on and marked with a green dot. Compare the options on the four rows, not on the look.</p>`+DECISIONS.map((d,n)=>`<div class="ddc ${CH[d.id]!==d.sug?'chg':''}" data-dec="${n}"><div class="ddq"><span class="ddn">${n+1}</span>${esc(d.q)}</div><div class="ddo">${d.opts.map(o=>`<button class="${CH[d.id]===o.k?'on':''} ${o.k===d.sug?'sug':''}" data-choose="${n}|${o.k}" aria-pressed="${CH[d.id]===o.k}">${L(o.k)}<span>${esc(o.t)}</span></button>`).join('')}</div>${decTable(d,CH[d.id],'mini')}${whyLine(d)}</div>`).join('');
+}
+function vQuestions(){
+  const qs=PAGE.questions||[];if(!qs.length)return '<p class="note">No open question.</p>';
+  return `<p class="note">What the PRD does not answer yet, who can answer, and what the phones show meanwhile.</p><ol class="oq">${qs.map(q=>`<li><b>${esc(q.q)}</b><small>Who answers: ${esc(q.who||'')}</small><small>Shown meanwhile: ${esc(q.meanwhile||'')}</small></li>`).join('')}</ol>`;
+}
+/* ---------- the other people's part ---------- */
+function vOthers(){
+  const xs=othersNow();
+  let h=`<h2>Play the others</h2><p class="note">You play everyone except the customer: the partner, payments, the system, time passing.</p><div class="sim"><div class="grp"><div class="row">`;
+  h+=xs.length?xs.map(x=>`<button class="${x.next?'pri':''}" data-go="${x.go[0]}|${x.go[1]}">${x.who?`<b>${esc(x.who)}:</b> `:''}${esc(x.act)}</button>`).join(''):'<span class="note">Nothing else can happen here: this is where it ends.</span>';
+  return h+`</div></div></div>`;
+}
+function vLog(){
+  return `<h2>Log</h2><ul class="log">${S.log.map((e,i)=>`<li class="${i?'':'new'}"><div class="t">${esc(e.t)}</div><div class="ti">${esc(e.title)}</div>${e.by?`<div class="bd">${esc(e.by.who)}: ${esc(e.by.act)}</div>`:''}<div class="chips">${CHANNELS.map(c=>`<span class="chip ${e.cnt[c]?'ok':'mut'}">${CH_SHORT[c]} ${e.cnt[c]||0}</span>`).join('')}</div></li>`).join('')}</ul>`;
+}
+function vStepbar(){
+  const c=CASES[P.fi],s=c.steps[P.si],last=S.log[0];
+  return `<div class="nb-steps"><button data-stepby="-1" ${P.si?'':'disabled'}>${ms('arrow_back')}Back</button><span class="nb-t"><b>${P.si+1}/${c.steps.length}</b> ${esc(s.title)}</span><button class="pri" data-stepby="1" ${P.si<c.steps.length-1?'':'disabled'}>Next step${ms('play_arrow')}</button><button data-replay="1">${P.replay?'Stop':'Replay'}</button>${M.real&&s.shots&&s.shots.length?`<button data-real="1">${ms('visibility')}Real app</button>`:''}</div>`+
+    (last?`<div class="nb-last"><b>${esc(last.title)}</b> · ${CHANNELS.filter(k=>last.cnt[k]).map(k=>`${CH_SHORT[k]} ${last.cnt[k]}`).join(' · ')||'no new message'}</div>`:'');
+}
+
+/* ---------- solution notes ---------- */
+function vDecided(){
+  return DECISIONS.map((d,n)=>`<section class="dec"><h3>${n+1}. ${esc(d.q)}</h3>${decTable(d,M.decided?(d.pick||d.sug):CH[d.id],'full')}${whyLine(d)}</section>`).join('');
+}
+const WHAT={
+  first:'A first idea drawn from the PRD alone, before today\'s app is studied. Every line on the phones is a draft. Tap through each journey and situation; the open questions show what the PRD does not answer yet. No need to reply.',
+  review1:'The solution to agree at Review 1, playing on every channel. Every line is a draft. Flip each choice beside the phones to see what it changes, compare the options on the four rows, play the other people from the side panel, then reply with your picks or "Lock it".',
+  review2:'The main journeys as built in the test app. Each step can be compared with the recorded screen ("See it in the real app"); steps changed since the last review are marked.',
+  review3:'Every journey and unusual situation as built in the test app. Each step can be compared with the recorded screen; steps changed since the last review are marked.',
+  final:'The final solution, played on the phones with the final words: every journey and every unusual situation. Pick one, step through it, or play the other people yourself. "See it in the real app" shows the same step recorded on the APK. Test mode lets QA mark each step Pass or Fail and copy a report.'
+};
+function buildNotes(){
+  const secs=[['n-what','What this page is']];
+  let h=`<h2 id="n-what">What this page is</h2>${md(PAGE.about||'')}<p>${esc(WHAT[MODE]||WHAT.review1)}</p>`;
+  if(BUILD.apk)h+=`<p>APK: <b>${esc(BUILD.apk)}</b>${BUILD.wsha?`. Words file ${esc(BUILD.wsha)} (${BUILD.wn} lines)`:''}. Recorded screens: ${BUILD.shots}.</p>`;
+  h+=`<h2 id="n-j">Journeys and situations</h2><ul>${JOURNEYS().map(c=>`<li><b>${esc(c.title)}</b>: ${esc(c.when)}; ends with ${esc(c.ends)}.</li>`).join('')}</ul><p>${CASES.length-JOURNEYS().length} unusual situations, grouped in the picker.</p>`;secs.push(['n-j','Journeys and situations']);
+  if(DECISIONS.length){h+=`<h2 id="n-dec">${M.decided?'Decided':'Choices'}</h2><p class="note">Each ${M.decided?'decision':'choice'}, its options and an objective comparison: effect on the goal, customer effort, risk, team effort. "Not measured" means no number exists; nothing is invented.</p>${vDecided()}`;secs.push(['n-dec',M.decided?'Decided':'Choices'])}
+  if(M.changed){const ch=CASES.flatMap(c=>c.steps.map((s,i)=>s.changed?`<li><b>${esc(c.title)}</b>, step ${i+1} (${esc(s.title)}): ${esc(s.changed)}</li>`:'')).join('');h+=`<h2 id="n-chg">Changed since the last review</h2>${ch?`<ul>${ch}</ul>`:'<p>Nothing changed.</p>'}`;secs.push(['n-chg','Changed since the last review'])}
+  if((PAGE.rules||[]).length){h+=`<h2 id="n-rules">Rules every screen keeps</h2><ul>${PAGE.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`;secs.push(['n-rules','Rules every screen keeps'])}
+  if(M.questions||(PAGE.questions||[]).length){h+=`<h2 id="n-q">Open questions</h2>${vQuestions()}`;secs.push(['n-q','Open questions'])}
+  if(PAGE.standins){h+=`<h2 id="n-stand">Stand-ins</h2>${md(PAGE.standins)}`;secs.push(['n-stand','Stand-ins'])}
+  $('ndoc').innerHTML=h;
+  $('ntoc').innerHTML=secs.map(([i,t])=>`<a href="#${i}" data-notes-go="${i}">${esc(t)}</a>`).join('')+DECISIONS.map((d,n)=>`<a class="l3" href="#" data-notes-dec="${n}">${n+1}. ${esc(d.q)}</a>`).join('');
+}
+
+/* ---------- test mode (final) ---------- */
+let QA=false;const QKEY='wiomProtoQA:'+(PAGE.title||'')+':'+(BUILD.apk||'');let Q={r:{},tested:''};
+try{Q=Object.assign(Q,JSON.parse(localStorage.getItem(QKEY)||'{}'));QA=M.qa&&localStorage.getItem('wiomProtoQAmode')==='1'}catch(e){}
+function qsave(){try{localStorage.setItem(QKEY,JSON.stringify(Q));localStorage.setItem('wiomProtoQAmode',QA?'1':'0')}catch(e){}}
+function qtally(){let n=0,p=0,f=0;CASES.forEach(c=>c.steps.forEach((s,i)=>{n++;const r=Q.r[c.id+'#'+i];if(r&&r.s==='pass')p++;if(r&&r.s==='fail')f++}));return {n,p,f}}
+function report(){
+  const t=qtally();const out=[`${PAGE.title} · test report`,`APK on this page: ${BUILD.apk||'(none)'}`,`APK tested: ${Q.tested||'(not filled in)'}`,BUILD.wsha?`Words: ${BUILD.wsha}`:'',`Date: ${new Date().toISOString().slice(0,10)}`,`Checked ${t.p+t.f} of ${t.n} steps · ${t.p} pass · ${t.f} fail`,''].filter(x=>x!=='');
+  CASES.forEach(c=>c.steps.forEach((s,i)=>{const r=Q.r[c.id+'#'+i];if(r&&(r.s||r.n))out.push(`${(r.s||'note').toUpperCase()} · ${c.title} · step ${i+1}: ${s.title}${r.n?' · note: '+r.n:''}`)}));
+  return out.join('\n');
+}
+function copyReport(){const txt=report();window.__lastReport=txt;const done=()=>toastUi('Test report copied');
+  try{navigator.clipboard.writeText(txt).then(done,()=>fallbackCopy(txt))}catch(e){fallbackCopy(txt)}}
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toastUi('Test report copied')}catch(e){toastUi('Copy failed: select the text in the box')}a.remove()}

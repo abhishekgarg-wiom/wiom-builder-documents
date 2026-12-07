@@ -1,0 +1,656 @@
+{
+  "status": "source-derived draft; not independently code/runtime validated",
+  "source_revision": "2a5d166",
+  "sources": {
+    "context/04-workflow-context/booking-fee-to-address/00-core.md": {
+      "sha256": "83c723a1bf1d0f62d6a7004b64ca4219ca5babf7eb7ba6f7d86bec7b8176ef33",
+      "as_of": "2026-10-09"
+    },
+    "context/04-workflow-context/booking-fee-to-address/02-lifecycles.md": {
+      "sha256": "6176171905cea1fe433cc55a3f4f955956ee6c75f913cc6eb3136e95a31c4e58"
+    },
+    "context/04-workflow-context/address-to-install/00-core.md": {
+      "sha256": "04342e1fa984f08374f1dd9613ee6fddf52dc881a5266fea4093d9ec955cd543",
+      "as_of": "2026-10-09"
+    },
+    "context/04-workflow-context/address-to-install/02-lifecycles.md": {
+      "sha256": "1ad28cc78c00b6e55b6c6a18d3179b589778ef277c3c175019715410e1846ead"
+    },
+    "context/04-workflow-context/recharge-to-isp-renewal/00-core.md": {
+      "sha256": "89a4bbf0d2b92355f346132c434385ca2b98f369e6a6a6477761797a5fc253c8",
+      "as_of": "2026-10-09"
+    },
+    "context/04-workflow-context/recharge-to-isp-renewal/02-lifecycles.md": {
+      "sha256": "d87357a9f69e0591d02e0c4b2457490883e712e54e97e7694599de5dcbf3ff70"
+    },
+    "context/04-workflow-context/service-task-to-resolution/00-core.md": {
+      "sha256": "1eb1fd709ed7d94e808b28ef9348ff37198179ec91e88de7c59d926b7ca0f3a1",
+      "as_of": "2026-10-14"
+    },
+    "context/04-workflow-context/service-task-to-resolution/02-lifecycles.md": {
+      "sha256": "247227d794bd3d931b47ea4a3793511fb5f6bb51b3ddca5c8ed762b841ac9de2"
+    },
+    "context/04-workflow-context/netbox-recovery/00-core.md": {
+      "sha256": "b6bbcc1ab867e69c3af44b0f295793c26263944b0157ea3a29af0a96d87be784",
+      "as_of": "2026-10-14"
+    },
+    "context/04-workflow-context/netbox-recovery/02-lifecycles.md": {
+      "sha256": "15942b91450a4e4e6c1977022ca47ae6e36c33eaa29983d151141f1a66374228"
+    },
+    "context/context-index.md": {
+      "sha256": "4c392cb3f30d417687df1f84f79332faa2b1377a9b8492caae76af01187af268"
+    },
+    "context/00-global-context/Wiom-System-Terminology.md": {
+      "sha256": "ca422a0ecd136035588552b0bc4f79e8fec8660d560f819ec3c91be87a370981"
+    },
+    "context/00-global-context/Wiom-Operational-Terminology.md": {
+      "sha256": "36a7a0e1dae7b1e0c476c384745fe33de659a561b44535bcf004b319c84aa2d0"
+    }
+  },
+  "handoff_rows": [
+    {
+      "source": "context/04-workflow-context/booking-fee-to-address/00-core.md",
+      "workflow": "booking-fee-to-address",
+      "direction": "In",
+      "other_workflow": "`customer-acquisition-booking` (no folder)",
+      "what_crosses": "The booking, its group, the fee for the location and the ranked CSP list",
+      "record_and_owner": "Booking (booking service)",
+      "step": "1"
+    },
+    {
+      "source": "context/04-workflow-context/booking-fee-to-address/00-core.md",
+      "workflow": "booking-fee-to-address",
+      "direction": "Out",
+      "other_workflow": "`address-to-install`",
+      "what_crosses": "The connection request; the date (slot-confirmed message, parked by TAS until a task exists); the address, copied by TAS when it creates the install task and re-read live from the booking each time the install detail opens; an address change sends no signal and leaves the connection's zone and location as they were",
+      "record_and_owner": "Connection (Connection Lifecycle OS); Booking (booking service)",
+      "step": "4, 2, 3"
+    },
+    {
+      "source": "context/04-workflow-context/booking-fee-to-address/00-core.md",
+      "workflow": "booking-fee-to-address",
+      "direction": "In",
+      "other_workflow": "`address-to-install`",
+      "what_crosses": "Cancels, closures (no CSP findable, tries exhausted, request expiry) and a final task-cancelled message that end a booking after the request, each running this workflow's cancel and refund",
+      "record_and_owner": "Booking status, Booking payment status (booking service)",
+      "step": "5, 6"
+    },
+    {
+      "source": "context/04-workflow-context/booking-fee-to-address/00-core.md",
+      "workflow": "booking-fee-to-address",
+      "direction": "Shared",
+      "other_workflow": "`address-to-install`",
+      "what_crosses": "The customer's cancel at any stage: this folder owns the action and its refund; `address-to-install` owns what it does to the connection, the install task and the CSP",
+      "record_and_owner": "Booking (booking service); Connection; install task (TAS)",
+      "step": "5"
+    },
+    {
+      "source": "context/04-workflow-context/booking-fee-to-address/00-core.md",
+      "workflow": "booking-fee-to-address",
+      "direction": "Shared",
+      "other_workflow": "`address-to-install`",
+      "what_crosses": "The customer security deposit refund on a failed install, sent by this workflow's cancel routine",
+      "record_and_owner": "Booking payment status (booking service)",
+      "step": "6"
+    },
+    {
+      "source": "context/04-workflow-context/booking-fee-to-address/00-core.md",
+      "workflow": "booking-fee-to-address",
+      "direction": "Out",
+      "other_workflow": "`recharge-to-isp-renewal`",
+      "what_crosses": "J3's first plan, paid at booking (the first plan of J4N, J4R, J5N and J5R is paid on install day, through `address-to-install`), and its refunds; the Acquisition Offer (an entitlement extension given as extra internet days) credited at payment; Wiom Hub's plan refunds, which can reach the booking transaction once the first plan exists",
+      "record_and_owner": "Plan and Recharge refund request (customer backend); Reward (customer offer service)",
+      "step": "1, 6"
+    },
+    {
+      "source": "context/04-workflow-context/booking-fee-to-address/00-core.md",
+      "workflow": "booking-fee-to-address",
+      "direction": "Out",
+      "other_workflow": "`netbox-recovery`",
+      "what_crosses": "A cancel after a CSP accepted ends a never-installed connection (Connection: PENDING_INSTALL → PENDING_DEACTIVATION) with *deactivation started*; Asset Custody OS finds no installed Netbox and starts no recovery. No deposit crosses from here: a deposit paid on install day reaches netbox-recovery from `address-to-install`, which refunds it at a later exit",
+      "record_and_owner": "Connection (Connection Lifecycle OS)",
+      "step": "5"
+    },
+    {
+      "source": "context/04-workflow-context/booking-fee-to-address/00-core.md",
+      "workflow": "booking-fee-to-address",
+      "direction": "In",
+      "other_workflow": "`serviceability-waitlist` (no folder)",
+      "what_crosses": "Nothing: a paid booking outside every zone is not handed over",
+      "record_and_owner": "—",
+      "step": "4"
+    },
+    {
+      "source": "context/04-workflow-context/address-to-install/00-core.md",
+      "workflow": "address-to-install",
+      "direction": "In",
+      "other_workflow": "`booking-fee-to-address`",
+      "what_crosses": "The connection request after the address: the booking with its group, deposit amount, date (if picked), address, location and ranked CSP list; Customer booking state: AWAITING_CSP_ACTION",
+      "record_and_owner": "Booking (booking service); Connection (Connection Lifecycle OS)",
+      "step": "1"
+    },
+    {
+      "source": "context/04-workflow-context/address-to-install/00-core.md",
+      "workflow": "address-to-install",
+      "direction": "In",
+      "other_workflow": "`booking-fee-to-address`",
+      "what_crosses": "A date the customer picks after the request reaches TAS as the slot-confirmed message",
+      "record_and_owner": "Booking (booking service); Install task (TAS)",
+      "step": "3"
+    },
+    {
+      "source": "context/04-workflow-context/address-to-install/00-core.md",
+      "workflow": "address-to-install",
+      "direction": "Out",
+      "other_workflow": "`booking-fee-to-address`",
+      "what_crosses": "Every cancellation after the request (the customer's cancel, the 14-day cap, closures) refunds the booking fee there; this folder refunds the deposit and installation payment",
+      "record_and_owner": "Booking payment status (booking service)",
+      "step": "7"
+    },
+    {
+      "source": "context/04-workflow-context/address-to-install/00-core.md",
+      "workflow": "address-to-install",
+      "direction": "In",
+      "other_workflow": "`booking-fee-to-address`",
+      "what_crosses": "The customer's cancel, the 14-day cap, and the day-5 auto-close after a late booking payment end the connection and the install task, even mid-install",
+      "record_and_owner": "Connection; Install task; Customer booking state (booking service)",
+      "step": "7"
+    },
+    {
+      "source": "context/04-workflow-context/address-to-install/00-core.md",
+      "workflow": "address-to-install",
+      "direction": "In",
+      "other_workflow": "`csp-exit-journey`, `platform-initiated-exit`",
+      "what_crosses": "A CSP-wide deactivation ends the exiting CSP's open installs; the booking service is not told and the booking waits for the 14-day cap",
+      "record_and_owner": "Connection (Connection Lifecycle OS); Install task (TAS)",
+      "step": "7"
+    },
+    {
+      "source": "context/04-workflow-context/address-to-install/00-core.md",
+      "workflow": "address-to-install",
+      "direction": "Shared",
+      "other_workflow": "`lead-allocation`, `install-slot-scheduling`, `install-task-lifecycle`",
+      "what_crosses": "This workflow's allocation, date and install task, under their inventory names",
+      "record_and_owner": "Allocation (Demand Allocation OS); Install task (TAS)",
+      "step": "2, 3, 4"
+    },
+    {
+      "source": "context/04-workflow-context/address-to-install/00-core.md",
+      "workflow": "address-to-install",
+      "direction": "Shared",
+      "other_workflow": "`install-execution-wizard`, `technician-job-execution` (install part), `fpn-overlay`",
+      "what_crosses": "The on-site steps in both apps; the FPN in both apps",
+      "record_and_owner": "Install task (TAS)",
+      "step": "2, 4, 5, 6"
+    },
+    {
+      "source": "context/04-workflow-context/address-to-install/00-core.md",
+      "workflow": "address-to-install",
+      "direction": "Shared",
+      "other_workflow": "`install-security-fee-payment`",
+      "what_crosses": "The install-day payment: the customer security deposit, or the J4 and J5 groups' first plan",
+      "record_and_owner": "Booking payment status (booking service); Install deposit (TAS)",
+      "step": "5"
+    },
+    {
+      "source": "context/04-workflow-context/address-to-install/00-core.md",
+      "workflow": "address-to-install",
+      "direction": "Out",
+      "other_workflow": "`recharge-to-isp-renewal`",
+      "what_crosses": "Refunds: this folder owns refunding the install-day payment, including the J4 and J5 groups' first plan when an install fails or is cancelled (owner ruling, 2026-10-10); `recharge-to-isp-renewal` owns every later plan refund and links here for this one. Group J3's booking payment is its first plan, refunded with the booking fee in `booking-fee-to-address`",
+      "record_and_owner": "Booking payment status (booking service)",
+      "step": "7"
+    },
+    {
+      "source": "context/04-workflow-context/address-to-install/00-core.md",
+      "workflow": "address-to-install",
+      "direction": "Shared",
+      "other_workflow": "`install-decline-exit`",
+      "what_crosses": "Decline, failure report, reroute and closure",
+      "record_and_owner": "Install task; Connection; Allocation",
+      "step": "2, 7"
+    },
+    {
+      "source": "context/04-workflow-context/address-to-install/00-core.md",
+      "workflow": "address-to-install",
+      "direction": "Out",
+      "other_workflow": "`recharge-to-isp-renewal`",
+      "what_crosses": "The first plan (paid at booking, paid on install day, or, for group I3, free: the Acquisition Offer, given as extra internet days) activated at the speed test, and the after-install chat's plan-status answers; the first plan's recharge confirmation reaches Customer Access Entitlement OS before the access record exists and is dropped (ISS-RECHARGE-12); the Customer access record created blocked at the task completion handshake; the Renewal Validator's first ISP renewal window",
+      "record_and_owner": "Plan (customer backend); Customer access (Customer Access Entitlement OS); first ISP renewal window (Renewal Validator)",
+      "step": "5, 6"
+    },
+    {
+      "source": "context/04-workflow-context/address-to-install/00-core.md",
+      "workflow": "address-to-install",
+      "direction": "Out",
+      "other_workflow": "`recharge-to-isp-renewal`",
+      "what_crosses": "For CSPs on the verification list, the Installation ISP Renewal Payout waits for a photo of the CSP's ISP renewal and the Wiom Ops team's acceptance; no timer releases it",
+      "record_and_owner": "Install verification and Proof review (recharge automation); Install task verification (TAS copy)",
+      "step": "6"
+    },
+    {
+      "source": "context/04-workflow-context/address-to-install/00-core.md",
+      "workflow": "address-to-install",
+      "direction": "Out",
+      "other_workflow": "earnings (no slug confirmed; no folder)",
+      "what_crosses": "The Installation ISP Renewal Payout, triggered at the task completion handshake; its verification and release; the rating and optical-power check, which nothing reads",
+      "record_and_owner": "Compensation OS entry; Install verification (recharge automation)",
+      "step": "6"
+    },
+    {
+      "source": "context/04-workflow-context/address-to-install/00-core.md",
+      "workflow": "address-to-install",
+      "direction": "Out",
+      "other_workflow": "`netbox-recovery`",
+      "what_crosses": "The bound and deployed Netbox; the deposit amount copied to the customer record, refunded at exit; a bind that cancels a pickup. Tries exhausted, a cancel after acceptance and a CSP-wide deactivation each end a never-installed connection with *deactivation started*; Asset Custody OS finds no DEPLOYED Netbox and starts no recovery (it logs a Netbox bound at the connection-info step and leaves it linked to the ended connection)",
+      "record_and_owner": "Netbox custody (Asset Custody OS); customer record (customer backend); Connection (Connection Lifecycle OS)",
+      "step": "5, 6, 7"
+    },
+    {
+      "source": "context/04-workflow-context/address-to-install/00-core.md",
+      "workflow": "address-to-install",
+      "direction": "Out",
+      "other_workflow": "Quality (no slug)",
+      "what_crosses": "The install's final outcome with its on-time flag, and no-shows after the install deadline",
+      "record_and_owner": "Install outcome (Quality OS)",
+      "step": "6, 7"
+    },
+    {
+      "source": "context/04-workflow-context/address-to-install/00-core.md",
+      "workflow": "address-to-install",
+      "direction": "Out",
+      "other_workflow": "`service-task-to-resolution`",
+      "what_crosses": "After install, \"net not working\" in chat starts the service-request intake; when the customer-status lookup fails the chat sends no reply. Per `service-task-to-resolution`, installation defects exist as a class with a 24-hour deadline, but no title maps to it today",
+      "record_and_owner": "Legacy service record (legacy tickets service); chat session (booking service)",
+      "step": "6"
+    },
+    {
+      "source": "context/04-workflow-context/address-to-install/00-core.md",
+      "workflow": "address-to-install",
+      "direction": "Out",
+      "other_workflow": "After-install customer contact (no slug; no folder)",
+      "what_crosses": "The customer-timeline events on days 3, 7 and 25 after install, which send nothing today; IVR's post-install call list, which the install adds the customer to (whether that list is in use is UNKNOWN)",
+      "record_and_owner": "Customer backend timers; IVR",
+      "step": "6"
+    },
+    {
+      "source": "context/04-workflow-context/recharge-to-isp-renewal/00-core.md",
+      "workflow": "recharge-to-isp-renewal",
+      "direction": "In",
+      "other_workflow": "address-to-install (`install-task-lifecycle`, `install-execution-wizard`)",
+      "what_crosses": "The create plan call at the speed test; the task completion handshake (happy code) that activates the connection; the install verification request; the install card that shows the proof state; the first recharge chosen and paid during the install on the pay-at-install booking groups (J4N, J4R, J5N, J5R), whose refund address-to-install owns (owner ruling, 2026-10-10); plan refunds after that are this workflow's",
+      "record_and_owner": "Plan rows (customer backend); Connection (Connection Lifecycle OS); Install verification (recharge automation)",
+      "step": "1"
+    },
+    {
+      "source": "context/04-workflow-context/recharge-to-isp-renewal/00-core.md",
+      "workflow": "recharge-to-isp-renewal",
+      "direction": "In",
+      "other_workflow": "booking-fee-to-address (`customer-acquisition-booking`)",
+      "what_crosses": "The booking group and plan that pick the first plan; a booking offer's reward, redeemed after install; the booking's payment transaction, which grouped bookings' first plan carries, so a plan refund here can refund money a booking cancel there already refunded (ISS-RECHARGE-69, ISS-BOOKING-22)",
+      "record_and_owner": "Booking (booking service); Reward (customer offer service); Recharge refund request (customer backend)",
+      "step": "1, 2"
+    },
+    {
+      "source": "context/04-workflow-context/recharge-to-isp-renewal/00-core.md",
+      "workflow": "recharge-to-isp-renewal",
+      "direction": "Out",
+      "other_workflow": "earnings (no folder; `installation-payout-credit`, `bonus-qualification-window`, `earnings-cycle-payout`, `csp-wallet-withdrawal`)",
+      "what_crosses": "The Installation ISP Renewal Payout's verification and release; each ISP renewal payout credit; Advance-month ISP renewals; their count towards the Bonus",
+      "record_and_owner": "Payout entries and Advance-month ISP renewal (Compensation OS); wallet (Payment Settlement OS)",
+      "step": "1, 8"
+    },
+    {
+      "source": "context/04-workflow-context/recharge-to-isp-renewal/00-core.md",
+      "workflow": "recharge-to-isp-renewal",
+      "direction": "Out",
+      "other_workflow": "netbox-recovery (`netbox-recovery`)",
+      "what_crosses": "The day-15 lapse check starts a pickup; a recharge rescues it; every plan closes the deposit order; a recharge closes the legacy pickup records",
+      "record_and_owner": "Connection; Netbox custody; Customer security deposit order; legacy pickup record",
+      "step": "2, 4, 5"
+    },
+    {
+      "source": "context/04-workflow-context/recharge-to-isp-renewal/00-core.md",
+      "workflow": "recharge-to-isp-renewal",
+      "direction": "In",
+      "other_workflow": "netbox-recovery (`netbox-recovery`)",
+      "what_crosses": "A rescue that lands PAUSED moves Customer access to CAEO_STATE_BLOCKED_BY_SUPPLY and opens a reactive supply obligation, which is ISP renewal work for the CSP",
+      "record_and_owner": "Customer access; Supply obligation (Customer Access Entitlement OS)",
+      "step": "4, 6"
+    },
+    {
+      "source": "context/04-workflow-context/recharge-to-isp-renewal/00-core.md",
+      "workflow": "recharge-to-isp-renewal",
+      "direction": "Shared",
+      "other_workflow": "service-task-to-resolution (`restore-flow`)",
+      "what_crosses": "After install, internet problems go there and plan and recharge questions come here; a connection paused for a missed ISP renewal looks like a supply fault to a customer who calls",
+      "record_and_owner": "Connection; Customer access",
+      "step": "8"
+    },
+    {
+      "source": "context/04-workflow-context/recharge-to-isp-renewal/00-core.md",
+      "workflow": "recharge-to-isp-renewal",
+      "direction": "In",
+      "other_workflow": "service-task-to-resolution (`restore-flow`)",
+      "what_crosses": "The chat's plan-expired gate sends a customer who raises a problem to recharge and records nothing",
+      "record_and_owner": "Chat session",
+      "step": "2, 5"
+    },
+    {
+      "source": "context/04-workflow-context/recharge-to-isp-renewal/00-core.md",
+      "workflow": "recharge-to-isp-renewal",
+      "direction": "Out",
+      "other_workflow": "service-task-to-resolution (`restore-flow`)",
+      "what_crosses": "A recharge-expired problem becomes a service task subtype there, set from the reported problem type; Support Resolution OS checks no plan. Support Resolution OS can close the task directly and keep it out of CSP scoring, but no live app sends that close. On such a restore task the CSP gateway sends a notice the CSP app shows in the briefing, \"Customer's recharge has expired — visit anyway\", keyed by the task's problem type, not the plan's state (the Technician App has no such notice). Nothing comes back here",
+      "record_and_owner": "Service task (Support Resolution OS); restore task (TAS)",
+      "step": "5"
+    },
+    {
+      "source": "context/04-workflow-context/recharge-to-isp-renewal/00-core.md",
+      "workflow": "recharge-to-isp-renewal",
+      "direction": "In",
+      "other_workflow": "`csp-exit-journey`, `platform-initiated-exit`, `enforcement-standing-ladder`",
+      "what_crosses": "Nothing: exit and enforcement are meant to stop new ISP renewal tasks, but their subscriptions are never registered, so exiting and suspended CSPs still get tasks; open ones stay",
+      "record_and_owner": "ISP renewal task (TAS)",
+      "step": "6"
+    },
+    {
+      "source": "context/04-workflow-context/recharge-to-isp-renewal/00-core.md",
+      "workflow": "recharge-to-isp-renewal",
+      "direction": "Shared",
+      "other_workflow": "`threshold-attention-ladder`, `bell-inbox`, `attention-ack`",
+      "what_crosses": "The badge ladder never moves for this family; bell items never arrive; card acknowledgements",
+      "record_and_owner": "ISP renewal task badge (TAS)",
+      "step": "6"
+    },
+    {
+      "source": "context/04-workflow-context/recharge-to-isp-renewal/00-core.md",
+      "workflow": "recharge-to-isp-renewal",
+      "direction": "Shared",
+      "other_workflow": "`pathshala-agreement-onboarding`; PayG plan migration (no slug)",
+      "what_crosses": "PayG consent; migration coupons and the free-trial carousel; migrated customers' messages",
+      "record_and_owner": "Plan rows and coupons (customer backend)",
+      "step": "2"
+    },
+    {
+      "source": "context/04-workflow-context/recharge-to-isp-renewal/00-core.md",
+      "workflow": "recharge-to-isp-renewal",
+      "direction": "Shared",
+      "other_workflow": "Wiom Net (no slug)",
+      "what_crosses": "The day-18 coupon event on long plans",
+      "record_and_owner": "Coupon (customer backend)",
+      "step": "2"
+    },
+    {
+      "source": "context/04-workflow-context/recharge-to-isp-renewal/00-core.md",
+      "workflow": "recharge-to-isp-renewal",
+      "direction": "In",
+      "other_workflow": "CSP customer migration (no slug)",
+      "what_crosses": "ISP renewal tasks inserted by Wiom Hub",
+      "record_and_owner": "ISP renewal task (TAS)",
+      "step": "6"
+    },
+    {
+      "source": "context/04-workflow-context/service-task-to-resolution/00-core.md",
+      "workflow": "service-task-to-resolution",
+      "direction": "Out",
+      "other_workflow": "recharge-to-isp-renewal (folder; `renewal-recharge-habit`)",
+      "what_crosses": "The chat's plan-expired gate sends a customer who raises a problem to recharge, with no record",
+      "record_and_owner": "Chat session",
+      "step": "1"
+    },
+    {
+      "source": "context/04-workflow-context/service-task-to-resolution/00-core.md",
+      "workflow": "service-task-to-resolution",
+      "direction": "In",
+      "other_workflow": "recharge-to-isp-renewal (folder; `renewal-recharge-habit`)",
+      "what_crosses": "Recharge-done and recharge-expired problems arrive as subtypes; a recharge-expired task tells the CSP app, not the Technician App, to visit anyway. The recharge message in the snapshot closes only pickup and cash-collection records; the older message that would close service records has no sender in the snapshot",
+      "record_and_owner": "Legacy service record (legacy tickets service)",
+      "step": "2, 4, 7"
+    },
+    {
+      "source": "context/04-workflow-context/service-task-to-resolution/00-core.md",
+      "workflow": "service-task-to-resolution",
+      "direction": "Out",
+      "other_workflow": "`outage-flow`",
+      "what_crosses": "Nothing from a service task: no gate reads an Outage, so each customer in one raises a record and each record becomes its own service task and card. Router outage detection's Outage check is per CSP, not per zone, and tells only the customers; the IVR service routes a caller whose Netbox does not ping under an Outage flag to its own call-flow stage, which still raises a record; TAS, the CSP gateway and the CSP app already handle an incident card, every service task stores its zone, and Quality OS declares a service-task volume flag, but nothing feeds any of them ([step 2](steps/02-service-task-created.md#5-upstream-downstream-and-interfaces)); the network-outage and telemetry subtypes, which would go to the platform executor, have no sender. Separately, staff can give listed customers a bulk outage-compensation plan (free plan days, defined in netbox-recovery's terminology), tied to no record or task",
+      "record_and_owner": "Service task (Support Resolution OS); plan (customer backend)",
+      "step": "1, 2, 7"
+    },
+    {
+      "source": "context/04-workflow-context/service-task-to-resolution/00-core.md",
+      "workflow": "service-task-to-resolution",
+      "direction": "Shared",
+      "other_workflow": "`shifting-flow` (no folder)",
+      "what_crosses": "The same intake, service task lifecycle and restore task states; shifting ends unresolvable instead of going to the platform",
+      "record_and_owner": "Service task; restore task (TAS)",
+      "step": "2, 5"
+    },
+    {
+      "source": "context/04-workflow-context/service-task-to-resolution/00-core.md",
+      "workflow": "service-task-to-resolution",
+      "direction": "Shared",
+      "other_workflow": "`netbox-recovery` (folder)",
+      "what_crosses": "A committed app swap sends the old Netbox to hand-back; a deactivation start fails a live swap and starts a pickup; a Wiom Hub swap leaves custody, and so a later pickup, on the removed Netbox, and, for a new Netbox IDLE and ever deployed, carry fee and the cap recall on the Netbox at the home; a connection deactivated makes open service tasks unresolvable; both use the legacy tickets service and Kapture",
+      "record_and_owner": "Netbox custody (Asset Custody OS); inventory system's device records and swap audit; connection (Connection Lifecycle OS); legacy records",
+      "step": "4, 6"
+    },
+    {
+      "source": "context/04-workflow-context/service-task-to-resolution/00-core.md",
+      "workflow": "service-task-to-resolution",
+      "direction": "Shared",
+      "other_workflow": "`task-delegation`, `threshold-attention-ladder`, `attention-ack`",
+      "what_crosses": "Naming a member; urgent and overdue marks; unread counts",
+      "record_and_owner": "Restore task (TAS)",
+      "step": "3"
+    },
+    {
+      "source": "context/04-workflow-context/service-task-to-resolution/00-core.md",
+      "workflow": "service-task-to-resolution",
+      "direction": "Shared",
+      "other_workflow": "`technician-work-delivery`",
+      "what_crosses": "The Technician's feed and pushes for restore tasks",
+      "record_and_owner": "Restore task (TAS)",
+      "step": "3, 4"
+    },
+    {
+      "source": "context/04-workflow-context/service-task-to-resolution/00-core.md",
+      "workflow": "service-task-to-resolution",
+      "direction": "Out",
+      "other_workflow": "`quality-compliance-ladder`, `bonus-qualification-window`, `earnings-cycle-payout`",
+      "what_crosses": "The quality and breach signals create the rows resolution timeliness and long-open count (an open task only once breached; a deactivation's unresolvable end, as a long-open breach, unless Quality OS excludes its subtype; an unresolved close never, since Quality OS excludes its three subtypes by `code default`); long-open runs on Quality OS's own 48-hour clock from classification; the customer rating feeds the rating metric, credited to the customer's current CSP; all part of the quality verdict, which sets the tier band Compensation OS pays the bonus on. Quality OS takes the verdict on its configured verdict days from that day's snapshot of the rows as they stand, so a row rewritten before then counts in that cycle. Each verdict is taken once and never re-taken, and Compensation OS keeps one Bonus per CSP per earning period, so a later change reaches only later verdicts, while the row stays inside the metric's lookback (measured from each snapshot, not the cycle). Quality OS sends the verdict to Compensation OS only while its cycle-closed emission switch is on (remote flag, off by `code default`)",
+      "record_and_owner": "Resolution score row (Quality OS); CSP entitlement (Compensation OS)",
+      "step": "4, 5, 7"
+    },
+    {
+      "source": "context/04-workflow-context/service-task-to-resolution/00-core.md",
+      "workflow": "service-task-to-resolution",
+      "direction": "In",
+      "other_workflow": "address-to-install (folder; `install-task-lifecycle`)",
+      "what_crosses": "After install, an internet problem in chat starts step 1's intake (address-to-install holds the chat's after-install view); installation defects exist as a class with a 24-hour deadline, but no title maps to it today",
+      "record_and_owner": "Chat session; Legacy service record (legacy tickets service)",
+      "step": "1, 2"
+    },
+    {
+      "source": "context/04-workflow-context/service-task-to-resolution/00-core.md",
+      "workflow": "service-task-to-resolution",
+      "direction": "Shared",
+      "other_workflow": "recharge-to-isp-renewal (folder; ISP renewal)",
+      "what_crosses": "A connection PAUSED after a missed ISP renewal reads to the customer as supply down. Intake routes it to the same CSP as a restore task (access is read as enabled), beside the open ISP renewal task, and nothing links the two",
+      "record_and_owner": "Connection (Connection Lifecycle OS); customer access (Customer Access Entitlement OS); service task",
+      "step": "1, 2"
+    },
+    {
+      "source": "context/04-workflow-context/service-task-to-resolution/00-core.md",
+      "workflow": "service-task-to-resolution",
+      "direction": "Out",
+      "other_workflow": "`netbox-stock-order`, `carry-fee-accrual`",
+      "what_crosses": "The new Netbox comes from the CSP's stock; after an app swap its carry-fee state is left as it was; after a Wiom Hub swap it stays stock in custody, so carry fee charges it and the cap recall takes it when it is IDLE and ever deployed, or CUSTODIED with the custodied carry-fee switch on (off by `code default`)",
+      "record_and_owner": "Netbox custody; carry fee (Asset Custody OS); carry-fee debit (Compensation OS)",
+      "step": "6"
+    },
+    {
+      "source": "context/04-workflow-context/service-task-to-resolution/00-core.md",
+      "workflow": "service-task-to-resolution",
+      "direction": "In",
+      "other_workflow": "`csp-exit-journey`, `platform-initiated-exit`",
+      "what_crosses": "An exiting CSP gets no new restore task (TAS keeps the exit list in memory), while Support Resolution OS still assigns the service task to it, so nobody works the case",
+      "record_and_owner": "Restore task (TAS); service task (Support Resolution OS)",
+      "step": "2, 5"
+    },
+    {
+      "source": "context/04-workflow-context/service-task-to-resolution/00-core.md",
+      "workflow": "service-task-to-resolution",
+      "direction": "In",
+      "other_workflow": "CSP reassignment (no slug)",
+      "what_crosses": "Nothing today: no code sends the reallocation event, and TAS ignores it",
+      "record_and_owner": "Service task",
+      "step": "5"
+    },
+    {
+      "source": "context/04-workflow-context/netbox-recovery/00-core.md",
+      "workflow": "netbox-recovery",
+      "direction": "In",
+      "other_workflow": "CSP reassignment (no slug)",
+      "what_crosses": "Nothing today. Connection Lifecycle OS moves a connection to another CSP only while ACTIVE or PAUSED, and no code sends the reassignment or reallocation event. Asset Custody OS ignores a connection's CSP change and cannot reassign a Netbox in CUSTOMER_RECOVERY_PENDING. So a reassignment neither strands a pickup nor moves the recorded holder",
+      "record_and_owner": "Connection (Connection Lifecycle OS); custody",
+      "step": "1"
+    },
+    {
+      "source": "context/04-workflow-context/netbox-recovery/00-core.md",
+      "workflow": "netbox-recovery",
+      "direction": "In",
+      "other_workflow": "recharge-to-isp-renewal (`renewal-recharge-habit`)",
+      "what_crosses": "The day-15 lapse check starts a pickup and an order; a recharge rescues. Every plan the customer backend creates (recharge, autopay, first plan, reward plan) closes the open deposit order, and a recharge closes that NAS ID's legacy pickup record as retained. A bulk outage-compensation plan that staff give without payment does the same and runs the same rescue",
+      "record_and_owner": "Plan (customer backend); connection; customer access record; Customer security deposit order (customer profile service); legacy pickup record (legacy tickets service)",
+      "step": "1, 5, 7"
+    },
+    {
+      "source": "context/04-workflow-context/netbox-recovery/00-core.md",
+      "workflow": "netbox-recovery",
+      "direction": "Out",
+      "other_workflow": "recharge-to-isp-renewal (ISP renewal)",
+      "what_crosses": "A rescue that lands PAUSED opens ISP renewal work. A pickup start closes no open ISP renewal work: the CSP can still be asked to renew the ISP plan of a connection whose Netbox it is collecting",
+      "record_and_owner": "Customer access record; supply obligation (Customer Access Entitlement OS); ISP renewal task (TAS)",
+      "step": "1, 5"
+    },
+    {
+      "source": "context/04-workflow-context/netbox-recovery/00-core.md",
+      "workflow": "netbox-recovery",
+      "direction": "In",
+      "other_workflow": "booking-fee-to-address (`customer-acquisition-booking`)",
+      "what_crosses": "A booking cancel after a CSP accepted ends a never-installed connection, which then looks like a closing with no Netbox to recover",
+      "record_and_owner": "Connection (Connection Lifecycle OS)",
+      "step": "1"
+    },
+    {
+      "source": "context/04-workflow-context/netbox-recovery/00-core.md",
+      "workflow": "netbox-recovery",
+      "direction": "In",
+      "other_workflow": "address-to-install (`install-task-lifecycle`)",
+      "what_crosses": "Install tries exhausted and a CSP-wide deactivation end never-installed connections the same way; a new install's bind cancels a pickup",
+      "record_and_owner": "Connection; install task (TAS); custody",
+      "step": "1, 5"
+    },
+    {
+      "source": "context/04-workflow-context/netbox-recovery/00-core.md",
+      "workflow": "netbox-recovery",
+      "direction": "In",
+      "other_workflow": "address-to-install (`install-security-fee-payment`)",
+      "what_crosses": "The customer security deposit amount, copied to the customer record at install, that step 7 refunds",
+      "record_and_owner": "Customer record (customer backend)",
+      "step": "7"
+    },
+    {
+      "source": "context/04-workflow-context/netbox-recovery/00-core.md",
+      "workflow": "netbox-recovery",
+      "direction": "In",
+      "other_workflow": "`csp-exit-journey`, `platform-initiated-exit`",
+      "what_crosses": "Pickups started by an integrity exit (or by the reallocation timeout, which Exit OS arms only when an environment sets it: empty `code default`); a voluntary or system-viability exit starts none on the main path; offboarding hand-back; write-off at exit end",
+      "record_and_owner": "Exit case (Exit OS); custody",
+      "step": "1, 8"
+    },
+    {
+      "source": "context/04-workflow-context/netbox-recovery/00-core.md",
+      "workflow": "netbox-recovery",
+      "direction": "Shared",
+      "other_workflow": "service-task-to-resolution (`netbox-swap`)",
+      "what_crosses": "A committed swap sends the old Netbox to hand-back with a fresh hand-back clock, so the hand-back sweep's Path A loss and the write-off reach the CSP; that commit decides which Netbox a later pickup names. A deactivation start fails a live swap first. Wiom Hub's change-device action (through the inventory system) swaps the Netbox at the home without telling custody, so a later pickup names the removed one (ISS-SERVICE-65 (Critical, service-task-to-resolution))",
+      "record_and_owner": "Custody (Asset Custody OS)",
+      "step": "1, 3, 8"
+    },
+    {
+      "source": "context/04-workflow-context/netbox-recovery/00-core.md",
+      "workflow": "netbox-recovery",
+      "direction": "Out",
+      "other_workflow": "service-task-to-resolution (`restore-flow`)",
+      "what_crosses": "A warehouse return ends the connection, and *connection deactivated* makes every open service task on it unresolvable, each a long-open breach against the CSP (ISS-SERVICE-66 (Critical), service-task-to-resolution)",
+      "record_and_owner": "Connection (Connection Lifecycle OS); service task (Support Resolution OS)",
+      "step": "8"
+    },
+    {
+      "source": "context/04-workflow-context/netbox-recovery/00-core.md",
+      "workflow": "netbox-recovery",
+      "direction": "Out",
+      "other_workflow": "`shifting-flow`",
+      "what_crosses": "The same connection: an open shifting request survives a pickup start and ends only on *connection deactivated*",
+      "record_and_owner": "Connection; shifting service task (Support Resolution OS)",
+      "step": "1, 8"
+    },
+    {
+      "source": "context/04-workflow-context/netbox-recovery/00-core.md",
+      "workflow": "netbox-recovery",
+      "direction": "Shared",
+      "other_workflow": "Wiom Net (no slug; Wiomnet core)",
+      "what_crosses": "Each Netbox also sells Wiom Net. A monthly recharge schedules a coupon for the home customer worth half the month's Wiom Net sales on their Netbox above a discount (₹150 code default), paid only while the home plan is active. A customer who keeps a Netbox without a plan earns nothing from it; a recovered Netbox stops selling",
+      "record_and_owner": "Coupon (customer backend)",
+      "step": "1, 7"
+    },
+    {
+      "source": "context/04-workflow-context/netbox-recovery/00-core.md",
+      "workflow": "netbox-recovery",
+      "direction": "Shared",
+      "other_workflow": "`task-delegation`, `threshold-attention-ladder`",
+      "what_crosses": "Naming a member; badges, and the Unified Attention Framework's home-screen banners that count pickups by them",
+      "record_and_owner": "Pickup task (TAS); banners (Unified Attention Framework)",
+      "step": "2"
+    },
+    {
+      "source": "context/04-workflow-context/netbox-recovery/00-core.md",
+      "workflow": "netbox-recovery",
+      "direction": "Shared",
+      "other_workflow": "`device-pickup-return`; `technician-job-execution` (pickup part; its install part is in address-to-install, its service part in service-task-to-resolution)",
+      "what_crosses": "The CSP app's older pickup flow; the Technician App",
+      "record_and_owner": "Pickup task (TAS)",
+      "step": "3, 4"
+    },
+    {
+      "source": "context/04-workflow-context/netbox-recovery/00-core.md",
+      "workflow": "netbox-recovery",
+      "direction": "Shared",
+      "other_workflow": "`device-loss-liability`, `carry-fee-accrual`",
+      "what_crosses": "Loss price, payout, reversals; carry fee on held stock",
+      "record_and_owner": "Entitlement (Compensation OS); dues; custody",
+      "step": "6, 8"
+    },
+    {
+      "source": "context/04-workflow-context/netbox-recovery/00-core.md",
+      "workflow": "netbox-recovery",
+      "direction": "Out",
+      "other_workflow": "`netbox-warehouse-return`, `netbox-stock-order`",
+      "what_crosses": "Hand-back and the warehouse return; free stock and ordering room",
+      "record_and_owner": "Custody; inventory system",
+      "step": "2, 8"
+    },
+    {
+      "source": "context/04-workflow-context/netbox-recovery/00-core.md",
+      "workflow": "netbox-recovery",
+      "direction": "Out",
+      "other_workflow": "`reconciliation-settlement`, `exit-settlement`, `csp-wallet-withdrawal`, `sd-top-up`",
+      "what_crosses": "Due collection; deposit release at exit; wallet credits; top-ups",
+      "record_and_owner": "CSP due; wallet; Security Deposit",
+      "step": "6"
+    }
+  ],
+  "source_revision_note": "Workflow/terminology sources at 2a5d166; context-index navigation updated in this map change. Hashes identify exact content."
+}

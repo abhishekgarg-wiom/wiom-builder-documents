@@ -1,0 +1,27 @@
+{
+ "environment": {
+  "date": "2026-12-07"
+ },
+ "screens": {
+  "hf1-reminder": {
+   "apk": "e0a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d",
+   "captured": "2026-12-07T10:00"
+  },
+  "hf1-bill": {
+   "apk": "e0a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d",
+   "captured": "2026-12-07T10:00"
+  },
+  "hf1-paid": {
+   "apk": "e0a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d",
+   "captured": "2026-12-07T10:00"
+  },
+  "hf2-settings": {
+   "apk": "e0a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d",
+   "captured": "2026-12-07T10:00"
+  },
+  "cc1-failed": {
+   "apk": "e0a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d",
+   "captured": "2026-12-07T10:00"
+  }
+ }
+}

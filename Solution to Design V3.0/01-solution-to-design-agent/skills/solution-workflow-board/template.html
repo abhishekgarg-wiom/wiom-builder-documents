@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  SOLUTION WORKFLOW BOARD TEMPLATE · v1.0 DRAFT, awaiting Ashish Agrawal's lock.
+  Rules, sources and flags (WB-): 01-solution-to-design-agent/skills/solution-workflow-board/SKILL.md
+
+  How to fill (delete nothing else):
+  · Replace every double-brace placeholder. None may remain in SOLUTION_WORKFLOW.html.
+  · A block between the comments "REPEAT" and "/REPEAT" is repeated once per source row or item, in file order.
+  · A block between "OPTIONAL" and "/OPTIONAL" is deleted whole when its source is absent.
+  · Every content block keeps data-src="<file> <section>". Every pre.mermaid keeps data-from.
+  · Your own words: fixed labels, headings and the counts in "At a glance" only.
+  · The page opens with the Review brief (workflow §0, plain words, for designers and PMs). Everything
+    technical sits inside the folded "Details for the team" (details#team), closed by default.
+  · Images the md references are embedded (data: URIs), so the page stays one self-contained file.
+-->
+<meta name="workflow-version" content="{{WORKFLOW_STATUS}}">
+<meta name="generated-at" content="{{GENERATED_AT}}">
+<title>Solution Workflow · {{SLUG}}</title>
+<style>
+:root{--ink:#25233b;--muted:#5f5d72;--accent:#6137b6;--accent-bg:#eee8fa;--ok:#076f62;--ok-bg:#e6f3ee;--warn:#8a5a00;--warn-bg:#fbf1d9;--bad:#b3261e;--bad-bg:#fbe4e2;--line:#ded9e7;--paper:#ffffff;--bg:#f6f4f9}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ink:#ecebf3;--muted:#b4b1c4;--accent:#b79cf0;--accent-bg:#2b2440;--ok:#6fd1bf;--ok-bg:#16302b;--warn:#f0c46a;--warn-bg:#352a12;--bad:#f2948c;--bad-bg:#3a1c1a;--line:#3a3650;--paper:#1d1b2a;--bg:#141320}}
+:root[data-theme="dark"]{--ink:#ecebf3;--muted:#b4b1c4;--accent:#b79cf0;--accent-bg:#2b2440;--ok:#6fd1bf;--ok-bg:#16302b;--warn:#f0c46a;--warn-bg:#352a12;--bad:#f2948c;--bad-bg:#3a1c1a;--line:#3a3650;--paper:#1d1b2a;--bg:#141320}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 64px}
+header{padding:28px 0 12px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.15;margin:6px 0 10px}
+h2{font-size:22px;margin:0 0 10px}
+h3{font-size:17px;margin:18px 0 8px}
+section{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;background:var(--paper)}
+.chip.draft{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.chip.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.decide{border:2px solid var(--accent);background:var(--accent-bg)}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.count{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.count b{display:block;font-size:26px;line-height:1.1}
+.question{font-size:18px;font-weight:600;margin-top:10px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--bg);font-weight:600}
+code{font-size:13.5px;background:var(--bg);padding:1px 5px;border-radius:4px}
+ol.steps{padding-left:22px}
+ol.steps li{margin:4px 0}
+.flow{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.flow:first-of-type{border-top:0;margin-top:0;padding-top:0}
+pre.mermaid{background:var(--paper);border:1px dashed var(--line);border-radius:10px;padding:12px;overflow-x:auto}
+.dd{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.dd .rec{background:var(--ok-bg);border-radius:8px;padding:8px 10px;margin-top:8px}
+.dd .ruling{font-size:14px;color:var(--muted);margin-top:6px}
+.thumb{width:72px;border-radius:8px;border:1px solid var(--line)}
+details summary{cursor:pointer;font-weight:600}
+.gap{color:var(--bad);font-weight:600}
+.verdict-PASS{color:var(--ok)}.verdict-PUSHBACK{color:var(--warn)}.verdict-BLOCK{color:var(--bad)}
+.vt.verdict-PASS::after{content:"All good"}.vt.verdict-PUSHBACK::after{content:"Some fixes asked"}.vt.verdict-BLOCK::after{content:"Blocked: must be fixed"}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:10px}
+nav.toc a{color:var(--accent)}
+footer{color:var(--muted);font-size:13px;margin-top:24px}
+/* Review brief: the plain part people read first */
+a{color:var(--accent)}
+.brief{padding:28px 28px 12px;font-size:17px;line-height:1.65}
+.brief .question{font-size:21px;margin:0 0 6px}
+.brief .how{color:var(--muted);margin:0 0 18px}
+.brief .lead{font-size:19px;line-height:1.55;font-weight:500;border-left:4px solid var(--accent);padding:4px 0 4px 14px;margin:18px 0 8px}
+.brief .parts-nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 4px;padding:0;list-style:none}
+.brief .parts-nav a{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:14px;color:var(--ink);text-decoration:none}
+.brief .parts-nav a:hover{border-color:var(--accent);color:var(--accent)}
+.part{border-top:1px solid var(--line);padding:22px 0 14px;max-width:780px}
+.part h2{display:flex;align-items:center;gap:10px;font-size:22px;margin:0 0 10px}
+.part h2 .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent-bg);color:var(--accent);font-size:15px;display:inline-flex;align-items:center;justify-content:center}
+.part ul,.part ol{padding-left:22px}
+.part li{margin:6px 0}
+.part .tbl{max-width:780px}
+.part table{font-size:15.5px}
+.shots{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 10px;margin:12px 0}
+.shot{display:inline-flex;flex-direction:column;gap:6px;flex:none;width:176px;vertical-align:top;margin:4px 12px 4px 0}
+.shots .shot{margin:0}
+.shot img{width:100%;border-radius:16px;border:1px solid var(--line);background:var(--bg);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.shot .cap{font-size:13px;line-height:1.35;color:var(--muted)}
+.ask{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0;background:var(--paper)}
+.ask h3{font-size:18px;margin:0 0 8px}
+.ask ul.opts{list-style:none;padding:0;margin:10px 0}
+.ask li.opt{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:8px 0}
+.ask li.opt b.k{display:inline-block;min-width:22px;color:var(--accent)}
+.ask li.sug{border:2px solid var(--ok);background:var(--ok-bg)}
+.ask .tag{display:inline-block;margin-left:6px;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--ok);border:1px solid var(--ok);border-radius:999px;padding:0 8px}
+.ask .why{margin:6px 0 0;color:var(--ink)}
+.ask .why b{color:var(--ok)}
+details.team{margin:28px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+details.team>summary{list-style:none;padding:18px 20px;font-size:19px}
+details.team>summary::-webkit-details-marker{display:none}
+details.team>summary::before{content:"\25B8";display:inline-block;margin-right:10px;transition:transform .15s}
+details.team[open]>summary::before{transform:rotate(90deg)}
+details.team>summary small{display:block;font-weight:400;font-size:14px;color:var(--muted);margin:4px 0 0 22px}
+details.team>.inner{padding:0 12px 12px}
+@media (max-width:520px){.brief{padding:18px 16px 8px;font-size:16px}.shot{width:150px}.part h2{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- SOURCE: SOLUTION_WORKFLOW.md header -->
+<header data-src="SOLUTION_WORKFLOW.md header">
+  <div class="eyebrow">Review 1 of 3 · Agree the solution · the solution, step by step</div>
+  <h1>{{PRD_TITLE}}</h1>
+  <div class="chips">
+    <span class="chip {{STATUS_CLASS}}">{{WORKFLOW_STATUS}}</span>
+    <span class="chip">PRD {{PRD_VERSION}}</span>
+    <span class="chip">{{APPS}}</span>
+    <span class="chip">Builder: {{BUILDER}}</span>
+  </div>
+  <nav class="toc"><a href="#brief">Review brief</a><a href="#b-problem">The problem</a><a href="#b-jobs">Jobs to be done</a><a href="#b-journey-new">The new journey</a><a href="#b-decisions">Decisions for you</a><a href="#b-links">Links</a><a href="#team">Details for the team</a></nav>
+</header>
+
+<!-- SOURCE: SOLUTION_WORKFLOW.md §0 Review brief: the page opens here -->
+<section id="brief" class="brief" data-src="SOLUTION_WORKFLOW.md §0">
+  <p class="question">Is this the solution to build, with these choices?</p>
+  <p class="how">Read this brief (about 10 minutes), answer the decisions in part 8, then try the working prototype: you sign off there, together with the draft screens. Nothing is designed or built until you approve it. The technical detail is folded at the end, under "Details for the team".</p>
+  {{BRIEF}}
+</section>
+
+<details class="team" id="team">
+<summary>Details for the team<small>The full workflow: states, journeys step by step, screens, every decision with its options, unusual situations, questions for the PM, the trace map and the independent check.</small></summary>
+<div class="inner">
+
+<!-- SOURCE: derived counts (§3, §5, §6, §7) + WORKFLOW_CRITIQUE.md verdict -->
+<section id="decide" class="decide" data-src="SOLUTION_WORKFLOW.md §3 §5 §6 §7 (counted); WORKFLOW_CRITIQUE.md verdict">
+  <h2>At a glance</h2>
+  <div class="counts">
+    <div class="count"><b>{{N_HF}}</b>main journeys</div>
+    <div class="count"><b>{{N_SCREENS_NEW}} + {{N_SCREENS_EXT}}</b>new screens + changes to today's screens</div>
+    <div class="count"><b>{{N_DD_OPEN}}</b>decisions for you</div>
+    <div class="count"><b>{{N_PRD_OPEN}}</b>questions for the PM</div>
+    <div class="count"><b class="vt verdict-{{CRITIC_VERDICT}}"></b>independent check</div>
+  </div>
+  <p>Answer each choice in your own words; anything you change comes back to you as a new version.</p>
+</section>
+
+<section data-src="SOLUTION_WORKFLOW.md §1">
+  <h2>Who acts</h2>
+  <div class="tbl"><table><thead><tr><th>Actor</th><th>App</th><th>What they can do</th><th>PRD ids</th></tr></thead><tbody>
+  <!-- REPEAT -->
+  <tr><td>{{ACTOR}}</td><td>{{APP}}</td><td>{{CAN_DO}}</td><td><code>{{PRD_IDS}}</code></td></tr>
+  <!-- /REPEAT -->
+  </tbody></table></div>
+</section>
+
+<section id="states" data-src="SOLUTION_WORKFLOW.md §2">
+  <h2>What the user can be in</h2>
+  <pre class="mermaid" data-from="SOLUTION_WORKFLOW.md §2">{{S2_MERMAID}}</pre>
+  <div class="tbl"><table><thead><tr><th>State</th><th>What the user should understand</th><th>PRD ids</th></tr></thead><tbody>
+  <!-- REPEAT -->
+  <tr><td>{{STATE}}</td><td>{{UNDERSTAND}}</td><td><code>{{PRD_IDS}}</code></td></tr>
+  <!-- /REPEAT -->
+  </tbody></table></div>
+</section>
+
+<section id="flows" data-src="SOLUTION_WORKFLOW.md §3">
+  <h2>Happy flows</h2>
+  <!-- REPEAT (one per HF-) -->
+  <div class="flow" id="{{HF_ID}}" data-src="SOLUTION_WORKFLOW.md §3 {{HF_ID}}">
+    <h3>{{HF_ID}} · {{HF_NAME}}</h3>
+    <div class="tbl"><table><thead><tr><th>App</th><th>Actor</th><th>Starts from</th><th>Ends in</th><th>PRD ids</th></tr></thead><tbody>
+      <tr><td>{{APP}}</td><td>{{ACTOR}}</td><td>{{STARTS}}</td><td>{{ENDS}}</td><td><code>{{PRD_IDS}}</code></td></tr>
+    </tbody></table></div>
+    <ol class="steps">
+      <!-- REPEAT -->
+      <li>{{STEP}}</li>
+      <!-- /REPEAT -->
+    </ol>
+    <pre class="mermaid" data-from="SOLUTION_WORKFLOW.md §3 {{HF_ID}}">{{HF_MERMAID}}</pre>
+  </div>
+  <!-- /REPEAT -->
+</section>
+
+<section id="screens" data-src="SOLUTION_WORKFLOW.md §5">
+  <h2>Screens and surfaces</h2>
+  <div class="tbl"><table><thead><tr><th>ID</th><th>Name</th><th>App</th><th>New or extends</th><th>Today</th><th>Flows</th><th>Entry points</th></tr></thead><tbody>
+  <!-- REPEAT -->
+  <tr><td>{{S_ID}}</td><td>{{S_NAME}}</td><td>{{APP}}</td><td>{{NEW_OR_EXT}}</td><td><!-- OPTIONAL: baseline capture --><img class="thumb" alt="Shipped today: {{S_NAME}}" src="{{BASELINE_IMG}}" data-img="{{BASELINE_IMG}}"><!-- /OPTIONAL --></td><td>{{FLOWS}}</td><td>{{ENTRY}}</td></tr>
+  <!-- /REPEAT -->
+  </tbody></table></div>
+</section>
+
+<section id="dd" data-src="SOLUTION_WORKFLOW.md §6">
+  <h2>Decisions for you</h2>
+  <!-- REPEAT (one per DD-) -->
+  <div class="dd" id="{{DD_ID}}" data-src="SOLUTION_WORKFLOW.md §6 {{DD_ID}}">
+    <h3>{{DD_ID}} · {{DD_QUESTION}}</h3>
+    <p><b>Why it is open:</b> {{DD_WHY}}</p>
+    <ul>
+      <!-- REPEAT -->
+      <li>{{DD_OPTION}}</li>
+      <!-- /REPEAT -->
+    </ul>
+    <div class="rec"><b>Recommended:</b> {{DD_RECOMMENDATION}}</div>
+    <div class="ruling">PRD ids: <code>{{PRD_IDS}}</code> · Ruling: {{DD_RULING}}</div>
+  </div>
+  <!-- /REPEAT -->
+</section>
+
+<section id="cc" data-src="SOLUTION_WORKFLOW.md §4">
+  <h2>Unusual situations known now</h2>
+  <p>The unusual situations the PRD already names. A full search runs after Review 2, and every one is then designed and built.</p>
+  <div class="tbl"><table><thead><tr><th>ID</th><th>Class</th><th>From</th><th>Trigger</th><th>PRD says</th><th>Outcome</th></tr></thead><tbody>
+  <!-- REPEAT -->
+  <tr><td>{{CC_ID}}</td><td>{{CC_CLASS}}</td><td>{{CC_FROM}}</td><td>{{CC_TRIGGER}}</td><td>{{CC_PRD}}</td><td>{{CC_OUTCOME}}</td></tr>
+  <!-- /REPEAT -->
+  </tbody></table></div>
+</section>
+
+<section id="prd" data-src="SOLUTION_WORKFLOW.md §7">
+  <h2>Questions for the PM</h2>
+  <div class="tbl"><table><thead><tr><th>ID</th><th>Question</th><th>Owner</th><th>Blocks</th><th>Meanwhile</th></tr></thead><tbody>
+  <!-- REPEAT -->
+  <tr><td>{{PRD_Q_ID}}</td><td>{{PRD_Q}}</td><td>{{OWNER}}</td><td>{{BLOCKS}}</td><td>{{MEANWHILE}}</td></tr>
+  <!-- /REPEAT -->
+  </tbody></table></div>
+</section>
+
+<!-- OPTIONAL: flags whose owner is the builder -->
+<section id="flags" data-src="SOLUTION_WORKFLOW.md §F (owner: builder)">
+  <h2>Flags for you</h2>
+  <ul>
+    <!-- REPEAT -->
+    <li><code>{{FLAG_ID}}</code> {{FLAG_TEXT}}</li>
+    <!-- /REPEAT -->
+  </ul>
+</section>
+<!-- /OPTIONAL -->
+
+<section data-src="SOLUTION_WORKFLOW.md §9">
+  <h2>Out of scope</h2>
+  <div class="tbl"><table><thead><tr><th>What</th><th>Why</th><th>Who owns it</th></tr></thead><tbody>
+  <!-- REPEAT -->
+  <tr><td>{{OUT_WHAT}}</td><td>{{OUT_WHY}}</td><td>{{OUT_OWNER}}</td></tr>
+  <!-- /REPEAT -->
+  </tbody></table></div>
+</section>
+
+<section id="trace" data-src="SOLUTION_WORKFLOW.md §8">
+  <details>
+    <summary>Trace map: every app-facing PRD item, and where it is covered ({{N_TRACE}} rows)</summary>
+    <p><label><input type="checkbox" id="onlyOut"> Show only items placed out of scope</label></p>
+    <div class="tbl"><table id="traceTable"><thead><tr><th>PRD id</th><th>Covered by</th><th>Note</th></tr></thead><tbody>
+    <!-- REPEAT -->
+    <tr><td><code>{{T_ID}}</code></td><td>{{T_COVERED}}</td><td>{{T_NOTE}}</td></tr>
+    <!-- /REPEAT -->
+    </tbody></table></div>
+  </details>
+</section>
+
+<section id="critic" data-src="WORKFLOW_CRITIQUE.md">
+  <h2>Independent check: <span class="vt verdict-{{CRITIC_VERDICT}}"></span></h2>
+  <ol>
+    <!-- REPEAT -->
+    <li>{{CRITIC_FINDING}}</li>
+    <!-- /REPEAT -->
+  </ol>
+</section>
+
+<section data-src="SOLUTION_WORKFLOW.md §10">
+  <details><summary>Build notes (for the build lane)</summary>
+  <div>{{S10_NOTES}}</div>
+  </details>
+</section>
+
+</div>
+</details>
+
+<footer>A view of SOLUTION_WORKFLOW.md {{WORKFLOW_STATUS}}, generated {{GENERATED_AT}}. The file is the source; you confirm the file's version.</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+(function(){
+  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.getAttribute('data-theme') !== 'light';
+  if (window.mermaid) { try { mermaid.initialize({startOnLoad:true, theme: dark ? 'dark' : 'neutral', securityLevel:'strict'}); } catch(e) {} }
+  // a link to something inside the folded details opens it first
+  function reveal(){ var id = decodeURIComponent(location.hash.slice(1)); var el = id && document.getElementById(id);
+    if (!el) return; var d = el.closest('details'); while (d) { d.open = true; d = d.parentElement && d.parentElement.closest('details'); }
+    el.scrollIntoView(); }
+  window.addEventListener('hashchange', reveal); if (location.hash) reveal();
+  var box = document.getElementById('onlyOut');
+  if (box) box.addEventListener('change', function(){
+    document.querySelectorAll('#traceTable tbody tr').forEach(function(r){
+      var out = /^\s*OUT\b/.test(r.children[1].textContent);
+      r.style.display = (!box.checked || out) ? '' : 'none';
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="/*LANG*/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>/*TITLE*/</title>
+<style>
+/*FONTS*/
+/*CSS*/
+</style>
+</head>
+<body class="mode-/*MODE*/">
+<header class="topbar">
+  <span class="logo">wiom</span>
+  <h1>/*TITLE*/</h1>
+  <span class="tag" id="modeTag"></span>
+  <span class="sp"></span>
+  <button class="tbtn" id="btnChart">Flow chart</button>
+  <button class="tbtn" id="btnQA">Test mode</button>
+  <button class="tbtn notesbtn" id="btnNotes">Solution notes</button>
+  <button class="tbtn" id="btnRestart">Restart</button>
+</header>
+<div class="layout">
+  <aside class="side left pnl" id="leftPanel">
+    <div class="ptabs" id="ptabs"></div>
+    <div id="choicesBox"></div>
+    <div id="playBox"></div>
+    <div id="pickBox"></div>
+    <div id="questionsBox"></div>
+    <div id="othersBox"></div>
+    <div id="logBox"></div>
+  </aside>
+  <main class="stage">
+    <div class="chanbar" id="chanbar"></div>
+    <div class="tabs" id="tabs1" hidden></div>
+    <div class="devices" id="devices"></div>
+    <div class="nextbar" id="nextbar"></div>
+  </main>
+  <aside class="side right pnl" id="rightPanel"></aside>
+</div>
+<nav class="sheetbar" id="sheetbar"></nav>
+<div class="sheet" id="sheet"><div class="grab"></div><div class="sbody pnl" id="sheetBody"></div></div>
+<div class="notes" id="notes" hidden>
+  <div class="nhead"><b>Solution notes</b><span class="nsub">The solution in plain words: journeys, choices, rules, questions</span><span class="sp"></span><button class="tbtn" id="btnNotesClose">Close</button></div>
+  <div class="nbody"><nav class="ntoc" id="ntoc"></nav><article class="ndoc" id="ndoc"></article></div>
+</div>
+<div class="notes chartwrap" id="chart" hidden>
+  <div class="nhead"><b>Flow chart</b><span class="nsub">Click a box to play that step on the phones</span><span class="sp"></span><button class="tbtn" id="btnChartClose">Close</button></div>
+  <div class="ctabs" id="chartTabs"></div><div class="cbody" id="chartBody"></div>
+</div>
+<div class="realov" id="real" hidden><div class="rhead"><b>The real app (recorded screen)</b><span class="sp"></span><button class="tbtn" id="btnRealClose">Close</button></div><div class="rbody" id="realBody"></div></div>
+<div id="layers" hidden></div>
+<pre id="selftest-out" hidden></pre>
+<script type="application/json" id="realData">/*REAL*/</script>
+<script type="application/json" id="imgData">/*IMAGES*/</script>
+<script>
+/*DATA*/
+/*JS*/
+</script>
+</body>
+</html>

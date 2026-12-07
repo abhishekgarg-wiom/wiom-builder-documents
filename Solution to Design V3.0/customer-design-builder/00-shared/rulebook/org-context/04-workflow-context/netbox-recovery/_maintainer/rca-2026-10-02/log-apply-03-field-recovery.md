@@ -1,0 +1,25 @@
+All 8 verifier corrections were checked against the code in `/private/tmp/claude-502/.../scratchpad/src/` and all were confirmed accurate — none were skipped. The file was updated in place and compressed elsewhere to stay within the 3,000-word budget (final count: 2,999 words via `wc -w`).
+
+**File edited:** `/Users/dmw/Claude/wiom-builder-documents/context/02-workflow-context/netbox-recovery/stages/03-03-field-recovery.md`
+
+## Changelog
+
+1. **§5 "Request CSP id trusted over the token"** — relabelled `accidental` → `intent unknown`. Verified: the gateway class comment promises the JWT id, but the method-level comments on `acknowledge` and `resolveCspId` explicitly state the URL/request id takes precedence on the long path — the comments conflict, so "accidental" wasn't supported. Code signal reworded to describe the conflicting comments without naming the class/method.
+
+2. **§2 step 5 (scanner match)** — reworded "needs the barcode to equal the task's Netbox id" to "needs the task's Netbox id, from the barcode or the printed label text," since `DeviceIdAnalyzer.kt` falls back to OCR (full text, block, or line match via `DeviceIdNormalizer.matches`) when no barcode matches.
+
+3. **§4 parameter table + §10 open question 3 (`IVR_USER_CONNECTION_ENABLED`)** — row changed from "env, no default; prod UNKNOWN" to "`false` in prod (QA too); env var or secrets may override; effective value UNKNOWN." Verified both `application-prod.yml` and `application-qa.yml` set it to `false`, and prod also imports an AWS Secrets Manager config that could override. Open question 3 reworded to ask whether prod overrides the `false` and how large the cohort is.
+
+4. **§4 "Contact" (SIM upload cadence)** — "uploaded once per app install at login" → "uploaded at login, again after logout, retried until success." Verified `IvrService.kt`'s `resetFromNumbersSent()` is called on logout and clears the "already sent" flag, and `ensureFromNumbersSent()` is called from both login and Home, so it's a per-login behavior, not per-install.
+
+5. **§5 "Report-unable only before proof submission"** — reworded to "Report-unable blocked while a photo is under review" with a note that a rejected photo reopens it. Verified `CandidateStateMachine.java` routes `VERIFICATION_REJECTED` back to `IN_PROGRESS`, from which report-unable is allowed again — the original scope ("only before proof submission") was too broad.
+
+6. **₹50 recovery payout** — written out once with full nuance at its first occurrence (§2 step 6: "the recovery payout on (₹50 locally; prod UNKNOWN)"), then referred to as "the recovery payout" in §7 (Work and cost) and §8 (Stage 6 dependency line), matching the four locations the correction named. Verified `application.yml` has no default/fallback for `recovery-payout-amount-paise`, only `application-local.yml` sets ₹50. (Other pre-existing bare "₹50" mentions outside the four named locations — §3 Technician, the custody-scan paragraph, "False success," "Partial completion," and "Abuse possible today" — were left untouched since they weren't in the correction's scope.)
+
+7. **§5 "Cross-CSP flags never reviewed" + §6 exception paragraph** — relabelled `accidental` → `intent unknown`; code signal reworded to "no service in the read code queries it — queue not built there." Verified `CrossCspFlagRepository`'s only call site in `CustodyStateServiceImpl` is `save()`; the two read queries are called only from a test, never from production code — this shows the stated support queue isn't built, not that an existing reader was mistakenly disconnected. The §6 exception sentence "the flag is never read" was reworded to "no service reads the flag."
+
+8. **§5 "Walk-in return reports a deployed source and pays nothing"** — split into two rows. "Reports a deployed source" stays `accidental` (verified: `deactivateAndReturn` is written and audited as "deployed → idle," but the custody state machine's valid-transitions map no longer contains `DEPLOYED → IDLE` — that edge was removed in a later version — so the step cannot actually execute from a deployed Netbox). "Pays no recovery payout" is now `intent unknown` (no code comment either way; reads as built for a deployed customer return where no payout would apply).
+
+**Word budget:** started at 2,987 words; the eight corrections (plus their fuller, more accurate wording) added ~128 words. To stay within the 3,000-word hard budget, compressed ~130 words elsewhere in the file (tightened code-signal phrasing in §5, trimmed redundant clauses in §3/§4/§6/§10, shortened the correction text itself where it didn't lose meaning) without touching any ISS id, label vocabulary, or factual content. Final count: **2,999 words**.
+
+**Not in scope / flagged, not fixed:** the correction for item 2 noted the same barcode-only gap exists in `_maintainer/evidence-base.md` (§5 scan, ~line 579). That file wasn't part of this task's target and was left unedited — it should get the matching fix in a follow-up pass over the evidence base.

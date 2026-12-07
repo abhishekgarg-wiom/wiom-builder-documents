@@ -196,7 +196,13 @@ org context, adds four sub-agents of its own (PRD reader, solution workflow, cor
 with nothing else from the repo beside it. Hand Claude its `RUN_PROMPT.md` with the PRD. Refresh the copies with
 its `01-solution-to-design-agent/checks/sync_lanes.py --build` after the lanes or `context/` change.
 
-### `Solution to Design V2.0/` — the next version of Solution to Design
+### `Solution to Design V3.0/`: the current version, use this one by default
+
+**Start here for any new PRD.** V3.0 is V2.0 after its first real task (PLA-284, the net-box return), in a folder of its own; V2.0 and V1.0 stay as they are for reference and for runs already in flight. What V3.0 adds, in plain words: a plain Review 1 brief and a Review 1 Linear ticket for the app's design owner; design owners per app (customer: Rukmum Vatsalya or Abhishek Garg; partner: Vikash Singh, Saad Beg or Saurav Keshari; iOS and others: Abhishek Garg or Ashish Agrawal; Ashish Agrawal can sign anything); one working-prototype format from first idea to hand-over, with a flow chart and a QA test mode; a status header and objective four-point reasons on every question; a hand-over prototype for everyone; linked-ticket alignment before hand-over; FEEDBACK.md with one pull request per task; and retesting only what changed. Every path inside V3.0 leads to V3.0's own files; details are in its `CHANGELOG.md`. Hand Claude its `RUN_PROMPT.md` with the PRD; new users read its `HOW_IT_WORKS.md` first.
+
+### `Solution to Design V2.0/`: the previous version, kept as it is
+
+Superseded by V3.0 for new work; kept unchanged for reference and for runs that started on it.
 
 A copy of `Solution to Design V1.0/` (v1.5, made 2026-12-01) to develop the next version in, while V1.0
 stays as it is. Every path inside V2.0 leads to V2.0's own files. What differs from V1.0 is in its `CHANGELOG.md`:
