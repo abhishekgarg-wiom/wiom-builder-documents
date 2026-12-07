@@ -165,7 +165,8 @@ absence, not an oversight, per the amendment's own text).
   deduction (if any) is computed deterministically off the FPV investigation outcome, not
   discretionarily (INV-COMP-03). Recovery-source instrument overflow: NETBOX_DEPOSIT first,
   WALLET for remainder — non-overridable sequence (INV-COMP-11).
-- **6.5 Exit Settlement:** computes final entitlement on exit trigger, including pro-rata
+- **6.5 Exit Settlement:** computes final entitlement on exit trigger, which Exit OS sends at
+  S6 entry, not S5 entry, so earnings for work done keep computing through S5; it includes pro-rata
   bonus for a partial month (earned recharges × tier rate at time of exit — "last confirmed
   tier" = most recent completed evaluation cycle prior to exit), preventing an "exit on the
   29th, lose the entire month's bonus" unfairness (T-COMP-06).
@@ -284,7 +285,7 @@ here.
 | Enforcement OS | ES_HEALTHY_CYCLE_CONFIRMED | Event bus | Per evaluation cycle. Presence = Enforcement posture is verified for this cycle; apply posture-dependent economics normally. Absence = Enforcement health not proven; flag POSTURE_UNVERIFIED; do not apply posture changes from stale data. |
 | Asset Recovery OS | NetBox idle status per device with idle-days counter (CUSTODY_CARRY_FEE_ACCRUED — daily idle-cost signal). Custody substates: IDLE_AVAILABLE, RETRIEVAL_PENDING, RETURNED. Deposit instrument balance (for FPV instrument selection). Asset Recovery OS owns custody state; Compensation consumes idle counter and deposit instrument view. | State subscription + instrument view | Daily (idle counter via CUSTODY_CARRY_FEE_ACCRUED). Per event (custody substate changes). |
 | Asset Recovery OS (ACS) | DEVICE_RECOVERY_CONFIRMED | Event bus | Per event. Triggers recovery payout evaluation (§5 Event Universe). |
-| Exit OS | Exit settlement trigger (B1 not viable / B2 immediate) | Event bus | Per event (terminal) |
+| Exit OS | Exit settlement trigger (B1 not viable / B2 immediate) | Event bus | Per event (terminal), at S6 entry. Until then, valid recharge events in S1–S5 keep computing entitlement (§6.1, §6.2). |
 | Recharge Validation System | Valid recharge events. Recharge reversals. | Event stream | Per event (real-time) |
 | Rate Card Governance | Active rate card version. Effective date. C01, C03-x, C04 values. | Version subscription | Per version change |
 | CI OS (CIS) | CI_SUPPORT_DISBURSEMENT_APPROVED | Event bus | Per event |
