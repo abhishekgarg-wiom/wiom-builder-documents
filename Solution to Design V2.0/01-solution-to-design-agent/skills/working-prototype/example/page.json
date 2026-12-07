@@ -1,0 +1,16 @@
+{
+ "_example": "A tiny made-up example of the data contract (not a real task). Copy the shape, never the content.",
+ "title": "Example: pay a bill from a reminder",
+ "app": "Customer app",
+ "goal": "share of bills paid by the due date",
+ "about": "A made-up example that shows how the kit works: a bill reminder reaches the customer on every channel, they pay from it, and two things can go wrong.",
+ "channels": ["app", "wa", "push"],
+ "clock": "10:15",
+ "date": "~Monday, 7 December",
+ "chat": {"name": "~Wiom", "status": "~online", "placeholder": "~Type here"},
+ "whatsapp": {"name": "~Wiom", "status": "~Business account", "today": "~Today", "placeholder": "~Message"},
+ "groups": [{"id": "money", "title": "Money and payments"}, {"id": "phone", "title": "The phone and the network"}],
+ "rules": ["At most 3 messages per event; chat, notification and WhatsApp carry every event.", "The amount is always shown before the Pay button."],
+ "standins": "The settings screen is drawn as a plain stand-in of today's app.",
+ "questions": [{"q": "Can a customer pay part of the bill?", "who": "The product manager", "meanwhile": "Only the full amount can be paid."}]
+}

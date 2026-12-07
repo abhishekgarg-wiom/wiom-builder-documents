@@ -30,6 +30,7 @@ S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app (code truth
 | `skills/solution-workflow-board/` | S4c: the workflow page (`SKILL.md`, `template.html`) |
 | `skills/solution-storyboard/` | S4e, Gate W·V: the storyboard page (`SKILL.md`; `kit/` with `storyboard.html`, `build_storyboard.py`, `PARTS.md`) |
 | `skills/flow-prototype/SKILL.md` | F9, E9: the pass prototype made from the APK, with the copied apk-handoff kit |
+| `skills/working-prototype/` | The one prototype format (S1c, S4f, Reviews 2 and 3, X1's page for everyone): the kit, `build.py`, an example data set |
 | `agents/prd-reader-agent.md` | S1: `PRD_TRACE.md` |
 | `agents/solution-critic-agent.md` | S1b, S4b, E12: PRD, WORKFLOW and COVERAGE modes |
 | `agents/solution-workflow-agent.md` | S4: `SOLUTION_WORKFLOW.md` |

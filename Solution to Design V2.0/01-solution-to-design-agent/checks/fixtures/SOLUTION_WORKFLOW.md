@@ -60,6 +60,13 @@ What changes from today: the earnings screen gains the delay and its date; the p
 **B.** Its own screen. More room for what happens next, one more step back.
 *Why A:* the partner is busy and on the move; fewer steps.
 
+| | A | B |
+|---|---|---|
+| Effect on the goal | Not measured | Not measured |
+| Customer effort | One step | One more step back |
+| Risk | None recorded | None recorded |
+| Team effort | A panel on the delay screen | A new screen |
+
 **Decided already**
 - The date is always shown with a delay: the PRD says so.
 - The payout itself and its timing stay with finance.

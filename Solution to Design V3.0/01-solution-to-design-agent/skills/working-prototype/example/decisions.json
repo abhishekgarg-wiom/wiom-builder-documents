@@ -1,0 +1,12 @@
+{"decisions": [
+ {"id": "DD-1", "q": "When does the reminder come?", "sug": "a", "pick": "a",
+  "why": "Three days leave time to pay from salary day; one day is often too late to add money.",
+  "opts": [
+   {"k": "a", "t": "3 days before the due date", "goal": "Not measured. Gives three days to pay.", "effort": "One reminder, nothing to do.", "risk": "None recorded.", "team": "A timer on the backend."},
+   {"k": "b", "t": "1 day before the due date", "goal": "Not measured.", "effort": "One reminder, less time to pay.", "risk": "A late payment cuts the service.", "team": "A timer on the backend."}]},
+ {"id": "DD-2", "q": "Does the receipt also go to WhatsApp?", "sug": "a", "pick": "a",
+  "why": "Customers keep receipts in WhatsApp; it is the Wiom default to send every event there too.",
+  "opts": [
+   {"k": "a", "t": "App and WhatsApp", "goal": "Not measured.", "effort": "Receipt found where they look.", "risk": "None recorded.", "team": "One more WhatsApp template."},
+   {"k": "b", "t": "App only", "goal": "Not measured.", "effort": "Must open the app to see it.", "risk": "More calls to ask \"did it go through?\".", "team": "Nothing extra."}]}
+]}

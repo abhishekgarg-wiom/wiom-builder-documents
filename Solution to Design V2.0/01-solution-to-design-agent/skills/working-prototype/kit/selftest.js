@@ -1,0 +1,83 @@
+/* Working-prototype kit · ?selftest=1 walks every case through the same code a tap uses and checks the page.
+   Prints "SELFTEST PASS <check>" or "SELFTEST FAIL <check>: <why>" per check, then "SELFTEST PASS (n checks)" or "SELFTEST FAIL (k of n)",
+   into <pre id="selftest-out"> (read it with Chrome's --dump-dom; build.py selftest does). */
+const CODE_RX=new RegExp(PAGE.code_regex||'\\b(HF|CC|DD|PRD|SW|SB|PT|SOL)-\\d+|\\bS-\\d+\\b');
+function visibleText(root){const out=[];const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(n.parentElement.closest('.ms,svg title'))continue;const t=n.nodeValue.trim();if(t)out.push(t)}return out.join(' ')}
+function runSelfTest(){
+  const out=[];const add=(name,ok,why)=>out.push({name,ok,why:why||''});
+  const keepFi=P.fi,keepSi=P.si,keepCH={...CH};
+  const allTexts=[];
+  /* 1. every case and step plays and renders on every channel, under every option of every choice */
+  const walk=(label)=>{let steps=0;const errs=[],empty=[],over=[];
+    CASES.forEach((c,fi)=>c.steps.forEach((s,si)=>{steps++;playTo(fi,si);if(P.err)errs.push(`${c.title} #${si+1}: ${P.err}`);
+      try{render()}catch(e){errs.push(`render ${c.title} #${si+1}: ${e.message}`);return}
+      CHANNELS.forEach(k=>{if(!$('L-'+k).innerHTML.trim())empty.push(c.title+' '+k)});
+      for(const k of ['app','wa','sms'])if((S.cnt||{})[k]>MAXMSG)over.push(`${c.title} #${si+1} ${k}`);
+      allTexts.push(CHANNELS.map(k=>visibleText($('L-'+k))).join(' '));
+    }));return {steps,errs,empty,over}};
+  const w0=walk('as set');
+  add(`Every journey and situation plays, every step (${CASES.length} cases, ${w0.steps} steps)`,!w0.errs.length,w0.errs.slice(0,8).join(' | '));
+  add(`Every channel renders (${CHANNELS.map(k=>CH_SHORT[k]).join(', ')}) on every step`,!w0.empty.length,w0.empty.slice(0,6).join(' | '));
+  add(`At most ${MAXMSG} messages per event on each channel`,!w0.over.length,w0.over.slice(0,6).join(' | '));
+  add('Every words key resolves',!MISSING.size,[...MISSING].slice(0,12).join(', '));
+  if(M.finalWords)add('Every line on the phones is a final word or a marked stand-in (no draft line)',!DRAFTS.size,[...DRAFTS].slice(0,8).map(t=>`"${t}"`).join(' | '));
+  /* 2. the choices: every decision has its four rows and a reason; switches only where the mode has them */
+  const bad=DECISIONS.filter(d=>!d.q||!d.why||!d.opts||d.opts.length<2||!d.opts.some(o=>o.k===d.sug)||d.opts.some(o=>ROWS.some(([k])=>!String(o[k]||'').trim())));
+  add(`Every decision shows its options with the four rows and why (${DECISIONS.length})`,!bad.length,bad.map(d=>d.q||d.id).join(' | '));
+  if(M.switches){
+    const errs=[],dead=[];
+    for(const d of DECISIONS){const sigs=new Set();for(const o of d.opts){Object.assign(CH,keepCH);CH[d.id]=o.k;const w=walk(d.id+o.k);errs.push(...w.errs);sigs.add(allTexts.splice(-w.steps).join('|'))}if(sigs.size<2&&!d.no_screen)dead.push(d.q)}
+    Object.assign(CH,keepCH);
+    add('Every switch plays every case under each option',!errs.length,errs.slice(0,6).join(' | '));
+    add('Every switch redraws the phones (or is marked "no_screen")',!dead.length,dead.join(' | '));
+    render();add('A switch is on the page for every choice, the suggested one on',document.querySelectorAll('#choicesBox .ddc').length===DECISIONS.length&&DECISIONS.every(d=>CH[d.id]===(d.pick||d.sug)));
+  } else {
+    render();add('No A/B switch left on the page',!document.querySelector('[data-choose]'));
+    if(M.decided)add('Every decision is decided',DECISIONS.every(d=>d.pick),DECISIONS.filter(d=>!d.pick).map(d=>d.q).join(' | '));
+  }
+  /* 3. situations hang off a journey, with who, when, ends with */
+  const sits=CASES.filter(c=>c.kind!=='journey');
+  const loose=sits.filter(c=>!c.who||!c.when||!c.ends||!c.from||caseById(c.from[0])<0);
+  add(`Every situation has who, when, ends with and the journey step it branches from (${sits.length})`,!loose.length,loose.map(c=>c.title).join(' | '));
+  add(`Main journeys on the page (${JOURNEYS().length})`,JOURNEYS().length>0&&JOURNEYS().every(c=>c.who&&c.when&&c.ends));
+  /* 4. the flow chart: overview with every journey, one chart per journey, every box plays */
+  const O=FLOW.overview||{nodes:[],edges:[]};const ids=new Set(O.nodes.map(n=>n.id));
+  const badEdge=O.edges.filter(e=>!ids.has(e[0])||!ids.has(e[1])).map(e=>e[0]+'>'+e[1]);
+  const badGo=O.nodes.filter(n=>n.go&&(caseById(n.go[0])<0||!(n.go[1]<CASES[caseById(n.go[0])].steps.length))).map(n=>n.l);
+  const inOv=new Set(O.nodes.filter(n=>n.go).map(n=>n.go[0]));const missJ=JOURNEYS().filter(c=>!inOv.has(c.id)&&!sits.some(s=>s.from[0]===c.id&&inOv.has(s.id))).map(c=>c.title);
+  add(`Overview chart renders (${O.nodes.length} boxes) with every journey in it`,O.nodes.length>0&&!badEdge.length&&!badGo.length&&!missJ.length&&O.nodes.some(n=>n.t==='dia')&&O.nodes.some(n=>n.t==='end'),[...badEdge,...badGo,...missJ].join(' | '));
+  let chartTxt='',chartOk=true;const keepTab=chartTab;
+  for(const t of ['overview',...JOURNEYS().map(c=>c.id)]){chartTab=t;try{renderChart()}catch(e){chartOk=false}if(!$('chartBody').querySelector('svg'))chartOk=false;chartTxt+=$('chartBody').textContent+' '}
+  chartTab=keepTab;
+  const sitBoxes=sits.filter(c=>!chartTxt.includes(c.title));
+  add('Each journey has its own chart; every situation branches off one',chartOk&&!sitBoxes.length,sitBoxes.map(c=>c.title).join(' | '));
+  const g=$('chartBody');chartTab='overview';renderChart();const box=g.querySelector('[data-fcgo]');let played=false;
+  if(box){const [id,si]=box.dataset.fcgo.split('|');box.dispatchEvent(new MouseEvent('click',{bubbles:true}));played=CASES[P.fi].id===id&&P.si===+si}
+  add('Clicking a chart box plays that step',played);
+  /* 4b. draft screens on shipped-app captures: every capture they sit on is embedded */
+  {const ids=new Set();JSON.stringify(CASES_IN).replace(/"(?:capture|src)":"([^"]+)"/g,(m,id)=>{ids.add(id);return m});
+   const miss=[...ids].filter(id=>!img(id));add(`Every shipped-app capture a screen sits on is embedded (${ids.size})`,!miss.length,miss.join(', '))}
+  /* 5. real captures, changed marks, test mode */
+  if(M.real){const RI=realImgs();const miss=[];CASES.forEach(c=>c.steps.forEach((s,i)=>(s.shots||[]).forEach(id=>{if(!RI[id])miss.push(`${c.title} #${i+1} ${id}`)})));
+    const n=CASES.reduce((a,c)=>a+c.steps.filter(s=>(s.shots||[]).length).length,0);
+    add(`Every step with a real capture has its picture (${n} steps)`,!miss.length&&n>0,miss.slice(0,8).join(' | '))}
+  if(M.real)add('The page names the APK its screens come from',!!BUILD.apk&&$('modeTag').textContent.includes(BUILD.apk));
+  if(M.changed){const n=CASES.reduce((a,c)=>a+c.steps.filter(s=>s.changed).length,0);playTo(0,0);render();add(`Changed screens are marked (${n})`,n===0||document.querySelectorAll('#playBox .chgdot').length+document.querySelectorAll('#playBox .chgtag').length>0||CASES[0].steps.every(s=>!s.changed))}
+  if(M.qa){QA=true;playTo(0,0);render();document.querySelector('[data-qa="pass"]').click();const t=qtally();Q.tested='selftest';copyReport();const rep=window.__lastReport||'';
+    add('Test mode: Pass is kept, progress counts it, the report names the APK',t.p===1&&rep.includes(BUILD.apk)&&rep.includes('PASS')&&!!localStorage.getItem(QKEY));
+    Q.r={};Q.tested='';QA=false;qsave()}
+  /* 6. plain words: no code, no em dash, every icon drawn */
+  openNotes();const nt=$('notes').innerText;closeNotes();
+  playTo(keepFi,keepSi);render();
+  const pageTxt=[document.body.innerText,nt,chartTxt,allTexts.join(' ')].join(' ');
+  const code=pageTxt.match(CODE_RX);add('No internal code or key name visible (phones, panels, notes, charts)',!code,code?code[0]:'');
+  add('No em dash anywhere a person reads',!/—/.test(pageTxt));
+  const glyphs=[...document.querySelectorAll('.ms')].filter(e=>e.offsetWidth>40).map(e=>e.textContent);
+  add('Every icon is drawn (none falls back to its name)',!glyphs.length,[...new Set(glyphs)].join(', '));
+  add('No sideways scroll at this width',document.scrollingElement.scrollWidth<=window.innerWidth+1,document.scrollingElement.scrollWidth+' > '+window.innerWidth);
+  if(M.questions&&(PAGE.questions||[]).length)add(`Open questions shown (${PAGE.questions.length})`,nt.includes(PAGE.questions[0].q));
+  const fails=out.filter(r=>!r.ok);
+  const lines=out.map(r=>`SELFTEST ${r.ok?'PASS':'FAIL'} ${r.name}${!r.ok&&r.why?': '+r.why:''}`);
+  lines.push(fails.length?`SELFTEST FAIL (${fails.length} of ${out.length})`:`SELFTEST PASS (${out.length} checks)`);
+  const pre=$('selftest-out');pre.textContent=lines.join('\n');pre.hidden=false;
+}

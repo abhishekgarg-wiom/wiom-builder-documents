@@ -6,7 +6,7 @@ You give the agent a PRD. It turns it into screens in the Wiom app, builds a tes
 
 It works in **4 phases**. You are asked to step in **3 times** (the reviews). Between reviews, the agent works on its own and only asks you small, quick questions when it must.
 
-**Every message tells you where things stand.** It opens with four lines: 📍 where we are ("Review 1 of 3 · Agree the solution"), **Running now** (what the agent is doing, or "nothing, waiting for you"), **You need to** (the action, or "nothing") and **Next**. Ask "what's happening?" at any time and you get the same four lines, plus who it is waiting on. Every question is numbered and makes sense on its own, with options A, B (and C), one marked *(suggested)*, and a **Why** line saying the reason in plain words.
+**Every message tells you where things stand.** It opens with four lines: 📍 where we are ("Review 1 of 3 · Agree the solution"), **Running now** (what the agent is doing, or "nothing, waiting for you"), **You need to** (the action, or "nothing") and **Next**. Ask "what's happening?" at any time and you get the same four lines, plus who it is waiting on. Every question is numbered and makes sense on its own, with options A, B (and C), one marked *(suggested)*, and a **Why** line saying the reason in plain words. A choice about the solution also compares the options on four rows: effect on the goal, effort for the customer, risk, and work for the team ("not measured" where nobody knows), so you choose on reasons, not on which screen looks nicer.
 
 ```
  Phase 1                Phase 2                    Phase 3                       Phase 4
@@ -24,7 +24,7 @@ It works in **4 phases**. You are asked to step in **3 times** (the reviews). Be
 
 ## Optional: the quick first idea (about 30 to 45 minutes in)
 
-Right after reading the PRD, the agent sends you a link to a **clickable prototype made from the PRD alone**, before it looks at today's app (so the idea isn't shaped by how the app works now). On one page you can:
+Right after reading the PRD, the agent sends you a link to a **working prototype made from the PRD alone** (the same kind of page you review later, on the same link), before it looks at today's app (so the idea isn't shaped by how the app works now). On one page you can:
 
 - read **the brief**: the problem today, what we're asked to do, the goal, and who it's for;
 - **tap through** every main journey, and every unusual situation the PRD names (asking twice, no network…);
@@ -41,9 +41,9 @@ You run each review. **Review 1 and Review 3 need a yes from a design owner of t
 
 | Review | When | What you see | What you do | Time |
 |---|---|---|---|---|
-| **★ Review 1 · Agree the solution** | About 2 hours after you start | One link: a **working prototype** of every main journey and every unusual situation known so far, playing like the app. Every channel shows side by side (app, WhatsApp, notifications, SMS if any), each with an on/off switch; each open choice is an A/B switch beside the phones that redraws the screens, the suggested one already on; a panel plays the other people's part (the partner, payments, the system); the solution notes hold the full write-up | Tap through, flip the choices, then reply with your picks or changes, and **Lock it** | 5 to 15 min |
-| **★ Review 2 · Check the main journeys** | After the test app is built | A **clickable test app** of the main journeys, with any screen that differs from what you locked shown side by side | Tap through it. Reply **Yes**, or **Change:** and what to fix | 10 min |
-| **★ Review 3 · Final approval** | After the unusual situations are built | The same test app, now with **every unusual situation** (no network, already requested, expired…) openable from a test menu | Check them. Reply **Yes**, or **Change:** and what to fix | 15 min |
+| **★ Review 1 · Agree the solution** | About 2 hours after you start | One link: a **working prototype** of every main journey and every unusual situation known so far, playing like the app. Every channel shows side by side (app, WhatsApp, notifications, SMS if any), each with an on/off switch; each open choice is an A/B switch beside the phones that redraws the screens, the suggested one already on, with its four-row comparison and why; a panel plays the other people's part (the partner, payments, the system); a **Flow chart** tab shows every journey; the solution notes hold the full write-up | Tap through, flip the choices, then reply with your picks or changes, and **Lock it** | 5 to 15 min |
+| **★ Review 2 · Check the main journeys** | After the test app is built | The **same prototype link**, now built in the app: each step has "See it in the real app" with the test app's screen, and the screens changed since Review 1 are marked. Plus a clickable test app page, with any screen that differs from what you locked shown side by side | Tap through it. Reply **Yes**, or **Change:** and what to fix | 10 min |
+| **★ Review 3 · Final approval** | After the unusual situations are built | The same link again, now with **every unusual situation** (no network, already requested, expired…) on the real app, and the test app page with its test menu | Check them. Reply **Yes**, or **Change:** and what to fix | 15 min |
 
 **The quickest answer:** at any review you can reply **Accept all suggestions**. Every choice comes with a suggested answer and why; in the first full run, 115 of about 118 answers went with the suggestion.
 
@@ -104,17 +104,17 @@ Every file the agent writes starts with a short **"In plain words"** box: what t
 | `MISSION_NOTEBOOK.md` | The diary of the run. The box at the top says **where we are** and who we're waiting on |
 | `PRD_TRACE.md` | Everything the PRD asks for, one line at a time |
 | `PRD_CRITIQUE.md` | Gaps and contradictions found in the PRD, as questions for the PM |
-| `FIRST_IDEA.html` | The quick first idea: a clickable prototype from the PRD alone |
+| `FIRST_IDEA.html` | The quick first idea: the working prototype from the PRD alone |
 | `CODE_TRUTH_REPORT.md`, `SHIPPED_BASELINE.md` | What today's app shows in this area, with screenshots |
 | `PERSONA_BRIEF.md` | Who the users are, and in what moment they meet this |
 | `SOLUTION_WORKFLOW.md` (and its page) | The solution, step by step |
 | `STORYBOARD.html` | The draft screens the prototype is built from (a record, not a review link) |
-| `REVIEW1_PROTOTYPE.html` | The working prototype you sign off on at Review 1 |
+| `REVIEW1_PROTOTYPE.html` | The working prototype you sign off on at Review 1. One page and one link from the first idea to the hand-over: the same look at every review, with a Flow chart tab |
 | `JOURNEY_MAP.md`, `SCREEN_HIERARCHY.md`, `UI_ELEMENTS.md`, `MOTION_SPEC.md` | The detailed design: screen order, layout, design system parts, movement |
 | `CORNER_CASES.md` | Every unusual situation found |
 | `BUILD_REPORT.F.md` / `.E.md` | How the test app was built and checked |
 | `QA_REPORT.md`, `COVERAGE.md` | Final checks: design rules followed, every PRD point in the app |
-| `handoff/everyone.html` | **The prototype for everyone**, its own link: the final solution on the real app, in plain words. Pick a journey or a situation (grouped by theme), step through the screens, see every message the customer gets (app, notification, WhatsApp). For you (is this what you asked for?), designers (the final product with every case) and testers: its test mode shows what each screen should do, takes Pass / Fail / Note, and copies a test report naming the APK, to check the app engineering hands over |
+| `handoff/everyone.html` | **The prototype for everyone**, the same link and look as Review 1, now final: the solution on the real app, in plain words. Pick a journey or a situation (grouped by theme), step through it on every channel side by side, see the real app's screen for each step, the flow chart, and every decision with why it won. For you (is this what you asked for?), designers (the final product with every case) and testers: its test mode shows what each screen should do, takes Pass / Fail / Note, and copies a test report naming the APK, to check the app engineering hands over |
 | `handoff/`, `SOLUTION_PACKAGE.md` | **The hand-over to engineering** (technical, for the Linear ticket): the solution page and its Markdown, and `prototype.html`, the real app to tap through with the agent's codes (a phone on desktop, full screen on a phone) |
 | `RUN_SCORE.md`, `LEARNINGS.md` | The run in numbers, and what the agent learned about itself |
 | `FEEDBACK.md` | What each step taught about working with the agent (stays on your machine; one pull request at the end, with your OK) |
@@ -127,12 +127,12 @@ The agent's files and logs use short codes. You never need them, but if you see 
 |---|---|---|
 | S0 | Start | The PRD is saved, the app is picked, today's app code and its screenshots are fetched |
 | S1, S1b | Read the PRD | Every line of the PRD listed, then checked for gaps; gaps become questions for the PM |
-| S1c | Quick first idea (optional) | A clickable prototype from the PRD alone: every journey and case, and the open questions; no need to reply |
+| S1c | Quick first idea (optional) | The working prototype from the PRD alone: every journey and case, and the open questions; no need to reply |
 | S2 | Today's app | What the app shows today in this area, with screenshots from the app's screenshot collection (nothing is built) |
 | S3 | The users | Who uses this and in what moment |
 | S4, S4b, S4c | The solution, step by step | How it works for the user, checked against the PRD, shown on a page |
 | S4d, S4e | Draft screens | The main journeys drawn as phone screens, the base of the prototype |
-| S4f | Working prototype | Every journey and known unusual situation playing on every channel, with a switch per choice: the one thing you review |
+| S4f | Working prototype | Every journey and known unusual situation playing on every channel, with a switch per choice and its reasons: the one thing you review |
 | **Gate W·V** | **★ Review 1 · Agree the solution** | An owner of the app approves the solution, the draft screens and the prototype |
 | Pass F | Phase 2 · Build the main journeys | |
 | F1 to F5 | Detailed design | Screen order, layout, design system parts, motion, design documents |

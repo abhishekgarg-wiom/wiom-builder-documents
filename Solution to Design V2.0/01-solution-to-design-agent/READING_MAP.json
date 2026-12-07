@@ -204,6 +204,12 @@
    "start": [
     "01-solution-to-design-agent/skills/flow-prototype/SKILL.md"
    ]
+  },
+  "working-prototype": {
+   "budget_kb": 15,
+   "start": [
+    "01-solution-to-design-agent/skills/working-prototype/SKILL.md"
+   ]
   }
  },
  "reused_lanes": {

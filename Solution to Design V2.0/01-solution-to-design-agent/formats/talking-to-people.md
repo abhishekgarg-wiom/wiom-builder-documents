@@ -20,7 +20,7 @@ If they would have to ask "what does that mean?", rewrite it.
 ## 2. Ten rules
 
 1. **Talk about the user, not the process.** "The CSP will see a card on home saying when the money will come", not "HF-1 enters from S-2 which extends the earnings screen".
-2. **No internal codes in a sentence.** No `HF-`, `DD-`, `S-`, `CC-`, `PRD-`, `SW-`, `SB-` or other flag IDs, no stage names (S4b, F1, E8), no gate names (W·V, L·F, Gate E), no lane names (journey, hierarchy, copy-agent, critic), no file names, versions like `v2.r1`, commit hashes or SHA-256. When a person needs a reference to find something on a page, put the screen's or choice's own name in plain words; an ID may follow in small grey text on a page, never in chat.
+2. **No internal codes in a sentence.** No `HF-`, `DD-`, `S-`, `CC-`, `PRD-`, `SW-`, `SB-` or other flag IDs, no stage names (S4b, F1, E8), no gate names (W·V, L·F, Gate E), no lane names (journey, hierarchy, copy-agent, critic), no file names, versions like `v2.r1`, commit hashes or SHA-256. To point at something on a page, use the screen's or choice's own name; an ID may follow in small grey text on a page, never in chat.
 3. **Use the words in §3.** Never "lane", "pass", "mandate", "ruling", "override", "STALE", "happy flow", "corner case", "trace", "spec", "slot", "token", "parity", "scenario", "flavour".
 4. **Short.** A message to a person is at most about 12 lines before its question. Sentences of 20 words or fewer. One idea per bullet.
 5. **Lead with what they need to do.** The first line after the status header says what this is and whether you need something from them.
@@ -28,7 +28,7 @@ If they would have to ask "what does that mean?", rewrite it.
 7. **Every question is asked the way §2a says:** one plain question, A or B (at most C), each option saying what it means for the user, and your suggestion with *why it helps*. They reply with a letter.
 8. **Say how to reply.** End every ask with the replies you can take: "Reply **Lock it**", "**A** or **B**", "**Change:** and what you want different", "**Explain**".
 9. **Other people's work is one line.** "I have also sent 2 questions to Priya (the PM). They don't stop us; I will tell you her answers." Never the questions' text unless asked.
-10. **Say the result, not the reference.** A check's result is told in plain words ("An independent check of the solution against the PRD found no problems"; "We've already spotted 3 unusual situations, like no network; we design those after Review 2"). File paths, versions, IDs, branch names and commit hashes are left out. Offer once: "Say **details** for the technical version." An engineer who asks gets it in full.
+10. **Say the result, not the reference.** A check's result is told in plain words ("An independent check of the solution against the PRD found no problems"; "We've already spotted 3 unusual situations, like no network; we design those after Review 2"). No paths, versions, IDs, branches or hashes. Offer once: "Say **details** for the technical version." An engineer who asks gets it in full.
 
 Numbers that matter to the person are fine (how many screens to look at, how long it takes). Numbers about the process are not (how many flags, how many lanes ran).
 
@@ -42,17 +42,18 @@ Every question to any person (the builder, an owner, the PM, anyone) uses this s
 
 A. <option> (suggested)
    What it means: <what the user sees or does, or what it costs: one line>
+   Goal: <the PRD's measure, or Not measured> · Effort: <taps, messages, waits> · Risk: <money or trust> · Team: <build or ops>
 B. <option>
    What it means: <one line>
+   Goal: … · Effort: … · Risk: … · Team: …
 C. <option, only when there is a third real one>
-   What it means: <one line>
 
 Why A: <the benefit, in the user's or the business's terms: fewer taps, less confusion, faster, matches today's app, less build effort. One or two lines. Name the evidence when there is some: "CSPs already look at the home screen first".>
 
 Reply 1A or 1B.
 ```
 
-Exactly one option is marked "(suggested)", and the "Why <letter>:" line names that letter. Before a message file is sent, `python3 01-solution-to-design-agent/checks/s2dcheck.py asks <run>/_operator/scratch/MSG_<what>.md` must pass.
+Exactly one option is marked "(suggested)", the "Why <letter>:" line names that letter, and every option has its Goal, Effort, Risk and Team (or one four-row table); never invent a number. Before a message file is sent, `python3 01-solution-to-design-agent/checks/s2dcheck.py asks <run>/_operator/scratch/MSG_<what>.md` must pass.
 
 Rules for the question itself:
 - **Ask about one thing.** "Where should the delay show?" not "Where and how should the delay show, and should it link to support?"
@@ -134,7 +135,7 @@ A one-line acknowledgement ("Got it: …") needs no status header and no shape: 
 
 ## 4a. Progress updates and the to-do list
 
-The to-do list and the progress lines are on the person's screen the whole run, so they follow the same rules: plain step names from `HOW_IT_WORKS.md`, no codes, no file or lane names, and say what is being done for the user, not to which file. Keep the record's exact wording in the notebook, not in the list.
+The to-do list and progress lines are on the person's screen all run, so the same rules hold: plain step names from `HOW_IT_WORKS.md`, no codes, file or lane names; say what is done for the user, not to which file. The record's exact wording stays in the notebook.
 
 Each item: a verb, then what it is in plain words, then the phase in brackets when it helps. Mark the items where **you** are needed with "(you)".
 
@@ -170,9 +171,9 @@ Same steps, same order, same meaning: only the words changed. Progress lines fol
 
 ## 4b. Files people open
 
-Anyone may open a file the run writes: the builder, a PM, a fresher. So **every `.md` file the run writes opens with a plain-words block**, directly under its first line (the title), before anything else. Only the hand-over to engineering stays technical: `handoff/` and `SOLUTION_PACKAGE.md`, the deliverable that goes into the Linear ticket. Even those open with one plain line saying what they are and who they are for.
+Anyone may open a run file (the builder, a PM, a fresher), so **every `.md` file the run writes opens with a plain-words block** right under its title. Only the hand-over to engineering (`handoff/`, `SOLUTION_PACKAGE.md`, for the Linear ticket) stays technical, and even it opens with one plain line on what it is and for whom.
 
-Write the block **before** a file is locked: a locked file's fingerprint covers the whole file, so the block is never changed after the lock. The block is a view for people. Lanes and checkers ignore it (`s2dcheck.py` skips it), so it can be rewritten at any time without changing the file's content. Everything below it keeps its codes and its format.
+Write the block **before** a file is locked (the lock's fingerprint covers the whole file). It is a view for people: lanes and checkers ignore it (`s2dcheck.py` skips it), and everything below keeps its codes and format.
 
 The shape, at most eight lines:
 
@@ -196,11 +197,11 @@ The notebook (`MISSION_NOTEBOOK.md`) is the file people open most. Its block is 
 
 ## 4c. Each item once, only to who must act, in the app's own words
 
-**One combined list per review.** Each item is in the message once, with its risk beside it, in the option it belongs to. An item asked as a choice is never also a "Good to know" line, a warning or a check's note, in the same message or the next one: a check that worries about an item being asked (the values check, the chat-wording check, a promise the server must keep) adds its worry to that item's option text ("B: the bar says on while the net is still off, so customers call support"). Once the person has answered, the item is not raised again unless their answer is still open.
+**One combined list per review.** Each item is in the message once, its risk in the option it belongs to; an item asked as a choice is never also a "Good to know" line, a warning or a check's note, now or in the next message: a check worried about it (values, chat wording, a server promise) adds the worry to that option ("B: the bar says on while the net is off, so customers call support"). Once answered, it is not raised again unless the answer is still open.
 
-**The sign-off person gets only what they must act on.** The lock authority's message body holds only items they must answer (a change to an approved screen, a promise the server must keep, a gap in the company's rules), each with its suggestion. Everything "listed only" (rows that follow approved patterns, the builder's own rulings, what the standing lock settled without asking, items shown "for you to see") goes on the details page, linked in one line: "<n> other changes follow what you already approved; they're listed here: <link>". An item the builder rules is the builder's question; she sees it on the page, not in her list. When nothing needs her, her message is one line: "Nothing for you to do: <n> changes all follow what you approved; the list is here: <link>."
+**The sign-off person gets only what they must act on.** The lock authority's message body holds only items they must answer (a change to an approved screen, a promise the server must keep, a gap in the company's rules), each with its suggestion. Everything "listed only" (approved patterns, the builder's rulings, what the standing lock settled, items "for you to see") goes on the details page, linked in one line: "<n> other changes follow what you already approved; they're listed here: <link>". An item the builder rules is the builder's question, on the page, not in her list. When nothing needs her, her message is one line: "Nothing for you to do: <n> changes all follow what you approved; the list is here: <link>."
 
-**App words are pasted, never typed.** A message, page or plain block that quotes words the app shows takes them from the build, by script: `python3 01-solution-to-design-agent/checks/words_sync.py quote --output <app>/OUTPUT.md --repo <clone> --base <base commit> <key> …` (add `--column "English string"` for English), and pastes each string exactly as printed. Words from memory, from a draft or from an older version are never quoted as the app's. Before copy's `OUTPUT.md` exists, say "draft words" and quote the draft file. When two lines carry the same idea in different words, say which screen each quote is from.
+**App words are pasted, never typed.** A message, page or plain block that quotes words the app shows takes them from the build, by script: `python3 01-solution-to-design-agent/checks/words_sync.py quote --output <app>/OUTPUT.md --repo <clone> --base <base commit> <key> …` (add `--column "English string"` for English), and pastes each string exactly as printed. Words from memory, a draft or an older version are never quoted as the app's; before copy's `OUTPUT.md` exists, say "draft words" and quote the draft. Two lines with one idea in different words: say which screen each is from.
 
 ## 5. Taking feedback and approval
 
@@ -250,12 +251,16 @@ After:
 >
 > **1. Where should the CSP first see that a payout is late?**
 > **A.** A card at the top of home (suggested). They see it as soon as they open the app.
+> Goal: Not measured · Effort: none, seen on opening · Risk: none recorded · Team: a new card
 > **B.** A line inside the earnings screen. Quieter, but they only see it if they go looking.
+> Goal: Not measured · Effort: must go looking · Risk: missed, so more calls · Team: one row
 > *Why A:* a late payout is the main thing a CSP worries about. CSPs open home first, so a card there stops "where is my money?" calls before they start.
 >
 > **2. On the earnings screen, should the delay show above the total?**
 > **A.** Yes, delay first (suggested). The total stays, just one row lower.
+> Goal: Not measured · Effort: none · Risk: none recorded · Team: one row moved
 > **B.** Keep the total first. Nothing on today's screen moves, but the delay is easy to miss.
+> Goal: Not measured · Effort: none · Risk: delay missed · Team: nothing
 > *Why A:* when money is late, "when will it come" matters more than "how much".
 >
 > Reply with your picks, or say **Accept all suggestions**.
@@ -278,7 +283,9 @@ Before:
 After:
 > **After the CSP taps "Call me back", what should they see while it sends (a second or two)?**
 > **A.** A small loader on the button, then the confirmation (suggested). They stay on the same screen.
+> Goal: Not measured · Effort: none · Risk: none recorded · Team: a button state
 > **B.** A separate "sending…" screen, then the confirmation. One extra screen.
+> Goal: Not measured · Effort: one more screen · Risk: looks slow · Team: a new screen
 > *Why A:* it's quick, so a whole screen for it feels slow and can look like something went wrong. It's also less to build.
 > Reply **A** or **B**.
 

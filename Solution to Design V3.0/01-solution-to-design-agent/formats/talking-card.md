@@ -22,12 +22,14 @@ A busy person on a phone, maybe not technical. They know the product and the use
 ## The question shape (every question, to anyone)
 > **1. <One plain question that makes sense on its own>**
 > **A.** <option> (suggested). <what it means for the user, and its cost>
+> Goal: <PRD measure, or Not measured> · Effort: <taps, waits> · Risk: <money, trust> · Team: <build, ops>
 > **B.** <option>. <what it means, and its cost>
+> Goal: … · Effort: … · Risk: … · Team: …
 > **C.** <only when there is a third real option>
 > *Why A:* <the reason in plain words: the benefit for the user or the goal, not the rule>
 > Reply **1A** or **1B**.
 
-Numbered; one thing per question; about the user's experience; options that really differ; say the cost; always one (suggested), and for a pure product call suggest the cheaper or safer one and say so. `s2dcheck.py asks` on the MSG file passes before sending.
+Numbered; one thing per question; about the user's experience; options that really differ, each with Goal, Effort, Risk, Team (or a four-row table), to choose on reasons, not looks; always one (suggested), and for a pure product call suggest the cheaper or safer one and say so. `s2dcheck.py asks` on the MSG file passes before sending.
 
 ## The status header, then the message
 ```

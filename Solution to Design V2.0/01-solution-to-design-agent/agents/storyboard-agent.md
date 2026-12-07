@@ -43,6 +43,7 @@ Inputs: `source/` (the PRD and its companions, such as a problem diagnosis), `PR
 3b. **Order for a short page.** Put the cases a person would think of first at the top (the main journeys, then the commonest unusual cases); the page shows 8 and folds the rest. Mark at most 5 questions `big`: those whose answer would change the solution most.
 4. **Different ways.** At most three places where the PRD leaves a real choice, drawn as boards with `because`.
 5. **Build.** `python3 01-solution-to-design-agent/skills/solution-storyboard/kit/build_storyboard.py <run>/first_idea.json --trace <run>/PRD_TRACE.md` (it also fails when an app-facing trace row is in no case); fix every FAIL line. Report its last lines.
+6. **The page people open** is the working prototype in `first` mode (`01-solution-to-design-agent/skills/working-prototype/SKILL.md`, read it now): write its data in `<run>/prototype-data/` from the same cases (each journey and case with draft lines on every channel it uses, `cases.json`; the open questions in `page.json`; each place of step 4 as a decision with its four rows and reason; the flow chart), build `FIRST_IDEA.html` with `build.py build <run>/prototype-data <run>/FIRST_IDEA.html --mode first`, and run its `selftest` to PASS. Review 1 rebuilds the same data in `review1` mode.
 
 The first idea is not the storyboard: at S4d you draw from the confirmed workflow and today's app, and may draw differently. Nothing in it binds S4.
 

@@ -1,0 +1,403 @@
+{
+ "_example": "Made-up example. One entry per journey (kind journey) and per unusual situation (with from: [journey id, step index]).",
+ "cases": [
+  {
+   "id": "HF-1",
+   "kind": "journey",
+   "title": "Pay the bill from the reminder",
+   "who": "A customer with a bill due",
+   "when": "Some days before the due date",
+   "ends": "Bill paid, receipt in the app and on WhatsApp",
+   "steps": [
+    {
+     "title": "The reminder arrives",
+     "by": {
+      "who": "The system",
+      "act": "The bill is due soon"
+     },
+     "caption": "One event, every channel: the chat, WhatsApp and one notification.",
+     "expect": "Chat and WhatsApp show the reminder with a Pay now button; one notification.",
+     "app": {
+      "chat": [
+       {
+        "text": "@rem.chat.a",
+        "buttons": [
+         "@pay.now"
+        ],
+        "if": "DD-1=a"
+       },
+       {
+        "text": "@rem.chat.b",
+        "buttons": [
+         "@pay.now"
+        ],
+        "if": "DD-1=b"
+       }
+      ]
+     },
+     "wa": [
+      {
+       "text": "@rem.chat.a",
+       "buttons": [
+        "@pay.now"
+       ],
+       "if": "DD-1=a"
+      },
+      {
+       "text": "@rem.chat.b",
+       "buttons": [
+        "@pay.now"
+       ],
+       "if": "DD-1=b"
+      }
+     ],
+     "push": {
+      "title": "@rem.push.title",
+      "body": "@rem.push.body"
+     },
+     "shots": [
+      "hf1-reminder"
+     ]
+    },
+    {
+     "title": "The bill, amount first",
+     "by": {
+      "who": "Customer",
+      "act": "Taps Pay now",
+      "tap": "@pay.now"
+     },
+     "caption": "The amount and the date come before the button.",
+     "expect": "Bill screen: amount, due date, one Pay button.",
+     "changed": "The amount is now shown before the due date",
+     "app": {
+      "screen": {
+       "bar": "@bill.title",
+       "blocks": [
+        {
+         "type": "card",
+         "tone": "brand",
+         "rows": [
+          [
+           "@bill.amount",
+           "@bill.amount.v"
+          ],
+          [
+           "@bill.due",
+           "@bill.due.v"
+          ]
+         ]
+        }
+       ],
+       "foot": [
+        "@bill.pay"
+       ]
+      }
+     },
+     "shots": [
+      "hf1-bill"
+     ]
+    },
+    {
+     "title": "Paid",
+     "by": {
+      "who": "Payments",
+      "act": "The payment succeeds"
+     },
+     "caption": "The success screen, and the receipt in the chat.",
+     "expect": "Success screen; a receipt message in the chat (and on WhatsApp when chosen).",
+     "app": {
+      "screen": {
+       "bar": "@bill.title",
+       "blocks": [
+        {
+         "type": "icon",
+         "icon": "check_circle",
+         "tone": "pos"
+        },
+        {
+         "type": "h",
+         "text": "@paid.h"
+        },
+        {
+         "type": "p",
+         "text": "@paid.p"
+        }
+       ]
+      },
+      "chat": [
+       {
+        "text": "@paid.chat",
+        "buttons": [
+         "@paid.receipt"
+        ]
+       }
+      ]
+     },
+     "wa": [
+      {
+       "text": "@paid.chat",
+       "if": "DD-2=a"
+      }
+     ],
+     "shots": [
+      "hf1-paid"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "HF-2",
+   "kind": "journey",
+   "title": "Turn on autopay",
+   "who": "A customer who pays every month",
+   "when": "Any time, from Settings",
+   "ends": "Autopay on, confirmed in the chat",
+   "steps": [
+    {
+     "title": "Autopay in Settings",
+     "caption": "Today's Settings screen (its capture), with the new Autopay row placed on it.",
+     "expect": "Settings shows the Autopay row.",
+     "app": {
+      "screen": {
+       "capture": "hf2-settings",
+       "alt": "~Today's Settings screen",
+       "over": [
+        {
+         "x": 16,
+         "y": 170,
+         "w": 328,
+         "new": true,
+         "clear": true,
+         "blocks": [
+          {
+           "type": "row",
+           "icon": "bolt",
+           "title": "@auto.row",
+           "sub": "@auto.row.sub",
+           "hl": true
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "shots": [
+      "hf2-settings"
+     ]
+    },
+    {
+     "title": "Confirm",
+     "by": {
+      "who": "Customer",
+      "act": "Taps Autopay",
+      "tap": "@auto.row"
+     },
+     "expect": "A dialog asks to confirm, with the amount.",
+     "app": {
+      "screen": {
+       "bar": "@settings",
+       "blocks": [
+        {
+         "type": "row",
+         "icon": "bolt",
+         "title": "@auto.row",
+         "sub": "@auto.row.sub",
+         "hl": true
+        }
+       ]
+      },
+      "dialog": {
+       "icon": "bolt",
+       "title": "@auto.dlg.title",
+       "body": [
+        "@auto.dlg.body"
+       ],
+       "buttons": [
+        "@auto.dlg.yes",
+        {
+         "text": "@auto.dlg.no",
+         "kind": "sec"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "title": "Autopay on",
+     "by": {
+      "who": "The bank",
+      "act": "Approves the mandate"
+     },
+     "expect": "Success screen and one chat message.",
+     "app": {
+      "screen": {
+       "bar": "@settings",
+       "blocks": [
+        {
+         "type": "icon",
+         "icon": "check_circle",
+         "tone": "pos"
+        },
+        {
+         "type": "h",
+         "text": "@auto.on.h"
+        }
+       ]
+      },
+      "chat": [
+       {
+        "text": "@auto.on.chat"
+       }
+      ]
+     },
+     "wa": [
+      {
+       "text": "@auto.on.chat"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CC-1",
+   "kind": "situation",
+   "group": "money",
+   "from": [
+    "HF-1",
+    1
+   ],
+   "trigger": {
+    "who": "Payments",
+    "act": "The payment fails"
+   },
+   "title": "The payment fails",
+   "who": "A customer paying the bill",
+   "when": "The UPI app says no",
+   "ends": "No money taken, a Try again button",
+   "steps": [
+    {
+     "title": "Failed, nothing taken",
+     "expect": "Failure screen with Try again; one chat message saying no money was taken.",
+     "app": {
+      "screen": {
+       "bar": "@bill.title",
+       "blocks": [
+        {
+         "type": "icon",
+         "icon": "error",
+         "tone": "neu"
+        },
+        {
+         "type": "h",
+         "text": "@fail.h"
+        },
+        {
+         "type": "p",
+         "text": "@fail.p"
+        }
+       ],
+       "foot": [
+        "@fail.retry"
+       ]
+      },
+      "chat": [
+       {
+        "text": "@fail.chat"
+       }
+      ]
+     },
+     "shots": [
+      "cc1-failed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CC-2",
+   "kind": "situation",
+   "group": "phone",
+   "from": [
+    "HF-1",
+    1
+   ],
+   "trigger": {
+    "who": "The phone",
+    "act": "Loses the network"
+   },
+   "title": "No internet when paying",
+   "who": "A customer paying the bill",
+   "when": "The phone is offline",
+   "ends": "The bill stays on screen; nothing started",
+   "steps": [
+    {
+     "title": "Offline",
+     "expect": "A short message at the bottom; the bill stays.",
+     "app": {
+      "screen": {
+       "bar": "@bill.title",
+       "blocks": [
+        {
+         "type": "card",
+         "tone": "brand",
+         "rows": [
+          [
+           "@bill.amount",
+           "@bill.amount.v"
+          ]
+         ]
+        }
+       ],
+       "foot": [
+        "@bill.pay"
+       ]
+      },
+      "toast": "@net.toast"
+     }
+    }
+   ]
+  },
+  {
+   "id": "CC-3",
+   "kind": "situation",
+   "group": "money",
+   "from": [
+    "HF-2",
+    1
+   ],
+   "trigger": {
+    "who": "The bank",
+    "act": "Refuses the mandate"
+   },
+   "title": "The bank refuses autopay",
+   "who": "A customer turning on autopay",
+   "when": "Their bank says no",
+   "ends": "Autopay off; they pay this month themselves",
+   "steps": [
+    {
+     "title": "Refused",
+     "expect": "A screen saying the bank said no, and what to do.",
+     "app": {
+      "screen": {
+       "bar": "@settings",
+       "blocks": [
+        {
+         "type": "icon",
+         "icon": "error",
+         "tone": "neu"
+        },
+        {
+         "type": "h",
+         "text": "@auto.ref.h"
+        },
+        {
+         "type": "p",
+         "text": "@auto.ref.p"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

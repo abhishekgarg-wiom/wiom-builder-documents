@@ -84,6 +84,32 @@ class TestAsks(Base):
     def asks(self):
         return run('asks', self.f('ASKS_MESSAGE.md'))
 
+    # procedure owner, 2026-12-07: every option compared on goal, customer effort, risk, team effort
+    def test_compact_option_missing_risk_fails(self):
+        self.edit('ASKS_MESSAGE.md', ' · Risk: a worry before they can act', '')
+        code, out = self.asks()
+        self.assertEqual(code, 1)
+        self.assertIn('question 1: option B has no Risk:', out)
+
+    def test_no_comparison_fails(self):
+        self.edit('ASKS_MESSAGE.md', '   Goal: Not measured · Effort: none, they look there already · Risk: none recorded · Team: one row\n', '')
+        self.edit('ASKS_MESSAGE.md', '   Goal: Not measured · Effort: none · Risk: a worry before they can act · Team: a new card\n', '')
+        code, out = self.asks()
+        self.assertEqual(code, 1)
+        self.assertIn('question 1: the options are not compared on goal, customer effort, risk and team effort', out)
+
+    def test_table_missing_row_fails(self):
+        self.edit('ASKS_MESSAGE.md', '| Team effort | A panel | A new screen | A note |\n', '')
+        code, out = self.asks()
+        self.assertEqual(code, 1)
+        self.assertIn('question 2: no "| Team effort |" row comparing the options', out)
+
+    def test_table_empty_cell_fails(self):
+        self.edit('ASKS_MESSAGE.md', '| Risk | None recorded | None recorded | They may miss it |', '| Risk | None recorded | None recorded |  |')
+        code, out = self.asks()
+        self.assertEqual(code, 1)
+        self.assertIn('the "Risk" row has an empty cell', out)
+
     def test_pass(self):
         code, out = self.asks()
         self.assertEqual(code, 0, out)
@@ -180,6 +206,29 @@ class TestWorkflowBrief(Base):
         code, out = self.wf()
         self.assertEqual(code, 1)
         self.assertIn('§0 Decisions for you, question 1: "Why B:" but the suggested option is A', out)
+
+    def test_brief_decision_without_objective_rows(self):
+        # procedure owner, 2026-12-07: each Review 1 choice is compared on goal, customer effort, risk, team effort
+        self.edit('SOLUTION_WORKFLOW.md', '| Risk | None recorded | None recorded |\n', '')
+        code, out = self.wf()
+        self.assertEqual(code, 1)
+        self.assertIn('question 1: no "| Risk |" row comparing the options', out)
+
+    def test_brief_decision_compact_rows_pass(self):
+        p = self.f('SOLUTION_WORKFLOW.md')
+        t = p.read_text(encoding='utf-8')
+        t = re.sub(r'\n\| \| A \| B \|\n.*?\| Team effort \|[^\n]*\n', '\n', t, flags=re.S)
+        t = t.replace('One step; the partner stays where they were.', 'One step; the partner stays where they were.\n   Goal: Not measured · Effort: one step · Risk: none recorded · Team: a panel')
+        t = t.replace('More room for what happens next, one more step back.', 'More room for what happens next, one more step back.\n   Goal: Not measured · Effort: one more step back · Risk: none recorded · Team: a new screen')
+        p.write_text(t, encoding='utf-8')
+        code, out = self.wf()
+        self.assertEqual(code, 0, out)
+
+    def test_brief_decision_empty_row_cell(self):
+        self.edit('SOLUTION_WORKFLOW.md', '| Team effort | A panel on the delay screen | A new screen |', '| Team effort | A panel on the delay screen |  |')
+        code, out = self.wf()
+        self.assertEqual(code, 1)
+        self.assertIn('the "Team effort" row has an empty cell', out)
 
 
 class TestWorkflow(Base):

@@ -7,9 +7,11 @@ whether a flow or a design is right (that is solution-critic-agent's lane).
   s2dcheck.py ids PRD.md [--id-regex RE]                    list the IDs the PRD gives
   s2dcheck.py trace PRD.md PRD_TRACE.md [--id-regex RE]     every PRD ID traced, columns valid
   s2dcheck.py workflow PRD_TRACE.md SOLUTION_WORKFLOW.md    every app-facing item placed, flows and decisions well formed,
-                                                           §0 Review brief has its ten parts in plain words (no codes)
+                                                           §0 Review brief has its ten parts in plain words (no codes);
+                                                           each decision compared on goal, customer effort, risk, team effort
   s2dcheck.py asks MESSAGE.md [MESSAGE.md ...]              every numbered question with A/B options has one "(suggested)"
-                                                           option and a "Why <letter>:" line naming that option
+                                                           option, a "Why <letter>:" line naming that option, and each
+                                                           option compared on Goal, Effort, Risk, Team (a table or a line)
   s2dcheck.py corners SOLUTION_WORKFLOW.md CORNER_CASES.md [--pass-f DIR]  every class x flow cell filled, every known case
                                                            carried (workflow §4 and every CC- id in <app>/pass-F/)
   s2dcheck.py coverage PRD_TRACE.md COVERAGE.md flow.json [--corners CORNER_CASES.md]
@@ -430,11 +432,12 @@ def ask_blocks(text):
     for ln in (text or '').splitlines():
         m = ASK_HEAD.match(ln)
         if m and not ASK_OPT.match(ln):
-            cur = {'n': m.group(1), 'title': m.group(2), 'opts': [], 'why': []}
+            cur = {'n': m.group(1), 'title': m.group(2), 'opts': [], 'why': [], 'lines': []}
             out.append(cur)
             continue
         if cur is None:
             continue
+        cur['lines'].append(ln)
         mo, mw = ASK_OPT.match(ln), ASK_WHY.match(ln)
         if mo:
             cur['opts'].append((mo.group(1), mo.group(2)))
@@ -461,6 +464,54 @@ def ask_problems(b):
     return bad
 
 
+COMPARE_ROWS = ('Effect on the goal', 'Customer effort', 'Risk', 'Team effort')
+COMPACT_ROWS = (('Goal', re.compile(r'\b(?:effect on the )?goal\s*:\s*\S', re.I)),
+                ('Effort', re.compile(r'(?<!team )\b(?:customer )?effort\s*:\s*\S', re.I)),
+                ('Risk', re.compile(r'\brisk\s*:\s*\S', re.I)),
+                ('Team', re.compile(r'\bteam(?: effort)?\s*:\s*\S', re.I)))
+
+
+def compare_problems(b):
+    """Each option of a choice is compared on four objective rows ("Not measured" when unknown), so the choice rests
+    on reasons, not on the look (procedure owner, 2026-12-07). Either a table (| Effect on the goal | Customer effort
+    | Risk | Team effort | rows, one cell per option) or, under or on each option's line, a compact
+    "Goal: … · Effort: … · Risk: … · Team: …". Empty when either form is complete."""
+    rows = {}
+    for ln in b.get('lines', []):
+        cells = [c.strip() for c in ln.strip().strip('|').split('|')] if ln.strip().startswith('|') else []
+        if cells:
+            key = next((r for r in COMPARE_ROWS if cells[0].strip('* ').lower().startswith(r.lower())), None)
+            if key:
+                rows[key] = cells[1:]
+    table = []
+    for r in COMPARE_ROWS:
+        if r not in rows:
+            table.append(f'no "| {r} |" row comparing the options')
+        elif len([c for c in rows[r] if c]) < len(b['opts']):
+            table.append(f'the "{r}" row has an empty cell (write "Not measured" when unknown)')
+    if not table:
+        return []
+    per, cur = {}, None
+    for ln in b.get('lines', []):
+        mo = ASK_OPT.match(ln)
+        if mo:
+            cur = mo.group(1)
+        elif ASK_WHY.match(ln):
+            cur = None
+        if cur:
+            per[cur] = per.get(cur, '') + ' ' + ln
+    compact = []
+    if any(COMPACT_ROWS[0][1].search(t) for t in per.values()):
+        for k, _ in b['opts']:
+            miss = [name for name, rx in COMPACT_ROWS if not rx.search(per.get(k, ''))]
+            if miss:
+                compact.append(f'option {k} has no {", ".join(f"{m}:" for m in miss)} (compare each option on Goal, Effort, Risk, Team; "Not measured" when unknown)')
+        return compact
+    if not rows:
+        return ['the options are not compared on goal, customer effort, risk and team effort: add "Goal: … · Effort: … · Risk: … · Team: …" under each option, or a table with those four rows ("Not measured" when unknown)']
+    return table
+
+
 def cmd_asks(a):
     """Every numbered question to a person is decision-ready: options A/B..., one suggested, and why."""
     rep = Report('asks')
@@ -469,7 +520,7 @@ def cmd_asks(a):
         blocks = ask_blocks(read(path))
         n += len(blocks)
         for b in blocks:
-            for why in ask_problems(b):
+            for why in ask_problems(b) + compare_problems(b):
                 rep.fail(f'{Path(path).name}: question {b["n"]}: {why}')
         rep.note(f'{Path(path).name}: {len(blocks)} numbered question(s) with options'
                  + (f' ({", ".join(b["n"] for b in blocks)})' if blocks else ''))
@@ -494,7 +545,7 @@ def check_brief(rep, text):
     dec = parts.get('decisions for you')
     if dec is not None:
         for b in ask_blocks(dec):
-            for why in ask_problems(b):
+            for why in ask_problems(b) + compare_problems(b):
                 rep.fail(f'§0 Decisions for you, question {b["n"]}: {why}')
     return len(parts)
 

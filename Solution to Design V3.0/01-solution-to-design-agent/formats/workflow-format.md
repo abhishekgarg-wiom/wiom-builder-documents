@@ -45,7 +45,7 @@ Built on: <app>/CODE_TRUTH_REPORT.md <ts> · <app>/SHIPPED_BASELINE.md <ts> · <
 | `### 5. Today's journey` | The steps as lived today, today's screens (image lines, below; the captures in `<app>/baseline/`, where the run has them), where it breaks |
 | `### 6. The new journey` | The steps, the draft screens (image lines, below), what changes from today |
 | `### 7. How it helps` | Against each job and the objective's measure; who else benefits (partner, support, ops) |
-| `### 8. Decisions for you` | Each open decision as a question with options (format below), then `**Decided already**` and one line each |
+| `### 8. Decisions for you` | Each open decision as a question with options and its four-row comparison (format below), then `**Decided already**` and one line each |
 | `### 9. Risks and open items` | Each with the person who owns it (a `| Risk or open item | Who owns it |` table) |
 | `### 10. Links` | The working prototype (the sign-off surface), the draft screens, "Technical details: below on this page" |
 
@@ -66,7 +66,16 @@ Each decision (`s2dcheck.py asks` checks this shape; it is the same in messages 
 **A.** <option>: what it means for the user (suggested)
 **B.** <option>: …
 *Why A:* <one line, from the persona, today's app or a past decision>
+
+| | A | B |
+|---|---|---|
+| Effect on the goal | <on the PRD's measure, or "Not measured"> | … |
+| Customer effort | <taps, messages, waits> | … |
+| Risk | <money or trust> | … |
+| Team effort | <backend or ops> | … |
 ```
+
+**Choose on reasons, not looks** (procedure owner, 2026-12-07): every option of every open decision carries these four rows, so the builder decides on objective grounds, not on which screen looks nicer. Where a value is not known, write "Not measured"; never invent a number. `s2dcheck.py workflow` fails a decision missing a row or a cell. §6 carries the same table for each decision, and the working prototype shows them beside each switch (`01-solution-to-design-agent/skills/working-prototype/SKILL.md`).
 
 Exactly one option carries "(suggested)", and the `Why` letter is that option. Every open `DD-` item in §6 is one question here; §6 keeps the full option text and its sources.
 
@@ -101,6 +110,7 @@ Why open: "<the PRD's words that leave it open>" — <PRD id>, or "the PRD is si
 Options:
 - (a) <option> — <what it means for the user and the build>
 - (b) <option> — …
+Compare: the four-row table of §0 part 8 (goal, customer effort, risk, team effort; "Not measured" when unknown)
 Recommendation: (<letter>) — <why, citing the persona brief, the baseline or a doctrine>
 PRD ids: <ids>
 Ruling: pending   (always: the builder's ruling lives in the gate log and notebook §7, which every lane receives; this file is never edited to record it)

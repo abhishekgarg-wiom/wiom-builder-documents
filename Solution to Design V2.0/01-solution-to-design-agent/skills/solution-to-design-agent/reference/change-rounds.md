@@ -4,6 +4,8 @@
 
 Part of phase 2 (`01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-2-main-journeys.md`), moved here; it holds in phases 2, 3 and 4. Section and rule numbers point into the core file.
 
+**Every change retests only what moved** (R15): the narrowest rebuild, a recapture of only the screens the change can touch (`capture_run.py diff`, or `words` for a words change), and each check lane re-run only if its inputs changed, on the changed screens and lines. A full end-to-end capture or check round runs once per pass, at its first build, or when a person asks.
+
 **A row that only copies a builder's ruling.** A spec cell whose new value is a number or word the builder ruled (a size limit, a length), with no new key, check or screen, may be written by the operator without launching spec-author; log it `REPAIRED <file> <row> — copies RULING <ts>`. It is locked by the builder's words like any carried-out change.
 
 **A small ruled change, by the operator's pen** (in phases 2, 3 and 4; about 3 minutes instead of 12). A change of look or words that a person has ruled, touching at most about two spec rows and one app file, may be made by the operator holding the lanes' pens (§3: `LAUNCHED <lane> (<stage>) — pen held by the operator`) instead of relaunching them. Their rules bind; the words are copy-agent's or the builder's own (never copy's pen, §3); the file's checks, the words checks and the narrowed rebuild and recapture run as for any change. Anything wider goes to the lanes.

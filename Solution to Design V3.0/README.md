@@ -65,7 +65,7 @@ flowchart TD
   PRE -. "HOLD or BLOCK: fix, rebuild,<br/>recapture changed screens" .-> E8
   PRE --> E1012
   E1012 --> GE{{Gate E · the builder<br/>accepts the whole solution}}
-  GE --> X1[X1 Handoff page from the APK<br/>same link · review file<br/>+ plain prototype for everyone, own link]
+  GE --> X1[X1 Handoff page from the APK<br/>same link · review file<br/>+ the working prototype for everyone, final mode]
   GF -. "change asked" .-> F15
   GE -. "change asked" .-> E15
   F15 -. "PRD wrong or silent" .-> Q([PRD- question to the PRD owner])
@@ -78,11 +78,11 @@ The builder is the person who runs the prompt. They run every review and hold Ga
 
 | Gate | When | What the builder sees | The question | Passes on |
 |---|---|---|---|---|
-| **W·V** · solution workflow and storyboard | after S4f, about two hours in | **the working prototype**, the one review link (builder's rule 2026-12-06): every flow and known corner case playing, every channel's phone side by side with on/off toggles, an A/B(/C) switch per open decision that redraws the screens, the suggested option preselected, a simulator, a case picker, and the workflow write-up as "Solution notes". The storyboard and workflow pages are built and published as records and inputs, not sent for review | "Is this the solution to build? Reply Lock it, with any picks or changes." | `WORKFLOW CONFIRMED v<n>` and `STORYBOARD LOCKED v<m>`, in the same minute |
+| **W·V** · solution workflow and storyboard | after S4f, about two hours in | **the working prototype**, the one review link (builder's rule 2026-12-06): every flow and known corner case playing, every channel's phone side by side with on/off toggles, an A/B(/C) switch per open decision that redraws the screens, the suggested option preselected, each option compared on four objective rows (effect on the goal, customer effort, risk, team effort) with the reason for the suggestion, a simulator, a case picker, a Flow chart tab, and the workflow write-up as "Solution notes". The storyboard and workflow pages are built and published as records and inputs, not sent for review | "Is this the solution to build? Reply Lock it, with any picks or changes." | `WORKFLOW CONFIRMED v<n>` and `STORYBOARD LOCKED v<m>`, in the same minute |
 | **L·F** · spec lock | after F5 | the spec drafts for the happy flows, beside the locked storyboard and any ruled departure from it; under a standing lock, only the exception list | lock or amend | `SoT LOCKED (pass F)`, or `SoT LOCKED (pass F, by exception)` |
-| **F** · happy flows | after F10 | **the interactive prototype**: the pass-F APK's own screens in a phone frame, each happy flow walkable by tapping, led by the screens that differ from the locked storyboard (each capture can be laid over its storyboard screen); the values verdict; open flags and PRD questions | "Are the happy flows right as built: the storyboard you locked, with these differences?" | `HAPPY FLOWS ALIGNED`, on a named APK |
+| **F** · happy flows | after F10 | **the working prototype link in review2 mode** (each step with "See it in the real app", changed screens marked) and **the interactive prototype**: the pass-F APK's own screens in a phone frame, each happy flow walkable by tapping, led by the screens that differ from the locked storyboard (each capture can be laid over its storyboard screen); the values verdict; open flags and PRD questions | "Are the happy flows right as built: the storyboard you locked, with these differences?" | `HAPPY FLOWS ALIGNED`, on a named APK |
 | **L·E** · spec lock | after E6 | the amended specs, beside structure frames of the whole solution; under a standing lock, only the exception list | lock or amend | `SoT LOCKED (pass E)`, or `SoT LOCKED (pass E, by exception)` |
-| **E** · corner cases and the whole solution | after E12 | the same prototype link, now with every corner case opening from its scenario; every change to a happy flow, with both captures; QA, values and coverage | "Accept this as the solution: the happy flows and every corner case, as built?" | `SOLUTION ACCEPTED`, on a named APK |
+| **E** · corner cases and the whole solution | after E12 | the same prototype links (the working prototype in review3 mode), now with every corner case opening from its scenario; every change to a happy flow, with both captures; QA, values and coverage | "Accept this as the solution: the happy flows and every corner case, as built?" | `SOLUTION ACCEPTED`, on a named APK |
 
 **How Gate W·V works.** The storyboard is drawn while the workflow critic runs, and the working prototype is built on it, so the first thing the builder sees, about two hours into a run, is the solution working, not a workflow in text. They tap through, flip each decision's switch (the screens redraw), and reply in chat with their picks, any change, and "Lock it". (Since 2026-12-06 the storyboard page's own marks and Lock are no longer the way in; it stays a record.) A change round redraws only the touched screens, in minutes, on the same link. A pick or a page lock is never the ruling: the operator quotes each back in chat, and the builder's words there are what the gate records. After the lock, pass F formalises what was locked and checks every rule; a lane that has to depart from the storyboard asks at once, with both screens side by side. Pass F draws no structure frames: the locked storyboard stands in their place.
 
@@ -112,9 +112,10 @@ Never delegated: a gate answer, a `DD-` decision, copy's JUDGMENT and PC items, 
 | New | `solution-workflow-board` (skill) | S4c: the workflow page, the full text the Gate W·V page links to |
 | New | `storyboard-agent` | S4d: each happy flow drawn as phone screens, each open decision as a board; every change round at Gate W·V |
 | New | `review-prototype-agent` | S4f: the Review 1 working prototype, the one review link, rebuilt on every workflow or storyboard version until the lock |
+| New | `working-prototype` (skill and kit) | The one prototype format for every person-facing stage (procedure owner, 2026-12-07): every channel's phone side by side, the other people played from a panel, step and replay, notes, a Flow chart tab; modes `first` (S1c), `review1` (S4f, switches with four objective rows), `review2` and `review3` (the real captures), `final` (X1, the page for everyone with test mode); one link republished per stage; `build.py` with a data check and a headless selftest |
 | New | `solution-storyboard` (skill and kit) | S4e: the Gate W·V page built from `storyboard.json` with the kit (design-system parts, captures, review store), the review read back, the lock and the screens exported for Gate F |
 | New | `corner-case-agent` | E0: the cold corner-case scan |
-| New | `flow-prototype` (skill) | F9, E9: the pass prototype made from the APK, with the apk-handoff kit; at X1, `app_prototype.py` makes the tech prototype and, from `PLAIN_MAP.json`, the plain prototype for everyone (journeys, situations, channels, a QA test mode) |
+| New | `flow-prototype` (skill) | F9, E9: the pass prototype made from the APK, with the apk-handoff kit; at X1, `app_prototype.py` makes the tech prototype; its plain page from `PLAIN_MAP.json` is the fallback for everyone when the working-prototype kit cannot run |
 | New | `solution-notebook` (skill) | The notebook's format |
 | New | `checks/s2dcheck.py` | Mechanical checks of the trace, workflow, storyboard, corner cases, coverage and this folder's own paths; that the customer lanes' context paths resolve in `context/`; and what pass E changed in the pass-F files (`amends`) |
 | New | `checks/sync_lanes.py` | Copies the lanes and the org context in, or verifies them |
@@ -171,6 +172,7 @@ README.md · RUN_PROMPT.md · MANIFEST.md · CHANGELOG.md · VENDORED.md
   skills/solution-workflow-board/           the workflow page: SKILL.md, template.html
   skills/solution-storyboard/               the Gate W·V page: SKILL.md, kit/ (storyboard.html, build_storyboard.py, PARTS.md)
   skills/flow-prototype/SKILL.md            the pass prototypes, from the APK
+  skills/working-prototype/                 the one prototype format: SKILL.md, kit/ (build.py, the page), example/
   agents/                                   prd-reader · solution-critic · solution-workflow · storyboard · corner-case
   formats/                                  prd-trace · workflow · storyboard · corner-cases · coverage
   checks/                                   s2dcheck.py, sync_lanes.py, tests and a synthetic fixture
