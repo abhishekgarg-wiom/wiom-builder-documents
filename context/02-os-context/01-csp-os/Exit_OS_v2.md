@@ -346,7 +346,8 @@ The emissions Payment OS and other downstream OSes consume:
 - Data Access & Dashboard OS: EXIT_STAGE_CHANGED on S3 entry (R1: aggregate visibility) or
   R2 (none) — RMS derives visibility restriction adjustment.
 - CL OS v2.0: EXIT_TRIGGER_USER_STATE_CHANGE on S3 or S4 (U0/U1/U2 updates); SYSTEM_
-  DEACTIVATION on S4 reroute failure or B2 immediate (per-connection deactivation).
+  DEACTIVATION on S4 reroute failure, B2 immediate, a lapsed connection at S4 entry, or U2
+  expiry (per-connection deactivation).
 - D&A, Capacity, Visibility: EXIT_ABORTED on B1 abort before S4 — restores routing, capacity,
   visibility status (no upside restore; upside concept removed per B-CO-1/B-CO-2).
 - CI OS v2.0: EXIT_INITIATED on S1 entry — notifies CI OS that exit has been declared.
@@ -378,10 +379,14 @@ SYSTEM_DEACTIVATION to CLS). Downstream services derive trigger semantics from `
 **SYSTEM_DEACTIVATION emission contract:** Exit OS is the sole OS-level emitter of
 SYSTEM_DEACTIVATION into CL OS. Payload: event_id (UUID), event_type (SYSTEM_DEACTIVATION),
 event_version ("1.0"), source_os (EXIT_OS), trigger_os (EXIT_OS), connection_id,
-exit_csp_id, trigger_reference_id, exit_state, deactivation_reason
-(EXIT_REALLOCATION_FAILURE or ENFORCEMENT_TERMINAL_ACTION), timestamp. Rules: one event per
+exit_csp_id, device_id (the Netbox at the connection), trigger_reference_id, exit_state,
+deactivation_reason (EXIT_REALLOCATION_FAILURE, ENFORCEMENT_TERMINAL_ACTION, EXIT_LAPSED or
+ZONE_SUPPLY_EXHAUSTED), timestamp. Rules: one event per
 connection_id (batch prohibited); Scenario A (reallocation failure) emitted after reroute
 attempt fails, at/after S4; Scenario B (B2 termination) emitted immediately upon B2 trigger;
+Scenario C (lapsed connection) emitted at S4 entry for each connection of the CSP whose plan
+has lapsed, with EXIT_LAPSED; Scenario D (U2 closure) emitted when P_U2_MAX_DAYS has passed
+since the connection became U2, with ZONE_SUPPLY_EXHAUSTED (§4.12);
 valid for any non-terminal connection state; CL OS transitions to PENDING_DEACTIVATION.
 
 ### 7.2.1 — Event payload specifications (EX-F1/F2/F3, v1.9)
