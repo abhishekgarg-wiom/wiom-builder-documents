@@ -12,7 +12,7 @@
 
 Payment Settlement OS executes immediate wallet mutations from upstream credit/debit
 events and manages withdrawal to CSP bank accounts. It enforces freeze (release gating),
-executes deterministic exit settlement in tranches, and reconciles asset and enforcement
+executes deterministic exit settlement as one netted payout after S6, and reconciles asset and enforcement
 impacts as finalized upstream signals. It does **not** compute entitlement, interpret SLA,
 or decide eligibility.
 
@@ -30,7 +30,7 @@ throughout, or formally register "Payment OS" as an accepted short form).
 
 **Does (in scope):** immediate wallet credit/debit, liability ledger, withdrawal with
 single-balance model + gate, freeze/hold driven by Compensation posture, entitlement
-↔ wallet reconciliation, exit settlement tranches, deposit ledger, write-off processing
+↔ wallet reconciliation, exit settlement (one netted payout after S6), deposit ledger, write-off processing
 (`ASSET_LIABILITY_SETTLED`), `POST_EXIT_RECOVERABLE_DUE`, audit trail, CSP bank account
 entity.
 
@@ -150,9 +150,26 @@ are not detailed in Agent 2.10's mapping).
 
 ### §4.7 — Exit Settlement
 
-Write-off (`ASSET_LIABILITY_SETTLED`) satisfies the Tranche 2 custody gate as an
-alternative to `RETURNED` status. `POST_EXIT_RECOVERABLE_DUE` records any residual when
-Exit OS forces S6 at the P36 cap before settlement completes.
+Exit settlement is one final settlement per exit, paid in one netted payout after S6.
+There is no Tranche 1 and no Tranche 2. Nothing is paid or released at S4, at S5 entry or
+in S5.
+
+- From S4 until the payout, the wallet stays whole: withdrawals are refused and credits
+  keep posting.
+- At S6 (`EXIT_STAGE_CHANGED`, `new_stage` = S6), once Compensation OS's exit settlement
+  has posted, Payment OS builds the final settlement. Net = wallet balance + Security
+  Deposit − marked dues − Netbox charges (asset recovery liabilities). FPV outcomes are
+  already applied, as each case closed. Each line is shown on its own.
+- Once Finance approves it, the net is paid once, all-or-nothing, to the CSP's active bank
+  account (§4.8). This payout is not a withdrawal (§4.5): if its transfer fails, Payment OS
+  retries it.
+- Paying after S6 does not reopen the exit: S6 is terminal for participation, not
+  accounting.
+
+Write-off (`ASSET_LIABILITY_SETTLED`) counts as resolved custody, as an alternative to
+`RETURNED` status; its Netbox charge is a line of the final settlement.
+`POST_EXIT_RECOVERABLE_DUE` records what the CSP still owes when the final settlement nets
+below ₹0; nothing is paid then.
 
 ### §4.7a — Wallet Entity
 
@@ -183,9 +200,9 @@ that Payment OS does not decide money, it moves it.
 - Liability auto-adjust = 100% of incoming credit until liability = 0.
 - Non-negative wallet (floor ₹0).
 - No interest / penalty multiplier.
-- Tranche 1 = wallet balance post final liability auto-adjust.
-- Tranche 2 = deposit refund minus asset recovery liabilities.
-- Max settlement window = P36 (forced S6 at expiry).
+- Final settlement net = wallet balance + Security Deposit − marked dues − asset recovery
+  liabilities (Netbox charges), paid in one payout after S6.
+- P36 = max S5 duration (forced S6 at expiry); the final settlement is built after S6.
 - `P_PA_WITHDRAWAL_DAYS` (P175).
 - `P_PA_MAX_WITHDRAWALS_PER_DAY` (P176).
 - `P_PA_RECONCILIATION_SCHEDULE` (P202, daily 02:00 Asia/Kolkata).
@@ -203,7 +220,7 @@ value once decided.
 ## §6 — Dependencies
 
 **Upstream:** Compensation OS v2.3 (per-event credit + posture), Exit OS v2.0
-(`EXIT_STAGE_CHANGED`, S4/S5), Asset Custody OS v1.8 (custody confirmation, carry fee,
+(`EXIT_STAGE_CHANGED`, S4/S5/S6), Asset Custody OS v1.8 (custody confirmation, carry fee,
 write-off). All Enforcement-originated freeze signals route through Compensation OS posture
 only — Payment OS never reads directly from Enforcement OS (`INV-PAY-11`).
 
@@ -215,7 +232,7 @@ amendment implies a new upstream read.*
 **Reads-from:** `COMP_CONNECTION_CREDIT_ISSUED` (3 credit_types), `COMP_POSTURE_CHANGED`,
 `COMP_RECOVERY_PAYOUT_ISSUED`, `CUSTODY_STATE_CHANGED`, `CUSTODY_CARRY_FEE_ACCRUED` (the one
 direct ACS → Payment debit path, no Compensation routing), `CUSTODY_CONDITION_CLASSIFIED`,
-`ASSET_LIABILITY_SETTLED`, `EXIT_STAGE_CHANGED` (`new_stage IN [S4, S5]` — replaces
+`ASSET_LIABILITY_SETTLED`, `EXIT_STAGE_CHANGED` (`new_stage IN [S4, S5, S6]` — replaces
 deprecated `EXIT_TRIGGER_SETTLEMENT`/`TRANCHE_1`/`TRANCHE_2`).
 
 **Writes-to:** `WITHDRAWAL_COMPLETED`, `WITHDRAWAL_FAILED`, `DEPOSIT_BALANCE_UPDATED`,
