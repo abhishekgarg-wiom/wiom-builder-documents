@@ -27,13 +27,13 @@ Nothing to say: write "nothing new". Log `FEEDBACK UPDATED <step>`.
 After X2 (the learning helper reads `FEEDBACK.md` beside the gate log), or when the run is stopped for good:
 
 1. Read `FEEDBACK.md` once more against §1, and fill its "Overall" section.
-2. Ask the builder one line: "May I send this run's lessons about the agent (no names, no customer data) to the agent's public repo? Reply **OK** or **no**." Link the file. Nothing is sent before their OK; a no is logged `FEEDBACK PR — not sent: "<words>"`.
+2. Ask the builder one line: "May I send this run's lessons about the agent (no names, no customer data) to the agent's repo (wiom-tech/wiom-builder-documents)? Reply **OK** or **no**." Link the file. Nothing is sent before their OK; a no is logged `FEEDBACK PR — not sent: "<words>"`.
 3. On their OK, in `<run>/_operator/scratch/feedback-repo/`:
-   - `gh repo view abhishekgarg-wiom/solution-to-design-agent --json viewerPermission`: with WRITE, MAINTAIN or ADMIN, clone it; otherwise `gh repo fork abhishekgarg-wiom/solution-to-design-agent --clone`.
-   - `git switch -c feedback/<run-id>`; copy `FEEDBACK.md` to `feedback/<run-id>.md`; commit; `git push -u origin feedback/<run-id>`.
-   - `gh pr create --repo abhishekgarg-wiom/solution-to-design-agent --head <fork owner>:feedback/<run-id> --title "Feedback: <run-id>" --body "<two plain lines: what the run was, the most useful suggested change>"`.
+   - Clone `wiom-tech/wiom-builder-documents` (`gh repo clone wiom-tech/wiom-builder-documents . -- --depth 1`). Without write access to it, `gh repo fork wiom-tech/wiom-builder-documents --clone` instead.
+   - `git switch -c feedback/<run-id>`; copy `FEEDBACK.md` to `Solution to Design V2.0/feedback/<run-id>.md`; commit only that file; `git push -u origin feedback/<run-id>`.
+   - `gh pr create --repo wiom-tech/wiom-builder-documents --base main --head <owner>:feedback/<run-id> --title "Feedback: <run-id>" --body "<two plain lines: what the run was, the most useful suggested change>"`.
    - Log `FEEDBACK PR <url>`.
 4. `<run-id>` is the run's slug and start date (`pause-plan-20261207`). One pull request per task: a later update for the same task is pushed to the same branch.
 5. No `gh`, no network or no access: say so in one line, keep the file, and log `FEEDBACK PR — not sent: <why>`.
 
-This push is the one exception to R11, and it carries only `feedback/<run-id>.md`.
+This push is the one exception to R11, and it carries only `Solution to Design V2.0/feedback/<run-id>.md`.
