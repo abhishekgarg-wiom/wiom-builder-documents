@@ -171,6 +171,13 @@ Write-off (`ASSET_LIABILITY_SETTLED`) counts as resolved custody, as an alternat
 `POST_EXIT_RECOVERABLE_DUE` records what the CSP still owes when the final settlement nets
 below ₹0; nothing is paid then.
 
+**Finance approval.** The exit's final settlement, built after S6, is paid only after
+Finance approves it. An ops user submits it (maker). Akash Jain (Finance) checks and
+approves it; the maker cannot approve, and no one else can. Approval is refused while an FPV
+hold of the exiting CSP has no outcome (`FPV_DEDUCTION` or `FPV_RELEASED`). A rejected
+settlement is rebuilt and submitted again. Approval releases the computed net; it changes no
+line. Each submit, approval and rejection is recorded with who and when.
+
 ### §4.7a — Wallet Entity
 
 **[FOR HUMAN REVIEW — see #6]** This is an open item already flagged inside the locked doc
