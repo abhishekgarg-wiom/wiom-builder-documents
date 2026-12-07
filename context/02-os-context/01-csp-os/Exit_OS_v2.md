@@ -324,9 +324,10 @@ The emissions Payment OS and other downstream OSes consume:
 - D&A OS: EXIT_STAGE_CHANGED on S3 entry (DAS derives routing taper/freeze from
   `exit_stage`; S3 entry → taper, R2 or B2 → freeze) and on S4 entry (derives re-routing
   execution).
-- Compensation OS: EXIT_TRIGGER_SETTLEMENT on S5 entry — final exit settlement trigger, the
+- Compensation OS: EXIT_TRIGGER_SETTLEMENT on S6 entry — final exit settlement trigger, the
   sole signal to Compensation for exit settlement (upside concept removed per
-  B-CO-1/B-CO-2).
+  B-CO-1/B-CO-2). It is sent at S6, not at S5 entry, so earnings for work done keep posting
+  through S5 (INV-EXO-07).
 - Asset Custody OS: EXIT_STAGE_CHANGED on S5 entry — ACS derives the retrieval trigger from
   `exit_stage`, initiating retrieval for all CSP devices.
 - **Payment OS: EXIT_TRIGGER_SETTLEMENT on S5 entry / custody confirmation received (or
