@@ -346,9 +346,9 @@ manual process exists); customer installation and deactivation from operational 
 confirmation from Ops/field (exists, manual); Capacity OS cap `P_ACO_CSP_DEVICE_CAP`.
 
 **Downstream (locked):** Payment OS v3.2 reads `CUSTODY_CARRY_FEE_ACCRUED`,
-`DEPOSIT_ELIGIBILITY_UPDATED`, `CUSTODY_CONFIRMED` (Tranche 2), `ASSET_LIABILITY_SETTLED`.
+`DEPOSIT_ELIGIBILITY_UPDATED`, `CUSTODY_CONFIRMED` (exit custody resolved), `ASSET_LIABILITY_SETTLED`.
 Enforcement OS row struck through per S1-D (does not consume custody patterns). Exit OS reads
-per-NetBox custody resolution status; write-off satisfies the custody gate for Tranche 2. CSP
+per-NetBox custody resolution status; write-off satisfies the exit's custody gate (S5→S6). CSP
 Dashboard reads per-device state, idle counter, accrual units, classification.
 
 **PENDING:** the CSP Bounded Agent amendment adds the Custody Reconciliation Service (CRS)
@@ -519,8 +519,8 @@ custody cost visible so the CSP can self-correct; the carry fee cap bounds the c
 can't accumulate indefinitely.
 
 Participates in: **LOOP-SYS-03** (carry-fee accrual signal, economic arm of the recovery
-loop, self-correcting); **LOOP-SYS-04** (custody confirmation for exit; Exit + Payment
-Tranche 2 depend on this; write-off is an alternative terminal resolution); **LOOP-FPV-01**
+loop, self-correcting); **LOOP-SYS-04** (custody confirmation for exit; the exit's S5→S6
+gate and the final settlement depend on this; write-off is an alternative terminal resolution); **LOOP-FPV-01**
 (custody pattern to Enforcement; write-offs feed pattern detection).
 
 Does NOT participate in: **LOOP-SYS-01** (no quality signal interface); **LOOP-SYS-02** (no

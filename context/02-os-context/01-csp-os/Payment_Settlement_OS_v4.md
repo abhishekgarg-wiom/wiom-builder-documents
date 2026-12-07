@@ -62,8 +62,8 @@ occurred).*
 
 - **Compensation-posture-driven states:** `ACTIVE`, `HOLD`, `FROZEN` — mirror Compensation
   OS posture (`FULL`/`BONUS_SUSPENDED`, `FINANCIAL_HOLD`, `PAYOUT_FROZEN` respectively).
-- **Exit-driven states:** `SETTLING` (entered on `EXIT_TRIGGER_TRANCHE_1` /
-  `EXIT_STAGE_CHANGED`), `CLOSED`. `SETTLING` is irreversible. The wallet stays `SETTLING`
+- **Exit-driven states:** `SETTLING` (entered on
+  `EXIT_STAGE_CHANGED`, `new_stage` = S4), `CLOSED`. `SETTLING` is irreversible. The wallet stays `SETTLING`
   from S4 through S6 (`EXIT_COMPLETED`) and after it, until the exit's final settlement
   payout brings it to ₹0; only then does Payment OS move it to `CLOSED`.
 - **Net below ₹0:** if the final settlement nets below ₹0, the remainder the CSP owes is
