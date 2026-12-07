@@ -1,0 +1,16 @@
+{"_example": "Hand-authored overview (x, y in px). t: start | step (default) | dia | end. go: [case id, step index] plays on click. happy: on the main path (brand colour).",
+ "overview": {"w": 1120, "h": 360, "caption": "A bill ends paid, or with no money taken; autopay ends on, or off when the bank says no.",
+  "nodes": [
+   {"id": "s1", "x": 10, "y": 40, "t": "start", "l": "Bill due soon", "go": ["HF-1", 0], "happy": true},
+   {"id": "n1", "x": 190, "y": 40, "l": "Reminder on every channel", "go": ["HF-1", 0], "happy": true},
+   {"id": "n2", "x": 370, "y": 40, "l": "Bill, amount first", "go": ["HF-1", 1], "happy": true},
+   {"id": "d1", "x": 550, "y": 30, "t": "dia", "l": "Payment goes through?", "go": ["HF-1", 1], "happy": true},
+   {"id": "e1", "x": 740, "y": 40, "t": "end", "l": "Paid, receipt sent", "go": ["HF-1", 2], "happy": true},
+   {"id": "e2", "x": 550, "y": 150, "t": "end", "l": "Failed, nothing taken", "go": ["CC-1", 0]},
+   {"id": "s2", "x": 10, "y": 260, "t": "start", "l": "Settings", "go": ["HF-2", 0]},
+   {"id": "d2", "x": 190, "y": 250, "t": "dia", "l": "Bank approves?", "go": ["HF-2", 1]},
+   {"id": "e3", "x": 370, "y": 260, "t": "end", "l": "Autopay on", "go": ["HF-2", 2]},
+   {"id": "e4", "x": 560, "y": 260, "t": "end", "l": "Autopay off: pay yourself", "go": ["CC-3", 0]}
+  ],
+  "edges": [["s1","n1","",true],["n1","n2","",true],["n2","d1","",true],["d1","e1","yes",true],["d1","e2","no"],["s2","d2",""],["d2","e3","yes"],["d2","e4","no",false,[[265,340],[635,340]]]]}
+}
