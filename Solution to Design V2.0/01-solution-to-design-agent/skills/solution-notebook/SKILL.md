@@ -84,4 +84,4 @@ Every line's exact format is in `01-solution-to-design-agent/skills/solution-not
 
 ## 7. Starter template
 
-In `01-solution-to-design-agent/skills/solution-notebook/starter-template.md`: read it at S0 only.
+In `01-solution-to-design-agent/skills/solution-notebook/starter-template.md`: read it at S0 only. `FEEDBACK.md` starts from `01-solution-to-design-agent/skills/solution-notebook/feedback-template.md`.

@@ -80,6 +80,108 @@ class TestTrace(Base):
         self.assertEqual(run('trace', self.f('PRD_EXAMPLE.md'), self.f('PRD_TRACE.md'))[0], 1)
 
 
+class TestAsks(Base):
+    def asks(self):
+        return run('asks', self.f('ASKS_MESSAGE.md'))
+
+    def test_pass(self):
+        code, out = self.asks()
+        self.assertEqual(code, 0, out)
+        self.assertIn('2 numbered question(s) with options (1, 2)', out)   # 3 has no A/B options: not a choice
+
+    def test_no_suggested(self):
+        self.edit('ASKS_MESSAGE.md', '(suggested). Where', '. Where')
+        code, out = self.asks()
+        self.assertEqual(code, 1)
+        self.assertIn('question 1: no option is marked "(suggested)"', out)
+
+    def test_two_suggested(self):
+        self.edit('ASKS_MESSAGE.md', '- **B.** Its own screen.', '- **B.** Its own screen (suggested).')
+        code, out = self.asks()
+        self.assertIn('question 2: 2 options are marked "(suggested)" (A, B)', out)
+
+    def test_no_why(self):
+        self.edit('ASKS_MESSAGE.md', '*Why A:* partners open earnings when money is late.\n', '')
+        code, out = self.asks()
+        self.assertEqual(code, 1)
+        self.assertIn('question 1: no "Why <letter>:" line', out)
+
+    def test_why_letter_mismatch(self):
+        self.edit('ASKS_MESSAGE.md', 'Why A: one step', 'Why B: one step')
+        code, out = self.asks()
+        self.assertEqual(code, 1)
+        self.assertIn('question 2: "Why B:" but the suggested option is A', out)
+        self.assertNotIn('question 1:', out)
+
+    def test_single_option(self):
+        self.edit('ASKS_MESSAGE.md', '**B.** On the home screen. Seen sooner, but far from the payout history.\n', '')
+        code, out = self.asks()
+        self.assertIn('question 1: 1 option; a choice needs at least A and B', out)
+
+    def test_several_files(self):
+        other = self.f('OTHER.md')
+        other.write_text('**1. Pick one?**\n**A.** this\n**B.** that\n', encoding='utf-8')
+        code, out = run('asks', self.f('ASKS_MESSAGE.md'), other)
+        self.assertEqual(code, 1)
+        self.assertIn('OTHER.md: question 1: no option is marked', out)
+
+
+class TestWorkflowBrief(Base):
+    def wf(self):
+        return run('workflow', self.f('PRD_TRACE.md'), self.f('SOLUTION_WORKFLOW.md'))
+
+    def test_brief_passes(self):
+        code, out = self.wf()
+        self.assertEqual(code, 0, out)
+
+    def test_missing_part(self):
+        self.edit('SOLUTION_WORKFLOW.md', '### 7. How it helps', '### 7. Why it is good')
+        code, out = self.wf()
+        self.assertEqual(code, 1)
+        self.assertIn('§0 Review brief has no "### How it helps" part', out)
+
+    def test_part_without_number_or_curly_quote(self):
+        self.edit('SOLUTION_WORKFLOW.md', "### 5. Today's journey", '### Today\u2019s journey')
+        self.assertEqual(self.wf()[0], 0)
+
+    def test_old_paragraph_fails(self):
+        p = self.f('SOLUTION_WORKFLOW.md')
+        text = re.sub(r'## §0 Review brief\n.*?(?=## §1)', '## §0 The solution in one paragraph\n\nText.\n\n',
+                      p.read_text(encoding='utf-8'), flags=re.S)
+        p.write_text(text, encoding='utf-8')
+        code, out = self.wf()
+        self.assertEqual(code, 1)
+        self.assertEqual(out.count('§0 Review brief has no'), 10)
+
+    def test_codes_fail(self):
+        for code_ in ('DD-1', 'X-13-4', 'PRD-7', 'CC-12', 'SOL-3-1', 'HF-2'):
+            with self.subTest(code_):
+                shutil.copy(FIX / 'SOLUTION_WORKFLOW.md', self.f('SOLUTION_WORKFLOW.md'))
+                self.edit('SOLUTION_WORKFLOW.md', 'The partner opens it and sees', f'The partner ({code_}) opens it and sees')
+                code, out = self.wf()
+                self.assertEqual(code, 1)
+                self.assertIn(f'uses the internal code "{code_}"', out)
+
+    def test_code_in_image_path_is_not_a_code(self):
+        self.edit('SOLUTION_WORKFLOW.md', '(storyboard/delay-details.png)', '(storyboard/S-2-DD-1.png)')
+        self.assertEqual(self.wf()[0], 0)
+
+    def test_jtbd_form(self):
+        p = self.f('SOLUTION_WORKFLOW.md')
+        text = p.read_text(encoding='utf-8')
+        text = re.sub(r'(### 4\. Jobs to be done\n).*?(?=### 5)', r'\1\n- See the date.\n\n', text, flags=re.S)
+        p.write_text(text, encoding='utf-8')
+        code, out = self.wf()
+        self.assertEqual(code, 1)
+        self.assertIn('Jobs to be done has no line of the form', out)
+
+    def test_brief_decision_not_ready(self):
+        self.edit('SOLUTION_WORKFLOW.md', '*Why A:* the partner', '*Why B:* the partner')
+        code, out = self.wf()
+        self.assertEqual(code, 1)
+        self.assertIn('§0 Decisions for you, question 1: "Why B:" but the suggested option is A', out)
+
+
 class TestWorkflow(Base):
     def test_pass(self):
         self.assertEqual(run('workflow', self.f('PRD_TRACE.md'), self.f('SOLUTION_WORKFLOW.md'))[0], 0)

@@ -1,13 +1,13 @@
 ---
 name: solution-workflow-board
-description: S4c of the Solution to Design Agent - renders SOLUTION_WORKFLOW.md and its critique as one self-contained page (SOLUTION_WORKFLOW.html) for the builder to read and rule on at Gate W·V - the states the user meets, each happy flow as steps and a flowchart, the screens new and changed, the corner cases known so far, the design decisions with their options and recommendation, the questions for the PRD owner, the trace map and the critic's verdict. Applied in-flow by the operator; a view, never a source. Use at S4c, and again before any Gate W·V turn in which the workflow's version differs from the page's.
+description: S4c of the Solution to Design Agent - renders SOLUTION_WORKFLOW.md and its critique as one self-contained page (SOLUTION_WORKFLOW.html) for the builder, designers and PMs to read and rule on at Gate W·V. It opens with the plain-words Review brief (workflow §0: problem, objective, customer, jobs, today's and the new journey with screens, how it helps, decisions, risks, links) and folds the technical part away - the states the user meets, each happy flow as steps and a flowchart, the screens new and changed, the corner cases known so far, the design decisions with their options and recommendation, the questions for the PRD owner, the trace map and the critic's verdict. Applied in-flow by the operator; a view, never a source. Use at S4c, and again before any Gate W·V turn in which the workflow's version differs from the page's.
 ---
 
 # Solution workflow board: S4c, show the workflow
 
 Status: **v1.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23). Flags: `WB-`. Paths are relative to the root of `Solution to Design V2.0/`.
 
-This skill puts you in the workflow-board lane: render the workflow so the builder can read it on a laptop or a phone. From v1.4 the builder decides on the storyboard page (solution-storyboard, Gate W·V), which links here for the workflow in full: the trace map, the critic's findings, out of scope and the build notes. The page is a **view**: the files stay the source, and the builder confirms the file's version, never the page.
+This skill puts you in the workflow-board lane: render the workflow so the builder, designers and PMs can read it on a laptop or a phone. The page opens with the Review brief, the decision-ready part; every technical section sits in one folded "Details for the team", closed by default. From v1.4 the builder decides on the storyboard page (solution-storyboard, Gate W·V), which links here for the workflow in full: the trace map, the critic's findings, out of scope and the build notes. The page is a **view**: the files stay the source, and the builder confirms the file's version, never the page.
 
 ## 1. When it runs
 
@@ -19,7 +19,7 @@ This skill puts you in the workflow-board lane: render the workflow so the build
 
 | Input | Sections used |
 |---|---|
-| `SOLUTION_WORKFLOW.md` | header, §0–§10, §F |
+| `SOLUTION_WORKFLOW.md` | header, §0 Review brief (and each image it links), §1–§10, §F |
 | `WORKFLOW_CRITIQUE.md` | header, verdict, findings |
 | `PRD_TRACE.md` | header line (counts) |
 | `MISSION_NOTEBOOK.md` | the builder's name, any `RULING DD-` lines already recorded |
@@ -32,8 +32,9 @@ Build the page with `python3 01-solution-to-design-agent/skills/solution-workflo
 | # | Section | Source |
 |---|---|---|
 | 0 | Header stamp: slug, workflow status and version, PRD of record, apps, builder, generated-at | workflow header; the clock |
-| 1 | What to decide: the number of happy flows, screens new and changed, open `DD-` items, open `PRD-` questions, the critic's verdict, and the Gate W·V question | derived: counts from §3, §5, §6, §7; verdict from the critique |
-| 2 | The solution in one paragraph | §0, verbatim |
+| B | Review brief: the Gate W·V question, the opening paragraph, then its ten parts in order; images as phone-sized screens (embedded); each "**n. …?**" decision as a card with the suggested option marked and its why; a missing part shows "Not written yet" | §0, verbatim |
+| | **Details for the team** (folded, closed by default): sections 1 and 3–13 below | |
+| 1 | At a glance: the number of happy flows, screens new and changed, open `DD-` items, open `PRD-` questions, the critic's verdict | derived: counts from §3, §5, §6, §7; verdict from the critique |
 | 3 | Who acts | §1 table |
 | 4 | What the user can be in | §2 mermaid, verbatim, and its table |
 | 5 | Happy flows | each `HF-` block: its table, steps, and flowchart, verbatim |
@@ -54,6 +55,7 @@ Build the page with `python3 01-solution-to-design-agent/skills/solution-workflo
 - **Mermaid verbatim.** Copy each mermaid block from the workflow unchanged, in a `pre.mermaid` with `data-from`. A block that does not render is shown as its source text, and raises `WB-MERMAID <HF id>` for the workflow agent.
 - **A missing input** replaces its block's content with "Not written yet: `<file> <§>`" and raises `WB-MISSING-INPUT`. Never fill a gap from memory or the conversation.
 - **No design beyond the file.** The page draws no screen. The baseline thumbnails are captures of what ships today, labelled as such.
+- **One self-contained file.** Every image the md links (brief screens, baseline thumbnails) is embedded as a data URI; a missing image raises `WB-MISSING-IMAGE` and is a self-check miss. A brief decision that is not decision-ready raises `WB-ASK`.
 - **Readable on a phone.** The template's layout holds at 360 px: tables scroll inside their own box, never the page.
 
 ## 5. Self-check before publishing
@@ -64,4 +66,4 @@ Build the page with `python3 01-solution-to-design-agent/skills/solution-workflo
 1. No `{{` placeholder is left in the page.
 2. The stamp's version equals the workflow's header.
 3. Every `HF-`, `DD-`, `CC-` and `PRD-` ID in the workflow, and every builder-owned `SW-` flag, appears on the page; count them.
-4. The page opens with section 1 and its Gate W·V question.
+4. The page opens with the Review brief and its Gate W·V question; every brief part, decision card (options, suggested letter) and image in §0 is on the page; the technical sections sit inside the closed "Details for the team".

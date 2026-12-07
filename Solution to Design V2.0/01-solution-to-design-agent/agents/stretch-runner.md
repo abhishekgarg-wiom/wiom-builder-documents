@@ -36,7 +36,7 @@ Do not read other phases, the lane files of lanes you do not launch, or the copi
 
 ## When you stop
 At the end of your stretch, or earlier when a person must answer and nothing else can go on, or when your context is getting heavy. Keep to the stretch table's split (3a ends at the lock list, 3b starts at E7) even under a standing word: it removes the waits, not the context cost. Return:
-1. **Messages to send**, each addressed (builder, PM, lock authority), exactly as they should be sent (`talking-to-people.md`). Every app word they quote is pasted from `words_sync.py quote` (§4c; before copy has run, `quote --repo <clone> --base <commit> "<text>"` prints shipped words with file:line), each item appears once with its risk beside it, and the lock authority's message holds only what she must act on.
+1. **Messages to send**, each addressed (builder, PM, app owner), each opening with the status header, exactly as they should be sent (`talking-to-people.md`). Every app word they quote is pasted from `words_sync.py quote` (§4c; before copy has run, `quote --repo <clone> --base <commit> "<text>"` prints shipped words with file:line), each item appears once with its risk beside it, and the owner's message holds only what they must act on.
 2. **What is open**: each question, whose it is, and what goes on meanwhile.
 3. **Hand-over**: what is done, the files of record with versions, the next stretch, and anything the next one must know. At every pause, run `python3 01-solution-to-design-agent/checks/s2dcheck.py ready <run>/MISSION_NOTEBOOK.md <next of F8, E0, E1, E8, X1>` as a dry run and say what it still lacks. The notebook must be enough on its own to resume.
 4. **Times**: when the stretch started and ended, and the slowest step.

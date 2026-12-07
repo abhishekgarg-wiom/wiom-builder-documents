@@ -13,12 +13,17 @@ is CC-/S-/PRD- ids, a "### HF-" block, a "### DD-" block, a stateDiagram). Table
 header names, falling back to column position. Anything a section holds that has no slot in the
 template (notes, extra tables, extra fields) is quoted below that block, never dropped.
 
+The page opens with the Review brief (workflow §0: ten plain-words parts, screens shown where the md
+references images, decisions as cards); every technical section follows inside the folded "Details for the
+team". Images are embedded as data: URIs, so the page is one self-contained file.
+
 Self-check: the written page is parsed with html.parser and compared, table by table and cell by
 cell, with the source tables; every HF- flow, DD- decision (and its options), mermaid block, step,
 builder-owned flag, critique table row and app-facing PRD_TRACE.md row must be on the page. Each miss
 is printed as "MISS: ..."; exit 1 when there is any.
 """
 import argparse
+import base64
 import datetime
 import html
 import re
@@ -127,14 +132,32 @@ def md_blocks(text):
     return [tuple(b) if isinstance(b, list) else b for b in out]
 
 
+IMG_MD = re.compile(r'!\[([^\]]*)\]\(([^)\s]+)\)')
+LINK_MD = re.compile(r'(?<!!)\[([^\]]+)\]\(([^)\s]+)\)')
+IMAGE_ONLY = re.compile(r'^\s*(?:!\[[^\]]*\]\([^)\s]+\)\s*)+$')
+
+
+def _img(m):
+    alt, src = m.group(1), m.group(2)
+    a = html.escape(html.unescape(alt), quote=True)
+    cap = f'<span class="cap">{alt}</span>' if alt else ''
+    return f'<span class="shot"><img alt="{a}" src="{src}" data-img="{src}" loading="lazy">{cap}</span>'
+
+
 def inline(s):
-    """Escape, then `code` and **bold**. Nothing else is interpreted."""
+    """Escape, then `code`, ![image](path), [link](url), bare https URLs, **bold** and *italic*."""
     out = []
     for k, part in enumerate(re.split(r'(`[^`]*`)', s or '')):
         if k % 2:
             out.append('<code>' + html.escape(part[1:-1], quote=False) + '</code>')
-        else:
-            out.append(re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', html.escape(part, quote=False)))
+            continue
+        t = html.escape(part, quote=False).replace('"', '&quot;')
+        t = IMG_MD.sub(_img, t)
+        t = LINK_MD.sub(r'<a href="\2">\1</a>', t)
+        t = re.sub(r'(?<![="\w/>])(https?://[^\s<]+[^\s<.,;:)])', r'<a href="\1">\1</a>', t)
+        t = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t)
+        t = re.sub(r'(?<![*\w])\*(?![\s*])([^*]+?)(?<![\s*])\*(?![*\w])', r'<i>\1</i>', t)
+        out.append(t)
     return ''.join(out)
 
 
@@ -162,7 +185,8 @@ def render_blocks(blocks, src=None):
             tag = 'ol' if b[1] else 'ul'
             o.append(f'<{tag}>' + ''.join(f'<li>{inline(x)}</li>' for x in b[2]) + f'</{tag}>')
         elif kind == 'para':
-            o.append('<p>' + '<br>'.join(inline(x) for x in b[1]) + '</p>')
+            shots = all(IMAGE_ONLY.match(x) for x in b[1])
+            o.append(('<p class="shots">' if shots else '<p>') + ('' if shots else '<br>').join(inline(x) for x in b[1]) + '</p>')
     return '\n'.join(o)
 
 
@@ -255,6 +279,71 @@ def header_fields(pre):
             if m and m.group(1).strip().lower() not in f:
                 f[m.group(1).strip().lower()] = m.group(2).strip()
     return f
+
+
+# ---------------------------------------------------------------- the Review brief (§0)
+
+BRIEF_PARTS = [('problem', 'The problem'), ('objective', 'The objective'), ('customer', 'Who the customer is'),
+               ('jobs', 'Jobs to be done'), ('journey-today', "Today's journey"), ('journey-new', 'The new journey'),
+               ('helps', 'How it helps'), ('decisions', 'Decisions for you'), ('risks', 'Risks and open items'),
+               ('links', 'Links')]
+
+
+def brief_key(heading):
+    h = re.sub(r'^\s*\d+[.)]\s*', '', h_clean(heading)).replace('\u2019', "'").rstrip(':. ')
+    return next((k for k, name in BRIEF_PARTS if h == name.lower() or h.startswith(name.lower() + ' ')), None)
+
+
+ASK_HEAD = re.compile(r'^\s*\*\*(\d+)\.\s*(.+?)\*\*\s*$')
+ASK_OPT = re.compile(r'^\s*(?:[-*]\s+)?\*\*([A-Z])[.)]\*\*\s*(.*)$')
+ASK_WHY = re.compile(r'^\s*(?:[-*]\s+)?[*_]{0,2}Why\s+([A-Z])\s*:\s*[*_]{0,2}\s*(.*)$')
+ASK_END = re.compile(r'^\s*(#{1,6}\s|\*\*[^*]+\*\*\s*:?\s*$|Decided already\b)', re.I)
+
+
+def ask_segments(text):
+    """[('md', text) | ('ask', {n, title, pre, opts, why, post})], in file order. A question is a bold
+    "**n. ...**" line with "**A.**" option lines under it (the same rule as s2dcheck.py asks)."""
+    segs, md, cur = [], [], None
+
+    def close():
+        nonlocal cur
+        if cur is not None:
+            if cur['opts']:
+                segs.append(('ask', cur))
+            else:
+                md.extend(cur['raw'])
+            cur = None
+
+    def flush_md():
+        if md:
+            segs.append(('md', '\n'.join(md)))
+            md.clear()
+    for ln in (text or '').split('\n'):
+        m = ASK_HEAD.match(ln)
+        if m and not ASK_OPT.match(ln):
+            close()
+            flush_md()
+            cur = {'n': m.group(1), 'title': m.group(2), 'pre': [], 'opts': [], 'why': [], 'post': [], 'raw': [ln]}
+            continue
+        if cur is None:
+            md.append(ln)
+            continue
+        mo, mw = ASK_OPT.match(ln), ASK_WHY.match(ln)
+        if mo:
+            cur['opts'].append((mo.group(1), mo.group(2)))
+        elif mw:
+            cur['why'].append((mw.group(1), mw.group(2)))
+        elif ASK_END.match(ln):
+            close()
+            flush_md()
+            md.append(ln)
+            continue
+        else:
+            (cur['post'] if cur['opts'] else cur['pre']).append(ln)
+        cur['raw'].append(ln)
+    close()
+    flush_md()
+    return segs
 
 
 # ---------------------------------------------------------------- template filling
@@ -431,7 +520,7 @@ class Board:
                 return self.sec_critic(whole)
             tok = re.search(r'§\S+', src)
             tok = tok.group(0) if tok else ''
-            fn = {'§0': self.sec_text, '§1': self.sec_table, '§2': self.sec_states, '§3': self.sec_flows,
+            fn = {'§0': self.sec_brief, '§1': self.sec_table, '§2': self.sec_states, '§3': self.sec_flows,
                   '§4': self.sec_table, '§5': self.sec_screens, '§6': self.sec_dds, '§7': self.sec_table,
                   '§F': self.sec_flags, '§9': self.sec_table, '§8': self.sec_trace, '§10': self.sec_text}.get(tok)
             return fn(whole, tok) if fn else whole
@@ -440,6 +529,7 @@ class Board:
         out = re.sub(r'<!-- *OPTIONAL\b[^>]*-->\s*', '', out)
         out = re.sub(r'\s*<!-- */OPTIONAL *-->', '', out)
         out = self.fill_header(out)
+        out = self.embed_images(out)
         self.html = out
         return out
 
@@ -497,14 +587,114 @@ class Board:
     def body(self, tok):
         return self.secs.get(tok, (None, None))[1]
 
+    # -- the Review brief
+    def sec_brief(self, whole, tok):
+        body = self.body(tok)
+        src = self.src_of(tok)
+        if body is None:
+            return whole.replace('{{BRIEF}}', self.missing(src + ' Review brief'))
+        pieces = re.split(r'^### +(.*)$', body, flags=re.M)
+        lead, parts, extra = pieces[0], {}, []
+        for k in range(1, len(pieces), 2):
+            key = brief_key(pieces[k])
+            if key and key not in parts:
+                parts[key] = (pieces[k], pieces[k + 1])
+            else:
+                extra.append((pieces[k], pieces[k + 1]))
+        o = []
+        if lead.strip():
+            lb = md_blocks(lead)
+            if len(lb) == 1 and lb[0][0] == 'para':
+                o.append('<p class="lead">' + '<br>'.join(inline(x) for x in lb[0][1]) + '</p>')
+            else:
+                o.append(self.blocks_html(lead, src))
+        if not parts:
+            self.flags.append(f'WB-MISSING-INPUT {src} Review brief (the ten parts)')
+            o.append(f'<p class="gap">The Review brief is not written yet: <code>{esc(src)}</code> has none of its ten '
+                     'parts. The technical sections below are complete.</p>')
+            return whole.replace('{{BRIEF}}', '\n'.join(o))
+        o.append('<ul class="parts-nav">' + ''.join(f'<li><a href="#b-{k}">{i}. {esc(name)}</a></li>'
+                                                   for i, (k, name) in enumerate(BRIEF_PARTS, 1)) + '</ul>')
+        for i, (key, name) in enumerate(BRIEF_PARTS, 1):
+            psrc = f'{src} {name}'
+            if key not in parts:
+                self.flags.append(f'WB-MISSING-INPUT {psrc}')
+                inner = f'<p class="gap">Not written yet: <code>{esc(psrc)}</code></p>'
+            else:
+                self.expect.append(('brief_part', psrc))
+                inner = self.brief_decisions(parts[key][1], psrc) if key == 'decisions' else self.blocks_html(parts[key][1], psrc)
+                self.expect_images(parts[key][1])
+            o.append(f'<div class="part" id="b-{key}" data-src="{esc(psrc)}"><h2><span class="num">{i}</span>'
+                     f'{esc(name)}</h2>\n{inner}</div>')
+        for h, b in extra:
+            xsrc = f'{src} {h_clean(h)}'
+            self.expect_images(b)
+            o.append(f'<div class="part" data-src="{esc(xsrc)}"><h2>{inline(h)}</h2>\n{self.blocks_html(b, xsrc)}</div>')
+        self.expect_images(lead)
+        return whole.replace('{{BRIEF}}', '\n'.join(o))
+
+    def brief_decisions(self, body, src):
+        o = []
+        for kind, x in ask_segments(body):
+            if kind == 'md':
+                o.append(self.blocks_html(x, src))
+                continue
+            sug = [k for k, t in x['opts'] if re.search(r'\(suggested\)', t, re.I)]
+            lis = []
+            for k, t in x['opts']:
+                is_sug = re.search(r'\(suggested\)', t, re.I)
+                t = re.sub(r'\s*\(suggested\)', '', t, flags=re.I)
+                tag = ' <span class="tag">Suggested</span>' if is_sug else ''
+                lis.append(f'<li class="opt{" sug" if is_sug else ""}" data-k="{k}"><b class="k">{k}.</b> {inline(t)}{tag}</li>')
+            why = ''.join(f'<p class="why"><b>Why {k}:</b> {inline(t)}</p>' for k, t in x['why'])
+            o.append(f'<div class="ask" data-ask="{esc(x["n"])}"><h3>{esc(x["n"])}. {inline(x["title"])}</h3>'
+                     + self.blocks_html('\n'.join(x['pre']), src) + '<ul class="opts">' + ''.join(lis) + '</ul>'
+                     + why + self.blocks_html('\n'.join(x['post']), src) + '</div>')
+            self.expect.append(('ask', x['n'], len(x['opts']), sug[0] if len(sug) == 1 else None))
+            if len(sug) != 1 or not x['why'] or x['why'][0][0] != sug[0]:
+                self.flags.append(f'WB-ASK {src} question {x["n"]}: needs one "(suggested)" option and a matching '
+                                  '"Why <letter>:" line (s2dcheck.py asks)')
+        return '\n'.join(o)
+
+    def expect_images(self, text):
+        for m in IMG_MD.finditer(text or ''):
+            if not m.group(2).startswith(('http://', 'https://', 'data:')):
+                self.expect.append(('img', m.group(2)))
+
+    IMG_MAX = 3 * 1024 * 1024
+    MIME = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif',
+            '.svg': 'image/svg+xml'}
+
+    def embed_images(self, page):
+        """Every <img data-img="path"> under the run folder becomes a data: URI: one self-contained file."""
+        cache = {}
+
+        def one(m):
+            tag = m.group(0)
+            rel = html.unescape(m.group(1))
+            if rel.startswith(('http://', 'https://', 'data:')):
+                return tag
+            if rel not in cache:
+                f = self.run / rel
+                mime = self.MIME.get(f.suffix.lower())
+                if not f.is_file() or not mime:
+                    self.flags.append(f'WB-MISSING-IMAGE {rel}')
+                    cache[rel] = None
+                elif f.stat().st_size > self.IMG_MAX:
+                    self.flags.append(f'WB-IMAGE-TOO-LARGE {rel} (over 3 MB: linked, not embedded)')
+                    cache[rel] = None
+                else:
+                    cache[rel] = f'data:{mime};base64,' + base64.b64encode(f.read_bytes()).decode('ascii')
+            if cache[rel] is None:
+                return tag
+            return re.sub(r'\bsrc="[^"]*"', lambda _m: f'src="{cache[rel]}"', tag, count=1)
+        return re.sub(r'<img\b[^>]*\bdata-img="([^"]*)"[^>]*>', one, page)
+
     # -- section fillers
     def sec_text(self, whole, tok):
         body = self.body(tok)
         content = self.missing(self.src_of(tok)) if body is None else self.blocks_html(body, self.src_of(tok))
-        ph = '{{S0_PARAGRAPH}}' if tok == '§0' else '{{S10_NOTES}}'
-        if tok == '§0':
-            return whole.replace('<p>' + ph + '</p>', content)
-        return whole.replace(ph, content)
+        return whole.replace('{{S10_NOTES}}', content)
 
     SPECS = {
         '§1': [('ACTOR', ['actor']), ('APP', ['app']), ('CAN_DO', ['can do', 'what they']), ('PRD_IDS', ['prd id'])],
@@ -976,10 +1166,13 @@ def self_check(board, page):
     if meta is None or meta.attrs.get('content') != (board.status or 'unknown'):
         misses.append(f'meta workflow-version is "{meta.attrs.get("content") if meta else None}", '
                       f'the workflow header says "{board.status}"')
-    # 3 opens with "What to decide"
+    # 3 opens with the Review brief and its question; the technical sections sit in the folded details
     first = next(root.find('section'), None)
-    if first is None or first.attrs.get('id') != 'decide' or next(first.find('p', class_='question'), None) is None:
-        misses.append('the page does not open with the "What to decide" section and its question')
+    if first is None or first.attrs.get('id') != 'brief' or next(first.find('p', class_='question'), None) is None:
+        misses.append('the page does not open with the Review brief and its question')
+    team = next(root.find('details', id='team'), None)
+    if team is None or 'open' in team.attrs or next(team.find('section', id='decide'), None) is None:
+        misses.append('the technical sections are not inside the folded "Details for the team" (closed by default)')
     # 4 tables, row by row and cell by cell
     used = {}
     n_tables = n_rows = n_cells = 0
@@ -1063,6 +1256,27 @@ def self_check(board, page):
             got = len([li for li in ol.find('li') if li.parent is ol]) if ol else 0
             if got != rest[0]:
                 misses.append(f'{CR}: {rest[0]} sections in the file, {got} on the page')
+        elif kind == 'brief_part':
+            if rest[0] not in by_src or next(root.find('section', id='brief'), None) is None:
+                misses.append(f'{rest[0]}: this part of the Review brief is not on the page')
+        elif kind == 'ask':
+            n, n_opts, sug = rest
+            div = next((d for d in root.find('div', class_='ask') if d.attrs.get('data-ask') == n), None)
+            if div is None:
+                misses.append(f'§0 Decisions for you: question {n} has no card on the page')
+                continue
+            opts = list(div.find('li', class_='opt'))
+            if len(opts) != n_opts:
+                misses.append(f'§0 Decisions for you: question {n} has {n_opts} options in the file, {len(opts)} on the page')
+            got = [o.attrs.get('data-k') for o in opts if 'sug' in o.attrs.get('class', '').split()]
+            if sug and got != [sug]:
+                misses.append(f'§0 Decisions for you: question {n} suggests {sug} in the file, {got or "none"} on the page')
+        elif kind == 'img':
+            imgs = [i for i in root.find('img') if i.attrs.get('data-img') == rest[0]]
+            if not imgs:
+                misses.append(f'§0: the image {rest[0]} is not on the page')
+            elif not imgs[0].attrs.get('src', '').startswith('data:'):
+                misses.append(f'§0: the image {rest[0]} is not in the run folder (or too large), so the page cannot show it')
         elif kind == 'critic_heading':
             sec = next(root.find('section', id='critic'), None)
             heads = {norm(h.text()) for h in sec.walk() if h.tag in ('h3', 'h4', 'h5', 'h6')} if sec else set()

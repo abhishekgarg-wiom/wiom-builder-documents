@@ -23,7 +23,7 @@ If they would have to ask "what does that mean?", rewrite it.
 2. **No internal codes in a sentence.** No `HF-`, `DD-`, `S-`, `CC-`, `PRD-`, `SW-`, `SB-` or other flag IDs, no stage names (S4b, F1, E8), no gate names (W·V, L·F, Gate E), no lane names (journey, hierarchy, copy-agent, critic), no file names, versions like `v2.r1`, commit hashes or SHA-256. When a person needs a reference to find something on a page, put the screen's or choice's own name in plain words; an ID may follow in small grey text on a page, never in chat.
 3. **Use the words in §3.** Never "lane", "pass", "mandate", "ruling", "override", "STALE", "happy flow", "corner case", "trace", "spec", "slot", "token", "parity", "scenario", "flavour".
 4. **Short.** A message to a person is at most about 12 lines before its question. Sentences of 20 words or fewer. One idea per bullet.
-5. **Lead with what they need to do.** The first line says what this is and whether you need something from them.
+5. **Lead with what they need to do.** The first line after the status header says what this is and whether you need something from them.
 6. **Nothing dropped, everything short.** Cover every item the procedure says the message must cover. Keep each to one or two lines, number the things they must answer, and when there are many, group them under short plain headings ("Choices for you", "Good to know").
 7. **Every question is asked the way §2a says:** one plain question, A or B (at most C), each option saying what it means for the user, and your suggestion with *why it helps*. They reply with a letter.
 8. **Say how to reply.** End every ask with the replies you can take: "Reply **Lock it**", "**A** or **B**", "**Change:** and what you want different", "**Explain**".
@@ -34,21 +34,25 @@ Numbers that matter to the person are fine (how many screens to look at, how lon
 
 ## 2a. How to ask a question
 
-Every question a person must answer uses this shape, in chat and on the page:
+Every question to any person (the builder, an owner, the PM, anyone) uses this shape, in chat, on a ticket and on the page. It is **numbered** and **standalone**: it makes sense without the rest of the message.
 
 ```
-<The question, one sentence, about the user. Ends with "?">
+1. <The question, one sentence, about the user. Ends with "?">
 <Optional: one line of context, only if the question can't be understood without it.>
 
 A. <option> (suggested)
    What it means: <what the user sees or does, or what it costs: one line>
 B. <option>
    What it means: <one line>
+C. <option, only when there is a third real one>
+   What it means: <one line>
 
-Why I suggest A: <the benefit, in the user's or the business's terms: fewer taps, less confusion, faster, matches today's app, less build effort. One or two lines. Name the evidence when there is some: "CSPs already look at the home screen first".>
+Why A: <the benefit, in the user's or the business's terms: fewer taps, less confusion, faster, matches today's app, less build effort. One or two lines. Name the evidence when there is some: "CSPs already look at the home screen first".>
 
-Reply A or B.
+Reply 1A or 1B.
 ```
+
+Exactly one option is marked "(suggested)", and the "Why <letter>:" line names that letter. Before a message file is sent, `python3 01-solution-to-design-agent/checks/s2dcheck.py asks <run>/_operator/scratch/MSG_<what>.md` must pass.
 
 Rules for the question itself:
 - **Ask about one thing.** "Where should the delay show?" not "Where and how should the delay show, and should it link to support?"
@@ -56,7 +60,7 @@ Rules for the question itself:
 - **Options must really differ** in what the user sees or gets. If both lead to the same experience, don't ask; pick and mention it in the list of small choices.
 - **Say what each option costs as well as gives.** If B means one more screen, more build time or a change to something users know today, say so.
 - **The "why" is about the benefit, not the rule.** "Because CSPs check home first, so they see it without searching", never "per doctrine H-3" or "because the lane recommends it".
-- **When you have no suggestion,** say so plainly ("Both work; this is a product call.") and give what each is better for.
+- **Always suggest one.** When both work and it is a product call, suggest the cheaper or safer one, and say so in the Why line ("Both work; B is less to build.").
 - **If the person replies "Explain" or "not sure",** answer with one example from the user's day for each option, then ask again.
 
 ## 3. Words to swap
@@ -98,15 +102,20 @@ Rules for the question itself:
 
 ## 4. The shape of a message
 
-**Every message to a person starts with a "where we are" line**, using only the names in `HOW_IT_WORKS.md` (the folder's root):
+**Every message to a person starts with a status header** of four lines, using only the names in `HOW_IT_WORKS.md` (the folder's root):
 
 ```
-📍 Phase 2 of 4 · Build the main journeys · next: Review 2
 📍 Review 1 of 3 · Agree the solution
-📍 Sign-off · Detailed design, main journeys
+Running now: nothing, waiting for you
+You need to: try the prototype, answer 2 questions, reply Lock it
+Next: I build the main journeys in the test app (about 3 hours)
 ```
 
-So the person always knows which step this is and what comes next, without learning a code. The first message of a run links `HOW_IT_WORKS.md` once ("New to this? Here's how it works in one page: <link>").
+The 📍 line says where we are (`📍 Phase 2 of 4 · Build the main journeys`, `📍 Sign-off · Detailed design, main journeys`); "Running now" what the agent is doing ("nothing, waiting for you" when it waits); "You need to" the action, or "nothing"; "Next" what happens after. So anyone who sees the message knows the step, who is waiting on whom, and what comes next, without learning a code.
+
+**The status reply.** When anyone asks "what's happening?", "status" or "where are we?", answer with the same four lines plus one: "Waiting on: <role, for what> (or nobody)", taken from the notebook's "Where we are" block. Nothing else, unless they ask for more.
+
+The first message of a run links `HOW_IT_WORKS.md` once ("New to this? Here's how it works in one page: <link>").
 
 Every message that asks something has four parts, in this order:
 
@@ -121,7 +130,7 @@ A message that only reports (nothing asked) is three lines or fewer and says wha
 
 A review message that must cover much (Review 1 above all) stays short by placing: the journeys and the choices in the message, a **Good to know** block of at most four lines (a count and the one item that matters most each), and everything else on the page or on "details". Covering everything never means writing everything in chat.
 
-A one-line acknowledgement ("Got it: …") needs no 📍 line and no shape: just the line. When a message points to a guide or a page, give the **link**, never the file name.
+A one-line acknowledgement ("Got it: …") needs no status header and no shape: just the line. When a message points to a guide or a page, give the **link**, never the file name.
 
 ## 4a. Progress updates and the to-do list
 
@@ -189,7 +198,7 @@ The notebook (`MISSION_NOTEBOOK.md`) is the file people open most. Its block is 
 
 **One combined list per review.** Each item is in the message once, with its risk beside it, in the option it belongs to. An item asked as a choice is never also a "Good to know" line, a warning or a check's note, in the same message or the next one: a check that worries about an item being asked (the values check, the chat-wording check, a promise the server must keep) adds its worry to that item's option text ("B: the bar says on while the net is still off, so customers call support"). Once the person has answered, the item is not raised again unless their answer is still open.
 
-**The sign-off person gets only what she must act on.** The lock authority's message body holds only items she must answer (a change to an approved screen, a promise the server must keep, a gap in the company's rules), each with its suggestion. Everything "listed only" (rows that follow approved patterns, the builder's own rulings, what the standing lock settled without asking, items shown "for you to see") goes on the details page, linked in one line: "<n> other changes follow what you already approved; they're listed here: <link>". An item the builder rules is the builder's question; she sees it on the page, not in her list. When nothing needs her, her message is one line: "Nothing for you to do: <n> changes all follow what you approved; the list is here: <link>."
+**The sign-off person gets only what they must act on.** The lock authority's message body holds only items they must answer (a change to an approved screen, a promise the server must keep, a gap in the company's rules), each with its suggestion. Everything "listed only" (rows that follow approved patterns, the builder's own rulings, what the standing lock settled without asking, items shown "for you to see") goes on the details page, linked in one line: "<n> other changes follow what you already approved; they're listed here: <link>". An item the builder rules is the builder's question; she sees it on the page, not in her list. When nothing needs her, her message is one line: "Nothing for you to do: <n> changes all follow what you approved; the list is here: <link>."
 
 **App words are pasted, never typed.** A message, page or plain block that quotes words the app shows takes them from the build, by script: `python3 01-solution-to-design-agent/checks/words_sync.py quote --output <app>/OUTPUT.md --repo <clone> --base <base commit> <key> …` (add `--column "English string"` for English), and pastes each string exactly as printed. Words from memory, from a draft or from an older version are never quoted as the app's. Before copy's `OUTPUT.md` exists, say "draft words" and quote the draft file. When two lines carry the same idea in different words, say which screen each quote is from.
 
@@ -224,6 +233,9 @@ Before (what the procedure produced until now):
 
 After:
 > 📍 Review 1 of 3 · Agree the solution
+> Running now: nothing, waiting for you
+> You need to: try the prototype, answer 2 questions, reply Lock it
+> Next: I build the main journeys in the test app
 >
 > **Late payouts: the solution is ready for your first look.** It takes about 5 minutes.
 >
@@ -289,17 +301,7 @@ After:
 > Anything that changes what you approved, moves a part of today's app, or changes the words, I will still ask you.
 > Reply **Yes**, **No**, or tell me what to keep asking about.
 
-**5. The quick first idea (optional, before today's app is read).**
-
-> 📍 Phase 1 · Quick first idea (optional)
->
-> **Late payouts: try the PRD as a clickable prototype:** <link>
-> Made from the PRD alone, before looking at today's app, so it isn't shaped by how the app works now.
-> - **What it's about:** CSPs don't know when a payout is late. The PRD asks us to tell them, with the new date, and let them ask for a call once.
-> - **On the page:** 2 main journeys and 3 unusual situations to tap through, all 7 cases the PRD needs, and 2 things the PRD doesn't answer yet (I've asked Priya).
-> - **The biggest open question:** what if the new date also passes? (Name at most the top one or two here, never the whole list.)
->
-> No need to reply: I'm carrying on. If you already have an approach in mind, or something here looks right or wrong, tell me now and I'll build on it.
+**5 and 7.** The quick first idea and the questions for the PM: in `01-solution-to-design-agent/formats/talking-examples.md`, read when you draft one.
 
 **6. The second review (Gate F).**
 
@@ -314,40 +316,21 @@ After:
 > Are the main journeys right? Reply **Yes**, or **Change:** and what to fix.
 
 
-**7. Questions for the PM (the note sent with Review 1, and the one message after E5).** The PM is the slowest person to answer, so the note is short to read and easy to answer by number.
-
-> 📍 Phase 1 · Questions for <PM name> (<feature>)
->
-> Hi <name>, the builder is reviewing the solution now. Your PRD leaves a few things open. Nothing is blocked: the app uses the guess in brackets until you answer.
->
-> **The ones that could change the solution:**
-> 1. **<plain question>?** <one line on why it matters for the customer>
-> 2. …
->
-> **Smaller ones (our guess in brackets):**
-> 6. <question>? (<guess>)
-> 7. …
->
-> Reply with numbers and answers, in any order. If one isn't yours, say whose it is.
-> A plain **Guesses OK** settles all but 2 and 4, which need a name: "2 OK, confirmed by <name>".
-
-At most five in the first group; every question numbered; a guess for every smaller one; no internal codes; a question that belongs to another team names that team; the last line says what a plain "Guesses OK" settles and which items still need a person's name (drop it when none do). Every guess is checked against the company's locked rules before the note is sent (phase 1, S1b): a guess that breaks one is changed, or the question names the rule.
-
 ## 7. Self-check before sending
 
 Before any message or page goes to a person, check it against this list. Fix and re-check until all pass. For a file: does it open with the §4b block, and would a fresher understand that block without opening anything else?
 
 - [ ] No ID or code from rule 2 in a sentence (search the text for `HF-`, `DD-`, `S-`, `CC-`, `PRD-`, `§`, `v1.`, `.md`, `Gate `, `lane`, `pass `, `SHA`).
 - [ ] No word from the left column of §3.
-- [ ] It opens with the "where we are" line, in `HOW_IT_WORKS.md` names only.
+- [ ] It opens with the four-line status header, in `HOW_IT_WORKS.md` names only.
 - [ ] The next line says what this is and whether you need something.
 - [ ] Everything the procedure says this message must cover is there (nothing dropped), each in one or two lines.
-- [ ] Each thing to decide is one plain question about the user, asked in the §2a shape.
+- [ ] Each thing to decide is one numbered, standalone question about the user, in the §2a shape, with one option (suggested) and a "Why <letter>:" line; `s2dcheck.py asks` passes.
 - [ ] Every option says what it means for the user, including its cost.
 - [ ] The suggestion says *why it helps*, in the user's or business's terms, not a rule or a lane's name.
 - [ ] It ends by saying how to reply (at a review, including **Accept all suggestions**).
 - [ ] At a review, it says how this helps the goal and the user, one line each.
 - [ ] Each item appears once, with its risk beside it; nothing asked here is also a warning here or in the last message (§4c).
-- [ ] To the sign-off person: only what she must act on; the rest is one line and a link (§4c).
+- [ ] To the sign-off person: only what they must act on; the rest is one line and a link (§4c).
 - [ ] Every app word quoted is pasted from `words_sync.py quote` (§4c).
 - [ ] Someone from ops who has not read the PRD would understand every line.

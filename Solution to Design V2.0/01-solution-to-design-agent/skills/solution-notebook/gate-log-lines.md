@@ -47,7 +47,11 @@ SKIPPED F6 — the locked storyboard stands in its place (override 4)
 EXEMPTION (c) — PRD of record <file> <version> (SHA-256 <first 12>); workflow of record SOLUTION_WORKFLOW.md v<n>, confirmed <ts>
 CHECKPOINTS — payment-flows: <REQUIRED | N/A — "<workflow §5 rows quoted>"> · recharge-understanding: <REQUIRED | N/A — "<rows quoted>">   (customer side; the customer builder's format)
 BELIEF GATE — chat keys <present: <n> | none>; BELIEF_REVIEW.md <path | not required>   (customer side)
-LOCK AUTHORITY <name> for <CSP|Customer> — named by <name>, <ts> — "<words>"
+LOCK AUTHORITY <CSP|Customer|iOS> owners <names> — builder <is | is not> an owner — per sign-offs.md §1   (S0; any one owner signs)
+REVIEW TICKET DRAFTED <ts> — MSG_review1_ticket.md — <app>   (Review 1; shown to the builder before anything goes to Linear)
+REVIEW TICKET CREATED <id> for <owner> — OK by <builder>, <ts> "<words>" — PRD <id> | REVIEW TICKET CREATED — not created: <why>
+OWNER YES <Review 1 | Sign-off F | Sign-off E | Review 3> by <owner>, <ts> — "<words>" — via <chat | Linear <id> comment <url> | relayed by <name>, quoted>   (then the gate line, on the same words)
+ORG ALIGNMENT by Ashish Agrawal, <ts> — "<words>" — <the system or business call>   (the organisation's alignment: the run goes on, never asked again)
 APP ORDER <first app>, then <second app> — by <name>, <ts> — "<words>"
 SoT LOCKED (pass <F|E>) by <name>, <ts> — "<words>" — <files + versions>
 SoT LOCKED (pass <F|E>, by exception) by <name> — standing lock <ts> "<words>" — exceptions <n>: <id → answer, ts | none> — <files + versions> — settled without asking: <files and rows>, shown to <name> at <ts>
@@ -75,7 +79,7 @@ RULING <flag, CC id, screen id or PRD item> by <name>, <ts> — "<words>"
    (every RULING line on an item that had a suggestion ends `— as suggested` or `— not as suggested: suggested (<letter>)`; the scorecard counts them)
 PROCEDURE UPDATED <commit> — <what changed, in a few words> — applies from <the next stage started>; files already written stay valid unless the change alters their contract (then STALE)
 LOCK SUMMARY SENT to <name>, <ts> — <a confirmation of the lock, or the question that asks for it>
-STANDING OFFERS SENT <ts> — delegation to <builder> (with the Review 1 message) | standing lock to <lock authority> (after Gate W·V), in her or his own message
+STANDING OFFERS SENT <ts> — delegation to <builder> (with the Review 1 message) | standing lock to <owner> (beside the delegation, or on the Review 1 ticket)
 REVIEW ASKED <Gate> to <name>, <ts> — <page path or url> [— map: <message letter>=<workflow letter>, …]
 QUESTION ASKED <ids> to <name>, <ts> — <message file> (questions outside a gate, written by the stretch runner; the operator adds the send time)
 AMENDS-F QUESTION — not sent: <why>   (after E3, nothing to ask: for example each item is a ruling the builder already gave)
@@ -90,6 +94,8 @@ CHECK names <file> — <n> new names → <flags raised | none> — s2dcheck.py
 CHECK same <app> — <n> same-meaning groups, <k> with different words → <back to copy | none> — words_sync.py
 DESIGN FOLLOWS <ids> (clear) — keeps the guess for <ids>
 FEEDBACK by <name>, <ts> — "<words>"   (anything a person says about the agent itself: confusing, slow, too long, helpful; word for word, never a ruling; when nothing was said, write no line)
+FEEDBACK UPDATED <Review 1 | Sign-off F | Review 2 | Sign-off E | Review 3 | hand-over | stopped> — FEEDBACK.md   (after each sign-off; reference/feedback.md)
+FEEDBACK PR <url> — OK by <builder>, <ts> "<words>" | FEEDBACK PR — not sent: <why or "<words>">   (end of task, one per task)
 WATCHING <ledger rows, in a few words>   (S0: what the learning ledger asks this run to show)
 RUN SCORED <ts> — RUN_SCORE.md   (X2)
 RUN GRADED <PASS|FAIL> — RUN_GRADE.md — <failed dimensions | none>   (X2; s2dcheck.py grade)
@@ -112,4 +118,4 @@ PAUSED AT <stage> — <reason>
 RESUMED at <stage> — last entry read: <time>
 ```
 
-A human gate passes only on its line carrying the words of the person who holds it: Gates W·V, F and E the builder (Gate W·V on both its lines, `WORKFLOW CONFIRMED` and `STORYBOARD LOCKED`, written in the same minute on the same words); Gates L·F and L·E the lock authority (CSP side: the builder unless they named another; customer side: Rukmum by default, solution-to-design-agent §2). A lock by exception carries two sets of the lock authority's words: the `STANDING LOCK` line it cites, and the answer to each item on its exception list. A `RULING … under DELEGATION` line rests on the builder's words in the `DELEGATION` line it cites. `v<n>` in `WORKFLOW CONFIRMED` is the workflow's own version; the F and E lines name the APK they were asked on instead, so a rebuild asked again is a new line on a new APK.
+A human gate passes only on its line carrying the words of the person who holds it (solution-to-design-agent §2): Gate F the builder; Gates W·V, L·F, L·E and E an owner of the app, the builder's own words when they are one, the line then ending `— builder is a <app> owner` (Gate W·V on both its lines, `WORKFLOW CONFIRMED` and `STORYBOARD LOCKED`, written in the same minute on the same words). An owner's words reach the log as their chat words, their Linear comment, or quoted in a relay (`OWNER YES … relayed by <name>`). A lock by exception carries two sets of the lock authority's words: the `STANDING LOCK` line it cites, and the answer to each item on its exception list. A `RULING … under DELEGATION` line rests on the builder's words in the `DELEGATION` line it cites. `v<n>` in `WORKFLOW CONFIRMED` is the workflow's own version; the F and E lines name the APK they were asked on instead, so a rebuild asked again is a new line on a new APK.

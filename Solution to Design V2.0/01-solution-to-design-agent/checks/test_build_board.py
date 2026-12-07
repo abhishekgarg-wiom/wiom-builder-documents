@@ -18,6 +18,7 @@ sys.path.insert(0, str(HERE.parent / 'skills' / 'solution-workflow-board'))
 import build_board as bb  # noqa: E402
 
 RUN_FILES = ('SOLUTION_WORKFLOW.md', 'WORKFLOW_CRITIQUE.md', 'PRD_TRACE.md', 'MISSION_NOTEBOOK.md')
+RUN_IMAGES = {'baseline-earnings.png': 'csp/baseline/earnings.png', 'draft-delay.png': 'storyboard/delay-details.png'}
 
 
 class Base(unittest.TestCase):
@@ -25,6 +26,9 @@ class Base(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         for name in RUN_FILES:
             shutil.copy(FIX / name, self.tmp / name)
+        for src, dst in RUN_IMAGES.items():   # the screens the fixture's Review brief shows
+            (self.tmp / dst).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(FIX / src, self.tmp / dst)
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
@@ -83,11 +87,12 @@ class Builds(Base):
         self.assertIn('1 decisions (1 open)', out)
 
     def test_baseline_capture_shown(self):
-        (self.tmp / 'csp' / 'baseline').mkdir(parents=True)
-        shutil.copy(FIX / 'baseline-earnings.png', self.tmp / 'csp' / 'baseline' / 'earnings.png')
         code, out = self.build()
         self.assertEqual(code, 0, out)
-        self.assertIn('src="csp/baseline/earnings.png"', self.page())
+        page = self.page()
+        # the thumbnail beside the extended screen, embedded: the page is one self-contained file
+        self.assertRegex(page, r'<img class="thumb"[^>]*src="data:image/png;base64,[^"]+"[^>]*data-img="csp/baseline/earnings.png"')
+        self.assertNotIn('src="csp/baseline/earnings.png"', page)
 
     def test_heading_wording_changes(self):
         self.edit('SOLUTION_WORKFLOW.md', r'^## (§\w+) .*$', r'## \1 · Something else entirely', regex=True)
@@ -155,6 +160,77 @@ class Builds(Base):
         self.assertEqual(code, 2)
 
 
+class ReviewBrief(Base):
+    def test_opens_with_brief_then_folded_details(self):
+        code, out = self.build()
+        self.assertEqual(code, 0, out)
+        page = self.page()
+        brief, team = page.index('<section id="brief"'), page.index('<details class="team" id="team">')
+        self.assertLess(brief, team)
+        self.assertLess(team, page.index('<section id="decide"'))       # the technical sections are folded
+        self.assertNotIn('<details class="team" id="team" open', page)
+        for k, name in bb.BRIEF_PARTS:
+            self.assertIn(f'id="b-{k}" data-src="SOLUTION_WORKFLOW.md §0 {name}"'.replace("'", '&#x27;'), page)
+        self.assertIn('<p class="lead">A partner whose payout is late', page)
+
+    def test_screens_shown_and_embedded(self):
+        code, out = self.build()
+        self.assertEqual(code, 0, out)
+        page = self.page()
+        self.assertRegex(page, r'<p class="shots"><span class="shot"><img alt="Today: the earnings screen[^"]*" '
+                               r'src="data:image/png;base64,')
+        self.assertIn('data-img="storyboard/delay-details.png"', page)
+        self.assertIn('<span class="cap">Draft: the delay and its date on the earnings screen</span>', page)
+
+    def test_decision_card(self):
+        code, out = self.build()
+        page = self.page()
+        card = re.search(r'<div class="ask" data-ask="1">.*?</div>', page, re.S).group(0)
+        self.assertIn('<li class="opt sug" data-k="A">', card)
+        self.assertIn('<span class="tag">Suggested</span>', card)
+        self.assertNotIn('(suggested)', card)
+        self.assertIn('<p class="why"><b>Why A:</b>', card)
+        self.assertIn('<b>Decided already</b>', page)
+
+    def test_links_rendered(self):
+        self.build()
+        self.assertIn('<a href="REVIEW1_PROTOTYPE.html">Review 1 prototype</a>', self.page())
+
+    def test_missing_image_is_a_miss(self):
+        (self.tmp / 'storyboard' / 'delay-details.png').unlink()
+        code, out = self.build()
+        self.assertEqual(code, 1, out)
+        self.assertIn('flag: WB-MISSING-IMAGE storyboard/delay-details.png', out)
+        self.assertIn('MISS: §0: the image storyboard/delay-details.png is not in the run folder', out)
+
+    def test_missing_part_flagged(self):
+        self.edit('SOLUTION_WORKFLOW.md', r'^### 9\. Risks and open items\n(?:.*\n)*?(?=### 10)', '', regex=True)
+        code, out = self.build()
+        self.assertEqual(code, 0, out)
+        self.assertIn('flag: WB-MISSING-INPUT SOLUTION_WORKFLOW.md §0 Risks and open items', out)
+        self.assertIn('Not written yet: <code>SOLUTION_WORKFLOW.md §0 Risks and open items</code>', self.page())
+
+    def test_unready_question_flagged(self):
+        self.edit('SOLUTION_WORKFLOW.md', '*Why A:* the partner', '*Why B:* the partner')
+        code, out = self.build()
+        self.assertIn('flag: WB-ASK SOLUTION_WORKFLOW.md §0 Decisions for you question 1', out)
+
+    def test_legacy_paragraph_still_builds(self):
+        text = (self.tmp / 'SOLUTION_WORKFLOW.md').read_text(encoding='utf-8')
+        text = re.sub(r'## §0 Review brief\n.*?(?=## §1)', '## §0 The solution in one paragraph\n\nA plain paragraph.\n\n',
+                      text, flags=re.S)
+        (self.tmp / 'SOLUTION_WORKFLOW.md').write_text(text, encoding='utf-8')
+        code, out = self.build()
+        self.assertEqual(code, 0, out)
+        self.assertIn('flag: WB-MISSING-INPUT SOLUTION_WORKFLOW.md §0 Review brief (the ten parts)', out)
+        self.assertIn('<p class="lead">A plain paragraph.</p>', self.page())
+
+    def test_no_em_dash_in_page_labels(self):
+        tpl = bb.TEMPLATE.read_text(encoding='utf-8')
+        brief_tpl = tpl[tpl.index('<section id="brief"'):tpl.index('<div class="inner">')]
+        self.assertNotIn('\u2014', brief_tpl)
+
+
 class SelfCheckCatches(Base):
     def setUp(self):
         super().setUp()
@@ -205,6 +281,22 @@ class SelfCheckCatches(Base):
         m = self.misses('<meta name="workflow-version" content="DRAFT v1.r0">', '<meta name="workflow-version" content="{{X}}">')
         self.assertTrue(any(x.startswith('placeholder left') for x in m), m)
         self.assertTrue(any(x.startswith('meta workflow-version') for x in m), m)
+
+    def test_brief_question_and_fold(self):
+        m = self.misses('<section id="brief" class="brief"', '<section id="briefx" class="brief"')
+        self.assertIn('the page does not open with the Review brief and its question', m)
+        m = self.misses('<details class="team" id="team">', '<details class="team" id="team" open>')
+        self.assertTrue(any('folded "Details for the team"' in x for x in m), m)
+
+    def test_brief_decision_changed(self):
+        m = self.misses('<li class="opt sug" data-k="A">', '<li class="opt" data-k="A">')
+        self.assertTrue(any('question 1 suggests A in the file' in x for x in m), m)
+        m = self.misses(r'<li class="opt" data-k="B">.*?</li>', '', regex=True)
+        self.assertTrue(any('question 1 has 2 options in the file, 1 on the page' in x for x in m), m)
+
+    def test_brief_image_dropped(self):
+        m = self.misses(r'<span class="shot"><img alt="Draft[^>]*>', '<span class="shot">', regex=True)
+        self.assertIn('§0: the image storyboard/delay-details.png is not on the page', m)
 
     def test_critique_table_row(self):
         m = self.misses('<tr><td>Nothing dropped</td><td>holds</td></tr>', '')

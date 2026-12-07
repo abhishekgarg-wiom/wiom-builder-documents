@@ -6,7 +6,10 @@ whether a flow or a design is right (that is solution-critic-agent's lane).
 
   s2dcheck.py ids PRD.md [--id-regex RE]                    list the IDs the PRD gives
   s2dcheck.py trace PRD.md PRD_TRACE.md [--id-regex RE]     every PRD ID traced, columns valid
-  s2dcheck.py workflow PRD_TRACE.md SOLUTION_WORKFLOW.md    every app-facing item placed, flows and decisions well formed
+  s2dcheck.py workflow PRD_TRACE.md SOLUTION_WORKFLOW.md    every app-facing item placed, flows and decisions well formed,
+                                                           §0 Review brief has its ten parts in plain words (no codes)
+  s2dcheck.py asks MESSAGE.md [MESSAGE.md ...]              every numbered question with A/B options has one "(suggested)"
+                                                           option and a "Why <letter>:" line naming that option
   s2dcheck.py corners SOLUTION_WORKFLOW.md CORNER_CASES.md [--pass-f DIR]  every class x flow cell filled, every known case
                                                            carried (workflow §4 and every CC- id in <app>/pass-F/)
   s2dcheck.py coverage PRD_TRACE.md COVERAGE.md flow.json [--corners CORNER_CASES.md]
@@ -390,6 +393,112 @@ def workflow_parts(text):
     return flows, screens, cc_rows, dds, screen_app
 
 
+BRIEF_PARTS = ('The problem', 'The objective', 'Who the customer is', 'Jobs to be done', "Today's journey",
+               'The new journey', 'How it helps', 'Decisions for you', 'Risks and open items', 'Links')
+BRIEF_CODES = re.compile(r'\b(?:DD|PRD|CC|HF|SW)-\d+\b|\bX-\d+-\d+\b|\bSOL-[A-Z0-9]+(?:-[A-Z0-9]+)*\b|\bS-\d+\b')
+JTBD_LINE = re.compile(r'\bWhen\b.+\bI want\b.+\bso (?:I|that)\b', re.I)
+
+
+def brief_key(heading):
+    """The canonical brief part a '### ' heading names ("4. Jobs to be done" -> "jobs to be done"), else ''."""
+    h = re.sub(r'^\s*\d+[.)]\s*', '', clean(heading)).replace('’', "'").lower().rstrip(':. ')
+    return next((p.lower() for p in BRIEF_PARTS if h == p.lower() or h.startswith(p.lower() + ' ')), '')
+
+
+def brief_parts(s0):
+    """{canonical part: body} for each '### ' part of the §0 brief, in file order."""
+    out = {}
+    pieces = re.split(r'^### +(.*)$', s0 or '', flags=re.M)
+    for k in range(1, len(pieces), 2):
+        key = brief_key(pieces[k])
+        if key and key not in out:
+            out[key] = pieces[k + 1]
+    return out
+
+
+ASK_HEAD = re.compile(r'^\s*\*\*(\d+)\.\s*(.+?)\*\*\s*$')
+ASK_OPT = re.compile(r'^\s*(?:[-*]\s+)?\*\*([A-Z])[.)]\*\*\s*(.*)$')
+ASK_WHY = re.compile(r'^\s*(?:[-*]\s+)?[*_]{0,2}Why\s+([A-Z])\s*:\s*[*_]{0,2}\s*(.*)$')
+ASK_END = re.compile(r'^\s*(#{1,6}\s|\*\*[^*]+\*\*\s*:?\s*$|Decided already\b)', re.I)
+
+
+def ask_blocks(text):
+    """Numbered question blocks: a bold "**n. ...**" line, then lines up to the next such line, a heading or a
+    bold-only line ("**Good to know**"). Only blocks with at least one "**A.**" option line count.
+    -> [{'n', 'title', 'opts': [(letter, text)], 'why': [(letter, text)]}]"""
+    out, cur = [], None
+    for ln in (text or '').splitlines():
+        m = ASK_HEAD.match(ln)
+        if m and not ASK_OPT.match(ln):
+            cur = {'n': m.group(1), 'title': m.group(2), 'opts': [], 'why': []}
+            out.append(cur)
+            continue
+        if cur is None:
+            continue
+        mo, mw = ASK_OPT.match(ln), ASK_WHY.match(ln)
+        if mo:
+            cur['opts'].append((mo.group(1), mo.group(2)))
+        elif mw:
+            cur['why'].append((mw.group(1), mw.group(2)))
+        elif ASK_END.match(ln):
+            cur = None
+    return [b for b in out if b['opts']]
+
+
+def ask_problems(b):
+    """What is wrong with one question block (empty when it is decision-ready)."""
+    bad = []
+    sug = [k for k, t in b['opts'] if re.search(r'\(suggested\)', t, re.I)]
+    if len(b['opts']) < 2:
+        bad.append(f'{len(b["opts"])} option; a choice needs at least A and B')
+    if len(sug) != 1:
+        bad.append('no option is marked "(suggested)"' if not sug else
+                   f'{len(sug)} options are marked "(suggested)" ({", ".join(sug)}); mark exactly one')
+    if not b['why']:
+        bad.append('no "Why <letter>:" line')
+    elif sug and len(sug) == 1 and b['why'][0][0] != sug[0]:
+        bad.append(f'"Why {b["why"][0][0]}:" but the suggested option is {sug[0]}')
+    return bad
+
+
+def cmd_asks(a):
+    """Every numbered question to a person is decision-ready: options A/B..., one suggested, and why."""
+    rep = Report('asks')
+    n = 0
+    for path in a.files:
+        blocks = ask_blocks(read(path))
+        n += len(blocks)
+        for b in blocks:
+            for why in ask_problems(b):
+                rep.fail(f'{Path(path).name}: question {b["n"]}: {why}')
+        rep.note(f'{Path(path).name}: {len(blocks)} numbered question(s) with options'
+                 + (f' ({", ".join(b["n"] for b in blocks)})' if blocks else ''))
+    if not n:
+        rep.note('no numbered question with **A.** options found: nothing to check')
+    return rep.done()
+
+
+def check_brief(rep, text):
+    """§0 Review brief: its ten parts, plain words without internal codes, decision-ready choices."""
+    s0 = section(text, r'§0') or ''
+    parts = brief_parts(s0)
+    for p in BRIEF_PARTS:
+        if p.lower() not in parts:
+            rep.fail(f'§0 Review brief has no "### {p}" part')
+    plain = re.sub(r'\]\([^)]*\)|<[^>]*>|https?://\S+', ' ', s0)
+    for code in sorted(set(m.group(0) for m in BRIEF_CODES.finditer(plain))):
+        rep.fail(f'§0 Review brief uses the internal code "{code}"; say it in plain words')
+    jobs = parts.get('jobs to be done')
+    if jobs is not None and not JTBD_LINE.search(jobs):
+        rep.fail('§0 Jobs to be done has no line of the form "When …, I want …, so I can / so I feel …"')
+    dec = parts.get('decisions for you')
+    if dec is not None:
+        for b in ask_blocks(dec):
+            for why in ask_problems(b):
+                rep.fail(f'§0 Decisions for you, question {b["n"]}: {why}')
+    return len(parts)
+
+
 def cmd_workflow(a):
     rep = Report('workflow')
     _, th, trows = load_trace(a.trace)
@@ -399,6 +508,7 @@ def cmd_workflow(a):
     for n in [str(i) for i in range(0, 11)] + ['F', 'G']:
         if not re.search(rf'^## §{n}\b', text, re.M):
             rep.fail(f'no "## §{n}" section')
+    check_brief(rep, text)
     flows, screens, cc_rows, dds, _screen_app = workflow_parts(text)
     if not flows:
         rep.fail('§3 has no "### HF-<n> · <name>" happy flow')
@@ -2403,6 +2513,7 @@ def main(argv=None):
     s = sub.add_parser('ids'); s.add_argument('prd'); s.add_argument('--id-regex')
     s = sub.add_parser('trace'); s.add_argument('prd'); s.add_argument('trace'); s.add_argument('--id-regex')
     s = sub.add_parser('workflow'); s.add_argument('trace'); s.add_argument('workflow')
+    s = sub.add_parser('asks'); s.add_argument('files', nargs='+')
     s = sub.add_parser('corners'); s.add_argument('workflow'); s.add_argument('corners')
     s.add_argument('--pass-f', help="the pass-F snapshot whose CC- ids must all be in the corner-case file (default: pass-F/ beside it)")
     s = sub.add_parser('coverage'); s.add_argument('trace'); s.add_argument('coverage'); s.add_argument('flow'); s.add_argument('--corners')
@@ -2429,7 +2540,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     if a.cmd == 'names' and bool(a.repo) != bool(a.base):
         p.error('names: --repo and --base go together')
-    return {'ids': cmd_ids, 'trace': cmd_trace, 'workflow': cmd_workflow, 'corners': cmd_corners,
+    return {'ids': cmd_ids, 'trace': cmd_trace, 'workflow': cmd_workflow, 'asks': cmd_asks, 'corners': cmd_corners,
             'coverage': cmd_coverage, 'storyboard': cmd_storyboard, 'reviewproto': cmd_reviewproto, 'paths': cmd_paths,
             'context': cmd_context, 'amends': cmd_amends, 'plain': cmd_plain, 'score': cmd_score, 'compare': cmd_compare, 'budget': cmd_budget,
             'delegated': cmd_delegated, 'promised': cmd_promised, 'logline': cmd_logline, 'names': cmd_names,

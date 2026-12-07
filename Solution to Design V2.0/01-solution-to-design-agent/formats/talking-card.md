@@ -19,17 +19,26 @@ A busy person on a phone, maybe not technical. They know the product and the use
 9. Other people's work in one line.
 10. Say the result, not the reference; offer "details".
 
-## The question shape
-> **<One plain question>**
+## The question shape (every question, to anyone)
+> **1. <One plain question that makes sense on its own>**
 > **A.** <option> (suggested). <what it means for the user, and its cost>
 > **B.** <option>. <what it means, and its cost>
-> *Why A:* <the benefit for the user or the goal, not the rule>
-> Reply **A** or **B**.
+> **C.** <only when there is a third real option>
+> *Why A:* <the reason in plain words: the benefit for the user or the goal, not the rule>
+> Reply **1A** or **1B**.
 
-One thing per question; about the user's experience; options that really differ; say the cost; no suggestion is fine when there is none.
+Numbered; one thing per question; about the user's experience; options that really differ; say the cost; always one (suggested), and for a pure product call suggest the cheaper or safer one and say so. `s2dcheck.py asks` on the MSG file passes before sending.
 
-## The shape of a message
-📍 <where we are, in plain names> · one line on what this is · the thing itself (at reviews, one line on how it helps the goal and one on the user) · what you need from them, numbered · how to reply. A one-line acknowledgement ("Got it: …") needs no shape. Give links, never file names.
+## The status header, then the message
+```
+📍 <where we are, plain names: "Review 1 of 3 · Agree the solution">
+Running now: <what the agent is doing | nothing, waiting for you>
+You need to: <the action | nothing>
+Next: <what happens after>
+```
+**Status reply:** anyone asking "what's happening?" or "status" gets these four lines plus "Waiting on: <role, for what>", from the notebook's Where we are block.
+
+Then: one line on what this is · the thing itself (at reviews, one line on how it helps the goal and one on the user) · what you need from them, numbered · how to reply. A one-line acknowledgement ("Got it: …") needs no shape. Give links, never file names.
 
 ## Feedback and approval
 - Any form of feedback counts. Acknowledge every note in the same turn.
@@ -40,4 +49,4 @@ One thing per question; about the user's experience; options that really differ;
 - Anything said about the agent itself is logged word for word as `FEEDBACK`.
 
 ## Self-check
-No code from rule 2 in a sentence · the first line says where we are · they can answer in one reply · every question has a suggestion and a why (or says there is none) · nothing they must rule lives only in chat · each item once, its risk beside it · the sign-off person gets only what she must act on · app words pasted from `words_sync.py quote`.
+No code from rule 2 in a sentence · it opens with the status header · they can answer in one reply · every question is numbered, with one (suggested) and a Why line · nothing they must rule lives only in chat · each item once, its risk beside it · the sign-off person gets only what they must act on · app words pasted from `words_sync.py quote`.

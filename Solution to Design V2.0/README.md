@@ -72,7 +72,7 @@ flowchart TD
 
 ## The gates
 
-The builder is the person who runs the prompt. They hold Gates W·V, F and E. The spec locks at L·F and L·E are the builder's on the CSP side (unless they name someone else) and Rukmum's on the customer side, by the customer builder's settled ruling that she holds its gates. Each gate is one question, answered in the holder's own words, recorded with their name and the time.
+The builder is the person who runs the prompt. They run every review and hold Gate F (Review 2) and every `DD-` ruling. Gates W·V, L·F, L·E and E need a yes from any one design owner of the app (procedure §2, `01-solution-to-design-agent/skills/solution-to-design-agent/reference/sign-offs.md`): customer app, Rukmum Vatsalya or Abhishek Garg; CSP app, Vikash Singh, Saad Beg or Saurav Keshari; iOS and other platforms, Abhishek Garg or Ashish Agrawal; Ashish Agrawal for anything. A builder who is an owner signs with their own yes. At Review 1 the agent drafts a Linear ticket for the owner and creates it on the builder's OK. Each gate is one question, answered in the holder's own words (in chat, as a Linear comment, or quoted in a relay), recorded with their name and the time.
 
 | Gate | When | What the builder sees | The question | Passes on |
 |---|---|---|---|---|
@@ -230,6 +230,8 @@ The Unified Design Builder starts from a problem. Product increasingly hands ove
     - **a capture older than the base commit** is used, marked `MAY DIFFER FROM BASE`, with the code rows winning. Not taken: to drop such a capture and draw the screen from the kit.
     - **the customer side now has a baseline**, in the CSP lane's format, and the "Extend the shipped screen" rule holds there too. Not taken: to keep the customer side as before, with the screenshots used by the storyboard only.
 
+11. **Sign-off owners per app** (ruled by Abhishek Garg, procedure owner, 2026-12-07; replaces the default that Rukmum held the customer-side locks). Any one design owner of the app signs Review 1, both detailed-design sign-offs and Review 3; Review 2 stays with the builder. Customer: Rukmum Vatsalya or Abhishek Garg (Abhishek Kumar). CSP: Vikash Singh, Saad Beg or Saurav Keshari. iOS and others: Abhishek Garg or Ashish Agrawal. Ashish Agrawal signs anything, and his yes on a system or business call is the organisation's alignment.
+
 ### Awaiting your ruling
 
 Each is reversible. None is locked until you say so.
@@ -241,9 +243,8 @@ Each is reversible. None is locked until you say so.
 6. **Gate E is also the final acceptance.** Values, QA and coverage run before it, so the builder accepts once, informed.
 7. **One branch per run** (`s2d/<slug>`), extended by pass E, and **one prototype link per app**, republished through to the handoff.
 8. **The values check runs at the end of pass F too** (F10), so tone and words are caught before the corner cases multiply them.
-9. **Gate W·V is the builder's.** The PRD owner answers `PRD-` questions and may sit in on Gate W·V, but holds no gate. The alternative is to have the PRD owner co-sign the workflow.
+9. **The PRD owner holds no gate.** The PRD owner answers `PRD-` questions and may sit in on Gate W·V; the app's design owners sign it (ruling 11). The alternative is to have the PRD owner co-sign the workflow.
 10. **New flag prefixes** `PRD-`, `TR-`, `SW-`, `WB-`, `SB-`, `SP-`, `CC-`, `PT-` and the suffixes `-AMENDS-F` and `-DEPARTS-SB`, PROPOSED until locked (solution-notebook §5).
-11. **Customer-side spec locks default to Rukmum**, following the customer builder's settled ruling that she holds its gates; Gates W·V, F and E stay with the builder. The alternative is that Rukmum holds every gate on the customer side, or that the builder holds the locks too.
 12. **The workflow gate becomes Gate W·V, with a storyboard drawn before it** (v1.4): the one thing designed before the workflow is confirmed, and it binds nothing until it is locked with it. The alternative is the text-only Gate W of v1.3, with the first visuals at the F6 frames.
 13. **The locked storyboard bounds pass F** (override 8): the lanes formalise it, and a lane that must differ asks at once (`-DEPARTS-SB`). The alternative is that the lanes design from the workflow, as in v1.3, and the storyboard is only a picture for the gate.
 14. **No structure frames in pass F** (F6 dropped); E6 draws the whole solution in pass E. The alternative is to keep F6 as a second look before the spec lock.

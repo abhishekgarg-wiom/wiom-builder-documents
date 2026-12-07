@@ -4,9 +4,78 @@ Status: DRAFT v1.r0
 PRD of record: source/PRD_EXAMPLE.md v1.0 SHA-256 0123456789ab · Trace: PRD_TRACE.md v1 · Apps: CSP · Builder: Example Builder
 Built on: CODE_TRUTH_REPORT.md 2027-01-02 10:30 · SHIPPED_BASELINE.md 2027-01-02 10:30 · PERSONA_BRIEF.md 2027-01-02 10:40
 
-## §0 The solution in one paragraph
+## §0 Review brief
 
-A CSP owner whose payout is late sees it with its new date, from a push or from home, and can ask once for a call (R1, R2).
+A partner whose payout is late will see it in the app with the new date, from a push or from the earnings screen, and can ask once for a call back.
+
+### 1. The problem
+
+Today a late payout looks the same as no payout. The partner sees nothing in the app, so they phone support or their area manager to ask. The PRD gives no count of these calls; support says payout questions are their most common call in the first week of the month.
+
+### 2. The objective
+
+Every partner whose payout is late knows it, knows the new date, and can ask for a call without phoning. The measure: the share of late payouts the partner learns about in the app. Today it is zero.
+
+### 3. Who the customer is
+
+The partner owner runs a small shop and its connections. Hindi first, a mid-range Android phone, often on the move. The payout is their income for the month: a late one means a late rent or salary. They fear the money is lost, and they do not trust a delay with no date.
+
+### 4. Jobs to be done
+
+- **Functional:** When my payout is late, I want to see the new date in the app, so I can plan my rent and salaries.
+- **Emotional:** When the money does not come, I want to know it is only late and not lost, so I feel calm enough to keep working.
+- **Social:** When my staff ask about their salary, I want to show them the date, so I can keep their trust.
+
+### 5. Today's journey
+
+1. The payout day passes and no money comes.
+2. The partner opens the earnings screen: it shows the last payout only, nothing about this one.
+3. They call support and wait. This is where it breaks: the app says nothing.
+
+![Today: the earnings screen, no word of the delay](csp/baseline/earnings.png)
+
+### 6. The new journey
+
+1. A push says the payout is late and gives the new date.
+2. The partner opens it and sees the delay and the date on the earnings screen.
+3. If they still want to talk, they ask for a call back once, and the app confirms it.
+
+![Draft: the delay and its date on the earnings screen](storyboard/delay-details.png)
+
+What changes from today: the earnings screen gains the delay and its date; the push and the call-back confirmation are new.
+
+### 7. How it helps
+
+| Job or measure | How the new journey helps |
+|---|---|
+| See the new date | the date is in the push and on the earnings screen |
+| Know the money is not lost | the screen says "late", with a date, not silence |
+| Share of delays learnt in the app | every delay sends a push, so it can reach all of them |
+| Who else benefits | support takes fewer "where is my money" calls; finance gets one call-back list |
+
+### 8. Decisions for you
+
+**1. Is the call-back confirmation its own screen, or a panel over the delay?**
+**A.** A panel over the delay details (suggested). One step; the partner stays where they were.
+**B.** Its own screen. More room for what happens next, one more step back.
+*Why A:* the partner is busy and on the move; fewer steps.
+
+**Decided already**
+- The date is always shown with a delay: the PRD says so.
+- The payout itself and its timing stay with finance.
+
+### 9. Risks and open items
+
+| Risk or open item | Who owns it |
+|---|---|
+| Can a delay ever come without a date? Until answered, the app always shows one. | Example PM |
+| A partner offline when the delay is raised sees it only when back online. | Backend team |
+
+### 10. Links
+
+- Working prototype (sign off here): [Review 1 prototype](REVIEW1_PROTOTYPE.html)
+- Draft screens: [the draft-screens page](STORYBOARD.html)
+- Technical details: the folded "Details for the team" below on this page
 
 ## §1 Who acts
 

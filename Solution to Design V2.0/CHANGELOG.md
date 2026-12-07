@@ -2,6 +2,17 @@
 
 **Current version: v2.0 + v1.6 improvements (merged 2026-12-03).** Entries below are newest first by date, not by heading.
 
+## v2.0 sign-off owners, the Review 1 ticket, clear questions, status and FEEDBACK.md: 2026-12-07
+
+Five rulings by the procedure owner, Abhishek Garg, on 2026-12-07.
+
+- **Sign-off owners per app** (procedure §2, `reference/sign-offs.md`). Any one design owner of the app signs Review 1 (W·V), both detailed-design sign-offs (L·F, L·E) and Review 3 (E): customer, Rukmum Vatsalya or Abhishek Garg (Abhishek Kumar); CSP, Vikash Singh, Saad Beg or Saurav Keshari; iOS and others, Abhishek Garg or Ashish Agrawal; Ashish Agrawal anything, and his yes on a system or business call is the organisation's alignment (`ORG ALIGNMENT`). Review 2 (F) stays with the builder; a builder who is an owner signs with their own yes. A relayed yes counts only as the owner's quoted words; a Linear comment is their own words. Replaces the Rukmum default for customer-side locks (README ruling 11).
+- **The Review 1 ticket** (phase 1, `reference/sign-offs.md` §3): a plain Linear ticket for the owner (the brief from the workflow's §0 "Review brief", and the links), shown to the builder, created only on "create it", assigned to the owner they pick and linked to the PRD ticket. New lines `REVIEW TICKET DRAFTED`, `REVIEW TICKET CREATED`, `OWNER YES`.
+- **Every question clear** (router, talking card and rulebook §2a): numbered, standalone, A/B/C, one "(suggested)", a "Why <letter>:" line; `s2dcheck.py asks` on every MSG file before sending.
+- **Status for everyone** (card, rulebook §4): a four-line status header (📍 where we are, Running now, You need to, Next) on every message, and a status reply for "what's happening?". The notebook's Where we are block gains "Running now".
+- **FEEDBACK.md** (`reference/feedback.md`, `solution-notebook/feedback-template.md`): kept locally, updated after each sign-off (`FEEDBACK UPDATED <step>`), read by the learning helper at X2, sent at the end as one pull request per task to `abhishekgarg-wiom/solution-to-design-agent` on the builder's OK (`FEEDBACK PR <url>`); the one push R11 allows.
+- **Reading budgets kept:** §1 of the router, its on-demand lanes paragraph, phase 1's S1c rules and two rulebook examples moved to `reference/when-it-runs.md`, `reference/lane-map.md`, `reference/first-idea.md` (read by stretch 1a) and `formats/talking-examples.md`.
+
 ## v2.0 PLA-284 run notes, checks and capture tools: 2026-12-07
 
 Checks: `logline` takes an unquoted entry and `checks/log.sh` runs from zsh variables and loops (R-2); a bare time after an earlier date in the same entry is that day's time (R-11); a RULING with an empty or non-letter option is refused (R-26); `delegated` counts `×n` (R-30); `ready` finds a BUILT APK line inside a REPAIRED line (R-40); `names` skips code identifiers in a build report (R-42) and takes RULING lines from a notebook passed as plan (R-55); `corners` requires every CC- id under pass-F/ (R-44: on the PLA-284 run it found 3 dropped ids); `amends` fails an open "N/A, pass E" mark at the E5 lock (R-52); `words_sync placeholders` finds raw `{…}` left in the app (R-36); `words_sync apply --from-keys` for first insertion (R-34, R-50); the DIRECTION form names what it steers (R-12). New log-line forms: operator-given clone, picks-only repair, standing confirmation, per-item bundled ruling, a check's first writing.

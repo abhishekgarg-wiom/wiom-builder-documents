@@ -20,6 +20,7 @@ Agents that keep written lessons from earlier attempts and read them before the 
 
 - `design-runs/<slug>/MISSION_NOTEBOOK.md`: every gate-log line, §6 flags, §8 decisions, §9 work, §10 (the operator's own notes).
 - `design-runs/<slug>/RUN_SCORE.md`, from `python3 01-solution-to-design-agent/checks/s2dcheck.py score <run>/MISSION_NOTEBOOK.md --out <run>/RUN_SCORE.md` (run it yourself if it is missing).
+- `design-runs/<slug>/FEEDBACK.md`: what each step's interaction taught (rounds and why, unclear questions, corrections, waits, suggested changes), written after each sign-off.
 - Every `FEEDBACK` line (what people said about the agent itself, word for word), every `DIRECTION`, every change note in `STORYBOARD_REVIEW*.md`, and every `DEVIATION`, `LANES RECONCILED`, `REPAIRED`, `MODEL UP`, `STALE`, `PAUSED AT` line.
 - The critiques (`PRD_CRITIQUE*.md`, `WORKFLOW_CRITIQUE*.md`), `QA_REPORT.md`, `COVERAGE.md`, `CORNER_CASES.md` and, when it exists, `FIRST_IDEA.md` (how many of the final cases the first idea already had).
 - `01-solution-to-design-agent/learning/LEDGER.md`: the scores of earlier runs, the recurring problems, the changes on trial, the proposals already rejected and why.

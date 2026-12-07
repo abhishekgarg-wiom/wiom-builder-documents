@@ -6,6 +6,8 @@ You give the agent a PRD. It turns it into screens in the Wiom app, builds a tes
 
 It works in **4 phases**. You are asked to step in **3 times** (the reviews). Between reviews, the agent works on its own and only asks you small, quick questions when it must.
 
+**Every message tells you where things stand.** It opens with four lines: 📍 where we are ("Review 1 of 3 · Agree the solution"), **Running now** (what the agent is doing, or "nothing, waiting for you"), **You need to** (the action, or "nothing") and **Next**. Ask "what's happening?" at any time and you get the same four lines, plus who it is waiting on. Every question is numbered and makes sense on its own, with options A, B (and C), one marked *(suggested)*, and a **Why** line saying the reason in plain words.
+
 ```
  Phase 1                Phase 2                    Phase 3                       Phase 4
  Understand & propose   Build the main journeys    Handle what can go wrong      Hand over
@@ -33,7 +35,9 @@ It's made while the agent studies today's app, so it never slows the run down.
 
 **You don't have to reply.** It is not a review, and the agent carries on either way. But if you already have an approach in mind, or something looks right or wrong, say so now: your direction shapes the solution you see at Review 1. If it goes against the PRD, the agent turns it into a question for the PM instead of quietly changing the PRD.
 
-## The 3 reviews (yours)
+## The 3 reviews
+
+You run each review. **Review 1 and Review 3 need a yes from a design owner of the app** (below); Review 2 is yours alone. At Review 1 the agent also drafts a Linear ticket for the owner, with a short plain brief and the links; it shows you the draft and creates it only when you reply **create it**, assigned to the owner you pick. The owner approves by commenting on the ticket.
 
 | Review | When | What you see | What you do | Time |
 |---|---|---|---|---|
@@ -45,9 +49,21 @@ It's made while the agent studies today's app, so it never slows the run down.
 
 Nothing is designed in detail before Review 1, and no unusual situation is designed before Review 2. So you never review work built on something you have not agreed. The Review 1 prototype plays the unusual situations already known as rough drafts, so you see them working; they are designed properly after Review 2. It is a web prototype, not the app: building in the app before the solution is agreed would mean rebuilding it on every change, so the app version comes at Review 2.
 
-## The 2 sign-offs (sometimes yours)
+## Who signs
 
-Before the final Hindi words are written and the app is built, someone signs off the **detailed design** (exact layout and parts of each screen). On the CSP app that is you, unless you name someone else; on the customer app it is Rukmum.
+For each app, **any one** of its design owners signs Review 1, the two sign-offs below and Review 3 (before the hand-over):
+
+| App | Design owners |
+|---|---|
+| Customer app | Rukmum Vatsalya, or Abhishek Garg (also known as Abhishek Kumar) |
+| Partner (CSP) app | Vikash Singh, Saad Beg or Saurav Keshari |
+| iOS and other platforms | Abhishek Garg or Ashish Agrawal |
+
+Ashish Agrawal can sign anything, and takes system and business calls: when he approves one, the organisation is aligned and the run goes on. If you are an owner of the app, your own yes signs. A yes passed on for an owner counts when it quotes their words; their comment on the Linear ticket is their own words.
+
+## The 2 sign-offs (an owner's)
+
+Before the final Hindi words are written and the app is built, an owner of the app signs off the **detailed design** (exact layout and parts of each screen).
 
 | Sign-off | When | What it is |
 |---|---|---|
@@ -77,6 +93,8 @@ When the work is handed over, the agent asks you one optional question: *what wa
 
 Anything you say about the agent during the run ("this is confusing", "too many questions") is noted word for word and used here.
 
+**FEEDBACK.md.** After each sign-off, the agent notes in a local file, `FEEDBACK.md` on your machine, what that step taught about the agent: how many rounds it took and why, questions people found unclear, corrections, waits, and a suggested change. No customer data, no secrets, people named by role only. At the end it asks you for a one-line OK, then sends the file as one pull request to the agent's public repo, so the agent's owners can improve it.
+
 ## The files, in plain words
 
 Every file the agent writes starts with a short **"In plain words"** box: what the file is, what it says, what's still open, and what (if anything) you need to do. You never need to read further. Only the final hand-over to engineering (what goes into the Linear ticket) is written for engineers.
@@ -98,6 +116,7 @@ Every file the agent writes starts with a short **"In plain words"** box: what t
 | `QA_REPORT.md`, `COVERAGE.md` | Final checks: design rules followed, every PRD point in the app |
 | `handoff/`, `SOLUTION_PACKAGE.md` | **The hand-over to engineering** (technical, for the Linear ticket): the solution page and its Markdown, and `prototype.html`, the real app to tap through (a phone on desktop, full screen on a phone) |
 | `RUN_SCORE.md`, `LEARNINGS.md` | The run in numbers, and what the agent learned about itself |
+| `FEEDBACK.md` | What each step taught about working with the agent (stays on your machine; one pull request at the end, with your OK) |
 
 ## If you see a code in the files
 
@@ -113,7 +132,7 @@ The agent's files and logs use short codes. You never need them, but if you see 
 | S4, S4b, S4c | The solution, step by step | How it works for the user, checked against the PRD, shown on a page |
 | S4d, S4e | Draft screens | The main journeys drawn as phone screens, the base of the prototype |
 | S4f | Working prototype | Every journey and known unusual situation playing on every channel, with a switch per choice: the one thing you review |
-| **Gate W·V** | **★ Review 1 · Agree the solution** | You lock the solution, the draft screens and the prototype |
+| **Gate W·V** | **★ Review 1 · Agree the solution** | An owner of the app approves the solution, the draft screens and the prototype |
 | Pass F | Phase 2 · Build the main journeys | |
 | F1 to F5 | Detailed design | Screen order, layout, design system parts, motion, design documents |
 | **Gate L·F** | **✎ Sign-off · Detailed design, main journeys** | |
@@ -128,7 +147,7 @@ The agent's files and logs use short codes. You never need them, but if you see 
 | **Gate L·E** | **✎ Sign-off · Detailed design, unusual situations** | |
 | E7 to E10 | Words, build, test app, values | As F7 to F10, with a test menu to open each situation |
 | E11, E12 | Final checks | Everything matches the design rules; every PRD point is in the app |
-| **Gate E** | **★ Review 3 · Final approval** | You accept the whole solution |
+| **Gate E** | **★ Review 3 · Final approval** | An owner of the app accepts the whole solution |
 | X1 | Phase 4 · Hand over | For engineering: the full solution page, the same as a document, and the clickable real-app prototype; plus a list of other tickets whose rules this solution changes, aligned before hand-over |
 | X2 | Phase 4 · Learn | The agent scores the run and writes down what it learned about itself; nothing for you to do |
 

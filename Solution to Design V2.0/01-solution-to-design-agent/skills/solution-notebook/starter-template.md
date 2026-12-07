@@ -9,13 +9,15 @@ Part of `01-solution-to-design-agent/skills/solution-notebook/SKILL.md` (its §7
 > **Where we are** · <phase in plain words, e.g. "Phase 2 · Build the main journeys">
 > - **Done:** <what's finished, in plain words>
 > - **Next:** <what the agent does next>
+> - **Running now:** <what the agent is doing> (or "nothing")
 > - **Waiting on:** <who, for what> (or "nobody")
 
 Folder:          Solution to Design V2.0 (<repo> @ <commit>, or the line in its `VERSION` file)
 Run dir:         design-runs/<slug>/
 Procedure:       <top version in CHANGELOG.md, e.g. v1.6> (the scorecard ties the run's numbers to it)
-Builder:         <name> (holds Gates W·V, F, E; CSP-side lock authority unless named otherwise)
-Lock authority:  CSP <name> · Customer <Rukmum, unless a LOCK AUTHORITY line names another>
+Builder:         <name> (holds Review 2 and the DD- rulings; signs the others too when an owner of the app)
+Sign-off owners: <app>: <owners, from reference/sign-offs.md §1> · builder <is | is not> one (LOCK AUTHORITY line)
+Review ticket:   <Linear id, assigned to <owner> | not yet>
 PRD owner:       <name, from the PRD header>
 PRD of record:   source/<file> <version> SHA-256 <first 12>
 App(s):          <CSP | Customer | CSP + Customer> — app folder(s): <csp/ | customer/>
@@ -26,6 +28,7 @@ Repos read:      <owner/repo @ commit>, … (the screenshot repos included)
 Run branch:      s2d/<slug> in <standalone clone path>, cut from the base commit (local, never pushed)
 Prototype:       <url per app, once published>
 Of record:       <the confirmed workflow and locked storyboard files every later lane reads, by file name and version; rewritten when an amendment is confirmed>
+Feedback:        FEEDBACK.md (this machine only; one pull request at the end, on the builder's OK)
 Current stage:   <stage> · <status>
 
 ## §1 PRD of record

@@ -11,9 +11,59 @@ Built on: customer/CODE_TRUTH_REPORT.md 2026-12-04 08:38 · customer/SHIPPED_BAS
 
 Citation key: `BL <screen> #n` = row n of that screen's table in customer/SHIPPED_BASELINE.md; `CT` = an evidence row of customer/CODE_TRUTH_REPORT.md, named by its file:line; `PB §n` = customer/PERSONA_BRIEF.md section n.
 
-## §0 The solution in one paragraph
+## §0 Review brief
 
-The PRD's objective is "Fewer 'what is my password' support calls: the customer finds the net name and password in the app in two taps" (PRD §2). In the customer app, an active customer (X-4-1; who counts is PRD-01) opens Manage from the chat's three-dot icon, as today (BL chat #5), and taps a new "Net name and password" row (R1a), which opens a new details screen (R1a). The details are read fresh from the server each time the screen opens and never kept on the phone (X-5-1, X-5-2); while they load the screen says so (R3a). The screen shows the net name and the password as dots (R1b, G1, R1 MUST NOT (i)); "show" reveals it, a second tap or leaving the screen hides it (AC-2). A copy control puts the password on the clipboard with a short confirmation (R2a, AC-3); a share control opens the phone's share sheet with one message holding the net name and the password (R2b, AC-4). If the server does not answer within 10 seconds (C-01) or the read fails, the screen says so and offers "try again" (R3b, AC-5); if the Netbox cannot report its password (`password_available` false), it says so and links to Help (R3c, AC-6). It never shows an old or guessed password (G2, R3 MUST NOT (i)). The app fires four events (X-5-3). Today the app has the Manage list and a call that returns the net name and password, but no details screen, no copy, no availability flag and not the PRD's call (CT ManageScreen.kt:179-268, CustomerApiService.kt:82-85).
+An active customer finds the Wi-Fi name and password in the app in two taps, from Manage, and can show, copy or share it.
+
+### 1. The problem
+
+Customers forget the Wi-Fi password and call support to get it. The PRD names these calls as the cost to cut.
+
+### 2. The objective
+
+Fewer "what is my password" calls: the customer finds it in the app in two taps. Today it is not in the app at all.
+
+### 3. Who the customer is
+
+A home customer, Hindi first, on a budget Android phone. They want to add a guest's phone quickly and worry about the password being seen by others.
+
+### 4. Jobs to be done
+
+- **Functional:** When a guest asks for the Wi-Fi, I want the password in two taps, so I can connect them quickly.
+- **Emotional:** When I open the password, I want it hidden until I choose, so I feel it is safe.
+- **Social:** When family visit, I want to share the password in one message, so I can look in control.
+
+### 5. Today's journey
+
+1. The customer opens Manage from the chat menu.
+2. There is no password row, so they call support. This is where it breaks.
+
+### 6. The new journey
+
+1. The customer opens Manage and taps the new Wi-Fi row.
+2. The screen shows the name and the password as dots; "show", copy and share are one tap each.
+
+### 7. How it helps
+
+- Functional job: two taps to the password. Emotional job: hidden until shown. Social job: one-message share.
+- Objective: fewer password calls. Support benefits most.
+
+### 8. Decisions for you
+
+None open.
+
+**Decided already**
+- The password is read fresh each time and never kept on the phone.
+
+### 9. Risks and open items
+
+- Who counts as an active customer: the PM.
+
+### 10. Links
+
+- Working prototype: the Review 1 prototype page.
+- Technical details: below.
+
 
 ## §1 Who acts
 

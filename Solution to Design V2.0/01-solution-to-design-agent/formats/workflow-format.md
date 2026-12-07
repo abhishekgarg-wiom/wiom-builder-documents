@@ -2,7 +2,7 @@
 
 Status: v1.0 DRAFT, awaiting Ashish Agrawal's lock. Written by solution-workflow-agent at S4; checked by `checks/s2dcheck.py workflow`; critiqued by solution-critic-agent (WORKFLOW mode); shown by solution-workflow-board; confirmed by the builder at Gate W·V. Once confirmed it is the **workflow of record**: the reused lanes read it where their files say "the confirmed concept".
 
-Contents: 1 Header · 2 Sections §0–§10 · 3 IDs · 4 What the workflow may and may not say · 5 Versions
+Contents: 1 Header · 2 Sections §0–§10 (§0 Review brief) · 3 IDs · 4 What the workflow may and may not say · 5 Versions
 
 ## 1. Header
 
@@ -20,7 +20,7 @@ Built on: <app>/CODE_TRUTH_REPORT.md <ts> · <app>/SHIPPED_BASELINE.md <ts> · <
 
 | § | Heading | What it holds |
 |---|---|---|
-| §0 | The solution in one paragraph | What the app will let each user do, in the PRD's terms, citing the PRD's objective. No new rule |
+| §0 | Review brief | The Review 1 write-up designers and PMs decide from, in plain words: one opening paragraph (the solution), then ten parts (below). No new rule |
 | §1 | Who acts | `| Actor | App | What they can do in this solution | PRD ids |` |
 | §2 | What the user can be in | The states as the app's user meets them, as one `stateDiagram-v2` mermaid block drawn from the PRD's own lifecycle (or from its rules, when it has no diagram), then `| State | What the user should understand in it (intent, never copy) | PRD ids |` |
 | §3 | Happy flows | One `### HF-<n> · <name>` block per happy flow (below) |
@@ -33,6 +33,42 @@ Built on: <app>/CODE_TRUTH_REPORT.md <ts> · <app>/SHIPPED_BASELINE.md <ts> · <
 | §10 | Build notes | For F8 and E8: the mock data each happy flow needs to run end to end; the scenarios each known corner case needs; every server contract the app assumes (each a flag for backend) |
 | §F | Flags | `SW-` flags, one per line, each with its owner. Those owned by the builder are shown on the Gate W·V page and asked at Gate W·V |
 | §G | Revision log | `v<n>.r<k> — <ts> — <what changed and why>` |
+
+**§0 Review brief.** The page opens with it; everything else is folded under "Details for the team". A designer reads it in about 10 minutes. Write it last, from the PRD, the trace, `PERSONA_BRIEF.md`, the code-truth report and shipped baseline, and §1–§9. Open with one paragraph: what the app will let the user do. Then these `###` parts, in this order (numbering optional; `s2dcheck.py workflow` requires all ten):
+
+| Part | Holds |
+|---|---|
+| `### 1. The problem` | What goes wrong today, for the customer and for Wiom, with any number the PRD gives |
+| `### 2. The objective` | What success looks like: the measure and today's baseline |
+| `### 3. Who the customer is` | Who, their situation, language, device, what they know or worry about (persona brief) |
+| `### 4. Jobs to be done` | Functional, emotional and social, one line each: "When …, I want …, so I can / so I feel …" |
+| `### 5. Today's journey` | The steps as lived today, today's screens (image lines, below; the captures in `<app>/baseline/`, where the run has them), where it breaks |
+| `### 6. The new journey` | The steps, the draft screens (image lines, below), what changes from today |
+| `### 7. How it helps` | Against each job and the objective's measure; who else benefits (partner, support, ops) |
+| `### 8. Decisions for you` | Each open decision as a question with options (format below), then `**Decided already**` and one line each |
+| `### 9. Risks and open items` | Each with the person who owns it (a `| Risk or open item | Who owns it |` table) |
+| `### 10. Links` | The working prototype (the sign-off surface), the draft screens, "Technical details: below on this page" |
+
+Plain-words rules: no internal codes (`DD-`, `HF-`, `CC-`, `PRD-`, `S-`, `X-n-n`, `SOL-`; the checker fails on them), no § references, no lane or flag names, no em dashes; people by name and role; Hindi copy only where a decision is about the words. Image paths are relative to the run folder; the page embeds them. An image line, one per screen (several on one line form a row):
+
+```
+![Today: the plans page, nothing about the pickup](<app>/baseline/plans.png)
+```
+
+A good job line:
+
+> **Functional:** When my plan has ended and I don't want Wiom any more, I want the net-box picked up from my home, so I can get my ₹300 back without going anywhere.
+
+Each decision (`s2dcheck.py asks` checks this shape; it is the same in messages to the builder):
+
+```
+**1. <the question, in one line>?**
+**A.** <option>: what it means for the user (suggested)
+**B.** <option>: …
+*Why A:* <one line, from the persona, today's app or a past decision>
+```
+
+Exactly one option carries "(suggested)", and the `Why` letter is that option. Every open `DD-` item in §6 is one question here; §6 keeps the full option text and its sources.
 
 **A happy flow block:**
 
