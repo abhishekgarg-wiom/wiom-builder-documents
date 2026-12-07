@@ -200,10 +200,13 @@ and paid by Payment OS after S6.
 Forced closure rules: (1) S5 has an absolute cap, time_in_S5 >= P36 → S6 fires, no
 extension; (2) a pre-closure snapshot records custody_status (resolved | written_off per
 BDN-ACS-01), settlement_status (complete | partial | pending), final_liability,
-residual_due; (3) unresolved settlement does not block S6 — settled = whatever completed
-within P36, unpaid = POST_EXIT_RECOVERABLE_DUE, unrecoverable → write-off candidate; (4) S6
-is terminal for participation, not accounting — accounting items persist in Payment OS; (5)
-EXIT_COMPLETED carries exit_financial_status in {CLEAN, RESIDUAL_DUE, WRITTEN_OFF}; (6)
+residual_due; (3) settlement does not block S6 — no settlement runs in S5, so at every S6
+settlement_status is pending; after S6, Payment OS builds the exit's one final settlement and
+pays it, what the CSP still owes after netting = POST_EXIT_RECOVERABLE_DUE, unrecoverable →
+write-off candidate; (4) S6 is terminal for participation, not accounting — accounting items
+persist in Payment OS; building and paying the final settlement after S6 is a Payment OS
+accounting action and does not reopen or change the exit; (5) EXIT_COMPLETED carries
+exit_financial_status in {CLEAN, RESIDUAL_DUE, WRITTEN_OFF}, with settlement_status pending; (6)
 S5_ESCALATED + P36 reached → forced S6.
 
 **Custody gate:** write-off (DEVICE_WRITE_OFF_CONFIRMED per BDN-ACS-01) satisfies the
@@ -440,7 +443,9 @@ signals are input triggers, not responses to Exit's own emissions.
 - **INV-EXO-10** S5 Gate Completeness — S5→S6 requires custody resolved (every Netbox
   returned or written off) OR the P36 absolute cap (forced closure). Settlement is not part
   of the gate; it runs after S6.
-- **INV-EXO-11** No Retroactive Exit Actions — S6 cannot be reopened.
+- **INV-EXO-11** No Retroactive Exit Actions — S6 cannot be reopened. Building and paying
+  the exit's final settlement after S6 (§4.11) is a Payment OS accounting action; it does not
+  reopen or change the exit.
 - **INV-EXO-12** System-Verifiable Signals Only.
 - **INV-EX-12** S4 Is the Point of No Return — once reallocation begins, no abort, no
   reversal; structural boundary.
@@ -495,8 +500,8 @@ LOOP-SYS-02 (enforcement recovery), LOOP-SYS-03 (carry-fee).
 
 - **FM-EXO-01** custody confirmation never arrives → T_offboard extends, forced S6 at P36,
   unresolved becomes POST_EXIT_RECOVERABLE_DUE.
-- **FM-EXO-02** settlement fails → Payment retries, forced S6 at P36, unresolved tracked as
-  POST_EXIT_RECOVERABLE_DUE.
+- **FM-EXO-02** final settlement transfer fails after S6 → Payment retries it; the exit
+  stays at S6 and is not reopened.
 - **FM-EXO-03** R2 during S2 → immediate S2→S3, notice forfeited.
 - **FM-EXO-04** B1 trigger during active voluntary exit → absorbed, risk may escalate, type
   unchanged.
@@ -508,8 +513,9 @@ LOOP-SYS-02 (enforcement recovery), LOOP-SYS-03 (carry-fee).
   via alternate channel.
 
 **Rollback protocol:** no exit state transition is ever reversed (except B1 abort before
-S4); no risk escalation is ever downgraded within an exit; S5's absolute cap P36 forces S6
-with POST_EXIT_RECOVERABLE_DUE for unresolved amounts; timer extensions are the only
+S4); no risk escalation is ever downgraded within an exit; S5's absolute cap P36 forces S6,
+and money is settled after S6 (§4.11), with what the CSP still owes as
+POST_EXIT_RECOVERABLE_DUE; timer extensions are the only
 variable; all corrections carry audit provenance.
 
 ## §13 — Version History
