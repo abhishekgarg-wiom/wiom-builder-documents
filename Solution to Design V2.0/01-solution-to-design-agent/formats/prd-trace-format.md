@@ -52,11 +52,13 @@ The Wiom PRD format (the sample is CSP Availability R1 v1.1) gives IDs in these 
 
 A PRD in another format: use its own IDs when it has them (pass `--id-regex` to the checker), else `X-` IDs per paragraph or table row, and raise `TR-NO-IDS` so the builder knows the trace is the reader's cut.
 
+A companion adopted as the solution of record (a decided-solution page, adopted on the PRD's or its owner's words, quoted in §4): trace it as the PRD, its rows `SOL-<section>-<n>` (Section: "solution page §n"), items found only in its prototype `SOL-P-<n>`, every such id listed under `TR-ID-EXTRA` so the checker accepts it. Where it and the PRD differ, the row follows the adopted page and §4 lists the difference as `TR-COMPANION-CONFLICT`.
+
 ## 5. §2–§4 and §G
 
 - `## §2 Questions for the PRD owner`: `| PRD-<n> | Where (IDs) | Question | Why the design needs it | Blocks | Suggested meanwhile |`. Every `OPEN`, `AI-GENERATED` and `NOT-ASKED` row that an app-facing item depends on gets one, plus any gap the reader sees (two rules in conflict, a state with no exit, a value the app must show that the PRD never gives). `Blocks` names the IDs that cannot be designed without the answer, or `—`. `Suggested meanwhile` is the guess the design shows until the answer comes, in one line, never empty, so the critic checks it against the org's rules in the same pass (S1b).
 - `## §3 Terms the app will show`: `| Term | PRD meaning | PRD owner of the term | In the glossary? |` for each PRD term an app user would read. Flag-only context for language and copy; the trace never chooses a Hindi word.
-- `## §4 Companions`: one line per companion file (engineering note, change log, ops PRD): what it adds to an app-facing item, and every contradiction with the PRD as `TR-COMPANION-CONFLICT` (the PRD is the source of record; the conflict is a `PRD-` question).
+- `## §4 Companions`: one line per companion file (engineering note, change log, ops PRD): what it adds to an app-facing item, and every contradiction with the PRD as `TR-COMPANION-CONFLICT` (the PRD is the source of record; the conflict is a `PRD-` question). Then one line per linked ticket or document (another team's ticket, an older PRD) whose rules an app-facing row touches: `Linked <id>: <the shared rule>`, so X1 can list what must change there.
 - `## §F Flags`: `TR-` flags, one per line.
 - `## §G Revision log`: `v<n> — <ts> — <what changed>`.
 

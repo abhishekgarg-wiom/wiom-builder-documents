@@ -31,6 +31,9 @@ Contents: 1 Files in this folder · 2 Copied lanes (CSP) · 3 Copied lanes (cust
 | `01-solution-to-design-agent/skills/solution-to-design-agent/reference/two-apps.md` | §10: two apps in one PRD |
 | `01-solution-to-design-agent/skills/solution-to-design-agent/reference/prd-changes.md` | §11: a new PRD version, or a PRD that is wrong |
 | `01-solution-to-design-agent/skills/solution-to-design-agent/reference/screenshot-repos.md` | Override 16 in full: reading the screenshot repos, picking, copying, pairing and dating a capture; passed to every code-truth launch |
+| `01-solution-to-design-agent/skills/solution-to-design-agent/reference/base-commit.md` | The base-commit drift check in full (moved out of phase 1) |
+| `01-solution-to-design-agent/skills/solution-to-design-agent/reference/change-rounds.md` | Small changes after a gate: how they are logged and re-checked |
+| `01-solution-to-design-agent/skills/solution-to-design-agent/reference/hold-path.md` | The hold path: fixing a QA HOLD or coverage BLOCK by the narrowest rebuild |
 | `01-solution-to-design-agent/skills/solution-notebook/SKILL.md` | `MISSION_NOTEBOOK.md` format: sections, statuses, gate-log lines, flag ledger and prefixes; points to the starter |
 | `01-solution-to-design-agent/skills/solution-notebook/gate-log-lines.md` | Every gate-log line's exact form, looked up when a line is written |
 | `01-solution-to-design-agent/skills/solution-notebook/starter-template.md` | The empty `MISSION_NOTEBOOK.md`, read at S0 only |

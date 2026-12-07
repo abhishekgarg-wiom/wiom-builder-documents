@@ -129,7 +129,7 @@ The agent's files and logs use short codes. You never need them, but if you see 
 | E7 to E10 | Words, build, test app, values | As F7 to F10, with a test menu to open each situation |
 | E11, E12 | Final checks | Everything matches the design rules; every PRD point is in the app |
 | **Gate E** | **★ Review 3 · Final approval** | You accept the whole solution |
-| X1 | Phase 4 · Hand over | One page for engineering, made from the test app |
+| X1 | Phase 4 · Hand over | For engineering: the full solution page, the same as a document, and the clickable real-app prototype; plus a list of other tickets whose rules this solution changes, aligned before hand-over |
 | X2 | Phase 4 · Learn | The agent scores the run and writes down what it learned about itself; nothing for you to do |
 
 A few more words you may meet: **happy flow** = main journey · **corner case** = unusual situation · **storyboard** = draft screens · **lock** = approve · **ruling** = your answer · **lane** = one of the agent's helpers · **APK** = test app · **copy** = the words on screen · **PRD- question** = question for the PM.

@@ -4,7 +4,10 @@
 The kit (capture.py, copied with the builders) stays unchanged: this wrapper only calls its CLI
 (`capture.py run FLOW OUT --from STEP` and `capture.py nodes`) and adb.
 
-  capture_run.py plan FLOW.json                          the groups and segments a run would use (no emulator)
+  capture_run.py plan FLOW.json [--cases FILE]          the groups and segments a run would use (no emulator).
+        A step may carry "cases": ["CC-12", "CC-40"]: one scenario per distinct end state, with the case ids it
+        shows (a states index). The run copies the list onto the screen in OUT/flow.json. --cases FILE: every
+        CC- id in FILE (the states index, CORNER_CASES.md) must be on a step; exit 1 names the ones that are not.
   capture_run.py run FLOW.json OUT_DIR [--from STEP] [--resume] [--retries N] [--stall S] [--checkpoints]
                      [--dump-cap S] [--app customer|csp | --kit CAPTURE_PY]
         Group by group. A group starts at a reset step (one whose `before` runs `pm clear`, or that says
@@ -16,6 +19,11 @@ The kit (capture.py, copied with the builders) stays unchanged: this wrapper onl
         checkpoint part) from its start N times before blocking it. --stall S: a kit call silent for S seconds
         (default 240) is stopped and counted as a failed step.
         OUT/flow.json must not exist unless --resume or --from is given (recapture into a new folder, then merge).
+        Pause: `touch OUT/pause` stops the run before its next group (a reset step) until the file is gone, so
+        an install can be slotted in; OUT/_run/STATE.json then says "paused". STATE.json (state running, paused
+        or done; pid; group; the step to resume from) is kept current: see `status`. While it runs, the Mac is
+        kept awake (caffeinate -w) and the phone's heads-up pop-ups are off (a push still goes to the shade);
+        the setting is put back at the end (--heads-up keep leaves it alone).
         UI dumps: every `uiautomator dump` is stopped after --dump-cap seconds (default 15). A loader step
         ("loading": true, or "then_wait": 0 on the step or one of its actions) keeps its PNG but gets no UI dump,
         and the next step's tap skips the dump of the loader when it taps by "bounds" or "xy" (test 6: a dump
@@ -23,6 +31,18 @@ The kit (capture.py, copied with the builders) stays unchanged: this wrapper onl
   capture_run.py time FLOW.json OUT_DIR [--group N | --step ID] [run options]
         Dry run on the emulator: walk one group (default: the first with a loader) into a throwaway OUT_DIR
         and print the seconds each step took, plus the whole flow's time at that pace.
+  capture_run.py status OUT_DIR
+        Is a capture (maybe started in the background before a cut) done, still running, paused, or stopped
+        without finishing? Exit 0 done, 3 running or paused, 4 stopped (it prints the --resume --from line), 1 none.
+  capture_run.py words OUTPUT.md CAPTURE_DIR [--reasons FILE] [--column "Hindi string"]
+        Every customer key of the words file (Register CUSTOMER, or every key when the table has no Register)
+        is on at least one captured screen (the text and content-desc of its UI dump; {placeholders} match any
+        value, **bold** and line breaks ignored), or is listed in FILE with a reason ("`key` reason" a line;
+        key* for a family). Exit 1 names the keys on no screen. Run it before the capture's marker.
+  capture_run.py diff OLD_CAPTURE NEW_CAPTURE [--prefix hf ...] [--amends FILE ...] [--min-px N] [--top-dp DP]
+        Pixel-compares the main-journey screens (ids starting hf, or --prefix) of both captures, the status bar
+        (top --top-dp, default 52 dp: clock and icons) left out. Lists each changed screen; exit 1 when a changed or missing one
+        is not named in an --amends file (an -AMENDS-F line, a build report). Needs Pillow (else compares bytes).
   capture_run.py merge FROM_DIR INTO_DIR ID [ID ...] [--apk SHA] [--marker PATH]
         Copy the recaptured screens (png + xml) into INTO_DIR, check each copy byte for byte, update those
         screens' entries in INTO_DIR/flow.json (capture time, activity, the APK that drew them) and the taps
@@ -51,7 +71,7 @@ a dump took longer than a 6 s bubble). Put every tap from the one that starts th
         Saves OUT/<id>.png with an empty xml (marked like a loader screen); a late or missing shot blocks the step.
         No "before", "after", "tap" or "key" on a quick step.
 
-Python 3, standard library only.
+Python 3, standard library only (Pillow, when installed, for `diff`).
 """
 import argparse
 import hashlib
@@ -218,7 +238,31 @@ def cmd_plan(a):
                           else f'kill({it[1]["package"]})' for it in items)
         print(f'  group {gi + 1}: {part[0]["id"]} … {part[-1]["id"]}  ({e - s} steps, '
               f'{sum(captures(x) for x in part)} screens)  {segs}')
+    on = step_cases(steps)
+    if on:
+        print(f'{len({c for v in on.values() for c in v})} case id(s) on {len(on)} state screen(s)')
+    if a.cases:
+        want = sorted(set(CASE_ID.findall(Path(a.cases).read_text(encoding='utf-8'))), key=lambda c: int(c[3:]))
+        have = {c for v in on.values() for c in v} | {f'CC-{int(m.group(1))}' for st in steps if captures(st)
+                                                      for m in [re.match(r'cc(\d+)(?=-|$)', st['id'], re.I)] if m}
+        miss = [c for c in want if c not in have]
+        print(f'cases: {len(want) - len(miss)} of {len(want)} case ids in {a.cases} on a capture step'
+              + (f'; on none: {", ".join(miss)}' if miss else ''))
+        return 1 if miss else 0
     return 0
+
+
+CASE_ID = re.compile(r'\bCC-\d+\b')
+
+
+def step_cases(steps):
+    """{step id: [CC ids]} from each capture step's "cases" list (a states index: one scenario per end state)."""
+    out = {}
+    for st in steps:
+        if captures(st) and st.get('cases'):
+            out[st['id']] = [f'CC-{int(m.group(1))}' if m else str(c)
+                             for c in st['cases'] for m in [re.fullmatch(r'(?:cc)?-?(\d+)', str(c).strip(), re.I)]]
+    return out
 
 
 # ---------------- flow.json record helpers (no emulator) ----------------
@@ -355,6 +399,7 @@ def run_quick(st, out, package=None):
                                 'png': f'{st["id"]}.png', 'xml': f'{st["id"]}.xml', 'note': st.get('note', ''),
                                 'captured': time.strftime('%Y-%m-%d %H:%M'), 'dump': NO_DUMP,
                                 'quick': f'shot {took:.1f} s after the last tap'}
+    rec['screens'][st['id']].update({'cases': v for v in step_cases([st]).values()})
     if st.get('from'):
         rec.setdefault('links', []).append({'from': st['from'], 'to': st['id'], 'code': st.get('code', ''),
                                             'prd': st.get('prd', ''), 'label': st.get('label', ''), 'key': '',
@@ -464,6 +509,7 @@ def run_kit(kit, flow_head, seg, out, tag, stall, cap=15, seen=None):
         if code == 0 and all(s['id'] in done for s in sub):
             if mode in ('after', 'both'):
                 mark_no_dump(out, [s['id'] for s in sub])
+            mark_screens(out, {k: {'cases': v} for k, v in step_cases(sub).items()})
             base += len(sub)
             continue
         idx = next((i for i, s in enumerate(sub) if s['id'] not in done), len(sub) - 1)
@@ -479,16 +525,21 @@ def run_kit(kit, flow_head, seg, out, tag, stall, cap=15, seen=None):
 NO_DUMP = 'skipped: loader screen (capture_run)'
 
 
-def mark_no_dump(out, ids):
-    """Note in OUT/flow.json that these screens have a PNG but no UI dump (merge accepts their empty xml)."""
+def mark_screens(out, fields):
+    """Add {screen id: {key: value}} to those screens' entries in OUT/flow.json."""
     p = Path(out) / 'flow.json'
-    if not p.exists():
+    if not fields or not p.exists():
         return
     rec = read_json(p)
-    for i in ids:
+    for i, f in fields.items():
         if i in rec.get('screens', {}):
-            rec['screens'][i]['dump'] = NO_DUMP
+            rec['screens'][i].update(f)
     write_json(p, rec)
+
+
+def mark_no_dump(out, ids):
+    """Note in OUT/flow.json that these screens have a PNG but no UI dump (merge accepts their empty xml)."""
+    mark_screens(out, {i: {'dump': NO_DUMP} for i in ids})
 
 
 def keep_screen(kit, out, sid, cap=15):
@@ -532,6 +583,102 @@ def run_part(a, kit, head, package, part, out, gi, seen=None):
         print(f'  group {gi + 1}: {fail_step} failed ({reason}); retry {attempt + 1} of {a.retries} from {part[0]["id"]}')
 
 
+# ---------------- run session: state file, pause, keep-awake, heads-up off ----------------
+PAUSE_POLL = 5
+HEADS_UP = 'heads_up_notifications_enabled'
+
+
+def write_state(out, **kw):
+    """OUT/_run/STATE.json: what a relaunch after a cut reads (see `status`)."""
+    p = Path(out) / '_run' / 'STATE.json'
+    p.parent.mkdir(parents=True, exist_ok=True)
+    st = read_json(p) if p.exists() else {}
+    st.update(kw, pid=os.getpid(), updated=time.strftime('%Y-%m-%d %H:%M:%S'))
+    write_json(p, st)
+
+
+def wait_if_paused(out):
+    """While OUT/pause exists, wait (the operator is slotting an install). Returns the seconds waited."""
+    f = Path(out) / 'pause'
+    if not f.exists():
+        return 0
+    t = time.time()
+    print(f'  paused: {f} exists; remove it to go on', flush=True)
+    write_state(out, state='paused')
+    while f.exists():
+        time.sleep(PAUSE_POLL)
+    write_state(out, state='running')
+    print(f'  resumed after {(time.time() - t) / 60:.1f} min', flush=True)
+    return time.time() - t
+
+
+def keep_awake():
+    """macOS: no idle or system sleep while this process lives (caffeinate -w). None elsewhere."""
+    if sys.platform != 'darwin' or os.environ.get('S2D_NO_KEEP_AWAKE') or not shutil.which('caffeinate'):
+        return None
+    try:
+        return subprocess.Popen(['caffeinate', '-is', '-w', str(os.getpid())], stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError:
+        return None
+
+
+class Session:
+    """For a run's lifetime: the Mac kept awake, the phone's heads-up pop-ups off (a test push would cover the
+    top of the screen in a picture of record; it still lands in the shade), put back as it was at the end."""
+    def __init__(self, heads_up='off'):
+        self.heads_up, self.old = heads_up, None
+
+    def __enter__(self):
+        self.awake = keep_awake()
+        if self.heads_up == 'off':
+            self.old = adb('shell', 'settings', 'get', 'global', HEADS_UP).strip()
+            adb('shell', 'settings', 'put', 'global', HEADS_UP, '0')
+        return self
+
+    def __exit__(self, *exc):
+        if self.heads_up == 'off':
+            if self.old in ('0', '1'):
+                adb('shell', 'settings', 'put', 'global', HEADS_UP, self.old)
+            else:
+                adb('shell', 'settings', 'delete', 'global', HEADS_UP)
+        if self.awake:
+            self.awake.terminate()
+        return False
+
+
+def pid_alive(pid):
+    try:
+        os.kill(int(pid), 0)
+    except PermissionError:
+        return True
+    except (OSError, ValueError, TypeError):
+        return False
+    return True
+
+
+def run_status(out):
+    """(exit code, line) for OUT's capture: 0 done, 3 running or paused, 4 stopped unfinished, 1 no run."""
+    p = Path(out) / '_run' / 'STATE.json'
+    if not p.exists():
+        return 1, f'status: no run state in {p.parent} (not started by this tool, or an older one)'
+    st = read_json(p)
+    where = f'group {st.get("group", "?")} of {st.get("groups", "?")}, at {st.get("resume_from", "?")}'
+    if st.get('state') == 'done':
+        return 0, (f'status: DONE at {st.get("updated")}: {st.get("screens", "?")} screens, '
+                   f'{st.get("blocked", 0)} blocked (exit {st.get("exit")}). Build the page from it; do not recapture.')
+    if pid_alive(st.get('pid')):
+        return 3, f'status: {st.get("state", "running").upper()} (pid {st["pid"]}), {where}, updated {st.get("updated")}'
+    return 4, (f'status: STOPPED without finishing (pid {st.get("pid")} gone), {where}, updated {st.get("updated")}. '
+               f'Resume: capture_run.py run {st.get("flow", "<flow>")} {out} --resume --from {st.get("resume_from", "<step>")}')
+
+
+def cmd_status(a):
+    code, line = run_status(a.out)
+    print(line)
+    return code
+
+
 def cmd_run(a):
     kit = Path(a.kit) if a.kit else KITS[a.app]
     flow = read_json(a.flow)
@@ -548,14 +695,24 @@ def cmd_run(a):
         print(f'run: no step "{a.start}" in {a.flow}')
         return 1
     first = ids.index(a.start) if a.start else 0
+    gs = groups(steps)
+    write_state(out, state='running', flow=str(Path(a.flow).resolve()), started=time.strftime('%Y-%m-%d %H:%M:%S'),
+                groups=len(gs), group=0, resume_from=ids[first] if ids else '', exit=None)
+    with Session(a.heads_up):
+        return run_groups(a, kit, flow, head, steps, gs, first, out, rec_path)
+
+
+def run_groups(a, kit, flow, head, steps, gs, first, out, rec_path):
     t0 = time.time()
     blocked, attempted, summary = [], set(), []
-    for gi, (s, e) in enumerate(groups(steps)):
+    for gi, (s, e) in enumerate(gs):
         if e <= first:
             continue
         part = steps[max(s, first):e]
         attempted |= {x['id'] for x in part}
         while part:
+            wait_if_paused(out)
+            write_state(out, state='running', group=gi + 1, resume_from=part[0]['id'])
             ok, fail_step, reason = run_part(a, kit, head, flow.get('package'), part, out, gi)
             if ok:
                 print(f'  group {gi + 1}: done')
@@ -581,6 +738,8 @@ def cmd_run(a):
         print(f'  BLOCKED {f}: {r}\n    screen: {w}\n    skipped with it: {", ".join(sk) or "nothing"}')
     if summary:
         print(f'  to retry one: capture_run.py run {a.flow} {out} --from <step>   (or recapture into a new folder and merge)')
+    write_state(out, state='done', screens=len(rec['screens']), blocked=len(blocked), exit=2 if summary else 0,
+                minutes=round(mins, 1))
     return 2 if summary else 0
 
 
@@ -607,8 +766,9 @@ def cmd_time(a):
     out.mkdir(parents=True, exist_ok=True)
     seen = []
     t0 = time.time()
-    ok, fail_step, reason = run_part(a, kit, {k: v for k, v in flow.items() if k != 'steps'}, flow.get('package'),
-                                     part, out, gi, seen)
+    with Session(a.heads_up):
+        ok, fail_step, reason = run_part(a, kit, {k: v for k, v in flow.items() if k != 'steps'}, flow.get('package'),
+                                         part, out, gi, seen)
     total = time.time() - t0
     print(f'time: group {gi + 1} ({part[0]["id"]} … {part[-1]["id"]}), {len(part)} steps, {total:.0f} s'
           + ('' if ok else f', STOPPED at {fail_step}: {reason}'))
@@ -621,6 +781,156 @@ def cmd_time(a):
         print(f'  {dt:6.1f} s  {sid}' + ('  (loader, no UI dump)' if sid in loaders else '') + flag)
     print(f'  whole flow at this pace: about {total / max(len(part), 1) * len(steps) / 60:.0f} min for {len(steps)} steps')
     return 0 if ok else 2
+
+
+# ---------------- words on screens (no emulator) ----------------
+def table_cells(line):
+    return [c.strip() for c in line.strip().strip('|').split('|')]
+
+
+def customer_words(path, column='hindi string'):
+    """{key: string} of the customer keys in the words file (copy's OUTPUT.md): every table row whose header has
+    the column, keyed by its first cell (`key`); a row whose Register cell does not start CUSTOMER is left out."""
+    words, col, reg, column = {}, None, None, column.lower()
+    for line in Path(path).read_text(encoding='utf-8').splitlines():
+        if not line.startswith('|'):
+            col = None
+            continue
+        row = table_cells(line)
+        low = [c.lower() for c in row]
+        if column in low:
+            col, reg = low.index(column), (low.index('register') if 'register' in low else None)
+            continue
+        if col is None or set(''.join(row)) <= set('-: '):
+            continue
+        m = re.match(r'^`([^`]+)`(?:\s*·\s*`(\.[^`]+)`)?$', row[0])
+        if not m or col >= len(row) or not row[col]:
+            continue
+        if reg is not None and reg < len(row) and not row[reg].upper().startswith('CUSTOMER'):
+            continue
+        words[m.group(1) + (m.group(2) or '')] = row[col]
+    return words
+
+
+def norm_text(s):
+    """One line, no markdown bold, a written \\n as a space, whitespace collapsed."""
+    return re.sub(r'\s+', ' ', s.replace('\\n', ' ').replace('**', '')).strip()
+
+
+def word_pattern(s):
+    """A string as a regex over screen text: a {placeholder} matches any short value."""
+    parts = re.split(r'(\{[^{}]+\})', norm_text(s))
+    return re.compile(''.join('.{1,60}?' if i % 2 else re.escape(x) for i, x in enumerate(parts)))
+
+
+def screen_texts(cap):
+    """{screen id: the text and content-desc of its UI dump, as one line} for every captured screen."""
+    import html
+    cap = Path(cap)
+    rec = read_json(cap / 'flow.json') if (cap / 'flow.json').exists() else {}
+    files = {sid: cap / e.get('xml', f'{sid}.xml') for sid, e in rec.get('screens', {}).items()} or \
+        {x.stem: x for x in sorted(cap.glob('*.xml'))}
+    out = {}
+    for sid, f in files.items():
+        if f.is_file():
+            raw = f.read_text(encoding='utf-8', errors='replace')
+            out[sid] = norm_text(' '.join(html.unescape(v) for v in re.findall(r'(?:text|content-desc)="([^"]*)"', raw)))
+    return out
+
+
+def read_reasons(path):
+    """[(key or key*, reason)] from lines "`key` reason" or "key: reason"."""
+    out = []
+    for line in Path(path).read_text(encoding='utf-8').splitlines():
+        m = re.match(r'^\s*(?:[-*|]\s*)?`([^`]+)`\s*[:|·-]?\s*(.*)$', line) or \
+            re.match(r'^\s*(?:[-*]\s*)?([\w.*-]+\.[\w.*-]+)\s*[:·-]?\s*(.*)$', line)
+        if m and m.group(2).strip(' |'):
+            out.append((m.group(1).strip(), m.group(2).strip(' |')))
+    return out
+
+
+def words_check(words, texts, reasons=()):
+    """(found {key: screen}, excused {key: reason}, missing [keys])."""
+    import fnmatch
+    found, excused, missing = {}, {}, []
+    for key, s in words.items():
+        pat = word_pattern(s)
+        sid = next((i for i, t in texts.items() if pat.search(t)), None)
+        if sid:
+            found[key] = sid
+            continue
+        why = next((r for k, r in reasons if k == key or fnmatch.fnmatchcase(key, k)), None)
+        if why:
+            excused[key] = why
+        else:
+            missing.append(key)
+    return found, excused, missing
+
+
+def cmd_words(a):
+    words = customer_words(a.output, a.column)
+    texts = screen_texts(a.capture)
+    found, excused, missing = words_check(words, texts, read_reasons(a.reasons) if a.reasons else ())
+    print(f'words: {len(words)} customer keys, {len(found)} on a captured screen ({len(texts)} UI dumps), '
+          f'{len(excused)} listed with a reason, {len(missing)} on no screen')
+    for k in missing:
+        print(f'  MISSING {k}: {words[k][:70]}')
+    if missing:
+        print('  capture a screen that shows each (E8 report: the tap that shows the state), or list it with a reason')
+    return 1 if missing else 0
+
+
+# ---------------- diff two captures ----------------
+def pixel_change(a, b, top=0, tol=16):
+    """(changed pixels, box) between two PNGs, the top `top` px left out; (-1, None) when the sizes differ.
+    Without Pillow: (0 or -2, None) by bytes."""
+    try:
+        from PIL import Image, ImageChops
+    except ImportError:
+        return (0 if sha(a) == sha(b) else -2), None
+    A, B = Image.open(a).convert('RGB'), Image.open(b).convert('RGB')
+    if A.size != B.size:
+        return -1, None
+    if top:
+        A, B = (x.crop((0, top, x.width, x.height)) for x in (A, B))
+    r, g, bl = ImageChops.difference(A, B).split()
+    m = ImageChops.lighter(ImageChops.lighter(r, g), bl).point(lambda v: 255 if v > tol else 0)
+    box = m.getbbox()
+    return m.histogram()[255], (box and [box[0], box[1] + top, box[2], box[3] + top])
+
+
+def capture_diff(old, new, prefixes=('hf',), amends_text='', min_px=100, top_dp=52):
+    """[(id, what, named)] for the main-journey screens of OLD that changed or went missing in NEW."""
+    old, new = Path(old), Path(new)
+    ro, rn = read_json(old / 'flow.json'), read_json(new / 'flow.json')
+    top = round(top_dp * (rn.get('density') or 2.625))
+    rows = []
+    for sid, e in ro.get('screens', {}).items():
+        if not any(sid.lower().startswith(p.lower()) for p in prefixes):
+            continue
+        named = bool(re.search(r'(?<![\w-])' + re.escape(sid) + r'(?![\w-])', amends_text))
+        n = rn.get('screens', {}).get(sid)
+        if not n or not (new / n.get('png', f'{sid}.png')).is_file():
+            rows.append((sid, 'missing in the new capture', named))
+            continue
+        px, box = pixel_change(old / e.get('png', f'{sid}.png'), new / n.get('png', f'{sid}.png'), top)
+        if px == -1:
+            rows.append((sid, 'size changed', named))
+        elif px == -2:
+            rows.append((sid, 'bytes differ (no Pillow: the clock may be all it is)', named))
+        elif px > min_px:
+            rows.append((sid, f'{px} px changed in {box}', named))
+    return rows
+
+
+def cmd_diff(a):
+    text = '\n'.join(Path(f).read_text(encoding='utf-8') for f in a.amends or [])
+    rows = capture_diff(a.old, a.new, a.prefix or ['hf'], text, a.min_px, a.top_dp)
+    bad = [r for r in rows if not r[2]]
+    for sid, what, named in rows:
+        print(f'  {"named  " if named else "CHANGED"} {sid}: {what}')
+    print(f'diff: {len(rows)} main-journey screen(s) changed, {len(bad)} not named in an amends/build-report line')
+    return 1 if bad else 0
 
 
 # ---------------- merge ----------------
@@ -715,18 +1025,26 @@ def cmd_merge(a):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest='cmd', required=True)
-    s = sub.add_parser('plan'); s.add_argument('flow')
+    s = sub.add_parser('plan'); s.add_argument('flow'); s.add_argument('--cases')
     s = sub.add_parser('run'); s.add_argument('flow'); s.add_argument('out')
     s.add_argument('--from', dest='start'); s.add_argument('--resume', action='store_true')
     s.add_argument('--retries', type=int, default=0); s.add_argument('--stall', type=int, default=240)
     s.add_argument('--checkpoints', action='store_true')
     s.add_argument('--app', choices=sorted(KITS), default='customer'); s.add_argument('--kit')
     s.add_argument('--dump-cap', type=float, default=15)
+    s.add_argument('--heads-up', choices=['off', 'keep'], default='off')
     s = sub.add_parser('time'); s.add_argument('flow'); s.add_argument('out')
     s.add_argument('--group', type=int); s.add_argument('--step')
     s.add_argument('--retries', type=int, default=0); s.add_argument('--stall', type=int, default=240)
     s.add_argument('--app', choices=sorted(KITS), default='customer'); s.add_argument('--kit')
     s.add_argument('--dump-cap', type=float, default=15)
+    s.add_argument('--heads-up', choices=['off', 'keep'], default='off')
+    s = sub.add_parser('status'); s.add_argument('out')
+    s = sub.add_parser('words'); s.add_argument('output'); s.add_argument('capture'); s.add_argument('--reasons')
+    s.add_argument('--column', default='Hindi string')
+    s = sub.add_parser('diff'); s.add_argument('old'); s.add_argument('new')
+    s.add_argument('--prefix', action='append'); s.add_argument('--amends', action='append')
+    s.add_argument('--min-px', type=int, default=100); s.add_argument('--top-dp', type=float, default=52)
     s = sub.add_parser('merge'); s.add_argument('src'); s.add_argument('dst'); s.add_argument('ids', nargs='+')
     s.add_argument('--apk'); s.add_argument('--marker')
     s = sub.add_parser('kill'); s.add_argument('pkg'); s.add_argument('--mode', choices=['process', 'force-stop'], default='process')
@@ -734,7 +1052,8 @@ def main(argv=None):
     s = sub.add_parser('burst'); s.add_argument('points', nargs='+'); s.add_argument('--times', type=int, default=1)
     s.add_argument('--gap-ms', type=int, default=0); s.add_argument('--shot'); s.add_argument('--within', type=float)
     a = p.parse_args(argv)
-    return {'plan': cmd_plan, 'run': cmd_run, 'time': cmd_time, 'merge': cmd_merge, 'kill': cmd_kill, 'burst': cmd_burst}[a.cmd](a)
+    return {'plan': cmd_plan, 'run': cmd_run, 'time': cmd_time, 'merge': cmd_merge, 'kill': cmd_kill, 'burst': cmd_burst,
+            'status': cmd_status, 'words': cmd_words, 'diff': cmd_diff}[a.cmd](a)
 
 
 if __name__ == '__main__':

@@ -80,7 +80,7 @@ Every line's exact format is in `01-solution-to-design-agent/skills/solution-not
 ## 6. Staleness and resuming
 
 - **STALE.** Re-running a stage makes everything downstream of it STALE (solution-to-design-agent R5). Mark the §4 status and log a STALE line. A STALE stage is never an input to another.
-- **Resuming.** Sessions crash; the notebook must not depend on anyone's transcript. A new session reads the header, §4 and the last §5 line, logs `RESUMED`, runs the drift check on each app's base commit (solution-to-design-agent §7, "The base commit"), and continues from the first stage that is not DONE.
+- **Resuming.** Sessions crash; the notebook must not depend on anyone's transcript. A new session reads the header, §4 and the last §5 line, logs `RESUMED`, runs the drift check on each app's base commit (`01-solution-to-design-agent/skills/solution-to-design-agent/reference/base-commit.md`), and continues from the first stage that is not DONE.
 
 ## 7. Starter template
 

@@ -211,3 +211,46 @@ class Same(WordsSync):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FromKeys(WordsSync):
+    def test_from_keys_places_values_only(self):
+        # R-34, R-50: the key name is the old string, but only as a string-table value; "⟦key⟧" is unique.
+        open(os.path.join(self.repo, 'Table.kt'), 'w').write(
+            'val T = mapOf(\n    "b.one" to "b.one",\n    "b.two" to "⟦b.two⟧",\n    "b.three" to "b.three",\n)\n'
+            'const val K = "b.one"\nval list = listOf("b.three", "b.three")\nval x = "⟦b.two⟧"\n')
+        open(os.path.join(self.repo, 'b.json'), 'w').write('{"b.three": "b.three"}\n')
+        out_md = self.write('o.md', output([('b.one', 'पहला'), ('b.two', 'दूसरा\\nलाइन'), ('b.three', 'तीसरा'),
+                                             ('b.four', 'चौथा')]))
+        rc, out = self.run_cmd(['apply', '--from-keys', '--output', out_md, '--repo', self.repo, '--base', self.base])
+        self.assertEqual(rc, 1, out)
+        text = open(os.path.join(self.repo, 'Table.kt')).read()
+        self.assertIn('"b.one" to "पहला"', text)
+        self.assertIn('const val K = "b.one"', text)
+        self.assertIn('"b.two" to "दूसरा\\nलाइन"', text)
+        self.assertIn('val x = "दूसरा\\nलाइन"', text)
+        self.assertIn('APPLIED b.two (⟦b.two⟧, 2 places)', out)
+        self.assertIn('FOR UI-BUILDER b.three: key name found 2 times', out)
+        self.assertIn('FOR UI-BUILDER b.four: key name found 0 times', out)
+        self.assertIn('"b.three" to "b.three"', text)
+
+    def test_apply_needs_old_or_from_keys(self):
+        with self.assertRaises(SystemExit):
+            with contextlib.redirect_stderr(io.StringIO()):
+                ws.main(['apply', '--output', self.old, '--repo', self.repo, '--base', self.base])
+
+
+class Placeholders(WordsSync):
+    def test_lists_and_flags_raw(self):
+        # R-36: a {placeholder} nobody filled shows raw on the screen.
+        d = os.path.join(self.d, 'capture')
+        os.makedirs(d)
+        open(os.path.join(d, 's1.xml'), 'w').write('<node text="आपके 12 दिन"/>\n<node text="{restart_date} को चालू"/>\n')
+        rc, out = self.run_cmd(['placeholders', '--output', self.old, d])
+        self.assertEqual(rc, 1, out)
+        self.assertIn('PLACEHOLDER {days_left}: 1 key(s): a.support', out)
+        self.assertIn('RAW {restart_date} in', out)
+        self.assertNotIn('RAW {days_left}', out)
+        rc, out = self.run_cmd(['placeholders', '--output', self.old])
+        self.assertEqual(rc, 0, out)
+        self.assertIn('placeholders: 2 in old.md', out)

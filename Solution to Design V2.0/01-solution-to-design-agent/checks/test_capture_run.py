@@ -5,7 +5,11 @@ Run: cd 01-solution-to-design-agent/checks && python3 -m unittest
 import contextlib
 import io
 import json
+import os
 import shutil
+import subprocess
+import threading
+import time
 import sys
 import tempfile
 import unittest
@@ -16,6 +20,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'skills' / 'flow-pr
 import capture_run as cr  # noqa: E402
 
 PKG = 'com.example.app'
+_FAKE_ADB_DIR = tempfile.TemporaryDirectory()
+
+
+def setUpModule():
+    """Never reach a real phone: adb is a stand-in that answers nothing; no caffeinate from the tests."""
+    fake = Path(_FAKE_ADB_DIR.name) / 'adb'
+    fake.write_text('#!/bin/sh\nexit 0\n')
+    fake.chmod(0o755)
+    cr.ADB = str(fake)
+    os.environ['S2D_NO_KEEP_AWAKE'] = '1'
+
+
+def tearDownModule():
+    _FAKE_ADB_DIR.cleanup()
 RESET = [{'shell': f'pm clear {PKG}'}, {'shell': f'am start -n {PKG}/.Main'}, {'wait': 8}]
 PNG = b'\x89PNG\r\n\x1a\n' + b'x' * 20
 
@@ -484,6 +502,261 @@ class TestQuickShot(unittest.TestCase):
             self.assertIn({'from': 'cc39', 'to': 'cc40', 'code': '', 'prd': '', 'label': '', 'key': '', 'xy': [3, 4]},
                           rec['links'])
             self.assertIn('cc41', rec['screens'])
+
+
+class TestSession(unittest.TestCase):
+    """R-39 pause, R-56 state file and status, R-59 heads-up off, R-64 keep-awake."""
+    def test_pause_waits_until_the_file_is_gone(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cr, 'PAUSE_POLL', 0.05):
+            d = Path(d)
+            (d / 'pause').touch()
+            seen = []
+            def lift():
+                time.sleep(0.3)
+                seen.append(cr.read_json(d / '_run' / 'STATE.json')['state'])
+                (d / 'pause').unlink()
+            threading.Thread(target=lift).start()
+            with contextlib.redirect_stdout(io.StringIO()) as o:
+                waited = cr.wait_if_paused(d)
+            self.assertGreaterEqual(waited, 0.25)
+            self.assertEqual(seen, ['paused'])
+            self.assertEqual(cr.read_json(d / '_run' / 'STATE.json')['state'], 'running')
+            self.assertIn('paused', o.getvalue())
+            self.assertEqual(cr.wait_if_paused(d), 0)
+
+    def test_run_pauses_between_groups_and_ends_done(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cr, 'PAUSE_POLL', 0.05):
+            d = Path(d)
+            (d / 'cap').mkdir()
+            (d / 'cap' / 'pause').touch()
+            threading.Timer(0.3, lambda: (d / 'cap' / 'pause').unlink()).start()
+            code, out, rec = TestRunWithFakeKit.run_flow(None, d, [{'id': 'a'}, {'id': 'r', 'group_start': True}, {'id': 'b'}])
+            self.assertEqual(code, 0, out)
+            self.assertIn('resumed after', out)
+            st = cr.read_json(d / 'cap' / '_run' / 'STATE.json')
+            self.assertEqual((st['state'], st['screens'], st['exit'], st['group']), ('done', 3, 0, 2))
+            code, line = cr.run_status(d / 'cap')
+            self.assertEqual(code, 0, line)
+            self.assertIn('DONE', line)
+
+    def test_status_running_stopped_none(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            self.assertEqual(cr.run_status(d)[0], 1)
+            cr.write_state(d, state='running', group=3, groups=9, resume_from='r3', flow='/f.json')
+            self.assertEqual(cr.run_status(d)[0], 3)            # this process is alive
+            dead = subprocess.Popen([sys.executable, '-c', 'pass']); dead.wait()
+            st = cr.read_json(d / '_run' / 'STATE.json'); st['pid'] = dead.pid
+            cr.write_json(d / '_run' / 'STATE.json', st)
+            code, line = cr.run_status(d)
+            self.assertEqual(code, 4, line)
+            self.assertIn(f'run /f.json {d} --resume --from r3', line)
+
+    def test_heads_up_off_for_the_run_and_put_back(self):
+        for old, last in (('1', ('put', 'global', cr.HEADS_UP, '1')), ('null', ('delete', 'global', cr.HEADS_UP))):
+            calls = []
+            def adb(*a, **k):
+                calls.append(a)
+                return old if a[1:3] == ('settings', 'get') else ''
+            with mock.patch.object(cr, 'adb', adb):
+                with cr.Session('off'):
+                    self.assertEqual(calls[-1], ('shell', 'settings', 'put', 'global', cr.HEADS_UP, '0'))
+            self.assertEqual(calls[-1], ('shell', 'settings') + last)
+        with mock.patch.object(cr, 'adb', mock.Mock()) as m:
+            with cr.Session('keep'):
+                pass
+            m.assert_not_called()
+
+    def test_keep_awake_is_caffeinate_on_this_process(self):
+        with mock.patch.object(cr.sys, 'platform', 'darwin'), mock.patch.dict(os.environ, {'S2D_NO_KEEP_AWAKE': ''}), \
+                mock.patch.object(cr.shutil, 'which', return_value='/usr/bin/caffeinate'), \
+                mock.patch.object(cr.subprocess, 'Popen') as po:
+            cr.keep_awake()
+        self.assertEqual(po.call_args[0][0], ['caffeinate', '-is', '-w', str(os.getpid())])
+        with mock.patch.object(cr.sys, 'platform', 'linux'):
+            self.assertIsNone(cr.keep_awake())
+
+
+class TestCases(unittest.TestCase):
+    """R-41: one scenario per end state, with its case ids."""
+    STEPS = [{'id': 'reset', 'capture': False, 'before': RESET},
+             {'id': 'cc12-ended', 'cases': ['CC-12', 'cc40', 41]},
+             {'id': 'cc50', 'title': 'Own row'}]
+
+    def test_plan_checks_the_states_index(self):
+        self.assertEqual(cr.step_cases(self.STEPS), {'cc12-ended': ['CC-12', 'CC-40', 'CC-41']})
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            f = d / 'f.json'; f.write_text(json.dumps({'steps': self.STEPS}))
+            idx = d / 'STATES.md'
+            idx.write_text('| state | cases |\n| ended | CC-12, CC-40, CC-41 |\n| own | CC-50 |\n')
+            with contextlib.redirect_stdout(io.StringIO()) as o:
+                self.assertEqual(cr.main(['plan', str(f), '--cases', str(idx)]), 0, o.getvalue())
+            self.assertIn('3 case id(s) on 1 state screen(s)', o.getvalue())
+            idx.write_text(idx.read_text() + '| lost | CC-77 |\n')
+            with contextlib.redirect_stdout(io.StringIO()) as o:
+                self.assertEqual(cr.main(['plan', str(f), '--cases', str(idx)]), 1)
+            self.assertIn('on none: CC-77', o.getvalue())
+
+    def test_run_writes_the_cases_on_the_screen(self):
+        with tempfile.TemporaryDirectory() as d:
+            code, out, rec = TestRunWithFakeKit.run_flow(None, Path(d), self.STEPS)
+            self.assertEqual(code, 0, out)
+            self.assertEqual(rec['screens']['cc12-ended']['cases'], ['CC-12', 'CC-40', 'CC-41'])
+            self.assertNotIn('cases', rec['screens']['cc50'])
+
+
+OUTPUT_MD = """# OUTPUT
+### Screen keys
+| Key | Register | English meaning | Hindi string | Notes |
+|---|---|---|---|---|
+| `p.title` | CUSTOMER (SC) | title | नेट-बॉक्स **वापसी** | |
+| `p.days` | CUSTOMER | days | {days} दिन बाकी\\nजल्दी करें | |
+| `p.help.a11y` | CUSTOMER | spoken | मदद | |
+| `p.wa.b1` | CUSTOMER | whatsapp | नमस्ते | |
+| `p.sms` | CUSTOMER | sms | एसएमएस | |
+| `p.debug` | INTERNAL | not shown | x | |
+"""
+
+
+class TestWords(unittest.TestCase):
+    """R-58: every customer key of the words file on a captured screen, or listed with a reason."""
+    def setUp(self):
+        self.td = tempfile.TemporaryDirectory()
+        d = self.d = Path(self.td.name)
+        (d / 'OUTPUT.md').write_text(OUTPUT_MD)
+        cap = d / 'cap'; cap.mkdir()
+        cr.write_json(cap / 'flow.json', {'screens': {'s1': {'xml': 's1.xml'}, 'l': {'xml': 'l.xml'}}, 'links': []})
+        (cap / 's1.xml').write_text('<hierarchy><node text="नेट-बॉक्स वापसी" content-desc="" />'
+                                    '<node text="3 दिन बाकी&#10;जल्दी  करें" /><node text="" content-desc="मदद" /></hierarchy>')
+        (cap / 'l.xml').write_text('')
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def test_found_missing_and_excused(self):
+        words = cr.customer_words(self.d / 'OUTPUT.md')
+        self.assertEqual(sorted(words), ['p.days', 'p.help.a11y', 'p.sms', 'p.title', 'p.wa.b1'])
+        found, excused, missing = cr.words_check(words, cr.screen_texts(self.d / 'cap'),
+                                                 [('p.sms', 'HELD, no SMS screen')])
+        self.assertEqual(sorted(found), ['p.days', 'p.help.a11y', 'p.title'])
+        self.assertEqual(excused, {'p.sms': 'HELD, no SMS screen'})
+        self.assertEqual(missing, ['p.wa.b1'])
+
+    def test_cli_with_a_reasons_file(self):
+        r = self.d / 'reasons.md'
+        r.write_text('- `p.sms` HELD, no SMS screen\n- `p.wa.*`: WhatsApp is shown on its own screen in pass F\n')
+        with contextlib.redirect_stdout(io.StringIO()) as o:
+            self.assertEqual(cr.main(['words', str(self.d / 'OUTPUT.md'), str(self.d / 'cap'), '--reasons', str(r)]), 0)
+        self.assertIn('3 on a captured screen', o.getvalue())
+        with contextlib.redirect_stdout(io.StringIO()) as o:
+            self.assertEqual(cr.main(['words', str(self.d / 'OUTPUT.md'), str(self.d / 'cap')]), 1)
+        self.assertIn('MISSING p.wa.b1', o.getvalue())
+
+
+@unittest.skipUnless(__import__('importlib').util.find_spec('PIL'), 'Pillow not installed')
+class TestDiff(unittest.TestCase):
+    """R-60: changed main-journey screens between two captures."""
+    def cap(self, d, name, shots):
+        from PIL import Image, ImageDraw
+        c = d / name; c.mkdir()
+        cr.write_json(c / 'flow.json', {'density': 1.0, 'links': [],
+                                        'screens': {s: {'png': f'{s}.png'} for s in shots}})
+        for s, (clock, box) in shots.items():
+            im = Image.new('RGB', (200, 400), 'white'); dr = ImageDraw.Draw(im)
+            dr.rectangle([0, 0, 40 + clock, 20], fill='black')          # the status bar clock
+            if box:
+                dr.rectangle([50, 100, 150, 200], fill='red')
+            im.save(c / f'{s}.png')
+        return c
+
+    def test_changed_named_and_ignored(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            old = self.cap(d, 'old', {'hf1-a': (0, False), 'hf1-b': (0, False), 'hf2-c': (0, False), 'cc3': (0, False)})
+            new = self.cap(d, 'new', {'hf1-a': (30, False), 'hf1-b': (0, True), 'cc3': (0, True)})
+            rows = cr.capture_diff(old, new)
+            self.assertEqual([(r[0], r[2]) for r in rows], [('hf1-b', False), ('hf2-c', False)])
+            self.assertIn('px changed in [50, 100, 151, 201]', rows[0][1])
+            am = d / 'AMENDS.md'; am.write_text('-AMENDS-F A-3: hf1-b label solid\nhf2-c dropped\n')
+            with contextlib.redirect_stdout(io.StringIO()) as o:
+                self.assertEqual(cr.main(['diff', str(old), str(new), '--amends', str(am)]), 0, o.getvalue())
+            with contextlib.redirect_stdout(io.StringIO()) as o:
+                self.assertEqual(cr.main(['diff', str(old), str(new), '--prefix', 'hf', '--prefix', 'cc']), 1)
+            self.assertIn('CHANGED cc3', o.getvalue())
+
+
+EMU = Path(__file__).resolve().parents[1] / 'skills' / 'flow-prototype' / 'emu.sh'
+FAKE_SDK_ADB = r"""#!/bin/bash
+R="$(cd "$(dirname "$0")/.." && pwd)"; echo "adb $*" >> "$R/calls"
+case "$1" in
+  devices) echo "List of devices attached"; [ -f "$R/up" ] && printf 'emulator-5554\tdevice\n' ;;
+  wait-for-device) for _ in $(seq 100); do [ -f "$R/up" ] && break; sleep 0.05; done ;;
+  emu) if [ "$2" = kill ]; then rm -f "$R/up"; else cat "$R/avd"; echo OK; fi ;;
+  shell) case "$*" in *boot_completed*) echo 1 ;; *google.com*) [ -f "$R/netok" ] ;; *) true ;; esac ;;
+esac
+exit $?
+"""
+FAKE_SDK_EMU = r"""#!/bin/bash
+R="$(cd "$(dirname "$0")/.." && pwd)"
+if [ "$1" = -list-avds ]; then printf 'only_avd\n'; exit 0; fi
+echo "emulator $*" >> "$R/calls"; echo "$2" > "$R/avd"; touch "$R/up" "$R/netok"
+"""
+
+
+class TestEmu(unittest.TestCase):
+    """R-57 / R-64: emu.sh against a made-up SDK (never the real emulator)."""
+    def setUp(self):
+        self.td = tempfile.TemporaryDirectory()
+        r = self.r = Path(self.td.name)
+        for sub, name, body in (('platform-tools', 'adb', FAKE_SDK_ADB), ('emulator', 'emulator', FAKE_SDK_EMU)):
+            (r / sub).mkdir()
+            (r / sub / name).write_text(body); (r / sub / name).chmod(0o755)
+        self.log = r / 'emu.log'
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def emu(self, *args):
+        env = dict(os.environ, ANDROID_HOME=str(self.r), CAFFEINATE='', EMU_BOOT_POLL='0')
+        env.pop('EMU_LOG', None)
+        return subprocess.run(['bash', str(EMU), *args], capture_output=True, text=True, env=env, timeout=30)
+
+    def calls(self):
+        return (self.r / 'calls').read_text() if (self.r / 'calls').exists() else ''
+
+    def test_up_without_a_name_reuses_the_last_avd_in_the_log(self):
+        self.log.write_text('2026-12-06 23:39:34 emu up: started first_avd (7s)\n'
+                            '2026-12-07 11:45:52 emu up: started wiom_vip_test (7s)\n')
+        p = self.emu('up', str(self.log))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn('emulator -avd wiom_vip_test -read-only', self.calls())
+        self.assertIn('emu up: started wiom_vip_test', self.log.read_text().splitlines()[-1])
+        p = self.emu('up', str(self.log))                       # running now: reused, named in the log
+        self.assertIn('emu up: reused the running emulator (AVD wiom_vip_test)', self.log.read_text())
+
+    def test_up_with_no_log_takes_the_only_avd_and_old_form_still_works(self):
+        self.assertIn('emulator -avd only_avd', (self.emu('up'), self.calls())[1])
+        (self.r / 'up').unlink()
+        self.assertEqual(self.emu('up', 'named_avd', str(self.log)).returncode, 0)
+        self.assertIn('emulator -avd named_avd', self.calls())
+
+    def test_net_fix_does_down_up_fresh(self):
+        self.log.write_text('x emu up: started wiom_vip_test (7s)\n')
+        self.emu('up', str(self.log))
+        self.emu('fresh', '/b/app.apk', 'com.x', str(self.log))
+        (self.r / 'netok').unlink()
+        p = self.emu('net', str(self.log))
+        self.assertEqual(p.returncode, 1)
+        self.assertIn('net --fix', p.stdout)
+        open(self.r / 'calls', 'w').close()
+        p = self.emu('net', '--fix', str(self.log))
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        c = self.calls()
+        self.assertLess(c.index('adb emu kill'), c.index('emulator -avd wiom_vip_test'))
+        self.assertLess(c.index('emulator -avd'), c.index('adb install -r -d /b/app.apk'))
+        self.assertIn('adb shell pm clear com.x', c)
+        self.assertIn('emu net: ok after the fix', self.log.read_text())
 
 
 if __name__ == '__main__':

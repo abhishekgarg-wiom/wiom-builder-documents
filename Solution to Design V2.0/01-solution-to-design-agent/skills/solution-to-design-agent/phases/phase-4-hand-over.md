@@ -12,11 +12,13 @@ Part of the Solution to Design procedure (`01-solution-to-design-agent/skills/so
 
 **`SOLUTION_PACKAGE.md`**, assembled after X1 (apk-handoff H7's "link it from the package" means this file). The final package: the PRD of record (version, SHA-256), the confirmed workflow and every ruling (quoted), the gate lines of W, L·F, F, L·E and E, links to every stage file and to `pass-F/`, the APK (path, SHA-256, branch, commit), the base commit it was cut from and the last drift check (its `REPO MOVED` line, with the changed files the run had read, or "not moved"), `BUILD_REPORT.F.md` and `BUILD_REPORT.E.md`, the page link and the review file, QA, values and coverage, and the open flags table with owners. Nothing silently dropped. A locked spec row that a ruling changed after the last gate has no next gate to be listed at: it goes in the package's list for the lock authority (file, row, locked value, new value, the ruling quoted), one `LOCKED ROW CHANGED` line each; the locked file keeps its lock.
 
+**Linked tickets.** Before the hand-over, list every other ticket or document whose rules this solution changes (notebook §1's **Linked tickets**, and any a ruling or answer touched, such as another team's timing rule the solution now overrides), each with what must be updated there and whose it is. Put the list in `SOLUTION_PACKAGE.md` and in the builder's message, so the operator gets them aligned before the hand-over goes out; one still open is an open flag with its owner.
+
 **Languages.** When copy wrote only Hindi in this run, the handoff's English section says so in one line ("Hindi only in this phase, by the builder's ruling") instead of failing; the English pass comes with the English copy.
 
 **Hand off.** Give the builder the page link, the review file path, the APK path and the open flags. **One message per owner who must act before release:** for each owner in the open-flags table with an item that must be done before release (the server team, the word-list owner, the PM, the design-system owner, any other), draft one plain message holding only their items, each with what to do and why; the builder's message links them ("<n> messages for other teams, ready to forward: <link>"). In the builder's message, ask one optional question, in plain words: "One last thing, optional: what was the hardest, slowest or most confusing part of working with me?" Log any answer as `FEEDBACK`. Close with notebook §9 and §10 (your own notes for the learning helper).
 
-A small ruled change after the hand-off may be made by the operator's pen (phase 2), then republished to the same URL.
+A small ruled change after the hand-off may be made by the operator's pen (`01-solution-to-design-agent/skills/solution-to-design-agent/reference/change-rounds.md`), then republished to the same URL.
 
 When X1's captures are done, shut the emulator down (`emu.sh down <run>/_operator/scratch/emu.log`).
 

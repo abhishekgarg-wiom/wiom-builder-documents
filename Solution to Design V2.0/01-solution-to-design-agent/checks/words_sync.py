@@ -14,6 +14,18 @@
          exactly n times. Any other string found zero times or more than once
          is not touched: it is reported for ui-builder. Exit 1 if anything is left for ui-builder.
 
+  apply  --from-keys --output OUTPUT.md --repo CLONE --base COMMIT
+         First insertion (F8 builds with the keys): each key's old string is
+         its marker "⟦key⟧" (replaced wherever it sits), else the key name
+         itself, matched only as a string-table value ("k" to "<here>",
+         "k": "<here>"), never as a key constant or in a test list. A key
+         found 0 or 2+ times as a value is left for ui-builder.
+
+  placeholders --output OUTPUT.md [--column "Hindi string"] [FILE|DIR ...]
+         Every {placeholder} in OUTPUT.md's strings, with its keys; and each
+         one still raw in the given capture dumps or texts (a folder is read
+         whole), with file:line. Exit 1 when any is left raw.
+
   uses   --repo CLONE --base COMMIT TERM [TERM ...]
          Every string literal in today's app (the base commit) that holds a term,
          with its file and line. Run it for every new word before it is proposed:
@@ -198,6 +210,82 @@ def cmd_apply(a):
     return 1 if left else 0
 
 
+VALUE_AT = r'(\bto\s+|:\s*)'   # a string-table value: Kotlin `"k" to "<v>"`, JSON `"k": "<v>"`
+
+
+def cmd_apply_from_keys(a):
+    """apply --from-keys: the old side of each key is "⟦key⟧" or the key name as a string-table value (R-34, R-50)."""
+    new = read_output(a.output)
+    texts = load(a.repo, branch_files(a.repo, a.base))
+    left, done = [], []
+    for k, n in new.items():
+        nl = '"' + literal(n.replace('\\n', '\n')) + '"'
+        mark = '"⟦' + literal(k) + '⟧"'
+        hits = {f: t.count(mark) for f, t in texts.items() if mark in t}
+        if hits:
+            for f in hits:
+                texts[f] = texts[f].replace(mark, nl)
+            done.append(f'APPLIED {k} (⟦{k}⟧, {sum(hits.values())} places)')
+            continue
+        val = re.compile(VALUE_AT + '"' + re.escape(literal(k)) + '"')
+        hits = {f: len(val.findall(t)) for f, t in texts.items() if val.search(t)}
+        total = sum(hits.values())
+        if total == 1:
+            f = next(iter(hits))
+            texts[f] = val.sub(lambda m: m.group(1) + nl, texts[f])
+            done.append(f'APPLIED {k} in {f}')
+        elif not total and found(texts, n):
+            done.append(f'ALREADY {k}')
+        else:
+            left.append(f'{k}: key name found {total} times as a string-table value (write the literal as "⟦{k}⟧")')
+    if not a.dry_run:
+        for f, t in texts.items():
+            p = os.path.join(a.repo, f)
+            if open(p, encoding='utf-8').read() != t:
+                open(p, 'w', encoding='utf-8').write(t)
+    for line in done:
+        print(line)
+    for line in left:
+        print('FOR UI-BUILDER ' + line)
+    print(f'words apply --from-keys: {len(new)} keys, {len(done)} placed, {len(left)} for ui-builder'
+          + (' (dry run)' if a.dry_run else ''))
+    return 1 if left else 0
+
+
+PLACEHOLDER = re.compile(r'\{[^{}\n]+\}')
+
+
+def cmd_placeholders(a):
+    """Every {placeholder} OUTPUT.md's strings hold, and each one left raw in a capture dump or text (R-36)."""
+    words = read_output(a.output, a.column)
+    where = {}
+    for k, s in words.items():
+        for ph in PLACEHOLDER.findall(s):
+            where.setdefault(ph, []).append(k)
+    for ph, ks in sorted(where.items()):
+        print(f'PLACEHOLDER {ph}: {len(ks)} key(s): ' + ', '.join(ks[:8]) + (' …' if len(ks) > 8 else ''))
+    files = []
+    for p in a.paths:
+        if os.path.isdir(p):
+            files += sorted(os.path.join(r, f) for r, _, fs in os.walk(p) for f in fs)
+        else:
+            files.append(p)
+    raw = 0
+    for f in files:
+        try:
+            lines = open(f, encoding='utf-8').read().splitlines()
+        except (UnicodeDecodeError, OSError):
+            continue
+        for i, line in enumerate(lines, 1):
+            for ph in where:
+                if ph in line:
+                    raw += 1
+                    print(f'RAW {ph} in {f}:{i} (keys {", ".join(where[ph][:4])}): nothing filled it')
+    print(f'placeholders: {len(where)} in {os.path.basename(a.output)}; {len(files)} file(s) read, {raw} left raw'
+          + (' — FAIL' if raw else (' — PASS' if files else '')))
+    return 1 if raw else 0
+
+
 def cmd_uses(a):
     hits_any = False
     for term in a.terms:
@@ -359,7 +447,9 @@ def main(argv=None):
         s.add_argument('--repo', required=True)
         s.add_argument('--base', required=True)
         if name == 'apply':
-            s.add_argument('--old', required=True)
+            s.add_argument('--old', help='the OUTPUT.md the app was built with (or --from-keys)')
+            s.add_argument('--from-keys', action='store_true',
+                           help='first insertion: the old string is "⟦key⟧" or the key name as a string-table value')
             s.add_argument('--dry-run', action='store_true')
     q = sub.add_parser('quote')
     q.add_argument('--output', help="copy's OUTPUT.md; without it, quote shipped strings by text (needs --repo --base)")
@@ -367,17 +457,26 @@ def main(argv=None):
     q.add_argument('--repo')
     q.add_argument('--base')
     q.add_argument('keys', nargs='+')
+    h = sub.add_parser('placeholders')
+    h.add_argument('--output', required=True)
+    h.add_argument('--column', default='hindi string')
+    h.add_argument('paths', nargs='*', help='capture dumps or texts (a folder is read whole) to search for raw placeholders')
     m = sub.add_parser('same')
     m.add_argument('--output', required=True)
     m.add_argument('--slot-map')
     m.add_argument('--column', default='hindi string')
     a = p.parse_args(argv)
+    if a.cmd == 'apply' and bool(a.old) == bool(a.from_keys):
+        p.error('apply needs --old OLD_OUTPUT.md, or --from-keys for a first insertion (not both)')
+    if a.cmd == 'apply' and a.from_keys:
+        return cmd_apply_from_keys(a)
     if a.cmd == 'quote' and bool(a.repo) != bool(a.base):
         p.error('quote: --repo and --base go together')
     if a.cmd == 'quote' and not a.output and not a.repo:
         p.error('quote needs --output OUTPUT.md (copy\'s words), or --repo and --base to quote shipped strings by text '
                 '(before copy has run; `uses` finds them by a word)')
-    return {'check': cmd_check, 'apply': cmd_apply, 'uses': cmd_uses, 'quote': cmd_quote, 'same': cmd_same}[a.cmd](a)
+    return {'check': cmd_check, 'apply': cmd_apply, 'uses': cmd_uses, 'quote': cmd_quote, 'same': cmd_same,
+            'placeholders': cmd_placeholders}[a.cmd](a)
 
 
 if __name__ == '__main__':

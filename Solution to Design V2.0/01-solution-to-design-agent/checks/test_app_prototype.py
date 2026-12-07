@@ -2,7 +2,9 @@
 
 Run: cd 01-solution-to-design-agent/checks && python3 -m unittest
 """
+import base64
 import contextlib
+import importlib.util
 import io
 import json
 import re
@@ -11,10 +13,13 @@ import sys
 import tempfile
 import unittest
 import zlib
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'skills' / 'flow-prototype'))
 import app_prototype as ap  # noqa: E402
+
+IMG = 'webp' if importlib.util.find_spec('PIL') else 'png'
 
 
 def png(w=4, h=8):
@@ -57,9 +62,9 @@ class TestAppPrototype(unittest.TestCase):
     def tearDown(self):
         self.td.cleanup()
 
-    def build(self, embed='auto'):
+    def build(self, embed='auto', **kw):
         with contextlib.redirect_stdout(io.StringIO()):
-            data = ap.build(self.root / 'handoff.json', self.out, embed)
+            data = ap.build(self.root / 'handoff.json', self.out, embed, **kw)
         return data, self.out.read_text(encoding='utf-8')
 
     def blob(self, page):
@@ -78,7 +83,7 @@ class TestAppPrototype(unittest.TestCase):
         self.assertEqual(d['order'], HANDOFF['prototype']['order'])
         self.assertEqual(d['start'], 'home')
         for sid in FLOW['screens']:
-            self.assertTrue(d['screens'][sid]['img'].startswith('data:image/png;base64,'), sid)
+            self.assertTrue(d['screens'][sid]['img'].startswith(f'data:image/{IMG};base64,'), sid)
         self.assertEqual([(l['f'], l['t']) for l in d['links']], [(l['from'], l['to']) for l in FLOW['links']])
         self.assertTrue(d['links'][2].get('alt'))            # same spot twice: listed, not a second tap area
         self.assertEqual(d['back'], {'hf1-detail': 'hf1-list'})
@@ -102,8 +107,30 @@ class TestAppPrototype(unittest.TestCase):
     def test_images_beside_when_asked(self):
         _, page = self.build('no')
         d = self.blob(page)
+        self.assertEqual(d['screens']['home']['img'], f'prototype_screens/home.{IMG}')
+        self.assertTrue((self.out.parent / 'prototype_screens' / f'home.{IMG}').is_file())
+        d = self.blob(self.build('no', png=True)[1])
         self.assertEqual(d['screens']['home']['img'], 'prototype_screens/home.png')
-        self.assertTrue((self.out.parent / 'prototype_screens' / 'home.png').is_file())
+
+    @unittest.skipUnless(IMG == 'webp', 'Pillow not installed')
+    def test_webp_at_half_the_device_pixels(self):
+        from PIL import Image
+        (self.root / 'capture' / 'home.png').write_bytes(png(1080, 2400))
+        d = self.blob(self.build()[1])
+        raw = base64.b64decode(d['screens']['home']['img'].split(',', 1)[1])
+        self.assertEqual(Image.open(io.BytesIO(raw)).size, (540, 1200))
+        self.assertEqual(Image.open(io.BytesIO(raw)).format, 'WEBP')
+        self.assertLess(len(raw), 20000)
+        with mock.patch.object(ap, 'webp', return_value=None):              # no Pillow: the PNGs, as before
+            d = self.blob(self.build()[1])
+        self.assertTrue(d['screens']['home']['img'].startswith('data:image/png;base64,'))
+
+    def test_cases_named_in_the_note(self):
+        f = json.loads((self.root / 'capture' / 'flow.json').read_text())
+        f['screens']['cc2-error']['cases'] = ['CC-2', 'CC-40']
+        (self.root / 'capture' / 'flow.json').write_text(json.dumps(f))
+        d = self.blob(self.build()[1])
+        self.assertIn('Shows the end state of CC-2, CC-40', d['screens']['cc2-error']['note'])
 
     def test_capture_dir_input(self):
         with contextlib.redirect_stdout(io.StringIO()):

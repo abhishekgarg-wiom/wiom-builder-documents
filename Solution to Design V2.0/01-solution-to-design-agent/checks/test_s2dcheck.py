@@ -141,6 +141,19 @@ class TestCorners(Base):
         self.assertEqual(code, 1)
         self.assertIn('not CC-<n> or a group', out)
 
+    def test_pass_f_ids_must_reach_the_corner_file(self):
+        # R-44: ids a pass-F lane minted (CC-162) are dropped at E0 unless checked.
+        (self.tmp / 'pass-F').mkdir()
+        (self.tmp / 'pass-F' / 'SLOT_KEY_MAP.md').write_text('| `a.b` | CC-2 and CC-162 |\n', encoding='utf-8')
+        code, out = run('corners', self.f('SOLUTION_WORKFLOW.md'), self.f('CORNER_CASES.md'))
+        self.assertEqual(code, 1, out)
+        self.assertIn('CC-162 (named in pass-F SLOT_KEY_MAP.md) is not in CORNER_CASES.md', out)
+        self.assertNotIn('CC-2 (named', out)
+        other = self.tmp / 'elsewhere'
+        other.mkdir()
+        code, out = run('corners', self.f('SOLUTION_WORKFLOW.md'), self.f('CORNER_CASES.md'), '--pass-f', other)
+        self.assertEqual(code, 0, out)
+
 
 class TestCoverage(Base):
     def args(self):
@@ -563,6 +576,17 @@ class TestDelegated(unittest.TestCase):
         (self.tmp / 'empty.md').write_text('# x\n')
         self.assertEqual(run('delegated', self.tmp / 'empty.md')[0], 1)
 
+    def test_times_n_counts_items(self):
+        # R-30: one line per flag class may carry ×n; marks inside parentheses are prose, not counts.
+        self.nb.write_text(self.NB.replace('\n## §6', '- 2027-01-02 14:40 · RULING J-ADDS-PATH-STATE ×12 (25 steps ×3) — '
+                                           'under DELEGATION 2027-01-02 12:05 — recommended by journey: "add"\n'
+                                           '- 2027-01-02 14:41 · RULING J-NO-SCHEMA, J-COLLIDES ×2 — under DELEGATION 2027-01-02 12:05 — as recommended\n\n## §6'),
+                           encoding='utf-8')
+        code, out = run('delegated', self.nb)
+        self.assertEqual(code, 0, out)
+        self.assertIn('delegated: 18 since the start', out)
+        self.assertEqual(s2dcheck.ruling_items('X-1 (each (a) ×4)'), 1)
+
 
 class TestBudget(unittest.TestCase):
     def test_real_map_passes(self):
@@ -795,6 +819,15 @@ class TestAmendsById(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn('1 N/A closed', out)
         self.assertIn('N/A closed HF-1: Meaning, Notes', out)
+
+    def test_na_pass_e_still_open_fails(self):
+        # R-52: a pass-F "N/A, pass E" mark that pass E never closed fails at E5, whatever the priority.
+        f = self.F.replace('| the flow |', '| the flow, N/A, pass E |')
+        (self.tmp / 'pass-F' / 'SLOT_KEY_MAP.md').write_text(f, encoding='utf-8')
+        code, out = self.current(f)
+        self.assertEqual(code, 1, out)
+        self.assertIn('STILL OPEN SLOT_KEY_MAP.md HF-1: Meaning: "the flow, N/A, pass E"', out)
+        self.assertIn('1 "N/A — pass E" marks still open', out)
 
     def test_repeated_id_with_renamed_section(self):
         f = ('# Spec\n\n## Default\n| slot-id | component | tokens |\n|---|---|---|\n| a.cta | cta | brand |\n\n'
@@ -1053,6 +1086,37 @@ class TestLogline(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(self.nb.read_text(encoding='utf-8'), self.NB)
 
+    def test_entry_given_as_words(self):
+        # R-2: the entry may come unquoted, as words; log.sh is one word zsh can run from a variable.
+        code, out = run('logline', self.nb, 'CHECK', 'trace', '—', 'PASS', '--now', '2027-01-02 12:20')
+        self.assertEqual(code, 0, out)
+        self.assertIn('- 2027-01-02 12:20 · CHECK trace — PASS\n', self.nb.read_text(encoding='utf-8'))
+        import os, subprocess
+        sh = Path(s2dcheck.__file__).with_name('log.sh')
+        r = subprocess.run([str(sh), 'SENT x', '--now', '2027-01-02 12:21'], capture_output=True, text=True,
+                           env={**os.environ, 'S2D_NOTEBOOK': str(self.nb)})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('- 2027-01-02 12:21 · SENT x\n', self.nb.read_text(encoding='utf-8'))
+
+    def test_a_bare_time_under_an_earlier_date_is_that_days(self):
+        # R-11: "edited 22:41" quoted under yesterday's date is not ahead of today's clock.
+        code, out = run('logline', self.nb, 'FEEDBACK by B, 2027-01-01 22:50 — "edited 22:41 last night"', '--now', '2027-01-02 22:30')
+        self.assertEqual(code, 0, out)
+        code, out = run('logline', self.nb, 'FEEDBACK by B, 2027-01-02 22:20 — "edited 22:41"', '--now', '2027-01-02 22:31')
+        self.assertEqual(code, 1, out)
+
+    def test_ruling_option_must_be_a_letter(self):
+        # R-26: zsh's `set -- $p` left "RULING DD-3 x k ()".
+        for bad in ('RULING DD-3 x k () by B, 12:15 — "yes"', 'RULING J-3 () — under DELEGATION 2027-01-02 12:05'):
+            code, out = run('logline', self.nb, bad, '--now', '2027-01-02 12:20')
+            self.assertEqual(code, 1, bad)
+            self.assertIn('is not "(<letter>)"', out)
+        self.assertEqual(self.nb.read_text(encoding='utf-8'), self.NB)
+        for good in ('RULING DD-3 (b) by B, 12:15 — "yes"', 'RULING DD-4 by B, 12:15 — "no"',
+                     'RULING W-7 (group the number) — under DELEGATION 2027-01-02 12:05'):
+            code, out = run('logline', self.nb, good, '--now', '2027-01-02 12:20')
+            self.assertEqual(code, 0, out)
+
 
 class TestNames(unittest.TestCase):
     """A name a lane uses that the plan never gave is listed, so it is raised at once."""
@@ -1136,6 +1200,32 @@ class TestNames(unittest.TestCase):
         self.assertIn('`netDetailsStringsFor` is in no plan', out)
         self.assertNotIn('`trackCleverTapOnly` is in no plan', out)
         self.assertIn(f'in the app at {base}', out)
+
+    def test_build_report_code_identifiers_skipped(self):
+        # R-42: a build report's Kotlin helpers are not plan names; a camelCase screen id still is.
+        (self.tmp / 'BUILD_REPORT.F.md').write_text('added `applyCorner` and `openCorner` helpers\n'
+                                                     'new screen `pauseHolder` wired\n', encoding='utf-8')
+        code, out = run('names', self.tmp / 'BUILD_REPORT.F.md', '--plan', self.tmp / 'JOURNEY_MAP.md')
+        self.assertEqual(code, 1, out)
+        self.assertIn('`pauseHolder` is in no plan', out)
+        self.assertNotIn('`applyCorner` is in no plan', out)
+        self.assertIn('2 not made up (code identifiers', out)
+        (self.tmp / 'NOTES.md').write_text('added `applyCorner`\n', encoding='utf-8')
+        self.assertEqual(run('names', self.tmp / 'NOTES.md', '--plan', self.tmp / 'JOURNEY_MAP.md')[0], 1)
+
+    def test_notebook_ruling_lines_are_a_plan_source(self):
+        # R-55: PC-E3 "mint delreq .nocontact variant" covers chat.delreq.m1.nocontact.
+        (self.tmp / 'MISSION_NOTEBOOK.md').write_text(
+            '# N\n\n## §5 Gate log\n\n- 2027-01-02 12:10 · RULING copy PC-E3 (mint delreq .nocontact variant) — under DEVIATION\n'
+            '\n## §6 Flags\nnotes: `.other` for pause\n', encoding='utf-8')
+        (self.tmp / 'SC_AMEND.md').write_text('`chat.delreq.m1.nocontact` and `chat.pause.m1.nocontact` and '
+                                              '`chat.pause.m1.other`\n', encoding='utf-8')
+        code, out = run('names', self.tmp / 'SC_AMEND.md', '--plan', self.tmp / 'JOURNEY_MAP.md', self.tmp / 'MISSION_NOTEBOOK.md')
+        self.assertEqual(code, 1, out)
+        self.assertNotIn('`chat.delreq.m1.nocontact` is in no plan', out)
+        self.assertIn('`chat.pause.m1.nocontact` is in no plan', out)
+        self.assertIn('`chat.pause.m1.other` is in no plan', out)
+        self.assertIn('1 not made up (a key family a notebook RULING names', out)
 
 
 class TestPromised(unittest.TestCase):
@@ -1249,6 +1339,14 @@ class TestReady(RunCopy):
             code, out = run('ready', self.nb, stage)
             self.assertEqual(code, 0, f'{stage}: {out}')
             self.assertIn(f'{stage} may start', out)
+
+    def test_built_apk_inside_a_repaired_line_binds_the_apk(self):
+        # R-40: "REPAIRED … ; BUILT APK (pass F, r4) — … <file>.apk SHA-256 <12>" still names the file.
+        self.sub('2026-12-04 09:57 · BUILT APK (pass F) build/wiom-qa-debug-2026_12_01-qa-3126.apk (com.i2e1.wiom_gold 2026_12_01-qa, SHA-256 3b84be432d46)',
+                 '2026-12-04 09:57 · REPAIRED words — 2 keys; BUILT APK (pass F, r4) — customer — s2d/x @ 71a01330 — build/wiom-qa-debug-2026_12_01-qa-3126.apk SHA-256 3b84be432d46 (')
+        code, out = run('ready', self.nb, 'E0')
+        self.assertEqual(code, 0, out)
+        self.assertIn('APK file build/wiom-qa-debug-2026_12_01-qa-3126.apk still has hash 3b84be432d46', out)
 
     def test_missing_lock_fails_f8(self):
         self.drop('SoT LOCKED (pass F')

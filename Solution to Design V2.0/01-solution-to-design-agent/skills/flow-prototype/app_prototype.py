@@ -2,6 +2,7 @@
 """The tech hand-over's clickable prototype: the real app's captures, played like the app.
 
     python3 app_prototype.py build  <handoff.json | capture dir> OUT/prototype.html [--embed auto|yes|no]
+                                    [--scale 0.5] [--quality 82] [--png]
     python3 app_prototype.py shots  OUT/prototype.html SHOT_DIR [--screen ID] [--query hot|sheet] [--tag NAME]
     python3 app_prototype.py responsive OUT/handoff.html OUT/handoff.responsive.html [--proto prototype.html]
 
@@ -13,8 +14,11 @@ Back follows the recorded BACK key, else the previous screen. Desktop: the app i
 when the window allows, with the flow picker and the screen's notes beside it; arrows step, Backspace goes
 back, T shows the tap areas. Phone (600 px and less): full screen, no frame, no sideways scroll; the flow
 picker opens from a small "Flows" tab at the bottom. Screens are grouped by their id's flow prefix
-(hf1-, cc7-; flow-prototype step 2): happy flows, unusual situations, and the start screens. Images are
-embedded (one file) unless they pass 25 MB, then copied into OUT_screens/ beside the page.
+(hf1-, cc7-; flow-prototype step 2): happy flows, unusual situations, and the start screens; a screen's
+"cases" (a states index) are named in its note. Images are embedded (one file): with Pillow, each capture as
+WebP at --scale of the device's pixels (540x1200 for 1080x2400) and --quality, sharp in the desktop phone
+frame (342 screens: about 17 MB); --png keeps the PNGs as they are. Only when they would still pass 25 MB
+(or the PNGs, without Pillow) are they written into OUT_screens/ beside the page.
 No external URL anywhere in the page.
 
 shots: the 3-width check. Renders the page at 1440x900, 768x1024 and 390x844 with headless Chrome (a
@@ -101,7 +105,10 @@ def build_data(H, cap, flow):
     screens, links, back, seen = {}, [], {}, set()
     for sid in order:
         s = flow["screens"][sid]
-        screens[sid] = {"t": plain(s.get("title")) or sid, "file": plain(s.get("file")), "note": plain(s.get("note")),
+        note = plain(s.get("note"))
+        if s.get("cases"):
+            note = (note + " · " if note else "") + "Shows the end state of " + ", ".join(map(plain, s["cases"]))
+        screens[sid] = {"t": plain(s.get("title")) or sid, "file": plain(s.get("file")), "note": note,
                         "png": s["png"], "g": flow_of(sid)[1]}
     for i, l in enumerate(flow["links"]):
         if l["from"] not in screens or l["to"] not in screens:
@@ -140,7 +147,22 @@ def build_data(H, cap, flow):
             "start": start, "order": order, "screens": screens, "links": links, "back": back, "groups": groups}
 
 
-def build(src, out, embed="auto"):
+def webp(path, scale=0.5, quality=82):
+    """The capture as WebP bytes at scale of its pixels, or None without Pillow (or on any image error)."""
+    try:
+        from PIL import Image
+        import io
+        im = Image.open(path).convert("RGB")
+        if scale and scale != 1:
+            im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, "WEBP", quality=quality, method=4)
+        return buf.getvalue()
+    except Exception:
+        return None
+
+
+def build(src, out, embed="auto", scale=0.5, quality=82, png=False):
     H, cap, flow = load(src)
     data = build_data(H, cap, flow)
     out = Path(out).resolve()
@@ -149,24 +171,30 @@ def build(src, out, embed="auto"):
     for sid, p in pngs.items():
         if not p.is_file():
             sys.exit(f"screen {sid}: capture {p} is missing")
-    total = sum(p.stat().st_size for p in pngs.values())
+    imgs = {}                       # sid -> (bytes, ext, mime); a screen Pillow cannot read (or no Pillow) stays a PNG
+    for sid, p in pngs.items():
+        w = None if png else webp(p, scale, quality)
+        imgs[sid] = (w, "webp", "image/webp") if w else (p.read_bytes(), "png", "image/png")
+    png = all(ext == "png" for _, ext, _ in imgs.values())
+    total = sum(len(b) for b, _, _ in imgs.values())
     inline = embed == "yes" or (embed == "auto" and total * 4 / 3 <= EMBED_LIMIT)
     folder = out.parent / (out.stem + "_screens")
     if not inline:
         folder.mkdir(exist_ok=True)
-    for sid, p in pngs.items():
+    for sid, (b, ext, mime) in imgs.items():
         scr = data["screens"][sid]
         if inline:
-            scr["img"] = "data:image/png;base64," + base64.b64encode(p.read_bytes()).decode()
+            scr["img"] = f"data:{mime};base64," + base64.b64encode(b).decode()
         else:
-            shutil.copyfile(p, folder / f"{sid}.png")
-            scr["img"] = f"{folder.name}/{sid}.png"
+            (folder / f"{sid}.{ext}").write_bytes(b)
+            scr["img"] = f"{folder.name}/{sid}.{ext}"
         del scr["png"]
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     page = TEMPLATE.replace("__TITLE__", htmllib.escape(data["title"])).replace("__DATA__", blob)
     out.write_text(page, encoding="utf-8")
     taps = sum(1 for l in data["links"] if "b" in l and not l.get("alt"))
-    print(f"wrote {out} ({out.stat().st_size / 1048576:.1f} MB, images {'embedded' if inline else 'in ' + folder.name}): "
+    kind = "PNG" if png else f"WebP at {scale:g}x, quality {quality}"
+    print(f"wrote {out} ({out.stat().st_size / 1048576:.1f} MB, {kind} images {'embedded' if inline else 'in ' + folder.name}): "
           f"{len(data['order'])} screens, {taps} tap areas, {len(data['links'])} links, {len(data['groups'])} flows")
     return data
 
@@ -471,11 +499,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build"); b.add_argument("src"); b.add_argument("out"); b.add_argument("--embed", default="auto", choices=["auto", "yes", "no"])
+    b.add_argument("--scale", type=float, default=0.5, help="WebP size as a share of the device's pixels")
+    b.add_argument("--quality", type=int, default=82); b.add_argument("--png", action="store_true", help="keep the PNGs as captured")
     s = sub.add_parser("shots"); s.add_argument("page"); s.add_argument("outdir"); s.add_argument("--screen"); s.add_argument("--query", default="", help="hot (tap areas shown), sheet (phone flow sheet open)"); s.add_argument("--tag", default="prototype")
     r = sub.add_parser("responsive"); r.add_argument("src"); r.add_argument("out"); r.add_argument("--proto")
     a = ap.parse_args()
     if a.cmd == "build":
-        build(a.src, a.out, a.embed)
+        build(a.src, a.out, a.embed, a.scale, a.quality, a.png)
     elif a.cmd == "shots":
         sys.exit(0 if shots(a.page, a.outdir, a.screen, a.query, a.tag) else 1)
     else:

@@ -4,7 +4,9 @@
 
 Part of the solution-notebook skill (`01-solution-to-design-agent/skills/solution-notebook/SKILL.md` §4). Look up a line here when you write one; you need not read it all.
 
-One line per entry, never edited: `- <YYYY-MM-DD HH:MM> · <entry>`. Write it with `python3 01-solution-to-design-agent/checks/s2dcheck.py logline <run>/MISSION_NOTEBOOK.md "<entry>"`, which takes the stamp from the clock, puts the line at the end of §5, and refuses a line out of order or a time in the entry ahead of the clock (a `CORRECTION` line may name the line it corrects). A time inside an entry is when the person acted. For an event that happened earlier (a send), add `--at HH:MM`: the line carries that time plus "(logged HH:MM)".
+One line per entry, never edited: `- <YYYY-MM-DD HH:MM> · <entry>`. Write it with `python3 01-solution-to-design-agent/checks/s2dcheck.py logline <run>/MISSION_NOTEBOOK.md "<entry>"`, which takes the stamp from the clock, puts the line at the end of §5, and refuses a line out of order or a time in the entry ahead of the clock (a `CORRECTION` line may name the line it corrects). A time inside an entry is when the person acted. For an event that happened earlier (a send), add `--at HH:MM`: the line carries that time plus "(logged HH:MM)". A bare time quoted after an earlier day's date in the same entry is taken as that day's; otherwise write every time from an earlier day with its date.
+
+From zsh, or from a variable or a loop, call `01-solution-to-design-agent/checks/log.sh <run>/MISSION_NOTEBOOK.md "<entry>"` (or set `S2D_NOTEBOOK` and give the entry only): zsh does not split an unquoted variable into words, so a stored `python3 … logline` command or a `set -- $p` loop breaks there. Write loops in bash (`bash -c '…'`) or with arrays. `logline` refuses a RULING line whose option is an empty `()` or whose `DD-<n>` is followed by anything but `(<letter>)`, `by` or ` — `: the mark of a loop that did not split.
 
 ```
 STARTED by solution-to-design-agent — run dir <path> — builder <name> — PRD owner <name>
@@ -12,6 +14,7 @@ SOURCE <file> <version> SHA-256 <first 12> — from <who>, <how received>
 APP <CSP|Customer|CSP + Customer> — from PRD <ids or sections>[; asked: "<question>" → "<answer>"]
 REPO <owner/repo> @ <commit> (base, <CSP|Customer>) — branches: <the clone's branch list>   (the app repo; S0, or a move ruled by the builder)
 REPO <owner/repo> @ <commit> (read only) | REPO <owner/repo> — cannot read: <why>
+REPO <owner/repo> @ <commit> (base, <CSP|Customer>) — clone given by the operator — branches: <list>   (S0 step 4, when the operator made the clone)
 SCREENSHOTS <owner/repo> @ <commit> (<CSP|Customer>) — <n> flows, latest run <date> | SCREENSHOTS <owner/repo> — cannot read: <why>   (S0, or again on a base move; override 16)
 CONTEXT context/ @ <commit> (content hash <hash>, from VENDORED.md) — CSP and Customer   (S0; override 9)
 RULING CONTEXT by <name>, <ts> — "<words>" — <the rule, the two files, what the run reads>
@@ -25,6 +28,7 @@ APPLIED <skill> (<stage>) — out: <file> <version>
 CHECK <trace|workflow|corners|coverage|context> — PASS | FAIL (<n> lines) — s2dcheck.py
 CHECK baseline <app> — PASS | FAIL (<n> lines) — s2dcheck.py; screens <n>: captured <n>, CODE ONLY <n>, MAY DIFFER FROM BASE <n>   (S2, F1b, E1b)
 CHECK amends <app> — <n> pass-F lines changed or removed in <k> files → <ids raised as -AMENDS-F | none> — s2dcheck.py
+CHECK <lane> first writing <file> — <S1 / HOLD / BLOCK ids | none>   (a check's file read before its marker; the hold path may start on it)
 <stage> DONE — <file> present; <n> flags → §6   (S4 DONE only after S4b passes or its last round is answered)
 CRITIC <PRD|WORKFLOW|COVERAGE> mode on <file> v<n> — PASS | PUSHBACK (<k>) | BLOCK [— CANNOT TELL (<c>): <what would settle each>] [— IN-SESSION, not independent]
 WORKFLOW PAGE PUBLISHED <url>, <ts> — SOLUTION_WORKFLOW.md v<n>
@@ -36,6 +40,7 @@ REVIEW PROTOTYPE BUILT v<n> — REVIEW1_PROTOTYPE.html — selftest <PASS|FAIL> 
 REVIEW PROTOTYPE PUBLISHED v<n> <url>, <ts> — workflow v<n>.r<k>; storyboard v<m>; options <DD-n (x), …>; switches <n>; channels <list>
 RULING DD-<n> by <name>, <ts> — "<words>"
 RULING DD-<n> (<letter>) by <name>, <ts> — "<words>" — picked on the page <ts>
+RULING <id> (<option>) …; <id> (<option>) … — per item: restores <row> | changes <row>   (a RULING that bundles items says, per item, whether it restores a locked row or changes it)
 WORKFLOW CONFIRMED v<n> by <name>, <ts> — "<words>"
 STORYBOARD LOCKED v<m> by <name>, <ts> — workflow v<n> — picks <DD-n (x), …> — prototype v<p> REVIEW1_PROTOTYPE.html sha <first 12> — page <url> — PNGs <n | SP-PNG-SKIPPED>   (the builder's words lock the prototype they reviewed too; Review 1 is signed off on it)
 SKIPPED F6 — the locked storyboard stands in its place (override 4)
@@ -62,7 +67,7 @@ HANDOFF PUBLISHED <url>, <ts> — from APK <SHA-256 first 12>; parity <PASS|FAIL
 PRD QUESTION PRD-<n> to <owner>, <ts> — "<question>" — blocks <flow ids or nothing>
 BUILT first idea — first_idea.json v<n> — <c> cases, <q> open questions — build_storyboard.py --trace PASS
 FIRST IDEA SHARED <ts> — <FIRST_IDEA.html url | local file, not published> — optional, the run goes on   (S1c)
-DIRECTION by <name>, <ts> — "<words>" — on FIRST_IDEA.md   (S1c reply: direction for S4 and S4d, never a ruling)
+DIRECTION by <name>, <ts> — "<words>" — on <what it steers: FIRST_IDEA.md | the PM questions | …>   (a builder's steer, never a ruling: the S1c reply steers S4 and S4d)
 PRD ANSWER PRD-<n> by <name>, <ts> — "<words>"
 PRD CHANGED <file> <old version> → <new version> — builder: "<words>" — STALE <stages>
 WORKFLOW AMENDED v<n> → v<n+1> — <reason> — STALE <stages>
@@ -92,14 +97,17 @@ LEARNED <n> learnings, <k> proposals — LEARNINGS.md — ledger updated   (X2)
 DELEGATION by <name>, <ts> — "<words>" — covers <scope | the routine items of every lane in passes F and E (design and build)>   (R10; never a gate, a DD-, copy JUDGMENT/PC, an item with no recommendation, -AMENDS-F, -DEPARTS-SB, a shipped-section departure, a term or glossary ruling, an item from a file whose pen the operator held, a case removed, REPO-BASE, CONTEXT)
 DELEGATION WITHDRAWN by <name>, <ts> — "<words>"
 RULING <id> (<option>) — under DELEGATION <ts> — recommended by <lane>: "<the recommendation, quoted>"
+RULING <flag class> ×<n> (<option>) — under DELEGATION <ts> — recommended by <lane>: "<…>"   (one line for n items of one class; `s2dcheck.py delegated` counts n)
 STANDING LOCK by <name>, <ts> — "<words>" — <CSP|Customer> — pass <F | E | F and E>
 STANDING LOCK WITHDRAWN by <name>, <ts> — "<words>"
 STALE <stages> — cause: <entry time, or file + version>   (A STALE line for a message names the message file; a later REVIEW ASKED or RECONCILED line quoting its time closes it.)
 SKIPPED <stage> — <reason>
 DEVIATION — <what differs from which contract> — authorised by <name>: "<words>" | operator-recorded   (not for a launch by path, a skill applied by a subagent holding its pen, an ENV-PATCH, a delegation or a standing lock: those have lines of their own)
+DEVIATION — standing confirmation of <gates> — authorised by <name>: "<words>"   (phase 1; each later gate line then ends "— on standing confirmation <ts>")
 RECONCILED — <what disagreed> → <how settled>; files changed: <none | list>   (the notebook against a stage file, as in the copied mission notebook)
 LANES RECONCILED <flag> — <what disagreed between which lanes> → <how settled> — files: <file r<n> → r<n+1>, rows> — rule: <the lane rule followed> — checks: <re-run, result>   (R4)
 REPAIRED <finding> — <what was wrong> → <the change> — files: <file r<n> → r<n+1>, rows> — rule: <the lane rule followed> — checks: <re-run, result>   (R4)
+REPAIRED v<n>.r<k+1> — picks only — <the DD- picks applied> — files: <file r<n> → r<n+1>>   (a picks-only repair before the lock lines; never WORKFLOW AMENDED)
 PAUSED AT <stage> — <reason>
 RESUMED at <stage> — last entry read: <time>
 ```

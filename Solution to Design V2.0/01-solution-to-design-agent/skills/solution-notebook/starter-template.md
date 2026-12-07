@@ -32,6 +32,8 @@ Current stage:   <stage> · <status>
 > "<objective>" — <file> <version> §<n>
 > "<guardrails, or a pointer to them>" — …
 
+**Linked tickets:** <each other ticket or document whose rules this solution may touch: id or link, what it covers; or none>
+
 ## §2 Success
 > "<what the PRD says success is>" — … | the PRD names no measure
 

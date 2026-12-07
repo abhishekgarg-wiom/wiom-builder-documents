@@ -7,7 +7,8 @@ whether a flow or a design is right (that is solution-critic-agent's lane).
   s2dcheck.py ids PRD.md [--id-regex RE]                    list the IDs the PRD gives
   s2dcheck.py trace PRD.md PRD_TRACE.md [--id-regex RE]     every PRD ID traced, columns valid
   s2dcheck.py workflow PRD_TRACE.md SOLUTION_WORKFLOW.md    every app-facing item placed, flows and decisions well formed
-  s2dcheck.py corners SOLUTION_WORKFLOW.md CORNER_CASES.md  every class x flow cell filled, every known case carried
+  s2dcheck.py corners SOLUTION_WORKFLOW.md CORNER_CASES.md [--pass-f DIR]  every class x flow cell filled, every known case
+                                                           carried (workflow §4 and every CC- id in <app>/pass-F/)
   s2dcheck.py coverage PRD_TRACE.md COVERAGE.md flow.json [--corners CORNER_CASES.md]
   s2dcheck.py storyboard SOLUTION_WORKFLOW.md storyboard.json   the storyboard draws exactly the workflow's happy flows
   s2dcheck.py paths                                         every path this folder's own files cite resolves inside it
@@ -569,6 +570,18 @@ def cmd_corners(a):
             continue
         if cid not in got:
             rep.fail(f'{cid} (workflow §4) is not carried into §2')
+    # R-44: an id a pass-F lane minted (the <app>/pass-F/ snapshot beside this file) must reach the corner-case file too.
+    passf = Path(a.pass_f) if getattr(a, 'pass_f', None) else Path(a.corners).resolve().parent / 'pass-F'
+    if passf.is_dir():
+        minted = {}
+        for f in sorted(passf.rglob('*')):
+            if f.is_file() and f.suffix in ('.md', '.json', '.txt'):
+                for cid in re.findall(r'(?<![\w-])CC-\d+(?!\d)', f.read_text(encoding='utf-8', errors='replace')):
+                    minted.setdefault(cid, f.relative_to(passf).as_posix())
+        for cid, where in sorted(minted.items(), key=lambda x: int(x[0][3:])):
+            if not re.search(r'(?<![\w-])' + cid + r'(?!\d)', text):
+                rep.fail(f'{cid} (named in pass-F {where}) is not in {Path(a.corners).name}')
+        rep.note(f'{len(minted)} CC- ids named in {passf.name}/, each checked')
     rep.note(f'app {app}: {len(mine)} happy flows, {len(got)} cases')
     return rep.done()
 
@@ -894,6 +907,7 @@ STAMP = re.compile(r'^(?:LOCKED|DRAFT|CONFIRMED|AMENDED|SUPERSEDED|Status\s*:)',
 NOTES_COL = re.compile(r'\b(?:notes?|evidence|sources?|status)\b', re.I)
 ROW_ID = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.:/#-]*$')
 OPEN_CELL = re.compile(r'^(?:|[—–-]|tbd|open|n/?a\b.*\bpass e\b.*)$', re.I)   # a pass-F cell left for pass E to close
+OPEN_MARK = re.compile(r'\bn/?a\s*[—–:,-]?\s*(?:(?:for|until|in|at)\s+)?pass e\b', re.I)   # R-52: still open at E5
 OPEN_CLAUSE = re.compile(r'^\W{0,3}n/?a\s*[—–:-]?\s*pass e\b(?:\s*\(new\))?\s*:?', re.I)
 
 
@@ -1086,7 +1100,8 @@ def cmd_amends(a):
     -AMENDS-F item, named with the columns that moved), a row that is gone is REMOVED (also -AMENDS-F). Rows only
     pass E has are ADDED: counted, never amendments. A change only in a Notes/Evidence/Source/Status column is
     listed as notes-only (so is a cell whose only change drops a raw number beside an unchanged token), and a cell pass F left open for pass E (`N/A — pass E…`, empty, `—`, TBD) now filled is
-    listed as N/A closed (also when only an `N/A — pass E` clause inside the cell was filled); neither is counted. Prose lines the current file no longer holds (whitespace aside) count as
+    listed as N/A closed (also when only an `N/A — pass E` clause inside the cell was filled); neither is counted. A cell
+    of the pass-E file that still says `N/A — pass E` is STILL OPEN and fails (R-52: run at E5, before the lock). Prose lines the current file no longer holds (whitespace aside) count as
     removed. Exit 1 when there is anything to raise. Amendment files beside the locked specs are named for reading
     by hand."""
     passf, app = Path(a.pass_f), Path(a.app)
@@ -1094,6 +1109,7 @@ def cmd_amends(a):
         print(f'amends: FAIL — no pass-F snapshot at {passf}')
         return 1
     n_changed = n_removed = n_added = n_notes = n_closed = n_prose = 0
+    still_open = []
     for f in sorted(passf.glob('*.md')):
         if f.name in AMENDS_SKIP:
             print(f'  note: {f.name} not compared ({AMENDS_SKIP[f.name]})')
@@ -1106,6 +1122,11 @@ def cmd_amends(a):
             print(f'  {f.name}: REMOVED in pass E ({len(old_rows)} rows, {len(old_prose)} prose lines)')
             continue
         cur_prose, cur_rows = _parse_md(cur_path.read_text(encoding='utf-8'))
+        for header, _h, c in cur_rows:   # R-52: a cell pass F left for pass E that pass E never closed
+            for i, cell in enumerate(c):
+                if OPEN_MARK.search(clean(cell)):
+                    name = clean(header[i]) if i < len(header) and clean(header[i]) else f'column {i + 1}'
+                    still_open.append(f'{f.name} {_row_id(c[0]) or "(row)"}: {name}: "{_short(clean(cell), 90)}"')
         changed, notes_only, closed, removed, added = diff_rows(old_rows, cur_rows)
         cur_set = set(cur_prose)
         gone = list(dict.fromkeys(line for line in old_prose if line not in cur_set))
@@ -1138,12 +1159,17 @@ def cmd_amends(a):
     print(f'amends: {n_changed} changed rows, {n_removed} removed, {n_added} added (not amendments), '
           f'{n_notes} notes-only' + (f', {n_closed} N/A closed' if n_closed else '')
           + (f', {n_prose} prose lines gone' if n_prose else ''))
+    for line in still_open:
+        print(f'  STILL OPEN {line}')
     total = n_changed + n_removed
     verdict = 'nothing to raise' if not total else f'{total} to raise as -AMENDS-F (each changed or removed row)'
     if n_prose:
         verdict += f'; {n_prose} prose lines gone: read by hand, raise only a line that held a decision'
+    if still_open:
+        verdict += (f'; {len(still_open)} "N/A — pass E" marks still open: pass E must design each (or rule it out '
+                    'with a RULING) before the E5 lock, whatever the case\'s priority')
     print(f'amends: {verdict}')
-    return 1 if total else 0
+    return 1 if total or still_open else 0
 
 PLAIN_HEAD = re.compile(r'^> \*\*(In plain words|Where we are)\*\*')
 PLAIN_CODES = re.compile(r'\b(?:HF|UC|DD|CC|PRD|SW|SB|TR|QA)-\d+\b|\bS-\d+\b|\bGate [A-Z]|\b(?:S[0-4][a-e]?|[FE]\d{1,2}|X1)\b|\.md\b|\bv\d+\.r\d+\b|§')
@@ -1381,6 +1407,15 @@ def cmd_score(a):
 
 
 DELEGATED = re.compile(r'^RULING\s+(.+?)\s+—\s+under DELEGATION\b')
+TIMES = re.compile(r'×\s*(\d+)\b')
+
+
+def ruling_items(head):
+    """How many items a delegated RULING line settles: the sum of its `×n` marks outside parentheses (R-30), else 1."""
+    bare = head
+    while re.search(r'\([^()]*\)', bare):
+        bare = re.sub(r'\([^()]*\)', '', bare)
+    return sum(int(x) for x in TIMES.findall(bare)) or 1
 RULING_ID = re.compile(r'[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+')
 DELEGATION_LINE = re.compile(r'^DELEGATION by [^,]+, (\d{4}-\d\d-\d\d \d\d:\d\d)\b.*?\bcovers (.+)$')
 LANE_STAGE = {'journey': 1, 'hierarchy': 2, 'ui-elements': 3, 'motion': 4, 'spec-author': 5, 'visual-render': 6,
@@ -1410,7 +1445,8 @@ def ruling_stage(head, entry):
 
 def cmd_delegated(a):
     """The gate-log lines `RULING <id> (<option>) — under DELEGATION <ts> — …` (gate-log-lines.md): items settled
-    for the builder without asking. One line each (a line that settles several ids counts once, as written), then
+    for the builder without asking. One line each (a line that settles several ids counts once, as written, unless it
+    carries `×n`: `RULING J-ADDS-PATH-STATE ×12 (a) — …` counts 12; several marks add up), then
     `delegated: <n> since <ts>`. With --since only lines stamped at or after it. A line a later log line withdraws
     (`RULING <id> line is withdrawn`) is listed apart and not counted; one a later CORRECTION names is counted and
     marked for reading by hand. A line whose lane or stage the cited DELEGATION line's scope leaves out is warned
@@ -1461,7 +1497,7 @@ def cmd_delegated(a):
         if any(re.search(r'RULING\s+' + re.escape(rid) + r'\b.*\bwithdrawn\b', e) for _, e in later):
             withdrawn.append((ts, head))
             continue
-        n += 1
+        n += ruling_items(head)
         cm = re.search(r'under DELEGATION (\d{4}-\d\d-\d\d \d\d:\d\d)', entry)
         covers, scope = scopes.get(cm.group(1) if cm else '', ('', None))
         if scope:
@@ -1562,7 +1598,10 @@ def cmd_logline(a):
     """Write one gate-log line into §5, stamped by the clock here (never by hand). Refuses a line that would be
     out of order (the log already holds a later stamp: an earlier line was written ahead of the clock), an entry
     that carries its own stamp, and a time inside the entry later than the clock (test 3: "17:31" typed at 17:29),
-    unless "expected", "due", "about" or the like comes before it (a time still to come).
+    unless "expected", "due", "about" or the like comes before it (a time still to come). A bare time after an
+    earlier day's date in the same entry is that day's (R-11). A RULING line whose option is an empty "()" or whose
+    DD- id is followed by anything but "(<letter>)", "by" or " — " is refused (R-26: zsh did not split a loop's words).
+    The entry may be one quoted argument or its words unquoted (R-2); checks/log.sh wraps the call for zsh.
     The line goes at the end of §5, before "## §6", never after the last section (test 4: 210 lines after §10)."""
     import datetime as dt
     now = dt.datetime.strptime(a.now, '%Y-%m-%d %H:%M') if a.now else dt.datetime.now().replace(second=0, microsecond=0)
@@ -1574,7 +1613,7 @@ def cmd_logline(a):
         except ValueError:
             print(f'logline: REFUSED, --at "{a.at}" is not HH:MM or YYYY-MM-DD HH:MM; nothing written')
             return 1
-    entry = ' '.join(a.entry.split())
+    entry = ' '.join(' '.join(a.entry if isinstance(a.entry, list) else [a.entry]).split())
     path = Path(a.notebook)
     text = path.read_text(encoding='utf-8')
     m5 = re.search(r'^## §5 Gate log.*?$(.*?)(?=^## §6|\Z)', text, re.M | re.S)
@@ -1586,6 +1625,10 @@ def cmd_logline(a):
         bad.append('the entry is empty')
     if re.match(r'^-?\s*\d{4}-\d\d-\d\d \d\d:\d\d\s*·', entry):
         bad.append('the entry carries its own stamp: give the entry only, the helper stamps it')
+    rhead = entry.split(' — ')[0] if entry.startswith('RULING ') else ''
+    if rhead and (re.search(r'\(\s*\)', rhead) or re.match(r'RULING DD-\d+\b(?! \([A-Za-z]\)(?: |,|$)| by\b|,|$)', rhead)):
+        bad.append('a RULING line\'s option is not "(<letter>)" (an empty "()" or stray words after the id: a shell '
+                   'loop that did not split its words, as zsh does not); write it as `RULING DD-<n> (<letter>) by …`')
     stamps = [dt.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M')
               for ln in text.splitlines() for m in [LOG_LINE.match(ln.strip())] if m]
     if stamps and max(stamps) > now and not entry.startswith('CORRECTION'):
@@ -1596,8 +1639,13 @@ def cmd_logline(a):
     for d, t in ([] if fix else FULL_TS.findall(past)):
         if dt.datetime.strptime(f'{d} {t}', '%Y-%m-%d %H:%M') > now:
             bad.append(f'the time "{d} {t}" in the entry is later than the clock ({now:%Y-%m-%d %H:%M})')
-    for h, mi in ([] if fix else BARE_TS.findall(FULL_TS.sub('', past))):
+    masked = FULL_TS.sub(lambda m: m.group(1) + ' ' * 6, past)   # a full stamp's time is checked above; its date stays
+    for bm in ([] if fix else BARE_TS.finditer(masked)):
+        h, mi = bm.groups()
         if int(h) > 23 or int(mi) > 59:
+            continue
+        dates = re.findall(r'\b\d{4}-\d\d-\d\d\b', masked[:bm.start()])
+        if dates and dates[-1] < f'{now:%Y-%m-%d}':   # a quoted time under an earlier date the entry already gives (R-11)
             continue
         ahead = (int(h) * 60 + int(mi)) - (now.hour * 60 + now.minute)
         if 0 < ahead <= 90:
@@ -1643,17 +1691,52 @@ NOT_NAME = re.compile(r'\.(?:md|kt|kts|java|json|xml|png|html|py|sh|txt|gradle|a
                       r'|^(?:text|bg|stroke|icon|space|radius|shadow|elevation|motion|duration|easing|font|type|chat\.bg)[.-]')   # design-system tokens
 
 
+CODE_IDENT = re.compile(r'^[a-z]+[A-Z][A-Za-z0-9]*$')   # applyCorner: a Kotlin helper's name, in a build report
+ID_USE = re.compile(r'\b(?:screen|state|key|route|slot)s?\b', re.I)
+
+
+def ruling_suffixes(plan_paths):
+    """[(ruling entry, {suffix})] from the RULING lines of any --plan file that is a mission notebook (R-55): a ruling
+    that names `.nocontact` beside `delreq` gives every key ending in .nocontact whose other parts it names."""
+    out = []
+    for p in plan_paths:
+        t = read(p)
+        if not re.search(r'^## §5 Gate log', t, re.M):
+            continue
+        for ln in t.splitlines():
+            m = LOG_LINE.match(ln.strip())
+            if m and m.group(2).startswith('RULING'):
+                sfx = set(re.findall(r'(?<![\w.])\.([A-Za-z][\w-]*(?:\.[\w-]+)*)', m.group(2)))
+                if sfx:
+                    out.append((m.group(2), sfx))
+    return out
+
+
+def ruled_name(tok, rulings):
+    for entry, sfx in rulings:
+        for x in sfx:
+            if tok.endswith('.' + x) and tok != x:
+                rest = [q for q in tok[:-len(x) - 1].split('.') if len(q) >= 3]
+                if any(re.search(r'(?<![\w-])' + re.escape(q) + r'(?![\w-])', entry) for q in rest):
+                    return True
+    return False
+
+
 def cmd_names(a):
     """Names a lane file uses (a screen, state, slot, key or component, written in backticks) that no plan file
     gives: each is a name the lane invented, to raise as a flag at once (launch block contract). Prints each with
     its first line; exit 1 when any. Files, paths and flag ids are ignored. Names the lane may mint (journey's
     screens, spec-author's keys) are fine: pass the earlier files as --plan, and read the list, not the exit code,
-    for those lanes."""
+    for those lanes. In a BUILD_REPORT a camelCase code identifier (applyCorner) is skipped unless its line uses it
+    as a screen, state, key, slot or route id (R-42). A mission notebook given as --plan also lends its RULING
+    lines' key families: `.nocontact` named beside `delreq` covers `chat.delreq.m1.nocontact` (R-55)."""
     plan = '\n'.join(read(p) for p in a.plan)
     doctrine = '\n'.join(read(p) for p in (a.doctrine or []))
     lane = read(a.lane)
     seen, rep = {}, Report(f'names {Path(a.lane).name}')
-    own, skipped = set(), {'own': [], 'doctrine': [], 'app': []}
+    own, skipped = set(), {'own': [], 'doctrine': [], 'app': [], 'code': [], 'ruling': []}
+    is_report = 'BUILD_REPORT' in Path(a.lane).name
+    rulings = ruling_suffixes(a.plan)
     is_json = a.lane.endswith('.json')
     if is_json:
         # A storyboard or flow file: its names are the values of id-like keys, written here as `name` lines.
@@ -1690,7 +1773,11 @@ def cmd_names(a):
             word = re.compile(r'(?<![\w-])' + re.escape(tok) + r'(?![\w-])')
             if word.search(plan):   # a short form (`.a.b`) counts
                 continue
-            if tok in own:
+            if is_report and CODE_IDENT.match(tok) and not ID_USE.search(ln):   # R-42: a code identifier, not a plan name
+                skipped['code'].append(tok)
+            elif rulings and ruled_name(tok, rulings):
+                skipped['ruling'].append(tok)
+            elif tok in own:
                 skipped['own'].append(tok)
             elif doctrine and word.search(doctrine):
                 skipped['doctrine'].append(tok)
@@ -1700,7 +1787,9 @@ def cmd_names(a):
                 rep.fail(f'line {i}: `{tok}` is in no plan file: raise it as a name this lane made up, or point to where the plan gives it')
     rep.note(f'{len(seen)} names read; plan files: {", ".join(Path(p).name for p in a.plan)}')
     for why, label in (('own', "the storyboard's own step, screen or flag ids"), ('doctrine', "in the lane's doctrine files"),
-                       ('app', f'in the app at {a.base}')):
+                       ('app', f'in the app at {a.base}'),
+                       ('code', 'code identifiers in a build report, not used as a screen, state or key id'),
+                       ('ruling', "a key family a notebook RULING names (`.suffix` with the key's other part)")):
         if skipped[why]:
             rep.note(f'{len(skipped[why])} not made up ({label}): ' + ', '.join(skipped[why][:12]) + (' …' if len(skipped[why]) > 12 else ''))
     if not seen and lane.strip():
@@ -2000,7 +2089,7 @@ def build_records(log):
     """[(index, path, sha12)] from BUILT APK lines and from DONE lines that name an APK file and its hash."""
     out = []
     for i, _ts, e in log:
-        if not (e.startswith('BUILT APK') or re.search(r'\bDONE\b', e)):
+        if not re.search(r'\bBUILT APK\b|\bDONE\b', e):   # a BUILT APK clause inside a REPAIRED line too (R-40)
             continue
         for m in APK_BUILT.finditer(e):
             out.append((i, m.group(1).lstrip('(`').rstrip('`'), m.group(2)))
@@ -2315,6 +2404,7 @@ def main(argv=None):
     s = sub.add_parser('trace'); s.add_argument('prd'); s.add_argument('trace'); s.add_argument('--id-regex')
     s = sub.add_parser('workflow'); s.add_argument('trace'); s.add_argument('workflow')
     s = sub.add_parser('corners'); s.add_argument('workflow'); s.add_argument('corners')
+    s.add_argument('--pass-f', help="the pass-F snapshot whose CC- ids must all be in the corner-case file (default: pass-F/ beside it)")
     s = sub.add_parser('coverage'); s.add_argument('trace'); s.add_argument('coverage'); s.add_argument('flow'); s.add_argument('--corners')
     s = sub.add_parser('storyboard'); s.add_argument('workflow'); s.add_argument('storyboard')
     s = sub.add_parser('reviewproto'); s.add_argument('workflow'); s.add_argument('proto')
@@ -2327,7 +2417,7 @@ def main(argv=None):
     s = sub.add_parser('budget'); s.add_argument('--map')
     s = sub.add_parser('delegated'); s.add_argument('notebook'); s.add_argument('--since')
     s = sub.add_parser('promised'); s.add_argument('notebook')
-    s = sub.add_parser('logline'); s.add_argument('notebook'); s.add_argument('entry'); s.add_argument('--now', help=argparse.SUPPRESS); s.add_argument('--dry-run', action='store_true')
+    s = sub.add_parser('logline'); s.add_argument('notebook'); s.add_argument('entry', nargs='+', help='the entry: one quoted argument, or its words (joined by single spaces)'); s.add_argument('--now', help=argparse.SUPPRESS); s.add_argument('--dry-run', action='store_true')
     s.add_argument('--at', help='HH:MM or YYYY-MM-DD HH:MM: back-date an event, never before the last line nor after the clock')
     s = sub.add_parser('names'); s.add_argument('lane'); s.add_argument('--plan', nargs='+', required=True)
     s.add_argument('--doctrine', nargs='+', help="the lane's own skill and doctrine files: names they give are not made up")
