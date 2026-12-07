@@ -93,7 +93,7 @@ When the work is handed over, the agent asks you one optional question: *what wa
 
 Anything you say about the agent during the run ("this is confusing", "too many questions") is noted word for word and used here.
 
-**FEEDBACK.md.** After each sign-off, the agent notes in a local file, `FEEDBACK.md` on your machine, what that step taught about the agent: how many rounds it took and why, questions people found unclear, corrections, waits, and a suggested change. No customer data, no secrets, people named by role only. At the end it asks you for a one-line OK, then sends the file as one pull request to the agent's public repo, so the agent's owners can improve it.
+**FEEDBACK.md.** After each sign-off, the agent notes in a local file, `FEEDBACK.md` on your machine, what that step taught about the agent: how many rounds it took and why, questions people found unclear, corrections, waits, and a suggested change. No customer data, no secrets, people named by role only. At the end it asks you for a one-line OK, then sends the file as one pull request to the agent's repo (wiom-tech/wiom-builder-documents), so the agent's owners can improve it.
 
 ## The files, in plain words
 
