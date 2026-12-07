@@ -104,6 +104,14 @@ and DEACTIVATED it changes no state; only the customer's payment brings a connec
 from PENDING_DEACTIVATION (T14). A claim by a CSP that no longer serves the connection
 changes no state.
 
+**Exit closure, by state:** `SYSTEM_DEACTIVATION` from Exit OS carries one
+`deactivation_reason` from a fixed list: `EXIT_REALLOCATION_FAILURE`,
+`ENFORCEMENT_TERMINAL_ACTION`, `EXIT_LAPSED` (a lapsed connection, closed at exit stage S4
+entry) or `ZONE_SUPPLY_EXHAUSTED` (a U2 connection, closed when P_U2_MAX_DAYS ends). No
+free text, no other reason. In ACTIVE or PAUSED it takes T6 or T7. In PENDING_DEACTIVATION
+it is accepted too: the state does not change, and the exit reason is recorded on the
+connection. In DEACTIVATED it changes no state.
+
 **[FOR HUMAN REVIEW — see #5]** T13 cites "per INV-CLO-BIND-02" as its authority for
 clearing device binding — no invariant by that ID is defined anywhere in this document
 (confirmed by grep). The behavior itself (clear device binding on cancellation) is clearly
