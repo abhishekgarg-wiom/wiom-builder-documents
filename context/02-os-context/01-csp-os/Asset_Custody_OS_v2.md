@@ -105,6 +105,18 @@ ELIGIBILITY_FAILED, DUPLICATE_REQUEST}); `APPROVED → DISPATCHED` (Wiom Ops con
 `DISPATCHED → CUSTODIED` (CSP confirms physical receipt); `DISPATCHED → REJECTED (timeout)`
 (P-ACO-01 dispatch confirmation window expires, cap released).
 
+**Exit order block:** a request from a CSP whose exit is in S1–S5 goes REQUESTED → REJECTED
+with reason ELIGIBILITY_FAILED. A request from any CSP whose exit stage cannot be read is
+rejected the same way. One exception: in S1–S4, a request for one replacement device for a
+faulty device at a live connection of the CSP is accepted under the normal rules, with the
+faulty device coming back; the swap itself still runs under §4.3 (DEVICE_SWAP). In S5 such a
+request is rejected. At S1 entry, every open order of the CSP that is not yet
+dispatched (REQUESTED or APPROVED) goes to REJECTED with reason ELIGIBILITY_FAILED, except an
+open one-for-one swap; of a part-dispatched order, only the part not yet dispatched is
+cancelled. Any Security Deposit top-up paid for a cancelled order stays in the Security
+Deposit (Payment OS; ACS moves no money). On EXIT_ABORTED, the CSP orders under the normal
+rules again.
+
 **PENDING (SD Architecture Amendment, 2026-05-14, DRAFT):** splits the CUSTODIED endpoint of
 this flow in two by introducing a new pre-custody state, **PENDING_CSP_RECEIPT**, between
 DISPATCHED and CUSTODIED. The stated purpose is to separate *dispatch* from *confirmed
@@ -352,8 +364,8 @@ deliberately removing.
 **7.1 Reads-from:** Onboarding/Allocation (assignment); operational system (installation,
 `CL_DEACTIVATION_INITIATED`); Ops team field (handover confirmation, inspection report); CSP
 self-report (loss declaration, auditable); Allocation OS future (reassignment decision); D&A
-OS v1.7 (`REALLOCATION_INITIATED`); Exit OS v1.10 (exit-triggered retrieval,
-`EXIT_COMPLETED`); Capacity OS (`P_ACO_CSP_DEVICE_CAP`); SR OS (`DEVICE_SWAP`).
+OS v1.7 (`REALLOCATION_INITIATED`); Exit OS v1.10 (exit stage S1–S5 and `EXIT_ABORTED` for
+the exit order block, exit-triggered retrieval, `EXIT_COMPLETED`); Capacity OS (`P_ACO_CSP_DEVICE_CAP`); SR OS (`DEVICE_SWAP`).
 
 **7.2 Writes-to:** Payment OS v3.2 receives `CUSTODY_STATE_CHANGED`,
 `CUSTODY_CARRY_FEE_ACCRUED`, `CUSTODY_CONDITION_CLASSIFIED`, `CUSTODY_CONFIRMED`,
