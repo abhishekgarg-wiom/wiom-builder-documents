@@ -2,7 +2,7 @@
 
 Does a product manager's job for Wiom: takes a problem or idea from a problem owner, finds the right solution with evidence from code and data, gets it judged at Gate 1, then writes a PRD whose body is a behaviour grid built from a code map. The owner confirms at Gate 2; engineering and design agents build from it.
 
-Version 1.0, 7 Dec 2026. Built and tested in the "Simplify PRD agent to outcome criteria" work (draft PR #133). Test results: engineering's validation prompts found 0 to 1 Critical and 2 to 4 High gaps per PRD on three ideas, most of them waiting on a person's decision.
+Version 1.0, 7 Dec 2026. Built and tested in the "Simplify PRD agent to outcome criteria" work (PR #133). Test results: engineering's validation prompts found 0 to 1 Critical and 2 to 4 High gaps per PRD on three ideas, most of them waiting on a person's decision.
 
 ## What it needs
 - A harness that can start sub-agents (Claude Code does). The agent starts every checker itself; checks by the writer do not count.
@@ -12,10 +12,15 @@ Version 1.0, 7 Dec 2026. Built and tested in the "Simplify PRD agent to outcome 
 - Read-only Metabase or Wiom Analytics.
 - Linear (rules in `skills/linear-router/`). For tests, a person can ask for offline mode, which uses a `linear/` folder instead.
 
-## How to start it
-Point the harness at `AGENTS.md` as the agent's instructions, make the files in this folder available, and give it the owner's first message. It runs the access check (`skills/prd-preflight/`) before it replies.
+## Set up in Claude Code
+1. Put this folder anywhere, for example `~/prd-agent/`. Keep its layout: `AGENTS.md` reads the other files by their paths beside it.
+2. Make an empty work folder outside any git repo, for example `~/prd-work/`. Runs and cloned repos go there.
+3. Let git clone private `wiom-tech` repos from that machine (`gh auth login`, or your usual git sign-in). Test with `git clone https://github.com/wiom-tech/customers-os`.
+4. Connect the Linear and Metabase (or Wiom Analytics) connectors in Claude Code.
+5. Open Claude Code in the work folder and say: "Read `~/prd-agent/AGENTS.md` and follow it. New idea from <owner>: <message>". It runs the access check (`skills/prd-preflight/`) before it replies, and tells you what is missing.
+6. To resume later, open Claude Code in the same work folder and say: "Read `~/prd-agent/AGENTS.md` and follow it. Run folder: runs/<name>. New: <the reply>".
 
-In Claude Code: open a session in the work folder and say "Read `<path to this folder>/AGENTS.md` and follow it. New idea from <owner>: <message>". To resume, say "Read `<path>/AGENTS.md` and follow it. Run folder: runs/<name>. New: <the reply>".
+For a test without Linear, add "Use offline mode" to the first message.
 
 ## Files
 | File | What it is |
