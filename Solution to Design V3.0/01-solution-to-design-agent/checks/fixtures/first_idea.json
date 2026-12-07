@@ -1,0 +1,113 @@
+{
+  "format": "first-idea/1",
+  "slug": "example-payout-delay",
+  "title": "Payout delay (example)",
+  "version": "v1",
+  "status": "FIRST IDEA v1",
+  "app": "CSP",
+  "builder": "Example Builder",
+  "copy": "draft",
+  "summary": "When a payout is late, the CSP owner hears it from a push, sees the new date where they check money, and can ask once for a call.",
+  "problem": "When a payout is late, the CSP owner doesn't know it or when the money will come.",
+  "task": "Tell the owner about a delay with its new date, and let them ask for a call once per delay.",
+  "goal": {"what": "Every late payout is known by the owner, with a date", "target": "the app shows a delay within 1 minute of Finance raising it"},
+  "users": [{"who": "CSP owner", "moment": "Checks money on the phone between jobs; worried when a payout doesn't arrive."}],
+  "links": {},
+  "images": {},
+  "screens": {
+    "push-delay": {
+      "name": "delay push", "tag": "new", "surface": "push",
+      "push": {"time": "10:02", "date": "मंगलवार, 3 जनवरी", "items": [
+        {"app": "Wiom CSP", "time": "अभी", "title": "आपका भुगतान देर से आएगा", "body": "नई तारीख: 5 जनवरी", "key": "open"}
+      ]}
+    },
+    "earnings": {
+      "name": "earnings with the delay", "tag": "extends",
+      "top_bar": {"title": "कमाई"},
+      "body": [
+        {"type": "card", "parts": [
+          {"type": "status", "tone": "warning", "text": "भुगतान में देरी"},
+          {"type": "text", "style": "subtle", "text": "नई तारीख: 5 जनवरी"},
+          {"type": "door", "text": "कॉल के लिए कहें", "key": "ask"}
+        ]}
+      ]
+    },
+    "home": {
+      "name": "home with a delay banner", "tag": "extends",
+      "top_bar": {"title": "होम"},
+      "body": [
+        {"type": "note", "tone": "warning", "text": "भुगतान देर से: नई तारीख 5 जनवरी", "key": "banner"},
+        {"type": "list", "items": [{"title": "आज के काम", "chevron": true}, {"title": "कमाई", "chevron": true}]}
+      ]
+    },
+    "asked": {
+      "name": "callback asked", "tag": "new",
+      "sheet": {"over": "earnings", "title": "हम आपको कॉल करेंगे", "lines": ["आपकी बात दर्ज हुई"],
+                "buttons": [{"kind": "tertiary", "text": "ठीक है", "key": "done"}]}
+    },
+    "already": {
+      "name": "already asked", "tag": "new",
+      "sheet": {"over": "earnings", "title": "आप पहले ही कह चुके हैं", "lines": ["इस देरी के लिए कॉल पहले से दर्ज है"],
+                "buttons": [{"kind": "tertiary", "text": "ठीक है", "key": "done"}]}
+    },
+    "offline": {
+      "name": "asked while offline", "tag": "new",
+      "top_bar": {"title": "कमाई"},
+      "body": [
+        {"type": "note", "tone": "info", "text": "नेटवर्क आते ही आपकी बात भेज देंगे"},
+        {"type": "status", "tone": "warning", "text": "भुगतान में देरी"}
+      ],
+      "bottom": [{"kind": "primary", "text": "ठीक है", "key": "done"}]
+    },
+    "paid": {
+      "name": "payout made", "tag": "extends",
+      "top_bar": {"title": "कमाई"},
+      "body": [{"type": "card", "parts": [{"type": "status", "tone": "positive", "text": "भुगतान हो गया"}]}]
+    }
+  },
+  "decisions": [
+    {"id": "FD-1", "question": "Where does the owner see the delay when they open the app?", "why": "The PRD says what to show (R1a), not where.", "rec": "a",
+     "because": "Owners go to earnings when they worry about money, so the delay is where they look, with no new place to learn.",
+     "options": [
+       {"k": "a", "name": "On the earnings screen", "notes": ["Where they check money"], "effect": "One card, no new screen.", "show": ["earnings"]},
+       {"k": "b", "name": "A banner on home", "notes": ["Seen first, even if they don't go to earnings"], "effect": "A banner that has to go away when paid.", "show": ["home"]}
+     ]}
+  ],
+  "flows": [
+    {"id": "HF-1", "title": "Hear about a delay", "ends": "The owner knows the payout is late, and the new date.", "steps": [
+      {"id": "hf1-push", "screen": "push-delay", "prd": ["R1b"], "tap": "open", "cap": "A push says the payout is late.", "act": "Opens it"},
+      {"id": "hf1-earnings", "screen": "earnings", "prd": ["R1a", "G1"], "when": {"FD-1": "a"}, "cap": "The delay and its new date.", "act": "Done: they know when it comes"},
+      {"id": "hf1-home", "screen": "home", "prd": ["R1a", "G1"], "when": {"FD-1": "b"}, "cap": "A banner with the delay and its new date.", "act": "Done: they know when it comes"}
+    ]},
+    {"id": "HF-2", "title": "Ask for a call", "ends": "A callback is asked, once.", "steps": [
+      {"id": "hf2-earnings", "screen": "earnings", "prd": ["R2a"], "tap": "ask", "cap": "The delay card.", "act": "Taps **कॉल के लिए कहें**"},
+      {"id": "hf2-asked", "screen": "asked", "prd": ["R2a"], "tap": "done", "cap": "The request is confirmed.", "act": "Closes it"}
+    ]},
+    {"id": "UC-1", "title": "Asks for a call twice", "ends": "Refused, and they see it's already asked.", "steps": [
+      {"id": "uc1-earnings", "screen": "earnings", "prd": ["R2 MUST NOT (i)"], "tap": "ask", "cap": "They asked earlier and tap again.", "act": "Taps **कॉल के लिए कहें**"},
+      {"id": "uc1-already", "screen": "already", "prd": ["AC-R2-1"], "tap": "done", "cap": "Told it's already asked.", "act": "Closes it"}
+    ]},
+    {"id": "UC-2", "title": "Asks with no network", "ends": "The request waits and goes when online.", "steps": [
+      {"id": "uc2-earnings", "screen": "earnings", "prd": ["AC-FAIL-1"], "tap": "ask", "cap": "No network.", "act": "Taps **कॉल के लिए कहें**"},
+      {"id": "uc2-offline", "screen": "offline", "prd": ["AC-FAIL-1"], "tap": "done", "cap": "Told it will be sent when online.", "act": "Okay"}
+    ]},
+    {"id": "UC-3", "title": "The payout arrives", "ends": "Back to on time.", "steps": [
+      {"id": "uc3-paid", "screen": "paid", "prd": ["T3"], "cap": "The card says paid.", "act": "Done"}
+    ]}
+  ],
+  "cases": [
+    {"case": "Finance raises a delay", "gets": "A push, then the delay with its new date", "prd": ["R1", "R1a", "R1b", "G1", "R1 MUST NOT (i)", "AC-R1-1", "T2"], "flow": "HF-1"},
+    {"case": "The owner wants to talk about it", "gets": "Can ask for a call, once", "prd": ["R2", "R2a"], "flow": "HF-2"},
+    {"case": "Asks for a call a second time", "gets": "Refused, and told it's already asked", "prd": ["R2 MUST NOT (i)", "AC-R2-1"], "flow": "UC-1"},
+    {"case": "No network when asking", "gets": "The request is kept and sent when online", "prd": ["AC-FAIL-1"], "flow": "UC-2"},
+    {"case": "The payout is made", "gets": "The delay goes away", "prd": ["T3", "T1"], "flow": "UC-3"},
+    {"case": "The new date passes too", "gets": "The notice stays as it is (no reminder)", "prd": ["T-1"], "flow": "HF-1"},
+    {"case": "Finance has no expected date", "gets": "Not known yet", "prd": ["OQ-1"], "q": "PRD-1"},
+    {"case": "After asking: who calls, and when", "gets": "Not known yet", "prd": [], "q": "PRD-2"}
+  ],
+  "questions": [
+    {"id": "PRD-1", "text": "Can a delay have no expected date?", "why": "The screen must say something when there is none.", "who": "Example PM (with Finance)", "guess": "Every delay has a date (the guardrail G1)."},
+    {"id": "PRD-2", "text": "Who calls back, and how fast?", "why": "The confirmation should tell the owner when to expect the call.", "who": "Example PM", "guess": "Say only \"we will call you\", with no time."}
+  ],
+  "next": ["What the earnings screen shows today, and where a card fits", "Whether the app already gets payout pushes"]
+}

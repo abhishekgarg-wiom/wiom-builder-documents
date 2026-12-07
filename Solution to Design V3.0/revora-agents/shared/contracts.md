@@ -1,0 +1,265 @@
+# Contracts: Solution to Design workflow in Revora
+
+Version: 1.2 · 27 Nov 2026 (aligned with Solution to Design v1.4: the storyboard and Gate W·V) · Owner: Ashish Agrawal · Status: DRAFT, not yet run end to end.
+Source of truth for the three Revora agents in `Solution to Design V3.0/revora-agents/`: Design Guide, Design Critic and App Builder. Where an agent file or a skill differs from this file, this file wins. §9 lists every place where Revora changes the Solution to Design procedure; everywhere else the procedure wins on design rules.
+
+Built on the pattern of the Product team's PRD workflow (`skills/product/revora-agents/`, Dhruv Mathur, v3), and on Dhruv's guide "Setting up agents in Revora" v0.3.
+
+Contents: 1 Agents · 2 Where the rules live · 3 Flow and steps · 4 Run state · 5 Handoff note · 6 Packets and files · 7 Gates and replies · 8 Loops and caps · 9 What Revora changes in the procedure · 10 Context files · 11 Tools · 12 Tested and untested
+
+## 1. Agents
+
+| Agent | Folder | Talks to a person | Code access | Writes |
+| --- | --- | --- | --- | --- |
+| Design Guide | `guide/` | The builder; the PRD owner through `PRD-` questions; the lock authority at a spec lock | Read only: the docs repo and the app repos | Run state, notebook, every design file of S0–S4 and F1–F7 / E1–E7, the storyboard (`storyboard.json`, its pages, `STORYBOARD_REVIEW.md`), the gate pages and turns, the pass packages, `SOLUTION_PACKAGE.md` |
+| Design Critic | `critic/` | No | Read only: the docs repo; the app repos where a lane reads code (the corner-case scan) | `PRD_CRITIQUE.md`, `WORKFLOW_CRITIQUE.md`, `CORNER_CASES.md`, `WIOMS_WAY_SCORECARD*.md`, `QA_REPORT.md`, `COVERAGE.md` |
+| App Builder | `builder/` | No | The docs repo read only; the app repo: one local branch `s2d/<slug>`, never pushed | `SHIPPED_BASELINE.md` + `baseline/`, the build branch (as a git bundle), the APKs, `BUILD_REPORT.F.md` / `.E.md`, `storyboard/png/`, `prototype/`, `handoff/` |
+
+- **The builder** is a designer. A designer who starts a run is its builder. A PM may start a run by handing in a PRD; the Guide then asks the PM once which designer is the builder (RV-11). The builder holds Gates W·V, F and E, every `DD-` ruling, copy's JUDGMENT and PC items, and the CSP-side spec locks unless they name someone else.
+- **Rukmum** holds the customer-side spec locks (procedure §2), unless she or Ashish Agrawal names someone else.
+- **The PRD owner** (named in the PRD header) answers `PRD-` questions. A PM holds no gate.
+
+## 2. Where the rules live
+
+The design rules are not copied into Revora. Each agent reads them from the attached repo `wiom-tech/wiom-builder-documents` (written `<docs>` below: the folder of the checkout that holds `Solution to Design V3.0/`).
+
+| What | Path in `<docs>` | Loaded into Revora? |
+| --- | --- | --- |
+| This file | `Solution to Design V3.0/revora-agents/shared/contracts.md` | No. Read at the start of every run |
+| Plain-writing rules (shared with Product) | `skills/product/revora-agents/shared/writing-rules.md` | No. Read at the start of every run |
+| The procedure (stages, gates, overrides, hard rules R1–R13) | `Solution to Design V3.0/01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md` | No. Read the section a skill names |
+| The notebook format | `Solution to Design V3.0/01-solution-to-design-agent/skills/solution-notebook/SKILL.md` | No |
+| The five new lanes, five formats, checks | `Solution to Design V3.0/01-solution-to-design-agent/agents/`, `formats/`, `checks/` | No |
+| The storyboard kit (page template, build script, parts) | `Solution to Design V3.0/01-solution-to-design-agent/skills/solution-storyboard/kit/` | No. Run from the repo |
+| The copied CSP and customer lanes | `Solution to Design V3.0/csp-design-builder/`, `Solution to Design V3.0/customer-design-builder/` | No |
+| The org context | `Solution to Design V3.0/context/` | No |
+| Each agent's prompt | `revora-agents/<agent>/AGENTS.md` | Yes: pasted into Prompts |
+| Each agent's skills | `revora-agents/<agent>/skills/<skill>/` (SKILL.md, `formats/`, `check_output.py`) | Yes: uploaded |
+
+`<CSP>` means `<docs>/Solution to Design V3.0/csp-design-builder` and `<CUS>` means `<docs>/Solution to Design V3.0/customer-design-builder`, as in the procedure. Read the copied lanes from those folders only, never from a skill of the same name elsewhere in Revora (the `design-skills` folder holds older copies).
+
+If `<docs>` cannot be read, write a blocked note (§5) and end with `Next: blocked: cannot read <file> from the repo`.
+
+## 3. Flow and steps
+
+One Revora run of one agent does one step. The step writes one handoff note (§5) that ends with one `Next:` line. Revora reads that line and starts the next step. Skill names in Revora carry the prefix `s2d-` (`s2d-intake`, `s2d-design-pass` and so on), so they never clash with other teams' skills.
+
+| # | Step | Procedure stages | Agent | Skill(s), in order | Next |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Start | S0, S1 | guide | `intake`, `prd-trace` | `critic:prd` · `parked` (who the builder is, or which app, not yet answered) |
+| 2 | PRD critique | S1b | critic | `prd-critique` | `guide:trace-fix` (findings against the trace, trace-loops below 2; in answer mode up to two rounds per answer, uncounted) · `guide:today` (otherwise, no `SOLUTION_WORKFLOW.md` yet) · `guide:workflow-fix` (otherwise, a workflow exists: an answer amends it) |
+| 3 | Trace fix | S1 again | guide | `prd-trace` (fix or answer mode) | `critic:prd` |
+| 4 | Today in the app | S2 code truth, S3 persona | guide | `today` | `builder:baseline` (any run with a shipped screen) · `guide:workflow` (every screen new) |
+| 5 | Baseline | S2 baseline, both apps, from the screenshot repos (override 16, nothing built); F1b, E1b top-ups; re-picks after a base move | builder | `baseline` | `guide:workflow` (at S2) · `guide:design` (inside a pass) |
+| 6 | Workflow and storyboard | S4, DS index, S4d | guide | `solution-workflow`, `storyboard` (draw) | `critic:workflow` |
+| 7 | Workflow critique | S4b | critic | `workflow-critique` | `guide:workflow-fix` (PUSHBACK or BLOCK, workflow-loops below 2) · `guide:gate-w` (PASS, or at the cap) |
+| 8 | Workflow fix or amendment | S4 again, S4d where touched | guide | `solution-workflow` (fix or amendment mode), `storyboard` (draw: only the touched screens) | `critic:workflow` |
+| 9 | Gate W·V pages | S4c, S4e | guide | `workflow-page` | `gate-w` |
+| 10 | Wait for a person | ⏸ a gate, a park or a block | a person (§7) | — | the reply starts the Guide's gate intake |
+| 11 | Gate intake | records the reply | guide | `gate-intake` | §7 |
+| 12 | Design pass | F1–F5 (from the locked storyboard; F6 skipped) or E1–E6, on-demand lanes, F1b/E1b requests; fixes | guide | `design-pass` | `guide:copy` (drafts ready, or a fix changed spec rows or keys) · `builder:baseline` (a capture is needed first) · `builder:build` (a fix that changed no spec row and no key) · `guide:design` (a long pass goes on in a new run) · `guide:workflow-fix` (a change departs from the confirmed workflow) |
+| 13 | Copy draft | F7 / E7 draft (override 7) | guide | `copy` (draft mode) | `gate-lock` |
+| 14 | Copy final, pass package | F7 / E7, `PASS_F.md` / `PASS_E.md` | guide | `copy` (final mode), `package` | `builder:build` |
+| 15 | Build and prototype | F8 + F9 (with the storyboard's screens and "Built vs storyboard"), or E8 + E9 | builder | `build`, `prototype` | `critic:values` (pass F) · `critic:check` (pass E) · `guide:design` (`PT-` flags: parity FAIL, a screen or scenario the capture cannot reach, a difference from the storyboard with no ruling) |
+| 16 | Values, pass F | F10 | critic | `values-check` | `guide:gate-f` |
+| 17 | Gate F turn | — | guide | `package` (gate mode) | `gate-f` |
+| 18 | Corner-case scan | E0 | critic | `corner-cases` | `guide:design` |
+| 19 | Checks, pass E | E10, E11, E12 | critic | `values-check`, `design-qa`, `coverage` | `guide:hold` (QA HOLD, or coverage BLOCK or PUSHBACK, with a finding a lane can fix, hold-rounds below 2) · `guide:gate-e` (QA SHIP and coverage PASS; or the only open items are for the PRD owner; or hold-rounds at the cap) |
+| 20 | HOLD | sorts the findings to their lanes | guide | `design-pass` (fix mode) | as step 12 |
+| 21 | Gate E turn | — | guide | `package` (gate mode) | `gate-e` (QA SHIP and coverage PASS) · `parked` (open items only the PRD owner can clear; or the HOLD-cap turn waiting on the builder, §8) · `guide:design` (gate F: parity not PASS) |
+| 22 | Handoff | X1 | builder | `handoff` | `guide:package` |
+| 23 | Package | `SOLUTION_PACKAGE.md` | guide | `package` (final mode) | `guide:design` (another app is next in `APP ORDER`) · `closed` |
+
+**All `Next:` values.** `critic:prd`, `critic:workflow`, `critic:values`, `critic:corners`, `critic:check`, `guide:trace-fix`, `guide:today`, `guide:workflow`, `guide:workflow-fix`, `guide:gate-w`, `guide:gate`, `guide:design`, `guide:copy`, `guide:gate-f`, `guide:hold`, `guide:gate-e`, `guide:package`, `builder:baseline`, `builder:build`, `builder:handoff`, `gate-w`, `gate-lock`, `gate-f`, `gate-e`, `parked`, `closed`, `blocked: <reason>`. `guide:gate` is what the workflow sends the Guide after any person's reply (step 10). The values are unchanged in v1.2, so the Revora workflow's router needs no change: `gate-w` and `guide:gate-w` now name Gate W·V.
+
+**Two apps in one PRD** (procedure §10). Steps 1–9 and Gate W·V run once for the whole PRD (one storyboard, each flow on its own app's captures); S2 and S3 run once per app, into each app folder. Steps 12–23, the spec locks and Gates F and E run per app, in the builder's `APP ORDER`; the run state's `App:` line names the app the pass is on (`now:`). Each app has its own branch, bundle (`s2d-<slug>-<app>.bundle`), APK and prototype file.
+
+## 4. Run state
+
+`run-state.md` sits in the run folder and travels with every handoff. **Only the Design Guide writes it.** The Critic and the Builder read it and route on its counters. Format:
+
+```
+# Run state: <slug>
+Linear issue: <ID or "not set">
+Builder: <name>
+PRD owner: <name>
+Lock authority: CSP <name> · Customer <name or "n/a">
+App: <csp | customer | csp + customer> · now: <csp | customer> · order: <csp, customer | customer, csp | n/a>
+Pass: <front | F | E | handoff | done>
+Stage: <procedure stage id, e.g. S4b, S4d, F5, E9, X1>
+Base commit: <csp <sha 12> · customer <sha 12> | none>
+Latest versions: trace vN · workflow vN · storyboard <vN | none> · specs <F vN | E vN | none> · APK <sha 12 | none> · prototype <file vN | none>
+Counters: trace-loops N/2 · workflow-loops N/2 · hold-rounds N/2
+Status: <active | parked | closed | accepted>
+```
+
+Then one table:
+
+```
+## Open items
+| ID | Item | Raised by | For | Status |
+```
+
+- `none` for a value that does not exist yet, never `—`.
+- A counter goes up by one each time its fix runs. A fix runs only while its counter is below 2 (§8). `hold-rounds` is per app: it goes back to 0 when `now:` moves to the next app.
+- `Status: parked` when a person has not answered the same in-chat ask twice in a row, or the run waits on the PRD owner (§8): `Stage:` names the stage that waits; any reply resumes it.
+- The notebook (`MISSION_NOTEBOOK.md`, solution-notebook format) is the run's design record: gate log, flag ledger, rulings. The run state is only what Revora routing needs. Both are the Guide's alone.
+
+## 5. Handoff note
+
+Every run writes one handoff note, `handoff-<agent>-<skill>-<YYYYMMDD-HHMM>.md`, in the run folder. It is the run's routing output. The design files keep their own formats (the lanes', the procedure's); the note lists them. Format: `formats/handoff-note.md` in every skill.
+
+```
+---
+doc: handoff
+run: <slug>
+agent: <guide | critic | builder> <instructions version>
+skill: <skill name>
+stages: <procedure stage ids done in this run>
+date: <YYYY-MM-DD HH:MM>
+inputs: <files read>
+self-check: <passed | failed: reason>
+format-check: <passed | failed: reason>
+---
+# Handoff: <slug> · <skill>
+
+## Done
+## Files written
+| File | What | Version or SHA-256 |
+## Checks run
+| Check | Result |
+## Flags raised
+| ID | Flag | Owner | Status |
+## Questions for a person
+| ID | Question | For | Recommended |
+## Notebook lines
+## Packet for the next step
+| File | Why |
+
+Next: <value>
+```
+
+- `## Notebook lines` holds, in a `text` code block, the gate-log lines (solution-notebook §4 format) for what the run did: `LAUNCHED`, `APPLIED`, `BUILT APK`, `PROTOTYPE PUBLISHED`, `PAUSED AT`. Only the Guide writes the notebook: at the start of each run it appends the lines of every handoff note in the run folder written after its own last note, in time order.
+- `## Packet for the next step` names the files the next step should read first. They must exist in the run folder; the whole folder travels anyway (§6).
+- An empty table is a header row only.
+- **A blocked note.** When an agent cannot go on, it still writes a handoff note: what it wrote so far, `self-check: failed: <reason>` (or `passed` if the self-check held), the reason in `## Done`, and the last line `Next: blocked: <reason>`. This is the only note that may hand off with a failed self-check.
+- **The run's last chat message** is short: what the run did, and for a gate the gate turn (§7), then the same `Next:` line as the note. Revora routes on that line.
+- `python3 skills/<skill>/check_output.py handoff <note> --run-dir <run>` must exit 0 before the run ends. Exit 1: fix and rerun. Exit 2: called wrong.
+
+## 6. Packets and files
+
+- **The run folder** is `design-runs/<slug>/`, laid out as the procedure §5 says. It is never inside `<docs>`.
+- **The packet is always the whole run folder**, big files included, passed by Revora to the next step (as one zip, `run-<slug>.zip`, when it must be). No step trims it. This keeps every file a later step needs (the notebook, the earlier notes, `DS_INDEX.md`, `copy-draft/`, the bundle) in reach.
+- **Big files live in the run folder too:** the APK in `<app>/build/`; `<app>/baseline.zip`; `<app>/prototype.zip` (the whole `<app>/prototype/` folder); the build branch as `<app>/s2d-<slug>-<app>.bundle`, made with `git bundle create <file> <base>..s2d/<slug>`. The next build re-creates the branch from the base commit and the bundle. The branch is never pushed (procedure R11).
+- **Every new file version is also attached to the run's Linear issue** when one is set, as the Product workflow does. The Linear issue is where a person finds the gate pages and the prototype.
+- **A file the skill needs is missing**: write a blocked note and end `Next: blocked: <file> missing from the run folder`.
+
+## 7. Gates and replies
+
+Each wait for a person is a Revora human-input step. Its prompt names who must answer (the holder) and points to the gate turn. The Guide writes the gate turn as `gate-<w|lock|f|e>-turn-<n>.md`, attaches it to Linear tagged to the holder, and puts its text in the run's last message before the `Next:` line.
+
+| Wait | `Next:` before it | Who answers | Question (procedure §7, §8) | Passes on |
+| --- | --- | --- | --- | --- |
+| W·V | `gate-w` | the builder | "Review the storyboard on the page and reply with your changes and picks, or a yes when it is right. Is this the solution to build?" | `WORKFLOW CONFIRMED v<n>` and `STORYBOARD LOCKED v<m>`, in the same minute |
+| L·F, L·E | `gate-lock` | the lock authority for the app (the locks); the builder (copy's JUDGMENT and PC items) | lock or amend the spec drafts, in one sitting | `SoT LOCKED (pass F|E)` |
+| F | `gate-f` | the builder | "Are the happy flows right as built: the storyboard you locked, with these differences?" | `HAPPY FLOWS ALIGNED` |
+| E | `gate-e` | the builder | "Accept this as the solution for <slug>: the happy flows and every corner case, as built?" | `SOLUTION ACCEPTED` |
+| Parked | `parked` | the person the open item names | the open ask | their reply |
+| Blocked | `blocked: <reason>` | the builder (or whoever the reason names) | how to resolve the reason | their reply |
+
+**Gate intake** (`guide:gate`) records the reply verbatim with the Revora user's name and the reply time, then routes:
+
+| Wait | Reply | Next |
+| --- | --- | --- |
+| W·V, first confirmation | a yes to a named workflow version and storyboard version; every open critique finding ruled, every board picked (or its recommendation taken in words), no change note open | `guide:design` (pass F starts; the storyboard is stamped first) |
+| W·V, an amendment mid-run | a yes to the amended version | `guide:design` (fix mode, narrowed to what the amendment touches; `Pass` kept) |
+| W·V | picks or rulings, no yes yet; or open critique findings unruled | `gate-w` (each pick logged as a `RULING`; ask what is left, then the question again) |
+| W·V | change notes on screens that keep the workflow's flows, steps and screens | the Guide redraws only those screens in this same run (`storyboard`, change round), rebuilds the pages, `gate-w` again; not counted in any loop |
+| W·V | a change to a flow, a step or a screen of the workflow | `guide:workflow-fix` (amendment mode, the storyboard redrawn where touched; not counted in workflow-loops) |
+| L·F, L·E | lock, and every copy JUDGMENT and PC item answered by the builder | `guide:copy` (final mode); JUDGMENT or PC items still open: `gate-lock` for the builder |
+| L·F, L·E | amend | `guide:design` (fix mode, narrowed to the amended rows) |
+| F | yes | `critic:corners` (after the E0 snapshot) |
+| F, E | a change | `guide:design` (fix mode, narrowed), or `guide:workflow-fix` when it departs from the workflow |
+| E | yes | `builder:handoff` |
+| Parked | the answer to the ask that parked the run | resume that stage in the same run (intake and trace at S0/S1); at the HOLD cap: (a) `guide:hold`, (b) `critic:check`, (c) `parked` |
+| Parked or any | a PRD owner's answer to a `PRD-` question | `PRD ANSWER` logged; no rule changed: back to the stage that waited; a rule changed: `guide:trace-fix` (answer mode, procedure §11) |
+| Parked or any | a new PRD version | asked once "Switch the run to v<new>?"; on yes `guide:trace-fix` (answer mode) |
+| Blocked | the reason resolved (a tool back, a file added) | the step that blocked, again |
+| Blocked, app branch moved | the builder's keep or move (procedure §7) | keep: `builder:build`; move: `guide:design` (fix mode: base move) |
+| any | stop | `closed` |
+| any | a reply from someone who does not hold this wait | recorded as a comment; the same wait again. The second time, `parked` with an open item naming the holder |
+| any | a delegation ("take all the decisions") | `DEVIATION` (procedure R10); the Guide lists the exact items it covers and asks the builder to say yes to that list; the gate question is still asked on its own |
+
+- **A gate never passes on silence, a document, a delegation or an earlier run.** Name, time, words: procedure R10. Once a `DEVIATION` for a delegation is in the notebook, every later gate turn says so in one line, and that the builder's own words are still owed at the gate.
+- **Questions a lane raises for the builder** are asked as soon as that lane finishes (procedure §7, "F1–F5"), a `-DEPARTS-SB` item (override 8) with the storyboard screen and the lane's proposal side by side. In Revora the Guide asks them in its own chat during the run, one item per question, the recommended option first. A question with no reply by the end of the run goes on with the recommended option, marked `pending ruling`, and the next gate asks it again.
+- The Critic and the Builder never ask a person. They list questions in their handoff note; the Guide asks them in its next run.
+
+## 8. Loops and caps
+
+| Loop | Counter | Cap | At the cap |
+| --- | --- | --- | --- |
+| PRD critique → trace fix | `trace-loops` | 2 | The critic's open trace findings go to Gate W·V as open items; the run goes on |
+| Workflow critique → workflow fix | `workflow-loops` | 2 | Each open finding goes to the builder at Gate W·V as its own item; Gate W·V passes only when each has a `RULING` (procedure §7: "until the critic says PASS, or the builder rules on what is left at Gate W·V") |
+| Pass-E checks → HOLD fix → rebuild | `hold-rounds` | 2 | The Guide writes a HOLD-cap turn and parks the run for the builder (no person is in that chat). Each open item the builder can rule goes to them, with three options: (a) one more fix round for that item (`RULING HOLD-EXTRA <id>`; the counter stays at 2 and the round covers only the items so ruled), (b) a ruling the procedure allows (a screen accepted as blocked, a case ruled out, an `-AMENDS-F` change rejected: procedure §8, "When the gate cannot be reached as things stand"), (c) leave it open. After the rulings the Critic checks again (`critic:check`). Gate E is asked only on QA SHIP and coverage PASS |
+
+- Findings only the PRD owner can clear (a QA S1 that waits on a `PRD-` answer) never count as a hold round. The Guide writes the HOLD package (procedure §8), posts it to the PRD owner, and parks the run at its stage until the answer comes.
+- A person's change at a gate is not a loop and has no cap: the person decides when to stop. A gate's rework is still narrowed to what the change touches (procedure §7, "Changes asked at Gate F").
+
+## 9. What Revora changes in the procedure
+
+The procedure (`Solution to Design V3.0/01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md`) was written for one Claude session that launches subagents. These are the only changes Revora makes. Each binds every agent, and each is quoted in the skills that touch it.
+
+| # | Procedure says | In Revora |
+| --- | --- | --- |
+| RV-1 | The operator launches every lane as a subagent | The Design Guide applies the non-cold lanes itself, one lane at a time, from the lane's file read in full, under the launch block of procedure §4 (the procedure's "No subagent tool" path). The cold lanes (solution-critic, corner-case, wioms-way, design-qa) run in the Design Critic, a separate agent with no memory of the design conversation, so they **are** independent: never mark them `IN-SESSION` |
+| RV-2 | The operator builds and captures | The App Builder runs code-truth's shipped-screen baseline (S2, F1b, E1b: copied from the screenshot repos, no build and no emulator), ui-builder (F8, E8), flow-prototype (F9, E9) and apk-handoff (X1) |
+| RV-3 | Publish the page as an Artifact, one URL kept for the run | Save the page in the run folder and attach it to the Linear issue. "One URL" becomes one file name per app (`prototype-<app>.html`), each new version attached. Gate turns name the file and its version. The workflow also puts each gate turn on the approval card (an `emit_artifact` step from the Guide's last message) |
+| RV-4 | The operator keeps the notebook; lanes never write it | Only the Guide writes `MISSION_NOTEBOOK.md` and `run-state.md`. The Critic and the Builder put their gate-log lines in their handoff note's `## Notebook lines` |
+| RV-5 | Critic and workflow loops run until PASS or a gate ruling | Capped at 2 rounds (§8) |
+| RV-6 | E11 and E12 pre-check while E9 captures (`QA_REPORT.PRE.md`, `COVERAGE.PRE.md`) | Not run. The Builder does E8 and E9 in one run; the Critic then checks once, on E9's capture. The procedure's HOLD path holds as written |
+| RV-7 | The run's branch lives in a local clone | The branch lives in the Builder's sandbox for one run, and travels between runs as `<app>/s2d-<slug>-<app>.bundle` (§6). Never pushed, never a pull request, unless the builder asks |
+| RV-8 | Gate words are recorded with the person's name and the clock time | The name is the Revora user who replied; the time is the reply's time in Revora (IST) |
+| RV-9 | A lane's questions are asked as it finishes | As §7: the Guide asks in chat; the Critic and the Builder list them for the Guide |
+| RV-10 | No Android build environment: `PAUSED AT F8` | The Builder writes a blocked note, `Next: blocked: no Android build environment: <what is missing>`; the Guide logs `PAUSED AT <stage>` from it |
+| RV-11 | The builder is "the person who gave you the run prompt" | A designer who starts a run is its builder. A PM may start a run; the Guide then asks the PM once which designer is the builder. A PM is never the builder |
+| RV-12 | The HOLD path repeats until QA SHIP and coverage PASS | Capped at 2 rounds; at the cap the builder rules item by item (§8) |
+| RV-13 | A new session logs `RESUMED` and runs the drift check | Every Revora step is a new run. The Guide logs `RESUMED` only when the run comes back from a wait (a gate, a park, a block). The drift check runs before F8, E8 and X1 (the Builder) and at each `RESUMED` |
+| RV-14 | The storyboard (S4d) is drawn beside the workflow critic | Revora runs one step at a time, so the Guide draws it in the same run as the workflow, right after it (steps 6 and 8), and the Critic then checks the workflow. A fix or amendment redraws only the screens its workflow version touches |
+| RV-15 | The storyboard's screens are exported as PNGs at the lock (solution-storyboard §5) | The App Builder exports them at the start of F9, on its machine's Chrome or Chromium (`build_storyboard.py --png`). None there: `SP-PNG-SKIPPED`, and "Built vs storyboard" links the storyboard page |
+| RV-16 | The storyboard page keeps the builder's marks in its own store; a pick there counts only once confirmed in chat | The page is a Linear attachment with no store: picks and OKs made on it stay in that browser. The builder reviews the page and answers in the gate reply (changes by step id, picks, the yes). The reply is the record: the Guide writes `STORYBOARD_REVIEW.md` from it, and a pick in the reply is the builder's own words, so it is the ruling |
+| RV-17 | Procedure v1.5: the operator reconciles and repairs lane outputs (R4), chooses the order once inputs exist and may merge two lanes (R3, §6), takes a delegation and a standing lock as rulings (R10, §7, Gate L·F), runs a reconcile step after E4 and E5, and the customer lanes read `context/` (override 9) | Not yet adopted in Revora: until these agents are aligned with v1.5, the Guide keeps v1.4's rules on these points. It does not edit another lane's output, runs the stages in the procedure's table order, records a delegation as a `DEVIATION` (§7 below), and holds every lock sitting. Where this file or an agent's `AGENTS.md` and the procedure differ on them, this file wins. Override 9, the `CONTEXT` line and `s2dcheck.py amends` (listing pass-F rows changed in pass E, each asked at Gate E) are adopted as written: they only add checks |
+
+## 10. Context files
+
+Paths are in `<docs>`. The lanes name their own context files; read those when you apply a lane. Below is what each agent reads on every run, before any skill.
+
+| Agent | Always | When needed |
+| --- | --- | --- |
+| Guide | this file; `skills/product/revora-agents/shared/writing-rules.md`; `Solution to Design V3.0/README.md`; the procedure's §1–§5 and §12; `Solution to Design V3.0/01-solution-to-design-agent/skills/solution-notebook/SKILL.md`; `Solution to Design V3.0/context/00-global-context/Wiom-Operational-Terminology.md`; `Solution to Design V3.0/context/00-global-context/Wiom-System-Terminology.md` | The procedure section the skill names; the lane files the skill names; `Solution to Design V3.0/context/01-solution-context/13-CSP-Persona.md` (CSP side) or `14-Customer-Persona.md` (customer side) |
+| Critic | this file; the lane file the skill names, in full | The procedure section the skill names; the format file the lane names |
+| Builder | this file; the procedure's §7 "The base commit" and §12 | The lane file the skill names; the I-procedure's I11 and I12 (`<CSP>/02-implementation-design-agent/skills/implementation-design-agent/SKILL.md`, `<CUS>/02-implementation-design-agent/skills/customer-implementation-design-agent/SKILL.md`) |
+
+Never read: anything under `_archive/`, `_maintainer/` or `90-later-versions/`; the conceptual-design skills (problem-diagnosis, concept-board, conceptual-design-agent), which this workflow does not run; the `design-skills` folder in Revora.
+
+## 11. Tools
+
+| Agent | Tools | If down |
+| --- | --- | --- |
+| Guide | The docs repo (read), and Python 3 to run its checks and the storyboard kit (`build_storyboard.py`); the app repos `wiom-tech/wiom-csp-app-apr09` (`master`) and `wiom-tech/customer-app-kotlin` (`main`), read only; the other repos in the Boundary Maps, read only; code search; Linear (read the issue, comment, attach) | Docs repo or app repo: blocked note, `Next: blocked: cannot read <repo>`. Linear: carry on, keep files in the run folder, add an open item `Linear down: files not attached` |
+| Critic | The docs repo (read); the app repos, read only, for the corner-case scan | Blocked note, `Next: blocked: cannot read <file> from the repo` |
+| Builder | The docs repo (read); the app repo (clone, one local branch); JDK 21, the Android SDK (`$ANDROID_HOME`), an Android emulator, jadx (a pinned release); Chrome or Chromium, headless, for the storyboard's screens (RV-15); Linear (attach) | No SDK, emulator or jadx: blocked note, `Next: blocked: no Android build environment: <what is missing>` (RV-10). Never a prototype drawn from the specs (procedure R8) |
+
+## 12. Tested and untested
+
+Tested in the Product workflow (Dhruv's guide, marked [tested] there): prompts pasted into Prompts; skills uploaded with their format files and check script; shared rules and context read from the repo by exact path; `Next:` routing; one routing output per run; `Next: blocked: <reason>`; review loops capped at 2; one agent keeps the running record; no `: ` inside a skill description.
+
+Tested here: one made-up case (the synthetic payout-delay PRD) walked by hand through every step and ten unhappy paths, acting only from these files (26 Nov 2026). Its 21 findings are fixed in v1.1.
+
+Not yet tested here:
+- The whole workflow, end to end, in Revora. No PRD has run through it. It is set up there as a draft (README, "Setting it up in Revora").
+- Runs clone repositories as the person who starts them: each designer must connect their own GitHub in Revora first. The first machine test failed on exactly this ("could not read Username for github.com").
+- Whether a Revora machine can build the CSP mock APK and run an emulator for the F9 and E9 captures (another team's workflow compiles the CSP app on Revora machines with JDK 21 and `$ANDROID_HOME`; none is known to run an emulator). The S2 baseline no longer needs either: it is copied from the screenshot repos, which the designer's GitHub must be able to read.
+- How Revora passes the run folder between steps, and how big a folder or Linear attachment it carries (APK, capture zips, bundles).
+- Whether the Guide can hold a whole pass (F1–F5) in one run, or needs the pass split per lane.
+- Gate pages as Linear attachments, in place of a hosted link (RV-3).
+- The storyboard in Revora: the Guide drawing it from the captures in one run, the builder reviewing a page with no store and answering in the reply (RV-16), and the PNG export on a Revora machine (RV-15).

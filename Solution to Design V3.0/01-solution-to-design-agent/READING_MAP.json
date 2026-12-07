@@ -1,0 +1,341 @@
+{
+ "_about": "What each role reads at the start, and its budget in KB. A role may open more later only when its own rules point there for a specific step. Checked by s2dcheck.py budget. Paths are relative to the root of Solution to Design V3.0/.",
+ "operator": {
+  "budget_kb": 55,
+  "start": [
+   "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
+   "01-solution-to-design-agent/formats/talking-card.md",
+   "01-solution-to-design-agent/skills/solution-notebook/SKILL.md"
+  ]
+ },
+ "stretches": {
+  "1a": {
+   "budget_kb": 90,
+   "start": [
+    "01-solution-to-design-agent/agents/stretch-runner.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-1-understand.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/reference/first-idea.md",
+    "01-solution-to-design-agent/formats/talking-card.md",
+    "01-solution-to-design-agent/skills/solution-notebook/SKILL.md"
+   ]
+  },
+  "1b": {
+   "budget_kb": 100,
+   "start": [
+    "01-solution-to-design-agent/agents/stretch-runner.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-1-understand.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md",
+    "01-solution-to-design-agent/formats/talking-card.md",
+    "01-solution-to-design-agent/skills/solution-notebook/SKILL.md"
+   ]
+  },
+  "1r": {
+   "budget_kb": 110,
+   "start": [
+    "01-solution-to-design-agent/agents/stretch-runner.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-1-understand.md",
+    "01-solution-to-design-agent/formats/talking-card.md",
+    "01-solution-to-design-agent/formats/talking-to-people.md",
+    "01-solution-to-design-agent/skills/solution-notebook/SKILL.md"
+   ]
+  },
+  "2a": {
+   "budget_kb": 100,
+   "start": [
+    "01-solution-to-design-agent/agents/stretch-runner.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-2-main-journeys.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md",
+    "01-solution-to-design-agent/formats/talking-card.md",
+    "01-solution-to-design-agent/skills/solution-notebook/SKILL.md"
+   ]
+  },
+  "2b": {
+   "budget_kb": 120,
+   "start": [
+    "01-solution-to-design-agent/agents/stretch-runner.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-2-main-journeys.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md",
+    "01-solution-to-design-agent/formats/talking-card.md",
+    "01-solution-to-design-agent/formats/talking-to-people.md",
+    "01-solution-to-design-agent/skills/solution-notebook/SKILL.md"
+   ]
+  },
+  "3a": {
+   "budget_kb": 100,
+   "start": [
+    "01-solution-to-design-agent/agents/stretch-runner.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-3-what-can-go-wrong.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md",
+    "01-solution-to-design-agent/formats/talking-card.md",
+    "01-solution-to-design-agent/skills/solution-notebook/SKILL.md"
+   ]
+  },
+  "3b": {
+   "budget_kb": 120,
+   "start": [
+    "01-solution-to-design-agent/agents/stretch-runner.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-3-what-can-go-wrong.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md",
+    "01-solution-to-design-agent/formats/talking-card.md",
+    "01-solution-to-design-agent/formats/talking-to-people.md",
+    "01-solution-to-design-agent/skills/solution-notebook/SKILL.md"
+   ]
+  },
+  "4": {
+   "budget_kb": 110,
+   "start": [
+    "01-solution-to-design-agent/agents/stretch-runner.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-4-hand-over.md",
+    "01-solution-to-design-agent/formats/talking-card.md",
+    "01-solution-to-design-agent/formats/talking-to-people.md",
+    "01-solution-to-design-agent/skills/solution-notebook/SKILL.md"
+   ]
+  },
+  "2s": {
+   "budget_kb": 90,
+   "start": [
+    "01-solution-to-design-agent/agents/stretch-runner.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-2-main-journeys.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md",
+    "01-solution-to-design-agent/skills/solution-notebook/SKILL.md"
+   ]
+  },
+  "3s": {
+   "budget_kb": 90,
+   "start": [
+    "01-solution-to-design-agent/agents/stretch-runner.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-3-what-can-go-wrong.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md",
+    "01-solution-to-design-agent/skills/solution-notebook/SKILL.md"
+   ]
+  },
+  "4s": {
+   "budget_kb": 70,
+   "start": [
+    "01-solution-to-design-agent/agents/stretch-runner.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/phase-4-hand-over.md",
+    "01-solution-to-design-agent/skills/solution-notebook/SKILL.md"
+   ]
+  }
+ },
+ "lanes": {
+  "prd-reader-agent": {
+   "budget_kb": 25,
+   "start": [
+    "01-solution-to-design-agent/agents/prd-reader-agent.md",
+    "01-solution-to-design-agent/formats/prd-trace-format.md"
+   ]
+  },
+  "solution-critic-agent": {
+   "budget_kb": 25,
+   "start": [
+    "01-solution-to-design-agent/agents/solution-critic-agent.md",
+    "01-solution-to-design-agent/formats/critic-examples.md"
+   ]
+  },
+  "solution-workflow-agent": {
+   "budget_kb": 30,
+   "start": [
+    "01-solution-to-design-agent/agents/solution-workflow-agent.md",
+    "01-solution-to-design-agent/formats/workflow-format.md"
+   ]
+  },
+  "storyboard-agent": {
+   "budget_kb": 45,
+   "start": [
+    "01-solution-to-design-agent/agents/storyboard-agent.md",
+    "01-solution-to-design-agent/formats/storyboard-format.md",
+    "01-solution-to-design-agent/skills/solution-storyboard/kit/PARTS.md"
+   ]
+  },
+  "review-prototype-agent": {
+   "budget_kb": 15,
+   "start": [
+    "01-solution-to-design-agent/agents/review-prototype-agent.md",
+    "01-solution-to-design-agent/skills/solution-storyboard/kit/PARTS.md"
+   ]
+  },
+  "corner-case-agent": {
+   "budget_kb": 20,
+   "start": [
+    "01-solution-to-design-agent/agents/corner-case-agent.md",
+    "01-solution-to-design-agent/formats/corner-cases-format.md",
+    "01-solution-to-design-agent/formats/critic-examples.md"
+   ]
+  },
+  "learning-agent": {
+   "budget_kb": 25,
+   "start": [
+    "01-solution-to-design-agent/agents/learning-agent.md",
+    "01-solution-to-design-agent/learning/LEDGER.md"
+   ]
+  },
+  "stretch-runner": {
+   "budget_kb": 10,
+   "start": [
+    "01-solution-to-design-agent/agents/stretch-runner.md"
+   ]
+  },
+  "solution-workflow-board": {
+   "budget_kb": 10,
+   "start": [
+    "01-solution-to-design-agent/skills/solution-workflow-board/SKILL.md"
+   ]
+  },
+  "solution-storyboard": {
+   "budget_kb": 10,
+   "start": [
+    "01-solution-to-design-agent/skills/solution-storyboard/SKILL.md"
+   ]
+  },
+  "flow-prototype": {
+   "budget_kb": 15,
+   "start": [
+    "01-solution-to-design-agent/skills/flow-prototype/SKILL.md"
+   ]
+  }
+ },
+ "reused_lanes": {
+  "code-truth": {
+   "csp": [
+    "<CSP>/00-shared/agents/code-truth-agent.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ],
+   "customer": [
+    "<CUS>/00-shared/agents/customer-code-truth-agent.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ]
+  },
+  "persona-brief": {
+   "csp": [
+    "<CSP>/01-conceptual-design-agent/skills/persona-brief/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ],
+   "customer": [
+    "<CUS>/01-conceptual-design-agent/skills/customer-persona-brief/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ]
+  },
+  "journey": {
+   "csp": [
+    "<CSP>/02-implementation-design-agent/agents/journey-agent.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ],
+   "customer": [
+    "<CUS>/02-implementation-design-agent/agents/customer-journey-agent.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ]
+  },
+  "hierarchy": {
+   "csp": [
+    "<CSP>/02-implementation-design-agent/agents/hierarchy-agent.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ],
+   "customer": [
+    "<CUS>/02-implementation-design-agent/agents/customer-hierarchy-agent.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ]
+  },
+  "ui-elements": {
+   "csp": [
+    "<CSP>/02-implementation-design-agent/agents/ui-elements-agent.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ],
+   "customer": [
+    "<CUS>/02-implementation-design-agent/agents/customer-ui-elements-agent.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ]
+  },
+  "wiom-motion": {
+   "csp": [
+    "<CSP>/02-implementation-design-agent/skills/wiom-motion/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ],
+   "customer": [
+    "<CUS>/02-implementation-design-agent/skills/wiom-motion/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ]
+  },
+  "spec-author": {
+   "csp": [
+    "<CSP>/02-implementation-design-agent/agents/spec-author-agent.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ],
+   "customer": [
+    "<CUS>/02-implementation-design-agent/agents/customer-spec-author-agent.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ]
+  },
+  "visual-render": {
+   "csp": [
+    "<CSP>/02-implementation-design-agent/skills/visual-render/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ],
+   "customer": [
+    "<CUS>/02-implementation-design-agent/skills/customer-visual-render/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ]
+  },
+  "copy": {
+   "csp": [
+    "<CSP>/02-implementation-design-agent/agents/copy-agent.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ],
+   "customer": [
+    "<CUS>/02-implementation-design-agent/agents/customer-copy-agent.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ]
+  },
+  "ui-builder": {
+   "csp": [
+    "<CSP>/02-implementation-design-agent/agents/ui-builder.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ],
+   "customer": [
+    "<CUS>/02-implementation-design-agent/agents/customer-ui-builder.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ]
+  },
+  "apk-handoff": {
+   "csp": [
+    "<CSP>/02-implementation-design-agent/skills/apk-handoff/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ],
+   "customer": [
+    "<CUS>/02-implementation-design-agent/skills/customer-apk-handoff/SKILL.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ]
+  },
+  "wioms-way": {
+   "csp": [
+    "<CSP>/00-shared/agents/wioms-way.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ],
+   "customer": [
+    "<CUS>/00-shared/agents/customer-wioms-way.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ]
+  },
+  "design-qa": {
+   "csp": [
+    "<CSP>/02-implementation-design-agent/agents/design-qa-agent.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ],
+   "customer": [
+    "<CUS>/02-implementation-design-agent/agents/customer-design-qa-agent.md",
+    "01-solution-to-design-agent/skills/solution-to-design-agent/phases/reused-lanes.md"
+   ]
+  }
+ }
+}

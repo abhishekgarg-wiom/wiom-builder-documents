@@ -1,0 +1,835 @@
+{
+ "capture": "apk-capture",
+ "truth": "apk-truth/APK_TRUTH.json",
+ "page": {
+  "title": "Diwali Supplement UI Handoff",
+  "brand": "Diwali ₹200 · CSP app",
+  "eyebrow": "CSP app · rule “Diwali 2026 v1” · build handoff",
+  "headline": "The <em>₹200</em> Diwali extra earning, as the APK actually builds it",
+  "lede": "Vikash's solution for Mukul's Installation Ability Support Engine PRD. The prototype and every fact about the build come from the APK itself: screens captured on an emulator, values read from the decompiled code. Where Vikash's spec or screenshots say something else, the difference is listed.",
+  "meta": [
+   [
+    "Prepared",
+    "3 Nov 2026"
+   ],
+   [
+    "For",
+    "CSP app, TAS and Compensation OS engineers"
+   ],
+   [
+    "Read with",
+    "Installation_Ability_Support_Engine_PRD.md v0.7.1"
+   ]
+  ],
+  "sources": [
+   {
+    "k": "PRD · Mukul Yadav",
+    "t": "Installation Ability Support Engine v1",
+    "d": "v0.7.1 · 3 Nov 2026 · Draft, sign-off pending"
+   },
+   {
+    "k": "Builder spec · Vikash",
+    "t": "Diwali Fulfilment Supplement UI, Dev Builder Spec v1.0",
+    "d": "Written against Festival_Fulfilment_Supplement_PRD v0.2"
+   },
+   {
+    "k": "Offer page · Vikash",
+    "t": "vikashpd.github.io/diwali-offer.html",
+    "d": "The file the APK opens, fetched 3 Nov 2026 (same with or without ?v=3)"
+   }
+  ],
+  "facts": [
+   {
+    "html": "<b>₹200</b> per support",
+    "ref": "C-27"
+   },
+   {
+    "html": "New-connection installs, <b>Delhi</b>",
+    "ref": "C-20 C-25"
+   },
+   {
+    "html": "Slot days <b>6–11 Nov 2026</b>",
+    "ref": "C-23 C-24"
+   },
+   {
+    "html": "Rule active <b>5 Nov 18:00 → 11 Nov 23:59</b>",
+    "ref": "C-21 C-22"
+   },
+   {
+    "html": "<b>80%</b> Test CSPs · <b>20%</b> Holdout see nothing",
+    "ref": "C-26 G4"
+   },
+   {
+    "html": "Budget <b>₹2,50,000</b>",
+    "ref": "C-30"
+   }
+  ],
+  "status": [
+   {
+    "tone": "ok",
+    "title": "In the APK",
+    "items": [
+     "Green banner on the FPN overlay, Slot Proposal Sheet, Executor Assignment Sheet and Install drilldown (four call sites in the decompiled code)",
+     "Offer page with Hindi and English text",
+     "No bonus, incentive or reward in the copy"
+    ]
+   },
+   {
+    "tone": "warn",
+    "title": "APK differs from the spec",
+    "items": [
+     "Banner tap opens Chrome. X and “समझ गया” do nothing there (tested on the emulator).",
+     "FPN banner sits 16dp below the location card, not above it",
+     "No DiwaliOfferActivity, no ?v=3"
+    ]
+   },
+   {
+    "tone": "bad",
+    "title": "Needed for PRD v0.7.1",
+    "items": [
+     "Show the banner only on assignments with an Offered support; never to Holdout CSPs",
+     "Fix the copy: condition, slot day, 6–11 Nov, when it is paid",
+     "Show Earned, Forfeited and Withdrawn, plus a separate earnings line"
+    ]
+   }
+  ],
+  "proto_intro": "Every screen is a screenshot of <code>com.wiom.csp.mock 1.1.69-mock</code> running on an emulator. Tap targets sit exactly where the tapped element was in the APK's UI dump. The offer page runs live on top of its Chrome capture, and its buttons behave as they did in Chrome. Three screens could not be captured; they are listed with the reason and are not drawn.",
+  "footer": [
+   "Sources: Installation_Ability_Support_Engine_PRD.md v0.7.1 (Mukul Yadav) · Dev Builder Spec v1.0 and Dev Artifact v3.0 (Vikash) · wiom-csp-mock-diwali.apk, com.wiom.csp.mock 1.1.69-mock (versionCode 91) · vikashpd.github.io/diwali-offer.html.",
+   "Built with the apk-handoff skill: captures from the APK on an emulator, values from a jadx decompile. Decompiled code is cited as Class.java:line, which is not the original .kt line."
+  ]
+ },
+ "prototype": {
+  "start": "fpn",
+  "order": [
+   "fpn",
+   "browser",
+   "browser_cta"
+  ],
+  "measure": {
+   "fpn": {
+    "text_contains": "₹200 एक्स्ट्रा",
+    "label": "DiwaliSupplementBanner"
+   }
+  },
+  "compare": {
+   "fpn": {
+    "img": "src/1_fpn.png",
+    "label": "Vikash's FPN screenshot (another build)"
+   }
+  },
+  "live": {
+   "browser": {
+    "page": "offer",
+    "top_dp": 106
+   },
+   "browser_cta": {
+    "page": "offer",
+    "top_dp": 106
+   }
+  },
+  "pages": {
+   "offer": {
+    "file": "src/offer/diwali-offer.html",
+    "hooks": [
+     {
+      "selector": ".close-btn",
+      "log": "X → location.href = 'wiom://close'. Chrome has no handler for wiom://, so nothing happens.",
+      "prd": "",
+      "toast": "Nothing happens. Chrome can't open wiom://close."
+     },
+     {
+      "selector": ".cta-btn",
+      "go": "browser_cta",
+      "log": "“समझ गया” → location.href = 'wiom://close'. Chrome has no handler, so the page stays open.",
+      "toast": "Nothing happens. Press Back to return to the app."
+     }
+    ]
+   }
+  }
+ },
+ "sections": [
+  {
+   "id": "screens",
+   "kind": "screens",
+   "eyebrow": "Screens",
+   "title": "What the APK shows",
+   "nav": "Screens",
+   "intro": "The screens captured from the APK, and the three it would not show on the emulator. The blocked ones are in the APK's code, but the capture could not reach them. The reasons are themselves findings about this build."
+  },
+  {
+   "id": "differs",
+   "kind": "table",
+   "eyebrow": "APK vs spec",
+   "title": "Where the APK differs from Vikash's spec",
+   "nav": "APK vs spec",
+   "intro": "Vikash's builder spec and HTML describe a later build than the APK that was shared. Each row says what the APK does and how that was checked.",
+   "columns": [
+    "Area",
+    "Spec v1.0 and screenshots",
+    "Attached APK (1.1.69-mock)",
+    "Evidence"
+   ],
+   "rows": [
+    [
+     "Offer page container",
+     "In-app WebView, <code>DiwaliOfferActivity</code>; closes on <code>wiom://close</code>",
+     "Opens Chrome with <code>Intent(ACTION_VIEW, …)</code>. No such activity in the manifest.",
+     "Decompiled <code>DiwaliSupplementBannerKt.java:216</code>; manifest activity list; captured on the emulator"
+    ],
+    [
+     "Closing the offer page",
+     "X and “समझ गया” finish the activity",
+     "Both do nothing in Chrome. The CSP has to press Back.",
+     "Tapped “समझ गया” on the emulator: Chrome stayed open on the same page"
+    ],
+    [
+     "Offer URL",
+     "<code>…/diwali-offer.html?v=3</code>",
+     "<code>https://vikashpd.github.io/diwali-offer.html</code>, no cache-buster",
+     "<code>DIWALI_OFFER_URL</code> constant"
+    ],
+    [
+     "FPN banner position",
+     "After the subtitle, before the location card; 24dp above, 12dp below",
+     "After the location card, before the CTA: a 16dp spacer after the card in code, which leaves 30dp from the last address line and 173dp to the CTA in the UI dump. Same 16dp sides.",
+     "UI dump of the captured FPN (Measure toggle); <code>FpnOverlayKt.java:800–802</code>"
+    ],
+    [
+     "Vikash's screenshots",
+     "FPN shows “सिर्फ 24 मीटर”, “Sharma dairy”",
+     "This APK's mock FPN shows “सिर्फ 250 मीटर”, “Hanuman Mandir”, “House 45”",
+     "So the screenshots come from another build. Use Compare on the FPN to see both."
+    ],
+    [
+     "Install drilldown",
+     "Banner inside “ज़रूरी जानकारी”, 8dp below the booking ID",
+     "Call site present. The screen could not be captured: it calls a live IVR endpoint, gets HTTP 401, and the app logs out.",
+     "<code>ComposableSingletons$InstallDrilldownContentKt.java:36</code>; emulator log “401 Unauthorized received — clearing session, redirecting to login”"
+    ],
+    [
+     "Slot and executor sheets",
+     "Banner 16dp / 48dp and 12dp / 48dp around it",
+     "Same values in code; screens blocked by the same logout",
+     "<code>SlotProposalSheetKt.java:316</code>, <code>ExecutorAssignmentSheetKt.java:267</code>"
+    ]
+   ]
+  },
+  {
+   "id": "banner",
+   "kind": "kv",
+   "eyebrow": "Component",
+   "title": "DiwaliSupplementBanner, as compiled",
+   "nav": "Banner",
+   "intro": "Values read from the decompiled composable and measured on the captured FPN overlay.",
+   "cards": [
+    {
+     "title": "Anatomy",
+     "items": [
+      [
+       "container",
+       "<code>Row</code> fillMaxWidth · radius 10dp · <code>WiomColors.bgPositive</code> · padding 14dp × 10dp · gap 6dp"
+      ],
+      [
+       "emoji",
+       "<code>Text(\"🪔\", fontSize = 18.sp)</code>"
+      ],
+      [
+       "label",
+       "<code>WiomLabels.get(\"supplement.diwali.banner\")</code> · <code>labelMd</code> · <code>statePositive</code> · weight 1f"
+      ],
+      [
+       "chevron",
+       "<code>Icons.Outlined.ChevronRight</code> 20dp · tint <code>statePositive</code>"
+      ],
+      [
+       "measured",
+       "379 × 48dp on the FPN overlay; 16dp from each side"
+      ]
+     ]
+    },
+    {
+     "title": "Behaviour in the APK",
+     "items": [
+      [
+       "gate",
+       "<code>DIWALI_SUPPLEMENT_ENABLED = true</code>: shows on every install task, for every CSP"
+      ],
+      [
+       "tap",
+       "<code>startActivity(Intent(ACTION_VIEW, Uri.parse(DIWALI_OFFER_URL)))</code>: the phone's browser"
+      ],
+      [
+       "url",
+       "<code>https://vikashpd.github.io/diwali-offer.html</code>"
+      ],
+      [
+       "call sites",
+       "FpnOverlay (16dp side padding), SlotProposalSheet, ExecutorAssignmentSheet, InstallDrilldownContent (briefing section)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "offer",
+   "kind": "table",
+   "eyebrow": "Offer page",
+   "title": "The page behind the banner",
+   "nav": "Offer page",
+   "intro": "The live file the APK opens. The “PRD check” column compares each line with PRD v0.7.1. Motion: 3 diyas per row, 40 sparkles, 6 firecracker bursts, 12 ambient dots, card and steps animate in, CTA shimmer every 3s. The page has no <code>prefers-reduced-motion</code> rule.",
+   "columns": [
+    "Element",
+    "Hindi",
+    "English",
+    "PRD check"
+   ],
+   "rows": [
+    [
+     "Banner (all 4 screens)",
+     "₹200 एक्स्ट्रा कमाई हर इंस्टालेशन पर",
+     "₹200 extra earning on every installation",
+     "Fix: says every installation. R9a and C-28 need the condition and slot day, e.g. “₹200 extra if installed on 8 Nov”."
+    ],
+    [
+     "Hero badge",
+     "दिवाली एक्स्ट्रा कमाई",
+     "Diwali Extra Earning",
+     "OK"
+    ],
+    [
+     "Hero title",
+     "दिवाली पर कमाएँ ज़्यादा!",
+     "Earn More This Diwali!",
+     "OK"
+    ],
+    [
+     "Hero amount",
+     "₹200 Extra",
+     "₹200 Extra",
+     "Fix: hard-coded. The amount comes from the support (G2, C-27)."
+    ],
+    [
+     "Hero subtitle",
+     "हर इंस्टॉलेशन पर पाएँ ₹200 एक्स्ट्रा कमाई!",
+     "Earn ₹200 extra on every installation!",
+     "Fix: same every-installation promise."
+    ],
+    [
+     "Card heading",
+     "₹200 एक्स्ट्रा कमाई कैसे मिलेगी?",
+     "How to Earn ₹200 Extra?",
+     "OK"
+    ],
+    [
+     "Step 1",
+     "इंस्टॉलेशन समय पर पूरा करें",
+     "Complete the installation on time",
+     "Fix: name the slot day. Which slot day <code>ON_TIME</code> uses is still open (AC-R6-3)."
+    ],
+    [
+     "Step 2",
+     "ISP रिन्यूअल का प्रूफ जमा करें",
+     "Submit ISP renewal proof",
+     "Check: the PRD treats ISP renewal verification as an existing check."
+    ],
+    [
+     "Step 3",
+     "प्रूफ वेरीफाई होते ही ₹200 आपके नियमित रिचार्ज कमीशन के साथ क्रेडिट कर दी जाएगी",
+     "Once verified, ₹200 will be credited along with your regular recharge commission",
+     "Fix: R6c releases it right after the Installation ISP Renewal Payout for this install, as its own line."
+    ],
+    [
+     "Reminder 1",
+     "यह 9 नवंबर से 11 नवंबर तक वैध है।",
+     "Valid from 9 Nov to 11 Nov only.",
+     "Fix: qualifying slot days are 6–11 Nov (C-23, C-24)."
+    ],
+    [
+     "Reminder 2",
+     "₹200 सिर्फ समय पर पूरे किए गए इंस्टॉलेशन पर ही मिलेंगे।",
+     "₹200 is only for installations completed on time.",
+     "OK: no penalty language (G3)."
+    ],
+    [
+     "CTA",
+     "समझ गया",
+     "Got it",
+     "OK. In the APK it does nothing (see APK vs spec)."
+    ]
+   ]
+  },
+  {
+   "id": "tokens",
+   "kind": "tokens",
+   "eyebrow": "Tokens",
+   "title": "Values in the APK",
+   "nav": "Tokens",
+   "intro": "Read from <code>WiomColors</code>, <code>WiomTextStyle</code>, <code>WiomSpacing</code> and <code>WiomRadius</code> in the decompiled APK. A token marked “Not in APK” is named by the spec but missing from the build.",
+   "colors": [
+    [
+     "bgPositive",
+     "Banner background"
+    ],
+    [
+     "statePositive",
+     "Banner text and chevron"
+    ],
+    [
+     "brandPrimary",
+     "CTAs, FPN pill, radio"
+    ],
+    [
+     "brandStroke",
+     "FPN distance pill ring"
+    ],
+    [
+     "brandSecondary",
+     "Drilldown top bar"
+    ],
+    [
+     "textPrimary",
+     "Titles, booking ID, addresses"
+    ],
+    [
+     "textSecondary",
+     "FPN subtitle, state banner subtitle"
+    ],
+    [
+     "textHint",
+     "“पास में”, placeholders"
+    ],
+    [
+     "bgScreen",
+     "FPN and drilldown background"
+    ],
+    [
+     "bgSubtle",
+     "FPN location card"
+    ],
+    [
+     "dialogBg",
+     "Bottom sheets"
+    ],
+    [
+     "strokeSecondary",
+     "Date trigger border, drag handle"
+    ]
+   ],
+   "type": [
+    [
+     "labelMd",
+     "Banner label"
+    ],
+    [
+     "bodyLg",
+     "FPN subtitle and address, date trigger, executor names"
+    ],
+    [
+     "titleSm",
+     "FPN landmark"
+    ],
+    [
+     "headingLg",
+     "FPN distance pill, executor sheet title"
+    ],
+    [
+     "batchCount",
+     "Slot sheet title (copied to 24/32sp), state banner title"
+    ]
+   ],
+   "spacing": [
+    [
+     "sm",
+     "Above the banner in the drilldown"
+    ],
+    [
+     "md",
+     "Above the banner in the executor sheet"
+    ],
+    [
+     "lg",
+     "Above the banner in the slot sheet; sheet side padding"
+    ],
+    [
+     "xxl",
+     "Slot sheet title to date picker"
+    ],
+    [
+     "sheetContentToCta",
+     "Banner to CTA in both sheets"
+    ],
+    [
+     "dialog",
+     "Sheet top corners"
+    ],
+    [
+     "card",
+     "Date picker trigger radius"
+    ]
+   ],
+   "note": "Vikash's HTML lists <code>textSecondary</code> as #665E75; the APK has #5C5570. #443152 is only the offer page's background; the app's top bar is <code>brandSecondary</code>."
+  },
+  {
+   "id": "code",
+   "kind": "code",
+   "eyebrow": "Code",
+   "title": "Source, as shipped",
+   "nav": "Code",
+   "intro": "Tabs marked APK are rebuilt from the decompiled build. The spec-only tab is Vikash's code that the APK does not contain.",
+   "tabs": [
+    {
+     "t": "Banner, as shipped",
+     "src": "APK",
+     "meta": "Rebuilt from DiwaliSupplementBannerKt.java in 1.1.69-mock",
+     "code": "const val DIWALI_OFFER_URL = \"https://vikashpd.github.io/diwali-offer.html\"   // no ?v=3\nconst val DIWALI_SUPPLEMENT_ENABLED = true\n\n@Composable\nfun DiwaliSupplementBanner(modifier: Modifier = Modifier) {\n    if (!DIWALI_SUPPLEMENT_ENABLED) return\n    val context = LocalContext.current\n    Row(\n        modifier = modifier.fillMaxWidth()\n            .clip(RoundedCornerShape(10.dp))\n            .background(WiomColors.bgPositive)\n            .clickable {\n                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DIWALI_OFFER_URL)))\n            }\n            .padding(horizontal = 14.dp, vertical = 10.dp),\n        verticalAlignment = Alignment.CenterVertically,\n        horizontalArrangement = Arrangement.spacedBy(6.dp),\n    ) {\n        Text(\"🪔\", fontSize = 18.sp)\n        Text(WiomLabels.get(\"supplement.diwali.banner\"), style = WiomTextStyle.labelMd,\n             color = WiomColors.statePositive, modifier = Modifier.weight(1f))\n        Icon(Icons.Outlined.ChevronRight, null, tint = WiomColors.statePositive, modifier = Modifier.size(20.dp))\n    }\n}"
+    },
+    {
+     "t": "Call sites, as shipped",
+     "src": "APK",
+     "meta": "From the decompiled composables",
+     "code": "// FpnOverlay.kt — after the location card\nSpacer(Modifier.height(16.dp))\nDiwaliSupplementBanner(Modifier.padding(horizontal = 16.dp))\nSpacer(Modifier.height(24.dp))\n// CTA “समय तय करें”\n\n// SlotProposalSheet.kt\nDatePickerTrigger(…)\nSpacer(Modifier.height(WiomSpacing.lg))                 // 16dp\nDiwaliSupplementBanner()\nSpacer(Modifier.height(WiomSpacing.sheetContentToCta))  // 48dp\nWiomButton(WiomLabels.get(\"cta.submit_slots\"), Primary)\n\n// ExecutorAssignmentSheet.kt\nWiomButton(WiomLabels.get(\"executor.add_new\"), Tertiary)\nSpacer(Modifier.height(WiomSpacing.md))                 // 12dp\nDiwaliSupplementBanner()\nSpacer(Modifier.height(WiomSpacing.sheetContentToCta))  // 48dp\nWiomButton(WiomLabels.get(\"cta.assign\"), Primary)\n\n// InstallDrilldownContent.kt — inside SectionCard(\"ज़रूरी जानकारी\")\nDiwaliSupplementBanner()"
+    },
+    {
+     "t": "DiwaliOfferActivity.kt",
+     "src": "spec only",
+     "meta": "Spec §10.2. Not in the APK: no class, no manifest entry.",
+     "code": "class DiwaliOfferActivity : ComponentActivity() {\n    private var webView: WebView? = null\n\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        val url = intent?.getStringExtra(EXTRA_URL) ?: run { finish(); return }\n        val wv = WebView(this).apply {\n            webViewClient = object : WebViewClient() {\n                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {\n                    if (request?.url?.scheme == \"wiom\" && request.url?.host == \"close\") { finish(); return true }\n                    return false\n                }\n            }\n            settings.javaScriptEnabled = true\n            settings.domStorageEnabled = true\n            loadUrl(url)\n        }\n        webView = wv\n        setContentView(wv)\n    }\n\n    override fun onBackPressed() {\n        val wv = webView\n        if (wv != null && wv.canGoBack()) wv.goBack() else super.onBackPressed()\n    }\n\n    companion object { const val EXTRA_URL = \"extra_url\" }\n}"
+    },
+    {
+     "t": "Label keys",
+     "src": "APK",
+     "meta": "assets/install_labels_v1.4_hi_en.json",
+     "code": "\"supplement.diwali.banner\": {\n  \"hi\": \"₹200 एक्स्ट्रा कमाई हर इंस्टालेशन पर\",\n  \"en\": \"₹200 extra earning on every installation\"\n},\n\"supplement.diwali.section_title\": {\n  \"hi\": \"ज़रूरी जानकारी\",\n  \"en\": \"Important info\"\n}"
+    },
+    {
+     "t": "Production gate",
+     "src": "PRD v0.7.1",
+     "meta": "What replaces the constant",
+     "code": "// Today: DIWALI_SUPPLEMENT_ENABLED = true → every install task, every CSP.\n// PRD v0.7.1: TAS attaches a \"support\" to the assignment (R3b) with amount,\n// condition and rule version frozen at issue. Render from it; never assume ₹200 (§8, G2).\n//   OFFERED   → label + amount + condition + \"paid with this install's pay\"\n//   EARNED    → earned state; the released line shows in earnings (R9b)\n//   FORFEITED → \"Not earned: installed after slot day\" (AC-R9-2)\n//   WITHDRAWN → \"No longer applies: customer changed the date\" (AC-R9-3)\n//   none      → Holdout CSP or non-qualifying task: render nothing (G4)"
+    }
+   ]
+  },
+  {
+   "id": "lifecycle",
+   "kind": "mermaid",
+   "eyebrow": "Support lifecycle",
+   "title": "What the CSP should see in each state",
+   "nav": "Lifecycle",
+   "intro": "PRD v0.7.1 §5. The APK shows only Offered, and shows it to everyone.",
+   "code": "stateDiagram-v2\n    [*] --> Offered : S1 TAS builds assignment, rule Active, Test CSP, slot day 6-11 Nov, budget reserved\n    [*] --> Offered : S1b activation check at rule start\n    Offered --> Earned : S2 happy-code OTP, ON_TIME true, on or before 11 Nov\n    Offered --> Forfeited : S3 OTP late or booking cancelled\n    Offered --> Withdrawn : S5 customer moves slot day out of the rule\n    Offered --> Withdrawn : S6 decline, timeout or reassignment\n    Offered --> Forfeited : S9 72-hour breach cancel\n    Earned --> [*] : S4 released on ISP renewal verification\n    Forfeited --> [*] : closed, nothing released\n    Withdrawn --> [*] : closed, nothing released",
+   "table": {
+    "columns": [
+     "State",
+     "What the CSP must see (PRD)",
+     "Ref",
+     "In the APK"
+    ],
+    "rows": [
+     [
+      "<b>Offered</b>",
+      "Label, amount, condition, and that it is paid with this install's pay. Example: “₹200 extra if installed on 8 Nov”.",
+      "R9a · AC-R9-1",
+      "<span class='pill p-warn'>Partly</span> Amount only"
+     ],
+     [
+      "<b>Earned</b>",
+      "Status within 15 minutes; the released support is its own line in earnings.",
+      "R9b · AC-WF-1",
+      "<span class='pill p-bad'>Not built</span>"
+     ],
+     [
+      "<b>Forfeited</b>",
+      "“Not earned: installed after slot day”. No penalty.",
+      "R9b · AC-R9-2 · G3",
+      "<span class='pill p-bad'>Not built</span>"
+     ],
+     [
+      "<b>Withdrawn</b>",
+      "“No longer applies: customer changed the date”, within 15 minutes.",
+      "R5d · R9b · AC-R9-3",
+      "<span class='pill p-bad'>Not built</span>"
+     ],
+     [
+      "<b>Holdout CSP</b>",
+      "Nothing.",
+      "G4 · AC-R3-2",
+      "<span class='pill p-bad'>Shown</span>"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "gaps",
+   "kind": "gaps",
+   "eyebrow": "Gaps vs PRD v0.7.1",
+   "title": "What has to change before 5 Nov 18:00",
+   "nav": "Gaps vs PRD",
+   "prefix": "G",
+   "intro": "Each row compares what the APK does with PRD v0.7.1. Blockers break a guardrail or show the CSP a promise the engine won't keep.",
+   "columns": [
+    "Area",
+    "Built today (APK)",
+    "PRD v0.7.1 says",
+    "Change"
+   ],
+   "rows": [
+    [
+     "b",
+     "Visibility",
+     "<code>DIWALI_SUPPLEMENT_ENABLED = true</code>: the banner shows on every install task, for every CSP, on any slot day.",
+     "Only where the assignment carries an Offered support (R3b, R9a). Never to a Holdout CSP (G4, AC-R3-2); no support outside 6–11 Nov (AC-R2-2, AC-BV-1, AC-BV-2) or once the budget is gone (R7d).",
+     "TAS sends the support on the assignment; the app renders the banner from it and hides it when there is none."
+    ],
+    [
+     "b",
+     "Banner copy",
+     "“₹200 एक्स्ट्रा कमाई हर इंस्टालेशन पर” (on every installation).",
+     "Label, amount, condition, and that it is paid with the install's normal pay (R9a). Example “₹200 extra if installed on 8 Nov” (AC-R9-1, C-28).",
+     "Copy from the rule (C-28), filled with this assignment's slot day. Copy sign-off is pending with Dhruv / CSP experience."
+    ],
+    [
+     "b",
+     "Offer page dates",
+     "“यह 9 नवंबर से 11 नवंबर तक वैध है।”",
+     "Qualifying slot days 6–11 Nov 2026 (C-23; C-24 owner decision). The rule is active from 5 Nov 18:00 (C-21).",
+     "Change to 6–11 Nov, or drive the dates from the rule."
+    ],
+    [
+     "b",
+     "Offer page can't close",
+     "Opens in Chrome. X and “समझ गया” do nothing; only Back leaves.",
+     "Not a PRD rule. Spec §3.2 asks for an in-app WebView that closes on <code>wiom://close</code>.",
+     "Ship the in-app WebView build, and confirm which APK is current."
+    ],
+    [
+     "h",
+     "Amount",
+     "₹200 is written into the label key and the offer page.",
+     "The amount is data on each support. No consumer may assume a fixed amount (§8, G2). A v2 rule can carry ₹250 while v1 supports keep ₹200 (AC-R1-2, C-27).",
+     "Read the amount from the support everywhere it is shown."
+    ],
+    [
+     "h",
+     "When it is paid",
+     "Step 3: credited “with your regular recharge commission”.",
+     "Released on ISP renewal verification, right after the Installation ISP Renewal Payout for the same install, as its own line (R6c, G8, R9b).",
+     "Say it is paid with this install's pay, as a separate line."
+    ],
+    [
+     "h",
+     "Status after Offered",
+     "Nothing: the banner looks the same before and after the install.",
+     "Earned, Forfeited or Withdrawn with the reason within 15 minutes (R9b, C-04; AC-R9-2, AC-R9-3); each released support as its own earnings line.",
+     "Design and build the three states and the earnings line."
+    ],
+    [
+     "h",
+     "Mock build logs out",
+     "The install drilldown calls a live IVR endpoint; a 401 clears the session and returns to login.",
+     "Not a PRD rule. It blocks QA of the drilldown and both sheets in the mock build.",
+     "Stub the IVR call in the mock flavour, or don't treat its 401 as a session failure."
+    ],
+    [
+     "m",
+     "FPN placement",
+     "Banner after the location card (16dp below it, 24dp to the CTA).",
+     "Not a PRD rule. The spec puts it before the card (24dp / 12dp).",
+     "Pick one. The spec version shows the money before the address."
+    ],
+    [
+     "m",
+     "Reuse",
+     "Component, label key, emoji and page are all named for Diwali.",
+     "A generic, backend-driven badge, so later rules need no release (R9c).",
+     "Make a generic support badge: label, amount, condition and page URL from the rule."
+    ],
+    [
+     "m",
+     "Hosting",
+     "The page is on a personal GitHub Pages account.",
+     "Copy changes per rule and language without a release (C-28).",
+     "Host on a Wiom domain and serve the copy from the rule."
+    ],
+    [
+     "l",
+     "Step 2",
+     "“ISP रिन्यूअल का प्रूफ जमा करें”.",
+     "ISP renewal verification is an existing check (§1).",
+     "Confirm whether the CSP does anything extra; if not, drop the step."
+    ],
+    [
+     "q",
+     "Task card",
+     "Banner on the FPN overlay, both sheets and the drilldown.",
+     "R9a says “on each task card with an Offered support”.",
+     "Confirm whether the home feed task card also needs it."
+    ]
+   ],
+   "note": "<b>Already aligned.</b> The banner reaches the CSP on the FPN overlay before they accept (R3 story). The copy avoids bonus, incentive and reward. Nothing in it suggests a penalty (G3). Every placement shows the same amount (G5)."
+  },
+  {
+   "id": "checklist",
+   "kind": "checklist",
+   "eyebrow": "Acceptance",
+   "title": "Checklist",
+   "nav": "Checklist",
+   "intro": "The spec's checklist plus the PRD criteria that touch the app. The pill shows how the APK did on the emulator. Ticks are saved in this browser only.",
+   "groups": [
+    [
+     "Visual",
+     [
+      [
+       "Banner background bgPositive, radius 10dp",
+       "ok"
+      ],
+      [
+       "Banner text labelMd, statePositive",
+       "ok"
+      ],
+      [
+       "Chevron 20dp",
+       "ok"
+      ],
+      [
+       "Padding 14 × 10dp, gap 6dp",
+       "ok"
+      ],
+      [
+       "Offer page CTA, card, reminder as specified",
+       "ok"
+      ]
+     ]
+    ],
+    [
+     "Placement",
+     [
+      [
+       "FPN: banner above the location card, 24dp / 12dp",
+       "fail"
+      ],
+      [
+       "Slot sheet: 16dp above, 48dp below",
+       "blocked"
+      ],
+      [
+       "Executor sheet: 12dp above, 48dp below",
+       "blocked"
+      ],
+      [
+       "Drilldown: inside “ज़रूरी जानकारी”, 8dp above",
+       "blocked"
+      ]
+     ]
+    ],
+    [
+     "Functional",
+     [
+      [
+       "Banner tap opens an in-app WebView",
+       "fail"
+      ],
+      [
+       "X closes the offer page",
+       "fail"
+      ],
+      [
+       "“समझ गया” closes the offer page",
+       "fail"
+      ],
+      [
+       "Android back returns to the app",
+       "ok"
+      ],
+      [
+       "Language toggle switches the offer page",
+       "ok"
+      ],
+      [
+       "Cache-busted URL",
+       "fail"
+      ],
+      [
+       "Install drilldown opens in the mock build",
+       "fail"
+      ]
+     ]
+    ],
+    [
+     "PRD v0.7.1",
+     [
+      [
+       "AC-R3-2 · Holdout CSP sees no support",
+       "fail"
+      ],
+      [
+       "AC-R2-2 · slot day 12 Nov shows no support",
+       "fail"
+      ],
+      [
+       "AC-R9-1 · “₹200 extra if installed on 8 Nov”",
+       "fail"
+      ],
+      [
+       "AC-R9-2 · “Not earned: installed after slot day”",
+       "fail"
+      ],
+      [
+       "AC-R9-3 · “No longer applies: customer changed the date”",
+       "fail"
+      ],
+      [
+       "R9 MUST NOT · no bonus, incentive or reward",
+       "ok"
+      ],
+      [
+       "G3 · no penalty language",
+       "ok"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "questions",
+   "kind": "questions",
+   "eyebrow": "Open questions",
+   "title": "Decisions the build is waiting on",
+   "nav": "Open questions",
+   "items": [
+    [
+     "Which APK is current? This one (1.1.69-mock) opens Chrome and puts the FPN banner below the card; the spec and screenshots show a later build.",
+     "Vikash"
+    ],
+    [
+     "Can the mock flavour stub the IVR call, so the drilldown and both sheets can be captured and tested?",
+     "Vikash"
+    ],
+    [
+     "What is the final CSP-facing label and copy (C-28): condition, slot day, when it is paid?",
+     "Dhruv, Ashish (CSP experience)"
+    ],
+    [
+     "Does <code>ON_TIME</code> judge against the original or the latest slot day after a CSP-started reschedule?",
+     "Engineering (PRD [CLARIFY])"
+    ],
+    [
+     "Release date and minimum app version for the badge; can the home banner reach older versions without a release (R9c, R9d)?",
+     "Mukul, CSP app team"
+    ],
+    [
+     "Where does the offer page live in production, with copy from the rule?",
+     "CSP app team"
+    ],
+    [
+     "Should the home feed task card show the badge too?",
+     "Dhruv"
+    ],
+    [
+     "Who designs Earned, Forfeited, Withdrawn and the earnings line before launch?",
+     "Design"
+    ]
+   ]
+  }
+ ]
+}
