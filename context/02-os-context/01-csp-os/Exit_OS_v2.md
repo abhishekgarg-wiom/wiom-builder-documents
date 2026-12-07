@@ -144,8 +144,8 @@ S2 -> S0 : B1 abort (EXIT_ABORTED) — before S4 only
 S3 -> S4 : T_restrict expires OR P_EX_S3_TIMEOUT reached (forced progression)
 S3 -> S0 : B1 abort (EXIT_ABORTED) — before S4 only
 S4 -> S5 : All users processed, OR T_execute expires, OR no viable transitions remain
-S5 -> S6 : time_in_S5 >= P36 (forced closure), OR custody resolved AND settlement
-           complete (whichever first)
+S5 -> S6 : time_in_S5 >= P36 (forced closure), OR custody resolved (whichever first);
+           settlement is not part of this gate
 ```
 
 ### 4.7 — B1 abort window
@@ -192,9 +192,10 @@ is disabled.
 ### 4.11 — S5 completion gate and forced closure
 
 S5→S6 fires via the **primary path** — CUSTODY_CONFIRMED from Asset Custody OS v2.0
-filtered on custody_type == "EXIT_RELEASE" (all devices terminal) AND settlement complete
-(Tranche 1 + Tranche 2) — or the **forced closure path (BDN-EX-05)**: after P36, S6 fires
-regardless of settlement completion.
+filtered on custody_type == "EXIT_RELEASE" (all devices terminal: every Netbox returned or
+written off) — or the **forced closure path (BDN-EX-05)**: after P36, S6 fires even if custody
+is not resolved. Settlement is not part of the S5 gate: the exit's final settlement is built
+and paid by Payment OS after S6.
 
 Forced closure rules: (1) S5 has an absolute cap, time_in_S5 >= P36 → S6 fires, no
 extension; (2) a pre-closure snapshot records custody_status (resolved | written_off per
@@ -208,15 +209,10 @@ S5_ESCALATED + P36 reached → forced S6.
 **Custody gate:** write-off (DEVICE_WRITE_OFF_CONFIRMED per BDN-ACS-01) satisfies the
 custody gate as an alternative to RETURNED, for Tranche 2 deposit settlement.
 
-> **[REQUIRES HUMAN DECISION] — RECON FIX-CRIT-024 (settlement completion signal)
-> [FOR HUMAN REVIEW — see #3]:** "Settlement completion signal event is not defined. Payment
-> OS emits no signal that Exit OS can gate S5→S6 on. Until resolved, S5→S6 will rely solely
-> on the P36 forced closure timeout." Two options on the table: (A) define a new
-> PAYMENT_SETTLEMENT_COMPLETED event in Payment OS, or (B) use EXIT_STAGE_CHANGED as a
-> bidirectional handshake. This matches Agent 1.10's read of Payment Settlement OS, which
-> confirms from the other side that it does NOT emit EXIT_COMPLETED and that the
-> settlement-completion signal is undefined in that doc too (its own RECON
-> FIX-HIGH-026/FIX-CRIT-024 note).
+**Settlement completion signal (RECON FIX-CRIT-024): resolved.** Settlement is taken out of
+the S5 gate, so Exit OS gates S5→S6 on custody or P36 alone and needs no settlement
+completion signal from Payment OS. No new Payment OS event is defined for this, and no
+EXIT_STAGE_CHANGED handshake is used.
 
 ### 4.12 — U2 bounded handling
 
@@ -288,9 +284,9 @@ playbooks until Allocation and Coverage lock.
 
 **Upstream (6.2):** Quality OS v2.0 — SLA state (locked); Enforcement OS v2.0 — FPV
 verified signal for B2 (locked); Asset Custody OS v2.0 — CUSTODY_CONFIRMED filtered on
-custody_type == "EXIT_RELEASE", the S5 gate (locked); Payment OS v4.0 — settlement-complete
-signal, the other S5 gate (locked, but see the FIX-CRIT-024 gap above — the signal itself is
-undefined); Demand & Allocation OS — routing failure count, zone supply (pending); Capacity &
+custody_type == "EXIT_RELEASE", the S5 gate (locked); Payment OS v4.0 — not an S5 gate
+(settlement runs after S6, §4.11); Demand & Allocation OS — routing failure count, zone
+supply (pending); Capacity &
 Coverage OS — alternate partner availability (pending); CI OS v2.0 — CI_EXIT_RECOMMENDED,
 CI_TERMINATED_BY_EXIT (locked).
 
@@ -316,8 +312,8 @@ Demand & Allocation OS — ALLOC_STATE_ROUTING_FAILURE (B1 routing trigger),
 ALLOC_STATE_ZONE_SUPPLY (zone routing assessment condition). Capacity & Coverage OS —
 COVERAGE_STATE_ALTERNATE_AVAILABLE (re-routing eligibility condition at S4). Asset Custody OS
 v1.11 — CUSTODY_CONFIRMED with custody_type == "EXIT_RELEASE" (S5 gate: confirms device
-custody resolved). Payment OS v4.0 — settlement-complete signal **[EVENT NAME UNDEFINED —
-RECON FIX-CRIT-024, see #3]** (S5 gate). CI OS v2.0 — CI_EXIT_RECOMMENDED (input: CI
+custody resolved). Payment OS v4.0 — none: settlement is not an S5 gate and
+runs after S6 (§4.11; RECON FIX-CRIT-024 resolved). CI OS v2.0 — CI_EXIT_RECOMMENDED (input: CI
 recommends exit initiation), CI_TERMINATED_BY_EXIT (input: CI acknowledges exit-driven
 termination).
 
@@ -436,14 +432,16 @@ signals are input triggers, not responses to Exit's own emissions.
 - **INV-EXO-07** Base Earnings Protection through S5.
 - **INV-EXO-08** User Silence Prohibition during disruption.
 - **INV-EXO-09** Timer Determinism — all timers SPR-governed.
-- **INV-EXO-10** S5 Gate Completeness — S5→S6 requires custody + settlement OR the P36
-  absolute cap (forced closure).
+- **INV-EXO-10** S5 Gate Completeness — S5→S6 requires custody resolved (every Netbox
+  returned or written off) OR the P36 absolute cap (forced closure). Settlement is not part
+  of the gate; it runs after S6.
 - **INV-EXO-11** No Retroactive Exit Actions — S6 cannot be reopened.
 - **INV-EXO-12** System-Verifiable Signals Only.
 - **INV-EX-12** S4 Is the Point of No Return — once reallocation begins, no abort, no
   reversal; structural boundary.
-- **INV-EX-13** S5 Cannot Exceed P36 — custody and settlement resolved to maximum extent
-  within the window; residual converts to POST_EXIT_RECOVERABLE_DUE; exit must close.
+- **INV-EX-13** S5 Cannot Exceed P36 — custody resolved to maximum extent within the
+  window; exit must close. Settlement runs after S6, and what the CSP still owes then
+  converts to POST_EXIT_RECOVERABLE_DUE.
 - **INV-EX-14** Exit Financial Status Is Explicit — every EXIT_COMPLETED carries
   exit_financial_status: CLEAN, RESIDUAL_DUE, or WRITTEN_OFF.
 - **INV-EXO-13** Re-Entry Requires Fresh Onboarding — no expedited path, no legacy
@@ -557,16 +555,9 @@ these were not fetched and remain out of scope for this merge as well.
    REALLOCATION_TRIGGERED emitted, no EXIT_STAGE_CHANGED >= S3 emitted) is the complete and
    correct gate for permitting S1→S0 abort. No amendment addresses it (none exist for this
    OS). A human needs to confirm or revise this enumeration. — §4.7
-3. **§4.11 / §7.1 — settlement completion signal remains unresolved.** Carried forward from
-   the locked doc's own `[REQUIRES HUMAN DECISION]` marker (RECON FIX-CRIT-024): no event is
-   defined for Payment OS to signal settlement completion to Exit OS; S5→S6 currently relies
-   solely on the P36 forced-closure timeout for this leg of the gate. Two named options in
-   the doc: (A) new PAYMENT_SETTLEMENT_COMPLETED event, or (B) bidirectional
-   EXIT_STAGE_CHANGED handshake. Cross-checked against Payment Settlement OS's own
-   locked-reader context (Agent 1.10): that OS's doc independently confirms it does NOT emit
-   EXIT_COMPLETED and flags the same signal as undefined from its side (its own RECON
-   FIX-HIGH-026/FIX-CRIT-024) — this is a live, two-sided gap, not a one-sided omission. No
-   amendment addresses it (none exist for this OS). — §4.11 / §7.1
+3. **§4.11 / §7.1 — settlement completion signal: resolved.** RECON FIX-CRIT-024 is closed
+   by taking settlement out of the S5 gate (§4.11): S5→S6 waits on custody or P36 only, so
+   no settlement completion event is needed. — §4.11 / §7.1
 
 **Also worth the reviewer's attention, not a merge conflict:** Agent 2.9 confirmed there is
 no pending amendment for Exit OS at all, so this draft's only unresolved content is the two
