@@ -1,6 +1,6 @@
 # Ledger format
 
-The only state file. Short. Update the header lines as you go. In the lists, add rows; never edit old ones (except Outcome in F).
+The only file that holds the run's state (what was decided, what is waiting, what is out). `chat.md` and `evidence.md` hold the record. Short. Update the header lines as you go. In the lists, add rows; never edit old ones (except Outcome in F).
 
 ```
 # Ledger: <idea name>

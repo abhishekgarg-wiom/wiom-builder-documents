@@ -28,7 +28,14 @@ def find_context(root):
         if base in CONTEXT:
             found.setdefault(base, p)
     return found
-CSP_OS = 'context/02-os-context/01-csp-os'
+def find_csp_os(root):
+    # Found by name without the numbers in front, because folders get renumbered.
+    for d in sorted((root / 'context').glob('*')):
+        if d.is_dir() and re.sub(r'^\d+-', '', d.name) == 'os-context':
+            for c in sorted(d.glob('*')):
+                if c.is_dir() and re.sub(r'^\d+-', '', c.name) == 'csp-os':
+                    return c
+    return None
 CUSTOMER_OS = 'os-specs'
 
 def clone(org, name, repos):
@@ -77,8 +84,10 @@ def main():
             found = find_context(repos / 'wiom-builder-documents')
             missing = [c for c in CONTEXT if c not in found]
             rows.append(('Context files', True, not missing, 'all found by name' if not missing else 'not found: ' + ', '.join(missing)))
-            n = len(list((repos / 'wiom-builder-documents' / CSP_OS).rglob('*.md')))
-            rows.append(('CSP OS files', True, n > 0, f'{n} files in {CSP_OS}'))
+            csp = find_csp_os(repos / 'wiom-builder-documents')
+            n = len(list(csp.rglob('*.md'))) if csp else 0
+            where = str(csp.relative_to(repos)) if csp else 'no os-context/csp-os folder found'
+            rows.append(('CSP OS files', True, n > 0, f'{n} files in {where}'))
         ok, d = clone(a.org, 'customers-os', repos)
         rows.append(('Repo customers-os (Customer OS)', True, ok, d))
         if ok:

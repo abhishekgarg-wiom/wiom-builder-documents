@@ -10,7 +10,7 @@ Contents: Terms · Before Gate 1 (checks 1 to 11) · Before Gate 2 (checks 12 to
 - **Blocker**: on a core path, the engineering or design agent would build different behaviour from what is meant, or would have to ask before building; or a Gate 1 judge would decide on a wrong or missing fact. Everything else is a **note**: logged, does not block.
 - **A check fails only when it has a blocker.** Notes never fail a check. These are always notes: length, a role named instead of a person, missing copy or language list, wording, a test that bundles two results but is otherwise clear.
 - **A missing row or test is a blocker** on a core path, even if the outcome seems plain: engineering cannot build or test what it cannot see.
-- **Sent to a human**: an owner question or an OS-owner A/B choice, listed as open on the gate page. A default (A) listed on the gate page also counts, unless it adds a money flow, grant or state, or changes an owner answer: those need the owner's yes before they enter the document.
+- **Sent to a human**: an owner question, an OS-owner A/B choice, or a fact only a named person or team has, listed as open on the gate page. A default (A) listed on the gate page also counts, unless it adds a money flow, grant or state, or changes an owner answer: those need the owner's yes before they enter the document (at Gate 1, asked on the page).
 - **Timer**: any wait, window, retry or resend. Each needs a limit and an outcome when the limit is reached.
 - **Evidence**: a code location (repo@commit:file:line) or a data query with its result and run date. A context file, a summary or "as today" is not evidence.
 - **Map item**: a state, event, call, screen or caller listed in `map.md`.
@@ -104,4 +104,4 @@ All are fresh sub-agents with no view of the writer's reasoning. Their briefs ar
 | G | Grid ready; finished PRD | 12, 14, 15 and 16 on the grid; 17 on the finished PRD |
 | Cold reader | PRD finished, after G | The last item of 17 (could a fresh coding agent start without questions) |
 
-Rounds: A and B check once, then recheck only what changed. M checks the map once. G and B check the grid once, then recheck only the changed list, up to three times while the blocker count falls. The last recheck is clean, or each blocker left waits on a named person.
+Rounds: A and B check the Gate 1 page once, then recheck only what changed, up to three times while the blocker count falls. M checks the map once. G and B check the grid once, then recheck only the changed list, up to three times while the blocker count falls. G checks the finished PRD once for 17; if a later fix changes rows, G and B recheck those rows once. The last recheck is clean, or each blocker left waits on a named person.

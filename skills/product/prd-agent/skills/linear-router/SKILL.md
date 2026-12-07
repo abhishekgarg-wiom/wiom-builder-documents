@@ -14,6 +14,9 @@ Placeholder, 7 Dec 2026. Dhruv will supply the posting rules; until then the def
 | Read the team list | Access check | List teams. Ok if it answers. |
 | Create the issue | Gate 1 page ready | One issue per run, in the team the owner named (ask in the problem chat; it does not count against the question limits). Title: "<Idea name>". Status: PRD. Assignee: the problem owner. |
 | Post the Gate 1 page | Same time | Gate 1 page as the issue description; a comment tagging each Gate 1 judge (and the OS owner if an OS change is needed) with the decisions asked. |
+| Reply on the issue | A judge, OS owner or the owner asks a question there | A reply in that comment's thread, tagging the person who asked. Short; says what changed, if anything. |
+| Post a new version of the Gate 1 page | Judges asked for changes; the new version passed A and B's recheck | Replace the issue description with the new page, headed "Version <n>". A comment tagging the judges (and the OS owner if it changed what they answered) that lists what changed. Save the old version in `linear/` first. |
+| Remind | Someone tagged has not answered after two working days | One comment tagging only them, repeating the decision asked. Once per person per question. |
 | Post the OS question | After the map, if the option needs an OS change | A comment that tags the OS owner, with the cases from the map. |
 | Read replies | Each time the agent resumes | Read all comments since the ledger's "Last Linear item read". Copy each into the run folder's `linear/` as `NN-reply-<who>.md`, record each answer as a decision (D) with the comment link, and update the ledger line. |
 | Post the PRD for Gate 2 | Handoff checks done | Attach `prd.md` and `map.md`; post the Gate 2 note as a comment tagging the owner. Status stays PRD. |
