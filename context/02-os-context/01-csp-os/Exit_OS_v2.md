@@ -127,8 +127,8 @@ notice forfeited).
   restrictions activate; S3 timeout (P_EX_S3_TIMEOUT) ensures progression.
 - **S4 EXECUTION** — re-routing and migration executed; system-only execution under R2; S4
   is **the point of no return** — no abort past this point.
-- **S5 OFFBOARDING** — final disengagement; all routing stopped; settlements and asset
-  reconciliation happen here; S5 has an **absolute cap at P36** — forced closure to S6.
+- **S5 OFFBOARDING** — final disengagement; all routing stopped; asset reconciliation
+  happens here, and the exit's settlement follows after S6; S5 has an **absolute cap at P36** — forced closure to S6.
 - **S6 EXIT_COMPLETE** — terminal; partner removed from system graph; risk state reset;
   post-exit monitoring initiated.
 
@@ -207,7 +207,8 @@ EXIT_COMPLETED carries exit_financial_status in {CLEAN, RESIDUAL_DUE, WRITTEN_OF
 S5_ESCALATED + P36 reached → forced S6.
 
 **Custody gate:** write-off (DEVICE_WRITE_OFF_CONFIRMED per BDN-ACS-01) satisfies the
-custody gate as an alternative to RETURNED, for Tranche 2 deposit settlement.
+custody gate as an alternative to RETURNED; its Netbox charge is a line of the one netted
+final settlement after S6.
 
 **Settlement completion signal (RECON FIX-CRIT-024): resolved.** Settlement is taken out of
 the S5 gate, so Exit OS gates S5→S6 on custody or P36 alone and needs no settlement
@@ -292,8 +293,8 @@ CI_TERMINATED_BY_EXIT (locked).
 
 **Downstream (6.3):** D&A OS reads routing reduce/freeze/reroute triggers; Compensation OS
 v2.5 reads the exit-settlement trigger; Asset Custody OS v2.0 reads the exit-triggered
-retrieval trigger; Payment OS v4.0 reads EXIT_TRIGGER_SETTLEMENT (TRANCHE_1/TRANCHE_2 via
-discriminator) plus T_offboard extension; Capacity & Coverage OS reads the supply-graph
+retrieval trigger; Payment OS v4.0 reads EXIT_TRIGGER_SETTLEMENT (one netted final
+settlement after S6, no tranches) plus T_offboard extension; Capacity & Coverage OS reads the supply-graph
 removal trigger; Data Access & Dashboard OS reads visibility restrictions; Connection
 Lifecycle OS v1.7 reads user state changes (U0/U1/U2), SYSTEM_DEACTIVATION, EXIT_INITIATED.
 
@@ -330,10 +331,13 @@ The emissions Payment OS and other downstream OSes consume:
   through S5 (INV-EXO-07).
 - Asset Custody OS: EXIT_STAGE_CHANGED on S5 entry — ACS derives the retrieval trigger from
   `exit_stage`, initiating retrieval for all CSP devices.
-- **Payment OS: EXIT_TRIGGER_SETTLEMENT on S5 entry / custody confirmation received (or
-  write-off)** — settlement to Payment OS, with a `settlement_type` discriminator
-  (`TRANCHE_1` / `TRANCHE_2`) identifying the tranche; this replaces the prior deprecated
-  EXIT_TRIGGER_TRANCHE_1 and EXIT_TRIGGER_TRANCHE_2 signals. Also **Payment OS:
+- **Payment OS: EXIT_TRIGGER_SETTLEMENT on S6 entry** (delivered as EXIT_STAGE_CHANGED,
+  new_stage S6) — Payment OS builds one final exit settlement after S6, net of dues, and
+  pays it in one payout: the wallet plus the Security Deposit, minus dues and Netbox charges,
+  with each due shown as its own line; what the CSP still owes after netting is recorded as
+  POST_EXIT_RECOVERABLE_DUE. Nothing is paid at S4, at S5 entry or in S5. There is no tranche
+  split: this replaces the `settlement_type` discriminator (`TRANCHE_1` / `TRANCHE_2`) and
+  the prior deprecated EXIT_TRIGGER_TRANCHE_1 and EXIT_TRIGGER_TRANCHE_2 signals. Also **Payment OS:
   EXIT_STAGE_CHANGED on T_offboard expiry without gate** — PS derives an offboard extension
   from `exit_stage`, extending by P35 up to P36. (This is exactly the pairing Payment
   Settlement OS's own read, §7 of its locked doc, describes as its trigger for entering
@@ -481,7 +485,7 @@ signals are input triggers, not responses to Exit's own emissions.
 ## §11 — Feedback Loops
 
 Participates in LOOP-SYS-04 (terminal stage — enforcement/viability drives Exit to closure;
-custody confirmation feeds Payment Tranche 2) and LOOP-FPV-01 (B2 integrity → immediate
+custody confirmation feeds the Payment final settlement after S6) and LOOP-FPV-01 (B2 integrity → immediate
 exit; resolution mechanism for verified FPV). Self-correction signal: R1 detection during S2
 tightens monitoring, R2 triggers the fast path — the risk overlay is itself a
 self-correction mechanism. Does NOT participate in LOOP-SYS-01 (quality self-correction),
