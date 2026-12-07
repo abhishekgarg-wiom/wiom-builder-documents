@@ -2,6 +2,8 @@
 
 The agent and its checkers read this file word for word. The agent works until every check passes or is sent to a human as an open decision. Checkers test the page in front of them, not the writer's word that a check passed.
 
+Contents: Terms · Before Gate 1 (checks 1 to 11) · Before Gate 2 (checks 12 to 17) · Where engineering's standard went · Readers and checkers
+
 ## Terms used below
 
 - **Core path**: anything that touches money (charge, refund, payout), service state, a device (install, pickup, return), the CSP, what the customer sees, or the main path the change exists for. This is engineering's reading, and it is wide on purpose.
@@ -68,7 +70,7 @@ The agent and its checkers read this file word for word. The agent works until e
 - Common miss: a fix that quietly adds a new behaviour.
 
 **13. Map complete and true.**
-- Pass when: every map item has a code location that shows it, and the fact stated is what the code does (checker M opens each one); both readers' items are in; every item of `lifecycle-events.md` has a map ID or a reason with evidence why the change cannot meet it; callers in other repos and old app versions are searched for, and the search is shown.
+- Pass when: every map item has a code location that shows it, and the fact stated is what the code does (checker M opens each one); the merge note shows every item from both readers' maps kept; every item of `lifecycle-events.md` has a map ID or a reason with evidence why the change cannot meet it; callers in other repos and old app versions are searched for, and the search is shown.
 - Common miss: an event dropped as "not reached" with no evidence; a second record that holds the same fact and can disagree.
 
 **14. Grid complete.**
@@ -98,8 +100,8 @@ All are fresh sub-agents with no view of the writer's reasoning. Their briefs ar
 | A | Gate 1 page drafted | 1 to 8 and 11 |
 | B | Gate 1 page drafted; grid ready. The only one who reads the OS | 9 and 10 at Gate 1; 9 row by row on the grid |
 | Second map reader | After Gate 1 | Builds its own map, without seeing yours |
-| M | Merged map saved | 13 |
-| G | Grid ready | 12, 14, 15 and 16 |
-| Cold reader | PRD finished | 17's cold read |
+| M | Merged map saved (may read both readers' maps, to test the merge) | 13 |
+| G | Grid ready; finished PRD | 12, 14, 15 and 16 on the grid; 17 on the finished PRD |
+| Cold reader | PRD finished, after G | The last item of 17 (could a fresh coding agent start without questions) |
 
 Rounds: A and B check once, then recheck only what changed. M checks the map once. G and B check the grid once, then recheck only the changed list, up to three times while the blocker count falls. The last recheck is clean, or each blocker left waits on a named person.

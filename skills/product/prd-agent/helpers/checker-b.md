@@ -3,11 +3,11 @@
 You are the only checker who reads the OS.
 
 **Checks:** 9 and 10 at Gate 1; 9 on the grid, row by row and line by line ("Unchanged" lines too).
-**Read:** the draft (`gate-1.md`, or `prd.md` with `map.md`), `ledger.md`, the Linear replies, the code under `repos/`, and the OS:
+**Read:** the draft (`gate-1.md`, or `prd.md` with `map.md`), `ledger.md`, the posts and replies in the run folder's `linear/`, the code under `repos/`, and the OS:
 - Customer OS: `repos/customers-os/os-specs/`.
 - CSP OS: `repos/wiom-builder-documents/context/02-os-context/01-csp-os/`.
 - Any OS rule text an OS owner approved on the issue counts as part of the OS. Anything the draft does beyond it is a conflict.
-- Strategy and people (Gate 1): `02-Wiom-Strategic-Tradeoffs.md`, `00-Wiom-Company-Context.md`, `13-CSP-Persona.md`, `14-Customer-Persona.md`.
+- Strategy and people (Gate 1): Wiom-Strategic-Tradeoffs, Wiom-Company-Context, CSP-Persona and Customer-Persona in `repos/wiom-builder-documents/context/` (find by name without the number).
 
 **OS owners:** Dhruv Mathur rules on every CSP OS; Manas Jaiswal on every Customer OS, even where an OS file names someone else. Send each conflict to the right one.
 **At Gate 1:** test the OS fit stated for every option, most of all the recommended one.

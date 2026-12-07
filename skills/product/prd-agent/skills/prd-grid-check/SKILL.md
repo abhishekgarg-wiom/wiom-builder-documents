@@ -1,6 +1,6 @@
 ---
 name: prd-grid-check
-description: Checks a PRD's behaviour grid against its code map, so no new behaviour skips a state, event or call the change can meet. Use before any grid check by a checker, and after every change to the grid.
+description: Checks a PRD's behaviour grid against its code map, so no new behaviour skips a state, event or call the change can meet. Use when the grid is written or changed, before any checker reads it.
 ---
 
 # Grid check

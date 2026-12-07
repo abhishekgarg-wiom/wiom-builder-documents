@@ -7,10 +7,10 @@ Version 1.0, 7 Dec 2026. Built and tested in the "Simplify PRD agent to outcome 
 ## What it needs
 - A harness that can start sub-agents (Claude Code does). The agent starts every checker itself; checks by the writer do not count.
 - Read access to GitHub org `wiom-tech` (it clones `wiom-builder-documents`, `customers-os`, and the code repos a problem points to).
-- A writable work folder (it creates `repos/` and `runs/`).
+- A writable work folder outside any code repo (it creates `repos/` and `runs/`).
 - Python 3.8 or later and git.
 - Read-only Metabase or Wiom Analytics.
-- Linear (rules in `skills/linear-router/`; without Linear it runs in offline mode with a `linear/` folder).
+- Linear (rules in `skills/linear-router/`). For tests, a person can ask for offline mode, which uses a `linear/` folder instead.
 
 ## How to start it
 Point the harness at `AGENTS.md` as the agent's instructions, make the files in this folder available, and give it the owner's first message. It runs the access check (`skills/prd-preflight/`) before it replies.

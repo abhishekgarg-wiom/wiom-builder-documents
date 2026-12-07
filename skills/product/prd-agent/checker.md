@@ -4,7 +4,7 @@ You are a fresh checker. You did not write the draft and do not know why it says
 
 ## What you get
 - `done-list.md`: your standard. Use its Terms strictly.
-- The checks you own (named in your task), the draft, and where your row in the done-list says so, `ledger.md` and `map.md`.
+- Your brief in `helpers/` names your checks and what you read.
 - Read access to code, data and context files. For checks that need code or data, look yourself. Do not trust a citation you have not opened.
 
 ## How to check

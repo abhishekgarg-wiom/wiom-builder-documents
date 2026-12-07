@@ -32,6 +32,7 @@ cases = [
     ("core row with no test fails", prd("| G1 | N1 | M-E1 | s | d | c | o | e | new | yes | |\n", "| N1 | M-E2 | renewal stays as today, same date |\n", "| N1 | M-C1 | never called on this path, see code x |\n"), 1),
     ("bad kind fails", prd(ROW.replace('| new |', '| maybe |'), "| N1 | M-E2 | renewal stays as today, same date |\n", "| N1 | M-C1 | never called on this path, see code x |\n"), 1),
     ("unknown map id fails", prd(ROW.replace('M-E1', 'M-E9'), "| N1 | M-E1 to M-E2 | stays as today, same date |\n", "| N1 | M-C1 | never called on this path, see code x |\n"), 1),
+    ("unknown id in a line fails", prd(ROW, "| N1 | M-E2 | renewal stays as today, same date |\n| N7 | M-E9 | stays as today, same date |\n", "| N1 | M-C1 | never called on this path, see code x |\n"), 1),
     ("open decision is a note, not a failure", prd(ROW.replace('| new |', '| decision: open: owner |'), "| N1 | M-E2 | renewal stays as today, same date |\n", "| N1 | M-C1 | never called on this path, see code x |\n"), 0),
 ]
 bad = 0

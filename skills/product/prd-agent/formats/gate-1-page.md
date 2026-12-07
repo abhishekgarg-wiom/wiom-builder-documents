@@ -25,7 +25,7 @@ In order: fix a bug, existing config or feature, small change in one workflow, n
 How it works in at most 5 lines (Mermaid diagram if more than two steps). First slice. Out of scope.
 
 ## Decisions for you
-Numbered: the question, the options, the recommended answer, who decides. An OS change asks the OS owner for the changed rule text.
+Numbered: the question, the options, the recommended answer, who decides. An OS change asks the OS owner for a yes or no in principle; the exact rule text comes after the map.
 
 ## Defaults I set
 | A | What I decided | Why |

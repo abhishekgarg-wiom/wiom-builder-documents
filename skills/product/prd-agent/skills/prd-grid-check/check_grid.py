@@ -57,6 +57,8 @@ def main(folder):
     for r in unch + dnm:
         if len(r) < 3: continue
         if len(r[2]) < 15: errs.append(f'line {r[0]} {r[1]}: no reason or behaviour stated')
+        for x in ids(r[0], 'N') - set(ns): errs.append(f'line {r[0]} {r[1]}: unknown {x}')
+        for x in ids(r[1], r'M-[SECUK]') - map_ids: errs.append(f'line {r[0]} {r[1]}: unknown {x}')
         for x in ids(r[0], 'N') & set(ns): covered[x] |= ids(r[1], r'M-[SECUK]')
     for n in ns:
         miss = sorted(must - covered[n], key=lambda s: (s[2], int(s[3:])))

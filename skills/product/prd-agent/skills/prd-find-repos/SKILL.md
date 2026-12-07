@@ -1,6 +1,6 @@
 ---
 name: prd-find-repos
-description: Finds which Wiom code repos hold the code for a problem or a change, from a copy of the company repo index. Use when the PRD agent needs to know which repos to clone and read, at the start of a run or when the map needs another repo.
+description: Finds which Wiom code repos hold the code for a problem or a change, from a copy of the company repo index. Use when the PRD agent needs to know which repos to clone and read.
 ---
 
 # Find repos

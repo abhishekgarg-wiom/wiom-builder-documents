@@ -13,24 +13,33 @@ to <run folder>/preflight.md. The agent adds the rows a script cannot test
 
 Exit code 1 when a must-have fails: stop and tell the owner what is missing.
 """
-import argparse, datetime, os, pathlib, shutil, subprocess, sys
+import argparse, datetime, os, pathlib, re, shutil, subprocess, sys
 
-CONTEXT = [
-    'context/00-global-context/00-Wiom-Company-Context.md',
-    'context/00-global-context/02-Wiom-Strategic-Tradeoffs.md',
-    'context/00-global-context/Wiom-System-Terminology.md',
-    'context/00-global-context/Wiom-Operational-Terminology.md',
-    'context/01-solution-context/13-CSP-Persona.md',
-    'context/01-solution-context/14-Customer-Persona.md',
-]
+# Context files, by name without the number in front (numbers change).
+CONTEXT = ['Wiom-Company-Context', 'Wiom-Strategic-Tradeoffs', 'Wiom-System-Terminology',
+           'Wiom-Operational-Terminology', 'CSP-Persona', 'Customer-Persona']
+
+def find_context(root):
+    found = {}
+    for p in (root / 'context').rglob('*.md'):
+        if '_archive' in p.parts:
+            continue
+        base = re.sub(r'^\d+-', '', p.stem)
+        if base in CONTEXT:
+            found.setdefault(base, p)
+    return found
 CSP_OS = 'context/02-os-context/01-csp-os'
 CUSTOMER_OS = 'os-specs'
 
 def clone(org, name, repos):
     dest = repos / name
     if (dest / '.git').exists():
+        pull = subprocess.run(['git', '-C', str(dest), 'pull', '-q', '--ff-only'], capture_output=True, text=True, timeout=600)
         r = subprocess.run(['git', '-C', str(dest), 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True)
-        return r.returncode == 0, f'present at {r.stdout.strip()}' if r.returncode == 0 else 'folder exists but is not a working clone'
+        if r.returncode != 0:
+            return False, 'folder exists but is not a working clone'
+        note = 'pulled' if pull.returncode == 0 else 'pull failed, reading the copy on disk'
+        return True, f'present at {r.stdout.strip()} ({note})'
     r = subprocess.run(['git', 'clone', '-q', '--depth', '1', f'https://github.com/{org}/{name}', str(dest)],
                        capture_output=True, text=True, timeout=900)
     if r.returncode != 0:
@@ -48,6 +57,10 @@ def main():
     rows = []  # (check, must-have?, ok, detail)
 
     rows.append(('Python 3.8 or later', True, sys.version_info >= (3, 8), sys.version.split()[0]))
+    top = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True) if shutil.which('git') else None
+    inside = bool(top and top.returncode == 0)
+    rows.append(('Work folder is outside any code repo', True, not inside,
+                 f'inside {top.stdout.strip()}: start from a folder outside it' if inside else os.getcwd()))
     try:
         run.mkdir(parents=True, exist_ok=True); repos.mkdir(parents=True, exist_ok=True)
         t = run / '.write-test'; t.write_text('ok'); t.unlink()
@@ -61,9 +74,10 @@ def main():
         ok, d = clone(a.org, 'wiom-builder-documents', repos)
         rows.append(('Repo wiom-builder-documents (context, CSP OS)', True, ok, d))
         if ok:
-            missing = [p for p in CONTEXT if not (repos / 'wiom-builder-documents' / p).exists()]
-            rows.append(('Context files', True, not missing, 'all present' if not missing else 'missing: ' + ', '.join(missing) + ' (names may have changed: search context/ by name)'))
-            n = len(list((repos / 'wiom-builder-documents' / CSP_OS).glob('*.md')))
+            found = find_context(repos / 'wiom-builder-documents')
+            missing = [c for c in CONTEXT if c not in found]
+            rows.append(('Context files', True, not missing, 'all found by name' if not missing else 'not found: ' + ', '.join(missing)))
+            n = len(list((repos / 'wiom-builder-documents' / CSP_OS).rglob('*.md')))
             rows.append(('CSP OS files', True, n > 0, f'{n} files in {CSP_OS}'))
         ok, d = clone(a.org, 'customers-os', repos)
         rows.append(('Repo customers-os (Customer OS)', True, ok, d))
