@@ -3,8 +3,20 @@
 
     python3 app_prototype.py build  <handoff.json | capture dir> OUT/prototype.html [--embed auto|yes|no]
                                     [--scale 0.5] [--quality 82] [--png]
+                                    [--plain PLAIN_MAP.json [--apk SHA] [--partial]]
+    python3 app_prototype.py plaincheck <handoff.json | capture dir> PLAIN_MAP.json [--partial]
     python3 app_prototype.py shots  OUT/prototype.html SHOT_DIR [--screen ID] [--query hot|sheet] [--tag NAME]
     python3 app_prototype.py responsive OUT/handoff.html OUT/handoff.responsive.html [--proto prototype.html]
+
+build --plain: the prototype for everyone (the requester, designers, QA), from the same captures. Every
+journey, situation and screen carries the plain title, caption and expected result PLAIN_MAP.json gives
+it (format: plain_check's docstring); situations are grouped by plain theme; a step's push, WhatsApp and
+app screens show as labelled channel views; a test mode for QA keeps Pass / Fail / Note per screen in the
+browser and copies a plain test report naming the APK build. Only the screens the map names are shown.
+The build fails when a shown screen lacks its title, caption or expected result, when a journey of the
+capture is not in the map (any situation too, unless --partial), or when the finished page shows an
+internal code (HF-1, CC-9, S-4, DD-2, PRD-7, a KEY_NAME, a copy key) or an em dash. plaincheck runs the
+same checks without writing a page.
 
 build: reads the apk-handoff kit's output (capture/flow.json, its PNGs and recorded taps; with handoff.json
 also prototype.start, prototype.order, the page title and the HF/CC names of its tables) and writes one
@@ -147,12 +159,77 @@ def build_data(H, cap, flow):
             "start": start, "order": order, "screens": screens, "links": links, "back": back, "groups": groups}
 
 
-def webp(path, scale=0.5, quality=82):
-    """The capture as WebP bytes at scale of its pixels, or None without Pillow (or on any image error)."""
+TEST_LABELS = [(r"^TEST\s*\u25b6", "Next step (test)"), (r"^TEST\s*\u00b7\s*WhatsApp", "WhatsApp view (test)"),
+               (r"^TEST ONLY\s*\u00b7\s*WhatsApp", "WhatsApp, as the customer sees it"), (r"^TEST ONLY\s*\u00b7\s*push", "Push messages sent"),
+               (r"^TEST", "")]
+FONTS = ["/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Helvetica.ttc",
+         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"]
+
+
+def test_marks(xml_path):
+    """The test build's own lines on a capture (text starting "TEST": the case banner, the next-step and
+    WhatsApp links, the preview headers), from its UI dump: [((x1, y1, x2, y2), plain label or "")]."""
+    try:
+        x = Path(xml_path).read_text(encoding="utf-8")
+    except Exception:
+        return []
+    out = []
+    for n in re.findall(r"<node [^>]*>", x):
+        t = re.search(r' text="([^"]*)"', n)
+        b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
+        txt = htmllib.unescape(t.group(1)).strip() if t else ""
+        if b and txt.startswith("TEST"):
+            lab = next(l for rx, l in TEST_LABELS if re.match(rx, txt))
+            out.append((tuple(int(v) for v in b.groups()), lab))
+    return out
+
+
+def mask_marks(im, marks):
+    """Paint each mark with its own background colour (the commonest colour in its box), and write its
+    plain label, if any, in grey."""
+    from PIL import ImageDraw, ImageFont
+    d = ImageDraw.Draw(im)
+    for (x1, y1, x2, y2), lab in marks:
+        box = im.crop((x1, y1, x2, y2))
+        cols = box.getcolors(max(1, box.width * box.height)) or [(1, (255, 255, 255))]
+        bg = max(cols)[1]
+        d.rectangle((x1, y1, x2 - 1, y2 - 1), fill=bg)
+        if lab:
+            size = max(12, round((y2 - y1) * .38))
+            font = None
+            for f in FONTS:
+                try:
+                    font = ImageFont.truetype(f, size)
+                    break
+                except Exception:
+                    pass
+            font = font or ImageFont.load_default()
+            ink = (90, 82, 102) if sum(bg) > 380 else (235, 230, 240)
+            d.text((x1 + 12, (y1 + y2) / 2), lab, fill=ink, font=font, anchor="lm")
+    return im
+
+
+def masked_png(path, marks):
+    """The capture as PNG bytes with its test lines painted over (the bytes as they are without Pillow)."""
+    try:
+        from PIL import Image
+        import io
+        buf = io.BytesIO()
+        mask_marks(Image.open(path).convert("RGB"), marks).save(buf, "PNG")
+        return buf.getvalue()
+    except Exception:
+        return Path(path).read_bytes()
+
+
+def webp(path, scale=0.5, quality=82, marks=None):
+    """The capture as WebP bytes at scale of its pixels, or None without Pillow (or on any image error).
+    marks: the test lines to paint over first (plain mode)."""
     try:
         from PIL import Image
         import io
         im = Image.open(path).convert("RGB")
+        if marks:
+            im = mask_marks(im, marks)
         if scale and scale != 1:
             im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
         buf = io.BytesIO()
@@ -162,8 +239,10 @@ def webp(path, scale=0.5, quality=82):
         return None
 
 
-def build(src, out, embed="auto", scale=0.5, quality=82, png=False):
+def build(src, out, embed="auto", scale=0.5, quality=82, png=False, plain=None, apk=None, partial=False):
     H, cap, flow = load(src)
+    if plain:
+        return build_plain(flow, cap, plain, out, embed, scale, quality, png, apk, partial)
     data = build_data(H, cap, flow)
     out = Path(out).resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -197,6 +276,498 @@ def build(src, out, embed="auto", scale=0.5, quality=82, png=False):
     print(f"wrote {out} ({out.stat().st_size / 1048576:.1f} MB, {kind} images {'embedded' if inline else 'in ' + folder.name}): "
           f"{len(data['order'])} screens, {taps} tap areas, {len(data['links'])} links, {len(data['groups'])} flows")
     return data
+
+
+# ---------- the prototype for everyone (plain mode) ----------
+
+CHANNELS = {"app": "App", "push": "Push", "whatsapp": "WhatsApp", "sms": "SMS"}
+# what a person outside the run must never read: flow, case, screen, decision and question ids (HF-1, CC-9,
+# S-4, DD-2, PRD-7, ML-33), KEY_NAMES, copy keys and file names (reply-norequest.m1, home.json), the test chip
+CODE_RE = re.compile(r"\b[A-Z]{1,5}-\d+[a-z]?\b|\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b"
+                     r"|\b[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*\.(?:m\d+|json|kt|md|xml|png)\b|\b[sS]2[dD]\b")
+
+
+def codes_in(text):
+    """Internal codes a plain page must not show, and em dashes."""
+    t = str(text or "")
+    return CODE_RE.findall(t) + (["em dash"] if "—" in t else [])
+
+
+def channel_of(sid, given=None):
+    if given:
+        return given.lower()
+    segs = sid.lower().split("-")
+    return "push" if "push" in segs else "whatsapp" if "wa" in segs else "sms" if "sms" in segs else "app"
+
+
+def plain_steps(fl, flow):
+    """A flow's steps as lists of screen ids (one list = one moment, its channel views). Default: the
+    capture's screens of the flows it covers, one per step, in capture order."""
+    if fl.get("steps"):
+        return [[s] if isinstance(s, str) else list(s) for s in fl["steps"]]
+    cov = set(fl.get("covers") or [fl.get("id")])
+    return [[s] for s in flow["screens"] if flow_of(s)[1] in cov]
+
+
+def plain_check(flow, pmap, partial=False):
+    """Check PLAIN_MAP.json against the capture. Returns (errors, notes).
+
+    PLAIN_MAP.json, written at X1 from the workflow, the corner cases and the words:
+      {"title": "...", "app": "Wiom customer app", "intro": "one or two plain lines",
+       "groups": [{"id": "money", "title": "Money and UPI"}, ...],          # themes for situations
+       "flows": [{"id": "HF-1", "kind": "journey" | "situation", "group": "money" (situations),
+                  "covers": ["CC-85", ...] (optional; default [id]), "title": "...",
+                  "who": "...", "when": "when this happens", "ends": "what they end with",
+                  "steps": ["hf1-details", ["hf1-chat", "hf1-push", "hf1-wa"], ...]}, ...],
+                  # a list in steps = one moment seen on several channels; no steps = the covered
+                  # flows' captured screens, in capture order
+       "screens": {"hf1-push": {"title": "...", "caption": "what's happening, one line",
+                                "expect": "the expected result, in plain words",
+                                "channel": "app|push|whatsapp|sms" (optional; else from the id)}}}
+    """
+    errs, notes = [], []
+    groups = {g.get("id"): g for g in pmap.get("groups", [])}
+    if not plain(pmap.get("title")):
+        errs.append("the map has no title")
+    for g in pmap.get("groups", []):
+        if not plain(g.get("title")):
+            errs.append(f"group {g.get('id')}: no title")
+    seen, covered, shown = set(), set(), []
+    for fl in pmap.get("flows", []):
+        fid = fl.get("id") or "?"
+        if fid in seen:
+            errs.append(f"flow {fid}: listed twice")
+        seen.add(fid)
+        if fl.get("kind") not in ("journey", "situation"):
+            errs.append(f"flow {fid}: kind must be journey or situation")
+        if fl.get("kind") == "situation" and fl.get("group") not in groups:
+            errs.append(f"flow {fid}: group {fl.get('group')!r} is not in groups")
+        for k in ("title", "who", "when", "ends"):
+            if not plain(fl.get(k)):
+                errs.append(f"flow {fid}: no {k}")
+        covered.update(fl.get("covers") or [fid])
+        steps = plain_steps(fl, flow)
+        if not steps:
+            errs.append(f"flow {fid}: no steps, and no captured screen of its own")
+        for st in steps:
+            for sid in st:
+                if sid not in flow["screens"]:
+                    why = next((b.get("reason") for b in flow.get("blocked", []) if b.get("id") == sid), None)
+                    errs.append(f"flow {fid}: screen {sid} was not captured" + (f" (blocked: {why})" if why else ""))
+                elif sid not in shown:
+                    shown.append(sid)
+    scr = pmap.get("screens", {})
+    for sid in shown:
+        s = scr.get(sid) or {}
+        for k, name in (("title", "plain title"), ("caption", "caption"), ("expect", "expected result")):
+            if not plain(s.get(k)):
+                errs.append(f"screen {sid}: no {name}")
+        if s.get("channel") and s["channel"].lower() not in CHANNELS:
+            errs.append(f"screen {sid}: channel {s['channel']!r} is not one of {', '.join(CHANNELS)}")
+    texts = [("title", pmap.get("title")), ("app", pmap.get("app")), ("intro", pmap.get("intro"))]
+    texts += [(f"group {g.get('id')}", g.get("title")) for g in pmap.get("groups", [])]
+    texts += [(f"flow {fl.get('id')} {k}", fl.get(k)) for fl in pmap.get("flows", []) for k in ("title", "who", "when", "ends")]
+    texts += [(f"screen {sid} {k}", (scr.get(sid) or {}).get(k)) for sid in shown for k in ("title", "caption", "expect")]
+    for where, t in texts:
+        bad = codes_in(t)
+        if bad:
+            errs.append(f"{where}: shows {', '.join(sorted(set(bad)))} (plain words only)")
+    cap_groups = []
+    for sid in list(flow["screens"]) + [b.get("id", "") for b in flow.get("blocked", [])]:
+        kind, gid = flow_of(sid)
+        if kind != "start" and gid not in cap_groups:
+            cap_groups.append(gid)
+    miss_j = [g for g in cap_groups if g.startswith("HF-") and g not in covered]
+    miss_s = [g for g in cap_groups if g.startswith("CC-") and g not in covered]
+    if miss_j:
+        errs.append(f"journeys of the capture not in the map: {', '.join(miss_j)}")
+    if miss_s:
+        (notes if partial else errs).append(f"{len(miss_s)} situations of the capture not in the map: {', '.join(miss_s)}")
+    notes.append(f"{sum(1 for f in pmap.get('flows', []) if f.get('kind') == 'journey')} journeys, "
+                 f"{sum(1 for f in pmap.get('flows', []) if f.get('kind') == 'situation')} situations, "
+                 f"{len(shown)} screens shown")
+    return errs, notes
+
+
+def build_plain_data(flow, pmap, apk=None):
+    shown, pid = [], {}
+    flows = []
+    for fl in pmap["flows"]:
+        steps = []
+        for st in plain_steps(fl, flow):
+            for sid in st:
+                if sid not in pid:
+                    pid[sid] = f"v{len(pid) + 1}"
+                    shown.append(sid)
+            steps.append([pid[s] for s in st])
+        flows.append({"kind": fl["kind"], "group": fl.get("group", ""), "title": plain(fl["title"]), "who": plain(fl["who"]),
+                      "when": plain(fl["when"]), "ends": plain(fl["ends"]), "steps": steps})
+    gids = {g["id"]: f"g{i + 1}" for i, g in enumerate(pmap.get("groups", []))}
+    for f in flows:
+        f["group"] = gids.get(f["group"], "")
+    screens = {}
+    for sid in shown:
+        m = pmap["screens"][sid]
+        ch = channel_of(sid, m.get("channel"))
+        screens[pid[sid]] = {"t": plain(m["title"]), "c": plain(m["caption"]), "e": plain(m["expect"]),
+                             "ch": CHANNELS[ch], "apk": plain(flow["screens"][sid].get("apk"))[:12]}
+    dev = flow.get("device_px") or [1080, 2400]
+    links, seen = [], set()
+    for l in flow["links"]:
+        if l["from"] in pid and l["to"] in pid and l.get("bounds_px"):
+            key = (l["from"], tuple(l["bounds_px"]))
+            if key in seen:
+                continue
+            seen.add(key)
+            links.append({"f": pid[l["from"]], "t": pid[l["to"]], "b": hotspot_pct(l["bounds_px"], dev)})
+    from collections import Counter
+    shas = Counter(s["apk"] for s in screens.values() if s["apk"])
+    main_sha = (apk or (shas.most_common(1)[0][0] if shas else "")).strip()
+    others = [k for k in shas if k and not main_sha.startswith(k)]
+    dens = flow.get("density") or 2.625
+    env = flow.get("environment") or {}
+    data = {"title": plain(pmap["title"]), "app": plain(pmap.get("app")) or "The app", "intro": plain(pmap.get("intro")),
+            "apk": main_sha, "apkOthers": others, "captured": plain(env.get("date")),
+            "version": plain((flow.get("installed") or {}).get("versionName")),
+            "device": dev, "dp": [round(dev[0] / dens, 1), round(dev[1] / dens, 1)],
+            "groups": [{"id": gids[g["id"]], "title": plain(g["title"])} for g in pmap.get("groups", [])],
+            "flows": flows, "screens": screens, "links": links}
+    return data, {v: k for k, v in pid.items()}
+
+
+def page_codes(page):
+    """The self-test: every internal code or em dash the finished page would show (images left out)."""
+    return codes_in(re.sub(r"data:image/[a-z]+;base64,[A-Za-z0-9+/=]+", "", page))
+
+
+def build_plain(flow, cap, map_path, out, embed="auto", scale=0.5, quality=82, png=False, apk=None, partial=False):
+    pmap = json.loads(Path(map_path).read_text(encoding="utf-8"))
+    errs, notes = plain_check(flow, pmap, partial)
+    if errs:
+        sys.exit("plain map FAIL:\n  - " + "\n  - ".join(errs))
+    data, back = build_plain_data(flow, pmap, apk)
+    out = Path(out).resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    folder = out.parent / (out.stem + "_screens")
+    imgs, masked, nodump = {}, 0, []
+    for p, sid in back.items():
+        f = cap / flow["screens"][sid]["png"]
+        if not f.is_file():
+            sys.exit(f"screen {sid}: capture {f} is missing")
+        sc = flow["screens"][sid]
+        marks = test_marks(cap / sc["xml"]) if sc.get("xml") else []
+        if sc.get("xml") and marks:
+            masked += 1
+        elif not sc.get("xml"):
+            nodump.append(sid)
+        w = None if png else webp(f, scale, quality, marks)
+        imgs[p] = (w, "webp", "image/webp") if w else (masked_png(f, marks) if marks else f.read_bytes(), "png", "image/png")
+    inline = embed == "yes" or (embed == "auto" and sum(len(b) for b, _, _ in imgs.values()) * 4 / 3 <= EMBED_LIMIT)
+    if not inline:
+        folder.mkdir(exist_ok=True)
+    for p, (b, ext, mime) in imgs.items():
+        if inline:
+            data["screens"][p]["img"] = f"data:{mime};base64," + base64.b64encode(b).decode()
+        else:
+            (folder / f"{p}.{ext}").write_bytes(b)
+            data["screens"][p]["img"] = f"{folder.name}/{p}.{ext}"
+    blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    page = PLAIN_TEMPLATE.replace("__TITLE__", htmllib.escape(data["title"])).replace("__DATA__", blob)
+    bad = page_codes(page)
+    if bad:
+        sys.exit(f"self-test FAIL: the page would show internal codes or em dashes: {', '.join(sorted(set(bad))[:20])}")
+    out.write_text(page, encoding="utf-8")
+    print(f"wrote {out} ({out.stat().st_size / 1048576:.1f} MB, images {'embedded' if inline else 'in ' + folder.name}): "
+          f"{'; '.join(notes)}; {len(data['links'])} tap areas; APK {data['apk'] or 'unknown'}"
+          + (f" (some screens from {', '.join(data['apkOthers'])})" if data["apkOthers"] else "")
+          + "; self-test PASS: no internal code, no em dash"
+          + f"; test lines painted over on {masked} screens"
+          + (f"; {len(nodump)} screens have no UI dump, so any test line on them stays: {', '.join(nodump)}" if nodump else ""))
+    return data
+
+
+PLAIN_TEMPLATE = r"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__TITLE__</title>
+<style>
+:root{--bg:#F6F3F7;--panel:#fff;--ink:#161021;--ink2:#4F4759;--ink3:#857D90;--line:#E6E0EA;--acc:#D9008D;--accsoft:#FDE8F4;--ok:#0F8A4B;--oksoft:#E5F5EC;--bad:#D3271E;--badsoft:#FDECEA;
+ --top:60px;--pad:18px;--ar:.45;--maxh:900px;--edge:#000;--tabs:40px;--nav:48px;
+ font-family:"Noto Sans","Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+header.top{height:var(--top);display:flex;align-items:center;gap:14px;padding:0 22px;border-bottom:1px solid var(--line);background:var(--panel);min-width:0}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
+.htxt{min-width:0;flex:1}.htxt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htxt span{display:block;font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;flex:none;background:var(--bg)}
+.seg button{white-space:nowrap;border:0;background:none;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink2)}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--acc);box-shadow:0 1px 3px rgba(22,16,33,.12)}
+.build{font-size:12px;color:var(--ink2);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 9px;white-space:nowrap;flex:none}
+.build code{font-family:ui-monospace,Menlo,monospace;color:var(--ink)}
+main{height:calc(100dvh - var(--top));display:grid;grid-template-columns:300px auto 340px;grid-template-areas:"pick phone info";
+ justify-content:center;gap:26px;padding:var(--pad) 22px;min-height:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;overflow:auto;min-height:0;font-size:14px;line-height:1.5}
+#pick{grid-area:pick}#info{grid-area:info}
+.phone-col{grid-area:phone;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0}
+.phone{--sh:min(var(--maxh),calc(100dvh - var(--top) - 2*var(--pad) - 24px - var(--tabs) - var(--nav) - 16px));--sw:calc(var(--sh)*var(--ar));
+ padding:12px;background:#0E0D10;border-radius:calc(var(--sw)*.12);box-shadow:0 0 0 1px #2c2731,0 24px 60px rgba(30,10,40,.28)}
+#scr{position:relative;width:var(--sw);height:var(--sh);overflow:hidden;border-radius:calc(var(--sw)*.09);background:#000;
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#scr img.cap{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none}
+#scr .hot{position:absolute;border:0;padding:0;margin:0;background:transparent;cursor:pointer;border-radius:8px;z-index:2}
+#scr.show .hot,#scr.hint .hot{outline:2px dashed rgba(217,0,141,.95);outline-offset:-2px;background:rgba(217,0,141,.14)}
+#scr .hot:focus-visible{outline:3px solid var(--acc)}
+.tabs{height:var(--tabs);display:flex;gap:6px;align-items:center;justify-content:center}
+.tab{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 13px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.tab[aria-selected="true"]{border-color:var(--acc);background:var(--accsoft);color:var(--acc)}
+.tab i{font-style:normal;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.7}
+.tabs .only{font-size:13px;color:var(--ink3)}
+.nav{height:var(--nav);display:flex;gap:10px;align-items:center}
+.btn{white-space:nowrap;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:14px;font-weight:600}
+.btn:hover{border-color:var(--ink3)}.btn:disabled{opacity:.45;cursor:default}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.count{font-size:13px;color:var(--ink2);min-width:96px;text-align:center}
+h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:16px 0 6px}h2:first-child{margin-top:0}
+h3{font-size:13px;color:var(--ink2);margin:12px 0 4px}
+.flow{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:12px;padding:8px 10px;cursor:pointer;line-height:1.35}
+.flow:hover{background:var(--bg)}.flow.on{border-color:var(--acc);background:var(--accsoft)}
+.flow small{display:block;color:var(--ink3);font-size:12px;margin-top:2px}
+.flow .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--bg);font-size:11px;font-weight:700;margin-right:6px;color:var(--ink2)}
+.flow.on .n{background:var(--acc);color:#fff}
+.qd{float:right;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:var(--bg);color:var(--ink3)}
+.qd.bad{background:var(--badsoft);color:var(--bad)}.qd.ok{background:var(--oksoft);color:var(--ok)}
+.sum{background:var(--bg);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.sum .ft{font-size:16px;font-weight:700;margin-bottom:6px;line-height:1.3}
+.sum dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px}
+.sum dt{color:var(--ink3)}.sum dd{margin:0}
+.k{font-size:12px;color:var(--ink3)}.ttl{font-size:17px;font-weight:700;margin:2px 0 4px;line-height:1.3}
+.cap-t{font-size:14px;color:var(--ink2)}
+.exp{border-left:3px solid var(--acc);background:var(--accsoft);border-radius:8px;padding:8px 10px;margin:10px 0;font-size:13.5px}
+.exp b{display:block;font-size:12px;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.dot{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:11.5px;font-weight:700;cursor:pointer;color:var(--ink2)}
+.dot.on{border-color:var(--acc);color:var(--acc)}.dot.pass{background:var(--oksoft);border-color:var(--ok);color:var(--ok)}.dot.fail{background:var(--badsoft);border-color:var(--bad);color:var(--bad)}
+.qabox{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0}
+.qabox .row{display:flex;gap:8px}
+.qabox button{flex:1}.qabox button[aria-pressed="true"].p{background:var(--ok);border-color:var(--ok);color:#fff}
+.qabox button[aria-pressed="true"].f{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13.5px;margin-top:8px;resize:vertical;background:var(--panel)}
+.prog{height:8px;border-radius:4px;background:var(--bg);overflow:hidden;margin:6px 0}.prog i{display:block;height:100%;background:var(--acc)}
+.tog{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer;margin:8px 0}
+.msg{font-size:12.5px;color:var(--ok);margin-top:6px;min-height:1em}
+.hint2{font-size:12px;color:var(--ink3);margin-top:10px}
+#ptop,#pbot,#sheet,#veil{display:none}
+.qaonly{display:none}body.qamode .qaonly{display:block}body.qamode .walkonly{display:none}
+@media (min-width:601px) and (max-width:1179px){
+ main{grid-template-columns:auto minmax(260px,320px);grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"phone info" "phone pick";gap:16px;padding:var(--pad) 16px}
+ .phone{--sh:min(var(--maxh),calc(100dvh - var(--top) - 2*var(--pad) - 24px - var(--tabs) - var(--nav) - 16px),calc((100vw - 320px - 16px - 32px - 24px)/var(--ar)))}
+ .build,.htxt span{display:none}
+}
+@media (max-width:600px){
+ header.top,#pick,#info,.phone-col .tabs,.phone-col .nav{display:none}
+ main{position:fixed;left:0;right:0;top:var(--tabs);bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px));height:auto;display:grid;place-items:center;padding:0;gap:0;grid-template-columns:100%;grid-template-areas:"phone";background:var(--edge)}
+ .phone{--sw:min(100vw,calc((100dvh - var(--tabs) - var(--nav) - env(safe-area-inset-bottom,0px))*var(--ar)));--sh:calc(var(--sw)/var(--ar));padding:0;border-radius:0;box-shadow:none;background:none}
+ #scr{border-radius:0}
+ #ptop{display:flex;position:fixed;top:0;left:0;right:0;height:var(--tabs);background:var(--panel);border-bottom:1px solid var(--line);z-index:10;overflow-x:auto;padding:0 8px}
+ #ptop .tab{padding:3px 10px;font-size:12.5px;flex:none}
+ #pbot{display:flex;position:fixed;bottom:0;left:0;right:0;height:calc(var(--nav) + env(safe-area-inset-bottom,0px));padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));gap:8px;background:var(--panel);border-top:1px solid var(--line);z-index:10}
+ #pbot .btn{padding:6px 12px}#pbot .mid{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+ #veil{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:29}#veil.on{display:block}
+ #sheet{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:85dvh;overflow:auto;background:var(--panel);
+  border-radius:18px 18px 0 0;padding:10px 14px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .2s;font-size:14px;line-height:1.5}
+ #sheet.on{transform:none}
+ #sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
+ #sheet .seg{margin:0 0 12px;width:max-content}
+}
+@media (prefers-reduced-motion:reduce){#sheet{transition:none}}
+</style></head>
+<body>
+<header class="top"><div class="logo" aria-hidden="true">w</div><div class="htxt"><b id="title"></b><span id="intro"></span></div>
+ <div class="seg" role="group" aria-label="Mode"><button type="button" data-mode="walk">Walk through</button><button type="button" data-mode="qa">Test (QA)</button></div>
+ <span class="build" id="build"></span></header>
+<main>
+ <aside class="panel" id="pick" aria-label="Journeys and situations"></aside>
+ <div class="phone-col">
+  <div class="tabs" role="tablist" aria-label="Where the customer sees it"></div>
+  <div class="phone"><div id="scr" role="application" aria-label="App screen"><img class="cap" id="cap" alt=""></div></div>
+  <div class="nav"><button class="btn" type="button" data-act="prev">Back</button><span class="count" id="count"></span><button class="btn pri" type="button" data-act="next">Next</button></div>
+ </div>
+ <aside class="panel" id="info" aria-live="polite"></aside>
+</main>
+<div id="ptop" class="tabs" role="tablist" aria-label="Where the customer sees it"></div>
+<div id="pbot"><button class="btn" type="button" data-act="prev">Back</button><button class="btn mid" type="button" id="more" aria-expanded="false" aria-controls="sheet"></button><button class="btn pri" type="button" data-act="next">Next</button></div>
+<div id="veil"></div>
+<div id="sheet" role="dialog" aria-label="Details and journeys"><div class="grab"></div><div class="seg" role="group" aria-label="Mode"><button type="button" data-mode="walk">Walk through</button><button type="button" data-mode="qa">Test (QA)</button></div><div id="sInfo"></div><div id="sPick"></div></div>
+<script>
+const D = __DATA__;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let F = 0, S = 0, V = 0, mode = "walk", showHot = false;
+const store = "wiomPlainQA:" + D.apk + ":" + D.title;
+let Q = {r: {}, tested: ""};
+try { Q = Object.assign(Q, JSON.parse(localStorage.getItem(store) || "{}")); } catch (e) {}
+function save() { try { localStorage.setItem(store, JSON.stringify(Q)); } catch (e) {} }
+try { mode = localStorage.getItem("wiomPlainMode") === "qa" ? "qa" : "walk"; } catch (e) {}
+const Qp = new URLSearchParams(location.search); if (Qp.has("qa")) mode = "qa"; showHot = Qp.has("hot");
+document.documentElement.style.setProperty("--ar", (D.device[0] / D.device[1]).toFixed(5));
+document.documentElement.style.setProperty("--maxh", Math.round(D.dp[1]) + "px");
+$("#title").textContent = D.title; $("#intro").textContent = D.intro || D.app; document.title = D.title;
+const buildLine = "Screens from APK " + (D.apk || "unknown") + (D.apkOthers.length ? " (some from " + D.apkOthers.join(", ") + ")" : "");
+$("#build").innerHTML = "Screens from APK <code>" + esc(D.apk || "unknown") + "</code>"; $("#build").title = buildLine + (D.captured ? ", captured " + D.captured : "");
+const all = [...new Set(D.flows.flatMap(f => f.steps.flat()))];
+const cur = () => D.flows[F].steps[S][V];
+const out = id => D.links.filter(l => l.f === id);
+const taps = id => out(id).length;
+function where(id) {
+  const f = D.flows[F];
+  for (let s = 0; s < f.steps.length; s++) { const v = f.steps[s].indexOf(id); if (v >= 0) return [F, s, v]; }
+  for (let i = 0; i < D.flows.length; i++) for (let s = 0; s < D.flows[i].steps.length; s++) { const v = D.flows[i].steps[s].indexOf(id); if (v >= 0) return [i, s, v]; }
+  return null;
+}
+function go(f, s, v) { const h = `j${f + 1}/${s + 1}/${(v || 0) + 1}`; if (location.hash.slice(1) !== h) location.hash = h; else { [F, S, V] = [f, s, v || 0]; render(); } }
+function goId(id) { const w = where(id); if (w) go(...w); }
+function step(d) {
+  const f = D.flows[F], s = S + d;
+  if (s >= 0 && s < f.steps.length) return go(F, s, 0);
+  if (d > 0 && F + 1 < D.flows.length) return go(F + 1, 0, 0);
+  if (d < 0 && F > 0) return go(F - 1, D.flows[F - 1].steps.length - 1, 0);
+}
+function parse() {
+  const m = location.hash.slice(1).match(/^j(\d+)\/(\d+)\/(\d+)$/);
+  if (m) { const f = +m[1] - 1, s = +m[2] - 1, v = +m[3] - 1;
+    if (D.flows[f] && D.flows[f].steps[s] && D.flows[f].steps[s][v]) { [F, S, V] = [f, s, v]; return; } }
+  const w = D.screens[location.hash.slice(1)] && where(location.hash.slice(1)); if (w) { [F, S, V] = w; return; }
+  [F, S, V] = [0, 0, 0];
+}
+const capImg = $("#cap"), edgeCache = {};
+function edge(id) {
+  if (!edgeCache[id]) { try { const c = document.createElement("canvas"), w = capImg.naturalWidth, h = capImg.naturalHeight; c.width = 1; c.height = 20;
+    const x = c.getContext("2d"); x.drawImage(capImg, 0, h * .3, 1, h * .4, 0, 0, 1, 20); const p = x.getImageData(0, 0, 1, 20).data, n = {};
+    for (let i = 0; i < p.length; i += 4) { const k = `rgb(${p[i]},${p[i+1]},${p[i+2]})`; n[k] = (n[k] || 0) + 1; }
+    edgeCache[id] = Object.entries(n).sort((a, b) => b[1] - a[1])[0][0]; } catch (e) { edgeCache[id] = "#000"; } }
+  document.documentElement.style.setProperty("--edge", edgeCache[id]);
+}
+function stat(list) { let p = 0, f = 0; for (const id of list) { const r = Q.r[id]; if (r && r.s === "pass") p++; else if (r && r.s === "fail") f++; } return {p, f, n: list.length}; }
+function render() {
+  const id = cur(), s = D.screens[id], scr = $("#scr"), fl = D.flows[F];
+  const pre = new Image(); pre.src = s.img;
+  (pre.decode ? pre.decode() : Promise.resolve()).catch(() => {}).then(() => { capImg.src = s.img; capImg.alt = s.t;
+    capImg.decode ? capImg.decode().then(() => edge(id)).catch(() => {}) : 0; });
+  scr.querySelectorAll(".hot").forEach(h => h.remove());
+  out(id).forEach(l => { const h = document.createElement("button"); h.type = "button"; h.className = "hot"; h.dataset.to = l.t;
+    h.style.cssText = `left:${l.b[0]}%;top:${l.b[1]}%;width:${l.b[2]}%;height:${l.b[3]}%`; h.setAttribute("aria-label", "Tap: " + D.screens[l.t].t);
+    h.addEventListener("click", e => { e.stopPropagation(); goId(l.t); }); scr.appendChild(h); });
+  scr.classList.toggle("show", showHot);
+  const views = fl.steps[S], tabs = views.length > 1 ? views.map((v, i) => `<button class="tab" type="button" role="tab" data-view="${i}" aria-selected="${i === V}"><i></i>${esc(D.screens[v].ch)}</button>`).join("")
+    : `<span class="only">Seen in: <b>${esc(s.ch)}</b></span>`;
+  $$(".tabs").forEach(t => t.innerHTML = tabs);
+  $("#count").textContent = `Step ${S + 1} of ${fl.steps.length}`;
+  $("#more").textContent = `${S + 1}/${fl.steps.length} · ${s.t}`;
+  const last = F === D.flows.length - 1 && S === fl.steps.length - 1, first = F === 0 && S === 0;
+  $$('[data-act="next"]').forEach(b => { b.disabled = last; b.textContent = S === fl.steps.length - 1 && !last ? (D.flows[F + 1].kind === "journey" ? "Next journey" : "Next situation") : "Next"; });
+  $$('[data-act="prev"]').forEach(b => b.disabled = first);
+  draw();
+}
+function draw() {
+  document.body.classList.toggle("qamode", mode === "qa");
+  $$("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+  const p = pickHTML(), i = infoHTML();
+  $("#pick").innerHTML = p; $("#sPick").innerHTML = p; $("#info").innerHTML = i; $("#sInfo").innerHTML = i;
+}
+function badge(f) { if (mode !== "qa") return ""; const t = stat([...new Set(f.steps.flat())]);
+  return `<span class="qd ${t.f ? "bad" : t.p === t.n ? "ok" : ""}">${t.f ? t.f + " fail" : t.p + "/" + t.n}</span>`; }
+function pickHTML() {
+  let h = "<h2>Main journeys</h2>";
+  D.flows.forEach((f, i) => { if (f.kind === "journey") h += flowBtn(f, i, true); });
+  for (const g of D.groups) {
+    const fs = D.flows.map((f, i) => [f, i]).filter(([f]) => f.kind === "situation" && f.group === g.id);
+    if (!fs.length) continue;
+    h += `<h2>${esc(g.title)}</h2>` + fs.map(([f, i]) => flowBtn(f, i, false)).join("");
+  }
+  return h;
+}
+function flowBtn(f, i, num) {
+  const n = num ? D.flows.slice(0, i + 1).filter(x => x.kind === "journey").length : 0;
+  return `<button class="flow${i === F ? " on" : ""}" type="button" data-flow="${i}">${badge(f)}${num ? `<span class="n">${n}</span>` : ""}<b>${esc(f.title)}</b><small>${esc(f.when)} · ${f.steps.length} step${f.steps.length > 1 ? "s" : ""}</small></button>`;
+}
+function infoHTML() {
+  const fl = D.flows[F], id = cur(), s = D.screens[id], r = Q.r[id] || {}, t = stat(all);
+  let h = `<div class="sum"><div class="k">${fl.kind === "journey" ? "Main journey" : "If this happens"}</div><div class="ft">${esc(fl.title)}</div>
+   <dl><dt>Who</dt><dd>${esc(fl.who)}</dd><dt>When</dt><dd>${esc(fl.when)}</dd><dt>Ends with</dt><dd>${esc(fl.ends)}</dd></dl></div>
+   <div class="k">Step ${S + 1} of ${fl.steps.length} · seen in ${esc(s.ch)}</div><div class="ttl">${esc(s.t)}</div><div class="cap-t">${esc(s.c)}</div>
+   <div class="exp qaonly"><b>Expected result</b>${esc(s.e)}</div>
+   <div class="dots" aria-label="Steps">${fl.steps.map((st, i) => { const q = mode === "qa" ? (st.some(v => (Q.r[v] || {}).s === "fail") ? " fail" : st.every(v => (Q.r[v] || {}).s === "pass") ? " pass" : "") : "";
+     return `<button class="dot${i === S ? " on" : ""}${q}" type="button" data-step="${i}" aria-label="Step ${i + 1}">${i + 1}</button>`; }).join("")}</div>`;
+  h += `<div class="qabox qaonly"><div class="row"><button class="btn p" type="button" data-qa="pass" aria-pressed="${r.s === "pass"}">Pass</button><button class="btn f" type="button" data-qa="fail" aria-pressed="${r.s === "fail"}">Fail</button></div>
+   <textarea rows="2" data-note placeholder="Note: what you saw on the APK">${esc(r.n || "")}</textarea></div>
+   <div class="qaonly"><h2>Test progress</h2><div class="k">${t.p + t.f} of ${t.n} screens checked · ${t.p} pass · ${t.f} fail</div>
+   <div class="prog"><i style="width:${t.n ? Math.round((t.p + t.f) / t.n * 100) : 0}%"></i></div>
+   <input type="text" data-tested placeholder="APK you are testing (its sha or version)" value="${esc(Q.tested)}">
+   <div class="row" style="display:flex;gap:8px;margin-top:8px"><button class="btn pri" type="button" data-act="report">Copy test report</button><button class="btn" type="button" data-act="clear">Clear results</button></div>
+   <div class="msg" data-msg></div><div class="hint2">The screens come from APK ${esc(D.apk || "unknown")}${D.apkOthers.length ? " (some from " + esc(D.apkOthers.join(", ")) + ")" : ""}${D.captured ? ", captured " + esc(D.captured) : ""}. Match each screen on the APK engineering hands over; results stay in this browser.</div></div>
+   <label class="tog walkonly"><input type="checkbox" data-act="hot" ${showHot ? "checked" : ""}> Show where you can tap</label>
+   <div class="hint2 walkonly">Tap the screen where the customer would tap, or use Next and Back. Keys: arrows step, T shows tap areas.</div>`;
+  return h;
+}
+function report() {
+  const t = stat(all), lines = [`Test report: ${D.title}`, `Screens in the prototype come from APK: ${D.apk || "unknown"}${D.apkOthers.length ? " (some from " + D.apkOthers.join(", ") + ")" : ""}`,
+    `APK tested: ${Q.tested || "(not filled in)"}`, `Date: ${new Date().toLocaleString()}`, `Checked: ${t.p + t.f} of ${t.n} screens · ${t.p} pass · ${t.f} fail · ${t.n - t.p - t.f} not checked`, ""];
+  const fails = [], notes = [];
+  D.flows.forEach(f => f.steps.forEach((st, si) => st.forEach(v => { const r = Q.r[v]; if (!r) return; const s = D.screens[v];
+    const head = `${f.title} · step ${si + 1} · ${s.t} (${s.ch})`;
+    if (r.s === "fail" && !fails.some(x => x.v === v)) fails.push({v, txt: `${head}\n   Expected: ${s.e}\n   Note: ${r.n || "(no note)"}`});
+    else if (r.s !== "fail" && r.n && !notes.some(x => x.v === v)) notes.push({v, txt: `${head}\n   Note: ${r.n}`}); })));
+  lines.push(fails.length ? "FAILED" : "No fails.");
+  fails.forEach((x, i) => lines.push(`${i + 1}. ${x.txt}`));
+  if (notes.length) { lines.push("", "NOTES"); notes.forEach((x, i) => lines.push(`${i + 1}. ${x.txt}`)); }
+  return lines.join("\n");
+}
+function say(t) { $$("[data-msg]").forEach(m => m.textContent = t); }
+function copyReport() {
+  const txt = report();
+  const fallback = () => { const a = document.createElement("textarea"); a.value = txt; document.body.appendChild(a); a.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove();
+    say(ok ? "Copied. Paste it in the ticket or chat." : "Could not copy here: select the text below and copy it.");
+    if (!ok) $$("[data-msg]").forEach(m => { m.innerHTML = ""; const b = document.createElement("textarea"); b.rows = 8; b.value = txt; m.appendChild(b); }); };
+  try { navigator.clipboard.writeText(txt).then(() => say("Copied. Paste it in the ticket or chat."), fallback); } catch (e) { fallback(); }
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-act]"), m = e.target.closest("[data-mode]"), fb = e.target.closest("[data-flow]"),
+    sb = e.target.closest("[data-step]"), vb = e.target.closest("[data-view]"), qb = e.target.closest("[data-qa]");
+  if (a && a.tagName !== "INPUT") { const k = a.dataset.act;
+    if (k === "next") step(1); else if (k === "prev") step(-1); else if (k === "report") copyReport();
+    else if (k === "clear" && confirm("Clear every Pass, Fail and Note on this page?")) { Q.r = {}; save(); draw(); } }
+  else if (m) { mode = m.dataset.mode; try { localStorage.setItem("wiomPlainMode", mode); } catch (e) {} draw(); }
+  else if (fb) { go(+fb.dataset.flow, 0, 0); sheet(false); }
+  else if (sb) go(F, +sb.dataset.step, 0);
+  else if (vb) go(F, S, +vb.dataset.view);
+  else if (qb) { const id = cur(), r = Q.r[id] || {}; r.s = r.s === qb.dataset.qa ? "" : qb.dataset.qa; Q.r[id] = r; if (!r.s && !r.n) delete Q.r[id]; save(); draw(); }
+});
+document.addEventListener("input", e => {
+  if (e.target.matches("[data-note]")) { const id = cur(), r = Q.r[id] || {}; r.n = e.target.value; Q.r[id] = r; if (!r.s && !r.n) delete Q.r[id]; save(); }
+  else if (e.target.matches("[data-tested]")) { Q.tested = e.target.value; save(); }
+});
+document.addEventListener("change", e => { if (e.target.dataset.act === "hot") { showHot = e.target.checked; $("#scr").classList.toggle("show", showHot); draw(); }
+  else if (e.target.matches("[data-note],[data-tested]")) draw(); });
+$("#scr").addEventListener("click", () => { const s = $("#scr"); s.classList.add("hint"); setTimeout(() => s.classList.remove("hint"), 650); });
+addEventListener("keydown", e => {
+  if (e.target.closest && e.target.closest("input,textarea")) return;
+  if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1);
+  else if (e.key === "Escape") sheet(false);
+  else if (e.key === "t" || e.key === "T") { showHot = !showHot; $("#scr").classList.toggle("show", showHot); draw(); }
+});
+function sheet(on) { $("#sheet").classList.toggle("on", on); $("#veil").classList.toggle("on", on); $("#more").setAttribute("aria-expanded", on); }
+$("#more").addEventListener("click", () => sheet(!$("#sheet").classList.contains("on")));
+$("#veil").addEventListener("click", () => sheet(false));
+addEventListener("hashchange", () => { parse(); render(); });
+window.PROTO = {cur, taps, go: goId, report};
+parse(); render();
+if (Qp.has("sheet")) sheet(true);
+</script>
+</body></html>
+"""
 
 
 # ---------- the 3-width check ----------
@@ -501,11 +1072,19 @@ def main():
     b = sub.add_parser("build"); b.add_argument("src"); b.add_argument("out"); b.add_argument("--embed", default="auto", choices=["auto", "yes", "no"])
     b.add_argument("--scale", type=float, default=0.5, help="WebP size as a share of the device's pixels")
     b.add_argument("--quality", type=int, default=82); b.add_argument("--png", action="store_true", help="keep the PNGs as captured")
+    b.add_argument("--plain", metavar="PLAIN_MAP.json", help="the prototype for everyone: plain names, channels, QA mode")
+    b.add_argument("--apk", help="with --plain: the APK sha to name on the page (default: the captures' own)")
+    b.add_argument("--partial", action="store_true", help="with --plain: allow situations the map leaves out")
+    c = sub.add_parser("plaincheck"); c.add_argument("src"); c.add_argument("map"); c.add_argument("--partial", action="store_true")
     s = sub.add_parser("shots"); s.add_argument("page"); s.add_argument("outdir"); s.add_argument("--screen"); s.add_argument("--query", default="", help="hot (tap areas shown), sheet (phone flow sheet open)"); s.add_argument("--tag", default="prototype")
     r = sub.add_parser("responsive"); r.add_argument("src"); r.add_argument("out"); r.add_argument("--proto")
     a = ap.parse_args()
     if a.cmd == "build":
-        build(a.src, a.out, a.embed, a.scale, a.quality, a.png)
+        build(a.src, a.out, a.embed, a.scale, a.quality, a.png, a.plain, a.apk, a.partial)
+    elif a.cmd == "plaincheck":
+        errs, notes = plain_check(load(a.src)[2], json.loads(Path(a.map).read_text(encoding="utf-8")), a.partial)
+        print("\n".join([f"FAIL: {e}" for e in errs] + notes + [f"plaincheck: {'FAIL' if errs else 'PASS'}"]))
+        sys.exit(1 if errs else 0)
     elif a.cmd == "shots":
         sys.exit(0 if shots(a.page, a.outdir, a.screen, a.query, a.tag) else 1)
     else:

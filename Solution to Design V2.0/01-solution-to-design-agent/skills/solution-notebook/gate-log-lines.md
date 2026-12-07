@@ -68,6 +68,7 @@ SOLUTION ACCEPTED by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first
 SOLUTION ACCEPTED (COPY PENDING) by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12>
 LOCKED ROW CHANGED <file> <row> — <locked value> → <new value> — by RULING <ts> after Gate <F|E> — listed for <lock authority> in SOLUTION_PACKAGE.md   (phase 4)
 HANDOFF PUBLISHED <url>, <ts> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; blocked <ids or none>; review file <app>/handoff/handoff.md
+EVERYONE PROTOTYPE PUBLISHED <url>, <ts> — from APK <SHA-256 first 12>; <n> journeys, <m> situations, <k> screens; plaincheck PASS; shots PASS   (phase 4: the plain prototype for the requester, designers and QA, its own link)
 PRD QUESTION PRD-<n> to <owner>, <ts> — "<question>" — blocks <flow ids or nothing>
 BUILT first idea — first_idea.json v<n> — <c> cases, <q> open questions — build_storyboard.py --trace PASS
 FIRST IDEA SHARED <ts> — <FIRST_IDEA.html url | local file, not published> — optional, the run goes on   (S1c)

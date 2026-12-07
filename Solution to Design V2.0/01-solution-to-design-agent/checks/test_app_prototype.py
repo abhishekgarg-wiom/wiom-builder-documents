@@ -151,5 +151,127 @@ class TestAppPrototype(unittest.TestCase):
         self.assertEqual(src.read_text().count('viewport'), 0)   # the kit's file is never changed
 
 
+PLAIN = {'title': 'Tiny app, for everyone', 'app': 'Test app', 'intro': 'Two journeys',
+         'groups': [{'id': 'err', 'title': 'If something goes wrong'}],
+         'flows': [{'id': 'HF-1', 'kind': 'journey', 'title': 'See the list', 'who': 'A customer', 'when': 'Any time',
+                    'ends': 'Sees the detail', 'steps': ['hf1-list', ['hf1-detail', 'hf1-push']]},
+                   {'id': 'CC-2', 'kind': 'situation', 'group': 'err', 'title': 'The server fails', 'who': 'A customer',
+                    'when': 'A failed load', 'ends': 'Sees an error'}],
+         'screens': {'hf1-list': {'title': 'The list', 'caption': 'Every item', 'expect': 'Three rows'},
+                     'hf1-detail': {'title': 'The detail', 'caption': 'One item', 'expect': 'Its name'},
+                     'hf1-push': {'title': 'The notification', 'caption': 'At the same time', 'expect': 'One line'},
+                     'cc2-error': {'title': 'An error', 'caption': 'It failed', 'expect': 'A retry button'}}}
+
+
+class TestPlainPrototype(unittest.TestCase):
+    def setUp(self):
+        self.td = tempfile.TemporaryDirectory()
+        root = Path(self.td.name)
+        cap = root / 'capture'
+        cap.mkdir()
+        f = json.loads(json.dumps(FLOW))
+        f['screens']['hf1-push'] = {'title': 'HF-1 push', 'png': 'hf1-push.png', 'apk': 'aaaabbbbcccc'}
+        f['screens']['hf1-list']['apk'] = 'aaaabbbbcccc'
+        f['screens']['hf1-detail']['apk'] = 'ddddeeeeffff'
+        f['screens']['hf1-list']['xml'] = 'hf1-list.xml'
+        f['links'].append({'from': 'hf1-push', 'to': 'hf1-detail', 'bounds_px': [0, 0, 1000, 300]})
+        (cap / 'flow.json').write_text(json.dumps(f))
+        for sid in f['screens']:
+            (cap / f'{sid}.png').write_bytes(png(10, 20))
+        (cap / 'hf1-list.xml').write_text('<hierarchy><node text="TEST · CC-2 · SERVER_ERROR" bounds="[0,0][10,4]" />'
+                                          '<node text="TEST ▶ NEXT_STEP" bounds="[0,10][10,14]" /><node text="Hello" bounds="[0,4][10,8]" /></hierarchy>')
+        (root / 'handoff.json').write_text(json.dumps(HANDOFF))
+        self.root, self.out, self.cap = root, root / 'out' / 'everyone.html', cap
+        self.map = root / 'PLAIN_MAP.json'
+        self.write()
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def write(self, m=None):
+        self.map.write_text(json.dumps(m or PLAIN, ensure_ascii=False))
+
+    def build(self, **kw):
+        with contextlib.redirect_stdout(io.StringIO()):
+            ap.build(self.root / 'handoff.json', self.out, plain=self.map, partial=True, **kw)
+        page = self.out.read_text(encoding='utf-8')
+        return json.loads(re.search(r'const D = (\{.*?\});\n', page, re.S).group(1).replace('<\\/', '</')), page
+
+    def test_plain_names_channels_and_steps(self):
+        d, page = self.build()
+        self.assertEqual([f['title'] for f in d['flows']], ['See the list', 'The server fails'])
+        self.assertEqual((d['flows'][0]['kind'], d['flows'][1]['kind'], d['flows'][1]['group']), ('journey', 'situation', 'g1'))
+        self.assertEqual(len(d['flows'][0]['steps']), 2)
+        detail, push = d['flows'][0]['steps'][1]
+        self.assertEqual((d['screens'][detail]['ch'], d['screens'][push]['ch']), ('App', 'Push'))
+        self.assertEqual(d['screens'][detail]['e'], 'Its name')
+        self.assertEqual(len(d['screens']), 4)                      # home is not in the map: not shown
+        self.assertEqual(d['flows'][1]['steps'], [[k for k, v in d['screens'].items() if v['t'] == 'An error']])
+        self.assertEqual({(l['f'], l['t']) for l in d['links']} & {(push, detail)}, {(push, detail)})
+        self.assertTrue(all(l['f'] in d['screens'] and l['t'] in d['screens'] for l in d['links']))
+        self.assertEqual(d['apk'], 'aaaabbbbcccc')
+        self.assertEqual(d['apkOthers'], ['ddddeeeeffff'])
+        self.assertEqual(ap.page_codes(page), [])
+        self.assertNotIn('\u2014', page)
+        for w in ('Copy test report', 'Pass', 'Fail', 'localStorage', 'navigator.clipboard', 'Expected result', 'Screens from APK'):
+            self.assertIn(w, page)
+        self.assertIsNone(re.search(r'(https?:)?//[a-z0-9.-]+\.[a-z]{2,}', page, re.I))
+
+    def test_apk_override(self):
+        d, _ = self.build(apk='ddddeeeeffff0123')
+        self.assertEqual((d['apk'], d['apkOthers']), ('ddddeeeeffff0123', ['aaaabbbbcccc']))
+
+    def test_missing_plain_title_fails(self):
+        m = json.loads(json.dumps(PLAIN))
+        del m['screens']['hf1-push']['title']
+        m['screens']['cc2-error']['expect'] = ''
+        self.write(m)
+        with self.assertRaises(SystemExit) as e:
+            self.build()
+        self.assertIn('screen hf1-push: no plain title', str(e.exception))
+        self.assertIn('screen cc2-error: no expected result', str(e.exception))
+
+    def test_codes_and_em_dash_fail(self):
+        m = json.loads(json.dumps(PLAIN))
+        m['screens']['hf1-list']['caption'] = 'Opens S-4 on CC-2'
+        m['flows'][0]['ends'] = 'Reaches UPI_VERIFIED \u2014 done'
+        self.write(m)
+        errs, _ = ap.plain_check(ap.load(self.root / 'handoff.json')[2], m, partial=True)
+        self.assertTrue(any('S-4' in e and 'CC-2' in e for e in errs), errs)
+        self.assertTrue(any('UPI_VERIFIED' in e and 'em dash' in e for e in errs), errs)
+        for t in ('HF-1', 'DD-12', 'PRD-7', 'ML-33', 'reply-norequest.m1', 'S2D chip'):
+            self.assertTrue(ap.codes_in(t), t)
+        for t in ('WhatsApp', 'OTP दे दिया', '₹200 in 3 to 5 days', 'UPI ID', 'Wi-Fi'):
+            self.assertEqual(ap.codes_in(t), [], t)
+
+    def test_coverage(self):
+        flow = ap.load(self.root / 'handoff.json')[2]
+        errs, _ = ap.plain_check(flow, PLAIN)
+        self.assertTrue(any('CC-9' in e for e in errs))                 # a situation left out fails a full build
+        self.assertEqual(ap.plain_check(flow, PLAIN, partial=True)[0], [])
+        m = json.loads(json.dumps(PLAIN))
+        m['flows'] = m['flows'][1:]
+        errs, _ = ap.plain_check(flow, m, partial=True)
+        self.assertTrue(any('journeys of the capture not in the map: HF-1' in e for e in errs), errs)
+        m = json.loads(json.dumps(PLAIN))
+        m['flows'][0]['steps'].append('hf1-nowhere')
+        self.assertTrue(any('hf1-nowhere was not captured' in e for e in ap.plain_check(flow, m, partial=True)[0]))
+
+    def test_test_lines_found_and_painted(self):
+        marks = ap.test_marks(self.cap / 'hf1-list.xml')
+        self.assertEqual(marks, [((0, 0, 10, 4), ''), ((0, 10, 10, 14), 'Next step (test)')])
+        if IMG == 'webp':
+            from PIL import Image
+            im = Image.new('RGB', (10, 20), (255, 255, 0))
+            im.putpixel((2, 2), (0, 0, 0))
+            ap.mask_marks(im, marks[:1])
+            self.assertEqual(im.getpixel((2, 2)), (255, 255, 0))
+
+    def test_self_test_reads_the_page(self):
+        self.assertEqual(ap.page_codes('<p>Plain</p><img src="data:image/webp;base64,HF-1AAAA">'), [])
+        self.assertEqual(ap.page_codes('<p>See CC-9</p>'), ['CC-9'])
+        self.assertEqual(ap.page_codes(ap.PLAIN_TEMPLATE), [])
+
+
 if __name__ == '__main__':
     unittest.main()

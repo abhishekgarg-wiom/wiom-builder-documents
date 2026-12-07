@@ -2,6 +2,13 @@
 
 **Current version: v2.0 + v1.6 improvements (merged 2026-12-03).** Entries below are newest first by date, not by heading.
 
+## v2.0 the prototype for everyone at the hand-over: 2026-12-07
+
+The procedure owner's feedback: the hand-off "should have intuitive prototype so its easy to understand for everyone ... MD file and handoff for tech artifact can be technical ... But there should be an interactive intuitive prototype artifact for non technical people", for the requester, the designer ("the final product with all the cases") and QA ("match the prototype with the final product").
+- **X1 hands over four things** (`phases/phase-4-hand-over.md`): (1) the prototype for everyone, `handoff/everyone.html`, plain, on its own link; (2) the solution page, (3) its Markdown and (4) the tech real-app prototype, which may stay technical. New steps: write `<app>/prototype/PLAIN_MAP.json` from the workflow, the corner cases and the words; `app_prototype.py plaincheck` must PASS; build with `--plain`; shots at three widths (also in QA mode); publish; log `EVERYONE PROTOTYPE PUBLISHED` (`gate-log-lines.md`). Testers use its test mode against the release APK; a fail is a finding on the build.
+- **`app_prototype.py build --plain PLAIN_MAP.json [--apk SHA] [--partial]`** and **`plaincheck`**: the same captures, with plain titles, captions and expected results per screen; journeys, then situations grouped by plain theme; a step's App, Push and WhatsApp screens as labelled channel views; a short who / when / ends-with summary; Next, Back and the recorded taps; a "Test (QA)" mode with the expected result, Pass / Fail / Note in localStorage, a progress count and "Copy test report" (prototype APK, tested APK, date, each fail with its note); the APK the screens come from on the page. Only mapped screens are shown; the test build's "TEST" lines are painted over from each screen's UI dump. The build fails on a shown screen without a title, caption or expected result, on a journey (or, without `--partial`, a situation) the map leaves out, and, in its self-test, on any internal code (`HF-`, `CC-`, `S-n`, `DD-`, `PRD-`, key names, copy keys) or em dash in the page. Tried on the PLA-284 run: 7 journeys, 26 situations, 120 screens, 5.2 MB, shots PASS at 1440, 768 and 390 px.
+- Also: `flow-prototype/SKILL.md` step 9, the router's X1 row, `HOW_IT_WORKS.md` (phase 4, the files table, the X1 row), `README.md`. Tests: 7 new in `test_app_prototype.py`. Budgets PASS (flow-prototype 14.6 of 15 KB; stretch 4s 63.1 of 70 KB).
+
 ## v2.0 sign-off owners, the Review 1 ticket, clear questions, status and FEEDBACK.md: 2026-12-07
 
 Five rulings by the procedure owner, Abhishek Garg, on 2026-12-07.

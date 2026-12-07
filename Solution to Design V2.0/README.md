@@ -63,7 +63,7 @@ flowchart TD
   PRE -. "HOLD or BLOCK: fix, rebuild,<br/>recapture changed screens" .-> E8
   PRE --> E1012
   E1012 --> GE{{Gate E · the builder<br/>accepts the whole solution}}
-  GE --> X1[X1 Handoff page from the APK<br/>same link · review file]
+  GE --> X1[X1 Handoff page from the APK<br/>same link · review file<br/>+ plain prototype for everyone, own link]
   GF -. "change asked" .-> F15
   GE -. "change asked" .-> E15
   F15 -. "PRD wrong or silent" .-> Q([PRD- question to the PRD owner])
@@ -112,7 +112,7 @@ Never delegated: a gate answer, a `DD-` decision, copy's JUDGMENT and PC items, 
 | New | `review-prototype-agent` | S4f: the Review 1 working prototype, the one review link, rebuilt on every workflow or storyboard version until the lock |
 | New | `solution-storyboard` (skill and kit) | S4e: the Gate W·V page built from `storyboard.json` with the kit (design-system parts, captures, review store), the review read back, the lock and the screens exported for Gate F |
 | New | `corner-case-agent` | E0: the cold corner-case scan |
-| New | `flow-prototype` (skill) | F9, E9: the pass prototype made from the APK, with the apk-handoff kit |
+| New | `flow-prototype` (skill) | F9, E9: the pass prototype made from the APK, with the apk-handoff kit; at X1, `app_prototype.py` makes the tech prototype and, from `PLAIN_MAP.json`, the plain prototype for everyone (journeys, situations, channels, a QA test mode) |
 | New | `solution-notebook` (skill) | The notebook's format |
 | New | `checks/s2dcheck.py` | Mechanical checks of the trace, workflow, storyboard, corner cases, coverage and this folder's own paths; that the customer lanes' context paths resolve in `context/`; and what pass E changed in the pass-F files (`amends`) |
 | New | `checks/sync_lanes.py` | Copies the lanes and the org context in, or verifies them |
@@ -153,7 +153,7 @@ design-runs/<slug>/
   csp/ or customer/      everything that differs by app, both passes:
     CODE_TRUTH_REPORT.md  SHIPPED_BASELINE.md  baseline/  PERSONA_BRIEF.md
     JOURNEY_MAP.md … OUTPUT.md  visuals/structure/  PASS_F.md  PASS_E.md  pass-F/  CORNER_CASES.md
-    BUILD_REPORT.F.md  BUILD_REPORT.E.md  build/  prototype/  handoff/
+    BUILD_REPORT.F.md  BUILD_REPORT.E.md  build/  prototype/ (PLAIN_MAP.json)  handoff/ (everyone.html)
     WIOMS_WAY_SCORECARD.F.md  WIOMS_WAY_SCORECARD.md  QA_REPORT.md  COVERAGE.md
   SOLUTION_PACKAGE.md    assembled after the handoff
 ```

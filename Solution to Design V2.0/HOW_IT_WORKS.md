@@ -12,10 +12,10 @@ It works in **4 phases**. You are asked to step in **3 times** (the reviews). Be
  Phase 1                Phase 2                    Phase 3                       Phase 4
  Understand & propose   Build the main journeys    Handle what can go wrong      Hand over
  ─────────────────────  ─────────────────────────  ────────────────────────────  ───────────
- reads PRD, checks      final design, Hindi        no network, refusals,         page for
- today's app, users,    words, test app            expiry, errors…               engineering
- draws draft screens
- and a working prototype
+ reads PRD, checks      final design, Hindi        no network, refusals,         plain prototype
+ today's app, users,    words, test app            expiry, errors…               for everyone,
+ draws draft screens                                                             page for
+ and a working prototype                                                         engineering
             │                          │                             │
             ▼                          ▼                             ▼
    ★ Review 1               ★ Review 2                    ★ Review 3
@@ -114,7 +114,8 @@ Every file the agent writes starts with a short **"In plain words"** box: what t
 | `CORNER_CASES.md` | Every unusual situation found |
 | `BUILD_REPORT.F.md` / `.E.md` | How the test app was built and checked |
 | `QA_REPORT.md`, `COVERAGE.md` | Final checks: design rules followed, every PRD point in the app |
-| `handoff/`, `SOLUTION_PACKAGE.md` | **The hand-over to engineering** (technical, for the Linear ticket): the solution page and its Markdown, and `prototype.html`, the real app to tap through (a phone on desktop, full screen on a phone) |
+| `handoff/everyone.html` | **The prototype for everyone**, its own link: the final solution on the real app, in plain words. Pick a journey or a situation (grouped by theme), step through the screens, see every message the customer gets (app, notification, WhatsApp). For you (is this what you asked for?), designers (the final product with every case) and testers: its test mode shows what each screen should do, takes Pass / Fail / Note, and copies a test report naming the APK, to check the app engineering hands over |
+| `handoff/`, `SOLUTION_PACKAGE.md` | **The hand-over to engineering** (technical, for the Linear ticket): the solution page and its Markdown, and `prototype.html`, the real app to tap through with the agent's codes (a phone on desktop, full screen on a phone) |
 | `RUN_SCORE.md`, `LEARNINGS.md` | The run in numbers, and what the agent learned about itself |
 | `FEEDBACK.md` | What each step taught about working with the agent (stays on your machine; one pull request at the end, with your OK) |
 
@@ -148,7 +149,7 @@ The agent's files and logs use short codes. You never need them, but if you see 
 | E7 to E10 | Words, build, test app, values | As F7 to F10, with a test menu to open each situation |
 | E11, E12 | Final checks | Everything matches the design rules; every PRD point is in the app |
 | **Gate E** | **★ Review 3 · Final approval** | An owner of the app accepts the whole solution |
-| X1 | Phase 4 · Hand over | For engineering: the full solution page, the same as a document, and the clickable real-app prototype; plus a list of other tickets whose rules this solution changes, aligned before hand-over |
+| X1 | Phase 4 · Hand over | Four things. For everyone (you, designers, testers): a plain prototype of the final solution on the real app, with a test mode for QA, on its own link. For engineering: the full solution page, the same as a document, and the clickable real-app prototype. Plus a list of other tickets whose rules this solution changes, aligned before hand-over |
 | X2 | Phase 4 · Learn | The agent scores the run and writes down what it learned about itself; nothing for you to do |
 
 A few more words you may meet: **happy flow** = main journey · **corner case** = unusual situation · **storyboard** = draft screens · **lock** = approve · **ruling** = your answer · **lane** = one of the agent's helpers · **APK** = test app · **copy** = the words on screen · **PRD- question** = question for the PM.
