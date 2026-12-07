@@ -308,6 +308,13 @@ tier Operational; default Daily. `P_ACO_MAX_CARRY_CAP` (carry_fee_hard_cap) — 
 Calibration; default TBD. `P_ACO_DEVICE_VALUE` (standard_device_value) — from Rate Card; tier
 Calibration; default TBD.
 
+**Exit return window (P24):** a CSP-held device put into RETRIEVAL_PENDING by exit-triggered
+retrieval at S5 entry is auto-written-off when P24 days have passed since S5 entry, in place
+of `P_ACO_WRITE_OFF_WINDOW`. P24 (exit retrieval deadline) = 21 days, owner SPR (Tier 1,
+Exit OS). P24 cannot exceed P20, so no such device turns LOST inside the window. A device
+with `csp_never_had_custody` = true, and a device already in RETRIEVAL_PENDING before S5
+entry, keep `P_ACO_WRITE_OFF_WINDOW`.
+
 **5.4 Custody pattern parameters:** Pattern threshold = P21 failures in P22 rolling window
 (deterministic, versioned). Signal format `{csp_id, failure_count, types[], window,
 threshold_ref}`. Emission trigger = on threshold breach only.
@@ -327,7 +334,7 @@ CSP to recover device, TAS marks OVERDUE after. `P_RECOVERY_MAX_WINDOW` = 30 day
 extension in v1. `P_RECOVERY_PAYOUT` = ₹50, owner SPR — Compensation OS reads this value; ACS
 itself does not know the amount (zero-monetary-constants rule holds even here).
 
-**5.8 Parameter naming:** P19, P20, P21, P22 are symbolic names governed via the Parameter
+**5.8 Parameter naming:** P19, P20, P21, P22, P24 are symbolic names governed via the Parameter
 Dependency Map, consistent with all locked OSes.
 
 No amendment adds a new named parameter to this section directly. The SD Architecture
@@ -539,7 +546,7 @@ or logic as recorded here.
 - **FM-ACO-03** Duplicate Assignment → reject the second; first-in-time holds; audit trail.
 - **FM-ACO-04** Unlinked Customer Signal → queue for reconciliation, no state inference.
 - **FM-ACO-05** Pattern Signal Desync → re-evaluate on correction, emit pattern-clear per INV-ACO-06a.
-- **FM-ACO-06** Mass Retrieval (CSP Exit) → queue all in RETRIEVAL_PENDING, each resolves independently, write-off path applies after `P_ACO_WRITE_OFF_WINDOW`.
+- **FM-ACO-06** Mass Retrieval (CSP Exit) → queue all in RETRIEVAL_PENDING, each resolves independently, write-off path applies when P24 days have passed since S5 entry (§5.3).
 - **FM-ACO-07** Binding missing at installation → device stays CUSTODIED, CL OS holds PENDING_INSTALL, `P_BINDING_WAIT` runs, expiry → INSTALLATION_FAILED.
 - **FM-ACO-08** Swap guard failure (G1–G5) → rejected, no state change, SR OS notified, audit logged.
 - **FM-ACO-09** Partial swap (atomic failure) → rollback both devices, forward-effective correction; INV-ACO-19 violation triggers a system alert.
