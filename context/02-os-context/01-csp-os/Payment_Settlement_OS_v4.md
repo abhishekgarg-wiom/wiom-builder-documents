@@ -63,8 +63,12 @@ occurred).*
 - **Compensation-posture-driven states:** `ACTIVE`, `HOLD`, `FROZEN` — mirror Compensation
   OS posture (`FULL`/`BONUS_SUSPENDED`, `FINANCIAL_HOLD`, `PAYOUT_FROZEN` respectively).
 - **Exit-driven states:** `SETTLING` (entered on `EXIT_TRIGGER_TRANCHE_1` /
-  `EXIT_STAGE_CHANGED`), `CLOSED` (entered on `EXIT_COMPLETED`). `SETTLING` is irreversible;
-  only `EXIT_COMPLETED` moves a wallet to `CLOSED`.
+  `EXIT_STAGE_CHANGED`), `CLOSED`. `SETTLING` is irreversible. The wallet stays `SETTLING`
+  from S4 through S6 (`EXIT_COMPLETED`) and after it, until the exit's final settlement
+  payout brings it to ₹0; only then does Payment OS move it to `CLOSED`.
+- **Net below ₹0:** if the final settlement nets below ₹0, the remainder the CSP owes is
+  recorded as `POST_EXIT_RECOVERABLE_DUE`, the wallet goes to ₹0, and it is closed.
+- **Closed is final:** nothing posts to a `CLOSED` wallet, and it is never reopened.
 
 **[FOR HUMAN REVIEW — see #2]** See §7 — the locked doc itself states Payment OS does not
 actually emit or receive a well-defined `EXIT_COMPLETED` signal (RECON FIX-CRIT-024). The
