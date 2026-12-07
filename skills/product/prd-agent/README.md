@@ -29,7 +29,7 @@ In Claude Code: open a session in the work folder and say "Read `<path to this f
 | `skills/prd-preflight/` | Access check script and rules |
 | `skills/prd-find-repos/` | Copy of the company repo index (27 Nov 2026) |
 | `skills/prd-grid-check/` | Grid coverage script and its self-test |
-| `skills/linear-router/` | Where and how to post to Linear (placeholder until Dhruv's rules) |
+| `skills/linear-router/` | Where and how to post to Linear: team, statuses, what goes where (rules agreed 7 Dec) |
 
 ## Owners and upkeep
 - Agent: Dhruv Mathur. OS rulings: Dhruv Mathur (CSP OS), Manas Jaiswal (Customer OS).

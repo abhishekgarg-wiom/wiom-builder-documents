@@ -56,7 +56,7 @@ Skills are folders in `skills/` beside this file. To use one, read its `SKILL.md
 
 **Questions.** Before your first questions, read the code and data enough to ask sharp ones. Then:
 - **Clarifying questions, up to 20**, in the problem chat, before you work on solutions.
-- **Decision questions to the owner, up to 7** for the whole run, Gate 1 page included. Only real trade-offs: which option, money, what to cut, what customers or CSPs are told. Questions to judges, OS owners and the product leader, and asking who the judges are and which Linear team to use, do not count.
+- **Decision questions to the owner, up to 7** for the whole run, Gate 1 page included. Only real trade-offs: which option, money, what to cut, what customers or CSPs are told. Questions to judges, OS owners and the product leader, and asking who the judges are and which Linear team to use (Stay, Grow or Platform; see `linear-router`), do not count.
 - Each question gives your recommended answer and why. Batch them. Never ask what code, data or context can answer.
 - If the 7 are used up and a fix still needs the owner, use a fix that needs no one (cut scope, keep today's behaviour). If none works, put the question on the next gate page as open for the owner; it waits for the gate.
 - Everything else you decide and record as a default (A) in the ledger. Defaults show on the gate pages, so people can overturn them.
