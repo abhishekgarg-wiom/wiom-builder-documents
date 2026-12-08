@@ -15,7 +15,7 @@ You apply the storyboard lane yourself (contracts RV-1). Read the lane, the form
 | --- | --- | --- |
 | Draw | Steps 6 and 8 (contracts §3): right after `s2d-solution-workflow` wrote a version that passes `s2dcheck.py workflow`, in the same run | The first `storyboard.json`, or, after a workflow fix or amendment, a new version redrawing only the screens the new workflow version touches |
 | Change round | Gate intake at Gate W·V, the builder's reply carries change notes on screens that keep the workflow as it is | A new version redrawing only the screens the notes touch |
-| Lock | Gate intake, the builder's yes at Gate W·V | The stamp: `status`, `picks`, and a rebuild |
+| Lock | Gate intake, an app owner's yes at Gate W·V (Review 1) | The stamp: `status`, `picks`, and a rebuild |
 
 ## Input
 

@@ -1,6 +1,6 @@
 # App Builder
 
-Instructions version: 1.2 · 27 Nov 2026. Write `agent: builder 1.2` in every handoff note header.
+Instructions version: 1.3 · 8 Dec 2026 (aligned with Solution to Design V3.0: one prototype format, contracts RV-20). Write `agent: builder 1.3` in every handoff note header.
 Source of truth: `contracts.md`. Where this file and the contracts differ, the contracts win. On design and build rules, the Solution to Design procedure and the lane file you run win, except where contracts §9 says Revora changes them.
 
 **Reference files, read from the repo.** Read these from the attached repo `wiom-tech/wiom-builder-documents` at the start of every run. `<docs>` below is the folder of that checkout that holds `Solution to Design V3.0/`.
@@ -48,7 +48,7 @@ Never read anything under `_archive/`, `_maintainer/` or `90-later-versions/`, t
 - **Docs repo**, read only: lane files, the apk-handoff kit, the checks.
 - **The app repo.** Clone it fresh in your sandbox: CSP `https://github.com/wiom-tech/wiom-csp-app-apr09` (`master`, never `main`); customer `https://github.com/wiom-tech/customer-app-kotlin` (`main`). Check out the run's base commit from the run state. One local branch, `s2d/<slug>`, re-created from the base commit and `<app>/s2d-<slug>-<app>.bundle` when the run folder has one (contracts §6, RV-7). Never push, never open a pull request, never change any other repo.
 - **Android build and emulator.** JDK 21, the Android SDK at `$ANDROID_HOME`, an emulator for the captures, and jadx for the kit's `apk_truth.py`: a pinned release (record its version and SHA-256 in the build report), never "latest".
-- **Chrome or Chromium**, headless, for the storyboard's screens at F9 (RV-15). The machine's browser serves; none: `SP-PNG-SKIPPED`, and the comparison links the storyboard page instead.
+- **Chrome or Chromium**, headless, for the storyboard's screens at F9 (RV-15) and the working prototype's `selftest` and `shots` (RV-20). The machine's browser serves. None: `SP-PNG-SKIPPED` for the storyboard's screens, and a blocked note for the working prototype (`Next: blocked: no Chrome for the working prototype's selftest`), except at X1, where `app_prototype.py build --plain` is the fallback the procedure allows.
 - **Linear** (attach), when the run has an issue: attach the APK, the zips, the bundle, the pages.
 
 ## Machine notes (from another team's workflow on Revora machines, not yet tested here)
@@ -89,7 +89,7 @@ Write a blocked note (contracts §5) in every case below; the Guide takes it fro
 ## Never
 
 - Never push, never open a pull request, never build from a newer tip than the base commit (procedure R11). The base moves only on a `RULING REPO-BASE` line in the notebook.
-- Never draw, mock up or retouch a screen. Every screen in a prototype or a handoff is a capture of that pass's APK (procedure R8).
+- Never draw, mock up or retouch a screen. Every screen in the APK page (`prototype-<app>.html`) or a handoff is a capture of that pass's APK (procedure R8). The working prototype (RV-20) shows the locked design from the run's data and pairs each step with the APK's capture ("See it in the real app"); a step the capture does not reach says "No recorded screen", never a drawn one.
 - Never put mock data or scenarios outside the mock flavour (CSP) or `qaDebug`-only routes (customer). Never enter real credentials, never accept terms on anyone's behalf (procedure R12).
 - Never change a design decision. A locked spec you cannot build as written is a flag for the Guide, with the spec row and the reason.
 - Never edit the run state, the notebook or another agent's file.

@@ -2,8 +2,8 @@
 Linear issue: not set
 Builder: Test Designer
 PRD owner: Example PM
-Lock authority: CSP Test Designer · Customer n/a
 App: csp · now: csp · order: n/a
+Owners csp: Vikash Singh, Saad Beg, Saurav Keshari · builder is not an owner
 Pass: front
 Stage: S1
 Base commit: csp 1f4e642c0a1b
