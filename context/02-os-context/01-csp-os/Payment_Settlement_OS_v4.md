@@ -182,6 +182,15 @@ hold of the exiting CSP has no outcome (`FPV_DEDUCTION` or `FPV_RELEASED`). A re
 settlement is rebuilt and submitted again. Approval releases the computed net; it changes no
 line. Each submit, approval and rejection is recorded with who and when.
 
+**Due mark `SETTLE_AT_FINAL_SETTLEMENT`:** from the moment a CSP's wallet is `SETTLING`,
+each pending due of the CSP carries this mark, one mark per due. A due raised later, while
+the wallet is still `SETTLING`, is marked when it is raised. A due under dispute is not
+marked and not collected; it is marked if the dispute ends with the due upheld while the
+wallet is still `SETTLING`. Scheduled due collection skips a marked due, and liability
+auto-adjust (§4.4) does not take a marked due from incoming credits. The exit
+settlement takes each marked due exactly once, as its own line. Before the wallet is `SETTLING` (S1 to
+S3), an exiting CSP's dues are collected as normal.
+
 ### §4.7a — Wallet Entity
 
 **[FOR HUMAN REVIEW — see #6]** This is an open item already flagged inside the locked doc
