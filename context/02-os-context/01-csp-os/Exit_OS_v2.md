@@ -350,6 +350,21 @@ The emissions Payment OS and other downstream OSes consume:
 - D&A, Capacity, Visibility: EXIT_ABORTED on B1 abort before S4 — restores routing, capacity,
   visibility status (no upside restore; upside concept removed per B-CO-1/B-CO-2).
 - CI OS v2.0: EXIT_INITIATED on S1 entry — notifies CI OS that exit has been declared.
+- Asset Custody OS, Payment OS, Compensation OS, D&A OS: EXIT_STAGE_CHANGED on S1 entry —
+  each derives exit start from `exit_stage` (for example, ACS blocks and cancels Netbox stock
+  orders and makes Netboxes in customer recovery Wiom-owned pickups; Payment cancels the
+  CSP's unpaid Security Deposit top-up requests, returns to the Security Deposit, as a new
+  entry, any amount taken for the cancelled part of a Netbox order, and from then on gives
+  back a ₹200 customer non-recovery due when that Netbox comes back by a CSP-route return
+  before S6; Compensation stops MG top-ups and gates ad-hoc credits; D&A sends every booking
+  the CSP has not yet accepted back to routing). Each declares the S1 stage in its own
+  Reads-From.
+- Asset Custody OS, Payment OS, Compensation OS: EXIT_ABORTED on B1 abort before S4 — each
+  restores what it changed at exit start (for example, ACS lifts the Netbox order block;
+  Compensation sends withheld MG credits and moves held ad-hoc credits back to their normal
+  path).
+- Asset Custody OS: the CSP's current `exit_stage` is readable at any time, so ACS can check
+  it when a Netbox enters customer recovery while the exit is in S1–S5 (T_REC_4).
 - Onboarding Service: CSP_REENTRY_EVALUATED, CSP_REENTRY_APPROVED, CSP_REENTRY_DENIED on
   re-entry evaluation.
 - XS: REALLOCATION_TIMEOUT_REACHED on S3 timeout — forces S4 progression.
