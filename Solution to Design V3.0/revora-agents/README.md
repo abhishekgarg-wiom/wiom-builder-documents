@@ -1,6 +1,16 @@
 # Revora agents: Solution to Design workflow
 
-Version 1.2 · 27 Nov 2026 (aligned with Solution to Design v1.4: the storyboard and Gate W·V) · Owner: Ashish Agrawal · Status: DRAFT, walked by hand on one made-up case (v1.1); not yet run in Revora.
+Version 1.3 · 8 Dec 2026 (aligned with Solution to Design V3.0: who signs, one owners line per app, the Review 1 ticket, one prototype format, clear questions, the feedback loop) · Owner: Ashish Agrawal · Status: DRAFT, walked by hand on one made-up case (v1.1); not yet run in Revora.
+
+**What v1.3 changed** (contracts RV-18 to RV-22, from Abhishek Garg's V3.0 alignment list of 8 Dec 2026):
+1. **Who signs.** Any one design owner of the app signs Review 1, both sign-offs and Review 3 (customer: Rukmum Vatsalya or Abhishek Garg; CSP: Vikash Singh, Saad Beg or Saurav Keshari; iOS: Abhishek Garg or Ashish Agrawal). Ashish Agrawal signs anything, and his yes counts as org alignment. The builder still runs Review 1's rounds and holds Review 2.
+2. **Owners line.** The run state writes one `Owners <app>:` line per app in place of `Lock authority: CSP … · Customer …`; the format check enforces it.
+3. **Review 1 ticket.** The Guide drafts a plain Linear ticket for the design owner and creates it only after the builder says "create it"; an owner's comment there is their yes.
+4. **One prototype format.** The working-prototype kit at every stage: Review 1 (`review1`), Review 2 and 3 (`review2`, `review3`, with each step's real capture), and the hand-over (`final`, with the flow chart and a QA test mode).
+5. **Clear questions.** Every message opens with the four-line status header; every A/B/C question compares the options on goal, customer effort, risk and team effort, with a suggestion and why (`s2dcheck.py asks`).
+6. **Feedback loop.** `FEEDBACK.md` is updated after each sign-off and sent as one pull request per task to `Solution to Design V3.0/feedback/`, only on the builder's OK.
+
+Revora still holds the V2.0 upload (below): these changes reach Revora only when this folder's prompts and skills are uploaded there.
 
 Three Revora agents that run Solution to Design V3.0: from a PRD whose solution is decided to that solution built in the CSP or customer app, shown as a prototype of the APK's own screens, and handed to engineering. Built on the Product team's pattern (`skills/product/revora-agents/`, Dhruv Mathur) and his guide "Setting up agents in Revora" v0.3.
 
@@ -10,7 +20,7 @@ The design rules are not copied here. The agents read them from this repo at run
 
 | Agent | Talks to | Does | Why it is its own agent |
 | --- | --- | --- | --- |
-| **Design Guide** (`guide/`) | The builder; the PRD owner through `PRD-` questions | Intake, PRD trace, code truth, persona, solution workflow, the design lanes of both passes, copy, the gate turns, the notebook | The one voice; the design lanes build on one conversation |
+| **Design Guide** (`guide/`) | The builder; the PRD owner through `PRD-` questions; the app's design owners at Reviews 1 and 3 and the sign-offs | Intake, PRD trace, code truth, persona, solution workflow, the design lanes of both passes, copy, the gate turns, the notebook | The one voice; the design lanes build on one conversation |
 | **Design Critic** (`critic/`) | No one | PRD and workflow critique, corner-case scan, values check, design QA, coverage | Needs a fresh view: the procedure's cold lanes |
 | **App Builder** (`builder/`) | No one | Shipped-screen baseline (copied from the screenshot repos, no build), mock APK build, prototype from the APK, handoff page | Needs app-repo write access (one local branch), read access to the screenshot repos, and an Android machine for the builds |
 
@@ -19,14 +29,14 @@ flowchart LR
   PRD([PRD, or Product's design brief]) --> G1[Guide: intake, trace]
   G1 --> C1[Critic: PRD critique] --> G2[Guide: code truth, persona]
   G2 --> B1[Builder: baseline from screenshots] --> G3[Guide: workflow, storyboard]
-  G3 --> C2[Critic: workflow critique] --> G4[Guide: Gate W·V pages]
-  G4 --> W{{Gate W·V: builder reviews<br/>the storyboard and locks}}
+  G3 --> C2[Critic: workflow critique] --> G4[Guide: Review 1 prototype,<br/>ticket draft]
+  G4 --> W{{Review 1: builder reviews the prototype,<br/>an app owner signs}}
   W -. "change notes: redraw<br/>the touched screens" .-> G4
-  W --> G5[Guide: pass F design, copy] --> L1{{Spec lock}} --> B2[Builder: build, prototype]
-  B2 --> C3[Critic: values] --> F{{Gate F: builder}}
-  F --> C4[Critic: corner cases] --> G6[Guide: pass E design, copy] --> L2{{Spec lock}} --> B3[Builder: build, prototype]
-  B3 --> C5[Critic: values, QA, coverage] --> E{{Gate E: builder}}
-  E --> B4[Builder: handoff] --> G7[Guide: package]
+  W --> G5[Guide: pass F design, copy] --> L1{{Sign-off: an owner}} --> B2[Builder: build, prototype]
+  B2 --> C3[Critic: values] --> F{{Review 2: builder}}
+  F --> C4[Critic: corner cases] --> G6[Guide: pass E design, copy] --> L2{{Sign-off: an owner}} --> B3[Builder: build, prototype]
+  B3 --> C5[Critic: values, QA, coverage] --> E{{Review 3: an owner}}
+  E --> B4[Builder: handoff,<br/>prototype for everyone] --> G7[Guide: package,<br/>feedback PR]
 ```
 
 Every step's exact `Next:` values, the run state, the handoff note, the gates and the loop caps are in `shared/contracts.md`.

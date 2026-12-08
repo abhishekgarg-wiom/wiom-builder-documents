@@ -3,6 +3,17 @@
 **Current version: v2.0 + v1.6 improvements (merged 2026-12-03).** Entries below are newest first by date, not by heading.
 
 
+## Revora agents v1.3 DRAFT: aligned with V3.0, 2026-12-08
+
+At Ashish Agrawal's request, the three Revora agents in `revora-agents/` now follow V3.0 on the six points of Abhishek Garg's alignment list (8 Dec 2026). Contracts v1.3, Guide and Builder instructions 1.3; new RV-18 to RV-22.
+- **Who signs** (RV-18): any one design owner of the app signs Review 1, both sign-offs and Review 3 (`reference/sign-offs.md`); Ashish Agrawal signs anything (`ORG ALIGNMENT`). Replaces the builder holding W·V and E and Rukmum alone holding customer locks. Gate intake logs `OWNER YES`, and reads the Review 1 ticket's comments while an owner's wait is open.
+- **Owners line**: `run-state.md` writes one `Owners <app>:` line per app instead of `Lock authority: CSP … · Customer …`; `check_output.py` enforces it and refuses the old line (4 new tests, 25 in all; the 50 skill copies re-synced). Stage `S4f` added.
+- **The Review 1 ticket** (RV-19): drafted at step 9 (`MSG_review1_ticket.md`, `s2dcheck.py asks`), created on the builder's "create it", later owner turns go on it as comments.
+- **One prototype format** (RV-20): the Guide builds `REVIEW1_PROTOTYPE.html` (`review1`); the Builder republishes it as `working-prototype-<app>.html` in `review2` and `review3`, and at X1 builds `handoff/everyone.html` in `final` with the flow chart and test mode. The APK page stays the engineering page.
+- **Clear questions** (RV-21): every turn and ask opens with the status header and uses the question shape; `s2dcheck.py asks` before sending.
+- **Feedback loop** (RV-22): `FEEDBACK.md` from S0, `FEEDBACK UPDATED` after each sign-off, one pull request per task on the builder's OK, the only repo write a Revora agent makes.
+- Changed: `shared/contracts.md`, `shared/formats/run-state.md`, `scripts/check_output.py` (+ copies), `scripts/test_check_output.py`, the fixture run state, `guide/AGENTS.md`, `builder/AGENTS.md`, skills `s2d-intake`, `s2d-workflow-page`, `s2d-gate-intake`, `s2d-copy`, `s2d-package`, `s2d-prototype`, `s2d-handoff`, `README.md`. Not yet uploaded to Revora; not yet run there. RV-17 (v1.5 operator rules not yet adopted) is unchanged.
+
 ## v3.0 one prototype format, objective choices, a flow chart, retest only what moved: 2026-12-07
 
 The procedure owner's words (2026-12-07): "we can keep using this format wherever it is possible in the whole process" (the Review 1 working prototype); "for the review 1 we shall have reason/objective for the suggestion to choose so user can decide between the A/B/C based on objective rather than visual subjective thing"; "we can [add a] flow chart for the flow some where but dont change the existing look and all ... this chart can stay in the hand off also"; and "whenever you are retesting anything that should be only for the updated or affected parts only, should not do the end to end testing again and again".

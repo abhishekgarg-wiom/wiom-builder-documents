@@ -10,8 +10,8 @@ handoff    checks a handoff note: the header block, the title, the ## headings i
            last line is a Next: value this agent's skill may write (contracts §3).
            With --run-dir, every file named in "Files written" and "Packet for the
            next step" must exist under the run folder.
-run-state  checks run-state.md: the header lines in order, the counters, the
-           status, and the Open items table.
+run-state  checks run-state.md: the header lines in order, one owners line per
+           app, the counters, the status, and the Open items table.
 
 Exit 0 pass, 1 fail (one line per problem), 2 usage error.
 Python 3 standard library only. The master copy lives in
@@ -22,7 +22,7 @@ import os
 import re
 import sys
 
-VERSION = "1.2"
+VERSION = "1.3"
 
 # Which skill belongs to which agent, and the Next values each may write
 # (contracts.md §3). "blocked: <reason>" is always allowed.
@@ -86,14 +86,20 @@ HANDOFF_TABLES = {
     "## Packet for the next step": ["File", "Why"],
 }
 
-RUN_STATE_LINES = [
+RUN_STATE_HEAD = [
     ("Linear issue:", r"Linear issue: (not set|[A-Z][A-Z0-9]*-\d+)$"),
     ("Builder:", r"Builder: \S.*$"),
     ("PRD owner:", r"PRD owner: \S.*$"),
-    ("Lock authority:", r"Lock authority: CSP \S.* · Customer \S.*$"),
     ("App:", r"App: (csp|customer|csp \+ customer) · now: (csp|customer) · order: (csp, customer|customer, csp|n/a)$"),
+]
+
+# One owners line per app the App: line names, in that order (V3.0 sign-offs: any one
+# design owner of the app signs Reviews 1 and 3 and both sign-offs).
+OWNERS_RE = r"Owners (csp|customer): [^·]*\S · builder (is|is not) an owner$"
+
+RUN_STATE_LINES = [
     ("Pass:", r"Pass: (front|F|E|handoff|done)$"),
-    ("Stage:", r"Stage: (S0|S1b?|S2|S3|S4[b-e]?|W|F1b?|F[2-9]|F10|L·F|F|E0|E1b?|E[2-9]|E1[0-2]|L·E|E|X1|done)$"),
+    ("Stage:", r"Stage: (S0|S1b?|S2|S3|S4[b-f]?|W|F1b?|F[2-9]|F10|L·F|F|E0|E1b?|E[2-9]|E1[0-2]|L·E|E|X1|done)$"),
     ("Base commit:", r"Base commit: (none|(csp [0-9a-f]{7,40})( · customer [0-9a-f]{7,40})?|customer [0-9a-f]{7,40})$"),
     ("Latest versions:", r"Latest versions: trace (v\d+|none) · workflow (v\d+(\.r\d+)?|none) · storyboard (v\d+|none) · specs (F v\d+|E v\d+|none) · APK ([0-9a-f]{12}|none) · prototype (\S+ v\d+|none)$"),
     ("Counters:", r"Counters: trace-loops ([0-2])/2 · workflow-loops ([0-2])/2 · hold-rounds ([0-2])/2$"),
@@ -250,12 +256,31 @@ def check_run_state(path):
     if not nonblank or not nonblank[0].startswith("# Run state: "):
         problems.append("first line must be '# Run state: <slug>'")
     idx = 1
-    for label, pat in RUN_STATE_LINES:
+    apps = []
+
+    def expect(label, pat):
+        nonlocal idx
         if idx >= len(nonblank) or not nonblank[idx].startswith(label):
             problems.append(f"line {idx + 1}: expected '{label} …' (lines in the order of contracts §4)")
         elif not re.fullmatch(pat, nonblank[idx]):
             problems.append(f"'{nonblank[idx]}' does not match the format of contracts §4")
         idx += 1
+
+    for label, pat in RUN_STATE_HEAD:
+        if label == "App:" and idx < len(nonblank):
+            m = re.match(r"App: (csp \+ customer|csp|customer) ", nonblank[idx])
+            if m:
+                apps = m.group(1).split(" + ")
+        expect(label, pat)
+    for app in apps or ["csp"]:
+        expect(f"Owners {app}:", OWNERS_RE)
+    if idx < len(nonblank) and nonblank[idx].startswith("Owners "):
+        problems.append(f"'{nonblank[idx]}': one owners line per app the App: line names, no more")
+        idx += 1
+    if any(l.startswith("Lock authority:") for l in nonblank):
+        problems.append("'Lock authority:' is the V2.0 line: write one 'Owners <app>:' line per app (contracts §4)")
+    for label, pat in RUN_STATE_LINES:
+        expect(label, pat)
     if "## Open items" not in [l.strip() for l in lines]:
         problems.append("## Open items table missing")
     else:

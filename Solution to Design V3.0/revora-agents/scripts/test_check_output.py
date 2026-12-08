@@ -135,6 +135,29 @@ class RunState(Base):
         self.edit(self.state, "Status: active", "Status: running")
         self.assertEqual(run("run-state", self.state)[0], 1)
 
+    def test_v2_lock_authority_line_fails(self):
+        self.edit(self.state, "Owners csp: Vikash Singh, Saad Beg, Saurav Keshari · builder is not an owner",
+                  "Lock authority: CSP Test Designer · Customer n/a")
+        code, out = run("run-state", self.state)
+        self.assertEqual(code, 1)
+        self.assertIn("Lock authority", out)
+
+    def test_two_apps_need_two_owners_lines(self):
+        self.edit(self.state, "App: csp · now: csp · order: n/a", "App: csp + customer · now: csp · order: csp, customer")
+        self.assertEqual(run("run-state", self.state)[0], 1)
+        self.edit(self.state, "builder is not an owner\n",
+                  "builder is not an owner\nOwners customer: Rukmum Vatsalya, Abhishek Garg · builder is an owner\n")
+        code, out = run("run-state", self.state)
+        self.assertEqual(code, 0, out)
+
+    def test_owners_line_needs_builder_clause(self):
+        self.edit(self.state, " · builder is not an owner", "")
+        self.assertEqual(run("run-state", self.state)[0], 1)
+
+    def test_owners_line_for_another_app_fails(self):
+        self.edit(self.state, "Owners csp:", "Owners customer:")
+        self.assertEqual(run("run-state", self.state)[0], 1)
+
 
 class Copies(unittest.TestCase):
     def test_every_skill_carries_matching_copies(self):
