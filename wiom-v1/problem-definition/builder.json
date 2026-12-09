@@ -179,7 +179,19 @@
       "Solution to Design V3.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/booking-fee-to-address/_maintainer/",
       "Solution to Design V3.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/netbox-recovery/_maintainer/",
       "Solution to Design V3.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/recharge-to-isp-renewal/_maintainer/",
-      "Solution to Design V3.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/service-task-to-resolution/_maintainer/"
+      "Solution to Design V3.0/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/service-task-to-resolution/_maintainer/",
+      "Conceptual Design V3.0/01-concept-agent/tests/",
+      "Conceptual Design V3.0/context/00-global-context/_archive/",
+      "Conceptual Design V3.0/context/04-workflow-context/address-to-install/_maintainer/",
+      "Conceptual Design V3.0/context/04-workflow-context/booking-fee-to-address/_maintainer/",
+      "Conceptual Design V3.0/context/04-workflow-context/netbox-recovery/_maintainer/",
+      "Conceptual Design V3.0/context/04-workflow-context/recharge-to-isp-renewal/_maintainer/",
+      "Conceptual Design V3.0/context/04-workflow-context/service-task-to-resolution/_maintainer/",
+      "Conceptual Design V3.0/lanes/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/address-to-install/_maintainer/",
+      "Conceptual Design V3.0/lanes/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/booking-fee-to-address/_maintainer/",
+      "Conceptual Design V3.0/lanes/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/netbox-recovery/_maintainer/",
+      "Conceptual Design V3.0/lanes/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/recharge-to-isp-renewal/_maintainer/",
+      "Conceptual Design V3.0/lanes/customer-design-builder/00-shared/rulebook/org-context/04-workflow-context/service-task-to-resolution/_maintainer/"
     ]
   },
   "rubric": [
