@@ -1,0 +1,387 @@
+{
+ "title": "Net-box return",
+ "app": "customer app",
+ "decider": "the problem owner (example)",
+ "status": "draft",
+ "round": 1,
+ "terms": [
+  {
+   "term": "Return code (OTP)",
+   "means": "A 4-digit code the customer reads to the engineer at the door"
+  },
+  {
+   "term": "Carry fee",
+   "means": "What a partner pays when a pickup closes after the allowed days"
+  },
+  {
+   "term": "Lapsed customer",
+   "means": "Stopped paying; their home net is already off"
+  },
+  {
+   "term": "Leading metric",
+   "means": "The number that should move first, before the main goal moves"
+  },
+  {
+   "term": "JTBD",
+   "means": "Jobs to be done: what the customer is trying to get done"
+  }
+ ],
+ "problem": {
+  "who": "Customers handing back the net-box: mostly lapsed, Hindi first, often only on WhatsApp, some owed a reward or deposit.",
+  "what_goes_wrong": "The customer has no part and no proof in the handover. A late or missing scan delays or loses their money, and Wiom cannot tell a real pickup from a fake one.",
+  "why": "The partner alone decides when the box is recorded, and scanning late avoids the carry fee, which starts at the scan.",
+  "goal": {
+   "metric": "Failed pickups",
+   "today": "64%",
+   "target": "40% or less",
+   "by": "no date yet"
+  },
+  "jobs": {
+   "functional": "Hand the box back once, safely, and get my money without chasing anyone.",
+   "emotional": "Feel sure the money will come and that I can prove I gave the box.",
+   "social": "Be seen as someone who returned the box honestly."
+  },
+  "numbers": [
+   {
+    "value": "64%",
+    "label": "of pickups fail the 21-day window"
+   },
+   {
+    "value": "44%",
+    "label": "of failed customers say the partner already has the box"
+   }
+  ],
+  "unknowns": [
+   {
+    "what": "How long a customer may wait for the visit",
+    "owner": "problem owner"
+   }
+  ],
+  "out_of_scope": [
+   "The partner and engineer app screens",
+   "How support checks who holds the box",
+   "Changing the refund amounts"
+  ],
+  "statement": "When an engineer collects a leaving customer's net-box, only the partner's scan records it. Late, fake or missing scans leave customers' money stuck and Wiom unsure who holds the box."
+ },
+ "today": [
+  {
+   "id": "chat-home",
+   "img": "today/chat-home.png",
+   "caption": "Chat, the app's home",
+   "what": "Status strip on top, Wiom messages, suggestion chips, a box to type."
+  },
+  {
+   "id": "chat-reply",
+   "img": "today/chat-reply.png",
+   "caption": "A Wiom reply with a button",
+   "what": "Wiom answers in chat; a pink link-style button opens the next step."
+  },
+  {
+   "id": "manage",
+   "img": "today/manage.png",
+   "caption": "Manage menu",
+   "what": "Account rows; the list ends with Logout; no return row."
+  }
+ ],
+ "concepts": [
+  {
+   "key": "A",
+   "name": "Code at the door",
+   "idea": "When the engineer scans the box, the customer gets a 4-digit return code in chat, push and WhatsApp, and reads it out. The return counts only when both sides confirm, at the door.",
+   "helps_goal": "The close happens at the door, so a partner gains nothing by scanning late; failed pickups should fall.",
+   "for_customer": "One code to read out, and proof the box was taken. No form, no photo.",
+   "steps": [
+    {
+     "who": "customer",
+     "step": "Gets the pickup ticket in chat, push and WhatsApp",
+     "new": false
+    },
+    {
+     "who": "engineer",
+     "step": "Scans the box at the door",
+     "new": false
+    },
+    {
+     "who": "system",
+     "step": "Sends the customer a return code on every channel",
+     "new": true
+    },
+    {
+     "who": "customer",
+     "step": "Reads the code to the engineer",
+     "new": true,
+     "branches": [
+      {
+       "if": "code not received",
+       "then": "Customer asks Wiom to resend from chat",
+       "kind": "error"
+      },
+      {
+       "if": "wrong code 3 times",
+       "then": "Code locks; customer calls Wiom",
+       "kind": "error"
+      }
+     ]
+    },
+    {
+     "who": "system",
+     "step": "Closes the return when the code matches",
+     "new": true,
+     "branches": [
+      {
+       "if": "code entered days later",
+       "then": "Carry fee still counts from the scan",
+       "kind": "alt"
+      }
+     ]
+    },
+    {
+     "who": "Wiom",
+     "step": "Pays any money owed in 3 to 5 days",
+     "new": false
+    }
+   ],
+   "changes": [
+    {
+     "screen": "chat-home",
+     "kind": "change",
+     "note": "Status strip shows the pickup and, at the visit, the return code",
+     "box": [
+      24,
+      152,
+      582,
+      250
+     ]
+    },
+    {
+     "screen": "chat-reply",
+     "kind": "add",
+     "note": "New chat message with the code, large and on its own line, like this reply",
+     "box": [
+      34,
+      880,
+      470,
+      1090
+     ]
+    },
+    {
+     "screen": "manage",
+     "kind": "add",
+     "note": "A row for the open return, with its status",
+     "box": [
+      24,
+      1088,
+      582,
+      1208
+     ]
+    }
+   ],
+   "outside_app": [
+    {
+     "what": "Send the code by push and WhatsApp at scan time",
+     "owner": "message-orchestrator-service"
+    },
+    {
+     "what": "Close the pickup only on a matching code",
+     "owner": "booking backend, partner app"
+    }
+   ],
+   "checks": {
+    "job": {
+     "result": "proven",
+     "line": "Does the functional and emotional job: the customer confirms and holds proof."
+    },
+    "metric": {
+     "result": "shown",
+     "line": "Share of pickups closed at the door, read in the first week."
+    },
+    "gaps": {
+     "result": "minor",
+     "line": "A customer with no mobile data at the door may not get the code."
+    },
+    "values": {
+     "result": "pass",
+     "line": "Honest and simple: the customer is told what happens and when."
+    },
+    "critic": {
+     "result": "pass",
+     "line": "Traces to the root cause: the partner no longer closes alone."
+    }
+   },
+   "good": [
+    "Fixes the cause: no gain in scanning late",
+    "One simple action for the customer"
+   ],
+   "bad": [
+    "Needs mobile data at the door",
+    "Partner app must add code entry"
+   ],
+   "files": [
+    "SOLUTION_CONCEPT_A.md",
+    "JTBD_PROOF_A.md",
+    "LEADING_METRICS_A.md",
+    "CONCEPT_GAPS_A.md"
+   ],
+   "bet": {
+    "believe": "A code the customer reads at the door will make partners close pickups on the spot.",
+    "know_when": "Pickups closed at the door rise above 80% in the first week."
+   },
+   "riskiest": {
+    "assumption": "Customers will have mobile data at the door to receive the code.",
+    "test": "Check last month's visits: share of customers online at visit time."
+   },
+   "solution_words": "When the engineer scans the box at the door, Wiom sends the customer a 4-digit return code in chat, by push and on WhatsApp. The customer reads it out, and the engineer enters it. The return closes only when the code matches, so both sides confirm at the same moment. The partner gains nothing by waiting, because the close and the fee clock both start at the door. The customer keeps the box until the code is accepted, and gets a message saying so. Money owed is paid in 3 to 5 days.",
+   "drafts": [
+    {
+     "draft": "drafts/A-1.png",
+     "today": "chat-reply",
+     "caption": "The code arrives in chat",
+     "note": "A new message with the code, large, and what to do with the box"
+    },
+    {
+     "draft": "drafts/A-2.png",
+     "today": "manage",
+     "caption": "Manage shows the return",
+     "note": "A row for the open return, with today's status"
+    }
+   ]
+  }
+ ],
+ "compare": {
+  "goal": [
+   "Removes the reason to scan late; failed pickups should fall"
+  ],
+  "customer_effort": [
+   "Read one code at the door"
+  ],
+  "risk": [
+   "No mobile data at the door; code may not arrive"
+  ],
+  "team_effort": [
+   "Code service, partner app entry, messages"
+  ]
+ },
+ "suggested": "A",
+ "why": "One small customer action removes the cause: the partner can no longer close the pickup alone.",
+ "questions": [
+  {
+   "id": "Q1",
+   "text": "How should a customer with no mobile data at the door get the code?",
+   "options": [
+    {
+     "key": "A",
+     "label": "Remind them to keep mobile data on",
+     "goal": "Most customers have some data and only need the reminder",
+     "customer_effort": "Turn data on before the visit",
+     "risk": "Customers with no data at all still miss it",
+     "team_effort": "One message line"
+    },
+    {
+     "key": "B",
+     "label": "Send the code by SMS too",
+     "goal": "Works with no data",
+     "customer_effort": "None extra",
+     "risk": "SMS cost and setup",
+     "team_effort": "SMS sender and template"
+    }
+   ],
+   "suggested": "A",
+   "why": "It costs one line and covers the common case; SMS can follow if numbers show it is needed."
+  }
+ ],
+ "calls": {},
+ "decision": null,
+ "sources": [
+  {
+   "name": "Light-mode example from the PLA-284 problem and its real app screens; not a confirmed run",
+   "ref": "examples/netbox-return-light"
+  }
+ ],
+ "considered": [
+  {
+   "name": "Confirm in chat after",
+   "why_not": "Spots late scans a day later but does not remove the reason."
+  },
+  {
+   "name": "Photo of the box only",
+   "why_not": "Proof is easy to fake and slow to check."
+  },
+  {
+   "name": "Fine partners for late scans",
+   "why_not": "Punishes partners but gives the customer no proof."
+  }
+ ],
+ "today_flow": [
+  {
+   "who": "customer",
+   "step": "Asks to stop, or the plan runs out",
+   "screen": "manage"
+  },
+  {
+   "who": "system",
+   "step": "Creates a pickup ticket",
+   "screen": null
+  },
+  {
+   "who": "engineer",
+   "step": "Visits and takes the box",
+   "screen": null,
+   "branches": [
+    {
+     "if": "customer not home",
+     "then": "Engineer comes back another day",
+     "kind": "alt"
+    }
+   ]
+  },
+  {
+   "who": "partner",
+   "step": "Scans the box, when the partner chooses",
+   "pain": "Late or missing scans",
+   "screen": null,
+   "branches": [
+    {
+     "if": "partner never scans",
+     "then": "Pickup fails; customer's money stuck",
+     "kind": "error"
+    }
+   ]
+  },
+  {
+   "who": "customer",
+   "step": "Waits for money, with no proof",
+   "pain": "No part, no proof",
+   "screen": "chat-home"
+  }
+ ],
+ "alignments": [
+  {
+   "what": "Pickup customers' accounts are deleted after the money is sent",
+   "rule": "Company closure rules",
+   "owner": "Satyam",
+   "reported_by": "Bhavin (problem owner)",
+   "when": "2026-12-07",
+   "words": "Aligned with Satyam, he is ok with deletion after money is sent",
+   "link": "",
+   "suggestion": "Delete a pickup customer's account as soon as the money owed is paid",
+   "conflict": "Company closure rules decide when an account may be deleted"
+  }
+ ],
+ "challenges": [
+  {
+   "id": "G1",
+   "suggestion": "Also send the code by SMS",
+   "by": "Ops lead (example)",
+   "concern": "The problem owner ruled out SMS for cost; the critic is not yet convinced it is needed.",
+   "rule": "Problem owner decision, 2026-12-05",
+   "owner": "Bhavin (problem owner)",
+   "next": "Share last month's data on customers offline at visit time with Bhavin",
+   "status": "open",
+   "reason": ""
+  }
+ ],
+ "prototype_url": "",
+ "mode": "light",
+ "today_source": "screenshots"
+}

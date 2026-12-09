@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conceptual Design V3 guide</title>
+<style>
+:root{--ink:#161021;--mute:#5c5470;--line:#E8E3EE;--soft:#F8F6FA;--pink:#D9008D;--pinks:#FFE6F5;--ok:#00804A;--oks:#E3F6EC}
+*{box-sizing:border-box}html{scroll-padding-top:60px}body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+.w{max-width:980px;margin:auto;padding:0 max(4vw,16px)}a{color:var(--pink)}
+header{padding:40px 0 24px;border-bottom:1px solid var(--line)}h1{font-size:clamp(30px,4.5vw,44px);line-height:1.1;margin:0 0 10px}header p{color:var(--mute);font-size:18px;max-width:40em;margin:0}
+.route{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0 0;font-size:14.5px}.route span{padding:8px 14px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}.route .me{background:var(--pink);color:#fff;border-color:var(--pink);font-weight:700}.route i{color:var(--mute);font-style:normal}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:3}nav .w{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;align-items:center}nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:6px 12px;border-radius:999px}nav a:hover{background:var(--pinks)}nav .go{margin-left:auto;background:var(--pink);color:#fff;font-weight:700}
+section{padding:36px 0;border-bottom:1px solid var(--line)}h2{font-size:26px;margin:0 0 8px}.lead{color:var(--mute);margin:0 0 18px;max-width:44em}
+.form{border:2px solid var(--pink);border-radius:16px;padding:20px;display:grid;gap:14px;max-width:760px}.f label{display:block;font-weight:700;margin-bottom:6px}.f input,.f textarea,.f select{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:10px}.f textarea{min-height:90px}.f p{margin:4px 0 0;font-size:13px;color:var(--mute)}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:600px){.row{grid-template-columns:1fr}}
+#copy{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:12px;padding:13px 26px;background:var(--pink);color:#fff;cursor:pointer;justify-self:start}#st{color:var(--ok);font-weight:600;font-size:14px}
+details.pv summary{cursor:pointer;color:var(--pink);font-weight:600}pre{white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.55 ui-monospace,Menlo,monospace}mark{background:var(--pinks)}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0}ol.steps li{counter-increment:s;position:relative;padding:12px 0 12px 50px;border-bottom:1px solid var(--line)}ol.steps li::before{content:counter(s);position:absolute;left:0;top:11px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--soft);border:1px solid var(--line)}ol.steps li.g::before{content:"★";background:var(--pink);color:#fff;border-color:var(--pink)}ol.steps li.g{counter-increment:none}
+ol.steps b{font-size:17px}.t{float:right;font-size:13px;color:var(--mute)}.you{display:block;font-size:14px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px 18px}.card h3{margin:0 0 6px;font-size:17px}.card ul{margin:0;padding-left:18px}
+.q{border-left:4px solid var(--pink);background:var(--soft);border-radius:10px;padding:14px 16px;max-width:640px;font-size:15px}.q p{margin:0 0 6px}.o{display:block;margin:6px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}.o.s{border-color:var(--pink);background:var(--pinks)}.o small{display:block;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}th{background:var(--soft)}
+footer{padding:26px 0 50px;color:var(--mute);font-size:14px}
+</style></head><body>
+<header><div class="w"><h1>Conceptual Design V3</h1>
+<p>Give it a problem. In about 1.5 to 2.5 hours you get two proven ways to solve it, on one simple page. You pick one, and it is handed to Solution to Design.</p>
+<div class="route"><span>Problem diagnosis</span><i>→</i><span class="me">Conceptual Design V3</span><i>→</i><span>Agreed concept</span><i>→</i><span>Solution to Design V3</span><i>→</i><span>Built and handed over</span></div></div></header>
+<nav><div class="w"><a href="#start">Start</a><a href="#steps">Step by step</a><a href="#page">The concept page</a><a href="#who">Who decides</a><a href="#talk">How it asks</a><a href="#why">Why it works</a><a class="go" href="#start">Copy prompt</a></div></nav>
+<main class="w">
+<section id="start"><h2>Start here</h2><p class="lead">Fill these in, click <b>Copy prompt</b>, paste it into Claude Code as one message.</p>
+<div class="form">
+<div class="f"><label for="prob">1. The problem</label><textarea id="prob" placeholder="Who is affected, what you have seen (numbers, complaints), and any fix you have in mind"></textarea><p>A fix you have in mind is welcome: it is treated as one option, not the answer.</p></div>
+<div class="f"><label for="diag">2. Problem Diagnosis file (if you have one)</label><input id="diag" type="text" placeholder="~/Documents/My_Problem_Diagnosis.md, or a link"><p>No file? Leave it empty: the agent asks you a few questions to make one.</p></div>
+<div class="row"><div class="f"><label for="name">3. Your name</label><input id="name" type="text" placeholder="You run it and, unless you say otherwise, you decide"></div>
+<div class="f"><label for="app">4. The app</label><select id="app"><option value="">Not sure: let the agent work it out</option><option>customer app</option><option>partner app</option></select></div></div>
+<div class="f"><label for="fold">5. Agent folder (only if someone gave you a copy)</label><input id="fold" type="text" placeholder="~/Downloads/Conceptual Design V3.0"><p>Leave empty to fetch it from GitHub.</p></div>
+<button id="copy" type="button">Copy prompt</button><span id="st" role="status"></span>
+<details class="pv"><summary>See the full prompt</summary><pre id="out"></pre></details></div>
+<div class="grid" style="margin-top:16px">
+<div class="card"><h3>You need</h3><ul><li>Claude Code on your Mac</li><li>Read access to the app's code and screenshot repos: ask <b>Sumit Siwach</b>. Without screenshots it still runs: it asks you for a few phone screenshots</li><li>No Android Studio: nothing is built</li></ul></div>
+<div class="card"><h3>How long</h3><ul><li>About 1.5 to 2.5 hours</li><li>You are needed for about 20 to 30 minutes of it</li><li>It tells you when to come back</li></ul></div>
+<div class="card"><h3>If it stops</h3><ul><li>Usage limit or laptop asleep? Paste the same prompt again: it continues where it stopped</li><li>Keep the lid open, or run <code>caffeinate -i</code> in another terminal</li></ul></div></div></section>
+
+<section id="steps"><h2>Step by step</h2><p class="lead">Eight steps. You step in at the two ★ checkpoints and when it asks a question. Everything else runs on its own.</p>
+<ol class="steps">
+<li><b>Start</b><span class="t">5 min</span><span class="you">Saves your input, fetches the app code and its real screenshots (read only).</span></li>
+<li><b>The problem</b><span class="t">10 to 30 min</span><span class="you">One interview only: reviews your diagnosis file, or asks a few batched questions to make one. "Accept all suggestions" works.</span></li>
+<li><b>Which app</b><span class="t">1 min</span><span class="you">Names the customer or partner app from the diagnosis. You confirm.</span></li>
+<li class="g"><b>Check the problem</b><span class="t">5 min</span><span class="you">The problem, cause, goal and what is unknown on one screen. You reply Yes or Change.</span></li>
+<li><b>Who and today</b><span class="t">15 min</span><span class="you">Who the customer is, and today's app from its real screenshots.</span></li>
+<li><b>Two concepts</b><span class="t">20 min</span><span class="you">Two genuinely different ways to solve it, each a testable bet, after looking at more directions.</span></li>
+<li><b>Prove them, and draw the drafts</b><span class="t">30 min</span><span class="you">For each: does it do the customer's job, the number that moves first, what it leaves out, is it the Wiom way, an independent check.</span></li>
+<li><b>The concept page</b><span class="t">10 min to read</span><span class="you">One page with your call box on each part. Share it with anyone for feedback.</span></li>
+<li class="g"><b>Pick the concept</b><span class="t">depends</span><span class="you">Your feedback changes only what it touches. Suggestions are questioned by the critic until it is convinced; owner agreements are kept as facts. Nothing blocks. Then you pick A or B.</span></li>
+<li><b>Hand-off</b><span class="t">5 min</span><span class="you">CONCEPT.md, ready for box 1 of the <a href="https://claude.ai/artifact/SPx9vNm5vvR7wMH9UdUGUv">Solution to Design guide</a>. Then it stops.</span></li>
+</ol></section>
+
+<section id="page"><h2>The concept page</h2><p class="lead">White, one scroll, about 10 minutes. <a href="https://claude.ai/artifact/3os8qx3fbR6oQi6wZfV7Vt">See an example</a> (Net-box return, on real app screens).</p>
+<div class="grid">
+<div class="card"><h3>1. The problem</h3><ul><li>Problem statement and key numbers</li><li>Objective</li><li>All three jobs to be done</li><li>Unknowns, out of scope</li></ul></div>
+<div class="card"><h3>2. Today</h3><ul><li>Today's flow chart, where it breaks</li><li>Today's design: real screens</li></ul></div>
+<div class="card"><h3>3. Two ways to solve it</h3><ul><li>Solution in words, and the bet</li><li>Proposed flow chart</li><li>Riskiest guess, cheapest check</li><li>Five checks, one line each</li></ul></div>
+<div class="card"><h3>★ Flow charts</h3><ul><li>Today and each concept, Start to Done</li><li>A box per step, who does it</li><li>A diamond where something can go wrong</li></ul></div>
+<div class="card"><h3>4. Today vs proposed</h3><ul><li>Each key screen today beside its rough draft</li></ul></div>
+<div class="card"><h3>5. Prototype</h3><ul><li>Always there: tap through each concept's main flow (<a href="https://claude.ai/artifact/DvPow335oLZ42QMxHHMxxg">example</a>)</li><li>More flows on request</li></ul></div>
+<div class="card"><h3>6. Alignment</h3><ul><li>The suggestion, the conflict, what was agreed</li><li>Kept as facts, with the owner's words</li><li>Who to align with, what to do: never blocking</li></ul></div>
+<div class="card"><h3>7. Compare and pick</h3><ul><li>Goal, customer effort, risk, team effort</li><li>Your reply in steps: why it matters, what happens after you copy it</li></ul></div>
+</div></section>
+
+<section id="who"><h2>Who decides</h2>
+<table><tr><th>Who</th><th>What they do</th></tr>
+<tr><td><b>You</b>, the problem owner</td><td>Answer questions, confirm the problem, pick the concept. Your words are the only yes.</td></tr>
+<tr><td><b>Anyone you share the page with</b></td><td>Make their call on each part and copy their reply to you. Their notes count; their vote does not.</td></tr>
+<tr><td><b>Ashish Agrawal</b></td><td>Rules on any system or business call.</td></tr>
+<tr><td><b>Design owners</b></td><td>Not needed here. They sign at Solution to Design's Review 1.</td></tr></table>
+<p class="lead" style="margin-top:14px">It never posts on Linear, Slack or WhatsApp, never messages anyone, and never changes a code repo. It drafts; you send.</p></section>
+
+<section id="talk"><h2>How it asks you</h2><p class="lead">Every message opens with where we are, what is running, what you need to do, and what is next. Every question looks like this:</p>
+<div class="q"><p><b>1. How should a customer with no mobile data get the code?</b></p>
+<span class="o s"><b>A.</b> Remind them to keep data on (suggested)<small>Goal: covers most customers · Customer effort: turn data on · Risk: no-data customers miss it · Team effort: one line</small></span>
+<span class="o"><b>B.</b> Send it by SMS too<small>Goal: works with no data · Customer effort: none · Risk: SMS cost · Team effort: SMS setup</small></span>
+<p><i>Why A: one line covers the common case.</i> Reply <b>1A</b> or <b>1B</b>, or <b>Accept all suggestions</b>.</p></div></section>
+
+<section id="why"><h2>Why it works this way</h2><p class="lead">Built from what strong product teams do at the concept stage.</p>
+<div class="grid">
+<div class="card"><h3>Problem first, then options</h3><p>Look at several directions, then compare two real ones. (Double Diamond; Teresa Torres)</p></div>
+<div class="card"><h3>Each concept is a bet</h3><p>"We believe... we will know when...", with its riskiest guess and the cheapest check. (Lean UX; Torres and Bland)</p></div>
+<div class="card"><h3>Bottom line first</h3><p>The suggestion and the decision needed come first, in plain words. (Amazon Working Backwards; BLUF; GOV.UK)</p></div>
+<div class="card"><h3>Rough and real, not polished</h3><p>Notes on today's real screens, not mockups, so feedback is about the idea. (Shape Up; NN/g)</p></div>
+<div class="card"><h3>One decider</h3><p>Others give feedback per part; only the decider picks. (Bain RAPID; Design Sprint)</p></div>
+<div class="card"><h3>Checked before you see it</h3><p>Independent checks with clear criteria; you step in at fixed points. (Anthropic, Building Effective Agents)</p></div>
+</div></section>
+</main>
+<footer><div class="w">Conceptual Design V3 · github.com/wiom-tech/wiom-builder-documents · Conceptual Design V3.0 · reuses the conceptual lanes of the Wiom Unified Design Builder V2.0 · owner: Abhishek Garg</div></footer>
+<script type="text/plain" id="tpl">Run one problem through Conceptual Design V3: from a problem diagnosis to one agreed solution concept, then stop.
+
+Problem: {{PROB}}
+Problem Diagnosis file: {{DIAG}}
+I am: {{NAME}} (I run this and, unless I say otherwise, I decide)
+App: {{APP}}
+Agent folder: {{FOLD}}
+
+How to run it:
+1. Get the agent. If an agent folder path is given above, use that folder. Otherwise clone https://github.com/wiom-tech/wiom-builder-documents (shallow) beside this working folder, or pull it if already there, and use its folder "Conceptual Design V3.0". If you cannot read it, stop and tell me in one line that I need access (Sumit Siwach gives it) or a copy of the folder. Use it as it is and change nothing inside it, except the one feedback pull request at the end, only with my OK.
+2. Read its README.md and HOW_IT_WORKS.md, then load 01-concept-agent/skills/concept-agent/SKILL.md and follow it exactly. It is the authority for the run. If a run for this problem already exists in design-runs/, continue it from where it stopped; never start it again.
+3. Read code repos only, from clones in design-runs/_repos/, recording each commit: the app repo (customer https://github.com/wiom-tech/customer-app-kotlin, partner https://github.com/wiom-tech/wiom-csp-app-apr09), its screenshot repo (https://github.com/wiom-tech/customer-app-screenshots or https://github.com/wiom-tech/csp-app-screenshots), and the backend repos the problem touches. Never commit, push or open a pull request in any of them. If I cannot read one, say so in one line and carry on.
+4. What I expect:
+   - Every message opens with where we are, what is running, what I need to do, and what comes next. Before long work, tell me when to come back.
+   - HARD RULE: whenever you need anything from me (an answer, a choice, a file, access or help), ask a clear question with your recommendation. Every question is numbered, with options A/B/C compared on goal, customer effort, risk and team effort, one marked suggested, and a Why line. Never ask an open or vague question, and never stop without telling me exactly what you need. Batch related questions so &quot;Accept all suggestions&quot; settles them.
+   - Keep every message crisp: lead with what I need to do, short lines, detail on the concept page.
+   - Never post on Linear, Slack or WhatsApp, or message anyone yourself: draft it and I send it.
+   - After any feedback, redo only what it changes.
+   - Stop at the agreed concept. Do not start implementation: that is Solution to Design V3.
+5. At the end give me: the concept page link, the path of CONCEPT.md, the next step for Solution to Design V3, and ask me once how working with the agent was, for its feedback file.</script>
+<script>
+{const P=document.getElementById('tpl').textContent.split(/\{\{(PROB|DIAG|NAME|APP|FOLD)\}\}/),out=document.getElementById('out');
+const S={PROB:['prob','<who is affected, what you have observed, any fix in mind>'],DIAG:['diag','not with me'],NAME:['name','<your name>'],APP:['app','not sure'],FOLD:['fold','fetch it']};
+const v=n=>{const x=document.getElementById(S[n][0]).value.trim();return x?x.replace(/\s*\n\s*/g,' '):S[n][1]};
+const text=()=>P.map((p,i)=>i%2?v(p):p).join('');
+const render=()=>out.replaceChildren(...P.map((p,i)=>{if(i%2===0)return document.createTextNode(p);const m=document.createElement('mark');m.textContent=v(p);return m}));
+Object.keys(S).forEach(n=>{const el=document.getElementById(S[n][0]);try{el.value=localStorage.getItem('cd3-'+n)||''}catch(e){}el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{render();try{localStorage.setItem('cd3-'+n,el.value)}catch(e){}})});
+document.getElementById('copy').onclick=()=>{const st=document.getElementById('st');if(!document.getElementById('prob').value.trim()){st.textContent='Add the problem first.';document.getElementById('prob').focus();return}
+navigator.clipboard.writeText(text()).then(()=>st.textContent='Copied. Paste it into Claude Code.',()=>{const r=document.createRange();r.selectNodeContents(out);getSelection().removeAllRanges();getSelection().addRange(r);st.textContent='Selected. Press Cmd+C.'})};
+render()}
+</script></body></html>
