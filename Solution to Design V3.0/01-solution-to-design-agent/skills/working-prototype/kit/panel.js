@@ -10,7 +10,7 @@ function vPlay(){
     `<dl class="wwe"><dt>Who</dt><dd>${esc(c.who)}</dd><dt>When</dt><dd>${esc(c.when)}</dd><dt>Ends with</dt><dd>${esc(c.ends)}</dd></dl>`;
   h+=`<div class="stepnow"><b>Step ${P.si+1} of ${c.steps.length}</b>${M.changed&&s.changed?`<div class="chgtag">${ms('bolt')}Changed since the last review: ${esc(s.changed)}</div>`:''}${s.caption?`<p>${esc(s.caption)}</p>`:''}${s.expect?`<div class="expect"><span>Expected result</span>${esc(s.expect)}</div>`:''}`;
   if(M.real)h+=(s.shots&&s.shots.length)?`<button class="btn sec sm" data-real="1">${ms('visibility')}See it in the real app</button>`:'<p class="note">No recorded screen for this step.</p>';
-  h+=`</div><ol class="steps">${c.steps.map((x,i)=>{const rr=Q.r[c.id+'#'+i]||{};return `<li class="${i===P.si?'on':''}"><button data-step="${i}"><span class="sn ${rr.s||''}">${i+1}</span>${esc(x.title)}${M.changed&&x.changed?' <span class="chgdot" title="Changed since the last review"></span>':''}</button></li>`}).join('')}</ol>`;
+  h+=`</div>${vNoteBox()}<ol class="steps">${c.steps.map((x,i)=>{const rr=Q.r[c.id+'#'+i]||{};return `<li class="${i===P.si?'on':''}"><button data-step="${i}"><span class="sn ${rr.s||''}">${i+1}</span>${esc(x.title)}${M.changed&&x.changed?' <span class="chgdot" title="Changed since the last review"></span>':''}</button></li>`}).join('')}</ol>`;
   if(P.err)h+=`<p class="note fail">This step could not be played: ${esc(P.err)}</p>`;
   if(M.qa&&QA){const t=qtally();h+=`<div class="qabox"><div class="row"><button class="p" data-qa="pass" aria-pressed="${r.s==='pass'}">Pass</button><button class="f" data-qa="fail" aria-pressed="${r.s==='fail'}">Fail</button></div><textarea rows="2" id="qaNote" placeholder="Note: what you saw on the APK">${esc(r.n||'')}</textarea>
     <div class="prog"><i style="width:${t.n?Math.round((t.p+t.f)/t.n*100):0}%"></i></div><div class="k">${t.p+t.f} of ${t.n} steps checked · ${t.p} pass · ${t.f} fail</div>
@@ -21,11 +21,13 @@ function vPlay(){
 let pickQ='';
 function vPicker(){
   const q=pickQ.trim().toLowerCase(),hit=c=>!q||(c.title+' '+c.who+' '+c.when+' '+c.ends).toLowerCase().includes(q);
-  const item=(c)=>{const i=CASES.indexOf(c);return `<button class="pick ${i===P.fi?'on':''}" data-pick="${i}"><span class="pt">${esc(c.title)}</span><small>${esc(c.when)}</small></button>`};
+  const nNotes=c=>typeof FB_ON!=='undefined'&&FB_ON?Object.entries(FB.notes).filter(([k,v])=>k.startsWith(c.id+'#')&&String(v.t||'').trim()).length:0;
+  const item=(c)=>{const i=CASES.indexOf(c),n=nNotes(c);return `<button class="pick ${i===P.fi?'on':''} ${SEEN[c.id]?'seen':''}" data-pick="${i}"><span class="pt">${SEEN[c.id]?ms('check_circle','pk'):''}${esc(c.title)}${i===P.fi?'<span class="nowtag">Playing</span>':''}</span><small>${esc(c.when)}${n?` · ${n} note${n>1?'s':''}`:''}</small></button>`};
+  const isOpen=(g,xs)=>!!q||OPENG.has(g)||(!CLOSEDG.has(g)&&xs.some(c=>CASES.indexOf(c)===P.fi));
   let h=`<input class="search" id="pickSearch" placeholder="Search journeys and situations" value="${esc(pickQ)}">`;
-  const js=JOURNEYS().filter(hit);if(js.length)h+=`<details class="pgrp" open><summary>Main journeys <span class="cnt">${js.length}</span></summary>${js.map(item).join('')}</details>`;
+  const js=JOURNEYS().filter(hit);if(js.length)h+=`<details class="pgrp" data-g="__j" ${isOpen('__j',js)?'open':''}><summary>Main journeys <span class="cnt">${js.length}</span></summary>${js.map(item).join('')}</details>`;
   const gids=[...(PAGE.groups||[]).map(g=>g.id),...new Set(CASES.filter(c=>c.kind!=='journey').map(c=>c.group))].filter((g,i,a)=>a.indexOf(g)===i);
-  for(const g of gids){const xs=CASES.filter(c=>c.kind!=='journey'&&c.group===g&&hit(c));if(xs.length)h+=`<details class="pgrp" ${q?'open':''}><summary>${esc(groupTitle(g))} <span class="cnt">${xs.length}</span></summary>${xs.map(item).join('')}</details>`}
+  for(const g of gids){const xs=CASES.filter(c=>c.kind!=='journey'&&c.group===g&&hit(c));if(xs.length)h+=`<details class="pgrp" data-g="${esc(g)}" ${isOpen(g,xs)?'open':''}><summary>${esc(groupTitle(g))} <span class="cnt">${xs.length}</span></summary>${xs.map(item).join('')}</details>`}
   return h;
 }
 /* ---------- choices: every open decision is a switch, with its objective comparison ---------- */
@@ -36,7 +38,7 @@ function decTable(d,cur,cls){
 const whyLine=d=>{const w=d.pick&&M.decided?d.pick:d.sug;return `<p class="whywon"><b>Why ${L(w)}${M.decided&&d.pick?' (decided)':' (suggested)'}:</b> ${esc(d.why)}</p>`};
 function vChoices(){
   if(!DECISIONS.length)return '<p class="note">No open choice.</p>';
-  return `<p class="note">Each switch redraws the phones. The suggested option is on and marked with a green dot. Compare the options on the four rows, not on the look.</p>`+DECISIONS.map((d,n)=>`<div class="ddc ${CH[d.id]!==d.sug?'chg':''}" data-dec="${n}"><div class="ddq"><span class="ddn">${n+1}</span>${esc(d.q)}</div><div class="ddo">${d.opts.map(o=>`<button class="${CH[d.id]===o.k?'on':''} ${o.k===d.sug?'sug':''}" data-choose="${n}|${o.k}" aria-pressed="${CH[d.id]===o.k}">${L(o.k)}<span>${esc(o.t)}</span></button>`).join('')}</div>${decTable(d,CH[d.id],'mini')}${whyLine(d)}</div>`).join('');
+  return `<p class="note fbhint">${CHOICE_HINT()}</p>`+DECISIONS.map((d,n)=>`<div class="ddc ${CH[d.id]!==d.sug?'chg':''} ${FB_ON?'act '+choiceState(d):''}" data-dec="${n}"><div class="ddq"><span class="ddn">${n+1}</span>${esc(d.q)}</div><div class="ddo">${d.opts.map(o=>`<button class="${CH[d.id]===o.k?'on':''} ${o.k===d.sug?'sug':''}" data-choose="${n}|${o.k}" aria-pressed="${CH[d.id]===o.k}">${L(o.k)}<span>${esc(o.t)}</span></button>`).join('')}</div>${decTable(d,CH[d.id],'mini')}${whyLine(d)}${vPickRow(d,n)}</div>`).join('');
 }
 function vQuestions(){
   const qs=PAGE.questions||[];if(!qs.length)return '<p class="note">No open question.</p>';
@@ -54,7 +56,8 @@ function vLog(){
 }
 function vStepbar(){
   const c=CASES[P.fi],s=c.steps[P.si],last=S.log[0];
-  return `<div class="nb-steps"><button data-stepby="-1" ${P.si?'':'disabled'}>${ms('arrow_back')}Back</button><span class="nb-t"><b>${P.si+1}/${c.steps.length}</b> ${esc(s.title)}</span><button class="pri" data-stepby="1" ${P.si<c.steps.length-1?'':'disabled'}>Next step${ms('play_arrow')}</button><button data-replay="1">${P.replay?'Stop':'Replay'}</button>${M.real&&s.shots&&s.shots.length?`<button data-real="1">${ms('visibility')}Real app</button>`:''}</div>`+
+  const p=posOf(P.fi),first=P.si===0,lastS=P.si===c.steps.length-1;
+  return `<div class="nb-case">Case ${p+1} of ${ORDER.length}: <b>${esc(c.title)}</b></div><div class="nb-steps"><button data-stepby="-1" ${first&&p===0?'disabled':''}>${ms('arrow_back')}${first?'Previous case':'Back'}</button><span class="nb-t"><b>${P.si+1}/${c.steps.length}</b> ${esc(s.title)}</span><button class="pri" data-stepby="1" ${lastS&&p===ORDER.length-1?'disabled':''}>${lastS?'Next case'+ms('chevron_right'):'Next step'+ms('play_arrow')}</button><button data-replay="1">${P.replay?'Stop':'Replay'}</button>${M.real&&s.shots&&s.shots.length?`<button data-real="1">${ms('visibility')}Real app</button>`:''}</div>`+
     (last?`<div class="nb-last"><b>${esc(last.title)}</b> · ${CHANNELS.filter(k=>last.cnt[k]).map(k=>`${CH_SHORT[k]} ${last.cnt[k]}`).join(' · ')||'no new message'}</div>`:'');
 }
 
@@ -64,7 +67,7 @@ function vDecided(){
 }
 const WHAT={
   first:'A first idea drawn from the PRD alone, before today\'s app is studied. Every line on the phones is a draft. Tap through each journey and situation; the open questions show what the PRD does not answer yet. No need to reply.',
-  review1:'The solution to agree at Review 1, playing on every channel. Every line is a draft. Flip each choice beside the phones to see what it changes, compare the options on the four rows, play the other people from the side panel, then reply with your picks or "Lock it".',
+  review1:'The solution to agree at Review 1, playing on every channel. Every line is a draft. Flip each choice beside the phones to see what it changes, compare the options on the four rows, play the other people from the side panel. Pick an option for each choice (or write something new), leave a note on any screen, then press Copy my reply and paste it in the chat with the agent.',
   review2:'The main journeys as built in the test app. Each step can be compared with the recorded screen ("See it in the real app"); steps changed since the last review are marked.',
   review3:'Every journey and unusual situation as built in the test app. Each step can be compared with the recorded screen; steps changed since the last review are marked.',
   final:'The final solution, played on the phones with the final words: every journey and every unusual situation. Pick one, step through it, or play the other people yourself. "See it in the real app" shows the same step recorded on the APK. Test mode lets QA mark each step Pass or Fail and copy a report.'
@@ -94,5 +97,5 @@ function report(){
   return out.join('\n');
 }
 function copyReport(){const txt=report();window.__lastReport=txt;const done=()=>toastUi('Test report copied');
-  try{navigator.clipboard.writeText(txt).then(done,()=>fallbackCopy(txt))}catch(e){fallbackCopy(txt)}}
-function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toastUi('Test report copied')}catch(e){toastUi('Copy failed: select the text in the box')}a.remove()}
+  try{navigator.clipboard.writeText(txt).then(done,()=>fallbackCopy(txt,'Test report copied'))}catch(e){fallbackCopy(txt,'Test report copied')}}
+function fallbackCopy(t,ok){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toastUi(ok||'Copied')}catch(e){toastUi('Copy failed: select the text in the box')}a.remove()}

@@ -18,10 +18,12 @@
   <button class="tbtn" id="btnChart">Flow chart</button>
   <button class="tbtn" id="btnQA">Test mode</button>
   <button class="tbtn notesbtn" id="btnNotes">Solution notes</button>
+  <button class="tbtn replybtn" id="btnReply" data-reply-open="1">Your reply</button>
   <button class="tbtn" id="btnRestart">Restart</button>
 </header>
 <div class="layout">
   <aside class="side left pnl" id="leftPanel">
+    <div class="casebar" id="casebar"></div>
     <div class="ptabs" id="ptabs"></div>
     <div id="choicesBox"></div>
     <div id="playBox"></div>
@@ -29,6 +31,7 @@
     <div id="questionsBox"></div>
     <div id="othersBox"></div>
     <div id="logBox"></div>
+    <div class="fbstrip" id="fbStrip"></div>
   </aside>
   <main class="stage">
     <div class="chanbar" id="chanbar"></div>
@@ -47,6 +50,10 @@
 <div class="notes chartwrap" id="chart" hidden>
   <div class="nhead"><b>Flow chart</b><span class="nsub">Click a box to play that step on the phones</span><span class="sp"></span><button class="tbtn" id="btnChartClose">Close</button></div>
   <div class="ctabs" id="chartTabs"></div><div class="cbody" id="chartBody"></div>
+</div>
+<div class="notes replywrap" id="reply" hidden>
+  <div class="nhead"><b>Your reply</b><span class="nsub">Your picks, your notes and your answer, ready to paste in the chat with the agent</span><span class="sp"></span><button class="tbtn" id="btnReplyClose">Close</button></div>
+  <div class="nbody rbody1"><article class="ndoc" id="replyBody"></article></div>
 </div>
 <div class="realov" id="real" hidden><div class="rhead"><b>The real app (recorded screen)</b><span class="sp"></span><button class="tbtn" id="btnRealClose">Close</button></div><div class="rbody" id="realBody"></div></div>
 <div id="layers" hidden></div>

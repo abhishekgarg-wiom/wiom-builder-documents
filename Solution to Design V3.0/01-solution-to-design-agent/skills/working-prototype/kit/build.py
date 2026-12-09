@@ -21,7 +21,7 @@ ROWS = ('goal', 'effort', 'risk', 'team')
 CODE_RX = re.compile(r'\b(HF|CC|DD|PRD|SW|SB|PT|SOL)-\d+|\bS-\d+\b')
 SKIP = {'if', 'type', 'tone', 'icon', 'kind', 'state', 'url', 'hl', 'noBack', 'sm', 'user', 'capture', 'src'}
 CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
-JS_FILES = ['engine.js', 'views.js', 'panel.js', 'chart.js', 'selftest.js', 'main.js']
+JS_FILES = ['engine.js', 'views.js', 'panel.js', 'feedback.js', 'chart.js', 'selftest.js', 'main.js']
 
 
 def load(data, name, default=None):

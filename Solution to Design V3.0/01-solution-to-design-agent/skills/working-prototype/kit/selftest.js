@@ -66,6 +66,32 @@ function runSelfTest(){
   if(M.qa){QA=true;playTo(0,0);render();document.querySelector('[data-qa="pass"]').click();const t=qtally();Q.tested='selftest';copyReport();const rep=window.__lastReport||'';
     add('Test mode: Pass is kept, progress counts it, the report names the APK',t.p===1&&rep.includes(BUILD.apk)&&rep.includes('PASS')&&!!localStorage.getItem(QKEY));
     Q.r={};Q.tested='';QA=false;qsave()}
+  /* 5b. the reviewer's reply: a switch jumps to a changed screen; picks, something new, a note and the answer reach Copy my reply */
+  if(FB_ON){
+    const keepFB=JSON.stringify(FB);
+    const d0=M.switches?DECISIONS.find(d=>!d.no_screen):null;
+    if(d0){const n=DECISIONS.indexOf(d0),was=CH[d0.id],other=d0.opts.find(o=>o.k!==was).k;playTo(0,0);render();
+      switchTo(n,other,false);const fi=P.fi,si=P.si;const ok=differsAt(d0.id,was,other,fi,si);
+      add('Flipping an option jumps the phones to a screen it changes',ok,`${CASES[fi].title}, step ${si+1}`);CH[d0.id]=was}
+    FB={picks:{},bysug:{},idea:{},notes:{},general:'',answer:''};
+    const withSw=M.switches&&DECISIONS.length>0;
+    if(withSw){FB.picks[DECISIONS[0].id]='new';FB.idea[DECISIONS[0].id]='selftest idea'}
+    playTo(0,0);render();const ta=$('fbNote');if(ta){ta.value='selftest note';ta.dispatchEvent(new Event('input',{bubbles:true}))}
+    if(withSw&&DECISIONS.length>1)fbClick({fb:'acceptrest'});
+    openReply();const rt=$('replyBody').innerText;closeReply();copyReply();const rep=window.__lastReply||'';
+    const ok=!!ta&&rep.includes('selftest note')&&rep.includes(CASES[0].title)&&rep.includes('Answer: Change')&&(!withSw||rep.includes('Something new: selftest idea'))&&(!(withSw&&DECISIONS.length>1)||rep.includes('(the suggestion)'));
+    add('Your reply: picks, something new, a note on a screen and the answer reach Copy my reply',ok,rep.slice(0,160).replace(/\n/g,' / '));
+    add('The reply bar and the Your reply button are on the page',!$('fbStrip').hidden&&!!$('fbStrip').textContent.trim()&&!$('btnReply').hidden);
+    allTexts.push(rep,rt);
+    FB=JSON.parse(keepFB);fsave();Object.assign(CH,keepCH);
+  } else add('No reply bar in this mode',$('fbStrip').hidden&&$('btnReply').hidden);
+  /* 5c. moving between cases: Next at the last step plays the next case in the list; picking from the list keeps the list open */
+  if(ORDER.length>=3){const keepTab=ptab;ptab='pick';const c0=CASES[ORDER[0]];startCase(ORDER[0],c0.steps.length-1);$('nextbar').querySelector('[data-stepby="1"]').click();
+    const a=P.fi===ORDER[1]&&P.si===0;$('nextbar').querySelector('[data-stepby="-1"]').click();const b=P.fi===ORDER[0]&&P.si===0;
+    $('casebar').querySelector('[data-casego="1"]').click();const c=P.fi===ORDER[1];
+    const it=document.querySelector(`#pickBox [data-pick="${ORDER[2]}"]`);if(it)it.click();const e=P.fi===ORDER[2]&&ptab==='pick';
+    add('Next and Previous cross into the next and previous case; picking a case keeps the list open',a&&b&&c&&e,[a,b,c,e].join(' '));ptab=keepTab}
+  add('The case bar shows where you are (case n of all, step, seen)',/case \d+ of \d+/.test($('casebar').textContent)&&/seen/.test($('casebar').textContent));
   /* 6. plain words: no code, no em dash, every icon drawn */
   openNotes();const nt=$('notes').innerText;closeNotes();
   playTo(keepFi,keepSi);render();

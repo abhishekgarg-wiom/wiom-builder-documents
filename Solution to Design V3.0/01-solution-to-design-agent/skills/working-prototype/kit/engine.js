@@ -12,9 +12,9 @@ const ms=(n,cls='')=>`<span class="ms ${cls}" aria-hidden="true">${n}</span>`;
 /* ---------- modes: one page, five stages ---------- */
 const MODES={
   first:  {tag:'First idea · from the PRD alone',  draft:true, switches:true, questions:true},
-  review1:{tag:'Review 1 · draft, for agreement',  draft:true, switches:true, questions:true},
-  review2:{tag:'Review 2 · built in the app',      real:true, changed:true, decided:true},
-  review3:{tag:'Review 3 · built in the app',      real:true, changed:true, decided:true},
+  review1:{tag:'Review 1 · draft, for agreement',  draft:true, switches:true, questions:true, feedback:true},
+  review2:{tag:'Review 2 · built in the app',      real:true, changed:true, decided:true, feedback:true},
+  review3:{tag:'Review 3 · built in the app',      real:true, changed:true, decided:true, feedback:true},
   final:  {tag:'Final solution',                   real:true, decided:true, qa:true, finalWords:true}
 };
 const M=MODES[MODE]||MODES.review1;

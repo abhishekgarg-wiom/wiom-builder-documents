@@ -38,8 +38,9 @@ function vPtabs(){const t=(id,l)=>`<button class="${ptab===id?'on':''}" data-pta
 function vSheetbar(){const c=CASES[P.fi];
   const ch=k=>`<button class="${tab1===k?'on':''}" data-tab="${k}">${ms(CH_ICON[k])}${CH_SHORT[k]}</button>`;
   const pn=(id,l,ic)=>`<button class="${sheetTab===id?'on':''}" data-sheet="${id}">${ms(ic)}${l}</button>`;
-  return `<button data-stepby="-1" ${P.si?'':'disabled'} aria-label="previous step">${ms('arrow_back')}</button><button data-stepby="1" class="on" ${P.si<c.steps.length-1?'':'disabled'}>Next ${P.si+1}/${c.steps.length}</button>`+CHANNELS.map(ch).join('')+
-    (showChoices()?pn('choices','Choices','tune'):'')+pn('play','Step','play_arrow')+pn('pick','Situations','search')+(showQuestions()?pn('questions','Questions','help'):'')+pn('others','Others','bolt')+pn('log','Log','receipt_long')+`<button data-chart-open="1">${ms('description')}Chart</button><button data-notes-open="1">${ms('description')}Notes</button>`}
+  const p=posOf(P.fi),last=P.si===c.steps.length-1;
+  return `<button data-stepby="-1" ${P.si||p>0?'':'disabled'} aria-label="back">${ms('arrow_back')}</button><button data-stepby="1" class="on" ${last&&p===ORDER.length-1?'disabled':''}>${last?'Next case':`Next ${P.si+1}/${c.steps.length}`}</button>`+CHANNELS.map(ch).join('')+
+    (showChoices()?pn('choices','Choices','tune'):'')+pn('play','Step','play_arrow')+pn('pick','Situations','search')+(showQuestions()?pn('questions','Questions','help'):'')+pn('others','Others','bolt')+pn('log','Log','receipt_long')+`<button data-chart-open="1">${ms('description')}Chart</button><button data-notes-open="1">${ms('description')}Notes</button>`+(FB_ON?`<button class="replyb" data-reply-open="1">${ms('send')}Reply</button>`:'')}
 function placePanels(){
   const body=$('sheetBody'),avail=BOXES.filter(id=>(id!=='choicesBox'||showChoices())&&(id!=='questionsBox'||showQuestions()));
   BOXES.forEach(id=>{if(!avail.includes(id))$(id).hidden=true});
@@ -56,9 +57,28 @@ function placePanels(){
   else{$('rightPanel').hidden=true;avail.forEach(id=>{$('leftPanel').appendChild($(id));$(id).hidden=id!==ptab+'Box'})}
 }
 
+/* ---------- moving between cases: the list's order; the side tab never changes by itself ---------- */
+function caseOrder(){const gids=[...(PAGE.groups||[]).map(g=>g.id),...new Set(CASES.filter(c=>c.kind!=='journey').map(c=>c.group))].filter((g,i,a)=>a.indexOf(g)===i);
+  return [...JOURNEYS(),...gids.flatMap(g=>CASES.filter(c=>c.kind!=='journey'&&c.group===g))].map(c=>CASES.indexOf(c))}
+const ORDER=caseOrder();const posOf=fi=>ORDER.indexOf(fi);
+const OPENG=new Set(['__j']),CLOSEDG=new Set();
+const SKEY='wiomProtoSeen:'+(PAGE.title||'')+':'+MODE;let SEEN={};
+try{SEEN=JSON.parse(localStorage.getItem(SKEY)||'{}')||{}}catch(e){}
+function markSeen(){const c=CASES[P.fi];if(!TESTRUN&&P.si===c.steps.length-1&&!SEEN[c.id]){SEEN[c.id]=1;try{localStorage.setItem(SKEY,JSON.stringify(SEEN))}catch(e){}}}
+function flashCase(){const el=$('casebar');if(!el)return;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function goCase(d){const p=posOf(P.fi)+d;if(p<0||p>=ORDER.length)return;startCase(ORDER[p],0);flashCase()}
+function vCasebar(){const c=CASES[P.fi],p=posOf(P.fi),n=ORDER.length,seen=ORDER.filter(i=>SEEN[CASES[i].id]).length;
+  return `<div class="cb-top"><span>${c.kind==='journey'?'Main journey':esc(groupTitle(c.group))} · case ${p+1} of ${n}</span><span class="cb-seen">${ms('check_circle')}${seen} of ${n} seen</span></div><div class="cb-title">${esc(c.title)}</div>`+
+    `<div class="cb-row"><button data-casego="-1" ${p>0?'':'disabled'} aria-label="previous case">${ms('arrow_back')}Previous case</button><span class="cb-step">Step ${P.si+1} of ${c.steps.length}</span><button class="pri" data-casego="1" ${p<n-1?'':'disabled'}>Next case${ms('chevron_right')}</button></div>`}
+
 /* ---------- player controls ---------- */
-function startCase(fi,si=0){stopReplay();playTo(fi,si);if(!multi()){const s=CASES[fi].steps[P.si];const f=CHANNELS.find(k=>k==='app'?s.app:s[k]&&pick(s[k]).length);if(f)tab1=f}render()}
-function stepBy(d){const c=CASES[P.fi],n=P.si+d;if(n<0||n>=c.steps.length)return;startCase(P.fi,n)}
+/* phone and tablet show one channel: stay on it while it gets something at this step, else go where the new thing arrived */
+function startCase(fi,si=0){stopReplay();playTo(fi,si);markSeen();
+  if(!multi()){const s=CASES[fi].steps[P.si];const has=k=>k==='app'?!!s.app:!!(S.cnt&&S.cnt[k]);if(!has(tab1)){const f=CHANNELS.find(has);if(f)tab1=f}}render()}
+function stepBy(d){const c=CASES[P.fi],n=P.si+d;
+  if(n>=c.steps.length){goCase(1);return}
+  if(n<0){goCase(-1);return}
+  startCase(P.fi,n)}
 function stopReplay(){if(P.replay){clearInterval(P.replay);P.replay=null}}
 function replay(){stopReplay();playTo(P.fi,0);P.replay=setInterval(()=>{const c=CASES[P.fi];if(P.si>=c.steps.length-1){stopReplay();render();return}playTo(P.fi,P.si+1);render()},1800);render()}
 
@@ -67,14 +87,15 @@ function render(){
   const ae=document.activeElement,keep=ae&&ae.id;
   CHANNELS.forEach(k=>{$('L-'+k).innerHTML=VIEW[k]()});
   $('chanbar').innerHTML=vChanbar();$('tabs1').innerHTML=vTabs();$('tabs1').hidden=!$('tabs1').innerHTML;$('ptabs').innerHTML=vPtabs();
-  $('playBox').innerHTML=vPlay();if(keep!=='pickSearch')$('pickBox').innerHTML=vPicker();
+  $('casebar').innerHTML=vCasebar();$('playBox').innerHTML=vPlay();if(keep!=='pickSearch')$('pickBox').innerHTML=vPicker();
   $('choicesBox').innerHTML=showChoices()?vChoices():'';$('questionsBox').innerHTML=showQuestions()?'<h2>Open questions</h2>'+vQuestions():'';
   $('othersBox').innerHTML=vOthers();$('logBox').innerHTML=vLog();
   $('nextbar').innerHTML=vStepbar();$('sheetbar').innerHTML=vSheetbar();
   if(M.qa){$('btnQA').classList.toggle('on',QA);$('btnQA').textContent=QA?'Test mode: on':'Test mode'}
-  placeLayers();placePanels();fit();
+  placeLayers();placePanels();$('leftPanel').appendChild($('fbStrip'));fit();
   for(const id of ['chatScroll','waScroll','smsScroll']){const el=$(id);if(!el)continue;const nw=el.querySelector('.isnew');el.scrollTop=nw?Math.max(0,nw.offsetTop-40):el.scrollHeight}
-  if(keep&&['qaNote','qaTested'].includes(keep)){const el=$(keep);if(el){el.focus();const v=el.value;try{el.setSelectionRange(v.length,v.length)}catch(e){}}}
+  refreshFb();$('fbStrip').hidden=!FB_ON;
+  if(keep&&(['qaNote','qaTested','fbNote'].includes(keep)||keep.startsWith('fbIdea-'))){const el=$(keep);if(el){el.focus();const v=el.value;try{el.setSelectionRange(v.length,v.length)}catch(e){}}}
 }
 let REALIMG=null;
 function realImgs(){if(!REALIMG){try{REALIMG=JSON.parse($('realData').textContent)}catch(e){REALIMG={}}}return REALIMG}
@@ -89,17 +110,19 @@ function toastUi(t){let el=document.querySelector('.toast-ui');if(!el){el=docume
 
 /* ---------- events ---------- */
 function onClick(ev){
-  const el=ev.target.closest('[data-act],[data-tap],[data-tab],[data-sheet],[data-chan-tog],[data-ptab],[data-notes-open],[data-notes-go],[data-notes-dec],[data-pick],[data-step],[data-stepby],[data-replay],[data-real],[data-qa],[data-chart-open],[data-chart-tab],[data-fcgo],[data-go],[data-choose]');if(!el)return;
+  const el=ev.target.closest('[data-act],[data-tap],[data-tab],[data-sheet],[data-chan-tog],[data-ptab],[data-notes-open],[data-notes-go],[data-notes-dec],[data-pick],[data-step],[data-stepby],[data-replay],[data-real],[data-qa],[data-chart-open],[data-chart-tab],[data-fcgo],[data-go],[data-choose],[data-fbpick],[data-fbnew],[data-fb],[data-reply-open],[data-fbgo],[data-fbgo-choice],[data-fbdel],[data-casego]');if(!el)return;
   const d=el.dataset;
+  if(FB_ON&&fbClick(d))return;
   if(d.fcgo){const [id,si]=d.fcgo.split('|');const fi=caseById(id);if(fi>=0){closeChart();startCase(fi,+si)}return}
   if(d.chartTab){chartTab=d.chartTab;renderChart();return}
   if(d.chartOpen){openChart();return}
   if(d.notesGo){ev.preventDefault();const t=$(d.notesGo);if(t)t.scrollIntoView({block:'start'});return}
   if(d.notesDec){ev.preventDefault();const t=document.querySelectorAll('#ndoc .dec')[+d.notesDec];if(t)t.scrollIntoView({block:'start'});return}
   if(d.notesOpen){openNotes();return}
-  if(d.choose){const [n,k]=d.choose.split('|');const dd=DECISIONS[+n];CH[dd.id]=k;const was=P.si;playTo(P.fi,was);S.log.unshift({title:`Choice ${+n+1} set to ${L(k)}: the phones are redrawn`,cnt:{},t:clock(S.n)});render();return}
+  if(d.choose){const [n,k]=d.choose.split('|');switchTo(+n,k,false);return}
   if(d.go){const [fi,si]=d.go.split('|').map(Number);startCase(fi,si);return}
-  if(d.pick){ptab='play';startCase(+d.pick,0);if(mode()==='phone'){sheetTab=null;render()}return}
+  if(d.pick){if(mode()==='phone')sheetTab=null;startCase(+d.pick,0);flashCase();return}
+  if(d.casego){goCase(+d.casego);return}
   if(d.step){startCase(P.fi,+d.step);return}
   if(d.stepby){stepBy(+d.stepby);return}
   if(d.replay){if(P.replay){stopReplay();render()}else replay();return}
@@ -117,12 +140,13 @@ function onClick(ev){
   if(d.act==='na'){toastUi('Today\'s app: not part of this page');return}
 }
 function onInput(ev){const t=ev.target;
+  if(FB_ON&&fbInput(t))return;
   if(t.id==='pickSearch'){pickQ=t.value;$('pickBox').innerHTML=vPicker();const s=$('pickSearch');s.focus();s.setSelectionRange(s.value.length,s.value.length)}
   if(t.id==='qaNote'){const k=CASES[P.fi].id+'#'+P.si;const r=Q.r[k]||{};r.n=t.value;Q.r[k]=r;qsave()}
   if(t.id==='qaTested'){Q.tested=t.value;qsave()}
 }
 function onKey(ev){
-  if(ev.key==='Escape'){if(!$('notes').hidden)closeNotes();if(!$('real').hidden)$('real').hidden=true;if(!$('chart').hidden)closeChart();return}
+  if(ev.key==='Escape'){if(!$('reply').hidden)closeReply();if(!$('notes').hidden)closeNotes();if(!$('real').hidden)$('real').hidden=true;if(!$('chart').hidden)closeChart();return}
   const g=ev.target.closest&&ev.target.closest('[data-fcgo]');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}
   if(ev.target.matches&&ev.target.matches('input,textarea'))return;
   if(ev.key==='ArrowRight')stepBy(1);if(ev.key==='ArrowLeft')stepBy(-1);
@@ -134,11 +158,13 @@ const TESTRUN=params.has('selftest');
 function init(){
   document.title=PAGE.title;$('modeTag').textContent=M.tag+(BUILD.apk&&M.real?' · APK '+BUILD.apk:'');
   if(!M.qa)$('btnQA').hidden=true;
+  if(!FB_ON)$('btnReply').hidden=true;$('btnReplyClose').onclick=closeReply;
   buildDevices();
   for(const k of CHANNELS)if(params.get('ph'+k)==='0')chan[k]=false;
   if(M.qa&&params.has('qa'))QA=params.get('qa')!=='0';
   let fi=0;if(params.get('case')){const i=caseById(params.get('case'));if(i>=0)fi=i}
   if(params.get('ptab'))ptab=params.get('ptab');if(params.get('sheet'))sheetTab=params.get('sheet');if(params.get('tab'))tab1=params.get('tab');
+  document.addEventListener('toggle',ev=>{const g=ev.target.dataset&&ev.target.dataset.g;if(g){if(ev.target.open){OPENG.add(g);CLOSEDG.delete(g)}else{OPENG.delete(g);CLOSEDG.add(g)}}},true);
   document.addEventListener('click',onClick);document.addEventListener('input',onInput);document.addEventListener('keydown',onKey);
   window.addEventListener('resize',()=>render());
   $('btnRestart').onclick=()=>startCase(P.fi,0);
@@ -146,10 +172,11 @@ function init(){
   $('btnChart').onclick=openChart;$('btnChartClose').onclick=closeChart;
   $('btnRealClose').onclick=()=>{$('real').hidden=true};
   $('btnQA').onclick=()=>{QA=!QA;qsave();ptab='play';if(mode()==='phone')sheetTab='play';render()};
-  playTo(fi,+(params.get('step')||1)-1);render();
+  playTo(fi,+(params.get('step')||1)-1);markSeen();render();
   if(params.get('notes'))openNotes();
   if(params.get('chart')){chartTab=params.get('chart');openChart()}
   if(params.get('real'))openReal();
+  if(FB_ON&&params.get('reply'))openReply();
   if(TESTRUN)document.fonts.load("24px 'Material Symbols Rounded'").then(()=>document.fonts.ready).then(()=>setTimeout(runSelfTest,50));
 }
 document.addEventListener('DOMContentLoaded',init);

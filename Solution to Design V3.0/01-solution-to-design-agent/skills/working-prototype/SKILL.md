@@ -14,10 +14,20 @@ One HTML page, the same look at every stage: a top bar (title, the stage tag, Fl
 | Mode | Stage | What changes |
 |---|---|---|
 | `first` | S1c, the quick first idea | From the PRD alone; draft lines; the open questions in their own tab and in the notes; choices as switches if any |
-| `review1` | S4f, Review 1 | Draft lines; every open decision an A/B/C switch beside the phones that redraws them, the suggested one on, with its four rows and "Why <letter>" |
+| `review1` | S4f, Review 1 | Draft lines; every open decision an A/B/C switch beside the phones that redraws them and jumps to the first screen it changes, the suggested one on, with its four rows and "Why <letter>"; the reviewer's reply (§1a) |
 | `review2` | F9, Review 2 | Built in the app: "See it in the real app" on each step (the capture of the pass-F APK), steps changed since the last review marked; the Decided list |
 | `review3` | E9, Review 3 | As review2, with every unusual situation |
 | `final` | X1, the prototype for everyone | Decisions fixed (Decided list), final words only, every situation, test mode (expected result, Pass / Fail / Note kept in the browser, progress, "Copy test report" naming the APK) |
+
+**Moving between cases** (procedure owner, 2026-12-09: "navigation for each case and testing cases should be easy ... it switch the tab sometime i dont need it and it doesn't switch wherever i need it"). A case bar above the side tabs always says where you are (group, case n of all, step, how many seen) with Previous case / Next case. Back on a first step and Next on a last step cross into the previous and next case, in the list's order (also the arrow keys and the phone bar). The side tab never changes by itself: picking from All situations keeps the list open, its groups stay as you left them, the case playing is tagged and seen ones ticked. Only a button whose answer lives in another tab opens it (Test mode, a note's Show, a choice's Open). On one phone (tablet, phone) the channel stays put while it gets something at that step, else it moves to where the new message arrived.
+
+### 1a. The reviewer's reply (review1, review2, review3)
+
+The reviewer gives their input on the page itself (procedure owner, 2026-12-09, STA-128: "i want to choose anything between A/B or anything new i want to proposed"; "selecting a/b/c in the prototype artifact should redirect me to the updated screen"). `kit/feedback.js`:
+- **A switch shows its change.** Flipping A, B or C plays the first step that option changes (the one on screen if it changed, else this case, else any case) and flashes the phones; a `no_screen` decision says so.
+- **Your pick** under each switch: **Pick** the option on, or **Something new** with a box for their own idea (it can mix options). Unpicked choices are outlined pink, picked green.
+- **Your note** under every step in Now playing, saved with the options on at that moment.
+- **Your reply** (top bar, a bar under the left panel, Reply on phones): every choice, note and other note, "Take the suggestion for the rest", the answer (**Lock it** or **Not yet**; any change makes it Change), and **Copy my reply**. Kept in the browser; nothing is sent. The builder pastes it in chat; phase 1 Gate W·V reads it (picks rule, "Something new" and notes are change notes).
 
 The Flow chart tab is in every mode: an overview of all journeys (decisions as diamonds, labelled arrows, end states in bold boxes, the main path in brand colour), plus one chart per journey with its situations branching off the step they start from. Clicking a box plays that step on the phones. Inline SVG drawn from data, no library.
 
@@ -59,7 +69,7 @@ python3 01-solution-to-design-agent/skills/working-prototype/kit/build.py shots 
 - `check` (run inside `build`) fails: a decision missing a row, its reason, or a valid suggestion; a situation with no `from`; a words key not in the words file; a draft line in `final`; a code (`HF-`, `CC-`, `DD-`, `PRD-`, `S-n`) or an em dash anywhere a person reads; a chart arrow or box that points nowhere, or a journey missing from the overview; a capture named but not in `--captures` (review2 on), or a shipped-app capture a screen sits on that is not found; `final` with no APK.
 - `selftest` runs `?selftest=1` in headless Chrome and walks every step of every case through the same code a tap uses, on every channel; in review1 it also plays every case under every option of every switch and fails a switch that redraws nothing. It checks the four rows on every decision, the charts (overview, one per journey, every situation on one, a click plays), the real captures and the APK (review2 on), test mode (final), no code, no em dash, every icon drawn, no sideways scroll. Run it at 1440 and at 500; fix every FAIL.
 - `shots` at 1440 and 500 (Chrome's headless minimum), for the stage's mode, and look at the PNGs before publishing. Exit 3 means no Chrome: say so, never skip silently.
-- URL options for a shot or a link: `case=<id>&step=<n>`, `chart=overview` (or a journey id), `notes=1`, `real=1`, `qa=1`, `ptab=choices`, `ph<channel>=0`.
+- URL options for a shot or a link: `case=<id>&step=<n>`, `chart=overview` (or a journey id), `notes=1`, `reply=1`, `real=1`, `qa=1`, `ptab=choices`, `ph<channel>=0`.
 
 ## 5. One link per run
 

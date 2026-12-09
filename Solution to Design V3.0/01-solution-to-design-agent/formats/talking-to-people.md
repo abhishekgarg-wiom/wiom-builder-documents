@@ -205,7 +205,7 @@ The notebook (`MISSION_NOTEBOOK.md`) is the file people open most. Its block is 
 
 ## 5. Taking feedback and approval
 
-**Any form of feedback counts.** On the page (OK or a note on a screen, a pick on a choice) or in chat, in any language, in a few words. The person never needs to know a format or an ID.
+**Any form of feedback counts.** On the page (OK or a note on a screen, a pick on a choice) or in chat, in any language, in a few words; a reply pasted from the page's **Copy my reply** is their words. The person never needs to know a format or an ID.
 
 **Answer every piece of feedback within the same turn** with what you understood and what will happen: "Got it: the late-payout card goes above the earnings total, not below. I'll redraw that screen; the updated page will be at the same link in a few minutes." If you are not sure what they meant, ask one short question with your best guess as option A.
 
