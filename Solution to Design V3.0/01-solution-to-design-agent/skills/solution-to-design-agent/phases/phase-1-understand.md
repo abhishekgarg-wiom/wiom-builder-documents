@@ -34,7 +34,7 @@ Part of the Solution to Design procedure (`01-solution-to-design-agent/skills/so
 - the working prototype's link, the only link, saying how to use it (tap through every flow and unusual situation, switch each decision's options beside the phones and compare them on the four rows, not the look, every channel on, the flow chart and the solution notes);
 - in the message, short (about 15 lines before the choices; `talking-to-people.md` §4): the happy flows, one line each with their screen count; the decisions (at most five, below); and a **Good to know** block of at most four lines, each a count plus the one item that matters most, for the corner cases by class, the screens (new and extended, naming the shipped screens drawn without a screenshot, `SB-NO-CAPTURE`, and those drawn on a screenshot that may be older than the code, `SB-CAPTURE-STALE`), the `PRD-` questions with their owner, and the critic's verdict. The full list of each is on the page and comes on "details". Nothing is left out; it is only placed where it can be read;
 - how the solution helps: one line on the PRD's goal and one on the user's experience, from the workflow critique's goal check (WORKFLOW mode, check 6b);
-- then one question: "Is this the solution to build? Reply Lock it, with any picks or changes."
+- then one question: "Is this the solution to build? Reply Lock it, with any picks or changes, or paste what **Copy my reply** on the page gives you."
 
 Every item above is said in plain words (`talking-to-people.md` §6, example 1): nothing is left out, only the codes and jargon are. **Ask less.** Put at most five decisions in the message, the ones that change the most screens; the rest are switches on the prototype with the suggestion marked, and the message says so. The builder may answer **"Accept all suggestions"** (or the same in their own words): that is their ruling, in their words, on every listed decision they did not pick otherwise, one `RULING` line each citing the same words (R10).
 
@@ -46,7 +46,7 @@ Every item above is said in plain words (`talking-to-people.md` §6, example 1):
 
 **Rounds.** Reading the builder's reply (if they marked the storyboard page anyway, read it back first: solution-storyboard §4):
 - **Letters.** A message lists the suggestion first as **A**; when that is not the workflow's letter, the `REVIEW ASKED` line carries the map (`map: 3A=(b), 5A=(b)`), and every `RULING` names the workflow's letter.
-- Picks typed in reply to the review message are rulings; picks only marked on a page are confirmed first.
+- Picks typed in reply to the review message, or pasted by the builder from the page's **Copy my reply**, are rulings; picks only marked on a page are confirmed first. In a pasted reply, "Something new" and each note on a screen are change notes (the note names the step and the options on); "Not picked yet" stays open.
 - An explicit request beats a blanket "as you suggest": record it as a change note and rule it by name.
 - A builder who relays the PM's approval ("approved by <PM> and <name>") is a `DIRECTION` line in their words, never the PM's answer; the answer check then records CLEAR per the PM, released once the PM confirms in writing (§2), and the design uses it meanwhile.
 - Apply only answers the answer check found clear; a conflicting answer goes back to its owner and the design keeps the guess meanwhile. A builder's change that breaks a locked company rule is shown to them with the rule, and its owner is asked through the PM.

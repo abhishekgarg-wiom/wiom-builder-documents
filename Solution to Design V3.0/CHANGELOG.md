@@ -3,6 +3,15 @@
 **Current version: v2.0 + v1.6 improvements (merged 2026-12-03).** Entries below are newest first by date, not by heading.
 
 
+## v3.0 reviewer's reply on the prototype, and a switch shows its change: 2026-12-09
+
+The procedure owner's words (2026-12-09, from reviewing STA-128 Review 1): "if i have feedback on the prototype ... how can i log my input on that ... i want to choose anything between A/B/or anything new i want to proposed"; "this is major feedback for S2d agent"; "selecting a/b/c in the prototype artifact should redirect me to the updated screen".
+- **A switch shows its change** (`kit/feedback.js`): flipping A, B or C plays the first step that option changes (the step on screen if it changed, else this case, else any case) and flashes the phones; a `no_screen` choice says so. Before, the phones redrew where they were, often on a step the option does not touch.
+- **The reviewer's reply on the page** (review1, review2, review3): **Your pick** under each switch (Pick the option on, or **Something new** in their own words), **Your note** under every step (saved with the options on), and **Your reply** (top bar, a bar under the left panel, Reply on phones) with every pick and note, "Take the suggestion for the rest", the answer (Lock it / Not yet; any change makes it Change) and **Copy my reply**. Kept in the browser; nothing is sent. Action spots are outlined pink, green when done.
+- **Procedure:** phase 1 Gate W·V asks for the pasted reply and reads it (picks rule; "Something new" and notes are change notes); `agents/review-prototype-agent.md`, `formats/talking-to-people.md` §5, `skills/working-prototype/SKILL.md` §1a and the `reply=1` URL option.
+- **Moving between cases:** a case bar above the side tabs (where you are, case n of all, step, seen count, Previous case / Next case); Back and Next cross into the previous and next case in the list's order; the side tab no longer switches by itself (picking a case keeps All situations open, groups stay open, the playing case is tagged, seen cases ticked); on one phone the channel follows the new message instead of always the app. User: "navigation for each case and testing cases should be easy ... it switch the tab sometime i dont need it and it doesn't switch wherever i need it". 2 more selftest checks (24 in all).
+- **Selftest:** 3 new checks (a flip jumps to a screen it changes; picks, something new, a note and the answer reach Copy my reply; the reply bar is on the page), and "no reply bar" in `first` and `final`. Example and the STA-128 prototype pass at 1440 and 500; all check tests pass; budget PASS.
+
 ## Revora agents v1.3 DRAFT: aligned with V3.0, 2026-12-08
 
 At Ashish Agrawal's request, the three Revora agents in `revora-agents/` now follow V3.0 on the six points of Abhishek Garg's alignment list (8 Dec 2026). Contracts v1.3, Guide and Builder instructions 1.3; new RV-18 to RV-22.
