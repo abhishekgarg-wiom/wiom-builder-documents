@@ -22,7 +22,7 @@ import os
 import re
 import sys
 
-VERSION = "1.3"
+VERSION = "1.4"
 
 # Which skill belongs to which agent, and the Next values each may write
 # (contracts.md §3). "blocked: <reason>" is always allowed.

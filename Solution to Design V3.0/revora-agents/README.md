@@ -1,6 +1,12 @@
 # Revora agents: Solution to Design workflow
 
-Version 1.3 · 8 Dec 2026 (aligned with Solution to Design V3.0: who signs, one owners line per app, the Review 1 ticket, one prototype format, clear questions, the feedback loop) · Owner: Ashish Agrawal · Status: DRAFT, walked by hand on one made-up case (v1.1); not yet run in Revora.
+Version 1.4 · 9 Dec 2026 (the pasted reply from the working prototype; a start from Conceptual Design V3's `CONCEPT.md` or from a problem) · Owner: Ashish Agrawal · Status: DRAFT, walked by hand on one made-up case (v1.1); not yet run in Revora.
+
+**What v1.4 changed** (contracts RV-23 and RV-24, from Abhishek Garg's PRs #169 and #170, 9 Dec 2026):
+1. **The pasted reply.** Reviews 1, 2 and 3 ask the reviewer to paste what **Copy my reply** on the working prototype gives; the Guide reads it item by item (picks rule; "Something new" and notes on steps are change notes; "Not picked yet" stays open).
+2. **Start from a concept.** A run may start from Conceptual Design V3's `CONCEPT.md`, read as the PRD: its problem owner is the PRD owner, its alignments are settled, its open items become `PRD-` questions.
+3. **A problem with no decided solution** is not designed here: the Guide asks the starter to run Conceptual Design V3 first and parks.
+4. **Feedback paths.** This workflow's feedback always goes to `Solution to Design V3.0/feedback/`; Conceptual Design V3 sends its own to `Conceptual Design V3.0/feedback/`.
 
 **What v1.3 changed** (contracts RV-18 to RV-22, from Abhishek Garg's V3.0 alignment list of 8 Dec 2026):
 1. **Who signs.** Any one design owner of the app signs Review 1, both sign-offs and Review 3 (customer: Rukmum Vatsalya or Abhishek Garg; CSP: Vikash Singh, Saad Beg or Saurav Keshari; iOS: Abhishek Garg or Ashish Agrawal). Ashish Agrawal signs anything, and his yes counts as org alignment. The builder still runs Review 1's rounds and holds Review 2.
@@ -26,7 +32,7 @@ The design rules are not copied here. The agents read them from this repo at run
 
 ```mermaid
 flowchart LR
-  PRD([PRD, or Product's design brief]) --> G1[Guide: intake, trace]
+  PRD([PRD, Product's design brief, or CONCEPT.md]) --> G1[Guide: intake, trace]
   G1 --> C1[Critic: PRD critique] --> G2[Guide: code truth, persona]
   G2 --> B1[Builder: baseline from screenshots] --> G3[Guide: workflow, storyboard]
   G3 --> C2[Critic: workflow critique] --> G4[Guide: Review 1 prototype,<br/>ticket draft]
