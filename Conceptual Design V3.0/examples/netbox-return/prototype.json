@@ -1,0 +1,8 @@
+{"title": "Net-box return: tap through both concepts", "flows": [
+ {"name": "The engineer comes", "concept": "A", "steps": [
+  {"img": "today/chat-home.png", "caption": "Pickup day: the customer opens chat", "tap": [24, 152, 582, 250]},
+  {"img": "drafts/A-1.png", "caption": "The code arrives; they read it out", "tap": [24, 620, 600, 880]},
+  {"img": "drafts/A-2.png", "caption": "Manage shows the return's status", "tap": null}]},
+ {"name": "After the visit", "concept": "B", "steps": [
+  {"img": "drafts/B-1.png", "caption": "Chat asks if the box was taken", "tap": [200, 1150, 520, 1210]},
+  {"img": "drafts/B-2.png", "caption": "Manage shows what they said", "tap": null}]}]}
