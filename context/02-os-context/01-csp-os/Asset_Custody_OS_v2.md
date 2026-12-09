@@ -105,6 +105,18 @@ ELIGIBILITY_FAILED, DUPLICATE_REQUEST}); `APPROVED → DISPATCHED` (Wiom Ops con
 `DISPATCHED → CUSTODIED` (CSP confirms physical receipt); `DISPATCHED → REJECTED (timeout)`
 (P-ACO-01 dispatch confirmation window expires, cap released).
 
+**Exit order block:** a request from a CSP whose exit is in S1–S5 goes REQUESTED → REJECTED
+with reason ELIGIBILITY_FAILED. A request from any CSP whose exit stage cannot be read is
+rejected the same way. One exception: in S1–S4, a request for one replacement device for a
+faulty device at a live connection of the CSP is accepted under the normal rules, with the
+faulty device coming back; the swap itself still runs under §4.3 (DEVICE_SWAP). In S5 such a
+request is rejected. At S1 entry, every open order of the CSP that is not yet
+dispatched (REQUESTED or APPROVED) goes to REJECTED with reason ELIGIBILITY_FAILED, except an
+open one-for-one swap; of a part-dispatched order, only the part not yet dispatched is
+cancelled. Any Security Deposit top-up paid for a cancelled order stays in the Security
+Deposit (Payment OS; ACS moves no money). On EXIT_ABORTED, the CSP orders under the normal
+rules again.
+
 **PENDING (SD Architecture Amendment, 2026-05-14, DRAFT):** splits the CUSTODIED endpoint of
 this flow in two by introducing a new pre-custody state, **PENDING_CSP_RECEIPT**, between
 DISPATCHED and CUSTODIED. The stated purpose is to separate *dispatch* from *confirmed
@@ -296,6 +308,13 @@ tier Operational; default Daily. `P_ACO_MAX_CARRY_CAP` (carry_fee_hard_cap) — 
 Calibration; default TBD. `P_ACO_DEVICE_VALUE` (standard_device_value) — from Rate Card; tier
 Calibration; default TBD.
 
+**Exit return window (P24):** a CSP-held device put into RETRIEVAL_PENDING by exit-triggered
+retrieval at S5 entry is auto-written-off when P24 days have passed since S5 entry, in place
+of `P_ACO_WRITE_OFF_WINDOW`. P24 (exit retrieval deadline) = 21 days, owner SPR (Tier 1,
+Exit OS). P24 cannot exceed P20, so no such device turns LOST inside the window. A device
+with `csp_never_had_custody` = true, and a device already in RETRIEVAL_PENDING before S5
+entry, keep `P_ACO_WRITE_OFF_WINDOW`.
+
 **5.4 Custody pattern parameters:** Pattern threshold = P21 failures in P22 rolling window
 (deterministic, versioned). Signal format `{csp_id, failure_count, types[], window,
 threshold_ref}`. Emission trigger = on threshold breach only.
@@ -315,7 +334,7 @@ CSP to recover device, TAS marks OVERDUE after. `P_RECOVERY_MAX_WINDOW` = 30 day
 extension in v1. `P_RECOVERY_PAYOUT` = ₹50, owner SPR — Compensation OS reads this value; ACS
 itself does not know the amount (zero-monetary-constants rule holds even here).
 
-**5.8 Parameter naming:** P19, P20, P21, P22 are symbolic names governed via the Parameter
+**5.8 Parameter naming:** P19, P20, P21, P22, P24 are symbolic names governed via the Parameter
 Dependency Map, consistent with all locked OSes.
 
 No amendment adds a new named parameter to this section directly. The SD Architecture
@@ -334,9 +353,9 @@ manual process exists); customer installation and deactivation from operational 
 confirmation from Ops/field (exists, manual); Capacity OS cap `P_ACO_CSP_DEVICE_CAP`.
 
 **Downstream (locked):** Payment OS v3.2 reads `CUSTODY_CARRY_FEE_ACCRUED`,
-`DEPOSIT_ELIGIBILITY_UPDATED`, `CUSTODY_CONFIRMED` (Tranche 2), `ASSET_LIABILITY_SETTLED`.
+`DEPOSIT_ELIGIBILITY_UPDATED`, `CUSTODY_CONFIRMED` (exit custody resolved), `ASSET_LIABILITY_SETTLED`.
 Enforcement OS row struck through per S1-D (does not consume custody patterns). Exit OS reads
-per-NetBox custody resolution status; write-off satisfies the custody gate for Tranche 2. CSP
+per-NetBox custody resolution status; write-off satisfies the exit's custody gate (S5→S6). CSP
 Dashboard reads per-device state, idle counter, accrual units, classification.
 
 **PENDING:** the CSP Bounded Agent amendment adds the Custody Reconciliation Service (CRS)
@@ -352,8 +371,8 @@ deliberately removing.
 **7.1 Reads-from:** Onboarding/Allocation (assignment); operational system (installation,
 `CL_DEACTIVATION_INITIATED`); Ops team field (handover confirmation, inspection report); CSP
 self-report (loss declaration, auditable); Allocation OS future (reassignment decision); D&A
-OS v1.7 (`REALLOCATION_INITIATED`); Exit OS v1.10 (exit-triggered retrieval,
-`EXIT_COMPLETED`); Capacity OS (`P_ACO_CSP_DEVICE_CAP`); SR OS (`DEVICE_SWAP`).
+OS v1.7 (`REALLOCATION_INITIATED`); Exit OS v1.10 (exit stage S1–S5 and `EXIT_ABORTED` for
+the exit order block, exit-triggered retrieval, `EXIT_COMPLETED`); Capacity OS (`P_ACO_CSP_DEVICE_CAP`); SR OS (`DEVICE_SWAP`).
 
 **7.2 Writes-to:** Payment OS v3.2 receives `CUSTODY_STATE_CHANGED`,
 `CUSTODY_CARRY_FEE_ACCRUED`, `CUSTODY_CONDITION_CLASSIFIED`, `CUSTODY_CONFIRMED`,
@@ -507,8 +526,8 @@ custody cost visible so the CSP can self-correct; the carry fee cap bounds the c
 can't accumulate indefinitely.
 
 Participates in: **LOOP-SYS-03** (carry-fee accrual signal, economic arm of the recovery
-loop, self-correcting); **LOOP-SYS-04** (custody confirmation for exit; Exit + Payment
-Tranche 2 depend on this; write-off is an alternative terminal resolution); **LOOP-FPV-01**
+loop, self-correcting); **LOOP-SYS-04** (custody confirmation for exit; the exit's S5→S6
+gate and the final settlement depend on this; write-off is an alternative terminal resolution); **LOOP-FPV-01**
 (custody pattern to Enforcement; write-offs feed pattern detection).
 
 Does NOT participate in: **LOOP-SYS-01** (no quality signal interface); **LOOP-SYS-02** (no
@@ -527,7 +546,7 @@ or logic as recorded here.
 - **FM-ACO-03** Duplicate Assignment → reject the second; first-in-time holds; audit trail.
 - **FM-ACO-04** Unlinked Customer Signal → queue for reconciliation, no state inference.
 - **FM-ACO-05** Pattern Signal Desync → re-evaluate on correction, emit pattern-clear per INV-ACO-06a.
-- **FM-ACO-06** Mass Retrieval (CSP Exit) → queue all in RETRIEVAL_PENDING, each resolves independently, write-off path applies after `P_ACO_WRITE_OFF_WINDOW`.
+- **FM-ACO-06** Mass Retrieval (CSP Exit) → queue all in RETRIEVAL_PENDING, each resolves independently, write-off path applies when P24 days have passed since S5 entry (§5.3).
 - **FM-ACO-07** Binding missing at installation → device stays CUSTODIED, CL OS holds PENDING_INSTALL, `P_BINDING_WAIT` runs, expiry → INSTALLATION_FAILED.
 - **FM-ACO-08** Swap guard failure (G1–G5) → rejected, no state change, SR OS notified, audit logged.
 - **FM-ACO-09** Partial swap (atomic failure) → rollback both devices, forward-effective correction; INV-ACO-19 violation triggers a system alert.
