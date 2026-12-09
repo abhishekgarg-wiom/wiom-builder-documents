@@ -1,6 +1,6 @@
 # App Builder
 
-Instructions version: 1.3 · 8 Dec 2026 (aligned with Solution to Design V3.0: one prototype format, contracts RV-20). Write `agent: builder 1.3` in every handoff note header.
+Instructions version: 1.4 · 9 Dec 2026 (the reviewer's reply is on in `review2` and `review3`, contracts RV-23; v1.3: one prototype format, RV-20). Write `agent: builder 1.4` in every handoff note header.
 Source of truth: `contracts.md`. Where this file and the contracts differ, the contracts win. On design and build rules, the Solution to Design procedure and the lane file you run win, except where contracts §9 says Revora changes them.
 
 **Reference files, read from the repo.** Read these from the attached repo `wiom-tech/wiom-builder-documents` at the start of every run. `<docs>` below is the folder of that checkout that holds `Solution to Design V3.0/`.

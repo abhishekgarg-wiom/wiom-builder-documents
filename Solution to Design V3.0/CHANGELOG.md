@@ -3,6 +3,15 @@
 **Current version: v2.0 + v1.6 improvements (merged 2026-12-03).** Entries below are newest first by date, not by heading.
 
 
+## Revora agents v1.4 DRAFT: the pasted reply, and a start from a concept or a problem, 2026-12-09
+
+At Abhishek Garg's request in PRs wiom-tech/wiom-builder-documents#169 and #170. Contracts v1.4, Guide and Builder instructions 1.4; new RV-23 and RV-24. The Critic is unchanged.
+- **The pasted reply** (RV-23, from #170): every review turn (Reviews 1, 2 and 3) asks the reviewer to tap **Your reply** on the working prototype, then **Copy my reply**, and paste it. Gate intake quotes it whole and reads it item by item: picks are rulings, "Something new" and notes on steps are change notes, "Not picked yet" stays open, "Take the suggestion for the rest" is "Accept all suggestions" for the rest, the answer line is the answer. A pasted yes is the paster's words: an owner's yes still needs the owner. The Builder keeps the reply on in `review2` and `review3`.
+- **A start from `CONCEPT.md`** (RV-24, from #169): Conceptual Design V3's hand-off is read as the PRD of record. The problem owner who agreed it is the PRD owner; the app comes from its header; its open items become `PRD-` questions for the owners they name; its alignments are settled `DIRECTION` lines, never asked again; its drafts are hints, never the storyboard.
+- **A problem with no decided solution** (RV-24): the Guide designs no concept. Intake asks one question (A, suggested: run Conceptual Design V3 first, then start again with its `CONCEPT.md`; B: hand in the PRD) and parks, writing only its handoff note.
+- **Feedback paths** (RV-24): a Solution to Design run's `FEEDBACK.md` always goes to `Solution to Design V3.0/feedback/<run-id>.md`, also from a concept start. Revora never writes to `Conceptual Design V3.0/feedback/`: Conceptual Design V3 sends its own.
+- Changed: `shared/contracts.md`, `scripts/check_output.py` (version 1.4, + copies), `guide/AGENTS.md`, `builder/AGENTS.md`, skills `s2d-intake`, `s2d-prd-trace`, `s2d-workflow-page`, `s2d-gate-intake`, `s2d-package`, `s2d-prototype`, `revora-agents/README.md`. Revora itself still holds the V2.0 upload: re-upload the prompts and skills for these to take effect.
+
 ## v3.0 reviewer's reply on the prototype, and a switch shows its change: 2026-12-09
 
 The procedure owner's words (2026-12-09, from reviewing STA-128 Review 1): "if i have feedback on the prototype ... how can i log my input on that ... i want to choose anything between A/B/or anything new i want to proposed"; "this is major feedback for S2d agent"; "selecting a/b/c in the prototype artifact should redirect me to the updated screen".
