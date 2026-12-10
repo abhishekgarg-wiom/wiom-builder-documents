@@ -73,6 +73,74 @@ def strings(node, key=None):
             yield from strings(v, k)
 
 
+# Clean, not a wireframe (procedure owner, 2026-12-10: "some screen becomes very text heavy for the customer ... the UI
+# should be clean and easy for customer to understand"). The same limits as the review canvas (parts.LIMITS), plus how
+# much a screen says in all. Today's app words ("~") are not counted: they ship as they are.
+LIMITS = {'heading': 6, 'line': 12, 'rows': 2, 'texts': 2, 'notes': 1, 'buttons': 2, 'screen': 30}
+
+
+def clean_screen(app, W):
+    if not isinstance(app, dict):
+        return []
+    errs = []
+    word = lambda t: (W.get(t[1:], '') if t.startswith('@') else ('' if t.startswith('~') else t))
+    n = lambda t: len(word(str(t or '')).split())
+
+    def one(blocks, foot, where):
+        total, texts, notes = 0, 0, 0
+        for b in blocks:
+            ty, t = b.get('type'), b.get('text', '')
+            if ty in ('h', 'h2') and n(t) > LIMITS['heading']:
+                errs.append(f'{where}heading has {n(t)} words (at most {LIMITS["heading"]}): {word(t)[:60]!r}')
+            if ty in ('p', 'pl', 'note'):
+                texts += 1
+                notes += ty == 'note'
+                if n(t) > LIMITS['line']:
+                    errs.append(f'{where}a line has {n(t)} words (at most {LIMITS["line"]}): {word(t)[:60]!r}')
+            if ty == 'card':
+                rows = [r for r in b.get('rows', []) if any(n(x) for x in r)]
+                if len(rows) > LIMITS['rows']:
+                    errs.append(f'{where}a card has {len(rows)} new rows (at most {LIMITS["rows"]})')
+                total += sum(n(x) for r in rows for x in r)
+            if ty == 'list':
+                total += sum(n(x if isinstance(x, str) else x.get('text', '')) for x in b.get('items', []))
+            if ty == 'row':
+                total += n(b.get('title')) + n(b.get('sub'))
+            total += n(t) + n(b.get('label'))
+        for f in foot:
+            t = f if isinstance(f, str) else f.get('text')
+            if not str(t or '').strip():
+                errs.append(f'{where}a button with no words (a button is {{"text": ..., "kind": ...}})')
+            total += n(t)
+        if texts > LIMITS['texts']:
+            errs.append(f'{where}{texts} lines of text and notes under the heading (at most {LIMITS["texts"]}): say it once, or let the picture say it')
+        if notes > LIMITS['notes']:
+            errs.append(f'{where}{notes} note boxes (at most {LIMITS["notes"]}): never a stack of notes')
+        if len(foot) > LIMITS['buttons']:
+            errs.append(f'{where}{len(foot)} buttons (at most {LIMITS["buttons"]}: one main, one other)')
+        if total > LIMITS['screen']:
+            errs.append(f'{where}the screen says {total} new words (at most {LIMITS["screen"]}): too much for a customer to read')
+
+    sc = app.get('screen')
+    if isinstance(sc, dict) and 'blocks' in sc:
+        bl = sc.get('blocks', [])
+        conds = sorted({b['if'] for b in bl if b.get('if')}) or [None]
+        for c in conds:   # one A/B/C variant at a time: what a customer sees together
+            one([b for b in bl if not b.get('if') or b['if'] == c], [f for f in sc.get('foot', []) if not (isinstance(f, dict) and f.get('if') and f['if'] != c)],
+                f'option {c}: ' if c else '')
+    d = app.get('dialog')
+    if isinstance(d, dict):
+        body = d.get('body', [])
+        if len(body) > LIMITS['texts']:
+            errs.append(f'dialog has {len(body)} lines (at most {LIMITS["texts"]})')
+        for t in body:
+            if n(t) > LIMITS['line']:
+                errs.append(f'dialog line has {n(t)} words (at most {LIMITS["line"]}): {word(t)[:60]!r}')
+        if n(d.get('title')) > LIMITS['heading']:
+            errs.append(f'dialog title has {n(d.get("title"))} words (at most {LIMITS["heading"]})')
+    return errs
+
+
 def check(data, mode, words, captures, apk, images=None):
     page = load(data, 'page.json')
     cases = load(data, 'cases.json')['cases']
@@ -141,6 +209,8 @@ def check(data, mode, words, captures, apk, images=None):
                         errs.append(f'{where}: draft line in final mode: {t[:50]!r} (use "@key" from the words, or "~" for today\'s app text)')
                     if '—' in t:
                         errs.append(f'{where}: em dash in {t[:40]!r}')
+            for e in clean_screen(s.get('app'), W):
+                (warns if mode == 'first' else errs).append(f'{where}: {e}')
             for m in re.finditer(r'"if":\s*"([^"]+)"', json.dumps(s, ensure_ascii=False)):
                 for part in re.split(r'\s*,\s*|\s+and\s+', m.group(1)):
                     mm = re.match(r'^\s*([^=\s]+)\s*=\s*([a-z|]+)\s*$', part, re.I)

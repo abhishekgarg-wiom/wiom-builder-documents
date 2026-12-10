@@ -38,7 +38,7 @@ or what=); new words over the copy limits (parts.LIMITS) on a screen not marked 
 """
 import importlib.util, json, os, re, sys, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from board import Board, Y0, ROWP, FW, FH, frame
+from board import Board, Y0, ROWP, FW, FH, frame, plain
 import decisions as DEC
 import html as _H
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "working-prototype", "kit"))
@@ -435,7 +435,7 @@ def build(spec_path, out):
         html, W, H = bb.html()
         write(bb.path, html)
         yy = ypage.get(bb.page, 0)
-        canvas["boards"][bb.path] = {"x": 0, "y": yy, "w": W, "h": H, "title": bb.title, "page": bb.page}
+        canvas["boards"][bb.path] = {"x": 0, "y": yy, "w": W, "h": H, "title": plain(bb.title), "page": bb.page}
         canvas["order"].append(bb.path)
         placed[bb.path] = (W, yy, H)
         nh = stickies(canvas["notes"], bb, yy + H + 40)
@@ -446,8 +446,10 @@ def build(spec_path, out):
         W, yy, H = placed[beside]
         x = W + 160 + side.get(beside, 0)
         side[beside] = side.get(beside, 0) + w + 80
-        canvas["boards"][path] = {"x": x, "y": yy, "w": w, "h": h, "title": title, "page": page, "is_interactive": True}
+        canvas["boards"][path] = {"x": x, "y": yy, "w": w, "h": h, "title": plain(title), "page": page, "is_interactive": True}
         canvas["order"].append(path)
+    for n in canvas["notes"].values():   # full words for codes on every note too
+        n["text"] = plain(n["text"])
     idx = json.dumps(canvas, ensure_ascii=False, indent=1)
     if not os.path.exists(old) or open(old, encoding="utf-8").read() != idx:
         open(old, "w", encoding="utf-8").write(idx)

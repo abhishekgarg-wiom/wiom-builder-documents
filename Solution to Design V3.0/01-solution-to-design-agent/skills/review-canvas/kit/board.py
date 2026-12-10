@@ -9,11 +9,25 @@ import re
 import html as _h
 
 FW, FH = 380, 820          # device frame (360x800 screen + 9px bezel + 1px border)
-Y0 = 300                   # top of the first phone row
+Y0 = 340                   # top of the first phone row
 ROWP = 1040                # row pitch (frame + caption + gap)
 STROKE = "#8a8378"
 LBL = "#3E3750"
 FONT = "font-family:'Noto Sans','Noto Sans Devanagari',sans-serif"
+
+
+CODES = {"HF": "Happy flow", "CC": "Corner case", "DD": "Design decision"}
+CODE_RX = re.compile(r"\b(HF|CC|DD)-(\d+)\b")
+
+
+def plain(t):
+    """HF-1 -> Happy flow 1 (procedure owner, 2026-12-10: "type the full form for better understanding of everyone")."""
+    return CODE_RX.sub(lambda m: f"{CODES[m[1]]} {m[2]}", t)
+
+
+def plain_html(h):
+    """plain() on the text of an html string, never inside tags (links keep their #case-HF-1 form)."""
+    return "".join(x if x.startswith("<") else plain(x) for x in re.split(r"(<[^>]*>)", h))
 
 
 class Node:
@@ -69,20 +83,13 @@ class Board:
         if play:   # the whole screen opens the prototype at this step (in Play mode; the caption link always does)
             self.labels.append(f'<a href="{_h.escape(play, quote=True)}" target="_blank" rel="noopener" aria-label="Play {_strip(name)} in the prototype" '
                                f'style="position:absolute;left:{x}px;top:{y}px;width:{FW}px;height:{FH}px;display:block;border-radius:40px"></a>')
-        cap = pl + (f'<div style="font-size:14px;line-height:20px;font-weight:700;color:#161021">{name}</div>'
-               f'<div style="font-size:13px;line-height:16px;color:{LBL}">{sid}</div>{tg}')
-        if changes is not None:
-            if changes:
-                items = "".join(
-                    f'<div style="font-size:12px;line-height:16px;color:#3E3750;margin-top:3px"><b style="color:#B8460A">{_h.escape(t)}</b> · {_h.escape(w)}</div>'
-                    for t, w in changes)
-                cap += (f'<div style="margin-top:8px;border-top:1px solid #E8E4F0;padding-top:6px">'
-                        f'<div style="font-size:12px;line-height:16px;font-weight:700;color:#161021">What changed</div>{items}</div>')
-            else:
-                cap += ('<div style="margin-top:8px;border-top:1px solid #E8E4F0;padding-top:6px;font-size:12px;line-height:16px;'
-                        'color:#3E3750">Today\'s screen, no change</div>')
+        # the screen's name above its frame, big enough to read from afar (procedure owner, 2026-12-10)
+        self.labels.append(f'<div style="position:absolute;left:{x}px;top:{y - 76}px;width:{FW}px;height:68px;display:flex;align-items:flex-end;'
+                           f'font-size:22px;line-height:28px;font-weight:700;color:#161021;{FONT}">{name}</div>')
+        # what changed and what to build sit once, in the sticky note under this screen (build.py stickies)
+        cap = pl + f'<div style="font-size:13px;line-height:20px;color:{LBL}">{sid}</div>{tg}'
         self.labels.append(f'<div style="position:absolute;left:{x}px;top:{y + FH + 14}px;width:{FW}px;{FONT}">{cap}</div>')
-        self._grow(x + FW, y + FH + 14 + 70 + 20 * len(changes or []))
+        self._grow(x + FW, y + FH + 14 + 50)
         self.changelog += [(name, t, w) for t, w in (changes or [])]
         if changes is not None:
             self.shots.append((x, y, name, list(changes), list(dev or [])))
@@ -216,7 +223,8 @@ class Board:
                 + (f'<div style="font-size:16px;line-height:24px;color:#3E3750;margin-top:4px;max-width:1700px"><b>{self.lo}</b> {self.outcome}</div>' if self.outcome else "")
                 + (f'<div style="margin-top:10px;font-size:15px;line-height:22px;color:#3E3750"><span style="display:inline-block;width:28px;height:14px;border:2px dashed #E8590C;border-radius:4px;vertical-align:middle;margin-right:8px"></span><b style="color:#E8590C">Orange dashed frame</b> = new or changed against today\'s app. Everything without it is today\'s app as it is.</div>' if self.legend else "")
                 + '</div>')
-        body = "\n".join(self.arrows + self.cards + self.labels)
+        body = plain_html("\n".join(self.arrows + self.cards + self.labels))
+        head = plain_html(head)
         return f'''<!doctype html>
 <html lang="{self.lang}">
 <head>

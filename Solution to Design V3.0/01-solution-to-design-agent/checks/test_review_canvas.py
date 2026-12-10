@@ -1,6 +1,7 @@
 """Tests for the review-canvas kit (skills/review-canvas/kit): build, changed-only rebuild, change notes, lint,
 decision and reply logic. Run: python3 -m unittest test_review_canvas"""
-import json, os, shutil, subprocess, sys, tempfile, unittest
+import json
+import re, os, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 SK = Path(__file__).resolve().parent.parent / 'skills' / 'review-canvas'
@@ -35,9 +36,21 @@ class TestReviewCanvas(unittest.TestCase):
         flat = json.loads((self.tmp / 'flat/project/canvas.json').read_text())
         self.assertTrue(all('/' not in k for k in flat['boards']))
         self.assertTrue(flat['boards']['Reply.dc.html']['is_interactive'])
-        self.assertIn('Today\'s screen, no change', (self.tmp / 'flat/project/em-main.dc.html').read_text())
+        em = (self.tmp / 'flat/project/em-main.dc.html').read_text()
+        # the change is said once, in the sticky under the screen, not again in the board's caption
+        self.assertNotIn('What changed', em)
+        self.assertNotIn('Today\'s screen, no change', em)
+        self.assertTrue(any(n['text'].startswith('Change email') and 'Changed:' in n['text'] for n in flat['notes'].values()))
+        # the screen's name sits above its frame, big
+        self.assertIn('font-size:22px;line-height:28px;font-weight:700;color:#161021;', em)
+        # codes read as words where people read them; links keep the code
+        import importlib.util as iu
+        sp = iu.spec_from_file_location('board_k', KIT / 'board.py'); bk = iu.module_from_spec(sp); sp.loader.exec_module(bk)
+        self.assertEqual(bk.plain_html('<a href="#case-HF-1">HF-1 part 1</a>, CC-2'), '<a href="#case-HF-1">Happy flow 1 part 1</a>, Corner case 2')
+        self.assertNotRegex(re.sub(r'<[^>]*>', '', em), r'\b(HF|CC)-\d')
+        self.assertIn('#case-HF-1', em)
         self.assertIn('NEW SCREEN 1', (self.tmp / 'flat/project/em-main.dc.html').read_text())
-        self.assertIn('how long the change takes', (self.tmp / 'flat/project/em-main.dc.html').read_text())
+        self.assertTrue(any('how long the change takes' in n['text'] for n in flat['notes'].values()))
         self.assertIn('/em-cc1-refused.dc.html', (self.tmp / 'flat/project/em-main.dc.html').read_text())
         code, out = self.build()
         self.assertIn('changed: none', out)
