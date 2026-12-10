@@ -10,7 +10,7 @@ import html as _h
 
 FW, FH = 380, 820          # device frame (360x800 screen + 9px bezel + 1px border)
 Y0 = 340                   # top of the first phone row
-ROWP = 1040                # row pitch (frame + caption + gap)
+ROWP = 1360                # row pitch (frame + caption + the note under it + gap)
 STROKE = "#8a8378"
 LBL = "#3E3750"
 FONT = "font-family:'Noto Sans','Noto Sans Devanagari',sans-serif"
@@ -60,14 +60,38 @@ class Board:
         self.maxx, self.maxy = 1600, 400
         self.index = []   # (kind, name, sid, tags)
         self.changelog = []   # (screen name, tag, text): every change on this board
-        self.shots = []       # (x, y, name, changes, dev): each screen, for its sticky note below the board
+        self.shots = []       # (x, y, name, changes, dev): each screen and its note
 
     # ---------- placement
     def _grow(self, x, y):
         self.maxx = max(self.maxx, x)
         self.maxy = max(self.maxy, y)
 
-    def phone(self, x, row, scr, name, sid="", tags=(), y=None, changes=None, dev=None, play=None):
+    NOTE = {"orange": ("#FFF1E6", "#F5B98A"), "gray": ("#F4F2F7", "#D7D3E0"), "green": ("#E8F8EF", "#9BE3BF"),
+            "pink": ("#FFEAF6", "#FFB2E4"), "blue": ("#EAF1FF", "#B7CCF5")}
+
+    def sticky(self, x, y, w, parts, tone):
+        """A note on the artboard itself, under its screen (procedure owner, 2026-12-10: "notes should be inside the
+        artboard below the screens"). parts: [(heading or None, [lines])]. Returns its height."""
+        bg, bd = self.NOTE[tone]
+        per = max(20, (w - 36) // 8)
+        rows = sum((1 if hd else 0) + sum(-(-len(_strip(l)) // per) for l in ls) for hd, ls in parts)
+        h = 28 + rows * 20 + 6 * len(parts)
+        body = "".join((f'<div style="font-size:13px;line-height:20px;font-weight:700;color:#161021;margin-top:{6 if i else 0}px">{hd}</div>' if hd else "")
+                       + "".join(f'<div style="font-size:13px;line-height:20px;color:#3E3750">{l}</div>' for l in ls)
+                       for i, (hd, ls) in enumerate(parts))
+        self.cards.append(f'<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;min-height:{h}px;box-sizing:border-box;background:{bg};'
+                          f'border:1px solid {bd};border-radius:4px;box-shadow:0 2px 6px rgba(22,16,33,.08);padding:12px 16px;{FONT}">{body}</div>')
+        self._grow(x + w, y + h)
+        return h
+
+    def devbox(self, dev):
+        """The case's own build work (backend, messages, tracking), one note at the bottom of the board."""
+        if dev:
+            self.sticky(64, self.maxy + 60, max(self.maxx - 64, 1200),
+                        [("Across this case (backend, messages, tracking)", [f"{i}. {_h.escape(d)}" for i, d in enumerate(dev, 1)])], "blue")
+
+    def phone(self, x, row, scr, name, sid="", tags=(), y=None, changes=None, dev=None, play=None, note=None):
         """changes: [(tag, text)] for the "What changed" note under the screen; [] = today's screen, unchanged;
         None = no note (an overview or a decision variant)."""
         y = Y0 + row * ROWP if y is None else y
@@ -86,10 +110,19 @@ class Board:
         # the screen's name above its frame, big enough to read from afar (procedure owner, 2026-12-10)
         self.labels.append(f'<div style="position:absolute;left:{x}px;top:{y - 76}px;width:{FW}px;height:68px;display:flex;align-items:flex-end;'
                            f'font-size:22px;line-height:28px;font-weight:700;color:#161021;{FONT}">{name}</div>')
-        # what changed and what to build sit once, in the sticky note under this screen (build.py stickies)
+        # what changed and what to build sit once, in the note under this screen (below)
         cap = pl + f'<div style="font-size:13px;line-height:20px;color:{LBL}">{sid}</div>{tg}'
         self.labels.append(f'<div style="position:absolute;left:{x}px;top:{y + FH + 14}px;width:{FW}px;{FONT}">{cap}</div>')
         self._grow(x + FW, y + FH + 14 + 50)
+        # the note under the screen: what changed and what to build (or, on a choice, the option's four rows)
+        if note:
+            self.sticky(x, y + FH + 56, FW, note[0], note[1])
+        elif changes is not None:
+            chg = [f'<b style="color:#B8460A">{_h.escape(t)}</b> · {_h.escape(c)}' for t, c in changes]
+            parts = [("What changed", chg) if chg else (None, ["No change: today's screen"])]
+            if dev:
+                parts.append(("What to build", [_h.escape(d) for d in dev]))
+            self.sticky(x, y + FH + 56, FW, parts, "orange" if chg else ("blue" if dev else "gray"))
         self.changelog += [(name, t, w) for t, w in (changes or [])]
         if changes is not None:
             self.shots.append((x, y, name, list(changes), list(dev or [])))

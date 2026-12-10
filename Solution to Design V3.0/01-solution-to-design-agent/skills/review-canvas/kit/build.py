@@ -274,34 +274,6 @@ def draw_brief(b, B, spec, S, slots, errs, y, W=2272):
     return sec(y + 24, "Every journey and case", "Each card opens its board. Orange dashed frames on a screen mark what is new or changed against today.") + 20
 
 
-def stickies(notes, bb, y):
-    """Sticky notes below a case board, one under each screen (procedure owner, 2026-12-10: "sticky note kind of box
-    below artboard to mentioned the changed and all", "below each screen"): what changed on that screen (from its
-    marks) and what development needs to do for it (the screen's "dev"); one more for the board's own "dev" lines
-    (backend, messages, tracking). Returns the height they take."""
-    W = 380
-    est = lambda ls: min(int(W * 4 / 3), 60 + sum(-(-len(l) * 9 // (W - 50)) for l in ls) * 26)
-    key, tops, hmax = anchor(bb.path), {}, 0
-    for i, (x, text, fill) in enumerate(getattr(bb, "optnotes", []), 1):
-        notes[f"o{i}-{key}"] = {"x": x, "y": y, "w": W, "size": "s", "fill": fill, "page": bb.page, "text": text}
-        hmax = max(hmax, est(text.split("\n")))
-    for n, (x, yy, name, chg, dev) in enumerate(sorted(getattr(bb, "shots", []), key=lambda t: (t[1], t[0])), 1):
-        lines = [name] + ([f"Changed: {t} · {c}" for t, c in chg] or ["No change: today's screen"]) + [f"Build: {d}" for d in dev]
-        top = tops.get(x, y)
-        h = est(lines)
-        notes[f"s{n}-{key}"] = {"x": x, "y": top, "w": W, "size": "s", "page": bb.page,
-                                "fill": "orange" if chg else ("blue" if dev else "gray"), "text": "\n".join(lines)}
-        tops[x] = top + h + 40
-        hmax = max(hmax, tops[x] - y)
-    dev = getattr(bb, "dev", [])
-    if dev:
-        x = max([t[0] for t in getattr(bb, "shots", [])] or [0]) + W + 80 + 200
-        lines = ["Across this case (backend, messages, tracking)"] + [f"{i}. {d}" for i, d in enumerate(dev, 1)]
-        notes[f"dev-{key}"] = {"x": x, "y": y, "w": 520, "size": "s", "fill": "blue", "page": bb.page, "text": "\n".join(lines)}
-        hmax = max(hmax, min(700, 60 + sum(-(-len(l) * 9 // 470) for l in lines) * 26))
-    return hmax
-
-
 def build(spec_path, out):
     spec = json.load(open(spec_path, encoding="utf-8"))
     errs = check(spec)
@@ -367,6 +339,7 @@ def build(spec_path, out):
             else:
                 b.vert(a, nodes[f["down"]], f.get("label", ""))
         b.dev = bs.get("dev", [])
+        b.devbox(b.dev)
         boards.append(b)
     ds = spec.get("decisions", [])
     titles = {bs["path"]: bs["title"] for bs in spec["boards"]}
@@ -383,7 +356,7 @@ def build(spec_path, out):
         extra.append((path, pages[d["board"]], f"Choice {n}: {d['q']}", html, w, h, d["board"]))
     # the Design choices page (procedure owner, 2026-12-10: "a page where design choice are required and add the reasons
     # like goals etc everything in the note so i can make the visual choice"): one board per choice, its options side
-    # by side, each option's four rows and the suggestion in sticky notes below.
+    # by side, each option's four rows in a note under it, and why the suggestion beside them.
     if ds and not any(pg["id"] == "choices" for pg in spec["pages"]):
         spec["pages"].append({"id": "choices", "name": "Design choices"})
     L = lambda k: str(k).upper()
@@ -392,20 +365,16 @@ def build(spec_path, out):
                   _e(titles[d["board"]]), f"{L(d['sug'])}. {_e(d.get('why', ''))}", labels=("For:", "Suggested:"), legend=False)
         b.nav = ([("&#9654; Give your input in the prototype", play(spec, q="ptab-choices"))] if play(spec) else []) + \
             [("Overview", href(spec, "Main.dc.html")), ("the case", href(spec, d["board"]))]
-        b.optnotes = []
         for i, o in enumerate(d["opts"]):
             html, _n = run_screen(S, o, slots, f"choice {n} option {o['k']}", errs)
             x = 64 + i * (FW + 160)
             sug = o["k"] == d["sug"]
+            rows = [f"<b>{k}:</b> {_e(o[f])}" for k, f in (("Goal", "goal"), ("Customer effort", "effort"), ("Risk", "risk"), ("Team effort", "team"))]
             b.phone(x, 0, html, f"{L(o['k'])} · {_e(o['t'])}" + (" (suggested)" if sug else ""), "", [], changes=None,
-                    play=play(spec, q="ptab-choices"))
-            b.optnotes.append((x, "\n".join([f"{L(o['k'])} · {o['t']}" + (" (suggested)" if sug else ""),
-                                              f"Goal: {o['goal']}", f"Customer effort: {o['effort']}",
-                                              f"Risk: {o['risk']}", f"Team effort: {o['team']}"]), "green" if sug else "gray"))
-        b.optnotes.append((64 + len(d["opts"]) * (FW + 160), "\n".join([
-            f"Why {L(d['sug'])} is suggested: {d.get('why', '')}",
-            "How to answer: pick an option in the prototype (Give your input, top right), or comment on the option you want here. "
-            "Something new is welcome too."]), "pink"))
+                    play=play(spec, q="ptab-choices"), note=([("Suggested" if sug else None, rows)], "green" if sug else "gray"))
+        b.sticky(64 + len(d["opts"]) * (FW + 160), Y0, 420, [
+            (f"Why {L(d['sug'])} is suggested", [_e(d.get('why', ''))]),
+            ("How to answer", ["Pick an option in the prototype (Give your input, top right), or comment on the option you want here. Something new is welcome too."])], "pink")
         boards.append(b)
     if ds:
         rd = [dict(d, case=titles[d["board"]]) for d in ds]
@@ -438,8 +407,7 @@ def build(spec_path, out):
         canvas["boards"][bb.path] = {"x": 0, "y": yy, "w": W, "h": H, "title": plain(bb.title), "page": bb.page}
         canvas["order"].append(bb.path)
         placed[bb.path] = (W, yy, H)
-        nh = stickies(canvas["notes"], bb, yy + H + 40)
-        ypage[bb.page] = yy + H + 160 + (nh + 60 if nh else 0)
+        ypage[bb.page] = yy + H + 160
     side = {}
     for path, page, title, html, w, h, beside in extra:
         write(path, html)

@@ -67,24 +67,25 @@ class Brief(unittest.TestCase):
         base['boards'][0]['dev'] = ['Backend: send the event']
         self.assertFalse(any('"dev"' in e for e in CB.check(base)))
 
-    def test_canvas_sticky_notes_below_boards(self):
+    def test_canvas_notes_inside_boards(self):
         import subprocess, tempfile
         ex = os.path.join(HERE, '..', 'skills', 'review-canvas', 'example', 'spec.json')
         d = tempfile.mkdtemp()
         r = subprocess.run([sys.executable, os.path.join(HERE, '..', 'skills', 'review-canvas', 'kit', 'build.py'), ex, d], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout)
         c = json.load(open(os.path.join(d, 'project', 'canvas.json')))
-        b = c['boards']['em/main.dc.html']
-        per = [n for k, n in c['notes'].items() if k.endswith('-em-main') and k.startswith('s')]
-        self.assertEqual(len(per), 4)                       # one sticky under each of the four screens
-        self.assertTrue(any('Changed: NEW' in n['text'] and 'Build:' in n['text'] for n in per))
-        self.assertTrue(c['notes']['dev-em-main']['text'].startswith('Across this case'))
-        self.assertTrue(all(n['y'] >= b['y'] + b['h'] for n in per))
-        nxt = c['boards']['em/cc1-refused.dc.html']
-        self.assertTrue(all(nxt['y'] > n['y'] + 150 for n in per))
-        # the Design choices page: the options side by side, their four rows in notes
+        em = open(os.path.join(d, 'project', 'em', 'main.dc.html')).read()
+        # the notes are inside the artboard, one under each screen (procedure owner, 2026-12-10)
+        self.assertEqual(em.count('box-shadow:0 2px 6px rgba(22,16,33,.08)'), 4 + 1)   # four screens + the case's note
+        self.assertEqual(em.count('>What changed<'), 3)
+        self.assertIn('>What to build<', em)
+        self.assertIn('Across this case (backend, messages, tracking)', em)
+        self.assertFalse(any(k.startswith(('s1-', 'dev-')) for k in c.get('notes', {})))   # nothing left outside the boards
+        # the Design choices page: the options side by side, their four rows in notes on the board
         self.assertIn('choices/d1.dc.html', c['boards'])
-        self.assertTrue(any(n['text'].startswith('A ') and 'Customer effort:' in n['text'] for k, n in c['notes'].items() if k.endswith('choices-d1')))
+        ch = open(os.path.join(d, 'project', 'choices', 'd1.dc.html')).read()
+        self.assertIn('<b>Customer effort:</b>', ch)
+        self.assertIn('is suggested', ch)
         # every screen plays the prototype at its step
         self.assertIn('#case-HF-1-step-3', open(os.path.join(d, 'project', 'em', 'main.dc.html')).read())
 

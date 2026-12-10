@@ -37,10 +37,9 @@ class TestReviewCanvas(unittest.TestCase):
         self.assertTrue(all('/' not in k for k in flat['boards']))
         self.assertTrue(flat['boards']['Reply.dc.html']['is_interactive'])
         em = (self.tmp / 'flat/project/em-main.dc.html').read_text()
-        # the change is said once, in the sticky under the screen, not again in the board's caption
-        self.assertNotIn('What changed', em)
-        self.assertNotIn('Today\'s screen, no change', em)
-        self.assertTrue(any(n['text'].startswith('Change email') and 'Changed:' in n['text'] for n in flat['notes'].values()))
+        # the change is said once, in the note under the screen inside the board
+        self.assertEqual(em.count('>What changed<'), 3)
+        self.assertIn("No change: today's screen", em)
         # the screen's name sits above its frame, big
         self.assertIn('font-size:22px;line-height:28px;font-weight:700;color:#161021;', em)
         # codes read as words where people read them; links keep the code
@@ -50,7 +49,7 @@ class TestReviewCanvas(unittest.TestCase):
         self.assertNotRegex(re.sub(r'<[^>]*>', '', em), r'\b(HF|CC)-\d')
         self.assertIn('#case-HF-1', em)
         self.assertIn('NEW SCREEN 1', (self.tmp / 'flat/project/em-main.dc.html').read_text())
-        self.assertTrue(any('how long the change takes' in n['text'] for n in flat['notes'].values()))
+        self.assertIn('how long the change takes', em)
         self.assertIn('/em-cc1-refused.dc.html', (self.tmp / 'flat/project/em-main.dc.html').read_text())
         code, out = self.build()
         self.assertIn('changed: none', out)
