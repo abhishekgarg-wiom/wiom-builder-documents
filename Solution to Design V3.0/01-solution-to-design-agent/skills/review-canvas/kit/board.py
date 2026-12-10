@@ -45,14 +45,15 @@ class Board:
         self.n = 0
         self.maxx, self.maxy = 1600, 400
         self.index = []   # (kind, name, sid, tags)
-        self.changelog = []   # (screen name, tag, text): every change on this board, for the note below it
+        self.changelog = []   # (screen name, tag, text): every change on this board
+        self.shots = []       # (x, y, name, changes, dev): each screen, for its sticky note below the board
 
     # ---------- placement
     def _grow(self, x, y):
         self.maxx = max(self.maxx, x)
         self.maxy = max(self.maxy, y)
 
-    def phone(self, x, row, scr, name, sid="", tags=(), y=None, changes=None):
+    def phone(self, x, row, scr, name, sid="", tags=(), y=None, changes=None, dev=None, play=None):
         """changes: [(tag, text)] for the "What changed" note under the screen; [] = today's screen, unchanged;
         None = no note (an overview or a decision variant)."""
         y = Y0 + row * ROWP if y is None else y
@@ -63,7 +64,12 @@ class Board:
         tg = "".join(
             f'<span style="display:inline-block;background:#F1E5FF;color:#5A12AB;border-radius:6px;padding:0 6px;'
             f'margin:4px 6px 0 0;font-size:12px;line-height:18px;font-weight:600">{t}</span>' for t in tags)
-        cap = (f'<div style="font-size:14px;line-height:20px;font-weight:700;color:#161021">{name}</div>'
+        pl = (f'<a href="{_h.escape(play, quote=True)}" target="_blank" rel="noopener" style="float:right;font-size:13px;line-height:20px;'
+              f'font-weight:700;color:#B0007A;text-decoration:none">&#9654; Play from here</a>') if play else ""
+        if play:   # the whole screen opens the prototype at this step (in Play mode; the caption link always does)
+            self.labels.append(f'<a href="{_h.escape(play, quote=True)}" target="_blank" rel="noopener" aria-label="Play {_strip(name)} in the prototype" '
+                               f'style="position:absolute;left:{x}px;top:{y}px;width:{FW}px;height:{FH}px;display:block;border-radius:40px"></a>')
+        cap = pl + (f'<div style="font-size:14px;line-height:20px;font-weight:700;color:#161021">{name}</div>'
                f'<div style="font-size:13px;line-height:16px;color:{LBL}">{sid}</div>{tg}')
         if changes is not None:
             if changes:
@@ -78,6 +84,8 @@ class Board:
         self.labels.append(f'<div style="position:absolute;left:{x}px;top:{y + FH + 14}px;width:{FW}px;{FONT}">{cap}</div>')
         self._grow(x + FW, y + FH + 14 + 70 + 20 * len(changes or []))
         self.changelog += [(name, t, w) for t, w in (changes or [])]
+        if changes is not None:
+            self.shots.append((x, y, name, list(changes), list(dev or [])))
         self.index.append(("screen", name, sid, list(tags)))
         return Node(x, y, FW, FH)
 

@@ -135,7 +135,7 @@ def check(spec):
         elif not spec.get("overview"):
             errs.append('"brief" needs an "overview": the brief sits at the top of the overview board')
         for bs in spec.get("boards", []):
-            if not [d for d in bs.get("dev", []) if str(d).strip()]:
+            if not [d for d in bs.get("dev", []) + [x for sc in bs.get("screens", []) for x in sc.get("dev", [])] if str(d).strip()]:
                 errs.append(f'{bs.get("path")}: no "dev" lines (the note below the board: what development needs to do; '
                             'write "Nothing: today\'s screens only" when so)')
         if not str(spec.get("prototype_url", "")).startswith("https://"):
@@ -251,7 +251,7 @@ def draw_brief(b, B, spec, S, slots, errs, y, W=2272):
         y = sec(y, "Today's screens", "Today's app as it is, rebuilt from its screenshots. Nothing here is new.")
         for i, s in enumerate(ts):
             html, notes = run_screen(S, s, slots, f"today screen {s.get('screen')}", errs)
-            b.phone(X + i * (FW + 80), 0, html, _e(s.get("name", "")), "today's screen", y=y, changes=[])
+            b.phone(X + i * (FW + 80), 0, html, _e(s.get("name", "")), "today's screen, no change", y=y, changes=None)
         y += FH + 200
     y = sec(y, "The new solution")
     hs = max(_h(B["solution"], half), sum(_h(h, half) - 50 for h in B.get("helps", [])) + 40)
@@ -260,34 +260,42 @@ def draw_brief(b, B, spec, S, slots, errs, y, W=2272):
     y += hs + 32
     ds = spec.get("decisions", [])
     if ds:
-        items = "".join(f'<div style="margin-bottom:6px">{n}. <a href="{_e(href(spec, (os.path.dirname(d["board"]) + "/" if "/" in d["board"] else "") + f"choice-{n}.dc.html"))}" '
+        items = "".join(f'<div style="margin-bottom:6px">{n}. <a href="{_e(href(spec, f"choices/d{n}.dc.html"))}" '
                         f'style="color:#B0007A;text-decoration:none;font-weight:600">{_e(d["q"])} &#8594;</a></div>' for n, d in enumerate(ds, 1))
         hd = 110 + 30 * len(ds) + 50
-        b.textcard(X, y, W, hd, "What you decide here (" + str(len(ds)) + ")", items + '<div style="margin-top:8px">Each choice card shows the options compared on the goal, customer effort, risk and team effort, with a suggestion. <b>Give your input in the prototype</b>: '
+        b.textcard(X, y, W, hd, "What you decide here (" + str(len(ds)) + ")", items + '<div style="margin-top:8px">The <b>Design choices</b> page shows the options of each choice side by side, with the goal, customer effort, risk and team effort and the suggestion in notes below them. <b>Give your input in the prototype</b>: '
                    + (f'<a href="{_e(play(spec, q="reply=1"))}" style="color:#B0007A;font-weight:600">open it</a>, ' if play(spec) else '')
                    + 'pick an option on each choice beside the phones (or write something new), add notes, then press Copy my reply and paste it in the chat. You can also pick on the choice cards here in Play mode, or leave a comment on any screen.</div>', tone="#FFF5FB", border="#D9008D")
         y += hd + 32
     return sec(y + 24, "Every journey and case", "Each card opens its board. Orange dashed frames on a screen mark what is new or changed against today.") + 20
 
 
-def stickies(notes, bb, y, w=900):
-    """Two sticky notes below a case board (procedure owner, 2026-12-10: "add sticky note kind of box below artboard to
-    mentioned the changed and all"): what changes (from the orange marks) and what development needs to do (the spec's
-    "dev"). Returns the height they take, 0 when the board has neither."""
-    chg = [f"{i}. {n}, {t}: {c}" for i, (n, t, c) in enumerate(getattr(bb, "changelog", []), 1)]
-    dev = [f"{i}. {d}" for i, d in enumerate(getattr(bb, "dev", []), 1)]
-    if not chg and not dev:
-        return 0
-    if not chg:
-        chg = ["Nothing: every screen here is today's app as it is."]
-    est = lambda ls: min(int(w * 4 / 3), 90 + sum(-(-len(l) * 10 // (w - 60)) for l in ls) * 30)
-    key = anchor(bb.path)
-    notes["chg-" + key] = {"x": 0, "y": y, "w": w, "size": "m", "fill": "orange", "page": bb.page,
-                           "text": "What changes on this board\n" + "\n".join(chg)}
+def stickies(notes, bb, y):
+    """Sticky notes below a case board, one under each screen (procedure owner, 2026-12-10: "sticky note kind of box
+    below artboard to mentioned the changed and all", "below each screen"): what changed on that screen (from its
+    marks) and what development needs to do for it (the screen's "dev"); one more for the board's own "dev" lines
+    (backend, messages, tracking). Returns the height they take."""
+    W = 380
+    est = lambda ls: min(int(W * 4 / 3), 60 + sum(-(-len(l) * 9 // (W - 50)) for l in ls) * 26)
+    key, tops, hmax = anchor(bb.path), {}, 0
+    for i, (x, text, fill) in enumerate(getattr(bb, "optnotes", []), 1):
+        notes[f"o{i}-{key}"] = {"x": x, "y": y, "w": W, "size": "s", "fill": fill, "page": bb.page, "text": text}
+        hmax = max(hmax, est(text.split("\n")))
+    for n, (x, yy, name, chg, dev) in enumerate(sorted(getattr(bb, "shots", []), key=lambda t: (t[1], t[0])), 1):
+        lines = [name] + ([f"Changed: {t} · {c}" for t, c in chg] or ["No change: today's screen"]) + [f"Build: {d}" for d in dev]
+        top = tops.get(x, y)
+        h = est(lines)
+        notes[f"s{n}-{key}"] = {"x": x, "y": top, "w": W, "size": "s", "page": bb.page,
+                                "fill": "orange" if chg else ("blue" if dev else "gray"), "text": "\n".join(lines)}
+        tops[x] = top + h + 40
+        hmax = max(hmax, tops[x] - y)
+    dev = getattr(bb, "dev", [])
     if dev:
-        notes["dev-" + key] = {"x": w + 80, "y": y, "w": w, "size": "m", "fill": "blue", "page": bb.page,
-                               "text": "What development needs to do\n" + "\n".join(dev)}
-    return max(est(chg), est(dev) if dev else 0)
+        x = max([t[0] for t in getattr(bb, "shots", [])] or [0]) + W + 80 + 200
+        lines = ["Across this case (backend, messages, tracking)"] + [f"{i}. {d}" for i, d in enumerate(dev, 1)]
+        notes[f"dev-{key}"] = {"x": x, "y": y, "w": 520, "size": "s", "fill": "blue", "page": bb.page, "text": "\n".join(lines)}
+        hmax = max(hmax, min(700, 60 + sum(-(-len(l) * 9 // 470) for l in lines) * 26))
+    return hmax
 
 
 def build(spec_path, out):
@@ -340,7 +348,10 @@ def build(spec_path, out):
         nodes = {}
         for s in bs.get("screens", []):
             html, notes = run_screen(S, s, slots, f"{bs['path']} screen {s['key']}", errs)
-            nodes[s["key"]] = b.phone(X(s["col"]), s["row"], html, s["name"], s.get("note", ""), s.get("tags", []), changes=notes)
+            stp = s.get("step", [x["key"] for x in bs.get("screens", [])].index(s["key"]) + 1)
+            pu = play(spec, bs["case"]) + f"&step={stp}" if play(spec) and bs.get("case") else None
+            nodes[s["key"]] = b.phone(X(s["col"]), s["row"], html, s["name"], s.get("note", ""), s.get("tags", []), changes=notes,
+                                      dev=s.get("dev", []), play=pu)
         for l in bs.get("links", []):
             nodes[l["key"]] = b.linkcard(X(l["col"]), Y0 + l["row"] * ROWP + FH // 2, l["title"], l.get("sub", ""))
         for f in bs.get("flows", []):
@@ -366,6 +377,32 @@ def build(spec_path, out):
             [("Overview", href(spec, "Main.dc.html")), ("the case", href(spec, d["board"])), ("Your reply", href(spec, "Reply.dc.html"))]
         html, w, h = DEC.decision_board(d, store, titles[d["board"]], phones, n, nav)
         extra.append((path, pages[d["board"]], f"Choice {n}: {d['q']}", html, w, h, d["board"]))
+    # the Design choices page (procedure owner, 2026-12-10: "a page where design choice are required and add the reasons
+    # like goals etc everything in the note so i can make the visual choice"): one board per choice, its options side
+    # by side, each option's four rows and the suggestion in sticky notes below.
+    if ds and not any(pg["id"] == "choices" for pg in spec["pages"]):
+        spec["pages"].append({"id": "choices", "name": "Design choices"})
+    L = lambda k: str(k).upper()
+    for n, d in enumerate(ds, 1):
+        b = Board(f"choices/d{n}.dc.html", f"Choice {n}: {d['q']}", "choices", [f"Choice {n}"], _e(d["q"]),
+                  _e(titles[d["board"]]), f"{L(d['sug'])}. {_e(d.get('why', ''))}", labels=("For:", "Suggested:"), legend=False)
+        b.nav = ([("&#9654; Give your input in the prototype", play(spec, q="ptab=choices"))] if play(spec) else []) + \
+            [("Overview", href(spec, "Main.dc.html")), ("the case", href(spec, d["board"]))]
+        b.optnotes = []
+        for i, o in enumerate(d["opts"]):
+            html, _n = run_screen(S, o, slots, f"choice {n} option {o['k']}", errs)
+            x = 64 + i * (FW + 160)
+            sug = o["k"] == d["sug"]
+            b.phone(x, 0, html, f"{L(o['k'])} · {_e(o['t'])}" + (" (suggested)" if sug else ""), "", [], changes=None,
+                    play=play(spec, q="ptab=choices"))
+            b.optnotes.append((x, "\n".join([f"{L(o['k'])} · {o['t']}" + (" (suggested)" if sug else ""),
+                                              f"Goal: {o['goal']}", f"Customer effort: {o['effort']}",
+                                              f"Risk: {o['risk']}", f"Team effort: {o['team']}"]), "green" if sug else "gray"))
+        b.optnotes.append((64 + len(d["opts"]) * (FW + 160), "\n".join([
+            f"Why {L(d['sug'])} is suggested: {d.get('why', '')}",
+            "How to answer: pick an option in the prototype (Give your input, top right), or comment on the option you want here. "
+            "Something new is welcome too."]), "pink"))
+        boards.append(b)
     if ds:
         rd = [dict(d, case=titles[d["board"]]) for d in ds]
         html, w, h = DEC.reply_board(rd, store, spec.get("stage", "Review"), spec["title"],
@@ -397,7 +434,7 @@ def build(spec_path, out):
         canvas["boards"][bb.path] = {"x": 0, "y": yy, "w": W, "h": H, "title": bb.title, "page": bb.page}
         canvas["order"].append(bb.path)
         placed[bb.path] = (W, yy, H)
-        nh = stickies(canvas["notes"], bb, yy + H + 60)
+        nh = stickies(canvas["notes"], bb, yy + H + 40)
         ypage[bb.page] = yy + H + 160 + (nh + 60 if nh else 0)
     side = {}
     for path, page, title, html, w, h, beside in extra:

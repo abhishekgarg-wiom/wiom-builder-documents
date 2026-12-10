@@ -29,7 +29,7 @@ class TestReviewCanvas(unittest.TestCase):
     def test_example_builds_flattens_and_rebuilds_nothing(self):
         code, out = self.build()
         self.assertEqual(code, 0, out)
-        self.assertIn('6 boards', out)
+        self.assertIn('7 boards', out)
         code, out = run(KIT / 'flatten.py', self.tmp / 'src', self.tmp / 'flat')
         self.assertEqual(code, 0, out)
         flat = json.loads((self.tmp / 'flat/project/canvas.json').read_text())

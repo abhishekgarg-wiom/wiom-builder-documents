@@ -52,7 +52,8 @@
      "row": 0,
      "screen": "profile",
      "name": "Profile",
-     "note": "today's screen"
+     "note": "today's screen",
+     "step": 1
     },
     {
      "key": "b",
@@ -60,7 +61,11 @@
      "row": 0,
      "screen": "edit_email",
      "name": "Change email",
-     "note": "new line above save"
+     "note": "new line above save",
+     "dev": [
+      "Add the time line where choice 1 lands; read the minutes from the server, not a fixed text."
+     ],
+     "step": 2
     },
     {
      "key": "c",
@@ -71,7 +76,11 @@
       "saving"
      ],
      "name": "Saving",
-     "note": "today's loader"
+     "note": "today's loader",
+     "dev": [
+      "Keep today's loader; the time line stays visible under it."
+     ],
+     "step": 2
     },
     {
      "key": "d",
@@ -79,7 +88,11 @@
      "row": 0,
      "screen": "on_its_way",
      "name": "On its way",
-     "note": "new screen"
+     "note": "new screen",
+     "dev": [
+      "New screen after save; the old email keeps working until the change is done."
+     ],
+     "step": 3
     }
    ],
    "links": [
@@ -118,10 +131,8 @@
    ],
    "case": "HF-1",
    "dev": [
-    "Edit email screen: add the time line (about 2 minutes) where choice 1 lands; read the minutes from the server, not a fixed text.",
-    "New screen 'On its way' after save, with the old email kept until the change is done.",
     "Backend: send an 'email changed' event when the change finishes; it drives push, WhatsApp and the app's chat.",
-    "Analytics: log save tapped, change done and change refused, to count calls against changes."
+    "Analytics: log save tapped, change done and change refused."
    ]
   },
   {
@@ -143,7 +154,8 @@
      "args": [
       "saving"
      ],
-     "name": "Saving"
+     "name": "Saving",
+     "step": 1
     },
     {
      "key": "b",
@@ -154,7 +166,11 @@
       "refused"
      ],
      "name": "Refused",
-     "note": "new line"
+     "note": "new line",
+     "dev": [
+      "Show one red line under the field on a refusal; keep the typed email."
+     ],
+     "step": 1
     }
    ],
    "flows": [
@@ -166,8 +182,7 @@
    ],
    "case": "CC-1",
    "dev": [
-    "On a refusal, show one red line under the field and keep the typed email.",
-    "Backend: return a refusal reason code; the app shows one line for all reasons for now.",
+    "Backend: return a refusal reason code; one line for all reasons for now.",
     "Analytics: log the refusal with its reason."
    ]
   },
@@ -187,14 +202,22 @@
      "col": 0,
      "row": 0,
      "screen": "messages",
-     "name": "Push + WhatsApp"
+     "name": "Push + WhatsApp",
+     "dev": [
+      "One push and one WhatsApp template, same words; get the template approved before release."
+     ],
+     "step": 4
     },
     {
      "key": "b",
      "col": 1,
      "row": 0,
      "screen": "chat_done",
-     "name": "Chat message"
+     "name": "Chat message",
+     "dev": [
+      "One chat line, same words."
+     ],
+     "step": 4
     }
    ],
    "flows": [
@@ -206,8 +229,6 @@
    ],
    "case": "HF-1",
    "dev": [
-    "Copy: one push, one WhatsApp template and one chat line, same words.",
-    "WhatsApp: get the new template approved before release.",
     "Send all three on the 'email changed' event, at most once per change."
    ]
   }

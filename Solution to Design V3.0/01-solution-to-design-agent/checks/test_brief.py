@@ -75,11 +75,18 @@ class Brief(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout)
         c = json.load(open(os.path.join(d, 'project', 'canvas.json')))
         b = c['boards']['em/main.dc.html']
-        chg, dev = c['notes']['chg-em-main'], c['notes']['dev-em-main']
-        self.assertTrue(chg['text'].startswith('What changes') and dev['text'].startswith('What development'))
-        self.assertGreaterEqual(chg['y'], b['y'] + b['h'])
+        per = [n for k, n in c['notes'].items() if k.endswith('-em-main') and k.startswith('s')]
+        self.assertEqual(len(per), 4)                       # one sticky under each of the four screens
+        self.assertTrue(any('Changed: NEW' in n['text'] and 'Build:' in n['text'] for n in per))
+        self.assertTrue(c['notes']['dev-em-main']['text'].startswith('Across this case'))
+        self.assertTrue(all(n['y'] >= b['y'] + b['h'] for n in per))
         nxt = c['boards']['em/cc1-refused.dc.html']
-        self.assertGreater(nxt['y'], chg['y'] + 200)
+        self.assertTrue(all(nxt['y'] > n['y'] + 150 for n in per))
+        # the Design choices page: the options side by side, their four rows in notes
+        self.assertIn('choices/d1.dc.html', c['boards'])
+        self.assertTrue(any(n['text'].startswith('A ') and 'Customer effort:' in n['text'] for k, n in c['notes'].items() if k.endswith('choices-d1')))
+        # every screen plays the prototype at its step
+        self.assertIn('#case=HF-1&amp;step=3', open(os.path.join(d, 'project', 'em', 'main.dc.html')).read())
 
     def test_canvas_review_needs_prototype_link(self):
         CB = canvas_build()
