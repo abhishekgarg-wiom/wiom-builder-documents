@@ -67,6 +67,20 @@ class Brief(unittest.TestCase):
         base['boards'][0]['dev'] = ['Backend: send the event']
         self.assertFalse(any('"dev"' in e for e in CB.check(base)))
 
+    def test_canvas_sticky_notes_below_boards(self):
+        import subprocess, tempfile
+        ex = os.path.join(HERE, '..', 'skills', 'review-canvas', 'example', 'spec.json')
+        d = tempfile.mkdtemp()
+        r = subprocess.run([sys.executable, os.path.join(HERE, '..', 'skills', 'review-canvas', 'kit', 'build.py'), ex, d], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        c = json.load(open(os.path.join(d, 'project', 'canvas.json')))
+        b = c['boards']['em/main.dc.html']
+        chg, dev = c['notes']['chg-em-main'], c['notes']['dev-em-main']
+        self.assertTrue(chg['text'].startswith('What changes') and dev['text'].startswith('What development'))
+        self.assertGreaterEqual(chg['y'], b['y'] + b['h'])
+        nxt = c['boards']['em/cc1-refused.dc.html']
+        self.assertGreater(nxt['y'], chg['y'] + 200)
+
     def test_canvas_review_needs_prototype_link(self):
         CB = canvas_build()
         base = {'stage': 'Review 2', 'brief': 'b.json', 'overview': {'heading': 'x'}, 'boards': []}

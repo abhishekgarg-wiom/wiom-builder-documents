@@ -270,6 +270,26 @@ def draw_brief(b, B, spec, S, slots, errs, y, W=2272):
     return sec(y + 24, "Every journey and case", "Each card opens its board. Orange dashed frames on a screen mark what is new or changed against today.") + 20
 
 
+def stickies(notes, bb, y, w=900):
+    """Two sticky notes below a case board (procedure owner, 2026-12-10: "add sticky note kind of box below artboard to
+    mentioned the changed and all"): what changes (from the orange marks) and what development needs to do (the spec's
+    "dev"). Returns the height they take, 0 when the board has neither."""
+    chg = [f"{i}. {n}, {t}: {c}" for i, (n, t, c) in enumerate(getattr(bb, "changelog", []), 1)]
+    dev = [f"{i}. {d}" for i, d in enumerate(getattr(bb, "dev", []), 1)]
+    if not chg and not dev:
+        return 0
+    if not chg:
+        chg = ["Nothing: every screen here is today's app as it is."]
+    est = lambda ls: min(int(w * 4 / 3), 90 + sum(-(-len(l) * 10 // (w - 60)) for l in ls) * 30)
+    key = anchor(bb.path)
+    notes["chg-" + key] = {"x": 0, "y": y, "w": w, "size": "m", "fill": "orange", "page": bb.page,
+                           "text": "What changes on this board\n" + "\n".join(chg)}
+    if dev:
+        notes["dev-" + key] = {"x": w + 80, "y": y, "w": w, "size": "m", "fill": "blue", "page": bb.page,
+                               "text": "What development needs to do\n" + "\n".join(dev)}
+    return max(est(chg), est(dev) if dev else 0)
+
+
 def build(spec_path, out):
     spec = json.load(open(spec_path, encoding="utf-8"))
     errs = check(spec)
@@ -331,8 +351,7 @@ def build(spec_path, out):
                 b.branch(a, [(nodes[k], l, 1) for k, l in f["branch"]], f.get("aria", "screen"))
             else:
                 b.vert(a, nodes[f["down"]], f.get("label", ""))
-        if bs.get("dev") or b.changelog:
-            b.devnote(bs.get("dev", []))
+        b.dev = bs.get("dev", [])
         boards.append(b)
     ds = spec.get("decisions", [])
     titles = {bs["path"]: bs["title"] for bs in spec["boards"]}
@@ -378,7 +397,8 @@ def build(spec_path, out):
         canvas["boards"][bb.path] = {"x": 0, "y": yy, "w": W, "h": H, "title": bb.title, "page": bb.page}
         canvas["order"].append(bb.path)
         placed[bb.path] = (W, yy, H)
-        ypage[bb.page] = yy + H + 160
+        nh = stickies(canvas["notes"], bb, yy + H + 60)
+        ypage[bb.page] = yy + H + 160 + (nh + 60 if nh else 0)
     side = {}
     for path, page, title, html, w, h, beside in extra:
         write(path, html)
