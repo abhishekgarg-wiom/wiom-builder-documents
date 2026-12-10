@@ -87,7 +87,7 @@ class Brief(unittest.TestCase):
         self.assertIn('<b>Customer effort:</b>', ch)
         self.assertIn('is suggested', ch)
         # every screen plays the prototype at its step
-        self.assertIn('#case-HF-1-step-3', open(os.path.join(d, 'project', 'em', 'main.dc.html')).read())
+        self.assertIn('?case=HF-1&amp;step=3#case-HF-1-step-3', open(os.path.join(d, 'project', 'em', 'main.dc.html')).read())
 
     def test_canvas_review_needs_prototype_link(self):
         CB = canvas_build()

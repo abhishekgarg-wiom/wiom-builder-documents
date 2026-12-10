@@ -70,9 +70,15 @@ def play(spec, case=None, q=None, step=None):
     u = spec.get("prototype_url")
     if not u:
         return None
+    # both parts of the link carry the target: the claude.ai viewer drops the '#' part for a plain page (tested
+    # 2026-12-10), so '?case=..' goes first; the prototype reads either
     if case:
-        return u + "#case-" + re.sub(r"[^A-Za-z0-9_-]", "-", case) + (f"-step-{int(step)}" if step else "")
-    return u + ("#" + q if q else "")
+        c = re.sub(r"[^A-Za-z0-9_-]", "-", case)
+        return u + f"?case={c}" + (f"&step={int(step)}" if step else "") + f"#case-{c}" + (f"-step-{int(step)}" if step else "")
+    if not q:
+        return u
+    k, _, v = q.partition("-")
+    return u + f"?{k}={v or 1}#{q}"
 
 
 def href(spec, path):
