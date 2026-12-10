@@ -77,7 +77,7 @@ def decision_board(d, store, case_title, phones, n, nav=()):
 <div style="font-size:15px;line-height:22px">{nv}</div>
 <div style="margin-top:14px"><span style="display:inline-block;background:#161021;color:#FAF9FC;border-radius:6px;padding:0 8px;font-size:13px;line-height:22px;font-weight:600">Choice {n}</span> <span style="font-size:13px;color:#3E3750">for: {_h.escape(case_title)}</span></div>
 <div style="font-size:28px;line-height:36px;font-weight:700;margin-top:10px">{_h.escape(d["q"])}</div>
-<div style="font-size:14px;line-height:20px;color:#3E3750;margin-top:6px">Tap an option: the phone shows its screen. Compare them on the four rows, not on the look.</div>
+<div style="font-size:14px;line-height:20px;color:#3E3750;margin-top:6px">Press <b>Play</b> on this board, then tap an option: the phone shows its screen. Compare them on the four rows, not on the look. Or give your input in the prototype (link above).</div>
 <div style="margin-top:16px"><sc-for list="{{{{ opts }}}}" as="o" hint-placeholder-count="2"><a href="#" onClick="{{{{ o.pick }}}}" style="{{{{ o.pill }}}}">{{{{ o.label }}}}</a></sc-for></div>
 <div style="margin-top:10px;display:flex;gap:8px"><div style="width:150px;flex:none"></div><sc-for list="{{{{ opts }}}}" as="o" hint-placeholder-count="2"><div style="{{{{ o.head }}}}">{{{{ o.L }}}}. {{{{ o.t }}}}</div></sc-for></div>
 {rows}
@@ -128,7 +128,7 @@ def reply_board(decisions, store, stage, title, nav=()):
     body = f'''<div style="position:absolute;left:64px;top:56px;width:{w - 128}px">
 <div style="font-size:15px;line-height:22px">{nv}</div>
 <div style="font-size:32px;line-height:40px;font-weight:700;margin-top:12px">Your reply</div>
-<div style="font-size:16px;line-height:24px;color:#3E3750;margin-top:6px">Pick an option for each choice (or "Something new"), add any notes, choose your answer, then <b>Copy my reply</b> and paste it in the chat with the agent. Notes on a screen: leave a comment on the canvas, the agent reads them too.</div>
+<div style="font-size:16px;line-height:24px;color:#3E3750;margin-top:6px"><b>Easiest: give your input in the prototype</b> (link at the top right). To answer here instead, press <b>Play</b> on this board first (on the canvas, boards only take clicks and typing in Play). Pick an option for each choice (or "Something new"), add any notes, choose your answer, then <b>Copy my reply</b> and paste it in the chat with the agent. Notes on a screen: leave a comment on the canvas, the agent reads them too.</div>
 <div style="margin-top:14px"><a href="#" onClick="{{{{ load }}}}" style="{btn};background:#F1EDF7;color:#161021">Read my picks from the cards</a><a href="#" onClick="{{{{ acceptRest }}}}" style="{btn};background:#F1EDF7;color:#161021">{{{{ restLabel }}}}</a></div>
 <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:8px">
 <div style="flex:1 1 760px;min-width:0">

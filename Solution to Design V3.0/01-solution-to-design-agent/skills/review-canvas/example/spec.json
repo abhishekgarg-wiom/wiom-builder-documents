@@ -115,7 +115,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "case": "HF-1"
   },
   {
    "path": "em/cc1-refused.dc.html",
@@ -156,7 +157,8 @@
      "to": "b",
      "label": "refused within 10 s"
     }
-   ]
+   ],
+   "case": "CC-1"
   },
   {
    "path": "ms/messages.dc.html",
@@ -190,7 +192,8 @@
      "to": "b",
      "label": "same moment"
     }
-   ]
+   ],
+   "case": "HF-1"
   }
  ],
  "stage": "Review 2",
@@ -235,5 +238,6 @@
    "screen": "profile",
    "name": "Profile"
   }
- ]
+ ],
+ "prototype_url": "https://claude.ai/artifact/EXAMPLE-prototype"
 }

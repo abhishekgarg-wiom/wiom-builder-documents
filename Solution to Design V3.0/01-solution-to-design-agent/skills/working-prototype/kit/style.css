@@ -576,3 +576,6 @@ body.noscroll{overflow:hidden}
 .btoday{padding-left:20px}.btoday li{margin:4px 0}.bwho{display:inline-block;background:#F1EDF7;border-radius:5px;padding:0 6px;font-size:12px;font-weight:600}.bpain{color:#B3141F;font-size:13px;margin-top:2px}
 .bshots{display:flex;gap:12px;overflow-x:auto;margin:8px 0 12px}.bshots figure{margin:0;flex:0 0 150px}.bshots img{width:150px;border:1px solid #D7D3E0;border-radius:12px}.bshots figcaption{font-size:12px;color:#5C5570;margin-top:4px}
 .briefbtn{border-color:#D9008D!important;color:#B0007A!important;font-weight:600}
+
+/* links to the review canvas */
+.canvasbtn{text-decoration:none;display:inline-flex;align-items:center}.nb-canvas{margin-left:6px;font-size:13px;color:#B0007A;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px}

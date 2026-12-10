@@ -51,6 +51,12 @@ class Brief(unittest.TestCase):
         self.assertTrue(any('no "brief"' in e for e in CB.check({'stage': 'Review 1', 'boards': []})))
         self.assertFalse(any('brief' in e for e in CB.check({'stage': 'Review 1', 'brief': 'b.json', 'overview': {'heading': 'x'}, 'boards': []})))
 
+    def test_canvas_review_needs_prototype_link(self):
+        import build as CB
+        base = {'stage': 'Review 2', 'brief': 'b.json', 'overview': {'heading': 'x'}, 'boards': []}
+        self.assertTrue(any('prototype_url' in e for e in CB.check(base)))
+        self.assertFalse(any('prototype_url' in e for e in CB.check(dict(base, prototype_url='https://claude.ai/artifact/x'))))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -9,12 +9,15 @@ SPEC.json (paths relative to it):
   {"title": "...", "screens": "screens.py",        # the run's own screens module, built on kit/parts.py
    "stage": "Review 1" | "Review 2",                # the reply's first line, as the working prototype writes it
    "canvas_url": "https://claude.ai/artifact/...",  # optional: navigation links open boards by #artboard-
+   "prototype_url": "https://claude.ai/artifact/...",   # the working prototype: "Play this journey" and "Give your input";
+                                                    # required at Review 1 and 2
+
    "hierarchy": ["../SCREEN_HIERARCHY.md"],         # slot ids -> the "What changed" notes
    "pages": [{"id": "overview", "name": "Overview"}, ...],
    "overview": {"heading": "...", "what": "...", "how": "...",
                 "groups": [{"title": "...", "sub": "...", "board": "pw/hf1.dc.html",
                             "cases": [["CC-1", "Save refused", "pw/cc01.dc.html"], ...]}]},
-   "boards": [{"path": "pw/hf1.dc.html", "page": "password", "title": "...", "ids": ["HF-1"],
+   "boards": [{"path": "pw/hf1.dc.html", "page": "password", "title": "...", "ids": ["HF-1"], "case": "HF-1",
                "heading": "...", "when": "...", "gets": "...", "gap": 280,
                "screens": [{"key": "a", "col": 0, "row": 0, "screen": "manage", "args": [], "kwargs": {},
                             "name": "caption", "note": "small caption line", "tags": [], "shipped_words": false}],
@@ -57,6 +60,14 @@ def flat(path):
 
 def anchor(path):
     return re.sub(r"[^A-Za-z0-9_-]", "-", flat(path)[: -len(".dc.html")])
+
+
+def play(spec, case=None, q=None):
+    """a link into the working prototype: at a case, or at a panel (reply=1)."""
+    u = spec.get("prototype_url")
+    if not u:
+        return None
+    return u + ("#case=" + case if case else ("#" + q if q else ""))
 
 
 def href(spec, path):
@@ -122,6 +133,9 @@ def check(spec):
                         'three jobs, today\'s flow, the solution, how it helps)')
         elif not spec.get("overview"):
             errs.append('"brief" needs an "overview": the brief sits at the top of the overview board')
+        if not str(spec.get("prototype_url", "")).startswith("https://"):
+            errs.append('no "prototype_url": at Reviews 1 and 2 every board has "Play this journey" and "Give your input" '
+                        '(the working prototype, published first)')
     paths = {b["path"] for b in spec.get("boards", [])}
     for d in spec.get("decisions", []):
         w = f"decision {d.get('id', '?')}"
@@ -244,8 +258,9 @@ def draw_brief(b, B, spec, S, slots, errs, y, W=2272):
         items = "".join(f'<div style="margin-bottom:6px">{n}. <a href="{_e(href(spec, (os.path.dirname(d["board"]) + "/" if "/" in d["board"] else "") + f"choice-{n}.dc.html"))}" '
                         f'style="color:#B0007A;text-decoration:none;font-weight:600">{_e(d["q"])} &#8594;</a></div>' for n, d in enumerate(ds, 1))
         hd = 110 + 30 * len(ds) + 50
-        b.textcard(X, y, W, hd, "What you decide here (" + str(len(ds)) + ")", items + '<div style="margin-top:8px">Each choice card shows the options compared on the goal, customer effort, risk and team effort, with a suggestion. Pick one on each card (or write something new), then open <a href="'
-                   + _e(href(spec, "Reply.dc.html")) + '" style="color:#B0007A;font-weight:600">Your reply</a> and press Copy my reply. A comment on any screen counts too.</div>', tone="#FFF5FB", border="#D9008D")
+        b.textcard(X, y, W, hd, "What you decide here (" + str(len(ds)) + ")", items + '<div style="margin-top:8px">Each choice card shows the options compared on the goal, customer effort, risk and team effort, with a suggestion. <b>Give your input in the prototype</b>: '
+                   + (f'<a href="{_e(play(spec, q="reply=1"))}" style="color:#B0007A;font-weight:600">open it</a>, ' if play(spec) else '')
+                   + 'pick an option on each choice beside the phones (or write something new), add notes, then press Copy my reply and paste it in the chat. You can also pick on the choice cards here in Play mode, or leave a comment on any screen.</div>', tone="#FFF5FB", border="#D9008D")
         y += hd + 32
     return sec(y + 24, "Every journey and case", "Each card opens its board. Orange dashed frames on a screen mark what is new or changed against today.") + 20
 
@@ -275,7 +290,8 @@ def build(spec_path, out):
             if be:
                 print("check: FAIL\n  " + "\n  ".join(be))
                 return 1
-            b.nav = [("Your reply", href(spec, "Reply.dc.html"))] if spec.get("decisions") else []
+            b.nav = ([("&#9654; Open the prototype", play(spec, q="brief=1"))] if play(spec) else []) + \
+                ([("Your reply", href(spec, "Reply.dc.html"))] if spec.get("decisions") else [])
             y = draw_brief(b, B, spec, S, slots, errs, y)
         for g in ov.get("groups", []):
             cases = g["cases"] or [["", "(main journey only)"]]
@@ -289,7 +305,7 @@ def build(spec_path, out):
         boards.append(b)
     for i, bs in enumerate(spec["boards"]):
         b = Board(bs["path"], bs["title"], bs["page"], bs.get("ids", []), bs["heading"], bs["when"], bs["gets"])
-        b.nav = [("Overview", href(spec, "Main.dc.html"))]
+        b.nav = ([("&#9654; Play this journey", play(spec, bs["case"]))] if play(spec) and bs.get("case") else []) + [("Overview", href(spec, "Main.dc.html"))]
         if i:
             b.nav.append(("&#8249; previous case", href(spec, case_order[i - 1])))
         if i + 1 < len(case_order):
@@ -320,12 +336,14 @@ def build(spec_path, out):
             html, _notes = run_screen(S, o, slots, f"decision {d['id']} option {o['k']}", errs)
             phones[o["k"]] = frame(html)
         path = os.path.dirname(d["board"]) + f"/choice-{n}.dc.html" if "/" in d["board"] else f"choice-{n}.dc.html"
-        nav = [("Overview", href(spec, "Main.dc.html")), ("the case", href(spec, d["board"])), ("Your reply", href(spec, "Reply.dc.html"))]
+        nav = ([("&#9654; Give your input in the prototype", play(spec, q="ptab=choices"))] if play(spec) else []) + \
+            [("Overview", href(spec, "Main.dc.html")), ("the case", href(spec, d["board"])), ("Your reply", href(spec, "Reply.dc.html"))]
         html, w, h = DEC.decision_board(d, store, titles[d["board"]], phones, n, nav)
         extra.append((path, pages[d["board"]], f"Choice {n}: {d['q']}", html, w, h, d["board"]))
     if ds:
         rd = [dict(d, case=titles[d["board"]]) for d in ds]
-        html, w, h = DEC.reply_board(rd, store, spec.get("stage", "Review"), spec["title"], [("Overview", href(spec, "Main.dc.html"))])
+        html, w, h = DEC.reply_board(rd, store, spec.get("stage", "Review"), spec["title"],
+                                     ([("&#9654; Give your input in the prototype", play(spec, q="reply=1"))] if play(spec) else []) + [("Overview", href(spec, "Main.dc.html"))])
         extra.append(("Reply.dc.html", "overview", "Your reply", html, w, h, "Main.dc.html"))
     if errs:
         print("build: FAIL\n  " + "\n  ".join(errs))

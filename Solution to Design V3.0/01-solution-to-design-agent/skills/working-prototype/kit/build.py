@@ -190,6 +190,11 @@ def check(data, mode, words, captures, apk, images=None):
     for sc in brief.get('today_screens', []):
         if not find_image(sc.get('capture', ''), data, images, captures):
             errs.append(f'brief.json: today\'s screen {sc.get("capture")!r} not found (--images <app>/baseline)')
+    cu = page.get('canvas_url', '')
+    if cu and not cu.startswith('https://'):
+        errs.append('page.json: canvas_url must be the review canvas link (https://...)')
+    if mode in ('review1', 'review3') and not cu:
+        warns.append('no canvas_url in page.json: add the review canvas link once it is published, then rebuild ("See all screens")')
     if mode == 'final' and not (apk or apk_from(captures)):
         errs.append('final mode: name the APK (--apk, or flow.json in --captures)')
     if mode in ('first', 'review1') and not page.get('questions'):

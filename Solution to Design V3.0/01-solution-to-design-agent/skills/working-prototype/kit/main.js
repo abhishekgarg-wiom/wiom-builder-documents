@@ -156,7 +156,7 @@ function onKey(ev){
 }
 
 /* ---------- start ---------- */
-const params=new URLSearchParams(location.search);
+const params=new URLSearchParams(location.search+(location.hash.length>1?'&'+location.hash.slice(1):''));/* #case=..: links from the review canvas */
 const TESTRUN=params.has('selftest');
 function init(){
   document.title=PAGE.title;$('modeTag').textContent=M.tag+(BUILD.apk&&M.real?' · APK '+BUILD.apk:'');
@@ -178,6 +178,8 @@ function init(){
   playTo(fi,+(params.get('step')||1)-1);markSeen();render();
   if(params.get('notes'))openNotes();
   if(params.get('brief'))openBrief();
+  /* the review canvas: every screen at once (procedure owner, 2026-12-10: the canvas is the shared link, the prototype plays it) */
+  if(PAGE.canvas_url){const a=$('btnCanvas');a.href=PAGE.canvas_url;a.hidden=false}
   /* Review 1: a designer sees the brief first, once per browser (procedure owner, 2026-12-10) */
   if(hasBrief()){$('btnBrief').hidden=false;
     try{const k='wiomBriefSeen:'+(PAGE.title||'');if(MODE==='review1'&&![...params.keys()].length&&!localStorage.getItem(k)){localStorage.setItem(k,'1');openBrief()}}catch(e){}}

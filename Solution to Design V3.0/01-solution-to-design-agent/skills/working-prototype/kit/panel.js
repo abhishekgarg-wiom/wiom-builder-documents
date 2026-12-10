@@ -57,7 +57,7 @@ function vLog(){
 function vStepbar(){
   const c=CASES[P.fi],s=c.steps[P.si],last=S.log[0];
   const p=posOf(P.fi),first=P.si===0,lastS=P.si===c.steps.length-1;
-  return `<div class="nb-case">Case ${p+1} of ${ORDER.length}: <b>${esc(c.title)}</b></div><div class="nb-steps"><button data-stepby="-1" ${first&&p===0?'disabled':''}>${ms('arrow_back')}${first?'Previous case':'Back'}</button><span class="nb-t"><b>${P.si+1}/${c.steps.length}</b> ${esc(s.title)}</span><button class="pri" data-stepby="1" ${lastS&&p===ORDER.length-1?'disabled':''}>${lastS?'Next case'+ms('chevron_right'):'Next step'+ms('play_arrow')}</button><button data-replay="1">${P.replay?'Stop':'Replay'}</button>${M.real&&s.shots&&s.shots.length?`<button data-real="1">${ms('visibility')}Real app</button>`:''}</div>`+
+  return `<div class="nb-case">Case ${p+1} of ${ORDER.length}: <b>${esc(c.title)}</b></div><div class="nb-steps"><button data-stepby="-1" ${first&&p===0?'disabled':''}>${ms('arrow_back')}${first?'Previous case':'Back'}</button><span class="nb-t"><b>${P.si+1}/${c.steps.length}</b> ${esc(s.title)}</span><button class="pri" data-stepby="1" ${lastS&&p===ORDER.length-1?'disabled':''}>${lastS?'Next case'+ms('chevron_right'):'Next step'+ms('play_arrow')}</button><button data-replay="1">${P.replay?'Stop':'Replay'}</button>${M.real&&s.shots&&s.shots.length?`<button data-real="1">${ms('visibility')}Real app</button>`:''}${PAGE.canvas_url&&c.board?`<a class="nb-canvas" href="${esc(PAGE.canvas_url+'#artboard-'+c.board)}" target="_blank" rel="noopener">${ms('open_in_new')}On the canvas</a>`:''}</div>`+
     (last?`<div class="nb-last"><b>${esc(last.title)}</b> · ${CHANNELS.filter(k=>last.cnt[k]).map(k=>`${CH_SHORT[k]} ${last.cnt[k]}`).join(' · ')||'no new message'}</div>`:'');
 }
 

@@ -32,7 +32,7 @@
    ]
   },
   "1r": {
-   "budget_kb": 110,
+   "budget_kb": 111,
    "start": [
     "01-solution-to-design-agent/agents/stretch-runner.md",
     "01-solution-to-design-agent/skills/solution-to-design-agent/SKILL.md",
@@ -200,7 +200,7 @@
    ]
   },
   "review-canvas": {
-   "budget_kb": 13,
+   "budget_kb": 14,
    "start": [
     "01-solution-to-design-agent/skills/review-canvas/SKILL.md"
    ]
@@ -212,7 +212,7 @@
    ]
   },
   "working-prototype": {
-   "budget_kb": 16,
+   "budget_kb": 17,
    "start": [
     "01-solution-to-design-agent/skills/working-prototype/SKILL.md"
    ]
