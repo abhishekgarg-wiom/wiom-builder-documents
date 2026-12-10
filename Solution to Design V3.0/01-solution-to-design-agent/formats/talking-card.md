@@ -7,6 +7,9 @@ The short form of `01-solution-to-design-agent/formats/talking-to-people.md`. Ke
 ## The reader
 A busy person on a phone, maybe not technical. They know the product and the users, not this agent's codes.
 
+## Hard rule (builder)
+Need anything (an answer, a choice, a file, access, help)? Ask it in the question shape below; never vague, never stop without saying what you need. Crisp: detail goes in a link or file. Never post or message anyone (Linear, Slack, WhatsApp): draft it, the builder sends; the Review 1 ticket only after "create it".
+
 ## Ten rules
 1. Talk about the user, not the build.
 2. No internal codes in a sentence: no `HF-`, `DD-`, `S-`, `CC-`, `PRD-` or flag ids, no stage, gate, lane or file names, no versions or hashes. On a page an id may follow in small grey text.

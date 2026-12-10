@@ -6,6 +6,7 @@
 ## v3.1 Before you review: the designer's brief at Reviews 1 and 2, 2026-12-10
 
 Asked by Abhishek Garg, procedure owner: "at the review 1 stage designer should be able to review the design so the thing we discussed that problem objective jdtb funcitonal, emotional and social should be there, flow chart of today etc should be there"; and "if someone else is working on the taks and he is sharing the review 1 and review 2 to designer for review then the designer should be able to understand each and everything from those artifact/canvas/html".
+- Talking card, hard rule (builder): anything needed from a person is a numbered question with a suggestion and a Why line, never vague, never a silent stop; messages crisp, detail in a link or file; the agent never posts or messages anyone (it drafts, the builder sends), the Review 1 ticket only after "create it".
 - Hand-over: five things, the fifth the review canvas (its link in the everyone prototype, the solution page, the package and the builder's message); the everyone prototype keeps the brief and needs the canvas link (the final build fails without it).
 - One APK, captured once, for how the screens look; on the customer app the chat is not walked or captured (its UI is fixed), its messages are checked in the hand-over's message list, unless the run changes the chat UI; a chat button that opens a new screen is still tapped once on the APK.
 - Before the hand-over the canvas takes the APK's icons (the build reuses the app's own); then the canvas and the solution page are engineering's source of truth.
