@@ -57,7 +57,7 @@ function runSelfTest(){
   /* 4a. the designer's brief: problem, objective, customer, three jobs, today's flow chart (required at Review 1) */
   if(MODE==='review1'||hasBrief()){
     openNotes();const bt=($('n-brief')?$('notes').innerText:'');closeNotes();
-    const need=['The problem','The objective','Who the customer is','Functional','Emotional','Social',"Today's journey",'The solution in words','How it helps'];
+    const need=['All the cases','The problem','The objective','Who the customer is','Functional','Emotional','Social',"Today's journey",'The solution in words','How it helps'];
     const miss=need.filter(x=>!bt.toLowerCase().includes(x.toLowerCase()));
     add('Before you review: problem, objective, customer, all three jobs, today\'s journey, solution, how it helps',hasBrief()&&!miss.length,hasBrief()?miss.join(' | '):'no brief.json');
     const kt=chartTab;chartTab='today';let tOk=false,tTxt='';try{renderChart();tOk=chartTab==='today'&&!!$('chartBody').querySelector('svg');tTxt=$('chartBody').textContent}catch(e){}chartTab=kt;

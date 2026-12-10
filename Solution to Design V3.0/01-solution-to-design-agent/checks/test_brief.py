@@ -6,6 +6,15 @@ EX = os.path.join(HERE, '..', 'skills', 'working-prototype', 'example')
 sys.path.insert(0, KIT)
 from brief import check_brief
 
+def canvas_build():
+    import importlib.util
+    kit = os.path.join(HERE, '..', 'skills', 'review-canvas', 'kit')
+    sys.path.insert(0, kit)
+    spec = importlib.util.spec_from_file_location('canvas_build', os.path.join(kit, 'build.py'))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m
+
+
 GOOD = json.load(open(os.path.join(EX, 'brief.json'), encoding='utf-8'))
 
 
@@ -46,13 +55,20 @@ class Brief(unittest.TestCase):
             shutil.rmtree(d)
 
     def test_canvas_review_needs_brief(self):
-        sys.path.insert(0, os.path.join(HERE, '..', 'skills', 'review-canvas', 'kit'))
-        import build as CB
+        CB = canvas_build()
         self.assertTrue(any('no "brief"' in e for e in CB.check({'stage': 'Review 1', 'boards': []})))
         self.assertFalse(any('brief' in e for e in CB.check({'stage': 'Review 1', 'brief': 'b.json', 'overview': {'heading': 'x'}, 'boards': []})))
 
+    def test_canvas_boards_need_dev_note(self):
+        CB = canvas_build()
+        base = {'stage': 'Review 1', 'brief': 'b.json', 'overview': {'heading': 'x'}, 'prototype_url': 'https://x',
+                'boards': [{'path': 'a.dc.html', 'heading': 'h', 'when': 'w', 'gets': 'g', 'page': 'p', 'title': 't'}]}
+        self.assertTrue(any('"dev"' in e for e in CB.check(base)))
+        base['boards'][0]['dev'] = ['Backend: send the event']
+        self.assertFalse(any('"dev"' in e for e in CB.check(base)))
+
     def test_canvas_review_needs_prototype_link(self):
-        import build as CB
+        CB = canvas_build()
         base = {'stage': 'Review 2', 'brief': 'b.json', 'overview': {'heading': 'x'}, 'boards': []}
         self.assertTrue(any('prototype_url' in e for e in CB.check(base)))
         self.assertFalse(any('prototype_url' in e for e in CB.check(dict(base, prototype_url='https://claude.ai/artifact/x'))))

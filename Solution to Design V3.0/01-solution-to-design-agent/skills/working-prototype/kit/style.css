@@ -1,3 +1,5 @@
+:root{color-scheme:only light}html{background:#FFFFFF}
+textarea,input,select{color-scheme:only light;background-color:#FFFFFF;color:#161021}
 /* Working-prototype kit: the look of the Review 1 and hand-over prototypes (Wiom tokens). One look for every mode. */
 /* ===== Wiom tokens (wiom-design-foundations) ===== */
 :root{
@@ -579,3 +581,4 @@ body.noscroll{overflow:hidden}
 
 /* links to the review canvas */
 .canvasbtn{text-decoration:none;display:inline-flex;align-items:center}.nb-canvas{margin-left:6px;font-size:13px;color:#B0007A;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.bcases li{margin:4px 0}.bcases ul{margin:4px 0 6px;padding-left:18px;font-size:14px}

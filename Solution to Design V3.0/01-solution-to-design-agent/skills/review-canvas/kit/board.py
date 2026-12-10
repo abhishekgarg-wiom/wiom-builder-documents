@@ -45,6 +45,7 @@ class Board:
         self.n = 0
         self.maxx, self.maxy = 1600, 400
         self.index = []   # (kind, name, sid, tags)
+        self.changelog = []   # (screen name, tag, text): every change on this board, for the note below it
 
     # ---------- placement
     def _grow(self, x, y):
@@ -75,7 +76,8 @@ class Board:
                 cap += ('<div style="margin-top:8px;border-top:1px solid #E8E4F0;padding-top:6px;font-size:12px;line-height:16px;'
                         'color:#3E3750">Today\'s screen, no change</div>')
         self.labels.append(f'<div style="position:absolute;left:{x}px;top:{y + FH + 14}px;width:{FW}px;{FONT}">{cap}</div>')
-        self._grow(x + FW, y + FH + 14 + 64)
+        self._grow(x + FW, y + FH + 14 + 70 + 20 * len(changes or []))
+        self.changelog += [(name, t, w) for t, w in (changes or [])]
         self.index.append(("screen", name, sid, list(tags)))
         return Node(x, y, FW, FH)
 
@@ -170,6 +172,25 @@ class Board:
             f'<div style="position:absolute;left:{a.mx + 12}px;top:{(a.b + b.y) // 2 - 8 * lines}px;width:260px;font-size:13px;'
             f'line-height:16px;color:{LBL};font-weight:600;{FONT}">{text}</div>')
 
+    def devnote(self, dev):
+        """The note below the board's screens (procedure owner, 2026-12-10: "add note below each artboard that what is
+        change and what needs to be done in the developement"): every change on the board, then the work for development."""
+        x, y = 64, self.maxy + 80
+        w = max(self.maxx - 64, 1600)
+        half = (w - 32) // 2
+        ch = "".join(f'<li style="margin-bottom:6px"><b>{_h.escape(n)}</b>, <b style="color:#B8460A">{_h.escape(t)}</b>: {_h.escape(c)}</li>'
+                     for n, t, c in self.changelog) or "<li>Nothing: every screen here is today's app as it is.</li>"
+        dv = "".join(f'<li style="margin-bottom:6px">{_h.escape(d)}</li>' for d in dev)
+        n = max(len(self.changelog) or 1, len(dev))
+        h = 110 + n * 30
+        box = lambda xx, head, body, tone, border: (
+            f'<div style="position:absolute;left:{xx}px;top:{y}px;width:{half}px;height:{h}px;box-sizing:border-box;border:1px solid {border};'
+            f'border-radius:16px;background:{tone};padding:20px 24px;{FONT}"><div style="font-size:18px;line-height:26px;font-weight:700;color:#161021">{head}</div>'
+            f'<ol style="margin:10px 0 0;padding-left:22px;font-size:15px;line-height:22px;color:#3E3750">{body}</ol></div>')
+        self.cards.append(box(x, "What changes on this board", ch, "#FFF8F1", "#F5C9A6"))
+        self.cards.append(box(x + half + 32, "What development needs to do", dv, "#EEF4FF", "#B7CCF5"))
+        self._grow(x + w, y + h)
+
     # ---------- output
     def html(self):
         W = self.maxx + 64
@@ -202,9 +223,11 @@ class Board:
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;display=block">
 <style>
 body{{margin:0}}
+:root{{color-scheme:only light}}html,body{{background:#FFFFFF;color:#161021}}
+textarea,input,select,button{{color-scheme:only light;background-color:#FFFFFF;color:#161021}}
 </style>
 </helmet>
-<div style="position: relative; width: {W}px; height: {H}px; background: #FFFFFF; overflow: hidden; {FONT}">
+<div style="position: relative; width: {W}px; height: {H}px; background: #FFFFFF; color: #161021; overflow: hidden; {FONT}">
 {head}
 {body}
 </div>

@@ -83,8 +83,11 @@ function vBrief(){
     `<h3>Jobs to be done</h3><div class="bjobs">${job('functional','Functional')}${job('emotional','Emotional')}${job('social','Social')}</div>`;
   if((tf.steps||[]).length)h+=`<h3>Today's journey</h3><ol class="btoday">${tf.steps.map(s=>`<li>${s.who?`<span class="bwho">${esc(s.who)}</span> `:''}${esc(s.l)}${s.pain?`<div class="bpain">Breaks here: ${esc(s.pain)}</div>`:''}</li>`).join('')}</ol><p>Ends: ${esc(tf.end||'')}. <a href="#" data-chart-today="1">See today's flow chart</a></p>`;
   if((B.today_screens||[]).length)h+=`<div class="bshots">${B.today_screens.map(sc=>`<figure><img alt="${esc(sc.name||'Today\'s screen')}" src="${img(sc.capture)}"><figcaption>${esc(sc.name||'')}</figcaption></figure>`).join('')}</div>`;
+  /* every case first, so the reviewer has the context before the phones (procedure owner, 2026-12-10) */
+  h+=`<h3>All the cases</h3><p class="note">Every journey and every unusual situation on this page. Click one to play it.</p><ol class="bcases">${JOURNEYS().map(j=>`<li><a href="#" data-briefgo="${esc(j.id)}"><b>${esc(j.title)}</b></a>: ${esc(j.when)}; ends with ${esc(j.ends)}.${CASES.filter(c=>c.from&&c.from[0]===j.id).length?`<ul>${CASES.filter(c=>c.from&&c.from[0]===j.id).map(c=>`<li><a href="#" data-briefgo="${esc(c.id)}">${esc(c.title)}</a>: ${esc(c.when)}</li>`).join('')}</ul>`:''}</li>`).join('')}</ol>`;
   h+=`<h3>The solution in words</h3>${md(B.solution)}<h3>How it helps</h3><ul>${(B.helps||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
   if(DECISIONS.length&&!M.decided)h+=`<h3>What you decide here</h3><ol>${DECISIONS.map(d=>`<li>${esc(d.q)}</li>`).join('')}</ol><p>Each is a choice beside the phones, with its options compared on the goal, customer effort, risk and team effort, and a suggestion. Pick one for each, or write something new, then press <b>Copy my reply</b> and paste it in the chat with the agent.</p>`;
+  if(JOURNEYS().length)h+=`<p><button class="tbtn briefbtn" data-briefgo="${esc(JOURNEYS()[0].id)}">Start with the first journey</button></p>`;
   return h;
 }
 function buildNotes(){

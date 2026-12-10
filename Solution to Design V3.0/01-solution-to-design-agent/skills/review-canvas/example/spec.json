@@ -116,7 +116,13 @@
      ]
     }
    ],
-   "case": "HF-1"
+   "case": "HF-1",
+   "dev": [
+    "Edit email screen: add the time line (about 2 minutes) where choice 1 lands; read the minutes from the server, not a fixed text.",
+    "New screen 'On its way' after save, with the old email kept until the change is done.",
+    "Backend: send an 'email changed' event when the change finishes; it drives push, WhatsApp and the app's chat.",
+    "Analytics: log save tapped, change done and change refused, to count calls against changes."
+   ]
   },
   {
    "path": "em/cc1-refused.dc.html",
@@ -158,7 +164,12 @@
      "label": "refused within 10 s"
     }
    ],
-   "case": "CC-1"
+   "case": "CC-1",
+   "dev": [
+    "On a refusal, show one red line under the field and keep the typed email.",
+    "Backend: return a refusal reason code; the app shows one line for all reasons for now.",
+    "Analytics: log the refusal with its reason."
+   ]
   },
   {
    "path": "ms/messages.dc.html",
@@ -193,7 +204,12 @@
      "label": "same moment"
     }
    ],
-   "case": "HF-1"
+   "case": "HF-1",
+   "dev": [
+    "Copy: one push, one WhatsApp template and one chat line, same words.",
+    "WhatsApp: get the new template approved before release.",
+    "Send all three on the 'email changed' event, at most once per change."
+   ]
   }
  ],
  "stage": "Review 2",

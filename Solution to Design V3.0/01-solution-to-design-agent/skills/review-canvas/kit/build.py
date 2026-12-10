@@ -22,6 +22,7 @@ SPEC.json (paths relative to it):
                "screens": [{"key": "a", "col": 0, "row": 0, "screen": "manage", "args": [], "kwargs": {},
                             "name": "caption", "note": "small caption line", "tags": [], "shipped_words": false}],
                "links":   [{"key": "x", "col": 3, "row": 1, "title": "Save refused", "sub": "on the password page"}],
+               "dev": ["What development needs to do for this case, one line each"],   # required at Reviews 1 and 2
                "flows":   [{"from": "a", "to": "b", "label": "taps Save"},
                            {"from": "b", "branch": [["c", "accepted"], ["x", "refused"]]},
                            {"from": "c", "down": "d", "label": "same moment"}]}],
@@ -133,6 +134,10 @@ def check(spec):
                         'three jobs, today\'s flow, the solution, how it helps)')
         elif not spec.get("overview"):
             errs.append('"brief" needs an "overview": the brief sits at the top of the overview board')
+        for bs in spec.get("boards", []):
+            if not [d for d in bs.get("dev", []) if str(d).strip()]:
+                errs.append(f'{bs.get("path")}: no "dev" lines (the note below the board: what development needs to do; '
+                            'write "Nothing: today\'s screens only" when so)')
         if not str(spec.get("prototype_url", "")).startswith("https://"):
             errs.append('no "prototype_url": at Reviews 1 and 2 every board has "Play this journey" and "Give your input" '
                         '(the working prototype, published first)')
@@ -326,6 +331,8 @@ def build(spec_path, out):
                 b.branch(a, [(nodes[k], l, 1) for k, l in f["branch"]], f.get("aria", "screen"))
             else:
                 b.vert(a, nodes[f["down"]], f.get("label", ""))
+        if bs.get("dev") or b.changelog:
+            b.devnote(bs.get("dev", []))
         boards.append(b)
     ds = spec.get("decisions", [])
     titles = {bs["path"]: bs["title"] for bs in spec["boards"]}

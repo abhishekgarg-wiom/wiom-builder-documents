@@ -36,6 +36,8 @@ def _page(title, w, h, body, script, lang="hi"):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;display=block">
 <style>
 body{{margin:0}}
+:root{{color-scheme:only light}}html,body{{background:#FFFFFF;color:#161021}}
+textarea,input,select,button{{color-scheme:only light;background-color:#FFFFFF;color:#161021}}
 :root{{color-scheme:light}}
 </style>
 </helmet>
