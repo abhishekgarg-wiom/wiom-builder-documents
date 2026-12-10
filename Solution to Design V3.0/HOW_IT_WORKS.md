@@ -10,11 +10,11 @@ It works in **4 phases**. You are asked to step in **3 times** (the reviews). Be
 
 ```
  Phase 1                Phase 2                    Phase 3                       Phase 4
- Understand & propose   Build the main journeys    Handle what can go wrong      Hand over
+ Understand & propose   Design the main journeys   Handle what can go wrong      Hand over
  ─────────────────────  ─────────────────────────  ────────────────────────────  ───────────
  reads PRD, checks      final design, Hindi        no network, refusals,         plain prototype
- today's app, users,    words, test app            expiry, errors…               for everyone,
- draws draft screens                                                             page for
+ today's app, users,    words, every screen on     expiry, errors…; builds the   for everyone,
+ draws draft screens    one canvas (no test app)   test app once, for all of it  page for
  and a working prototype                                                         engineering
             │                          │                             │
             ▼                          ▼                             ▼
@@ -42,7 +42,7 @@ You run each review. **Review 1 and Review 3 need a yes from a design owner of t
 | Review | When | What you see | What you do | Time |
 |---|---|---|---|---|
 | **★ Review 1 · Agree the solution** | About 2 hours after you start | One link: a **working prototype** of every main journey and every unusual situation known so far, playing like the app. Every channel shows side by side (app, WhatsApp, notifications, SMS if any), each with an on/off switch; each open choice is an A/B switch beside the phones that redraws the screens, the suggested one already on, with its four-row comparison and why; a panel plays the other people's part (the partner, payments, the system); a **Flow chart** tab shows every journey; the solution notes hold the full write-up | Tap through, flip the choices, then reply with your picks or changes, and **Lock it** | 5 to 15 min |
-| **★ Review 2 · Check the main journeys** | After the test app is built | The **same prototype link**, now built in the app: each step has "See it in the real app" with the test app's screen, and the screens changed since Review 1 are marked. Plus a clickable test app page, with any screen that differs from what you locked shown side by side | Tap through it. Reply **Yes**, or **Change:** and what to fix | 10 min |
+| **★ Review 2 · Check the main journeys** | After the detailed design and the final words | A **screen canvas**: every screen of the main journeys and of the unusual situations already known, drawn in today's app look from the app's screenshots. One board per case: its name, when it happens, what the customer gets, then the screens with arrows naming the tap or event; a screen with several outcomes splits into labelled arrows. An **orange dashed frame** marks what is new or changed against today's app. No test app yet (it is built once, for Review 3) | Look through it. Reply **Yes**, or **Change:** with the page and the screen to fix | 10 min |
 | **★ Review 3 · Final approval** | After the unusual situations are built | The same link again, now with **every unusual situation** (no network, already requested, expired…) on the real app, and the test app page with its test menu | Check them. Reply **Yes**, or **Change:** and what to fix | 15 min |
 
 **The quickest answer:** at any review you can reply **Accept all suggestions**. Every choice comes with a suggested answer and why; in the first full run, 115 of about 118 answers went with the suggestion.
@@ -111,8 +111,9 @@ Every file the agent writes starts with a short **"In plain words"** box: what t
 | `STORYBOARD.html` | The draft screens the prototype is built from (a record, not a review link) |
 | `REVIEW1_PROTOTYPE.html` | The working prototype you sign off on at Review 1. One page and one link from the first idea to the hand-over: the same look at every review, with a Flow chart tab |
 | `JOURNEY_MAP.md`, `SCREEN_HIERARCHY.md`, `UI_ELEMENTS.md`, `MOTION_SPEC.md` | The detailed design: screen order, layout, design system parts, movement |
+| `<app>/review-canvas/` | The screen canvas you check at Review 2: every screen drawn, one board per case, what changed framed orange (its link is in the Review 2 message) |
 | `CORNER_CASES.md` | Every unusual situation found |
-| `BUILD_REPORT.F.md` / `.E.md` | How the test app was built and checked |
+| `BUILD_REPORT.E.md` | How the test app was built and checked |
 | `QA_REPORT.md`, `COVERAGE.md` | Final checks: design rules followed, every PRD point in the app |
 | `handoff/everyone.html` | **The prototype for everyone**, the same link and look as Review 1, now final: the solution on the real app, in plain words. Pick a journey or a situation (grouped by theme), step through it on every channel side by side, see the real app's screen for each step, the flow chart, and every decision with why it won. For you (is this what you asked for?), designers (the final product with every case) and testers: its test mode shows what each screen should do, takes Pass / Fail / Note, and copies a test report naming the APK, to check the app engineering hands over |
 | `handoff/`, `SOLUTION_PACKAGE.md` | **The hand-over to engineering** (technical, for the Linear ticket): the solution page and its Markdown, and `prototype.html`, the real app to tap through with the agent's codes (a phone on desktop, full screen on a phone) |
@@ -134,19 +135,19 @@ The agent's files and logs use short codes. You never need them, but if you see 
 | S4d, S4e | Draft screens | The main journeys drawn as phone screens, the base of the prototype |
 | S4f | Working prototype | Every journey and known unusual situation playing on every channel, with a switch per choice and its reasons: the one thing you review |
 | **Gate W·V** | **★ Review 1 · Agree the solution** | An owner of the app approves the solution, the draft screens and the prototype |
-| Pass F | Phase 2 · Build the main journeys | |
+| Pass F | Phase 2 · Design the main journeys | |
 | F1 to F5 | Detailed design | Screen order, layout, design system parts, motion, design documents |
 | **Gate L·F** | **✎ Sign-off · Detailed design, main journeys** | |
 | F7 | Words | The final Hindi words |
-| F8 | Build | The test app is built |
-| F9 | Clickable test app | Screenshots of the real build, made clickable |
-| F10 | Wiom values check | Does it treat the user the Wiom way? |
-| **Gate F** | **★ Review 2 · Check the main journeys** | You confirm the build is what you locked |
+| F8 | (not run) | No test app in this phase: it is built once, in Phase 3 |
+| F9 | Screen canvas | Every screen drawn on one canvas, with flow arrows and what changed framed orange |
+| F10 | Wiom values check | Does it treat the user the Wiom way? (on the drawn screens) |
+| **Gate F** | **★ Review 2 · Check the main journeys** | You confirm the drawn screens are what you locked |
 | Pass E | Phase 3 · Handle what can go wrong | |
 | E0 | Find what can go wrong | A fresh look for every unusual situation |
 | E1 to E6 | Detailed design, unusual situations | As F1 to F5, plus layout drafts; a fresh check of the questions for the product manager before they go out (E5b) |
 | **Gate L·E** | **✎ Sign-off · Detailed design, unusual situations** | |
-| E7 to E10 | Words, build, test app, values | As F7 to F10, with a test menu to open each situation |
+| E7 to E10 | Words, build, test app, values | The final words; the test app built once, for the main journeys and every unusual situation, with a test menu to open each situation; the clickable test app; the values check |
 | E11, E12 | Final checks | Everything matches the design rules; every PRD point is in the app |
 | **Gate E** | **★ Review 3 · Final approval** | An owner of the app accepts the whole solution |
 | X1 | Phase 4 · Hand over | Four things. For everyone (you, designers, testers): a plain prototype of the final solution on the real app, with a test mode for QA, on its own link. For engineering: the full solution page, the same as a document, and the clickable real-app prototype. Plus a list of other tickets whose rules this solution changes, aligned before hand-over |

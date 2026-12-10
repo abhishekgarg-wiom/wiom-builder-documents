@@ -80,7 +80,7 @@ Rules for the question itself:
 | Gate F | **Review 2 · Check the main journeys** |
 | Gate E | **Review 3 · Final approval** |
 | Gate L·F, Gate L·E | **Sign-off · Detailed design** (main journeys / unusual situations) |
-| pass F | Phase 2 · Build the main journeys |
+| pass F | Phase 2 · Design the main journeys (no test app yet) |
 | pass E | Phase 3 · Handle what can go wrong |
 | S0 to S4e | Phase 1 · Understand and propose |
 | X1 | Phase 4 · Hand over to engineering |
@@ -109,7 +109,7 @@ Rules for the question itself:
 📍 Review 1 of 3 · Agree the solution
 Running now: nothing, waiting for you
 You need to: try the prototype, answer 2 questions, reply Lock it
-Next: I build the main journeys in the test app (about 3 hours)
+Next: I design the main journeys in detail and draw every screen on one canvas (about 3 hours)
 ```
 
 The 📍 line says where we are (`📍 Phase 2 of 4 · Build the main journeys`, `📍 Sign-off · Detailed design, main journeys`); "Running now" what the agent is doing ("nothing, waiting for you" when it waits); "You need to" the action, or "nothing"; "Next" what happens after. So anyone who sees the message knows the step, who is waiting on whom, and what comes next, without learning a code.
@@ -236,18 +236,20 @@ After:
 > 📍 Review 1 of 3 · Agree the solution
 > Running now: nothing, waiting for you
 > You need to: try the prototype, answer 2 questions, reply Lock it
-> Next: I build the main journeys in the test app
+> Next: I design the main journeys in detail and draw every screen on one canvas
 >
 > **Late payouts: the solution is ready for your first look.** It takes about 5 minutes.
 >
 > 👉 Working prototype, tap through everything working: <link>
+> 👉 Screen canvas, every screen side by side, what changes framed orange and listed under each screen: <link>
+> The same questions are on both. Answer on either page (**Your reply**, then **Copy my reply**), or here. A comment on the canvas counts as a note.
 >
 > What changes for the CSP:
 > - When a payout is late, they get a notification with the new date.
 > - The earnings screen shows the delay and the new date at the top.
 > - They can ask for a call back once; the app confirms it was sent.
 >
-> I need 2 answers from you (both are switches beside the phone):
+> I need 2 answers from you (switches beside the phone on the prototype, choice cards beside the screens on the canvas):
 >
 > **1. Where should the CSP first see that a payout is late?**
 > **A.** A card at the top of home (suggested). They see it as soon as they open the app.
@@ -298,7 +300,7 @@ After:
 > - the 2 main journeys and their 7 draft screens, as in the prototype
 > - your choices: delay card at the top of home; delay shown above the total
 >
-> After you lock, we turn these screens into the final design and a clickable test app. If anything has to look different from what you approved, I'll show you both versions before building it.
+> After you lock, we turn these screens into the final design, drawn on one canvas for Review 2; the clickable test app comes with Review 3. If anything has to look different from what you approved, I'll show you both versions before building it.
 >
 > Reply **Lock it** to approve, or **Change:** and what you want different.
 
@@ -314,13 +316,17 @@ After:
 
 > 📍 Review 2 of 3 · Check the main journeys
 >
-> **The main journeys are built. Try them in the test app:** <link>
-> - Late payout: start from the notification, tap it.
-> - Call back: from earnings, tap "Call me back".
+> **Every screen of the main journeys, on one canvas:** <link>
+> - Late payout: open the "Late payout" page, start at the notification.
+> - Call back: open the "Call back" page, start at earnings.
+> - The orange dashed frame marks what is new or changed against today's app, numbered and listed under each screen. The rest is today's app as it is.
+> - To answer: the **Your reply** board on the canvas (or the prototype's), then **Copy my reply** and paste it here. A comment on the canvas counts as a note.
 >
-> 6 screens match what you approved. 1 is different: the delay card is a little taller because the date needs two lines (both versions are side by side on the page).
+> 6 screens match what you approved. 1 is different: the delay card is a little taller because the date needs two lines.
 >
-> Are the main journeys right? Reply **Yes**, or **Change:** and what to fix.
+> Are the main journeys right as drawn? Reply **Yes**, or **Change:** with the page and the screen to fix.
+
+The test app is built once, after this review, for the main journeys and the unusual situations together (Review 3).
 
 
 ## 7. Self-check before sending

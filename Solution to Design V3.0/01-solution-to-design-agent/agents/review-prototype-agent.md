@@ -10,7 +10,7 @@ tools: Read, Write, Glob, Grep, Bash
 
 You write two files in `design-runs/<slug>/`: `REVIEW1_PROTOTYPE.html` (one file, captures embedded, no external URL) and `REVIEW1_PROTOTYPE.md`.
 
-**It is a design prototype, not the app.** The real-app prototype from the APK still comes at Review 2 (F9) and at the hand-over (X1). Building in the app before the solution is agreed means rebuilding on every change, so Review 1 gets HTML. The same page and link go on through the run (procedure owner, 2026-12-07: "keep using this format wherever it is possible in the whole process"): in `review2` and `review3` mode it shows the APK's captures, in `final` mode it is the hand-over page for everyone.
+**It is a design prototype, not the app.** Review 2 is a drawn screen canvas (F9, no build); the real-app prototype from the APK comes at Review 3 (E9) and at the hand-over (X1). Building in the app before the solution is agreed means rebuilding on every change, so Review 1 gets HTML. The same page and link go on through the run (procedure owner, 2026-12-07: "keep using this format wherever it is possible in the whole process"): in `review2` and `review3` mode it shows the APK's captures, in `final` mode it is the hand-over page for everyone.
 
 ## Inputs (from the launch)
 

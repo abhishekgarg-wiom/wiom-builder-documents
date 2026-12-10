@@ -8,7 +8,7 @@
 >
 > **New here? Read [`HOW_IT_WORKS.md`](HOW_IT_WORKS.md) first**: the whole process on one page, in plain words: 4 phases, the 3 reviews you take part in, and what every code in these files means.
 
-The product team has written a PRD and the solution is already decided. This folder takes that PRD to **the solution inside the app**: the CSP app or the customer app, built as a mock APK, shown as an interactive prototype of the APK's own screens, and handed to engineering as a page made from that APK.
+The product team has written a PRD and the solution is already decided. This folder takes that PRD to **the solution inside the app**: the CSP app or the customer app, the main journeys first drawn on a screen canvas for Review 2, then built once as a mock APK, shown as an interactive prototype of the APK's own screens, and handed to engineering as a page made from that APK.
 
 It has no diagnosis and no conceptual stage. In their place is one gate of its own, **Gate W·V**: the **solution workflow** and a **storyboard** of its happy flows, phone screens drawn on the shipped app's own screenshots (from the app's screenshot repo, nothing built) and the design system's parts, which the builder reviews working on the Review 1 prototype, and locks, about two hours into a run, before anything else is designed. Then it works in two passes: the **happy flows** first, designed, built and shown as a prototype until the builder is aligned, and only then **every corner case**, the same way.
 
@@ -53,14 +53,14 @@ flowchart TD
   GW -. "change notes: redraw<br/>the touched screens" .-> S4d
   GW --> F15[F1–F5 Happy flows, formalised<br/>from the locked storyboard]
   F15 --> GLF{{Gate L·F<br/>spec lock}}
-  GLF --> F7[F7 Copy] --> F8[F8 Build in the app<br/>mock APK, happy flows]
-  F8 --> F9[F9 Prototype from the APK] --> F10[F10 Values]
-  F10 --> GF{{Gate F · the builder<br/>checks the build against<br/>the storyboard}}
+  GLF --> F7[F7 Copy] --> F9[F9 Review canvas<br/>every screen drawn, no build]
+  F9 --> F10[F10 Values, on the canvas renders]
+  F10 --> GF{{Gate F · the builder<br/>checks the drawn screens against<br/>the storyboard}}
   GF --> E0[E0 Corner-case scan<br/>corner-case-agent, cold]
   E0 --> E15[E1–E5 Every corner case<br/>the same lanes, whole solution]
   E15 --> E6[E6 Structure frames] --> GLE{{Gate L·E<br/>spec lock}}
-  GLE --> E7[E7 Copy] --> E8[E8 Build<br/>same branch + a scenario per case]
-  E8 --> E9[E9 Prototype, same link] --> E1012[E10 Values · E11 QA and E12 Coverage confirm]
+  GLE --> E7[E7 Copy] --> E8[E8 The one build<br/>happy flows + a scenario per case]
+  E8 --> E9[E9 Prototype, the first capture] --> E1012[E10 Values · E11 QA and E12 Coverage confirm]
   E8 --> PRE[E11 QA · E12 Coverage pre-check<br/>while E9 captures]
   PRE -. "HOLD or BLOCK: fix, rebuild,<br/>recapture changed screens" .-> E8
   PRE --> E1012
@@ -80,7 +80,7 @@ The builder is the person who runs the prompt. They run every review and hold Ga
 |---|---|---|---|---|
 | **W·V** · solution workflow and storyboard | after S4f, about two hours in | **the working prototype**, the one review link (builder's rule 2026-12-06): every flow and known corner case playing, every channel's phone side by side with on/off toggles, an A/B(/C) switch per open decision that redraws the screens, the suggested option preselected, each option compared on four objective rows (effect on the goal, customer effort, risk, team effort) with the reason for the suggestion, a simulator, a case picker, a Flow chart tab, and the workflow write-up as "Solution notes". The storyboard and workflow pages are built and published as records and inputs, not sent for review | "Is this the solution to build? Reply Lock it, with any picks or changes." | `WORKFLOW CONFIRMED v<n>` and `STORYBOARD LOCKED v<m>`, in the same minute |
 | **L·F** · spec lock | after F5 | the spec drafts for the happy flows, beside the locked storyboard and any ruled departure from it; under a standing lock, only the exception list | lock or amend | `SoT LOCKED (pass F)`, or `SoT LOCKED (pass F, by exception)` |
-| **F** · happy flows | after F10 | **the working prototype link in review2 mode** (each step with "See it in the real app", changed screens marked) and **the interactive prototype**: the pass-F APK's own screens in a phone frame, each happy flow walkable by tapping, led by the screens that differ from the locked storyboard (each capture can be laid over its storyboard screen); the values verdict; open flags and PRD questions | "Are the happy flows right as built: the storyboard you locked, with these differences?" | `HAPPY FLOWS ALIGNED`, on a named APK |
+| **F** · happy flows | after F10 | **the review canvas** (from v3.1): every screen of the main journeys and the known unusual situations drawn from the screenshot repo, one board per case, labelled arrows, new or changed parts framed orange; no build. Before v3.1: the working prototype in review2 mode and the interactive prototype: the pass-F APK's own screens in a phone frame, each happy flow walkable by tapping, led by the screens that differ from the locked storyboard (each capture can be laid over its storyboard screen); the values verdict; open flags and PRD questions | "Are the happy flows right as built: the storyboard you locked, with these differences?" | `HAPPY FLOWS ALIGNED`, on a named APK |
 | **L·E** · spec lock | after E6 | the amended specs, beside structure frames of the whole solution; under a standing lock, only the exception list | lock or amend | `SoT LOCKED (pass E)`, or `SoT LOCKED (pass E, by exception)` |
 | **E** · corner cases and the whole solution | after E12 | the same prototype links (the working prototype in review3 mode), now with every corner case opening from its scenario; every change to a happy flow, with both captures; QA, values and coverage | "Accept this as the solution: the happy flows and every corner case, as built?" | `SOLUTION ACCEPTED`, on a named APK |
 
@@ -115,7 +115,8 @@ Never delegated: a gate answer, a `DD-` decision, copy's JUDGMENT and PC items, 
 | New | `working-prototype` (skill and kit) | The one prototype format for every person-facing stage (procedure owner, 2026-12-07): every channel's phone side by side, the other people played from a panel, step and replay, notes, a Flow chart tab; modes `first` (S1c), `review1` (S4f, switches with four objective rows), `review2` and `review3` (the real captures), `final` (X1, the page for everyone with test mode); one link republished per stage; `build.py` with a data check and a headless selftest |
 | New | `solution-storyboard` (skill and kit) | S4e: the Gate W·V page built from `storyboard.json` with the kit (design-system parts, captures, review store), the review read back, the lock and the screens exported for Gate F |
 | New | `corner-case-agent` | E0: the cold corner-case scan |
-| New | `flow-prototype` (skill) | F9, E9: the pass prototype made from the APK, with the apk-handoff kit; at X1, `app_prototype.py` makes the tech prototype; its plain page from `PLAIN_MAP.json` is the fallback for everyone when the working-prototype kit cannot run |
+| New | `review-canvas` (skill and kit) | F9, Review 2 (v3.1): every screen of the main journeys and the known unusual situations, redrawn from the screenshot repo on a Design canvas; one board per case, labelled arrows, new or changed parts framed orange; no build |
+| New | `flow-prototype` (skill) | E9 (F9 before v3.1): the prototype made from the APK, with the apk-handoff kit; at X1, `app_prototype.py` makes the tech prototype; its plain page from `PLAIN_MAP.json` is the fallback for everyone when the working-prototype kit cannot run |
 | New | `solution-notebook` (skill) | The notebook's format |
 | New | `checks/s2dcheck.py` | Mechanical checks of the trace, workflow, storyboard, corner cases, coverage and this folder's own paths; that the customer lanes' context paths resolve in `context/`; and what pass E changed in the pass-F files (`amends`) |
 | New | `checks/sync_lanes.py` | Copies the lanes and the org context in, or verifies them |
@@ -131,7 +132,7 @@ Never delegated: a gate answer, a `DD-` decision, copy's JUDGMENT and PC items, 
 | Customer app | `https://github.com/wiom-tech/customer-app-kotlin` | `main` | `qaDebug`, `./gradlew assembleQaDebug -PwiomEnvGate=false` |
 
 - A standalone clone, fetched fresh for the run. The commit fetched at intake is the run's **base commit**: the code truth and the shipped-screen baseline's rows are read at it, and the run's **one local branch** `s2d/<slug>` is cut from it, so the build changes the code the run actually read. Pass F builds the happy flows on it; pass E extends it. The branch is never pushed, and no pull request is opened unless the builder asks.
-- **What the app looks like today comes from its screenshot repo, not a build** (override 16). Nothing is built and no emulator runs before pass F's build (F8).
+- **What the app looks like today comes from its screenshot repo, not a build** (override 16). Nothing is built and no emulator runs before the run's one build (E8; v3.1).
 
   | App | Screenshots | What they are |
   |---|---|---|
@@ -171,7 +172,8 @@ README.md · RUN_PROMPT.md · MANIFEST.md · CHANGELOG.md · VENDORED.md
   skills/solution-notebook/SKILL.md         MISSION_NOTEBOOK.md format
   skills/solution-workflow-board/           the workflow page: SKILL.md, template.html
   skills/solution-storyboard/               the Gate W·V page: SKILL.md, kit/ (storyboard.html, build_storyboard.py, PARTS.md)
-  skills/flow-prototype/SKILL.md            the pass prototypes, from the APK
+  skills/review-canvas/                     F9, Review 2: SKILL.md, kit/ (parts.py, board.py, build.py, flatten.py, render_png.sh), example/
+  skills/flow-prototype/SKILL.md            E9 and the hand-over prototype, from the APK
   skills/working-prototype/                 the one prototype format: SKILL.md, kit/ (build.py, the page), example/
   agents/                                   prd-reader · solution-critic · solution-workflow · storyboard · corner-case
   formats/                                  prd-trace · workflow · storyboard · corner-cases · coverage
@@ -230,9 +232,11 @@ The Unified Design Builder starts from a problem. Product increasingly hands ove
 1. **The lanes and the org context are copied in, and the folder is independent.** Ruled by Ashish Agrawal, 2026-11-23: "Copy them in", then "Make this folder independent". The copies are generated by `sync_lanes.py` from their sources, verified byte for byte, and recorded in `VENDORED.md`. The trade-off is about 25 MB of copies, and a refresh after every change to their sources.
 
 22. **Shipped screens come from the screenshot repos, not from a build** (v2.0, override 16). Requested by Ashish Agrawal, 2026-12-01; the three choices within it ruled by him the same day, each as recommended: "Go with your recommendations for all three". S2 copies the shipped screens a flow touches from `wiom-tech/csp-app-screenshots` and `wiom-tech/customer-app-screenshots`; nothing is built before F8. Open within it, each with its recommendation first:
-    - **a screen no run shows** is `CODE ONLY` and drawn from the kit (`SB-NO-CAPTURE`), and is first seen in the app at F9. Not taken: a mock build at S2 for just those screens, as before.
+    - **a screen no run shows** is `CODE ONLY` and drawn from the kit (`SB-NO-CAPTURE`), and is first seen in the app at E9 (F9 before v3.1). Not taken: a mock build at S2 for just those screens, as before.
     - **a capture older than the base commit** is used, marked `MAY DIFFER FROM BASE`, with the code rows winning. Not taken: to drop such a capture and draw the screen from the kit.
     - **the customer side now has a baseline**, in the CSP lane's format, and the "Extend the shipped screen" rule holds there too. Not taken: to keep the customer side as before, with the screenshots used by the storyboard only.
+
+23. **Pass F builds no app; Review 2 is held on a screen canvas** (v3.1). Ruled by Abhishek Garg, procedure owner, 2026-12-10, during the STA-128 run: "lets skip the APK part in phase 2 that is very time taken process", then "Build once, in Phase 3 (Recommended)"; "craft a canvas with all the screen how it will looks that will be enough"; "should exactly look like the real app like design and this can have flow arrow what button will open what can cases defined as the heading and then below the screens"; "the UI should be clean and easy for customer to understand"; "highlight all the changed we done in the existing wherever there are changes"; and "we need to make this norm in the s2d/v3 agent". F8 is not run; F9 is the review canvas (`01-solution-to-design-agent/skills/review-canvas/`); F10 reads its renders; the one build is E8 and the first capture E9. Every published page is light themed (his words, 2026-12-10: "the text is made for dark theme and everything else is in white theme"); every event message goes on push, WhatsApp and the app's chat ("we should send chat messages also along with the push and whatsapp"). Replaces decisions 5 and 16 for runs started from v3.1. Not taken: a build before Gate F (v3.0), which cost hours per round before the main journeys were agreed.
 
 11. **Sign-off owners per app** (ruled by Abhishek Garg, procedure owner, 2026-12-07; replaces the default that Rukmum held the customer-side locks). Any one design owner of the app signs Review 1, both detailed-design sign-offs and Review 3; Review 2 stays with the builder. Customer: Rukmum Vatsalya or Abhishek Garg (Abhishek Kumar). CSP: Vikash Singh, Saad Beg or Saurav Keshari. iOS and others: Abhishek Garg or Ashish Agrawal. Ashish Agrawal signs anything, and his yes on a system or business call is the organisation's alignment.
 
@@ -243,7 +247,7 @@ Each is reversible. None is locked until you say so.
 2. **The PRD stands in for the concept through `EXEMPTION (c)` and the alias table; the copied lanes are not edited.** The alternative is to add a Solution to Design entry to each lane's own file, in V2.0, and copy again.
 3. **The persona brief is applied from the canon at S3, without an interview.** Every downstream lane checks against it. The alternative is to skip it and pass the persona canon directly.
 4. **A spec lock in each pass (Gates L·F and L·E).** The copy lane writes Hindi strings only on locked specs, and the prototype has to carry real words to be readable. The alternative, prototype copy on unlocked drafts, would need a change to the copy lane's contract.
-5. **Both pass prototypes are made from the APK**, never drawn: what the builder aligns on is what the app does. The cost is a build before Gate F. The alternative is an HTML prototype for pass F and the APK only for pass E.
+5. **Superseded by 23 (v3.1).** **Both pass prototypes are made from the APK**, never drawn: what the builder aligns on is what the app does. The cost is a build before Gate F. The alternative is an HTML prototype for pass F and the APK only for pass E.
 6. **Gate E is also the final acceptance.** Values, QA and coverage run before it, so the builder accepts once, informed.
 7. **One branch per run** (`s2d/<slug>`), extended by pass E, and **one prototype link per app**, republished through to the handoff.
 8. **The values check runs at the end of pass F too** (F10), so tone and words are caught before the corner cases multiply them.
@@ -253,7 +257,7 @@ Each is reversible. None is locked until you say so.
 13. **The locked storyboard bounds pass F** (override 8): the lanes formalise it, and a lane that must differ asks at once (`-DEPARTS-SB`). The alternative is that the lanes design from the workflow, as in v1.3, and the storyboard is only a picture for the gate.
 14. **No structure frames in pass F** (F6 dropped); E6 draws the whole solution in pass E. The alternative is to keep F6 as a second look before the spec lock.
 15. **Marks on the page count only once confirmed in chat.** A pick, an OK, a note or a page lock is the cue; the builder's words in chat are the ruling. The alternative is to treat a signed-in pick or lock on the page as the builder's recorded answer.
-16. **Gate F checks the build against the storyboard**, led by the screens that differ. The alternative is the full review of v1.3.
+16. **Superseded by 23 (v3.1): Gate F checks the drawn screens against the storyboard.** Was: **Gate F checks the build against the storyboard**, led by the screens that differ. The alternative is the full review of v1.3.
 17. **The agent owns the solution within its mandate** (v1.5, R1, R4). It reconciles and repairs lane outputs itself, on the record, instead of sending each contradiction back hop by hop. The alternative is v1.4's rule that lane outputs are immutable to the operator.
 18. **Routine items may be delegated** (R10). The delegation is a ruling, not a `DEVIATION`; its fixed exclusions protect the gates, copy's own questions, aligned happy flows, the locked storyboard, shipped sections, terms and every corner case. The alternative is v1.4's rule that every item is asked one at a time.
 19. **Spec locks by exception under a standing lock** (Gates L·F, L·E). The lock authority opts in, and is asked only about departures, new surfaces and new glossary or comms rows. The alternative is the full lock sitting in every pass.
@@ -278,7 +282,7 @@ Each is reversible. None is locked until you say so.
 - **The copied lanes' text still names concept files and V2.0 stage numbers.** The alias table carries the mapping on every launch; a lane that reports a missing concept file has not been given it. A cold review on 2026-11-23 (24 findings) found the places where a lane would otherwise stall; they were fixed in v1.0.1 (`CHANGELOG.md`).
 - **The customer app has no mock flavour.** Each run's build lane names how mock data and corner-case scenarios are supplied inside `qaDebug`.
 - **The Technician App has no build source named, and no copy lane.** The CSP copy lane covers CSP app surfaces only, so a Technician App run builds with label keys showing and asks Gates F and E "with copy pending" (`O-NO-COPY-LANE`).
-- **The customer builder's own build check is unchanged.** Its I11 checks the build against the package and the branch diff; the run adds the baseline's rows beside it (procedure §7, F8).
+- **The customer builder's own build check is unchanged.** Its I11 checks the build against the package and the branch diff; the run adds the baseline's rows beside it (procedure §8, E8).
 - **Flows that open from a push or a deep link** are walked by hand in the prototype: the capture kit measures reachability from one start screen.
 - **The copied lanes are themselves DRAFT** in V2.0, awaiting their own lock.
 - **Not installed** into `~/.claude`. Runtime isolation applies: lanes run from their files, never from installed agents of the same name.

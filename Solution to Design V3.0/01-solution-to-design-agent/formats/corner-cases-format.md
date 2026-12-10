@@ -10,7 +10,7 @@ Contents: 1 Header · 2 §0 Verdict · 3 Classes · 4 §1 Coverage map · 5 §2 
 # Corner Cases — <slug> (<app>)
 
 Status: v<n> · Scanner: corner-case-agent (cold) [— IN-SESSION, not independent]
-Scanned: SOLUTION_WORKFLOW.md v<n> · PRD_TRACE.md v<n> · pass-F/JOURNEY_MAP.md <ts> · pass-F/SCREEN_HIERARCHY.md <ts> · pass-F/BUILD_REPORT.F.md · prototype/capture <ts> · CODE_TRUTH_REPORT.md <ts>
+Scanned: SOLUTION_WORKFLOW.md v<n> · PRD_TRACE.md v<n> · pass-F/JOURNEY_MAP.md <ts> · pass-F/SCREEN_HIERARCHY.md <ts> · pass-F/review-canvas <version> · CODE_TRUTH_REPORT.md <ts>
 ```
 
 ## 2. §0 Verdict

@@ -29,7 +29,7 @@ APK: build/<file> SHA-256 <first 12> · Build report: BUILD_REPORT.E.md · Captu
 | `PARTIAL` | Some of it is in the APK; the note says what is missing | the screens that show the part |
 | `NOT BUILT` | The item applies to this app and the APK does not do it | `—` |
 | `OUT` | The workflow's §8 placed it out of scope, with its reason | `—` |
-| `SERVER` | The behaviour is the server's; the mock stands in and `BUILD_REPORT.F.md` or `BUILD_REPORT.E.md` lists the contract | the screens that show the mocked answer |
+| `SERVER` | The behaviour is the server's; the mock stands in and `BUILD_REPORT.E.md` lists the contract | the screens that show the mocked answer |
 | `BLOCKED` | The capture could not reach it; `flow.json` lists it under blocked | the blocked ID |
 | `WAITING PRD-<n>` | It depends on an open PRD question; the note says what the build does meanwhile | the screens, if any |
 | `RULED` | The builder ruled on it before Gate E (a block accepted, a case ruled out); the note cites the `RULING` line's time | the screens, if any |

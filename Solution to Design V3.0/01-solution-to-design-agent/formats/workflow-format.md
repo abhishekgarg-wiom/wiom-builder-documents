@@ -30,7 +30,7 @@ Built on: <app>/CODE_TRUTH_REPORT.md <ts> · <app>/SHIPPED_BASELINE.md <ts> · <
 | §7 | Questions for the PRD owner | `| PRD-<n> | Question | Owner | Blocks | Meanwhile |` (carried from the trace's §2, plus new ones). Meanwhile says what the build will do until answered, or "blocked" |
 | §8 | Trace map | `| PRD id | Covered by | Note |`: one row per app-facing trace row. Covered by lists `HF-`, `CC-` and `S-` ids, or reads `OUT — <reason>` |
 | §9 | Out of scope | `| What | Why (PRD id or boundary) | Who owns it |`: what this run will not design (another app, the ops tool, backend rules, later releases) |
-| §10 | Build notes | For F8 and E8: the mock data each happy flow needs to run end to end; the scenarios each known corner case needs; every server contract the app assumes (each a flag for backend) |
+| §10 | Build notes | For E8 (the one build; F8a's plumbing reads it too): the mock data each happy flow needs to run end to end; the scenarios each known corner case needs; every server contract the app assumes (each a flag for backend) |
 | §F | Flags | `SW-` flags, one per line, each with its owner. Those owned by the builder are shown on the Gate W·V page and asked at Gate W·V |
 | §G | Revision log | `v<n>.r<k> — <ts> — <what changed and why>` |
 

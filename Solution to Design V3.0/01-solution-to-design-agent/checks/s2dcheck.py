@@ -32,7 +32,7 @@ whether a flow or a design is right (that is solution-critic-agent's lane).
                                                            names in the app at the base commit are not made up
   s2dcheck.py sha FILE [FILE ...]                          each file's body hash (from line 2 when line 1 is a DRAFT/LOCKED stamp), for lock lines
   s2dcheck.py baseline SHIPPED_BASELINE.md [--screens CLONE]  every capture copied unchanged from the screenshot repo (override 16)
-  s2dcheck.py ready MISSION_NOTEBOOK.md F8|E0|E1|E8|X1      before a costly or outward stage: its gates passed on a person's words,
+  s2dcheck.py ready MISSION_NOTEBOOK.md F9|E0|E1|E8|X1      before a costly or outward stage: its gates passed on a person's words,
                                                            nothing STALE, no approved file changed since (CHANGED AFTER APPROVAL)
   s2dcheck.py grade RUN_DIR [--out RUN_GRADE.md]           a finished run graded on outcomes (coverage, gates, APK, prototype, flags, hand-over)
 
@@ -2166,6 +2166,7 @@ def cmd_baseline(a):
 
 STAGE_ID = re.compile(r'\b(S\d[a-f]?|[FE]\d{1,2}[a-z]?|X\d)\b')
 APK_SHA = re.compile(r'\bAPK (?:SHA-256 )?([0-9a-f]{12})\b')
+CANVAS_VER = re.compile(r'\bcanvas (?:version )?([0-9]{6,}-[0-9a-f]{4})\b')   # v3.1: Review 2 is held on the review canvas
 APK_BUILT = re.compile(r'(\S+\.apk)\)?,?\s+\(?(?:[^()]*?\bSHA-256\s+)?([0-9a-f]{12})\b')
 FILE_SHA = re.compile(r'([\w./-]+\.[A-Za-z0-9]+) (?:sha|SHA-256) ([0-9a-f]{12})\b')
 VERSION_TOKEN = re.compile(r'^v?\d+(?:\.\d+)+[a-z]?$', re.I)
@@ -2179,7 +2180,7 @@ STALE_CLOSERS = {'S1': [r'CHECK trace — PASS'], 'S4': [r'CHECK workflow — PA
                  'S4e': [r'^STORYBOARD PUBLISHED'],
                  'S4f': [r'^REVIEW PROTOTYPE BUILT', r'^REVIEW PROTOTYPE PUBLISHED'],
                  'F8': [r'^BUILT APK \(pass F'], 'E8': [r'^BUILT APK \(pass E'],
-                 'F9': [r'^PROTOTYPE PUBLISHED \(pass F'], 'E9': [r'^PROTOTYPE PUBLISHED \(pass E']}
+                 'F9': [r'^PROTOTYPE PUBLISHED \(pass F', r'^REVIEW CANVAS PUBLISHED'], 'E9': [r'^PROTOTYPE PUBLISHED \(pass E']}
 # What a stage needs before it starts: (plain name, line pattern, must carry a person's words).
 WV = [('Review 1: the builder confirmed the solution workflow', r'^WORKFLOW CONFIRMED v\d+ by ', True),
       ('Review 1: the storyboard was locked', r'^STORYBOARD LOCKED v\d+ by ', False)]
@@ -2187,7 +2188,8 @@ LF = ('Sign-off of the main journeys (SoT LOCKED, pass F)', r'^SoT LOCKED \(pass
 LE = ('Sign-off of the unusual situations (SoT LOCKED, pass E)', r'^SoT LOCKED \(pass E\b', True)
 GF = ('Review 2: the builder aligned the happy flows', r'^HAPPY FLOWS ALIGNED by ', True)
 GE = ('Review 3: the builder accepted the solution', r'^SOLUTION ACCEPTED (?:\(COPY PENDING\) )?by ', True)
-READY = {'F8': WV + [LF], 'E0': [GF], 'E1': [GF], 'E8': [LE], 'X1': [GE]}
+# v3.1 (2026-12-10): pass F builds no app; F9 is the review canvas. 'F8' is kept for runs started before v3.1.
+READY = {'F8': WV + [LF], 'F9': WV + [LF], 'E0': [GF], 'E1': [GF], 'E8': [LE], 'X1': [GE]}
 
 
 def gate_log(text):
@@ -2292,6 +2294,8 @@ def check_binding(rep, run, log, line, label):
             rep.fail(f'CHANGED AFTER APPROVAL {rel}: needs a new approval ({label} was given on {sha}, the file is now {sha12(p)})')
         else:
             rep.note(f'{label}: APK file {rel} still has hash {sha}')
+    for ver in CANVAS_VER.findall(e):
+        rep.note(f'{label}: given on the review canvas, version {ver} (a published page, no file to hash)')
     for rel, sha in FILE_SHA.findall(e):
         if VERSION_TOKEN.match(rel):   # "v1.2 sha …": a version, not a file (T6-45)
             continue
@@ -2333,7 +2337,7 @@ def cmd_ready(a):
             continue
         rep.note(f'OK {need[0]}: line at {line[1]}')
         check_binding(rep, run, log, line, need[0].split(':')[0])
-    if stage == 'F8':
+    if stage in ('F8', 'F9'):
         wc, sb = last_line(log, WV[0][1]), last_line(log, WV[1][1])
         amended = last_line(log, r'\bWORKFLOW AMENDED v\d+|^PRD CHANGED\b')
         changed = last_line(log, r'^STORYBOARD CHANGED\b')

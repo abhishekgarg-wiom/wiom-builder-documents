@@ -15,7 +15,7 @@ One HTML page, the same look at every stage: a top bar (title, the stage tag, Fl
 |---|---|---|
 | `first` | S1c, the quick first idea | From the PRD alone; draft lines; the open questions in their own tab and in the notes; choices as switches if any |
 | `review1` | S4f, Review 1 | Draft lines; every open decision an A/B/C switch beside the phones that redraws them and jumps to the first screen it changes, the suggested one on, with its four rows and "Why <letter>"; the reviewer's reply (§1a) |
-| `review2` | F9, Review 2 | Built in the app: "See it in the real app" on each step (the capture of the pass-F APK), steps changed since the last review marked; the Decided list |
+| `review2` | runs started before v3.1 only (from v3.1, Review 2 is on the review canvas, `01-solution-to-design-agent/skills/review-canvas/SKILL.md`) | Built in the app: "See it in the real app" on each step (the capture of the pass-F APK), steps changed since the last review marked; the Decided list |
 | `review3` | E9, Review 3 | As review2, with every unusual situation |
 | `final` | X1, the prototype for everyone | Decisions fixed (Decided list), final words only, every situation, test mode (expected result, Pass / Fail / Note kept in the browser, progress, "Copy test report" naming the APK) |
 
@@ -73,7 +73,7 @@ python3 01-solution-to-design-agent/skills/working-prototype/kit/build.py shots 
 
 ## 5. One link per run
 
-Publish the first build (S1c, or S4f when S1c was skipped) as an Artifact and republish **the same link** at each stage in the next mode: review1, then review2 at Gate F, review3 at Gate E, final at X1 (the everyone link). Each republish keeps the data and changes only what the stage changed. The engineering hand-over page and `prototype.html` keep their own URL (`01-solution-to-design-agent/skills/flow-prototype/SKILL.md`). A builder who wants the first idea kept beside Review 1 gets a second link, said in the message.
+Publish the first build (S1c, or S4f when S1c was skipped) as an Artifact and republish **the same link** at each stage in the next mode: review1, then review3 at Gate E (Review 2 is on the review canvas, its own link), final at X1 (the everyone link). Each republish keeps the data and changes only what the stage changed. The engineering hand-over page and `prototype.html` keep their own URL (`01-solution-to-design-agent/skills/flow-prototype/SKILL.md`). A builder who wants the first idea kept beside Review 1 gets a second link, said in the message.
 
 ## 6. Rebuild only what changed
 

@@ -1,0 +1,275 @@
+#!/usr/bin/env python3
+"""build.py: the review canvas from a spec (Solution to Design V3.0, S4f and F9).
+
+    python3 build.py SPEC.json OUT_DIR          writes OUT_DIR/project/ (boards in page folders) + canvas.json;
+                                                only boards whose content changed are rewritten (OUT_DIR/changed.txt)
+    python3 build.py SPEC.json OUT_DIR --check  only checks the spec
+
+SPEC.json (paths relative to it):
+  {"title": "...", "screens": "screens.py",        # the run's own screens module, built on kit/parts.py
+   "stage": "Review 1" | "Review 2",                # the reply's first line, as the working prototype writes it
+   "canvas_url": "https://claude.ai/artifact/...",  # optional: navigation links open boards by #artboard-
+   "hierarchy": ["../SCREEN_HIERARCHY.md"],         # slot ids -> the "What changed" notes
+   "pages": [{"id": "overview", "name": "Overview"}, ...],
+   "overview": {"heading": "...", "what": "...", "how": "...",
+                "groups": [{"title": "...", "sub": "...", "board": "pw/hf1.dc.html",
+                            "cases": [["CC-1", "Save refused", "pw/cc01.dc.html"], ...]}]},
+   "boards": [{"path": "pw/hf1.dc.html", "page": "password", "title": "...", "ids": ["HF-1"],
+               "heading": "...", "when": "...", "gets": "...", "gap": 280,
+               "screens": [{"key": "a", "col": 0, "row": 0, "screen": "manage", "args": [], "kwargs": {},
+                            "name": "caption", "note": "small caption line", "tags": [], "shipped_words": false}],
+               "links":   [{"key": "x", "col": 3, "row": 1, "title": "Save refused", "sub": "on the password page"}],
+               "flows":   [{"from": "a", "to": "b", "label": "taps Save"},
+                           {"from": "b", "branch": [["c", "accepted"], ["x", "refused"]]},
+                           {"from": "c", "down": "d", "label": "same moment"}]}],
+   "decisions": [{"id": "DD-1", "board": "pw/hf1.dc.html", "q": "...", "sug": "a", "why": "...",
+                  "opts": [{"k": "a", "t": "...", "goal": "...", "effort": "...", "risk": "...", "team": "...",
+                            "screen": "fn", "args": [], "kwargs": {}}]}]}
+
+The check fails: a board without heading, when or gets; a screen without a name; an arrow not left to right on one
+row, or without a label; a branch whose targets are not in one column, or an arrow without its case; a down arrow
+leaving its column; a key used twice; a decision without four rows on every option, a valid suggestion, a why, or a
+screen per option. The build fails: a change (an orange frame) with no description (slot= found in the hierarchy,
+or what=); new words over the copy limits (parts.LIMITS) on a screen not marked "shipped_words".
+"""
+import importlib.util, json, os, re, sys, datetime
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from board import Board, Y0, ROWP, FW, FH, frame
+import decisions as DEC
+
+ROW_KEYS = ("goal", "effort", "risk", "team")
+
+
+def load_screens(path):
+    spec = importlib.util.spec_from_file_location("run_screens", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(path)))
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def flat(path):
+    return path.replace("/", "-")
+
+
+def anchor(path):
+    return re.sub(r"[^A-Za-z0-9_-]", "-", flat(path)[: -len(".dc.html")])
+
+
+def href(spec, path):
+    url = spec.get("canvas_url")
+    return f"{url}#artboard-{anchor(path)}" if url else "/" + flat(path)
+
+
+def hierarchy(spec, base):
+    """slot id -> its intent, from the hierarchy files' slot tables: | n | slot.id | role | intent | ..."""
+    slots = {}
+    for rel in spec.get("hierarchy", []):
+        p = os.path.join(base, rel)
+        if not os.path.exists(p):
+            continue
+        for ln in open(p, encoding="utf-8"):
+            c = [x.strip() for x in ln.strip().strip("|").split("|")]
+            if len(c) >= 4 and re.fullmatch(r"\d+", c[0]) and re.fullmatch(r"[\w.-]+", c[1]):
+                slots[c[1]] = re.split(r";|\s\(pending|\s`\(", c[3])[0].strip().rstrip(".")
+    return slots
+
+
+def check(spec):
+    errs = []
+    for b in spec.get("boards", []):
+        p = b.get("path", "?")
+        for k in ("heading", "when", "gets", "page", "title"):
+            if not b.get(k):
+                errs.append(f"{p}: no {k}")
+        keys = {}
+        for s in b.get("screens", []) + b.get("links", []):
+            if s["key"] in keys:
+                errs.append(f"{p}: key {s['key']} used twice")
+            keys[s["key"]] = s
+        for s in b.get("screens", []):
+            if not s.get("name"):
+                errs.append(f"{p}: screen {s['key']} has no name")
+        for f in b.get("flows", []):
+            a = keys.get(f.get("from"))
+            if not a:
+                errs.append(f"{p}: flow from unknown key {f.get('from')}")
+                continue
+            if "to" in f:
+                t = keys.get(f["to"])
+                if not t or t["row"] != a["row"] or t["col"] <= a["col"]:
+                    errs.append(f"{p}: arrow {f['from']} to {f['to']} must go right on the same row")
+                if not f.get("label"):
+                    errs.append(f"{p}: arrow {f['from']} to {f['to']} has no label (name the tap or event)")
+            elif "branch" in f:
+                ts = [keys.get(k) for k, _l in f["branch"]]
+                if None in ts:
+                    errs.append(f"{p}: branch from {f['from']} names an unknown key")
+                elif len({t["col"] for t in ts}) != 1 or ts[0]["col"] <= a["col"]:
+                    errs.append(f"{p}: branch from {f['from']}: targets must share one column to its right")
+                if any(not l for _k, l in f["branch"]):
+                    errs.append(f"{p}: branch from {f['from']}: every arrow names its case")
+            elif "down" in f:
+                t = keys.get(f["down"])
+                if not t or t["col"] != a["col"] or t["row"] <= a["row"]:
+                    errs.append(f"{p}: down arrow {f['from']} to {f['down']} must stay in one column")
+    paths = {b["path"] for b in spec.get("boards", [])}
+    for d in spec.get("decisions", []):
+        w = f"decision {d.get('id', '?')}"
+        if d.get("board") not in paths:
+            errs.append(f"{w}: board {d.get('board')} is not on the canvas")
+        if not d.get("q") or not d.get("why"):
+            errs.append(f"{w}: needs its question and a why")
+        ks = [o.get("k") for o in d.get("opts", [])]
+        if len(ks) < 2 or d.get("sug") not in ks:
+            errs.append(f"{w}: needs two or more options and a suggestion among them")
+        for o in d.get("opts", []):
+            miss = [r for r in ROW_KEYS if not str(o.get(r, "")).strip()]
+            if miss:
+                errs.append(f"{w} option {o.get('k')}: missing {', '.join(miss)} (write \"Not measured.\" when unknown)")
+            if not o.get("screen"):
+                errs.append(f"{w} option {o.get('k')}: no screen (the pill swaps to it)")
+    return errs
+
+
+def run_screen(S, s, slots, where, errs):
+    import parts
+    parts.take()
+    html = getattr(S, s["screen"])(*s.get("args", []), **s.get("kwargs", {}))
+    chg, lint = parts.take()
+    notes = []
+    for i, c in enumerate(chg, 1):
+        text = slots.get(c["slot"]) if c["slot"] else None
+        text = text or c["what"]
+        if c["slot"] and c["slot"] not in slots and not c["what"]:
+            errs.append(f"{where}: change {i} names slot {c['slot']}, not in the hierarchy files")
+        elif not text:
+            errs.append(f"{where}: change {i} ({c['kind']}) has no description: give slot= or what=")
+        notes.append((f"{c['kind']} {i}", text or "?"))
+    if lint and not s.get("shipped_words"):
+        errs += [f"{where}: {l}" for l in lint]
+    return html, notes
+
+
+def build(spec_path, out):
+    spec = json.load(open(spec_path, encoding="utf-8"))
+    errs = check(spec)
+    if errs:
+        print("check: FAIL\n  " + "\n  ".join(errs))
+        return 1
+    base = os.path.dirname(os.path.abspath(spec_path))
+    S = load_screens(os.path.join(base, spec["screens"]))
+    slots = hierarchy(spec, base)
+    store = "s2d-canvas:" + re.sub(r"\W+", "-", spec["title"]).strip("-").lower()
+    case_order = [b["path"] for b in spec["boards"]]
+    boards, extra, errs = [], [], []   # extra: (path, page, title, html, w, h, beside)
+    ov = spec.get("overview")
+    if ov:
+        b = Board("Main.dc.html", "Overview: all journeys and cases", "overview", ["overview"], ov["heading"], ov["what"],
+                  ov.get("how"), labels=("What is here:", "How it is drawn:"))
+        if spec.get("decisions"):
+            b.nav = [("Your reply: picks, notes and Copy my reply", href(spec, "Reply.dc.html"))]
+        y, JX, CX = 340, 64, 684
+        for g in ov.get("groups", []):
+            cases = g["cases"] or [["", "(main journey only)"]]
+            total = len(cases) * 76 + (len(cases) - 1) * 20
+            kids = [b.textcard(CX, y + i * 96, 900, 76, c[0], c[1], href=href(spec, c[2]) if len(c) > 2 else None)
+                    for i, c in enumerate(cases)]
+            jn = b.textcard(JX, y + total // 2 - 80, 420, 160, g["title"], g.get("sub", ""), tone="#FFE5F6",
+                            border="#FFB2E4", href=href(spec, g["board"]) if g.get("board") else None)
+            b.branch(jn, [(k, "", 1) for k in kids], g["title"])
+            y += total + 120
+        boards.append(b)
+    for i, bs in enumerate(spec["boards"]):
+        b = Board(bs["path"], bs["title"], bs["page"], bs.get("ids", []), bs["heading"], bs["when"], bs["gets"])
+        b.nav = [("Overview", href(spec, "Main.dc.html"))]
+        if i:
+            b.nav.append(("&#8249; previous case", href(spec, case_order[i - 1])))
+        if i + 1 < len(case_order):
+            b.nav.append(("next case &#8250;", href(spec, case_order[i + 1])))
+        gap = bs.get("gap", 280)
+        X = lambda c: 64 + c * (FW + gap)
+        nodes = {}
+        for s in bs.get("screens", []):
+            html, notes = run_screen(S, s, slots, f"{bs['path']} screen {s['key']}", errs)
+            nodes[s["key"]] = b.phone(X(s["col"]), s["row"], html, s["name"], s.get("note", ""), s.get("tags", []), changes=notes)
+        for l in bs.get("links", []):
+            nodes[l["key"]] = b.linkcard(X(l["col"]), Y0 + l["row"] * ROWP + FH // 2, l["title"], l.get("sub", ""))
+        for f in bs.get("flows", []):
+            a = nodes[f["from"]]
+            if "to" in f:
+                b.arrow(a, nodes[f["to"]], f["label"], f.get("lines", 1))
+            elif "branch" in f:
+                b.branch(a, [(nodes[k], l, 1) for k, l in f["branch"]], f.get("aria", "screen"))
+            else:
+                b.vert(a, nodes[f["down"]], f.get("label", ""))
+        boards.append(b)
+    ds = spec.get("decisions", [])
+    titles = {bs["path"]: bs["title"] for bs in spec["boards"]}
+    pages = {bs["path"]: bs["page"] for bs in spec["boards"]}
+    for n, d in enumerate(ds, 1):
+        phones = {}
+        for o in d["opts"]:
+            html, _notes = run_screen(S, o, slots, f"decision {d['id']} option {o['k']}", errs)
+            phones[o["k"]] = frame(html)
+        path = os.path.dirname(d["board"]) + f"/choice-{n}.dc.html" if "/" in d["board"] else f"choice-{n}.dc.html"
+        nav = [("Overview", href(spec, "Main.dc.html")), ("the case", href(spec, d["board"])), ("Your reply", href(spec, "Reply.dc.html"))]
+        html, w, h = DEC.decision_board(d, store, titles[d["board"]], phones, n, nav)
+        extra.append((path, pages[d["board"]], f"Choice {n}: {d['q']}", html, w, h, d["board"]))
+    if ds:
+        rd = [dict(d, case=titles[d["board"]]) for d in ds]
+        html, w, h = DEC.reply_board(rd, store, spec.get("stage", "Review"), spec["title"], [("Overview", href(spec, "Main.dc.html"))])
+        extra.append(("Reply.dc.html", "overview", "Your reply", html, w, h, "Main.dc.html"))
+    if errs:
+        print("build: FAIL\n  " + "\n  ".join(errs))
+        return 1
+    proj = os.path.join(out, "project")
+    os.makedirs(proj, exist_ok=True)
+    old = os.path.join(proj, "canvas.json")
+    at = (json.load(open(old))["createdOnFiles"]["at"] if os.path.exists(old)
+          else datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"))
+    canvas = {"v": 3, "createdOnFiles": {"v": 1, "at": at}, "title": spec["title"], "launch": {"view": "canvas"},
+              "pages": spec["pages"], "boards": {}, "order": [], "notes": {}, "designSystems": []}
+    changed, ypage, placed = [], {}, {}
+
+    def write(path, html):
+        p = os.path.join(proj, path)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        if not os.path.exists(p) or open(p, encoding="utf-8").read() != html:
+            open(p, "w", encoding="utf-8").write(html)
+            changed.append(path)
+
+    for bb in boards:
+        html, W, H = bb.html()
+        write(bb.path, html)
+        yy = ypage.get(bb.page, 0)
+        canvas["boards"][bb.path] = {"x": 0, "y": yy, "w": W, "h": H, "title": bb.title, "page": bb.page}
+        canvas["order"].append(bb.path)
+        placed[bb.path] = (W, yy, H)
+        ypage[bb.page] = yy + H + 160
+    side = {}
+    for path, page, title, html, w, h, beside in extra:
+        write(path, html)
+        W, yy, H = placed[beside]
+        x = W + 160 + side.get(beside, 0)
+        side[beside] = side.get(beside, 0) + w + 80
+        canvas["boards"][path] = {"x": x, "y": yy, "w": w, "h": h, "title": title, "page": page, "is_interactive": True}
+        canvas["order"].append(path)
+    idx = json.dumps(canvas, ensure_ascii=False, indent=1)
+    if not os.path.exists(old) or open(old, encoding="utf-8").read() != idx:
+        open(old, "w", encoding="utf-8").write(idx)
+        changed.append("canvas.json")
+    open(os.path.join(out, "changed.txt"), "w").write("\n".join(changed) + ("\n" if changed else ""))
+    print(f"{len(canvas['boards'])} boards; changed: {', '.join(changed) if changed else 'none'}")
+    return 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        print(__doc__)
+        sys.exit(2)
+    if "--check" in sys.argv:
+        e = check(json.load(open(sys.argv[1], encoding="utf-8")))
+        print("check: PASS" if not e else "check: FAIL\n  " + "\n  ".join(e))
+        sys.exit(1 if e else 0)
+    sys.exit(build(sys.argv[1], sys.argv[2]))
