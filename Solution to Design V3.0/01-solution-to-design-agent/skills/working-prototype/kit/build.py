@@ -79,6 +79,23 @@ def strings(node, key=None):
 LIMITS = {'heading': 6, 'line': 12, 'rows': 2, 'texts': 2, 'notes': 1, 'buttons': 2, 'screen': 30}
 
 
+def chat_buttons(step):
+    """Buttons only on the last message of an event (procedure owner, 2026-12-10: "the CTA or CTAs should be available
+    only in the last message"). One step's chat (app) or WhatsApp list is one event; each A/B/C option is checked alone."""
+    errs = []
+    for ch, lst in (('chat', (step.get('app') or {}).get('chat') if isinstance(step.get('app'), dict) else None), ('WhatsApp', step.get('wa'))):
+        if not isinstance(lst, list):
+            continue
+        conds = sorted({m.get('if') for m in lst if isinstance(m, dict) and m.get('if')}) or [None]
+        for c in conds:
+            ms = [m for m in lst if isinstance(m, dict) and not m.get('user') and (not m.get('if') or m.get('if') == c)]
+            early = [i + 1 for i, m in enumerate(ms[:-1]) if m.get('buttons')]
+            if early:
+                errs.append(f'{ch}: button on message {", ".join(map(str, early))} of {len(ms)}' + (f' (option {c})' if c else '')
+                            + ': buttons go only on the last message of the event')
+    return errs
+
+
 def clean_screen(app, W):
     if not isinstance(app, dict):
         return []
@@ -209,6 +226,8 @@ def check(data, mode, words, captures, apk, images=None):
                         errs.append(f'{where}: draft line in final mode: {t[:50]!r} (use "@key" from the words, or "~" for today\'s app text)')
                     if '—' in t:
                         errs.append(f'{where}: em dash in {t[:40]!r}')
+            for e in chat_buttons(s):
+                (warns if mode == 'first' else errs).append(f'{where}: {e}')
             for e in clean_screen(s.get('app'), W):
                 (warns if mode == 'first' else errs).append(f'{where}: {e}')
             for m in re.finditer(r'"if":\s*"([^"]+)"', json.dumps(s, ensure_ascii=False)):
@@ -255,7 +274,7 @@ def check(data, mode, words, captures, apk, images=None):
             errs.append(f'em dash in {str(t)[:60]!r}')
     # the designer's brief (procedure owner, 2026-12-10): problem, objective, customer, three jobs, today's flow
     brief = load(data, 'brief.json', {})
-    if mode == 'review1' or brief:
+    if mode in ('review1', 'final') or brief:   # the hand-over keeps the brief (procedure owner, 2026-12-10)
         errs += check_brief(brief)
     for sc in brief.get('today_screens', []):
         if not find_image(sc.get('capture', ''), data, images, captures):
@@ -263,7 +282,9 @@ def check(data, mode, words, captures, apk, images=None):
     cu = page.get('canvas_url', '')
     if cu and not cu.startswith('https://'):
         errs.append('page.json: canvas_url must be the review canvas link (https://...)')
-    if mode in ('review1', 'review3') and not cu:
+    if mode == 'final' and not cu:
+        errs.append('page.json: no canvas_url. The hand-over carries the review canvas: set its link ("See all screens"), then rebuild')
+    elif mode in ('review1', 'review3') and not cu:
         warns.append('no canvas_url in page.json: add the review canvas link once it is published, then rebuild ("See all screens")')
     if mode == 'final' and not (apk or apk_from(captures)):
         errs.append('final mode: name the APK (--apk, or flow.json in --captures)')

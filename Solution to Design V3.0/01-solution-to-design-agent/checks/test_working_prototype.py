@@ -13,6 +13,7 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+KITDIR = HERE.parent / 'skills' / 'working-prototype' / 'kit'
 SKILL = HERE.parent / 'skills' / 'working-prototype'
 BUILD = SKILL / 'kit' / 'build.py'
 EXAMPLE = SKILL / 'example'
@@ -179,8 +180,11 @@ class TestSelftestInChrome(Base):
         def deaden(c):
             for case in c['cases']:
                 for s in case['steps']:
-                    for m in (s.get('wa') or []):
+                    wa = s.get('wa') or []
+                    for i, m in enumerate(wa):
                         m.pop('if', None)
+                        if i < len(wa) - 1:
+                            m.pop('buttons', None)   # keep buttons on the last message only (chat_buttons)
         self.edit('cases.json', deaden)
         code, out, page = self.build('review1')
         self.assertEqual(code, 0, out)
@@ -191,3 +195,15 @@ class TestSelftestInChrome(Base):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestChatButtons(unittest.TestCase):
+    def test_buttons_only_on_the_last_message(self):
+        import importlib.util as iu
+        sp = iu.spec_from_file_location('wp_build', KITDIR / 'build.py')
+        b = iu.module_from_spec(sp); sys.path.insert(0, str(KITDIR)); sp.loader.exec_module(b)
+        self.assertTrue(b.chat_buttons({'app': {'chat': [{'text': 'a', 'buttons': ['x']}, {'text': 'b'}]}}))
+        self.assertEqual(b.chat_buttons({'wa': [{'text': 'a'}, {'text': 'b', 'buttons': ['x']}]}), [])
+        # each A/B option on its own; the customer's own message does not count
+        self.assertEqual(b.chat_buttons({'wa': [{'text': 'a', 'buttons': ['x'], 'if': 'DD-1=a'}, {'text': 'b', 'buttons': ['x'], 'if': 'DD-1=b'}]}), [])
+        self.assertEqual(b.chat_buttons({'app': {'chat': [{'text': 'a', 'buttons': ['x']}, {'text': 'hi', 'user': True}]}}), [])
