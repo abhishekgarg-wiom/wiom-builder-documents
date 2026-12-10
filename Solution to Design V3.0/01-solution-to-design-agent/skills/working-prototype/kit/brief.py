@@ -1,4 +1,4 @@
-"""brief.py: the designer's brief shown at Review 1 (Solution to Design V3.1).
+"""brief.py: the designer's brief shown at Review 1 (Solution to Design V3.0).
 
 One file per app, `<app>/prototype/data/brief.json`, written from the workflow's Review brief (parts 1 to 7) and,
 when the run started from it, CONCEPT.md. The working prototype shows it as "Before you review" (its notes and the

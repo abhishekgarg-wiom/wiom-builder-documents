@@ -12,7 +12,7 @@ You are run **cold**: you were not part of designing the happy flows, and you do
 
 ## Inputs (from the launch)
 
-In `design-runs/<slug>/`: `PRD_TRACE.md`, the PRD of record in `source/`, the confirmed `SOLUTION_WORKFLOW.md` (its §4 is where you start, never where you stop) and the notebook's §7 rulings; in `<app>/`: `CODE_TRUTH_REPORT.md`, `PERSONA_BRIEF.md`, `PASS_F.md`, the frozen pass-F files in `pass-F/` (`JOURNEY_MAP.md`, `SCREEN_HIERARCHY.md`) and the review canvas renders in `pass-F/review-canvas/png/` (the pass-F screens, drawn: pass F builds no app from v3.1). Read access to the app repo clone the launch names, at the run's base commit (the `REPO … (base, <app>)` line). The launch also gives the next free `CC-` and `PRD-` numbers.
+In `design-runs/<slug>/`: `PRD_TRACE.md`, the PRD of record in `source/`, the confirmed `SOLUTION_WORKFLOW.md` (its §4 is where you start, never where you stop) and the notebook's §7 rulings; in `<app>/`: `CODE_TRUTH_REPORT.md`, `PERSONA_BRIEF.md`, `PASS_F.md`, the frozen pass-F files in `pass-F/` (`JOURNEY_MAP.md`, `SCREEN_HIERARCHY.md`) and the review canvas renders in `pass-F/review-canvas/png/` (the pass-F screens, drawn: pass F builds no app from the 2026-12-10 update). Read access to the app repo clone the launch names, at the run's base commit (the `REPO … (base, <app>)` line). The launch also gives the next free `CC-` and `PRD-` numbers.
 
 ## Method
 

@@ -62,10 +62,10 @@ COPY: PENDING SoT LOCK
 SKIPPED <F7|E7> — O-NO-COPY-LANE (<app>)
 BUILT APK (pass <F|E>) <file> (<package> <versionName>, SHA-256 <first 12>) from <repo> branch s2d/<slug> @ <commit>, cut from the base commit <commit 12> (<base branch>) — BUILD_REPORT.<F|E>.md
 PAUSED AT E8 — no Android build environment: <what is missing>
-SKIPPED F8 — v3.1: one build, at E8   (every run from v3.1; pass F builds no app)
+SKIPPED F8 — the 2026-12-10 update: one build, at E8   (every run from the 2026-12-10 update; pass F builds no app)
 REVIEW CANVAS PUBLISHED <url> (version <id>), <n> boards[; changed: <boards>]   (F9 and each Review 2 change round)
 PROTOTYPE PUBLISHED (pass <F|E>) <url>, <ts> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; screens <n>; tap targets <n>; flows walkable <ids>; blocked <ids or none>
-HAPPY FLOWS ALIGNED by <name>, <ts> — "<words>" — <app> — canvas <version> — <HF ids>   (v3.1; a run started before v3.1 names `APK <SHA-256 first 12>`)
+HAPPY FLOWS ALIGNED by <name>, <ts> — "<words>" — <app> — canvas <version> — <HF ids>   (the 2026-12-10 update; a run started before the 2026-12-10 update names `APK <SHA-256 first 12>`)
 SOLUTION ACCEPTED by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12>
 SOLUTION ACCEPTED (COPY PENDING) by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12>
 LOCKED ROW CHANGED <file> <row> — <locked value> → <new value> — by RULING <ts> after Gate <F|E> — listed for <lock authority> in SOLUTION_PACKAGE.md   (phase 4)

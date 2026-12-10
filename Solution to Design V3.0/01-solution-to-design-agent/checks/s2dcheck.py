@@ -2166,7 +2166,7 @@ def cmd_baseline(a):
 
 STAGE_ID = re.compile(r'\b(S\d[a-f]?|[FE]\d{1,2}[a-z]?|X\d)\b')
 APK_SHA = re.compile(r'\bAPK (?:SHA-256 )?([0-9a-f]{12})\b')
-CANVAS_VER = re.compile(r'\bcanvas (?:version )?([0-9]{6,}-[0-9a-f]{4})\b')   # v3.1: Review 2 is held on the review canvas
+CANVAS_VER = re.compile(r'\bcanvas (?:version )?([0-9]{6,}-[0-9a-f]{4})\b')   # the 2026-12-10 update: Review 2 is held on the review canvas
 APK_BUILT = re.compile(r'(\S+\.apk)\)?,?\s+\(?(?:[^()]*?\bSHA-256\s+)?([0-9a-f]{12})\b')
 FILE_SHA = re.compile(r'([\w./-]+\.[A-Za-z0-9]+) (?:sha|SHA-256) ([0-9a-f]{12})\b')
 VERSION_TOKEN = re.compile(r'^v?\d+(?:\.\d+)+[a-z]?$', re.I)
@@ -2188,7 +2188,7 @@ LF = ('Sign-off of the main journeys (SoT LOCKED, pass F)', r'^SoT LOCKED \(pass
 LE = ('Sign-off of the unusual situations (SoT LOCKED, pass E)', r'^SoT LOCKED \(pass E\b', True)
 GF = ('Review 2: the builder aligned the happy flows', r'^HAPPY FLOWS ALIGNED by ', True)
 GE = ('Review 3: the builder accepted the solution', r'^SOLUTION ACCEPTED (?:\(COPY PENDING\) )?by ', True)
-# v3.1 (2026-12-10): pass F builds no app; F9 is the review canvas. 'F8' is kept for runs started before v3.1.
+# the 2026-12-10 update: pass F builds no app; F9 is the review canvas. 'F8' is kept for runs started before the 2026-12-10 update.
 READY = {'F8': WV + [LF], 'F9': WV + [LF], 'E0': [GF], 'E1': [GF], 'E8': [LE], 'X1': [GE]}
 
 
