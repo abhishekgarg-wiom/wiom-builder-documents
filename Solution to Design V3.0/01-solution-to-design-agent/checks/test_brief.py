@@ -86,7 +86,7 @@ class Brief(unittest.TestCase):
         self.assertIn('choices/d1.dc.html', c['boards'])
         self.assertTrue(any(n['text'].startswith('A ') and 'Customer effort:' in n['text'] for k, n in c['notes'].items() if k.endswith('choices-d1')))
         # every screen plays the prototype at its step
-        self.assertIn('#case=HF-1&amp;step=3', open(os.path.join(d, 'project', 'em', 'main.dc.html')).read())
+        self.assertIn('#case-HF-1-step-3', open(os.path.join(d, 'project', 'em', 'main.dc.html')).read())
 
     def test_canvas_review_needs_prototype_link(self):
         CB = canvas_build()

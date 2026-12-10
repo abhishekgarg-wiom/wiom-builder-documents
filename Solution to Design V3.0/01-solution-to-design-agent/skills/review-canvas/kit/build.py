@@ -63,12 +63,16 @@ def anchor(path):
     return re.sub(r"[^A-Za-z0-9_-]", "-", flat(path)[: -len(".dc.html")])
 
 
-def play(spec, case=None, q=None):
-    """a link into the working prototype: at a case, or at a panel (reply=1)."""
+def play(spec, case=None, q=None, step=None):
+    """a link into the working prototype: at a case and step, or at a panel (reply, brief, ptab-choices).
+    Letters, digits and dashes only (#case-<id>-step-<n>): the claude.ai viewer passes that form on, as it does the
+    canvas's own #page-<id>, where '=' and '&' may not survive (2026-12-10: links opened the prototype's first case)."""
     u = spec.get("prototype_url")
     if not u:
         return None
-    return u + ("#case=" + case if case else ("#" + q if q else ""))
+    if case:
+        return u + "#case-" + re.sub(r"[^A-Za-z0-9_-]", "-", case) + (f"-step-{int(step)}" if step else "")
+    return u + ("#" + q if q else "")
 
 
 def href(spec, path):
@@ -264,7 +268,7 @@ def draw_brief(b, B, spec, S, slots, errs, y, W=2272):
                         f'style="color:#B0007A;text-decoration:none;font-weight:600">{_e(d["q"])} &#8594;</a></div>' for n, d in enumerate(ds, 1))
         hd = 110 + 30 * len(ds) + 50
         b.textcard(X, y, W, hd, "What you decide here (" + str(len(ds)) + ")", items + '<div style="margin-top:8px">The <b>Design choices</b> page shows the options of each choice side by side, with the goal, customer effort, risk and team effort and the suggestion in notes below them. <b>Give your input in the prototype</b>: '
-                   + (f'<a href="{_e(play(spec, q="reply=1"))}" style="color:#B0007A;font-weight:600">open it</a>, ' if play(spec) else '')
+                   + (f'<a href="{_e(play(spec, q="reply"))}" style="color:#B0007A;font-weight:600">open it</a>, ' if play(spec) else '')
                    + 'pick an option on each choice beside the phones (or write something new), add notes, then press Copy my reply and paste it in the chat. You can also pick on the choice cards here in Play mode, or leave a comment on any screen.</div>', tone="#FFF5FB", border="#D9008D")
         y += hd + 32
     return sec(y + 24, "Every journey and case", "Each card opens its board. Orange dashed frames on a screen mark what is new or changed against today.") + 20
@@ -323,7 +327,7 @@ def build(spec_path, out):
             if be:
                 print("check: FAIL\n  " + "\n  ".join(be))
                 return 1
-            b.nav = ([("&#9654; Open the prototype", play(spec, q="brief=1"))] if play(spec) else []) + \
+            b.nav = ([("&#9654; Open the prototype", play(spec, q="brief"))] if play(spec) else []) + \
                 ([("Your reply", href(spec, "Reply.dc.html"))] if spec.get("decisions") else [])
             y = draw_brief(b, B, spec, S, slots, errs, y)
         for g in ov.get("groups", []):
@@ -349,7 +353,7 @@ def build(spec_path, out):
         for s in bs.get("screens", []):
             html, notes = run_screen(S, s, slots, f"{bs['path']} screen {s['key']}", errs)
             stp = s.get("step", [x["key"] for x in bs.get("screens", [])].index(s["key"]) + 1)
-            pu = play(spec, bs["case"]) + f"&step={stp}" if play(spec) and bs.get("case") else None
+            pu = play(spec, bs["case"], step=stp) if play(spec) and bs.get("case") else None
             nodes[s["key"]] = b.phone(X(s["col"]), s["row"], html, s["name"], s.get("note", ""), s.get("tags", []), changes=notes,
                                       dev=s.get("dev", []), play=pu)
         for l in bs.get("links", []):
@@ -373,7 +377,7 @@ def build(spec_path, out):
             html, _notes = run_screen(S, o, slots, f"decision {d['id']} option {o['k']}", errs)
             phones[o["k"]] = frame(html)
         path = os.path.dirname(d["board"]) + f"/choice-{n}.dc.html" if "/" in d["board"] else f"choice-{n}.dc.html"
-        nav = ([("&#9654; Give your input in the prototype", play(spec, q="ptab=choices"))] if play(spec) else []) + \
+        nav = ([("&#9654; Give your input in the prototype", play(spec, q="ptab-choices"))] if play(spec) else []) + \
             [("Overview", href(spec, "Main.dc.html")), ("the case", href(spec, d["board"])), ("Your reply", href(spec, "Reply.dc.html"))]
         html, w, h = DEC.decision_board(d, store, titles[d["board"]], phones, n, nav)
         extra.append((path, pages[d["board"]], f"Choice {n}: {d['q']}", html, w, h, d["board"]))
@@ -386,7 +390,7 @@ def build(spec_path, out):
     for n, d in enumerate(ds, 1):
         b = Board(f"choices/d{n}.dc.html", f"Choice {n}: {d['q']}", "choices", [f"Choice {n}"], _e(d["q"]),
                   _e(titles[d["board"]]), f"{L(d['sug'])}. {_e(d.get('why', ''))}", labels=("For:", "Suggested:"), legend=False)
-        b.nav = ([("&#9654; Give your input in the prototype", play(spec, q="ptab=choices"))] if play(spec) else []) + \
+        b.nav = ([("&#9654; Give your input in the prototype", play(spec, q="ptab-choices"))] if play(spec) else []) + \
             [("Overview", href(spec, "Main.dc.html")), ("the case", href(spec, d["board"]))]
         b.optnotes = []
         for i, o in enumerate(d["opts"]):
@@ -394,7 +398,7 @@ def build(spec_path, out):
             x = 64 + i * (FW + 160)
             sug = o["k"] == d["sug"]
             b.phone(x, 0, html, f"{L(o['k'])} · {_e(o['t'])}" + (" (suggested)" if sug else ""), "", [], changes=None,
-                    play=play(spec, q="ptab=choices"))
+                    play=play(spec, q="ptab-choices"))
             b.optnotes.append((x, "\n".join([f"{L(o['k'])} · {o['t']}" + (" (suggested)" if sug else ""),
                                               f"Goal: {o['goal']}", f"Customer effort: {o['effort']}",
                                               f"Risk: {o['risk']}", f"Team effort: {o['team']}"]), "green" if sug else "gray"))
@@ -406,7 +410,7 @@ def build(spec_path, out):
     if ds:
         rd = [dict(d, case=titles[d["board"]]) for d in ds]
         html, w, h = DEC.reply_board(rd, store, spec.get("stage", "Review"), spec["title"],
-                                     ([("&#9654; Give your input in the prototype", play(spec, q="reply=1"))] if play(spec) else []) + [("Overview", href(spec, "Main.dc.html"))])
+                                     ([("&#9654; Give your input in the prototype", play(spec, q="reply"))] if play(spec) else []) + [("Overview", href(spec, "Main.dc.html"))])
         extra.append(("Reply.dc.html", "overview", "Your reply", html, w, h, "Main.dc.html"))
     if errs:
         print("build: FAIL\n  " + "\n  ".join(errs))

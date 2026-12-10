@@ -157,7 +157,18 @@ function onKey(ev){
 }
 
 /* ---------- start ---------- */
-const params=new URLSearchParams(location.search+(location.hash.length>1?'&'+location.hash.slice(1):''));/* #case=..: links from the review canvas */
+/* links from the review canvas: #case-<id>-step-<n>, #brief, #reply, #ptab-choices (letters, digits and dashes pass the
+   claude.ai viewer; '=' and '&' may not, 2026-12-10). The older ?k=v&.. form still works. */
+function hashQ(h){h=decodeURIComponent((h||'').replace(/^#/,''));if(!h)return'';if(h.includes('='))return h;
+  let m=h.match(/^case-(.+?)(?:-step-(\d+))?$/);if(m)return 'case='+encodeURIComponent(m[1])+(m[2]?'&step='+m[2]:'');
+  m=h.match(/^(ptab|chart|tab)-(.+)$/);if(m)return m[1]+'='+encodeURIComponent(m[2]);
+  return /^(brief|reply|notes|real)$/.test(h)?h+'=1':''}
+const params=new URLSearchParams(location.search+'&'+hashQ(location.hash));
+/* the viewer may hand the link over after the page starts: follow it then too */
+let lastHash=location.hash;
+function followHash(){if(location.hash===lastHash)return;lastHash=location.hash;const q=new URLSearchParams(hashQ(location.hash));
+  if(q.get('case')){const i=caseById(q.get('case'));if(i>=0){if(!$('notes').hidden)closeNotes();startCase(i,Math.max(0,+(q.get('step')||1)-1))}}
+  if(q.get('ptab')){ptab=q.get('ptab');render()}if(q.get('brief'))openBrief();if(FB_ON&&q.get('reply'))openReply()}
 const TESTRUN=params.has('selftest');
 function init(){
   document.title=PAGE.title;$('modeTag').textContent=M.tag+(BUILD.apk&&M.real?' · APK '+BUILD.apk:'');
@@ -187,6 +198,7 @@ function init(){
   if(params.get('chart')){chartTab=params.get('chart');openChart()}
   if(params.get('real'))openReal();
   if(FB_ON&&params.get('reply'))openReply();
+  window.addEventListener('hashchange',followHash);for(const t of [300,1000,2500])setTimeout(followHash,t);
   if(TESTRUN)document.fonts.load("24px 'Material Symbols Rounded'").then(()=>document.fonts.ready).then(()=>setTimeout(runSelfTest,50));
 }
 document.addEventListener('DOMContentLoaded',init);
