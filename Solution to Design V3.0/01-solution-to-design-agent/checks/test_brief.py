@@ -1,5 +1,6 @@
 """The designer's brief at Review 1 (working-prototype/kit/brief.py), shared by the prototype and the canvas."""
-import json, os, subprocess, sys, unittest, tempfile, shutil
+import json
+import re, os, subprocess, sys, unittest, tempfile, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.join(HERE, '..', 'skills', 'working-prototype', 'kit')
 EX = os.path.join(HERE, '..', 'skills', 'working-prototype', 'example')
@@ -81,6 +82,10 @@ class Brief(unittest.TestCase):
         self.assertIn('>What to build<', em)
         self.assertIn('Across this case (backend, messages, tracking)', em)
         self.assertFalse(any(k.startswith(('s1-', 'dev-')) for k in c.get('notes', {})))   # nothing left outside the boards
+        # each board's name in big type above it, clear of the board before it
+        t = c['notes']['t-em-main']; b = c['boards']['em/main.dc.html']
+        self.assertEqual((t['kind'], t['text'], t['y']), ('title1', 'Main journey: change the email', b['y'] - 200))
+        self.assertTrue(all(('t-' + re.sub(r'[^A-Za-z0-9_-]', '-', k.replace('/', '-')[:-8])) in c['notes'] for k in c['boards']))
         # the Design choices page: the options side by side, their four rows in notes on the board
         self.assertIn('choices/d1.dc.html', c['boards'])
         ch = open(os.path.join(d, 'project', 'choices', 'd1.dc.html')).read()

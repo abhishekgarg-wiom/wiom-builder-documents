@@ -280,6 +280,16 @@ def draw_brief(b, B, spec, S, slots, errs, y, W=2272):
     return sec(y + 24, "Every journey and case", "Each card opens its board. Orange dashed frames on a screen mark what is new or changed against today.") + 20
 
 
+TITLE_GAP = 240   # room above each board for its title
+
+
+def title_over(canvas, path, x, y, w, title, page):
+    """Each board's name above it in big bold type (procedure owner, 2026-12-10: 'frame name like this "Main journey:
+    change the email" should be mentioned above the frame in bigger font so it can be seen easily by anyone')."""
+    canvas["notes"][f"t-{anchor(path)}"] = {"x": x, "y": y - 200, "text": plain(re.sub(r"<[^>]+>", "", title)),
+                                           "kind": "title1", "maxW": w, "page": page}
+
+
 def build(spec_path, out):
     spec = json.load(open(spec_path, encoding="utf-8"))
     errs = check(spec)
@@ -413,7 +423,8 @@ def build(spec_path, out):
         canvas["boards"][bb.path] = {"x": 0, "y": yy, "w": W, "h": H, "title": plain(bb.title), "page": bb.page}
         canvas["order"].append(bb.path)
         placed[bb.path] = (W, yy, H)
-        ypage[bb.page] = yy + H + 160
+        title_over(canvas, bb.path, 0, yy, W, bb.title, bb.page)
+        ypage[bb.page] = yy + H + 160 + TITLE_GAP
     side = {}
     for path, page, title, html, w, h, beside in extra:
         write(path, html)
@@ -421,6 +432,7 @@ def build(spec_path, out):
         x = W + 160 + side.get(beside, 0)
         side[beside] = side.get(beside, 0) + w + 80
         canvas["boards"][path] = {"x": x, "y": yy, "w": w, "h": h, "title": plain(title), "page": page, "is_interactive": True}
+        title_over(canvas, path, x, yy, w, title, page)
         canvas["order"].append(path)
     for n in canvas["notes"].values():   # full words for codes on every note too
         n["text"] = plain(n["text"])
