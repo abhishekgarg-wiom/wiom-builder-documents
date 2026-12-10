@@ -89,7 +89,7 @@ function buildReply(){
     if(unpicked().length)h+=`<button class="tbtn" data-fb="acceptrest">Take the suggestion for the ${unpicked().length} I have not picked</button>`}
   h+=`</section><section class="rsec"><h3>2. Notes on screens</h3>`;
   const ns=noteList();
-  h+=ns.length?`<ul class="rlist">${ns.map(([k,v])=>{const [cid,si]=k.split('#');const fi=caseById(cid);const c=CASES[fi];return `<li class="mine"><b>${esc(c?c.title:'')}, step ${+si+1}</b><span>${esc(v.t)}</span><span class="rbtns"><button class="linkbtn" data-fbgo="${fi}|${si}">Show</button><button class="linkbtn" data-fbdel="${esc(k)}">Remove</button></span></li>`}).join('')}</ul>`:'<p class="note">No note yet. Write one under any step in Now playing.</p>';
+  h+=ns.length?`<ul class="rlist">${ns.map(([k,v])=>{const [cid,si]=k.split('#');const fi=caseById(cid);const c=CASES[fi];return `<li class="mine"><b>${esc(c?c.title:'')}, step ${+si+1}</b><span>${esc(v.t)}</span><span class="rbtns"><button class="linkbtn" data-fbgo="${fi}|${si}">Show</button><button class="linkbtn" data-fbdel="${esc(k)}">Remove</button></span></li>`}).join('')}</ul>`:'<p class="note">No note yet. Write one under any stage in Case &amp; stages.</p>';
   h+=`</section><section class="rsec"><h3>3. Anything else</h3><textarea class="fbta" id="fbGeneral" rows="3" placeholder="A change that is not about one screen, or a question.">${esc(FB.general||'')}</textarea></section>`;
   h+=`<section class="rsec act ${a?'done1':''}"><h3><span class="acttag">Your answer</span></h3>`+
     (ch?`<p class="note">You asked for ${ch} change${ch>1?'s':''}, so the answer is <b>Change</b>: the agent makes them and sends you the page again to lock.</p>`:
