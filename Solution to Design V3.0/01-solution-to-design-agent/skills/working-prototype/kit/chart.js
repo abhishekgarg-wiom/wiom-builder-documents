@@ -51,10 +51,30 @@ function chartJourney(jid){
   const inner=edges.map(([a,b,l,h,v])=>svgEdge(N[a],N[b],l,h,v)).join('')+nodes.map(svgNode).join('');
   return svgWrap(W,H,inner,`${c.title}: the steps left to right on the brand line; dashed boxes are the unusual situations that branch off at the step above them. Click any box to play it.`,jid);
 }
-let chartTab='overview';
+/* today's journey, from the brief: steps left to right, where it breaks in red, what goes wrong in dashed boxes below */
+const PAIN='#D92130';
+function chartToday(){
+  const tf=(BRIEF&&BRIEF.today_flow)||{steps:[]},st=tf.steps||[],X0=10,DX=180,nodes=[],edges=[];
+  nodes.push({id:'st',x:X0,y:40,t:'start',l:'Start',w:150,h:76});
+  st.forEach((s,i)=>nodes.push({id:'s'+i,x:X0+(i+1)*DX,y:40,l:(s.who?s.who+': ':'')+s.l,pain:s.pain,w:160,h:76}));
+  nodes.push({id:'en',x:X0+(st.length+1)*DX,y:40,t:'end',l:tf.end||'Done',w:160,h:76});
+  edges.push(['st','s0','',0]);st.forEach((s,i)=>edges.push(['s'+i,i<st.length-1?'s'+(i+1):'en','',0]));
+  let maxY=170;
+  (tf.branches||[]).forEach((b,k)=>{const x=X0+(b.at+1)*DX,id='b'+k;
+    const same=(tf.branches||[]).slice(0,k).filter(q=>q.at===b.at).length;
+    nodes.push({id,x,y:200+same*96,t:'sit',l:b.l,w:160,h:64});edges.push(['s'+b.at,id,'if '+b.if,0]);maxY=Math.max(maxY,200+same*96+80)});
+  const N=Object.fromEntries(nodes.map(n=>[n.id,n]));
+  const painBox=n=>{if(!n.pain)return svgNode(n);const {w,h}=nodeSize(n);return svgNode(n).replace(/stroke="currentColor" stroke-width="1.5"/,`stroke="${PAIN}" stroke-width="2.5"`)+wrapText('Breaks: '+n.pain,24).map((l,i)=>`<text x="${n.x+w/2}" y="${n.y+h+14+i*13}" text-anchor="middle" font-size="11" fill="${PAIN}">${esc(l)}</text>`).join('')};
+  const inner=edges.map(([a,b,l,h])=>svgEdge(N[a],N[b],l,h)).join('')+nodes.map(painBox).join('');
+  const W=X0+(st.length+2)*DX+20;
+  return svgWrap(W,maxY+40,inner,tf.caption||'Today\'s journey as the customer lives it. Red boxes are where it breaks; dashed boxes are what happens when a step goes wrong. Nothing here is the new design.','today');
+}
+let chartTab=(typeof BRIEF!=='undefined'&&BRIEF.today_flow&&(BRIEF.today_flow.steps||[]).length&&MODE==='review1')?'today':'overview';
 function renderChart(){
-  $('chartTabs').innerHTML=`<button class="${chartTab==='overview'?'on':''}" data-chart-tab="overview">Overview</button>`+JOURNEYS().map(c=>`<button class="${chartTab===c.id?'on':''}" data-chart-tab="${esc(c.id)}">${esc(c.title)}</button>`).join('');
-  $('chartBody').innerHTML=chartTab==='overview'?chartOverview():chartJourney(chartTab);
+  const hasToday=BRIEF&&BRIEF.today_flow&&(BRIEF.today_flow.steps||[]).length;
+  if(chartTab==='today'&&!hasToday)chartTab='overview';
+  $('chartTabs').innerHTML=(hasToday?`<button class="${chartTab==='today'?'on':''}" data-chart-tab="today">Today</button>`:'')+`<button class="${chartTab==='overview'?'on':''}" data-chart-tab="overview">${hasToday?'New: all journeys':'Overview'}</button>`+JOURNEYS().map(c=>`<button class="${chartTab===c.id?'on':''}" data-chart-tab="${esc(c.id)}">${esc(c.title)}</button>`).join('');
+  $('chartBody').innerHTML=chartTab==='today'?chartToday():chartTab==='overview'?chartOverview():chartJourney(chartTab);
 }
 function openChart(){renderChart();$('chart').hidden=false}
 function closeChart(){$('chart').hidden=true}

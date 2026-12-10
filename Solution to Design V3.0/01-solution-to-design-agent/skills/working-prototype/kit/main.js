@@ -40,7 +40,7 @@ function vSheetbar(){const c=CASES[P.fi];
   const pn=(id,l,ic)=>`<button class="${sheetTab===id?'on':''}" data-sheet="${id}">${ms(ic)}${l}</button>`;
   const p=posOf(P.fi),last=P.si===c.steps.length-1;
   return `<button data-stepby="-1" ${P.si||p>0?'':'disabled'} aria-label="back">${ms('arrow_back')}</button><button data-stepby="1" class="on" ${last&&p===ORDER.length-1?'disabled':''}>${last?'Next case':`Next ${P.si+1}/${c.steps.length}`}</button>`+CHANNELS.map(ch).join('')+
-    (showChoices()?pn('choices','Choices','tune'):'')+pn('play','Step','play_arrow')+pn('pick','Situations','search')+(showQuestions()?pn('questions','Questions','help'):'')+pn('others','Others','bolt')+pn('log','Log','receipt_long')+`<button data-chart-open="1">${ms('description')}Chart</button><button data-notes-open="1">${ms('description')}Notes</button>`+(FB_ON?`<button class="replyb" data-reply-open="1">${ms('send')}Reply</button>`:'')}
+    (showChoices()?pn('choices','Choices','tune'):'')+pn('play','Step','play_arrow')+pn('pick','Situations','search')+(showQuestions()?pn('questions','Questions','help'):'')+pn('others','Others','bolt')+pn('log','Log','receipt_long')+(hasBrief()?`<button data-brief-open="1">${ms('info')}Brief</button>`:'')+`<button data-chart-open="1">${ms('description')}Chart</button><button data-notes-open="1">${ms('description')}Notes</button>`+(FB_ON?`<button class="replyb" data-reply-open="1">${ms('send')}Reply</button>`:'')}
 function placePanels(){
   const body=$('sheetBody'),avail=BOXES.filter(id=>(id!=='choicesBox'||showChoices())&&(id!=='questionsBox'||showQuestions()));
   BOXES.forEach(id=>{if(!avail.includes(id))$(id).hidden=true});
@@ -105,16 +105,19 @@ function openReal(){
   $('real').hidden=false;
 }
 function openNotes(){buildNotes();$('notes').hidden=false;document.body.classList.add('noscroll')}
+function openBrief(){openNotes();const e=$('n-brief');if(e)e.scrollIntoView()}
 function closeNotes(){$('notes').hidden=true;document.body.classList.remove('noscroll')}
 function toastUi(t){let el=document.querySelector('.toast-ui');if(!el){el=document.createElement('div');el.className='toast-ui';document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true},2200)}
 
 /* ---------- events ---------- */
 function onClick(ev){
-  const el=ev.target.closest('[data-act],[data-tap],[data-tab],[data-sheet],[data-chan-tog],[data-ptab],[data-notes-open],[data-notes-go],[data-notes-dec],[data-pick],[data-step],[data-stepby],[data-replay],[data-real],[data-qa],[data-chart-open],[data-chart-tab],[data-fcgo],[data-go],[data-choose],[data-fbpick],[data-fbnew],[data-fb],[data-reply-open],[data-fbgo],[data-fbgo-choice],[data-fbdel],[data-casego]');if(!el)return;
+  const el=ev.target.closest('[data-act],[data-tap],[data-tab],[data-sheet],[data-chan-tog],[data-ptab],[data-notes-open],[data-notes-go],[data-notes-dec],[data-pick],[data-step],[data-stepby],[data-replay],[data-real],[data-qa],[data-chart-open],[data-chart-tab],[data-fcgo],[data-go],[data-choose],[data-fbpick],[data-fbnew],[data-fb],[data-reply-open],[data-fbgo],[data-fbgo-choice],[data-fbdel],[data-casego],[data-chart-today],[data-brief-open]');if(!el)return;
   const d=el.dataset;
   if(FB_ON&&fbClick(d))return;
   if(d.fcgo){const [id,si]=d.fcgo.split('|');const fi=caseById(id);if(fi>=0){closeChart();startCase(fi,+si)}return}
   if(d.chartTab){chartTab=d.chartTab;renderChart();return}
+  if(d.chartToday){ev.preventDefault();closeNotes();chartTab='today';openChart();return}
+  if(d.briefOpen){openBrief();return}
   if(d.chartOpen){openChart();return}
   if(d.notesGo){ev.preventDefault();const t=$(d.notesGo);if(t)t.scrollIntoView({block:'start'});return}
   if(d.notesDec){ev.preventDefault();const t=document.querySelectorAll('#ndoc .dec')[+d.notesDec];if(t)t.scrollIntoView({block:'start'});return}
@@ -174,6 +177,10 @@ function init(){
   $('btnQA').onclick=()=>{QA=!QA;qsave();ptab='play';if(mode()==='phone')sheetTab='play';render()};
   playTo(fi,+(params.get('step')||1)-1);markSeen();render();
   if(params.get('notes'))openNotes();
+  if(params.get('brief'))openBrief();
+  /* Review 1: a designer sees the brief first, once per browser (procedure owner, 2026-12-10) */
+  if(hasBrief()){$('btnBrief').hidden=false;
+    try{const k='wiomBriefSeen:'+(PAGE.title||'');if(MODE==='review1'&&![...params.keys()].length&&!localStorage.getItem(k)){localStorage.setItem(k,'1');openBrief()}}catch(e){}}
   if(params.get('chart')){chartTab=params.get('chart');openChart()}
   if(params.get('real'))openReal();
   if(FB_ON&&params.get('reply'))openReply();

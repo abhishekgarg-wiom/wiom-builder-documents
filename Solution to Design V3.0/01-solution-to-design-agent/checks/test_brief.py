@@ -1,0 +1,56 @@
+"""The designer's brief at Review 1 (working-prototype/kit/brief.py), shared by the prototype and the canvas."""
+import json, os, subprocess, sys, unittest, tempfile, shutil
+HERE = os.path.dirname(os.path.abspath(__file__))
+KIT = os.path.join(HERE, '..', 'skills', 'working-prototype', 'kit')
+EX = os.path.join(HERE, '..', 'skills', 'working-prototype', 'example')
+sys.path.insert(0, KIT)
+from brief import check_brief
+
+GOOD = json.load(open(os.path.join(EX, 'brief.json'), encoding='utf-8'))
+
+
+class Brief(unittest.TestCase):
+    def test_example_passes(self):
+        self.assertEqual(check_brief(GOOD), [])
+
+    def test_missing_brief_fails(self):
+        self.assertTrue(check_brief({})[0].startswith('brief.json: missing'))
+
+    def test_all_three_jobs(self):
+        b = json.loads(json.dumps(GOOD)); del b['jobs']['social']
+        self.assertTrue(any('social job' in e for e in check_brief(b)))
+
+    def test_today_flow_needs_pain(self):
+        b = json.loads(json.dumps(GOOD))
+        for s in b['today_flow']['steps']:
+            s.pop('pain', None)
+        self.assertTrue(any('pain' in e for e in check_brief(b)))
+
+    def test_no_codes_no_em_dash(self):
+        b = json.loads(json.dumps(GOOD)); b['problem'] += ' See DD-3 — later.'
+        e = ' '.join(check_brief(b))
+        self.assertIn('internal code', e); self.assertIn('em dash', e)
+
+    def test_review1_build_needs_brief(self):
+        d = tempfile.mkdtemp()
+        try:
+            shutil.copytree(EX, os.path.join(d, 'data'))
+            os.remove(os.path.join(d, 'data', 'brief.json'))
+            r = subprocess.run([sys.executable, os.path.join(KIT, 'build.py'), 'check', os.path.join(d, 'data'), '--mode', 'review1',
+                                '--images', os.path.join(EX, 'captures')], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1); self.assertIn('brief.json: missing', r.stdout)
+            r = subprocess.run([sys.executable, os.path.join(KIT, 'build.py'), 'check', os.path.join(d, 'data'), '--mode', 'first'],
+                               capture_output=True, text=True)
+            self.assertNotIn('brief.json', r.stdout)
+        finally:
+            shutil.rmtree(d)
+
+    def test_canvas_review_needs_brief(self):
+        sys.path.insert(0, os.path.join(HERE, '..', 'skills', 'review-canvas', 'kit'))
+        import build as CB
+        self.assertTrue(any('no "brief"' in e for e in CB.check({'stage': 'Review 1', 'boards': []})))
+        self.assertFalse(any('brief' in e for e in CB.check({'stage': 'Review 1', 'brief': 'b.json', 'overview': {'heading': 'x'}, 'boards': []})))
+
+
+if __name__ == '__main__':
+    unittest.main()

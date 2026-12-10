@@ -36,6 +36,9 @@ import importlib.util, json, os, re, sys, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from board import Board, Y0, ROWP, FW, FH, frame
 import decisions as DEC
+import html as _H
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "working-prototype", "kit"))
+from brief import check_brief  # one brief.json feeds the working prototype and this canvas
 
 ROW_KEYS = ("goal", "effort", "risk", "team")
 
@@ -113,6 +116,12 @@ def check(spec):
                 t = keys.get(f["down"])
                 if not t or t["col"] != a["col"] or t["row"] <= a["row"]:
                     errs.append(f"{p}: down arrow {f['from']} to {f['down']} must stay in one column")
+    if spec.get("stage") in ("Review 1", "Review 2") or spec.get("brief"):
+        if not spec.get("brief"):
+            errs.append('no "brief": Reviews 1 and 2 open with the designer\'s brief (problem, objective, customer, '
+                        'three jobs, today\'s flow, the solution, how it helps)')
+        elif not spec.get("overview"):
+            errs.append('"brief" needs an "overview": the brief sits at the top of the overview board')
     paths = {b["path"] for b in spec.get("boards", [])}
     for d in spec.get("decisions", []):
         w = f"decision {d.get('id', '?')}"
@@ -151,6 +160,96 @@ def run_screen(S, s, slots, where, errs):
     return html, notes
 
 
+def load_brief(spec, base):
+    b = spec.get("brief")
+    if isinstance(b, str):
+        p = os.path.join(base, b)
+        return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    return b or {}
+
+
+def _e(t):
+    return _H.escape(str(t))
+
+
+def _h(text, w, line=20, cpl=None):
+    """height of a text card: header + body lines (about 8 px a character at 14 px)."""
+    n = max(1, -(-len(re.sub(r"<[^>]+>", "", text)) * 8 // max(80, w - 40)))
+    return 70 + n * line
+
+
+def draw_brief(b, B, spec, S, slots, errs, y, W=2272):
+    """The designer's brief at the top of the overview board. Returns the next free y."""
+    X = 64
+    sec = lambda yy, t, sub="": b.raw_card(
+        f'<div style="position:absolute;left:{X}px;top:{yy}px;width:{W}px;font-family:\'Noto Sans\',sans-serif">'
+        f'<div style="font-size:26px;line-height:34px;font-weight:700;color:#161021">{t}</div>'
+        + (f'<div style="font-size:15px;line-height:22px;color:#5C5570;margin-top:2px">{sub}</div>' if sub else "") + '</div>',
+        X + W, yy + 60) or yy + 70
+    y = sec(y, "Before you review", "What a designer needs to know first. Read this, then open the journeys below.")
+    half = (W - 32) // 2
+    o = B.get("objective", {})
+    obj = "".join(f'<div><b>{k}:</b> {_e(o[v])}</div>' for k, v in (("Measure", "measure"), ("Today", "today"), ("Target", "target")) if o.get(v))
+    hp = max(_h(B["problem"], half), 70 + 22 * len(re.findall('<div>', obj)) + 20)
+    b.textcard(X, y, half, hp, "The problem", _e(B["problem"]))
+    b.textcard(X + half + 32, y, half, hp, "The objective", obj, tone="#FFFFFF")
+    y += hp + 32
+    hc = _h(B["customer"], W)
+    b.textcard(X, y, W, hc, "Who the customer is", _e(B["customer"]))
+    y += hc + 32
+    jw = (W - 64) // 3
+    J = B.get("jobs", {})
+    hj = max(_h(J.get(k, ""), jw) for k in ("functional", "emotional", "social"))
+    for i, (k, t) in enumerate((("functional", "Job: functional"), ("emotional", "Job: emotional"), ("social", "Job: social"))):
+        b.textcard(X + i * (jw + 32), y, jw, hj, t, _e(J.get(k, "")), tone="#FFF5FB", border="#FFB2E4")
+    y += hj + 56
+    tf = B.get("today_flow", {})
+    st = tf.get("steps", [])
+    if st:
+        y = sec(y, "Today's journey", "As the customer lives it today. Red = where it breaks. Below a step: what happens when it goes wrong.")
+        cw, gap = 300, 120
+        ch = max(_h((s.get("who", "") + s["l"] + (" Breaks here: " + s["pain"] if s.get("pain") else "")), cw) for s in st) + 10
+        nodes = []
+        for i, s in enumerate(st):
+            body = _e(s["l"]) + (f'<div style="color:#B3141F;margin-top:6px;font-weight:600">Breaks here: {_e(s["pain"])}</div>' if s.get("pain") else "")
+            nodes.append(b.textcard(X + i * (cw + gap), y, cw, ch, _e(s.get("who") or f"Step {i + 1}"), body, tone="#FFFFFF",
+                                    border="#D92130" if s.get("pain") else "#D7D3E0"))
+        end = b.textcard(X + len(st) * (cw + gap), y, cw, ch, "How it ends", _e(tf.get("end", "")), tone="#F7F5FA", border="#352D42")
+        for i in range(len(st)):
+            b.arrow(nodes[i], nodes[i + 1] if i + 1 < len(st) else end, "then" if i + 1 < len(st) else "")
+        below = {}
+        yb = y + ch
+        for br in tf.get("branches", []):
+            a = below.get(br["at"], nodes[br["at"]])
+            hb = _h(br["l"], cw)
+            n = b.textcard(a.x, a.b + 110, cw, hb, "If " + _e(br["if"]), _e(br["l"]), tone="#FFFFFF", border="#B9B3C4")
+            b.vert(a, n, "if " + _e(br["if"]))
+            below[br["at"]] = n
+            yb = max(yb, n.b)
+        y = yb + 56
+    ts = spec.get("today_screens", [])
+    if ts:
+        y = sec(y, "Today's screens", "Today's app as it is, rebuilt from its screenshots. Nothing here is new.")
+        for i, s in enumerate(ts):
+            html, notes = run_screen(S, s, slots, f"today screen {s.get('screen')}", errs)
+            b.phone(X + i * (FW + 80), 0, html, _e(s.get("name", "")), "today's screen", y=y, changes=[])
+        y += FH + 200
+    y = sec(y, "The new solution")
+    hs = max(_h(B["solution"], half), sum(_h(h, half) - 50 for h in B.get("helps", [])) + 40)
+    b.textcard(X, y, half, hs, "The solution in words", _e(B["solution"]), tone="#FFFFFF")
+    b.textcard(X + half + 32, y, half, hs, "How it helps", "".join(f"<div style='margin-bottom:6px'>· {_e(h)}</div>" for h in B.get("helps", [])), tone="#E1FAED", border="#9BE3BF")
+    y += hs + 32
+    ds = spec.get("decisions", [])
+    if ds:
+        items = "".join(f'<div style="margin-bottom:6px">{n}. <a href="{_e(href(spec, (os.path.dirname(d["board"]) + "/" if "/" in d["board"] else "") + f"choice-{n}.dc.html"))}" '
+                        f'style="color:#B0007A;text-decoration:none;font-weight:600">{_e(d["q"])} &#8594;</a></div>' for n, d in enumerate(ds, 1))
+        hd = 110 + 30 * len(ds) + 50
+        b.textcard(X, y, W, hd, "What you decide here (" + str(len(ds)) + ")", items + '<div style="margin-top:8px">Each choice card shows the options compared on the goal, customer effort, risk and team effort, with a suggestion. Pick one on each card (or write something new), then open <a href="'
+                   + _e(href(spec, "Reply.dc.html")) + '" style="color:#B0007A;font-weight:600">Your reply</a> and press Copy my reply. A comment on any screen counts too.</div>', tone="#FFF5FB", border="#D9008D")
+        y += hd + 32
+    return sec(y + 24, "Every journey and case", "Each card opens its board. Orange dashed frames on a screen mark what is new or changed against today.") + 20
+
+
 def build(spec_path, out):
     spec = json.load(open(spec_path, encoding="utf-8"))
     errs = check(spec)
@@ -170,6 +269,14 @@ def build(spec_path, out):
         if spec.get("decisions"):
             b.nav = [("Your reply: picks, notes and Copy my reply", href(spec, "Reply.dc.html"))]
         y, JX, CX = 340, 64, 684
+        B = load_brief(spec, os.path.dirname(os.path.abspath(spec_path)))
+        if spec.get("brief"):
+            be = check_brief(B, "brief")
+            if be:
+                print("check: FAIL\n  " + "\n  ".join(be))
+                return 1
+            b.nav = [("Your reply", href(spec, "Reply.dc.html"))] if spec.get("decisions") else []
+            y = draw_brief(b, B, spec, S, slots, errs, y)
         for g in ov.get("groups", []):
             cases = g["cases"] or [["", "(main journey only)"]]
             total = len(cases) * 76 + (len(cases) - 1) * 20

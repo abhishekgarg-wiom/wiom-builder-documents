@@ -1,0 +1,57 @@
+{
+ "_example": "Made-up example of the designer's brief (brief.py). Copy the shape, never the content.",
+ "problem": "Customers forget the bill date. About 1 in 5 bills is paid late, and late payers call support to ask why the net stopped.",
+ "objective": {
+  "measure": "Share of bills paid by the due date",
+  "today": "About 80%",
+  "target": "90% within two months of launch"
+ },
+ "customer": "A home customer on a monthly plan, reading Hindi on a budget Android phone. Pays by UPI. Worries the net stops without warning.",
+ "jobs": {
+  "functional": "When my bill is due, I want to pay it in a few taps from the reminder, so I can keep the net running.",
+  "emotional": "When I have paid, I want to feel sure the payment went through, so I stop worrying about the net stopping.",
+  "social": "When my family uses the net, I want them to see me as someone who keeps it running, so nobody is cut off."
+ },
+ "solution": "One reminder reaches the customer on the app chat, WhatsApp and a notification a few days before the due date. It shows the amount and a Pay button that opens the bill. After paying, a receipt arrives on the same channels.",
+ "helps": [
+  "Functional: paying takes two taps from the reminder, down from five steps through the menu.",
+  "Emotional: the receipt on every channel confirms the payment at once.",
+  "Measure: more bills paid on time, fewer calls about the net stopping."
+ ],
+ "today_flow": {
+  "steps": [
+   {
+    "who": "Customer",
+    "l": "Forgets the bill date",
+    "pain": "No reminder before the due date"
+   },
+   {
+    "who": "System",
+    "l": "The net stops on the due date"
+   },
+   {
+    "who": "Customer",
+    "l": "Opens the app, finds Pay in the menu",
+    "pain": "Five steps to reach the bill"
+   },
+   {
+    "who": "Customer",
+    "l": "Pays by UPI"
+   }
+  ],
+  "end": "Net back on after payment",
+  "branches": [
+   {
+    "at": 3,
+    "if": "payment fails",
+    "l": "No message; the customer calls support"
+   }
+  ]
+ },
+ "today_screens": [
+  {
+   "capture": "hf2-settings",
+   "name": "Today: the settings menu"
+  }
+ ]
+}

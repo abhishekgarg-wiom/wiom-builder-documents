@@ -72,9 +72,27 @@ const WHAT={
   review3:'Every journey and unusual situation as built in the test app. Each step can be compared with the recorded screen; steps changed since the last review are marked.',
   final:'The final solution, played on the phones with the final words: every journey and every unusual situation. Pick one, step through it, or play the other people yourself. "See it in the real app" shows the same step recorded on the APK. Test mode lets QA mark each step Pass or Fail and copy a report.'
 };
+/* the designer's brief (procedure owner, 2026-12-10): what a designer must know before reviewing */
+function hasBrief(){return BRIEF&&BRIEF.problem}
+function vBrief(){
+  const B=BRIEF,o=B.objective||{},j=B.jobs||{},tf=B.today_flow||{};
+  const job=(k,t)=>j[k]?`<div class="bjob"><b>${t}</b><p>${esc(j[k])}</p></div>`:'';
+  let h=`<h3>The problem</h3>${md(B.problem)}`+
+    `<h3>The objective</h3><table class="btab"><tr><th>Measure</th><td>${esc(o.measure||'')}</td></tr><tr><th>Today</th><td>${esc(o.today||'')}</td></tr>${o.target?`<tr><th>Target</th><td>${esc(o.target)}</td></tr>`:''}</table>`+
+    `<h3>Who the customer is</h3>${md(B.customer)}`+
+    `<h3>Jobs to be done</h3><div class="bjobs">${job('functional','Functional')}${job('emotional','Emotional')}${job('social','Social')}</div>`;
+  if((tf.steps||[]).length)h+=`<h3>Today's journey</h3><ol class="btoday">${tf.steps.map(s=>`<li>${s.who?`<span class="bwho">${esc(s.who)}</span> `:''}${esc(s.l)}${s.pain?`<div class="bpain">Breaks here: ${esc(s.pain)}</div>`:''}</li>`).join('')}</ol><p>Ends: ${esc(tf.end||'')}. <a href="#" data-chart-today="1">See today's flow chart</a></p>`;
+  if((B.today_screens||[]).length)h+=`<div class="bshots">${B.today_screens.map(sc=>`<figure><img alt="${esc(sc.name||'Today\'s screen')}" src="${img(sc.capture)}"><figcaption>${esc(sc.name||'')}</figcaption></figure>`).join('')}</div>`;
+  h+=`<h3>The solution in words</h3>${md(B.solution)}<h3>How it helps</h3><ul>${(B.helps||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  if(DECISIONS.length&&!M.decided)h+=`<h3>What you decide here</h3><ol>${DECISIONS.map(d=>`<li>${esc(d.q)}</li>`).join('')}</ol><p>Each is a choice beside the phones, with its options compared on the goal, customer effort, risk and team effort, and a suggestion. Pick one for each, or write something new, then press <b>Copy my reply</b> and paste it in the chat with the agent.</p>`;
+  return h;
+}
 function buildNotes(){
-  const secs=[['n-what','What this page is']];
-  let h=`<h2 id="n-what">What this page is</h2>${md(PAGE.about||'')}<p>${esc(WHAT[MODE]||WHAT.review1)}</p>`;
+  const secs=[];
+  let h='';
+  if(hasBrief()){h+=`<h2 id="n-brief">Before you review</h2><p class="note">What a designer needs to know first: the problem, the objective, the customer and their jobs, and today's journey with where it breaks.</p>${vBrief()}`;secs.push(['n-brief','Before you review'])}
+  secs.push(['n-what','What this page is']);
+  h+=`<h2 id="n-what">What this page is</h2>${md(PAGE.about||'')}<p>${esc(WHAT[MODE]||WHAT.review1)}</p>`;
   if(BUILD.apk)h+=`<p>APK: <b>${esc(BUILD.apk)}</b>${BUILD.wsha?`. Words file ${esc(BUILD.wsha)} (${BUILD.wn} lines)`:''}. Recorded screens: ${BUILD.shots}.</p>`;
   h+=`<h2 id="n-j">Journeys and situations</h2><ul>${JOURNEYS().map(c=>`<li><b>${esc(c.title)}</b>: ${esc(c.when)}; ends with ${esc(c.ends)}.</li>`).join('')}</ul><p>${CASES.length-JOURNEYS().length} unusual situations, grouped in the picker.</p>`;secs.push(['n-j','Journeys and situations']);
   if(DECISIONS.length){h+=`<h2 id="n-dec">${M.decided?'Decided':'Choices'}</h2><p class="note">Each ${M.decided?'decision':'choice'}, its options and an objective comparison: effect on the goal, customer effort, risk, team effort. "Not measured" means no number exists; nothing is invented.</p>${vDecided()}`;secs.push(['n-dec',M.decided?'Decided':'Choices'])}

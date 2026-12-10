@@ -569,3 +569,10 @@ body.noscroll{overflow:hidden}
 .pick .pk{font-size:15px;color:var(--pos);vertical-align:-3px;margin-right:4px}
 .nowtag{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--brand);color:#fff;border-radius:99px;padding:0 6px;margin-left:6px;vertical-align:1px}
 @media (max-width:1279px){.casebar{top:0;margin:0 0 12px;border:1px solid var(--ui-line);border-radius:12px}}
+
+/* the designer's brief (Before you review) */
+.btab{border-collapse:collapse;margin:6px 0 10px}.btab th,.btab td{border:1px solid #E8E4F0;padding:6px 10px;text-align:left;vertical-align:top;font-size:14px}.btab th{background:#F7F5FA;font-weight:600;width:110px}
+.bjobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:6px 0 10px}.bjob{border:1px solid #FFB2E4;background:#FFF5FB;border-radius:12px;padding:10px 12px}.bjob b{color:#B0007A;font-size:13px;text-transform:uppercase;letter-spacing:.04em}.bjob p{margin:4px 0 0;font-size:14px}
+.btoday{padding-left:20px}.btoday li{margin:4px 0}.bwho{display:inline-block;background:#F1EDF7;border-radius:5px;padding:0 6px;font-size:12px;font-weight:600}.bpain{color:#B3141F;font-size:13px;margin-top:2px}
+.bshots{display:flex;gap:12px;overflow-x:auto;margin:8px 0 12px}.bshots figure{margin:0;flex:0 0 150px}.bshots img{width:150px;border:1px solid #D7D3E0;border-radius:12px}.bshots figcaption{font-size:12px;color:#5C5570;margin-top:4px}
+.briefbtn{border-color:#D9008D!important;color:#B0007A!important;font-weight:600}

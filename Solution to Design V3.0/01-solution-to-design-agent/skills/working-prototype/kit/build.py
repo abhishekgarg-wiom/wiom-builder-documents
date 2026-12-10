@@ -7,11 +7,14 @@
   build.py shots    OUT.html DIR --tag NAME [--widths 1440,500] [--query "notes=1"]
 
 M is one of first, review1, review2, review3, final. DATA holds page.json, cases.json, decisions.json (optional),
-flowchart.json and words.json (optional; or --words <app>/OUTPUT.md). --captures holds <shot id>.png (and flow.json
+flowchart.json, brief.json (the designer's brief: required in review1, see brief.py) and words.json (optional;
+or --words <app>/OUTPUT.md). --captures holds <shot id>.png (and flow.json
 with each screen's APK, as capture_run.py writes it). The data contract is in ../SKILL.md. Python 3; Pillow only to
 shrink captures (without it they are embedded as they are).
 """
 import argparse, base64, hashlib, io, json, os, re, shutil, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from brief import check_brief
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODES = ('first', 'review1', 'review2', 'review3', 'final')
@@ -180,6 +183,13 @@ def check(data, mode, words, captures, apk, images=None):
             errs.append(f'internal code where a person reads it: {str(t)[:60]!r}')
         if '—' in str(t):
             errs.append(f'em dash in {str(t)[:60]!r}')
+    # the designer's brief (procedure owner, 2026-12-10): problem, objective, customer, three jobs, today's flow
+    brief = load(data, 'brief.json', {})
+    if mode == 'review1' or brief:
+        errs += check_brief(brief)
+    for sc in brief.get('today_screens', []):
+        if not find_image(sc.get('capture', ''), data, images, captures):
+            errs.append(f'brief.json: today\'s screen {sc.get("capture")!r} not found (--images <app>/baseline)')
     if mode == 'final' and not (apk or apk_from(captures)):
         errs.append('final mode: name the APK (--apk, or flow.json in --captures)')
     if mode in ('first', 'review1') and not page.get('questions'):
@@ -244,9 +254,10 @@ def build(a):
     cases = load(a.data, 'cases.json')
     decs = load(a.data, 'decisions.json', {'decisions': []})['decisions']
     flow = load(a.data, 'flowchart.json', {'overview': {'nodes': [], 'edges': []}})
+    brief = load(a.data, 'brief.json', {})
     W, wsha = load_words(a.data, a.words)
     real, shot_apk = embed_shots(cases['cases'], a.captures) if a.mode in REAL else ({}, {})
-    imgs = {im: webp(find_image(im, a.data, a.images, a.captures)) for im in sorted(set(re.findall(r'"(?:capture|src)":\s*"([^"]+)"', json.dumps(cases, ensure_ascii=False))))}
+    imgs = {im: webp(find_image(im, a.data, a.images, a.captures)) for im in sorted(set(re.findall(r'"(?:capture|src)":\s*"([^"]+)"', json.dumps([cases, brief], ensure_ascii=False))))}
     apk = a.apk or apk_from(a.captures) if a.mode in REAL else ''
     b = {'apk': (apk or '')[:12], 'wsha': wsha, 'wn': len(W), 'shots': len(real), 'shotApk': {k: v[:12] for k, v in shot_apk.items()}}
     fonts = ["@font-face{font-family:'Material Symbols Rounded';font-style:normal;font-weight:400;font-display:block;src:url(data:font/woff2;base64,%s) format('woff2')}"
@@ -256,7 +267,7 @@ def build(a):
                      % (base64.b64encode(open(os.path.join(HERE, 'fonts', fn), 'rb').read()).decode(), rng))
     J = lambda o: json.dumps(o, ensure_ascii=False).replace('</', '<\\/')
     data = '\n'.join(['const PAGE=' + J(page) + ';', 'const CASES_IN=' + J(cases) + ';', 'const DECISIONS=' + J(decs) + ';',
-                      'const FLOW=' + J(flow) + ';', 'const WORDS=' + J(W) + ';', 'const MODE=' + J(a.mode) + ';', 'const BUILD=' + J(b) + ';'])
+                      'const FLOW=' + J(flow) + ';', 'const BRIEF=' + J(brief) + ';', 'const WORDS=' + J(W) + ';', 'const MODE=' + J(a.mode) + ';', 'const BUILD=' + J(b) + ';'])
     js = '\n'.join(open(os.path.join(HERE, f), encoding='utf-8').read() for f in JS_FILES)
     lang = page.get('lang') or ('hi' if re.search('[ऀ-ॿ]', json.dumps(W, ensure_ascii=False) + json.dumps(cases, ensure_ascii=False)) else 'en')
     html = open(os.path.join(HERE, 'shell.html'), encoding='utf-8').read()

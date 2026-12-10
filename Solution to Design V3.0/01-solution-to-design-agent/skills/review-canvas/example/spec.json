@@ -228,5 +228,12 @@
     }
    ]
   }
+ ],
+ "brief": "brief.json",
+ "today_screens": [
+  {
+   "screen": "profile",
+   "name": "Profile"
+  }
  ]
 }
