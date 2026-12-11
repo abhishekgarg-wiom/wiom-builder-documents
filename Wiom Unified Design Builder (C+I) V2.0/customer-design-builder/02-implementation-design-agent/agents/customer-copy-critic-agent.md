@@ -56,7 +56,7 @@ Never return FIX with only "sounds bad". Every FIX and BLOCK names the likely mi
 |---|---|---|---|
 | Recharge for the days you want | FIX | Beside a slider of fixed day choices it does not say what is being chosen | Choose how many days of net you need |
 | How long is recharge valid for? | FIX | Stiff "valid for", missing "a" | How many days does a recharge last? |
-| Whole home / Mobile, TV, laptop — together | FIX | What is whole? What does together mean? | All devices / Phone, TV and laptop at the same time |
+| Whole home / Mobile, TV, laptop — together | FIX | Whose home? What does together mean? | Your whole home / Phone, TV and laptop at the same time |
 | Enjoy unlimited / Use freely | FIX | Unlimited what? | Unlimited use / Use as much as you want |
 | At no charge ₹0 (welcome offer) | BLOCK | Reads as if a charge is coming; the offer is free | No fee. You pay ₹0 |
 | You can avail up to ₹X (flat coupon; Hindi: ₹X की छूट मिलेगी) | BLOCK | Tells less about money than the Hindi | You get ₹X off with this coupon |
