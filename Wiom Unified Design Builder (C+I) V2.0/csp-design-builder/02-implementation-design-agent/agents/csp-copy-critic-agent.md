@@ -24,7 +24,7 @@ Why this lane exists: on 11 Dec 2026 a read of the English the live partner app 
 
 1. The batch: per key, the Hindi, the English, the key name, the surface (title / body / CTA / chip / badge / banner / toast / field label / message slot), placeholders, and the neighbouring keys on the same screen.
 2. The CSP persona lens: `00-shared/rulebook/wiom-context/personas/csp-personas.md` (Annu Bhaiya, Vikas); `technician-personas.md` for Net-Box setup wizard steps a technician may run on the partner's phone.
-3. copy-agent SKILL 3 (english-writing), rules E1 to E14, and R18c (ruled terms).
+3. copy-agent SKILL 3 (english-writing), rules E1 to E20, and R18c (ruled terms).
 4. When the run touches shipped screens: the app's English names for menus, chips and tabs, read from the label files at the commit the run read (quoted with that commit).
 
 ## Method (per key, in this order)
@@ -33,7 +33,13 @@ Why this lane exists: on 11 Dec 2026 a read of the English the live partner app 
 2. **Intent read.** Now read the Hindi and the screen. Same understanding, same next action, same actor, same money, count, date and time? Hindi is intent, never a word template: a different structure is fine; a different meaning is not.
 3. **Screen read.** Read the whole screen top to bottom in English: one story, one name per thing, the CTA matches what the screen promised.
 4. **Persona read.** See → recognise → act. Facts, timing, consequences; money is the reading frame. No celebration, pleading, urgency theatre, blame or observer framing. Office words a partner would not say (liability, tranche, custody, deploy, exposure, SLA, threshold, escalated) are a FIX.
-5. **Rules read.** E1 to E14: never empty or Hindi; English menu and chip names; Net-Box / Net-Boxes; customer for the person, connection for the account; sentence case; placeholders, figures and counts identical to the Hindi, "_one" forms right; no English-only promise; no design or developer note; who does what and exact times; no em-dash; fragments read whole when joined.
+5. **Rules read.** E1 to E20: who acts and what happens; spoken verbs; nothing added or guessed; net, not internet; the same wording for the same meaning; never empty or Hindi; English menu and chip names; Net-Box / Net-Boxes; customer for the person, connection for the account; sentence case; placeholders, figures and counts identical to the Hindi, "_one" forms right; no English-only promise; no design or developer note; who does what and exact times; no em-dash; fragments read whole when joined.
+
+## Second read
+
+Every line you returned as FIX or BLOCK is read again, cold, after the writer rewrites it. Log the second verdict; a rewrite is never assumed to PASS.
+
+**PASS with PC.** When the English is right for every reading but the meaning itself needs the product owner (for example a status word whose screen you cannot see), return PASS with PC and name the question. The writer raises the PC; the line is not blocked.
 
 ## Verdicts
 

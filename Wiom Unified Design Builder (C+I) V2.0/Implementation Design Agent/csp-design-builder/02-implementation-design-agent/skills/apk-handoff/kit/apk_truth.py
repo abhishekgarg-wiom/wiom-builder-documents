@@ -172,12 +172,12 @@ def main():
     truth["grep"] = grep(src, words)
     (out / "APK_TRUTH.json").write_text(json.dumps(truth, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    md = [f"# APK truth — {ident.get('package', apk.name)} {ident.get('versionName', '')}", "",
+    md = [f"# APK truth: {ident.get('package', apk.name)} {ident.get('versionName', '')}", "",
           f"- File: `{apk.name}`, {ident['size_bytes'] / 1e6:.1f} MB, SHA-256 `{ident['sha256'][:16]}…`",
           f"- versionCode {ident.get('versionCode', '?')}, minSdk {ident.get('minSdkVersion') or ident.get('sdkVersion', '?')}, targetSdk {ident.get('targetSdkVersion', '?')}",
           f"- Launchable: `{ident.get('launchable', '?')}`", f"- Activities ({len(acts)}): " + ", ".join(f"`{x}`" for x in acts), ""]
     for w, files in truth["grep"].items():
-        md.append(f"## “{w}” — {len(files)} files")
+        md.append(f"## “{w}”: {len(files)} files")
         for f in files:
             md.append(f"- `{f['file']}`")
             for c in f["constants"]:

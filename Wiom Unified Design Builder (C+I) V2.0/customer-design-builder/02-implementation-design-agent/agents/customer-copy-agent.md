@@ -331,7 +331,7 @@ Resolve every in-scope key to its exact Hindi string via the surface-specific Co
 - **R1:** IF surface = badge → `[state]` only
 - **R2:** IF surface = banner → `[state] + [effect]`, separator ` — ` or ` · `
 - **R3a:** IF surface = CTA → `[verb] + करें` (in-app screen CTAs; chat CTAs exempt — see R28)
-- **R3b:** IF surface = CTA → ≤5 words (3 ideal, per the writing-playbook's 3-word rule). English tokens: Title Case ≤3 words, Sentence case ≥4 words (double-casing method)
+- **R3b:** IF surface = CTA → ≤5 words (3 ideal, per the writing-playbook's 3-word rule). The English sibling is in sentence case at any length (SKILL 3 E5; the Title Case rule for ≤3-word English tokens is retired, design-owner ruling 11 Dec 2026)
 - **R4:** IF surface = transaction row → `[type] + [reference]`
 - **R5:** IF surface = summary → `[magnitude]` only
 - **R6:** IF surface = consequence → `[what will happen]`
@@ -378,13 +378,17 @@ Resolve every in-scope key to its exact Hindi string via the surface-specific Co
 - Does not resolve CSP-labeled keys — hands off
 - Does not rule on terms — glossary questions and overlay proposals belong to customer-language-agent
 
-## § SKILL 3: english-writing (Domain, v1.1 · 2026-12-11)
+## § SKILL 3: english-writing (Domain, v1.2 · 2026-12-11)
 
 ### Purpose
 Write the English sibling of every resolved key for the customer who chose English. That reader has **basic** English, is reading a Hindi-first product, and must reach the same understanding and the same next action as the Hindi reader. English is a separate audience, not a fallback and not a rendering of the Hindi.
 
+### Two modes
+- **New copy** (a run with SC, VS and module template): the Framework below, as written.
+- **Rewrite** (English for Hindi that already ships, e.g. a copy-fix ticket): the inputs are the key, the file, the Hindi, **today's English** and the screen where it shows. SC/VS/module template are not required, so the missing-input STOPs do not apply; a meaning you cannot get from the key, the screen or the code → PC, never a guess. **Keep today's English only if all four hold:** it says what the Hindi says (same thing named, same units and figures); it is clear read alone; who acts and what happens is right for the key and screen; and no E-rule fails it. If your own note names a weakness, change the line or raise a PC: never keep it with the weakness noted. Do not change a line that passes all four because of a guessed misreading; table and column labels stay noun-first ("Starting cost"). When you change a line, cite that rule in the Notes column (Critic holds the critic's verdict). Keys with no English today are written as new copy from the brief. Over-editing a line that already works is a defect, and so is keeping a weak one (tests, 11 Dec 2026).
+
 ### Framework
-1. Read the resolved Hindi, the SC meaning, the screen (VS placement) and the neighbouring keys. Write down, in one line, what the customer must understand and do. That line, not the Hindi words, is the brief.
+1. Read the resolved Hindi, the SC meaning, the screen (VS placement) and the neighbouring keys. Write down, in one line, who acts, what the customer must understand and do, and what happens next (E13). That line, not the Hindi words, is the brief.
 2. Write the English from that brief, from scratch, in everyday words and short sentences. Hindi is the source of intent, never the source of words.
 3. Read the whole screen in English, title to CTA, as one story; fix repetition and gaps between keys.
 4. Apply the persona lens (customer-persona-brief references): **Ramesh** already knows mobile recharge and needs concrete outcomes about money, risk, access and install, not the comparison repeated back; **Sunil** compares broadband and needs facts he can verify. Serve both without cramming every fact into one line.
@@ -401,8 +405,14 @@ Write the English sibling of every resolved key for the customer who chose Engli
 - **E8 Fragments: whole sentence first.** For keys split into Pre / Accent / Post / Suffix pieces, write the full English sentence, then split it; an English piece may be empty when the Hindi piece is a postposition. Check the joined result.
 - **E9 Promise nothing extra.** No "unlimited", "a few minutes", "assured" or other claim unless the Hindi or the SC carries it; a needed claim the SC lacks → PC.
 - **E10 Choices are concrete.** Next to a picker or slider, say what is being chosen: ✗ "Recharge for the days you want" → ✓ "Choose how many days of net you need".
-- **E11 No em-dash.** Use a colon, comma or full stop.
-- **E12 Examples are not exempt.** An example in any rules file, the app's `english_copy_rules.md` included, is held to E1–E11 like any generated string. On 11 Dec 2026 that file marked ✅ "How long is recharge valid for?" and ✅ "Recharge for the days you want", and agents copied them into the app. If an example fails, raise it as `LC-CONFLICT` for the app's copy owner; do not copy it.
+- **E11 No dash between ideas.** No em-dash (—) and no spaced hyphen used as one (" - "); use a colon, comma or full stop. An en dash inside a number range is fine ("80–100 Mbps").
+- **E12 Examples are not exempt.** An example in any rules file, the app's `english_copy_rules.md` included, is held to E1–E11 and E13–E18 like any generated string. On 11 Dec 2026 that file marked ✅ "How long is recharge valid for?" and ✅ "Recharge for the days you want", and agents copied them into the app. If an example fails, raise it as `LC-CONFLICT` for the app's copy owner; do not copy it.
+- **E13 Who acts, what happens.** Before writing, read the key name, the file and the screen: who does the action (the customer, the guest, the technician, Wiom) and what happens after it. Write that, not a translation of the Hindi alone. The actor and action the key name or screen gives are meaning, not added words (E15 does not forbid them); where they and today's English disagree, the key and screen win. e.g. guest QR (Hindi: कोड स्कैन करके नेट से जुड़ें, key `guestQrHint`): ✗ "Scan the code and you can connect to the net" → ✓ "Your guest scans this code to connect to your net".
+- **E14 Spoken verbs, and errors say what to do.** A field error says exactly what to change ("Use English letters only for your net name"), not a translation of the Hindi warning. Say it the way people talk on a phone: "can't", not "won't be able to"; "tap", never "press" or "click"; "check", not "verify"; "pay", not "make the payment". Read the line aloud once; if it sounds like a form, rewrite it.
+- **E15 Add nothing, guess nothing.** Never add a result, a noun or a reassurance the Hindi does not carry ("your booking is done", "successfully", a noun guessed from the key name). If the line does not make sense without it → PC.
+- **E16 One wording for one meaning.** The same Hindi gets the same English everywhere it appears; look up English already shipped or decided for that Hindi (the app's strings, the current copy-fix list) before writing a new one. Fixed lines: generic error "Something went wrong. Try again." (only where the Hindi is generic); save failure "Couldn't save the {thing}" ("your" only when it is the customer's own); check failure "Couldn't check the {thing}. Try again." A line with two sentences or more ends with a full stop ("Something went wrong. Try again."); a one-phrase line has none ("Couldn't save your address").
+- **E17 Counts need both forms.** If the code builds a count from one string (`"$days days"`), write the 1-form and the many-form and put the 1-form in a `CODE:` note in Notes, asking for the branch (`if (days == 1) "day" else "days"`); never ship a line that can read "1 days".
+- **E18 Hindi notes travel.** A Hindi defect you see (typo, कृपया, "!", a ruled term broken) goes in the `Hindi note` column for the Hindi owner. You do not fix it, except where this file's rules say so.
 
 ### Does Not Do
 - Does not change Hindi to make the English easier (a Hindi defect is a separate finding for the Hindi owner)
@@ -439,8 +449,8 @@ Single MD file per run, in the run directory (`design-runs/<problem-slug>/OUTPUT
 # OUTPUT — <module> · copy run <YYYY-MM-DD>
 
 ## Resolved Labels
-| Key | Register | English meaning | Hindi string | English string | Critic | Context | Notes |
-|---|---|---|---|---|---|---|---|
+| Key | Register | English meaning | Hindi string | English string | Critic | Context | Hindi note | Notes |
+|---|---|---|---|---|---|---|---|---|
 | <sc.key> | CUSTOMER (SC §<n>, <section/key>-level label) | <meaning per SC §2> | <string> | <English sibling per SKILL 3> | <PASS (after n rewrites)> | <VS placement / COMMS §4 slot / BELIEF_REVIEW §4 slot> | <§0E nuance · R26 mapping · [SERVER-COMPOSED] · chat-checklist verdict · PC refs> |
 
 ## Ship Conditions
