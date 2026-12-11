@@ -101,7 +101,8 @@ Every file in this folder, where it came from, and why it sits in its section. *
 | `02-implementation-design-agent/README.md` | new | — | Agent card. |
 | `02-implementation-design-agent/agents/attention-agent.md` | adapted | `agents/attention-agent.md` | Implementation only: design lanes barred before CONCEPT CONFIRMED. |
 | `02-implementation-design-agent/agents/comms-agent.md` | adapted | `agents/comms-agent.md` | Implementation only: design lanes barred before CONCEPT CONFIRMED. |
-| `02-implementation-design-agent/agents/copy-agent.md` | adapted | `agents/copy-agent.md` | Implementation only: design lanes barred before CONCEPT CONFIRMED. |
+| `02-implementation-design-agent/agents/copy-agent.md` | adapted | `agents/copy-agent.md` | Implementation only: design lanes barred before CONCEPT CONFIRMED. v1.2 (2026-12-11) writes the English sibling of every key (SKILL 3) and sends it to csp-copy-critic-agent (C39). |
+| `02-implementation-design-agent/agents/csp-copy-critic-agent.md` | new | — | English cold read of every string copy-agent writes, before OUTPUT (C39); rules distilled from the 11 Dec 2026 read of the live partner app. |
 | `02-implementation-design-agent/agents/design-qa-agent.md` | adapted | `agents/design-qa-agent.md` | Implementation only: design lanes barred before CONCEPT CONFIRMED. |
 | `02-implementation-design-agent/agents/ds-steward-agent.md` | adapted | `agents/ds-steward-agent.md` | Implementation only: design lanes barred before CONCEPT CONFIRMED. |
 | `02-implementation-design-agent/agents/hierarchy-agent.md` | adapted | `agents/hierarchy-agent.md` | Implementation only: design lanes barred before CONCEPT CONFIRMED. |
@@ -188,6 +189,7 @@ Governed files keep their V.0 wording, so they may cite V.0 paths. Resolve any s
 | `agents/code-truth-agent.md` | `00-shared/agents/code-truth-agent.md` |
 | `agents/comms-agent.md` | `02-implementation-design-agent/agents/comms-agent.md` |
 | `agents/copy-agent.md` | `02-implementation-design-agent/agents/copy-agent.md` |
+| `agents/csp-copy-critic-agent.md` | `02-implementation-design-agent/agents/csp-copy-critic-agent.md` |
 | `agents/design-qa-agent.md` | `02-implementation-design-agent/agents/design-qa-agent.md` |
 | `agents/diagnosis-critic-agent.md` | `01-conceptual-design-agent/agents/diagnosis-critic-agent.md` |
 | `agents/ds-steward-agent.md` | `02-implementation-design-agent/agents/ds-steward-agent.md` |
