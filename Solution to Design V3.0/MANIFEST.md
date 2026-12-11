@@ -128,6 +128,7 @@ Root: `customer-design-builder/` in this folder (written `<CUS>`), copied from t
 | E6 (pass F: none, override 4) | customer-visual-render | `<CUS>/02-implementation-design-agent/skills/customer-visual-render/SKILL.md` |
 | F7, E7 | customer-belief-stabilization-agent (chat-key gate) | `<CUS>/02-implementation-design-agent/agents/customer-belief-stabilization-agent.md` |
 | F7, E7 | customer-copy-agent | `<CUS>/02-implementation-design-agent/agents/customer-copy-agent.md` |
+| F7, E7 | customer-copy-critic-agent (English cold read, copy check C40) | `<CUS>/02-implementation-design-agent/agents/customer-copy-critic-agent.md` |
 | F8, E8 | customer-ui-builder | `<CUS>/02-implementation-design-agent/agents/customer-ui-builder.md` |
 | F9, E9, X1 | customer-apk-handoff (and its kit) | `<CUS>/02-implementation-design-agent/skills/customer-apk-handoff/SKILL.md` |
 | F10, E10 | customer-wioms-way | `<CUS>/00-shared/agents/customer-wioms-way.md` |
