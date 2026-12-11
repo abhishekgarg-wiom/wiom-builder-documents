@@ -37,7 +37,8 @@ Before each lane, write its launch block into the notebook's `LAUNCHED` line and
    - **A HOLD** (`guide:hold`): add one to `hold-rounds` first. Never run when it is already 2/2, except for items the builder ruled `RULING HOLD-EXTRA <id>` (contracts §8): then fix only those, and leave the counter at 2. Findings only the PRD owner can clear are not fixed here (contracts §8).
    - **A base move** (`RULING REPO-BASE … move`): apply the code-truth lane to the changed files the run cites, at the new base commit, and update `CODE_TRUTH_REPORT.md`. List the baseline screens those files touch in `<app>/BASELINE_REQUEST.md` and end `Next: builder:baseline` first; the Builder fetches the screenshot repo again, re-picks those captures, re-runs the freshness check at the new base and returns. A finding that contradicts the confirmed workflow: `Next: guide:workflow-fix` (procedure §11).
    - **An amendment** confirmed at Gate W·V mid-run: the stages it touches, as STALE in notebook §4.
-   - **`PT-` flags from the Builder** (parity FAIL, a screen the capture cannot reach, a missing scenario): a build fault goes back to the build (`Next: builder:build`, naming the flags); a design gap goes to its owning lane; a screen that truly cannot be reached is put to the builder to accept as blocked (`RULING <id>`).
+   - **`PT-SB-DRIFT` from the review canvas** (pass F: a drawn screen differs from the locked storyboard with no ruling): the lane that caused it fixes it, then `Next: guide:canvas` to redraw only those boards.
+   - **`PT-` flags from the Builder** (pass E: parity FAIL, a screen the capture cannot reach, a missing scenario, a happy-flow screen that differs from its canvas board): a build fault goes back to the build (`Next: builder:build`, naming the flags); a design gap goes to its owning lane; a screen that truly cannot be reached is put to the builder to accept as blocked (`RULING <id>`).
 2. **Re-run that lane and everything after it**, each narrowed to the screens and keys the change touches; each later lane still checks its whole file for consistency. Earlier files are moved to `<NAME>.<YYYYMMDD-HHMM>.md`, never overwritten.
 3. A change that departs from the confirmed workflow: end `Next: guide:workflow-fix` instead (procedure §11).
 4. What no lane can fix (a screen the capture cannot reach, a case the builder would rule out, an `-AMENDS-F` change the builder rejects) goes to the builder in chat, one item per question; each answer is a `RULING <id> …` line.
@@ -46,7 +47,8 @@ Before each lane, write its launch block into the notebook's `LAUNCHED` line and
 
 - `guide:copy` when the F5 drafts (pass F) or the E5 drafts and E6 frames (pass E) are done, or when a fix changed a spec row or a label key (copy drafts the changed keys; the lock then covers the amended rows).
 - `builder:baseline` for an F1b/E1b top-up, or a re-pick from the screenshot repo after a base move.
-- `builder:build` when a fix changed no spec row and no label key (a build-only fix, or a base move with no design change).
+- `guide:canvas` in pass F when a fix changed no spec row and no label key (pass F builds nothing: the canvas redraws only the boards the fix touches, contracts RV-25).
+- `builder:build` in pass E when a fix changed no spec row and no label key (a build-only fix, or a base move with no design change).
 - `guide:design` to continue a long pass in a new run.
 - `guide:workflow-fix` when the change departs from the confirmed workflow.
 

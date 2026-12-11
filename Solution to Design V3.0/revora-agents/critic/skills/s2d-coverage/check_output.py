@@ -22,14 +22,14 @@ import os
 import re
 import sys
 
-VERSION = "1.4"
+VERSION = "1.5"
 
 # Which skill belongs to which agent, and the Next values each may write
 # (contracts.md §3). "blocked: <reason>" is always allowed.
 ALL_NEXT = {
     "critic:prd", "critic:workflow", "critic:values", "critic:corners", "critic:check",
     "guide:trace-fix", "guide:today", "guide:workflow", "guide:workflow-fix", "guide:gate-w",
-    "guide:gate", "guide:design", "guide:copy", "guide:gate-f", "guide:hold", "guide:gate-e",
+    "guide:gate", "guide:design", "guide:copy", "guide:canvas", "guide:gate-f", "guide:hold", "guide:gate-e",
     "guide:package", "builder:baseline", "builder:build", "builder:handoff",
     "gate-w", "gate-lock", "gate-f", "gate-e", "parked", "closed",
 }
@@ -45,9 +45,11 @@ SKILLS = {
         # gate intake routes every kind of reply, so it may write any value but its own
         "s2d-gate-intake": ALL_NEXT - {"guide:gate"},
         "s2d-design-pass": {"guide:copy", "builder:baseline", "builder:build", "guide:design",
-                            "guide:workflow-fix"},
+                            "guide:workflow-fix", "guide:canvas"},
         "s2d-copy": {"gate-lock"},
-        "s2d-package": {"builder:build", "gate-f", "gate-e", "critic:check", "guide:hold",
+        # the review canvas (F9, no build; and the hand-over redraw): contracts RV-25
+        "s2d-review-canvas": {"critic:values", "builder:handoff", "guide:design"},
+        "s2d-package": {"builder:build", "guide:canvas", "gate-f", "gate-e", "critic:check", "guide:hold",
                         "guide:design", "parked", "closed"},
     },
     "critic": {
@@ -61,7 +63,7 @@ SKILLS = {
     "builder": {
         "s2d-baseline": {"guide:workflow", "guide:design"},
         "s2d-build": set(),  # the note is written under s2d-prototype
-        "s2d-prototype": {"critic:values", "critic:check", "guide:design"},
+        "s2d-prototype": {"critic:check", "guide:design"},  # E9 only: pass F builds nothing
         "s2d-handoff": {"guide:package"},
     },
 }

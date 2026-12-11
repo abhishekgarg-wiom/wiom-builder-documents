@@ -11,7 +11,7 @@ Lane: `01-solution-to-design-agent/agents/corner-case-agent.md` (paths relative 
 
 As the lane's "Inputs" lists, from the run folder (contracts §6): `run-state.md`, `source/`, `PRD_TRACE.md`, the confirmed `SOLUTION_WORKFLOW.md`, `MISSION_NOTEBOOK.md` (§7 rulings; you read it, never write it), and in `<app>/`: `CODE_TRUTH_REPORT.md`, `PERSONA_BRIEF.md`, `PASS_F.md`, `pass-F/` (the frozen pass-F files) and the pass-F capture (`prototype.zip`: unzip it to `<app>/prototype/`). The next free `CC-` and `PRD-` numbers are in the Guide's gate-intake handoff note (`## Done`); if they are not, take one more than the highest in the notebook's §6 ledger.
 
-The lane reads the app repo at the commit `BUILD_REPORT.F.md` records as the branch tip: clone the app repo read only, check out the base commit, then `git fetch <app>/s2d-<slug>-<app>.bundle s2d/<slug>` and `git checkout FETCH_HEAD`. That is the pass-F code. Never write to it, never push.
+The lane reads the app repo at the run's base commit (the `REPO … (base, <app>)` line): clone it read only and check out that commit. Pass F builds nothing (contracts RV-25), so the pass-F design is the files in `<app>/pass-F/`, with the review canvas's `spec.json` and `png/`. Never write to the repo, never push.
 
 ## Steps
 

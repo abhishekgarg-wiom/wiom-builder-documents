@@ -41,6 +41,18 @@ Ruled by Abhishek Garg, procedure owner, during the STA-128 run (`design-runs/st
 - **Follow-up for Revora** (not done here): `revora-agents/shared/contracts.md`, `builder/AGENTS.md`, `builder/skills/s2d-build/SKILL.md`, `builder/skills/s2d-prototype/SKILL.md`, `guide/skills/s2d-gate-intake/SKILL.md` (read the canvas reply and comments), `critic/skills/s2d-values-check/SKILL.md` (renders, not captures), and the `run-state.md` stage lists, to adopt the same rules.
 
 
+## Revora agents v1.5 DRAFT: aligned with the 2026-12-10 update, 2026-12-11
+
+At Abhishek Garg's request in PR wiom-tech/wiom-builder-documents#172. Contracts v1.5 (RV-25), Guide and Builder instructions 1.5, Critic 1.2.
+- **No build in pass F:** F8 skipped; E8 is the run's one build (happy flows and corner cases), E9 its first capture with "Built vs canvas" (`PT-SB-DRIFT` against the canvas board). `s2d-build` and `s2d-prototype` are pass E only; the checker refuses `critic:values` from the Builder.
+- **The review canvas:** new Guide skill `s2d-review-canvas` (F9, and the hand-over redraw with the APK's icons) and new `Next:` value `guide:canvas` (the Revora router needs this one new route). S4f draws the Review 1 canvas beside the prototype (`s2d-workflow-page` step 4a). In Revora the canvas is `<app>/review-canvas.zip` plus PNGs on Linear; its marks come back only through the pasted reply.
+- **The brief:** `prototype-data/brief.json` written at S4f from the workflow's Review brief parts 1 to 7.
+- **Routing:** package (pass F) and pass-F fixes go to `guide:canvas`; Gate E's yes goes to `guide:canvas` (hand-over mode), then `builder:handoff`.
+- **Critic:** values at F10 read the canvas renders ("drawn screens, no build"); the corner-case scan reads the app at the base commit.
+- **Hand-over:** five parts; the everyone prototype keeps the brief and the canvas link; messages listed per event with buttons only on the last.
+- The storyboard's PNGs move to the Guide at F9 (RV-15); the drift check runs before E8 and X1; `PAUSED AT E8` with no Android environment.
+- Checks: `check_output.py` 1.5 synced to its 53 copies; 2 new tests (27 OK).
+
 ## Revora agents v1.4 DRAFT: the pasted reply, and a start from a concept or a problem, 2026-12-09
 
 At Abhishek Garg's request in PRs wiom-tech/wiom-builder-documents#169 and #170. Contracts v1.4, Guide and Builder instructions 1.4; new RV-23 and RV-24. The Critic is unchanged.
