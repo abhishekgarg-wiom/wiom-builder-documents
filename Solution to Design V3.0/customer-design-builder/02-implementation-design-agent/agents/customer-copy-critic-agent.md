@@ -25,15 +25,16 @@ Why this lane exists: on 11 Dec 2026 a read of the English the live customer app
 1. The batch: per key, the Hindi, the English, the key name, the surface (title / body / CTA / chip / toast / chat), and the neighbouring keys on the same screen.
 2. The app's binding English contract: `claude_context/english_copy_rules.md` in `wiom-tech/customer-app-kotlin` at the commit the run read, quoted with that commit.
 3. The customer persona lens: `01-conceptual-design-agent/skills/customer-persona-brief/references/customer-personas.md`.
-4. customer-copy-agent SKILL 3 (english-writing), rules E1 to E18.
+4. customer-copy-agent SKILL 3 (english-writing), rules E1 to E19.
 
 ## Method (per key, in this order)
 
+0. **Who acts.** Before anything else, name in one word who does the action in this line (the customer, a guest, the technician, the partner, Wiom). If the English implies someone else, it is FIX, even if it reads well.
 1. **Cold read.** Read the English alone, without the Hindi. Write the likely understanding in one line. If you cannot tell what it means, what "it" refers to, or what tapping it does: not PASS.
 2. **Intent read.** Now read the Hindi and the screen. Does the English give the same understanding and the same next action? Hindi is intent, never a word template: a different structure is fine; a different meaning is not.
 3. **Screen read.** Read the whole screen top to bottom in English: one story, no repetition, the CTA matches what the screen promised.
 4. **Persona read.** Ramesh (knows mobile recharge; wants concrete outcomes on money, access, install; the comparison repeated back reads as patronising) and Sunil (compares broadband; wants checkable specifics). Does the line serve the reader at this moment without pressure or empty enthusiasm?
-5. **Rules read.** E1 to E18: who acts and what happens; spoken verbs (tap, can't); nothing added or guessed; the same wording for the same meaning; ruled names (Net-Box, Autopay, Ghar ka Net / home net, net not internet), log in as a verb, sentence case, placeholders and figures identical to the Hindi, no English-only promise, no em-dash, fragments read whole when joined.
+5. **Rules read.** E1 to E19: who acts and what happens; spoken verbs (tap, can't); nothing added or guessed; the same wording for the same meaning; ruled names (Net-Box, Autopay, Ghar ka Net / home net, net not internet), log in as a verb, sentence case, placeholders and figures identical to the Hindi, no English-only promise, no em-dash, fragments read whole when joined.
 
 ## Second read
 
