@@ -15,6 +15,7 @@ pills, so it works alone. Nothing is sent anywhere: the reviewer pastes the repl
 """
 import html as _h
 import json
+from board import esc_links
 
 FONT = "font-family:'Noto Sans','Noto Sans Devanagari',sans-serif"
 ROWS = [("goal", "Effect on the goal"), ("effort", "Customer effort"), ("risk", "Risk"), ("team", "Team effort")]
@@ -83,7 +84,7 @@ def decision_board(d, store, case_title, phones, n, nav=()):
 <div style="margin-top:16px"><sc-for list="{{{{ opts }}}}" as="o" hint-placeholder-count="2"><a href="#" onClick="{{{{ o.pick }}}}" style="{{{{ o.pill }}}}">{{{{ o.label }}}}</a></sc-for></div>
 <div style="margin-top:10px;display:flex;gap:8px"><div style="width:150px;flex:none"></div><sc-for list="{{{{ opts }}}}" as="o" hint-placeholder-count="2"><div style="{{{{ o.head }}}}">{{{{ o.L }}}}. {{{{ o.t }}}}</div></sc-for></div>
 {rows}
-<div style="margin-top:16px;font-size:15px;line-height:22px"><b>Why {L(d["sug"])} is suggested:</b> {_h.escape(d.get("why", ""))}</div>
+<div style="margin-top:16px;font-size:15px;line-height:22px"><b>Why {L(d["sug"])} is suggested:</b> {esc_links(d.get("why", ""))}</div>
 <div style="margin-top:16px;font-size:14px;line-height:20px;font-weight:700">{{{{ status }}}}</div>
 <label style="display:block;margin-top:14px;font-size:13px;font-weight:700" for="idea">Something new (your own option, optional)</label>
 <textarea id="idea" rows="2" value="{{{{ idea }}}}" onChange="{{{{ setIdea }}}}" style="width:100%;box-sizing:border-box;border:1px solid #D7D3E0;border-radius:10px;padding:8px;font:inherit;font-size:14px"></textarea>

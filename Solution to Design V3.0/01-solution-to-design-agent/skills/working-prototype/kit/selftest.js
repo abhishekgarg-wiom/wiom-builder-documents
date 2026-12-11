@@ -105,12 +105,22 @@ function runSelfTest(){
     render();const it=document.querySelector(`#playBox [data-pick="${ORDER[2]}"]`);if(it)it.click();const e=P.fi===ORDER[2]&&ptab==='play'&&!!document.querySelector('#playBox .seg button.on');
     add('Next and Previous cross into the next and previous case; picking a case opens it in the list',a&&b&&c&&e,[a,b,c,e].join(' '));ptab=keepTab}
   add('The case bar shows where you are (case n of all, step, seen)',/case \d+ of \d+/.test($('casebar').textContent)&&/seen/.test($('casebar').textContent));
+  /* 5d. links from the review canvas (#case-<id>-step-<n>) open that case and step, in every mode */
+  {const fi=ORDER[ORDER.length-1],c=CASES[fi],n=c.steps.length;const q=new URLSearchParams(hashQ('#case-'+c.id+'-step-'+n));
+    const i=caseById(q.get('case'));if(i>=0)startCase(i,Math.max(0,+(q.get('step')||1)-1));
+    add('A canvas link #case-<id>-step-<n> opens that case at that step',P.fi===fi&&P.si===n-1&&$('casebar').textContent.includes('Step '+n+' of '+n),q.toString())}
+  /* 5e. the hand-over's three pages link each other: the top bar links the canvas and the built app when set */
+  {const miss=[['canvas_url','btnCanvas'],['built_app_url','btnBuilt']].filter(([k,id])=>PAGE[k]&&($(id).hidden||$(id).getAttribute('href')!==PAGE[k]||$(id).target!=='_blank'));
+    add('The top bar links the review canvas and the built app screens when set',!miss.length,miss.map(x=>x[0]).join(', '))}
+  /* 5f. web addresses in the notes are links */
+  {openNotes();const raw=[...$('ndoc').querySelectorAll('p,li,td,dd')].filter(e=>/https?:\/\//.test(e.textContent)&&[...e.childNodes].some(n=>n.nodeType===3&&/https?:\/\//.test(n.nodeValue)));closeNotes();
+    add('Every web address in the notes is a link',!raw.length,raw.slice(0,2).map(e=>e.textContent.slice(0,80)).join(' | '))}
   /* 6. plain words: no code, no em dash, every icon drawn */
   openNotes();const nt=$('notes').innerText;closeNotes();
   playTo(keepFi,keepSi);render();
   const pageTxt=[document.body.innerText,nt,chartTxt,allTexts.join(' ')].join(' ');
   const code=pageTxt.match(CODE_RX);add('No internal code or key name visible (phones, panels, notes, charts)',!code,code?code[0]:'');
-  add('No em dash anywhere a person reads',!/—/.test(pageTxt));
+  add('No em dash anywhere a person reads',!/\u2014/.test(pageTxt));
   const glyphs=[...document.querySelectorAll('.ms')].filter(e=>e.offsetWidth>40).map(e=>e.textContent);
   add('Every icon is drawn (none falls back to its name)',!glyphs.length,[...new Set(glyphs)].join(', '));
   add('No sideways scroll at this width',document.scrollingElement.scrollWidth<=window.innerWidth+1,document.scrollingElement.scrollWidth+' > '+window.innerWidth);

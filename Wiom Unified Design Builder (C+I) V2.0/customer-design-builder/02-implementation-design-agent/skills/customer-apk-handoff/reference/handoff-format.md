@@ -55,10 +55,13 @@ Paths are relative to `handoff.json`.
     "sources": [{"k": "PRD · owner", "t": "Title", "d": "version, date"}],
     "facts": [{"html": "<b>₹200</b> per support", "ref": "C-27"}],
     "status": [{"tone": "ok|warn|bad", "title": "…", "items": ["…"]}],
-    "proto_intro": "…", "footer": ["…"]
+    "proto_intro": "…", "footer": ["…"],
+    "kind": "built-app", "ticket": "STA-128", "links": {"everyone": "https://…", "canvas": "https://…"}
   },
   "prototype": {
     "start": "fpn",
+    "groups": {"CC-4": {"title": "Not applied in 30 minutes", "theme": "late"}},
+    "themes": {"late": "Called off, or applied late"},
     "order": ["fpn", "browser"],
     "measure": {"fpn": {"text_contains": "₹200 एक्स्ट्रा", "label": "DiwaliSupplementBanner"}},
     "compare": {"fpn": {"img": "src/spec_fpn.png", "label": "the spec screenshot"}},
@@ -72,6 +75,8 @@ Paths are relative to `handoff.json`.
 }
 ```
 
+- **kind, ticket, links** (S2D hand-over, 2026-12-11): `kind: "built-app"` makes this the hand-over page "the built app, every screen": the title becomes `<ticket> <brand>: the built app, every screen`, the page opens with an "Also see" strip linking `links.everyone` and `links.canvas`, and the build stops without both links. Other pages: links optional.
+- **groups, themes** name the screen list's groups: each flow's plain title and theme, and each theme's title in list order. Left out, groups show the code only.
 - **start** is the screen the prototype opens on. Left out, it is the first captured screen. **order** is the prototype's screen list, and the gallery's order. Left out, it is every captured screen in capture order. When given, it must hold every captured screen: the parity report fails on one left out, and the build stops on a name that was not captured.
 - **measure** finds the UI-dump node whose text contains `text_contains`, takes its smallest clickable container as the component, and measures in dp: its size, its sides, and the gap to the nearest dumped element above and below. Compose merges plain containers out of the UI tree, so a gap is to the nearest *dumped* element. Say so when you quote it, and give the spacer from the code beside it.
 - **compare** lays another image over a capture, with an opacity slider. Use it for the spec's or builder's screenshot of the same screen.
@@ -102,7 +107,7 @@ The standard order is: screens, APK vs spec, component, web page and copy, token
 
 | File | Is |
 |---|---|
-| `handoff.html` | The page. It opens with the interactive prototype: a phone frame of the APK's captures, with a tap target for each recorded tap. Publish this one |
+| `handoff.html` | The page. It opens with the interactive prototype: a phone frame of the APK's captures, with a tap target for each recorded tap. In S2D (`kind: "built-app"`) it is published as "the built app, every screen"; the tech hand-over is `handoff.md`, never a page |
 | `handoff.html.parity.md` | The page against the APK: every captured screen shown as its capture and present in the prototype, every blocked screen listed with its reason, every link a recorded tap. Its Prototype lines give the screen it opens on, the number of tap targets, and which screens are reached by tapping from the first screen. Must say PASS |
 | `handoff.md` | The review file: the page's header, sources, sections, gaps, checklist and questions as Markdown, with a link to each capture. For reading and commenting where the page cannot be opened |
 

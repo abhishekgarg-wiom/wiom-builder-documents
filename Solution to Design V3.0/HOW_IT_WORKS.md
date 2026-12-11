@@ -116,7 +116,7 @@ Every file the agent writes starts with a short **"In plain words"** box: what t
 | `BUILD_REPORT.E.md` | How the test app was built and checked |
 | `QA_REPORT.md`, `COVERAGE.md` | Final checks: design rules followed, every PRD point in the app |
 | `handoff/everyone.html` | **The prototype for everyone**, the same link and look as Review 1, now final: the solution on the real app, in plain words. Pick a journey or a situation (grouped by theme), step through it on every channel side by side, see the real app's screen for each step, the flow chart, and every decision with why it won. For you (is this what you asked for?), designers (the final product with every case) and testers: its test mode shows what each screen should do, takes Pass / Fail / Note, and copies a test report naming the APK, to check the app engineering hands over |
-| `handoff/`, `SOLUTION_PACKAGE.md` | **The hand-over to engineering** (technical, for the Linear ticket): the solution page and its Markdown, and `prototype.html`, the real app to tap through with the agent's codes (a phone on desktop, full screen on a phone) |
+| `handoff/`, `SOLUTION_PACKAGE.md` | **The hand-over to engineering** (technical, for the Linear ticket): `handoff.md`, attached to the ticket as `<ticket>_tech_handoff.md`. The solution page and `prototype.html` it comes from are built and checked on the agent's machine only, never shared as links |
 | `RUN_SCORE.md`, `LEARNINGS.md` | The run in numbers, and what the agent learned about itself |
 | `FEEDBACK.md` | What each step taught about working with the agent (stays on your machine; one pull request at the end, with your OK) |
 
@@ -150,7 +150,7 @@ The agent's files and logs use short codes. You never need them, but if you see 
 | E7 to E10 | Words, build, test app, values | The final words; the test app built once, for the main journeys and every unusual situation, with a test menu to open each situation; the clickable test app; the values check |
 | E11, E12 | Final checks | Everything matches the design rules; every PRD point is in the app |
 | **Gate E** | **★ Review 3 · Final approval** | An owner of the app accepts the whole solution |
-| X1 | Phase 4 · Hand over | Four things. For everyone (you, designers, testers): a plain prototype of the final solution on the real app, with a test mode for QA, on its own link. For engineering: the full solution page, the same as a document, and the clickable real-app prototype. Plus a list of other tickets whose rules this solution changes, aligned before hand-over |
+| X1 | Phase 4 · Hand over | Three linked pages and one file. The pages, each linking to the other two: the prototype for everyone (the final solution on the real app, with a test mode for QA), the review canvas (first matched to the final app), and the built app, every screen beside its approved design. The file: `handoff.md` for engineering, attached to the ticket. Plus a list of other tickets whose rules this solution changes, aligned before hand-over |
 | X2 | Phase 4 · Learn | The agent scores the run and writes down what it learned about itself; nothing for you to do |
 
 A few more words you may meet: **happy flow** = main journey · **corner case** = unusual situation · **storyboard** = draft screens · **lock** = approve · **ruling** = your answer · **lane** = one of the agent's helpers · **APK** = test app · **copy** = the words on screen · **PRD- question** = question for the PM.

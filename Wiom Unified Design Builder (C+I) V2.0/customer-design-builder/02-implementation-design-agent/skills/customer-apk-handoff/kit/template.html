@@ -149,12 +149,40 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .log li{padding:7px 9px;border-radius:8px;background:var(--code-bg);color:var(--code-ink);border-left:3px solid var(--line-2);overflow-wrap:anywhere}
 .log li.code{border-left-color:var(--info)} .log li.prd{border-left-color:var(--bad)} .log li.ui{border-left-color:var(--ok)}
 .log li b{color:var(--ink-3);margin-right:6px;font-weight:600}
+/* cross-links strip */
+.also{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 0;font-size:13px;line-height:1.4}
+.also span{color:var(--ink-2)}
+.also a{display:inline-block;padding:6px 12px;border:1px solid var(--line-2);border-radius:999px;color:var(--ink);text-decoration:none;background:var(--surface);font-weight:500}
+.also a:hover{border-color:var(--accent)}
+/* now showing */
+.now .pos{font-size:12px;color:var(--ink-3);margin-bottom:2px}
+.now .tt{font-weight:700;font-size:15px;line-height:1.35}
+.now .nt{font-size:12.5px;color:var(--ink-2);background:var(--sunk);border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.45;overflow-wrap:anywhere}
+.now-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.from h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:14px 0 6px;font-weight:700}
+.from button{display:block;width:100%;text-align:left;margin-bottom:6px;font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.from button:hover{border-color:var(--accent)} .from button small{color:var(--ink-3)}
+.from .none,.keys{font-size:12.5px;color:var(--ink-3)} .keys{font-size:11.5px;margin-top:8px}
+/* the grouped screen list */
+#steps{display:block;max-height:70vh;overflow:auto;position:relative}
+#steps li{list-style:none}
+#steps .sec{font-size:11px;letter-spacing:.08em;color:var(--ink-3);font-weight:700;margin:14px 4px 6px;text-transform:uppercase}
+#steps .sec:first-child{margin-top:0}
+#steps .theme{font-size:12px;color:var(--ink-3);margin:12px 4px 4px;font-weight:600}
+#steps button.grp{display:block;width:100%}
+#steps button.grp.open{border-color:var(--accent);background:var(--accent-soft)}
+#steps .grp b{font-size:13.5px} #steps .grp .gt{display:block;font-size:12.5px;color:var(--ink-2);margin-top:1px}
+#steps .nxl{display:block;margin:4px 0 8px 14px;padding:0 0 0 10px;border-left:2px solid var(--accent-soft)}
+#steps .nxl button[data-s]{display:block;font-size:13px;padding:5px 8px}
+#steps .nxl button[data-s][aria-current]{color:var(--accent);font-weight:600}
+#steps .nxl .blk{display:block;font-size:12.5px;color:var(--ink-3);padding:5px 8px;text-decoration:line-through}
 @media (max-width:900px){.proto{grid-template-columns:minmax(0,1fr)}.phone-col{position:static}.ctl-row{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion: reduce){*{transition:none !important}}
 </style>
 
 <nav class="nav" aria-label="Sections"><div class="wrap" id="nav"></div></nav>
 <div class="wrap" id="top">
+  <nav class="also" id="also" aria-label="Other pages" hidden></nav>
   <header class="hero" id="hero"></header>
   <section class="sec" id="prototype" style="margin-top:8px">
     <div class="sec-head"><div class="eyebrow">Prototype · built from APK captures</div><h2 id="protoTitle">Tap through the APK</h2><p id="protoIntro"></p></div>
@@ -164,8 +192,8 @@ input[type=range]{accent-color:var(--accent);width:100%}
         <div class="phone-cap" id="phoneCap"></div>
       </div>
       <div class="rail">
-        <div class="ctl"><h3>Screens in the APK</h3><ul class="steps" id="steps"></ul>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="bBack" type="button">◁ Android back</button><button class="btn" id="bRestart" type="button">Restart</button></div></div>
+        <div class="ctl now" id="now" aria-live="polite"></div>
+        <div class="ctl"><h3>All screens, by journey and situation</h3><ul class="steps" id="steps"></ul></div>
         <div class="ctl"><h3>View</h3>
           <div class="ctl-row"><span class="lab">Tap targets</span><label class="sw-tog"><input type="checkbox" id="tHot" checked> Outline what can be tapped</label></div>
           <div class="ctl-row" id="rowLive"><span class="lab">Web page</span><label class="sw-tog"><input type="checkbox" id="tLive" checked> Run the live page on top of the capture</label></div>
@@ -186,6 +214,15 @@ const D = /*__DATA__*/null;
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const H = x => x ?? "";   // trusted HTML written by the handoff author
+/* a web address in plain text becomes a link that opens in a new tab (the text is escaped first) */
+const linkify = s => esc(s).replace(/\bhttps?:\/\/[^\s<>"]+/g, u => { const m = u.match(/^(.*?)([.,;:!?)\]]*)$/); return `<a href="${m[1]}" target="_blank" rel="noopener">${m[1]}</a>${m[2]}`; });
+function linkText(root) {   // the same for addresses written as text inside the author's HTML
+  if (!root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement && n.parentElement.closest("a,script,style,textarea,pre,button,iframe") ? NodeFilter.FILTER_REJECT : /https?:\/\//.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP});
+  const hits = []; while (w.nextNode()) hits.push(w.currentNode);
+  hits.forEach(n => { const t = document.createElement("template"); t.innerHTML = linkify(n.nodeValue); n.replaceWith(t.content); });
+}
+const BUILT = D.page.kind === "built-app";
 
 /* ---------- header ---------- */
 (function header() {
@@ -199,6 +236,13 @@ const H = x => x ?? "";   // trusted HTML written by the handoff author
     ${(p.status || []).length ? `<div class="cards">${p.status.map(s => `<div class="stat ${s.tone}"><h3>${esc(s.title)}</h3><ul>${s.items.map(i => `<li>${H(i)}</li>`).join("")}</ul></div>`).join("")}</div>` : ""}`;
   $("#protoIntro").innerHTML = H(p.proto_intro) || "Every screen here is a screenshot of the APK running on an emulator. Tap targets sit where the tapped element was in the APK's UI dump. Screens the capture could not reach are listed and marked blocked, not drawn.";
   $("#foot").innerHTML = (p.footer || []).map(f => `<span>${H(f)}</span>`).join("");
+  if ((p.links || []).length) {
+    $("#also").hidden = false;
+    $("#also").innerHTML = `<span>${BUILT ? "This page: the built app, every screen, beside the approved design. Also see:" : "Also see:"}</span>`
+      + p.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("");
+  }
+  if (BUILT) { $("#protoTitle").textContent = "Tap through the built app"; $("#prototype .eyebrow").textContent = "Every screen is a capture of the built app"; }
+  [$("#hero"), $("#foot")].forEach(linkText);
 })();
 
 /* ---------- prototype ---------- */
@@ -218,7 +262,7 @@ function go(to, link) {
   if (!PR.screens[to]) return;
   if (to !== S.cur) { S.hist.push(S.cur); S.cur = to; }
   render();
-  if (link) { log("code", esc(link.code)); if (link.prd) log("prd", esc(link.prd)); }
+  if (link) { log("code", linkify(link.code)); if (link.prd) log("prd", linkify(link.prd)); }
   log("ui", `${esc(PR.screens[to].title)}${PR.screens[to].file ? ` · <code>${esc(PR.screens[to].file)}</code>` : ""}`);
 }
 function back() {
@@ -248,8 +292,8 @@ function render() {
   root.innerHTML = `<img class="shot-img" src="${s.img}" alt="${esc(s.title)}, captured from the APK">${live ? `<iframe id="liveFrame" title="${esc(s.title)}, live page" style="top:${s.live.top_dp}px;height:${DH - s.live.top_dp}px"></iframe>` : ""}${hots}${bnd}${ms}<div class="cmp" id="cmp"></div><div class="toast"></div>`;
   if (live) mountLive(s.live.page);
   $("#phoneCap").textContent = `${s.title}${s.activity ? " · " + s.activity.split("/").pop() : ""}`;
-  $("#steps").querySelectorAll("button[data-s]").forEach(b => b.toggleAttribute("aria-current", false));
-  const cur = $(`#steps button[data-s="${S.cur}"]`); if (cur) cur.setAttribute("aria-current", "step");
+  const g = gOf[S.cur]; if (g) openG = g.id;
+  drawSteps(); drawNow();
   $("#rowCmp").hidden = !s.compare; if (s.compare) $("#cmpLabel").textContent = "Overlay " + s.compare.label;
   const c = $("#cmp"); if (s.compare && S.cmp) { c.style.backgroundImage = `url(${s.compare.img})`; c.style.opacity = S.op / 100; c.classList.add("on"); }
   $("#rowLive").hidden = !s.live; $("#rowMs").hidden = !Object.values(PR.screens).some(x => x.measure);
@@ -266,11 +310,61 @@ window.addEventListener("message", e => {
   if (h.go && h.go !== S.cur) go(h.go);
 });
 $("#scr").addEventListener("click", e => { const b = e.target.closest(".hot"); if (b) { const l = PR.links[+b.dataset.i]; go(l.to, l); } });
-$("#steps").innerHTML = PR.order.map(id => { const s = PR.screens[id]; return `<li><button type="button" data-s="${id}"><span>${esc(s.title)}<small>${esc(s.note || s.file)}</small></span><span class="pill p-ok">Captured</span></button></li>`; }).join("")
-  + PR.blocked.map(b => `<li><button type="button" disabled><span>${esc(b.title)}<small>${esc(b.reason)}</small></span><span class="pill p-bad">Blocked</span></button></li>`).join("");
-$("#steps").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (b) { S.hist.push(S.cur); S.cur = b.dataset.s; render(); log("ui", "Jumped to " + esc(PR.screens[S.cur].title)); } });
-$("#bBack").onclick = back;
-$("#bRestart").onclick = () => { S.cur = PR.start; S.hist = []; $("#log").innerHTML = ""; render(); log("ui", esc(PR.screens[S.cur].title)); };
+/* the grouped screen list and the "now showing" card */
+const G = PR.groups || [], gOf = {};
+G.forEach(g => g.screens.forEach(s => { if (!(s in gOf)) gOf[s] = g; }));
+const flat = [...new Set(G.flatMap(g => g.screens))];
+const onlyStart = !G.some(g => g.kind !== "start");
+let openG = null, scrolledTo = null;
+const gLabel = g => g.kind === "start" ? (onlyStart ? "All screens" : "Start screens") : g.id;
+const count = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+function grpItem(g) {
+  const open = openG === g.id && g.screens.length;
+  const head = `<button type="button" class="grp${open ? " open" : ""}" data-g="${esc(g.id)}" aria-expanded="${!!open}"${g.screens.length ? "" : " disabled"}><span><b>${esc(gLabel(g))}</b>${g.title ? `<span class="gt">${esc(g.title)}</span>` : ""}<small>${g.screens.length ? count(g.screens.length, "screen") : "no screen captured"}${g.blocked.length ? " · " + g.blocked.length + " blocked" : ""}</small></span></button>`;
+  const list = open ? `<ul class="nxl">${g.screens.map(id => `<li><button type="button" data-s="${esc(id)}"${id === S.cur ? ' aria-current="step"' : ""}>${esc(PR.screens[id].title)}</button></li>`).join("")}${g.blocked.map(b => `<li><span class="blk" title="${esc(b.reason)}">Blocked: ${esc(b.title)}</span></li>`).join("")}</ul>` : "";
+  return `<li data-gi="${esc(g.id)}">${head}${list}</li>`;
+}
+function drawSteps() {
+  let h = "";
+  for (const kind of ["start", "happy", "unusual"]) {
+    const gs = G.filter(g => g.kind === kind); if (!gs.length) continue;
+    if (!onlyStart) h += `<li class="sec">${esc((PR.kindTitle || {})[kind] || kind)}</li>`;
+    let last = null;
+    gs.forEach(g => {
+      const t = kind === "unusual" ? g.themeTitle || "" : "";
+      if (t !== last) { if (t) h += `<li class="theme">${esc(t)}</li>`; else if (last) h += `<li class="theme">Other situations</li>`; last = t; }
+      h += grpItem(g);
+    });
+  }
+  const ul = $("#steps"); ul.innerHTML = h;
+  if (scrolledTo !== S.cur) { const li = ul.querySelector(`li[data-gi="${CSS.escape(openG || "")}"]`); if (li) ul.scrollTop = Math.max(0, li.offsetTop - 8); scrolledTo = S.cur; }
+}
+function drawNow() {
+  const s = PR.screens[S.cur], g = gOf[S.cur], i = g ? g.screens.indexOf(S.cur) + 1 : 0;
+  const from = linksFrom(S.cur).filter(l => l.key !== "BACK");
+  $("#now").innerHTML = `<div class="pos">${g ? esc(gLabel(g)) + (g.title ? " · " + esc(g.title) : "") + ` · screen ${i} of ${g.screens.length}` : ""}</div>
+  <div class="tt">${esc(s.title)}</div>${s.note ? `<div class="nt">${linkify(s.note)}</div>` : ""}
+  <div class="now-btns"><button class="btn" type="button" data-nav="prev">◀ Prev</button><button class="btn" type="button" data-nav="back" id="bBack">Android back</button><button class="btn" type="button" data-nav="next">Next ▶</button><button class="btn" type="button" data-nav="restart" id="bRestart">Restart</button></div>
+  <div class="from"><h4>From here</h4>${from.length ? from.map(l => `<button type="button" data-l="${PR.links.indexOf(l)}">${l.bounds_dp ? "Tap" : "Goes on"} → ${esc(PR.screens[l.to].title)}${gOf[l.to] && gOf[l.to] !== g ? ` <small>(${esc(gLabel(gOf[l.to]))})</small>` : ""}</button>`).join("") : `<div class="none">No recorded tap from this screen. Use Next or pick a screen below.</div>`}</div>
+  <div class="keys">Keys: ← → previous and next screen · Backspace: Android back</div>`;
+}
+function step(d) { const k = flat.indexOf(S.cur) + d; if (k >= 0 && k < flat.length) go(flat[k]); }
+function restart() { S.cur = PR.start; S.hist = []; $("#log").innerHTML = ""; render(); log("ui", esc(PR.screens[S.cur].title)); }
+$("#steps").addEventListener("click", e => {
+  const gb = e.target.closest("button[data-g]"); if (gb) { openG = openG === gb.dataset.g ? null : gb.dataset.g; drawSteps(); return; }
+  const b = e.target.closest("button[data-s]"); if (b) { S.hist.push(S.cur); S.cur = b.dataset.s; render(); log("ui", "Jumped to " + esc(PR.screens[S.cur].title)); }
+});
+$("#now").addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const k = t.dataset.nav;
+  if (k === "prev") step(-1); else if (k === "next") step(1); else if (k === "back") back(); else if (k === "restart") restart();
+  else if (t.dataset.l) { const l = PR.links[+t.dataset.l]; go(l.to, l); }
+});
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || (e.target.closest && e.target.closest("input,textarea,select,[contenteditable]"))) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); step(1); } else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+  else if (e.key === "Backspace") { e.preventDefault(); back(); }
+});
 const tog = (id, key) => $(id).addEventListener("change", e => { S[key] = e.target.checked; render(); });
 tog("#tHot", "hot"); tog("#tLive", "live"); tog("#tBnd", "bnd"); tog("#tMs", "ms"); tog("#tCmp", "cmp");
 $("#rCmp").addEventListener("input", e => { S.op = +e.target.value; const c = $("#cmp"); if (c) c.style.opacity = S.op / 100; });
@@ -286,8 +380,8 @@ addEventListener("resize", fit); fit();
 const R = {
   screens(s) {
     const shots = PR.order.map(id => { const x = PR.screens[id]; return `<figure class="shot"><img src="${x.img}" alt="${esc(x.title)}"><b>${esc(x.title)}</b><span>${esc(x.file)}</span></figure>`; }).join("");
-    const rows = PR.order.map(id => { const x = PR.screens[id]; const m = x.measure; return `<tr><td><b>${esc(x.title)}</b></td><td class="mono">${esc(x.file)}</td><td class="mono">${esc((x.activity || "").split("/").pop())}</td><td>${m ? `${esc(m.label)}: ${m.rect[2]}×${m.rect[3]}dp; ${m.above}dp to “${esc(m.above_of || "edge")}” above, ${m.below}dp to “${esc(m.below_of || "next tap target")}” below, ${m.left}/${m.right}dp sides (UI dump nodes only)` : "—"}</td><td><span class="pill p-ok">Captured</span></td></tr>`; }).join("")
-      + PR.blocked.map(b => `<tr><td><b>${esc(b.title)}</b></td><td class="mono">${esc(b.file)}</td><td>—</td><td>${esc(b.reason)}</td><td><span class="pill p-bad">Blocked</span></td></tr>`).join("");
+    const rows = PR.order.map(id => { const x = PR.screens[id]; const m = x.measure; return `<tr><td><b>${esc(x.title)}</b></td><td class="mono">${esc(x.file)}</td><td class="mono">${esc((x.activity || "").split("/").pop())}</td><td>${m ? `${esc(m.label)}: ${m.rect[2]}×${m.rect[3]}dp; ${m.above}dp to “${esc(m.above_of || "edge")}” above, ${m.below}dp to “${esc(m.below_of || "next tap target")}” below, ${m.left}/${m.right}dp sides (UI dump nodes only)` : ""}</td><td><span class="pill p-ok">Captured</span></td></tr>`; }).join("")
+      + PR.blocked.map(b => `<tr><td><b>${esc(b.title)}</b></td><td class="mono">${esc(b.file)}</td><td></td><td>${esc(b.reason)}</td><td><span class="pill p-bad">Blocked</span></td></tr>`).join("");
     const env = PR.env || {};
     return `<div class="gallery">${shots}</div><h3 style="margin:26px 0 10px">Capture record</h3><div class="tw"><table><thead><tr><th>Screen</th><th>File</th><th>Activity</th><th>Measured in the APK</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>
       <p class="note">Captured ${esc(env.date || "")} on ${esc(env.emulator || "an emulator")}, ${esc(PR.package)} ${esc((PR.installed || {}).versionName || "")}. Measurements come from the same screen's UI dump.</p>`;
@@ -338,6 +432,11 @@ const R = {
   html(s) { return H(s.html); }
 };
 $("#sections").innerHTML = D.sections.map((s, i) => `<section class="sec" id="${esc(s.id)}"><div class="sec-head"><div class="eyebrow">${i + 2} · ${esc(s.eyebrow)}</div><h2>${esc(s.title)}</h2>${s.intro ? `<p>${H(s.intro)}</p>` : ""}</div>${R[s.kind](s)}${s.note ? `<p class="note">${H(s.note)}</p>` : ""}</section>`).join("");
-$("#nav").innerHTML = `<a class="brand" href="#top">${esc(D.page.brand || D.page.title)}</a><a href="#prototype">Prototype</a>` + D.sections.map(s => `<a href="#${esc(s.id)}">${esc(s.nav || s.title)}</a>`).join("");
+linkText($("#sections"));
+new MutationObserver(() => linkText($("#sections"))).observe($("#sections"), {childList: true, subtree: true});
+$("#nav").innerHTML = `<a class="brand" href="#top">${esc(D.page.brand || D.page.title)}</a><a href="#prototype">${BUILT ? "The built app" : "Prototype"}</a>` + D.sections.map(s => `<a href="#${esc(s.id)}">${esc(s.nav || s.title)}</a>`).join("");
+const deep = decodeURIComponent(location.hash.slice(1));   // #<screen id> opens the prototype on that screen
+if (PR.screens[deep]) S.cur = deep;
 render(); log("ui", esc(PR.screens[S.cur].title));
+if (PR.screens[deep]) $("#prototype").scrollIntoView();
 </script>

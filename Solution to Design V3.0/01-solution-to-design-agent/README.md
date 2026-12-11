@@ -51,6 +51,6 @@ The reused lanes are copies inside this folder: `csp-design-builder/` and `custo
 
 ## What it returns, and to whom
 
-- To the **builder**: at each gate, one question; at the end, the prototype and handoff link, the review file, the APK and the open flags.
+- To the **builder**: at each gate, one question; at the end, three linked pages (the prototype for everyone, the review canvas, the built app page), `handoff.md` on the ticket, the APK and the open flags.
 - To the **PRD owner**: `PRD-` questions, never designs.
 - To this folder's maintainer: notebook §10, what the run taught, as proposals.

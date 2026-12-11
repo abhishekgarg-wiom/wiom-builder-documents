@@ -11,6 +11,8 @@ SPEC.json (paths relative to it):
    "canvas_url": "https://claude.ai/artifact/...",  # optional: navigation links open boards by #artboard-
    "prototype_url": "https://claude.ai/artifact/...",   # the working prototype: "Play this journey" and "Give your input";
                                                     # required at Review 1 and 2
+   "built_app_url": "https://claude.ai/artifact/...",   # optional, at the hand-over: "Built app, every screen" beside
+                                                    # Play on the overview and on every case board
 
    "hierarchy": ["../SCREEN_HIERARCHY.md"],         # slot ids -> the "What changed" notes
    "pages": [{"id": "overview", "name": "Overview"}, ...],
@@ -79,6 +81,13 @@ def play(spec, case=None, q=None, step=None):
         return u
     k, _, v = q.partition("-")
     return u + f"?{k}={v or 1}#{q}"
+
+
+def built(spec):
+    """the hand-over's third page, the built app, every screen (2026-12-11, STA-128: each of the three pages links the
+    other two): a nav entry beside Play, or nothing when the spec has no built_app_url."""
+    u = spec.get("built_app_url")
+    return [("Built app, every screen &#8599;", u)] if u else []
 
 
 def href(spec, path):
@@ -151,6 +160,8 @@ def check(spec):
         if not str(spec.get("prototype_url", "")).startswith("https://"):
             errs.append('no "prototype_url": at Reviews 1 and 2 every board has "Play this journey" and "Give your input" '
                         '(the working prototype, published first)')
+    if spec.get("built_app_url") and not str(spec["built_app_url"]).startswith("https://"):
+        errs.append('"built_app_url" must be the link of the built app, every screen (https://...)')
     paths = {b["path"] for b in spec.get("boards", [])}
     for d in spec.get("decisions", []):
         w = f"decision {d.get('id', '?')}"
@@ -308,6 +319,7 @@ def build(spec_path, out):
                   ov.get("how"), labels=("What is here:", "How it is drawn:"))
         if spec.get("decisions"):
             b.nav = [("Your reply: picks, notes and Copy my reply", href(spec, "Reply.dc.html"))]
+        b.nav = built(spec) + b.nav
         y, JX, CX = 340, 64, 684
         B = load_brief(spec, os.path.dirname(os.path.abspath(spec_path)))
         if spec.get("brief"):
@@ -315,7 +327,7 @@ def build(spec_path, out):
             if be:
                 print("check: FAIL\n  " + "\n  ".join(be))
                 return 1
-            b.nav = ([("&#9654; Open the prototype", play(spec, q="brief"))] if play(spec) else []) + \
+            b.nav = ([("&#9654; Open the prototype", play(spec, q="brief"))] if play(spec) else []) + built(spec) + \
                 ([("Your reply", href(spec, "Reply.dc.html"))] if spec.get("decisions") else [])
             y = draw_brief(b, B, spec, S, slots, errs, y)
         for g in ov.get("groups", []):
@@ -330,7 +342,8 @@ def build(spec_path, out):
         boards.append(b)
     for i, bs in enumerate(spec["boards"]):
         b = Board(bs["path"], bs["title"], bs["page"], bs.get("ids", []), bs["heading"], bs["when"], bs["gets"])
-        b.nav = ([("&#9654; Play this journey", play(spec, bs["case"]))] if play(spec) and bs.get("case") else []) + [("Overview", href(spec, "Main.dc.html"))]
+        b.nav = ([("&#9654; Play this journey", play(spec, bs["case"], step=1))] if play(spec) and bs.get("case") else []) + built(spec) + \
+            [("Overview", href(spec, "Main.dc.html"))]
         if i:
             b.nav.append(("&#8249; previous case", href(spec, case_order[i - 1])))
         if i + 1 < len(case_order):

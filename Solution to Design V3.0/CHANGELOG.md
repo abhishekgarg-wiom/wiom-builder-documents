@@ -3,6 +3,20 @@
 **Current version: v3.0, updated 2026-12-10.** Entries below are newest first by date, not by heading.
 
 
+## v3.0 update · Hand-over rules made one, the three pages link each other in the kits, 2026-12-11
+
+Asked by Abhishek Garg, procedure owner: "fix everything which is not there in s2d/v3 ... just update my repo as of now for testing". Learnings from the STA-128 run, put into the procedure and kits.
+- **One hand-over rule.** The old "five things" block in phase 4 is replaced: what goes out is the everyone prototype, the review canvas, the built app page and `handoff.md`; the solution page and tech prototype are built and checked locally only. README, HOW_IT_WORKS, RUN_PROMPT, MANIFEST, the lane map, the hand-over skills and the Revora agents say the same.
+- **The canvas matches the APK before the hand-over**: every screen's words, buttons, states and icons synced to the accepted build; log `CANVAS SYNCED to APK <12> <version>; changed: <boards>`.
+- **Screens built once** from the real screenshots plus DS parts and reused for Reviews 1, 2 and the hand-over; later stages edit the same screen data.
+- **Checks:** `log.sh` refuses a `SOLUTION ACCEPTED` line in any other form than the one `ready X1` reads. The grade fails a hand-over line that publishes a tech page or tech prototype, and notes when `handoff.md` is not named. New line form: `HANDOFF PUBLISHED everyone <url> · canvas <url> · built app <url> · md <ticket>_tech_handoff.md`.
+- **Built app page** (apk-handoff kit, `page.kind: "built-app"`): titled "<ticket> <name>: the built app, every screen", an "Also see" strip to the everyone prototype and the canvas (`page.links`, required), and the screen list grouped like the real-app viewer: Start, Main journeys (HF), Unusual situations (CC) under their themes (`prototype.groups`, `prototype.themes`), one group open, a "now showing" card (screen n of m, note, Prev, Android back, Next, Restart, From here), arrow keys, `#<screen id>` links. The tech page (`app_prototype.py`) takes the same names and links.
+- **Everyone prototype:** `built_app_url` adds **Built app screens ↗** beside **Design canvas ↗**; `final` fails without both. Web addresses in the notes and brief are links. Canvas deep links (`#case-<id>-step-<n>`) are tested in every mode, and the reply's first line is tested to name its review.
+- **Review canvas:** `built_app_url` adds "Built app, every screen ↗" after Play on the Overview and every board; Play links always carry case and step (STA-128's Play links opened the prototype's first page because the run's script wrote them by hand). Web addresses in notes become links. `kit/dc_harness.js` is a local stand-in to test that picking A/B/C swaps the screen.
+- **No long dashes as empty-cell placeholders** in the hand-over kit pages, the parity report or the APK truth file.
+- Reading budgets: review-canvas and flow-prototype 17 KB, working-prototype 18 KB (1 KB each for the above).
+- The apk-handoff kit edits are made in V2.0's lanes and copied with `sync_lanes.py --build`, which also refreshed five org-context files from the repo's `context/`.
+
 ## v3.0 update · Hand-over: three linked pages and one .md file, 2026-12-11
 
 Asked by Abhishek Garg, procedure owner, on STA-128: "the handover for tech will always be in the .md format not artifact format"; "lets keep pass-e and with canvas and prototype"; "the prototype should have direction to other artifact like canvas and pass e, and the pass e name is confusion with the purpose, also pass-e should have prototype and canvas link as well"; and "before asking me that its pending on me check first links are shared or not".

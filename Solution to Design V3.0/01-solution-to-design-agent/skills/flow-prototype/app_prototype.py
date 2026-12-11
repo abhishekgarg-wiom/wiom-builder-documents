@@ -27,11 +27,14 @@ when the window allows, with the flow picker and the screen's notes beside it; a
 back, T shows the tap areas. Phone (600 px and less): full screen, no frame, no sideways scroll; the flow
 picker opens from a small "Flows" tab at the bottom. Screens are grouped by their id's flow prefix
 (hf1-, cc7-; flow-prototype step 2): happy flows, unusual situations, and the start screens; a screen's
-"cases" (a states index) are named in its note. Images are embedded (one file): with Pillow, each capture as
+"cases" (a states index) are named in its note. A flow's plain name and theme come from handoff.json
+prototype.groups ({"CC-4": {"title": "...", "theme": "late"}}) with prototype.themes ({"late": "Called off,
+or applied late"}) titling the themes, else from the HF/CC tables; unusual situations are listed under their
+themes. page.links ({"everyone": url, "canvas": url}) adds "Also see" links to the header. Images are embedded (one file): with Pillow, each capture as
 WebP at --scale of the device's pixels (540x1200 for 1080x2400) and --quality, sharp in the desktop phone
 frame (342 screens: about 17 MB); --png keeps the PNGs as they are. Only when they would still pass 25 MB
 (or the PNGs, without Pillow) are they written into OUT_screens/ beside the page.
-No external URL anywhere in the page.
+No external URL anywhere in the page, except the page.links it is given.
 
 shots: the 3-width check. Renders the page at 1440x900, 768x1024 and 390x844 with headless Chrome (a
 viewport under Chrome's 500 px window minimum is rendered inside an iframe of that exact size), saves
@@ -92,6 +95,22 @@ def names_from(sections):
     return out
 
 
+LINK_LABELS = (("everyone", "Prototype for everyone"), ("canvas", "Design canvas"))
+
+
+def page_links(page):
+    """page.links {"everyone": url, "canvas": url} -> [{"label", "url"}], http(s) only, in that order."""
+    given = (page or {}).get("links") or {}
+    out = []
+    for k, lab in LINK_LABELS:
+        u = str(given.get(k) or "").strip()
+        if u:
+            if not re.match(r"https?://", u):
+                sys.exit(f"page.links.{k} must be an http(s) address, not {u!r}")
+            out.append({"label": lab, "url": u})
+    return out
+
+
 def load(src):
     src = Path(src).resolve()
     H = {}
@@ -114,6 +133,12 @@ def build_data(H, cap, flow):
     dev = flow.get("device_px") or [1080, 2400]
     dens = flow.get("density") or 2.625
     names = names_from(H.get("sections"))
+    given, themes = P.get("groups") or {}, P.get("themes") or {}
+    for gid, g in given.items():
+        t = plain(g if isinstance(g, str) else g.get("title"))
+        if t:
+            names[gid] = t
+    theme_of = {gid: g.get("theme", "") for gid, g in given.items() if isinstance(g, dict) and g.get("theme")}
     screens, links, back, seen = {}, [], {}, set()
     for sid in order:
         s = flow["screens"][sid]
@@ -143,6 +168,14 @@ def build_data(H, cap, flow):
             by[gid] = {"id": gid, "kind": kind, "name": names.get(gid, ""), "screens": [], "blocked": []}
             groups.append(by[gid])
         by[gid]["screens"].append(sid)
+    if theme_of:     # unusual situations under their themes, in prototype.themes order; no theme last
+        rank = {k: i for i, k in enumerate(themes)}
+        for g in groups:
+            th = theme_of.get(g["id"], "")
+            g["theme"] = plain(themes.get(th, th))
+        unusual = sorted((g for g in groups if g["kind"] == "unusual"),
+                         key=lambda g: rank.get(theme_of.get(g["id"], ""), len(rank)) if theme_of.get(g["id"]) else len(rank) + 1)
+        groups = [g for g in groups if g["kind"] != "unusual"] + unusual
     for b in flow.get("blocked", []):
         kind, gid = flow_of(b.get("id", ""))
         if gid not in by:   # a flow none of whose screens could be captured
@@ -156,7 +189,8 @@ def build_data(H, cap, flow):
                                  f"{flow.get('package', '')} {inst.get('versionName', '')}".strip()) if x)
     return {"title": plain(page.get("title")) or "App prototype", "brand": plain(page.get("brand")) or "Prototype",
             "sub": sub, "device": dev, "dp": [round(dev[0] / dens, 1), round(dev[1] / dens, 1)],
-            "start": start, "order": order, "screens": screens, "links": links, "back": back, "groups": groups}
+            "start": start, "order": order, "screens": screens, "links": links, "back": back, "groups": groups,
+            "also": page_links(page)}
 
 
 TEST_LABELS = [(r"^TEST\s*\u25b6", "Next step (test)"), (r"^TEST\s*\u00b7\s*WhatsApp", "WhatsApp view (test)"),
@@ -604,6 +638,7 @@ textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:
 const D = __DATA__;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const linkify = s => esc(s).replace(/\bhttps?:\/\/[^\s<>"]+/g, u => { const m = u.match(/^(.*?)([.,;:!?)\]]*)$/); return `<a href="${m[1]}" target="_blank" rel="noopener">${m[1]}</a>${m[2]}`; });
 let F = 0, S = 0, V = 0, mode = "walk", showHot = false;
 const store = "wiomPlainQA:" + D.apk + ":" + D.title;
 let Q = {r: {}, tested: ""};
@@ -696,8 +731,8 @@ function infoHTML() {
   const fl = D.flows[F], id = cur(), s = D.screens[id], r = Q.r[id] || {}, t = stat(all);
   let h = `<div class="sum"><div class="k">${fl.kind === "journey" ? "Main journey" : "If this happens"}</div><div class="ft">${esc(fl.title)}</div>
    <dl><dt>Who</dt><dd>${esc(fl.who)}</dd><dt>When</dt><dd>${esc(fl.when)}</dd><dt>Ends with</dt><dd>${esc(fl.ends)}</dd></dl></div>
-   <div class="k">Step ${S + 1} of ${fl.steps.length} · seen in ${esc(s.ch)}</div><div class="ttl">${esc(s.t)}</div><div class="cap-t">${esc(s.c)}</div>
-   <div class="exp qaonly"><b>Expected result</b>${esc(s.e)}</div>
+   <div class="k">Step ${S + 1} of ${fl.steps.length} · seen in ${esc(s.ch)}</div><div class="ttl">${esc(s.t)}</div><div class="cap-t">${linkify(s.c)}</div>
+   <div class="exp qaonly"><b>Expected result</b>${linkify(s.e)}</div>
    <div class="dots" aria-label="Steps">${fl.steps.map((st, i) => { const q = mode === "qa" ? (st.some(v => (Q.r[v] || {}).s === "fail") ? " fail" : st.every(v => (Q.r[v] || {}).s === "pass") ? " pass" : "") : "";
      return `<button class="dot${i === S ? " on" : ""}${q}" type="button" data-step="${i}" aria-label="Step ${i + 1}">${i + 1}</button>`; }).join("")}</div>`;
   h += `<div class="qabox qaonly"><div class="row"><button class="btn p" type="button" data-qa="pass" aria-pressed="${r.s === "pass"}">Pass</button><button class="btn f" type="button" data-qa="fail" aria-pressed="${r.s === "fail"}">Fail</button></div>
@@ -931,6 +966,10 @@ h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3
 .taps button:hover{border-color:var(--acc)}
 .code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;background:#F6F2F9;border-left:3px solid #5A2DB6;border-radius:6px;padding:7px 9px;overflow-wrap:anywhere}
 .keys{font-size:12px;color:var(--ink3);margin-top:10px}
+.theme{font-size:12px;font-weight:600;color:var(--ink3);margin:10px 0 4px}
+.also{display:flex;gap:6px;align-items:center;font-size:12px;flex:none}.also[hidden]{display:none}.also span{color:var(--ink3)}
+.also a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink);text-decoration:none;white-space:nowrap}.also a:hover{border-color:var(--acc)}
+.note a{color:var(--acc);overflow-wrap:anywhere}
 #fab,#sheet,#veil{display:none}
 /* mid width: phone, and one side column */
 @media (min-width:601px) and (max-width:1179px){
@@ -956,7 +995,7 @@ h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3
 @media (prefers-reduced-motion:reduce){#sheet{transition:none}}
 </style></head>
 <body>
-<header class="top"><b id="brand"></b><span class="t" id="title"></span><span class="s" id="sub"></span></header>
+<header class="top"><b id="brand"></b><span class="t" id="title"></span><span class="s" id="sub"></span><nav class="also" id="also" aria-label="Other pages" hidden></nav></header>
 <main>
  <aside class="panel" id="pick" aria-label="Flows"></aside>
  <div class="phone-col">
@@ -972,11 +1011,13 @@ h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3
 const D = __DATA__;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const KIND = {start: "Start", happy: "Happy flows", unusual: "Unusual situations"};
+const KIND = {start: "Start", happy: "Main journeys (HF = Happy Flow)", unusual: "Unusual situations (CC = Corner Case)"};
+const linkify = s => esc(s).replace(/\bhttps?:\/\/[^\s<>"]+/g, u => { const m = u.match(/^(.*?)([.,;:!?)\]]*)$/); return `<a href="${m[1]}" target="_blank" rel="noopener">${m[1]}</a>${m[2]}`; });
 let cur = null, via = null, showHot = false, hist = [];
 document.documentElement.style.setProperty("--ar", (D.device[0] / D.device[1]).toFixed(5));
 document.documentElement.style.setProperty("--maxh", Math.round(D.dp[1]) + "px");
 $("#brand").textContent = D.brand; $("#title").textContent = D.title; $("#sub").textContent = D.sub; document.title = D.title;
+if ((D.also || []).length) { $("#also").hidden = false; $("#also").innerHTML = "<span>Also see:</span>" + D.also.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join(""); }
 const out = id => D.links.filter(l => l.f === id);
 const taps = id => out(id).filter(l => l.b && !l.alt).length;
 const grpOf = id => D.groups.find(g => g.screens.includes(id));
@@ -1015,12 +1056,13 @@ function render(id) {
   drawPick(); drawInfo();
 }
 function pickHTML() {
-  let h = "", last = "";
+  let h = "", last = "", lastTheme = "";
   for (const g of D.groups) {
-    if (g.kind !== last) { h += `<h2>${KIND[g.kind]}</h2>`; last = g.kind; }
+    if (g.kind !== last) { h += `<h2>${KIND[g.kind]}</h2>`; last = g.kind; lastTheme = ""; }
+    if (g.kind === "unusual" && (g.theme || "") !== lastTheme) { h += `<h3 class="theme">${esc(g.theme || "Other situations")}</h3>`; lastTheme = g.theme || ""; }
     if (!g.screens.length) { h += `<button class="flow" type="button" disabled title="${esc(g.blocked.map(b => b.why).join(' · '))}"><b>${esc(g.id)}</b>${g.name ? " · " + esc(g.name) : ""}<small>blocked: no screen captured</small></button>`; continue; }
     const on = g.screens.includes(cur), label = g.kind === "start" ? "Start screens" : g.id;
-    h += `<button class="flow${on ? " on" : ""}" type="button" data-go="${esc(g.screens[0])}"><b>${esc(label)}</b>${g.name ? " · " + esc(g.name) : ""}<small>${g.screens.length} screens${g.blocked.length ? ` · ${g.blocked.length} blocked` : ""}</small></button>`;
+    h += `<button class="flow${on ? " on" : ""}" type="button" data-go="${esc(g.screens[0])}"><b>${esc(label)}</b>${g.name ? " · " + esc(g.name) : ""}<small>${g.screens.length} screen${g.screens.length === 1 ? "" : "s"}${g.blocked.length ? ` · ${g.blocked.length} blocked` : ""}</small></button>`;
     if (on) h += `<ul class="steps">${g.screens.map(id => `<li><button class="step" type="button" data-go="${esc(id)}" aria-current="${id === cur}">${esc(D.screens[id].t)}</button></li>`).join("")}${g.blocked.map(b => `<li><span class="step blk" title="${esc(b.why)}">Blocked: ${esc(b.t)}</span></li>`).join("")}</ul>`;
   }
   return h;
@@ -1029,11 +1071,13 @@ function ctlHTML() {
   return `<div class="ctrls"><button class="btn" type="button" data-act="prev">◀ Prev</button><button class="btn" type="button" data-act="back">Back</button><button class="btn" type="button" data-act="next">Next ▶</button><button class="btn" type="button" data-act="restart">Restart</button></div>
   <label class="tog"><input type="checkbox" data-act="hot" ${showHot ? "checked" : ""}> Show where you can tap</label>`;
 }
-function drawPick() { $("#pick").innerHTML = pickHTML(); $("#sheetPick").innerHTML = pickHTML(); $("#sheetCtl").innerHTML = ctlHTML(); }
+let scrolled = null;
+function drawPick() { $("#pick").innerHTML = pickHTML(); $("#sheetPick").innerHTML = pickHTML(); $("#sheetCtl").innerHTML = ctlHTML();
+  if (scrolled !== cur) { scrolled = cur; const on = $("#pick .flow.on"); if (on) $("#pick").scrollTop = Math.max(0, on.offsetTop - $("#pick").offsetTop - 40); } }
 function drawInfo() {
   const s = D.screens[cur], g = grpOf(cur), n = g.screens.indexOf(cur) + 1, o = out(cur), b = o.find(l => l.back);
   $("#info").innerHTML = `<div class="k">${esc(g.kind === "start" ? "Start" : g.id + (g.name ? " · " + g.name : ""))} · screen ${n} of ${g.screens.length}</div>
-  <div class="ttl">${esc(s.t)}</div>${s.file ? `<div class="k">${esc(s.file)}</div>` : ""}${s.note ? `<div class="note">${esc(s.note)}</div>` : ""}
+  <div class="ttl">${esc(s.t)}</div>${s.file ? `<div class="k">${esc(s.file)}</div>` : ""}${s.note ? `<div class="note">${linkify(s.note)}</div>` : ""}
   ${ctlHTML()}
   ${via && via.code ? `<h2>What the app did</h2><div class="code">${esc(via.code)}</div>` : ""}
   <h2>From here</h2>${o.length ? `<ul class="taps">${o.map(l => `<li><button type="button" data-go="${esc(l.t)}" data-i="${l.i}">${l.back ? "Android Back" : l.b ? (l.alt ? "Same spot, other walk" : "Tap") : "Goes on"}${l.lab ? ": " + esc(l.lab) : ""} → ${esc(D.screens[l.t].t)}</button></li>`).join("")}</ul>` : `<div class="k">Nothing recorded from this screen: use the flows or Back.</div>`}

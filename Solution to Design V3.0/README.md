@@ -8,7 +8,7 @@
 >
 > **New here? Read [`HOW_IT_WORKS.md`](HOW_IT_WORKS.md) first**: the whole process on one page, in plain words: 4 phases, the 3 reviews you take part in, and what every code in these files means.
 
-The product team has written a PRD and the solution is already decided. This folder takes that PRD to **the solution inside the app**: the CSP app or the customer app, the main journeys first drawn on a screen canvas for Review 2, then built once as a mock APK, shown as an interactive prototype of the APK's own screens, and handed to engineering as a page made from that APK.
+The product team has written a PRD and the solution is already decided. This folder takes that PRD to **the solution inside the app**: the CSP app or the customer app, the main journeys first drawn on a screen canvas for Review 2, then built once as a mock APK, shown as an interactive prototype of the APK's own screens, and handed over as three linked pages (the prototype for everyone, the review canvas, the built app) plus `handoff.md` for engineering on the ticket.
 
 It has no diagnosis and no conceptual stage. In their place is one gate of its own, **Gate W·V**: the **solution workflow** and a **storyboard** of its happy flows, phone screens drawn on the shipped app's own screenshots (from the app's screenshot repo, nothing built) and the design system's parts, which the builder reviews working on the Review 1 prototype, and locks, about two hours into a run, before anything else is designed. Then it works in two passes: the **happy flows** first, designed, built and shown as a prototype until the builder is aligned, and only then **every corner case**, the same way.
 
@@ -65,7 +65,7 @@ flowchart TD
   PRE -. "HOLD or BLOCK: fix, rebuild,<br/>recapture changed screens" .-> E8
   PRE --> E1012
   E1012 --> GE{{Gate E · the builder<br/>accepts the whole solution}}
-  GE --> X1[X1 Handoff page from the APK<br/>same link · review file<br/>+ the working prototype for everyone, final mode]
+  GE --> X1[X1 Hand-over: three linked pages<br/>prototype for everyone · review canvas · built app<br/>+ handoff.md on the ticket]
   GF -. "change asked" .-> F15
   GE -. "change asked" .-> E15
   F15 -. "PRD wrong or silent" .-> Q([PRD- question to the PRD owner])
@@ -116,7 +116,7 @@ Never delegated: a gate answer, a `DD-` decision, copy's JUDGMENT and PC items, 
 | New | `solution-storyboard` (skill and kit) | S4e: the Gate W·V page built from `storyboard.json` with the kit (design-system parts, captures, review store), the review read back, the lock and the screens exported for Gate F |
 | New | `corner-case-agent` | E0: the cold corner-case scan |
 | New | `review-canvas` (skill and kit) | F9, Review 2 (2026-12-10 update): every screen of the main journeys and the known unusual situations, redrawn from the screenshot repo on a Design canvas; one board per case, labelled arrows, new or changed parts framed orange; no build |
-| New | `flow-prototype` (skill) | E9 (F9 before the 2026-12-10 update): the prototype made from the APK, with the apk-handoff kit; at X1, `app_prototype.py` makes the tech prototype; its plain page from `PLAIN_MAP.json` is the fallback for everyone when the working-prototype kit cannot run |
+| New | `flow-prototype` (skill) | E9 (F9 before the 2026-12-10 update): the prototype made from the APK, with the apk-handoff kit; at X1, `app_prototype.py` makes the tech prototype (checked locally, never published); its plain page from `PLAIN_MAP.json` is the fallback for everyone when the working-prototype kit cannot run |
 | New | `solution-notebook` (skill) | The notebook's format |
 | New | `checks/s2dcheck.py` | Mechanical checks of the trace, workflow, storyboard, corner cases, coverage and this folder's own paths; that the customer lanes' context paths resolve in `context/`; and what pass E changed in the pass-F files (`amends`) |
 | New | `checks/sync_lanes.py` | Copies the lanes and the org context in, or verifies them |

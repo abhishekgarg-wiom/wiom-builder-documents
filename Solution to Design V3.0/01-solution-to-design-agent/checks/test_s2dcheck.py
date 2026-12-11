@@ -1268,6 +1268,23 @@ class TestLogline(unittest.TestCase):
             code, out = run('logline', self.nb, good, '--now', '2027-01-02 12:20')
             self.assertEqual(code, 0, out)
 
+    def test_acceptance_line_must_have_the_one_form(self):
+        # 2026-12-11, STA-128: a free-form acceptance with the APK hash mid-text was logged, then failed ready X1.
+        for bad in ('SOLUTION ACCEPTED by Abhishek Garg at 12:15 saying review 3 is approved from my side, so APK '
+                    '446009384ce6 is the customer build we hand over',
+                    'SOLUTION ACCEPTED by B, 12:15 - "yes" - Customer - APK 446009384ce6',
+                    'SOLUTION ACCEPTED by B, 12:15 \u2014 "yes" \u2014 Customer \u2014 APK 446009384ce6f',
+                    'SOLUTION ACCEPTED by B, 12:15 \u2014 yes \u2014 Customer \u2014 APK 446009384ce6'):
+            code, out = run('logline', self.nb, bad, '--now', '2027-01-02 12:20')
+            self.assertEqual(code, 1, bad)
+            self.assertIn('SOLUTION ACCEPTED by <name>, <time>', out)
+        self.assertEqual(self.nb.read_text(encoding='utf-8'), self.NB)
+        for good in ('SOLUTION ACCEPTED by Abhishek Garg, 00:37 \u2014 "review 3 is approved from my side" \u2014 '
+                     'Customer \u2014 APK 446009384ce6 (restates the 06:21 line)',
+                     'SOLUTION ACCEPTED (COPY PENDING) by B, 12:15 \u2014 "yes, ship it" \u2014 CSP \u2014 APK 0123456789ab'):
+            code, out = run('logline', self.nb, good, '--now', '2027-01-02 12:20')
+            self.assertEqual(code, 0, out)
+
 
 class TestNames(unittest.TestCase):
     """A name a lane uses that the plan never gave is listed, so it is raised at once."""
@@ -1628,6 +1645,18 @@ class TestReady(RunCopy):
         self.assertEqual(code, 1)
         self.assertIn('CHANGED AFTER APPROVAL customer/VS_DRAFT.md', out)
 
+    def test_an_acceptance_logline_takes_passes_ready_x1(self):
+        # Anything logline accepts as SOLUTION ACCEPTED is read by ready X1 (same name, words and APK hash).
+        self.drop('SOLUTION ACCEPTED')
+        self.drop('HANDOFF PUBLISHED')
+        self.drop('X1 DONE')
+        last = max(s2dcheck.gate_log(self.nb.read_text(encoding='utf-8')), key=lambda x: x[1])[1]
+        code, out = run('logline', self.nb, 'SOLUTION ACCEPTED by Test Builder, 12:20 \u2014 "yes, ship it" \u2014 '
+                        'Customer \u2014 APK a7342befa7b0 (restates the earlier line)', '--now', last[:11] + '23:50')
+        self.assertEqual(code, 0, out)
+        code, out = run('ready', self.nb, 'X1')
+        self.assertEqual(code, 0, out)
+
     def test_apk_without_a_file_is_a_note(self):
         self.sub('SHA-256 3b84be432d46', 'SHA-256 000000000000')
         code, out = run('ready', self.nb, 'E0')
@@ -1683,6 +1712,36 @@ class TestGrade(RunCopy):
         self.assertEqual(self.dims(out)['e'], 'FAIL')
         self.assertIn('the last COVERAGE critic verdict (2026-12-04 12:50) is BLOCK', out)
         self.assertIn('STALE E9', out)
+
+    def test_handoff_publishing_a_tech_page_fails(self):
+        # 2026-12-11, STA-128: three linked pages and handoff.md; the tech page and tech prototype are never published.
+        self.drop('X1 DONE')
+        self.sub('HANDOFF PUBLISHED customer/prototype/out/handoff.html (local file',
+                 'HANDOFF PUBLISHED everyone https://claude.ai/a/1 \u00b7 canvas https://claude.ai/a/2 \u00b7 '
+                 'tech page https://claude.ai/a/3 \u00b7 md STA-1_tech_handoff.md (local file')
+        code, out = run('grade', self.run_dir)
+        self.assertEqual(code, 1)
+        self.assertEqual(self.dims(out)['f'], 'FAIL')
+        self.assertIn('publishes a tech page or tech prototype link', out)
+        self.sub('tech page https://claude.ai/a/3', 'https://example.org/handoff/prototype.html')
+        code, out = run('grade', self.run_dir)
+        self.assertEqual(self.dims(out)['f'], 'FAIL', out)
+        self.sub('https://example.org/handoff/prototype.html', 'built app https://claude.ai/a/3 (customer/prototype/out/handoff.html)')
+        code, out = run('grade', self.run_dir)
+        self.assertEqual(self.dims(out)['f'], 'PASS', out)   # the built app page's own file is not the tech page
+
+    def test_handoff_three_links_and_md_passes(self):
+        self.drop('X1 DONE')
+        self.drop('HANDOFF PUBLISHED')
+        self.add('HANDOFF PUBLISHED everyone https://claude.ai/a/1 \u00b7 canvas https://claude.ai/a/2 \u00b7 '
+                 'built app https://claude.ai/a/3 \u00b7 md STA-1_tech_handoff.md')
+        code, out = run('grade', self.run_dir)
+        self.assertEqual(self.dims(out)['f'], 'PASS', out)
+        self.assertNotIn('names no handoff.md', out)
+        self.sub(' \u00b7 md STA-1_tech_handoff.md', '')
+        code, out = run('grade', self.run_dir)
+        self.assertEqual(self.dims(out)['f'], 'PASS', out)
+        self.assertIn('INFO: the line names no handoff.md', out)
 
     def test_no_handoff_fails(self):
         self.drop('HANDOFF PUBLISHED')

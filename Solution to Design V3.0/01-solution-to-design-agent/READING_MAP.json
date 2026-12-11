@@ -200,19 +200,19 @@
    ]
   },
   "review-canvas": {
-   "budget_kb": 16,
+   "budget_kb": 17,
    "start": [
     "01-solution-to-design-agent/skills/review-canvas/SKILL.md"
    ]
   },
   "flow-prototype": {
-   "budget_kb": 16,
+   "budget_kb": 17,
    "start": [
     "01-solution-to-design-agent/skills/flow-prototype/SKILL.md"
    ]
   },
   "working-prototype": {
-   "budget_kb": 17,
+   "budget_kb": 18,
    "start": [
     "01-solution-to-design-agent/skills/working-prototype/SKILL.md"
    ]

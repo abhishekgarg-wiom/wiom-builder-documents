@@ -193,6 +193,68 @@ class TestSelftestInChrome(Base):
         self.assertIn('SELFTEST FAIL Every switch redraws the phones', out)
 
 
+class TestHandOverLinks(Base):
+    """The hand-over is three pages, each linking the other two (2026-12-11, STA-128)."""
+    def test_final_needs_canvas_and_built_app_links(self):
+        self.edit('page.json', lambda p: p.pop('built_app_url'))
+        for m in ('review1', 'review2', 'review3'):
+            self.assertEqual(self.build(m)[0], 0, m)
+        code, out, _ = self.build('final')
+        self.assertEqual(code, 1)
+        self.assertIn('no built_app_url', out)
+        self.edit('page.json', lambda p: p.pop('canvas_url'))
+        code, out, _ = self.build('final')
+        self.assertIn('no canvas_url', out)
+
+    def test_built_app_link_must_be_a_web_link(self):
+        self.edit('page.json', lambda p: p.update(built_app_url='built.html'))
+        code, out, _ = self.build('review1')
+        self.assertEqual(code, 1)
+        self.assertIn('built_app_url must be', out)
+
+
+def dump(page, suffix=''):
+    r = subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--virtual-time-budget=8000', '--window-size=1440,900',
+                        '--dump-dom', 'file://' + str(page) + suffix], capture_output=True, text=True, timeout=120)
+    return r.stdout
+
+
+@unittest.skipUnless(os.path.exists(CHROME), 'no Chrome: the page tests are skipped')
+class TestPageInChrome(Base):
+    def test_final_top_bar_links_the_other_two_pages(self):
+        code, out, page = self.build('final')
+        self.assertEqual(code, 0, out)
+        dom = dump(page)
+        self.assertRegex(dom, r'<a class="tbtn canvasbtn" id="btnCanvas" target="_blank" rel="noopener" href="https://claude.ai/artifact/EXAMPLE-canvas">Design canvas ↗</a>')
+        self.assertRegex(dom, r'<a class="tbtn canvasbtn" id="btnBuilt" target="_blank" rel="noopener" href="https://claude.ai/artifact/EXAMPLE-built-app">Built app screens ↗</a>')
+        self.assertLess(dom.index('id="btnBuilt"'), dom.index('id="btnChart"'))
+
+    def test_canvas_links_open_case_and_step_in_final_mode(self):
+        code, out, page = self.build('final')
+        self.assertEqual(code, 0, out)
+        for suffix, step in (('#case-HF-2-step-3', 3), ('?case=HF-2&step=2#case-HF-2-step-2', 2), ('#case-CC-1', 1)):
+            dom = dump(page, suffix)
+            title = 'The payment fails' if 'CC-1' in suffix else 'Turn on autopay'
+            self.assertIn(f'<div class="cb-title">{title}</div>', dom, suffix)
+            self.assertRegex(dom, rf'<span class="cb-step">Step {step} of \d+</span>', suffix)
+
+    def test_reply_names_its_review(self):
+        for m, n in (('review1', 1), ('review2', 2), ('review3', 3)):
+            code, out, page = self.build(m)
+            self.assertEqual(code, 0, out)
+            dom = dump(page, '#reply')
+            self.assertRegex(dom, rf'<pre class="rpre" id="replyPre">Review {n} reply: ', m)
+
+    def test_web_addresses_in_notes_are_links(self):
+        self.edit('page.json', lambda p: p.update(about=p['about'] + ' Canvas: https://claude.ai/artifact/X?a=1&b=2. <b>not bold</b>'))
+        code, out, page = self.build('final')
+        self.assertEqual(code, 0, out)
+        dom = dump(page, '?notes=1')
+        self.assertIn('Canvas: <a href="https://claude.ai/artifact/X?a=1&amp;b=2" target="_blank" rel="noopener">'
+                      'https://claude.ai/artifact/X?a=1&amp;b=2</a>. &lt;b&gt;not bold&lt;/b&gt;', dom)
+        self.assertNotIn('\u2014', dom)
+
+
 if __name__ == '__main__':
     unittest.main()
 

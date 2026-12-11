@@ -67,9 +67,10 @@ REVIEW CANVAS PUBLISHED <url> (version <id>), <n> boards[; changed: <boards>]   
 PROTOTYPE PUBLISHED (pass <F|E>) <url>, <ts> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; screens <n>; tap targets <n>; flows walkable <ids>; blocked <ids or none>
 HAPPY FLOWS ALIGNED by <name>, <ts> — "<words>" — <app> — canvas <version> — <HF ids>   (the 2026-12-10 update; a run started before the 2026-12-10 update names `APK <SHA-256 first 12>`)
 SOLUTION ACCEPTED by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12>
-SOLUTION ACCEPTED (COPY PENDING) by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12>
+SOLUTION ACCEPTED (COPY PENDING) by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12>   (log.sh refuses any other SOLUTION ACCEPTED form; text after the hash is allowed)
 LOCKED ROW CHANGED <file> <row> — <locked value> → <new value> — by RULING <ts> after Gate <F|E> — listed for <lock authority> in SOLUTION_PACKAGE.md   (phase 4)
-HANDOFF PUBLISHED <url>, <ts> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; blocked <ids or none>; review file <app>/handoff/handoff.md
+CANVAS SYNCED to APK <SHA-256 first 12> <canvas version>; changed: <boards>   (phase 4: the review canvas brought in line with the accepted APK before the hand-over)
+HANDOFF PUBLISHED everyone <url> · canvas <url> · built app <url> · md <ticket>_tech_handoff.md · from APK <SHA-256 first 12>; parity <PASS|FAIL>; blocked <ids or none>   (phase 4: three linked pages and the .md on the ticket; never a link to handoff.html, prototype.html or a tech page, the grade fails it)
 EVERYONE PROTOTYPE PUBLISHED <url>, <ts> — from APK <SHA-256 first 12>; <n> journeys, <m> situations, <k> screens; plaincheck PASS; shots PASS   (phase 4: the plain prototype for the requester, designers and QA, its own link)
 PRD QUESTION PRD-<n> to <owner>, <ts> — "<question>" — blocks <flow ids or nothing>
 BUILT first idea — first_idea.json v<n> — <c> cases, <q> open questions — build_storyboard.py --trace PASS

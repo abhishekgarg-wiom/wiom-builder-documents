@@ -7,9 +7,9 @@ const groupTitle=id=>((PAGE.groups||[]).find(g=>g.id===id)||{}).title||'Other si
 function vPlay(inList){
   const c=CASES[P.fi],s=c.steps[P.si],key=c.id+'#'+P.si,r=Q.r[key]||{};
   let h=`<div class="nowcard${inList?' inlist':''}">${BUILD.apk?`<div class="apkline">APK ${esc(BUILD.apk)}${BUILD.wsha?' · words '+esc(BUILD.wsha):''}</div>`:''}`+(inList?'':`<div class="kind">${c.kind==='journey'?'Main journey':'Unusual situation · '+esc(groupTitle(c.group))}</div><h2 class="ctitle">${esc(c.title)}</h2>`)+
-    (inList?'':`<dl class="wwe"><dt>Who</dt><dd>${esc(c.who)}</dd><dt>When</dt><dd>${esc(c.when)}</dd><dt>Ends with</dt><dd>${esc(c.ends)}</dd></dl>`);
+    (inList?'':`<dl class="wwe"><dt>Who</dt><dd>${lk(c.who)}</dd><dt>When</dt><dd>${lk(c.when)}</dd><dt>Ends with</dt><dd>${lk(c.ends)}</dd></dl>`);
   const stepList=`<ol class="steps">${c.steps.map((x,i)=>{const rr=Q.r[c.id+'#'+i]||{};return `<li class="${i===P.si?'on':''}"><button data-step="${i}"><span class="sn ${rr.s||''}">${i+1}</span>${esc(x.title)}${M.changed&&x.changed?' <span class="chgdot" title="Changed since the last review"></span>':''}</button></li>`}).join('')}</ol>`;
-  h+=`<div class="stepnow${inList?' slim':''}">${inList?'':`<b>Step ${P.si+1} of ${c.steps.length}</b>`}${M.changed&&s.changed?`<div class="chgtag">${ms('bolt')}Changed since the last review: ${esc(s.changed)}</div>`:''}${s.caption&&!inList?`<p>${esc(s.caption)}</p>`:''}${s.expect?`<div class="expect"><span>Expected result</span>${esc(s.expect)}</div>`:''}`;
+  h+=`<div class="stepnow${inList?' slim':''}">${inList?'':`<b>Step ${P.si+1} of ${c.steps.length}</b>`}${M.changed&&s.changed?`<div class="chgtag">${ms('bolt')}Changed since the last review: ${lk(s.changed)}</div>`:''}${s.caption&&!inList?`<p>${lk(s.caption)}</p>`:''}${s.expect?`<div class="expect"><span>Expected result</span>${lk(s.expect)}</div>`:''}`;
   if(M.real)h+=(s.shots&&s.shots.length)?`<button class="btn sec sm" data-real="1">${ms('visibility')}See it in the real app</button>`:'<p class="note">No recorded screen for this step.</p>';
   h+=`</div>${vNoteBox()}`+(inList?'':stepList);
   if(P.err)h+=`<p class="note fail">This step could not be played: ${esc(P.err)}</p>`;
@@ -49,16 +49,16 @@ function afterCases(){}
 /* ---------- choices: every open decision is a switch, with its objective comparison ---------- */
 function decTable(d,cur,cls){
   return `<div class="tw"><table class="${cls}"><thead><tr><th></th>${d.opts.map(o=>`<th class="${o.k===cur?'pick':''}">${cls==='mini'?L(o.k)+(o.k===d.sug?' · suggested':''):(o.k===cur&&M.decided?'Decided: ':'')+esc(o.t)}</th>`).join('')}</tr></thead><tbody>`+
-    ROWS.map(([k,l,sh])=>`<tr data-row="${k}"><th>${esc(cls==='mini'?sh:l())}</th>${d.opts.map(o=>`<td class="${o.k===cur?'pick':''}">${esc(o[k])}</td>`).join('')}</tr>`).join('')+`</tbody></table></div>`;
+    ROWS.map(([k,l,sh])=>`<tr data-row="${k}"><th>${esc(cls==='mini'?sh:l())}</th>${d.opts.map(o=>`<td class="${o.k===cur?'pick':''}">${lk(o[k])}</td>`).join('')}</tr>`).join('')+`</tbody></table></div>`;
 }
-const whyLine=d=>{const w=d.pick&&M.decided?d.pick:d.sug;return `<p class="whywon"><b>Why ${L(w)}${M.decided&&d.pick?' (decided)':' (suggested)'}:</b> ${esc(d.why)}</p>`};
+const whyLine=d=>{const w=d.pick&&M.decided?d.pick:d.sug;return `<p class="whywon"><b>Why ${L(w)}${M.decided&&d.pick?' (decided)':' (suggested)'}:</b> ${lk(d.why)}</p>`};
 function vChoices(){
   if(!DECISIONS.length)return '<p class="note">No open choice.</p>';
   return `<p class="note fbhint">${CHOICE_HINT()}</p>`+DECISIONS.map((d,n)=>`<div class="ddc ${CH[d.id]!==d.sug?'chg':''} ${FB_ON?'act '+choiceState(d):''}" data-dec="${n}"><div class="ddq"><span class="ddn">${n+1}</span>${esc(d.q)}</div><div class="ddo">${d.opts.map(o=>`<button class="${CH[d.id]===o.k?'on':''} ${o.k===d.sug?'sug':''}" data-choose="${n}|${o.k}" aria-pressed="${CH[d.id]===o.k}">${L(o.k)}<span>${esc(o.t)}</span></button>`).join('')}</div>${decTable(d,CH[d.id],'mini')}${whyLine(d)}${vPickRow(d,n)}</div>`).join('');
 }
 function vQuestions(){
   const qs=PAGE.questions||[];if(!qs.length)return '<p class="note">No open question.</p>';
-  return `<p class="note">What the PRD does not answer yet, who can answer, and what the phones show meanwhile.</p><ol class="oq">${qs.map(q=>`<li><b>${esc(q.q)}</b><small>Who answers: ${esc(q.who||'')}</small><small>Shown meanwhile: ${esc(q.meanwhile||'')}</small></li>`).join('')}</ol>`;
+  return `<p class="note">What the PRD does not answer yet, who can answer, and what the phones show meanwhile.</p><ol class="oq">${qs.map(q=>`<li><b>${lk(q.q)}</b><small>Who answers: ${lk(q.who||'')}</small><small>Shown meanwhile: ${lk(q.meanwhile||'')}</small></li>`).join('')}</ol>`;
 }
 /* ---------- the other people's part ---------- */
 function vOthers(){
@@ -93,16 +93,16 @@ const WHAT={
 function hasBrief(){return BRIEF&&BRIEF.problem}
 function vBrief(){
   const B=BRIEF,o=B.objective||{},j=B.jobs||{},tf=B.today_flow||{};
-  const job=(k,t)=>j[k]?`<div class="bjob"><b>${t}</b><p>${esc(j[k])}</p></div>`:'';
+  const job=(k,t)=>j[k]?`<div class="bjob"><b>${t}</b><p>${lk(j[k])}</p></div>`:'';
   let h=`<h3>The problem</h3>${md(B.problem)}`+
-    `<h3>The objective</h3><table class="btab"><tr><th>Measure</th><td>${esc(o.measure||'')}</td></tr><tr><th>Today</th><td>${esc(o.today||'')}</td></tr>${o.target?`<tr><th>Target</th><td>${esc(o.target)}</td></tr>`:''}</table>`+
+    `<h3>The objective</h3><table class="btab"><tr><th>Measure</th><td>${lk(o.measure||'')}</td></tr><tr><th>Today</th><td>${lk(o.today||'')}</td></tr>${o.target?`<tr><th>Target</th><td>${lk(o.target)}</td></tr>`:''}</table>`+
     `<h3>Who the customer is</h3>${md(B.customer)}`+
     `<h3>Jobs to be done</h3><div class="bjobs">${job('functional','Functional')}${job('emotional','Emotional')}${job('social','Social')}</div>`;
-  if((tf.steps||[]).length)h+=`<h3>Today's journey</h3><ol class="btoday">${tf.steps.map(s=>`<li>${s.who?`<span class="bwho">${esc(s.who)}</span> `:''}${esc(s.l)}${s.pain?`<div class="bpain">Breaks here: ${esc(s.pain)}</div>`:''}</li>`).join('')}</ol><p>Ends: ${esc(tf.end||'')}. <a href="#" data-chart-today="1">See today's flow chart</a></p>`;
+  if((tf.steps||[]).length)h+=`<h3>Today's journey</h3><ol class="btoday">${tf.steps.map(s=>`<li>${s.who?`<span class="bwho">${esc(s.who)}</span> `:''}${lk(s.l)}${s.pain?`<div class="bpain">Breaks here: ${lk(s.pain)}</div>`:''}</li>`).join('')}</ol><p>Ends: ${lk(tf.end||'')}. <a href="#" data-chart-today="1">See today's flow chart</a></p>`;
   if((B.today_screens||[]).length)h+=`<div class="bshots">${B.today_screens.map(sc=>`<figure><img alt="${esc(sc.name||'Today\'s screen')}" src="${img(sc.capture)}"><figcaption>${esc(sc.name||'')}</figcaption></figure>`).join('')}</div>`;
   /* every case first, so the reviewer has the context before the phones (procedure owner, 2026-12-10) */
   h+=`<h3>All the cases</h3><p class="note">Every journey and every unusual situation on this page. Click one to play it.</p><ol class="bcases">${JOURNEYS().map(j=>`<li><a href="#" data-briefgo="${esc(j.id)}"><b>${esc(j.title)}</b></a>: ${esc(j.when)}; ends with ${esc(j.ends)}.${CASES.filter(c=>c.from&&c.from[0]===j.id).length?`<ul>${CASES.filter(c=>c.from&&c.from[0]===j.id).map(c=>`<li><a href="#" data-briefgo="${esc(c.id)}">${esc(c.title)}</a>: ${esc(c.when)}</li>`).join('')}</ul>`:''}</li>`).join('')}</ol>`;
-  h+=`<h3>The solution in words</h3>${md(B.solution)}<h3>How it helps</h3><ul>${(B.helps||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  h+=`<h3>The solution in words</h3>${md(B.solution)}<h3>How it helps</h3><ul>${(B.helps||[]).map(x=>`<li>${lk(x)}</li>`).join('')}</ul>`;
   if(DECISIONS.length&&!M.decided)h+=`<h3>What you decide here</h3><ol>${DECISIONS.map(d=>`<li>${esc(d.q)}</li>`).join('')}</ol><p>Each is a choice beside the phones, with its options compared on the goal, customer effort, risk and team effort, and a suggestion. Pick one for each, or write something new, then press <b>Copy my reply</b> and paste it in the chat with the agent.</p>`;
   if(JOURNEYS().length)h+=`<p><button class="tbtn briefbtn" data-briefgo="${esc(JOURNEYS()[0].id)}">Start with the first journey</button></p>`;
   return h;
@@ -112,12 +112,14 @@ function buildNotes(){
   let h='';
   if(hasBrief()){h+=`<h2 id="n-brief">Before you review</h2><p class="note">What a designer needs to know first: the problem, the objective, the customer and their jobs, and today's journey with where it breaks.</p>${vBrief()}`;secs.push(['n-brief','Before you review'])}
   secs.push(['n-what','What this page is']);
-  h+=`<h2 id="n-what">What this page is</h2>${md(PAGE.about||'')}<p>${esc(WHAT[MODE]||WHAT.review1)}</p>`;
+  h+=`<h2 id="n-what">What this page is</h2>${md(PAGE.about||'')}<p>${lk(WHAT[MODE]||WHAT.review1)}</p>`;
+  const others=[[PAGE.canvas_url,MODE==='final'?'Design canvas':'The review canvas, every screen'],[PAGE.built_app_url,'Built app screens']].filter(x=>x[0]);
+  if(others.length)h+=`<p>${MODE==='final'?'The other hand-over pages':'Also'}: ${others.map(([u,t])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`).join(' · ')}</p>`;
   if(BUILD.apk)h+=`<p>APK: <b>${esc(BUILD.apk)}</b>${BUILD.wsha?`. Words file ${esc(BUILD.wsha)} (${BUILD.wn} lines)`:''}. Recorded screens: ${BUILD.shots}.</p>`;
   h+=`<h2 id="n-j">Journeys and situations</h2><ul>${JOURNEYS().map(c=>`<li><b>${esc(c.title)}</b>: ${esc(c.when)}; ends with ${esc(c.ends)}.</li>`).join('')}</ul><p>${CASES.length-JOURNEYS().length} unusual situations, grouped in the picker.</p>`;secs.push(['n-j','Journeys and situations']);
   if(DECISIONS.length){h+=`<h2 id="n-dec">${M.decided?'Decided':'Choices'}</h2><p class="note">Each ${M.decided?'decision':'choice'}, its options and an objective comparison: effect on the goal, customer effort, risk, team effort. "Not measured" means no number exists; nothing is invented.</p>${vDecided()}`;secs.push(['n-dec',M.decided?'Decided':'Choices'])}
-  if(M.changed){const ch=CASES.flatMap(c=>c.steps.map((s,i)=>s.changed?`<li><b>${esc(c.title)}</b>, step ${i+1} (${esc(s.title)}): ${esc(s.changed)}</li>`:'')).join('');h+=`<h2 id="n-chg">Changed since the last review</h2>${ch?`<ul>${ch}</ul>`:'<p>Nothing changed.</p>'}`;secs.push(['n-chg','Changed since the last review'])}
-  if((PAGE.rules||[]).length){h+=`<h2 id="n-rules">Rules every screen keeps</h2><ul>${PAGE.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`;secs.push(['n-rules','Rules every screen keeps'])}
+  if(M.changed){const ch=CASES.flatMap(c=>c.steps.map((s,i)=>s.changed?`<li><b>${esc(c.title)}</b>, step ${i+1} (${esc(s.title)}): ${lk(s.changed)}</li>`:'')).join('');h+=`<h2 id="n-chg">Changed since the last review</h2>${ch?`<ul>${ch}</ul>`:'<p>Nothing changed.</p>'}`;secs.push(['n-chg','Changed since the last review'])}
+  if((PAGE.rules||[]).length){h+=`<h2 id="n-rules">Rules every screen keeps</h2><ul>${PAGE.rules.map(r=>`<li>${lk(r)}</li>`).join('')}</ul>`;secs.push(['n-rules','Rules every screen keeps'])}
   if(M.questions||(PAGE.questions||[]).length){h+=`<h2 id="n-q">Open questions</h2>${vQuestions()}`;secs.push(['n-q','Open questions'])}
   if(PAGE.standins){h+=`<h2 id="n-stand">Stand-ins</h2>${md(PAGE.standins)}`;secs.push(['n-stand','Stand-ins'])}
   $('ndoc').innerHTML=h;

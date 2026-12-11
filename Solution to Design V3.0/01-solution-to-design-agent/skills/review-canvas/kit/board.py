@@ -30,6 +30,40 @@ def plain_html(h):
     return "".join(x if x.startswith("<") else plain(x) for x in re.split(r"(<[^>]*>)", h))
 
 
+URL_RX = re.compile(r"https?://[^\s<>\"']+")
+
+
+def links(h):
+    """Every web address in the text of an html string becomes a link that opens in a new tab (2026-12-11, STA-128:
+    links showed as plain text). Text already inside an <a> and the tags themselves are left alone. Escape plain text
+    first (html.escape(t, quote=False)); trailing punctuation stays outside the link."""
+    out, depth = [], 0
+    for x in re.split(r"(<[^>]*>)", str(h)):
+        if x.startswith("<"):
+            if re.match(r"<a[\s>]", x, re.I):
+                depth += 1
+            elif re.match(r"</a\s*>", x, re.I):
+                depth = max(0, depth - 1)
+            out.append(x)
+            continue
+        if depth:
+            out.append(x)
+            continue
+        def wrap(m):
+            u = m[0]
+            tail = re.search(r"(?:&quot;|&#x27;|&#39;|[.,;:!?)\]])+$", u)
+            tail = tail[0] if tail else ""
+            u = u[: len(u) - len(tail)]
+            return f'<a href="{u}" target="_blank" rel="noopener" style="color:#B0007A">{u}</a>{tail}'
+        out.append(URL_RX.sub(wrap, x))
+    return "".join(out)
+
+
+def esc_links(t):
+    """plain text to html, with its web addresses as links."""
+    return links(_h.escape(str(t), quote=False))
+
+
 class Node:
     def __init__(self, x, y, w, h):
         self.x, self.y, self.w, self.h = x, y, w, h
@@ -78,7 +112,7 @@ class Board:
         rows = sum((1 if hd else 0) + sum(-(-len(_strip(l)) // per) for l in ls) for hd, ls in parts)
         h = 28 + rows * 20 + 6 * len(parts)
         body = "".join((f'<div style="font-size:13px;line-height:20px;font-weight:700;color:#161021;margin-top:{6 if i else 0}px">{hd}</div>' if hd else "")
-                       + "".join(f'<div style="font-size:13px;line-height:20px;color:#3E3750">{l}</div>' for l in ls)
+                       + "".join(f'<div style="font-size:13px;line-height:20px;color:#3E3750">{links(l)}</div>' for l in ls)
                        for i, (hd, ls) in enumerate(parts))
         self.cards.append(f'<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;min-height:{h}px;box-sizing:border-box;background:{bg};'
                           f'border:1px solid {bd};border-radius:4px;box-shadow:0 2px 6px rgba(22,16,33,.08);padding:12px 16px;{FONT}">{body}</div>')
@@ -111,7 +145,7 @@ class Board:
         self.labels.append(f'<div style="position:absolute;left:{x}px;top:{y - 76}px;width:{FW}px;height:68px;display:flex;align-items:flex-end;'
                            f'font-size:22px;line-height:28px;font-weight:700;color:#161021;{FONT}">{name}</div>')
         # what changed and what to build sit once, in the note under this screen (below)
-        cap = pl + f'<div style="font-size:13px;line-height:20px;color:{LBL}">{sid}</div>{tg}'
+        cap = pl + f'<div style="font-size:13px;line-height:20px;color:{LBL}">{links(sid)}</div>{tg}'
         self.labels.append(f'<div style="position:absolute;left:{x}px;top:{y + FH + 14}px;width:{FW}px;{FONT}">{cap}</div>')
         self._grow(x + FW, y + FH + 14 + 50)
         # the note under the screen: what changed and what to build (or, on a choice, the option's four rows)
@@ -148,7 +182,7 @@ class Board:
             f'<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;box-sizing:border-box;'
             f'border:1px solid {border};border-radius:16px;background:{tone};padding:18px 20px;{FONT}">'
             f'<div style="font-size:16px;line-height:24px;font-weight:700;color:#161021">{hd}</div>'
-            f'<div style="font-size:14px;line-height:20px;color:{LBL};margin-top:6px">{body}</div></div>')
+            f'<div style="font-size:14px;line-height:20px;color:{LBL};margin-top:6px">{links(body)}</div></div>')
         self._grow(x + w, y + h)
         return Node(x, y, w, h)
 
@@ -226,9 +260,9 @@ class Board:
         x, y = 64, self.maxy + 80
         w = max(self.maxx - 64, 1600)
         half = (w - 32) // 2
-        ch = "".join(f'<li style="margin-bottom:6px"><b>{_h.escape(n)}</b>, <b style="color:#B8460A">{_h.escape(t)}</b>: {_h.escape(c)}</li>'
+        ch = "".join(f'<li style="margin-bottom:6px"><b>{_h.escape(n)}</b>, <b style="color:#B8460A">{_h.escape(t)}</b>: {esc_links(c)}</li>'
                      for n, t, c in self.changelog) or "<li>Nothing: every screen here is today's app as it is.</li>"
-        dv = "".join(f'<li style="margin-bottom:6px">{_h.escape(d)}</li>' for d in dev)
+        dv = "".join(f'<li style="margin-bottom:6px">{esc_links(d)}</li>' for d in dev)
         n = max(len(self.changelog) or 1, len(dev))
         h = 110 + n * 30
         box = lambda xx, head, body, tone, border: (
@@ -252,8 +286,8 @@ class Board:
                 + (f'<div style="float:right;font-size:15px;line-height:22px">{nav}</div>' if nav else "")
                 + f'<div>{ids}</div>'
                 f'<div style="font-size:32px;line-height:40px;font-weight:700;color:#161021;margin-top:10px">{self.heading}</div>'
-                f'<div style="font-size:18px;line-height:26px;color:#3E3750;margin-top:8px;max-width:1700px"><b>{self.lw}</b> {self.when}</div>'
-                + (f'<div style="font-size:16px;line-height:24px;color:#3E3750;margin-top:4px;max-width:1700px"><b>{self.lo}</b> {self.outcome}</div>' if self.outcome else "")
+                f'<div style="font-size:18px;line-height:26px;color:#3E3750;margin-top:8px;max-width:1700px"><b>{self.lw}</b> {links(self.when)}</div>'
+                + (f'<div style="font-size:16px;line-height:24px;color:#3E3750;margin-top:4px;max-width:1700px"><b>{self.lo}</b> {links(self.outcome)}</div>' if self.outcome else "")
                 + (f'<div style="margin-top:10px;font-size:15px;line-height:22px;color:#3E3750"><span style="display:inline-block;width:28px;height:14px;border:2px dashed #E8590C;border-radius:4px;vertical-align:middle;margin-right:8px"></span><b style="color:#E8590C">Orange dashed frame</b> = new or changed against today\'s app. Everything without it is today\'s app as it is.</div>' if self.legend else "")
                 + '</div>')
         body = plain_html("\n".join(self.arrows + self.cards + self.labels))

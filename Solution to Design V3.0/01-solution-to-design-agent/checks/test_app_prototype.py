@@ -138,6 +138,38 @@ class TestAppPrototype(unittest.TestCase):
         self.assertEqual(d['start'], 'home')
         self.assertEqual(len(d['order']), 4)
 
+    def test_named_groups_themes_and_links(self):
+        h = json.loads(json.dumps(HANDOFF))
+        f = json.loads((self.root / 'capture' / 'flow.json').read_text())
+        f['screens']['cc5-late'] = {'title': 'Late', 'png': 'cc5-late.png'}
+        (self.root / 'capture' / 'flow.json').write_text(json.dumps(f))
+        (self.root / 'capture' / 'cc5-late.png').write_bytes(png())
+        h['prototype']['order'].append('cc5-late')
+        h['prototype']['groups'] = {'HF-1': {'title': 'Open the list'}, 'CC-5': {'title': 'Applied late', 'theme': 'late'},
+                                    'CC-2': {'title': 'Server says no', 'theme': 'err'}}
+        h['prototype']['themes'] = {'late': 'Called off, or applied late', 'err': 'When the server fails'}
+        h['page']['links'] = {'everyone': 'https://example.com/e', 'canvas': 'https://example.com/c'}
+        (self.root / 'handoff.json').write_text(json.dumps(h))
+        d = self.blob(self.build()[1])
+        g = {x['id']: x for x in d['groups']}
+        self.assertEqual(g['HF-1']['name'], 'Open the list')                 # prototype.groups wins over the table
+        self.assertEqual([x['id'] for x in d['groups']], ['start', 'HF-1', 'CC-5', 'CC-2', 'CC-9'])   # by theme, no theme last
+        self.assertEqual((g['CC-5']['theme'], g['CC-2']['theme']), ('Called off, or applied late', 'When the server fails'))
+        self.assertEqual([l['label'] for l in d['also']], ['Prototype for everyone', 'Design canvas'])
+        h['page']['links'] = {'canvas': 'javascript:alert(1)'}
+        (self.root / 'handoff.json').write_text(json.dumps(h))
+        with self.assertRaises(SystemExit):
+            self.build()
+
+    def test_plain_names_and_url_notes(self):
+        page = self.build()[1]
+        self.assertIn('Main journeys (HF = Happy Flow)', page)
+        self.assertIn('Unusual situations (CC = Corner Case)', page)
+        self.assertIn('${linkify(s.note)}', page)                         # an address in a note is a link
+        self.assertIn('target="_blank" rel="noopener"', page)
+        self.assertNotIn('\u2014', page)
+        self.assertEqual(self.blob(page)['also'], [])
+
     def test_responsive_copy(self):
         src = self.root / 'h.html'
         src.write_text('<title>x</title>\n<style>a{}</style><p id="protoIntro"></p><div id="sections"></div>')
@@ -271,6 +303,135 @@ class TestPlainPrototype(unittest.TestCase):
         self.assertEqual(ap.page_codes('<p>Plain</p><img src="data:image/webp;base64,HF-1AAAA">'), [])
         self.assertEqual(ap.page_codes('<p>See CC-9</p>'), ['CC-9'])
         self.assertEqual(ap.page_codes(ap.PLAIN_TEMPLATE), [])
+
+
+KITS = Path(__file__).resolve().parents[2]
+KIT_PATHS = [KITS / 'customer-design-builder/02-implementation-design-agent/skills/customer-apk-handoff/kit',
+             KITS / 'csp-design-builder/02-implementation-design-agent/skills/apk-handoff/kit']
+
+
+def load_kit(path):
+    spec = importlib.util.spec_from_file_location(f'build_handoff_{path.parts[-5]}', path / 'build_handoff.py')
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+LINKS = {'everyone': 'https://claude.ai/artifact/everyone', 'canvas': 'https://claude.ai/artifact/canvas'}
+
+
+class TestBuiltAppPage(unittest.TestCase):
+    """The hand-over page "the built app, every screen": the apk-handoff kits' build_handoff.py and template."""
+
+    def setUp(self):
+        self.td = tempfile.TemporaryDirectory()
+        root = Path(self.td.name)
+        cap = root / 'capture'
+        cap.mkdir()
+        f = json.loads(json.dumps(FLOW))
+        f['screens']['hf1-list']['note'] = 'Copy as on https://example.com/canvas.'
+        for l in f['links']:
+            l['bounds_dp'] = [0, 0, 10, 10] if l.get('bounds_px') else None
+        (cap / 'flow.json').write_text(json.dumps(f))
+        for sid in f['screens']:
+            (cap / f'{sid}.png').write_bytes(png())
+        h = json.loads(json.dumps(HANDOFF))
+        h['page'].update({'kind': 'built-app', 'ticket': 'STA-1', 'brand': 'Tiny app', 'eyebrow': 'Main journeys · pass E',
+                          'links': dict(LINKS)})
+        h['sections'].append({'id': 'g', 'kind': 'table', 'eyebrow': 'x', 'title': 'Empty cells', 'columns': ['A', 'B'], 'rows': [['x', '']]})
+        h['prototype']['groups'] = {'CC-2': {'title': 'The server fails', 'theme': 'err'}}
+        h['prototype']['themes'] = {'err': 'When something fails'}
+        self.root, self.h = root, h
+        self.kit = load_kit(KIT_PATHS[0])
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def build(self, h=None, kit=None):
+        (self.root / 'handoff.json').write_text(json.dumps(h or self.h))
+        out = self.root / 'out' / 'handoff.html'
+        out.parent.mkdir(exist_ok=True)
+        buf = io.StringIO()
+        with mock.patch.object(sys, 'argv', ['build_handoff.py', str(self.root / 'handoff.json'), str(out)]), contextlib.redirect_stdout(buf):
+            (kit or self.kit).main()
+        page = out.read_text(encoding='utf-8')
+        data = json.loads(re.search(r'const D = (\{.*?\});\n', page, re.S).group(1).replace('<\\/', '</'))
+        return data, page, out.with_suffix('.md').read_text(encoding='utf-8'), buf.getvalue()
+
+    def test_kits_are_the_same(self):
+        for name in ('build_handoff.py', 'template.html'):
+            self.assertEqual((KIT_PATHS[0] / name).read_text(), (KIT_PATHS[1] / name).read_text(), name)
+
+    def test_grouping(self):
+        d, page, _, out = self.build()
+        g = d['proto']['groups']
+        self.assertEqual([x['id'] for x in g], ['start', 'HF-1', 'CC-2', 'CC-9'])
+        self.assertEqual((g[1]['kind'], g[1]['title'], g[1]['screens']), ('happy', 'See the list', ['hf1-list', 'hf1-detail']))
+        self.assertEqual((g[2]['title'], g[2]['themeTitle']), ('The server fails', 'When something fails'))   # given, over the table
+        self.assertEqual(([b['title'] for b in g[2]['blocked']], g[3]['screens']), (['Retry'], []))
+        self.assertEqual(d['proto']['kindTitle']['happy'], 'Main journeys (HF = Happy Flow)')
+        self.assertIn('3 journeys and situations in the screen list', out)
+        names = self.kit.names_from_tables([{'kind': 'table', 'columns': ['Journey', 'Name'], 'rows': [['HF-3 (Happy Flow 3)', '<b>Log in</b>']]}])
+        self.assertEqual(names, {'HF-3': 'Log in'})
+        self.assertEqual(self.kit.flow_of('cc12-x'), ('unusual', 'CC-12'))
+        self.assertEqual(self.kit.flow_of('s2d-menu'), ('start', 'start'))
+
+    def test_now_showing_card_and_keys(self):
+        _, page, _, _ = self.build()
+        for w in ('id="now"', 'All screens, by journey and situation', 'From here', 'data-nav="prev"', 'Android back',
+                  'data-nav="next"', 'data-nav="restart"', 'screen ${i} of ${g.screens.length}', 'ArrowRight', 'ArrowLeft',
+                  'Backspace', 'class="nxl"', 'Other situations', '${linkify(s.note)}', 'scrollTop'):
+            self.assertIn(w, page)
+        self.assertNotIn('Screens in the APK', page)
+
+    def test_title_eyebrow_and_links_strip(self):
+        d, page, review, out = self.build()
+        self.assertEqual(d['page']['title'], 'STA-1 Tiny app: the built app, every screen')
+        self.assertIn('<title>STA-1 Tiny app: the built app, every screen</title>', page)
+        self.assertEqual(d['page']['eyebrow'], 'The built app · every screen, beside the approved design')
+        self.assertEqual(d['page']['links'], [{'label': 'Prototype for everyone', 'url': LINKS['everyone']},
+                                              {'label': 'Design canvas', 'url': LINKS['canvas']}])
+        for w in ('id="also"', 'This page: the built app, every screen, beside the approved design. Also see:',
+                  '${esc(l.label)} ↗', 'target="_blank" rel="noopener"'):
+            self.assertIn(w, page)
+        self.assertIn('[Prototype for everyone](https://claude.ai/artifact/everyone)', review)
+        self.assertNotIn('pass E', d['page']['eyebrow'])
+
+    def test_built_app_needs_both_links(self):
+        h = json.loads(json.dumps(self.h))
+        del h['page']['links']['canvas']
+        with self.assertRaises(SystemExit) as e:
+            self.build(h)
+        self.assertIn('page.links.canvas', str(e.exception))
+        h['page']['kind'] = 'handoff'                     # any other page: built, with a warning
+        d, _, _, out = self.build(h)
+        self.assertIn('WARNING: page.links has no canvas', out)
+        self.assertEqual(len(d['page']['links']), 1)
+        del h['page']['kind'], h['page']['links']         # no links at all: as before, no strip, no warning
+        d, _, _, out = self.build(h)
+        self.assertEqual(d['page']['links'], [])
+        self.assertNotIn('WARNING', out)
+        h['page']['links'] = {'everyone': 'javascript:alert(1)'}
+        with self.assertRaises(SystemExit):
+            self.build(h)
+
+    def test_pass_wording_warned(self):
+        h = json.loads(json.dumps(self.h))
+        h['page']['lede'] = 'Every screen of the app, pass E'
+        self.assertIn("still says 'pass E/F' in page.lede", self.build(h)[3])
+
+    def test_no_placeholder_dash(self):
+        for kit in KIT_PATHS:
+            for name in ('build_handoff.py', 'template.html'):
+                self.assertNotIn('\u2014', (kit / name).read_text(encoding='utf-8'), f'{kit}/{name}')
+                self.assertNotIn('&mdash;', (kit / name).read_text(encoding='utf-8'))
+        _, page, review, _ = self.build()
+        self.assertNotIn('\u2014', review)
+        self.assertIn('| x |  |', review)                 # an empty cell stays empty
+        self.assertNotIn('\u2014', re.sub(r'data:image/[a-z]+;base64,[A-Za-z0-9+/=]+', '', page))
+        h = json.loads(json.dumps(self.h))
+        h['sections'][-1]['rows'] = [['x', 'Its words \u2014 kept']]
+        self.assertIn('Its words \u2014 kept', self.build(h)[2])   # the author's own dash is content, left alone
 
 
 if __name__ == '__main__':

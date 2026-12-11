@@ -286,6 +286,13 @@ def check(data, mode, words, captures, apk, images=None):
         errs.append('page.json: no canvas_url. The hand-over carries the review canvas: set its link ("See all screens"), then rebuild')
     elif mode in ('review1', 'review3') and not cu:
         warns.append('no canvas_url in page.json: add the review canvas link once it is published, then rebuild ("See all screens")')
+    # the hand-over is three pages, each linking the other two (2026-12-11, STA-128): the everyone prototype also links
+    # the built app, every screen
+    bu = page.get('built_app_url', '')
+    if bu and not bu.startswith('https://'):
+        errs.append('page.json: built_app_url must be the link of the built app, every screen (https://...)')
+    if mode == 'final' and not bu:
+        errs.append('page.json: no built_app_url. The hand-over links the built app, every screen: set its link ("Built app screens"), then rebuild')
     if mode == 'final' and not (apk or apk_from(captures)):
         errs.append('final mode: name the APK (--apk, or flow.json in --captures)')
     if mode in ('first', 'review1') and not page.get('questions'):

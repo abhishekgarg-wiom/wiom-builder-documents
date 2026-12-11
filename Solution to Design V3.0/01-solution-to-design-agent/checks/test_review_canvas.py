@@ -6,6 +6,7 @@ from pathlib import Path
 
 SK = Path(__file__).resolve().parent.parent / 'skills' / 'review-canvas'
 KIT, EX = SK / 'kit', SK / 'example'
+CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 
 
 def run(*a):
@@ -91,6 +92,92 @@ class TestReviewCanvas(unittest.TestCase):
         self.assertIn('   Pick: B, Under the email field', p.stdout)
         self.assertIn('Answer: Change:', p.stdout)
         self.assertIn('(the suggestion)', p.stdout)
+
+    def spec(self, fn):
+        p = self.ex / 'spec.json'
+        d = json.loads(p.read_text())
+        fn(d)
+        p.write_text(json.dumps(d, ensure_ascii=False))
+
+    def test_play_links_open_case_and_step_on_every_board(self):
+        self.assertEqual(self.build()[0], 0)
+        run(KIT / 'flatten.py', self.tmp / 'src', self.tmp / 'flat')
+        spec = json.loads((self.ex / 'spec.json').read_text())
+        proto = spec['prototype_url']
+        for bs in spec['boards']:
+            if not bs.get('case'):
+                continue
+            h = (self.tmp / 'flat/project' / bs['path'].replace('/', '-')).read_text()
+            c = bs['case']
+            self.assertIn(f'href="{proto}?case={c}&amp;step=1#case-{c}-step-1"', h, bs['path'])
+            for i, sc in enumerate(bs.get('screens', []), 1):
+                n = sc.get('step', i)
+                self.assertIn(f'#case-{c}-step-{n}"', h, (bs['path'], sc['key']))
+            # no bare prototype link without its case
+            self.assertNotIn(f'href="{proto}"', h, bs['path'])
+
+    def test_built_app_link_beside_play_at_the_hand_over(self):
+        self.assertEqual(self.build()[0], 0)
+        run(KIT / 'flatten.py', self.tmp / 'src', self.tmp / 'flat')
+        self.assertNotIn('Built app, every screen', (self.tmp / 'flat/project/Main.dc.html').read_text())
+        self.spec(lambda d: d.update(built_app_url='https://claude.ai/artifact/EXAMPLE-built'))
+        self.assertEqual(self.build()[0], 0)
+        run(KIT / 'flatten.py', self.tmp / 'src', self.tmp / 'flat')
+        spec = json.loads((self.ex / 'spec.json').read_text())
+        link = '<a href="https://claude.ai/artifact/EXAMPLE-built" style="color:#B0007A;text-decoration:none;font-weight:600">Built app, every screen &#8599;</a>'
+        for path in ['Main.dc.html'] + [b['path'] for b in spec['boards']]:
+            h = (self.tmp / 'flat/project' / path.replace('/', '-')).read_text()
+            self.assertIn(link, h, path)
+            if path != 'Main.dc.html':
+                self.assertLess(h.index('Play this journey'), h.index('Built app, every screen'), path)
+        self.spec(lambda d: d.update(built_app_url='built.html'))
+        code, out = run(KIT / 'build.py', self.ex / 'spec.json', self.tmp / 'src', '--check')
+        self.assertEqual(code, 1)
+        self.assertIn('"built_app_url" must be', out)
+
+    def test_web_addresses_in_notes_are_links(self):
+        def add(d):
+            d['boards'][0]['dev'] = ['Spec at https://example.com/spec?a=1&b=2.'] + d['boards'][0].get('dev', [])
+            d['boards'][0]['when'] += ' See https://example.com/when'
+        self.spec(add)
+        self.assertEqual(self.build()[0], 0)
+        run(KIT / 'flatten.py', self.tmp / 'src', self.tmp / 'flat')
+        spec = json.loads((self.ex / 'spec.json').read_text())
+        h = (self.tmp / 'flat/project' / spec['boards'][0]['path'].replace('/', '-')).read_text()
+        self.assertIn('Spec at <a href="https://example.com/spec?a=1&amp;b=2" target="_blank" rel="noopener" style="color:#B0007A">'
+                      'https://example.com/spec?a=1&amp;b=2</a>.', h)
+        self.assertIn('<a href="https://example.com/when" target="_blank" rel="noopener"', h)
+        import importlib.util as iu
+        sp = iu.spec_from_file_location('board_k2', KIT / 'board.py'); bk = iu.module_from_spec(sp); sp.loader.exec_module(bk)
+        self.assertEqual(bk.esc_links('<b>x</b> "https://a.io/x"'),
+                         '&lt;b&gt;x&lt;/b&gt; "<a href="https://a.io/x" target="_blank" rel="noopener" style="color:#B0007A">https://a.io/x</a>"')
+        self.assertEqual(bk.links('<a href="https://b.io">https://b.io</a>'), '<a href="https://b.io">https://b.io</a>')
+
+    @unittest.skipUnless(os.path.exists(CHROME), 'no Chrome')
+    def test_picking_an_option_swaps_the_screen_in_a_browser(self):
+        """The decision card in real Chrome, with dc_harness.js standing in for the canvas runtime (support.js): tapping
+        an option pill swaps the phone to that option's screen."""
+        self.assertEqual(self.build()[0], 0)
+        run(KIT / 'flatten.py', self.tmp / 'src', self.tmp / 'flat')
+        proj = self.tmp / 'flat/project'
+        shutil.copy(KIT / 'dc_harness.js', proj / 'support.js')
+        r = subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--virtual-time-budget=5000', '--dump-dom',
+                            f'file://{proj}/em-choice-1.dc.html#dc-harness-test'], capture_output=True, text=True, timeout=120)
+        m = re.search(r'<pre id="dc-harness-out">(.*?)</pre>', r.stdout, re.S)
+        self.assertTrue(m, r.stdout[-500:])
+        import html as H
+        d = json.loads(H.unescape(m.group(1)))
+        spec = json.loads((self.ex / 'spec.json').read_text())
+        dec = spec['decisions'][0]
+        sug = dec['sug']
+        self.assertEqual([x['if'] for x in d['before']['shown']], [f'show.{sug}'])
+        self.assertIn('Not picked yet', d['before']['status'])
+        seen = {}
+        for o, tap in zip(dec['opts'], d['taps']):
+            self.assertEqual([x['if'] for x in tap['shown']], [f'show.{o["k"]}'], tap)
+            self.assertTrue(tap['status'].startswith(f'Your pick: {o["k"].upper()}, '), tap['status'])
+            seen[o['k']] = tap['shown'][0]['html']
+        self.assertEqual(len(set(seen.values())), len(dec['opts']), 'each option shows a different screen')
 
 
 if __name__ == '__main__':

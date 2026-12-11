@@ -1,6 +1,6 @@
 ---
 name: review-canvas
-description: S4f and F9 of the Solution to Design agent - the Review 1 and Review 2 screen canvas. Every main-journey screen and every known unusual situation, rebuilt in HTML from the app's screenshot repo (the S2 baseline) with Wiom design-system parts and copy's final words, laid out one case per board on a Design canvas artifact with labelled flow arrows, and every part that is new or changed against today's app framed in orange. Decision cards (A/B/C that swap the screen) and a "Your reply" board make the same reply as the working prototype. No app build. Use at S4f beside the working prototype, at F9, for the Review 1 and 2 change rounds, or when asked to "build the review canvas", "redraw the screens canvas", "republish the canvas".
+description: S4f and F9 of the Solution to Design agent - the Review 1 and Review 2 screen canvas. Every main-journey screen and every known unusual situation, rebuilt in HTML from the app's screenshot repo (the S2 baseline) with Wiom design-system parts and copy's final words, laid out one case per board on a Design canvas artifact with labelled flow arrows, and every part that is new or changed against today's app framed in orange. Decision cards (A/B/C that swap the screen) and a "Your reply" board make the same reply as the working prototype. No app build. Use at S4f beside the working prototype, at F9, for the Review 1 and 2 change rounds, at X1 to sync the hand-over canvas to the accepted APK, or when asked to "build the review canvas", "redraw the screens canvas", "republish the canvas".
 ---
 
 # Review canvas: Reviews 1 and 2 on every screen, without a build
@@ -36,6 +36,7 @@ It is drawn, not built: Review 2 checks that the main journeys look and move as 
 ## 2. Screens look like the real app, final UI
 
 - **Rebuilt from the screenshot repo.** Each shipped screen is redrawn from its `<app>/baseline/` capture (override 16): same order, same parts, same words, same colours. A `CODE ONLY` screen is drawn from its code rows and the kit. Never a grey box or a placeholder.
+- **Built once** (2026-12-11): from the real screenshots plus DS parts (`screens.py`), reused for Reviews 1, 2 and the hand-over. Later stages edit the same functions and spec rows, never redraw from scratch.
 - **Design-system parts and tokens only** (`kit/parts.py`: top bar, button, field, note, badge, Lg icon badge, list rows, loader, keyboard, chat, lock screen and notifications). Icons are Material Symbols Rounded by name. Light theme.
 - **Final words.** Main-journey screens carry copy's `OUTPUT.md` words. Unusual-situation screens carry copy's draft lines, said as drafts on the board (they become final at Review 3). No English placeholder left on a screen.
 - **Clean, not a wireframe** (procedure owner, 2026-12-10). A result or wait screen is one big round picture (icon badge Lg, `hero()`), one heading, one short line, at most a 2-row card, one button (`status_screen()`). A consequence above a button is one quiet line with a small icon, not a note box. Never a stack of grey or coloured notes; never the same point said twice on one screen. A message (push, WhatsApp, chat) says what happened and what to do, in one or two short sentences.
@@ -74,6 +75,8 @@ Each mark names its `slot` in `SCREEN_HIERARCHY.md` (the spec's `"hierarchy"`); 
 - **Gate F** uses the same canvas link as Review 1, republished with the final words and the change notes; the working prototype is rebuilt from the same data with the final words, so input can be given there too.
 - **Reading a reply**: a pasted Copy my reply (canvas or prototype) is read item by item; every canvas comment is read (read-all-comments) and logged as a change note.
 - **A change asked at a review**: edit only the screens and boards it touches and follow "Fast rounds". The run notebook records the builder's words and what changed.
+
+- **Hand-over (X1, phase 4)**: first sync every screen's words, buttons, states and icons to the accepted APK ("Fast rounds"), log `CANVAS SYNCED to APK <12> <version>; changed: <boards>`. Spec `prototype_url` (final everyone link) and `built_app_url`: the kit adds "Built app, every screen ↗" after Play and builds Play links as `?case=<id>&step=<n>#case-<id>-step-<n>`; never hand-write board links (a bare link opens the first page). Local try-out: `kit/dc_harness.js` as `support.js`, `#dc-harness-test`.
 
 ## 6. Never
 

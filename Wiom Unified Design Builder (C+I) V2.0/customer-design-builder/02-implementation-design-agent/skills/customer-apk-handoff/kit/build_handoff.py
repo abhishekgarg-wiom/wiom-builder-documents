@@ -18,6 +18,15 @@ questions. The prototype is built only from the capture folder:
   - layout bounds and the measured spacing come from the same screen's UI dump;
   - a screen the capture could not reach is listed as blocked, never drawn.
 
+The screen list is grouped by the screen id's flow prefix (hf1-, cc7-; anything else is a
+start screen): Start, Main journeys (HF = Happy Flow), Unusual situations (CC = Corner
+Case). A group's plain name and theme come from prototype.groups in handoff.json, else from
+a table whose first column names the HF / CC id; themes are titled by prototype.themes.
+
+page.links {"everyone": url, "canvas": url} draws the "Also see" strip at the top. With
+page.kind "built-app" (the hand-over page "the built app, every screen") the build stops
+unless both links are given, and the page takes the standard title and eyebrow.
+
 So the prototype cannot show anything the APK did not show. The script refuses to
 build when a link or the prototype's own settings point at a screen that was not
 captured, or when a section cites a capture that does not exist. The parity report
@@ -122,7 +131,7 @@ def write_parity(out_path, flow, screens, pages, sections, start, order):
     for l in flow["links"]:
         if not l.get("code"):
             fails.append(f"link {l['from']} → {l['to']} has no code note")
-    lines = ["# Parity — handoff page vs APK", "",
+    lines = ["# Parity: handoff page vs APK", "",
              f"Result: **{'PASS' if not fails else 'FAIL'}**", "",
              "| Id | Screen | In the APK | On the page |", "|---|---|---|---|", *rows, "",
              f"Links: {len(flow['links'])}, every one a recorded tap or key in the capture run.",
@@ -164,9 +173,99 @@ def md(fragment):
 
 
 def md_table(columns, rows):
-    cell = lambda c: md(c).replace("|", "\\|") or "—"
+    cell = lambda c: md(c).replace("|", "\\|")
     return ["| " + " | ".join(cell(c) for c in columns) + " |", "|" + "---|" * len(columns),
             *("| " + " | ".join(cell(c) for c in r) + " |" for r in rows), ""]
+
+
+BUILT_APP = "the built app, every screen"
+BUILT_APP_EYEBROW = "The built app · every screen, beside the approved design"
+LINKS = (("everyone", "Prototype for everyone"), ("canvas", "Design canvas"))
+KIND_TITLE = {"start": "Start", "happy": "Main journeys (HF = Happy Flow)", "unusual": "Unusual situations (CC = Corner Case)"}
+
+
+def plain_text(s):
+    return re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", "", str(s or "")))).strip()
+
+
+def flow_of(sid):
+    """('happy'|'unusual'|'start', group id) from the screen id's flow prefix: hf1-x is HF-1, cc12-y is CC-12."""
+    m = re.match(r"(hf|cc)(\d+)(?=-|_|$)", str(sid), re.I)
+    if not m:
+        return "start", "start"
+    return ("happy" if m.group(1).lower() == "hf" else "unusual"), f"{m.group(1).upper()}-{int(m.group(2))}"
+
+
+def names_from_tables(sections):
+    """HF-n / CC-n -> a short plain name, from table sections whose first column starts with the id."""
+    out = {}
+    for s in sections or []:
+        if s.get("kind") != "table":
+            continue
+        cols = [plain_text(c).lower() for c in s.get("columns", [])]
+        pick = next((cols.index(c) for c in ("name", "title", "scenario", "what the user meets") if c in cols), 1)
+        for r in s.get("rows", []):
+            m = re.match(r"(HF|CC)-(\d+)\b", plain_text(r[0]) if r else "")
+            key = m and f"{m.group(1)}-{int(m.group(2))}"
+            if key and len(r) > pick and key not in out:
+                out[key] = plain_text(r[pick])[:90]
+    return out
+
+
+def nav_groups(P, sections, flow, order):
+    """The grouped screen list: [{id, kind, title, theme, screens, blocked}], start first, then the main
+    journeys, then the unusual situations sorted by prototype.themes order (no theme last)."""
+    given = P.get("groups") or {}
+    themes = P.get("themes") or {}
+    names = names_from_tables(sections)
+    groups, by = [], {}
+
+    def grp(sid):
+        kind, gid = flow_of(sid)
+        if gid not in by:
+            g = given.get(gid) or {}
+            g = {"title": g} if isinstance(g, str) else g
+            th = g.get("theme") or ""
+            by[gid] = {"id": gid, "kind": kind, "title": plain_text(g.get("title")) or names.get(gid, ""),
+                       "theme": th, "themeTitle": plain_text(themes.get(th, th)), "screens": [], "blocked": []}
+            groups.append(by[gid])
+        return by[gid]
+
+    for sid in dict.fromkeys(order):
+        grp(sid)["screens"].append(sid)
+    for b in flow.get("blocked", []):
+        grp(b.get("id", ""))["blocked"].append({"title": b.get("title") or b.get("id"), "reason": b.get("reason", "")})
+    rank = {k: i for i, k in enumerate(themes)}
+    kinds = {"start": 0, "happy": 1, "unusual": 2}
+    num = lambda g: int(g["id"].split("-")[1]) if "-" in g["id"] else 0
+    groups.sort(key=lambda g: (kinds[g["kind"]], (rank.get(g["theme"], len(rank)) if g["theme"] else len(rank) + 1)
+                               if g["kind"] == "unusual" else 0, num(g)))
+    return groups
+
+
+def page_setup(page, sections):
+    """Page title, eyebrow and cross-links. Returns (page, warnings); exits on a hand-over page without both links."""
+    page, warn = dict(page), []
+    links = {k: str(v).strip() for k, v in (page.get("links") or {}).items() if str(v or "").strip()}
+    for k, v in links.items():
+        if not re.match(r"https?://", v):
+            sys.exit(f"page.links.{k} must be an http(s) address, not {v!r}")
+    missing = [k for k, _ in LINKS if k not in links]
+    if page.get("kind") == "built-app":
+        if missing:
+            sys.exit(f"the built app page (page.kind built-app) needs both cross-links: add page.links."
+                     f"{' and page.links.'.join(missing)} to handoff.json (the prototype for everyone and the design canvas)")
+        name = plain_text(page.get("name") or page.get("brand") or page.get("title"))
+        if BUILT_APP not in page.get("title", ""):
+            page["title"] = f"{page['ticket'] + ' ' if page.get('ticket') else ''}{name}: {BUILT_APP}"
+        page["eyebrow"] = BUILT_APP_EYEBROW
+        said = [k for k in ("title", "headline", "lede", "proto_intro") if re.search(r"\bpass [EF]\b", plain_text(page.get(k)), re.I)]
+        if said:
+            warn.append(f"the built app page still says 'pass E/F' in page.{', page.'.join(said)}: name it the built app")
+    elif links and missing:
+        warn.append(f"page.links has no {' or '.join(missing)}: the strip shows only the links given")
+    page["links"] = [{"label": lab, "url": links[k]} for k, lab in LINKS if k in links]
+    return page, warn
 
 
 def write_review(out_path, H, flow, screens, truth, cap_dir, parity_ok, url, pages, start, order):
@@ -183,14 +282,15 @@ def write_review(out_path, H, flow, screens, truth, cap_dir, parity_ok, url, pag
     apk = " · ".join(x for x in (Path(ident["file"]).name if ident.get("file") else "",
                                  f"{ident.get('package') or flow.get('package', '')} {ident.get('versionName') or inst.get('versionName', '')}".strip(),
                                  f"SHA-256 `{ident['sha256']}`" if ident.get("sha256") else "") if x)
-    L = [f"# {md(page['title'])} — review file", "",
+    L = [f"# {md(page['title'])}: review file", "",
          f"The content of the handoff page `{out_path.name}` as Markdown, written by `build_handoff.py` from the same "
          "`handoff.json`, capture folder and truth file. Use it to read and comment where the page cannot be opened; "
          "the page is the one to click through. Never edit this file: change `handoff.json` and rebuild.", "",
          *md_table(["Field", "Value"], [
              ["Handoff page", url or "Not published yet. Rebuild with the page's link once it is."],
+             *([["Also see", " · ".join(f"[{l['label']}]({l['url']})" for l in page["links"])]] if page.get("links") else []),
              ["Parity with the APK", f"{'PASS' if parity_ok else 'FAIL'} (`{out_path.name}.parity.md`)"],
-             ["APK", apk or "—"],
+             ["APK", apk or "not known"],
              ["Captured", f"{env.get('date', '')} on {env.get('emulator', 'an emulator')}".strip()],
              *page.get("meta", [])])]
     if page.get("lede"):
@@ -311,9 +411,13 @@ def main():
             sys.exit(f"the prototype names screen {sid}, which was not captured")
 
     truth = json.loads((base / H["truth"]).read_text(encoding="utf-8")) if H.get("truth") else {}
+    page, warns = page_setup(H["page"], H.get("sections", []))
+    H = {**H, "page": page}
+    groups = nav_groups(P, H.get("sections", []), flow, order)
     data = {
-        "page": H["page"], "sections": H.get("sections", []),
-        "proto": {"device": [w_dp, h_dp], "start": start,
+        "page": page, "sections": H.get("sections", []),
+        "proto": {"device": [w_dp, h_dp], "start": start, "groups": groups,
+                  "kindTitle": KIND_TITLE,
                   "order": order, "screens": screens, "links": flow["links"],
                   "blocked": flow.get("blocked", []), "pages": pages, "env": flow.get("environment", {}),
                   "installed": flow.get("installed", {}), "package": flow.get("package", "")},
@@ -326,12 +430,16 @@ def main():
                 sys.exit(f"section {s.get('id')} cites capture {ref}, which does not exist")
     tpl = (KIT / "template.html").read_text(encoding="utf-8")
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    html = tpl.replace("__TITLE__", H["page"]["title"]).replace("/*__DATA__*/null", blob)
+    html = tpl.replace("__TITLE__", htmllib.escape(plain_text(page["title"]))).replace("/*__DATA__*/null", blob)
     out_path.write_text(html, encoding="utf-8")
     parity_ok = write_parity(out_path, flow, screens, pages, data["sections"], start, order)
     write_review(out_path, H, flow, screens, truth, cap_dir, parity_ok, url, pages, start, order)
     print(f"wrote {out_path} ({out_path.stat().st_size / 1024:.0f} KB): {len(screens)} screens, "
-          f"{len(flow['links'])} links, {len(flow.get('blocked', []))} blocked, {len(data['sections'])} sections")
+          f"{len(flow['links'])} links, {len(flow.get('blocked', []))} blocked, {len(data['sections'])} sections, "
+          f"{sum(g['kind'] != 'start' for g in groups)} journeys and situations in the screen list"
+          + (f", links: {', '.join(l['label'] for l in page['links'])}" if page["links"] else ", no cross-links"))
+    for w in warns:
+        print(f"WARNING: {w}")
 
 
 if __name__ == "__main__":

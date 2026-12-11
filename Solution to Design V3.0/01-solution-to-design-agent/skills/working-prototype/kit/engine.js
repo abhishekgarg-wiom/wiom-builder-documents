@@ -6,7 +6,14 @@
    ===================================================================== */
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function md(t){return String(t).split(/\n\n+/).map(p=>'<p>'+p.split('\n').map(l=>esc(l).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')).join('<br>')+'</p>').join('')}
+/* lk(): escaped text with every web address a link that opens in a new tab (2026-12-11, STA-128: the canvas link in the
+   notes showed as plain text). Trailing punctuation stays outside the link. */
+const URL_RX=/https?:\/\/[^\s<>"']+/g;
+function lk(v){const t=String(v??'');let out='',i=0;
+  for(const m of t.matchAll(URL_RX)){let u=m[0];const tail=(u.match(/[.,;:!?)\]]+$/)||[''])[0];if(tail)u=u.slice(0,-tail.length);
+    out+=esc(t.slice(i,m.index))+`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`;i=m.index+u.length}
+  return out+esc(t.slice(i))}
+function md(t){return String(t).split(/\n\n+/).map(p=>'<p>'+p.split('\n').map(l=>lk(l).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')).join('<br>')+'</p>').join('')}
 const ms=(n,cls='')=>`<span class="ms ${cls}" aria-hidden="true">${n}</span>`;
 
 /* ---------- modes: one page, five stages ---------- */

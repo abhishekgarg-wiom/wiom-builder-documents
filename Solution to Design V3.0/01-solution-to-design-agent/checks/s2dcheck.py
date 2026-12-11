@@ -1342,7 +1342,7 @@ def kit_generated(name, lines):
     """A file the apk-handoff kit writes and forbids editing (test 5, T5-50): the parity report (*.parity.md),
     the review file (build_handoff.py's OUT.md) and the truth file (apk_truth.py's APK_TRUTH.md)."""
     head = '\n'.join(lines[:4])
-    return (name.endswith('.parity.md') or head.startswith(('# Parity — ', '# APK truth — '))
+    return (name.endswith('.parity.md') or head.startswith(('# Parity — ', '# APK truth — ', '# Parity: ', '# APK truth: '))
             or ('review file' in head and 'written by `build_handoff.py`' in head))
 
 
@@ -1755,6 +1755,24 @@ FUTURE_TS = re.compile(r'\b(?:expected|due|planned|scheduled|ETA|about|around|un
                        r'(?:\d{4}-\d\d-\d\d )?\d\d:\d\d\b', re.I)   # a time still to come (T6-43): not checked
 
 
+# The one form of the acceptance line that GE, WORDS, APK_SHA, `ready X1` and the grade all read (2026-12-11, STA-128:
+# a free-form sentence with the APK hash buried mid-text was logged and then failed X1). Text after the hash is allowed.
+ACCEPTANCE_FORM = 'SOLUTION ACCEPTED by <name>, <time> \u2014 "<their words>" \u2014 <App> \u2014 APK <first 12 hex of SHA-256> [(note)]'
+ACCEPTANCE_LINE = re.compile(r'^SOLUTION ACCEPTED (?:\(COPY PENDING\) )?by (?P<name>[^,"\u201c\u2014]+?), (?P<time>[^"\u201c\u2014]+?)'
+                             r' \u2014 ["\u201c](?P<words>[^"\u201d]+)["\u201d] \u2014 (?P<app>[^"\u201c\u2014]+?)'
+                             r' \u2014 APK (?P<sha>[0-9a-f]{12})(?![0-9A-Za-z])(?P<rest>.*)$')
+
+
+def acceptance_problems(entry):
+    """[] when a SOLUTION ACCEPTED entry has the one form the checks read, else the reason with the form to use."""
+    m = ACCEPTANCE_LINE.match(entry)
+    if m and GE_PATTERN.search(entry) and WORDS.search(entry) and (APK_SHA.findall(entry) or [None])[0] == m.group('sha'):
+        return []
+    return [f'a SOLUTION ACCEPTED line must have the one form `ready X1` and the grade read: {ACCEPTANCE_FORM}; '
+            'example: SOLUTION ACCEPTED by Abhishek Garg, 00:37 \u2014 "review 3 is approved from my side" \u2014 '
+            'Customer \u2014 APK 446009384ce6 (restates the 06:21 line). Put anything else after the hash or in a second line']
+
+
 def cmd_logline(a):
     """Write one gate-log line into §5, stamped by the clock here (never by hand). Refuses a line that would be
     out of order (the log already holds a later stamp: an earlier line was written ahead of the clock), an entry
@@ -1790,6 +1808,8 @@ def cmd_logline(a):
     if rhead and (re.search(r'\(\s*\)', rhead) or re.match(r'RULING DD-\d+\b(?! \([A-Za-z]\)(?: |,|$)| by\b|,|$)', rhead)):
         bad.append('a RULING line\'s option is not "(<letter>)" (an empty "()" or stray words after the id: a shell '
                    'loop that did not split its words, as zsh does not); write it as `RULING DD-<n> (<letter>) by …`')
+    if entry.startswith('SOLUTION ACCEPTED'):
+        bad += acceptance_problems(entry)
     stamps = [dt.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M')
               for ln in text.splitlines() for m in [LOG_LINE.match(ln.strip())] if m]
     if stamps and max(stamps) > now and not entry.startswith('CORRECTION'):
@@ -2188,6 +2208,7 @@ LF = ('Sign-off of the main journeys (SoT LOCKED, pass F)', r'^SoT LOCKED \(pass
 LE = ('Sign-off of the unusual situations (SoT LOCKED, pass E)', r'^SoT LOCKED \(pass E\b', True)
 GF = ('Review 2: the builder aligned the happy flows', r'^HAPPY FLOWS ALIGNED by ', True)
 GE = ('Review 3: the builder accepted the solution', r'^SOLUTION ACCEPTED (?:\(COPY PENDING\) )?by ', True)
+GE_PATTERN = re.compile(GE[1])
 # the 2026-12-10 update: pass F builds no app; F9 is the review canvas. 'F8' is kept for runs started before the 2026-12-10 update.
 READY = {'F8': WV + [LF], 'F9': WV + [LF], 'E0': [GF], 'E1': [GF], 'E8': [LE], 'X1': [GE]}
 
@@ -2496,11 +2517,26 @@ def grade_flags(log):
     return 'PASS', 'no stage left stale; last critic verdicts: ' + (', '.join(f'{k} {v[1]}' for k, v in sorted(last.items())) or 'none logged')
 
 
+TECH_LABEL = re.compile(r'\btech\b|\bsolution page\b', re.I)   # a link labelled as the tech page or tech prototype
+TECH_FILE = re.compile(r'handoff(?:\.responsive)?\.html|\bprototype\.html', re.I)   # its files, unless labelled as one of the three
+THREE_PAGES = re.compile(r'\beveryone\b|\bcanvas\b|\bbuilt app\b', re.I)
+
+
 def grade_handoff(log):
-    line = last_line(log, r'^HANDOFF PUBLISHED\b') or last_line(log, r'^X1 DONE\b')
+    """The hand-over is three linked pages (everyone, canvas, built app) and handoff.md on the ticket (2026-12-11,
+    STA-128). A published link to the tech solution page or the tech prototype fails; a line naming no handoff.md is
+    noted. Expected: HANDOFF PUBLISHED everyone <url> · canvas <url> · built app <url> · md <ticket>_tech_handoff.md"""
+    pub = last_line(log, r'^HANDOFF PUBLISHED\b')
+    line = pub or last_line(log, r'^X1 DONE\b')
     if not line:
         return 'FAIL', 'no HANDOFF PUBLISHED or X1 DONE line'
-    return 'PASS', f'hand-over recorded at {line[1]}'
+    for seg in re.split(r' \u00b7 |;', line[2]):
+        seg = re.sub(r'\S*handoff\.md\b', '', seg)   # the .md on the ticket is wanted, "tech_handoff.md" included
+        if re.search(r'https?://', seg) and (TECH_LABEL.search(seg) or (TECH_FILE.search(seg) and not THREE_PAGES.search(seg))):
+            return 'FAIL', (f'the hand-over at {line[1]} publishes a tech page or tech prototype link ("{seg.strip()[:80]}"): '
+                            'only the everyone prototype, the canvas and the built app page go out; tech gets handoff.md')
+    note = '' if re.search(r'handoff\.md\b', line[2]) else '; INFO: the line names no handoff.md (<ticket>_tech_handoff.md on the ticket)'
+    return 'PASS', f'hand-over recorded at {line[1]}' + note
 
 
 GRADE_DIMS = [('a', 'Every app-facing PRD rule covered'), ('b', 'Every gate passed on a person\'s words'),

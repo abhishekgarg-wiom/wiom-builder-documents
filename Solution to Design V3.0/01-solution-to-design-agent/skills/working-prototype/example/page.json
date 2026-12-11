@@ -44,5 +44,6 @@
    "meanwhile": "Only the full amount can be paid."
   }
  ],
- "canvas_url": "https://claude.ai/artifact/EXAMPLE-canvas"
+ "canvas_url": "https://claude.ai/artifact/EXAMPLE-canvas",
+ "built_app_url": "https://claude.ai/artifact/EXAMPLE-built-app"
 }
