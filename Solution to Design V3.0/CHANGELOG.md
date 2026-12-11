@@ -3,11 +3,11 @@
 **Current version: v3.0, updated 2026-12-10.** Entries below are newest first by date, not by heading.
 
 
-## v3.0 update · Hand-over: two links and one .md file, 2026-12-11
+## v3.0 update · Hand-over: three linked pages and one .md file, 2026-12-11
 
-Asked by Abhishek Garg, procedure owner, on STA-128: "the handover for tech will always be in the .md format not artifact format"; on the everyone prototype and the review canvas, "this two makes total sense to me"; on the other links, "not sure what others for"; and "before asking me that its pending on me check first links are shared or not".
-- What goes out is two links (the prototype for everyone, the review canvas) and one file: `handoff.md`, attached to the ticket's Resources as `<ticket>_tech_handoff.md`. The tech page and the real-app prototype are still built and checked, but never published or linked; the pass-E prototype link is not shared.
-- Every link inside `handoff.md` must open for its readers: the final everyone link and the canvas, never the Review 1 prototype or a private page.
+Asked by Abhishek Garg, procedure owner, on STA-128: "the handover for tech will always be in the .md format not artifact format"; "lets keep pass-e and with canvas and prototype"; "the prototype should have direction to other artifact like canvas and pass e, and the pass e name is confusion with the purpose, also pass-e should have prototype and canvas link as well"; and "before asking me that its pending on me check first links are shared or not".
+- What goes out: the prototype for everyone, the review canvas and the built app page (the pass-E prototype, renamed "the built app, every screen"), each linking to the other two; plus `handoff.md` attached to the ticket's Resources as `<ticket>_tech_handoff.md`. The tech page and the separate real-app prototype are built and checked but never published or linked.
+- Every link inside `handoff.md` must open for its readers: the final everyone link, the canvas, the built app page; never the Review 1 prototype or a private page.
 - The acceptance line has one form the checks read: `SOLUTION ACCEPTED by <name>, <time> — "<words>" — <App> — APK <12>`.
 - Before telling the builder something is pending on them, check it first (a page's read mode with `get_artifact`).
 
