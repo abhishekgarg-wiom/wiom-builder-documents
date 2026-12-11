@@ -3,6 +3,14 @@
 **Current version: v3.0, updated 2026-12-10.** Entries below are newest first by date, not by heading.
 
 
+## v3.0 update · Hand-over: two links and one .md file, 2026-12-11
+
+Asked by Abhishek Garg, procedure owner, on STA-128: "the handover for tech will always be in the .md format not artifact format"; on the everyone prototype and the review canvas, "this two makes total sense to me"; on the other links, "not sure what others for"; and "before asking me that its pending on me check first links are shared or not".
+- What goes out is two links (the prototype for everyone, the review canvas) and one file: `handoff.md`, attached to the ticket's Resources as `<ticket>_tech_handoff.md`. The tech page and the real-app prototype are still built and checked, but never published or linked; the pass-E prototype link is not shared.
+- Every link inside `handoff.md` must open for its readers: the final everyone link and the canvas, never the Review 1 prototype or a private page.
+- The acceptance line has one form the checks read: `SOLUTION ACCEPTED by <name>, <time> — "<words>" — <App> — APK <12>`.
+- Before telling the builder something is pending on them, check it first (a page's read mode with `get_artifact`).
+
 ## v3.0 update · Before you review: the designer's brief at Reviews 1 and 2, 2026-12-10
 
 Asked by Abhishek Garg, procedure owner: "at the review 1 stage designer should be able to review the design so the thing we discussed that problem objective jdtb funcitonal, emotional and social should be there, flow chart of today etc should be there"; and "if someone else is working on the taks and he is sharing the review 1 and review 2 to designer for review then the designer should be able to understand each and everything from those artifact/canvas/html".
