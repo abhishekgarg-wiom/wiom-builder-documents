@@ -7,11 +7,14 @@
   build.py shots    OUT.html DIR --tag NAME [--widths 1440,500] [--query "notes=1"]
 
 M is one of first, review1, review2, review3, final. DATA holds page.json, cases.json, decisions.json (optional),
-flowchart.json and words.json (optional; or --words <app>/OUTPUT.md). --captures holds <shot id>.png (and flow.json
+flowchart.json, brief.json (the designer's brief: required in review1, see brief.py) and words.json (optional;
+or --words <app>/OUTPUT.md). --captures holds <shot id>.png (and flow.json
 with each screen's APK, as capture_run.py writes it). The data contract is in ../SKILL.md. Python 3; Pillow only to
 shrink captures (without it they are embedded as they are).
 """
 import argparse, base64, hashlib, io, json, os, re, shutil, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from brief import check_brief
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODES = ('first', 'review1', 'review2', 'review3', 'final')
@@ -68,6 +71,91 @@ def strings(node, key=None):
     elif isinstance(node, dict) and not node.get('user'):  # a line the customer types is not the app's words
         for k, v in node.items():
             yield from strings(v, k)
+
+
+# Clean, not a wireframe (procedure owner, 2026-12-10: "some screen becomes very text heavy for the customer ... the UI
+# should be clean and easy for customer to understand"). The same limits as the review canvas (parts.LIMITS), plus how
+# much a screen says in all. Today's app words ("~") are not counted: they ship as they are.
+LIMITS = {'heading': 6, 'line': 12, 'rows': 2, 'texts': 2, 'notes': 1, 'buttons': 2, 'screen': 30}
+
+
+def chat_buttons(step):
+    """Buttons only on the last message of an event (procedure owner, 2026-12-10: "the CTA or CTAs should be available
+    only in the last message"). One step's chat (app) or WhatsApp list is one event; each A/B/C option is checked alone."""
+    errs = []
+    for ch, lst in (('chat', (step.get('app') or {}).get('chat') if isinstance(step.get('app'), dict) else None), ('WhatsApp', step.get('wa'))):
+        if not isinstance(lst, list):
+            continue
+        conds = sorted({m.get('if') for m in lst if isinstance(m, dict) and m.get('if')}) or [None]
+        for c in conds:
+            ms = [m for m in lst if isinstance(m, dict) and not m.get('user') and (not m.get('if') or m.get('if') == c)]
+            early = [i + 1 for i, m in enumerate(ms[:-1]) if m.get('buttons')]
+            if early:
+                errs.append(f'{ch}: button on message {", ".join(map(str, early))} of {len(ms)}' + (f' (option {c})' if c else '')
+                            + ': buttons go only on the last message of the event')
+    return errs
+
+
+def clean_screen(app, W):
+    if not isinstance(app, dict):
+        return []
+    errs = []
+    word = lambda t: (W.get(t[1:], '') if t.startswith('@') else ('' if t.startswith('~') else t))
+    n = lambda t: len(word(str(t or '')).split())
+
+    def one(blocks, foot, where):
+        total, texts, notes = 0, 0, 0
+        for b in blocks:
+            ty, t = b.get('type'), b.get('text', '')
+            if ty in ('h', 'h2') and n(t) > LIMITS['heading']:
+                errs.append(f'{where}heading has {n(t)} words (at most {LIMITS["heading"]}): {word(t)[:60]!r}')
+            if ty in ('p', 'pl', 'note'):
+                texts += 1
+                notes += ty == 'note'
+                if n(t) > LIMITS['line']:
+                    errs.append(f'{where}a line has {n(t)} words (at most {LIMITS["line"]}): {word(t)[:60]!r}')
+            if ty == 'card':
+                rows = [r for r in b.get('rows', []) if any(n(x) for x in r)]
+                if len(rows) > LIMITS['rows']:
+                    errs.append(f'{where}a card has {len(rows)} new rows (at most {LIMITS["rows"]})')
+                total += sum(n(x) for r in rows for x in r)
+            if ty == 'list':
+                total += sum(n(x if isinstance(x, str) else x.get('text', '')) for x in b.get('items', []))
+            if ty == 'row':
+                total += n(b.get('title')) + n(b.get('sub'))
+            total += n(t) + n(b.get('label'))
+        for f in foot:
+            t = f if isinstance(f, str) else f.get('text')
+            if not str(t or '').strip():
+                errs.append(f'{where}a button with no words (a button is {{"text": ..., "kind": ...}})')
+            total += n(t)
+        if texts > LIMITS['texts']:
+            errs.append(f'{where}{texts} lines of text and notes under the heading (at most {LIMITS["texts"]}): say it once, or let the picture say it')
+        if notes > LIMITS['notes']:
+            errs.append(f'{where}{notes} note boxes (at most {LIMITS["notes"]}): never a stack of notes')
+        if len(foot) > LIMITS['buttons']:
+            errs.append(f'{where}{len(foot)} buttons (at most {LIMITS["buttons"]}: one main, one other)')
+        if total > LIMITS['screen']:
+            errs.append(f'{where}the screen says {total} new words (at most {LIMITS["screen"]}): too much for a customer to read')
+
+    sc = app.get('screen')
+    if isinstance(sc, dict) and 'blocks' in sc:
+        bl = sc.get('blocks', [])
+        conds = sorted({b['if'] for b in bl if b.get('if')}) or [None]
+        for c in conds:   # one A/B/C variant at a time: what a customer sees together
+            one([b for b in bl if not b.get('if') or b['if'] == c], [f for f in sc.get('foot', []) if not (isinstance(f, dict) and f.get('if') and f['if'] != c)],
+                f'option {c}: ' if c else '')
+    d = app.get('dialog')
+    if isinstance(d, dict):
+        body = d.get('body', [])
+        if len(body) > LIMITS['texts']:
+            errs.append(f'dialog has {len(body)} lines (at most {LIMITS["texts"]})')
+        for t in body:
+            if n(t) > LIMITS['line']:
+                errs.append(f'dialog line has {n(t)} words (at most {LIMITS["line"]}): {word(t)[:60]!r}')
+        if n(d.get('title')) > LIMITS['heading']:
+            errs.append(f'dialog title has {n(d.get("title"))} words (at most {LIMITS["heading"]})')
+    return errs
 
 
 def check(data, mode, words, captures, apk, images=None):
@@ -138,6 +226,10 @@ def check(data, mode, words, captures, apk, images=None):
                         errs.append(f'{where}: draft line in final mode: {t[:50]!r} (use "@key" from the words, or "~" for today\'s app text)')
                     if '—' in t:
                         errs.append(f'{where}: em dash in {t[:40]!r}')
+            for e in chat_buttons(s):
+                (warns if mode == 'first' else errs).append(f'{where}: {e}')
+            for e in clean_screen(s.get('app'), W):
+                (warns if mode == 'first' else errs).append(f'{where}: {e}')
             for m in re.finditer(r'"if":\s*"([^"]+)"', json.dumps(s, ensure_ascii=False)):
                 for part in re.split(r'\s*,\s*|\s+and\s+', m.group(1)):
                     mm = re.match(r'^\s*([^=\s]+)\s*=\s*([a-z|]+)\s*$', part, re.I)
@@ -180,6 +272,20 @@ def check(data, mode, words, captures, apk, images=None):
             errs.append(f'internal code where a person reads it: {str(t)[:60]!r}')
         if '—' in str(t):
             errs.append(f'em dash in {str(t)[:60]!r}')
+    # the designer's brief (procedure owner, 2026-12-10): problem, objective, customer, three jobs, today's flow
+    brief = load(data, 'brief.json', {})
+    if mode in ('review1', 'final') or brief:   # the hand-over keeps the brief (procedure owner, 2026-12-10)
+        errs += check_brief(brief)
+    for sc in brief.get('today_screens', []):
+        if not find_image(sc.get('capture', ''), data, images, captures):
+            errs.append(f'brief.json: today\'s screen {sc.get("capture")!r} not found (--images <app>/baseline)')
+    cu = page.get('canvas_url', '')
+    if cu and not cu.startswith('https://'):
+        errs.append('page.json: canvas_url must be the review canvas link (https://...)')
+    if mode == 'final' and not cu:
+        errs.append('page.json: no canvas_url. The hand-over carries the review canvas: set its link ("See all screens"), then rebuild')
+    elif mode in ('review1', 'review3') and not cu:
+        warns.append('no canvas_url in page.json: add the review canvas link once it is published, then rebuild ("See all screens")')
     if mode == 'final' and not (apk or apk_from(captures)):
         errs.append('final mode: name the APK (--apk, or flow.json in --captures)')
     if mode in ('first', 'review1') and not page.get('questions'):
@@ -244,9 +350,10 @@ def build(a):
     cases = load(a.data, 'cases.json')
     decs = load(a.data, 'decisions.json', {'decisions': []})['decisions']
     flow = load(a.data, 'flowchart.json', {'overview': {'nodes': [], 'edges': []}})
+    brief = load(a.data, 'brief.json', {})
     W, wsha = load_words(a.data, a.words)
     real, shot_apk = embed_shots(cases['cases'], a.captures) if a.mode in REAL else ({}, {})
-    imgs = {im: webp(find_image(im, a.data, a.images, a.captures)) for im in sorted(set(re.findall(r'"(?:capture|src)":\s*"([^"]+)"', json.dumps(cases, ensure_ascii=False))))}
+    imgs = {im: webp(find_image(im, a.data, a.images, a.captures)) for im in sorted(set(re.findall(r'"(?:capture|src)":\s*"([^"]+)"', json.dumps([cases, brief], ensure_ascii=False))))}
     apk = a.apk or apk_from(a.captures) if a.mode in REAL else ''
     b = {'apk': (apk or '')[:12], 'wsha': wsha, 'wn': len(W), 'shots': len(real), 'shotApk': {k: v[:12] for k, v in shot_apk.items()}}
     fonts = ["@font-face{font-family:'Material Symbols Rounded';font-style:normal;font-weight:400;font-display:block;src:url(data:font/woff2;base64,%s) format('woff2')}"
@@ -256,7 +363,7 @@ def build(a):
                      % (base64.b64encode(open(os.path.join(HERE, 'fonts', fn), 'rb').read()).decode(), rng))
     J = lambda o: json.dumps(o, ensure_ascii=False).replace('</', '<\\/')
     data = '\n'.join(['const PAGE=' + J(page) + ';', 'const CASES_IN=' + J(cases) + ';', 'const DECISIONS=' + J(decs) + ';',
-                      'const FLOW=' + J(flow) + ';', 'const WORDS=' + J(W) + ';', 'const MODE=' + J(a.mode) + ';', 'const BUILD=' + J(b) + ';'])
+                      'const FLOW=' + J(flow) + ';', 'const BRIEF=' + J(brief) + ';', 'const WORDS=' + J(W) + ';', 'const MODE=' + J(a.mode) + ';', 'const BUILD=' + J(b) + ';'])
     js = '\n'.join(open(os.path.join(HERE, f), encoding='utf-8').read() for f in JS_FILES)
     lang = page.get('lang') or ('hi' if re.search('[ऀ-ॿ]', json.dumps(W, ensure_ascii=False) + json.dumps(cases, ensure_ascii=False)) else 'en')
     html = open(os.path.join(HERE, 'shell.html'), encoding='utf-8').read()

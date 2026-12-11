@@ -18,8 +18,8 @@ REPO <owner/repo> @ <commit> (base, <CSP|Customer>) — clone given by the opera
 SCREENSHOTS <owner/repo> @ <commit> (<CSP|Customer>) — <n> flows, latest run <date> | SCREENSHOTS <owner/repo> — cannot read: <why>   (S0, or again on a base move; override 16)
 CONTEXT context/ @ <commit> (content hash <hash>, from VENDORED.md) — CSP and Customer   (S0; override 9)
 RULING CONTEXT by <name>, <ts> — "<words>" — <the rule, the two files, what the run reads>
-ENV-PATCH <app> <file> SHA-256 <first 12> — <why>; carried as the run branch's first commit at F8
-REPO MOVED <owner/repo> <branch> <base 12> → <tip 12> — <n> commits; changed files the run read: <paths | none> — check before <F8|E8|X1> | at RESUMED
+ENV-PATCH <app> <file> SHA-256 <first 12> — <why>; carried as the run branch's first commit at F8a
+REPO MOVED <owner/repo> <branch> <base 12> → <tip 12> — <n> commits; changed files the run read: <paths | none> — check before <F8a|E8|X1> | at RESUMED
 RULING REPO-BASE <CSP|Customer> by <name>, <ts> — "<words>" — keep <base 12> | move to <commit 12>
 LAUNCHED <lane> (<stage>) from `<file>` — in: <files> — out: <file> — scope: <happy flows | whole solution | n/a>
 LAUNCHED <lane> + <lane> (<stage> + <stage>) as one agent — from `<file>`, `<file>` — out: <files> — scope: <…>   (§6, two pens)
@@ -61,9 +61,11 @@ PAUSED AT <F7|E7> — operator runs copy-agent
 COPY: PENDING SoT LOCK
 SKIPPED <F7|E7> — O-NO-COPY-LANE (<app>)
 BUILT APK (pass <F|E>) <file> (<package> <versionName>, SHA-256 <first 12>) from <repo> branch s2d/<slug> @ <commit>, cut from the base commit <commit 12> (<base branch>) — BUILD_REPORT.<F|E>.md
-PAUSED AT <F8|E8> — no Android build environment: <what is missing>
+PAUSED AT E8 — no Android build environment: <what is missing>
+SKIPPED F8 — the 2026-12-10 update: one build, at E8   (every run from the 2026-12-10 update; pass F builds no app)
+REVIEW CANVAS PUBLISHED <url> (version <id>), <n> boards[; changed: <boards>]   (F9 and each Review 2 change round)
 PROTOTYPE PUBLISHED (pass <F|E>) <url>, <ts> — from APK <SHA-256 first 12>; parity <PASS|FAIL>; screens <n>; tap targets <n>; flows walkable <ids>; blocked <ids or none>
-HAPPY FLOWS ALIGNED by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12> — <HF ids>
+HAPPY FLOWS ALIGNED by <name>, <ts> — "<words>" — <app> — canvas <version> — <HF ids>   (the 2026-12-10 update; a run started before the 2026-12-10 update names `APK <SHA-256 first 12>`)
 SOLUTION ACCEPTED by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12>
 SOLUTION ACCEPTED (COPY PENDING) by <name>, <ts> — "<words>" — <app> — APK <SHA-256 first 12>
 LOCKED ROW CHANGED <file> <row> — <locked value> → <new value> — by RULING <ts> after Gate <F|E> — listed for <lock authority> in SOLUTION_PACKAGE.md   (phase 4)

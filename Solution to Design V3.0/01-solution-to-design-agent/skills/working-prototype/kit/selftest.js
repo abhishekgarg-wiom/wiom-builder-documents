@@ -54,6 +54,19 @@ function runSelfTest(){
   const g=$('chartBody');chartTab='overview';renderChart();const box=g.querySelector('[data-fcgo]');let played=false;
   if(box){const [id,si]=box.dataset.fcgo.split('|');box.dispatchEvent(new MouseEvent('click',{bubbles:true}));played=CASES[P.fi].id===id&&P.si===+si}
   add('Clicking a chart box plays that step',played);
+  /* 4a. the designer's brief: problem, objective, customer, three jobs, today's flow chart (required at Review 1) */
+  if(MODE==='review1'||hasBrief()){
+    openNotes();const bt=($('n-brief')?$('notes').innerText:'');closeNotes();
+    const need=['All the cases','The problem','The objective','Who the customer is','Functional','Emotional','Social',"Today's journey",'The solution in words','How it helps'];
+    const miss=need.filter(x=>!bt.toLowerCase().includes(x.toLowerCase()));
+    add('Before you review: problem, objective, customer, all three jobs, today\'s journey, solution, how it helps',hasBrief()&&!miss.length,hasBrief()?miss.join(' | '):'no brief.json');
+    const kt=chartTab;chartTab='today';let tOk=false,tTxt='';try{renderChart();tOk=chartTab==='today'&&!!$('chartBody').querySelector('svg');tTxt=$('chartBody').textContent}catch(e){}chartTab=kt;
+    const tf=(BRIEF.today_flow||{}),nows=x=>String(x).replace(/\s/g,''),painShown=(tf.steps||[]).filter(s=>s.pain).every(s=>nows(tTxt).includes(nows('Breaks: '+s.pain)));
+    add(`Today's flow chart tab (${(tf.steps||[]).length} steps, where it breaks in red)`,tOk&&painShown);
+    chartTxt+=' '+tTxt;
+    const sh=(BRIEF.today_screens||[]).filter(sc=>!img(sc.capture)).map(sc=>sc.capture);
+    add(`Today's screens in the brief are embedded (${(BRIEF.today_screens||[]).length})`,!sh.length,sh.join(', '));
+  }
   /* 4b. draft screens on shipped-app captures: every capture they sit on is embedded */
   {const ids=new Set();JSON.stringify(CASES_IN).replace(/"(?:capture|src)":"([^"]+)"/g,(m,id)=>{ids.add(id);return m});
    const miss=[...ids].filter(id=>!img(id));add(`Every shipped-app capture a screen sits on is embedded (${ids.size})`,!miss.length,miss.join(', '))}
@@ -86,11 +99,11 @@ function runSelfTest(){
     FB=JSON.parse(keepFB);fsave();Object.assign(CH,keepCH);
   } else add('No reply bar in this mode',$('fbStrip').hidden&&$('btnReply').hidden);
   /* 5c. moving between cases: Next at the last step plays the next case in the list; picking from the list keeps the list open */
-  if(ORDER.length>=3){const keepTab=ptab;ptab='pick';const c0=CASES[ORDER[0]];startCase(ORDER[0],c0.steps.length-1);$('nextbar').querySelector('[data-stepby="1"]').click();
+  if(ORDER.length>=3){const keepTab=ptab;ptab='play';const c0=CASES[ORDER[0]];startCase(ORDER[0],c0.steps.length-1);$('nextbar').querySelector('[data-stepby="1"]').click();
     const a=P.fi===ORDER[1]&&P.si===0;$('nextbar').querySelector('[data-stepby="-1"]').click();const b=P.fi===ORDER[0]&&P.si===0;
     $('casebar').querySelector('[data-casego="1"]').click();const c=P.fi===ORDER[1];
-    const it=document.querySelector(`#pickBox [data-pick="${ORDER[2]}"]`);if(it)it.click();const e=P.fi===ORDER[2]&&ptab==='pick';
-    add('Next and Previous cross into the next and previous case; picking a case keeps the list open',a&&b&&c&&e,[a,b,c,e].join(' '));ptab=keepTab}
+    render();const it=document.querySelector(`#playBox [data-pick="${ORDER[2]}"]`);if(it)it.click();const e=P.fi===ORDER[2]&&ptab==='play'&&!!document.querySelector('#playBox .seg button.on');
+    add('Next and Previous cross into the next and previous case; picking a case opens it in the list',a&&b&&c&&e,[a,b,c,e].join(' '));ptab=keepTab}
   add('The case bar shows where you are (case n of all, step, seen)',/case \d+ of \d+/.test($('casebar').textContent)&&/seen/.test($('casebar').textContent));
   /* 6. plain words: no code, no em dash, every icon drawn */
   openNotes();const nt=$('notes').innerText;closeNotes();

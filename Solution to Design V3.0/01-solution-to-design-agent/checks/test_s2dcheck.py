@@ -1499,6 +1499,23 @@ class TestReady(RunCopy):
         self.assertEqual(code, 0, out)
         self.assertIn('APK file build/wiom-qa-debug-2026_12_01-qa-3126.apk still has hash 3b84be432d46', out)
 
+    def test_f9_review_canvas_needs_the_same_gates_as_f8(self):
+        # the 2026-12-10 update: pass F builds no app; the review canvas (F9) starts on Review 1 and the main-journey sign-off.
+        code, out = run('ready', self.nb, 'F9')
+        self.assertEqual(code, 0, out)
+        self.assertIn('F9 may start', out)
+        self.drop('SoT LOCKED (pass F')
+        code, out = run('ready', self.nb, 'F9')
+        self.assertEqual(code, 1)
+        self.assertIn('MISSING Sign-off of the main journeys', out)
+
+    def test_review2_on_the_canvas_passes_e1_without_an_apk(self):
+        # the 2026-12-10 update: "HAPPY FLOWS ALIGNED … — canvas <version> — …" names no APK; E1 may start on it.
+        self.sub('APK 3b84be432d46 — HF-1', 'canvas 1796905717-bd2e — HF-1')
+        code, out = run('ready', self.nb, 'E1')
+        self.assertEqual(code, 0, out)
+        self.assertIn('given on the review canvas, version 1796905717-bd2e', out)
+
     def test_missing_lock_fails_f8(self):
         self.drop('SoT LOCKED (pass F')
         code, out = run('ready', self.nb, 'F8')

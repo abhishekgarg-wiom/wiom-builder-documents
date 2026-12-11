@@ -1,9 +1,11 @@
 ---
 name: flow-prototype
-description: F9 and E9 of the Solution to Design Agent - turns the pass's APK into the interactive prototype the builder aligns on at Gate F (the happy flows) and Gate E (every corner case), using the copied apk-handoff kit - emulator captures of the APK's own screens in a phone frame, a tap target wherever the capture tapped, every happy flow walkable from its entry screen, every corner case opened from its mock scenario - published to one Artifact URL that the run keeps through to the final handoff. Applied in-flow by the operator. Never draws a screen. Use at F9 and E9, or when asked to "show the happy flows as a prototype", "republish the prototype", "make the prototype from this build".
+description: E9 of the Solution to Design Agent (and F9 for runs started before the 2026-12-10 update) - turns the run's APK into the interactive prototype the builder accepts at Gate E (the happy flows and every corner case), using the copied apk-handoff kit - emulator captures of the APK's own screens in a phone frame, a tap target wherever the capture tapped, every happy flow walkable from its entry screen, every corner case opened from its mock scenario - published to one Artifact URL that the run keeps through to the final handoff. Applied in-flow by the operator. Never draws a screen. Use at F9 and E9, or when asked to "show the happy flows as a prototype", "republish the prototype", "make the prototype from this build".
 ---
 
-# Flow prototype: F9 and E9, show the pass as the app
+# Flow prototype: E9, show the build as the app
+
+**the 2026-12-10 update (procedure owner, 2026-12-10): pass F builds no app.** F9 is the review canvas; this skill runs at E9 on the one APK. The "Pass F" column is for runs started before the 2026-12-10 update. At E9 the happy-flow steps keep the storyboard's ids and "Built vs storyboard" becomes "Built vs canvas" (`<app>/review-canvas/png/` in place of `storyboard/png/`).
 
 Status: **v1.3 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; HOLD-path recapture and the early start in pass F, 2026-11-25; built vs storyboard in pass F, 2026-11-26). Flags: `PT-`. Paths are relative to the root of `Solution to Design V3.0/`; `<CSP>` and `<CUS>` as in the procedure (`solution-to-design-agent/SKILL.md`).
 
@@ -42,17 +44,17 @@ Read the app's apk-handoff `SKILL.md` and its `reference/handoff-format.md` in f
 6. **Build and check** with the kit's `build_handoff.py` (apk-handoff H6). Before any capture marker, `capture_run.py words <OUTPUT.md> <capture>` must pass: each customer key on a captured screen, or in `--reasons` with why. The parity report must say **PASS**, and its Prototype lines must show every happy flow's screens reached by tapping from that flow's entry screen. A screen reached only from the screen list, where the APK reaches it by a tap from the start screen, is `PT-UNREACHED`: back to step 2. A flow listed in step 2 as "opens from the screen list" is not.
 7. **Walk it once** in a browser, as apk-handoff H6 says, flow by flow.
 8. **Publish** as an Artifact (load the Artifact tool's design guidance first). The first publish of the run creates the URL; every later pass, rebuild and X1 handoff publish to the **same URL**. Rebuild with the URL as the third argument so `handoff.md` names it. Log `PROTOTYPE PUBLISHED (pass <F|E>) …` with the parity result, screen and tap-target counts, the flows walkable and the blocked screens.
-9. **The page people use** is the working prototype (`01-solution-to-design-agent/skills/working-prototype/SKILL.md`), republished on the run's prototype link in `review2` mode after F9 and `review3` after E9, its "See it in the real app" showing these captures (`--captures <app>/prototype/capture`). **At X1** it is the prototype for everyone in `final` mode. `app_prototype.py` still makes `prototype.html` for tech (the codes, phone frame on desktop), and its `--plain PLAIN_MAP.json` page is the fallback for everyone only when the kit cannot run (`phases/phase-4-hand-over.md`).
+9. **The page people use** is the working prototype (`01-solution-to-design-agent/skills/working-prototype/SKILL.md`), republished on the run's prototype link in `review3` mode after E9 (Review 2 is on the review canvas from the 2026-12-10 update), its "See it in the real app" showing these captures (`--captures <app>/prototype/capture`). **At X1** it is the prototype for everyone in `final` mode. `app_prototype.py` still makes `prototype.html` for tech (the codes, phone frame on desktop), and its `--plain PLAIN_MAP.json` page is the fallback for everyone only when the kit cannot run (`phases/phase-4-hand-over.md`).
 
 ## 3. Flags (`PT-`, PROPOSED)
 
 | Code | When | Goes to |
 |---|---|---|
-| `PT-BLOCKED-<screen>` | a screen the capture cannot reach | the build (F8 or E8) when the build is why; else carried with its reason |
+| `PT-BLOCKED-<screen>` | a screen the capture cannot reach | the build (E8) when the build is why; else carried with its reason |
 | `PT-UNREACHED` | a screen the APK reaches by a tap that the prototype cannot | this skill, step 2 |
 | `PT-PARITY-FAIL` | the parity report fails | this skill, step 5 |
 | `PT-SCENARIO-MISSING <CC id>` | a corner case with no mock scenario in the build | E8 |
-| `PT-SB-DRIFT <step id>` | in pass F, a built screen that differs from the locked storyboard with no ruling behind it | F8, or the lane whose file differs; cleared before Gate F |
+| `PT-SB-DRIFT <step id>` | a happy-flow screen that differs from its board on the review canvas (aligned at Gate F) or, at F9, a drawn screen that differs from the locked storyboard, with no ruling behind it | E8, or the lane whose file differs; cleared before the gate it precedes |
 
 ## 4. Hard rules
 

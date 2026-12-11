@@ -1,0 +1,280 @@
+{
+ "title": "Example: change the account email, all screens",
+ "screens": "screens.py",
+ "pages": [
+  {
+   "id": "overview",
+   "name": "Overview"
+  },
+  {
+   "id": "email",
+   "name": "Email change"
+  },
+  {
+   "id": "messages",
+   "name": "Messages"
+  }
+ ],
+ "overview": {
+  "heading": "Example: change the account email, every journey and case",
+  "what": "1 main journey and 1 known case. Each case is one board on its journey's page.",
+  "how": "today's screens rebuilt from the app's screenshots; orange dashed frames mark what is new or changed.",
+  "groups": [
+   {
+    "title": "Change the email",
+    "sub": "Email page · 1 main + 1 case",
+    "board": "em/main.dc.html",
+    "cases": [
+     [
+      "Case 1",
+      "Save refused",
+      "em/cc1-refused.dc.html"
+     ]
+    ]
+   }
+  ]
+ },
+ "boards": [
+  {
+   "path": "em/main.dc.html",
+   "page": "email",
+   "title": "Main journey: change the email",
+   "ids": [
+    "Main journey"
+   ],
+   "heading": "Main journey: change the email",
+   "when": "The customer opens Profile and saves a new email.",
+   "gets": "a line above save says how long it takes; on save, a screen says it is on its way.",
+   "screens": [
+    {
+     "key": "a",
+     "col": 0,
+     "row": 0,
+     "screen": "profile",
+     "name": "Profile",
+     "note": "today's screen",
+     "step": 1
+    },
+    {
+     "key": "b",
+     "col": 1,
+     "row": 0,
+     "screen": "edit_email",
+     "name": "Change email",
+     "note": "new line above save",
+     "dev": [
+      "Add the time line where choice 1 lands; read the minutes from the server, not a fixed text."
+     ],
+     "step": 2
+    },
+    {
+     "key": "c",
+     "col": 2,
+     "row": 0,
+     "screen": "edit_email",
+     "args": [
+      "saving"
+     ],
+     "name": "Saving",
+     "note": "today's loader",
+     "dev": [
+      "Keep today's loader; the time line stays visible under it."
+     ],
+     "step": 2
+    },
+    {
+     "key": "d",
+     "col": 3,
+     "row": 0,
+     "screen": "on_its_way",
+     "name": "On its way",
+     "note": "new screen",
+     "dev": [
+      "New screen after save; the old email keeps working until the change is done."
+     ],
+     "step": 3
+    }
+   ],
+   "links": [
+    {
+     "key": "x",
+     "col": 3,
+     "row": 1,
+     "title": "Save refused",
+     "sub": "on the email page"
+    }
+   ],
+   "flows": [
+    {
+     "from": "a",
+     "to": "b",
+     "label": "taps ईमेल"
+    },
+    {
+     "from": "b",
+     "to": "c",
+     "label": "taps सेव करें"
+    },
+    {
+     "from": "c",
+     "branch": [
+      [
+       "d",
+       "accepted"
+      ],
+      [
+       "x",
+       "refused"
+      ]
+     ]
+    }
+   ],
+   "case": "HF-1",
+   "dev": [
+    "Backend: send an 'email changed' event when the change finishes; it drives push, WhatsApp and the app's chat.",
+    "Analytics: log save tapped, change done and change refused."
+   ]
+  },
+  {
+   "path": "em/cc1-refused.dc.html",
+   "page": "email",
+   "title": "Case 1: save refused",
+   "ids": [
+    "Case 1"
+   ],
+   "heading": "Save refused",
+   "when": "The server refuses the new email.",
+   "gets": "one short red line under the field; the old email stays.",
+   "screens": [
+    {
+     "key": "a",
+     "col": 0,
+     "row": 0,
+     "screen": "edit_email",
+     "args": [
+      "saving"
+     ],
+     "name": "Saving",
+     "step": 1
+    },
+    {
+     "key": "b",
+     "col": 1,
+     "row": 0,
+     "screen": "edit_email",
+     "args": [
+      "refused"
+     ],
+     "name": "Refused",
+     "note": "new line",
+     "dev": [
+      "Show one red line under the field on a refusal; keep the typed email."
+     ],
+     "step": 1
+    }
+   ],
+   "flows": [
+    {
+     "from": "a",
+     "to": "b",
+     "label": "refused within 10 s"
+    }
+   ],
+   "case": "CC-1",
+   "dev": [
+    "Backend: return a refusal reason code; one line for all reasons for now.",
+    "Analytics: log the refusal with its reason."
+   ]
+  },
+  {
+   "path": "ms/messages.dc.html",
+   "page": "messages",
+   "title": "Messages: email changed",
+   "ids": [
+    "Messages"
+   ],
+   "heading": "Messages when the email has changed",
+   "when": "The change is done.",
+   "gets": "the same news as a push, on WhatsApp and in the app's chat.",
+   "screens": [
+    {
+     "key": "a",
+     "col": 0,
+     "row": 0,
+     "screen": "messages",
+     "name": "Push + WhatsApp",
+     "dev": [
+      "One push and one WhatsApp template, same words; get the template approved before release."
+     ],
+     "step": 4
+    },
+    {
+     "key": "b",
+     "col": 1,
+     "row": 0,
+     "screen": "chat_done",
+     "name": "Chat message",
+     "dev": [
+      "One chat line, same words."
+     ],
+     "step": 4
+    }
+   ],
+   "flows": [
+    {
+     "from": "a",
+     "to": "b",
+     "label": "same moment"
+    }
+   ],
+   "case": "HF-1",
+   "dev": [
+    "Send all three on the 'email changed' event, at most once per change."
+   ]
+  }
+ ],
+ "stage": "Review 2",
+ "hierarchy": [
+  "hierarchy.md"
+ ],
+ "decisions": [
+  {
+   "id": "DD-1",
+   "board": "em/main.dc.html",
+   "q": "Where does the 'it takes about 2 minutes' line sit?",
+   "sug": "a",
+   "why": "The customer reads it right before they press save, so the wait is no surprise.",
+   "opts": [
+    {
+     "k": "a",
+     "t": "Above the save button",
+     "goal": "Fewer 'did it work?' calls (not measured)",
+     "effort": "None",
+     "risk": "Low",
+     "team": "None",
+     "screen": "edit_email"
+    },
+    {
+     "k": "b",
+     "t": "Under the email field",
+     "goal": "Not measured.",
+     "effort": "None",
+     "risk": "Low: easy to miss once typing",
+     "team": "None",
+     "screen": "edit_email",
+     "kwargs": {
+      "line_at": "field"
+     }
+    }
+   ]
+  }
+ ],
+ "brief": "brief.json",
+ "today_screens": [
+  {
+   "screen": "profile",
+   "name": "Profile"
+  }
+ ],
+ "prototype_url": "https://claude.ai/artifact/EXAMPLE-prototype"
+}

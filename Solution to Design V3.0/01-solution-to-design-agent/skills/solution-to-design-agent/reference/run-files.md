@@ -25,8 +25,9 @@ design-runs/<slug>/
     PASS_F.md  PASS_E.md     the pass packages
     pass-F/                  at E0: an unchanged copy of every pass-F stage file, frozen
     CORNER_CASES.md          E0
-    BUILD_REPORT.F.md  BUILD_REPORT.E.md  build/   the APK of each pass
-    prototype/               F9, E9 (capture, flow.json, page); handoff/ at X1
+    BUILD_REPORT.E.md  build/   the APK (one build, at E8)
+    review-canvas/           F9, Review 2 (spec.json, screens.py, src/, flat/, png/)
+    prototype/               E9 (capture, flow.json, page); handoff/ at X1
     WIOMS_WAY_SCORECARD.F.md  WIOMS_WAY_SCORECARD.md  QA_REPORT.md  COVERAGE.md
   SOLUTION_PACKAGE.md        the final package, after X1
   RUN_SCORE.md               X2: the run in numbers, from the gate log (s2dcheck.py score)

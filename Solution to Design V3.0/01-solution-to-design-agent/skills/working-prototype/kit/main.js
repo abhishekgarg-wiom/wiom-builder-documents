@@ -6,7 +6,7 @@ function mode(){const w=window.innerWidth;return w<700?'phone':w<1280?'tablet':'
 const wideDesk=()=>window.innerWidth>=1720;
 const phonesOn=()=>CHANNELS.filter(k=>chan[k]);
 const multi=()=>mode()==='desk';
-const BOXES=['playBox','pickBox','choicesBox','questionsBox','othersBox','logBox'];
+const BOXES=['playBox','choicesBox','questionsBox','othersBox','logBox'];
 const showChoices=()=>M.switches&&DECISIONS.length>0;
 const showQuestions=()=>M.questions&&(PAGE.questions||[]).length>0;
 
@@ -34,15 +34,15 @@ function fit(){
   s=Math.max(.4,s);ids.forEach(i=>{$('dev'+i).style.transform=s<1?`scale(${s})`:'';$('wrap'+i).style.height=(808*s)+'px';$('wrap'+i).style.width=(384*s)+'px'});
 }
 function vPtabs(){const t=(id,l)=>`<button class="${ptab===id?'on':''}" data-ptab="${id}">${l}</button>`;
-  return (showChoices()?t('choices',`Choices <span class="cnt">${DECISIONS.length}</span>`):'')+t('play','Now playing')+t('pick','All situations')+(showQuestions()?t('questions','Questions'):'')+(wideDesk()?'':t('others','Play the others')+t('log','Log'))}
+  return (showChoices()?t('choices',`Choices <span class="cnt">${DECISIONS.length}</span>`):'')+t('play','Case & stages')+(showQuestions()&&!showChoices()?t('questions','Questions'):'')+(wideDesk()?'':t('others','Simulator')+t('log','Log'))}
 function vSheetbar(){const c=CASES[P.fi];
   const ch=k=>`<button class="${tab1===k?'on':''}" data-tab="${k}">${ms(CH_ICON[k])}${CH_SHORT[k]}</button>`;
   const pn=(id,l,ic)=>`<button class="${sheetTab===id?'on':''}" data-sheet="${id}">${ms(ic)}${l}</button>`;
   const p=posOf(P.fi),last=P.si===c.steps.length-1;
   return `<button data-stepby="-1" ${P.si||p>0?'':'disabled'} aria-label="back">${ms('arrow_back')}</button><button data-stepby="1" class="on" ${last&&p===ORDER.length-1?'disabled':''}>${last?'Next case':`Next ${P.si+1}/${c.steps.length}`}</button>`+CHANNELS.map(ch).join('')+
-    (showChoices()?pn('choices','Choices','tune'):'')+pn('play','Step','play_arrow')+pn('pick','Situations','search')+(showQuestions()?pn('questions','Questions','help'):'')+pn('others','Others','bolt')+pn('log','Log','receipt_long')+`<button data-chart-open="1">${ms('description')}Chart</button><button data-notes-open="1">${ms('description')}Notes</button>`+(FB_ON?`<button class="replyb" data-reply-open="1">${ms('send')}Reply</button>`:'')}
+    (showChoices()?pn('choices','Choices','tune'):'')+pn('play','Case','play_arrow')+(showQuestions()&&!showChoices()?pn('questions','Questions','help'):'')+pn('others','Simulator','bolt')+pn('log','Log','receipt_long')+(hasBrief()?`<button data-brief-open="1">${ms('info')}Brief</button>`:'')+`<button data-chart-open="1">${ms('description')}Chart</button><button data-notes-open="1">${ms('description')}Notes</button>`+(FB_ON?`<button class="replyb" data-reply-open="1">${ms('send')}Reply</button>`:'')}
 function placePanels(){
-  const body=$('sheetBody'),avail=BOXES.filter(id=>(id!=='choicesBox'||showChoices())&&(id!=='questionsBox'||showQuestions()));
+  const body=$('sheetBody'),avail=BOXES.filter(id=>(id!=='choicesBox'||showChoices())&&(id!=='questionsBox'||(showQuestions()&&!showChoices())));
   BOXES.forEach(id=>{if(!avail.includes(id))$(id).hidden=true});
   if(mode()==='phone'){
     const want=sheetTab?[sheetTab+'Box']:[];$('sheet').classList.toggle('open',!!sheetTab);
@@ -87,8 +87,8 @@ function render(){
   const ae=document.activeElement,keep=ae&&ae.id;
   CHANNELS.forEach(k=>{$('L-'+k).innerHTML=VIEW[k]()});
   $('chanbar').innerHTML=vChanbar();$('tabs1').innerHTML=vTabs();$('tabs1').hidden=!$('tabs1').innerHTML;$('ptabs').innerHTML=vPtabs();
-  $('casebar').innerHTML=vCasebar();$('playBox').innerHTML=vPlay();if(keep!=='pickSearch')$('pickBox').innerHTML=vPicker();
-  $('choicesBox').innerHTML=showChoices()?vChoices():'';$('questionsBox').innerHTML=showQuestions()?'<h2>Open questions</h2>'+vQuestions():'';
+  $('casebar').innerHTML=vCasebar();if(keep!=='pickSearch'){$('playBox').innerHTML=vCases();afterCases()}
+  $('choicesBox').innerHTML=showChoices()?vChoices()+(showQuestions()?'<h2 class="qhead">Open questions</h2>'+vQuestions():''):'';$('questionsBox').innerHTML=showQuestions()?'<h2>Open questions</h2>'+vQuestions():'';
   $('othersBox').innerHTML=vOthers();$('logBox').innerHTML=vLog();
   $('nextbar').innerHTML=vStepbar();$('sheetbar').innerHTML=vSheetbar();
   if(M.qa){$('btnQA').classList.toggle('on',QA);$('btnQA').textContent=QA?'Test mode: on':'Test mode'}
@@ -105,16 +105,21 @@ function openReal(){
   $('real').hidden=false;
 }
 function openNotes(){buildNotes();$('notes').hidden=false;document.body.classList.add('noscroll')}
+function openBrief(){openNotes();const e=$('n-brief');if(e)e.scrollIntoView()}
 function closeNotes(){$('notes').hidden=true;document.body.classList.remove('noscroll')}
 function toastUi(t){let el=document.querySelector('.toast-ui');if(!el){el=document.createElement('div');el.className='toast-ui';document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true},2200)}
 
 /* ---------- events ---------- */
 function onClick(ev){
-  const el=ev.target.closest('[data-act],[data-tap],[data-tab],[data-sheet],[data-chan-tog],[data-ptab],[data-notes-open],[data-notes-go],[data-notes-dec],[data-pick],[data-step],[data-stepby],[data-replay],[data-real],[data-qa],[data-chart-open],[data-chart-tab],[data-fcgo],[data-go],[data-choose],[data-fbpick],[data-fbnew],[data-fb],[data-reply-open],[data-fbgo],[data-fbgo-choice],[data-fbdel],[data-casego]');if(!el)return;
+  const el=ev.target.closest('[data-act],[data-tap],[data-tab],[data-sheet],[data-chan-tog],[data-ptab],[data-notes-open],[data-notes-go],[data-notes-dec],[data-pick],[data-step],[data-stepby],[data-replay],[data-real],[data-qa],[data-chart-open],[data-chart-tab],[data-fcgo],[data-go],[data-choose],[data-fbpick],[data-fbnew],[data-fb],[data-reply-open],[data-fbgo],[data-fbgo-choice],[data-fbdel],[data-casego],[data-chart-today],[data-brief-open],[data-briefgo],[data-jump]');if(!el)return;
   const d=el.dataset;
+  if(d.jump){const [fi,si]=d.jump.split('|').map(Number);if(fi===P.fi){playTo(fi,si);markSeen();render()}else{startCase(fi,si);flashCase()}return}
   if(FB_ON&&fbClick(d))return;
   if(d.fcgo){const [id,si]=d.fcgo.split('|');const fi=caseById(id);if(fi>=0){closeChart();startCase(fi,+si)}return}
   if(d.chartTab){chartTab=d.chartTab;renderChart();return}
+  if(d.chartToday){ev.preventDefault();closeNotes();chartTab='today';openChart();return}
+  if(d.briefOpen){openBrief();return}
+  if(d.briefgo){ev.preventDefault();const fi=caseById(d.briefgo);closeNotes();if(fi>=0)startCase(fi,0);return}
   if(d.chartOpen){openChart();return}
   if(d.notesGo){ev.preventDefault();const t=$(d.notesGo);if(t)t.scrollIntoView({block:'start'});return}
   if(d.notesDec){ev.preventDefault();const t=document.querySelectorAll('#ndoc .dec')[+d.notesDec];if(t)t.scrollIntoView({block:'start'});return}
@@ -141,7 +146,7 @@ function onClick(ev){
 }
 function onInput(ev){const t=ev.target;
   if(FB_ON&&fbInput(t))return;
-  if(t.id==='pickSearch'){pickQ=t.value;$('pickBox').innerHTML=vPicker();const s=$('pickSearch');s.focus();s.setSelectionRange(s.value.length,s.value.length)}
+  if(t.id==='pickSearch'){pickQ=t.value;$('playBox').innerHTML=vCases();const s=$('pickSearch');s.focus();s.setSelectionRange(s.value.length,s.value.length)}
   if(t.id==='qaNote'){const k=CASES[P.fi].id+'#'+P.si;const r=Q.r[k]||{};r.n=t.value;Q.r[k]=r;qsave()}
   if(t.id==='qaTested'){Q.tested=t.value;qsave()}
 }
@@ -153,7 +158,18 @@ function onKey(ev){
 }
 
 /* ---------- start ---------- */
-const params=new URLSearchParams(location.search);
+/* links from the review canvas: #case-<id>-step-<n>, #brief, #reply, #ptab-choices (letters, digits and dashes pass the
+   claude.ai viewer; '=' and '&' may not, 2026-12-10). The older ?k=v&.. form still works. */
+function hashQ(h){h=decodeURIComponent((h||'').replace(/^#/,''));if(!h)return'';if(h.includes('='))return h;
+  let m=h.match(/^case-(.+?)(?:-step-(\d+))?$/);if(m)return 'case='+encodeURIComponent(m[1])+(m[2]?'&step='+m[2]:'');
+  m=h.match(/^(ptab|chart|tab)-(.+)$/);if(m)return m[1]+'='+encodeURIComponent(m[2]);
+  return /^(brief|reply|notes|real)$/.test(h)?h+'=1':''}
+const params=new URLSearchParams(location.search+'&'+hashQ(location.hash));
+/* the viewer may hand the link over after the page starts: follow it then too */
+let lastHash=location.hash;
+function followHash(){if(location.hash===lastHash)return;lastHash=location.hash;const q=new URLSearchParams(hashQ(location.hash));
+  if(q.get('case')){const i=caseById(q.get('case'));if(i>=0){if(!$('notes').hidden)closeNotes();startCase(i,Math.max(0,+(q.get('step')||1)-1))}}
+  if(q.get('ptab')){ptab=q.get('ptab');render()}if(q.get('brief'))openBrief();if(FB_ON&&q.get('reply'))openReply()}
 const TESTRUN=params.has('selftest');
 function init(){
   document.title=PAGE.title;$('modeTag').textContent=M.tag+(BUILD.apk&&M.real?' · APK '+BUILD.apk:'');
@@ -163,7 +179,7 @@ function init(){
   for(const k of CHANNELS)if(params.get('ph'+k)==='0')chan[k]=false;
   if(M.qa&&params.has('qa'))QA=params.get('qa')!=='0';
   let fi=0;if(params.get('case')){const i=caseById(params.get('case'));if(i>=0)fi=i}
-  if(params.get('ptab'))ptab=params.get('ptab');if(params.get('sheet'))sheetTab=params.get('sheet');if(params.get('tab'))tab1=params.get('tab');
+  if(params.get('ptab'))ptab=params.get('ptab')==='pick'?'play':params.get('ptab');if(params.get('sheet'))sheetTab=params.get('sheet');if(params.get('tab'))tab1=params.get('tab');
   document.addEventListener('toggle',ev=>{const g=ev.target.dataset&&ev.target.dataset.g;if(g){if(ev.target.open){OPENG.add(g);CLOSEDG.delete(g)}else{OPENG.delete(g);CLOSEDG.add(g)}}},true);
   document.addEventListener('click',onClick);document.addEventListener('input',onInput);document.addEventListener('keydown',onKey);
   window.addEventListener('resize',()=>render());
@@ -174,9 +190,16 @@ function init(){
   $('btnQA').onclick=()=>{QA=!QA;qsave();ptab='play';if(mode()==='phone')sheetTab='play';render()};
   playTo(fi,+(params.get('step')||1)-1);markSeen();render();
   if(params.get('notes'))openNotes();
+  if(params.get('brief'))openBrief();
+  /* the review canvas: every screen at once (procedure owner, 2026-12-10: the canvas is the shared link, the prototype plays it) */
+  if(PAGE.canvas_url){const a=$('btnCanvas');a.href=PAGE.canvas_url;a.hidden=false}
+  /* Review 1: a designer sees the brief first, once per browser (procedure owner, 2026-12-10) */
+  if(hasBrief()){$('btnBrief').hidden=false;
+    try{const k='wiomBriefSeen:'+(PAGE.title||'');if(MODE==='review1'&&![...params.keys()].length&&!localStorage.getItem(k)){localStorage.setItem(k,'1');openBrief()}}catch(e){}}
   if(params.get('chart')){chartTab=params.get('chart');openChart()}
   if(params.get('real'))openReal();
   if(FB_ON&&params.get('reply'))openReply();
+  window.addEventListener('hashchange',followHash);for(const t of [300,1000,2500])setTimeout(followHash,t);
   if(TESTRUN)document.fonts.load("24px 'Material Symbols Rounded'").then(()=>document.fonts.ready).then(()=>setTimeout(runSelfTest,50));
 }
 document.addEventListener('DOMContentLoaded',init);

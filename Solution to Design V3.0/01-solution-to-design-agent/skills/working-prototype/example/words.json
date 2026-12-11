@@ -22,7 +22,7 @@
  "auto.row": "Autopay",
  "auto.row.sub": "Pay every month by itself",
  "auto.dlg.title": "Turn on autopay?",
- "auto.dlg.body": "Rs 499 is paid on the due date each month. You can turn it off any time.",
+ "auto.dlg.body": "Rs 499 is paid each month on the due date.",
  "auto.dlg.yes": "Turn on",
  "auto.dlg.no": "Not now",
  "auto.on.h": "Autopay is on",

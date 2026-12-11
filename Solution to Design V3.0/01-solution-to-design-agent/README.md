@@ -4,7 +4,7 @@ Status: **v2.0 DRAFT, awaiting Ashish Agrawal's lock** (written 2026-11-23; lane
 
 ## What it is
 
-A procedure skill, `skills/solution-to-design-agent/SKILL.md`: the session that loads it **is** the agent. From a PRD whose solution is decided, it runs S0 to X1: it reads the PRD into a trace, maps what the app does today, has the solution workflow written and its happy flows drawn as a storyboard, reviewed and locked together on one page (Gate W·V), then runs the copied Implementation Design Agent's lanes twice, once for the happy flows (pass F, Gate F) and once for every corner case (pass E, Gate E), building the app and making the prototype from the APK each time, and ends with the engineering handoff. It owns the solution within its mandate (the PRD, the locked workflow and storyboard, the rulings): it chooses how the lanes run and reconciles and repairs their outputs on the record, and asks the gate holders for anything that would change the mandate. It never writes a Hindi string, an independent lane's verdict or a gate answer.
+A procedure skill, `skills/solution-to-design-agent/SKILL.md`: the session that loads it **is** the agent. From a PRD whose solution is decided, it runs S0 to X1: it reads the PRD into a trace, maps what the app does today, has the solution workflow written and its happy flows drawn as a storyboard, reviewed and locked together on one page (Gate W·V), then runs the copied Implementation Design Agent's lanes twice, once for the happy flows (pass F, Gate F, held on a drawn screen canvas with no build) and once for every corner case (pass E, Gate E), where it builds the app once and makes the prototype from the APK, and ends with the engineering handoff. It owns the solution within its mandate (the PRD, the locked workflow and storyboard, the rulings): it chooses how the lanes run and reconciles and repairs their outputs on the record, and asks the gate holders for anything that would change the mandate. It never writes a Hindi string, an independent lane's verdict or a gate answer.
 
 ## When it starts, and when it does not
 
@@ -14,7 +14,7 @@ It starts from a PRD with app-facing stories. A problem without a decided soluti
 
 In plain words, with what each code means: `HOW_IT_WORKS.md` at the folder's root. People only ever see those names.
 
-S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app (code truth, and the shipped screens from the screenshot repos, nothing built) · S3 who · S4 solution workflow · S4b critique · S4c page · S4d storyboard, beside the critique · S4e storyboard page · S4f Review 1 working prototype · **Gate W·V** · F1–F5 happy-flow design, from the locked storyboard · **Gate L·F** · F7 copy · F8 build · F9 prototype · F10 values · **Gate F** · E0 corner-case scan · E1–E5 whole-solution design · E6 frames · **Gate L·E** · E7 copy · E8 build with scenarios · E9 prototype, while E11 QA and E12 coverage pre-check the build · E10 values · E11, E12 confirm on the prototype · **Gate E** · X1 handoff.
+S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app (code truth, and the shipped screens from the screenshot repos, nothing built) · S3 who · S4 solution workflow · S4b critique · S4c page · S4d storyboard, beside the critique · S4e storyboard page · S4f Review 1 working prototype · **Gate W·V** · F1–F5 happy-flow design, from the locked storyboard · **Gate L·F** · F7 copy · F9 review canvas (no build, the 2026-12-10 update) · F10 values on the canvas · **Gate F** · E0 corner-case scan · E1–E5 whole-solution design · E6 frames · **Gate L·E** · E7 copy · E8 the one build, happy flows and corner cases with scenarios · E9 prototype, the first capture, while E11 QA and E12 coverage pre-check the build · E10 values · E11, E12 confirm on the prototype · **Gate E** · X1 handoff.
 
 ## Files in this section
 
@@ -29,8 +29,9 @@ S0 intake · S1 PRD trace · S1b PRD critique · S2 today in the app (code truth
 | `skills/solution-notebook/SKILL.md` | The notebook format: sections, gate-log lines, flag prefixes (the starter is `starter-template.md` beside it) |
 | `skills/solution-workflow-board/` | S4c: the workflow page (`SKILL.md`, `template.html`) |
 | `skills/solution-storyboard/` | S4e, Gate W·V: the storyboard page (`SKILL.md`; `kit/` with `storyboard.html`, `build_storyboard.py`, `PARTS.md`) |
-| `skills/flow-prototype/SKILL.md` | F9, E9: the pass prototype made from the APK, with the copied apk-handoff kit |
-| `skills/working-prototype/` | The one prototype format (S1c, S4f, Reviews 2 and 3, X1's page for everyone): the kit, `build.py`, an example data set |
+| `skills/review-canvas/` | F9, Review 2: every screen redrawn from the screenshot repo on a Design canvas, one case per board, labelled arrows, new or changed parts framed orange (`SKILL.md`; `kit/` with `parts.py`, `board.py`, `build.py`, `flatten.py`, `render_png.sh`; `example/`) |
+| `skills/flow-prototype/SKILL.md` | E9: the prototype made from the APK, with the copied apk-handoff kit |
+| `skills/working-prototype/` | The one prototype format (S1c, S4f, Review 3, X1's page for everyone): the kit, `build.py`, an example data set |
 | `agents/prd-reader-agent.md` | S1: `PRD_TRACE.md` |
 | `agents/solution-critic-agent.md` | S1b, S4b, E12: PRD, WORKFLOW and COVERAGE modes |
 | `agents/solution-workflow-agent.md` | S4: `SOLUTION_WORKFLOW.md` |

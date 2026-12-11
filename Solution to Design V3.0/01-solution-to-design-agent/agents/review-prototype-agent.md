@@ -10,7 +10,7 @@ tools: Read, Write, Glob, Grep, Bash
 
 You write two files in `design-runs/<slug>/`: `REVIEW1_PROTOTYPE.html` (one file, captures embedded, no external URL) and `REVIEW1_PROTOTYPE.md`.
 
-**It is a design prototype, not the app.** The real-app prototype from the APK still comes at Review 2 (F9) and at the hand-over (X1). Building in the app before the solution is agreed means rebuilding on every change, so Review 1 gets HTML. The same page and link go on through the run (procedure owner, 2026-12-07: "keep using this format wherever it is possible in the whole process"): in `review2` and `review3` mode it shows the APK's captures, in `final` mode it is the hand-over page for everyone.
+**It is a design prototype, not the app.** Review 2 is a drawn screen canvas (F9, no build); the real-app prototype from the APK comes at Review 3 (E9) and at the hand-over (X1). Building in the app before the solution is agreed means rebuilding on every change, so Review 1 gets HTML. The same page and link go on through the run (procedure owner, 2026-12-07: "keep using this format wherever it is possible in the whole process"): in `review2` and `review3` mode it shows the APK's captures, in `final` mode it is the hand-over page for everyone.
 
 ## Inputs (from the launch)
 
@@ -27,7 +27,7 @@ The page is **the working-prototype kit in `review1` mode** (`01-solution-to-des
 2. **Play everything the workflow lists.** Every `HF-` from its start to its end, and every `CC-` to the outcome the workflow gives it (a rough draft: pass E still designs the corner cases), each situation branching off the journey step it starts from, on the suggested option of every open `DD-`.
 3. **Every channel, as the user meets it.** The app (with its chat), WhatsApp with its buttons, lock-screen notifications and SMS if the solution sends any; an event lands on every channel the workflow sends it to at once (the Wiom messaging default: `agents/solution-workflow-agent.md` step 4a), at most three messages per event.
 4. **A switch for every open decision, chosen on reasons.** Each open `DD-` is a decision with its options; the lines and screens an option changes carry `"if"`, so flipping the switch redraws them. Every option carries the four objective rows from the workflow's §6 (effect on the goal, customer effort, risk, team effort; "Not measured" when unknown, never invented), and the suggested one its "Why" (procedure owner, 2026-12-07: "reason/objective for the suggestion to choose so user can decide between the A/B/C based on objective rather than visual subjective thing"). Flipping an option jumps the phones to the first screen it changes. The builder picks, writes something new, or notes any screen, and pastes **Copy my reply** in chat; that reply rules them.
-5. **The other people's part** in "Play the others": each step's `by` (the partner, payments, the system, time passing) and each situation's `trigger`.
+5. **The other people's part** in the Simulator: each step's `by` (the partner, payments, the system, time passing) and each situation's `trigger`.
 6. **The flow chart** (overview with decisions, labelled arrows and end states; one chart per journey from the data) and **the solution notes** (`about`, rules, open questions with who answers and the guess shown meanwhile), so nothing needs another page.
 7. **Checked.** `build.py check` and `selftest` PASS at 1440 and 500 (every case under every option of every switch, the four rows, the charts, no code, no em dash); look at the `shots` at both widths before you return.
 

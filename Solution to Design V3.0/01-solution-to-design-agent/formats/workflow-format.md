@@ -30,11 +30,11 @@ Built on: <app>/CODE_TRUTH_REPORT.md <ts> · <app>/SHIPPED_BASELINE.md <ts> · <
 | §7 | Questions for the PRD owner | `| PRD-<n> | Question | Owner | Blocks | Meanwhile |` (carried from the trace's §2, plus new ones). Meanwhile says what the build will do until answered, or "blocked" |
 | §8 | Trace map | `| PRD id | Covered by | Note |`: one row per app-facing trace row. Covered by lists `HF-`, `CC-` and `S-` ids, or reads `OUT — <reason>` |
 | §9 | Out of scope | `| What | Why (PRD id or boundary) | Who owns it |`: what this run will not design (another app, the ops tool, backend rules, later releases) |
-| §10 | Build notes | For F8 and E8: the mock data each happy flow needs to run end to end; the scenarios each known corner case needs; every server contract the app assumes (each a flag for backend) |
+| §10 | Build notes | For E8 (the one build; F8a's plumbing reads it too): the mock data each happy flow needs to run end to end; the scenarios each known corner case needs; every server contract the app assumes (each a flag for backend) |
 | §F | Flags | `SW-` flags, one per line, each with its owner. Those owned by the builder are shown on the Gate W·V page and asked at Gate W·V |
 | §G | Revision log | `v<n>.r<k> — <ts> — <what changed and why>` |
 
-**§0 Review brief.** The page opens with it; everything else is folded under "Details for the team". A designer reads it in about 10 minutes. Write it last, from the PRD, the trace, `PERSONA_BRIEF.md`, the code-truth report and shipped baseline, and §1–§9. Open with one paragraph: what the app will let the user do. Then these `###` parts, in this order (numbering optional; `s2dcheck.py workflow` requires all ten):
+**§0 Review brief.** Parts 1 to 7 are also written as `brief.json` for the Review 1 prototype and canvas (`skills/working-prototype/kit/brief.py`), so the review links carry them. The page opens with it; everything else is folded under "Details for the team". A designer reads it in about 10 minutes. Write it last, from the PRD, the trace, `PERSONA_BRIEF.md`, the code-truth report and shipped baseline, and §1–§9. Open with one paragraph: what the app will let the user do. Then these `###` parts, in this order (numbering optional; `s2dcheck.py workflow` requires all ten):
 
 | Part | Holds |
 |---|---|
@@ -42,7 +42,7 @@ Built on: <app>/CODE_TRUTH_REPORT.md <ts> · <app>/SHIPPED_BASELINE.md <ts> · <
 | `### 2. The objective` | What success looks like: the measure and today's baseline |
 | `### 3. Who the customer is` | Who, their situation, language, device, what they know or worry about (persona brief) |
 | `### 4. Jobs to be done` | Functional, emotional and social, one line each: "When …, I want …, so I can / so I feel …" |
-| `### 5. Today's journey` | The steps as lived today, today's screens (image lines, below; the captures in `<app>/baseline/`, where the run has them), where it breaks |
+| `### 5. Today's journey` | The steps as lived today (who acts, where it breaks, what happens when a step goes wrong: this becomes today's flow chart), today's screens (image lines, below; the captures in `<app>/baseline/`, where the run has them) |
 | `### 6. The new journey` | The steps, the draft screens (image lines, below), what changes from today |
 | `### 7. How it helps` | Against each job and the objective's measure; who else benefits (partner, support, ops) |
 | `### 8. Decisions for you` | Each open decision as a question with options and its four-row comparison (format below), then `**Decided already**` and one line each |

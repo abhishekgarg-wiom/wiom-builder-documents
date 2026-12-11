@@ -1,0 +1,51 @@
+{
+ "_example": "Made-up example of the designer's brief (working-prototype/kit/brief.py). The same file feeds the working prototype.",
+ "problem": "Customers who change their email do not know when the change takes effect. Bills keep going to the old email for a while, and about 40 customers a week call support to ask whether the change worked.",
+ "objective": {
+  "measure": "Calls about email changes per week",
+  "today": "About 40",
+  "target": "Under 10 within a month of launch"
+ },
+ "customer": "A home customer who manages the account from a budget Android phone, reading Hindi. Changes the email rarely, often after losing access to the old one, and worries bills will be missed.",
+ "jobs": {
+  "functional": "When I change my email, I want to know when bills start going to the new one, so I do not miss a bill.",
+  "emotional": "When I have saved a new email, I want to feel sure it worked, so I stop checking and do not need to call.",
+  "social": "When the bill is shared with my family, I want them to get it on time, so they trust me with the account."
+ },
+ "solution": "The edit screen says, above the Save button, how long the change takes. After Save, a screen says the change is on its way and the old email keeps working until then. When it is done, the customer gets a message on the app, WhatsApp and a notification. If the change is refused, the edit screen says so and lets them try again.",
+ "helps": [
+  "Functional: the customer knows the wait before and after saving.",
+  "Emotional: a message on every channel confirms the change.",
+  "Measure: fewer calls to ask whether the change worked."
+ ],
+ "today_flow": {
+  "steps": [
+   {
+    "who": "Customer",
+    "l": "Opens Profile, taps the email"
+   },
+   {
+    "who": "Customer",
+    "l": "Types the new email, taps Save"
+   },
+   {
+    "who": "App",
+    "l": "Shows Saved and returns to Profile",
+    "pain": "Says nothing about the wait"
+   },
+   {
+    "who": "System",
+    "l": "Changes the email a few minutes later",
+    "pain": "No message when it is done"
+   }
+  ],
+  "end": "Bills go to the new email; the customer is not told",
+  "branches": [
+   {
+    "at": 3,
+    "if": "the change is refused",
+    "l": "Nothing is shown; the old email stays"
+   }
+  ]
+ }
+}

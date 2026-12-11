@@ -1,3 +1,5 @@
+:root{color-scheme:only light}html{background:#FFFFFF}
+textarea,input,select{color-scheme:only light;background-color:#FFFFFF;color:#161021}
 /* Working-prototype kit: the look of the Review 1 and hand-over prototypes (Wiom tokens). One look for every mode. */
 /* ===== Wiom tokens (wiom-design-foundations) ===== */
 :root{
@@ -494,7 +496,7 @@ body.noscroll{overflow:hidden}
 #selftest-out{position:fixed;left:8px;bottom:8px;max-width:70vw;max-height:40vh;overflow:auto;background:#fff;border:1px solid var(--ui-line);font-size:11px;z-index:300;padding:8px}
 @media (min-width:700px) and (max-width:1279px){.side.right{display:block}}
 .kchat{margin-top:0;padding-top:12px}
-.ptabs{flex-wrap:wrap}.ptabs button{flex:1 1 auto}
+.ptabs{flex-wrap:nowrap}.ptabs button{flex:1 1 auto;padding:6px 4px;min-width:0}
 .qabox .row .btn.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
 .capscr{position:absolute;inset:0;overflow:hidden;background:#fff}
 .capscr .capimg{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
@@ -569,3 +571,49 @@ body.noscroll{overflow:hidden}
 .pick .pk{font-size:15px;color:var(--pos);vertical-align:-3px;margin-right:4px}
 .nowtag{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--brand);color:#fff;border-radius:99px;padding:0 6px;margin-left:6px;vertical-align:1px}
 @media (max-width:1279px){.casebar{top:0;margin:0 0 12px;border:1px solid var(--ui-line);border-radius:12px}}
+
+/* the designer's brief (Before you review) */
+.btab{border-collapse:collapse;margin:6px 0 10px}.btab th,.btab td{border:1px solid #E8E4F0;padding:6px 10px;text-align:left;vertical-align:top;font-size:14px}.btab th{background:#F7F5FA;font-weight:600;width:110px}
+.bjobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:6px 0 10px}.bjob{border:1px solid #FFB2E4;background:#FFF5FB;border-radius:12px;padding:10px 12px}.bjob b{color:#B0007A;font-size:13px;text-transform:uppercase;letter-spacing:.04em}.bjob p{margin:4px 0 0;font-size:14px}
+.btoday{padding-left:20px}.btoday li{margin:4px 0}.bwho{display:inline-block;background:#F1EDF7;border-radius:5px;padding:0 6px;font-size:12px;font-weight:600}.bpain{color:#B3141F;font-size:13px;margin-top:2px}
+.bshots{display:flex;gap:12px;overflow-x:auto;margin:8px 0 12px}.bshots figure{margin:0;flex:0 0 150px}.bshots img{width:150px;border:1px solid #D7D3E0;border-radius:12px}.bshots figcaption{font-size:12px;color:#5C5570;margin-top:4px}
+.briefbtn{border-color:#D9008D!important;color:#B0007A!important;font-weight:600}
+
+/* links to the review canvas */
+.canvasbtn{text-decoration:none;display:inline-flex;align-items:center}.nb-canvas{margin-left:6px;font-size:13px;color:#B0007A;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.bcases li{margin:4px 0}.bcases ul{margin:4px 0 6px;padding-left:18px;font-size:14px}
+
+/* Case & stages and Simulator, as the PLA-284 prototype (its spacing and colours) */
+.sh2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ui-muted);margin:16px 0 8px;font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.seg .lbl{width:100%;font-size:11px;color:var(--ui-muted);margin-bottom:2px}
+.seg button{position:relative;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--ui-line);background:#fff;border-radius:7px;padding:5px 9px;font:inherit;font-size:12px;color:var(--ui-text);cursor:pointer}
+.seg button:hover{border-color:#E7B3D6}
+.seg button.on{border-color:var(--brand);background:#FFE5F6;color:#A3006A;font-weight:600}
+.seg .sk{font-size:13px;color:var(--pos)}
+.cdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--brand);vertical-align:middle}
+.seg .cdot{margin-left:2px}
+.stages{display:flex;flex-direction:column;gap:2px}
+.stages .grp{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ui-muted);margin:10px 0 3px;font-weight:700}
+.stages button{display:flex;align-items:center;gap:8px;text-align:left;border:0;background:none;border-radius:7px;padding:6px 8px;font:inherit;font-size:12.5px;line-height:17px;color:var(--ui-text);cursor:pointer}
+.stages button:hover{background:#F1EDF7}
+.stages button.on{background:#FFE5F6;color:#A3006A;font-weight:600}
+.stages button .n{font-size:10px;color:var(--ui-muted);min-width:18px}
+.stages button .n.pass{color:var(--pos);font-weight:700}.stages button .n.fail{color:var(--crit);font-weight:700}
+.stages button small{display:block;font-size:10.5px;color:var(--ui-muted);font-weight:400;line-height:15px}
+.nowcard.inlist{border:0;margin:10px 0 0;padding:0;background:none;box-shadow:none}
+.sim .grp{border:1px solid var(--ui-line);border-radius:12px;padding:10px;margin-bottom:10px;background:#fff}
+.sim .grp h3{margin:0 0 8px;font-size:12px;display:flex;align-items:center;gap:6px}
+.sim .grp h3 .ms{font-size:18px;color:var(--brand)}
+.sim .row{display:flex;flex-wrap:wrap;gap:6px}
+.sim button{border:1px solid var(--ui-line);background:#fff;border-radius:8px;padding:6px 9px;font:inherit;font-size:12px;text-align:left;line-height:16px;cursor:pointer;color:var(--ui-text)}
+.sim button:hover{border-color:var(--brand);color:#A3006A}
+.sim button.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.qhead{margin-top:18px}
+.nowcard.inlist .stepnow.slim:not(:has(*)){display:none}
+.stages .nowcard.inlist{margin:4px 0 8px 26px}
+.ctag{display:inline-block;font-size:10px;font-weight:700;line-height:16px;padding:0 7px;border-radius:99px;background:#FFE5F6;color:#A3006A;border:1px solid #FFB2E4;white-space:nowrap;letter-spacing:0;text-transform:none}
+.ctag.done{background:#E1FAED;color:#0A6B3B;border-color:#A5E5C6}
+.stages button .st{flex:1;min-width:0}.stages .ctags{display:flex;flex-direction:column;gap:3px;align-items:flex-end;flex:none}
+.stages .grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.stages .grp .ctag{font-size:9.5px;line-height:15px}
+.stages button.on .ctag:not(.done){background:#fff}
