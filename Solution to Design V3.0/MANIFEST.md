@@ -99,6 +99,7 @@ Root: `csp-design-builder/` in this folder (written `<CSP>` in the procedure), c
 | F5, E5 | spec-author-agent | `<CSP>/02-implementation-design-agent/agents/spec-author-agent.md` |
 | E6 (pass F: none, override 4) | visual-render | `<CSP>/02-implementation-design-agent/skills/visual-render/SKILL.md` |
 | F7, E7 | copy-agent | `<CSP>/02-implementation-design-agent/agents/copy-agent.md` |
+| F7, E7 | csp-copy-critic-agent (English cold read, copy check C39) | `<CSP>/02-implementation-design-agent/agents/csp-copy-critic-agent.md` |
 | F8, E8 | ui-builder | `<CSP>/02-implementation-design-agent/agents/ui-builder.md` |
 | F9, E9, X1 | apk-handoff (and its kit) | `<CSP>/02-implementation-design-agent/skills/apk-handoff/SKILL.md` |
 | F10, E10 | wioms-way | `<CSP>/00-shared/agents/wioms-way.md` |

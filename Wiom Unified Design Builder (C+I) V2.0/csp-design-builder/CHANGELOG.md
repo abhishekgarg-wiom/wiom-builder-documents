@@ -2,6 +2,14 @@
 
 Every change V1.0 makes relative to `Wiom Design Builder V.0` (`~/.claude/Wiom Design Builder V.0/`, untouched). Paths are relative to this folder. File-level provenance for every file is in `MANIFEST.md`.
 
+## 2026-12-11 — Copy agent writes English; add the CSP copy critic (Draft)
+
+Requested 2026-12-11 by Abhishek Garg (design owner): the CSP copy agent writes the English too, checked by a critic, the same change the customer copy agent got the same day. Checked first: copy-agent v1.1 wrote Hindi only ("Does not write English fallbacks"), and a read of the live partner app (3,885 English lines @ `wiom-csp-app-apr09` master `304205395`) found 1,108 lines that need a change, 49 must-fix.
+
+- **copy-agent v1.2**: SKILL 3 english-writing (rules E1–E14: meaning not words; never empty or Hindi, English menu names; partner words not office words; Net-Box / नेट-बॉक्स; customer for the person, connection for the account; sentence case; placeholders and figures kept; fragments read whole; no English-only promise; one name per thing; who does what and exact times; design notes are never copy; no em-dash; examples not exempt). Checks C38–C44, measures 13–14, R18c (ruled terms), output table gains English and Critic columns.
+- **Design-owner rulings applied (11 Dec 2026)**: NetBox leaves the Hindi English-whitelist (Hindi says नेट-बॉक्स); कनेक्शन for the person becomes कस्टमर; the renewal status label is रिन्यूअल पेंडिंग / "Renewal pending"; R3b's Title Case rule for short English CTA tokens is retired for sentence case.
+- **New `csp-copy-critic-agent`**: reads every English string alone first, then against the Hindi, the screen and the CSP persona lens; PASS / FIX / BLOCK with the misreading and an English-only fix; calibration examples from the partner review.
+
 ## 2026-11-19 — Wiom's code repos are allowed sources, read only (Draft)
 
 Requested 2026-11-19 by Ashish Agrawal: every run uses eight Wiom code repos as a read-only reference. Checked first: `RUN_PROMPT.md` allows only this folder and the external sources the Boundary Map names, and the Boundary Map named the three app repos only (one of them `zerobase-customerapp`, the customer app the workflow inventory profiled). The backends, the CSP OS configuration and the chat-message service were not allowed sources.

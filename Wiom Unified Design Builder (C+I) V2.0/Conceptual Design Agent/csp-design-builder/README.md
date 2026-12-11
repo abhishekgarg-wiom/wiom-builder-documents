@@ -62,7 +62,7 @@ README.md · MANIFEST.md · RUN_PROMPT.md · CHANGELOG.md
   agents/        diagnosis-critic-agent · insight-agent
 02-implementation-design-agent/
   skills/        implementation-design-agent (new — the agent) · visual-render (new) · wiom-motion · wiom-design-system (vendored) · wiom-design-ui
-  agents/        journey · hierarchy · ui-elements · spec-author · copy · language · attention · comms · measurement · ds-steward · design-qa
+  agents/        journey · hierarchy · ui-elements · spec-author · copy (Hindi and its English sibling) · copy-critic · language · attention · comms · measurement · ds-steward · design-qa
 90-later-versions/   v2-figma (wiom-figma, figma-analyst) · on-hold (wiom-ds-design-lens)
 99-reference/        evidence/renewal-success-share · documents (briefs, insight report, the V.0 lanes page)
 ```
