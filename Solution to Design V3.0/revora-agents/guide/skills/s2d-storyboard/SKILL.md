@@ -29,7 +29,7 @@ You apply the storyboard lane yourself (contracts RV-1). Read the lane, the form
 4. **Build and check**, from `<docs>/Solution to Design V3.0/`:
    - `python3 -I 01-solution-to-design-agent/skills/solution-storyboard/kit/build_storyboard.py <run>/storyboard.json` writes `STORYBOARD.html` and `STORYBOARD.md` in the run folder. A FAIL line is yours to fix in `storyboard.json`; never edit the built files.
    - `python3 01-solution-to-design-agent/checks/s2dcheck.py storyboard <run>/SOLUTION_WORKFLOW.md <run>/storyboard.json`. Fix until it passes.
-   - No `--png` here: the App Builder exports the screens at F9, on a machine with Chrome (contracts RV-15).
+   - No `--png` here: you export the screens at F9, at the start of the review canvas (`skills/s2d-review-canvas/SKILL.md`, contracts RV-15).
 5. **Look once** at every capture screen in `STORYBOARD.html`: the new part sits where it should, and hides no shipped row the flow needs.
 6. **Flags.** Every `SB-` flag in the file's `flags` list and in the notebook's ledger, with its owner. Log `LAUNCHED storyboard-agent (S4d)` (draw) or `STORYBOARD CHANGED v<m> → v<m+1> — <reason> — steps <ids>` (change round), and `CHECK storyboard — PASS`. **Run state:** `Stage: S4d`, `Latest versions: storyboard v<m>`.
 

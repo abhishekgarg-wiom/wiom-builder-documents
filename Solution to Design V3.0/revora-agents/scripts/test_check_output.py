@@ -62,6 +62,24 @@ class Handoff(Base):
         self.assertEqual(code, 1)
         self.assertIn("not a value s2d-solution-workflow may write", out)
 
+    def test_review_canvas_routes(self):
+        """v1.5 (RV-25): pass F builds nothing; the Guide's review canvas routes to values or the hand-over."""
+        self.edit(self.note, "skill: s2d-prd-trace", "skill: s2d-review-canvas")
+        for nxt in ("critic:values", "builder:handoff", "guide:design"):
+            t = self.note.read_text(encoding="utf-8").rsplit("Next: ", 1)[0] + f"Next: {nxt}\n"
+            self.note.write_text(t, encoding="utf-8")
+            code, out = run("handoff", self.note)
+            self.assertEqual(code, 0, out)
+
+    def test_builder_prototype_never_routes_to_pass_f_values(self):
+        """v1.5 (RV-25): the Builder's prototype is E9 only, so critic:values is refused."""
+        self.edit(self.note, "agent: guide", "agent: builder")
+        self.edit(self.note, "skill: s2d-prd-trace", "skill: s2d-prototype")
+        self.edit(self.note, "Next: critic:prd", "Next: critic:values")
+        code, out = run("handoff", self.note)
+        self.assertEqual(code, 1)
+        self.assertIn("not a value s2d-prototype may write", out)
+
     def test_blocked_is_always_allowed(self):
         self.edit(self.note, "Next: critic:prd", "Next: blocked: cannot read contracts.md from the repo")
         code, out = run("handoff", self.note)
@@ -168,7 +186,7 @@ class Copies(unittest.TestCase):
         import re
         root = HERE.parent
         skills = sorted(root.glob("*/skills/*/SKILL.md"))
-        self.assertEqual(len(skills), 20)
+        self.assertEqual(len(skills), 21)
         for f in skills:
             t = f.read_text(encoding="utf-8")
             m = re.match(r"---\nname: (.+)\ndescription: (.+)\n---\n", t)

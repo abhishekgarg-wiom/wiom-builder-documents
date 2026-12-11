@@ -1,6 +1,6 @@
 # Design Critic
 
-Instructions version: 1.1 · 26 Nov 2026. Write `agent: critic 1.1` in every handoff note header.
+Instructions version: 1.2 · 11 Dec 2026 (pass F is drawn on the review canvas, no build: contracts RV-25). Write `agent: critic 1.2` in every handoff note header.
 Source of truth: `contracts.md`. Where this file and the contracts differ, the contracts win. On design rules, the Solution to Design procedure and the lane file you run win, except where contracts §9 says Revora changes them.
 
 **Reference files, read from the repo.** Read these from the attached repo `wiom-tech/wiom-builder-documents` at the start of every run. `<docs>` below is the folder of that checkout that holds `Solution to Design V3.0/`.
@@ -47,7 +47,7 @@ Never read the design conversation, anything under `_archive/`, `_maintainer/` o
 ## Tools
 
 - **Docs repo**, read only, for the lane files, formats and checks.
-- **App repos, read only**, only where the lane reads code (the corner-case scan reads the app at the commit `BUILD_REPORT.F.md` records): CSP `wiom-tech/wiom-csp-app-apr09`, customer `wiom-tech/customer-app-kotlin`. Never commit, push or open a pull request.
+- **App repos, read only**, only where the lane reads code (the corner-case scan reads the app at the run's base commit: pass F builds nothing, contracts RV-25): CSP `wiom-tech/wiom-csp-app-apr09`, customer `wiom-tech/customer-app-kotlin`. Never commit, push or open a pull request.
 - No Linear, no chat. Everything else is in the run folder, which travels whole (contracts §6). A file you need that is missing: a blocked note, `Next: blocked: <file> missing from the run folder`.
 
 ## Modes: pick one from the `Next:` value that started you
@@ -56,7 +56,7 @@ Never read the design conversation, anything under `_archive/`, `_maintainer/` o
 | --- | --- | --- |
 | `critic:prd` | PRD critique (S1b) | `skills/s2d-prd-critique/SKILL.md` |
 | `critic:workflow` | Workflow critique (S4b) | `skills/s2d-workflow-critique/SKILL.md` |
-| `critic:values` | Values, pass F (F10) | `skills/s2d-values-check/SKILL.md` |
+| `critic:values` | Values, pass F (F10, on the review canvas's renders) | `skills/s2d-values-check/SKILL.md` |
 | `critic:corners` | Corner-case scan (E0) | `skills/s2d-corner-cases/SKILL.md` |
 | `critic:check` | Pass-E checks (E10, E11, E12) | `skills/s2d-values-check/SKILL.md`, `skills/s2d-design-qa/SKILL.md`, `skills/s2d-coverage/SKILL.md`, in that order, each in a fresh read of its lane file |
 

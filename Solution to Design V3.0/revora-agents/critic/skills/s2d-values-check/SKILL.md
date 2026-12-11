@@ -13,13 +13,13 @@ Procedure: §6 rows F10 and E10; §7 "F10 — values"; §8 "E10–E12"; the alia
 
 ## Input
 
-`run-state.md`, `MISSION_NOTEBOOK.md` (read only), `<app>/PASS_F.md` (pass F) or `<app>/PASS_E.md` (pass E), the prototype capture (`prototype.zip`, unzipped to `<app>/prototype/`: its `capture/` PNGs and UI dumps), the Builder's handoff note. After a rebuild: the build report's "Screens this round can change" and the last scorecard.
+`run-state.md`, `MISSION_NOTEBOOK.md` (read only), `<app>/PASS_F.md` (pass F) or `<app>/PASS_E.md` (pass E), in pass F the review canvas's renders (`<app>/review-canvas/png/`: drawn screens, no build, contracts RV-25; the scorecard's header says "drawn screens, no build") and the Guide's handoff note; in pass E the prototype capture (`prototype.zip`, unzipped to `<app>/prototype/`: its `capture/` PNGs and UI dumps) and the Builder's handoff note. After a redraw or a rebuild: the boards it changed or the build report's "Screens this round can change", and the last scorecard.
 
 ## Steps
 
 1. Apply the lane with the alias table: where it says `DESIGN_PACKAGE.draft.md`, read the pass package; where it says Gate V, read Gate E; its I9 is F10 or E10 here.
 2. Score from the captures, the APK's own screens. Every ❌ or ⚠️ becomes a `W-` flag naming its owning lane (as the I-procedure's I9). Rewrites are proposals routed to their lane, never applied.
-3. Write the lane's verdict verbatim as `<app>/WIOMS_WAY_SCORECARD.F.md` (pass F) or `<app>/WIOMS_WAY_SCORECARD.md` (pass E). After a rebuild (a HOLD fix, or a change asked at Gate F or E: procedure §7 "Changes asked at Gate F", §8), re-score only the recaptured screens and the `W-` flags they touch; the rest carries, and the header says so.
+3. Write the lane's verdict verbatim as `<app>/WIOMS_WAY_SCORECARD.F.md` (pass F) or `<app>/WIOMS_WAY_SCORECARD.md` (pass E). After a rebuild (a HOLD fix, or a change asked at Gate F or E: procedure §7 "Changes asked at Gate F", §8), re-score only the redrawn or recaptured screens and the `W-` flags they touch; the rest carries, and the header says so.
 4. Notebook lines: `LAUNCHED wioms-way (F10|E10) …` and the verdict.
 
 ## Next
